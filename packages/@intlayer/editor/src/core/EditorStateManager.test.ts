@@ -2,9 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 // jsdom breaks esbuild, loaded through the dictionary manipulator imports
 import type { Locale } from '@intlayer/types/allLocales';
+import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
+import type { KeyPath } from '@intlayer/types/keyPath';
 import { MessageKey } from '../messageKey';
 import {
   CLIENT_HEARTBEAT_TIMEOUT_MS,
+  type DictionaryContent,
   EditorStateManager,
   type EditorStateManagerConfig,
 } from './EditorStateManager';
@@ -150,5 +153,50 @@ describe('EditorStateManager client heartbeat', () => {
 
     manager.stop();
     vi.useRealTimers();
+  });
+});
+
+describe('EditorStateManager edited content of one-locale dictionaries', () => {
+  const english = 'nav::local::messages/en.json' as LocalDictionaryId;
+  const french = 'nav::local::messages/fr.json' as LocalDictionaryId;
+  const keyPath: KeyPath[] = [{ type: 'object', key: 'home' }];
+
+  const getValue = (
+    locale: string,
+    editedTexts: Record<LocalDictionaryId, string>,
+    frenchContent: Dictionary['content'] = { home: 'Accueil' }
+  ) => {
+    const manager = createManager('client');
+
+    manager.currentLocale.set(locale as Locale);
+    manager.localeDictionaries.set({
+      [english]: { key: 'nav', locale: 'en', content: { home: 'Home' } },
+      [french]: { key: 'nav', locale: 'fr', content: frenchContent },
+    } as DictionaryContent);
+    manager.editedContent.set(
+      Object.fromEntries(
+        Object.entries(editedTexts).map(([localId, home]) => [
+          localId,
+          { content: { home } },
+        ])
+      ) as DictionaryContent
+    );
+
+    return manager.getContentValue('nav', keyPath);
+  };
+
+  it('shows the edit of the displayed locale', () => {
+    const edits = { [english]: 'Start', [french]: 'Départ' };
+
+    expect(getValue('fr', edits)).toBe('Départ');
+    expect(getValue('en', edits)).toBe('Start');
+  });
+
+  it('does not show the edit of another locale', () => {
+    expect(getValue('fr', { [english]: 'Start' })).toBeUndefined();
+  });
+
+  it('shows it when the displayed locale has no such content', () => {
+    expect(getValue('fr', { [english]: 'Start' }, {})).toBe('Start');
   });
 });

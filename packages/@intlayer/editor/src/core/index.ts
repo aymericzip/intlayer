@@ -6,4 +6,5 @@ export * from './globalManager';
 export * from './IframeClickInterceptor';
 export * from './initEditorClient';
 export * from './sharedWindowState';
+export * from './sortDictionariesByLocale';
 export * from './UrlStateManager';

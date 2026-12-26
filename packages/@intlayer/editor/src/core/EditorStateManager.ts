@@ -23,6 +23,7 @@ import {
   createSharedWindowState,
   type SharedWindowState,
 } from './sharedWindowState';
+import { sortDictionariesByLocale } from './sortDictionariesByLocale';
 import { UrlStateManager } from './UrlStateManager';
 
 export type DictionaryContent = Record<LocalDictionaryId, Dictionary>;
@@ -497,14 +498,34 @@ export class EditorStateManager {
         (!localeDicts || key in localeDicts)
     );
 
-    for (const localId of matchingIds) {
-      const content = edited[localId as LocalDictionaryId]?.content ?? {};
-      const node = getContentNodeByKeyPath(
-        content,
-        filteredKeyPath,
-        this.currentLocale.value
+    const currentLocale = this.currentLocale.value;
+    const getNode = (content: ContentNode = {} as ContentNode) =>
+      getContentNodeByKeyPath(content, filteredKeyPath, currentLocale);
+    const matchingDictionaries = sortDictionariesByLocale(
+      matchingIds.map((localId) => ({
+        content: edited[localId as LocalDictionaryId]?.content,
+        // An edit may hold the content only
+        locale: (localeDicts ?? edited)[localId as LocalDictionaryId]?.locale,
+      })),
+      currentLocale
+    );
+    // Another locale is displayed only where the current one has no content
+    const hasOwnContent = () =>
+      Object.values(localeDicts ?? {}).some(
+        ({ key, locale, content }) =>
+          key === localDictionaryIdOrKey &&
+          locale === currentLocale &&
+          Boolean(getNode(content))
       );
-      if (node) return node;
+
+    for (const { content, locale } of matchingDictionaries) {
+      const node = getNode(content);
+
+      if (!node) continue;
+
+      const isOtherLocale = locale && currentLocale && locale !== currentLocale;
+
+      return isOtherLocale && hasOwnContent() ? undefined : node;
     }
 
     return undefined;

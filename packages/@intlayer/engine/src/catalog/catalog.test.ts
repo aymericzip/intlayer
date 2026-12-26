@@ -278,6 +278,57 @@ describe('writeContentDeclaration on message files', () => {
     expect(existsSync(join(baseDir, 'messages/de.json'))).toBe(false);
   });
 
+  it('completes the other files with the translations of a one-locale dictionary', async () => {
+    const french = { hero: { title: 'Salut', items: ['un', 'deux'] } };
+    await write('messages/en.json', {
+      hero: { title: 'Hi', body: 'Text', items: ['one', 'two'] },
+    });
+    await write('messages/fr.json', french);
+
+    const { writtenPaths } = await save(
+      {
+        key: 'hero',
+        locale: 'en',
+        filePath: 'messages/en.json',
+        content: {
+          title: 'Hello',
+          body: translation({ en: 'New text', fr: 'Texte' }),
+          items: ['one', translation({ en: 'two', fr: 'DEUX' })],
+        } as unknown as Dictionary['content'],
+      },
+      createConfiguration([{ format: 'next-intl' }])
+    );
+
+    expect(await readJSON('messages/en.json')).toEqual({
+      hero: { title: 'Hello', body: 'New text', items: ['one', 'two'] },
+    });
+    expect(await readJSON('messages/fr.json')).toEqual({
+      hero: { title: 'Salut', body: 'Texte', items: ['un', 'DEUX'] },
+    });
+    expect(writtenPaths).toEqual([
+      join(baseDir, 'messages/en.json'),
+      join(baseDir, 'messages/fr.json'),
+    ]);
+    expect(existsSync(join(baseDir, 'messages/de.json'))).toBe(false);
+  });
+
+  it('leaves the other files alone without translations', async () => {
+    await write('messages/en.json', { hero: { title: 'Hi' } });
+    await write('messages/fr.json', { hero: { title: 'Salut' } });
+
+    const { writtenPaths } = await save(
+      {
+        key: 'hero',
+        locale: 'en',
+        filePath: 'messages/en.json',
+        content: { title: 'Hello' } as unknown as Dictionary['content'],
+      },
+      createConfiguration([{ format: 'next-intl' }])
+    );
+
+    expect(writtenPaths).toEqual([join(baseDir, 'messages/en.json')]);
+  });
+
   it('keeps every update made at the same time', async () => {
     const configuration = createConfiguration([{ format: 'next-intl' }]);
     const keys = Array.from({ length: 30 }, (_, index) => `key-${index}`);

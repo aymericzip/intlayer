@@ -69,15 +69,21 @@ export const writeContentDeclaration = async (
 
     const config = getConfiguration();
 
-    const result = await writeContentDeclarationEditor(dictionaryData, config);
+    const { writtenPaths, ...result } = await writeContentDeclarationEditor(
+      dictionaryData,
+      config
+    );
 
     // Rebuild the unmerged dictionaries before answering, so a read right
     // after the write returns the new content instead of waiting for the app
     // watcher. The write itself succeeded: a failed rebuild only delays it.
     if (result.status !== 'up-to-date') {
-      await rebuildUnmergedDictionaries(result.path, config).catch((error) =>
-        console.error(error)
-      );
+      // One after the other: the files of a key share an unmerged dictionary
+      for (const path of writtenPaths ?? [result.path]) {
+        await rebuildUnmergedDictionaries(path, config).catch((error) =>
+          console.error(error)
+        );
+      }
     }
 
     // Clear cache to hot reload the dictionaries

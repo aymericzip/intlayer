@@ -8,12 +8,16 @@ import {
   getDeclarationSuffixes,
   normalizePath,
 } from '@intlayer/config/utils';
-import { getPerLocaleDictionary } from '@intlayer/core/plugins';
+import {
+  getMultilingualDictionary,
+  getPerLocaleDictionary,
+} from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { getCatalogFile } from '../catalog/listCatalogFiles';
+import type { CatalogUpdate } from '../catalog/applyCatalogUpdate';
+import { type CatalogFile, getCatalogFile } from '../catalog/listCatalogFiles';
 import { updateCatalogFile } from '../catalog/updateCatalogFile';
 import {
   getNewDictionaryFile,
@@ -23,6 +27,7 @@ import { findRuleForContentFile } from '../contentRules/findContentRule';
 import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { runFormatCommand } from '../detectFormatCommand';
 import { isEmptyContent } from '../utils/isEmptyContent';
+import { omitMissingContent } from '../utils/omitMissingContent';
 import { readDictionariesFromDisk } from '../utils/readDictionariesFromDisk';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 import type { DictionaryStatus } from './dictionaryStatus';
@@ -52,70 +57,99 @@ type WriteContentDeclarationOptions = {
   unmergedDictionaries?: Record<string, Dictionary[]>;
 };
 
+export type WriteContentDeclarationResult = {
+  status: DictionaryStatus;
+  /** File that declares the dictionary. */
+  path: string;
+  /** Message files written: the declaration, and the ones of other locales. */
+  writtenPaths?: string[];
+};
+
 const DEFAULT_NEW_DICTIONARIES_PATH = 'intlayer-dictionaries';
 
 /**
  * Writes a dictionary to a message file, each locale of a multilingual one to
  * the file of this locale. Only the messages that changed are.
+ *
+ * A dictionary with a locale holds the content of its file, and the
+ * translations added to its nodes (visual editor): those complete the files of
+ * their locale.
+ *
+ * @returns The written files.
  */
 const writeCatalogDictionary = async (
   dictionary: Dictionary,
   filePath: string,
   configuration: IntlayerConfig,
   { localeList }: Pick<WriteContentDeclarationOptions, 'localeList'>
-): Promise<boolean> => {
+): Promise<string[]> => {
+  const { key, locale: dictionaryLocale } = dictionary;
   const rules = await resolveContentRules(configuration);
   const file = getCatalogFile(filePath, rules, configuration)!;
+  const multilingualDictionary = getMultilingualDictionary(dictionary);
+
+  const getLocaleContent = (locale: Locale): unknown =>
+    omitMissingContent(
+      getPerLocaleDictionary(multilingualDictionary, locale).content
+    );
+
+  // A locale without content has nothing to say about its file
   const otherLocales = (
-    localeList ?? configuration.internationalization.locales
-  ).filter((locale) => locale !== file.locale) as Locale[];
-
-  // A dictionary with a locale only holds the content of its file
-  const otherFiles =
-    dictionary.locale || !file.contentPath.isPerLocale
-      ? []
-      : await getTranslationFiles(
-          { key: dictionary.key, filePath },
-          otherLocales,
-          configuration
-        );
-  const files = [
-    file,
-    ...otherFiles.flatMap((translationFile) => {
-      const catalogFile = getCatalogFile(
-        translationFile.filePath,
-        rules,
-        configuration
-      );
-
-      return catalogFile ? [catalogFile] : [];
-    }),
-  ];
-
-  const areWritten = await Promise.all(
-    files.map(async (catalogFile) => {
-      const { content } = getPerLocaleDictionary(
-        dictionary,
-        catalogFile.locale
-      );
-
-      // A locale without content has nothing to say about its file
-      if (catalogFile !== file && isEmptyContent(content)) return false;
-
-      // The deprecated plugins could write anywhere
-      if (!catalogFile.rule.plugin) {
-        assertPathInProject(catalogFile.filePath, configuration);
-      }
-
-      return await updateCatalogFile(
-        catalogFile,
-        [{ key: dictionary.key, content }],
-        configuration
-      );
-    })
+    (localeList ?? configuration.internationalization.locales) as Locale[]
+  ).filter(
+    (locale) =>
+      locale !== file.locale && !isEmptyContent(getLocaleContent(locale))
   );
 
-  return areWritten.some(Boolean);
+  const isTranslated =
+    otherLocales.length > 0 &&
+    Boolean(dictionaryLocale || file.contentPath.isPerLocale);
+  const otherFiles = isTranslated
+    ? await getTranslationFiles({ key, filePath }, otherLocales, configuration)
+    : [];
+  const otherCatalogFiles = otherFiles.flatMap((translationFile) => {
+    const catalogFile = getCatalogFile(
+      translationFile.filePath,
+      rules,
+      configuration
+    );
+
+    return catalogFile ? [catalogFile] : [];
+  });
+
+  const writeFile = async (
+    catalogFile: CatalogFile,
+    update: CatalogUpdate
+  ): Promise<string[]> => {
+    // The deprecated plugins could write anywhere
+    if (!catalogFile.rule.plugin) {
+      assertPathInProject(catalogFile.filePath, configuration);
+    }
+
+    const isWritten = await updateCatalogFile(
+      catalogFile,
+      [update],
+      configuration
+    );
+
+    return isWritten ? [catalogFile.filePath] : [];
+  };
+
+  const writtenFiles = await Promise.all([
+    writeFile(file, {
+      key,
+      content: getPerLocaleDictionary(dictionary, file.locale).content,
+    }),
+    ...otherCatalogFiles.map((catalogFile) =>
+      writeFile(catalogFile, {
+        key,
+        content: getLocaleContent(catalogFile.locale),
+        shouldKeepOtherFields: Boolean(dictionaryLocale),
+      })
+    ),
+  ]);
+
+  return writtenFiles.flat();
 };
 
 /** Files of a dictionary that has none yet. */
@@ -157,7 +191,7 @@ export const writeContentDeclaration = async (
   dictionary: Dictionary,
   configuration: IntlayerConfig,
   options?: WriteContentDeclarationOptions
-): Promise<{ status: DictionaryStatus; path: string }> => {
+): Promise<WriteContentDeclarationResult> => {
   // A remote dictionary lives in the CMS only: writing it would create a
   // local declaration the build then merges with the CMS copy
   if (dictionary.location === 'remote') {
@@ -194,14 +228,18 @@ export const writeContentDeclaration = async (
   const rules = await resolveContentRules(configuration);
 
   if (getCatalogFile(filePath, rules, configuration)) {
-    const isWritten = await writeCatalogDictionary(
+    const writtenPaths = await writeCatalogDictionary(
       dictionary,
       filePath,
       configuration,
       options ?? {}
     );
 
-    return { status: isWritten ? writtenStatus : 'up-to-date', path: filePath };
+    return {
+      status: writtenPaths.length > 0 ? writtenStatus : 'up-to-date',
+      path: filePath,
+      writtenPaths,
+    };
   }
 
   // Up to date, nothing to do

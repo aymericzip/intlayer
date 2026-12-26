@@ -1,6 +1,7 @@
 'use client';
 
 import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
+import { sortDictionariesByLocale } from '@intlayer/editor';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -58,8 +59,11 @@ export const useFocusUnmergedDictionary = () => {
     if (!localeDictionaries) return mergedFocusedContent;
     if (mergedFocusedContent.dictionaryLocalId) return mergedFocusedContent;
 
-    const dictionaries = Object.values(localeDictionaries).filter(
-      (dictionary) => dictionary.key === mergedFocusedContent.dictionaryKey
+    const dictionaries = sortDictionariesByLocale(
+      Object.values(localeDictionaries).filter(
+        (dictionary) => dictionary.key === mergedFocusedContent.dictionaryKey
+      ),
+      currentLocale
     );
 
     const unmergedKeyPath = mergedKeyPathToUnmergedKeyPath(
