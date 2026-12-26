@@ -21,7 +21,13 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { type ComponentChildren, Fragment, h, type VNode } from 'preact';
+import {
+  type ComponentChildren,
+  Fragment,
+  h,
+  isValidElement,
+  type VNode,
+} from 'preact';
 import { reportExposure } from './analytics/exposureSink';
 import { ContentSelector } from './editor/ContentSelector';
 import type { HTMLComponents } from './html/types';
@@ -122,7 +128,8 @@ export const preactNodePlugins: Plugins =
         canHandle: (node) =>
           typeof node === 'object' &&
           typeof node.props !== 'undefined' &&
-          typeof node.key !== 'undefined',
+          // Preact leaves the key of an element undefined when it has none
+          (typeof node.key !== 'undefined' || isValidElement(node)),
 
         transform: (
           node,
