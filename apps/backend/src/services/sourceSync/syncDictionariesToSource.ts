@@ -1,7 +1,12 @@
+import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import {
+  isMessageFilePath,
   isRenderableContentDeclarationPath,
+  type RenderedContentDeclaration,
   renderContentDeclaration,
+  renderMessageFile,
 } from '@intlayer/engine/contentDeclaration';
+import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary as LocalDictionary } from '@intlayer/types/dictionary';
 import { logger } from '@logger';
 import { getProviderToken } from '@services/ci.service';
@@ -103,6 +108,43 @@ const toSourceDictionary = (dictionary: Dictionary): LocalDictionary => {
   } as LocalDictionary;
 };
 
+/** Whether the dictionary comes from a message file (JSON, PO). */
+const isMessageFileDictionary = ({
+  filePath,
+  messageFile,
+  locale,
+}: Dictionary): boolean =>
+  Boolean(messageFile && locale && filePath && isMessageFilePath(filePath));
+
+/** New source of the file of a dictionary, `undefined` when not writable. */
+const renderDictionaryFile = async (
+  dictionary: Dictionary,
+  fileContent: string | undefined,
+  defaultLocale: string
+): Promise<RenderedContentDeclaration | undefined> => {
+  const { key, filePath = '', messageFile, locale } = dictionary;
+
+  if (messageFile && isMessageFileDictionary(dictionary)) {
+    const { content } = mapDictionaryToAPI(dictionary);
+
+    return {
+      fileContent: await renderMessageFile(
+        { key, content, locale: locale as Locale },
+        messageFile,
+        { filePath, fileContent, defaultLocale }
+      ),
+      externalFiles: {},
+    };
+  }
+
+  return fileContent === undefined
+    ? undefined
+    : await renderContentDeclaration(toSourceDictionary(dictionary), {
+        filePath,
+        fileContent,
+      });
+};
+
 const loadDictionaries = async (
   dictionaryIds: string[]
 ): Promise<Dictionary[]> => {
@@ -124,10 +166,30 @@ const loadDictionaries = async (
 const prepareChanges = async (
   repository: RepositoryConnection,
   client: GitRepositoryClient,
-  dictionaries: Dictionary[]
+  dictionaries: Dictionary[],
+  defaultLocale: string
 ): Promise<PreparedChanges> => {
   const baseDir = getRepositoryBaseDir(repository);
   const filesByPath = new Map<string, RepositoryFile>();
+
+  /** A message file holds several dictionaries: their edits add up. */
+  const readCurrentFile = async (path: string): Promise<string | null> =>
+    filesByPath.get(path)?.content ??
+    (await client.readFile(path, repository.branch));
+
+  /** Whether the repository has the message file of another locale. */
+  const hasOtherLocaleFile = async ({
+    messageFile,
+  }: Dictionary): Promise<boolean> => {
+    for (const filePath of Object.values(messageFile?.localeFilePaths ?? {})) {
+      const path = resolveRepositoryPath(baseDir, filePath);
+
+      if (path && (await readCurrentFile(path)) !== null) return true;
+    }
+
+    return false;
+  };
+
   const prepared: PreparedChanges = {
     files: [],
     fileChanges: [],
@@ -140,7 +202,12 @@ const prepareChanges = async (
     const filePath = dictionary.filePath ?? '';
     const repositoryPath = resolveRepositoryPath(baseDir, filePath);
 
-    if (!isRenderableContentDeclarationPath(filePath) || !repositoryPath) {
+    const isMessageFile = isMessageFileDictionary(dictionary);
+
+    if (
+      !repositoryPath ||
+      (!isMessageFile && !isRenderableContentDeclarationPath(filePath))
+    ) {
       prepared.outcomes.push({
         dictionaryId,
         status: 'unsupported',
@@ -149,12 +216,14 @@ const prepareChanges = async (
       continue;
     }
 
-    const currentFileContent = await client.readFile(
-      repositoryPath,
-      repository.branch
-    );
+    const currentFileContent = await readCurrentFile(repositoryPath);
+    // The first translation of a locale creates its message file
+    const isNewFile =
+      currentFileContent === null &&
+      isMessageFile &&
+      (await hasOtherLocaleFile(dictionary));
 
-    if (currentFileContent === null) {
+    if (currentFileContent === null && !isNewFile) {
       prepared.outcomes.push({
         dictionaryId,
         status: 'file-not-found',
@@ -163,10 +232,23 @@ const prepareChanges = async (
       continue;
     }
 
-    const rendered = await renderContentDeclaration(
-      toSourceDictionary(dictionary),
-      { filePath, fileContent: currentFileContent }
-    );
+    let rendered: RenderedContentDeclaration | undefined;
+
+    try {
+      rendered = await renderDictionaryFile(
+        dictionary,
+        currentFileContent ?? undefined,
+        defaultLocale
+      );
+    } catch (error) {
+      // The other dictionaries are still committed
+      prepared.outcomes.push({
+        dictionaryId,
+        status: 'error',
+        message: (error as Error).message,
+      });
+      continue;
+    }
 
     if (!rendered) {
       prepared.outcomes.push({ dictionaryId, status: 'unsupported' });
@@ -179,11 +261,12 @@ const prepareChanges = async (
       changedFiles.push({
         path: repositoryPath,
         content: rendered.fileContent,
+        isNewFile: isNewFile || filesByPath.get(repositoryPath)?.isNewFile,
       });
       prepared.fileChanges.push({
         dictionaryKey: dictionary.key,
         path: repositoryPath,
-        previousContent: currentFileContent,
+        previousContent: currentFileContent ?? '',
         nextContent: rendered.fileContent,
       });
     }
@@ -308,8 +391,8 @@ export type SyncDictionariesToSourceOptions = {
 };
 
 /**
- * Writes the CMS content of `hybrid` dictionaries back to their `.content`
- * file in the connected repository, in a single commit.
+ * Writes the CMS content of `hybrid` dictionaries back to their `.content` or
+ * message file (JSON, PO) in the connected repository, in a single commit.
  */
 export const syncDictionariesToSource = async ({
   projectId,
@@ -346,7 +429,13 @@ export const syncDictionariesToSource = async ({
 
   for (let attempt = 1; attempt <= MAX_COMMIT_ATTEMPTS; attempt++) {
     try {
-      const prepared = await prepareChanges(repository, client, dictionaries);
+      const prepared = await prepareChanges(
+        repository,
+        client,
+        dictionaries,
+        project.configuration?.internationalization?.defaultLocale ??
+          DEFAULT_LOCALE
+      );
 
       await recordOutcomes(prepared.outcomes);
 

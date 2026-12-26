@@ -55,6 +55,8 @@ export type DictionarySource = {
   location?: string;
   /** Path of the `.content` file, relative to the intlayer config directory */
   filePath?: string;
+  /** How the message file (JSON, PO) at `filePath` holds the dictionary */
+  messageFile?: DictionaryCore['messageFile'];
   /** Component the compiler extracted the dictionary from, relative to the project root */
   componentFilePath?: string;
   sourceSync?: DictionarySourceSync;

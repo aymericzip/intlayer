@@ -12,8 +12,9 @@ import type { Plugin } from '@intlayer/types/plugin';
 import { getSiblingFilePath } from '../contentRules/contentLocation';
 import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { isEmptyContent } from '../utils/isEmptyContent';
+import type { CatalogUpdate } from './applyCatalogUpdate';
 import { getCatalogFile } from './listCatalogFiles';
-import { type CatalogUpdate, updateCatalogFile } from './updateCatalogFile';
+import { updateCatalogFile } from './updateCatalogFile';
 
 /**
  * Merges the local sources of a key. The build gives the CMS copy of a

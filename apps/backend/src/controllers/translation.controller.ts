@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import { getMissingLocalesContentFromDictionary } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
@@ -14,6 +15,10 @@ import { prepareAICreditMeter } from '@utils/AI/aiCreditMetering';
 import { getProjectAIOptions } from '@utils/AI/getProjectAIOptions';
 import { requireDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
+import {
+  getLastContent,
+  mergeLocaleDictionaries,
+} from '@utils/localeDictionaries';
 import { getRedisClient } from '@utils/redis/connectRedis';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import { assertPermission, requireSession } from '@utils/sessionGuards';
@@ -86,18 +91,32 @@ export const translateDictionaries = async (
     );
 
     const dictionaryTargets: { dictionaryId: string; locales: Locale[] }[] = [];
+    const defaultLocale = (project.configuration?.internationalization
+      ?.defaultLocale ?? DEFAULT_LOCALE) as Locale;
+    const translatedIds = new Set<string>();
 
     const projectLocales =
       project.configuration?.internationalization?.locales ?? [];
 
     for (const dictionary of dictionaries) {
-      if (!dictionary.content) continue;
+      // One dictionary per locale: the source one is translated, once
+      const localeDictionaries = dictionary.locale
+        ? await dictionaryService.findLocaleDictionaries(dictionary)
+        : undefined;
+      const sourceDictionary = localeDictionaries
+        ? localeDictionaries.find(({ locale }) => locale === defaultLocale)
+        : dictionary;
 
-      const versionList = Array.from(dictionary.content.keys());
-      const lastVersion = versionList[versionList.length - 1] || 'v1';
-      const node = dictionary.content.get(lastVersion);
+      if (!sourceDictionary) continue;
 
-      if (!node) continue;
+      const dictionaryId = String(sourceDictionary._id);
+      const content = localeDictionaries
+        ? mergeLocaleDictionaries(localeDictionaries, defaultLocale)
+        : getLastContent(sourceDictionary);
+
+      if (!content || translatedIds.has(dictionaryId)) continue;
+
+      translatedIds.add(dictionaryId);
 
       // In 'complete' mode skip locales that already have full translations.
       // In 'review' mode translate everything regardless.
@@ -106,7 +125,7 @@ export const translateDictionaries = async (
         localesToTranslate = targetLocales;
       } else {
         const missingLocales = getMissingLocalesContentFromDictionary(
-          { key: dictionary.key, content: node.content, schema: undefined },
+          { key: dictionary.key, content, schema: undefined },
           projectLocales
         );
         localesToTranslate = targetLocales.filter((locale) =>
@@ -116,7 +135,7 @@ export const translateDictionaries = async (
 
       if (localesToTranslate.length > 0) {
         dictionaryTargets.push({
-          dictionaryId: String(dictionary._id),
+          dictionaryId,
           locales: localesToTranslate,
         });
       }

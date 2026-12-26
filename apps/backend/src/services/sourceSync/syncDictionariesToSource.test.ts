@@ -214,4 +214,120 @@ describe('syncDictionariesToSource', () => {
     expect(client.commitFiles).not.toHaveBeenCalled();
     expect(getRecordedSync()).toMatchObject({ status: 'file-not-found' });
   });
+
+  describe('with message files', () => {
+    const messageFile = {
+      syntax: 'icu',
+      splitKeys: true,
+      hasTagSyntax: true,
+      canQuoteHash: true,
+      localeFilePaths: { fr: 'messages/fr.json' },
+    };
+    const createMessageDictionary = (
+      key: string,
+      content: unknown,
+      overrides: object = {}
+    ) => ({
+      ...createDictionary({ en: '', fr: '' }),
+      id: `${key}-id`,
+      key,
+      locale: 'en',
+      filePath: 'messages/en.json',
+      messageFile,
+      content: new Map([['v1', { content }]]),
+      ...overrides,
+    });
+    const sync = async (
+      dictionaries: { id: string }[],
+      files: Record<string, string>
+    ) => {
+      const client = createClient({
+        readFile: vi.fn(async (path: string) => files[path] ?? null),
+      });
+      mocks.getGitRepositoryClient.mockReturnValue(client);
+      mocks.getDictionaryById.mockImplementation(async (id: string) =>
+        dictionaries.find((dictionary) => dictionary.id === id)
+      );
+
+      await syncDictionariesToSource({
+        projectId: 'project-id',
+        dictionaryIds: dictionaries.map(({ id }) => id),
+      });
+
+      return vi.mocked(client.commitFiles).mock.calls[0]?.[0].files;
+    };
+
+    it('adds up the edits of the dictionaries of a file', async () => {
+      const files = await sync(
+        [
+          createMessageDictionary('nav', { home: 'Start' }),
+          createMessageDictionary('hero', {
+            hello: { $insert: 'Hello {{name}}' },
+          }),
+        ],
+        {
+          'apps/web/messages/en.json':
+            '{\n  "nav": { "home": "Home" },\n  "hero": { "hello": "Hi {name}" },\n  "footer": { "a": "A" }\n}\n',
+        }
+      );
+
+      expect(files).toHaveLength(1);
+      expect(JSON.parse(files![0].content)).toEqual({
+        nav: { home: 'Start' },
+        hero: { hello: 'Hello {name}' },
+        footer: { a: 'A' },
+      });
+    });
+
+    it('edits a PO file and keeps its comments', async () => {
+      const files = await sync(
+        [
+          createMessageDictionary(
+            'nav',
+            { home: 'Start' },
+            {
+              filePath: 'locales/en/nav.po',
+              messageFile: { ...messageFile, syntax: 'po', splitKeys: false },
+            }
+          ),
+        ],
+        {
+          'apps/web/locales/en/nav.po':
+            'msgid ""\nmsgstr ""\n"Language: en\\n"\n\n#. Kept\nmsgid "home"\nmsgstr "Home"\n',
+        }
+      );
+
+      expect(files![0].content).toContain(
+        '#. Kept\nmsgid "home"\nmsgstr "Start"'
+      );
+    });
+
+    it('creates the file of a new locale next to the others', async () => {
+      const french = createMessageDictionary(
+        'nav',
+        { home: 'Accueil' },
+        {
+          locale: 'fr',
+          filePath: 'messages/fr.json',
+          messageFile: {
+            ...messageFile,
+            localeFilePaths: { en: 'messages/en.json' },
+          },
+        }
+      );
+      const files = await sync([french], {
+        'apps/web/messages/en.json': '{}',
+      });
+
+      expect(files).toMatchObject([
+        { path: 'apps/web/messages/fr.json', isNewFile: true },
+      ]);
+      expect(JSON.parse(files![0].content)).toEqual({
+        nav: { home: 'Accueil' },
+      });
+
+      expect(await sync([french], {})).toBeUndefined();
+      expect(getRecordedSync()).toMatchObject({ status: 'file-not-found' });
+    });
+  });
 });

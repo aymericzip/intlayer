@@ -11,6 +11,8 @@ vi.mock('@services/dictionary.service', () => ({
   getDictionaryById: vi.fn(),
   updateDictionaryById: vi.fn(),
   incrementVersion: vi.fn(),
+  findLocaleDictionaries: vi.fn(async () => []),
+  createDictionary: vi.fn(),
 }));
 
 vi.mock('@services/aiCredit.service', () => ({
@@ -60,6 +62,7 @@ vi.mock('@intlayer/ai', () => ({
 // - getPerLocaleDictionary: returns a flat dict with source content
 // - insertContentInDictionary: merges locale content into the dict
 vi.mock('@intlayer/core/plugins', () => ({
+  getMultilingualDictionary: vi.fn((dict: any) => dict),
   getFilterMissingTranslationsDictionary: vi.fn((dict: any) => dict),
   getPerLocaleDictionary: vi.fn((_dict: any, _locale: string) => ({
     key: _dict.key,

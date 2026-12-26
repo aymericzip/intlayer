@@ -125,6 +125,11 @@ export const dictionarySchema = new Schema<DictionarySchema>(
       type: String,
       default: undefined,
     },
+    // How a message file (JSON, PO) holds the dictionary
+    messageFile: {
+      type: Schema.Types.Mixed,
+      default: undefined,
+    },
     componentFilePath: {
       type: String,
       default: undefined,

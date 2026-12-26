@@ -55,17 +55,26 @@ export type DictionaryTranslationTarget = {
   editedContent?: ContentNode;
 };
 
-export const addTranslationJob = async (data: {
+export const addTranslationJob = async ({
+  delay,
+  ...data
+}: {
   dictionaryTargets: DictionaryTranslationTarget[];
   projectId: string;
   userId: string;
   /** `clientId` of the access key that started the job. */
   accessKeyId?: string;
   mode?: 'complete' | 'review';
+  /** Time to wait before the job starts, in milliseconds. */
+  delay?: number;
 }) => {
   try {
     const queue = getTranslationQueue();
-    const job = await queue.add('translate-dictionaries', data);
+    const job = await queue.add(
+      'translate-dictionaries',
+      data,
+      delay === undefined ? undefined : { delay }
+    );
     logger.info(`Translation job added: ${job.id}`);
     return job;
   } catch (error) {

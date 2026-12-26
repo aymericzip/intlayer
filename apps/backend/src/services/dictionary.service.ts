@@ -199,7 +199,8 @@ export type DictionaryDeclaration = Pick<
 /**
  * Finds the dictionary pushed from a declaration of the codebase: the same key
  * in the same file, for the same locale and variant. Message files (JSON, PO)
- * cannot hold the id of their dictionaries.
+ * cannot hold the id of their dictionaries. A translation created in the CMS
+ * has no file yet: the first one pushed adopts it.
  *
  * @returns The last updated one, or `null` when it was never pushed.
  */
@@ -214,11 +215,44 @@ export const findDeclaredDictionary = async (
     projectIds: projectId,
     environmentId,
     key: { $eq: key },
-    filePath: { $eq: filePath },
+    filePath: locale ? { $in: [filePath, null] } : { $eq: filePath },
     locale: { $eq: locale ?? null },
     variant: { $eq: variant ?? null },
     item: { $eq: item ?? null },
-  }).sort({ updatedAt: -1 });
+    // `null` comes last
+  }).sort({ filePath: -1, updatedAt: -1 });
+
+/**
+ * Finds the dictionaries holding the locales of a key kept one file per
+ * locale: the same key, variant and environment.
+ *
+ * @returns The last updated dictionary of each locale.
+ */
+export const findLocaleDictionaries = async ({
+  projectIds,
+  environmentId,
+  key,
+  variant,
+  item,
+}: Pick<
+  Dictionary,
+  'projectIds' | 'environmentId' | 'key' | 'variant' | 'item'
+>): Promise<DictionaryDocument[]> => {
+  const dictionaries = await DictionaryModel.find({
+    projectIds: { $in: projectIds },
+    environmentId: environmentId ?? null,
+    key: { $eq: key },
+    variant: { $eq: variant ?? null },
+    item: { $eq: item ?? null },
+    locale: { $ne: null },
+  }).sort({ updatedAt: 1 });
+
+  return [
+    ...new Map(
+      dictionaries.map((dictionary) => [dictionary.locale, dictionary])
+    ).values(),
+  ];
+};
 
 export const getDictionariesByTags = async (
   tags: string[],

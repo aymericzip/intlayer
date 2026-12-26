@@ -373,6 +373,23 @@ export const filterMissingTranslationsOnlyPlugin = (
       return result.length > 0 ? result : undefined;
     }
 
+    const nodeType = NodeTypes.getContentNodeType(node);
+
+    // Other nodes may hold their translations (`insert(t(…))`, `plural`): kept
+    // whole as soon as one is missing
+    if (nodeType && hasTranslationNodes(node)) {
+      const nodeContent = NodeTypes.getNodeContent(
+        node as NodeTypes.ContentNodeModel,
+        nodeType
+      ) as ContentNode;
+      const missingContent = deepTransformNode(nodeContent, {
+        ...props,
+        children: nodeContent,
+      });
+
+      return missingContent === undefined ? undefined : node;
+    }
+
     return node; // Return non-translation content as is
   },
 });

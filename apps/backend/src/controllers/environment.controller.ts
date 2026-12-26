@@ -651,6 +651,7 @@ export const migrateEnvironment = async (
           metadata: sourceDictionary.metadata,
           location: sourceDictionary.location,
           filePath: sourceDictionary.filePath,
+          messageFile: sourceDictionary.messageFile,
           componentFilePath: sourceDictionary.componentFilePath,
           content: sourceDictionary.content as any,
           projectIds: sourceDictionary.projectIds as any[],

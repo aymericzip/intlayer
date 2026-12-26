@@ -76,3 +76,31 @@ export const pickOwnFields = (content: unknown, own: unknown): unknown => {
     ])
   );
 };
+
+/**
+ * Content completed with the fields of another one that it leaves out, the
+ * items of an array keeping their position.
+ */
+export const completeContent = (content: unknown, other: unknown): unknown => {
+  if (content === undefined) return other;
+
+  if (Array.isArray(content) && Array.isArray(other)) {
+    return Array.from(
+      { length: Math.max(content.length, other.length) },
+      (_, index) => completeContent(content[index], other[index])
+    );
+  }
+
+  if (!isRecord(content) || !isRecord(other)) return content;
+  if (isContentNode(content) || isContentNode(other)) return content;
+
+  return {
+    ...other,
+    ...Object.fromEntries(
+      Object.entries(content).map(([key, value]) => [
+        key,
+        completeContent(value, other[key]),
+      ])
+    ),
+  };
+};

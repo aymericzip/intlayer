@@ -13,9 +13,9 @@ import type {
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from '@intlayer/types/plugin';
 import type { ResolvedContentRule } from '../contentRules/resolveContentRules';
+import { applyCatalogUpdate } from './applyCatalogUpdate';
 import { getCatalogNamespaces } from './catalogNamespaces';
 import { getMessageDialect, toIntlayerContent } from './messageSyntax';
-import { applyCatalogUpdate } from './updateCatalogFile';
 
 const isEmptyContent = (content: unknown): boolean =>
   content === undefined ||

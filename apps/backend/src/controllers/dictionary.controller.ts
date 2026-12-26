@@ -33,6 +33,7 @@ import {
   getDictionaryFiltersAndPagination,
 } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
+import { toMultilingualContent } from '@utils/localeDictionaries';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
 import { hasPermission } from '@utils/permissions';
 import { isRedisReady } from '@utils/redis/connectRedis';
@@ -106,14 +107,21 @@ const extractQualifiers = (
  * extracted it from.
  */
 const extractSource = (
-  source: Pick<LocalDictionary, 'location' | 'filePath' | 'componentFilePath'>
+  source: Pick<
+    LocalDictionary,
+    'location' | 'filePath' | 'messageFile' | 'componentFilePath'
+  >
 ): Partial<DictionaryData> => ({
   ...(source.location !== undefined && { location: source.location }),
   ...(source.filePath !== undefined && { filePath: source.filePath }),
+  ...(source.messageFile !== undefined && { messageFile: source.messageFile }),
   ...(source.componentFilePath !== undefined && {
     componentFilePath: source.componentFilePath,
   }),
 });
+
+/** Time left to the CLI to push the files of every locale of a dictionary. */
+const LOCALE_PUSH_SETTLE_MS = 15_000;
 
 /**
  * Fields a push updates besides the content. One the client does not send keeps
@@ -130,6 +138,7 @@ const PUSHED_METADATA_FIELDS = [
   'metadata',
   'location',
   'filePath',
+  'messageFile',
   'componentFilePath',
 ] as const satisfies (keyof Dictionary & keyof LocalDictionary)[];
 
@@ -1036,6 +1045,12 @@ export const pushDictionaries = async (
           );
 
           if (targetLocales.length > 0) {
+            const pushedDictionaryById = new Map(
+              dictionaryChanges.map(({ dictionary }) => [
+                String(dictionary.id),
+                dictionary,
+              ])
+            );
             // Collect the IDs of all newly created and updated dictionaries
             const affectedIds = [
               ...newDictionariesResult
@@ -1044,20 +1059,32 @@ export const pushDictionaries = async (
               ...updatedDictionariesResult
                 .map((d) => d.id)
                 .filter((id): id is string => !!id),
-            ];
+            ].filter((id) => {
+              const locale = pushedDictionaryById.get(id)?.locale;
+
+              // The other locales are translated from the source one
+              return !locale || locale === defaultLocale;
+            });
+            const hasLocaleDictionary = affectedIds.some(
+              (id) => pushedDictionaryById.get(id)?.locale
+            );
 
             if (affectedIds.length > 0) {
               await addTranslationJob({
                 dictionaryTargets: affectedIds.map((id) => {
                   const captured = editedSourceById.get(id);
+                  const locale = pushedDictionaryById.get(id)?.locale;
 
                   // Re-translate only the nodes whose source (default-locale)
                   // value was just edited, on top of the missing-locale fill.
                   const editedContent =
                     defaultLocale && captured
                       ? getEditedContent(
-                          captured.oldContent ?? undefined,
-                          captured.newContent,
+                          toMultilingualContent(
+                            captured.oldContent ?? undefined,
+                            locale
+                          ),
+                          toMultilingualContent(captured.newContent, locale),
                           defaultLocale
                         )
                       : undefined;
@@ -1075,6 +1102,10 @@ export const pushDictionaries = async (
                 userId: String(user.id),
                 accessKeyId: request.session?.accessKeyId,
                 mode: 'complete',
+                // The other locales are pushed in their own requests
+                ...(hasLocaleDictionary && {
+                  delay: LOCALE_PUSH_SETTLE_MS,
+                }),
               });
               logger.info(
                 `Auto-fill triggered for ${affectedIds.length} dictionaries after push`

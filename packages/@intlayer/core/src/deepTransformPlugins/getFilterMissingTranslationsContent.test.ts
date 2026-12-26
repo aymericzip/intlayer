@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
-import type { ContentNode } from '@intlayer/types/dictionary';
+import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
 import { t } from '../transpiler';
-import { getFilterMissingTranslationsContent } from './getFilterMissingTranslationsContent';
+import {
+  getFilterMissingTranslationsContent,
+  getFilterMissingTranslationsDictionary,
+} from './getFilterMissingTranslationsContent';
 
 // Mock dependencies
 vi.mock('@intlayer/config/built', () => {
@@ -485,5 +488,27 @@ describe('getFilterMissingTranslationsContent', () => {
     );
 
     expect(result).toEqual({});
+  });
+
+  it('should look for the translations inside the other nodes', () => {
+    const dictionary = {
+      key: 'nodes',
+      content: {
+        hello: {
+          $insert: { $t: { en: 'Hi {{name}}', fr: 'Salut {{name}}' } },
+          $fields: ['name'],
+        },
+        items: {
+          $plural: {
+            one: { $t: { en: 'item', fr: 'objet' } },
+            other: { $t: { en: 'items' } },
+          },
+        },
+      },
+    } as unknown as Dictionary;
+
+    expect(
+      getFilterMissingTranslationsDictionary(dictionary, 'fr').content
+    ).toEqual({ items: (dictionary.content as any).items });
   });
 });

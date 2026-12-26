@@ -14,6 +14,7 @@ import {
   prepareIntlayer,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
+import { getMessageFileFormat } from '@intlayer/engine/catalog';
 import {
   listDictionaries,
   type ListGitFilesOptions,
@@ -229,8 +230,12 @@ export const push = async (options?: PushOptions): Promise<void> => {
       setStatus(statusObj, 'pushing');
 
       try {
-        const pushResult = await intlayerAPI.dictionary.pushDictionaries([
+        const messageFile = await getMessageFileFormat(
           statusObj.dictionary,
+          config
+        );
+        const pushResult = await intlayerAPI.dictionary.pushDictionaries([
+          { ...statusObj.dictionary, ...(messageFile && { messageFile }) },
         ]);
 
         const localDictionary = statusObj.dictionary;

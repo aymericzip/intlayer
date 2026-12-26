@@ -29,10 +29,13 @@ import {
   translateDictionaryDB,
 } from '@utils/AI/translateDictionaryDB';
 import { AppError, GenericError } from '@utils/errors';
+import { mergeLocaleDictionaries } from '@utils/localeDictionaries';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
 import { getRedisClient } from '@utils/redis/connectRedis';
 import { type Job, Worker } from 'bullmq';
 import { Types } from 'mongoose';
+import type { Dictionary } from '@/types/dictionary.types';
+import { saveLocaleTranslations } from './localeTranslations.service';
 import {
   isTranslationJobCancelled,
   isTranslationJobPaused,
@@ -271,6 +274,24 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
   /** Checked between every AI chunk — only cancellation aborts */
   const shouldStop = async () => isTranslationJobCancelled(job.id!);
 
+  /** Tells the listeners and the repository what was written. */
+  const notifyUpdates = async (
+    updates: { dictionary: Dictionary; status: 'ADDED' | 'UPDATED' }[]
+  ): Promise<void> => {
+    if (updates.length === 0) return;
+
+    eventListener.sendDictionaryUpdate(
+      updates.map(({ dictionary, status }) => ({
+        dictionary: mapDictionaryToAPI(dictionary),
+        status,
+      }))
+    );
+
+    for (const { dictionary } of updates) {
+      await scheduleDictionarySourceSync({ project, dictionary, userId });
+    }
+  };
+
   /**
    * Translate every target locale of a single dictionary and persist the
    * result. Runs concurrently for several dictionaries via the task limiter.
@@ -292,7 +313,27 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
       throw new Error(`No content found for dictionary ${dictionary.key}`);
     }
 
-    const sourceContent = dictionaryContentNode.content;
+    // One dictionary per locale: the source one is translated into the others
+    const localeDictionaries = dictionary.locale
+      ? await dictionaryService.findLocaleDictionaries(dictionary)
+      : undefined;
+
+    if (
+      localeDictionaries &&
+      !localeDictionaries.some(
+        ({ id, locale }) =>
+          locale === sourceLocale && String(id) === String(dictionary.id)
+      )
+    ) {
+      logger.info(
+        `Dictionary ${dictionary.key}: not the ${sourceLocale} source, skipping`
+      );
+      return;
+    }
+
+    const sourceContent = localeDictionaries
+      ? mergeLocaleDictionaries(localeDictionaries, sourceLocale)
+      : dictionaryContentNode.content;
 
     // Resolved on the first AI call, so complete dictionaries read no file
     const translateContent = async (
@@ -451,6 +492,20 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
       return;
     }
 
+    if (localeDictionaries) {
+      const updates = await saveLocaleTranslations({
+        sourceDictionary: dictionary,
+        sourceLocale,
+        targetLocales: taskTargetLocales,
+        translations: translationResult as Partial<Record<Locale, ContentNode>>,
+        editedContent: editedTranslatedDict?.content,
+        shouldOverwrite: mode === 'review',
+      });
+
+      await notifyUpdates(updates);
+      return;
+    }
+
     // Fetch fresh DB content before writing to avoid overwriting concurrent edits.
     const currentDictionary =
       await dictionaryService.getDictionaryById(dictionaryId);
@@ -495,18 +550,7 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
       { content: updatedContentMap }
     );
 
-    eventListener.sendDictionaryUpdate([
-      {
-        dictionary: mapDictionaryToAPI(updatedDictionary),
-        status: 'UPDATED',
-      },
-    ]);
-
-    await scheduleDictionarySourceSync({
-      project,
-      dictionary: updatedDictionary,
-      userId,
-    });
+    await notifyUpdates([{ dictionary: updatedDictionary, status: 'UPDATED' }]);
   };
 
   const taskLimiter = pLimit(NB_CONCURRENT_DICTIONARIES);

@@ -23,6 +23,12 @@ import {
 import { transformJSFile } from './transformJSFile';
 import { transformJSONFile } from './transformJSONFile';
 
+export {
+  isMessageFilePath,
+  renderMessageFile,
+} from '../catalog/renderMessageFile';
+export { omitMissingContent } from '../utils/omitMissingContent';
+
 /**
  * Fields the CMS database adds to a dictionary. They describe the stored
  * record, not the content, and never belong in a local file (`hybrid`
@@ -50,6 +56,7 @@ const INTERNAL_FIELDS = new Set<string>([
   'filePath',
   'localId',
   'localIds',
+  'messageFile',
   'projectIds',
   'nestedDictionaries',
   ...DATABASE_FIELDS,
