@@ -24,7 +24,7 @@ const PANEL_ID_PREFIX = 'html-mode';
 
 /** Code of each mode, shown above its output. */
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
-  auto: '<div innerHTML={unsafeHTML(content.notice.value)} />',
+  auto: '<div innerHTML={unsafeHTML(content.notice.toHTML())} />',
   use: '<div innerHTML={unsafeHTML(content.notice.use({ strong, Badge, PlanLink }))} />',
   raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('html-card', locale).notice.$html",
   renderer:
@@ -52,7 +52,7 @@ const ModeOutput = (handle: Handle<{ mode: RenderingMode }>) => () => {
 
   switch (handle.props.mode) {
     case 'auto':
-      return <div innerHTML={unsafeHTML(notice.value)} />;
+      return <div innerHTML={unsafeHTML(notice.toHTML())} />;
     case 'use':
       return (
         <div

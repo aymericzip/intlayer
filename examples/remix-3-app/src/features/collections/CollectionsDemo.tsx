@@ -25,7 +25,7 @@ const ChangelogEntry = (handle: Handle<{ itemId: string }>) => () => {
       <p class="mt-1 text-sm text-neutral">{entry.summary}</p>
       <div
         class="prose-content mt-3 border-t border-border pt-3"
-        innerHTML={unsafeHTML(entry.body.value)}
+        innerHTML={unsafeHTML(entry.body.toHTML())}
       />
     </article>
   );

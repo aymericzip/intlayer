@@ -68,13 +68,16 @@ export const ContentFilesDemo = (_handle: Handle) => () => {
             })}
           </span>
         </div>
-        <div class="prose-content" innerHTML={unsafeHTML(markdownFile.value)} />
+        <div
+          class="prose-content"
+          innerHTML={unsafeHTML(markdownFile.toHTML())}
+        />
       </FilePanel>
 
       <FilePanel title={content.embeddedFile} path="files/terms.{en,fr,es}.md">
         <div
           class="prose-content"
-          innerHTML={unsafeHTML(embeddedFile.terms.value)}
+          innerHTML={unsafeHTML(embeddedFile.terms.toHTML())}
         />
       </FilePanel>
 

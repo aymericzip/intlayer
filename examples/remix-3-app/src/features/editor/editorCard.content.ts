@@ -46,29 +46,6 @@ const editorCardContent = {
       'he-IL': 'לא בתוך העורך',
       de: 'Nicht im Editor',
     }),
-    unsupported: t({
-      en: 'remix-intlayer has no editor client yet: the editor opens the page, but its texts cannot be selected.',
-      fr: 'remix-intlayer n’a pas encore de client d’éditeur : l’éditeur ouvre la page, mais ses textes ne peuvent pas être sélectionnés.',
-      es: 'remix-intlayer aún no tiene cliente de editor: el editor abre la página, pero sus textos no se pueden seleccionar.',
-      ru: 'В remix-intlayer пока нет клиента редактора: редактор открывает страницу, но выбрать её тексты нельзя.',
-      ja: 'remix-intlayer にはまだエディタークライアントがありません。エディターはページを開けますが、テキストは選択できません。',
-      ko: 'remix-intlayer에는 아직 에디터 클라이언트가 없습니다. 에디터가 페이지를 열 수는 있지만 텍스트를 선택할 수는 없습니다.',
-      zh: 'remix-intlayer 还没有编辑器客户端：编辑器能打开页面，但无法选中其中的文本。',
-      ar: 'لا يوفّر remix-intlayer بعد عميلًا للمحرر: يفتح المحرر الصفحة، لكن لا يمكن تحديد نصوصها.',
-      it: 'remix-intlayer non ha ancora un client dell’editor: l’editor apre la pagina, ma i suoi testi non si possono selezionare.',
-      'en-GB':
-        'remix-intlayer has no editor client yet: the editor opens the page, but its texts cannot be selected.',
-      pt: 'O remix-intlayer ainda não tem cliente do editor: o editor abre a página, mas seus textos não podem ser selecionados.',
-      hi: 'remix-intlayer में अभी एडिटर क्लाइंट नहीं है: एडिटर पेज खोलता है, लेकिन उसके टेक्स्ट चुने नहीं जा सकते।',
-      tr: 'remix-intlayer’da henüz editör istemcisi yok: editör sayfayı açar ama metinleri seçilemez.',
-      pl: 'remix-intlayer nie ma jeszcze klienta edytora: edytor otwiera stronę, ale jej tekstów nie da się zaznaczyć.',
-      id: 'remix-intlayer belum punya klien editor: editor membuka halaman, tetapi teksnya tidak bisa dipilih.',
-      vi: 'remix-intlayer chưa có client của trình chỉnh sửa: trình chỉnh sửa mở được trang, nhưng không chọn được văn bản.',
-      uk: 'У remix-intlayer ще немає клієнта редактора: редактор відкриває сторінку, але її тексти не можна вибрати.',
-      'he-IL':
-        'ל-remix-intlayer עדיין אין לקוח עורך: העורך פותח את הדף, אבל אי אפשר לבחור את הטקסטים שלו.',
-      de: 'remix-intlayer hat noch keinen Editor-Client: Der Editor öffnet die Seite, aber ihre Texte lassen sich nicht auswählen.',
-    }),
     sample: {
       title: t({
         en: 'Click on me in the editor',

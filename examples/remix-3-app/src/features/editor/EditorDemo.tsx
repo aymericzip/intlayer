@@ -1,6 +1,5 @@
 import { useIntlayer } from 'remix-intlayer';
 import { type Handle, unsafeHTML } from 'remix/component';
-import { Notice } from '../../components/ui/Notice';
 import { Panel } from '../../components/ui/Panel';
 import { SetupSteps } from '../../components/ui/SetupSteps';
 import { EditorStatus } from './public/EditorStatus';
@@ -12,7 +11,7 @@ editor: {
   url: 'http://localhost:8000',
 },`;
 
-/** Explains how to open the app in the visual editor, and its limit here. */
+/** Explains how to open the app in the visual editor. */
 export const EditorDemo = (_handle: Handle) => () => {
   const content = useIntlayer('editor-card');
 
@@ -23,12 +22,11 @@ export const EditorDemo = (_handle: Handle) => () => {
           insideLabel={content.inEditor}
           outsideLabel={content.outsideEditor}
         />
-        <Notice tone="warning">{content.unsupported}</Notice>
         <div class="rounded-xl border border-dashed border-border p-6">
           <div class="text-xl font-medium">{content.sample.title}</div>
           <div
             class="prose-content mt-2 text-neutral"
-            innerHTML={unsafeHTML(content.sample.body.value)}
+            innerHTML={unsafeHTML(content.sample.body.toHTML())}
           />
         </div>
       </div>

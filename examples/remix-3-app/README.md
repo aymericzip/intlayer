@@ -74,6 +74,3 @@ Pitfalls:
 - The locale switch writes the cookie in the browser before it navigates
   (`src/components/layout/localeSwitch.ts`). Without JavaScript, a link to
   `/…` from `/fr/…` is redirected back to `/fr/…` by the stored cookie.
-- remix-intlayer has no editor client: the visual editor needs wrappers
-  around each rendered string and a client re-render on each edit, and the
-  pages are rendered on the server. The editor card says so.

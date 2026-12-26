@@ -19,7 +19,7 @@ const PANEL_ID_PREFIX = 'markdown-mode';
 
 /** Code of each mode, shown above its output. */
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
-  auto: '<div innerHTML={unsafeHTML(content.article.value)} />',
+  auto: '<div innerHTML={unsafeHTML(content.article.toHTML())} />',
   use: '<div innerHTML={unsafeHTML(content.article.use({ h2, blockquote, Callout }))} />',
   raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('markdown-card', locale).article.$md",
   renderer:
@@ -47,7 +47,7 @@ const ModeOutput = (handle: Handle<{ mode: RenderingMode }>) => () => {
 
   switch (handle.props.mode) {
     case 'auto':
-      return <div innerHTML={unsafeHTML(article.value)} />;
+      return <div innerHTML={unsafeHTML(article.toHTML())} />;
     case 'use':
       return <div innerHTML={unsafeHTML(article.use(articleComponents))} />;
     case 'raw':

@@ -1,6 +1,7 @@
 import { getHTMLTextDir, getLocaleLang } from 'intlayer';
-import { getAnalyticsProps, useLocale } from 'remix-intlayer';
+import { getAnalyticsProps, getEditorProps, useLocale } from 'remix-intlayer';
 import { IntlayerAnalytics } from 'remix-intlayer/analytics';
+import { IntlayerEditor } from 'remix-intlayer/editor';
 import { type Handle, type RemixNode, unsafeHTML } from 'remix/component';
 import { ImportMap } from 'remix/component/server';
 
@@ -86,6 +87,8 @@ export const Document = (handle: Handle<DocumentProps>) => () => {
         {children}
         {/* Page views and goals, with the settings read on the server */}
         <IntlayerAnalytics {...getAnalyticsProps()} />
+        {/* Visual editor: only loaded when the page is shown in its frame */}
+        <IntlayerEditor {...getEditorProps()} />
       </body>
     </html>
   );

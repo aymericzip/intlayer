@@ -29,13 +29,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: insert(t({',
+    '  title: insert(html(t({',
     ...visibleLocales.map(
       (locale) =>
         `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  })),',
+    '  }))),',
     '}',
   ].join('\n');
 
@@ -107,7 +107,9 @@ export const Hero = (handle: Handle<{ featureCount: number }>) => () => {
         </p>
         <h1
           class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
-          innerHTML={unsafeHTML(hero.title({ framework: FRAMEWORK_NAME }))}
+          innerHTML={unsafeHTML(
+            hero.title({ framework: FRAMEWORK_NAME }).toHTML()
+          )}
         />
         <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
           {hero.description}
