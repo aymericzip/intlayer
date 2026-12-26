@@ -3,6 +3,7 @@ import { getConfiguration } from '@intlayer/config/node';
 import { getLocaleFromRequest } from '@intlayer/core/localization';
 import { getCookie, getLocaleFromStorageServer } from '@intlayer/core/utils';
 import { prepareIntlayerServer } from '@intlayer/engine/build';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type {
   DeclaredLocales,
@@ -14,6 +15,12 @@ import {
   Intlayer,
   type IntlayerState,
 } from './context';
+import {
+  EDITOR_DICTIONARIES_PATH,
+  EDITOR_FRAME_VARY,
+  isEditorConfigured,
+  isEditorFrameRequest,
+} from './editor/editorFrameRequest';
 import { createRequestFlagContext, IntlayerFlagContext } from './flagContext';
 import {
   createLocaleRouting,
@@ -128,7 +135,17 @@ export const intlayer = (
     routingOptions
   );
 
+  const isEditorEnabled = isEditorConfigured();
+
   return async (context, next) => {
+    if (isEditorEnabled && context.url.pathname === EDITOR_DICTIONARIES_PATH) {
+      await waitForDictionaries();
+
+      return Response.json(getUnmergedDictionaries(configuration), {
+        headers: { 'cache-control': 'no-cache' },
+      });
+    }
+
     const action = resolveLocaleRouting(context);
 
     if (action.kind === 'redirect') return createRedirectResponse(action);
@@ -160,6 +177,8 @@ export const intlayer = (
       availableLocales: (configuration.internationalization?.locales ??
         internationalization.locales) as DeclaredLocales[],
       variant: typeof variant === 'function' ? variant(context) : variant,
+      ...(isEditorEnabled &&
+        isEditorFrameRequest(context.headers) && { isEditorFrame: true }),
     };
 
     context.set(Intlayer, state, { property: INTLAYER_CONTEXT_PROPERTY });
@@ -184,6 +203,15 @@ export const intlayer = (
     // A visitor id created while reading a flag is kept for the next visits
     const visitorCookie = flagContext.getVisitorCookie();
     if (visitorCookie) responseHeaders.append('set-cookie', visitorCookie);
+
+    // A cache must not serve the page of the editor frame to the visitors
+    if (isEditorEnabled) {
+      const vary = response.headers.get('vary');
+      responseHeaders.set(
+        'vary',
+        vary ? `${vary}, ${EDITOR_FRAME_VARY}` : EDITOR_FRAME_VARY
+      );
+    }
 
     return withResponseHeaders(response, responseHeaders);
   };

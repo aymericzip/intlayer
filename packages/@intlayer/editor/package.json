@@ -54,6 +54,11 @@
       "require": "./dist/cjs/isEnabled.cjs",
       "import": "./dist/esm/isEnabled.mjs"
     },
+    "./standalone": {
+      "types": "./dist/types/standalone.d.ts",
+      "require": "./dist/cjs/standalone.cjs",
+      "import": "./dist/esm/standalone.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

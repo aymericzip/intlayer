@@ -11,11 +11,14 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import {
+  enableServerContentSelector,
   type HTMLPluginCond,
   htmlPlugin,
   type MarkdownCond,
   markdownPlugin,
 } from 'vanilla-intlayer';
+import { createSelectorElement } from './editor/selectorElement';
+import { getIntlayerState } from './requestStorage';
 
 export type {
   MarkdownCond,
@@ -60,22 +63,44 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
+/** Whether the request being handled renders a page for the editor frame. */
+const isRenderedSelectable = (): boolean =>
+  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+  getIntlayerState()?.isEditorFrame === true;
+
+// `toHTML()` and `use()` of the Markdown and HTML nodes add their selector
+if (process.env.INTLAYER_EDITOR_ENABLED !== 'false') {
+  enableServerContentSelector(isRenderedSelectable);
+}
+
+/** Text plugin of the editor frame: each text is a selectable element. */
+const selectableTextPlugin: Plugins = {
+  // Id that `insert()` skips while it reads its template
+  id: 'intlayer-node-plugin',
+  canHandle: (node) => typeof node === 'string',
+  transform: (node: string, { dictionaryKey, keyPath }) =>
+    createSelectorElement(node, { dictionaryKey, keyPath }),
+};
+
 const pluginsCache = new Map<string, Plugins[]>();
 
 /**
  * Returns the plugin array for a locale, memoized so the interpreter's
- * transform cache can key on its identity.
+ * transform cache can key on its identity. The editor frame has arrays of its
+ * own: the visitors never get its content.
  */
 export const getPlugins = (
   locale?: LocalesValues,
   fallback = true
 ): Plugins[] => {
-  const cacheKey = `${locale ?? internationalization.defaultLocale}_${fallback}`;
+  const isSelectable = isRenderedSelectable();
+  const cacheKey = `${locale ?? internationalization.defaultLocale}_${fallback}_${isSelectable}`;
 
   const cached = pluginsCache.get(cacheKey);
   if (cached) return cached;
 
   const plugins = [
+    ...(isSelectable ? [selectableTextPlugin] : []),
     ...getBasePlugins(locale, fallback),
     markdownPlugin,
     htmlPlugin,

@@ -46,6 +46,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "editor": [
+        "./dist/types/editor/index.d.ts"
+      ],
       "flags": [
         "./dist/types/flags/index.d.ts"
       ],
@@ -82,6 +85,11 @@
       "types": "./dist/types/analytics/index.d.ts",
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
+    },
+    "./editor": {
+      "types": "./dist/types/editor/index.d.ts",
+      "require": "./dist/cjs/editor/index.cjs",
+      "import": "./dist/esm/editor/index.mjs"
     },
     "./flags": {
       "types": "./dist/types/flags/index.d.ts",
@@ -142,11 +150,11 @@
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "vanilla-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@intlayer/entry": "workspace:*",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
@@ -160,7 +168,8 @@
     "remix": ">=3.0.0"
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

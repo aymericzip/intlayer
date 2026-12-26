@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: remix-intlayer Package Documentation
 description: Remix 3 integration for Intlayer, providing middleware, context, hooks, and formatters for locale-based routing and content management.
@@ -16,6 +16,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Add `getEditorProps` and the `remix-intlayer/editor` subpath"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Add `setVariant`, `serializeLocaleCookies`, the `remix-intlayer/flags` and `remix-intlayer/analytics` subpaths, and document the return value of `useIntl`"
@@ -216,6 +219,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 | `useTracker`        | Returns `{ track }`, to record a goal from a client entry: `track('signup', { value: 49 })`. A no-op on the server and when analytics is off. |
 
 The settings come from the server as props, so the browser never reads the configuration. Serve `remix-intlayer` with the asset server (`allowPackages`).
+
+### Visual editor (remix-intlayer/editor)
+
+Install `@intlayer/editor`, then render the client entry in the document with the props read on the server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | Description                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Client entry that connects the page to the visual editor and to Intlayer Studio. Loads nothing when the page is not in a frame. |
+
+`getEditorProps` comes from `remix-intlayer`. Serve `remix-intlayer` with the asset server (`allowPackages`).
 
 ### Types
 

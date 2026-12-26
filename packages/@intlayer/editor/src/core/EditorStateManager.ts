@@ -75,6 +75,21 @@ export type EditorStateManagerConfig = {
   messenger: MessengerConfig;
   /** Optional initial Intlayer configuration to broadcast */
   configuration?: EditorConfig;
+  /**
+   * Loads the declarations of each dictionary key, sent to the editor. By
+   * default, they come from the entry the bundler aliases.
+   */
+  loadDictionaries?: LoadDictionaries;
+};
+
+/** Loads the declarations of each dictionary key, before they are merged. */
+export type LoadDictionaries = () => Promise<Record<string, Dictionary[]>>;
+
+/** Dictionaries of the entry the bundler configuration aliases. */
+const loadBundledDictionaries: LoadDictionaries = async () => {
+  const { getUnmergedDictionaries } = await import('@intlayer/entry/unmerged');
+
+  return getUnmergedDictionaries();
 };
 
 /**
@@ -99,6 +114,7 @@ export class EditorStateManager {
   private readonly _iframeInterceptor: IframeClickInterceptor;
   private readonly _mode: 'editor' | 'client';
   private readonly _configuration: EditorConfig | undefined;
+  private readonly _getDictionaries: LoadDictionaries;
 
   // Client-mode handshake subscribers
   private _unsubAreYouThere: (() => void) | null = null;
@@ -120,6 +136,7 @@ export class EditorStateManager {
   constructor(config: EditorStateManagerConfig) {
     this._mode = config.mode;
     this._configuration = config.configuration;
+    this._getDictionaries = config.loadDictionaries ?? loadBundledDictionaries;
 
     this.messenger = new CrossFrameMessenger(config.messenger);
 
@@ -731,8 +748,7 @@ export class EditorStateManager {
 
   private async _loadDictionaries(): Promise<void> {
     try {
-      const mod = await import('@intlayer/entry/unmerged');
-      const unmergedDictionaries = mod.getUnmergedDictionaries();
+      const unmergedDictionaries = await this._getDictionaries();
       const dictionariesList = Object.fromEntries(
         Object.values(unmergedDictionaries)
           .flat()

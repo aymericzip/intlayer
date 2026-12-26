@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 priority: 9
 title: "Remix 3 i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Remix 3: locale detection in router middleware, translated route handlers and views, and localized URLs."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://remix-3.intlayer.org
 history:
+  - version: 10.0.0
+    date: 2026-12-25
+    changes: "Add the visual editor: `IntlayerEditor` and `getEditorProps`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Add localized links: `localizeHref`, `localize(redirect)` and the `remix-intlayer` JSX runtime"
@@ -544,7 +547,40 @@ With the plugin, links follow the request locale. A link to another locale, as i
 </Tabs>
 
 </Step>
-<Step number={10} title="Audit and Auto-Fill Translations">
+<Step number={10} title="Connect the Visual Editor" isOptional={true}>
+
+The [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) and [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) show your app in a frame, where you select a text to edit it. Add `IntlayerEditor` once in your document:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+Then enable the editor:
+
+```ts fileName="intlayer.config.ts"
+export default {
+  editor: {
+    enabled: true,
+  },
+};
+```
+
+Texts rendered as children (`<h1>{title}</h1>`) are selectable. For `md()` and `html()` nodes, insert `toHTML()` instead of `.value`:
+
+```tsx
+<div innerHTML={unsafeHTML(content.article.toHTML())} />
+```
+
+> The editor client and its markup are only sent when the page is loaded in a frame. The asset server must serve the client entry: add `remix-intlayer` to its `allowPackages`.
+
+</Step>
+<Step number={11} title="Audit and Auto-Fill Translations">
 
 Intlayer provides a CLI to audit for missing translations and automatically fill them using AI:
 

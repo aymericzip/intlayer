@@ -1,6 +1,7 @@
 export { getAnalyticsProps } from './analytics/getAnalyticsProps';
 export type { IntlayerState } from './context';
 export { INTLAYER_CONTEXT_PROPERTY, Intlayer } from './context';
+export { getEditorProps } from './editor/getEditorProps';
 export type {
   LocaleRoutingAction,
   LocaleRoutingOptions,

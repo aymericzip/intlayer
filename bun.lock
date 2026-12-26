@@ -3193,11 +3193,11 @@
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
         "@intlayer/engine": "workspace:*",
+        "@intlayer/entry": "workspace:*",
         "@intlayer/types": "workspace:*",
         "vanilla-intlayer": "workspace:*",
       },
       "devDependencies": {
-        "@intlayer/entry": "workspace:*",
         "@types/node": "^26",
         "@utils/ts-config": "workspace:*",
         "@utils/ts-config-types": "workspace:*",
@@ -3209,6 +3209,7 @@
       },
       "optionalDependencies": {
         "@intlayer/analytics": "workspace:*",
+        "@intlayer/editor": "workspace:*",
       },
       "peerDependencies": {
         "remix": ">=3.0.0",

@@ -20,6 +20,11 @@ export type IntlayerState = {
    * value given to `setVariant`.
    */
   variant?: ProviderVariant;
+  /**
+   * Whether the page is shown in a frame, such as the visual editor: its texts
+   * are then rendered as selectable elements.
+   */
+  isEditorFrame?: boolean;
 };
 
 /**
