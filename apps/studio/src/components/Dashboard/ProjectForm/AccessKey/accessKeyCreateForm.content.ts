@@ -440,6 +440,29 @@ const accessKeyFormContent = {
       vi: 'Giới hạn cho các ngôn ngữ cụ thể',
       zh: '限制到特定语言',
     }),
+    localeRestrictionNote: t({
+      en: 'A key limited to some locales can read the dictionaries, not write them.',
+      ar: 'المفتاح المقيَّد ببعض اللغات يمكنه قراءة القواميس، لا الكتابة فيها.',
+      de: 'Ein auf bestimmte Sprachen beschränkter Schlüssel kann die Wörterbücher lesen, aber nicht schreiben.',
+      'en-GB':
+        'A key limited to some locales can read the dictionaries, not write them.',
+      es: 'Una clave limitada a algunos idiomas puede leer los diccionarios, pero no escribirlos.',
+      fr: 'Une clé limitée à certaines langues peut lire les dictionnaires, mais pas les modifier.',
+      'he-IL':
+        'מפתח המוגבל לחלק מהשפות יכול לקרוא את המילונים, אך לא לכתוב בהם.',
+      hi: 'कुछ भाषाओं तक सीमित कुंजी शब्दकोश पढ़ सकती है, उन्हें लिख नहीं सकती।',
+      id: 'Kunci yang dibatasi ke beberapa bahasa dapat membaca kamus, tetapi tidak dapat menulisnya.',
+      it: 'Una chiave limitata ad alcune lingue può leggere i dizionari, ma non modificarli.',
+      ja: '一部の言語に制限されたキーは、辞書を読み取れますが書き込めません。',
+      ko: '일부 언어로 제한된 키는 사전을 읽을 수 있지만 쓸 수는 없습니다.',
+      pl: 'Klucz ograniczony do niektórych języków może odczytywać słowniki, ale nie może ich zapisywać.',
+      pt: 'Uma chave limitada a alguns idiomas pode ler os dicionários, mas não escrevê-los.',
+      ru: 'Ключ, ограниченный некоторыми языками, может читать словари, но не изменять их.',
+      tr: 'Bazı dillerle sınırlı bir anahtar sözlükleri okuyabilir ama yazamaz.',
+      uk: 'Ключ, обмежений деякими мовами, може читати словники, але не змінювати їх.',
+      vi: 'Khóa giới hạn ở một số ngôn ngữ có thể đọc từ điển nhưng không thể ghi.',
+      zh: '仅限部分语言的密钥可以读取字典，但不能写入。',
+    }),
     rights: {
       label: t({
         en: 'Rights',

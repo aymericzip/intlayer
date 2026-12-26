@@ -414,8 +414,10 @@ export const uploadAssetLocalizedFile = async (
     const session = requireSession(request, 'project', 'user');
     const { project, user } = session;
     const { assetId, locale } = request.params;
-    assertPermission(session, 'dictionary:write');
     assertLocaleAllowed(session, locale);
+    assertPermission(session, 'dictionary:write', {
+      translatedLocales: [locale],
+    });
 
     const projectId = project.id.toString();
     const organizationId = new Types.ObjectId(String(project.organizationId));
@@ -494,8 +496,10 @@ export const deleteAssetLocalizedFile = async (
     const session = requireSession(request, 'project');
     const { project } = session;
     const { assetId, locale } = request.params;
-    assertPermission(session, 'dictionary:write');
     assertLocaleAllowed(session, locale);
+    assertPermission(session, 'dictionary:write', {
+      translatedLocales: [locale],
+    });
 
     const { asset, removedS3Key } = await assetService.removeAssetLocalizedFile(
       assetId,

@@ -7,14 +7,13 @@ import {
 } from '@intlayer/design-system/form';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { SettingsActions, SettingsHeader } from '../SettingsSectionLayout';
 import { type ProjectFormData, useProjectSchema } from './useProjectFormSchema';
 
 export const ProjectEditionForm: FC = () => {
   const { session } = useSession();
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const { project } = session ?? {};
   const ProjectSchema = useProjectSchema();
   const { mutate: updateProject, isPending } = useUpdateProject();

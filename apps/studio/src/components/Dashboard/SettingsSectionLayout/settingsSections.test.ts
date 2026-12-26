@@ -33,8 +33,8 @@ describe('getSettingsSections', () => {
 });
 
 describe('isSettingsAdmin', () => {
-  it('does not mix the project and organization roles', () => {
-    expect(isSettingsAdmin('project', ['org_admin'])).toBe(false);
+  it('gives the projects to the organization admins, not the reverse', () => {
+    expect(isSettingsAdmin('project', ['org_admin'])).toBe(true);
     expect(isSettingsAdmin('organization', ['project_admin'])).toBe(false);
   });
 });

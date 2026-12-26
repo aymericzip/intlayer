@@ -90,8 +90,8 @@ type AssetPreviewModalProps = {
   onClose: () => void;
   /** Called with the asset once a translation is replaced or removed. */
   onAssetChange: (asset: AssetAPI) => void;
-  /** Asks to delete the asset, in every language. */
-  onDelete: (assetId: string) => void;
+  /** Asks to delete the asset, in every language. Absent when not allowed. */
+  onDelete?: (assetId: string) => void;
 };
 
 /** Shows the default image of an asset, then its translations, in large. */
@@ -142,16 +142,18 @@ export const AssetPreviewModal: FC<AssetPreviewModalProps> = ({
                   size="icon-md"
                 />
               </PopoverHint>
-              <PopoverHint hint={deleteDetails}>
-                <Button
-                  variant="hoverable"
-                  color="error"
-                  size="icon-md"
-                  Icon={Trash2}
-                  label={deleteLabel.value}
-                  onClick={() => onDelete(asset.id)}
-                />
-              </PopoverHint>
+              {onDelete && (
+                <PopoverHint hint={deleteDetails}>
+                  <Button
+                    variant="hoverable"
+                    color="error"
+                    size="icon-md"
+                    Icon={Trash2}
+                    label={deleteLabel.value}
+                    onClick={() => onDelete(asset.id)}
+                  />
+                </PopoverHint>
+              )}
             </AssetPreviewSlide>
           </Carousel.Item>
           {localizedFiles.map((localizedFile) => {

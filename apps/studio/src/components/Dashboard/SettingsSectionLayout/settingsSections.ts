@@ -71,16 +71,17 @@ export type SettingsSection<Scope extends SettingsScope = SettingsScope> = Omit<
   'id'
 > & { id: SettingsSectionId<Scope> };
 
-const ADMIN_ROLES: Record<SettingsScope, string> = {
-  project: 'project_admin',
-  organization: 'org_admin',
+/** An organization admin manages every project of the organization. */
+const ADMIN_ROLES: Record<SettingsScope, readonly string[]> = {
+  project: ['project_admin', 'org_admin', 'admin'],
+  organization: ['org_admin', 'admin'],
 };
 
 /** Whether the roles give admin access to the project or organization. */
 export const isSettingsAdmin = (
   scope: SettingsScope,
   roles: readonly string[] = []
-): boolean => roles.includes(ADMIN_ROLES[scope]) || roles.includes('admin');
+): boolean => ADMIN_ROLES[scope].some((role) => roles.includes(role));
 
 /** Sections of a settings page that the roles give access to. */
 export const getSettingsSections = <Scope extends SettingsScope>(

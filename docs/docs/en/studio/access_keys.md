@@ -22,7 +22,7 @@ author: aymericzip
 
 # Intlayer Studio Access Keys
 
-A **client ID** and **client secret** that connect your application, the CLI or your CI to a Studio project.
+An access key is a **client ID** and a **client secret** that connect your application, the CLI or your CI to a Studio project.
 
 **Where:** [https://studio.intlayer.org/projects#access-keys](https://studio.intlayer.org/projects#access-keys), with the project selected.
 
@@ -49,7 +49,7 @@ Select your project, then open [Projects > Access keys](https://studio.intlayer.
 - **Name**: one key per use (`local`, `ci`, `production`) makes a leak easier to handle.
 - **Expires at**: from 1 day to 3 years, a custom date, or no expiration.
 - **Rights**: see [Choose the rights](#choose-the-rights).
-- **Environment scope** and **Locale scope**: limit the key to some environments or locales. Each appears only if the project has several of them.
+- **Environment scope** and **Locale scope**: limit the key to some environments or locales. Each appears only if the project has several of them. A key limited to some locales [cannot write dictionaries](#choose-the-rights).
 
 </Step>
 <Step number={3} title="Copy the credentials">
@@ -86,6 +86,8 @@ export default config;
 ## Choose the rights
 
 You can only give a key the rights you have yourself.
+
+A key limited to some locales can read dictionaries but not write them, because `intlayer push` sends every locale at once. This also applies to the keys of a member who is limited to some locales.
 
 | Category    | Right             | Checked by default     | Needed to                                                                                                                          |
 | ----------- | ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -124,6 +126,11 @@ Another member created the key, or you do not have write access to the project. 
 <Question title="Why is Create access key disabled?">
 
 You need write access to the project. Ask a project admin to change your role in [Projects > Members](https://studio.intlayer.org/projects#members).
+
+</Question>
+<Question title="Why does intlayer push fail with a permission error?">
+
+The key may be limited to some locales, or belong to a member who is. Create a key without a locale limit, from an account that has access to every locale.
 
 </Question>
 <Question title="My secret leaked. What should I do?">

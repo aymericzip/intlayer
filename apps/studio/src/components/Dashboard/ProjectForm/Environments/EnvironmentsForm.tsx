@@ -22,6 +22,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { SettingsHeader, SettingsRows } from '../../SettingsSectionLayout';
 import { getDisplayedUrl } from '../projectUrl';
 import { EnvironmentURLModal } from './EnvironmentURLModal';
@@ -78,9 +79,7 @@ export const EnvironmentsForm: FC = () => {
 
   const { session } = useSession();
   const { project, environment: activeEnvironment } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const projectEnvironments: EnvironmentAPI[] = (project?.environments ??
     []) as any[];
   const environmentEntries = buildEnvironmentEntries(projectEnvironments);

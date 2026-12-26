@@ -1,6 +1,6 @@
-import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -39,13 +39,10 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
 }) => {
   const content = useIntlayer('dictionary-list');
   const { params, setParams, state } = dashboard;
-  const { session } = useSession();
+  const access = useDictionaryAccess();
   const { settings: sectionSettings, setSetting } =
     useDynamicDictionarySections();
-  const hasDictionaryWritePermission =
-    (session?.permissions?.includes('dictionary:admin') ||
-      session?.permissions?.includes('dictionary:write')) ??
-    false;
+  const hasDictionaryWritePermission = access.write === 'full';
 
   const { isOpen: checkIsOpen } = useDashboardRightPanel();
   const isEditorSidebarOpen = checkIsOpen(DashboardRightPanelId.VisualEditor);
@@ -148,7 +145,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             variant="outline"
             Icon={Trash2}
             label={content.deleteSelectedButton.label.value}
-            disabled={!hasDictionaryWritePermission}
+            disabled={!access.canDelete}
             onClick={() => {
               const ids = table
                 .getSelectedRowModel()
@@ -167,7 +164,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
               color="text"
               variant="outline"
               label={content.mergeDuplicatesButton.label.value}
-              disabled={!hasDictionaryWritePermission}
+              disabled={!hasDictionaryWritePermission || !access.canDelete}
               onClick={() => state.setIsMergeModalOpen(true)}
             >
               {content.mergeDuplicatesButton.text({

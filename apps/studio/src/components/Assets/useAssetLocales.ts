@@ -1,5 +1,6 @@
 import type { AssetLocalizedFileAPI } from '@intlayer/backend-contract/asset';
 import { useSession } from '@intlayer/design-system/api';
+import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import type { Locale } from '@intlayer/types/allLocales';
 
 /** Locales the assets of the selected project can be localized in. */
@@ -11,7 +12,7 @@ export const useAssetLocales = () => {
   const projectLocales = internationalization?.locales ?? [];
   const defaultLocale =
     internationalization?.defaultLocale ?? projectLocales[0];
-  const allowedLocales = session?.allowedLocales;
+  const access = useDictionaryAccess();
 
   /**
    * Locales of the project but the default one, which the default file is for,
@@ -26,9 +27,12 @@ export const useAssetLocales = () => {
     ]),
   ];
 
-  /** Whether the access of the member covers a locale. */
+  /** Whether the member can write the file of a locale. */
   const canEditLocale = (locale: Locale): boolean =>
-    !allowedLocales || allowedLocales.includes(locale);
+    access.write !== 'none' && !access.lockedLocales.includes(locale);
 
-  return { getLocales, canEditLocale };
+  /** Whether the member can add, rename and delete the assets. */
+  const canEditAssets = access.write === 'full';
+
+  return { getLocales, canEditLocale, canEditAssets };
 };

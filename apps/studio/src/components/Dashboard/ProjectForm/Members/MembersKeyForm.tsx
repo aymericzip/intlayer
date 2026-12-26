@@ -378,14 +378,17 @@ export const MembersForm: FC = () => {
           getRoleLockReason={getRoleLockReason}
           onRoleChange={changeRole}
           onRemove={removeMember}
-          renderDetails={(member) => (
-            <AccessRestrictionBadges
-              access={memberAccess.find(
-                (access) => String(access.userId) === member.id
-              )}
-              environments={environments}
-            />
-          )}
+          renderDetails={(member) =>
+            // The limits set before a promotion do not apply to an admin
+            member.role !== 'admin' && (
+              <AccessRestrictionBadges
+                access={memberAccess.find(
+                  (access) => String(access.userId) === member.id
+                )}
+                environments={environments}
+              />
+            )
+          }
           renderActions={(member) =>
             canManage &&
             member.role !== 'admin' && (

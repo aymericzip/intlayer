@@ -64,13 +64,15 @@ Select the project, open [Projects > Members](https://studio.intlayer.org/projec
 
 ## Project roles
 
-| Role         | Can                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------- |
-| **Admin**    | Manage the settings, members, access keys and all the content of the project, dictionaries included           |
-| **Member**   | Read dictionaries and analytics, manage tags, switch feature flags, run experiments and edit database records |
-| **Reviewer** | Read the content and the analytics, and edit the translations of database records, not their source locale    |
+| Role         | Can                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **Admin**    | Manage the settings, members, access keys and all the content of the project, dictionaries included                         |
+| **Member**   | Create and edit dictionaries, tags and database records, read analytics, switch feature flags and run experiments           |
+| **Reviewer** | Read the content and the analytics, and edit the translations of dictionaries and database records, not their source locale |
 
-> Only project admins can create, edit or delete dictionaries.
+Organization admins have the rights of a project admin on every project, except on database records, which need a role on the project.
+
+> Only admins can delete dictionaries and tags.
 
 ## Change a role
 
@@ -84,12 +86,16 @@ An organization and a project always keep at least one admin. To step down as th
 
 ## Limit a member to some environments or locales
 
-For example, someone who only works on the French version of your records, or a contractor who must not touch production.
+For example, someone who only works on the French version of your content, or a contractor who must not touch production.
 
 1. Open [Projects > Members](https://studio.intlayer.org/projects#members).
 2. Click **Configure access** on the row of the member. Project admins always have full access, so the button is not shown for them.
 3. Select **Restrict to specific environments** or **Restrict to specific locales**, and check the ones they can use.
 4. Click **Save**.
+
+A member limited to some locales only edits the translations of these locales in the dictionaries. They cannot create a dictionary, add or remove a field, or change a value shared by every locale. Their [access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md#choose-the-rights) cannot write dictionaries.
+
+A member who cannot use production opens Studio on the first environment they have access to.
 
 ## Remove a member
 

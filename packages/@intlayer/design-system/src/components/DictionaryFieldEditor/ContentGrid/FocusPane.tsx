@@ -8,7 +8,11 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { TextEditor } from '../ContentEditorView/TextEditor';
 import { useContentGrid } from './ContentGridContext';
-import { type ContentRow, getCellId } from './flattenContentRows';
+import {
+  type ContentRow,
+  getCellId,
+  SHARED_CELL_KEY,
+} from './flattenContentRows';
 import {
   AI_BORDER_CLASS_NAME,
   AI_SURFACE_CLASS_NAME,
@@ -40,8 +44,14 @@ export const FocusPane: FC<FocusPaneProps> = ({
   isFullWidth = false,
   onToggleFullWidth,
 }) => {
-  const { dictionary, aiCellIds, acceptAICell, revertAICell } =
-    useContentGrid();
+  const {
+    dictionary,
+    aiCellIds,
+    acceptAICell,
+    revertAICell,
+    getStatus,
+    isStructureEditable,
+  } = useContentGrid();
   const content = useIntlayer('content-grid');
 
   const fullWidthLabel = (
@@ -49,6 +59,12 @@ export const FocusPane: FC<FocusPaneProps> = ({
   ).value;
 
   const focusedCell = row.cells[cellKey] ?? Object.values(row.cells)[0];
+  // The locales of a translation are locked one by one, in their own column
+  const isLocked =
+    !row.isLocalized &&
+    (row.kind === 'group'
+      ? !isStructureEditable
+      : getStatus(row, SHARED_CELL_KEY) === 'locked');
   const section = row.rootKeyPath ? row.rootNode : focusedCell?.value;
   const keyPath = row.rootKeyPath ?? focusedCell?.keyPath ?? [];
 
@@ -143,14 +159,19 @@ export const FocusPane: FC<FocusPaneProps> = ({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto p-3"
+        title={isLocked ? content.lockedTooltip.value : undefined}
+      >
         {focusedCell && (
-          <TextEditor
-            key={`${dictionary.localId}:${row.id}`}
-            dictionary={dictionary}
-            section={section}
-            keyPath={keyPath}
-          />
+          <div inert={isLocked} className={cn(isLocked && 'opacity-60')}>
+            <TextEditor
+              key={`${dictionary.localId}:${row.id}`}
+              dictionary={dictionary}
+              section={section}
+              keyPath={keyPath}
+            />
+          </div>
         )}
       </div>
     </section>

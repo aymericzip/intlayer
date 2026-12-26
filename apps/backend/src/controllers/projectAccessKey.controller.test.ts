@@ -77,6 +77,17 @@ describe('addNewAccessKey from an access key', () => {
     });
   });
 
+  it('never lets a key limited to some locales write dictionaries', async () => {
+    const grants = ['dictionary:read', 'dictionary:write', 'dictionary:admin'];
+    const session = { permissions: ['project:write', ...grants] };
+
+    await callAddKey(session, { grants, allowedLocales: ['fr'] });
+    expect(addKey.mock.calls[0]?.[0].grants).toEqual(['dictionary:read']);
+
+    await callAddKey(session, { grants });
+    expect(addKey.mock.calls[1]?.[0].grants).toEqual(grants);
+  });
+
   it('refuses a key reaching another environment', async () => {
     const reply = await callAddKey(accessKeySession, {
       allowedEnvironmentIds: ['staging', null],

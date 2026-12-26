@@ -9,7 +9,8 @@ import { useIntlayer } from 'react-intlayer';
 type AssetNameProps = {
   asset: AssetAPI;
   isRenaming: boolean;
-  onRename: (assetId: string, originalName: string) => void;
+  /** Absent when the member cannot rename the asset. */
+  onRename?: (assetId: string, originalName: string) => void;
 };
 
 /** Name of an asset, renamed in place. */
@@ -26,7 +27,7 @@ export const AssetName: FC<AssetNameProps> = ({
     const trimmedName = renameValue.trim();
 
     if (trimmedName && trimmedName !== asset.originalName) {
-      onRename(asset.id, trimmedName);
+      onRename?.(asset.id, trimmedName);
     }
     setIsEditing(false);
   };
@@ -66,17 +67,19 @@ export const AssetName: FC<AssetNameProps> = ({
       >
         {isRenaming ? renameValue : asset.originalName}
       </bdi>
-      <PopoverHint hint={renameDetails} className="shrink-0">
-        <Button
-          variant="hoverable"
-          color="text"
-          size="icon-md"
-          Icon={Pencil}
-          label={renameLabel.value}
-          isLoading={isRenaming}
-          onClick={handleEdit}
-        />
-      </PopoverHint>
+      {onRename && (
+        <PopoverHint hint={renameDetails} className="shrink-0">
+          <Button
+            variant="hoverable"
+            color="text"
+            size="icon-md"
+            Icon={Pencil}
+            label={renameLabel.value}
+            isLoading={isRenaming}
+            onClick={handleEdit}
+          />
+        </PopoverHint>
+      )}
     </div>
   );
 };

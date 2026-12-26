@@ -232,8 +232,17 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
       buildDisplayItems(visibleRows, {
         collapsedRowIds: isFiltering ? new Set() : collapsedRowIds,
         isRootObject: !isFiltering && isRootObject,
-      }).filter((item) => !isFiltering || item.type === 'row'),
-    [visibleRows, collapsedRowIds, isFiltering, isRootObject]
+      }).filter(
+        (item) =>
+          (!isFiltering && model.isStructureEditable) || item.type === 'row'
+      ),
+    [
+      visibleRows,
+      collapsedRowIds,
+      isFiltering,
+      isRootObject,
+      model.isStructureEditable,
+    ]
   );
 
   const { moveField } = useFieldReorder(model.dictionary);
@@ -268,7 +277,9 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
   });
   /** Reordering is off while filtering: hidden siblings would be skipped. */
   const getIsRowReorderable = (row: ContentRow) =>
-    !isFiltering && reorderTargetsById.get(row.id) !== undefined;
+    model.isStructureEditable &&
+    !isFiltering &&
+    reorderTargetsById.get(row.id) !== undefined;
 
   const rootKeys = useMemo(
     () => topLevelRows.map((row) => row.label),

@@ -15,12 +15,14 @@ const stagingId = '64b000000000000000000002';
 /** Resolves the environment of a session of a project. */
 const resolve = (
   environments: object[],
-  sessionEnvironmentId: string | null = null
+  sessionEnvironmentId: string | null = null,
+  allowedEnvironmentIds: (string | null)[] | null = null
 ) =>
   resolveSessionEnvironment({
     projectData: { environments } as unknown as ProjectDocument,
     sessionId,
     sessionEnvironmentId,
+    limits: { allowedEnvironmentIds, roles: ['project_user'] },
   });
 
 describe('resolveSessionEnvironment', () => {
@@ -58,6 +60,23 @@ describe('resolveSessionEnvironment', () => {
     expect(updateSession).toHaveBeenCalledExactlyOnceWith(
       { _id: sessionId },
       { $set: { activeEnvironmentId: null } }
+    );
+  });
+
+  it('selects the first allowed environment of a member kept out of production', async () => {
+    const { resolvedEnvironmentId } = await resolve(
+      [
+        { id: 'production', name: 'production', isDefault: true },
+        { id: stagingId, name: 'staging', isDefault: false },
+      ],
+      null,
+      [stagingId]
+    );
+
+    expect(resolvedEnvironmentId).toBe(stagingId);
+    expect(updateSession).toHaveBeenCalledExactlyOnceWith(
+      { _id: sessionId },
+      { $set: { activeEnvironmentId: stagingId } }
     );
   });
 });

@@ -8,6 +8,7 @@ import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { AIConfigurationDetails } from './AIConfigurationDetails';
 import { AIModelUsageList } from './AIModelUsageList';
 
@@ -81,10 +82,7 @@ export const useProjectOwnAIKey = (): ProjectOwnAIKeyState => {
       aiConfiguration?.apiKeyConfigured || aiConfiguration?.apiKey
     ),
     isOwnKeyEnabled: aiConfiguration?.isOwnAPIKeyEnabled !== false,
-    canToggleOwnKey: Boolean(
-      session?.roles?.includes('project_admin') ||
-      session?.roles?.includes('admin')
-    ),
+    canToggleOwnKey: isSettingsAdmin('project', session?.roles),
     isUpdating,
     setOwnKeyEnabled: (isEnabled) =>
       updateAIConfiguration({ isOwnAPIKeyEnabled: isEnabled }),

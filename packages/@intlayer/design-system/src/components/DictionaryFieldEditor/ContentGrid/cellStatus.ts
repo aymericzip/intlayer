@@ -30,6 +30,8 @@ export type CellStatusContext = {
   aiCellIds: ReadonlySet<string>;
   /** Locales the current user cannot edit. */
   lockedLocales: ReadonlySet<string>;
+  /** Whether the values shared by every locale are locked too. */
+  areSharedValuesLocked?: boolean;
 };
 
 /** Indexes every leaf cell of a row list by cell id. */
@@ -60,13 +62,23 @@ export const isSameContentValue = (first: unknown, second: unknown): boolean =>
 export const getCellStatus = (
   row: ContentRow,
   cellKey: string,
-  { sourceLocale, originalCells, aiCellIds, lockedLocales }: CellStatusContext
+  {
+    sourceLocale,
+    originalCells,
+    aiCellIds,
+    lockedLocales,
+    areSharedValuesLocked = false,
+  }: CellStatusContext
 ): CellStatus => {
   const cell = row.cells[cellKey];
   const cellId = getCellId(row.id, cellKey);
 
   if (row.leafKind === 'readonly') return 'readonly';
-  if (cellKey !== SHARED_CELL_KEY && lockedLocales.has(cellKey)) {
+  if (
+    cellKey === SHARED_CELL_KEY
+      ? areSharedValuesLocked
+      : lockedLocales.has(cellKey)
+  ) {
     return 'locked';
   }
   if (aiCellIds.has(cellId)) return 'ai';

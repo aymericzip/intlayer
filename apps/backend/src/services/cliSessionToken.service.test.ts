@@ -38,7 +38,7 @@ describe('getCliSessionTokenContext', () => {
     });
   });
 
-  it('uses production by default', async () => {
+  it('opens an allowed environment to a member kept out of production', async () => {
     findOne.mockResolvedValue(storedToken);
     const context = await getCliSessionTokenContext('clisession_1');
 
@@ -46,9 +46,8 @@ describe('getCliSessionTokenContext', () => {
       id: storedToken._id,
       isCliSession: true,
       activeProjectId: 'project',
+      activeEnvironmentId: 'staging',
     });
-    expect(context.session?.activeEnvironmentId).toBeUndefined();
-    expect(context.environment?.name).toBe('production');
     expect(context.allowedEnvironmentIds).toEqual(['staging']);
   });
 
@@ -60,11 +59,19 @@ describe('getCliSessionTokenContext', () => {
     expect(context.environment?.name).toBe('staging');
   });
 
-  it('falls back to production when the environment was deleted', async () => {
-    findOne.mockResolvedValue({ ...storedToken, environmentId: 'deleted' });
-    const context = await getCliSessionTokenContext('clisession_1');
+  it('falls back to production without environment limit', async () => {
+    getProjectById.mockResolvedValue({
+      ...(await getProjectById()),
+      memberAccess: [],
+    });
 
-    expect(context.session?.activeEnvironmentId).toBeUndefined();
+    for (const environmentId of [null, 'deleted']) {
+      findOne.mockResolvedValue({ ...storedToken, environmentId });
+      const context = await getCliSessionTokenContext('clisession_1');
+
+      expect(context.session?.activeEnvironmentId).toBeUndefined();
+      expect(context.environment?.name).toBe('production');
+    }
   });
 
   it('stays valid without a project, to select one', async () => {

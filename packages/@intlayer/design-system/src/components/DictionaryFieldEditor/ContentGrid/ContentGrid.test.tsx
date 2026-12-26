@@ -133,4 +133,24 @@ describe('ContentGrid', () => {
       { type: 'object', key: '$$t' },
     ]);
   });
+
+  it('keeps the structure and the shared values of a translator locked', () => {
+    render(
+      <ContentGridProvider
+        dictionary={dictionary}
+        areSharedValuesLocked
+        isStructureEditable={false}
+      >
+        <ContentGrid dictionary={dictionary} />
+      </ContentGridProvider>
+    );
+
+    expect(screen.queryByRole('button', { name: 'addField' })).toBeNull();
+    expect((screen.getByRole('spinbutton') as HTMLInputElement).disabled).toBe(
+      true
+    );
+    for (const cell of screen.getAllByRole('gridcell')) {
+      expect(cell.getAttribute('aria-readonly')).toBe('true');
+    }
+  });
 });

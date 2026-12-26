@@ -105,8 +105,13 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
     dragHandleProps,
     dropZoneProps,
   }) => {
-    const { getMissingTargets, translateCells, isTranslating, changeRowType } =
-      useContentGrid();
+    const {
+      getMissingTargets,
+      translateCells,
+      isTranslating,
+      changeRowType,
+      isStructureEditable,
+    } = useContentGrid();
     const content = useIntlayer('content-grid');
     const isGroup = row.kind === 'group';
 
@@ -135,7 +140,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
                 style={{ gridColumn: `span ${localeKeys.length - 1}` }}
               >
                 <span className="italic">{content.sameForAllLocales}</span>
-                {row.leafKind !== 'readonly' && (
+                {isStructureEditable && row.leafKind !== 'readonly' && (
                   <Button
                     label={content.makeTranslatable.value}
                     variant="hoverable"

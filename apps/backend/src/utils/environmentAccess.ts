@@ -1,32 +1,30 @@
 import { GenericError } from '@utils/errors';
 import type { Session, SessionContext } from '@/types/session.types';
 
-/** Roles that ignore the environment limits of a member. */
-const ENVIRONMENT_UNRESTRICTED_ROLES = new Set([
-  'admin',
-  'org_admin',
-  'project_admin',
-]);
+/** Roles that ignore the environment and locale limits of a member. */
+const UNRESTRICTED_ROLES = new Set(['admin', 'org_admin', 'project_admin']);
 
-type EnvironmentLimits = Partial<
+export type EnvironmentLimits = Partial<
   Pick<Session, 'roles' | 'allowedEnvironmentIds' | 'accessKeyId'>
 >;
 
 /**
- * Environments the session is limited to, `null` when it is not. The limits of
- * an access key hold whoever created it; those of a member, not for admins.
+ * Whether the environment and locale limits apply. Those of an access key hold
+ * whoever created it; those of a member, not for admins.
  */
-const getEnvironmentLimits = ({
+export const hasAccessLimits = ({
   roles = [],
-  allowedEnvironmentIds,
   accessKeyId,
-}: EnvironmentLimits): (string | null)[] | null => {
-  const isUnrestricted =
-    !accessKeyId &&
-    roles.some((role) => ENVIRONMENT_UNRESTRICTED_ROLES.has(role));
+}: Pick<EnvironmentLimits, 'roles' | 'accessKeyId'>): boolean =>
+  Boolean(accessKeyId) || !roles.some((role) => UNRESTRICTED_ROLES.has(role));
 
-  return isUnrestricted ? null : (allowedEnvironmentIds ?? null);
-};
+/**
+ * Environments the session is limited to, `null` when it is not.
+ */
+const getEnvironmentLimits = (
+  limits: EnvironmentLimits
+): (string | null)[] | null =>
+  hasAccessLimits(limits) ? (limits.allowedEnvironmentIds ?? null) : null;
 
 /**
  * Whether the session may reach an environment.
@@ -92,6 +90,36 @@ export const getDictionaryEnvironmentFilter = (
   return session.accessKeyId
     ? { environmentId: { $in: session.allowedEnvironmentIds ?? [] } }
     : null;
+};
+
+/**
+ * Environment a session opens: the requested one, else production, else the
+ * first one the member may reach.
+ *
+ * @param environments - Environments of the project.
+ * @param requestedEnvironmentId - Environment last selected, if any.
+ * @param limits - Limits and roles of the member.
+ */
+export const findSessionEnvironment = <
+  Environment extends { id: unknown; isDefault?: boolean },
+>(
+  environments: Environment[],
+  requestedEnvironmentId: string | null | undefined,
+  limits: EnvironmentLimits
+): Environment | undefined => {
+  const requestedEnvironment =
+    environments.find(({ id }) => String(id) === requestedEnvironmentId) ??
+    environments.find(({ isDefault }) => isDefault);
+
+  const isAllowed = (environment: Environment | undefined): boolean =>
+    isEnvironmentAllowed(
+      limits,
+      !environment || environment.isDefault ? null : String(environment.id)
+    );
+
+  return isAllowed(requestedEnvironment)
+    ? requestedEnvironment
+    : (environments.find(isAllowed) ?? requestedEnvironment);
 };
 
 /**

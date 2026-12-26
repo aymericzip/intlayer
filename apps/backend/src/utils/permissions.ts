@@ -1,3 +1,5 @@
+import type { Locale } from '@intlayer/types/allLocales';
+import { getProjectLocales } from '@utils/projectLocales';
 import type { AnalyticsRollup } from '@/types/analytics.types';
 import type { Dictionary, DictionaryAPI } from '@/types/dictionary.types';
 import type { Experiment } from '@/types/experiment.types';
@@ -119,6 +121,27 @@ export type DatabaseTranslationOnlyTarget = {
   targetTranslationsOnly?: boolean;
 };
 
+/**
+ * Target of a `dictionary:write` check: the write only touches translations,
+ * in the given locales. Absent for any other write (creation, structure,
+ * metadata). Computed by the controller.
+ */
+export type DictionaryTranslationsTarget = {
+  translatedLocales?: string[];
+};
+
+/** Whether the member is not limited to other locales than the written ones. */
+const isWithinAllowedLocales = ({
+  allowedLocales,
+  translatedLocales,
+}: SessionContext & DictionaryTranslationsTarget): boolean =>
+  !allowedLocales ||
+  Boolean(
+    translatedLocales?.every((locale) =>
+      allowedLocales.includes(locale as Locale)
+    )
+  );
+
 export const ROLE_POLICY = {
   admin: {
     'organization:read': () => true,
@@ -226,6 +249,10 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ organization, project }: SessionContext) =>
       String(project?.organizationId) === String(organization?.id),
+
+    'dictionary:read': isSessionProjectInOrganization,
+    'dictionary:write': isSessionProjectInOrganization,
+    'dictionary:admin': isSessionProjectInOrganization,
 
     // Frees the storage quota of the organization without reading records
     'databaseSchema:read': isSessionProjectInOrganization,
@@ -374,8 +401,10 @@ export const ROLE_POLICY = {
       targetDictionaries.every((dictionary) =>
         dictionary?.projectIds?.map(String).includes(String(project?.id))
       ),
-    'dictionary:write': ({ user, project }: SessionContext) =>
-      project?.adminsIds?.map(String).includes(String(user?.id)),
+    // Limited to some locales, a member only writes their translations
+    'dictionary:write': (
+      context: SessionContext & DictionaryTranslationsTarget
+    ) => isSessionProjectMember(context) && isWithinAllowedLocales(context),
 
     'tag:read': ({
       project,
@@ -394,15 +423,6 @@ export const ROLE_POLICY = {
       targetTags: Pick<Tag | TagAPI, 'projectId'>[];
     }) =>
       project?.membersIds?.map(String).includes(String(user?.id)) &&
-      targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
-    'tag:admin': ({
-      user,
-      project,
-      targetTags,
-    }: SessionContext & {
-      targetTags: Pick<Tag | TagAPI, 'projectId'>[];
-    }) =>
-      project?.adminsIds?.map(String).includes(String(user?.id)) &&
       targetTags.every((tag) => String(project?.id) === String(tag?.projectId)),
 
     'user:read': ({
@@ -437,6 +457,17 @@ export const ROLE_POLICY = {
       (project as any)?.viewersIds?.map(String).includes(String(user?.id)),
     'dictionary:read': ({ user, project }: SessionContext) =>
       (project as any)?.viewersIds?.map(String).includes(String(user?.id)),
+    // Translations only, never the source locale
+    'dictionary:write': (
+      context: SessionContext & DictionaryTranslationsTarget
+    ) =>
+      !context.isDemo &&
+      isSessionProjectViewer(context) &&
+      Boolean(context.translatedLocales) &&
+      !context.translatedLocales?.includes(
+        getProjectLocales(context).defaultLocale
+      ) &&
+      isWithinAllowedLocales(context),
     'tag:read': () => true,
     // Read-only demo / reviewer access includes the audience dashboard.
     'analytics:read': ({ user, project }: SessionContext) =>
@@ -556,6 +587,24 @@ export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
     (permission) =>
       !isDatabasePermission(permission) && !permission.startsWith('experiment:')
   );
+
+/**
+ * Removes the dictionary write access of an access key limited to some
+ * locales: a key pushes whole dictionaries, so it needs every locale.
+ *
+ * @param permissions - Permissions or grants of the key.
+ * @param allowedLocales - Locales of the key, `null` when unrestricted.
+ */
+export const restrictAccessKeyPermissions = (
+  permissions: Permission[],
+  allowedLocales: Locale[] | null | undefined
+): Permission[] =>
+  allowedLocales
+    ? permissions.filter(
+        (permission) =>
+          permission !== 'dictionary:write' && permission !== 'dictionary:admin'
+      )
+    : permissions;
 
 /**
  * Intersect two permission lists

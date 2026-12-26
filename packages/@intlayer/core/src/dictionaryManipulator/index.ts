@@ -9,6 +9,7 @@ export * from './getLocalizedMetadata';
 export * from './getNestedDictionaryReferences';
 export * from './getNodeChildren';
 export * from './getNodeType';
+export * from './getTranslationChanges';
 export * from './mergeDictionaries';
 export * from './mergeQualifiedDictionaries';
 export * from './normalizeDictionary';

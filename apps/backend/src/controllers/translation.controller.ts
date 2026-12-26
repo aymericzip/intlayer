@@ -4,6 +4,7 @@ import { logger } from '@logger';
 import * as dictionaryService from '@services/dictionary.service';
 import {
   addTranslationJob,
+  type DictionaryTranslationTarget,
   getTranslationQueue,
   isTranslationJobPaused,
   translationCancelKey,
@@ -46,7 +47,9 @@ export const translateDictionaries = async (
   }
 
   try {
-    assertPermission(request.session, 'dictionary:write');
+    assertPermission(request.session, 'dictionary:write', {
+      translatedLocales: targetLocales,
+    });
 
     // Fail fast instead of queueing a job that would stop on its first chunk
     await prepareAICreditMeter({
@@ -158,13 +161,18 @@ const getControllableJob = async (
   jobId: string
 ): Promise<Job> => {
   const { project } = requireSession({ session }, 'user', 'project');
-  assertPermission(session, 'dictionary:write');
-
   const job = await getTranslationQueue().getJob(jobId);
 
   if (!job || String(job.data.projectId) !== String(project.id)) {
     throw new GenericError('TRANSLATION_JOB_NOT_FOUND');
   }
+
+  const dictionaryTargets: DictionaryTranslationTarget[] =
+    job.data.dictionaryTargets ?? [];
+
+  assertPermission(session, 'dictionary:write', {
+    translatedLocales: dictionaryTargets.flatMap(({ locales }) => locales),
+  });
 
   return job;
 };

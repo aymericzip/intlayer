@@ -7,6 +7,7 @@ import {
   isDatabasePermission,
   LEGACY_ACCESS_KEY_PERMISSIONS,
   type Permission,
+  restrictAccessKeyPermissions,
 } from './permissions';
 
 const userId = 'user-1';
@@ -234,5 +235,86 @@ describe('database permissions (spec §10.2.3)', () => {
       false
     );
     expect(ALL_PERMISSIONS.filter(isDatabasePermission)).toHaveLength(6);
+  });
+});
+
+describe('dictionary:write', () => {
+  const member = {};
+  const reviewer = {
+    membersIds: [],
+    viewersIds: [userId],
+    configuration: { internationalization: { defaultLocale: 'en' } },
+  };
+
+  const canWrite = (
+    project: Record<string, unknown>,
+    context: Record<string, unknown> = {}
+  ): boolean => {
+    const session = { ...createSession(project), ...context };
+
+    return Boolean(
+      hasPermission(
+        getSessionRoles(session as never),
+        'dictionary:write'
+      )(session as never)
+    );
+  };
+
+  it('lets a member without locale limit write everything', () => {
+    expect(canWrite(member)).toBe(true);
+  });
+
+  it('limits a member to the translations of their locales', () => {
+    const allowedLocales = ['fr'];
+
+    expect(canWrite(member, { allowedLocales })).toBe(false);
+    expect(
+      canWrite(member, { allowedLocales, translatedLocales: ['fr'] })
+    ).toBe(true);
+    expect(
+      canWrite(member, { allowedLocales, translatedLocales: ['fr', 'es'] })
+    ).toBe(false);
+  });
+
+  it('lets a reviewer write translations, never the source locale', () => {
+    expect(canWrite(reviewer)).toBe(false);
+    expect(canWrite(reviewer, { translatedLocales: ['fr'] })).toBe(true);
+    expect(canWrite(reviewer, { translatedLocales: ['en'] })).toBe(false);
+    expect(
+      canWrite(reviewer, { translatedLocales: ['es'], allowedLocales: ['fr'] })
+    ).toBe(false);
+  });
+
+  it('keeps the shared demo account read-only', () => {
+    expect(
+      canWrite(reviewer, { translatedLocales: ['fr'], isDemo: true })
+    ).toBe(false);
+  });
+
+  it('is removed from an access key limited to some locales', () => {
+    const permissions: Permission[] = [
+      'dictionary:read',
+      'dictionary:write',
+      'dictionary:admin',
+    ];
+
+    expect(restrictAccessKeyPermissions(permissions, ['fr' as never])).toEqual([
+      'dictionary:read',
+    ]);
+    expect(restrictAccessKeyPermissions(permissions, null)).toEqual(
+      permissions
+    );
+  });
+
+  it('lets an organization admin manage the dictionaries of a project', () => {
+    const session = createSession({ membersIds: [] });
+    const roles = getSessionRoles({
+      ...session,
+      organization: { ...session.organization, adminsIds: [userId] },
+    } as never);
+
+    expect(hasPermission(roles, 'dictionary:admin')(session as never)).toBe(
+      true
+    );
   });
 });

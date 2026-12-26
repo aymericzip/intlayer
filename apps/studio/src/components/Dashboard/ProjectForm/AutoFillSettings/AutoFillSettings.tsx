@@ -9,6 +9,7 @@ import { Save } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import {
   SettingsActions,
   SettingsHeader,
@@ -25,9 +26,7 @@ type AutoFillFormData = z.infer<typeof autoFillSchema>;
 export const AutoFillSettings: FC = () => {
   const { session } = useSession();
   const { project } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const { mutate: updateProject, isPending: isUpdating } = useUpdateProject();
   const { title, autoFillOnPushToggle, saveButton } =
     useIntlayer('auto-fill-settings');

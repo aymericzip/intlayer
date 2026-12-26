@@ -1,5 +1,4 @@
 import { DatabaseError, isDatabaseError } from '@intlayer/db/core';
-import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
 import type { RecordOperationContext } from '@services/database/databaseRecord.service';
 import { getStorageLimitBytes } from '@services/database/databaseStorage.service';
@@ -24,6 +23,7 @@ import {
   hasPermission,
   type Permission,
 } from '@utils/permissions';
+import { getProjectLocales } from '@utils/projectLocales';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
 import type { DatabaseActor, DatabaseScope } from '@/types/database.types';
@@ -52,33 +52,6 @@ export type DatabaseRequestContext = {
   ) => boolean;
   /** Record operations of the scope, the transaction joined when given. */
   createOperationContext: () => RecordOperationContext;
-};
-
-/** Default locale of a project that has not pushed its configuration yet. */
-const FALLBACK_LOCALE = 'en' as Locale;
-
-/** Locales of the project, from the environment or the project configuration. */
-const getProjectLocales = (session: Session): ProjectLocales => {
-  const environmentLocales =
-    session.environment?.configuration?.internationalization;
-  // Mongoose stores empty locales on an environment that only sets its URL
-  const internationalization = environmentLocales?.locales?.length
-    ? environmentLocales
-    : session.project?.configuration?.internationalization;
-  const defaultLocale =
-    internationalization?.defaultLocale ??
-    internationalization?.locales?.[0] ??
-    FALLBACK_LOCALE;
-  const locales = internationalization?.locales?.length
-    ? internationalization.locales
-    : [defaultLocale];
-
-  return {
-    locales: locales.includes(defaultLocale)
-      ? locales
-      : [defaultLocale, ...locales],
-    defaultLocale,
-  };
 };
 
 /**

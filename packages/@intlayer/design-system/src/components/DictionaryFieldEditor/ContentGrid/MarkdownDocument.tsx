@@ -62,6 +62,9 @@ export const MarkdownDocument: FC = () => {
       ? selectedCellKey
       : (cellKeys[0] ?? SHARED_CELL_KEY);
 
+  const isLocked = row ? getStatus(row, activeCellKey) === 'locked' : false;
+  const shownMode: MarkdownViewMode = isLocked ? 'preview' : viewMode;
+
   const documentSource = String(row?.cells[activeCellKey]?.value ?? '');
   const { frontMatter: frontMatterBlock, body: markdown } =
     splitFrontMatter(documentSource);
@@ -143,7 +146,9 @@ export const MarkdownDocument: FC = () => {
               onClick={() => setIsComparing((previous) => !previous)}
             />
           )}
-          <MarkdownViewModeSelector value={viewMode} onChange={setViewMode} />
+          {!isLocked && (
+            <MarkdownViewModeSelector value={viewMode} onChange={setViewMode} />
+          )}
         </div>
       </div>
 
@@ -210,7 +215,7 @@ export const MarkdownDocument: FC = () => {
             className="mx-auto flex w-full max-w-3xl flex-col gap-2 text-base leading-relaxed"
           >
             <MarkdownModeView
-              mode={viewMode}
+              mode={shownMode}
               value={documentSource}
               onChange={updateMarkdown}
               editorKey={activeCellKey}
@@ -223,7 +228,7 @@ export const MarkdownDocument: FC = () => {
       </div>
 
       {/* Already shown by the editor when it is part of the source */}
-      {viewMode !== 'preview' &&
+      {shownMode !== 'preview' &&
         !frontMatterBlock &&
         frontMatter &&
         Object.keys(frontMatter).length > 0 && (

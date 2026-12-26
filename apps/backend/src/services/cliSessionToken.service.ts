@@ -3,11 +3,13 @@ import { CliSessionTokenModel } from '@schemas/cliSessionToken.schema';
 import { getOrganizationById } from '@services/organization.service';
 import { getProjectById } from '@services/project.service';
 import { getUserById } from '@services/user.service';
+import { findSessionEnvironment } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
 import { getMemberAccessConstraints } from '@utils/memberAccess';
+import { getSessionRoles } from '@utils/permissions';
 import type { Types } from 'mongoose';
 import type { SessionContext, SessionDataApi } from '@/types/session.types';
 
@@ -73,11 +75,21 @@ export const getCliSessionTokenContext = async (
 
   const projectAPI = project ? mapProjectToAPI(project) : null;
   const environments = projectAPI?.environments ?? [];
-  // A deleted environment falls back to production
+  const userAPI = mapUserToAPI(user);
+  const organizationAPI = mapOrganizationToAPI(organization);
+  const accessConstraints = getMemberAccessConstraints(
+    project,
+    String(stored.userId)
+  );
   const environment =
-    environments.find(({ id }) => id === stored.environmentId) ??
-    environments.find(({ isDefault }) => isDefault) ??
-    null;
+    findSessionEnvironment(environments, stored.environmentId, {
+      ...accessConstraints,
+      roles: getSessionRoles({
+        user: userAPI,
+        project: projectAPI,
+        organization: organizationAPI,
+      }),
+    }) ?? null;
 
   return {
     session: {
@@ -90,11 +102,11 @@ export const getCliSessionTokenContext = async (
         environment && !environment.isDefault ? environment.id : undefined,
       isCliSession: true,
     } as unknown as SessionDataApi,
-    user: mapUserToAPI(user),
+    user: userAPI,
     project: projectAPI,
     environment,
-    ...getMemberAccessConstraints(project, String(stored.userId)),
-    organization: mapOrganizationToAPI(organization),
+    ...accessConstraints,
+    organization: organizationAPI,
     authType: 'session',
   };
 };

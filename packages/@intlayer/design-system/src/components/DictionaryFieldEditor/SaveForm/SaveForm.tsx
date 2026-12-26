@@ -35,6 +35,7 @@ import {
 import { ChangeSetPopover } from '../ContentGrid/ChangeSetPopover';
 import { flattenContentRows } from '../ContentGrid/flattenContentRows';
 import { useOptionalContentGrid } from '../ContentGrid/useOptionalContentGrid';
+import { getCanSaveDictionary, getDictionaryAccess } from '../dictionaryAccess';
 import { isDictionaryEdited, mergeDictionaryEdits } from './dictionaryEdits';
 import { useDictionarySave } from './useDictionarySave';
 
@@ -82,6 +83,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
     publishButton,
     saveToFileButton,
     writesTo,
+    changesNotAllowed,
     confirmation,
   } = useIntlayer('save-dictionary-details');
   // Absent when the form is rendered outside the dictionary editor
@@ -121,16 +123,10 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   const [isPushAwaitingLogin, setIsPushAwaitingLogin] = useState(false);
 
   // A bearer token carries no permission list: the backend enforces it
-  const hasDictionaryWritePermission = session
-    ? ((session.permissions?.includes('dictionary:admin') ||
-        session.permissions?.includes('dictionary:write')) ??
-      false)
-    : Boolean(bearerAuth?.accessToken);
+  const hasBearerToken = Boolean(bearerAuth?.accessToken);
 
   const canLoginToPush =
     mode.includes('remote') && !isAuthenticated && Boolean(bearerAuth?.login);
-
-  const hasDictionaryDeletePermission = hasDictionaryWritePermission;
 
   // Serializing a large dictionary is costly: only redo it when either changes
   const isEdited = useMemo(
@@ -140,6 +136,29 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
 
   const isDistantDictionary =
     typeof (dictionary as unknown as DistantDictionary)?.id !== 'undefined';
+
+  const access = useMemo(() => getDictionaryAccess(session), [session]);
+  const hasDictionaryDeletePermission = session
+    ? access.canDelete
+    : hasBearerToken;
+  const canSaveDictionary = useMemo(
+    () =>
+      session
+        ? getCanSaveDictionary(
+            access,
+            isDistantDictionary ? dictionary : undefined,
+            mergeDictionaryEdits(dictionary, editedDictionary ?? dictionary)
+          )
+        : hasBearerToken,
+    [
+      session,
+      access,
+      hasBearerToken,
+      isDistantDictionary,
+      dictionary,
+      editedDictionary,
+    ]
+  );
 
   const getDictionaryToSave = () =>
     mergeDictionaryEdits(dictionary, editedDictionary ?? dictionary);
@@ -203,7 +222,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   const saveButtonElement = (
     <FormButton
       label={saveButton.label.value}
-      disabled={!isEdited || isLoading || !hasDictionaryWritePermission}
+      disabled={!isEdited || isLoading || !canSaveDictionary}
       Icon={Save}
       color="text"
       className={ACTION_BUTTON_CLASS_NAME}
@@ -285,7 +304,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
             !isDistantDictionary && (
               <FormButton
                 label={publishButton.label.value}
-                disabled={isLoading || !hasDictionaryWritePermission}
+                disabled={isLoading || !canSaveDictionary}
                 Icon={ArrowUpFromLine}
                 color="text"
                 className={ACTION_BUTTON_CLASS_NAME}
@@ -328,6 +347,15 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
                 : discardButton.textWithoutCount}
             </FormButton>
           )}
+
+          {mode.includes('remote') &&
+            session &&
+            isEdited &&
+            !canSaveDictionary && (
+              <p role="status" className="text-sm text-neutral">
+                {changesNotAllowed}
+              </p>
+            )}
 
           {/* Away from the save button, and quieter: it is the rare action */}
           <div className="flex min-w-0 flex-col items-center gap-x-3 gap-y-2 @xl:me-auto @xl:flex-row">

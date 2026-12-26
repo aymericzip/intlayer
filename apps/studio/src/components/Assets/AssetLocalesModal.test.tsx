@@ -28,6 +28,17 @@ vi.mock('@intlayer/design-system/api', () => ({
   useDeleteAssetLocalizedFile: () => deleteFile,
 }));
 
+vi.mock('@intlayer/design-system/dictionary-field-editor', () => ({
+  useDictionaryAccess: () => ({
+    write: session.allowedLocales ? 'translations' : 'full',
+    canDelete: true,
+    lockedLocales:
+      session.project.configuration.internationalization.locales.filter(
+        (locale) => session.allowedLocales?.includes(locale) === false
+      ),
+  }),
+}));
+
 beforeEach(() => {
   uploadFile.mutate.mockClear();
   session.allowedLocales = null;

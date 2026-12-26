@@ -15,8 +15,11 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
+  type DictionaryAccess,
+  getAreSharedValuesLocked,
   KeyPathBreadcrumb,
   TextEditor,
+  useDictionaryAccess,
 } from '@intlayer/design-system/dictionary-field-editor';
 import {
   useConfiguration,
@@ -128,6 +131,8 @@ const TranslateRowLabel: FC<TranslateRowLabelProps> = ({
 };
 
 const TranslateRow: FC<{
+  /** What the member may write: the rest is shown read-only. */
+  access: DictionaryAccess;
   nodes: FlattenedDictionaryNode[];
   isParentPathStart: boolean;
   selectedLocales: LocalesValues[];
@@ -138,6 +143,7 @@ const TranslateRow: FC<{
     keyPath: KeyPath[]
   ) => void;
 }> = ({
+  access,
   nodes,
   isParentPathStart,
   selectedLocales,
@@ -149,6 +155,7 @@ const TranslateRow: FC<{
   const defaultLocale =
     configuration?.internationalization?.defaultLocale ?? DEFAULT_LOCALE;
   const { addTranslation } = useIntlayer('translate-dashboard');
+  const { lockedTooltip } = useIntlayer('content-grid');
 
   if (!nodes || nodes.length === 0) {
     return <></>;
@@ -208,6 +215,7 @@ const TranslateRow: FC<{
                   )}
                   {selectedLocales.map((locale) => {
                     const translationContent = translations?.[locale];
+                    const isLocked = access.lockedLocales.includes(locale);
 
                     if (typeof translationContent === 'undefined') {
                       return (
@@ -220,6 +228,7 @@ const TranslateRow: FC<{
                             variant="fade"
                             Icon={Plus}
                             color="neutral"
+                            disabled={isLocked}
                             onClick={() => {
                               const contentMap = translations ?? {};
                               const referenceContent =
@@ -251,7 +260,8 @@ const TranslateRow: FC<{
                       // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div handles focus events bubbling up from nested input elements.
                       <div
                         key={locale}
-                        className="w-full"
+                        className={cn('w-full', isLocked && 'opacity-60')}
+                        title={isLocked ? lockedTooltip.value : undefined}
                         onFocus={() =>
                           onFocusField(dictionary.key, dictionary.localId, [
                             ...keyPath,
@@ -259,14 +269,16 @@ const TranslateRow: FC<{
                           ])
                         }
                       >
-                        <TextEditor
-                          section={translationContent}
-                          keyPath={[
-                            ...keyPath,
-                            { type: nodeType, key: locale } as any,
-                          ]}
-                          dictionary={dictionary}
-                        />
+                        <div inert={isLocked}>
+                          <TextEditor
+                            section={translationContent}
+                            keyPath={[
+                              ...keyPath,
+                              { type: nodeType, key: locale } as any,
+                            ]}
+                            dictionary={dictionary}
+                          />
+                        </div>
                       </div>
                     );
                   })}
@@ -304,11 +316,14 @@ const TranslateRow: FC<{
               typeof editedDictionaryContent === 'undefined'
                 ? originalContent
                 : getContentNodeByKeyPath(editedDictionaryContent, keyPath);
+            const isLocked = getAreSharedValuesLocked(access, dictionary);
 
             return (
               // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div handles focus events bubbling up from nested input elements.
               <div
                 key={dictionary.localId || index}
+                className={cn(isLocked && 'opacity-60')}
+                title={isLocked ? lockedTooltip.value : undefined}
                 onFocus={() =>
                   onFocusField(dictionary.key, dictionary.localId, keyPath)
                 }
@@ -318,11 +333,13 @@ const TranslateRow: FC<{
                     <DictionaryRowMarker dictionary={dictionary} />
                   </div>
                 )}
-                <TextEditor
-                  section={content}
-                  keyPath={keyPath}
-                  dictionary={dictionary}
-                />
+                <div inert={isLocked}>
+                  <TextEditor
+                    section={content}
+                    keyPath={keyPath}
+                    dictionary={dictionary}
+                  />
+                </div>
               </div>
             );
           })}
@@ -426,7 +443,12 @@ const TranslateDashboardList: FC = () => {
     session?.project?.configuration?.internationalization?.locales ?? [];
   const defaultLocale =
     session?.project?.configuration?.internationalization?.defaultLocale;
-  const targetLocales = projectLocales.filter((l) => l !== defaultLocale);
+  const access = useDictionaryAccess();
+  const targetLocales = projectLocales.filter(
+    (projectLocale) =>
+      projectLocale !== defaultLocale &&
+      !access.lockedLocales.includes(projectLocale)
+  );
 
   const [persistedTopIndex, setPersistedTopIndex] = usePersistedStore(
     'intlayer-dashboard-scroll-index',
@@ -709,6 +731,7 @@ const TranslateDashboardList: FC = () => {
               className="h-9 px-3 text-sm"
               Icon={WandSparkles}
               iconClassName="me-2 size-4"
+              disabled={access.write === 'none' || targetLocales.length === 0}
               onClick={handleTranslateCurrentDictionary}
             >
               {fillAllContent}
@@ -761,6 +784,7 @@ const TranslateDashboardList: FC = () => {
                   <div className="border-t border-card" />
                 )}
                 <TranslateRow
+                  access={access}
                   nodes={mergedNodes[index]}
                   isParentPathStart={parentPathStartIndices.has(index)}
                   selectedLocales={selectedLocales}

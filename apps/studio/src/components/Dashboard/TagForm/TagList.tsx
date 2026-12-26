@@ -37,8 +37,8 @@ export const TagList: FC = () => {
   const [tagsToDelete, setTagsToDelete] = useState<string[] | null>(null);
 
   const { session } = useSession();
-  const hasProjectWritePermission =
-    session?.permissions?.includes('project:write') ?? false;
+  const canWriteTags = session?.permissions?.includes('tag:write') ?? false;
+  const canDeleteTags = session?.permissions?.includes('tag:admin') ?? false;
 
   const {
     noTagView,
@@ -204,7 +204,7 @@ export const TagList: FC = () => {
               variant="outline"
               Icon={Trash2}
               label={deleteSelectedButton.label.value}
-              disabled={!hasProjectWritePermission}
+              disabled={!canDeleteTags}
               onClick={() => {
                 const ids = table
                   .getSelectedRowModel()
@@ -219,7 +219,7 @@ export const TagList: FC = () => {
             Icon={Plus}
             color="text"
             label={createTagButton.ariaLabel.value}
-            disabled={!hasProjectWritePermission}
+            disabled={!canWriteTags}
             onClick={() => setIsCreationModalOpen(true)}
           >
             {createTagButton.text}

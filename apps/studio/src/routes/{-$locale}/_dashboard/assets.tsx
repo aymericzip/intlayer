@@ -97,7 +97,7 @@ function AssetsPage() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [assetToLocalize, setAssetToLocalize] = useState<AssetAPI | null>(null);
   const [assetToPreview, setAssetToPreview] = useState<AssetAPI | null>(null);
-  const { getLocales } = useAssetLocales();
+  const { getLocales, canEditAssets } = useAssetLocales();
   const isProjectMultilingual = getLocales().length > 0;
 
   const { params, setParam, setParams } = useSearchParamState(searchParams);
@@ -194,7 +194,7 @@ function AssetsPage() {
               variant="default"
               size="md"
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploadMutation.isPending}
+              disabled={!canEditAssets || uploadMutation.isPending}
               label={
                 uploadMutation.isPending
                   ? String(uploading)
@@ -225,8 +225,8 @@ function AssetsPage() {
                   ? updateMutation.variables?.assetId
                   : undefined
               }
-              onDelete={handleDeleteRequest}
-              onRename={handleRename}
+              onDelete={canEditAssets ? handleDeleteRequest : undefined}
+              onRename={canEditAssets ? handleRename : undefined}
               onLocalize={setAssetToLocalize}
               onPreview={setAssetToPreview}
               emptyState={
@@ -267,7 +267,7 @@ function AssetsPage() {
           asset={assetToPreview}
           onClose={() => setAssetToPreview(null)}
           onAssetChange={setAssetToPreview}
-          onDelete={handleDeleteRequest}
+          onDelete={canEditAssets ? handleDeleteRequest : undefined}
         />
 
         {/* After the preview, which can open it */}

@@ -10,6 +10,7 @@ import {
 } from '@intlayer/design-system/api';
 import { useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { isSettingsAdmin } from '../SettingsSectionLayout/settingsSections';
 import type { MemberRow, RoleOption } from './MembersTable';
 
 const ROLE_PRIORITY: Record<ProjectMemberRole, number> = {
@@ -36,11 +37,7 @@ export const useProjectMembers = () => {
     { enabled: organizationMemberIds.length > 0 }
   );
 
-  const canManage = Boolean(
-    session?.roles.includes('project_admin') ||
-    session?.roles.includes('org_admin') ||
-    session?.roles.includes('admin')
-  );
+  const canManage = isSettingsAdmin('project', session?.roles);
 
   const roleOptions: RoleOption<ProjectMemberRole>[] = [
     {

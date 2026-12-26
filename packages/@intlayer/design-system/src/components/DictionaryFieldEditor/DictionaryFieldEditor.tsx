@@ -33,6 +33,10 @@ import { ContentGridProvider } from './ContentGrid/ContentGridContext';
 import { getIsMarkdownDocument } from './ContentGrid/flattenContentRows';
 import { MarkdownDocument } from './ContentGrid/MarkdownDocument';
 import { useIsNarrowContainer } from './ContentGrid/useIsNarrowContainer';
+import {
+  FULL_DICTIONARY_ACCESS,
+  getAreSharedValuesLocked,
+} from './dictionaryAccess';
 import { DictionaryDetailsForm } from './DictionaryDetails/DictionaryDetailsForm';
 import { DictionaryMetadataForm } from './DictionaryMetadata/DictionaryMetadataForm';
 import { JSONEditor } from './JSONEditor';
@@ -48,6 +52,7 @@ import {
   type SiblingSelection,
 } from './SiblingSwitcher/siblingSelection';
 import { StructureEditor } from './StructureEditor';
+import { useDictionaryAccess } from './useDictionaryAccess';
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 
 /** Ways to look at the content of a dictionary. */
@@ -128,7 +133,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   onSave,
   showReturnButton = true,
   rightContent,
-  lockedLocales,
+  lockedLocales: lockedLocalesProp,
   siblings: siblingsProp,
   tab: tabProp,
   onTabChange,
@@ -153,6 +158,17 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   const { containerRef, isNarrow } = useIsNarrowContainer();
   const isRemote = mode.includes('remote');
   const isInModal = useModalContext() !== null;
+
+  const sessionAccess = useDictionaryAccess();
+  // A local file can be written whatever the role in the Studio
+  const access = mode.includes('local')
+    ? FULL_DICTIONARY_ACCESS
+    : sessionAccess;
+  const isTranslationsOnly = access.write === 'translations';
+  const lockedLocales = useMemo(
+    () => [...access.lockedLocales, ...(lockedLocalesProp ?? [])],
+    [access, lockedLocalesProp]
+  );
 
   const [storedTab, setStoredTab] = usePersistedStore<DictionaryEditorTab>(
     TAB_STORAGE_KEY,
@@ -226,11 +242,14 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   const rememberedView = STORABLE_VIEWS.find((view) => view === storedView);
   const [documentViewOverride, setDocumentViewOverride] =
     useState<DictionaryEditorView>();
+  const defaultView: DictionaryEditorView = isMarkdownDocument
+    ? 'document'
+    : 'grid';
+  const selectedView =
+    viewProp ?? documentViewOverride ?? rememberedView ?? defaultView;
+  // The other views edit the structure
   const activeView: DictionaryEditorView =
-    viewProp ??
-    documentViewOverride ??
-    rememberedView ??
-    (isMarkdownDocument ? 'document' : 'grid');
+    isTranslationsOnly && selectedView !== 'grid' ? defaultView : selectedView;
 
   useEffect(() => {
     setFocusedContent((prev) => {
@@ -271,15 +290,23 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
         ]
       : []),
     { label: gridView.value, value: 'grid', Icon: LayoutGrid },
-    { label: treeView.value, value: 'tree', Icon: ListTree },
-    { label: structureView.value, value: 'structure', Icon: Shapes },
-    {
-      label: jsonView.value,
-      value: 'json',
-      Icon: Braces,
-      onPointerEnter: preloadMonaco,
-      onFocus: preloadMonaco,
-    },
+    ...(isTranslationsOnly
+      ? []
+      : [
+          { label: treeView.value, value: 'tree' as const, Icon: ListTree },
+          {
+            label: structureView.value,
+            value: 'structure' as const,
+            Icon: Shapes,
+          },
+          {
+            label: jsonView.value,
+            value: 'json' as const,
+            Icon: Braces,
+            onPointerEnter: preloadMonaco,
+            onFocus: preloadMonaco,
+          },
+        ]),
   ];
 
   const tabClassName =
@@ -292,6 +319,11 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
       <ContentGridProvider
         dictionary={activeDictionary}
         lockedLocales={lockedLocales}
+        areSharedValuesLocked={getAreSharedValuesLocked(
+          access,
+          activeDictionary
+        )}
+        isStructureEditable={!isTranslationsOnly}
       >
         <UnsavedChangesGuard dictionary={activeDictionary} />
         <div
@@ -357,7 +389,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
               />
 
               <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2 py-1">
-                {activeTab === 'content' && (
+                {activeTab === 'content' && viewOptions.length > 1 && (
                   <ScrollFade orientation="horizontal">
                     <ViewSwitch
                       label={viewSwitcherLabel.value}
@@ -406,14 +438,20 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                   />
                 )}
                 {activeTab === 'details' && (
-                  <DictionaryDetailsForm
-                    dictionary={activeDictionary}
-                    mode={mode}
-                    onSelectSibling={activateSibling}
-                    siblings={siblings}
-                    onOpenDictionary={onOpenDictionary}
-                    onOpenTag={onOpenTag}
-                  />
+                  // Read-only for whoever only writes translations
+                  <fieldset
+                    disabled={isTranslationsOnly}
+                    className="m-0 min-w-0 border-0 p-0"
+                  >
+                    <DictionaryDetailsForm
+                      dictionary={activeDictionary}
+                      mode={mode}
+                      onSelectSibling={activateSibling}
+                      siblings={siblings}
+                      onOpenDictionary={onOpenDictionary}
+                      onOpenTag={onOpenTag}
+                    />
+                  </fieldset>
                 )}
                 {activeTab === 'content' && (
                   <>

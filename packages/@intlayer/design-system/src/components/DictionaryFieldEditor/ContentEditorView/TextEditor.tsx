@@ -53,6 +53,7 @@ import { Plus, Trash, WandSparkles } from 'lucide-react';
 import { type FC, Fragment, memo, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getTypedContent } from '../ContentGrid/flattenContentRows';
+import { useOptionalContentGrid } from '../ContentGrid/useOptionalContentGrid';
 import { EnumKeyInput } from '../EnumKeyInput';
 import {
   InsertionScopeProvider,
@@ -268,6 +269,8 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
   renderSection,
 }: TextEditorProps) => {
   const columnsLayout = useTranslationColumns();
+  const lockedLocales = useOptionalContentGrid()?.lockedLocales;
+  const { lockedTooltip } = useIntlayer('content-grid');
   const { locale, defaultLocale } = useLocale();
   const { selectedLocales } = useLocaleSwitcherContent();
 
@@ -276,17 +279,31 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
     NodeTypes.TRANSLATION
   );
 
-  const renderLocale = (translationKey: string) => (
-    <TextEditorContainer
-      section={content[translationKey] ?? getEmptyNode(content[defaultLocale])}
-      keyPath={[
-        ...keyPath,
-        { type: NodeTypes.TRANSLATION, key: translationKey } as KeyPath,
-      ]}
-      dictionary={dictionary}
-      renderSection={renderSection}
-    />
-  );
+  const renderLocale = (translationKey: string) => {
+    const editor = (
+      <TextEditorContainer
+        section={
+          content[translationKey] ?? getEmptyNode(content[defaultLocale])
+        }
+        keyPath={[
+          ...keyPath,
+          { type: NodeTypes.TRANSLATION, key: translationKey } as KeyPath,
+        ]}
+        dictionary={dictionary}
+        renderSection={renderSection}
+      />
+    );
+
+    if (!lockedLocales?.has(translationKey)) return editor;
+
+    return (
+      <div className="w-full" title={lockedTooltip.value}>
+        <div inert className="opacity-60">
+          {editor}
+        </div>
+      </div>
+    );
+  };
 
   if (columnsLayout) {
     return (

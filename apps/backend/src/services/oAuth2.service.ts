@@ -7,10 +7,15 @@ import { GenericError } from '@utils/errors';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
+import {
+  getAccessKeyLocales,
+  getMemberAccessConstraints,
+} from '@utils/memberAccess';
 import { getTokenExpireAt, shouldExtendOAuth2Token } from '@utils/oAuth2';
 import {
   LEGACY_ACCESS_KEY_PERMISSIONS,
   type Permission,
+  getSessionRoles,
 } from '@utils/permissions';
 import type { Types } from 'mongoose';
 import type { OAuth2Token } from '@/types/oAuth2.types';
@@ -441,16 +446,30 @@ export const getOAuth2AccessTokenContext = async (
 
   const organization = await getOrganizationById(project.organizationId);
 
+  const userAPI = user ? mapUserToAPI(user) : undefined;
+  const projectAPI = project ? mapProjectToAPI(project) : undefined;
+  const organizationAPI = organization
+    ? mapOrganizationToAPI(organization)
+    : undefined;
+
   return {
     accessToken: token.accessToken,
-    user: user ? mapUserToAPI(user) : undefined,
-    project: project ? mapProjectToAPI(project) : undefined,
-    organization: organization ? mapOrganizationToAPI(organization) : undefined,
+    user: userAPI,
+    project: projectAPI,
+    organization: organizationAPI,
     grants,
     permissions: getAccessKeyEnforcedPermissions(oAuth2Access),
     allowedEnvironmentIds:
       (oAuth2Access as OAuth2Access).allowedEnvironmentIds ?? null,
-    allowedLocales: (oAuth2Access as OAuth2Access).allowedLocales ?? null,
+    allowedLocales: getAccessKeyLocales(
+      (oAuth2Access as OAuth2Access).allowedLocales,
+      getMemberAccessConstraints(project, String(userId)).allowedLocales,
+      getSessionRoles({
+        user: userAPI,
+        project: projectAPI,
+        organization: organizationAPI,
+      })
+    ),
     accessKeyId: String(clientId),
   };
 };

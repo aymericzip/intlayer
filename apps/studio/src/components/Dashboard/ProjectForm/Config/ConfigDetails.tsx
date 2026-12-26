@@ -21,6 +21,7 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   CopyableCode,
@@ -53,9 +54,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
   const { locale } = useLocale();
   const { session } = useSession();
   const { project } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isImportFlowOpen, setIsImportFlowOpen] = useState(false);
   const [filePreview, setFilePreview] = useState<{

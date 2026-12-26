@@ -21,6 +21,7 @@ import { Play, Plus } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   SettingsActions,
@@ -44,9 +45,7 @@ type BuildSettingsFormData = z.infer<typeof buildSettingsSchema>;
 export const BuildSettings: FC = () => {
   const { session } = useSession();
   const { project } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
 
   const { mutate: updateProject, isPending: isUpdating } = useUpdateProject();
   const { mutate: triggerBuild, isPending: isBuilding } = useTriggerBuild();

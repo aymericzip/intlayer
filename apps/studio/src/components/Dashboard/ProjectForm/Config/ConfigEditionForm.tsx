@@ -29,6 +29,7 @@ import {
   useMemo,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { formatMaskedAPIKey } from '#utils/formatMaskedAPIKey';
 import {
   type ConfigFormData,
@@ -63,9 +64,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
 }) => {
   const { locale } = useLocale();
   const { session } = useSession();
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const { mutate: pushProjectConfiguration, isPending } =
     usePushProjectConfiguration();
   const { title, i18nSection, authSection, aiSection, saveButton } =

@@ -58,7 +58,8 @@ export const AssetLanguagesButton: FC<AssetLanguagesButtonProps> = ({
 type DeleteAssetButtonProps = {
   asset: AssetAPI;
   isDeleting: boolean;
-  onDelete: (assetId: string) => void;
+  /** Absent when the member cannot delete the asset: nothing is shown. */
+  onDelete?: (assetId: string) => void;
 };
 
 /** Asks to delete an asset, in every language. */
@@ -68,6 +69,8 @@ export const DeleteAssetButton: FC<DeleteAssetButtonProps> = ({
   onDelete,
 }) => {
   const { deleteLabel, deleteDetails } = useIntlayer('assets-dashboard-page');
+
+  if (!onDelete) return null;
 
   return (
     <PopoverHint hint={deleteDetails}>

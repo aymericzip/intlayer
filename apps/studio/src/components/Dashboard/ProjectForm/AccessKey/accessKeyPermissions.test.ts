@@ -1,5 +1,8 @@
-import { expect, it } from 'bun:test';
-import { groupPermissions } from './accessKeyPermissions';
+import { describe, expect, it } from 'bun:test';
+import {
+  getGrantablePermissions,
+  groupPermissions,
+} from './accessKeyPermissions';
 
 it('groups permissions by category and resource, in the sidebar order', () => {
   expect(
@@ -49,4 +52,21 @@ it('keeps the permissions of an unknown resource', () => {
 
   expect(settings.id).toBe('settings');
   expect(settings.resources[0].resource).toBe('webhook');
+});
+
+describe('getGrantablePermissions', () => {
+  it('removes the dictionary write rights of a key limited to some locales', () => {
+    const permissions = [
+      'dictionary:read',
+      'dictionary:write',
+      'dictionary:admin',
+      'tag:write',
+    ];
+
+    expect(getGrantablePermissions(permissions, false)).toEqual(permissions);
+    expect(getGrantablePermissions(permissions, true)).toEqual([
+      'dictionary:read',
+      'tag:write',
+    ]);
+  });
 });

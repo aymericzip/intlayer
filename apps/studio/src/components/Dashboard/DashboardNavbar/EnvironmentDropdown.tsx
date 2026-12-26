@@ -30,7 +30,13 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
 
   const { project, environment } = session ?? {};
 
-  const environments = project?.environments ?? [];
+  const allowedEnvironmentIds = session?.allowedEnvironmentIds;
+  const environments = (project?.environments ?? []).filter(
+    ({ id, isDefault }) =>
+      !allowedEnvironmentIds ||
+      // Production is stored as `null`
+      allowedEnvironmentIds.includes(isDefault ? null : String(id))
+  );
 
   // A single environment leaves nothing to switch to
   if (environments.length <= 1) return null;

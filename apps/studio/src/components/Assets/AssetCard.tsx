@@ -19,8 +19,10 @@ export type AssetItemProps = {
   asset: AssetAPI;
   isDeleting: boolean;
   isRenaming: boolean;
-  onDelete: (assetId: string) => void;
-  onRename: (assetId: string, originalName: string) => void;
+  /** Absent when the member cannot delete the asset. */
+  onDelete?: (assetId: string) => void;
+  /** Absent when the member cannot rename the asset. */
+  onRename?: (assetId: string, originalName: string) => void;
   onLocalize: (asset: AssetAPI) => void;
   onPreview: (asset: AssetAPI) => void;
 };

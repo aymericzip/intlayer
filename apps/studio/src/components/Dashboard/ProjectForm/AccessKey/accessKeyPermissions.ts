@@ -89,3 +89,20 @@ export const groupPermissions = (
     })
   ).filter((category) => category.resources.length > 0);
 };
+
+/**
+ * Permissions a key can get. A key limited to some locales never writes the
+ * dictionaries: it pushes them whole.
+ *
+ * @param permissions - Permissions of the member creating the key.
+ * @param isLocaleRestricted - Whether the key is limited to some locales.
+ */
+export const getGrantablePermissions = (
+  permissions: readonly string[],
+  isLocaleRestricted: boolean
+): string[] =>
+  permissions.filter(
+    (permission) =>
+      !isLocaleRestricted ||
+      (permission !== 'dictionary:write' && permission !== 'dictionary:admin')
+  );

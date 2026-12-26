@@ -684,13 +684,13 @@ export const createSessionTools = ({
     ),
 
     create_tag: changeTool(
-      'tag:admin',
+      'tag:write',
       'create_tag',
       'Create a tag in the current project.',
       tagFields,
       async (fields) => {
         const scope = getTagScope();
-        checkTags('tag:admin', [scope]);
+        checkTags('tag:write', [scope]);
         return {
           preview: { diff: formatDiff(undefined, fields) },
           apply: async () =>

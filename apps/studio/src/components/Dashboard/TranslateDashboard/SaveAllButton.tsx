@@ -2,8 +2,10 @@ import { useAuth } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
+  getCanSaveDictionary,
   getModifiedDictionaries,
   type ModifiedDictionary,
+  useDictionaryAccess,
   useDictionarySave,
 } from '@intlayer/design-system/dictionary-field-editor';
 import { DropDown } from '@intlayer/design-system/drop-down';
@@ -23,13 +25,16 @@ const DICTIONARY_ROW_HEIGHT = 64;
 type ModifiedDictionaryRowProps = {
   modifiedDictionary: ModifiedDictionary;
   isSaving: boolean;
+  /** Whether the role of the member allows every edit. */
+  canSave: boolean;
   onSave: (modifiedDictionary: ModifiedDictionary) => void;
   onRestore: (localId: LocalDictionaryId) => void;
 };
 
 /** One edited dictionary, with its own restore and save actions. */
 const ModifiedDictionaryRow: FC<ModifiedDictionaryRowProps> = memo(
-  ({ modifiedDictionary, isSaving, onSave, onRestore }) => {
+  ({ modifiedDictionary, isSaving, canSave, onSave, onRestore }) => {
+    const { changesNotAllowed } = useIntlayer('save-dictionary-details');
     const { saveDictionaryButton, restoreDictionaryButton } = useIntlayer(
       'translate-dashboard'
     );
@@ -56,6 +61,8 @@ const ModifiedDictionaryRow: FC<ModifiedDictionaryRowProps> = memo(
             <Button
               label={saveDictionaryButton?.label?.value?.value}
               isLoading={isSaving}
+              disabled={!canSave}
+              title={canSave ? undefined : changesNotAllowed.value}
               variant="outline"
               color="text"
               size="icon-md"
@@ -97,6 +104,20 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
     [editedContent, dictionaries]
   );
 
+  const access = useDictionaryAccess();
+
+  // Local files are written whatever the role in the Studio
+  const savableDictionaries = useMemo(
+    () =>
+      isAuthenticated
+        ? modifiedDictionaries.filter(
+            ({ originalDictionary, dictionaryToSave }) =>
+              getCanSaveDictionary(access, originalDictionary, dictionaryToSave)
+          )
+        : modifiedDictionaries,
+    [isAuthenticated, access, modifiedDictionaries]
+  );
+
   if (modifiedDictionaries.length === 0) {
     return null;
   }
@@ -133,11 +154,11 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
 
     for (
       let startIndex = 0;
-      startIndex < modifiedDictionaries.length;
+      startIndex < savableDictionaries.length;
       startIndex += SAVE_ALL_CONCURRENCY
     ) {
       await Promise.all(
-        modifiedDictionaries
+        savableDictionaries
           .slice(startIndex, startIndex + SAVE_ALL_CONCURRENCY)
           .map(saveOne)
       );
@@ -162,6 +183,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
           variant="default"
           Icon={Save}
           isLoading={isGlobalSaving}
+          disabled={savableDictionaries.length === 0}
           onClick={handleSaveAll}
         >
           <span className="flex items-center gap-2">
@@ -212,6 +234,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
                 <ModifiedDictionaryRow
                   modifiedDictionary={modifiedDictionary}
                   isSaving={savingIds.has(modifiedDictionary.localId)}
+                  canSave={savableDictionaries.includes(modifiedDictionary)}
                   onSave={saveOne}
                   onRestore={restoreEditedContent}
                 />

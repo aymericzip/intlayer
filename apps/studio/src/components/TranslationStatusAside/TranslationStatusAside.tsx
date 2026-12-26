@@ -10,6 +10,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
@@ -41,6 +42,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { JobProgress } from '#components/Database/JobProgress';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
@@ -127,14 +129,17 @@ const getJobSubtitle = (job: TranslationJob): string => {
   return keys.length > 2 ? `${shownKeys} +${keys.length - 2}` : shownKeys;
 };
 
-const toRecentItem = (job: TranslationJob): RecentActivityItem => ({
+const toRecentItem = (
+  job: TranslationJob,
+  canRetry: boolean
+): RecentActivityItem => ({
   id: job.jobId,
   kind: 'dictionary',
   subtitle: getJobSubtitle(job),
   targetLocales: job.data?.targetLocales ?? [],
   status: job.state === 'failed' ? 'failed' : 'completed',
   updatedAt: job.updatedAt ?? 0,
-  retryJobId: job.state === 'failed' ? job.jobId : undefined,
+  retryJobId: canRetry && job.state === 'failed' ? job.jobId : undefined,
 });
 
 // ─── Small pieces ─────────────────────────────────────────────────────────────
@@ -283,6 +288,8 @@ type ActivityCardProps = {
   onStop: (jobId: string) => void;
   onPause: (jobId: string) => void;
   onResume: (jobId: string) => void;
+  /** Whether the member may pause, resume and stop the job. */
+  canControl: boolean;
 };
 
 /** A running (or paused) dictionary translation, with its live log. */
@@ -294,6 +301,7 @@ const ActivityCard: FC<ActivityCardProps> = memo(
     onStop,
     onPause,
     onResume,
+    canControl,
   }) => {
     const content = useIntlayer('translation-status-aside');
     const { locale } = useLocale();
@@ -306,7 +314,7 @@ const ActivityCard: FC<ActivityCardProps> = memo(
 
     const isPaused = job.isPaused || job.pendingAction === 'pausing';
     const isStopping = job.pendingAction === 'stopping';
-    const isBusy = isStopping || job.pendingAction !== undefined;
+    const isBusy = !canControl || isStopping || job.pendingAction !== undefined;
     const targetLocales = job.data?.targetLocales ?? fallbackTargetLocales;
 
     return (
@@ -550,16 +558,25 @@ export const TranslationStatusAside: FC = () => {
   }, [isOpen]);
 
   const { project } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const projectLocales =
     project?.configuration?.internationalization?.locales ?? [];
   const defaultLocale =
     project?.configuration?.internationalization?.defaultLocale;
+  const access = useDictionaryAccess();
   const targetLocales = projectLocales.filter(
-    (projectLocale) => projectLocale !== defaultLocale
+    (projectLocale) =>
+      projectLocale !== defaultLocale &&
+      !access.lockedLocales.includes(projectLocale)
   );
+  const canTranslate = access.write !== 'none';
+
+  /** A member only controls the jobs writing the locales they may write. */
+  const getCanControlJob = (job: TranslationJob): boolean =>
+    canTranslate &&
+    !job.data?.targetLocales?.some((targetLocale) =>
+      access.lockedLocales.includes(targetLocale)
+    );
 
   // ── Optimistic action helper ──────────────────────────────────────────────
 
@@ -662,7 +679,7 @@ export const TranslationStatusAside: FC = () => {
   const recentItems: RecentActivityItem[] = [
     ...[...visibleJobs, ...archivedJobs]
       .filter((job) => !isJobRunning(job))
-      .map(toRecentItem),
+      .map((job) => toRecentItem(job, getCanControlJob(job))),
     ...databaseRecentJobs.flatMap((job): RecentActivityItem[] => {
       const status = DATABASE_STATUS_TO_ACTIVITY[job.status];
       return status
@@ -779,6 +796,7 @@ export const TranslationStatusAside: FC = () => {
                       onStop={handleStop}
                       onPause={handlePause}
                       onResume={handleResume}
+                      canControl={getCanControlJob(job)}
                     />
                   ))}
                   {databaseRunningJobs.map((job) => (
@@ -922,6 +940,7 @@ export const TranslationStatusAside: FC = () => {
                   isLoading={isFilling}
                   disabled={
                     isFilling ||
+                    !canTranslate ||
                     targetLocales.length === 0 ||
                     (selectSpecific && selectedDictionaryIds.size === 0)
                   }

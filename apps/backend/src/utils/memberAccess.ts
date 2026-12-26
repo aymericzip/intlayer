@@ -1,5 +1,8 @@
+import { hasAccessLimits } from '@utils/environmentAccess';
 import type { Project } from '@/types/project.types';
-import type { SessionContext } from '@/types/session.types';
+import type { Session, SessionContext } from '@/types/session.types';
+
+type AllowedLocales = Session['allowedLocales'];
 
 /**
  * Granular access of a member in a project: the environments and locales they
@@ -25,4 +28,26 @@ export const getMemberAccessConstraints = (
       ) ?? null,
     allowedLocales: memberAccess?.allowedLocales ?? null,
   };
+};
+
+/**
+ * Locales an access key reaches: its own, among those of its owner, who may
+ * have been limited after creating it.
+ *
+ * @param keyLocales - Locales of the key, `null` when unrestricted.
+ * @param ownerLocales - Locales of the owner in the project.
+ * @param ownerRoles - Roles of the owner: the limits of an admin do not apply.
+ */
+export const getAccessKeyLocales = (
+  keyLocales: AllowedLocales,
+  ownerLocales: AllowedLocales,
+  ownerRoles: Session['roles']
+): NonNullable<AllowedLocales> | null => {
+  if (!ownerLocales || !hasAccessLimits({ roles: ownerRoles })) {
+    return keyLocales ?? null;
+  }
+
+  return keyLocales
+    ? keyLocales.filter((locale) => ownerLocales.includes(locale))
+    : ownerLocales;
 };

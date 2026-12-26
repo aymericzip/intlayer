@@ -149,7 +149,11 @@ const session = {
   roles: ['project_admin'],
 };
 /** What the finder services return. */
-const document = { id: 'document' };
+const document = {
+  id: 'document',
+  projectIds: [PROJECT_ID],
+  content: new Map(),
+};
 
 type SessionValue = 'user' | 'organization' | 'project';
 type Refusal = [
@@ -248,12 +252,8 @@ const REFUSALS: Refusal[] = [
     ['dictionary:write', {}],
     { body: { dictionaries: [{ id: 'id', key: 'key' }] } },
   ],
-  [
-    dictionaryController,
-    'updateDictionary',
-    ['project'],
-    ['dictionary:write', {}],
-  ],
+  // Its permission depends on the content: see dictionary.translations.test.ts
+  [dictionaryController, 'updateDictionary', ['project']],
   [
     dictionaryController,
     'deleteDictionary',
@@ -442,7 +442,7 @@ const REFUSALS: Refusal[] = [
     'addTag',
     ['user', 'organization', 'project'],
     [
-      'tag:admin',
+      'tag:write',
       {
         targetTags: [
           {
@@ -602,12 +602,11 @@ describe.each(
         403,
         'PERMISSION_DENIED',
       ]);
-      expect(permissionChecks).toEqual([
-        {
-          permission: permission[0],
-          context: { ...allowedSession, ...permission[1] },
-        },
-      ]);
+      // A handler may first probe a wider access
+      expect(permissionChecks.at(-1)).toEqual({
+        permission: permission[0],
+        context: { ...allowedSession, ...permission[1] },
+      });
     });
   }
 

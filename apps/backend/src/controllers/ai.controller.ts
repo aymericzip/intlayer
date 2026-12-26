@@ -44,6 +44,7 @@ import {
 } from '@utils/AI/chat/sessionTools';
 import * as customQueryUtil from '@utils/AI/customQuery';
 import { getProjectAIOptions } from '@utils/AI/getProjectAIOptions';
+import { assertProjectAIAccess } from '@utils/AI/projectAIAccess';
 import * as translateJSONUtil from '@utils/AI/translateJSON';
 import { parseAICreditUsageDays } from '@utils/aiCredits';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
@@ -236,6 +237,10 @@ export const translateJSON = async (
   }
 
   try {
+    assertProjectAIAccess(request.session, 'dictionary:write', {
+      translatedLocales: [request.body.outputLocale],
+    });
+
     const creditMeter = await prepareAICreditMeter({
       organization,
       project,
@@ -326,6 +331,8 @@ export const auditContentDeclaration = async (
   }
 
   try {
+    assertProjectAIAccess(request.session, 'dictionary:write');
+
     const creditMeter = await prepareAICreditMeter({
       organization,
       project,
@@ -411,6 +418,11 @@ export const auditContentDeclarationField = async (
   }
 
   try {
+    // Reviews a text: open to whoever may translate one
+    assertProjectAIAccess(request.session, 'dictionary:write', {
+      translatedLocales: [],
+    });
+
     const creditMeter = await prepareAICreditMeter({
       organization,
       project,
@@ -492,6 +504,8 @@ export const auditContentDeclarationMetadata = async (
   }
 
   try {
+    assertProjectAIAccess(request.session, 'dictionary:write');
+
     const creditMeter = await prepareAICreditMeter({
       organization,
       project,
@@ -571,6 +585,10 @@ export const auditTag = async (
   }
 
   try {
+    assertProjectAIAccess(request.session, 'tag:write', {
+      targetTags: [{ projectId: request.session?.project?.id }],
+    });
+
     const creditMeter = await prepareAICreditMeter({
       organization,
       project,

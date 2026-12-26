@@ -60,7 +60,8 @@ export type TypeBadgeProps = {
  * where the content is read, which replaces the separate Structure tab.
  */
 export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
-  const { changeRowType, getIsTypeChangeLossless } = useContentGrid();
+  const { changeRowType, getIsTypeChangeLossless, isStructureEditable } =
+    useContentGrid();
   const content = useIntlayer('content-grid');
   const nodeTypeLabels = useIntlayer('node-type-selector');
   const [isOpen, setIsOpen] = useState(false);
@@ -129,6 +130,14 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
     return (
       <span className={chipClassName} title={content.readonlyTooltip.value}>
         {content.readonlyChip}
+      </span>
+    );
+  }
+
+  if (!isStructureEditable) {
+    return (
+      <span className={chipClassName} dir="ltr">
+        {label}
       </span>
     );
   }

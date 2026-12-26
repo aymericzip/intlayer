@@ -1,5 +1,9 @@
 import type { TagAPI } from '@intlayer/backend-contract/tag';
-import { useAuditTag, useUpdateTag } from '@intlayer/design-system/api';
+import {
+  useAuditTag,
+  useSession,
+  useUpdateTag,
+} from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
@@ -31,6 +35,9 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
 }) => {
   const navigate = useLocalizedNavigate();
   const TagSchema = useTagSchema();
+  const { session } = useSession();
+  const canWriteTags = session?.permissions?.includes('tag:write') ?? false;
+  const canDeleteTags = session?.permissions?.includes('tag:admin') ?? false;
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { mutate: auditTag, isPending: isAuditing } = useAuditTag();
   const { mutate: updateTag, isPending: isUpdating } = useUpdateTag();
@@ -127,7 +134,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 color="neutral"
                 className="max-md:w-full"
                 onClick={handleOnAuditFile}
-                disabled={isSubmitting || isAuditing}
+                disabled={!canWriteTags || isSubmitting || isAuditing}
                 isLoading={isAuditing}
               >
                 {auditButton.label}
@@ -145,7 +152,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
               color="error"
               isLoading={isUpdating}
               label={deleteButton.ariaLabel.value}
-              disabled={isSubmitting || isUpdating}
+              disabled={!canDeleteTags || isSubmitting || isUpdating}
               Icon={XCircle}
               onClick={() => setIsDeleteModalOpen(true)}
             >
@@ -156,7 +163,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 type="submit"
                 color="text"
                 label={editButton.ariaLabel.value}
-                disabled={isUpdating}
+                disabled={!canWriteTags || isUpdating}
                 isLoading={isUpdating}
                 Icon={Save}
               >

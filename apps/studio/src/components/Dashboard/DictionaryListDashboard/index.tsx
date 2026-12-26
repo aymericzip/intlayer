@@ -1,8 +1,8 @@
 import type { DictionaryAPI } from '@intlayer/backend-contract/dictionary';
-import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
 import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
 import { PopoverStatic } from '@intlayer/design-system/popover';
@@ -50,15 +50,10 @@ export const DictionaryListDashboardContent: FC<
   const content = useIntlayer('dictionary-list');
   const navigate = useLocalizedNavigate();
   const detailPath = DICTIONARY_KIND_DETAIL_PATH[kind ?? 'dictionary'];
-  const { session } = useSession();
+  const access = useDictionaryAccess();
   const [viewMode, setViewMode] = useViewMode(
     'intlayer:view-mode:dictionaries'
   );
-
-  const hasDictionaryWritePermission =
-    (session?.permissions?.includes('dictionary:admin') ||
-      session?.permissions?.includes('dictionary:write')) ??
-    false;
 
   const hasVariantDictionary = dashboard.data.dictionaries.some(
     (dictionary) => getDictionaryVariantTagLabels(dictionary.variant).length > 0
@@ -302,7 +297,7 @@ export const DictionaryListDashboardContent: FC<
               }}
               Icon={Trash2}
               label={content.deleteButton.label.value}
-              disabled={!hasDictionaryWritePermission}
+              disabled={!access.canDelete}
             />
             <PopoverStatic.Detail
               xAlign="end"
@@ -328,7 +323,7 @@ export const DictionaryListDashboardContent: FC<
               }}
               Icon={Pencil}
               label={content.editButton.label.value}
-              disabled={!hasDictionaryWritePermission}
+              disabled={access.write === 'none'}
             />
             <PopoverStatic.Detail
               xAlign="end"

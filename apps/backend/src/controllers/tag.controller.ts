@@ -101,7 +101,7 @@ export const addTag = async (
       ...tagData,
     };
 
-    assertPermission(request.session, 'tag:admin', {
+    assertPermission(request.session, 'tag:write', {
       targetTags: [tag as Tag],
     });
 

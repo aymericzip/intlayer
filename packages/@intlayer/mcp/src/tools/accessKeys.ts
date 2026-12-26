@@ -39,7 +39,7 @@ const { name, allowedEnvironmentIds, allowedLocales } =
 const accessKeyFields = {
   name,
   grants: z.optional(z.array(z.string())).register(z.globalRegistry, {
-    description: `Rights of the key, as \`resource:action\` (actions: read, write, admin; resources: dictionary, project, tag, flag, experiment, analytics, databaseSchema, databaseRecord, organization, user). Rights the user does not have are dropped. Default: ${DEFAULT_ACCESS_KEY_GRANTS.join(', ')}.`,
+    description: `Rights of the key, as \`resource:action\` (actions: read, write, admin; resources: dictionary, project, tag, flag, experiment, analytics, databaseSchema, databaseRecord, organization, user). Rights the user does not have are dropped, and so are dictionary:write and dictionary:admin when \`allowedLocales\` is set: pushing dictionaries needs every locale. Default: ${DEFAULT_ACCESS_KEY_GRANTS.join(', ')}.`,
   }),
   expiresAt: z.optional(z.iso.datetime()).register(z.globalRegistry, {
     description: 'ISO date-time in UTC. Omit it for a key that never expires.',

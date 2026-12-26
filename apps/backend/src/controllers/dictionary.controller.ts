@@ -17,6 +17,7 @@ import { scheduleDictionarySourceSync } from '@services/sourceSync/sourceSyncQue
 import { addTranslationJob } from '@services/translationQueue.service';
 import * as webhooksService from '@services/webhook.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
+import { getTranslatedLocales } from '@utils/dictionaryAccess';
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import {
@@ -33,6 +34,7 @@ import {
 } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
+import { hasPermission } from '@utils/permissions';
 import { isRedisReady } from '@utils/redis/connectRedis';
 import {
   formatPaginatedResponse,
@@ -52,6 +54,7 @@ import type {
   DictionaryDocument,
   VersionedContent,
 } from '@/types/dictionary.types';
+import type { Session } from '@/types/session.types';
 
 export type GetDictionariesParams =
   FiltersAndPagination<DictionaryFiltersParams>;
@@ -601,6 +604,83 @@ type PushDictionariesResultData = {
 };
 export type PushDictionariesResult = ResponseData<PushDictionariesResultData>;
 
+/** Content of the last version of a stored dictionary. */
+const getLastContent = (
+  dictionary: DictionaryDocument
+): DictionaryAPI['content'] | null => {
+  const lastVersion = [...dictionary.content.keys()].at(-1);
+
+  return lastVersion === undefined
+    ? null
+    : ((dictionary.content.get(lastVersion)
+        ?.content as DictionaryAPI['content']) ?? null);
+};
+
+/** Plain copy of a field: Mongoose arrays never equal the ones of a request. */
+const toPlainValue = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value ?? null));
+
+/** Whether the fields a push sends besides the content are the stored ones. */
+const isSamePushedMetadata = (
+  remoteDictionary: DictionaryDocument,
+  pushedDictionary: LocalDictionary
+): boolean =>
+  PUSHED_METADATA_FIELDS.every(
+    (field) =>
+      pushedDictionary[field] === undefined ||
+      // `null` clears the field: already the case when it is not stored
+      isDeepStrictEqual(
+        toPlainValue(remoteDictionary[field]),
+        toPlainValue(pushedDictionary[field])
+      )
+  );
+
+/** Whether the session may write anything in the dictionaries of the project. */
+const canWriteDictionaries = (session: Session | null | undefined): boolean =>
+  Boolean(
+    hasPermission(session?.roles ?? [], 'dictionary:write')(session ?? {})
+  );
+
+/**
+ * Checks a push of a member who only writes translations: a reviewer, or a
+ * member limited to some locales. Runs before the first write, so a refused
+ * push saves nothing.
+ *
+ * @throws GenericError `PERMISSION_DENIED`.
+ */
+const assertTranslationsPush = async (
+  session: Session | null | undefined,
+  dictionaries: LocalDictionary[]
+): Promise<void> => {
+  for (const dictionary of dictionaries) {
+    // A new dictionary is never a translation
+    if (dictionary.id === undefined) {
+      assertPermission(session, 'dictionary:write');
+      continue;
+    }
+
+    const remoteDictionary = await dictionaryService
+      .getDictionaryById(dictionary.id)
+      .catch((error) => {
+        // Reported by the push itself
+        if (isDictionaryNotFoundError(error)) return null;
+        throw error;
+      });
+
+    if (!remoteDictionary) continue;
+
+    assertPermission(session, 'dictionary:write', {
+      translatedLocales: isSamePushedMetadata(remoteDictionary, dictionary)
+        ? getTranslatedLocales({
+            previousContent: getLastContent(remoteDictionary),
+            nextContent: removeMetadata(dictionary.content),
+            dictionaryLocale: remoteDictionary.locale,
+          })
+        : undefined,
+    });
+  }
+};
+
 /** Whether a service failed because the dictionary does not exist. */
 const isDictionaryNotFoundError = (error: unknown): error is AppError =>
   error instanceof AppError && error.errorKey === 'DICTIONARY_NOT_FOUND';
@@ -646,7 +726,12 @@ export const pushDictionaries = async (
 
   try {
     const { project, user } = requireSession(request, 'project', 'user');
-    assertPermission(request.session, 'dictionary:write');
+
+    const isTranslationsPush = !canWriteDictionaries(request.session);
+
+    if (isTranslationsPush) {
+      await assertTranslationsPush(request.session, dictionaryData);
+    }
 
     const existingDictionaries = dictionaryData.filter(
       (dictionary) => dictionary.id !== undefined
@@ -768,23 +853,13 @@ export const pushDictionaries = async (
       // Remove metadata as markdown metadata are dynamic data inserted at build time
       const cleanedContent = removeMetadata(dictionaryDataEl.content);
 
-      const versionList = [...(remoteDictionary.content.keys() ?? [])];
-      const lastVersion = versionList[versionList.length - 1];
-
-      const lastContent =
-        (remoteDictionary.content.get(lastVersion)
-          ?.content as DictionaryAPI['content']) ?? null;
+      const lastContent = getLastContent(remoteDictionary);
 
       const isSameContent = isDeepStrictEqual(lastContent, cleanedContent);
 
-      const isSameMetadata = PUSHED_METADATA_FIELDS.every(
-        (field) =>
-          dictionaryDataEl[field] === undefined ||
-          // `null` clears the field: already the case when it is not stored
-          isDeepStrictEqual(
-            remoteDictionary[field] ?? null,
-            dictionaryDataEl[field]
-          )
+      const isSameMetadata = isSamePushedMetadata(
+        remoteDictionary,
+        dictionaryDataEl
       );
 
       if (isSameContent && isSameMetadata) {
@@ -807,15 +882,18 @@ export const pushDictionaries = async (
         });
       }
 
-      const dictionary: DictionaryData = {
-        ...ensureMongoDocumentToObject(remoteDictionary),
-        ...dictionaryDataEl,
-        content: newContent,
-        projectIds: [String(project.id)],
-        environmentId: remoteDictionary.environmentId,
-        creatorId: user.id,
-        key: remoteDictionary.key,
-      };
+      // The check of a translations push covers the content only
+      const dictionary: Partial<DictionaryData> = isTranslationsPush
+        ? { content: newContent }
+        : {
+            ...ensureMongoDocumentToObject(remoteDictionary),
+            ...dictionaryDataEl,
+            content: newContent,
+            projectIds: [String(project.id)],
+            environmentId: remoteDictionary.environmentId,
+            creatorId: user.id,
+            key: remoteDictionary.key,
+          };
 
       try {
         // Update by id, not key: qualified siblings (collections / variants /
@@ -1034,8 +1112,6 @@ export const updateDictionary = async (
   }
 
   try {
-    assertPermission(request.session, 'dictionary:write');
-
     // Ownership comes from the stored dictionary, never from the request body
     const storedDictionary =
       await dictionaryService.getDictionaryById(dictionaryId);
@@ -1067,6 +1143,21 @@ export const updateDictionary = async (
       sourceSync: _sourceSync,
       ...metadata
     } = dictionaryData;
+
+    const isContentOnly = Object.values(metadata).every(
+      (value) => value === undefined
+    );
+
+    assertPermission(request.session, 'dictionary:write', {
+      translatedLocales:
+        isContentOnly && content !== undefined
+          ? getTranslatedLocales({
+              previousContent: getLastContent(storedDictionary),
+              nextContent: content,
+              dictionaryLocale: storedDictionary.locale,
+            })
+          : undefined,
+    });
 
     // New content is appended as a new version, never written over the
     // stored versioned map

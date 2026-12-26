@@ -1,4 +1,8 @@
 import { SessionModel } from '@schemas/session.schema';
+import {
+  type EnvironmentLimits,
+  findSessionEnvironment,
+} from '@utils/environmentAccess';
 import { mapEnvironmentToAPI } from '@utils/mapper/project';
 import type { EnvironmentAPI, ProjectDocument } from '@/types/project.types';
 
@@ -13,15 +17,19 @@ import type { EnvironmentAPI, ProjectDocument } from '@/types/project.types';
  * - When `sessionEnvironmentId` is a non-default env ID → returns that env.
  * - When `sessionEnvironmentId` points to the default env (inconsistency) →
  *   normalises the session back to null.
+ * - An environment the member may not reach gives way to the first allowed one.
  */
 export const resolveSessionEnvironment = async ({
   projectData,
   sessionId,
   sessionEnvironmentId,
+  limits = {},
 }: {
   projectData: ProjectDocument | null;
   sessionId: string;
   sessionEnvironmentId: string | null;
+  /** Environments of the member, and the roles that lift the limit. */
+  limits?: EnvironmentLimits;
 }): Promise<{
   environmentAPI: EnvironmentAPI | null;
   resolvedEnvironmentId: string | null;
@@ -30,15 +38,11 @@ export const resolveSessionEnvironment = async ({
     return { environmentAPI: null, resolvedEnvironmentId: null };
   }
 
-  const matchedEnvironment = sessionEnvironmentId
-    ? (projectData.environments.find(
-        (environment) => String(environment.id) === sessionEnvironmentId
-      ) ?? null)
-    : null;
-
-  const resolvedEnvironment =
-    matchedEnvironment ??
-    projectData.environments.find((environment) => environment.isDefault);
+  const resolvedEnvironment = findSessionEnvironment(
+    projectData.environments,
+    sessionEnvironmentId,
+    limits
+  );
 
   // null = production (default) convention. A project created before the
   // environments stores no production: never select another one in its place.

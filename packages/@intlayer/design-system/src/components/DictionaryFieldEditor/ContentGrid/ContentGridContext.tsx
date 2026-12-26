@@ -45,6 +45,8 @@ export type ContentGridModel = {
   /** Locale AI translates from (the project default locale). */
   sourceLocale: string;
   lockedLocales: ReadonlySet<string>;
+  /** Whether fields can be added, moved and retyped. */
+  isStructureEditable: boolean;
   statusContext: CellStatusContext;
   /** Unsaved leaf changes. */
   changeSet: ChangeSetEntry[];
@@ -92,6 +94,10 @@ export type ContentGridProviderProps = PropsWithChildren<{
   dictionary: Dictionary;
   /** Locales the current user cannot edit (per-member restrictions). */
   lockedLocales?: string[];
+  /** Locks the values shared by every locale. */
+  areSharedValuesLocked?: boolean;
+  /** Whether fields can be added, moved and retyped. */
+  isStructureEditable?: boolean;
 }>;
 
 /**
@@ -101,6 +107,8 @@ export type ContentGridProviderProps = PropsWithChildren<{
 export const ContentGridProvider: FC<ContentGridProviderProps> = ({
   dictionary,
   lockedLocales: lockedLocalesProp,
+  areSharedValuesLocked = false,
+  isStructureEditable = true,
   children,
 }) => {
   const configuration = useConfiguration();
@@ -152,8 +160,20 @@ export const ContentGridProvider: FC<ContentGridProviderProps> = ({
   );
 
   const statusContext = useMemo<CellStatusContext>(
-    () => ({ sourceLocale, originalCells, aiCellIds, lockedLocales }),
-    [sourceLocale, originalCells, aiCellIds, lockedLocales]
+    () => ({
+      sourceLocale,
+      originalCells,
+      aiCellIds,
+      lockedLocales,
+      areSharedValuesLocked,
+    }),
+    [
+      sourceLocale,
+      originalCells,
+      aiCellIds,
+      lockedLocales,
+      areSharedValuesLocked,
+    ]
   );
 
   const updateAICellIds = useCallback(
@@ -364,6 +384,7 @@ export const ContentGridProvider: FC<ContentGridProviderProps> = ({
       locales,
       sourceLocale,
       lockedLocales,
+      isStructureEditable,
       statusContext,
       changeSet,
       getStatus,
@@ -386,6 +407,7 @@ export const ContentGridProvider: FC<ContentGridProviderProps> = ({
       locales,
       sourceLocale,
       lockedLocales,
+      isStructureEditable,
       statusContext,
       changeSet,
       getStatus,

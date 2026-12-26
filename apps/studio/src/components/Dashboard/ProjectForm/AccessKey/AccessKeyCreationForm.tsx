@@ -14,6 +14,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
+import { getGrantablePermissions } from './accessKeyPermissions';
 import { AccessKeyPermissionTable } from './AccessKeyPermissionTable';
 import {
   type AccessKeyFormCreationData,
@@ -105,6 +106,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
     localeScope,
     allLocales,
     restrictToSpecificLocales,
+    localeRestrictionNote,
   } = useIntlayer('access-key-creation-form');
 
   const EXPIRATION_PRESETS = [
@@ -130,6 +132,10 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
     ?.locales ?? []) as Locale[];
   const hasMultipleEnvs = environments.length > 1;
   const hasMultipleLocales = locales.length > 1;
+  const grantablePermissions = getGrantablePermissions(
+    permissions,
+    restrictLocales
+  );
 
   const handlePresetChange = (value: string) => {
     const preset = value as ExpirationPreset;
@@ -157,7 +163,10 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
 
   const onSubmitSuccess = (data: AccessKeyFormCreationData) => {
     const selectedGrants = Object.entries(data.grants ?? {})
-      .filter(([, granted]) => granted)
+      .filter(
+        ([permission, granted]) =>
+          granted && grantablePermissions.includes(permission)
+      )
       .map(([permission]) => permission);
 
     addNewAccessKey(
@@ -226,7 +235,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         <FormLabel className="w-full" isRequired>
           {rights.label}
         </FormLabel>
-        <AccessKeyPermissionTable permissions={permissions} />
+        <AccessKeyPermissionTable permissions={grantablePermissions} />
       </div>
       {/* Environment scope */}
       {hasMultipleEnvs && (
@@ -296,7 +305,8 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
             size="sm"
           />
           {restrictLocales && (
-            <div className="ms-6">
+            <div className="ms-6 flex flex-col gap-3">
+              <p className="text-sm text-neutral">{localeRestrictionNote}</p>
               <LocaleCheckboxList
                 locales={locales}
                 selectedLocales={selectedLocales}

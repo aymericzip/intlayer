@@ -457,6 +457,11 @@ export const getInvoices = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
+    const { organization } = requireSession(request, 'organization');
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
+
     const customerId = getCustomerIdFromSession(request);
 
     if (!customerId) {
@@ -488,6 +493,11 @@ export const getPaymentMethod = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
+    const { organization } = requireSession(request, 'organization');
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
+
     const customerId = getCustomerIdFromSession(request);
 
     if (!customerId) {

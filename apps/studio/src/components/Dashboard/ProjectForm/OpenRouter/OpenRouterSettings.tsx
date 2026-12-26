@@ -17,6 +17,7 @@ import { Save } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import {
   SettingsActions,
   SettingsCollapse,
@@ -80,9 +81,7 @@ type OpenRouterFormData = z.infer<ReturnType<typeof useOpenRouterSchema>>;
 export const OpenRouterSettings: FC = () => {
   const { session } = useSession();
   const { project } = session ?? {};
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
   const { mutate: pushProjectConfiguration, isPending: isUpdating } =
     usePushProjectConfiguration();
 

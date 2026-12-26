@@ -13,6 +13,7 @@ import {
   restoreSessionContext,
 } from '@services/session.service';
 import { getUserByEmail, getUserById } from '@services/user.service';
+import { hasAccessLimits } from '@utils/environmentAccess';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapSessionToAPI } from '@utils/mapper/session';
@@ -22,6 +23,7 @@ import {
   computeEffectivePermission,
   getSessionRoles,
   intersectPermissions,
+  restrictAccessKeyPermissions,
 } from '@utils/permissions';
 import { getConfiguredOrigins } from '@utils/trustedOrigins';
 import { betterAuth } from 'better-auth';
@@ -97,6 +99,19 @@ export const formatSession = (session: SessionContext): Session => {
     permissions = intersectPermissions(permissions, session.permissions);
   }
 
+  if (session.accessKeyId) {
+    permissions = restrictAccessKeyPermissions(
+      permissions,
+      session.allowedLocales
+    );
+  }
+
+  // The limits set while an admin was a member do not hold anymore
+  const isLimited = hasAccessLimits({
+    roles,
+    accessKeyId: session.accessKeyId,
+  });
+
   const resultSession: Session = {
     session: session.session as Session['session'],
     user: session.user as Session['user'],
@@ -106,8 +121,10 @@ export const formatSession = (session: SessionContext): Session => {
     authType: 'session',
     permissions,
     roles,
-    allowedEnvironmentIds: session.allowedEnvironmentIds ?? null,
-    allowedLocales: session.allowedLocales ?? null,
+    allowedEnvironmentIds: isLimited
+      ? (session.allowedEnvironmentIds ?? null)
+      : null,
+    allowedLocales: isLimited ? (session.allowedLocales ?? null) : null,
     ...(session.accessKeyId ? { accessKeyId: session.accessKeyId } : {}),
     isDemo: isDemoUserEmail(session.user?.email) ? true : undefined,
     ...(session.session?.id && {
@@ -318,6 +335,13 @@ export const getAuth = (dbClient: MongoClient): Auth => {
             })
           : null;
 
+        // Resolve granular access constraints for this user in this project
+        const { allowedEnvironmentIds, allowedLocales } =
+          getMemberAccessConstraints(
+            projectData,
+            userData ? String(userData.id) : undefined
+          );
+
         // Resolve the active environment; null resolvedEnvironmentId = production
         const {
           environmentAPI: resolvedEnvironmentAPI,
@@ -326,6 +350,14 @@ export const getAuth = (dbClient: MongoClient): Auth => {
           projectData,
           sessionId: typedSession.id,
           sessionEnvironmentId: storedEnvironmentId,
+          limits: {
+            allowedEnvironmentIds,
+            roles: getSessionRoles({
+              user: userAPI,
+              organization: organizationAPI,
+              project: projectAPI,
+            }),
+          },
         });
         let environmentAPI = resolvedEnvironmentAPI;
 
@@ -363,13 +395,6 @@ export const getAuth = (dbClient: MongoClient): Auth => {
             demoAdminId: await getDemoAdminId(),
           });
         }
-
-        // Resolve granular access constraints for this user in this project
-        const { allowedEnvironmentIds, allowedLocales } =
-          getMemberAccessConstraints(
-            projectData,
-            userData ? String(userData.id) : undefined
-          );
 
         return mapSessionToAPI(
           formatSession({

@@ -9,6 +9,7 @@ import {
   hasPermission,
   intersectPermissions,
   type Permission,
+  restrictAccessKeyPermissions,
 } from '@utils/permissions';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import { assertPermission, requireSession } from '@utils/sessionGuards';
@@ -90,19 +91,20 @@ export const addNewAccessKey = async (
   );
 
   try {
+    const newKeyLocales = getNewKeyLimits(
+      allowedLocales,
+      accessKeyId ? sessionLocales : null
+    );
     const newAccessKey = await projectAccessKeyService.addNewAccessKey(
       {
         name,
         expiresAt,
-        grants: filteredPermisions,
+        grants: restrictAccessKeyPermissions(filteredPermisions, newKeyLocales),
         allowedEnvironmentIds: getNewKeyLimits(
           allowedEnvironmentIds,
           accessKeyId ? sessionEnvironmentIds : null
         ),
-        allowedLocales: getNewKeyLimits(
-          allowedLocales,
-          accessKeyId ? sessionLocales : null
-        ),
+        allowedLocales: newKeyLocales,
       },
       project.id,
       user
