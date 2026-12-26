@@ -67,7 +67,10 @@ export const pluginIntlayerLynx = (): RsbuildPlugin => {
           });
         }
 
-        const unusedNodeTypes = await getUnusedNodeTypesAsync(dictionaries);
+        const unusedNodeTypes = await getUnusedNodeTypesAsync(
+          dictionaries,
+          configuration
+        );
 
         if (unusedNodeTypes.length > 0) {
           appLogger(

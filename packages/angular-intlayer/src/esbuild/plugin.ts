@@ -355,7 +355,10 @@ export const intlayerEsbuildPlugin = (
           });
         }
 
-        const unusedNodeTypes = await getUnusedNodeTypesAsync(dictionaries);
+        const unusedNodeTypes = await getUnusedNodeTypesAsync(
+          dictionaries,
+          config
+        );
         Object.assign(
           envVars,
           // Tree shaking based on unused node types

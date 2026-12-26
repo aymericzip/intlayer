@@ -220,7 +220,10 @@ export const intlayer = (
             );
           }
 
-          const unusedNodeTypes = await getUnusedNodeTypesAsync(dictionaries);
+          const unusedNodeTypes = await getUnusedNodeTypesAsync(
+            dictionaries,
+            intlayerConfig
+          );
 
           if (unusedNodeTypes.length > 0) {
             appLogger(

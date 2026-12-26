@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   ENUMERATION,
@@ -62,5 +63,19 @@ describe('getUsedNodeTypes', () => {
     });
 
     expect(getUsedNodeTypes([dictionary])).toEqual([]);
+  });
+
+  it('keeps the nodes an enabled compiler may still extract', () => {
+    const dictionary = createDictionary({ title: 'Hello' });
+
+    expect(getUnusedNodeTypes([dictionary])).toContain(INSERTION);
+
+    const unusedNodeTypes = getUnusedNodeTypes([dictionary], {
+      compiler: { enabled: true } as IntlayerConfig['compiler'],
+    });
+
+    expect(unusedNodeTypes).not.toContain(INSERTION);
+    expect(unusedNodeTypes).not.toContain(TRANSLATION);
+    expect(unusedNodeTypes).toContain(ENUMERATION);
   });
 });

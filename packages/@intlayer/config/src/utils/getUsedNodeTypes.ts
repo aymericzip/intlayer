@@ -1,10 +1,13 @@
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   getContentNodeType,
+  INSERTION,
   PLUGIN_NODE_TYPES,
   PREACT_NODE,
   REACT_NODE,
   SOLID_NODE,
+  TRANSLATION,
 } from '@intlayer/types/nodeType';
 
 export type PluginNodeType = (typeof PLUGIN_NODE_TYPES)[number];
@@ -78,15 +81,39 @@ export const getUsedNodeTypes = (
   return [...result];
 };
 
-export const getUnusedNodeTypes = (
-  dictionaries: Record<string, Dictionary> | Dictionary[]
+/** Node types the compiler writes into the content it extracts. */
+const COMPILER_NODE_TYPES: readonly PluginNodeType[] = [TRANSLATION, INSERTION];
+
+/**
+ * Lists the node types left out of the bundle. The dictionaries are read before
+ * the build extracts content: the nodes an enabled compiler may add are kept.
+ */
+const listUnusedNodeTypes = (
+  usedNodeTypes: PluginNodeType[],
+  configuration?: Pick<IntlayerConfig, 'compiler'>
 ): PluginNodeType[] => {
-  const usedNodeTypes = getUsedNodeTypes(dictionaries);
+  const extractedNodeTypes = configuration?.compiler?.enabled
+    ? COMPILER_NODE_TYPES
+    : [];
 
   return PLUGIN_NODE_TYPES.filter(
-    (nodeType) => !usedNodeTypes.includes(nodeType)
+    (nodeType) =>
+      !usedNodeTypes.includes(nodeType) &&
+      !extractedNodeTypes.includes(nodeType)
   );
 };
+
+/**
+ * Returns the node types no dictionary uses.
+ *
+ * @param dictionaries - The built dictionaries.
+ * @param configuration - Keeps the nodes of the compiler when it is enabled.
+ */
+export const getUnusedNodeTypes = (
+  dictionaries: Record<string, Dictionary> | Dictionary[],
+  configuration?: Pick<IntlayerConfig, 'compiler'>
+): PluginNodeType[] =>
+  listUnusedNodeTypes(getUsedNodeTypes(dictionaries), configuration);
 
 export const getUsedNodeTypesAsync = async (
   dictionaries: Record<string, Dictionary> | Dictionary[]
@@ -116,12 +143,9 @@ export const getUsedNodeTypesAsync = async (
   return [...finalResult];
 };
 
+/** Asynchronous version of {@link getUnusedNodeTypes}. */
 export const getUnusedNodeTypesAsync = async (
-  dictionaries: Record<string, Dictionary> | Dictionary[]
-): Promise<PluginNodeType[]> => {
-  const usedNodeTypes = await getUsedNodeTypesAsync(dictionaries);
-
-  return PLUGIN_NODE_TYPES.filter(
-    (nodeType) => !usedNodeTypes.includes(nodeType)
-  );
-};
+  dictionaries: Record<string, Dictionary> | Dictionary[],
+  configuration?: Pick<IntlayerConfig, 'compiler'>
+): Promise<PluginNodeType[]> =>
+  listUnusedNodeTypes(await getUsedNodeTypesAsync(dictionaries), configuration);

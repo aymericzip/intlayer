@@ -129,7 +129,10 @@ export class IntlayerPlugin {
           });
         }
 
-        const unusedNodeTypes = await getUnusedNodeTypesAsync(dictionaries);
+        const unusedNodeTypes = await getUnusedNodeTypesAsync(
+          dictionaries,
+          this.configuration
+        );
 
         if (unusedNodeTypes && unusedNodeTypes.length > 0) {
           appLogger(

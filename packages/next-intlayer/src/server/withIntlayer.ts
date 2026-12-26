@@ -1001,7 +1001,7 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       });
     }
 
-    const unusedNodeTypes = getUnusedNodeTypes(dictionaries);
+    const unusedNodeTypes = getUnusedNodeTypes(dictionaries, intlayerConfig);
 
     if (unusedNodeTypes && unusedNodeTypes.length > 0) {
       appLogger(
