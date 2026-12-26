@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Fired after `history.replaceState`, which never emits `hashchange`. */
+/** Fired after history API updates, which never emit `hashchange`. */
 export const HASH_REPLACED_EVENT = 'intlayer:hash-replaced';
 
 const subscribeToHash = (onStoreChange: () => void): (() => void) => {
@@ -23,10 +23,15 @@ const getServerHashSnapshot = (): string => '';
 export const useUrlHash = (): string =>
   useSyncExternalStore(subscribeToHash, getHashSnapshot, getServerHashSnapshot);
 
+/** Tells the `useUrlHash` readers that the history API changed the hash. */
+export const notifyUrlHashChange = (): void => {
+  window.dispatchEvent(new Event(HASH_REPLACED_EVENT));
+};
+
 /** Replaces the URL hash without piling up history entries. */
 export const setUrlHash = (hash: string): void => {
   const url = new URL(window.location.href);
   url.hash = hash.replace(/^#/, '');
   window.history.replaceState(window.history.state, '', url);
-  window.dispatchEvent(new Event(HASH_REPLACED_EVENT));
+  notifyUrlHashChange();
 };

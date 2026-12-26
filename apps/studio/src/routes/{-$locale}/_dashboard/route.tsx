@@ -66,6 +66,7 @@ import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
 import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
 import { useSidebarSections } from '#hooks/useSidebarSections';
 import { useTagSidebar } from '#hooks/useTagSidebar';
+import { notifyUrlHashChange } from '#hooks/useUrlHash';
 import { validateAuth } from '#utils/auth';
 import { getOgImageUrl } from '#utils/ogImage';
 import {
@@ -157,8 +158,11 @@ function DashboardLayout() {
     removeRecent: removeRecentEditorPage,
   } = useEditorPagesSidebar();
   const { activePanel, close: closeRightPanel } = useDashboardRightPanel();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const hasProject = !!session?.project;
+
+  // The router pushes hashes without a `hashchange` event.
+  useEffect(notifyUrlHashChange, [hash]);
 
   // Pick up a CLI configuration push when returning from the terminal.
   useEffect(() => {
@@ -217,13 +221,12 @@ function DashboardLayout() {
     [DashboardRightPanelId.DictionaryList]: dictionaryList.value,
   };
 
-  /** Sections of a settings page, listed while the page is open. */
+  /** Sections of a settings page, once its project or organization is set. */
   const getSettingsItems = (
     scope: SettingsScope,
     path: string
   ): SidebarNavigationItem[] | undefined => {
-    const isPageOpen = getCleanPath(pathWithoutLocale) === getCleanPath(path);
-    if (!isPageOpen || !session?.[scope]) return undefined;
+    if (!session?.[scope]) return undefined;
 
     return getSettingsSections(scope, session.roles).map(
       ({ id, labelKey, icon, tone }) => ({
@@ -236,6 +239,29 @@ function DashboardLayout() {
       })
     );
   };
+
+  const settingsPages: SidebarNavigationItem[] = [
+    {
+      key: 'projects',
+      href: App_Dashboard_Projects_Path,
+      icon: 'FolderKanban',
+      label: navigation.projects.label.value,
+      title: hasProject
+        ? navigation.project.title.value
+        : navigation.projects.title.value,
+      description: navigation.projects.description.value,
+      items: getSettingsItems('project', App_Dashboard_Projects_Path),
+    },
+    {
+      key: 'organization',
+      href: App_Dashboard_Organization_Path,
+      icon: 'Building2',
+      label: navigation.organization.label.value,
+      title: navigation.organization.title.value,
+      description: navigation.organization.description.value,
+      items: getSettingsItems('organization', App_Dashboard_Organization_Path),
+    },
+  ];
 
   const navigationItems: SidebarNavigationItem[] = [
     {
@@ -424,26 +450,14 @@ function DashboardLayout() {
           },
         ]
       : []),
-    {
-      key: 'projects',
-      href: App_Dashboard_Projects_Path,
-      icon: 'FolderKanban',
-      label: navigation.projects.label.value,
-      title: hasProject
-        ? navigation.project.title.value
-        : navigation.projects.title.value,
-      description: navigation.projects.description.value,
-      items: getSettingsItems('project', App_Dashboard_Projects_Path),
-    },
-    {
-      key: 'organization',
-      href: App_Dashboard_Organization_Path,
-      icon: 'Building2',
-      label: navigation.organization.label.value,
-      title: navigation.organization.title.value,
-      description: navigation.organization.description.value,
-      items: getSettingsItems('organization', App_Dashboard_Organization_Path),
-    },
+    // The sidebar lists the sections of the open settings page only
+    ...settingsPages.map((page) => ({
+      ...page,
+      items:
+        page.href && getCleanPath(pathWithoutLocale) === getCleanPath(page.href)
+          ? page.items
+          : undefined,
+    })),
     {
       key: 'admin',
       href: App_Admin_Users_Path,
@@ -508,7 +522,10 @@ function DashboardLayout() {
         <NavigationProgressBar />
         <DemoBanner />
         <InstanceStatusBanner />
-        <DashboardNavbar items={navigationItems} />
+        <DashboardNavbar
+          items={navigationItems}
+          settingsPages={settingsPages}
+        />
         <div className="relative flex min-h-0 w-full flex-1">
           <DashboardSidebar
             items={sidebarItems}

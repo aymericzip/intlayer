@@ -21,7 +21,7 @@ import { ChevronRight, ExternalLink, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AppBrand } from '#components/AppBrand/AppBrand';
-import { GlobalSearch } from '#components/GlobalSearch';
+import { GlobalSearch, type GlobalSearchPage } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
@@ -63,9 +63,14 @@ const VISIT_WEBSITE_POPOVER_ID = 'visit-website';
 
 export type DashboardNavbarProps = {
   items?: SidebarNavigationItem[];
+  /** Parents whose children are searchable even when not in `items`. */
+  settingsPages?: SidebarNavigationItem[];
 };
 
-export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
+export const DashboardNavbar: FC<DashboardNavbarProps> = ({
+  items = [],
+  settingsPages = [],
+}) => {
   const content = useIntlayer('dashboard-navbar1');
 
   const { session } = useSession();
@@ -102,9 +107,33 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
     }
   }
 
-  const searchPages = flatNavItems.flatMap(({ key, title, href, icon }) =>
-    href ? [{ key, title, href, Icon: icon ? iconMap[icon] : undefined }] : []
+  const toSearchPage = (
+    { key, title, href, icon }: SidebarNavigationItem,
+    parentTitle?: string
+  ): GlobalSearchPage[] =>
+    href
+      ? [
+          {
+            key,
+            title,
+            href,
+            Icon: icon ? iconMap[icon] : undefined,
+            parentTitle,
+          },
+        ]
+      : [];
+
+  const settingsSearchPages = settingsPages.flatMap(({ title, items = [] }) =>
+    items.flatMap((item) => toSearchPage(item, title))
   );
+  const settingsKeys = new Set(settingsSearchPages.map(({ key }) => key));
+
+  const searchPages = [
+    ...flatNavItems
+      .filter(({ key }) => !settingsKeys.has(key))
+      .flatMap((item) => toSearchPage(item)),
+    ...settingsSearchPages,
+  ];
 
   const isEditorDrawerVisible =
     getPathWithoutLocale(pathname).startsWith(App_Dashboard_Translate_Path) ||

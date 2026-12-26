@@ -36,6 +36,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { splitHref } from '#utils/splitHref';
 import {
   filterGlobalSearchItems,
   GLOBAL_SEARCH_GROUPS,
@@ -48,6 +49,8 @@ export type GlobalSearchPage = {
   title: string;
   href: string;
   Icon?: LucideIcon;
+  /** Title of the page holding this section, shown before the title. */
+  parentTitle?: string;
 };
 
 export type GlobalSearchProps = {
@@ -164,14 +167,21 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
     };
 
     return [
-      ...pages.map(({ key, title, href, Icon }): GlobalSearchItem => ({
-        id: `page:${key}`,
-        group: 'pages',
-        label: title,
-        Icon,
-        href,
-        onSelect: select(() => navigate({ to: href })),
-      })),
+      ...pages.map(
+        ({ key, title, href, Icon, parentTitle }): GlobalSearchItem => ({
+          id: `page:${key}`,
+          group: 'pages',
+          label: title,
+          parentLabel: parentTitle,
+          // The key (`project-access-keys`) matches in every locale
+          keywords: parentTitle
+            ? [parentTitle, key.replaceAll('-', ' ')]
+            : undefined,
+          Icon,
+          href,
+          onSelect: select(() => navigate(splitHref(href))),
+        })
+      ),
       ...(dictionariesResponse?.data ?? []).map(
         ({ key }): GlobalSearchItem => ({
           id: `dictionary:${key}`,
@@ -360,6 +370,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
                               ({
                                 id,
                                 label,
+                                parentLabel,
                                 keywords,
                                 Icon,
                                 href,
@@ -375,7 +386,11 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
                                   {href ? (
                                     <Link
                                       to={href}
-                                      label={label}
+                                      label={
+                                        parentLabel
+                                          ? `${parentLabel}: ${label}`
+                                          : label
+                                      }
                                       color="text"
                                       variant="invisible-link"
                                       className="flex w-full items-center gap-3 px-3 py-2.5 font-normal text-text"
@@ -387,6 +402,11 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
                                         <Icon className="size-4 shrink-0 text-neutral" />
                                       )}
                                       <span className="min-w-0 flex-1 truncate">
+                                        {parentLabel && (
+                                          <span className="text-neutral">
+                                            {parentLabel} /{' '}
+                                          </span>
+                                        )}
                                         {label}
                                       </span>
                                       <ArrowRight className="size-4 shrink-0 text-neutral opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />

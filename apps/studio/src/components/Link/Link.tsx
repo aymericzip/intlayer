@@ -13,6 +13,7 @@ import type { StripRoutePrefix } from 'intlayer';
 import { ExternalLink, MoveRight } from 'lucide-react';
 import type { FC } from 'react';
 import { localize } from 'react-intlayer/navigation';
+import { splitHref } from '#utils/splitHref';
 
 export const LOCALE_ROUTE = '{-$locale}' as const;
 
@@ -99,7 +100,7 @@ export const Link: FC<LinkProps> = ({
 
   return (
     <LocalizedTanStackLink
-      to={href}
+      {...(href === undefined ? {} : splitHref(href))}
       locale={locale}
       aria-label={label}
       aria-current={isActive ? 'page' : undefined}

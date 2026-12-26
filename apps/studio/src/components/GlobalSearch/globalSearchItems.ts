@@ -13,6 +13,8 @@ export type GlobalSearchItem = {
   id: string;
   group: GlobalSearchGroup;
   label: string;
+  /** Label of the page holding the item, shown before `label`. */
+  parentLabel?: string;
   /** Extra terms the search may match. */
   keywords?: readonly string[];
   Icon?: LucideIcon;
