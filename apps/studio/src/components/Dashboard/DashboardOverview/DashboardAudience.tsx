@@ -778,7 +778,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               choices={rangeChoices}
               value={range}
               onChange={handleRangeChange}
-              color="text"
+              shape="squircle"
               size="sm"
               className="w-max"
             />

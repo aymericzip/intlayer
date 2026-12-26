@@ -188,7 +188,7 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
               },
             ]}
             size="sm"
-            color="text"
+            shape="squircle"
             value={stripeAccountType}
             onChange={setStripeAccountType}
             className="w-full"

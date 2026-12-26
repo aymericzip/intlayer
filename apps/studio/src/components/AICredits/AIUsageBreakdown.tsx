@@ -111,7 +111,7 @@ export const AIUsageBreakdown: FC<AIUsageBreakdownProps> = ({ report }) => {
           }))}
           value={dimension}
           onChange={setSelectedDimension}
-          color="text"
+          shape="squircle"
           size="sm"
         />
       </div>

@@ -190,7 +190,7 @@ export const TrackedGoals: FC = () => {
             choices={rangeChoices}
             value={range}
             onChange={setRange}
-            color="text"
+            shape="squircle"
             size="sm"
           />
         </div>

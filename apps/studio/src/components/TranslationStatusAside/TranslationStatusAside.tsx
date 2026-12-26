@@ -815,7 +815,7 @@ export const TranslationStatusAside: FC = () => {
                     onChange={(value) =>
                       setFillMode(value as 'complete' | 'review')
                     }
-                    color="text"
+                    shape="squircle"
                     size="sm"
                     className="flex-1"
                   />
@@ -830,7 +830,7 @@ export const TranslationStatusAside: FC = () => {
                     ]}
                     value={selectSpecific}
                     onChange={setSelectSpecific}
-                    color="text"
+                    shape="squircle"
                     size="sm"
                     className="flex-1"
                   />

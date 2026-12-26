@@ -324,7 +324,7 @@ export const SSOSettings: FC = () => {
                     name="providerType"
                     label={providerTypeLabel}
                     size="sm"
-                    color="text"
+                    shape="squircle"
                     disabled={!isOrganizationAdmin}
                     choices={[
                       { value: 'oidc', content: providerTypeOptions.oidc },

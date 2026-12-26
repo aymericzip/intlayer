@@ -92,7 +92,7 @@ export const AIUsageReport: FC = () => {
                 )}
                 value={scope}
                 onChange={setScope}
-                color="text"
+                shape="squircle"
                 size="sm"
               />
             )
@@ -105,7 +105,7 @@ export const AIUsageReport: FC = () => {
           }))}
           value={usageRange}
           onChange={setUsageRange}
-          color="text"
+          shape="squircle"
           size="sm"
           className="self-start"
         />

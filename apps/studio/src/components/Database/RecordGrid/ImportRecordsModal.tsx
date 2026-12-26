@@ -64,7 +64,7 @@ export const ImportRecordsModal: FC<ImportRecordsModalProps> = ({
             choices={choices}
             value={mode}
             onChange={setMode}
-            color="text"
+            shape="squircle"
             size="sm"
             aria-label={content.modeLabel.value}
           />

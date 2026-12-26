@@ -188,7 +188,7 @@ export const MailerSettings: FC = () => {
                 name="provider"
                 label={providerTypeLabel}
                 size="sm"
-                color="text"
+                shape="squircle"
                 disabled={!isOrganizationAdmin}
                 choices={[
                   { value: 'resend', content: providerTypeOptions.resend },
