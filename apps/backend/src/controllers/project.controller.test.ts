@@ -113,6 +113,7 @@ describe('pushProjectConfiguration', () => {
     expect(updateProjectById).toHaveBeenCalledWith(project.id, {
       configuration,
       framework: 'nextjs',
+      isFrameworkDeclared: true,
     });
   });
 

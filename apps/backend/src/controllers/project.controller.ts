@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { RouteBody } from '@intlayer/backend-contract/defineRoute';
-import type { ProjectRoutes } from '@intlayer/backend-contract/project';
+import type {
+  ProjectApplicationCapture,
+  ProjectRoutes,
+} from '@intlayer/backend-contract/project';
 import { SessionModel } from '@schemas/session.schema';
 import * as ciService from '@services/ci.service';
 import {
@@ -13,6 +16,7 @@ import * as projectService from '@services/project.service';
 import {
   hasNewApplicationUrl,
   refreshApplicationCapture,
+  refreshVisitedApplication,
   regenerateProjectScreenshot as regenerateProjectScreenshotService,
 } from '@services/project/projectScreenshot.service';
 import {
@@ -736,7 +740,7 @@ export const pushProjectConfiguration = async (
       ...(sidebarSections && {
         sidebarSections: { ...sidebarSections, pushId: randomUUID() },
       }),
-      ...(framework && { framework }),
+      ...(framework && { framework, isFrameworkDeclared: true }),
     });
 
     if (isNewApplication) {
@@ -866,6 +870,7 @@ export const regenerateProjectScreenshot = async (
 
     const updatedProject = await projectService.updateProjectById(project.id, {
       ...capture,
+      applicationCheckedAt: new Date(),
       // The CLI reads the framework from `package.json`: keep a known one
       ...(projectObject.framework && { framework: projectObject.framework }),
     });
@@ -918,6 +923,37 @@ export const regenerateProjectScreenshot = async (
     });
 
     return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+export type RefreshProjectCaptureResult =
+  ResponseData<ProjectApplicationCapture>;
+
+/**
+ * Called when a user visits the selected project: captures its application
+ * again when the stored screenshot and framework are missing or outdated.
+ * Open to read-only members, as they choose neither the URL nor the moment.
+ */
+export const refreshProjectCapture = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'project:read', {
+      targetProjects: [project],
+      targetProjectIds: [String(project.id)],
+    });
+
+    const projectObject = await projectService.getProjectById(project.id);
+
+    return reply.send(
+      formatResponse<ProjectApplicationCapture>({
+        data: await refreshVisitedApplication(projectObject),
+      })
+    );
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

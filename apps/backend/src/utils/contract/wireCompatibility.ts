@@ -126,7 +126,10 @@ type SentAccessKey = Omit<
   OAuth2AccessAPI,
   'accessToken' | 'expirationReminderSentAt' | 'expirationNoticeSentAt'
 >;
-type SentProject = Omit<ProjectAPI, 'oAuth2Access' | 'repository'> & {
+type SentProject = Omit<
+  ProjectAPI,
+  'oAuth2Access' | 'repository' | 'isFrameworkDeclared' | 'applicationCheckedAt'
+> & {
   oAuth2Access: SentAccessKey[];
   repository?: DistributiveOmit<NonNullable<ProjectAPI['repository']>, 'token'>;
 };

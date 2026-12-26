@@ -144,12 +144,16 @@ export type ProjectData = {
   };
   /** Framework read by the last CLI push, or detected on the application URL. */
   framework?: string;
+  /** The CLI read `framework` from `package.json`: wins over a detected one. */
+  isFrameworkDeclared?: boolean;
   configuration?: ProjectConfiguration;
   repository?: RepositoryConnection;
   webhooks?: ProjectConfigCI;
   autoFill?: boolean;
   /** Screenshot of the application URL, generated automatically when applicationURL is set */
   imageUrl?: string;
+  /** Last capture of the application URL, successful or not. */
+  applicationCheckedAt?: Date;
   environments?: Environment[];
 };
 

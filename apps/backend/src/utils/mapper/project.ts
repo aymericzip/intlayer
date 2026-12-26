@@ -117,14 +117,15 @@ export const maskAccessKeySecret = (clientSecret: string): string =>
  * Removes credentials that must never leave the server: the live bearer
  * tokens of each access key and the repo-scoped git provider token, and masks
  * the access key secrets, except those of `revealAccessKeySecretsOf`.
- * Also drops the internal expiration email bookkeeping of each access key.
+ * Also drops the internal bookkeeping: expiration emails of each access key,
+ * application captures.
  * Services needing them re-read the project from the DB.
  */
 const removeProjectCredentials = (
   project: ProjectAPI,
   { revealAccessKeySecretsOf }: MapProjectToAPIOptions
 ) => ({
-  ...project,
+  ...removeObjectKeys(project, ['isFrameworkDeclared', 'applicationCheckedAt']),
   oAuth2Access: (project.oAuth2Access ?? []).map((accessKey) => {
     const publicAccessKey = removeObjectKeys(accessKey, [
       'accessToken',

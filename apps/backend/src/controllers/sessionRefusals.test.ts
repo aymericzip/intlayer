@@ -98,6 +98,7 @@ vi.doMock('@services/project/projectScreenshot.service', () =>
   createServiceModule(
     'hasNewApplicationUrl',
     'refreshApplicationCapture',
+    'refreshVisitedApplication',
     'regenerateProjectScreenshot'
   )
 );
@@ -367,6 +368,15 @@ const REFUSALS: Refusal[] = [
     ['project', 'organization'],
     ['project:write', ownProjectId],
     inOrganization,
+  ],
+  [
+    projectController,
+    'refreshProjectCapture',
+    ['project'],
+    [
+      'project:read',
+      { targetProjects: [project], targetProjectIds: [PROJECT_ID] },
+    ],
   ],
   [
     projectController,

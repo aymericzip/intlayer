@@ -4,18 +4,28 @@ const launchBrowser = vi.fn();
 const guardPageRequests = vi.fn();
 const updateProjectById = vi.fn();
 const uploadScreenshot = vi.fn();
+const deleteScreenshot = vi.fn(async () => {});
+const claimApplicationCheck = vi.fn();
+const isS3Configured = vi.fn(() => true);
 
 vi.mock('@logger', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }));
+vi.mock('@utils/s3/s3Client', () => ({ isS3Configured }));
 vi.mock('@utils/puppeteer/launchBrowser', () => ({ launchBrowser }));
 vi.mock('@utils/puppeteer/guardPageRequests', () => ({ guardPageRequests }));
 vi.mock('@services/project/screenshotStorage.service', () => ({
-  deleteScreenshot: vi.fn(),
+  deleteScreenshot,
   uploadScreenshot,
 }));
-vi.mock('@services/project.service', () => ({ updateProjectById }));
+vi.mock('@services/project.service', () => ({
+  claimApplicationCheck,
+  updateProjectById,
+}));
 
-const { refreshApplicationCapture, regenerateProjectScreenshot } =
-  await import('./projectScreenshot.service');
+const {
+  refreshApplicationCapture,
+  refreshVisitedApplication,
+  regenerateProjectScreenshot,
+} = await import('./projectScreenshot.service');
 
 const APPLICATION_URL = 'http://8.8.8.8/';
 const IMAGE_URL = 'https://cdn.example.com/project.jpg';
@@ -39,6 +49,8 @@ beforeEach(() => {
   updateProjectById.mockReset();
   uploadScreenshot.mockReset().mockResolvedValue(IMAGE_URL);
   guardPageRequests.mockReset();
+  deleteScreenshot.mockClear();
+  claimApplicationCheck.mockReset().mockResolvedValue(true);
   launchBrowser.mockReset().mockResolvedValue({
     newPage: async () => page,
     close: vi.fn(async () => {}),
@@ -80,10 +92,11 @@ describe('refreshApplicationCapture', () => {
     await expect(
       refreshApplicationCapture({ projectId, applicationUrl })
     ).resolves.toEqual(capture);
-    expect(updateProjectById).toHaveBeenCalledExactlyOnceWith(
-      projectId,
-      capture
-    );
+    expect(updateProjectById).toHaveBeenCalledExactlyOnceWith(projectId, {
+      ...capture,
+      applicationCheckedAt: expect.any(Date),
+      isFrameworkDeclared: false,
+    });
   });
 
   it('keeps the framework declared by the CLI', async () => {
@@ -170,5 +183,92 @@ describe('refreshApplicationCapture', () => {
     await expect(
       refreshApplicationCapture({ projectId, applicationUrl })
     ).resolves.toMatchObject({ framework: 'react' });
+  });
+});
+
+describe('refreshVisitedApplication', () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const project = {
+    id: 'project',
+    configuration: { editor: { applicationURL: APPLICATION_URL } },
+  } as unknown as Parameters<typeof refreshVisitedApplication>[0];
+  const capturedProject = {
+    ...project,
+    imageUrl: `${IMAGE_URL}?v=1`,
+    framework: 'react',
+  };
+
+  /** Age from which the last check is considered outdated. */
+  const getClaimedAge = (): number =>
+    Date.now() - claimApplicationCheck.mock.calls[0]![1].getTime();
+
+  it('captures the application of a project without a screenshot', async () => {
+    const capture = await refreshVisitedApplication(project);
+
+    expect(capture.imageUrl).toStartWith(`${IMAGE_URL}?v=`);
+    expect(capture.framework).toBe('nextjs');
+    expect(updateProjectById).toHaveBeenCalledExactlyOnceWith(
+      'project',
+      capture,
+      { timestamps: false }
+    );
+    expect(getClaimedAge()).toBeLessThan(DAY_MS);
+  });
+
+  it('replaces the stored screenshot and framework after two days', async () => {
+    const capture = await refreshVisitedApplication(capturedProject);
+
+    expect(getClaimedAge()).toBeGreaterThanOrEqual(2 * DAY_MS);
+    expect(capture.imageUrl).not.toBe(capturedProject.imageUrl);
+    expect(capture.framework).toBe('nextjs');
+    // Same storage key: the upload overwrote the file
+    expect(deleteScreenshot).not.toHaveBeenCalled();
+  });
+
+  it('deletes the stored screenshot kept under another key', async () => {
+    const imageUrl = 'https://cdn.example.com/previous.jpg';
+    await refreshVisitedApplication({ ...capturedProject, imageUrl });
+
+    expect(deleteScreenshot).toHaveBeenCalledExactlyOnceWith(imageUrl);
+  });
+
+  it('keeps the framework declared by the CLI', async () => {
+    await expect(
+      refreshVisitedApplication({
+        ...capturedProject,
+        isFrameworkDeclared: true,
+      })
+    ).resolves.toMatchObject({ framework: 'react' });
+  });
+
+  it('opens nothing when the project was checked recently', async () => {
+    claimApplicationCheck.mockResolvedValue(false);
+
+    await expect(refreshVisitedApplication(capturedProject)).resolves.toEqual({
+      imageUrl: capturedProject.imageUrl,
+      framework: 'react',
+    });
+    expect(launchBrowser).not.toHaveBeenCalled();
+  });
+
+  it('opens nothing without a storage once the framework is known', async () => {
+    isS3Configured.mockReturnValueOnce(false);
+
+    await expect(
+      refreshVisitedApplication({ ...project, framework: 'react' })
+    ).resolves.toEqual({ framework: 'react' });
+    expect(claimApplicationCheck).not.toHaveBeenCalled();
+    expect(launchBrowser).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is stored when the application answers an error', async () => {
+    page.goto.mockResolvedValueOnce({ ok: () => false });
+
+    await expect(refreshVisitedApplication(capturedProject)).resolves.toEqual({
+      imageUrl: capturedProject.imageUrl,
+      framework: 'react',
+    });
+    expect(uploadScreenshot).not.toHaveBeenCalled();
+    expect(updateProjectById).not.toHaveBeenCalled();
   });
 });

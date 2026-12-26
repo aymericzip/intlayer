@@ -108,11 +108,14 @@ export const createProject = async (
  * Updates an existing project in the database by its ID.
  * @param projectId - The ID of the project to update.
  * @param project - The updated project data.
+ * @param options.timestamps - `false` keeps `updatedAt`, for a change no user
+ * made. Default: `true`.
  * @returns The updated project.
  */
 export const updateProjectById = async (
   projectId: string | Types.ObjectId,
-  project: Partial<Project | ProjectAPI>
+  project: Partial<Project | ProjectAPI>,
+  { timestamps = true }: { timestamps?: boolean } = {}
 ): Promise<ProjectDocument> => {
   const projectObject = ensureMongoDocumentToObject(project);
   const projectToUpdate = removeObjectKeys(projectObject, [
@@ -134,7 +137,8 @@ export const updateProjectById = async (
 
   const result = await ProjectModel.updateOne(
     { _id: projectId },
-    projectToUpdate
+    projectToUpdate,
+    { timestamps }
   );
 
   if (result.matchedCount === 0) {
@@ -142,4 +146,30 @@ export const updateProjectById = async (
   }
 
   return await getProjectById(projectId);
+};
+
+/**
+ * Reserves the check of the application of a project, so that concurrent
+ * visits capture it once.
+ * @param projectId - The ID of the project to check.
+ * @param checkedBefore - A project checked since then is left alone.
+ * @returns Whether the caller must run the check.
+ */
+export const claimApplicationCheck = async (
+  projectId: string | Types.ObjectId,
+  checkedBefore: Date
+): Promise<boolean> => {
+  const { modifiedCount } = await ProjectModel.updateOne(
+    {
+      _id: projectId,
+      $or: [
+        { applicationCheckedAt: null },
+        { applicationCheckedAt: { $lt: checkedBefore } },
+      ],
+    },
+    { $set: { applicationCheckedAt: new Date() } },
+    { timestamps: false }
+  );
+
+  return modifiedCount > 0;
 };

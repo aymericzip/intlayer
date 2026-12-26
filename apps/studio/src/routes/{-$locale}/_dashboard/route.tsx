@@ -1,4 +1,7 @@
-import { useSession } from '@intlayer/design-system/api';
+import {
+  useRefreshVisitedProject,
+  useSession,
+} from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import {
   App_Admin_Users_Path,
@@ -132,6 +135,7 @@ function DashboardLayout() {
   const { locale } = useLocale();
   const matches = useMatches();
   const { session, revalidateSession } = useSession();
+  useRefreshVisitedProject();
   const databaseSidebar = useDatabaseSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();

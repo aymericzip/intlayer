@@ -225,6 +225,12 @@ export const projectSchema = z.looseObject({
   updatedAt: dateTimeSchema,
 });
 
+/** What the application URL of a project shows: screenshot and framework. */
+export const projectApplicationCaptureSchema = z.pick(projectSchema, {
+  imageUrl: true,
+  framework: true,
+});
+
 /** Translation health of one locale of a project. */
 export const localeInsightSchema = z.object({
   locale: localeSchema,
@@ -484,6 +490,15 @@ export const projectContract = defineRouteGroup({
         response: { 200: responseDataSchema(projectSchema) },
       },
     }),
+    refreshProjectCapture: defineRoute({
+      method: 'POST',
+      path: '/capture',
+      summary:
+        'Capture the application of the selected project again when its screenshot is missing or older than two days',
+      schemas: {
+        response: { 200: responseDataSchema(projectApplicationCaptureSchema) },
+      },
+    }),
     triggerWebhook: defineRoute({
       method: 'POST',
       path: '/webhook',
@@ -606,6 +621,11 @@ export type TriggerBuildResult = ResponseData<{
   results: z.output<typeof ciTargetResultSchema>[];
 }>;
 export type RegenerateProjectScreenshotResult = ResponseData<ProjectAPI>;
+export type ProjectApplicationCapture = z.output<
+  typeof projectApplicationCaptureSchema
+>;
+export type RefreshProjectCaptureResult =
+  ResponseData<ProjectApplicationCapture>;
 export type TriggerWebhookBody = RouteBody<ProjectRoutes['triggerWebhook']>;
 export type TriggerWebhookResult = ResponseData<
   z.output<typeof ciTargetResultSchema>

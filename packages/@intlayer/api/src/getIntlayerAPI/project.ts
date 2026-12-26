@@ -19,6 +19,7 @@ import type {
   projectContract,
   RefreshAccessKeyBody,
   RefreshAccessKeyResponse,
+  RefreshProjectCaptureResult,
   RegenerateProjectScreenshotResult,
   SelectProjectParam,
   SelectProjectResult,
@@ -65,6 +66,7 @@ const projectEndpoints = {
   deleteAccessKey: { method: 'DELETE', path: '/access_key' },
   triggerBuild: { method: 'POST', path: '/build' },
   regenerateProjectScreenshot: { method: 'POST', path: '/screenshot' },
+  refreshProjectCapture: { method: 'POST', path: '/capture' },
   triggerWebhook: { method: 'POST', path: '/webhook' },
   getCIConfiguration: { method: 'GET', path: '/ci' },
   pushCIConfiguration: { method: 'POST', path: '/ci' },
@@ -383,6 +385,26 @@ export const getProjectAPI = (
     );
 
   /**
+   * Captures the application of the selected project again when its screenshot
+   * is missing or older than two days.
+   * @param otherOptions - Fetcher options.
+   * @returns The screenshot and the framework of the project.
+   */
+  const refreshProjectCapture = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<RefreshProjectCaptureResult>(
+      buildRouteURL(
+        backendURL,
+        projectGroup,
+        projectEndpoints.refreshProjectCapture
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: projectEndpoints.refreshProjectCapture.method,
+      }
+    );
+
+  /**
    * Triggers a single webhook by index.
    * @param webhookIndex - The index of the webhook to trigger.
    * @param otherOptions - Fetcher options.
@@ -500,6 +522,7 @@ export const getProjectAPI = (
     refreshAccessKey,
     triggerBuild,
     regenerateProjectScreenshot,
+    refreshProjectCapture,
     triggerWebhook,
     getCIConfig,
     pushCIConfig,

@@ -329,6 +329,49 @@ export const useRegenerateProjectScreenshot = () => {
   });
 };
 
+/**
+ * Lets the backend refresh the screenshot and the framework of the visited
+ * project when they are missing or outdated, then patches the session project
+ * and the project list. Asked once per project and page load, silently.
+ */
+export const useRefreshVisitedProject = (options?: AppQueryOptions) => {
+  const projectAPI = useProjectAPI();
+  const queryClient = useQueryClient();
+  const { projectId } = useAuthEnable({ requireProject: true });
+
+  return useAppQuery({
+    queryKey: ['project', 'capture', projectId],
+    queryFn: async () => {
+      const { data } = await projectAPI.refreshProjectCapture();
+      const session = queryClient.getQueryData<SessionAPI>(['session']);
+      const project = session?.project;
+
+      // Another project can be selected while the application is captured
+      if (!data || !project || project.id !== projectId) return data ?? null;
+
+      const isUnchanged =
+        data.imageUrl === project.imageUrl &&
+        data.framework === project.framework;
+
+      if (!isUnchanged) {
+        queryClient.setQueryData<SessionAPI>(['session'], {
+          ...session,
+          project: { ...project, ...data },
+        });
+        queryClient.invalidateQueries({ queryKey: ['projects'] });
+      }
+
+      return data;
+    },
+    requireUser: true,
+    requireProject: true,
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: Number.POSITIVE_INFINITY,
+    retry: false,
+    ...options,
+  });
+};
+
 export const useTriggerWebhook = () => {
   const projectAPI = useProjectAPI();
 

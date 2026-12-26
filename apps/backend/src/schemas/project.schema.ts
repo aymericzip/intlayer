@@ -183,6 +183,7 @@ export const projectSchema = new Schema<ProjectSchema>(
       pushId: String,
     },
     framework: { type: String },
+    isFrameworkDeclared: { type: Boolean },
     oAuth2Access: [oAuth2AccessSchema],
     repository: repositorySchema,
     webhooks: webhooksConfigSchema,
@@ -193,6 +194,7 @@ export const projectSchema = new Schema<ProjectSchema>(
     imageUrl: {
       type: String,
     },
+    applicationCheckedAt: { type: Date },
     environments: {
       type: [environmentSchema],
       default: [],

@@ -12,8 +12,15 @@ import {
   readRuntimeSignals,
   trackPageResponses,
 } from '@utils/puppeteer/pageSignals';
+import { isS3Configured } from '@utils/s3/s3Client';
 import type { Page } from 'puppeteer';
 import type { Project } from '@/types/project.types';
+
+/** Age from which a visit of the project captures its application again. */
+const CAPTURE_MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000;
+
+/** Delay between two attempts while the project has no screenshot. */
+const MISSING_CAPTURE_RETRY_DELAY_MS = 10 * 60 * 1000;
 
 /** What one load of the application URL tells about a project. */
 export type ApplicationCapture = Partial<
@@ -62,10 +69,14 @@ const detectPageFramework = async (
 /**
  * Opens the application URL once to take its screenshot, uploaded to R2, and
  * detect its framework. Each part is left out when it fails.
+ *
+ * @param options.skipErrorPage - Capture nothing when the application answers
+ * an error, to keep the stored screenshot.
  */
 const captureApplication = async (
   applicationUrl: string,
-  projectId: string
+  projectId: string,
+  { skipErrorPage = false }: { skipErrorPage?: boolean } = {}
 ): Promise<ApplicationCapture> => {
   const logFailure = (step: string) => (error: unknown) => {
     logger.error(
@@ -90,6 +101,9 @@ const captureApplication = async (
       waitUntil: 'domcontentloaded',
       timeout: 45000,
     });
+
+    if (skipErrorPage && !response?.ok()) return {};
+
     await page.waitForSelector('body', { timeout: 10000 });
     await page
       .waitForNetworkIdle({ idleTime: 1000, timeout: 10000 })
@@ -116,6 +130,27 @@ const captureApplication = async (
   } finally {
     await browser?.close().catch(logFailure('Browser close'));
   }
+};
+
+/**
+ * Adds a version to the URL of a screenshot. A new capture overwrites the file
+ * of the previous one, which browsers would otherwise keep showing.
+ */
+const withCacheBypass = (imageUrl: string): string =>
+  `${imageUrl}?v=${Date.now()}`;
+
+/**
+ * Deletes the stored screenshot once another one replaced it. The storage key
+ * comes from the URL: two URLs can share the same file, which is then kept.
+ */
+const deleteReplacedScreenshot = (
+  storedImageUrl: string | undefined,
+  imageUrl: string
+): void => {
+  if (!storedImageUrl) return;
+  if (storedImageUrl.split('?')[0] === imageUrl.split('?')[0]) return;
+
+  deleteScreenshot(storedImageUrl).catch(() => {});
 };
 
 type RefreshApplicationCaptureOptions = {
@@ -180,15 +215,14 @@ export const refreshApplicationCapture = async (
 
     if (Object.keys(update).length === 0) return {};
 
-    await projectService.updateProjectById(projectId, update);
+    await projectService.updateProjectById(projectId, {
+      ...update,
+      ...(update.imageUrl && { applicationCheckedAt: new Date() }),
+      ...(update.framework && { isFrameworkDeclared: false }),
+    });
 
-    // The storage key comes from the URL: two URLs can share the same image
-    if (
-      update.imageUrl &&
-      storedImageUrl &&
-      storedImageUrl.split('?')[0] !== update.imageUrl
-    ) {
-      deleteScreenshot(storedImageUrl).catch(() => {});
+    if (update.imageUrl) {
+      deleteReplacedScreenshot(storedImageUrl, update.imageUrl);
     }
 
     return update;
@@ -199,9 +233,78 @@ export const refreshApplicationCapture = async (
 };
 
 /**
+ * Captures the application of a visited project again when its screenshot is
+ * missing or older than two days. The new screenshot replaces the stored one;
+ * the framework is replaced too, unless the CLI declared it. An application
+ * that does not answer keeps what is stored.
+ * Never throws: a visit must not fail because of it.
+ *
+ * @returns The screenshot and the framework of the project, new or stored.
+ */
+export const refreshVisitedApplication = async (
+  project: Pick<
+    Project,
+    'id' | 'configuration' | 'imageUrl' | 'framework' | 'isFrameworkDeclared'
+  >
+): Promise<ApplicationCapture> => {
+  const { imageUrl, framework, isFrameworkDeclared } = project;
+  const projectId = String(project.id);
+  const applicationUrl = project.configuration?.editor?.applicationURL;
+  const storedCapture: ApplicationCapture = {
+    ...(imageUrl && { imageUrl }),
+    ...(framework && { framework }),
+  };
+
+  if (!applicationUrl) return storedCapture;
+
+  // The screenshot could not be stored and the framework is already known
+  if (framework && !isS3Configured()) return storedCapture;
+
+  try {
+    const maxAge = imageUrl
+      ? CAPTURE_MAX_AGE_MS
+      : MISSING_CAPTURE_RETRY_DELAY_MS;
+    const isClaimed = await projectService.claimApplicationCheck(
+      projectId,
+      new Date(Date.now() - maxAge)
+    );
+
+    if (!isClaimed || !(await isPublicHttpUrl(applicationUrl))) {
+      return storedCapture;
+    }
+
+    const capture = await captureApplication(applicationUrl, projectId, {
+      skipErrorPage: true,
+    });
+    const update: ApplicationCapture = {
+      ...(capture.imageUrl && {
+        imageUrl: withCacheBypass(capture.imageUrl),
+      }),
+      ...(capture.framework &&
+        !(framework && isFrameworkDeclared) && {
+          framework: capture.framework,
+        }),
+    };
+
+    if (Object.keys(update).length === 0) return storedCapture;
+
+    // The visitor changed nothing: `updatedAt` stays
+    await projectService.updateProjectById(projectId, update, {
+      timestamps: false,
+    });
+
+    if (update.imageUrl) deleteReplacedScreenshot(imageUrl, update.imageUrl);
+
+    return { ...storedCapture, ...update };
+  } catch (error) {
+    logger.error(`[projectScreenshot] Visit refresh failed: ${error}`);
+    return storedCapture;
+  }
+};
+
+/**
  * Captures the application URL again, whether or not it changed.
- * The storage key is deterministic, so a version query is appended to bypass
- * the cached (or missing) previous image. Returns null when the capture fails.
+ * Returns null when the capture fails.
  */
 export const regenerateProjectScreenshot = async (
   applicationUrl: string,
@@ -217,7 +320,7 @@ export const regenerateProjectScreenshot = async (
   if (!imageUrl) return null;
 
   return {
-    imageUrl: `${imageUrl}?v=${Date.now()}`,
+    imageUrl: withCacheBypass(imageUrl),
     ...(framework && { framework }),
   };
 };
