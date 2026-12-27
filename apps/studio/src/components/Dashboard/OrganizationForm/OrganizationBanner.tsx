@@ -1,5 +1,4 @@
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useGetAICredits,
   useGetOrganizationStorage,
@@ -9,6 +8,7 @@ import { EntityLogo, SettingsBanner } from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { AICreditGauge } from '#components/AICredits/AICreditGauge';
 import { StorageGauge } from '#components/Database/TableList/StorageGauge';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
@@ -30,6 +30,7 @@ export const OrganizationBanner: FC<OrganizationBannerProps> = ({
     storage: storageTitle,
   } = useIntlayer('organization-banner');
   const { title: aiCreditsTitle } = useIntlayer('organization-ai-credits');
+  const formatNumber = useNumber();
   const { data: projectsResponse } = useGetProjects();
   const { data: aiCreditsResponse } = useGetAICredits();
   const { data: storageResponse } = useGetOrganizationStorage({
@@ -67,7 +68,7 @@ export const OrganizationBanner: FC<OrganizationBannerProps> = ({
             <div key={key} className="flex items-baseline gap-1.5">
               <dt className="text-neutral">{label}</dt>
               <dd className="font-medium text-text tabular-nums">
-                {count === undefined ? '–' : <AnimatedNumber value={count} />}
+                {count === undefined ? '–' : formatNumber(count)}
               </dd>
             </div>
           ))}

@@ -1,5 +1,4 @@
 import type { OrganizationStorageAPI } from '@intlayer/backend-contract/database';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { UsageMeter } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
@@ -40,8 +39,7 @@ export const StorageGauge: FC<StorageGaugeProps> = ({
   const countedBytes = getCountedStorageBytes(storage);
   const level = getStorageLevel(countedBytes, storage.limitBytes);
   const isUnlimited = level === 'unlimited';
-  const formatSize = (bytes: number) => formatBytes(bytes, locale);
-  const used = <AnimatedNumber value={countedBytes} format={formatSize} />;
+  const usedText = formatBytes(countedBytes, locale);
   const ratio =
     storage.limitBytes && storage.limitBytes > 0
       ? Math.min(countedBytes / storage.limitBytes, 1)
@@ -57,13 +55,13 @@ export const StorageGauge: FC<StorageGaugeProps> = ({
         label={title ?? storageGauge.title}
         value={
           isUnlimited ? (
-            storageGauge.unlimited({ used })
+            storageGauge.unlimited({ used: usedText })
           ) : (
             // A size and its unit would be split apart in RTL
             <bdi dir="ltr">
               {storageGauge.usage({
-                used,
-                limit: formatSize(storage.limitBytes ?? 0),
+                used: usedText,
+                limit: formatBytes(storage.limitBytes ?? 0, locale),
               })}
             </bdi>
           )
@@ -74,16 +72,11 @@ export const StorageGauge: FC<StorageGaugeProps> = ({
           isBreakdownVisible && (
             <>
               {storageGauge.databaseLabel}{' '}
-              <bdi dir="ltr">
-                <AnimatedNumber value={storage.usedBytes} format={formatSize} />
-              </bdi>
+              <bdi dir="ltr">{formatBytes(storage.usedBytes, locale)}</bdi>
               {' · '}
               {storageGauge.assetsLabel}{' '}
               <bdi dir="ltr">
-                <AnimatedNumber
-                  value={storage.assetsBytes ?? 0}
-                  format={formatSize}
-                />
+                {formatBytes(storage.assetsBytes ?? 0, locale)}
               </bdi>
             </>
           )

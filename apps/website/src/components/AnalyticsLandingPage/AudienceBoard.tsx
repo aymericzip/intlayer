@@ -181,7 +181,7 @@ export const AudienceBoard: FC = () => {
               content.empty
             ) : (
               <>
-                <AnimatedNumber value={board.views} />{' '}
+                {new Intl.NumberFormat(locale).format(board.views)}{' '}
                 {content.views.value.toLocaleLowerCase(locale)}
               </>
             )}

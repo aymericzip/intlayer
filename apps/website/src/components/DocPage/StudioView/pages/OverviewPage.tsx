@@ -46,6 +46,7 @@ export const OverviewPage: FC = () => {
   const { overview: labels } = useIntlayer('studio-guide');
   const { locale } = useLocale();
   const [missingKeys, setMissingKeys] = useState(MISSING_KEYS);
+  const numberFormat = new Intl.NumberFormat(locale);
   const completion = getCompletion(SAMPLE_LOCALES, missingKeys);
   const totalCount = KEY_COUNT * SAMPLE_LOCALES.length;
   const missingCount = SAMPLE_LOCALES.reduce(
@@ -65,8 +66,8 @@ export const OverviewPage: FC = () => {
           value={<AnimatedNumber value={completion} format={PERCENT_FORMAT} />}
           hint={
             <>
-              <AnimatedNumber value={totalCount - missingCount} /> /{' '}
-              <AnimatedNumber value={totalCount} /> {labels.translatedSuffix}
+              {numberFormat.format(totalCount - missingCount)} /{' '}
+              {numberFormat.format(totalCount)} {labels.translatedSuffix}
             </>
           }
         />
@@ -90,17 +91,12 @@ export const OverviewPage: FC = () => {
           <span className="flex flex-wrap gap-x-6 gap-y-1">
             <Figure
               label={labels.missingTranslations}
-              value={<AnimatedNumber value={missingCount} />}
+              value={numberFormat.format(missingCount)}
               isWarning={hasMissing}
             />
             <Figure
               label={labels.fullyTranslatedLocales}
-              value={
-                <>
-                  <AnimatedNumber value={translatedLocaleCount} /> /{' '}
-                  <AnimatedNumber value={SAMPLE_LOCALES.length} />
-                </>
-              }
+              value={`${translatedLocaleCount} / ${SAMPLE_LOCALES.length}`}
             />
           </span>
         }
@@ -126,12 +122,8 @@ export const OverviewPage: FC = () => {
               tag={localeIndex === 0 && labels.defaultTag}
               completionRate={getCompletion([sampleLocale], missingKeys)}
               missing={
-                missingKeys[sampleLocale] > 0 && (
-                  <>
-                    <AnimatedNumber value={missingKeys[sampleLocale]} />{' '}
-                    {labels.missingSuffix}
-                  </>
-                )
+                missingKeys[sampleLocale] > 0 &&
+                `${numberFormat.format(missingKeys[sampleLocale])} ${labels.missingSuffix.value}`
               }
               hasMissingColumn={hasMissing}
             />

@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useAuth } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -9,6 +8,7 @@ import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import type { MissionStatus } from '#/types/reviewer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
@@ -22,8 +22,6 @@ import {
   useUpdateMissionStatus,
 } from '#hooks/useReviewerAPI';
 import { ReviewerChat } from './ReviewerChat';
-
-const HOURS_FORMAT = { maximumFractionDigits: 1 } as const;
 
 type ReviewerMissionPageProps = {
   missionId: string;
@@ -58,6 +56,7 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
   const { title: dashboardTitle } = useIntlayer('reviewer-dashboard-page');
   const statusLabels = useMissionStatusLabels();
   const formatPrice = useFormatPrice();
+  const formatNumber = useNumber();
   const { data, isLoading } = useGetMissionById(missionId);
   const { data: profileData } = useGetMyReviewerProfile();
   const { mutate: updateStatus, isPending: updatingStatus } =
@@ -193,13 +192,12 @@ export const ReviewerMissionPage: FC<ReviewerMissionPageProps> = ({
               </DetailRow>
             )}
             <DetailRow label={content.wordCountDtLabel}>
-              <AnimatedNumber value={mission.wordCount} />
+              {formatNumber(mission.wordCount)}
             </DetailRow>
             <DetailRow label={content.estimatedHoursDtLabel}>
-              <AnimatedNumber
-                value={mission.estimatedHours}
-                format={HOURS_FORMAT}
-              />
+              {formatNumber(mission.estimatedHours, {
+                maximumFractionDigits: 1,
+              })}
             </DetailRow>
             <DetailRow label={content.totalPriceDtLabel}>
               {formatPrice(mission.totalPrice, mission.currency)}

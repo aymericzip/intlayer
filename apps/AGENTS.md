@@ -14,7 +14,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 | Text field                         | `Input`, `TextArea`                                                                                 |
 | Markdown editing                   | `MarkdownEditor`, with a switch to plain text                                                       |
 | Code block                         | `CodeBlock` (`/ide`), with a `CopyButton`                                                           |
-| Figure, count, percentage          | `AnimatedNumber`, except in dense tables, chart cursors and `aria-live` regions                     |
+| Large headline figure              | `AnimatedNumber`, a few per view. Never in lists, tables, chart labels or hints                     |
 | `(i)` details                      | `Button` `icon-md` + `Popover`, with its arrow                                                      |
 | Icon                               | `@intlayer/design-system/icons`, never `lucide-react`. Animated only inside links and buttons       |
 | Framework, provider or forge logos | `TechLogo`                                                                                          |

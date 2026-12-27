@@ -73,6 +73,7 @@ export const GoalsChapter: FC = () => {
   );
   const [goal, setGoal] = useState<SiteGoal>('signup');
 
+  const numberFormat = new Intl.NumberFormat(locale);
   const percentFormat = new Intl.NumberFormat(locale, RATE_FORMAT);
 
   const histories = GOAL_ARMS.map((arm) => ({
@@ -243,16 +244,13 @@ export const GoalsChapter: FC = () => {
                     </span>
                   </th>
                   <td className={TABLE_CELL}>
-                    <AnimatedNumber value={ARM_VISITORS[arm]} />
+                    {numberFormat.format(ARM_VISITORS[arm])}
                   </td>
                   <td className={TABLE_CELL}>
-                    <AnimatedNumber value={ARM_GOALS[goal][arm]} />
+                    {numberFormat.format(ARM_GOALS[goal][arm])}
                   </td>
                   <td className={cn(TABLE_CELL, 'font-medium')}>
-                    <AnimatedNumber
-                      value={getGoalRate(goal, arm)}
-                      format={RATE_FORMAT}
-                    />
+                    {percentFormat.format(getGoalRate(goal, arm))}
                   </td>
                 </tr>
               ))}

@@ -79,11 +79,7 @@ export const ScanVerdict: FC<ScanVerdictProps> = ({
                 {statuses[status]}
               </span>
               <span className="font-medium text-text tabular-nums">
-                <AnimatedNumber
-                  value={
-                    results.filter((check) => check?.status === status).length
-                  }
-                />
+                {results.filter((check) => check?.status === status).length}
               </span>
             </li>
           ))}

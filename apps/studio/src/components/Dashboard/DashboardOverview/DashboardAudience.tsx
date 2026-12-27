@@ -877,6 +877,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
               {tab === 'locales' && (
                 <BreakdownList
+                  locale={locale}
                   rows={localeRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -886,6 +887,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'location' && (
                 <BreakdownList
+                  locale={locale}
                   rows={countryRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -895,6 +897,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'pages' && (
                 <BreakdownList
+                  locale={locale}
                   rows={pageRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}

@@ -5,7 +5,6 @@ import { createRoot } from 'react-dom/client';
 import { TechnologyUsageList } from './TechnologyUsageList';
 
 vi.mock('react-intlayer', () => ({
-  useLocale: () => ({ locale: 'en' }),
   useIntlayer: () => ({
     websites: { value: 'Websites' },
     showAllTechnologies: ({ count }: { count: number }) => ({

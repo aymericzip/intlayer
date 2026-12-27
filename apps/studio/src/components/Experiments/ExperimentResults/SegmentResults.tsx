@@ -1,5 +1,4 @@
 import type { ExperimentResults } from '@intlayer/backend-contract/experiment';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Select } from '@intlayer/design-system/select';
 import {
   DataTableCell,
@@ -9,13 +8,13 @@ import {
   DATA_TABLE_CLASS_NAMES,
 } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { ArmLabel } from '../ArmLabel';
 import { getArmColors } from '../utils/armColors';
 import {
   formatArmValue,
-  LIFT_FORMAT,
-  RATE_FORMAT,
+  formatLift,
+  formatRate,
 } from '../utils/experimentUtils';
 
 type SegmentDimension = ExperimentResults['segments'][number]['dimension'];
@@ -24,6 +23,7 @@ type SegmentDimension = ExperimentResults['segments'][number]['dimension'];
 export const SegmentResults: FC<{ results: ExperimentResults }> = ({
   results: { arms, segments },
 }) => {
+  const { locale } = useLocale();
   const { results } = useIntlayer('experiments-dashboard');
   const dimensions = [...new Set(segments.map((segment) => segment.dimension))];
   const [selected, setSelected] = useState<SegmentDimension | undefined>();
@@ -88,18 +88,10 @@ export const SegmentResults: FC<{ results: ExperimentResults }> = ({
                   <DataTableCell key={formatArmValue(arm.value)}>
                     {result && result.exposed > 0 ? (
                       <span className="inline-flex gap-2">
-                        <span>
-                          <AnimatedNumber
-                            value={result.rate}
-                            format={RATE_FORMAT}
-                          />
-                        </span>
+                        <span>{formatRate(result.rate, locale)}</span>
                         {result.lift !== null && (
                           <span className="text-neutral">
-                            <AnimatedNumber
-                              value={result.lift}
-                              format={LIFT_FORMAT}
-                            />
+                            {formatLift(result.lift, locale)}
                           </span>
                         )}
                       </span>

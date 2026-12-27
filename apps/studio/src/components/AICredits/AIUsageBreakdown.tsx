@@ -2,10 +2,10 @@ import type {
   AIUsageCounts,
   AIUsageReport,
 } from '@intlayer/backend-contract/ai';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 
 /** What the usage is grouped by. */
 type AIUsageDimension =
@@ -40,6 +40,7 @@ export const AIUsageBreakdown: FC<AIUsageBreakdownProps> = ({ report }) => {
     ownKey,
     unknown: unknownModel,
   } = useIntlayer('ai-model-usage');
+  const formatNumber = useNumber();
   const [selectedDimension, setSelectedDimension] =
     useState<AIUsageDimension>('feature');
 
@@ -130,12 +131,10 @@ export const AIUsageBreakdown: FC<AIUsageBreakdownProps> = ({ report }) => {
                   {row.label}
                 </span>
                 <span className="text-neutral tabular-nums">
-                  {requests({
-                    count: <AnimatedNumber value={row.requestCount} />,
-                  })}
+                  {requests({ count: formatNumber(row.requestCount) })}
                   {' · '}
                   <span className="font-medium text-text">
-                    {tokens({ count: <AnimatedNumber value={row.tokens} /> })}
+                    {tokens({ count: formatNumber(row.tokens) })}
                   </span>
                 </span>
               </div>

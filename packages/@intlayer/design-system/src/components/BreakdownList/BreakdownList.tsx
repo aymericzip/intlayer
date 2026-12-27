@@ -1,5 +1,4 @@
-import { type FC, Fragment, type ReactNode } from 'react';
-import { AnimatedNumber } from '../AnimatedNumber';
+import type { FC, ReactNode } from 'react';
 import { ExpandCollapse } from '../ExpandCollapse';
 
 const BREAKDOWN_COLLAPSED_HEIGHT = 400;
@@ -9,21 +8,23 @@ type BreakdownListProps = {
   usersLabel: string;
   viewsLabel: string;
   metric: 'users' | 'views';
+  locale?: string;
   /** Shown instead of the list when it has no row. */
   emptyLabel: ReactNode;
 };
 
 /**
- * Counters shown next to a breakdown row. A dimension the breakdown cannot
- * carry is left out rather than printed as a zero — pages are counted in views
- * only, countries in visitors only.
+ * Formats the counters shown next to a breakdown row. A dimension the
+ * breakdown cannot carry is left out rather than printed as a zero — pages are
+ * counted in views only, countries in visitors only.
  */
-const getRowCounters = (
+const formatRowCounters = (
   row: { users: number; views: number },
   usersLabel: string,
   viewsLabel: string,
-  metric: 'users' | 'views'
-): { dimension: 'users' | 'views'; value: number; label: string }[] =>
+  metric: 'users' | 'views',
+  locale?: string
+): string[] =>
   (
     [
       ['users', row.users, usersLabel],
@@ -31,7 +32,7 @@ const getRowCounters = (
     ] as const
   )
     .filter(([dimension, value]) => value > 0 || dimension === metric)
-    .map(([dimension, value, label]) => ({ dimension, value, label }));
+    .map(([, value, label]) => `${value.toLocaleString(locale)} ${label}`);
 
 /**
  * Ranked horizontal-bar list for a breakdown tab. Long lists (countries can run
@@ -43,6 +44,7 @@ export const BreakdownList: FC<BreakdownListProps> = ({
   viewsLabel,
   metric,
   emptyLabel,
+  locale,
 }) => {
   if (rows.length === 0) {
     return (
@@ -72,14 +74,13 @@ export const BreakdownList: FC<BreakdownListProps> = ({
                   {row.label}
                 </div>
                 <span className="shrink-0 text-xs text-neutral">
-                  {getRowCounters(row, usersLabel, viewsLabel, metric).map(
-                    ({ dimension, value: counter, label }, counterIndex) => (
-                      <Fragment key={dimension}>
-                        {counterIndex > 0 && ' · '}
-                        <AnimatedNumber value={counter} /> {label}
-                      </Fragment>
-                    )
-                  )}
+                  {formatRowCounters(
+                    row,
+                    usersLabel,
+                    viewsLabel,
+                    metric,
+                    locale
+                  ).join(' · ')}
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral/10">

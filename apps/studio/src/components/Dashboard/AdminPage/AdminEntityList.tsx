@@ -1,7 +1,7 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Container } from '@intlayer/design-system/container';
 import { ChevronRight } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
@@ -45,6 +45,7 @@ export const AdminEntityList: FC<AdminEntityListProps> = ({
   page,
   onPageChange,
 }) => {
+  const formatNumber = useNumber();
   const totalPages = Math.max(
     1,
     Math.ceil(totalItems / ADMIN_ENTITY_PAGE_SIZE)
@@ -61,7 +62,7 @@ export const AdminEntityList: FC<AdminEntityListProps> = ({
       <h3 className="flex items-baseline gap-2 text-base font-medium text-text">
         {title}
         <span className="text-sm font-normal text-neutral tabular-nums">
-          <AnimatedNumber value={totalItems} />
+          {formatNumber(totalItems)}
         </span>
       </h3>
 

@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useSession } from '@intlayer/design-system/api';
 import { ChevronRight, Pause } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
@@ -118,9 +117,7 @@ export const TranslationStatusBar: FC = () => {
 
       {/* Percentage + open hint */}
       <span className="flex shrink-0 items-center gap-1 text-xs text-neutral-500">
-        <span className="font-mono">
-          <AnimatedNumber value={Math.round(percentage)} />%
-        </span>
+        <span className="font-mono">{Math.round(percentage)}%</span>
         <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
       </span>
     </button>

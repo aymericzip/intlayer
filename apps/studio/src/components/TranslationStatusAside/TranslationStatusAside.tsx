@@ -1,5 +1,4 @@
 import type { DatabaseJobAPI } from '@intlayer/backend-contract/database';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useFillAllTranslations,
   useGetDictionaries,
@@ -379,9 +378,7 @@ const ActivityCard: FC<ActivityCardProps> = memo(
                 processed: numberFormat.format(completedCount),
                 total: numberFormat.format(tasks.length),
               })} · `}
-            <span className="font-medium text-text">
-              <AnimatedNumber value={percentage} />%
-            </span>
+            <span className="font-medium text-text">{percentage}%</span>
           </span>
         </div>
 

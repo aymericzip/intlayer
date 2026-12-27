@@ -2,7 +2,6 @@ import type {
   AICreditBalance,
   AICreditFeature,
 } from '@intlayer/backend-contract/ai';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ChartColumn as BarChart3 } from '@intlayer/design-system/icons';
@@ -25,6 +24,7 @@ const FeatureUsageList: FC<FeatureUsageListProps> = ({ balance }) => {
   const { breakdownTitle, noUsage, requests, features } = useIntlayer(
     'organization-ai-credits'
   );
+  const formatNumber = useNumber();
 
   if (balance.usageByFeature.length === 0) {
     return <p className="text-sm text-neutral">{noUsage}</p>;
@@ -49,13 +49,11 @@ const FeatureUsageList: FC<FeatureUsageListProps> = ({ balance }) => {
                 <span className="flex items-center gap-2 text-neutral">
                   <span>
                     {requests({
-                      count: (
-                        <AnimatedNumber value={featureUsage.requestCount} />
-                      ),
+                      count: formatNumber(featureUsage.requestCount),
                     })}
                   </span>
                   <span className="font-medium text-text tabular-nums">
-                    <AnimatedNumber value={featureUsage.credits} />
+                    {formatNumber(featureUsage.credits)}
                   </span>
                 </span>
               </div>

@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import type { useGetProjectInsights } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronUp } from '@intlayer/design-system/icons';
@@ -48,11 +47,8 @@ export const LocaleCompletionList: FC<LocaleCompletionListProps> = ({
       tag={localeInsight.isDefault && defaultTag}
       completionRate={localeInsight.completionRate}
       missing={
-        localeInsight.missingKeys > 0 && (
-          <>
-            <AnimatedNumber value={localeInsight.missingKeys} /> {missingSuffix}
-          </>
-        )
+        localeInsight.missingKeys > 0 &&
+        `${localeInsight.missingKeys.toLocaleString(locale)} ${missingSuffix.value}`
       }
       hasMissingColumn={hasMissingColumn}
       onFocus={

@@ -136,6 +136,7 @@ export const DashboardOverview: FC = () => {
     return <DashboardOverviewSkeleton />;
   }
 
+  const formatNumber = (value: number): string => value.toLocaleString(locale);
   const hasMissing = insights.missingTranslationCount > 0;
 
   return (
@@ -152,8 +153,8 @@ export const DashboardOverview: FC = () => {
           }
           hint={
             <>
-              <AnimatedNumber value={insights.translatedUnitCount} /> /{' '}
-              <AnimatedNumber value={insights.translationUnitCount} />{' '}
+              {formatNumber(insights.translatedUnitCount)} /{' '}
+              {formatNumber(insights.translationUnitCount)}{' '}
               {content.translatedSuffix}
             </>
           }
@@ -190,22 +191,20 @@ export const DashboardOverview: FC = () => {
                   hasMissing ? 'text-warning' : 'text-text'
                 )}
               >
-                <AnimatedNumber value={insights.missingTranslationCount} />
+                {formatNumber(insights.missingTranslationCount)}
               </span>
             </span>
             <span>
               {content.dictionariesWithMissing}{' '}
               <span className="font-medium text-text tabular-nums">
-                <AnimatedNumber
-                  value={insights.dictionariesWithMissingTranslations}
-                />
+                {formatNumber(insights.dictionariesWithMissingTranslations)}
               </span>
             </span>
             <span>
               {content.fullyTranslatedLocales}{' '}
               <span className="font-medium text-text tabular-nums">
-                <AnimatedNumber value={insights.fullyTranslatedLocaleCount} /> /{' '}
-                <AnimatedNumber value={insights.localeCount} />
+                {formatNumber(insights.fullyTranslatedLocaleCount)} /{' '}
+                {formatNumber(insights.localeCount)}
               </span>
             </span>
           </span>
@@ -273,11 +272,11 @@ export const DashboardOverview: FC = () => {
                     </span>
                     <span className="flex items-center gap-3 text-neutral tabular-nums">
                       <span>
-                        <AnimatedNumber value={modelEntry.discussionCount} />{' '}
+                        {formatNumber(modelEntry.discussionCount)}{' '}
                         {content.aiConversations}
                       </span>
                       <span className="font-medium text-text">
-                        <AnimatedNumber value={modelEntry.totalTokens} />
+                        {formatNumber(modelEntry.totalTokens)}
                       </span>
                     </span>
                   </li>
@@ -342,14 +341,14 @@ export const DashboardOverview: FC = () => {
               isActive
               icon={<Users className="size-4" />}
               label={content.members}
-              value={<AnimatedNumber value={insights.memberCount} />}
+              value={formatNumber(insights.memberCount)}
             />
             <ConfigRow
               to={App_Dashboard_Translate_Path}
               isActive
               icon={<Layers className="size-4" />}
               label={content.environments}
-              value={<AnimatedNumber value={insights.environmentCount} />}
+              value={formatNumber(insights.environmentCount)}
             />
             <ConfigRow
               to={App_Dashboard_Projects_Path}

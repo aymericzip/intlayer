@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
 import {
   UsageMeter,
@@ -9,6 +8,7 @@ import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { DatabaseTable } from '#components/Database/DatabaseTable';
 import { StorageGauge } from '#components/Database/TableList/StorageGauge';
 import { formatBytes } from '#components/Database/utils/storage';
@@ -21,6 +21,7 @@ type ProjectStorageProps = { projectId: string };
  */
 export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { title, projectTotal } = useIntlayer('project-storage');
   const { organizationStorage, storageGauge } = useIntlayer(
     'database-tables-page'
@@ -38,7 +39,6 @@ export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
     0
   );
   const assetsBytes = storage.projectAssetsBytes ?? 0;
-  const formatSize = (bytes: number) => formatBytes(bytes, locale);
 
   return (
     <SettingsCard>
@@ -52,23 +52,16 @@ export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
           label={projectTotal}
           value={
             <bdi dir="ltr">
-              <AnimatedNumber
-                value={databaseBytes + assetsBytes}
-                format={formatSize}
-              />
+              {formatBytes(databaseBytes + assetsBytes, locale)}
             </bdi>
           }
           footnote={
             <>
               {storageGauge.databaseLabel}{' '}
-              <bdi dir="ltr">
-                <AnimatedNumber value={databaseBytes} format={formatSize} />
-              </bdi>
+              <bdi dir="ltr">{formatBytes(databaseBytes, locale)}</bdi>
               {' · '}
               {storageGauge.assetsLabel}{' '}
-              <bdi dir="ltr">
-                <AnimatedNumber value={assetsBytes} format={formatSize} />
-              </bdi>
+              <bdi dir="ltr">{formatBytes(assetsBytes, locale)}</bdi>
             </>
           }
         />
@@ -93,9 +86,7 @@ export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
                     <Td>
                       <span dir="ltr">{formatFieldLabel(entry.table)}</span>
                     </Td>
-                    <Td>
-                      <AnimatedNumber value={entry.recordCount} />
-                    </Td>
+                    <Td>{formatNumber(entry.recordCount)}</Td>
                     <Td>
                       <bdi dir="ltr">
                         {formatBytes(entry.storageBytes, locale)}

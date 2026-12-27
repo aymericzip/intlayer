@@ -1,5 +1,4 @@
 import type { TechnologyUsage } from '@intlayer/backend-contract/scan';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { ChevronDown } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
@@ -107,7 +106,7 @@ export const TechnologyUsageList: FC<TechnologyUsageListProps> = ({
                       {name}
                     </span>
                     <span className="shrink-0 tabular-nums">
-                      <AnimatedNumber value={hostCount} />
+                      {formatNumber(hostCount)}
                     </span>
                   </span>
                   <span className="h-1 w-full overflow-hidden rounded-full bg-text/10">

@@ -3,9 +3,6 @@
 import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
-import { AnimatedNumber } from '../AnimatedNumber';
-
-const COMPLETION_FORMAT = { style: 'percent' } as const;
 
 type LocaleCompletionRowProps = {
   locale: string;
@@ -86,7 +83,7 @@ export const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
           completionRate > 0 ? 'font-medium text-text' : 'text-neutral'
         )}
       >
-        <AnimatedNumber value={completionRate} format={COMPLETION_FORMAT} />
+        {completion}
       </span>
     </li>
   );

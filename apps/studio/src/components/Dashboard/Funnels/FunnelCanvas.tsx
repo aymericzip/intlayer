@@ -3,7 +3,6 @@ import type {
   FunnelStepResult,
   FunnelTarget,
 } from '@intlayer/backend-contract/analytics';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { GripVertical, Plus, X } from '@intlayer/design-system/icons';
@@ -121,6 +120,7 @@ const StepCard: FC<StepCardProps> = ({
   onMove,
 }) => {
   const content = useIntlayer('analytics-funnels');
+  const { locale } = useLocale();
   const rate = result ? getRate(result.visits, enteredVisits) : null;
 
   const handleGripKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -189,11 +189,11 @@ const StepCard: FC<StepCardProps> = ({
           {result && (
             <span className="flex shrink-0 flex-col items-end tabular-nums">
               <span className="text-lg leading-tight font-medium text-text">
-                <AnimatedNumber value={result.visits} />
+                {new Intl.NumberFormat(locale).format(result.visits)}
               </span>
               {rate !== null && (
                 <span className="text-xs text-neutral">
-                  <AnimatedNumber value={rate} format={PERCENT_FORMAT} />
+                  {new Intl.NumberFormat(locale, PERCENT_FORMAT).format(rate)}
                 </span>
               )}
             </span>

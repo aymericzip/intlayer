@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { GitBranch } from '@intlayer/design-system/icons';
 import {
   AvatarStack,
@@ -9,7 +8,7 @@ import {
 import { Tag } from '@intlayer/design-system/tag';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import type { FC } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import {
   ORGANIZATION_MEMBERS,
   PROJECT_MEMBERS,
@@ -69,6 +68,8 @@ export const ProjectBanner: FC<ProjectBannerProps> = ({
 /** Figures of the sample organization, above its settings. */
 export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
   const { organization: labels, sections } = useIntlayer('studio-guide');
+  const { locale } = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale);
   const figures = [
     {
       key: 'members',
@@ -98,7 +99,7 @@ export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
             <div key={key} className="flex items-baseline gap-1.5">
               <dt className="text-neutral">{label}</dt>
               <dd className="font-medium text-text tabular-nums">
-                <AnimatedNumber value={count} />
+                {numberFormat.format(count)}
               </dd>
             </div>
           ))}
@@ -111,8 +112,8 @@ export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
         accessibleLabel={labels.credits.value}
         value={
           <bdi dir="ltr">
-            <AnimatedNumber value={USED_CREDITS} /> /{' '}
-            <AnimatedNumber value={FREE_CREDITS} />
+            {numberFormat.format(USED_CREDITS)} /{' '}
+            {numberFormat.format(FREE_CREDITS)}
           </bdi>
         }
         ratio={USED_CREDITS / FREE_CREDITS}
