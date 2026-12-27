@@ -1,5 +1,5 @@
 import type { AIOptions } from '@intlayer/ai';
-import { AiProviders } from '@intlayer/types/config';
+import { AiProviders, isLocalAgentProvider } from '@intlayer/types/config';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
 import { isSelfHosted } from '@utils/isSelfHosted';
 
@@ -48,6 +48,9 @@ export const sanitizeClientAIOptions = async (
   if (!hasOwnAPIKey(aiOptions)) {
     return keepPlatformKeyOptions(aiOptions);
   }
+
+  // Coding agents only run on the machine of the user, through the CLI
+  if (isLocalAgentProvider(aiOptions.provider)) return null;
 
   if (isSelfHosted()) return aiOptions;
 

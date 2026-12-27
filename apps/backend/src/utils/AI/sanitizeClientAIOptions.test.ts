@@ -67,6 +67,17 @@ describe('sanitizeClientAIOptions', () => {
     ).resolves.toBeNull();
   });
 
+  it('refuses coding agents, even on self-hosted deployments', async () => {
+    isSelfHostedMock.mockReturnValue(true);
+
+    await expect(
+      sanitizeClientAIOptions({
+        apiKey: 'own',
+        provider: 'claude-code',
+      })
+    ).resolves.toBeNull();
+  });
+
   it('allows local endpoints on self-hosted deployments', async () => {
     isSelfHostedMock.mockReturnValue(true);
     const aiOptions: AIOptions = {

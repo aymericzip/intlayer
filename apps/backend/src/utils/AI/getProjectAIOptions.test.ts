@@ -35,6 +35,17 @@ describe('resolveProjectAIOptions', () => {
     });
   });
 
+  it('ignores a coding agent, which only the CLI can run', () => {
+    expect(
+      resolveProjectAIOptions({
+        provider: 'claude-code',
+        model: 'haiku',
+        apiKey: 'sk-own-key',
+        applicationContext: 'A todo app',
+      } as never)
+    ).toEqual({ applicationContext: 'A todo app' });
+  });
+
   it('treats a missing switch as enabled', () => {
     expect(resolveProjectAIOptions(AI_CONFIGURATION as never)?.apiKey).toBe(
       'sk-own-key'

@@ -1,4 +1,5 @@
 import type { AIOptions } from '@intlayer/ai';
+import { isLocalAgentProvider } from '@intlayer/types/config';
 import { getProjectById } from '@services/project.service';
 import { isUsingPlatformAIKey } from '@utils/aiCredits';
 import { isSelfHosted } from '@utils/isSelfHosted';
@@ -14,7 +15,8 @@ import { keepPlatformKeyOptions } from './sanitizeClientAIOptions';
  * project disabled its own key (`isOwnAPIKeyEnabled: false`) to run on the
  * plan credits instead. Without a key of its own, a project only keeps the
  * options that do not choose the provider. Self-hosted instances ignore both:
- * they have no platform key to fall back on.
+ * they have no platform key to fall back on. A coding agent (`claude-code`…)
+ * is never kept: only the CLI can run it.
  */
 export const resolveProjectAIOptions = (
   aiConfiguration: ProjectConfiguration['ai'] | undefined
@@ -30,6 +32,10 @@ export const resolveProjectAIOptions = (
   if (isOwnAPIKeyEnabled === false && !isSelfHosted()) return undefined;
 
   const sentAIOptions = aiOptions as AIOptions;
+
+  if (isLocalAgentProvider(sentAIOptions.provider)) {
+    return keepPlatformKeyOptions(sentAIOptions);
+  }
 
   // A masked key still stands for the project's own one
   const isOnPlatformKey =
