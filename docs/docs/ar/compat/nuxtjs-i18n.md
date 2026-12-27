@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: محوّل توافق لـ @nuxtjs/i18n"
 description: "احتفظ بشيفرة @nuxtjs/i18n وقدّمها عبر Intlayer: ثبّت @intlayer/nuxtjs-i18n، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 ينشئ هذا `intlayer.config.ts`. ثم استبدل `@nuxtjs/i18n` بـ `@intlayer/nuxtjs-i18n` في مصفوفة `modules` داخل `nuxt.config.ts`.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## كيف يعمل تحت الغطاء
 

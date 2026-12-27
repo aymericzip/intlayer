@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer पैकेज प्रलेखन
 description: Intlayer के लिए Astro एकीकरण, जो लोकेल-आधारित रूटिंग, मिडलवेयर, हुक्स, क्लाइंट स्टोर और शब्दकोश प्रबंधन के लिए सेटअप प्रदान करता है।
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "`astro-intlayer/compat` subpath जोड़ा गया"
   - version: 10.0.0
     date: 2026-12-21
     changes: "deprecated exports हटाए गए"
@@ -66,6 +69,21 @@ export default defineConfig({
 | फ़ंक्शन       | विवरण                                                                                                                                                                                            | संबंधित दस्तावेज़                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Astro एकीकरण जो शब्दकोश तैयार करता है, Vite प्लगइन्स (उपनाम, रूटिंग प्रॉक्सी, प्रून) कॉन्फ़िगर करता है, अनुरोध मिडलवेयर को स्वचालित रूप से पंजीकृत करता है, और स्थानीयकृत रीराइटेड URL पर प्री-रेंडर किए गए पेज आउटपुट करता है। | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Astro के साथ `astro-intlayer/compat` का इंटीग्रेशन इस्तेमाल करें। यह `intlayer()` और Vite प्लगइन की जगह लेता है, और आपके `i18next` इम्पोर्ट वैसे ही रहते हैं:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` और `svelteI18n` भी एक्सपोर्ट करता है। अगर आपके islands अलग-अलग लाइब्रेरी इस्तेमाल करते हैं, तो एक से अधिक जोड़ें।
 
 ### हुक्स (सर्वर और क्लाइंट)
 

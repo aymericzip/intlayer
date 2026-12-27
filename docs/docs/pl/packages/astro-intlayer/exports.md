@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Dokumentacja pakietu astro-intlayer
 description: Integracja Astro dla Intlayer, zapewniająca routing oparty na lokalizacji, middleware, hooki, magazyn klienta i zarządzanie słownikami.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Dodano subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Usunięcie przestarzałych eksportów"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Funkcja    | Opis                                                                                                                                                                                                     | Powiązana dokumentacja                                                                                        |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Integracja Astro, która przygotowuje słowniki, konfiguruje wtyczki Vite (aliasy, proxy routingu, usuwanie zbędnego kodu), automatycznie rejestruje middleware oraz generuje wstępnie renderowane strony. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+W Astro użyj integracji z `astro-intlayer/compat`. Zastępuje ona `intlayer()` i plugin Vite, a importy `i18next` pozostają bez zmian:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` eksportuje też `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` i `svelteI18n`. Podaj kilka z nich, jeśli twoje islands używają różnych bibliotek.
 
 ### Hooki (Serwer i Klient)
 

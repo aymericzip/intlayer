@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: adaptor kompatibilitas untuk @nuxtjs/i18n"
 description: "Pertahankan kode @nuxtjs/i18n Anda dan sajikan lewat Intlayer: pasang @intlayer/nuxtjs-i18n, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 Ini membuat `intlayer.config.ts`. Lalu ganti `@nuxtjs/i18n` dengan `@intlayer/nuxtjs-i18n` di array `modules` pada `nuxt.config.ts`.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## Yang terjadi di balik layar
 

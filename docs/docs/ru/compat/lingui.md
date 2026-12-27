@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с Lingui на Intlayer"
 description: "Узнайте, как перенести ваше приложение с Lingui на Intlayer, используя адаптер совместимости."
@@ -14,6 +14,9 @@ slugs:
   - compatibility
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Добавлена настройка для Astro"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,6 +39,40 @@ npx intlayer init --interactive
 ```
 
 Это создает ваш `intlayer.config.ts`. Оставьте `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` в сборке, чтобы он запускался _перед_ компилятором Intlayer. Затем добавьте `lingui()` из `@intlayer/lingui/plugin` в конфигурацию Vite: он задает псевдонимы `@lingui/core` и `@lingui/react` на `@intlayer/lingui`.
+
+```ts fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+### Astro
+
+В Astro используйте интеграцию из `astro-intlayer/compat`. Она заменяет `intlayer()` и Vite-плагин, а импорты `@lingui/*` остаются без изменений:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import babel from "@rolldown/plugin-babel";
+import { lingui } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), lingui()],
+  vite: {
+    // Compiles the Lingui macros
+    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+  },
+});
+```
 
 ## Что происходит под капотом
 

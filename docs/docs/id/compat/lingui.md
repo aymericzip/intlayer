@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Anda dari Lingui ke Intlayer menggunakan adapter kompatibilitas."
@@ -14,6 +14,9 @@ slugs:
   - compatibility
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Menambahkan pengaturan Astro"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,6 +39,40 @@ npx intlayer init --interactive
 ```
 
 Ini akan membuat `intlayer.config.ts` Anda. Pertahankan `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` di build Anda, berjalan _sebelum_ compiler Intlayer. Lalu tambahkan `lingui()` dari `@intlayer/lingui/plugin` ke konfigurasi Vite: ia membuat alias `@lingui/core` dan `@lingui/react` ke `@intlayer/lingui`.
+
+```ts fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+### Astro
+
+Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `@lingui/*` Anda tetap sama:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import babel from "@rolldown/plugin-babel";
+import { lingui } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), lingui()],
+  vite: {
+    // Compiles the Lingui macros
+    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+  },
+});
+```
 
 ## Yang terjadi di balik layar
 

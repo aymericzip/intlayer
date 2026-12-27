@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 애플리케이션을 Lingui에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -14,6 +14,9 @@ slugs:
   - compatibility
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Astro 설정 추가"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,6 +39,40 @@ npx intlayer init --interactive
 ```
 
 `intlayer.config.ts`가 생성됩니다. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`은 build에 유지하여 Intlayer compiler _이전에_ 실행되도록 하세요. 그런 다음 `@intlayer/lingui/plugin`의 `lingui()`를 Vite 설정에 추가하세요. `@lingui/core`와 `@lingui/react`를 `@intlayer/lingui`로 alias합니다.
+
+```ts fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+### Astro
+
+Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `@lingui/*` import는 그대로 유지됩니다:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import babel from "@rolldown/plugin-babel";
+import { lingui } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), lingui()],
+  vite: {
+    // Compiles the Lingui macros
+    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+  },
+});
+```
 
 ## 내부적으로 어떻게 작동하는지
 

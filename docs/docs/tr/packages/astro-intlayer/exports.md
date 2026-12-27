@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer Paketi Dokümantasyonu
 description: Yerel ayar tabanlı yönlendirme, ara yazılım, hook'lar, istemci deposu ve sözlük yönetimi kurulumunu sağlayan Intlayer Astro entegrasyonu.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "`astro-intlayer/compat` subpath'i eklendi"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Kullanımdan kaldırılan export'lar silindi"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Fonksiyon  | Açıklama                                                                                                                                                                                                                        | İlgili Doküman                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Sözlükleri hazırlayan, Vite eklentilerini (takma adlar, yönlendirme proxy'si, budama) yapılandıran, istek ara yazılımını otomatik kaydeden ve yeniden yazılan URL'lerde önceden oluşturulmuş sayfalar yayan Astro entegrasyonu. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Astro ile `astro-intlayer/compat` içindeki entegrasyonu kullanın. `intlayer()` ve Vite eklentisinin yerini alır, `i18next` importlarınız olduğu gibi kalır:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` ayrıca `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` ve `svelteI18n` dışa aktarır. Island'larınız farklı kütüphaneler kullanıyorsa birkaçını birlikte listeleyin.
 
 ### Hook'lar (Sunucu ve İstemci)
 

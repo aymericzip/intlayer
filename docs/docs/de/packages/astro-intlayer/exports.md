@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Dokumentation des astro-intlayer Pakets
 description: Astro-Integration für Intlayer, die Setup für locale-basiertes Routing, Middleware, Hooks, Client-Store und Wörterbuchverwaltung bereitstellt.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Subpath `astro-intlayer/compat` hinzugefügt"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Veraltete Exporte entfernt"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Funktion   | Beschreibung                                                                                                                                                                                                          | Zugehörige Dokumentation                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Astro-Integration, die Wörterbücher vorbereitet, Vite-Plugins konfiguriert (Aliase, Routing-Proxy, Bereinigung), Request-Middleware automatisch registriert und vorgerenderte Seiten an umgeschriebenen URLs ausgibt. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Verwenden Sie mit Astro die Integration aus `astro-intlayer/compat`. Sie ersetzt `intlayer()` und das Vite-Plugin, und Ihre `i18next`-Imports bleiben unverändert:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` exportiert auch `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` und `svelteI18n`. Listen Sie mehrere auf, wenn Ihre Islands verschiedene Bibliotheken verwenden.
 
 ### Hooks (Server und Client)
 

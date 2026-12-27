@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: توثيق حزمة astro-intlayer
 description: تكامل Astro لـ Intlayer، يوفّر إعداد التوجيه المستند إلى اللغة، البرمجيات الوسيطة، الخطافات، متجر العميل، وإدارة القواميس.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "إضافة المسار الفرعي `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "إزالة التصديرات المهملة"
@@ -66,6 +69,21 @@ export default defineConfig({
 | الدالة     | الوصف                                                                                                                                                                                 | المستند ذو الصلة                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | تكامل Astro يجهز القواميس، ويهيئ إضافات Vite (الأسماء المستعارة، وكيل التوجيه، التقليم)، ويسجل تلقائيًا برمجية الطلب الوسيطة، ويُخرج الصفحات المعروضة مسبقًا عبر عناوين URL معاد كتابتها. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+مع Astro، استخدم التكامل من `astro-intlayer/compat`. فهو يحل محل `intlayer()` وإضافة Vite، وتبقى استيرادات `i18next` كما هي:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+يصدّر `astro-intlayer/compat` أيضًا `reactI18next` و`reactIntl` و`useIntl` و`lingui` و`vueI18n` و`svelteI18n`. أدرِج أكثر من واحد إذا كانت islands لديك تستخدم مكتبات مختلفة.
 
 ### الخطافات (الخادم والعميل)
 

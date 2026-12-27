@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Tài liệu Gói astro-intlayer
 description: Tích hợp Astro cho Intlayer, cung cấp cấu hình định tuyến theo ngôn ngữ, middleware, hooks, client store và quản lý từ điển.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Thêm subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Xóa các export đã lỗi thời"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Hàm        | Mô tả                                                                                                                                                                                           | Tài liệu liên quan                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Tích hợp Astro chuẩn bị từ điển, cấu hình plugin Vite (alias, proxy định tuyến, cắt tỉa mã build), tự động đăng ký middleware yêu cầu và xuất các trang prerender tại các URL được bản địa hóa. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `i18next` của bạn giữ nguyên:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` cũng export `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` và `svelteI18n`. Hãy liệt kê nhiều integration nếu các island của bạn dùng những thư viện khác nhau.
 
 ### Hooks (Máy chủ & Client)
 

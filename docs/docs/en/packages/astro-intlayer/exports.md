@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer Package Documentation
 description: Astro integration for Intlayer, providing setup for locale-based routing, middleware, hooks, client store, and dictionary management.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Add the `astro-intlayer/compat` subpath"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Remove the deprecated exports"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Function   | Description                                                                                                                                                                                                 | Related Doc                                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Astro integration that prepares dictionaries, configures Vite plugins (aliases, routing proxy, prune), automatically registers request middleware, and emits prerendered pages at localized rewritten URLs. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+With Astro, use the integration from `astro-intlayer/compat`. It replaces `intlayer()` and the Vite plugin, and your `i18next` imports stay as they are:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` also exports `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` and `svelteI18n`. List several of them if your islands use different libraries.
 
 ### Hooks (Server & Client)
 

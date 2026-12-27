@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: adattatore di compatibilità per @nuxtjs/i18n"
 description: "Mantieni il tuo codice @nuxtjs/i18n e servilo con Intlayer: installa @intlayer/nuxtjs-i18n, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 Questo crea `intlayer.config.ts`. Sostituisci poi `@nuxtjs/i18n` con `@intlayer/nuxtjs-i18n` nell'array `modules` di `nuxt.config.ts`.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## Cosa fa dietro le quinte
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Документация пакета astro-intlayer
 description: Интеграция Astro для Intlayer, обеспечивающая маршрутизацию на основе локалей, промежуточное ПО, хуки, клиентское хранилище и управление словарями.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Добавлен subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Удалены устаревшие экспорты"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Функция    | Описание                                                                                                                                                                                                      | Связанная документация                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Интеграция Astro, подготавливающая словари, настраивающая плагины Vite (алиасы, прокси маршрутизации, очистку), автоматически регистрирующая middleware и генерирующая предрендеренные страницы с новыми URL. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+В Astro используйте интеграцию из `astro-intlayer/compat`. Она заменяет `intlayer()` и Vite-плагин, а импорты `i18next` остаются без изменений:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` также экспортирует `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` и `svelteI18n`. Укажите несколько, если ваши islands используют разные библиотеки.
 
 ### Хуки (Сервер и Клиент)
 

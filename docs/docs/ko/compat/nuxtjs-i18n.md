@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n 호환 어댑터"
 description: "@nuxtjs/i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/nuxtjs-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 그러면 `intlayer.config.ts`가 생성됩니다. 그다음 `nuxt.config.ts`의 `modules` 배열에서 `@nuxtjs/i18n`을 `@intlayer/nuxtjs-i18n`으로 바꾸세요.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## 내부적으로 어떻게 작동하는지
 

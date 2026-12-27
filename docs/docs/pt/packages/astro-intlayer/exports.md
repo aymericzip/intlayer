@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Documentação do pacote astro-intlayer
 description: Integração Astro para Intlayer, fornecendo configuração para roteamento baseado em locale, middleware, hooks, store de cliente e gestão de dicionários.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Adicionado o subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Remoção dos exports obsoletos"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Função     | Descrição                                                                                                                                                                                                     | Documentação relacionada                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Integração Astro que prepara dicionários, configura plugins Vite (aliases, proxy de roteamento, poda), registra automaticamente middleware de requisição e emite páginas pré-renderizadas em URLs reescritas. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Com Astro, use a integração de `astro-intlayer/compat`. Ela substitui o `intlayer()` e o plugin Vite, e os seus imports de `i18next` continuam iguais:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` também exporta `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` e `svelteI18n`. Liste várias se as suas islands usam bibliotecas diferentes.
 
 ### Hooks (Servidor e Cliente)
 

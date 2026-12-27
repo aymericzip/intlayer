@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n"
 description: "Giữ nguyên mã @nuxtjs/i18n và phục vụ bằng Intlayer: cài @intlayer/nuxtjs-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 Lệnh này tạo `intlayer.config.ts`. Sau đó thay `@nuxtjs/i18n` bằng `@intlayer/nuxtjs-i18n` trong mảng `modules` của `nuxt.config.ts`.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## Những gì diễn ra bên dưới
 

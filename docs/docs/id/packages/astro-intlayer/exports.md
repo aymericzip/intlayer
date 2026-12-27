@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Dokumentasi Paket astro-intlayer
 description: Integrasi Astro untuk Intlayer, menyediakan konfigurasi perutean berbasis lokal, middleware, hooks, store klien, dan manajemen kamus.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Menambahkan subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Menghapus export yang sudah deprecated"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Fungsi     | Deskripsi                                                                                                                                                                                                             | Dokumentasi Terkait                                                                                           |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Integrasi Astro yang menyiapkan kamus, mengonfigurasi plugin Vite (alias, proksi perutean, pemangkasan build), mendaftarkan middleware permintaan secara otomatis, dan menghasilkan halaman prerender pada URL lokal. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `i18next` Anda tetap sama:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` juga mengekspor `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n`, dan `svelteI18n`. Cantumkan beberapa sekaligus jika islands Anda memakai library yang berbeda.
 
 ### Hooks (Server & Klien)
 

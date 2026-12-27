@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer 软件包文档
 description: Intlayer 的 Astro 集成，提供基于语言环境的路由、中间件、Hook (hooks)、客户端存储以及字典管理配置。
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "新增 `astro-intlayer/compat` 子路径"
   - version: 10.0.0
     date: 2026-12-21
     changes: "移除已弃用的导出"
@@ -66,6 +69,21 @@ export default defineConfig({
 | 函数       | 描述                                                                                                                      | 相关文档                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Astro 集成，负责准备字典、配置 Vite 插件（别名、路由代理、剪裁）、自动注册请求中间件并在重写的本地化 URL 输出预渲染页面。 | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`i18next` 的导入保持不变：
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` 还导出 `reactI18next`、`reactIntl`、`useIntl`、`lingui`、`vueI18n` 和 `svelteI18n`。如果各个 island 使用不同的库，可以同时列出多个。
 
 ### Hook（服务端与客户端）
 

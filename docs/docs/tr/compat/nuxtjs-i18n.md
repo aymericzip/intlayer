@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n için uyumluluk adaptörü"
 description: "@nuxtjs/i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/nuxtjs-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 Bu, `intlayer.config.ts` dosyasını oluşturur. Ardından `nuxt.config.ts` içindeki `modules` dizisinde `@nuxtjs/i18n` yerine `@intlayer/nuxtjs-i18n` yazın.
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## Arka Planda Neler Olur
 

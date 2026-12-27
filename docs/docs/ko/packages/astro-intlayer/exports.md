@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer 패키지 문서
 description: 로케일 기반 라우팅, 미들웨어, 훅, 클라이언트 스토어 및 사전 관리를 위한 설정을 제공하는 Intlayer의 Astro 통합.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "`astro-intlayer/compat` 서브패스 추가"
   - version: 10.0.0
     date: 2026-12-21
     changes: "더 이상 사용되지 않는 export 제거"
@@ -66,6 +69,21 @@ export default defineConfig({
 | 함수       | 설명                                                                                                                                                                            | 관련 문서                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | 사전을 준비하고, Vite 플러그인(별칭, 라우팅 프록시, 가지치기)을 구성하며, 요청 미들웨어를 자동 등록하고 재작성된 로케일 URL로 사전 렌더링된 페이지를 출력하는 Astro 통합입니다. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `i18next` import는 그대로 유지됩니다:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat`는 `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n`, `svelteI18n`도 내보냅니다. 아일랜드마다 다른 라이브러리를 사용한다면 여러 개를 함께 나열하세요.
 
 ### 훅 (서버 및 클라이언트)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: astro-intlayer パッケージのドキュメント
 description: ロケールベースのルーティング、ミドルウェア、フック、クライアントストア、辞書管理の設定を提供する Intlayer の Astro 統合。
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "`astro-intlayer/compat` サブパスを追加"
   - version: 10.0.0
     date: 2026-12-21
     changes: "非推奨のエクスポートを削除"
@@ -66,6 +69,21 @@ export default defineConfig({
 | 関数       | 説明                                                                                                                                                                                                | 関連ドキュメント                                                                                              |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | 辞書を準備し、Vite プラグイン（エイリアス、ルーティングプロキシ、プルーニング）を設定し、リクエストミドルウェアを自動登録し、ローカライズされた URL でプリレンダリングページを出力する Astro 統合。 | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+Astro では `astro-intlayer/compat` のインテグレーションを使用します。`intlayer()` と Vite プラグインの代わりになり、`i18next` のインポートはそのまま使えます:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` は `reactI18next`、`reactIntl`、`useIntl`、`lingui`、`vueI18n`、`svelteI18n` もエクスポートします。アイランドごとに異なるライブラリを使う場合は、複数を並べて指定できます。
 
 ### フック（サーバーおよびクライアント）
 

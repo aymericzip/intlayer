@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: תיעוד חבילת astro-intlayer
 description: אינטגרציית Astro עבור Intlayer, המספקת הגדרות לניתוב מבוסס שפה, תוכנת תיווך (middleware), הוקים, חנות לקוח וניהול מילונים.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "נוסף ה-subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "הסרת ה-exports שהוצאו משימוש"
@@ -66,6 +69,21 @@ export default defineConfig({
 | פונקציה    | תיאור                                                                                                                                                                                      | תיעוד קשור                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | אינטגרציית Astro המכינה מילונים, מגדירה תוספי Vite (כינויים, פרוקסי לניתוב, ניפוי prune), רושמת אוטומטית middleware לבקשות, ומפיקה דפים שעברו prerender בכתובות URL משוכתבות ומותאמות שפה. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+עם Astro, השתמשו באינטגרציה מתוך `astro-intlayer/compat`. היא מחליפה את `intlayer()` ואת תוסף ה-Vite, וייבואי `i18next` שלכם נשארים כפי שהם:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` מייצא גם את `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` ו-`svelteI18n`. ציינו כמה מהן אם ה-islands שלכם משתמשים בספריות שונות.
 
 ### הוקים (שרת ולקוח)
 

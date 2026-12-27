@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-27
 priority: 5
 title: Документація пакета astro-intlayer
 description: Інтеграція Astro для Intlayer, що забезпечує маршрутизацію на основі локалей, middleware, хуки, клієнтське сховище та керування словниками.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Додано subpath `astro-intlayer/compat`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Видалено застарілі експорти"
@@ -66,6 +69,21 @@ export default defineConfig({
 | Функція    | Опис                                                                                                                                                                                                            | Пов'язана документація                                                                                        |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | Інтеграція Astro, яка готує словники, налаштовує плагіни Vite (псевдоніми, проксі маршрутизації, оптимізацію збирання), автоматично реєструє middleware та створює пререндерені сторінки за локалізованими URL. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/astro-intlayer/intlayer.md) |
+
+### Compat (astro-intlayer/compat)
+
+В Astro використовуйте інтеграцію з `astro-intlayer/compat`. Вона замінює `intlayer()` і Vite-плагін, а імпорти `i18next` залишаються без змін:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { i18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [i18next()],
+});
+```
+
+`astro-intlayer/compat` також експортує `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n` і `svelteI18n`. Вкажіть кілька, якщо ваші islands використовують різні бібліотеки.
 
 ### Хуки (Сервер та Клієнт)
 

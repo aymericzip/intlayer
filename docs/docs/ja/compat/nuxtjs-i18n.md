@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n：@nuxtjs/i18n 互換アダプター"
 description: "@nuxtjs/i18n のコードはそのままで Intlayer から配信：@intlayer/nuxtjs-i18n をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 これで`intlayer.config.ts`が作成されます。次に`nuxt.config.ts`の`modules`配列で`@nuxtjs/i18n`を`@intlayer/nuxtjs-i18n`に置き換えます。
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## 内部的な動作
 

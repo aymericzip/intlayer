@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n के लिए संगतता एडैप्टर"
 description: "अपना @nuxtjs/i18n कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/nuxtjs-i18n इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 इससे `intlayer.config.ts` बनता है। फिर `nuxt.config.ts` के `modules` array में `@nuxtjs/i18n` की जगह `@intlayer/nuxtjs-i18n` रखें।
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## यह हुड के अंदर क्या करता है
 

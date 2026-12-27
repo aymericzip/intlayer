@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/nuxtjs-i18n：@nuxtjs/i18n 兼容适配器"
 description: "保留 @nuxtjs/i18n 代码，改由 Intlayer 提供内容：安装 @intlayer/nuxtjs-i18n，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -35,6 +35,12 @@ npx intlayer init --interactive
 ```
 
 这会创建 `intlayer.config.ts`。然后在 `nuxt.config.ts` 的 `modules` 数组中将 `@nuxtjs/i18n` 替换为 `@intlayer/nuxtjs-i18n`。
+
+```ts fileName="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ["@intlayer/nuxtjs-i18n"],
+});
+```
 
 ## 底层原理
 
