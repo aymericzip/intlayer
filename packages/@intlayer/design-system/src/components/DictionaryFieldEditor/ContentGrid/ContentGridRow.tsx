@@ -11,10 +11,12 @@ import {
 import { Input } from '@components/Input';
 import { useEditedContent } from '@editor/index';
 import {
-  type DragHandleProps,
-  type DropZoneProps,
-  VERTICAL_DROP_ZONE_CLASS_NAME,
-} from '@hooks/useDragReorder';
+  getSortableEndProps,
+  getSortableItemProps,
+  SORTABLE_ANCHOR_PROPS,
+  SORTABLE_HANDLE_PROPS,
+  SORTABLE_PREVIEW_PROPS,
+} from '@hooks/useSortable';
 import { getEmptyNode } from '@intlayer/core/dictionaryManipulator';
 import type {
   ContentNode,
@@ -28,15 +30,23 @@ import { useIntlayer } from 'react-intlayer';
 import { ContentGridCell } from './ContentGridCell';
 import { useContentGrid } from './ContentGridContext';
 import { type ContentRow, SHARED_CELL_KEY } from './flattenContentRows';
-import { type AddLine, formatFieldLabel } from './gridRows';
+import {
+  type AddLine,
+  formatFieldLabel,
+  getAddKind,
+  ROOT_LIST_ID,
+} from './gridRows';
 import { AI_HOVER_CLASS_NAME, AI_TEXT_CLASS_NAME } from './StatusDot';
 import { TypeBadge } from './TypeBadge';
 
 /** Indentation per depth level of the path column, in rem. */
 const INDENT_REM = 1.25;
 
-/** Inline start padding of the path column before the first level, in rem. */
-const BASE_INDENT_REM = 0.75;
+/**
+ * Inline start padding of the path column before the first level, in rem. It
+ * holds the grip, which the chevron of a group would otherwise cover.
+ */
+const BASE_INDENT_REM = 1.75;
 
 /** Inline start padding of the path column for a depth. */
 export const getIndentStyle = (depth: number) => ({
@@ -82,10 +92,8 @@ export type ContentGridRowProps = {
   isFocused: boolean;
   onToggleCollapse: (rowId: string) => void;
   onOpenEditor: (rowId: string, cellKey: string) => void;
-  /** Spread on the path column when the field can be dragged. */
-  dragHandleProps?: DragHandleProps;
-  /** Spread on the row when another field can be dropped on it. */
-  dropZoneProps?: DropZoneProps;
+  /** Whether the field can be moved. */
+  isReorderable: boolean;
 };
 
 /**
@@ -102,8 +110,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
     isFocused,
     onToggleCollapse,
     onOpenEditor,
-    dragHandleProps,
-    dropZoneProps,
+    isReorderable,
   }) => {
     const {
       getMissingTargets,
@@ -190,16 +197,18 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
           'group/row grid min-w-full items-start',
           isGroup && row.depth === 0 && 'mt-2',
           isGroup && 'bg-text/3',
-          isFocused && 'bg-text/5',
-          dropZoneProps && VERTICAL_DROP_ZONE_CLASS_NAME,
-          dragHandleProps?.['data-dragging'] && 'opacity-40'
+          isFocused && 'bg-text/5'
         )}
         style={{ gridTemplateColumns }}
-        {...dropZoneProps}
+        {...getSortableItemProps(row.id, {
+          parentId: row.parentId ?? ROOT_LIST_ID,
+          isContainer: getAddKind(row) !== undefined,
+        })}
       >
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}
         <div
           role="rowheader"
+          {...SORTABLE_PREVIEW_PROPS}
           className={cn(
             PATH_COLUMN_CLASS_NAME,
             isGroup &&
@@ -210,10 +219,11 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
           style={getIndentStyle(row.depth)}
         >
           <IndentGuides depth={row.depth} />
-          {dragHandleProps && (
+          {isReorderable && (
             <Button
-              {...dragHandleProps}
+              {...SORTABLE_HANDLE_PROPS}
               label={content.reorderField.value}
+              title={content.reorderField.value}
               Icon={GripVertical}
               variant="none"
               color="neutral"
@@ -225,6 +235,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
           )}
           {isGroup ? (
             <Button
+              {...SORTABLE_ANCHOR_PROPS}
               label={content.toggleCollapse(isCollapsed).value}
               Icon={ChevronRight}
               iconClassName={cn(
@@ -239,7 +250,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               onClick={() => onToggleCollapse(row.id)}
             />
           ) : (
-            <span className="w-3.5 shrink-0" />
+            <span {...SORTABLE_ANCHOR_PROPS} className="w-3.5 shrink-0" />
           )}
           <button
             type="button"
@@ -361,13 +372,17 @@ export const ContentGridAddLine: FC<ContentGridAddLineProps> = ({
   const label = addLine.kind === 'item' ? content.addItem : content.addField;
 
   return (
-    <div className="grid min-w-full" style={{ gridTemplateColumns }}>
+    <div
+      {...getSortableEndProps(addLine.parentRow?.id ?? ROOT_LIST_ID)}
+      className="grid min-w-full"
+      style={{ gridTemplateColumns }}
+    >
       <div
         className={cn(PATH_COLUMN_CLASS_NAME, 'items-center')}
         style={getIndentStyle(addLine.depth)}
       >
         <IndentGuides depth={addLine.depth} />
-        <span className="w-3.5 shrink-0" />
+        <span {...SORTABLE_ANCHOR_PROPS} className="w-3.5 shrink-0" />
         {isEditing ? (
           <form
             onSubmit={submitField}

@@ -6,10 +6,11 @@ import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropD
 import { Select } from '@components/Select';
 import { Tag } from '@components/Tag';
 import { useFocusUnmergedDictionary } from '@editor/index';
-import { useDragReorder } from '@hooks/useDragReorder';
+import { getSortableListProps, useSortable } from '@hooks/useSortable';
 import { useTableAnimation } from '@hooks/useTableAnimation';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
@@ -25,7 +26,8 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { KeyPathBreadcrumb } from '../KeyPathBreadcrumb';
-import { useFieldReorder } from '../useFieldReorder';
+import { canMoveContentNode } from '../moveContentNode';
+import { useContentNodeMove } from '../useContentNodeMove';
 import { type CellStatusFilter, countStatuses } from './cellStatus';
 import { ContentGridCell } from './ContentGridCell';
 import { useContentGrid } from './ContentGridContext';
@@ -43,9 +45,12 @@ import {
   findNextMissingCell,
   formatFieldLabel,
   type GridCellPosition,
-  getRowReorderTarget,
+  getAddKind,
+  getIsRowMovable,
   getVisibleRows,
+  keyPathToPath,
   parseGridPosition,
+  ROOT_LIST_ID,
 } from './gridRows';
 import { GridToolbar } from './GridToolbar';
 import { ResizableFocusPane } from './ResizableFocusPane';
@@ -247,41 +252,94 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
     ]
   );
 
-  const { moveField } = useFieldReorder(model.dictionary);
-  const reorderTargetsById = useMemo(
-    () =>
-      new Map(rows.map((row) => [row.id, getRowReorderTarget(row, rowsById)])),
-    [rows, rowsById]
-  );
-  const displayedRowIds = useMemo(
-    () =>
-      displayItems.flatMap((item) =>
-        item.type === 'row' ? [item.row.id] : []
-      ),
-    [displayItems]
-  );
-  const { getDragHandleProps, getDropZoneProps } = useDragReorder({
-    itemIds: displayedRowIds,
-    orientation: 'vertical',
-    title: content.reorderField.value,
-    // Fields only move among their siblings
-    canMove: (sourceId, targetId) =>
-      Boolean(reorderTargetsById.get(sourceId)) &&
-      Boolean(reorderTargetsById.get(targetId)) &&
-      rowsById.get(sourceId)?.parentId === rowsById.get(targetId)?.parentId,
-    onMove: (sourceId, targetId) => {
-      const source = reorderTargetsById.get(sourceId);
-      const target = reorderTargetsById.get(targetId);
-      if (source && target) {
-        moveField(source.parentKeyPath, source.childKey, target.childKey);
+  const moveNode = useContentNodeMove(model.dictionary);
+
+  /** Key path of a list that accepts fields or items. */
+  const getListKeyPath = (listId: string): KeyPath[] | undefined => {
+    if (listId === ROOT_LIST_ID) return isRootObject ? [] : undefined;
+
+    const row = rowsById.get(listId);
+    return row && getAddKind(row) ? row.rootKeyPath : undefined;
+  };
+
+  /** Keeps the moved groups open or closed, and opens the one receiving them. */
+  const keepCollapsedRows = (
+    sourceId: string,
+    movedId: string,
+    toListId: string
+  ) => {
+    const depthOffset =
+      (rowsById.get(toListId)?.depth ?? -1) +
+      1 -
+      (rowsById.get(sourceId)?.depth ?? 0);
+
+    setToggledRowIds((previous) => {
+      const next = new Set(previous);
+      const movedRows = rows.filter(
+        ({ id }) =>
+          id === sourceId ||
+          id.startsWith(`${sourceId}.`) ||
+          id.startsWith(`${sourceId}[`)
+      );
+
+      for (const { id } of movedRows) next.delete(id);
+      for (const { id, depth, kind } of movedRows) {
+        const isCollapsedByDefault =
+          depth + depthOffset > DEFAULT_EXPANDED_DEPTH;
+        if (
+          kind === 'group' &&
+          collapsedRowIds.has(id) !== isCollapsedByDefault
+        ) {
+          next.add(`${movedId}${id.slice(sourceId.length)}`);
+        }
       }
+
+      if (collapsedRowIds.has(toListId)) {
+        if (next.has(toListId)) next.delete(toListId);
+        else next.add(toListId);
+      }
+
+      return next;
+    });
+  };
+
+  const { sortableRef } = useSortable({
+    isTree: true,
+    canMove: ({ itemId, toListId }) => {
+      const sourceKeyPath = rowsById.get(itemId)?.rootKeyPath;
+      const parentKeyPath = getListKeyPath(toListId);
+
+      return (
+        sourceKeyPath !== undefined &&
+        parentKeyPath !== undefined &&
+        canMoveContentNode(sourceKeyPath, parentKeyPath)
+      );
+    },
+    onMove: ({ itemId, toListId, index }) => {
+      const sourceKeyPath = rowsById.get(itemId)?.rootKeyPath;
+      const parentKeyPath = getListKeyPath(toListId);
+      if (!sourceKeyPath || !parentKeyPath) return undefined;
+
+      const movedKeyPath = moveNode({ sourceKeyPath, parentKeyPath, index });
+      if (!movedKeyPath) return undefined;
+
+      const movedId = keyPathToPath(movedKeyPath);
+      keepCollapsedRows(itemId, movedId, toListId);
+
+      return movedId;
     },
   });
   /** Reordering is off while filtering: hidden siblings would be skipped. */
   const getIsRowReorderable = (row: ContentRow) =>
-    model.isStructureEditable &&
-    !isFiltering &&
-    reorderTargetsById.get(row.id) !== undefined;
+    model.isStructureEditable && !isFiltering && getIsRowMovable(row, rowsById);
+
+  const gridBodyRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      animatedRef.current = element;
+      sortableRef(element);
+    },
+    [animatedRef, sortableRef]
+  );
 
   const rootKeys = useMemo(
     () => topLevelRows.map((row) => row.label),
@@ -582,7 +640,11 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
             onFocus={handleGridFocus}
             className="min-h-0 min-w-0 flex-1 overflow-auto"
           >
-            <div ref={animatedRef} className="relative w-full min-w-min">
+            <div
+              ref={gridBodyRef}
+              {...getSortableListProps(ROOT_LIST_ID)}
+              className="relative flex w-full min-w-min flex-col"
+            >
               {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}
               <div
                 role="row"
@@ -618,16 +680,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
                         isFocused={focusedCell?.rowId === item.row.id}
                         onToggleCollapse={toggleCollapse}
                         onOpenEditor={openEditor}
-                        dragHandleProps={
-                          getIsRowReorderable(item.row)
-                            ? getDragHandleProps(item.row.id)
-                            : undefined
-                        }
-                        dropZoneProps={
-                          getIsRowReorderable(item.row)
-                            ? getDropZoneProps(item.row.id)
-                            : undefined
-                        }
+                        isReorderable={getIsRowReorderable(item.row)}
                       />
                     ) : (
                       <ContentGridAddLine

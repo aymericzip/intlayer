@@ -12,7 +12,7 @@ import { useNumber } from 'react-intlayer/format';
 import { Skeleton } from '#components/Skeleton';
 import { FunnelTargetLabel } from './FunnelTargetLabel';
 import { parseTypedPage } from './funnelUtils';
-import type { FunnelDragProps } from './useFunnelDrag';
+import type { FunnelTargetDragProps } from './useFunnelDrag';
 
 const COMPACT_FORMAT = {
   notation: 'compact',
@@ -27,7 +27,7 @@ type FunnelPaletteProps = {
   /** Tells what a click does, when it is not adding a step at the end. */
   hint: ReactNode;
   onAdd: (target: FunnelTarget) => void;
-  getDragProps: (target: FunnelTarget) => FunnelDragProps;
+  getDragProps: (target: FunnelTarget) => FunnelTargetDragProps;
 };
 
 /** Pages and signals of the project, to drag into the funnel or to click. */

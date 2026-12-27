@@ -9,7 +9,6 @@ import {
   findBiggestLoss,
   findWeakSteps,
   formatDuration,
-  getDropPlace,
   parseTypedPage,
   removeTarget,
 } from './funnelUtils';
@@ -19,61 +18,15 @@ const step = (id: string): FunnelStep => ({ id, targets: [page(`/${id}`)] });
 const STEPS = [step('a'), step('b'), step('c')];
 const ids = (steps: FunnelStep[]) => steps.map(({ id }) => id).join('');
 
-describe('getDropPlace', () => {
-  const bounds = [
-    { stepId: 'a', top: 0, bottom: 100 },
-    { stepId: 'b', top: 140, bottom: 240 },
-  ];
-  const target = { kind: 'target', target: page('/x') } as const;
-
-  it('inserts at the edges and between steps, joins in the middle', () => {
-    expect(getDropPlace(target, bounds, 10)).toEqual({
-      kind: 'insert',
-      index: 0,
-    });
-    expect(getDropPlace(target, bounds, 50)).toEqual({
-      kind: 'merge',
-      stepId: 'a',
-    });
-    expect(getDropPlace(target, bounds, 90)).toEqual({
-      kind: 'insert',
-      index: 1,
-    });
-    expect(getDropPlace(target, bounds, 120)).toEqual({
-      kind: 'insert',
-      index: 1,
-    });
-    expect(getDropPlace(target, bounds, 500)).toEqual({
-      kind: 'insert',
-      index: 2,
-    });
-    expect(getDropPlace(target, [], 5)).toEqual({ kind: 'insert', index: 0 });
-  });
-
-  it('never joins two steps', () => {
-    const item = { kind: 'step', stepId: 'b' } as const;
-
-    expect(getDropPlace(item, bounds, 49)).toEqual({
-      kind: 'insert',
-      index: 0,
-    });
-    expect(getDropPlace(item, bounds, 50)).toEqual({
-      kind: 'insert',
-      index: 1,
-    });
-  });
-});
-
 describe('applyDrop', () => {
   const move = (stepId: string, index: number) =>
     applyDrop(STEPS, { kind: 'step', stepId }, { kind: 'insert', index });
 
   it('moves a step both ways, and leaves it in place', () => {
-    expect(ids(move('a', 2))).toBe('bac');
-    expect(ids(move('a', 3))).toBe('bca');
+    expect(ids(move('a', 1))).toBe('bac');
+    expect(ids(move('a', 2))).toBe('bca');
     expect(ids(move('c', 0))).toBe('cab');
     expect(move('b', 1)).toBe(STEPS);
-    expect(move('b', 2)).toBe(STEPS);
   });
 
   it('inserts a page as a step, up to ten steps', () => {

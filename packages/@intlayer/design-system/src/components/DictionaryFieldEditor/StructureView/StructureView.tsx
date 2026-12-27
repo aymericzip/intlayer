@@ -10,9 +10,10 @@ import {
   useFocusUnmergedDictionary,
 } from '@editor/index';
 import {
-  useDragReorder,
-  VERTICAL_DROP_ZONE_CLASS_NAME,
-} from '@hooks/useDragReorder';
+  getSortableItemProps,
+  getSortableListProps,
+  SORTABLE_HANDLE_PROPS,
+} from '@hooks/useSortable';
 import { camelCaseToSentence } from '@intlayer/config/client';
 import {
   getNodeChildren,
@@ -23,7 +24,6 @@ import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { cn } from '@utils/cn';
 import type { ContentNode } from 'intlayer';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -33,8 +33,8 @@ import {
   convertNodeType,
   getIsInTranslation,
 } from '../ContentGrid/convertNodeType';
+import { getKeyPathId } from '../moveContentNode';
 import { NodeTypeSelector } from '../NodeTypeSelector';
-import { reorderChildNodes } from '../reorderChildNodes';
 
 /** Rebuilds a node, e.g. with another type. */
 type NodeConverter = (node: ContentNode) => ContentNode;
@@ -257,17 +257,6 @@ export const ObjectView: FC<ObjectViewProps> = ({
   const { reorderField } = useIntlayer('content-grid');
   const { setFocusedContentKeyPath } = useFocusUnmergedDictionary();
   const { addEditedContent } = useEditedContentActions();
-  const { getDragHandleProps, getDropZoneProps } = useDragReorder({
-    itemIds: section && typeof section === 'object' ? Object.keys(section) : [],
-    orientation: 'vertical',
-    title: reorderField.value,
-    onMove: (sourceKey, targetKey) =>
-      addEditedContent(
-        dictionaryLocalId,
-        reorderChildNodes(section, sourceKey, targetKey),
-        keyPath
-      ),
-  });
 
   if (!section || typeof section !== 'object') {
     return <div>Not an object</div>;
@@ -275,26 +264,29 @@ export const ObjectView: FC<ObjectViewProps> = ({
 
   return (
     <div className="flex flex-col gap-2 overflow-y-auto">
-      <ul className="me-auto flex flex-col gap-4">
+      <ul
+        {...getSortableListProps(getKeyPathId(keyPath))}
+        className="me-auto flex flex-col gap-4"
+      >
         {Object.keys(section).map((key) => (
           <li
             key={`${JSON.stringify(keyPath)}-object-${key}`}
-            {...getDropZoneProps(key)}
-            className={cn(
-              'group/reorder flex w-full items-start gap-1 rounded-lg',
-              VERTICAL_DROP_ZONE_CLASS_NAME
+            {...getSortableItemProps(
+              getKeyPathId([...keyPath, { type: NodeTypes.OBJECT, key }])
             )}
+            className="group/reorder flex w-full items-start gap-1 rounded-lg"
           >
             <Button
-              {...getDragHandleProps(key)}
+              {...SORTABLE_HANDLE_PROPS}
               label={reorderField.value}
+              title={reorderField.value}
               Icon={GripVertical}
               iconClassName="size-3.5"
               variant="none"
               color="neutral"
               size="custom"
               roundedSize="sm"
-              className="mt-2 cursor-grab p-0.5 opacity-40 transition-opacity group-hover/reorder:opacity-100 hover:bg-text/10 focus-visible:opacity-100 active:cursor-grabbing data-[dragging=true]:opacity-40"
+              className="mt-2 cursor-grab p-0.5 opacity-40 transition-opacity group-hover/reorder:opacity-100 hover:bg-text/10 focus-visible:opacity-100 active:cursor-grabbing"
             />
             <NodeView
               sectionKey={key}

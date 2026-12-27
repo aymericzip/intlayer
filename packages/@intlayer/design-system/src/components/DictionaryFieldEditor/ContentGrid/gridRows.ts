@@ -217,6 +217,9 @@ export const getVisibleRows = (
   );
 };
 
+/** Id of the list of top-level rows, which no row path can take. */
+export const ROOT_LIST_ID = '$root';
+
 /** Where an "add field" / "add item" line goes. */
 export type AddLine = {
   kind: 'field' | 'item';
@@ -229,7 +232,8 @@ export type DisplayItem =
   | { type: 'row'; row: ContentRow }
   | { type: 'add'; addLine: AddLine };
 
-const getAddKind = (row: ContentRow): AddLine['kind'] | undefined => {
+/** Kind of child a group receives, `undefined` when it cannot. */
+export const getAddKind = (row: ContentRow): AddLine['kind'] | undefined => {
   if (!row.rootKeyPath || row.kind !== 'group') return undefined;
   if (row.typeChain[0] === NodeTypes.OBJECT) return 'field';
   if (row.typeChain[0] === NodeTypes.ARRAY) return 'item';
@@ -395,34 +399,24 @@ export const parseGridPosition = (
 
 export { formatFieldLabel } from '@utils/formatFieldLabel';
 
-/** Where a row sits in its parent node, for drag and drop reordering. */
-export type RowReorderTarget = {
-  /** Key path of the parent node (`[]` for the dictionary root). */
-  parentKeyPath: KeyPath[];
-  /** Object key or array index of the row inside its parent. */
-  childKey: string | number;
-};
-
 /**
- * Locates a row inside its parent node. Rows whose outer node only exists
- * below a translation, or whose segment is not an object key or array index
- * (plural, enumeration…), cannot be reordered.
+ * Whether a row can be moved. Rows whose outer node only exists below a
+ * translation, or whose segment is not an object key or array index (plural,
+ * enumeration…), cannot.
  */
-export const getRowReorderTarget = (
+export const getIsRowMovable = (
   row: ContentRow,
   rowsById: ReadonlyMap<string, ContentRow>
-): RowReorderTarget | undefined => {
-  const parentRow = row.parentId ? rowsById.get(row.parentId) : undefined;
-  const parentKeyPath = row.parentId ? parentRow?.rootKeyPath : [];
+): boolean => {
+  const parentKeyPath = row.parentId
+    ? rowsById.get(row.parentId)?.rootKeyPath
+    : [];
   const ownKeyPath = row.rootKeyPath;
 
-  if (!parentKeyPath || !ownKeyPath) return undefined;
-  if (ownKeyPath.length !== parentKeyPath.length + 1) return undefined;
+  if (!parentKeyPath || !ownKeyPath) return false;
+  if (ownKeyPath.length !== parentKeyPath.length + 1) return false;
 
-  const segment = ownKeyPath[parentKeyPath.length];
-  if (segment?.type !== NodeTypes.OBJECT && segment?.type !== NodeTypes.ARRAY) {
-    return undefined;
-  }
+  const segmentType = ownKeyPath.at(-1)?.type;
 
-  return { parentKeyPath, childKey: segment.key };
+  return segmentType === NodeTypes.OBJECT || segmentType === NodeTypes.ARRAY;
 };

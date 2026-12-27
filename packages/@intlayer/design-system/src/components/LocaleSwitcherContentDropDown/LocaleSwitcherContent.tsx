@@ -2,6 +2,11 @@
 
 import { Check, ChevronsUpDown, Globe, GripVertical } from '@components/Icons';
 import { usePersistedStore } from '@hooks/usePersistedStore';
+import {
+  getSortableItemProps,
+  getSortableListProps,
+  SORTABLE_HANDLE_PROPS,
+} from '@hooks/useSortable';
 import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import { ENGLISH } from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
@@ -16,10 +21,7 @@ import { Input } from '../Input';
 import type { LocaleSwitcherSize } from '../LocaleSwitcherDropDown/LocaleSwitcher';
 import { SwitchSelector } from '../SwitchSelector';
 import { useLocaleSwitcherContent } from './LocaleSwitcherContentContext';
-import {
-  LOCALE_VERTICAL_DROP_ZONE_CLASS_NAME,
-  useLocaleReorder,
-} from './useLocaleReorder';
+import { useLocaleReorder } from './useLocaleReorder';
 
 export type LocaleSwitcherContentProps = {
   panelProps?: Omit<PanelProps, 'identifier'>;
@@ -77,6 +79,7 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
     localeSwitcherLabel,
     languageListLabel,
     seeAllLocalesSwitch,
+    reorderLocale,
   } = useIntlayer('locale-switcher-content');
   // Same frame as the toolbar buttons of this variant
   const isSubtle = variant === 'outline-subtle';
@@ -84,10 +87,7 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
   const { locale } = useLocale();
   const { availableLocales, selectedLocales, setSelectedLocales } =
     useLocaleSwitcherContent();
-  const { getDragHandleProps, getDropZoneProps } = useLocaleReorder(
-    selectedLocales,
-    'vertical'
-  );
+  const { sortableRef } = useLocaleReorder();
 
   // 1. Memoize the list construction so it doesn't rebuild every render
   const multilingualAvailableLocales: MultilingualAvailableLocales[] = useMemo(
@@ -258,23 +258,27 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
             }
           >
             {/* Kept in "see all" mode too, where it only reorders */}
-            <ol aria-label={languageListLabel.value} className="p-1">
+            <ol
+              ref={sortableRef}
+              {...getSortableListProps('locales')}
+              aria-label={languageListLabel.value}
+              className="relative p-1"
+            >
               {results.map(
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (
                   <li
                     key={localeItem}
                     {...(getIsReorderable(localeItem)
-                      ? getDropZoneProps(localeItem)
+                      ? getSortableItemProps(localeItem)
                       : {})}
-                    className={cn(
-                      'px-1.5 py-1',
-                      getIsReorderable(localeItem) &&
-                        LOCALE_VERTICAL_DROP_ZONE_CLASS_NAME
-                    )}
+                    className="px-1.5 py-1"
                   >
                     <Button
                       {...(getIsReorderable(localeItem)
-                        ? getDragHandleProps(localeItem)
+                        ? {
+                            ...SORTABLE_HANDLE_PROPS,
+                            title: reorderLocale.value,
+                          }
                         : {})}
                       onClick={() => handleClickLocale(localeItem)}
                       label={`${switchTo} ${currentLocaleName}`}

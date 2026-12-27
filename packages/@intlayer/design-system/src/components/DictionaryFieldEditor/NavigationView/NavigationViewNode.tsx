@@ -8,10 +8,10 @@ import {
   useFocusUnmergedDictionary,
 } from '@editor/index';
 import {
-  type ReorderProps,
-  useDragReorder,
-  VERTICAL_DROP_ZONE_CLASS_NAME,
-} from '@hooks/useDragReorder';
+  getSortableItemProps,
+  getSortableListProps,
+  SORTABLE_HANDLE_PROPS,
+} from '@hooks/useSortable';
 import { camelCaseToSentence } from '@intlayer/config/client';
 import {
   getContentNodeByKeyPath,
@@ -22,12 +22,11 @@ import { isSameKeyPath } from '@intlayer/core/utils';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { cn } from '@utils/cn';
 import type { ContentNode, Dictionary } from 'intlayer';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getIsEditableSection } from '../getIsEditableSection';
-import { useFieldReorder } from '../useFieldReorder';
+import { getIsContainerNode, getKeyPathId } from '../moveContentNode';
 import { getArrayItemLabel } from './getArrayItemLabel';
 
 export const traceKeys: string[] = ['filePath', 'id'];
@@ -56,22 +55,26 @@ const GatedAccordion: FC<GatedAccordionProps> = ({
 };
 
 type ReorderableItemProps = {
-  reorderProps: ReorderProps;
+  keyPath: KeyPath[];
+  section: ContentNode;
+  title: string;
   children: ReactNode;
 };
 
 /** Draggable tree entry; the grip shows on hover. */
 const ReorderableItem: FC<ReorderableItemProps> = ({
-  reorderProps,
+  keyPath,
+  section,
+  title,
   children,
 }) => (
   <div
-    {...reorderProps}
-    className={cn(
-      'group/reorder flex w-full min-w-0 items-start gap-1 rounded-lg',
-      'cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-40',
-      VERTICAL_DROP_ZONE_CLASS_NAME
-    )}
+    {...getSortableItemProps(getKeyPathId(keyPath), {
+      isContainer: getIsContainerNode(section),
+    })}
+    {...SORTABLE_HANDLE_PROPS}
+    title={title}
+    className="group/reorder flex w-full min-w-0 cursor-grab items-start gap-1 rounded-lg active:cursor-grabbing"
   >
     <GripVertical
       aria-hidden
@@ -80,19 +83,6 @@ const ReorderableItem: FC<ReorderableItemProps> = ({
     <div className="min-w-0 flex-1">{children}</div>
   </div>
 );
-
-/** Keys of the reorderable children: object keys or array indexes. */
-const getReorderableChildKeys = (section: ContentNode): string[] => {
-  if (Array.isArray(section)) return section.map((_, index) => String(index));
-  if (
-    section &&
-    typeof section === 'object' &&
-    !NodeTypes.isContentNode(section)
-  ) {
-    return Object.keys(section);
-  }
-  return [];
-};
 
 export type NodeWrapperProps = {
   keyPath: KeyPath[];
@@ -121,19 +111,6 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
     isSameKeyPath(keyPath, focusedContent?.keyPath ?? []);
   const isEditableSubSection = getIsEditableSection(section);
   const { reorderField } = useIntlayer('content-grid');
-  const { moveField } = useFieldReorder(dictionary);
-  const isArraySection = Array.isArray(section);
-  const { getReorderProps } = useDragReorder({
-    itemIds: getReorderableChildKeys(section),
-    orientation: 'vertical',
-    title: reorderField.value,
-    onMove: (sourceKey, targetKey) =>
-      moveField(
-        keyPath,
-        isArraySection ? Number(sourceKey) : sourceKey,
-        isArraySection ? Number(targetKey) : targetKey
-      ),
-  });
 
   if (!section) return <></>;
 
@@ -211,7 +188,10 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
 
     if (nodeType === NodeTypes.ARRAY) {
       return (
-        <div className="flex flex-col justify-between gap-2">
+        <div
+          {...getSortableListProps(getKeyPathId(keyPath))}
+          className="flex flex-col justify-between gap-2"
+        >
           {(section as unknown as ContentNode[]).map((subSection, index) => {
             const childKeyPath: KeyPath[] = [
               ...keyPath,
@@ -226,7 +206,9 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
               return (
                 <ReorderableItem
                   key={JSON.stringify(childKeyPath)}
-                  reorderProps={getReorderProps(String(index))}
+                  keyPath={childKeyPath}
+                  section={subSection}
+                  title={reorderField.value}
                 >
                   <Button
                     label={`${goToField.label.value} ${index}`}
@@ -246,7 +228,9 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
             return (
               <ReorderableItem
                 key={JSON.stringify(childKeyPath)}
-                reorderProps={getReorderProps(String(index))}
+                keyPath={childKeyPath}
+                section={subSection}
+                title={reorderField.value}
               >
                 <GatedAccordion
                   label={`${goToField.label.value} ${index}`}
@@ -321,7 +305,10 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
 
     const sectionArray = Object.keys(section);
     return (
-      <div className="flex w-full max-w-full flex-col justify-between gap-2">
+      <div
+        {...getSortableListProps(getKeyPathId(keyPath))}
+        className="flex w-full max-w-full flex-col justify-between gap-2"
+      >
         {sectionArray.map((key) => {
           const childKeyPath: KeyPath[] = [
             ...keyPath,
@@ -333,7 +320,12 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
 
           if (isEditableSubSection) {
             return (
-              <ReorderableItem key={key} reorderProps={getReorderProps(key)}>
+              <ReorderableItem
+                key={key}
+                keyPath={childKeyPath}
+                section={subSection}
+                title={reorderField.value}
+              >
                 <Button
                   label={`${goToField.label.value} ${key}`}
                   isActive={getIsSelected(childKeyPath)}
@@ -350,7 +342,12 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
           }
 
           return (
-            <ReorderableItem key={key} reorderProps={getReorderProps(key)}>
+            <ReorderableItem
+              key={key}
+              keyPath={childKeyPath}
+              section={subSection}
+              title={reorderField.value}
+            >
               <GatedAccordion
                 label={`${goToField.label.value} ${key}`}
                 isActive={getIsSelected(childKeyPath)}

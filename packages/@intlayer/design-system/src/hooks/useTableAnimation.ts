@@ -1,6 +1,7 @@
 'use client';
 
 import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { SORTABLE_ATTRIBUTES } from './useSortable/sortableAttributes';
 
 /** Marks the rows of a grid that is not built with a `<table>`. */
 export const ANIMATED_ROW_ATTRIBUTE = 'data-animated-row';
@@ -259,7 +260,10 @@ export const useTableAnimation = <
     const next = readLayout(container);
     previousLayoutRef.current = next;
 
-    if (!previous) return;
+    // A dropped row is already in place, and `useSortable` slides the others
+    const isSorting = container.closest(`[${SORTABLE_ATTRIBUTES.sorting}]`);
+
+    if (!previous || isSorting) return;
 
     const hasRowChange = !hasSameElements(previous.rows, next.rows);
     const hasColumnChange = !hasSameElements(previous.columns, next.columns);

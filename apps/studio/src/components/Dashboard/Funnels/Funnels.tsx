@@ -127,7 +127,7 @@ export const Funnels: FC = () => {
     setChoiceStepId(null);
   };
 
-  const drag = useFunnelDrag(steps, setSteps);
+  const { sortableRef, getTargetProps } = useFunnelDrag(steps, setSteps);
 
   const addTarget = (target: FunnelTarget) =>
     setSteps(
@@ -338,13 +338,11 @@ export const Funnels: FC = () => {
               isLoading={isLoadingTargets}
               hint={choiceStepId ? content.choiceHint : content.paletteHint}
               onAdd={addTarget}
-              getDragProps={(target) =>
-                drag.getDragProps({ kind: 'target', target })
-              }
+              getDragProps={getTargetProps}
             />
             <FunnelCanvas
               steps={steps}
-              drag={drag}
+              sortableRef={sortableRef}
               choiceStepId={choiceStepId}
               onChoiceStepChange={setChoiceStepId}
               onChange={setSteps}

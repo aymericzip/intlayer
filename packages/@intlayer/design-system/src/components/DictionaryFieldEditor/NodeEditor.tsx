@@ -25,6 +25,7 @@ import { TextEditorContainer } from './ContentEditorView/TextEditor';
 import { getIsEditableSection } from './getIsEditableSection';
 import { KeyPathBreadcrumb } from './KeyPathBreadcrumb';
 import { NavigationViewNode } from './NavigationView/NavigationViewNode';
+import { useContentTreeSortable } from './useContentNodeMove';
 
 export type NodeEditorProps = {
   dictionary: Dictionary;
@@ -36,6 +37,7 @@ export const NodeEditor: FC<NodeEditorProps> = ({ dictionary }) => {
     focusedContent,
     setFocusedContentKeyPath: _setFocusedContentKeyPath,
   } = useFocusUnmergedDictionary();
+  const { sortableRef } = useContentTreeSortable(dictionary);
   const [, startTransition] = useTransition();
   const setFocusedContentKeyPath = useCallback<
     typeof _setFocusedContentKeyPath
@@ -107,11 +109,13 @@ export const NodeEditor: FC<NodeEditorProps> = ({ dictionary }) => {
               roundedSize="2xl"
               transparency="xs"
             >
-              <NavigationViewNode
-                keyPath={[]}
-                section={section}
-                dictionary={dictionary}
-              />
+              <div ref={sortableRef} className="relative w-full">
+                <NavigationViewNode
+                  keyPath={[]}
+                  section={section}
+                  dictionary={dictionary}
+                />
+              </div>
             </Container>
           )}
         {(isEditableFocusedSection || (deferredKeyPath ?? []).length > 0) && (

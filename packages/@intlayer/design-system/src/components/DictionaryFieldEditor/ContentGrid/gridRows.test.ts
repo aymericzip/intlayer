@@ -12,7 +12,7 @@ import {
   formatFieldLabel,
   formatTypeChain,
   getCellPreview,
-  getRowReorderTarget,
+  getIsRowMovable,
   getVisibleRows,
   parseGridPosition,
 } from './gridRows';
@@ -213,26 +213,27 @@ describe('formatFieldLabel', () => {
   });
 });
 
-describe('getRowReorderTarget', () => {
-  it('locates top-level fields at the dictionary root', () => {
-    expect(getRowReorderTarget(rowsById.get('title')!, rowsById)).toEqual({
-      parentKeyPath: [],
-      childKey: 'title',
-    });
+describe('getIsRowMovable', () => {
+  it('moves fields and array items, at any level', () => {
+    for (const rowId of ['title', 'card.label', 'tags[0]']) {
+      expect(getIsRowMovable(rowsById.get(rowId)!, rowsById)).toBe(true);
+    }
   });
 
-  it('locates nested fields inside their parent object', () => {
-    expect(getRowReorderTarget(rowsById.get('card.label')!, rowsById)).toEqual({
-      parentKeyPath: [{ type: NodeTypes.OBJECT, key: 'card' }],
-      childKey: 'label',
-    });
-  });
+  it('keeps rows that only exist below a translation', () => {
+    const localizedRows = flattenContentRows(
+      {
+        hero: translation({ en: { label: 'a' }, fr: { label: 'b' } }),
+      } as never,
+      options
+    );
+    const localizedRowsById = new Map(
+      localizedRows.map((row) => [row.id, row])
+    );
 
-  it('locates array items by index', () => {
-    expect(getRowReorderTarget(rowsById.get('tags[0]')!, rowsById)).toEqual({
-      parentKeyPath: [{ type: NodeTypes.OBJECT, key: 'tags' }],
-      childKey: 0,
-    });
+    expect(
+      getIsRowMovable(localizedRowsById.get('hero.label')!, localizedRowsById)
+    ).toBe(false);
   });
 });
 

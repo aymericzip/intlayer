@@ -1,6 +1,5 @@
 export * from './useAreTransitionsReady';
 export * from './useDevice';
-export * from './useDragReorder';
 export * from './useEasedLoopPause';
 export * from './useGetElementById';
 export * from './useGetElementOrWindow';
@@ -23,6 +22,7 @@ export * from './useScrollDetection';
 export * from './useScrollY';
 export * from './useSearch';
 export * from './useSearchShortcut';
+export * from './useSortable';
 export * from './useStickToBottom';
 export * from './useTableAnimation';
 export * from './useTrackedClick';

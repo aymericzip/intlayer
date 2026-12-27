@@ -12,16 +12,13 @@ export type DraggedItem =
   | { kind: 'target'; target: FunnelTarget }
   | { kind: 'step'; stepId: string };
 
-/** Where it lands: a new position, or the choices of an existing step. */
+/**
+ * Where it lands: a position, counted without the moved step, or the choices of
+ * an existing step.
+ */
 export type DropPlace =
   | { kind: 'insert'; index: number }
   | { kind: 'merge'; stepId: string };
-
-/** Vertical bounds of a step on screen, from top to bottom. */
-export type StepBounds = { stepId: string; top: number; bottom: number };
-
-/** Share of a step, at each end, where a drop inserts a step next to it. */
-const INSERT_EDGE_RATIO = 0.25;
 
 /** Visits a row needs on a step before its rate is judged. */
 const MIN_VISITS_TO_COMPARE = 30;
@@ -42,31 +39,6 @@ const insertAt = (
   index: number,
   step: FunnelStep
 ): FunnelStep[] => [...steps.slice(0, index), step, ...steps.slice(index)];
-
-/**
- * Place a dragged item lands on from the height of the pointer.
- *
- * @param item - Dragged item. Only a page or signal can join a step.
- * @param bounds - Steps on screen, in order.
- * @param pointerY - Height of the pointer.
- */
-export const getDropPlace = (
-  item: DraggedItem,
-  bounds: StepBounds[],
-  pointerY: number
-): DropPlace => {
-  const edgeRatio = item.kind === 'target' ? INSERT_EDGE_RATIO : 0.5;
-
-  for (const [index, { stepId, top, bottom }] of bounds.entries()) {
-    const edge = (bottom - top) * edgeRatio;
-
-    if (pointerY < top + edge) return { kind: 'insert', index };
-    if (pointerY < bottom - edge) return { kind: 'merge', stepId };
-    if (pointerY < bottom) return { kind: 'insert', index: index + 1 };
-  }
-
-  return { kind: 'insert', index: bounds.length };
-};
 
 /**
  * Steps after a drop. Returns the same array when the drop changes nothing:
@@ -112,14 +84,12 @@ export const applyDrop = (
 
   const from = steps.findIndex(({ id }) => id === item.stepId);
   const step = steps[from];
-  // The step leaves its place first, which shifts the ones after it
-  const to = place.index > from ? place.index - 1 : place.index;
 
-  if (!step || to === from) return steps;
+  if (!step || place.index === from) return steps;
 
   return insertAt(
     steps.filter((current) => current !== step),
-    to,
+    place.index,
     step
   );
 };
