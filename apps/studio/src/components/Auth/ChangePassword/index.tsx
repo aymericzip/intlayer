@@ -1,5 +1,5 @@
 import { useChangePassword, useUser } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Home_Path } from '@intlayer/design-system/routes';
@@ -44,14 +44,14 @@ export const ChangePasswordForm: FC = () => {
         description={doneDescription}
         isTitleFocused
       >
-        <Button
+        <MagneticButton
           label={goToLoginButton.ariaLabel.value}
           color="text"
           isFullWidth
           onClick={() => navigate({ to: App_Home_Path })}
         >
           {goToLoginButton.text}
-        </Button>
+        </MagneticButton>
       </AuthPanel>
     );
   }

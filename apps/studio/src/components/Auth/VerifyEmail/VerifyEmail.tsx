@@ -1,5 +1,6 @@
 import { getIntlayerAPI } from '@intlayer/api';
 import {
+  useLogin,
   useSendVerificationEmail,
   useSession,
 } from '@intlayer/design-system/api';
@@ -22,9 +23,11 @@ type VerifyEmailProps = {
   /** Account to follow, known right after a registration. */
   userId?: string;
   /**
-   * Called once. The link signs in the browser that opens it, which may be
-   * the one of another device.
+   * Password just typed, to sign in here when the link was opened on another
+   * device: the link only signs in the browser that opens it.
    */
+  password?: string;
+  /** Called once, with whether this browser is signed in. */
   onVerified: (isSignedIn: boolean) => void;
   footer?: ReactNode;
 };
@@ -33,12 +36,14 @@ type VerifyEmailProps = {
 export const VerifyEmail: FC<VerifyEmailProps> = ({
   email,
   userId,
+  password,
   onVerified,
   footer,
 }) => {
   const { verifyEmail, refreshButton } = useIntlayer('verify-email-form');
   const { spamHint } = useIntlayer('check-inbox');
   const { revalidateSession } = useSession();
+  const { mutateAsync: login } = useLogin();
   const { mutate: sendVerificationEmail, isPending: isSending } =
     useSendVerificationEmail();
   const isDoneRef = useRef(false);
@@ -58,9 +63,26 @@ export const VerifyEmail: FC<VerifyEmailProps> = ({
 
   const handleFocus = useEffectEvent(checkSession);
 
-  const handleVerified = useEffectEvent(async () =>
-    finish(await waitForSession(revalidateSession))
-  );
+  const signInWithPassword = async (): Promise<boolean> => {
+    if (!password || isDoneRef.current) return false;
+
+    // better-auth resolves on failure, with `error` set
+    const result = await login({ email, password });
+
+    return Boolean(result.data?.user);
+  };
+
+  const handleVerified = useEffectEvent(async () => {
+    try {
+      finish(
+        (await waitForSession(revalidateSession)) ||
+          (await signInWithPassword())
+      );
+    } catch {
+      // The backend did not answer: the sign-in page takes over
+      finish(false);
+    }
+  });
 
   useEffect(() => {
     if (!userId) return;

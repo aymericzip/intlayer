@@ -19,7 +19,7 @@ import {
   useSignUpSchema,
 } from './SignUpForm';
 
-type PendingAccount = { id: string; email: string };
+type PendingAccount = { id: string; email: string; password: string };
 
 type SignUpFormProps = {
   /** Page to open once signed in, instead of the `redirect_url` parameter. */
@@ -68,7 +68,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
       return;
     }
 
-    setPendingAccount({ id: String(result.data.user.id), email });
+    setPendingAccount({ id: String(result.data.user.id), email, password });
   };
 
   if (pendingAccount) {
@@ -76,6 +76,7 @@ export const SignUpForm: FC<SignUpFormProps> = ({
       <VerifyEmail
         email={pendingAccount.email}
         userId={pendingAccount.id}
+        password={pendingAccount.password}
         onVerified={(isSignedIn) =>
           isSignedIn
             ? completeSignIn()

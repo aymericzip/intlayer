@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Building2, Mail } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { type FC, useState } from 'react';
@@ -37,7 +37,7 @@ export const AlternativeLoginMethods: FC<AlternativeLoginMethodsProps> = ({
           <div className="flex flex-col gap-3 px-2 pb-3" inert={!isUnfolded}>
             <Separator />
             <div className="grid grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2">
-              <Button
+              <MagneticButton
                 variant="fade"
                 color="text"
                 isFullWidth
@@ -47,8 +47,8 @@ export const AlternativeLoginMethods: FC<AlternativeLoginMethodsProps> = ({
                 onClick={onSelectMagicLink}
               >
                 {magicLink.text}
-              </Button>
-              <Button
+              </MagneticButton>
+              <MagneticButton
                 variant="fade"
                 color="text"
                 isFullWidth
@@ -58,7 +58,7 @@ export const AlternativeLoginMethods: FC<AlternativeLoginMethodsProps> = ({
                 onClick={onSelectSSO}
               >
                 {sso.text}
-              </Button>
+              </MagneticButton>
               {!IS_SELF_HOSTED && (
                 <ExternalsLoginButtons
                   providers={OTHER_PROVIDERS}

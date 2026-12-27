@@ -1,5 +1,5 @@
 import { useUser } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { App_Home_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -22,14 +22,14 @@ export const ConfirmationsStep: FC = () => {
       description={confirmation.description}
       isTitleFocused
     >
-      <Button
+      <MagneticButton
         label={goToDashboardButton.label.value}
         color="text"
         onClick={() => navigate({ to: App_Home_Path })}
         isFullWidth
       >
         {goToDashboardButton.text}
-      </Button>
+      </MagneticButton>
     </AuthPanel>
   );
 };

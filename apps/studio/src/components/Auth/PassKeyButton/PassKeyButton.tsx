@@ -1,5 +1,5 @@
 import { useSignInPasskey } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { KeyRound as Key } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -24,7 +24,7 @@ export const PasskeyButton: FC<PassKeyButtonProps> = ({ callbackUrl }) => {
 
   return (
     <LastUsedIndicator method="passkey">
-      <Button
+      <MagneticButton
         variant="fade"
         color="text"
         isFullWidth
@@ -35,7 +35,7 @@ export const PasskeyButton: FC<PassKeyButtonProps> = ({ callbackUrl }) => {
         isLoading={isPending}
       >
         {text}
-      </Button>
+      </MagneticButton>
     </LastUsedIndicator>
   );
 };

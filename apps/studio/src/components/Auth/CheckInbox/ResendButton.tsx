@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
@@ -39,7 +39,7 @@ export const ResendButton: FC<ResendButtonProps> = ({
   };
 
   return (
-    <Button
+    <MagneticButton
       color="text"
       variant="outline"
       isFullWidth
@@ -49,6 +49,6 @@ export const ResendButton: FC<ResendButtonProps> = ({
       onClick={handleResend}
     >
       {isWaiting ? resendIn({ seconds: remainingSeconds }) : resend}
-    </Button>
+    </MagneticButton>
   );
 };

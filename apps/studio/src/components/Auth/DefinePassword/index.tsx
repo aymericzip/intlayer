@@ -1,5 +1,5 @@
 import { useResetPassword, useSession } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import {
   App_Auth_AskResetPassword_Path,
   App_Auth_SignIn_Path,
@@ -56,14 +56,14 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({ token }) => {
         description={expiredDescription}
         isTitleFocused
       >
-        <Button
+        <MagneticButton
           color="text"
           isFullWidth
           label={requestNewLink.value}
           onClick={() => goToAuthPage(App_Auth_AskResetPassword_Path)}
         >
           {requestNewLink}
-        </Button>
+        </MagneticButton>
       </AuthPanel>
     );
   }
@@ -79,7 +79,7 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({ token }) => {
         description={doneDescription}
         isTitleFocused
       >
-        <Button
+        <MagneticButton
           label={action.ariaLabel.value}
           color="text"
           isFullWidth
@@ -88,7 +88,7 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({ token }) => {
           }
         >
           {action.text}
-        </Button>
+        </MagneticButton>
       </AuthPanel>
     );
   }
