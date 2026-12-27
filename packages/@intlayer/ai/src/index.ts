@@ -18,3 +18,4 @@ export {
   translateJSON,
 } from './translateJSON';
 export { extractJson } from './utils/extractJSON';
+export { type AITokenUsage, toAITokenUsage } from './utils/tokenUsage';

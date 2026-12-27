@@ -6,6 +6,7 @@ import { ProjectModel } from '@schemas/project.schema';
 import { SessionModel } from '@schemas/session.schema';
 import { TagModel } from '@schemas/tag.schema';
 import { UserModel } from '@schemas/user.schema';
+import { refundUserAICredits } from '@services/aiCredit.service';
 import { createDemoDictionaries } from '@services/dictionary.service';
 import { deleteProjectsAndData } from '@services/projectDeletion.service';
 import { createUser, getUserByEmail } from '@services/user.service';
@@ -193,6 +194,9 @@ const wipeDemoResources = async (): Promise<void> => {
   if (!demoUser) return;
 
   const demoUserId = new Types.ObjectId(String(demoUser._id));
+
+  // The demo account used to be billed on the credits of the organization
+  await refundUserAICredits(String(demoUserId));
 
   const visitorOrganizations = await OrganizationModel.find(
     { creatorId: demoUserId },

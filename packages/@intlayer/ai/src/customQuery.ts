@@ -1,5 +1,6 @@
 import { generateText, type SystemModelMessage } from 'ai';
 import type { AIConfig, AIOptions, Messages } from './aiSdk';
+import { type AITokenUsage, toAITokenUsage } from './utils/tokenUsage';
 
 export type CustomQueryOptions = {
   messages: Messages;
@@ -10,6 +11,8 @@ export type CustomQueryOptions = {
 export type CustomQueryResultData = {
   fileContent: string;
   tokenUsed: number;
+  /** Same tokens, split by what providers price differently. */
+  tokenUsage: AITokenUsage;
 };
 
 export const aiDefaultOptions: AIOptions = {
@@ -37,5 +40,6 @@ export const customQuery = async ({
   return {
     fileContent: newContent,
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

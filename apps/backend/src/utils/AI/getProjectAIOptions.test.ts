@@ -41,6 +41,32 @@ describe('resolveProjectAIOptions', () => {
     );
   });
 
+  it('never sends the platform key to the provider of the project', () => {
+    expect(
+      resolveProjectAIOptions({
+        provider: 'openai',
+        model: 'gpt-5-mini',
+        baseURL: 'https://proxy.example.com',
+        temperature: 0.2,
+      } as never)
+    ).toEqual({ temperature: 0.2 } as never);
+  });
+
+  it('keeps the options of a project whose own key is masked', () => {
+    expect(
+      resolveProjectAIOptions({
+        ...AI_CONFIGURATION,
+        apiKey: 'sk-***key',
+      } as never)
+    ).toMatchObject({ provider: 'openai', apiKey: 'sk-***key' });
+  });
+
+  it('keeps a local provider, which needs no key', () => {
+    expect(
+      resolveProjectAIOptions({ provider: 'ollama', model: 'llama' } as never)
+    ).toEqual({ provider: 'ollama', model: 'llama' } as never);
+  });
+
   it('drops the project configuration when the own key is disabled', () => {
     expect(
       resolveProjectAIOptions({

@@ -1,6 +1,7 @@
 import type { TranslationEstimateAPI } from '@intlayer/backend-contract/database';
 import { DATABASE_LIMITS } from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
+import { getCreditTokens } from '@utils/AI/aiModelPricing';
 import { convertTokensToCredits } from '@utils/aiCredits';
 import type { RecordOperationContext } from './databaseRecord.service';
 import { getUsedStorageBytes } from './databaseStorage.service';
@@ -95,7 +96,7 @@ export const estimateTranslation = async (
   let recordCount = 0;
   let valueCount = 0;
   let addedBytes = 0;
-  let tokenCount = 0;
+  let sourceTokenCount = 0;
 
   for await (const record of operationContext.store.iterateRecords(
     input.table,
@@ -109,8 +110,8 @@ export const estimateTranslation = async (
     });
 
     for (const target of targets) {
-      tokenCount +=
-        (2 * Buffer.byteLength(target.sourceValue)) / CHARACTERS_PER_TOKEN;
+      sourceTokenCount +=
+        Buffer.byteLength(target.sourceValue) / CHARACTERS_PER_TOKEN;
 
       if (target.isMissing) {
         addedBytes +=
@@ -137,6 +138,14 @@ export const estimateTranslation = async (
               (await getUsedStorageBytes(store.scope.organizationId)),
             0
           ),
-    aiCredits: convertTokensToCredits(tokenCount),
+    // The translation is about as long as its source
+    aiCredits: convertTokensToCredits(
+      getCreditTokens({
+        inputTokens: sourceTokenCount,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        outputTokens: sourceTokenCount,
+      })
+    ),
   };
 };

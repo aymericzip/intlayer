@@ -143,7 +143,7 @@ export const useConfigurationWebMCPTools = (): AnyWebMCPTool[] => {
   const getAICredits: AnyWebMCPTool = {
     name: 'getAICredits',
     description:
-      'Get the AI credit balance of the selected organization for the current monthly period: plan, monthly, used and remaining credits (1 credit = `tokensPerCredit` tokens), usage per AI feature, and every call per provider/model (own API key included). `hasCreditAllowance: false` means no monthly credits (self-hosted).',
+      'Get the AI credit balance of the selected organization for the current monthly period: plan, monthly, used and remaining credits (1 credit is about `tokensPerCredit` tokens, weighted by the price of the model), usage per AI feature, and every call per provider/model (own API key included). `hasCreditAllowance: false` means no monthly credits (self-hosted).',
     inputSchema: {
       type: 'object',
       properties: {},

@@ -49,6 +49,7 @@ import type {
 import type { UserAPI } from '@/types/user.types';
 import { grantDemoProjectAdmin } from './demoProjectAccess';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
+import { isDemoUserEmail } from './isDemoUser';
 import { assertMailerConfiguredForAuthPath } from './mailerGuard';
 import { normalizeSessionId } from './normalizeSessionId';
 import { assertOAuthProviderConfiguredForAuthPath } from './oAuthProviderGuard';
@@ -70,13 +71,6 @@ export const getAuthSingleton = (): Auth => {
     throw new Error('Auth not initialized. Call initializeAuth first.');
   }
   return _authSingleton;
-};
-
-/** True for the shared read-only demo account. */
-const isDemoUserEmail = (email: string | null | undefined): boolean => {
-  const demoUserEmail = process.env.DEMO_USER_EMAIL;
-
-  return Boolean(demoUserEmail) && email === demoUserEmail;
 };
 
 /** Id of the user owning the demo organization, `null` without a demo. */

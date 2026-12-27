@@ -159,8 +159,8 @@ const translateRecordTargets = async (
         ),
         shouldStop: async () => !(await waitWhileRunnable()),
         onChunkStart: () => assertAICreditsAvailable(creditMeter),
-        onTokensUsed: (tokens) =>
-          chargeAICredits(creditMeter, tokens, aiConfig),
+        onTokensUsed: (usage) =>
+          chargeAICredits(creditMeter, [usage], aiConfig),
       });
       const translatedContent = translated[locale];
 

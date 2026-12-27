@@ -3,6 +3,7 @@ import { generateText, Output } from 'ai';
 import { readAsset } from 'utils:asset';
 import { z } from 'zod/mini';
 import type { AIConfig, AIOptions } from '../aiSdk';
+import { type AITokenUsage, toAITokenUsage } from '../utils/tokenUsage';
 
 type Tag = {
   key: string;
@@ -23,6 +24,8 @@ export type AuditFileResultData = {
     tags: string[];
   };
   tokenUsed: number;
+  /** Same tokens, split by what providers price differently. */
+  tokenUsage: AITokenUsage;
 };
 
 export const aiDefaultOptions: AIOptions = {
@@ -90,5 +93,6 @@ export const auditDictionaryMetadata = async ({
   return {
     fileContent: output,
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

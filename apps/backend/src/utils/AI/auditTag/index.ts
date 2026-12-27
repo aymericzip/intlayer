@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url';
 import {
   type AIConfig,
   type AIOptions,
+  type AITokenUsage,
   extractJson,
   generateText,
+  toAITokenUsage,
 } from '@intlayer/ai';
 import type { AuditTagResultData } from '@intlayer/backend-contract/ai';
 import type { TagAPI } from '@intlayer/backend-contract/tag';
@@ -20,7 +22,9 @@ export type AuditOptions = {
   applicationContext?: string;
 };
 
-export type TranslateJSONResultData = AuditTagResultData;
+export type TranslateJSONResultData = AuditTagResultData & {
+  tokenUsage: AITokenUsage;
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -68,5 +72,6 @@ export const auditTag = async ({
   return {
     fileContent: extractJson<AuditTagResultData['fileContent']>(newContent),
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

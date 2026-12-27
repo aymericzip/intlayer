@@ -7,7 +7,7 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 export type AIUsageRow<GroupId> = {
   _id: GroupId;
   tokens: number;
-  /** Part of `tokens` that ran on Intlayer's key. */
+  /** Credit tokens of the billed calls. */
   billedTokens: number;
   requestCount: number;
 };

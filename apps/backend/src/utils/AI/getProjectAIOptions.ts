@@ -1,17 +1,20 @@
 import type { AIOptions } from '@intlayer/ai';
 import { getProjectById } from '@services/project.service';
+import { isUsingPlatformAIKey } from '@utils/aiCredits';
 import { isSelfHosted } from '@utils/isSelfHosted';
 import type {
   Project,
   ProjectAPI,
   ProjectConfiguration,
 } from '@/types/project.types';
+import { keepPlatformKeyOptions } from './sanitizeClientAIOptions';
 
 /**
  * Returns the project AI configuration as AI options, or `undefined` when the
  * project disabled its own key (`isOwnAPIKeyEnabled: false`) to run on the
- * plan credits instead. Self-hosted instances ignore that switch: they have
- * no platform key to fall back on.
+ * plan credits instead. Without a key of its own, a project only keeps the
+ * options that do not choose the provider. Self-hosted instances ignore both:
+ * they have no platform key to fall back on.
  */
 export const resolveProjectAIOptions = (
   aiConfiguration: ProjectConfiguration['ai'] | undefined
@@ -26,7 +29,18 @@ export const resolveProjectAIOptions = (
 
   if (isOwnAPIKeyEnabled === false && !isSelfHosted()) return undefined;
 
-  return aiOptions as AIOptions;
+  const sentAIOptions = aiOptions as AIOptions;
+
+  // A masked key still stands for the project's own one
+  const isOnPlatformKey =
+    !aiOptions.apiKey &&
+    !isSelfHosted() &&
+    isUsingPlatformAIKey([sentAIOptions]);
+
+  // The endpoint and provider of the project never receive Intlayer's key
+  return isOnPlatformKey
+    ? keepPlatformKeyOptions(sentAIOptions)
+    : sentAIOptions;
 };
 
 /**

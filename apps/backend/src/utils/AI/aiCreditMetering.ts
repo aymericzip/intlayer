@@ -1,4 +1,4 @@
-import type { AIConfig, AIOptions } from '@intlayer/ai';
+import type { AIConfig, AIOptions, AITokenUsage } from '@intlayer/ai';
 import { logger } from '@logger';
 import {
   consumeAICredits,
@@ -9,8 +9,10 @@ import {
   getAIModelIdentity,
   isUsingPlatformAIKey,
 } from '@utils/aiCredits';
+import { isDemoUserEmail } from '@utils/auth/isDemoUser';
 import { GenericError } from '@utils/errors';
 import { isSelfHosted } from '@utils/isSelfHosted';
+import { getCreditTokens } from './aiModelPricing';
 
 /** Who an AI call is recorded for, and whether it is billed in credits. */
 export type AICreditMeter = {
@@ -22,6 +24,11 @@ export type AICreditMeter = {
   feature: AICreditFeature;
   /** `true` when the call runs on Intlayer's key and draws from the credits. */
   isBilled: boolean;
+  /**
+   * `true` when the call runs on Intlayer's key without drawing from the
+   * credits: the demo account, shared by every visitor, has no limit.
+   */
+  isFree?: boolean;
 };
 
 type IdentifiedEntity = { id: unknown } | null | undefined;
@@ -29,7 +36,7 @@ type IdentifiedEntity = { id: unknown } | null | undefined;
 export type ResolveAICreditMeterParams = {
   organization?: IdentifiedEntity;
   project?: (IdentifiedEntity & { organizationId?: unknown }) | null;
-  user?: IdentifiedEntity;
+  user?: { id: unknown; email?: string | null } | null;
   /** `accessKeyId` of the session, set when an access key made the call. */
   accessKeyId?: string;
   feature: AICreditFeature;
@@ -53,8 +60,8 @@ export const assertSelfHostedAIConfiguration = (
 
 /**
  * Returns the meter recording an AI call, or `null` when there is no
- * organization to record it for. Self-hosted, bring-your-own-key and local
- * provider calls are recorded but not billed.
+ * organization to record it for. Self-hosted, bring-your-own-key, local
+ * provider and demo account calls are recorded but not billed.
  */
 export const resolveAICreditMeter = ({
   organization,
@@ -67,13 +74,18 @@ export const resolveAICreditMeter = ({
   const organizationId = organization?.id ?? project?.organizationId;
   if (!organizationId) return null;
 
+  const isOnPlatformKey =
+    !isSelfHosted() && isUsingPlatformAIKey(aiOptionSources);
+  const isFree = isOnPlatformKey && isDemoUserEmail(user?.email);
+
   return {
     organizationId: String(organizationId),
     projectId: project?.id ? String(project.id) : undefined,
     userId: user?.id ? String(user.id) : undefined,
     accessKeyId,
     feature,
-    isBilled: !isSelfHosted() && isUsingPlatformAIKey(aiOptionSources),
+    isBilled: isOnPlatformKey && !isFree,
+    ...(isFree ? { isFree } : {}),
   };
 };
 
@@ -111,21 +123,40 @@ export const prepareAICreditMeter = async (
 
 /**
  * Records the tokens of a completed AI call, with the provider and model it
- * ran on, and bills them when the meter is billed. Never throws: a billing
- * failure must not fail a request whose AI work is already done.
+ * ran on, and bills them at the price of that model when the meter is billed.
+ * Never throws: a billing failure must not fail a request whose AI work is
+ * already done.
+ *
+ * @param usages - Usage of each model call: prices depend on the prompt length.
  */
 export const chargeAICredits = async (
   meter: AICreditMeter | null,
-  tokens: number | undefined,
+  usages: readonly AITokenUsage[],
   aiConfig?: Pick<AIConfig, 'model'>
 ): Promise<void> => {
-  if (!meter || !tokens) return;
+  if (!meter) return;
+
+  const sumOf = (getCount: (usage: AITokenUsage) => number): number =>
+    usages.reduce((sum, usage) => sum + getCount(usage), 0);
+
+  const modelIdentity = getAIModelIdentity(aiConfig);
+  const inputTokens = sumOf((usage) => usage.inputTokens);
+  const outputTokens = sumOf((usage) => usage.outputTokens);
+  const tokens = inputTokens + outputTokens;
+
+  if (tokens === 0) return;
 
   try {
     await consumeAICredits({
       ...meter,
-      ...getAIModelIdentity(aiConfig),
+      ...modelIdentity,
       tokens,
+      inputTokens,
+      outputTokens,
+      cacheReadTokens: sumOf((usage) => usage.cacheReadTokens),
+      creditTokens: sumOf((usage) =>
+        getCreditTokens(usage, modelIdentity.model)
+      ),
     });
   } catch (error) {
     logger.error('Failed to bill AI credits', { meter, tokens, error });

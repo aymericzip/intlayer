@@ -1,4 +1,4 @@
-import type { AIConfig, ComponentContext } from '@intlayer/ai';
+import type { AIConfig, AITokenUsage, ComponentContext } from '@intlayer/ai';
 import {
   chunkJSON,
   type JSONObject,
@@ -56,7 +56,7 @@ export type TranslateDictionaryDBOptions = {
     totalChunks: number;
   }) => Promise<void> | void;
   /** Called after each translated chunk with the tokens it consumed. */
-  onTokensUsed?: (tokens: number) => Promise<void> | void;
+  onTokensUsed?: (usage: AITokenUsage) => Promise<void> | void;
 };
 
 type JSONValue = string | number | boolean | null | JSONObject | JSONArray;
@@ -131,8 +131,8 @@ export const translateDictionaryDB = async ({
         });
 
         // Tokens are spent even when the output is rejected below
-        if (result?.tokenUsed) {
-          await onTokensUsed?.(result.tokenUsed);
+        if (result?.tokenUsage) {
+          await onTokensUsed?.(result.tokenUsage);
         }
 
         if (!result?.fileContent) {

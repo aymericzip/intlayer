@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import {
   type AIConfig,
   type AIOptions,
-  AIProvider,
+  type AITokenUsage,
   generateText,
+  toAITokenUsage,
 } from '@intlayer/ai';
 import { fillPromptTemplate } from '@intlayer/config/utils';
 import { logger } from '@logger';
@@ -22,6 +23,7 @@ export type AutocompleteOptions = {
 export type AutocompleteFileResultData = {
   autocompletion: string;
   tokenUsed: number;
+  tokenUsage: AITokenUsage;
 };
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,8 +33,6 @@ const __dirname = dirname(__filename);
 const CHAT_GPT_PROMPT = readFileSync(join(__dirname, './PROMPT.md'), 'utf-8');
 
 export const aiDefaultOptions: AIOptions = {
-  provider: AIProvider.OPENAI,
-  model: 'gpt-6-luna',
   temperature: 0.7,
 };
 
@@ -70,5 +70,6 @@ export const autocomplete = async ({
   return {
     autocompletion: newContent,
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

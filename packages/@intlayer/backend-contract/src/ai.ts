@@ -166,6 +166,7 @@ export const aiCreditFeatureSchema = z.enum([
 export const aiCreditBalanceSchema = z.object({
   organizationId: z.string(),
   planType: z.enum(['FREE', 'PREMIUM', 'ENTERPRISE', 'LIFETIME']),
+  /** Tokens of one credit, weighted by the price of their model. */
   tokensPerCredit: z.number(),
   monthlyCredits: z.number(),
   usedCredits: z.number(),
@@ -203,6 +204,7 @@ const aiCreditUsageEntrySchema = z.object({
 /** Day-by-day AI credit usage of the organization (UTC days). */
 export const aiCreditDailyUsageSchema = z.object({
   organizationId: z.string(),
+  /** Tokens of one credit, weighted by the price of their model. */
   tokensPerCredit: z.number(),
   /** First day of the series, `YYYY-MM-DD`. */
   from: z.string(),

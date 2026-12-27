@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import type { AITokenUsage } from '@intlayer/ai';
 
 // ─── mocks ────────────────────────────────────────────────────────────────────
 
@@ -740,14 +741,19 @@ describe('processTranslationJob – AI credits', () => {
   }: {
     targetLocales: string[];
     onChunkStart: (params: object) => Promise<void>;
-    onTokensUsed: (tokens: number) => Promise<void>;
+    onTokensUsed: (usage: AITokenUsage) => Promise<void>;
   }) => {
     await onChunkStart({
       locale: targetLocales[0],
       chunkIndex: 0,
       totalChunks: 1,
     });
-    await onTokensUsed(1_500);
+    await onTokensUsed({
+      inputTokens: 1_000,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      outputTokens: 500,
+    });
     return { [targetLocales[0]]: { label: 'Translated' } };
   };
 

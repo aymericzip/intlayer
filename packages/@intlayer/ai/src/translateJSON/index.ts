@@ -8,6 +8,7 @@ import { readAsset } from 'utils:asset';
 import { z } from 'zod/mini';
 import { type AIConfig, type AIOptions, AIProvider } from '../aiSdk';
 import { extractJson } from '../utils/extractJSON';
+import { type AITokenUsage, toAITokenUsage } from '../utils/tokenUsage';
 import {
   type ComponentContext,
   formatComponentContext,
@@ -38,6 +39,8 @@ export type TranslateJSONOptions<T = JSON> = {
 export type TranslateJSONResultData<T = JSON> = {
   fileContent: T;
   tokenUsed: number;
+  /** Same tokens, split by what providers price differently. */
+  tokenUsage: AITokenUsage;
 };
 
 export const aiDefaultOptions: AIOptions = {
@@ -214,6 +217,7 @@ export const translateJSON = async <T>({
     return {
       fileContent: decodedJson,
       tokenUsed: usage?.totalTokens ?? 0,
+      tokenUsage: toAITokenUsage(usage),
     };
   }
 
@@ -259,5 +263,6 @@ export const translateJSON = async <T>({
   return {
     fileContent: validatedContent,
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

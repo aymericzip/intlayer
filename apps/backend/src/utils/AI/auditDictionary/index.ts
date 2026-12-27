@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url';
 import {
   type AIConfig,
   type AIOptions,
+  type AITokenUsage,
   extractJson,
   generateText,
+  toAITokenUsage,
 } from '@intlayer/ai';
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import { fillPromptTemplate } from '@intlayer/config/utils';
@@ -31,6 +33,7 @@ export type AuditFileResultData = {
     tags: string[];
   };
   tokenUsed: number;
+  tokenUsage: AITokenUsage;
 };
 
 const __filename = fileURLToPath(import.meta.url);
@@ -112,5 +115,6 @@ export const auditDictionary = async ({
   return {
     fileContent: extractJson(newContent),
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

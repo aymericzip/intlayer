@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { AIConfig, AIOptions } from '@intlayer/ai';
-import { generateText } from '@intlayer/ai';
+import type { AIConfig, AIOptions, AITokenUsage } from '@intlayer/ai';
+import { generateText, toAITokenUsage } from '@intlayer/ai';
 import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
@@ -26,6 +26,7 @@ export type AuditDictionaryFieldOptions = {
 export type AuditDictionaryFieldResultData = {
   fileContent: string;
   tokenUsed: number;
+  tokenUsage: AITokenUsage;
 };
 
 // The prompt template to send to the AI model
@@ -106,5 +107,6 @@ export const auditDictionaryField = async ({
   return {
     fileContent: newContent,
     tokenUsed: usage?.totalTokens ?? 0,
+    tokenUsage: toAITokenUsage(usage),
   };
 };

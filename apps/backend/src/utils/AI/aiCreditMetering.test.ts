@@ -9,6 +9,7 @@ vi.mock('@logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
+import type { AIConfig, AITokenUsage } from '@intlayer/ai';
 import {
   consumeAICredits,
   hasRemainingAICredits,
@@ -22,7 +23,20 @@ const mockConsumeAICredits = consumeAICredits as ReturnType<typeof vi.fn>;
 
 const ORGANIZATION = { id: 'org-1' };
 const PROJECT = { id: 'project-1', organizationId: 'org-1' };
-const USER = { id: 'user-1' };
+const USER = { id: 'user-1', email: 'user@example.com' };
+const DEMO_USER = { id: 'demo-1', email: 'demo@example.com' };
+const USAGE: AITokenUsage = {
+  inputTokens: 900,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+  outputTokens: 300,
+};
+const PLATFORM_CONFIG = {
+  model: {
+    provider: 'anthropic.messages',
+    modelId: 'claude-haiku-5-5',
+  } as AIConfig['model'],
+};
 
 describe('prepareAICreditMeter', () => {
   beforeEach(() => {
@@ -100,6 +114,36 @@ describe('prepareAICreditMeter', () => {
     ).rejects.toMatchObject({ errorKey: 'AI_CREDITS_EXHAUSTED' });
   });
 
+  describe('demo account', () => {
+    beforeEach(() => {
+      vi.stubEnv('DEMO_USER_EMAIL', DEMO_USER.email);
+      mockHasRemainingAICredits.mockResolvedValue(false);
+    });
+
+    it('is recorded without limit nor billing', async () => {
+      const meter = await prepareAICreditMeter({
+        organization: ORGANIZATION,
+        user: DEMO_USER,
+        feature: 'chat',
+        aiOptionSources: [],
+      });
+
+      expect(meter).toMatchObject({ isBilled: false, isFree: true });
+      expect(mockHasRemainingAICredits).not.toHaveBeenCalled();
+    });
+
+    it('leaves the other members of the organization limited', async () => {
+      await expect(
+        prepareAICreditMeter({
+          organization: ORGANIZATION,
+          user: USER,
+          feature: 'chat',
+          aiOptionSources: [],
+        })
+      ).rejects.toMatchObject({ errorKey: 'AI_CREDITS_EXHAUSTED' });
+    });
+  });
+
   describe('self-hosted', () => {
     beforeEach(() => {
       vi.stubEnv('SELF_HOSTED', 'true');
@@ -136,42 +180,54 @@ describe('chargeAICredits', () => {
   it('bills the tokens of a metered call', async () => {
     await chargeAICredits(
       { organizationId: 'org-1', feature: 'chat', isBilled: true },
-      1_200
+      [USAGE, USAGE],
+      PLATFORM_CONFIG
     );
 
+    // 2 × (900 × $0.1 + 300 × $0.5), at $0.2 per credit token
     expect(mockConsumeAICredits).toHaveBeenCalledWith({
       organizationId: 'org-1',
       feature: 'chat',
       isBilled: true,
-      tokens: 1_200,
+      provider: 'anthropic',
+      model: 'claude-haiku-5-5',
+      tokens: 2_400,
+      inputTokens: 1_800,
+      outputTokens: 600,
+      cacheReadTokens: 0,
+      creditTokens: 2_400,
     });
   });
 
   it('records the provider and model the call ran on', async () => {
     await chargeAICredits(
       { organizationId: 'org-1', feature: 'chat', isBilled: false },
-      300,
+      [USAGE],
       { model: 'gpt-4o-mini' }
     );
 
-    expect(mockConsumeAICredits).toHaveBeenCalledWith({
-      organizationId: 'org-1',
-      feature: 'chat',
-      isBilled: false,
-      model: 'gpt-4o-mini',
-      tokens: 300,
-    });
+    expect(mockConsumeAICredits).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isBilled: false,
+        model: 'gpt-4o-mini',
+        tokens: 1_200,
+      })
+    );
   });
 
   it('skips free calls and swallows billing failures', async () => {
-    await chargeAICredits(null, 1_200);
+    await chargeAICredits(null, [USAGE]);
+    await chargeAICredits(
+      { organizationId: 'org-1', feature: 'chat', isBilled: true },
+      []
+    );
     expect(mockConsumeAICredits).not.toHaveBeenCalled();
 
     mockConsumeAICredits.mockRejectedValueOnce(new Error('db down'));
     await expect(
       chargeAICredits(
         { organizationId: 'org-1', feature: 'chat', isBilled: true },
-        10
+        [USAGE]
       )
     ).resolves.toBeUndefined();
   });

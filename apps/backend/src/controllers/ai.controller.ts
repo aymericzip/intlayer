@@ -4,6 +4,7 @@ import {
   type ChatCompletionRequestMessage,
   type ComponentContext,
   getAIConfig,
+  toAITokenUsage,
 } from '@intlayer/ai';
 import type {
   AIRoutes,
@@ -150,7 +151,11 @@ export const customQuery = async (
       aiConfig,
     });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'QUERY_FAILED');
@@ -273,7 +278,11 @@ export const translateJSON = async (
       tags,
     });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'AUDIT_FAILED');
@@ -362,7 +371,11 @@ export const auditContentDeclaration = async (
       tags,
     });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'AUDIT_FAILED');
@@ -452,7 +465,11 @@ export const auditContentDeclarationField = async (
         keyPath,
       });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'AUDIT_FAILED');
@@ -534,7 +551,11 @@ export const auditContentDeclarationMetadata = async (
         tags,
       });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'AUDIT_FAILED');
@@ -614,7 +635,11 @@ export const auditTag = async (
       applicationContext: aiOptions?.applicationContext,
     });
 
-    await chargeAICredits(creditMeter, auditResponse?.tokenUsed, aiConfig);
+    await chargeAICredits(
+      creditMeter,
+      auditResponse ? [auditResponse.tokenUsage] : [],
+      aiConfig
+    );
 
     if (!auditResponse) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'AUDIT_FAILED');
@@ -925,20 +950,20 @@ export const chat = async (
       });
     }
 
-    const fullResponse = await chatUtil.chat(modelMessages, aiConfig, {
-      tools: createSessionTools(sessionToolsOptions),
-      onMessage: (chunk) => {
-        if (!reply.raw.writableEnded) {
-          reply.raw.write(`data: ${JSON.stringify({ chunk })}\n\n`);
-        }
-      },
-    });
-
-    await chargeAICredits(
-      creditMeter,
-      fullResponse.tokenUsage?.totalTokens,
-      aiConfig
+    const { result: fullResponse, stepUsages } = await chatUtil.chat(
+      modelMessages,
+      aiConfig,
+      {
+        tools: createSessionTools(sessionToolsOptions),
+        onMessage: (chunk) => {
+          if (!reply.raw.writableEnded) {
+            reply.raw.write(`data: ${JSON.stringify({ chunk })}\n\n`);
+          }
+        },
+      }
     );
+
+    await chargeAICredits(creditMeter, stepUsages, aiConfig);
 
     const reversedMessages = [...messages].reverse();
     const lastUserMessageContent = reversedMessages.find(
@@ -1079,9 +1104,10 @@ export const autocomplete = async (
     })) ?? {
       autocompletion: '',
       tokenUsed: 0,
+      tokenUsage: toAITokenUsage(undefined),
     };
 
-    await chargeAICredits(creditMeter, response.tokenUsed, aiConfig);
+    await chargeAICredits(creditMeter, [response.tokenUsage], aiConfig);
 
     const responseData =
       formatResponse<autocompleteUtil.AutocompleteFileResultData>({

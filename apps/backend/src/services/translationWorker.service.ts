@@ -1,6 +1,6 @@
 import type { ConnectionOptions } from 'node:tls';
 import * as eventListener from '@controllers/eventListener.controller';
-import { getAIConfig } from '@intlayer/ai';
+import { type AITokenUsage, getAIConfig } from '@intlayer/ai';
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import { pLimit } from '@intlayer/config/utils';
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
@@ -164,8 +164,8 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
     feature: 'translation',
     aiOptionSources: [projectAIOptions],
   });
-  const chargeTokens = (tokens: number) =>
-    chargeAICredits(creditMeter, tokens, aiConfig);
+  const chargeTokens = (usage: AITokenUsage) =>
+    chargeAICredits(creditMeter, [usage], aiConfig);
 
   const applicationContext = project.configuration?.ai?.applicationContext;
   const loadComponentContext = createComponentContextLoader(project, userId);

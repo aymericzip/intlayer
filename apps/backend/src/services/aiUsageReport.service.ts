@@ -2,6 +2,10 @@ import { AICreditUsageModel } from '@schemas/aiCreditUsage.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { UserModel } from '@schemas/user.schema';
 import {
+  CREDIT_TOKENS_EXPRESSION,
+  OWN_KEY_EXPRESSION,
+} from '@services/aiCredit.service';
+import {
   type AICreditFeature,
   formatUTCDay,
   getAICreditUsageDayRange,
@@ -54,7 +58,9 @@ const groupUsageBy = (groupId: unknown): PipelineStage.FacetPipelineStage[] => [
       tokens: { $sum: '$tokens' },
       // Records predating `isBilled` were billed
       billedTokens: {
-        $sum: { $cond: [{ $eq: ['$isBilled', false] }, 0, '$tokens'] },
+        $sum: {
+          $cond: [{ $eq: ['$isBilled', false] }, 0, CREDIT_TOKENS_EXPRESSION],
+        },
       },
       requestCount: { $sum: 1 },
     },
@@ -117,7 +123,7 @@ export const getAIUsageReport = async ({
           models: groupUsageBy({
             provider: '$provider',
             model: '$model',
-            isOwnKey: { $eq: ['$isBilled', false] },
+            isOwnKey: OWN_KEY_EXPRESSION,
           }),
           accessKeys: groupUsageBy({ $ifNull: ['$accessKeyId', null] }),
           ...(viewer.isAdmin

@@ -1,4 +1,5 @@
-import { type AIOptions, AIProvider } from '@intlayer/ai';
+import type { AIOptions } from '@intlayer/ai';
+import { AiProviders } from '@intlayer/types/config';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
 import { isSelfHosted } from '@utils/isSelfHosted';
 
@@ -11,13 +12,21 @@ const PLATFORM_KEY_ALLOWED_OPTIONS = [
 
 /** Providers whose default endpoint is the backend's own localhost. */
 const LOCAL_PROVIDERS: readonly string[] = [
-  AIProvider.OLLAMA,
-  AIProvider.LMSTUDIO,
+  AiProviders.OLLAMA,
+  AiProviders.LMSTUDIO,
 ];
 
 /** Whether the client sent its own (non-masked) provider key. */
 const hasOwnAPIKey = (aiOptions: AIOptions): boolean =>
   !!aiOptions.apiKey && !aiOptions.apiKey.includes('*');
+
+/** Keeps the options that do not route a call made on Intlayer's key. */
+export const keepPlatformKeyOptions = (aiOptions: AIOptions): AIOptions =>
+  Object.fromEntries(
+    PLATFORM_KEY_ALLOWED_OPTIONS.filter(
+      (optionName) => aiOptions[optionName] !== undefined
+    ).map((optionName) => [optionName, aiOptions[optionName]])
+  ) as AIOptions;
 
 /**
  * Restricts the AI options a client sends before they are merged with the
@@ -37,11 +46,7 @@ export const sanitizeClientAIOptions = async (
   if (!aiOptions) return aiOptions;
 
   if (!hasOwnAPIKey(aiOptions)) {
-    return Object.fromEntries(
-      PLATFORM_KEY_ALLOWED_OPTIONS.filter(
-        (optionName) => aiOptions[optionName] !== undefined
-      ).map((optionName) => [optionName, aiOptions[optionName]])
-    ) as AIOptions;
+    return keepPlatformKeyOptions(aiOptions);
   }
 
   if (isSelfHosted()) return aiOptions;

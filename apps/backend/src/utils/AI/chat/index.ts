@@ -3,11 +3,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   type AIConfig,
-  type AIOptions,
-  AIProvider,
+  type AITokenUsage,
   type ChatCompletionRequestMessage,
   stepCountIs,
   streamText,
+  toAITokenUsage,
 } from '@intlayer/ai';
 import { getAIModelIdentity } from '@utils/aiCredits';
 import { loadMCPToolsInProcess } from './mcpInProcessTools';
@@ -23,6 +23,13 @@ export type ChatTokenUsage = {
   totalTokens: number;
 };
 
+/** Answer, with the usage of each model call it took. */
+export type ChatCompletion = {
+  result: ChatResultData;
+  /** One entry per step: a call is priced on its own prompt length. */
+  stepUsages: AITokenUsage[];
+};
+
 export type ChatResultData = {
   response: string;
   /** Token consumption of the whole answer, every step included. */
@@ -35,11 +42,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const PROMPT = readFileSync(join(__dirname, './PROMPT.md'), 'utf-8');
-
-export const aiDefaultOptions: AIOptions = {
-  provider: AIProvider.OPENAI,
-  model: 'gpt-6-luna',
-};
 
 /**
  * Steps (model calls) of one answer. Setting up an A/B test chains reads, the
@@ -78,7 +80,7 @@ export const chat = async (
   messages: ChatCompletionRequestMessage[],
   aiConfig: AIConfig,
   options?: ChatOptions
-): Promise<ChatResultData> => {
+): Promise<ChatCompletion> => {
   if (!aiConfig) {
     throw new Error('Failed to initialize AI configuration');
   }
@@ -114,9 +116,9 @@ export const chat = async (
     if (part.type === 'text-delta') appendText(part.text);
   }
 
-  const usage = await stream.usage;
+  const [usage, steps] = await Promise.all([stream.usage, stream.steps]);
 
-  return {
+  const result: ChatResultData = {
     response: fullResponse || 'Error: No result found',
     tokenUsage: usage
       ? {
@@ -128,5 +130,10 @@ export const chat = async (
         }
       : undefined,
     aiModel: getAIModelIdentity(aiConfig).model,
+  };
+
+  return {
+    result,
+    stepUsages: steps.map((step) => toAITokenUsage(step.usage)),
   };
 };

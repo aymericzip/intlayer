@@ -3,7 +3,10 @@ import { AiProviders } from '@intlayer/types/config';
 import { getPlanDetails } from '@utils/plan';
 import type { Plan } from '@/types/plan.types';
 
-/** Number of AI tokens (input + output) billed as one AI credit. */
+/**
+ * Number of credit tokens billed as one AI credit: tokens weighted by the
+ * price of their model (see `getCreditTokens`).
+ */
 export const TOKENS_PER_AI_CREDIT = 1_000;
 
 /** AI features that draw from the organization's AI credit balance. */
@@ -25,7 +28,7 @@ export type AICreditFeature = (typeof AI_CREDIT_FEATURES)[number];
 export type AICreditCounter = {
   /** Calendar month (UTC) the counter belongs to, formatted `YYYY-MM`. */
   periodKey: string;
-  /** Tokens consumed on Intlayer's AI key during that month. */
+  /** Credit tokens consumed on Intlayer's AI key during that month. */
   usedTokens: number;
 };
 
@@ -58,7 +61,7 @@ export const getAICreditPeriodBounds = (
 });
 
 /**
- * Converts a token count into credits, rounded to two decimals.
+ * Converts credit tokens into credits, rounded to two decimals.
  */
 export const convertTokensToCredits = (tokens: number): number =>
   Math.round((tokens / TOKENS_PER_AI_CREDIT) * 100) / 100;
@@ -174,6 +177,8 @@ export type AICreditDailyUsageRow = {
   date: string;
   feature: AICreditFeature;
   tokens: number;
+  /** `tokens` weighted by the price of their model. */
+  creditTokens: number;
   requestCount: number;
 };
 
@@ -197,7 +202,7 @@ export type AICreditDayUsage = {
 /**
  * Turns aggregated ledger rows into a continuous day series starting at
  * `from`: days without usage are present with zeros, features are sorted by
- * tokens (most expensive first).
+ * credits (most expensive first).
  */
 export const buildAICreditDailyUsage = (
   rows: readonly AICreditDailyUsageRow[],
@@ -217,19 +222,22 @@ export const buildAICreditDailyUsage = (
       new Date(from.getTime() + dayIndex * MILLISECONDS_PER_DAY)
     );
     const dateRows = rowsByDate.get(date) ?? [];
-    const tokens = dateRows.reduce((sum, row) => sum + row.tokens, 0);
+    const creditTokens = dateRows.reduce(
+      (sum, row) => sum + row.creditTokens,
+      0
+    );
 
     return {
       date,
-      tokens,
-      credits: convertTokensToCredits(tokens),
+      tokens: dateRows.reduce((sum, row) => sum + row.tokens, 0),
+      credits: convertTokensToCredits(creditTokens),
       requestCount: dateRows.reduce((sum, row) => sum + row.requestCount, 0),
       byFeature: [...dateRows]
-        .sort((first, second) => second.tokens - first.tokens)
+        .sort((first, second) => second.creditTokens - first.creditTokens)
         .map((row) => ({
           feature: row.feature,
           tokens: row.tokens,
-          credits: convertTokensToCredits(row.tokens),
+          credits: convertTokensToCredits(row.creditTokens),
           requestCount: row.requestCount,
         })),
     };
