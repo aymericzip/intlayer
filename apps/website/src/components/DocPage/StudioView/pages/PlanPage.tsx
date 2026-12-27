@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { ChevronsUp } from 'lucide-react';
+import { ChevronsUp } from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { GuideBadge, GuideCard } from '../GuideCard';

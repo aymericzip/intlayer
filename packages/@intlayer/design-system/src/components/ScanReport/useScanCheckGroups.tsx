@@ -4,10 +4,10 @@ import {
   Bot,
   Globe,
   Languages,
-  type LucideIcon,
+  type IconComponent,
   Map,
   Package,
-} from 'lucide-react';
+} from '@components/Icons';
 import type { HTMLProps, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { CodeBlock, type CodeLanguage } from '../IDE';
@@ -24,7 +24,7 @@ export type ScanCheckGroup = {
   id: 'metadata' | 'links' | 'robots' | 'sitemap' | 'bundle';
   title: ReactNode;
   description: ReactNode;
-  Icon: LucideIcon;
+  Icon: IconComponent;
   checks: ScanCheckDefinition[];
 };
 

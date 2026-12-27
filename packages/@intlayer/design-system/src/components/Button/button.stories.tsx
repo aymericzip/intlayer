@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react';
 import {
-  ArrowRightIcon,
-  DownloadIcon,
-  HeartIcon,
-  PlayIcon,
-  PlusIcon,
-  SaveIcon,
-  SettingsIcon,
-  TrashIcon,
-} from 'lucide-react';
+  ArrowRight as ArrowRightIcon,
+  Download as DownloadIcon,
+  Heart as HeartIcon,
+  Play as PlayIcon,
+  Plus as PlusIcon,
+  Save as SaveIcon,
+  Settings as SettingsIcon,
+  Trash2 as TrashIcon,
+} from '@components/Icons';
+import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Button } from './Button';
 

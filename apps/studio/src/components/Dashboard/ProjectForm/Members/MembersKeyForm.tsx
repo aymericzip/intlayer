@@ -7,12 +7,12 @@ import { useSession, useUpdateMemberAccess } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
+import { SlidersHorizontal, UserPlus } from '@intlayer/design-system/icons';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import type { Locale } from '@intlayer/types/allLocales';
-import { SlidersHorizontal, UserPlus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

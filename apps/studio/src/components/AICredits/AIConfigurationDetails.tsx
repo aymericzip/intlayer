@@ -1,8 +1,8 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { Check, Pencil, X } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { AiProviders } from '@intlayer/types/config';
-import { Check, Pencil, X } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ProjectOwnAIKeyState } from './AIUsageSections';

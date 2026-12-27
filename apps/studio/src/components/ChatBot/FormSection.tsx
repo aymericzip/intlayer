@@ -5,8 +5,8 @@ import {
   useForm,
   useFormState,
 } from '@intlayer/design-system/form';
+import { ArrowUp, Eraser } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowUp, Eraser } from 'lucide-react';
 import {
   type FC,
   type KeyboardEvent,

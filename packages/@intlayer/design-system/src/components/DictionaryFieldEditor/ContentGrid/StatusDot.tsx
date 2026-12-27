@@ -1,7 +1,7 @@
 'use client';
 
+import { Lock, WandSparkles } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Lock, WandSparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { CellStatus } from './cellStatus';

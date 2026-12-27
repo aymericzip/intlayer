@@ -1,7 +1,7 @@
+import { ExternalLink, ArrowRight as MoveRight } from '@components/Icons';
 import { getLocalizedUrl } from '@intlayer/core/localization';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn, cva, type VariantProps } from '@utils/cn';
-import { ExternalLink, MoveRight } from 'lucide-react';
 import {
   type AnchorHTMLAttributes,
   type DetailedHTMLProps,

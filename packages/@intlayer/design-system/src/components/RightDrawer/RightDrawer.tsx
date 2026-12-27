@@ -1,10 +1,10 @@
 'use client';
 
+import { ChevronLeft, X } from '@components/Icons';
 import { useGetElementOrWindow } from '@hooks/index';
 import { useDevice } from '@hooks/useDevice';
 import { usePersistedStore } from '@hooks/usePersistedStore';
 import { useScrollBlockage } from '@hooks/useScrollBlockage';
-import { ChevronLeft, X } from 'lucide-react';
 import {
   type FC,
   type KeyboardEventHandler,

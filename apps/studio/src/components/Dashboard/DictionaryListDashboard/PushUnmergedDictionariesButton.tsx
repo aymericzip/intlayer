@@ -5,6 +5,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { PushDictionariesProgress } from '@intlayer/design-system/dictionary-field-editor';
+import { Upload } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   type DictionaryContent,
@@ -13,7 +14,6 @@ import {
   onGlobalEditorManagerChange,
 } from '@intlayer/editor';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
-import { Upload } from 'lucide-react';
 import { type FC, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

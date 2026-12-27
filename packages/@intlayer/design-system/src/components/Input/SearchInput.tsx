@@ -1,9 +1,9 @@
 'use client';
 
+import { Search } from '@components/Icons';
 import { useDevice } from '@hooks/useDevice';
 import { useSearchShortcut } from '@hooks/useSearchShortcut';
 import { cn } from '@utils/cn';
-import { Search } from 'lucide-react';
 import { type FC, useCallback, useRef } from 'react';
 import { Input, type InputProps } from './Input';
 

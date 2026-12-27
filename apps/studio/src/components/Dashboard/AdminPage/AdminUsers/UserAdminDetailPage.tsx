@@ -11,11 +11,11 @@ import {
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
+import { Settings } from '@intlayer/design-system/icons';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import type { Locale } from '@intlayer/types/allLocales';
-import { Settings } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

@@ -6,10 +6,10 @@ import {
   useDevice,
   usePersistedStore,
 } from '@intlayer/design-system/hooks';
+import { ArrowLeftToLine } from '@intlayer/design-system/icons';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowLeftToLine } from 'lucide-react';
 import { type FC, type ReactNode, useEffect } from 'react';
 import { SearchTrigger } from '~/components/DocPage/Search/SearchTrigger';
 import { FrameworkFilter } from './FrameworkFilter';

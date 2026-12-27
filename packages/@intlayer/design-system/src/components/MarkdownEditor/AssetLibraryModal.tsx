@@ -1,9 +1,9 @@
 'use client';
 
 import { useGetAssets, useUploadAsset } from '@api/index';
+import { Upload } from '@components/Icons';
 import type { AssetAPI } from '@intlayer/backend-contract/asset';
 import { cn } from '@utils/cn';
-import { Upload } from 'lucide-react';
 import { type ChangeEvent, type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';

@@ -8,8 +8,8 @@ import {
   useForm,
 } from '@intlayer/design-system/form';
 import { useIsMounted, usePersistedStore } from '@intlayer/design-system/hooks';
+import { Mail, X } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Mail, X } from 'lucide-react';
 import { type FC, useEffect, useReducer, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { type EmailSchemaValue, useEmailSchema } from './useEmailSchema';

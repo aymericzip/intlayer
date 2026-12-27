@@ -1,6 +1,9 @@
 import { Container } from '@intlayer/design-system/container';
+import {
+  BookOpen,
+  CircleCheck as CheckCircle2,
+} from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { BookOpen, CheckCircle2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ComparisonPanel } from '~/components/ProductStory/ComparisonPanel';

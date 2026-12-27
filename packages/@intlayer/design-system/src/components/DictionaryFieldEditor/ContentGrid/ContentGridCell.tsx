@@ -1,5 +1,6 @@
 'use client';
 
+import { Maximize2, TriangleAlert } from '@components/Icons';
 import { Input } from '@components/Input';
 import { SwitchSelector } from '@components/SwitchSelector';
 import { AutoSizedTextArea } from '@components/TextArea';
@@ -7,7 +8,6 @@ import { getInsertionValues } from '@intlayer/core/transpiler';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { Maximize2, TriangleAlert } from 'lucide-react';
 import {
   type FC,
   type KeyboardEvent,

@@ -1,8 +1,8 @@
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
+import { Lock, Pencil, Plus } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
-import { Lock, Pencil, Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ConfirmationDialog } from '../ConfirmationDialog';

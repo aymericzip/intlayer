@@ -1,6 +1,9 @@
 'use client';
 
-import { CopyCheckIcon, CopyIcon } from 'lucide-react';
+import {
+  CopyCheck as CopyCheckIcon,
+  Copy as CopyIcon,
+} from '@components/Icons';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button, type ButtonProps } from '../Button';

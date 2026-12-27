@@ -1,7 +1,7 @@
+import { CircleArrowRight } from '@intlayer/design-system/icons';
 import { Link } from '@intlayer/design-system/link';
 import { Website_Playground_Path } from '@intlayer/design-system/routes';
 import { getLocalizedUrl } from 'intlayer';
-import { CircleArrowRight } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 

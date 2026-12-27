@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   type CSSProperties,
   type FC,

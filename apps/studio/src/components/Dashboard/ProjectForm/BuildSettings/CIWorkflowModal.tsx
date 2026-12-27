@@ -3,10 +3,15 @@ import { usePushCIConfig } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { FormButton } from '@intlayer/design-system/form';
+import {
+  Copy,
+  CopyCheck,
+  GitCommitHorizontal as GitCommit,
+  CircleX as XCircle,
+} from '@intlayer/design-system/icons';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { Copy, CopyCheck, GitCommit, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

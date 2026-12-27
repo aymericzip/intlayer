@@ -2,8 +2,6 @@ import type { TranslationStatusAPI } from '@intlayer/backend-contract/database';
 import { Badge, type BadgeProps } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { Popover, PopoverHint } from '@intlayer/design-system/popover';
-import { cn } from '@intlayer/design-system/utils';
 import {
   CircleHelp,
   CircleDashed,
@@ -11,9 +9,11 @@ import {
   PenLine,
   Languages,
   WandSparkles,
-  Clock3,
+  Clock as Clock3,
   RefreshCw,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { Popover, PopoverHint } from '@intlayer/design-system/popover';
+import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

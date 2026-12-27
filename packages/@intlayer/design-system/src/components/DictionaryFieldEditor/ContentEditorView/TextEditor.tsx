@@ -13,6 +13,7 @@ import {
   type ContentEditorTextAreaProps as ContentEditorTextAreaPropsBase,
 } from '@components/ContentEditor/ContentEditorTextArea';
 import { renameKey } from '@components/DictionaryFieldEditor/ContentEditorView/object';
+import { Plus, Trash2 as Trash, WandSparkles } from '@components/Icons';
 import type { InputProps } from '@components/Input';
 import { Label } from '@components/Label';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
@@ -49,7 +50,6 @@ import type {
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { Plus, Trash, WandSparkles } from 'lucide-react';
 import { type FC, Fragment, memo, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getTypedContent } from '../ContentGrid/flattenContentRows';

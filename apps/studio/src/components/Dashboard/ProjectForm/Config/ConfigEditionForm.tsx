@@ -15,12 +15,12 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
+import { Save } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { MultiSelect, Select } from '@intlayer/design-system/select';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { AiProviders } from '@intlayer/types/config';
 import { getLocaleName, type Locale } from 'intlayer';
-import { Save } from 'lucide-react';
 import {
   type FC,
   type PropsWithChildren,

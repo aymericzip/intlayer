@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react';
 import {
   Calculator,
   Calendar,
   CreditCard,
   FileText,
-  Home,
+  House as Home,
   Mail,
   MessageSquare,
   Plus,
@@ -12,7 +11,8 @@ import {
   Settings,
   Smile,
   User,
-} from 'lucide-react';
+} from '@components/Icons';
+import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Command, CommandRoot } from './index';
 

@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { ArrowUp } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowUp } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { PanelHeader } from './PanelHeader';

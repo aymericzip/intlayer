@@ -1,12 +1,12 @@
 'use client';
 
+import { ChevronDown, Globe, Search } from '@components/Icons';
 import {
   getHTMLTextDir,
   getLocaleName,
   getPathWithoutLocale,
 } from '@intlayer/core/localization';
 import { cn } from '@utils/cn';
-import { ChevronDown, Globe, Search } from 'lucide-react';
 import { type ComponentType, type FC, useId, useRef } from 'react';
 import { setLocaleInStorage, useIntlayer, useLocale } from 'react-intlayer';
 import { useLocaleSearch } from '../../hooks/useLocaleSearch';

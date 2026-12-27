@@ -1,8 +1,8 @@
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
+import { Plus, Send, X } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Plus, Send, X } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { GuideBadge, GuideCard } from '../GuideCard';

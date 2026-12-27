@@ -1,9 +1,9 @@
 'use client';
 
+import { X } from '@components/Icons';
 import { useGetElementOrWindow, useScrollBlockage } from '@hooks/index';
 import { usePresence } from '@hooks/usePresence';
 import { cn, cva } from '@utils/cn';
-import { X } from 'lucide-react';
 import {
   type FC,
   memo,

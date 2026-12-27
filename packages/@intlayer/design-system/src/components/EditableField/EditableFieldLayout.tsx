@@ -1,7 +1,7 @@
 'use client';
 
+import { Check, Pencil, X } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Check, Pencil, X } from 'lucide-react';
 import {
   type FC,
   type HTMLAttributes,

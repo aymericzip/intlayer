@@ -1,7 +1,7 @@
 'use client';
 
+import { CircleDashed, Moon, Sun } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { CircleDashed, Moon, Sun } from 'lucide-react';
 import type { FC } from 'react';
 import type { Modes } from './types';
 

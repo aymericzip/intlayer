@@ -18,9 +18,9 @@ import {
   FormTextArea,
   useForm,
 } from '@intlayer/design-system/form';
+import { Heart } from '@intlayer/design-system/icons';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { Heart } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';

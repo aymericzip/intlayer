@@ -1,8 +1,8 @@
 'use client';
 
+import { ChevronRight as ChevronRightIcon } from '@components/Icons';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn, cva, type VariantProps } from '@utils/cn';
-import { ChevronRightIcon } from 'lucide-react';
 import { type FC, Fragment, type HTMLAttributes, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button, type ButtonProps } from '../Button';

@@ -3,14 +3,8 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { useWebMCPTools } from '@intlayer/design-system/hooks';
-import { CodeBlock } from '@intlayer/design-system/ide';
-import { Input } from '@intlayer/design-system/input';
-import { Tag } from '@intlayer/design-system/tag';
-import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { cn } from '@intlayer/design-system/utils';
-import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import {
-  AlertTriangle,
+  TriangleAlert as AlertTriangle,
   Bell,
   Bold,
   Briefcase,
@@ -19,7 +13,7 @@ import {
   Check,
   ChevronDown,
   Clock,
-  Code2,
+  Code as Code2,
   FileCode,
   GitBranch,
   Hash,
@@ -38,7 +32,13 @@ import {
   Trash2,
   Type,
   Zap,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { CodeBlock } from '@intlayer/design-system/ide';
+import { Input } from '@intlayer/design-system/input';
+import { Tag } from '@intlayer/design-system/tag';
+import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
+import { cn } from '@intlayer/design-system/utils';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

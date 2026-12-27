@@ -7,10 +7,10 @@ import {
   useTransitionExperiment,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import { ModalActions } from '@intlayer/design-system/modal';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageError } from '#components/PageStates/PageStates';

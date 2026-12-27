@@ -6,11 +6,11 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { LogIn } from '@intlayer/design-system/icons';
 import {
   App_Dashboard_Projects_Path,
   getAppAdminOrganizationRoute,
 } from '@intlayer/design-system/routes';
-import { LogIn } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

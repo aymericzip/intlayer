@@ -4,6 +4,7 @@ import { Button } from '@components/Button';
 import { Container } from '@components/Container';
 import { CopyButton } from '@components/CopyButton';
 import { DropDown } from '@components/DropDown';
+import { MoveVertical } from '@components/Icons';
 import { CodeBlock } from '@components/IDE/CodeBlockClient';
 import { Checkbox } from '@components/Input/Checkbox';
 import { SearchInput } from '@components/Input/SearchInput';
@@ -15,7 +16,6 @@ import type {
   LocalDictionaryId,
 } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
-import { MoveVertical } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { formatDictionaryVariant } from '../dictionaryVariant';

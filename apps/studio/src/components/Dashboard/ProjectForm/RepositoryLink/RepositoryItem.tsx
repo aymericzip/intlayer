@@ -1,7 +1,12 @@
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { GitBranch, GitCommit, Globe, Lock } from 'lucide-react';
+import {
+  GitBranch,
+  GitCommitHorizontal as GitCommit,
+  Globe,
+  Lock,
+} from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProviderLogo } from './providers';

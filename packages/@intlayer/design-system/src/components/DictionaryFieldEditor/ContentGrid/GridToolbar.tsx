@@ -2,12 +2,12 @@
 
 import { Button } from '@components/Button';
 import { ClickOutsideDiv } from '@components/ClickOutsideDiv';
+import { Check, CornerDownRight, WandSparkles } from '@components/Icons';
 import { SearchInput } from '@components/Input';
 import { KeyboardShortcut } from '@components/KeyboardShortcut';
 import { LocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { Popover } from '@components/Popover';
 import { TabSelector } from '@components/TabSelector';
-import { Check, CornerDownRight, WandSparkles } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { CellStatus, CellStatusFilter } from './cellStatus';

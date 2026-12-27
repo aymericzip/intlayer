@@ -6,9 +6,14 @@ import type {
 import { useUpdateFlagRules } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import {
+  ArrowDown,
+  ArrowUp,
+  Plus,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { RightDrawer } from '@intlayer/design-system/right-drawer';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FlagValueControl } from '#components/Flags/FlagValueControl';

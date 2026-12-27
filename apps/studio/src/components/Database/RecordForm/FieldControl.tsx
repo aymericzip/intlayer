@@ -1,10 +1,16 @@
 import { isPlainObject } from '@intlayer/db/core';
 import { Button } from '@intlayer/design-system/button';
+import {
+  ArrowDown,
+  ArrowUp,
+  Lock,
+  Plus,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { Checkbox, Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
 import { TextArea } from '@intlayer/design-system/text-area';
-import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from 'lucide-react';
 import {
   type FC,
   type ReactNode,

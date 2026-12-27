@@ -1,10 +1,10 @@
+import { Check } from '@intlayer/design-system/icons';
 import { Website_Doc_Markdown_Path } from '@intlayer/design-system/routes';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { Check } from 'lucide-react';
 import { type FC, type PropsWithChildren, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

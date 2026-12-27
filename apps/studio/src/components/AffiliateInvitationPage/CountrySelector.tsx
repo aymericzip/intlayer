@@ -1,8 +1,8 @@
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
+import { ChevronDown } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { searchItems } from '@intlayer/design-system/utils';
-import { ChevronDown } from 'lucide-react';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 

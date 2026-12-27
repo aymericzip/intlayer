@@ -7,7 +7,7 @@ import {
   RefreshCcwDot,
   StepForward,
   WrapText,
-} from 'lucide-react';
+} from '@components/Icons';
 import { useIntlayer } from 'react-intlayer';
 import { getPrevText, useEditor } from '../novel';
 import type { AICompletionOption } from './useAICompletion';

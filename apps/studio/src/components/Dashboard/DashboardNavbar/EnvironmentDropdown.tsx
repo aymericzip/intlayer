@@ -1,6 +1,6 @@
 import { useSelectEnvironment, useSession } from '@intlayer/design-system/api';
 import { DropDown } from '@intlayer/design-system/drop-down';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronsUpDown } from '@intlayer/design-system/icons';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { focusSelectorMenu } from './focusSelectorMenu';

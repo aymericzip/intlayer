@@ -1,8 +1,8 @@
 import { Accordion } from '@intlayer/design-system/accordion';
 import { Container } from '@intlayer/design-system/container';
+import { ArrowRight } from '@intlayer/design-system/icons';
 import { Website_FrequentQuestions_Path } from '@intlayer/design-system/routes';
 import { buildFAQPageJsonLd } from '@intlayer/design-system/structured-data';
-import { ArrowRight } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

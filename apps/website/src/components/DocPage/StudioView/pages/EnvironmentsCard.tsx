@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Plus } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { GuideCard } from '../GuideCard';

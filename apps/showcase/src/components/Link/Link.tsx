@@ -1,4 +1,8 @@
 import {
+  ExternalLink,
+  ArrowRight as MoveRight,
+} from '@intlayer/design-system/icons';
+import {
   checkIsExternalLink,
   isTextChildren,
   type LinkProps as LinkUIProps,
@@ -10,7 +14,6 @@ import {
   type LinkProps as TansStackLinkProps,
 } from '@tanstack/react-router';
 import type { StripRoutePrefix } from 'intlayer';
-import { ExternalLink, MoveRight } from 'lucide-react';
 import type { FC } from 'react';
 import { localize } from 'react-intlayer/navigation';
 import { SITE_URL } from '#/lib/site';

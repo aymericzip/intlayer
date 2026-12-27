@@ -1,5 +1,5 @@
+import { User } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { User } from 'lucide-react';
 import type { ComponentProps, FC, HTMLAttributes } from 'react';
 import { useMemo, useState } from 'react';
 import { Loader } from '../Loader';

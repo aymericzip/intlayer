@@ -4,7 +4,7 @@ import {
   GitCommitHorizontal,
   GitPullRequest,
   TriangleAlert,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

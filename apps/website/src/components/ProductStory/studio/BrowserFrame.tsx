@@ -1,5 +1,5 @@
+import { ArrowLeft, ArrowRight, RotateCw } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
 
 type BrowserFrameProps = PropsWithChildren<{

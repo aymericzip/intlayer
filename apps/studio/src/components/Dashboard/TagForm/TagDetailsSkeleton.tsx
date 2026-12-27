@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { ArrowLeft } from '@intlayer/design-system/icons';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
-import { ArrowLeft } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';

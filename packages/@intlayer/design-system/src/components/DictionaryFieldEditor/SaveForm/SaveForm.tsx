@@ -8,17 +8,17 @@ import {
 } from '@api/index';
 import { ConfirmModal } from '@components/ConfirmModal';
 import { FormButton } from '@components/Form';
-import { useConfiguration, useEditedContent } from '@editor/index';
-import type { DictionaryAPI as DistantDictionary } from '@intlayer/backend-contract/dictionary';
-import type { Dictionary } from '@intlayer/types/dictionary';
-import { cn } from '@utils/cn';
 import {
   ArrowUpFromLine,
   FileDown,
   RotateCcw,
   Save,
-  Trash,
-} from 'lucide-react';
+  Trash2 as Trash,
+} from '@components/Icons';
+import { useConfiguration, useEditedContent } from '@editor/index';
+import type { DictionaryAPI as DistantDictionary } from '@intlayer/backend-contract/dictionary';
+import type { Dictionary } from '@intlayer/types/dictionary';
+import { cn } from '@utils/cn';
 import {
   type DetailedHTMLProps,
   type FC,

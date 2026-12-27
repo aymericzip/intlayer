@@ -22,7 +22,7 @@ let pendingProject: { isPending: boolean; variables?: string };
 const selectProject = vi.fn();
 const pendingSelection = { isPending: true, variables: 'second' };
 
-vi.mock('lucide-react', () => ({
+vi.mock('@intlayer/design-system/icons', () => ({
   Check: () => null,
   ChevronsUpDown: () => null,
   Plus: () => null,

@@ -1,9 +1,9 @@
 import type { useGetProjectInsights } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ChevronDown, ChevronUp } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type FC, useId, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { sortLocaleInsights } from './sortLocaleInsights';

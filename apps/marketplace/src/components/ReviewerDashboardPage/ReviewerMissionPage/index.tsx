@@ -1,11 +1,11 @@
 import { useAuth } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { ArrowLeft, Star } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { Marketplace_Dashboard_Path } from '@intlayer/design-system/routes';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowLeft, Star } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';

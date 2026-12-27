@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { PenTool } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { PenTool } from 'lucide-react';
 import { type FC, memo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';

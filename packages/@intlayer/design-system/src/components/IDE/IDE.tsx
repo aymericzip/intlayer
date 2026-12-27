@@ -1,7 +1,7 @@
 'use client';
 
+import { Braces, File } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Braces, File } from 'lucide-react';
 import {
   type FC,
   type HTMLAttributes,

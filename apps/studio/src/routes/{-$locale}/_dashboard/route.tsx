@@ -3,6 +3,7 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { X } from '@intlayer/design-system/icons';
 import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
@@ -32,7 +33,6 @@ import {
   useMatches,
 } from '@tanstack/react-router';
 import { getIntlayer, getPathWithoutLocale } from 'intlayer';
-import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getRouteAccessRules } from '#components/Auth/AuthenticationBarrier/accessValidation';

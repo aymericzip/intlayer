@@ -9,8 +9,12 @@ import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { HideShow } from '@intlayer/design-system/hide-show';
+import {
+  Plus,
+  RefreshCw as RefreshCcw,
+  Trash2 as Trash,
+} from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
-import { Plus, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

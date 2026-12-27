@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Languages } from '@intlayer/design-system/icons';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { getLocalizedUrl } from 'intlayer';
-import { Languages } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale, useLocaleStorage } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

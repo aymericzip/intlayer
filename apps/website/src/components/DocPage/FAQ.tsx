@@ -2,9 +2,9 @@ import { slugify } from '@intlayer/core/markdown';
 import { Accordion } from '@intlayer/design-system/accordion';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { ChevronDown } from '@intlayer/design-system/icons';
 import { buildFAQPageJsonLd } from '@intlayer/design-system/structured-data';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronDown } from 'lucide-react';
 import {
   Children,
   cloneElement,

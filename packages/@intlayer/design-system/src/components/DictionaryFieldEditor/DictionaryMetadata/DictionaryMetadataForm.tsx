@@ -1,10 +1,10 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { Plus, Trash2 } from '@components/Icons';
 import { Input } from '@components/Input';
 import { useEditedContent } from '@editor/index';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
-import { Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

@@ -4,6 +4,11 @@ import {
 } from '@intlayer/design-system/api';
 import { Button, buttonVariants } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import {
+  ChevronRight,
+  ExternalLink,
+  Ellipsis as MoreHorizontal,
+} from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
 import { PopoverStatic } from '@intlayer/design-system/popover';
@@ -17,7 +22,6 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import { ChevronRight, ExternalLink, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AppBrand } from '#components/AppBrand/AppBrand';

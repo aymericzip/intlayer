@@ -8,6 +8,7 @@ import {
   useDictionariesRecord,
   useFocusUnmergedDictionary,
 } from '@intlayer/design-system/editor';
+import { Maximize2 } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
 import { Popover } from '@intlayer/design-system/popover';
 import {
@@ -15,7 +16,6 @@ import {
   useRightDrawerActions,
 } from '@intlayer/design-system/right-drawer';
 import { Tag } from '@intlayer/design-system/tag';
-import { Maximize2 } from 'lucide-react';
 import { type FC, useDeferredValue, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { dictionaryListDrawerIdentifier } from '../DictionaryListDrawer/dictionaryListDrawerIdentifier';

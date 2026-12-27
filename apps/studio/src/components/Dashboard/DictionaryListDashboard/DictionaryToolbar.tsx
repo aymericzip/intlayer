@@ -1,10 +1,15 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
+import {
+  Blend,
+  Columns2 as Columns,
+  Plus,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { Blend, Columns, Plus, Trash2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FilterButton } from '#components/Filters/FilterButton';

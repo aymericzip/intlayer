@@ -1,7 +1,7 @@
 'use client';
 
 import type { ButtonProps } from '@components/Button';
-import { Plus } from 'lucide-react';
+import { Plus } from '@components/Icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FormButton } from './FormButton';

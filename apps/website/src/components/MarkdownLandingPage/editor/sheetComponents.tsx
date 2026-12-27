@@ -1,4 +1,4 @@
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb } from '@intlayer/design-system/icons';
 import type { ComponentProps, FC, PropsWithChildren } from 'react';
 import { DOCUMENT_COMPONENTS } from '../documentComponents';
 import { BrewTimer } from './BrewTimer';

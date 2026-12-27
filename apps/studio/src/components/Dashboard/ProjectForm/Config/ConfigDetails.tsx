@@ -6,13 +6,13 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { GitBranch, Info, Pencil, Upload } from '@intlayer/design-system/icons';
 import { Popover, PopoverStatic } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
 import { getLocaleName, type Locale } from 'intlayer';
-import { GitBranch, Info, Pencil, Upload } from 'lucide-react';
 import {
   type FC,
   type PropsWithChildren,

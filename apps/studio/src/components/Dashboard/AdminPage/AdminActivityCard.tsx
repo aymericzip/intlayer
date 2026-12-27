@@ -13,11 +13,11 @@ import {
   Image,
   KeyRound,
   LogIn,
-  type LucideIcon,
+  type IconComponent,
   MessageCircle,
   Tag,
   Terminal,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate, useNumber, useRelativeTime } from 'react-intlayer/format';
@@ -29,7 +29,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Active when something happened within this delay. */
 const ACTIVE_THRESHOLD_MS = 30 * DAY_MS;
 
-const EVENT_ICONS: Record<ActivityType, LucideIcon> = {
+const EVENT_ICONS: Record<ActivityType, IconComponent> = {
   signIn: LogIn,
   cliLogin: Terminal,
   accessKey: KeyRound,

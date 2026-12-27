@@ -1,5 +1,5 @@
+import { House as Home, Settings, User } from '@components/Icons';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Home, Settings, User } from 'lucide-react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Link, LinkColor, LinkUnderlined, LinkVariant } from './Link';
 

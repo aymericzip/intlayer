@@ -1,4 +1,4 @@
-import { WandSparkles } from 'lucide-react';
+import { WandSparkles } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { PermissionButton } from './PermissionButton';
 

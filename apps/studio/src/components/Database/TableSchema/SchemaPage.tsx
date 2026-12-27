@@ -7,12 +7,12 @@ import {
 import { Badge } from '@intlayer/design-system/badge';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyButton } from '@intlayer/design-system/copy-button';
+import { Braces, ListTree, Languages } from '@intlayer/design-system/icons';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
-import { Braces, ListTree, Languages } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

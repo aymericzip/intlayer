@@ -1,6 +1,6 @@
+import { ChevronDown, Pause, Play, Square } from '@components/Icons';
 import type { GetRecursiveAuditStatusResult } from '@intlayer/api/audit';
 import type { AuditEvent } from '@intlayer/backend-contract/scan';
-import { ChevronDown, Pause, Play, Square } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';

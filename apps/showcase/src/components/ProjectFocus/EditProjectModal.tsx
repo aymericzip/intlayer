@@ -1,6 +1,6 @@
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
+import { Check } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectFormFields } from '#/components/SubmitProjectForm/ProjectFormFields';

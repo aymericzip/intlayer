@@ -28,6 +28,12 @@ import {
   useFocusUnmergedDictionary,
 } from '@intlayer/design-system/editor';
 import { usePersistedStore, useSearch } from '@intlayer/design-system/hooks';
+import {
+  ArrowRight,
+  ArrowUp,
+  Plus,
+  WandSparkles,
+} from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import {
@@ -47,7 +53,6 @@ import type {
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { ArrowRight, ArrowUp, Plus, WandSparkles } from 'lucide-react';
 import {
   type FC,
   Fragment,

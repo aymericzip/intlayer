@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Gift, RadioTower } from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { Gift, RadioTower } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BrowserFrame } from './BrowserFrame';

@@ -1,5 +1,5 @@
+import { MoveDiagonal } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
-import { MoveDiagonal } from 'lucide-react';
 import { type FC, type ReactNode, type SyntheticEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

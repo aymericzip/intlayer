@@ -1,12 +1,12 @@
 'use client';
 
+import { Check, ChevronsUpDown, Globe, GripVertical } from '@components/Icons';
 import { usePersistedStore } from '@hooks/usePersistedStore';
 import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import { ENGLISH } from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn } from '@utils/cn';
 import { searchItems } from '@utils/searchItems';
-import { Check, ChevronsUpDown, Globe, GripVertical } from 'lucide-react';
 import { type FC, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Button, type ButtonColor, type ButtonVariant } from '../Button';

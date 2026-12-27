@@ -1,5 +1,5 @@
+import { RefreshCw, Trash2, Upload, X } from '@components/Icons';
 import type { Meta, StoryObj } from '@storybook/react';
-import { RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button';

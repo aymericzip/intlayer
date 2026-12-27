@@ -3,9 +3,13 @@ import {
   Container,
   type ContainerProps,
 } from '@intlayer/design-system/container';
+import {
+  ExternalLink,
+  ThumbsDown,
+  ThumbsUp,
+} from '@intlayer/design-system/icons';
 import { Tag } from '@intlayer/design-system/tag';
 import { Link } from '@tanstack/react-router';
-import { ExternalLink, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useShowcaseLike } from '#/hooks/useShowcaseLike';

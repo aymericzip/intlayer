@@ -1,8 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
+import {
+  ArrowLeft,
+  CircleCheck as CheckCircle,
+} from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { Marketplace_Admin_Reviewers_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
-import { ArrowLeft, CheckCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

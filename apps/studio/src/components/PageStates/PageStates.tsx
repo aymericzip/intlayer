@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '@intlayer/design-system/icons';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

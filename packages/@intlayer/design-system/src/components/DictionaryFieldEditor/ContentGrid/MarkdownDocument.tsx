@@ -3,6 +3,7 @@
 import { Accordion } from '@components/Accordion';
 import { Button } from '@components/Button';
 import { Container } from '@components/Container';
+import { Columns2 } from '@components/Icons';
 import { Loader } from '@components/Loader';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
@@ -15,7 +16,6 @@ import {
 import { TabSelector } from '@components/TabSelector';
 import { stringifyYaml } from '@intlayer/core/utils';
 import { cn } from '@utils/cn';
-import { Columns2 } from 'lucide-react';
 import { type FC, lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useContentGrid } from './ContentGridContext';

@@ -1,6 +1,6 @@
 import { FormButton } from '@intlayer/design-system/form';
+import { Check } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { Check } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ConfigCodePreview } from './ConfigCodePreview';

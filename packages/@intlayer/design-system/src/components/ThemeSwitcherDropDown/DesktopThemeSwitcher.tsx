@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleDashed, Moon, Sun } from 'lucide-react';
+import { CircleDashed, Moon, Sun } from '@components/Icons';
 import type { FC } from 'react';
 import { Button, type ButtonProps } from '../Button';
 import { Container } from '../Container';

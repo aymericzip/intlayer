@@ -2,10 +2,16 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { FormButton } from '@intlayer/design-system/form';
+import {
+  Pencil,
+  RefreshCw,
+  ThumbsDown,
+  ThumbsUp,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Showcase_Root_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
-import { Pencil, RefreshCw, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';

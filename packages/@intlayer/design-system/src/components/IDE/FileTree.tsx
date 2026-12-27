@@ -1,7 +1,7 @@
 'use client';
 
+import { ChevronRight } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { ChevronRight } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { MaxHeightSmoother } from '../MaxHeightSmoother';
 import { createFileTree, type FilePath } from './createFileTree';

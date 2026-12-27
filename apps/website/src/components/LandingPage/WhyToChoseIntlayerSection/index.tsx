@@ -1,4 +1,11 @@
-import { Code, DollarSign, ListTree, Pencil, Timer, Type } from 'lucide-react';
+import {
+  Code,
+  DollarSign,
+  ListTree,
+  Pencil,
+  Timer,
+  Type,
+} from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AnimatedDiv } from './AnimatedDiv';

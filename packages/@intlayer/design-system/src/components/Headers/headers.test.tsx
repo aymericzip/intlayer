@@ -45,12 +45,12 @@ it('copies the step URL from the trailing button with the keyboard', async () =>
     expect(screen.getByRole('heading', { name: 'Declare Your Content' })).toBe(
       heading
     );
-    expect(button.querySelector('.lucide-link')).not.toBeNull();
+    expect(button.querySelector('.icon-link')).not.toBeNull();
     await user.keyboard('{Enter}');
 
     // The link icon turns into a check once the URL is copied.
     await waitFor(() =>
-      expect(button.querySelector('.lucide-check')).not.toBeNull()
+      expect(button.querySelector('.icon-check')).not.toBeNull()
     );
     expect(await navigator.clipboard.readText()).toBe(
       new URL(`#${id}`, window.location.href).href

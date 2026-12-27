@@ -1,8 +1,8 @@
 import { Container } from '@intlayer/design-system/container';
+import { ChevronRight, Terminal } from '@intlayer/design-system/icons';
 import type { TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ChevronRight, Terminal } from 'lucide-react';
 import {
   Children,
   type FC,

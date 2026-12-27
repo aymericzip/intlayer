@@ -1,8 +1,8 @@
 import { useGetTags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { H2 } from '@intlayer/design-system/headers';
+import { ArrowLeft } from '@intlayer/design-system/icons';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
-import { ArrowLeft } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

@@ -1,7 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
+import { AppWindow, Code } from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
-import { AppWindow, Code } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DemoCodeSandbox } from './DemoCodeSandbox';

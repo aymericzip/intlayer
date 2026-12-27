@@ -7,7 +7,7 @@ import { IntlayerProvider } from 'react-intlayer';
 import { EmptyTables } from '../Database/TableList/EmptyTables';
 import { EmptyFlags } from '../Flags/EmptyFlags';
 
-vi.mock('lucide-react', () => ({
+vi.mock('@intlayer/design-system/icons', () => ({
   Flag: () => null,
   Table2: () => null,
   Link: () => null,

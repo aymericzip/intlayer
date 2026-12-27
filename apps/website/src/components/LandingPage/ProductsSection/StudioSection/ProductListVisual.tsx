@@ -1,3 +1,4 @@
+import { ArrowRight } from '@intlayer/design-system/icons';
 import {
   Website_ABTesting_Path,
   Website_Analytics_Path,
@@ -6,7 +7,6 @@ import {
   Website_FeatureFlags_Path,
   Website_TMS_Path,
 } from '@intlayer/design-system/routes';
-import { ArrowRight } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

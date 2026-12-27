@@ -1,4 +1,5 @@
 import { Avatar } from '@intlayer/design-system/avatar';
+import { Calendar as CalendarDays, Clock } from '@intlayer/design-system/icons';
 import { Link } from '@intlayer/design-system/link';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
@@ -15,7 +16,6 @@ import {
 } from '@intlayer/design-system/social-networks';
 import type { AuthorProfile, DocMetadata } from '@intlayer/docs';
 import { getLocalizedUrl } from 'intlayer';
-import { CalendarDays, Clock } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

@@ -4,13 +4,13 @@ import {
   type BreadcrumbLink,
 } from '@intlayer/design-system/breadcrumb';
 import { useSearch } from '@intlayer/design-system/hooks';
+import { ArrowRight, Search } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import type { DocMetadata } from '@intlayer/docs';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, Search } from 'lucide-react';
 import {
   type FC,
   Suspense,

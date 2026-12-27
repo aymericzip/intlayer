@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
+import { FilterX } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { FilterX } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

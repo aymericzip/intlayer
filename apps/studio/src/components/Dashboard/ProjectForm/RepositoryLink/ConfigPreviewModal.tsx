@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
+import { Check, RefreshCw as RefreshCcw } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { Check, RefreshCcw } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageError } from '#components/PageStates/PageStates';

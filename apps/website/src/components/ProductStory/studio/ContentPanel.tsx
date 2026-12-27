@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { ChevronDown, ChevronUp, Upload } from 'lucide-react';
+import { ChevronDown, ChevronUp, Upload } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

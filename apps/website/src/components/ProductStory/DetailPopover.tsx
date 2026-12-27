@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { Info } from '@intlayer/design-system/icons';
 import { Popover } from '@intlayer/design-system/popover';
-import { Info } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { Link } from '~/components/Link/Link';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';

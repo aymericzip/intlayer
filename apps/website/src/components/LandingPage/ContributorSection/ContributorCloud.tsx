@@ -1,12 +1,12 @@
 import { Avatar } from '@intlayer/design-system/avatar';
 import { H2 } from '@intlayer/design-system/headers';
+import { ArrowRight } from '@intlayer/design-system/icons';
 import {
   External_Discord,
   Website_Contributors_Path,
 } from '@intlayer/design-system/routes';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, FC, RefObject } from 'react';
 import { useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';

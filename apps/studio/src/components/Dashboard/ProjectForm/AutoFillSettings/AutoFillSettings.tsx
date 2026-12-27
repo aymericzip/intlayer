@@ -5,7 +5,7 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
-import { Save } from 'lucide-react';
+import { Save } from '@intlayer/design-system/icons';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';

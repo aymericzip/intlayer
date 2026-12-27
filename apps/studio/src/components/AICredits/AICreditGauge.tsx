@@ -1,5 +1,5 @@
 import type { AICreditBalance } from '@intlayer/backend-contract/ai';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate, useNumber } from 'react-intlayer/format';

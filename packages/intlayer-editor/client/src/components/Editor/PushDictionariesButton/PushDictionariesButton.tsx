@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { PushDictionariesProgress } from '@intlayer/design-system/dictionary-field-editor';
+import { Upload } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { Upload } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { usePushLocalDictionaries } from '../../../hooks/usePushLocalDictionaries';

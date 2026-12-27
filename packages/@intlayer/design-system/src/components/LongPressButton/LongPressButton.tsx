@@ -1,13 +1,13 @@
 'use client';
 
 import { Button, type ButtonProps } from '@components/Button';
+import type { IconComponent } from '@components/Icons';
 import { EnterShortcutIcon } from '@components/KeyboardShortcut';
 import { useModalContext } from '@components/Modal/ModalContext';
 import { SUBMIT_ON_ENTER_ATTRIBUTE } from '@components/Modal/useModalKeyboard';
 import { useMagneticEffect } from '@hooks/useMagneticEffect';
 import { cn } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
-import type { LucideIcon } from 'lucide-react';
 import { type FC, type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLongPress } from './useLongPress';
@@ -21,7 +21,7 @@ export type LongPressButtonProps = Omit<
 > & {
   label: string;
   children: ReactNode;
-  Icon?: LucideIcon;
+  Icon?: IconComponent;
   /** Called once the button was held long enough, then released. */
   onLongPress: () => void;
   /** Time to hold the button. */

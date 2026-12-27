@@ -1,8 +1,8 @@
 'use client';
 
+import { ChevronDown } from '@components/Icons';
 import { splitCheckDetails } from '@intlayer/engine/scan/detection';
 import { cn } from '@utils/cn';
-import { ChevronDown } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { CodeBlock } from '../IDE';

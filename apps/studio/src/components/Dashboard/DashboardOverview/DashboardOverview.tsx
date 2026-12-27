@@ -4,15 +4,6 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import {
-  App_Dashboard_Dictionaries_Path,
-  App_Dashboard_Organization_Path,
-  App_Dashboard_Projects_Path,
-  App_Dashboard_Scanner_Path,
-  App_Dashboard_Translate_Path,
-} from '@intlayer/design-system/routes';
-import { cn } from '@intlayer/design-system/utils';
-import { getLocaleName } from 'intlayer';
-import {
   Bot,
   GitBranch,
   Languages,
@@ -21,7 +12,16 @@ import {
   ScanLine,
   Users,
   WandSparkles,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import {
+  App_Dashboard_Dictionaries_Path,
+  App_Dashboard_Organization_Path,
+  App_Dashboard_Projects_Path,
+  App_Dashboard_Scanner_Path,
+  App_Dashboard_Translate_Path,
+} from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
+import { getLocaleName } from 'intlayer';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

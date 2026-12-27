@@ -1,9 +1,7 @@
 import { Avatar } from '@intlayer/design-system/avatar';
-import { Logo } from '@intlayer/design-system/logo';
-import { cn } from '@intlayer/design-system/utils';
 import {
   BookOpen,
-  ChartNoAxesColumn,
+  ChartColumn as ChartNoAxesColumn,
   ChevronRight,
   Flag,
   FlaskConical,
@@ -15,7 +13,9 @@ import {
   PenTool,
   Search,
   Tag,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { Logo } from '@intlayer/design-system/logo';
+import { cn } from '@intlayer/design-system/utils';
 import { type FC, memo, type PropsWithChildren, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

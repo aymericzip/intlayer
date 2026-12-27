@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
+import { ArrowDown, Pause, Play } from '@intlayer/design-system/icons';
 import { Website_Doc_CLI_Fill_Path } from '@intlayer/design-system/routes';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { getHTMLTextDir, getLocaleName } from 'intlayer';
-import { ArrowDown, Pause, Play } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

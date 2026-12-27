@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useIsMounted, usePersistedStore } from '@intlayer/design-system/hooks';
+import { X } from '@intlayer/design-system/icons';
 import { Marketplace_Root } from '@intlayer/design-system/routes';
-import { X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

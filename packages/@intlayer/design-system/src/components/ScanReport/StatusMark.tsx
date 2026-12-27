@@ -1,5 +1,5 @@
+import { Check, TriangleAlert, X } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Check, TriangleAlert, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ScanCheckResult } from './types';

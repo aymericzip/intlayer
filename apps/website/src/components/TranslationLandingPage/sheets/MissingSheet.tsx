@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { X } from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { getHTMLTextDir } from 'intlayer';
-import { X } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NATIVE_NAMES } from '../bookingSample';

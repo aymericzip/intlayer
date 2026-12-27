@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
+import { RotateCw } from '@intlayer/design-system/icons';
 import { App_Home_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { UPPER_THIRD_CLASS_NAME } from '#components/EmptyState/upperThird';

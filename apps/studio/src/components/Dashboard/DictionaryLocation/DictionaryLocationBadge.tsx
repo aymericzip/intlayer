@@ -1,5 +1,10 @@
+import {
+  Cloud,
+  Database,
+  Laptop,
+  type IconComponent,
+} from '@intlayer/design-system/icons';
 import type { DictionaryLocation } from '@intlayer/types/dictionary';
-import { Cloud, Database, Laptop, type LucideIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -10,7 +15,7 @@ import {
 /** Icon of each location kind: laptop (local), cloud (remote), database (hybrid). */
 export const DICTIONARY_LOCATION_ICONS: Record<
   DictionaryLocationKind,
-  LucideIcon
+  IconComponent
 > = {
   local: Laptop,
   remote: Cloud,

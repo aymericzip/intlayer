@@ -5,13 +5,18 @@ import type {
 import { useGetTags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
+import {
+  ArrowRight,
+  List,
+  Table2,
+  Workflow,
+} from '@intlayer/design-system/icons';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { ViewSwitch } from '@intlayer/design-system/switch-selector';
 import { Tag } from '@intlayer/design-system/tag';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { RowSelectionState } from '@tanstack/react-table';
-import { ArrowRight, List, Table2, Workflow } from 'lucide-react';
 import {
   type FC,
   type MouseEvent,

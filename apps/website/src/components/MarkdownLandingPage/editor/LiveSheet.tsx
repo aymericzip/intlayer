@@ -3,11 +3,17 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
 import {
+  Code,
+  Image,
+  Puzzle,
+  RotateCcw,
+  Table,
+} from '@intlayer/design-system/icons';
+import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { Code, Image, Puzzle, RotateCcw, Table } from 'lucide-react';
 import {
   type CSSProperties,
   type FC,

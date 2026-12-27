@@ -5,7 +5,7 @@ import {
 } from '@intlayer/design-system/api';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronsUpDown } from '@intlayer/design-system/icons';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';

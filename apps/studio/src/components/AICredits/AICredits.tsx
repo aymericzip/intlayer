@@ -4,8 +4,8 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ChartColumn as BarChart3 } from '@intlayer/design-system/icons';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
-import { BarChart3 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';

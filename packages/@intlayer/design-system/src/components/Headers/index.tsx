@@ -1,6 +1,6 @@
+import { Check, Link as LinkIcon } from '@components/Icons';
 import { cn } from '@utils/cn';
 import { getNodeText } from '@utils/getNodeText';
-import { Check, Link as LinkIcon } from 'lucide-react';
 import {
   type FC,
   type HTMLAttributes,

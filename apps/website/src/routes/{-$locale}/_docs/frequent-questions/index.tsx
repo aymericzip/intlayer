@@ -1,8 +1,8 @@
+import { ChevronRight } from '@intlayer/design-system/icons';
 import { Website_FrequentQuestions } from '@intlayer/design-system/routes';
 import { buildFAQPageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
-import { ChevronRight } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { getFaqEntries } from '~/components/FaqPage/faqData';
 import { FaqPageLayout } from '~/components/FaqPage/FaqPageLayout';

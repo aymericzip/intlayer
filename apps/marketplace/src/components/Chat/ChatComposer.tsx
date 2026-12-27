@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { ArrowUp } from '@intlayer/design-system/icons';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { ArrowUp } from 'lucide-react';
 import type { FC, KeyboardEvent } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

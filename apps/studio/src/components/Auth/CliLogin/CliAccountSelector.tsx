@@ -2,9 +2,9 @@ import { useSession } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { H2 } from '@intlayer/design-system/headers';
+import { Check, UserPlus } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, UserPlus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

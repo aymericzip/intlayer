@@ -1,8 +1,8 @@
 import type { AssetAPI } from '@intlayer/backend-contract/asset';
 import { Button } from '@intlayer/design-system/button';
+import { Pencil } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
-import { Pencil } from 'lucide-react';
 import { type FC, type KeyboardEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

@@ -1,7 +1,7 @@
 'use client';
 
+import { ChevronRight } from '@components/Icons';
 import { cn, cva, type VariantProps } from '@utils/cn';
-import { ChevronRight } from 'lucide-react';
 import { type FC, type HTMLAttributes, type ReactNode, useState } from 'react';
 import { MaxHeightSmoother } from '../MaxHeightSmoother';
 

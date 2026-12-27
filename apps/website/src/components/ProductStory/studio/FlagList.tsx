@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { ChevronsUpDown, Eye, Flag } from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronsUpDown, Eye, Flag } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import {

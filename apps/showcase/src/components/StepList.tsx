@@ -1,6 +1,6 @@
+import { Check, X } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, X } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 
 export type StepStatus = 'pending' | 'active' | 'done' | 'error';

@@ -1,5 +1,5 @@
+import { GitBranch } from '@intlayer/design-system/icons';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
-import { GitBranch } from 'lucide-react';
 import type { FC, SVGProps } from 'react';
 import type { RepositoryProvider } from './types';
 

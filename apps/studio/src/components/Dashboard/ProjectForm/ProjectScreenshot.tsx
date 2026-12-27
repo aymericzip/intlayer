@@ -1,7 +1,7 @@
 import { useRegenerateProjectScreenshot } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { ImageOff, RefreshCw } from 'lucide-react';
+import { ImageOff, RefreshCw } from '@intlayer/design-system/icons';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

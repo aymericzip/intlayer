@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { ArrowDown, ArrowUp } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
-import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ColumnsPopover } from '../ColumnsPopover';

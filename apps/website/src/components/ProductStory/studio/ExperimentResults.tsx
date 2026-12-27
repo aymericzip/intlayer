@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Check } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ArmName } from './ArmName';

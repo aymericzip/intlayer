@@ -5,6 +5,11 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useDevice, usePersistedStore } from '@intlayer/design-system/hooks';
+import {
+  Image,
+  Star as StarIcon,
+  VectorSquare,
+} from '@intlayer/design-system/icons';
 import { LogoWithText } from '@intlayer/design-system/logo';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import {
@@ -14,7 +19,6 @@ import {
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
 import { useLocation, useRouter } from '@tanstack/react-router';
-import { Image, StarIcon, VectorSquare } from 'lucide-react';
 import type { FC, MouseEvent } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

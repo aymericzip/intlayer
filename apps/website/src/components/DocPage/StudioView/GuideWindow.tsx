@@ -1,9 +1,7 @@
 import { Avatar } from '@intlayer/design-system/avatar';
-import { Logo } from '@intlayer/design-system/logo';
-import { cn } from '@intlayer/design-system/utils';
 import {
   ArrowLeft,
-  BarChart3,
+  ChartColumn as BarChart3,
   Book,
   Building2,
   ChevronRight,
@@ -18,7 +16,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Lock,
-  type LucideIcon,
+  type IconComponent,
   Mail,
   PenTool,
   ScanLine,
@@ -29,7 +27,9 @@ import {
   Tags,
   TriangleAlert,
   Users,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { Logo } from '@intlayer/design-system/logo';
+import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
   Fragment,
@@ -66,18 +66,20 @@ import {
   type ProjectSection,
 } from './studioPages';
 
-const SECTION_ICONS: Record<ProjectSection | OrganizationSection, LucideIcon> =
-  {
-    general: Settings,
-    members: Users,
-    'access-keys': KeyRound,
-    configuration: SlidersHorizontal,
-    ai: Sparkles,
-    repository: GitBranch,
-    usage: BarChart3,
-    plan: CreditCard,
-    'danger-zone': TriangleAlert,
-  };
+const SECTION_ICONS: Record<
+  ProjectSection | OrganizationSection,
+  IconComponent
+> = {
+  general: Settings,
+  members: Users,
+  'access-keys': KeyRound,
+  configuration: SlidersHorizontal,
+  ai: Sparkles,
+  repository: GitBranch,
+  usage: BarChart3,
+  plan: CreditCard,
+  'danger-zone': TriangleAlert,
+};
 
 type NavigationLabel =
   | 'overview'
@@ -96,7 +98,7 @@ type NavigationLabel =
 
 type NavigationItem = {
   label: NavigationLabel;
-  Icon: LucideIcon;
+  Icon: IconComponent;
   /** Missing for the pages that are only listed. */
   page?: GuidePage;
 };
@@ -157,7 +159,7 @@ const getSection = (page: GuidePage) =>
   page.split('#')[1] as ProjectSection | OrganizationSection;
 
 type NavigationEntryProps = {
-  Icon: LucideIcon;
+  Icon: IconComponent;
   label: ReactNode;
   isActive: boolean;
   isNested?: boolean;

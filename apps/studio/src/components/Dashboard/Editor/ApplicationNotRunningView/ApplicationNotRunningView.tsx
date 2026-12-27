@@ -1,10 +1,10 @@
+import { CircleHelp as CircleQuestionMark } from '@intlayer/design-system/icons';
 import {
   PopoverPanel,
   PopoverStatic,
   PopoverTrigger,
 } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerVisualEditor } from '@intlayer/design-system/routes';
-import { CircleQuestionMark } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

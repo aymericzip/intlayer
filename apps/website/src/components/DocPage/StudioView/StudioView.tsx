@@ -1,6 +1,6 @@
+import { ExternalLink } from '@intlayer/design-system/icons';
 import { Studio_Origin } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import { ExternalLink } from 'lucide-react';
 import { type FC, lazy, Suspense, useRef } from 'react';
 import { WindowSkeleton } from '~/components/Skeleton/Skeleton';
 import { useInView } from '~/motion';

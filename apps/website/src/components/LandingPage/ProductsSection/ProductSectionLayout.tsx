@@ -1,5 +1,5 @@
 import { Container } from '@intlayer/design-system/container';
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import {
   ProductAction,
@@ -7,7 +7,7 @@ import {
 } from '~/components/ProductLanding/ProductAction';
 
 export type ProductSectionLayoutProps = {
-  Icon: LucideIcon;
+  Icon: IconComponent;
   /** Name of the product, above the title. */
   name: ReactNode;
   title: ReactNode;

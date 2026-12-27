@@ -1,10 +1,10 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { ChevronLeft, ChevronRight } from '@components/Icons';
 import { KeyboardShortcut } from '@components/KeyboardShortcut';
 import { Popover } from '@components/Popover';
 import { cn } from '@utils/cn';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Children,
   createContext,

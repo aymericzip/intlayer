@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { SettingsActions, SettingsDetail } from '../../SettingsSectionLayout';

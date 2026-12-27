@@ -1,5 +1,5 @@
+import { ToggleRight as ToggleRightIcon } from '@intlayer/design-system/icons';
 import { Website_FeatureFlags_Path } from '@intlayer/design-system/routes';
-import { ToggleRightIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';

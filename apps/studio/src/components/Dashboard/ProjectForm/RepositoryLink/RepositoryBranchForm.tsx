@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { GitBranch } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
-import { GitBranch } from 'lucide-react';
 import { type FC, type FormEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

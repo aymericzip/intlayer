@@ -56,7 +56,6 @@
     "@intlayer/design-system": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "intlayer": "workspace:*",
-    "lucide-react": "1.96.0",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*"
   },

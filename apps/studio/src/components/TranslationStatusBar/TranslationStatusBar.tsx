@@ -1,7 +1,7 @@
 import { useSession } from '@intlayer/design-system/api';
+import { ChevronRight, Pause } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronRight, Pause } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

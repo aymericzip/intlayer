@@ -5,6 +5,12 @@ import type {
 import type { TableField } from '@intlayer/db/core';
 import { useTranslateDatabaseRecords } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
+import {
+  ArrowRight,
+  Check,
+  Layers,
+  Minus,
+} from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
@@ -12,7 +18,6 @@ import { Table } from '@intlayer/design-system/table';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
-import { ArrowRight, Check, Layers, Minus } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import {

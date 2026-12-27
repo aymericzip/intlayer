@@ -1,5 +1,5 @@
+import type { IconComponent } from '@components/Icons';
 import { cn, cva, type VariantProps } from '@utils/cn';
-import type { LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes, DetailedHTMLProps, FC } from 'react';
 import { Loader } from '../Loader';
 
@@ -229,12 +229,12 @@ export type ButtonProps = DetailedHTMLProps<
     /**
      * Optional icon to display on the left side of the button
      */
-    Icon?: FC | LucideIcon;
+    Icon?: FC | IconComponent;
 
     /**
      * Optional icon to display on the right side of the button
      */
-    IconRight?: FC | LucideIcon;
+    IconRight?: FC | IconComponent;
 
     /**
      * Additional CSS classes for icon styling

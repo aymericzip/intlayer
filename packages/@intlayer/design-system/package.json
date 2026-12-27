@@ -33,6 +33,7 @@
     "dist",
     "package.json",
     "styles/globals.css",
+    "styles/icons.css",
     "tw-source.css",
     "src/components/MarkdownEditor/markdown-editor.css"
   ],
@@ -275,6 +276,11 @@
       "types": "./dist/types/components/InformationTag/index.d.ts",
       "import": "./dist/esm/components/InformationTag/index.mjs",
       "default": "./dist/esm/components/InformationTag/index.mjs"
+    },
+    "./icons": {
+      "types": "./dist/types/components/Icons/index.d.ts",
+      "import": "./dist/esm/components/Icons/index.mjs",
+      "default": "./dist/esm/components/Icons/index.mjs"
     },
     "./input": {
       "types": "./dist/types/components/Input/index.d.ts",
@@ -624,7 +630,6 @@
     "@shikijs/core": "4.8.2",
     "@tanstack/react-query": "5.108.9",
     "intlayer": "workspace:*",
-    "lucide-react": "^1.96.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0",
     "react-intlayer": "workspace:*",

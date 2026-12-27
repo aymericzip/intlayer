@@ -2,11 +2,8 @@ import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
-import { Input } from '@intlayer/design-system/input';
-import { Modal } from '@intlayer/design-system/modal';
-import { App_Dashboard_IDE_Path } from '@intlayer/design-system/routes';
 import {
-  CheckCircle2,
+  CircleCheck as CheckCircle2,
   Code,
   FileCode,
   FolderSearch,
@@ -14,7 +11,10 @@ import {
   RotateCcw,
   Search,
   Trash2,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { Input } from '@intlayer/design-system/input';
+import { Modal } from '@intlayer/design-system/modal';
+import { App_Dashboard_IDE_Path } from '@intlayer/design-system/routes';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

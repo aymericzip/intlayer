@@ -14,6 +14,14 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import {
+  Plus,
+  Save,
+  WandSparkles,
+  Trash2,
+  ArrowLeft,
+  X,
+} from '@intlayer/design-system/icons';
+import {
   LocaleSwitcherContent,
   LocaleSwitcherContentProvider,
 } from '@intlayer/design-system/locale-switcher-content-drop-down';
@@ -22,7 +30,6 @@ import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { useBlocker } from '@tanstack/react-router';
-import { Plus, Save, WandSparkles, Trash2, ArrowLeft, X } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

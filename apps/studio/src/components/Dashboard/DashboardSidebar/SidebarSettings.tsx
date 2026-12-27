@@ -1,7 +1,7 @@
 import { buttonVariants } from '@intlayer/design-system/button';
+import { Settings } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
 import { Popover } from '@intlayer/design-system/popover';
-import { Settings } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

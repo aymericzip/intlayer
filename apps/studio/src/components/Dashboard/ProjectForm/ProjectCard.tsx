@@ -1,7 +1,7 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import { Container } from '@intlayer/design-system/container';
+import { GitBranch } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
-import { GitBranch } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { MemberAvatars } from '../Members/MemberAvatars';

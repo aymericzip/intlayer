@@ -1,7 +1,7 @@
 'use client';
 
+import { CopyCheck, Copy as CopyIcon } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { CopyCheck, CopyIcon } from 'lucide-react';
 import {
   type FC,
   type KeyboardEvent,

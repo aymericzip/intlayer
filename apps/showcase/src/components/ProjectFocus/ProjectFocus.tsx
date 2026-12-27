@@ -1,7 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
+import { ArrowLeft } from '@intlayer/design-system/icons';
 import { NotFound } from '@intlayer/design-system/not-found';
 import { Showcase_Root_Path } from '@intlayer/design-system/routes';
-import { ArrowLeft } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import type { ShowcaseProject } from '#/utils/projectActions/types';

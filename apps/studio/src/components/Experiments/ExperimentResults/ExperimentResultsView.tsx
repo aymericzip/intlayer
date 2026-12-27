@@ -1,7 +1,7 @@
 import type { ExperimentAPI } from '@intlayer/backend-contract/experiment';
 import { useGetExperimentStats } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ProgressBar } from '#components/Database/ProgressBar';

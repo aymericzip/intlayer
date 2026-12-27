@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { Bot } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
-import { Bot } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

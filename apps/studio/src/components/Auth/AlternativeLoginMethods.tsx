@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { Building2, Mail } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { Building2, Mail } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { IS_SELF_HOSTED } from '#utils/selfHosted.ts';

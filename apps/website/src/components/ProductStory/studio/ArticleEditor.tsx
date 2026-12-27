@@ -1,4 +1,4 @@
-import { Armchair } from 'lucide-react';
+import { Armchair } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { type ArticleBlock, parseArticle } from './parseArticle';

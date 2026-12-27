@@ -11,8 +11,8 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { Download, Trash2, WandSparkles } from '@intlayer/design-system/icons';
 import type { Locale } from '@intlayer/types/allLocales';
-import { Download, Trash2, WandSparkles } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { PermissionButton } from '../PermissionButton';

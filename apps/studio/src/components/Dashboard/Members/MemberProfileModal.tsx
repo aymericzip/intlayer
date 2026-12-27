@@ -1,8 +1,8 @@
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Badge } from '@intlayer/design-system/badge';
+import { Trash2 } from '@intlayer/design-system/icons';
 import { LongPressButton } from '@intlayer/design-system/long-press-button';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { Trash2 } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { type MemberRow, type RoleOption, RoleSelect } from './MembersTable';
 

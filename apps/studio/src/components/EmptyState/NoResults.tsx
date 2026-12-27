@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { ListRestart } from 'lucide-react';
+import { ListRestart } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from './EmptyState';

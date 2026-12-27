@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { Plus, Trash2 } from '@components/Icons';
 import { Input } from '@components/Input';
-import { Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import type { VariantDimensionValue } from '../SiblingSwitcher/siblingSelection';
 

@@ -1,7 +1,7 @@
 'use client';
 
+import { Check, X } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Check, X } from 'lucide-react';
 import { type ChangeEventHandler, type FC, useState } from 'react';
 import {
   AutoSizedTextArea,

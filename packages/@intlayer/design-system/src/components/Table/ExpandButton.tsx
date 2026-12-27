@@ -1,5 +1,5 @@
+import { MoveDiagonal } from '@components/Icons';
 import { Popover } from '@components/Popover';
-import { MoveDiagonal } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';

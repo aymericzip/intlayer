@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Link, RotateCcw, Search } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
-import { Link, RotateCcw, Search } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ConfigPreviewModal } from '../RepositoryLink/ConfigPreviewModal';

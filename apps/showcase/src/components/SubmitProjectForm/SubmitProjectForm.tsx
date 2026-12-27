@@ -1,10 +1,10 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
+import { ArrowLeft } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import { useSearch } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
 import { type FC, type FocusEvent, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

@@ -1,19 +1,19 @@
 import type { ExperimentAPI } from '@intlayer/backend-contract/experiment';
 import { useGetExperiment } from '@intlayer/design-system/api';
+import {
+  ArrowLeft,
+  Clock,
+  FileText,
+  Flag,
+  ChartLine as LineChart,
+  Settings2,
+} from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Experiments_Path,
   App_Dashboard_Flags_Path,
   getAppExperimentRoute,
 } from '@intlayer/design-system/routes';
-import {
-  ArrowLeft,
-  Clock,
-  FileText,
-  Flag,
-  LineChart,
-  Settings2,
-} from 'lucide-react';
 import { createContext, type FC, type ReactNode, useContext } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

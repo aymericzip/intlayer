@@ -13,8 +13,11 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
+import {
+  Lock as LockIcon,
+  Pencil as PenIcon,
+} from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { LockIcon, PenIcon } from 'lucide-react';
 import {
   type ChangeEvent,
   type FC,

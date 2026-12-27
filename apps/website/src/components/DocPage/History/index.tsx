@@ -1,9 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Clock } from '@intlayer/design-system/icons';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
 import { getLocalizedUrl } from 'intlayer';
-import { Clock } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

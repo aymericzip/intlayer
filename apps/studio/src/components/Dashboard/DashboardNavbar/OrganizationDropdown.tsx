@@ -5,9 +5,9 @@ import {
 } from '@intlayer/design-system/api';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
+import { ChevronsUpDown } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
-import { ChevronsUpDown } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EntityLogo } from '#components/EntityLogo/EntityLogo';

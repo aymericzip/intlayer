@@ -2,7 +2,7 @@ import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut } from '@intlayer/design-system/icons';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { useEditorAuth } from '../../EditorAuthProvider';

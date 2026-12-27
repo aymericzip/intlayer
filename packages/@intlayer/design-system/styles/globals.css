@@ -2,6 +2,7 @@
 
 @import './fonts.css';
 @import './themes.css';
+@import './icons.css';
 
 @plugin "@tailwindcss/aspect-ratio";
 @source "../src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}";
@@ -121,20 +122,11 @@ body {
 @utility rtl-mirror-icons {
   &
     :is(
-      svg.lucide-arrow-right,
-      svg.lucide-arrow-left,
-      svg.lucide-arrow-big-right,
-      svg.lucide-arrow-big-left,
-      svg.lucide-move-right,
-      svg.lucide-move-left,
-      svg.lucide-chevron-right,
-      svg.lucide-chevron-left,
-      svg.lucide-chevrons-right,
-      svg.lucide-chevrons-left,
-      svg.lucide-circle-arrow-right,
-      svg.lucide-circle-arrow-left,
-      svg.lucide-circle-chevron-right,
-      svg.lucide-circle-chevron-left
+      svg.icon-arrow-right,
+      svg.icon-arrow-left,
+      svg.icon-chevron-right,
+      svg.icon-chevron-left,
+      svg.icon-circle-arrow-right
     ):dir(rtl):not([class*='rotate-']) {
     scale: -1 1;
   }

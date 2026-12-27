@@ -1,14 +1,14 @@
 'use client';
 
+import { Info, type IconComponent, Pencil } from '@components/Icons';
 import { PopoverHint } from '@components/Popover';
 import { Select } from '@components/Select';
-import { Info, type LucideIcon, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export type OptionFieldOption<Value extends string> = {
   value: Value;
   label: string;
-  Icon: LucideIcon;
+  Icon: IconComponent;
   /** What the option does, detailed in the popover of the field. */
   explanation?: ReactNode;
   isDisabled?: boolean;

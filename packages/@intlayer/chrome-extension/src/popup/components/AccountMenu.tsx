@@ -1,10 +1,10 @@
 import { Button } from '@intlayer/design-system/button';
+import { User as UserRound } from '@intlayer/design-system/icons';
 import { Link } from '@intlayer/design-system/link';
 import {
   App_Auth_SignIn_Path,
   App_Dashboard_Profile_Path,
 } from '@intlayer/design-system/routes';
-import { UserRound } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import type { AccountState } from '../../auth/useAccount';

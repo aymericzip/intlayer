@@ -11,6 +11,13 @@ import {
   useQueryDatabaseRecords,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Upload,
+  Layers,
+} from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import {
   LocaleSwitcherContent,
@@ -24,7 +31,6 @@ import {
 import { Select } from '@intlayer/design-system/select';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
-import { ChevronLeft, ChevronRight, Plus, Upload, Layers } from 'lucide-react';
 import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';

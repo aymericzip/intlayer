@@ -13,9 +13,14 @@ import {
   type TypedConfirmation,
 } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
+import {
+  ArrowUpToLine,
+  Trash2,
+  Layers,
+  TriangleAlert,
+} from '@intlayer/design-system/icons';
 import { App_Dashboard_Database_Path } from '@intlayer/design-system/routes';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
-import { ArrowUpToLine, Trash2, Layers, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';

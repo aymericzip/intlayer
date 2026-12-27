@@ -1,5 +1,5 @@
+import { Info } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { Info } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { CopyableCode } from '#components/EmptyState/SetupSteps';

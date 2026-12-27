@@ -7,9 +7,9 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { Trash2 } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Trash2 } from 'lucide-react';
 import { type FC, type MouseEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

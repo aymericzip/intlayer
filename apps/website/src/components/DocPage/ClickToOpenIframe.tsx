@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Eye } from '@intlayer/design-system/icons';
 import { MarkDownIframe } from '@intlayer/design-system/mark-down-render';
-import { Eye } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { Command } from '@components/Command';
-import { Check, TextQuote, TrashIcon } from 'lucide-react';
+import { Check, TextQuote, Trash2 as TrashIcon } from '@components/Icons';
 import { useIntlayer } from 'react-intlayer';
 import { useEditor } from '../novel';
 

@@ -1,7 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
+import { Image as ImageIcon } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
-import { ImageIcon } from 'lucide-react';
 import { type ChangeEvent, type FC, useRef } from 'react';
 
 /** Picture formats the API accepts. */

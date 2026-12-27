@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { useDevice } from '@intlayer/design-system/hooks';
+import { Check, Sparkles } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, Sparkles } from 'lucide-react';
 import { type FC, Fragment } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

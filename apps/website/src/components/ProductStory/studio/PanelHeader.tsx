@@ -1,5 +1,5 @@
+import { X } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { X } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

@@ -8,12 +8,12 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { Trash2 } from '@intlayer/design-system/icons';
 import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

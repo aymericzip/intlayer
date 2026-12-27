@@ -4,8 +4,8 @@
  * This component is a fork of https://github.com/guilhermerodz/input-otp
  */
 
+import { Minus as MinusIcon } from '@components/Icons';
 import { cn, cva } from '@utils/cn';
-import { MinusIcon } from 'lucide-react';
 import {
   type ChangeEvent,
   type ClipboardEvent,

@@ -1,15 +1,15 @@
 import { Button } from '@intlayer/design-system/button';
-import { cn } from '@intlayer/design-system/utils';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CircleAlert,
   LoaderCircle,
-  type LucideIcon,
+  type IconComponent,
   PenLine,
   Sparkles,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { cn } from '@intlayer/design-system/utils';
 import { type FC, useEffect, useReducer, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleKey } from '~/components/ProductLanding/layout';
@@ -37,7 +37,7 @@ const LANGUAGE_NAMES: Record<RecordLocale, string> = {
   pt: 'Português',
 };
 
-const STATUS_ICONS: Record<TranslationStatus, LucideIcon> = {
+const STATUS_ICONS: Record<TranslationStatus, IconComponent> = {
   source: PenLine,
   manual: Check,
   auto: Sparkles,

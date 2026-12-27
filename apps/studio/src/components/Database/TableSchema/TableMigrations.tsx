@@ -5,10 +5,10 @@ import {
 } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
+import { Pause, Play, Undo2 } from '@intlayer/design-system/icons';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
-import { Pause, Play, Undo2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

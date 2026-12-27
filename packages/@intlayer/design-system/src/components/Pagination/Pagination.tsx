@@ -1,7 +1,11 @@
 'use client';
 
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis as MoreHorizontal,
+} from '@components/Icons';
 import { cn, cva, type VariantProps } from '@utils/cn';
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import type { FC, HTMLAttributes } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';

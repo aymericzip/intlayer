@@ -1,5 +1,15 @@
 import { Container } from '@intlayer/design-system/container';
 import {
+  Building2,
+  FolderOpen,
+  HandCoins,
+  MessageCircle,
+  MessagesSquare,
+  ScanSearch,
+  Ticket,
+  Users,
+} from '@intlayer/design-system/icons';
+import {
   App_Admin_Affiliate_Path,
   App_Admin_BlogComments_Path,
   App_Admin_Discussions_Path,
@@ -14,16 +24,6 @@ import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import {
-  Building2,
-  FolderOpen,
-  HandCoins,
-  MessageCircle,
-  MessagesSquare,
-  ScanSearch,
-  Ticket,
-  Users,
-} from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

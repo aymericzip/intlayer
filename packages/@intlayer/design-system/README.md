@@ -311,3 +311,7 @@ Contribute on [GitHub](https://github.com/aymericzip/intlayer), [GitLab](https:/
 ### Thank You for the Support
 
 If you like Intlayer, give us a ⭐ on GitHub. It helps others discover the project!
+
+### Credits
+
+Icons: [Solar icon set](https://www.figma.com/community/file/1166831539721848736) by 480 Design, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified.

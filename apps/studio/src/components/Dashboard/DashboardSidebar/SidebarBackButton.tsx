@@ -4,12 +4,12 @@ import {
   useUnselectProject,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ArrowLeft } from '@intlayer/design-system/icons';
 import {
   App_Dashboard_Organization_Path,
   App_Dashboard_Projects_Path,
 } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowLeft } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';

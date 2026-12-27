@@ -3,6 +3,7 @@ import type {
   ExperimentArm,
 } from '@intlayer/backend-contract/experiment';
 import { useGetDictionaries, useGetFlags } from '@intlayer/design-system/api';
+import { ArrowRight } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import {
@@ -11,7 +12,6 @@ import {
 } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

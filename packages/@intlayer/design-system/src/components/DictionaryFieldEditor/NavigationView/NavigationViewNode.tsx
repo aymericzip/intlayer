@@ -1,5 +1,6 @@
 import { Accordion, type AccordionProps } from '@components/Accordion';
 import { Button } from '@components/Button';
+import { ChevronRight, GripVertical, Plus } from '@components/Icons';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
   useEditedContentActions,
@@ -23,7 +24,6 @@ import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
 import type { ContentNode, Dictionary } from 'intlayer';
-import { ChevronRight, GripVertical, Plus } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getIsEditableSection } from '../getIsEditableSection';

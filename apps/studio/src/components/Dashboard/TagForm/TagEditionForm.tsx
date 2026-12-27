@@ -15,9 +15,14 @@ import {
   useFormState,
   useWatch,
 } from '@intlayer/design-system/form';
+import {
+  ArrowLeft,
+  Save,
+  WandSparkles,
+  CircleX as XCircle,
+} from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
-import { ArrowLeft, Save, WandSparkles, XCircle } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

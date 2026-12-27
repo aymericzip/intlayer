@@ -1,7 +1,7 @@
 'use client';
 
+import { Search } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Search } from 'lucide-react';
 import type { ComponentProps, FC, HTMLAttributes } from 'react';
 import {
   CommandPrimitive,

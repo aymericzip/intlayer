@@ -20,19 +20,6 @@ import {
   useFormState,
   useWatch,
 } from '@components/Form';
-import { Input } from '@components/Input';
-import { Loader } from '@components/Loader';
-import { PopoverStatic } from '@components/Popover';
-import { PresenceCollapse } from '@components/PresenceCollapse';
-import { MultiSelect } from '@components/Select';
-import { useDictionariesRecord, useEditedContent } from '@editor/index';
-import { parseItemId } from '@intlayer/core/dictionaryManipulator';
-import type {
-  Dictionary,
-  ImportMode,
-  LocalDictionaryId,
-} from '@intlayer/types/dictionary';
-import { cn } from '@utils/cn';
 import {
   Book,
   Boxes,
@@ -47,7 +34,20 @@ import {
   Shapes,
   WandSparkles,
   Zap,
-} from 'lucide-react';
+} from '@components/Icons';
+import { Input } from '@components/Input';
+import { Loader } from '@components/Loader';
+import { PopoverStatic } from '@components/Popover';
+import { PresenceCollapse } from '@components/PresenceCollapse';
+import { MultiSelect } from '@components/Select';
+import { useDictionariesRecord, useEditedContent } from '@editor/index';
+import { parseItemId } from '@intlayer/core/dictionaryManipulator';
+import type {
+  Dictionary,
+  ImportMode,
+  LocalDictionaryId,
+} from '@intlayer/types/dictionary';
+import { cn } from '@utils/cn';
 import { type FC, useEffect, useId, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DictionaryMetadataForm } from '../DictionaryMetadata/DictionaryMetadataForm';

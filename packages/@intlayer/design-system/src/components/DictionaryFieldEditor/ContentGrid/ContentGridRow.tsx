@@ -1,6 +1,13 @@
 'use client';
 
 import { Button } from '@components/Button';
+import {
+  ChevronRight,
+  GripVertical,
+  Languages,
+  Plus,
+  WandSparkles,
+} from '@components/Icons';
 import { Input } from '@components/Input';
 import { useEditedContent } from '@editor/index';
 import {
@@ -16,13 +23,6 @@ import type {
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import {
-  ChevronRight,
-  GripVertical,
-  Languages,
-  Plus,
-  WandSparkles,
-} from 'lucide-react';
 import { type FC, memo, type SubmitEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ContentGridCell } from './ContentGridCell';

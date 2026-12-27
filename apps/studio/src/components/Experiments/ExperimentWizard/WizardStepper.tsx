@@ -1,5 +1,5 @@
+import { Check } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EXPERIMENT_WIZARD_STEPS } from '../utils/experimentUtils';

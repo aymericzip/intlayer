@@ -1,6 +1,6 @@
 'use client';
 
-import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import { Eye as EyeIcon, EyeOff as EyeOffIcon } from '@components/Icons';
 import { type FC, type MouseEventHandler, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Input, type InputProps } from './Input';

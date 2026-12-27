@@ -9,9 +9,9 @@ import {
   useGetTechnologyUsage,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { X } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
-import { X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

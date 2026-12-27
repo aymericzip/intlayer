@@ -13,12 +13,6 @@ import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Container } from '@intlayer/design-system/container';
 import {
-  Website_Blog_Path,
-  Website_Origin,
-} from '@intlayer/design-system/routes';
-import { Tag, type TagColor } from '@intlayer/design-system/tag';
-import { TextArea } from '@intlayer/design-system/text-area';
-import {
   Check,
   ExternalLink,
   EyeOff,
@@ -26,7 +20,13 @@ import {
   MessageSquareReply,
   Trash2,
   X,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import {
+  Website_Blog_Path,
+  Website_Origin,
+} from '@intlayer/design-system/routes';
+import { Tag, type TagColor } from '@intlayer/design-system/tag';
+import { TextArea } from '@intlayer/design-system/text-area';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
+import { X } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
 import { getCountryName } from '@intlayer/design-system/world-map-utils';
 import { getLocaleName } from 'intlayer';
-import { X } from 'lucide-react';
 import {
   type FC,
   type PropsWithChildren,

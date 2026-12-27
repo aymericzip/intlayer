@@ -5,6 +5,7 @@ import {
   useFocusUnmergedDictionary,
 } from '@intlayer/design-system/editor';
 import { useSearch } from '@intlayer/design-system/hooks';
+import { ChevronRight, Pencil } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import {
   RightDrawer,
@@ -13,7 +14,6 @@ import {
 import { Tag } from '@intlayer/design-system/tag';
 import { searchItems } from '@intlayer/design-system/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { ChevronRight, Pencil } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { useMemo } from 'preact/hooks';

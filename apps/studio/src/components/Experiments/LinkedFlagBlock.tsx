@@ -5,6 +5,11 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import {
+  FlaskConical,
+  SlidersHorizontal,
+  ToggleRight,
+} from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Flags_Path,
@@ -12,7 +17,6 @@ import {
 } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { FlaskConical, SlidersHorizontal, ToggleRight } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PermissionButton } from '#components/Database/PermissionButton';

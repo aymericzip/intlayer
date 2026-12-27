@@ -6,6 +6,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H3 } from '@intlayer/design-system/headers';
+import { ShoppingCart } from '@intlayer/design-system/icons';
 import { Label } from '@intlayer/design-system/label';
 import { Link } from '@intlayer/design-system/link';
 import { Loader } from '@intlayer/design-system/loader';
@@ -18,7 +19,6 @@ import {
 } from '@stripe/react-stripe-js';
 import { type Appearance, loadStripe } from '@stripe/stripe-js';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { ShoppingCart } from 'lucide-react';
 import { type FC, type SubmitEvent, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type Stripe from 'stripe';

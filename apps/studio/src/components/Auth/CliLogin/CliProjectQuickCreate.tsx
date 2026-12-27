@@ -1,7 +1,7 @@
 import { useAddProject } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { FolderPlus } from 'lucide-react';
+import { FolderPlus } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

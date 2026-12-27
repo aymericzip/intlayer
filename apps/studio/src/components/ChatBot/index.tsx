@@ -1,9 +1,9 @@
 import { useAskDocQuestion } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
+import { Info as InfoIcon } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
-import { InfoIcon } from 'lucide-react';
 import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

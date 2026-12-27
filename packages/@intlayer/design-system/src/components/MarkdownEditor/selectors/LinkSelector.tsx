@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { Check, Link2, Trash2 as Trash } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Check, Link2, Trash } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getUrlFromString, useToolbarEditor } from '../novel';

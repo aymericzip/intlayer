@@ -2,6 +2,14 @@
 
 import { useGetDictionaries } from '@api/index';
 import { CopyToClipboard } from '@components/CopyToClipboard';
+import {
+  ArrowLeft,
+  Braces,
+  FileText,
+  LayoutGrid,
+  ListTree,
+  Shapes,
+} from '@components/Icons';
 import { useModalContext } from '@components/Modal';
 import {
   useConfiguration,
@@ -12,14 +20,6 @@ import {
 import { usePersistedStore } from '@hooks/usePersistedStore';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
-import {
-  ArrowLeft,
-  Braces,
-  FileText,
-  LayoutGrid,
-  ListTree,
-  Shapes,
-} from 'lucide-react';
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';

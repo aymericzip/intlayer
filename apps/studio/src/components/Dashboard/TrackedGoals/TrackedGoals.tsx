@@ -3,6 +3,7 @@ import {
   useGetAnalyticsReport,
   useGetExperiments,
 } from '@intlayer/design-system/api';
+import { FlaskConical } from '@intlayer/design-system/icons';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import {
@@ -10,7 +11,6 @@ import {
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { Tag } from '@intlayer/design-system/tag';
-import { FlaskConical } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';

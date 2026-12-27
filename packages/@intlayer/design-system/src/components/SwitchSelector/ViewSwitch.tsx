@@ -1,6 +1,6 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@components/Icons';
 import { SwitchSelector, type SwitchSelectorChoice } from './SwitchSelector';
 
 /** One view of a `ViewSwitch`: shown as an icon, named by its label in a popover. */
@@ -9,7 +9,7 @@ export type ViewSwitchOption<TView extends string> = Omit<
   'content' | 'hint'
 > & {
   label: string;
-  Icon: LucideIcon;
+  Icon: IconComponent;
 };
 
 export type ViewSwitchProps<TView extends string> = {

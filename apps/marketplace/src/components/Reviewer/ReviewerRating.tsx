@@ -1,5 +1,5 @@
+import { Star } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Star } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';

@@ -9,8 +9,15 @@ import {
   useTransitionExperiment,
 } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import {
+  Archive,
+  Copy,
+  Pause,
+  Play,
+  Square,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { App_Dashboard_Experiment_Setup_Path } from '@intlayer/design-system/routes';
-import { Archive, Copy, Pause, Play, Square, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PermissionButton } from '#components/Database/PermissionButton';

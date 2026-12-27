@@ -1,3 +1,4 @@
+import { ExternalLink } from '@intlayer/design-system/icons';
 import {
   checkIsExternalLink,
   checkIsRelativeLink,
@@ -10,7 +11,6 @@ import {
   Link as TanStackLink,
   type LinkProps as TanStackLinkProps,
 } from '@tanstack/react-router';
-import { ExternalLink } from 'lucide-react';
 import type { FC } from 'react';
 import { localize } from 'react-intlayer/navigation';
 

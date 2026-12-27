@@ -1,8 +1,8 @@
+import { SquarePlay as PlaySquare } from '@intlayer/design-system/icons';
 import { LanguageSection } from '@intlayer/design-system/language-background';
 import { Link } from '@intlayer/design-system/link';
 import { Website_Playground_Path } from '@intlayer/design-system/routes';
 import { getLocalizedUrl } from 'intlayer';
-import { PlaySquare } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { CompilerSection } from './CompilerSection';

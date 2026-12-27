@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { Filter } from 'lucide-react';
+import { Filter } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';

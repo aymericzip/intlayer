@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { TriangleAlert } from '@components/Icons';
 import { Input } from '@components/Input';
 import { Popover } from '@components/Popover';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { TriangleAlert } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useContentGrid } from './ContentGridContext';

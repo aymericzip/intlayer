@@ -12,6 +12,12 @@ import {
 } from '@intlayer/design-system/api';
 import { BreakdownList } from '@intlayer/design-system/breakdown-list';
 import {
+  ExternalLink,
+  FileText,
+  Globe,
+  MapPin,
+} from '@intlayer/design-system/icons';
+import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
@@ -28,7 +34,6 @@ import {
   WORLD_MAP_WIDTH,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
 import {
   type FC,
   lazy,

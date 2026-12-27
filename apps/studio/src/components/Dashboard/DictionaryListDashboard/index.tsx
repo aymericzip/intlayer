@@ -5,10 +5,15 @@ import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
 import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
+import {
+  ArrowRight,
+  FileText,
+  Pencil,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { ArrowRight, FileText, Pencil, Trash2 } from 'lucide-react';
 import { type FC, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';

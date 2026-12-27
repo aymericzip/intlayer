@@ -1,5 +1,5 @@
 import { getCommandScore } from '@intlayer/design-system/command';
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@intlayer/design-system/icons';
 
 export type GlobalSearchGroup =
   | 'pages'
@@ -17,7 +17,7 @@ export type GlobalSearchItem = {
   parentLabel?: string;
   /** Extra terms the search may match. */
   keywords?: readonly string[];
-  Icon?: LucideIcon;
+  Icon?: IconComponent;
   /** Destination, rendered as a real link when set. */
   href?: string;
   onSelect: () => void;

@@ -1,8 +1,8 @@
+import { Globe } from '@intlayer/design-system/icons';
 import {
   PopoverStatic,
   type PopoverXAlign,
 } from '@intlayer/design-system/popover';
-import { Globe } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

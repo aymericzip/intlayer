@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
+import { LayoutGrid, List } from '@components/Icons';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { LayoutGrid, List } from 'lucide-react';
 import { ViewSwitch } from './ViewSwitch';
 
 describe('ViewSwitch', () => {

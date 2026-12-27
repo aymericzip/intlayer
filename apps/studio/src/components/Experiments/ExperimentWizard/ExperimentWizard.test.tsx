@@ -42,7 +42,7 @@ vi.mock('@intlayer/design-system/api', () => ({
 }));
 
 // These packages load their own React: their components cannot render here
-vi.mock('lucide-react', async (importOriginal) =>
+vi.mock('@intlayer/design-system/icons', async (importOriginal) =>
   Object.fromEntries(
     Object.keys(await importOriginal<object>()).map((name) => [
       name,

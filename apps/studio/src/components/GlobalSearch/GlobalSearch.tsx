@@ -6,23 +6,23 @@ import {
 import { buttonVariants } from '@intlayer/design-system/button';
 import { Command, CommandRoot } from '@intlayer/design-system/command';
 import {
-  App_Dashboard_Dictionaries_Path,
-  getAppDatabaseTableRoute,
-} from '@intlayer/design-system/routes';
-import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
   CornerDownLeft,
   FileText,
-  type LucideIcon,
+  type IconComponent,
   Monitor,
   Moon,
   Search,
   Sun,
   Table2,
   Tag,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import {
+  App_Dashboard_Dictionaries_Path,
+  getAppDatabaseTableRoute,
+} from '@intlayer/design-system/routes';
 import {
   type FC,
   type MouseEvent,
@@ -48,7 +48,7 @@ export type GlobalSearchPage = {
   key: string;
   title: string;
   href: string;
-  Icon?: LucideIcon;
+  Icon?: IconComponent;
   /** Title of the page holding this section, shown before the title. */
   parentTitle?: string;
 };

@@ -1,6 +1,6 @@
 import { useSignInPasskey } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Key } from 'lucide-react';
+import { KeyRound as Key } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAuthNavigation } from '#hooks/useAuthNavigation';

@@ -15,6 +15,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 | Markdown editing                   | `MarkdownEditor`, with a switch to plain text                                                       |
 | Code block                         | `CodeBlock` (`/ide`), with a `CopyButton`                                                           |
 | `(i)` details                      | `Button` `icon-md` + `Popover`, with its arrow                                                      |
+| Icon                               | `@intlayer/design-system/icons`, never `lucide-react`. Animated only inside links and buttons       |
 | Framework, provider or forge logos | `TechLogo`                                                                                          |
 | Dialog                             | `Modal` (`title`, `description`, `padding="md"`), buttons in `ModalActions`                         |
 | Confirmation                       | `ConfirmModal`, `isDestructive` for a deletion                                                      |

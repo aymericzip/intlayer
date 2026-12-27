@@ -3,11 +3,11 @@
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
+import { Check, LogOut, Plus } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, LogOut, Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useCallback } from 'react';
 import { useIntlayer } from 'react-intlayer';

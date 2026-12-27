@@ -1,11 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
+import { BookText, Container, Download } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   External_DockerHub_SelfHost,
   Website_Doc_SelfHosting,
 } from '@intlayer/design-system/routes';
-import { BookText, Container, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

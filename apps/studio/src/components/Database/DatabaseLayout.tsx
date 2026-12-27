@@ -1,12 +1,18 @@
 import { useGetDatabaseTables } from '@intlayer/design-system/api';
 import {
+  LayoutGrid,
+  Table2,
+  Settings2,
+  Network,
+  Rows3,
+} from '@intlayer/design-system/icons';
+import {
   App_Dashboard_Database_Path,
   getAppDatabaseTableRoute,
   getAppDatabaseTableSchemaRoute,
   getAppDatabaseTableSettingsRoute,
 } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
-import { LayoutGrid, Table2, Settings2, Network, Rows3 } from 'lucide-react';
 import { type FC, type ReactNode, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';

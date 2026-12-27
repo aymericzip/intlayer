@@ -11,8 +11,8 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { ArrowUpToLine, Save, Trash2 } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
-import { ArrowUpToLine, Save, Trash2 } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PermissionButton } from '../PermissionButton';

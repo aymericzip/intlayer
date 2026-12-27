@@ -4,10 +4,10 @@ import {
   useQueryDatabaseRecords,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { X } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import type { Locale } from '@intlayer/types/allLocales';
-import { X } from 'lucide-react';
 import { type FC, useDeferredValue, useId, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

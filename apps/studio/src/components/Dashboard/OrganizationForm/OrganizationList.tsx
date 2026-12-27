@@ -6,11 +6,16 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useSearch } from '@intlayer/design-system/hooks';
+import {
+  Check,
+  ChevronRight,
+  Plus,
+  Users,
+} from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
-import { Check, ChevronRight, Plus, Users } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';

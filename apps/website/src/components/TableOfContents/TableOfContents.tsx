@@ -1,5 +1,5 @@
+import { ArrowRight } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDocTitles } from '../DocPage/DocTitlesContext';

@@ -1,7 +1,7 @@
 import { Accordion } from '@intlayer/design-system/accordion';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
+import type { IconComponent } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import type { LucideIcon } from 'lucide-react';
 import {
   type ComponentProps,
   type FC,
@@ -22,7 +22,7 @@ type OptionalLinkProps = Omit<ComponentProps<typeof Link>, 'to'> & {
   to?: string;
   frameworks?: string[];
   inAccordion?: boolean;
-  Icon?: LucideIcon;
+  Icon?: IconComponent;
   isLevel1?: boolean;
 };
 

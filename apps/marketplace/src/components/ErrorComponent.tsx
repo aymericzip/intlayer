@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { RotateCw } from '@intlayer/design-system/icons';
 import { Marketplace_Root_Path } from '@intlayer/design-system/routes';
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { RotateCw } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

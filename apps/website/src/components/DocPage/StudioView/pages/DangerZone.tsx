@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { Trash } from 'lucide-react';
+import { Trash2 as Trash } from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { ConfirmationDialog } from '../ConfirmationDialog';
 import { GuideCard } from '../GuideCard';

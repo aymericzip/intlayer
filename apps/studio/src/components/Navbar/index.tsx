@@ -1,12 +1,12 @@
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
+import { Star as StarIcon } from '@intlayer/design-system/icons';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
 import { useLocation, useSearch } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import { StarIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { lazy, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';

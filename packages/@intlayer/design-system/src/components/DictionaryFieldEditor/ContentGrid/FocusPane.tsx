@@ -1,9 +1,15 @@
 'use client';
 
 import { Button } from '@components/Button';
+import {
+  ArrowLeft,
+  Maximize2,
+  Minimize2,
+  WandSparkles,
+  X,
+} from '@components/Icons';
 import { LocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { cn } from '@utils/cn';
-import { ArrowLeft, Maximize2, Minimize2, WandSparkles, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { TextEditor } from '../ContentEditorView/TextEditor';

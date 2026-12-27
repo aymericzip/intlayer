@@ -1,6 +1,16 @@
 import { Badge } from '@intlayer/design-system/badge';
 import { Container } from '@intlayer/design-system/container';
 import {
+  ArrowLeftRight,
+  ArrowRight,
+  Braces,
+  Code as Code2,
+  Columns2,
+  ExternalLink,
+  FileCode,
+  Sparkles,
+} from '@intlayer/design-system/icons';
+import {
   External_Github,
   Website_Doc_Path,
   Website_I18nextFormatter_Path,
@@ -11,16 +21,6 @@ import {
   Website_VueI18nFormatter_Path,
 } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  Braces,
-  Code2,
-  Columns2,
-  ExternalLink,
-  FileCode,
-  Sparkles,
-} from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

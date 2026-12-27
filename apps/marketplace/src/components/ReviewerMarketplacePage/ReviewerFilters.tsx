@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { X } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
 import { Select } from '@intlayer/design-system/select';
-import { X } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

@@ -6,10 +6,10 @@ import {
   type ButtonVariant,
 } from '@components/Button';
 import { Command, CommandRoot } from '@components/Command';
+import { ArrowUp, WandSparkles } from '@components/Icons';
 import { Loader } from '@components/Loader';
 import { MarkdownRenderer } from '@components/MarkDownRender';
 import { toast } from '@components/Toaster';
-import { ArrowUp, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { addAIHighlight, useEditor } from '../novel';

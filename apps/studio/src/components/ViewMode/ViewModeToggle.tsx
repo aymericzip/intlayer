@@ -1,5 +1,5 @@
+import { LayoutGrid, List } from '@intlayer/design-system/icons';
 import { ViewSwitch } from '@intlayer/design-system/switch-selector';
-import { LayoutGrid, List } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ViewMode } from '#hooks/useViewMode';

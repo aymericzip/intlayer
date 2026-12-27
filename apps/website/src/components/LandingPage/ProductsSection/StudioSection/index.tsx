@@ -1,5 +1,5 @@
+import { LayoutDashboard } from '@intlayer/design-system/icons';
 import { Website_Studio_Path } from '@intlayer/design-system/routes';
-import { LayoutDashboard } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';

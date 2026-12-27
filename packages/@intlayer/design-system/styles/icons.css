@@ -1,0 +1,180 @@
+/*
+ * Icon motions. An icon only moves when it belongs to an action (link, button,
+ * tab, menu item…) that is hovered or focused with the keyboard. Icons that
+ * only illustrate a text stay still.
+ *
+ * Motions animate `transform`, so they add up with the `rotate`, `scale` and
+ * `translate` utilities.
+ */
+@layer components {
+  .icon-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(
+        a[href],
+        button,
+        summary,
+        [role='button'],
+        [role='tab'],
+        [role='menuitem'],
+        [role='option'],
+        [role='radio'],
+        [role='switch']
+      ):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible)
+      .icon {
+      &[data-motion='slide-right'] {
+        animation: icon-slide 0.5s ease-in-out;
+        --icon-x: 2.5px;
+      }
+      &[data-motion='slide-left'] {
+        animation: icon-slide 0.5s ease-in-out;
+        --icon-x: -2.5px;
+      }
+      &[data-motion='slide-up'] {
+        animation: icon-slide 0.5s ease-in-out;
+        --icon-y: -2.5px;
+      }
+      &[data-motion='slide-down'] {
+        animation: icon-slide 0.5s ease-in-out;
+        --icon-y: 2.5px;
+      }
+      &[data-motion='spin'] {
+        animation: icon-spin 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      &[data-motion='spin-back'] {
+        animation: icon-spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) reverse;
+      }
+      &[data-motion='quarter-turn'] {
+        animation: icon-quarter-turn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+      }
+      &[data-motion='swing'] {
+        transform-origin: 50% 10%;
+        animation: icon-swing 0.8s ease-in-out;
+      }
+      &[data-motion='shake'] {
+        animation: icon-swing 0.6s ease-in-out;
+      }
+      &[data-motion='write'] {
+        animation: icon-write 0.8s ease-in-out;
+      }
+      &[data-motion='wave'] {
+        transform-origin: 15% 100%;
+        animation: icon-wave 0.8s ease-in-out;
+      }
+      &[data-motion='turn-page'] {
+        transform-origin: 15% 50%;
+        animation: icon-turn-page 0.7s ease-in-out;
+      }
+      &[data-motion='beat'] {
+        animation: icon-beat 0.5s ease-in-out;
+      }
+      &[data-motion='hop'] {
+        animation: icon-hop 0.5s ease-in-out;
+      }
+
+      &[data-motion='turn-globe'] .icon-part {
+        animation: icon-turn-globe 0.8s ease-in-out;
+      }
+      &[data-motion='grow'] .icon-part {
+        transform-origin: bottom;
+        animation: icon-grow 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+      }
+      &[data-motion='stagger-lift'] .icon-part {
+        animation: icon-hop 0.5s ease-in-out;
+      }
+      &[data-motion='stagger-pop'] .icon-part {
+        animation: icon-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+      }
+
+      & .icon-part:nth-child(2) {
+        animation-delay: 60ms;
+      }
+      & .icon-part:nth-child(3) {
+        animation-delay: 120ms;
+      }
+      & .icon-part:nth-child(n + 4) {
+        animation-delay: 180ms;
+      }
+    }
+  }
+}
+
+@keyframes icon-slide {
+  50% {
+    transform: translate(var(--icon-x, 0), var(--icon-y, 0));
+  }
+}
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes icon-quarter-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes icon-swing {
+  25% {
+    transform: rotate(14deg);
+  }
+  55% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes icon-write {
+  30% {
+    transform: translate(-1px, 1px) rotate(-14deg);
+  }
+  60% {
+    transform: translateX(1px) rotate(9deg);
+  }
+}
+@keyframes icon-wave {
+  25% {
+    transform: skewY(-9deg);
+  }
+  55% {
+    transform: skewY(7deg);
+  }
+  80% {
+    transform: skewY(-3deg);
+  }
+}
+@keyframes icon-turn-page {
+  40% {
+    transform: perspective(60px) rotateY(-38deg);
+  }
+}
+@keyframes icon-beat {
+  40% {
+    transform: scale(1.18);
+  }
+}
+@keyframes icon-hop {
+  40% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes icon-turn-globe {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes icon-grow {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes icon-pop {
+  from {
+    transform: scale(0.55);
+    opacity: 0.2;
+  }
+}

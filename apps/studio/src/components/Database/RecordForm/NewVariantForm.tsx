@@ -4,11 +4,11 @@ import type {
 } from '@intlayer/backend-contract/database';
 import { getVariantKey } from '@intlayer/db/core';
 import { Button } from '@intlayer/design-system/button';
+import { Plus, X } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { Select } from '@intlayer/design-system/select';
 import { replaceSpacesOnInput } from '@intlayer/design-system/utils';
-import { Plus, X } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DatabaseTabs, databaseTabClassName } from '../DatabaseTabs';

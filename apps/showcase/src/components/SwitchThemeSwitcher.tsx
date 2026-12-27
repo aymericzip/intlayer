@@ -1,9 +1,12 @@
 import {
+  Moon as MoonIcon,
+  Sun as SunIcon,
+} from '@intlayer/design-system/icons';
+import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import type { Modes } from '@intlayer/design-system/theme-switcher-drop-down';
-import { MoonIcon, SunIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from './ThemeProvider';

@@ -2,8 +2,8 @@ import {
   Breadcrumb,
   type BreadcrumbProps,
 } from '@intlayer/design-system/breadcrumb';
+import { ChevronRight } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronRight } from 'lucide-react';
 import type { FC } from 'react';
 
 /** Breadcrumb trail shared by articles in the documentation layout. */

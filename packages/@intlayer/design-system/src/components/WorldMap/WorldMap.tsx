@@ -1,5 +1,5 @@
+import { Minus, Plus, RotateCcw } from '@components/Icons';
 import type { LiveVisitor } from '@intlayer/backend-contract/analytics';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { type FC, type PointerEvent, useMemo, useRef, useState } from 'react';
 import { useMapZoom } from './useMapZoom';
 import {

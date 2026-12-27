@@ -3,6 +3,7 @@
 import { Button } from '@components/Button';
 import { Container } from '@components/Container';
 import { EditableFieldInput } from '@components/EditableField';
+import { GripVertical, Plus, Trash2 as Trash } from '@components/Icons';
 import {
   useConfiguration,
   useEditedContentActions,
@@ -24,7 +25,6 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
 import type { ContentNode } from 'intlayer';
-import { GripVertical, Plus, Trash } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getAvailableKey } from '../ContentEditorView/object';

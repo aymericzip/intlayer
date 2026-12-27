@@ -1,5 +1,9 @@
+import {
+  CircleCheck as CheckCircle2,
+  FileText,
+  Layers,
+} from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { CheckCircle2, FileText, Layers } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ComparisonPanel } from '~/components/ProductStory/ComparisonPanel';

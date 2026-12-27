@@ -2,11 +2,16 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Copy,
+} from '@intlayer/design-system/icons';
+import {
   External_Github,
   Website_Doc_Path,
   Website_ReleasesV10_Path,
 } from '@intlayer/design-system/routes';
-import { ArrowRight, Check, ChevronRight, Copy } from 'lucide-react';
 import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

@@ -2,7 +2,7 @@ import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
-import { Check, FileCode, GitBranch } from 'lucide-react';
+import { Check, FileCode, GitBranch } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BuildSettings } from '#components/Dashboard/ProjectForm/BuildSettings/BuildSettings';

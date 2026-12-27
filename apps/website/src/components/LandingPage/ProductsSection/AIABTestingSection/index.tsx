@@ -1,5 +1,5 @@
+import { FlaskConical as TestTubeIcon } from '@intlayer/design-system/icons';
 import { Website_ABTesting_Path } from '@intlayer/design-system/routes';
-import { TestTubeIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';

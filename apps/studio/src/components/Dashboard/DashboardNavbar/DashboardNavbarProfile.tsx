@@ -3,8 +3,12 @@ import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
+import {
+  ChevronDown,
+  LogOut,
+  User as User2,
+} from '@intlayer/design-system/icons';
 import { App_Dashboard_Profile_Path } from '@intlayer/design-system/routes';
-import { ChevronDown, LogOut, User2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

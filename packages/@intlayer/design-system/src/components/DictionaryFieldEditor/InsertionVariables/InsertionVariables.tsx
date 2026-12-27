@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { TriangleAlert } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { TriangleAlert } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getMissingVariables } from './insertionScope';

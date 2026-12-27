@@ -1,12 +1,12 @@
 import { Button } from '@intlayer/design-system/button';
+import type { IconComponent } from '@intlayer/design-system/icons';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export type DashboardTab<Value extends string> = {
   value: Value;
   label: ReactNode & { value: string };
-  icon: LucideIcon;
+  icon: IconComponent;
 };
 
 type DashboardTabsProps<Value extends string> = {

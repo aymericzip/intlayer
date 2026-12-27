@@ -1,6 +1,11 @@
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  PenLine as PencilLine,
+} from '@intlayer/design-system/icons';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowDown, ArrowUp, ArrowUpRight, PencilLine } from 'lucide-react';
 import { type FC, type ReactNode, useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useReducedMotion } from '~/motion';

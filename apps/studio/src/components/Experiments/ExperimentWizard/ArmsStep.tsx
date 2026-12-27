@@ -1,7 +1,7 @@
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
+import { Plus } from '@intlayer/design-system/icons';
 import { Checkbox, Input, Radio } from '@intlayer/design-system/input';
 import { getAppVariantRoute } from '@intlayer/design-system/routes';
-import { Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

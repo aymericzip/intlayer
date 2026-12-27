@@ -10,9 +10,9 @@ import {
 } from '@intlayer/design-system/dictionary-field-editor';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useEditedContent } from '@intlayer/design-system/editor';
+import { RotateCcw, Save } from '@intlayer/design-system/icons';
 import { VirtualizedList } from '@intlayer/design-system/virtualized-list';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
-import { RotateCcw, Save } from 'lucide-react';
 import { type FC, memo, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

@@ -1,11 +1,11 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { Maximize2, Minimize2 } from '@components/Icons';
 import { WithResizer } from '@components/WithResizer';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn } from '@utils/cn';
-import { Maximize2, Minimize2 } from 'lucide-react';
 import {
   createContext,
   type FC,

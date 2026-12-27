@@ -1,7 +1,11 @@
+import {
+  Check,
+  ChevronDown,
+  GitCommitHorizontal,
+} from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, ChevronDown, GitCommitHorizontal } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

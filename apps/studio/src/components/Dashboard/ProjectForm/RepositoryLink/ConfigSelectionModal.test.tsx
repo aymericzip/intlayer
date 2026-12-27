@@ -36,7 +36,7 @@ vi.mock('@intlayer/design-system/modal', () => ({
 }));
 vi.mock('@intlayer/design-system/toaster', () => ({ useToast: () => ({}) }));
 vi.mock('react-intlayer', () => ({ useIntlayer: () => ({}) }));
-vi.mock('lucide-react', () => ({
+vi.mock('@intlayer/design-system/icons', () => ({
   FileJson: () => null,
   FolderOpen: () => null,
 }));

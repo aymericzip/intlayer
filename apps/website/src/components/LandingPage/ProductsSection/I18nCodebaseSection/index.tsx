@@ -1,5 +1,5 @@
+import { Code as Code2Icon } from '@intlayer/design-system/icons';
 import { Website_Doc_Path } from '@intlayer/design-system/routes';
-import { Code2Icon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';

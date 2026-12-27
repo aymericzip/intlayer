@@ -1,5 +1,6 @@
 'use client';
 
+import { Code, Eye, type IconComponent, Pencil } from '@components/Icons';
 import { Loader } from '@components/Loader';
 import {
   SwitchSelector,
@@ -7,7 +8,6 @@ import {
 } from '@components/SwitchSelector';
 import { AutoSizedTextArea } from '@components/TextArea';
 import { cn } from '@utils/cn';
-import { Code, Eye, type LucideIcon, Pencil } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -36,7 +36,7 @@ const LazyMarkdownRenderer = lazy(() =>
 export type MarkdownViewMode = 'edit' | 'raw' | 'preview';
 
 type ViewModeLabelProps = {
-  Icon: LucideIcon;
+  Icon: IconComponent;
   label: string;
 };
 

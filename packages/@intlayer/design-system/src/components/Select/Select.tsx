@@ -1,5 +1,11 @@
 'use client';
 
+import {
+  Check as CheckIcon,
+  ChevronDown as ChevronDownIcon,
+  ChevronsUpDown,
+  ChevronUp as ChevronUpIcon,
+} from '@components/Icons';
 import { Input, inputVariants } from '@components/Input/Input';
 import { useControllableState } from '@hooks/useControllableState';
 import { usePresence } from '@hooks/usePresence';
@@ -7,12 +13,6 @@ import { cn } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
 import { getTypeaheadMatch } from '@utils/getTypeaheadMatch';
 import { scheduleFrameTask } from '@utils/scheduleFrameTask';
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronsUpDown,
-  ChevronUpIcon,
-} from 'lucide-react';
 import {
   type ComponentProps,
   type CSSProperties,

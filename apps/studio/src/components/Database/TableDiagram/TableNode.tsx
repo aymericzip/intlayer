@@ -1,14 +1,14 @@
 import { Button } from '@intlayer/design-system/button';
-import { PopoverHint } from '@intlayer/design-system/popover';
-import { Tag } from '@intlayer/design-system/tag';
-import { cn } from '@intlayer/design-system/utils';
 import {
   ArrowRight,
   GripVertical,
   KeyRound,
   Languages,
   Link2,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { PopoverHint } from '@intlayer/design-system/popover';
+import { Tag } from '@intlayer/design-system/tag';
+import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
   type KeyboardEvent,

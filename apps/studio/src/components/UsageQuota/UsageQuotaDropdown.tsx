@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

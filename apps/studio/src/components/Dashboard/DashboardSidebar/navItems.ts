@@ -1,4 +1,24 @@
 import {
+  ChartColumn as BarChart3,
+  Book,
+  Building2,
+  Database,
+  Flag,
+  FlaskConical,
+  FolderKanban,
+  Globe,
+  Image,
+  Layers,
+  LayoutDashboard,
+  type IconComponent,
+  PenTool,
+  ScanLine,
+  Shapes,
+  Shield,
+  SquareCode,
+  Tags,
+} from '@intlayer/design-system/icons';
+import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
@@ -17,26 +37,6 @@ import {
   App_Dashboard_Variants_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
-import {
-  BarChart3,
-  Book,
-  Building2,
-  Database,
-  Flag,
-  FlaskConical,
-  FolderKanban,
-  Globe,
-  Image,
-  Layers,
-  LayoutDashboard,
-  type LucideIcon,
-  PenTool,
-  ScanLine,
-  Shapes,
-  Shield,
-  SquareCode,
-  Tags,
-} from 'lucide-react';
 
 /** Context an item may require to be shown (resolved from the session). */
 export type NavItemRequirement =
@@ -77,7 +77,7 @@ export type NavItem = {
   id: NavItemLabelKey;
   /** Key of the translated label in `navigation`. */
   labelKey: NavItemLabelKey;
-  icon: LucideIcon;
+  icon: IconComponent;
   href: string;
   /** Every requirement must hold for the item to be available. */
   requires?: NavItemRequirement[];

@@ -1,8 +1,8 @@
 import { Container } from '@intlayer/design-system/container';
+import { Check, Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { Check, Plus } from 'lucide-react';
 import {
   type FC,
   type FocusEvent,

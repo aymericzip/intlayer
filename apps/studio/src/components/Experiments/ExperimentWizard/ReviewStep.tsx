@@ -1,6 +1,10 @@
 import type { ExperimentPreflight } from '@intlayer/backend-contract/experiment';
+import {
+  TriangleAlert as AlertTriangle,
+  CircleCheck as CheckCircle2,
+  CircleX as XCircle,
+} from '@intlayer/design-system/icons';
 import { Tag } from '@intlayer/design-system/tag';
-import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { PageError } from '#components/PageStates/PageStates';

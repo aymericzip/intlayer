@@ -1,5 +1,5 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
-import { FileCode, GitBranch } from 'lucide-react';
+import { FileCode, GitBranch } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { Link } from '#components/Link/Link';
 import { ProjectMemberProfiles } from '../Members/MemberProfiles';

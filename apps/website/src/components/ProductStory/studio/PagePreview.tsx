@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
+import { Check, MousePointer2 } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, MousePointer2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BrowserFrame } from './BrowserFrame';

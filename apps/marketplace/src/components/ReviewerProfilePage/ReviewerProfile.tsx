@@ -1,8 +1,8 @@
 import { Container } from '@intlayer/design-system/container';
+import { ExternalLink } from '@intlayer/design-system/icons';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Modal } from '@intlayer/design-system/modal';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
-import { ExternalLink } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ReviewerProfileAPI } from '#/types/reviewer';

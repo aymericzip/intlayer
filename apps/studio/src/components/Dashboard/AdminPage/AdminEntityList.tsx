@@ -1,5 +1,5 @@
 import { Container } from '@intlayer/design-system/container';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';

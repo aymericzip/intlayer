@@ -1,9 +1,8 @@
 'use client';
 
-import { cn } from '@utils/cn';
 import {
   Check,
-  CheckSquare,
+  SquareCheck as CheckSquare,
   ChevronDown,
   Code,
   Heading1,
@@ -11,17 +10,18 @@ import {
   Heading3,
   List,
   ListOrdered,
-  type LucideIcon,
-  TextIcon,
+  type IconComponent,
+  Text as TextIcon,
   TextQuote,
-} from 'lucide-react';
+} from '@components/Icons';
+import { cn } from '@utils/cn';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { type EditorInstance, useToolbarEditor } from '../novel';
 
 export type SelectorItem = {
   name: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   command: (editor: NonNullable<EditorInstance>) => void;
   isActive: (editor: NonNullable<EditorInstance>) => boolean;
 };

@@ -1,8 +1,8 @@
 import { Container } from '@intlayer/design-system/container';
+import { Check } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { SquarePattern } from '@intlayer/design-system/pattern';
 import { cn } from '@intlayer/design-system/utils';
-import { Check } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { Link } from '#components/Link/Link';
 import { PlanPrice } from './PlanPrice';

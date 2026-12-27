@@ -2,11 +2,11 @@ import { useSession, useUploadUserAvatar } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { ArrowRight, Plus, Trash2 } from '@intlayer/design-system/icons';
 import { Checkbox, Input } from '@intlayer/design-system/input';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import {
   type ChangeEvent,
   type FC,

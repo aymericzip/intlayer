@@ -1,7 +1,7 @@
+import { ArrowRight, ChevronDown } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Website_FrequentQuestions_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight, ChevronDown } from 'lucide-react';
 import { type FC, useMemo, useState, useSyncExternalStore } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';

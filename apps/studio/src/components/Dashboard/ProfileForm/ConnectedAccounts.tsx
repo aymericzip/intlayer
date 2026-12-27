@@ -6,8 +6,8 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { CircleCheck } from '@intlayer/design-system/icons';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
-import { CircleCheck } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useOAuthCallbackError } from '#hooks/useOAuthCallbackError.ts';

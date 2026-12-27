@@ -9,10 +9,10 @@ import {
   useDictionariesRecord,
   useFocusUnmergedDictionary,
 } from '@intlayer/design-system/editor';
+import { ChevronLeft, Maximize2 } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
 import { Popover } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
-import { ChevronLeft, Maximize2 } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';

@@ -1,5 +1,5 @@
+import { Check, X } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, X } from 'lucide-react';
 import type { FC } from 'react';
 
 type StatusIconProps = {

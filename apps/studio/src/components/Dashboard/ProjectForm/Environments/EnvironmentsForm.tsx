@@ -14,12 +14,17 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { FormButton } from '@intlayer/design-system/form';
+import {
+  ArrowRight,
+  Pencil,
+  Plus,
+  Trash2,
+} from '@intlayer/design-system/icons';
 import { Checkbox, Input, Radio } from '@intlayer/design-system/input';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';

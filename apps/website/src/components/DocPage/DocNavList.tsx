@@ -1,8 +1,8 @@
+import { Bot } from '@intlayer/design-system/icons';
 import {
   Website_Blog_Path,
   Website_Doc_Chat_Path,
 } from '@intlayer/design-system/routes';
-import { Bot } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useFrameworkFilter } from './FrameworkFilter';

@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { containerVariants } from '@intlayer/design-system/container';
+import { FileJson, FolderOpen } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
-import { FileJson, FolderOpen } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getRepoDisplayName } from './RepositoryItem';

@@ -5,11 +5,11 @@ import type {
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { useGetFlags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { ArrowRight, FlaskConical, Plus } from '@intlayer/design-system/icons';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
-import { ArrowRight, FlaskConical, Plus } from 'lucide-react';
 import { type FC, type MouseEvent, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';

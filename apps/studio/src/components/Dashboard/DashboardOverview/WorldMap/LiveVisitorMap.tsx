@@ -5,6 +5,7 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { getCachedIntl } from '@intlayer/core/utils';
 import { useGetLiveVisitorFlow } from '@intlayer/design-system/api';
+import { ArrowLeft, FileText, X } from '@intlayer/design-system/icons';
 import { WorldMap, type WorldMapRow } from '@intlayer/design-system/world-map';
 import {
   countryToFlag,
@@ -15,7 +16,6 @@ import {
   groupVisitorsByPlace,
   type LiveMapPlace,
 } from '@intlayer/design-system/world-map';
-import { ArrowLeft, FileText, X } from 'lucide-react';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';

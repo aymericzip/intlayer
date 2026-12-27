@@ -1,8 +1,8 @@
 'use client';
 
+import { Check, ChevronsUpDown } from '@components/Icons';
 import { inputVariants } from '@components/Input/Input';
 import { cn } from '@utils/cn';
-import { Check, ChevronsUpDown } from 'lucide-react';
 import {
   type ComponentProps,
   createContext,

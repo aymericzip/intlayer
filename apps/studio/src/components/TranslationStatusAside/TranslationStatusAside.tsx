@@ -11,27 +11,27 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
-import { Checkbox, SearchInput } from '@intlayer/design-system/input';
-import { Loader } from '@intlayer/design-system/loader';
-import { PopoverStatic } from '@intlayer/design-system/popover';
-import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { useToast } from '@intlayer/design-system/toaster';
-import { cn } from '@intlayer/design-system/utils';
 import {
-  AlertCircle,
+  CircleAlert as AlertCircle,
   ArrowRight,
-  CheckCircle2,
+  CircleCheck as CheckCircle2,
   Database,
-  type LucideIcon,
+  type IconComponent,
   Pause,
   Play,
   RefreshCw,
   Settings,
   WandSparkles,
   X,
-  XCircle,
+  CircleX as XCircle,
   Zap,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { Checkbox, SearchInput } from '@intlayer/design-system/input';
+import { Loader } from '@intlayer/design-system/loader';
+import { PopoverStatic } from '@intlayer/design-system/popover';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { useToast } from '@intlayer/design-system/toaster';
+import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
   memo,
@@ -177,7 +177,7 @@ const LocaleFlow: FC<{ source?: string; targets: string[] }> = ({
   </div>
 );
 
-const ActivityIcon: FC<{ Icon: LucideIcon }> = ({ Icon }) => (
+const ActivityIcon: FC<{ Icon: IconComponent }> = ({ Icon }) => (
   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-neutral/10 text-text">
     <Icon className="size-4.5" aria-hidden="true" />
   </span>

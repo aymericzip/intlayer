@@ -9,7 +9,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
-import { UserPlus } from 'lucide-react';
+import { UserPlus } from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

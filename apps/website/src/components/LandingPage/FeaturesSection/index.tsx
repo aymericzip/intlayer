@@ -1,15 +1,15 @@
 import {
-  Website_Doc_SelfHosting_Path,
-  Website_Playground_Path,
-  Website_Studio_Path,
-} from '@intlayer/design-system/routes';
-import {
-  CodeXml,
+  Code as CodeXml,
   Languages,
   LayoutDashboard,
   ListChecks,
   MousePointerClick,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import {
+  Website_Doc_SelfHosting_Path,
+  Website_Playground_Path,
+  Website_Studio_Path,
+} from '@intlayer/design-system/routes';
 import type { ComponentProps, FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';

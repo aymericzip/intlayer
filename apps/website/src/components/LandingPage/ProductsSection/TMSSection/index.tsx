@@ -1,5 +1,5 @@
+import { Globe as GlobeIcon } from '@intlayer/design-system/icons';
 import { Website_TMS_Path } from '@intlayer/design-system/routes';
-import { GlobeIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';

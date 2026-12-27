@@ -3,6 +3,48 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useDevice } from '@intlayer/design-system/hooks';
+import {
+  ChartColumn as BarChart3,
+  Book,
+  Building2,
+  CreditCard,
+  Database,
+  EllipsisVertical,
+  FileText,
+  Flag,
+  FlaskConical,
+  FolderKanban,
+  GitBranch,
+  Globe,
+  HandCoins,
+  Image,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  type IconComponent,
+  Mail,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
+  PenTool,
+  Pin,
+  PinOff,
+  ScanLine,
+  Settings,
+  Shapes,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  SquareCode,
+  Table2,
+  Tags,
+  TriangleAlert,
+  User,
+  Users,
+  X,
+} from '@intlayer/design-system/icons';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
@@ -31,48 +73,6 @@ import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import {
-  BarChart3,
-  Book,
-  Building2,
-  CreditCard,
-  Database,
-  EllipsisVertical,
-  FileText,
-  Flag,
-  FlaskConical,
-  FolderKanban,
-  GitBranch,
-  Globe,
-  HandCoins,
-  Image,
-  KeyRound,
-  Layers,
-  LayoutDashboard,
-  type LucideIcon,
-  Mail,
-  MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Pencil,
-  PenTool,
-  Pin,
-  PinOff,
-  ScanLine,
-  Settings,
-  Shapes,
-  Shield,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
-  SquareCode,
-  Table2,
-  Tags,
-  TriangleAlert,
-  User,
-  Users,
-  X,
-} from 'lucide-react';
 import {
   type DragEvent,
   type FC,
@@ -109,7 +109,7 @@ import { SidebarBackButton } from './SidebarBackButton';
 import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
-export const iconMap: Record<string, LucideIcon> = {
+export const iconMap: Record<string, IconComponent> = {
   LayoutDashboard,
   PenTool,
   Book,

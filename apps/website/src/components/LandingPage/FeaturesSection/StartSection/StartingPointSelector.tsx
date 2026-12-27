@@ -1,6 +1,6 @@
+import { ArrowRight } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight } from 'lucide-react';
 import { type FC, type PropsWithChildren, type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';

@@ -1,8 +1,8 @@
 'use client';
 
 import { Container } from '@components/Container';
+import { ArrowLeft, ArrowRight, RotateCw, ScanSearch } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { ArrowLeft, ArrowRight, RotateCw, ScanSearch } from 'lucide-react';
 import {
   type CSSProperties,
   type HTMLAttributes,

@@ -1,5 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
-import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronsUpDown,
+  ChevronUp,
+} from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 
 type SortHeaderProps = {

@@ -1,7 +1,7 @@
 'use client';
 
+import { ChevronDown } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { ChevronDown } from 'lucide-react';
 import {
   type FC,
   type KeyboardEvent,

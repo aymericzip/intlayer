@@ -1,6 +1,6 @@
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Container } from '@intlayer/design-system/container';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from '@intlayer/design-system/icons';
 import type React from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';

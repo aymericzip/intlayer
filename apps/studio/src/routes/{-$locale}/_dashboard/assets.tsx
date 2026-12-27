@@ -7,6 +7,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { Upload } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -17,7 +18,6 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ACCEPTED_ASSET_TYPES } from '#components/Assets/assetFile';

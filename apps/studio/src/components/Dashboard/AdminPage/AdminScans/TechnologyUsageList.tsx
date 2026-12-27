@@ -1,9 +1,9 @@
 import type { TechnologyUsage } from '@intlayer/backend-contract/scan';
 import { Button } from '@intlayer/design-system/button';
+import { ChevronDown } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
 import type { TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronDown } from 'lucide-react';
 import { type FC, useId, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';

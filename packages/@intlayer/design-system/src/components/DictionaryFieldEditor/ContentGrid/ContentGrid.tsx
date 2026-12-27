@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { ChevronRight, Lock, WandSparkles, X } from '@components/Icons';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import { Select } from '@components/Select';
 import { Tag } from '@components/Tag';
@@ -11,7 +12,6 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
-import { ChevronRight, Lock, WandSparkles, X } from 'lucide-react';
 import {
   type FC,
   type FocusEvent,

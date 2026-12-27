@@ -1,8 +1,8 @@
 'use client';
 
+import { MoveDiagonal, X } from '@components/Icons';
 import { useScrollBlockage } from '@hooks/index';
 import { cn } from '@utils/cn';
-import { MoveDiagonal, X } from 'lucide-react';
 import {
   type FC,
   type ReactNode,

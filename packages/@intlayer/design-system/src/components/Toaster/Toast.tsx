@@ -1,11 +1,11 @@
 'use client';
 
 import { buttonVariants } from '@components/Button';
+import { X } from '@components/Icons';
 import { useControllableState } from '@hooks/useControllableState';
 import { usePresence } from '@hooks/usePresence';
 import { cn, cva, type VariantProps } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
-import { X } from 'lucide-react';
 import {
   type ComponentProps,
   type CSSProperties,

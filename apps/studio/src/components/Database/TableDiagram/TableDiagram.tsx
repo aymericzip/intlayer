@@ -1,17 +1,17 @@
 import type { DatabaseTableAPI } from '@intlayer/backend-contract/database';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { PopoverHint } from '@intlayer/design-system/popover';
-import { cn } from '@intlayer/design-system/utils';
 import {
   KeyRound,
   ListTree,
-  type LucideIcon,
+  type IconComponent,
   Maximize,
   Minus,
   Plus,
   Workflow,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { PopoverHint } from '@intlayer/design-system/popover';
+import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
   type PointerEvent,
@@ -120,7 +120,7 @@ const EdgeMarkers: FC<{ ids: MarkerIds }> = ({ ids }) => (
 /** Icon button of the toolbar, with its hover hint. */
 const ToolbarButton: FC<{
   label: string;
-  Icon: LucideIcon;
+  Icon: IconComponent;
   onClick: () => void;
   isActive?: boolean;
   disabled?: boolean;

@@ -6,10 +6,10 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { CopyButton } from '@intlayer/design-system/copy-button';
+import { Trash2, Upload } from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import type { Locale } from '@intlayer/types/allLocales';
 import { getLocaleName } from 'intlayer';
-import { Trash2, Upload } from 'lucide-react';
 import { type ChangeEvent, type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ACCEPTED_ASSET_TYPES } from './assetFile';

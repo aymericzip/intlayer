@@ -1,5 +1,5 @@
+import { ChevronsUpDown } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { ChevronsUpDown } from 'lucide-react';
 import type { FC } from 'react';
 import {
   type BlogPost,

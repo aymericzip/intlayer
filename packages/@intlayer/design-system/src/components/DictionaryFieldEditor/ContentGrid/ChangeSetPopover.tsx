@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { RotateCcw } from '@components/Icons';
 import { Popover } from '@components/Popover';
 import { Tag } from '@components/Tag';
 import { VirtualizedList } from '@components/VirtualizedList';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
-import { RotateCcw } from 'lucide-react';
 import { type FC, memo, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ChangeSetEntry } from './changeSet';

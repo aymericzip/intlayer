@@ -1,14 +1,14 @@
 'use client';
 
 import { Button } from '@components/Button';
-import { cn } from '@utils/cn';
 import {
-  BoldIcon,
-  CodeIcon,
-  ItalicIcon,
-  StrikethroughIcon,
-  UnderlineIcon,
-} from 'lucide-react';
+  Bold as BoldIcon,
+  Code as CodeIcon,
+  Italic as ItalicIcon,
+  Strikethrough as StrikethroughIcon,
+  Underline as UnderlineIcon,
+} from '@components/Icons';
+import { cn } from '@utils/cn';
 import { useIntlayer } from 'react-intlayer';
 import { EditorBubbleItem, useToolbarEditor } from '../novel';
 import type { SelectorItem } from './NodeSelector';

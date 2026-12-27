@@ -1,7 +1,10 @@
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import {
+  ChartColumn as BarChart3,
+  HardDrive,
+} from '@intlayer/design-system/icons';
 import { App_Dashboard_Organization_Path } from '@intlayer/design-system/routes';
-import { BarChart3, HardDrive } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

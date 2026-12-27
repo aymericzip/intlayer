@@ -1,6 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
+import { Eye } from '@intlayer/design-system/icons';
 import { App_Auth_SignUp_Path } from '@intlayer/design-system/routes';
-import { Eye } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

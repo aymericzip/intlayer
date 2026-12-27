@@ -1,11 +1,11 @@
 'use client';
 
 import { Container } from '@components/Container';
+import { Play } from '@components/Icons';
 import { Link } from '@components/Link';
 import { EnlargeButton, Expandable } from '@components/Modal';
 import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { cn } from '@utils/cn';
-import { Play } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import {
   getYoutubeEmbedUrl,

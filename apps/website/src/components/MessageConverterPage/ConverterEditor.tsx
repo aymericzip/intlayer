@@ -3,18 +3,11 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { useWebMCPTools } from '@intlayer/design-system/hooks';
-import { CodeBlock, type CodeLanguage } from '@intlayer/design-system/ide';
-import { Input } from '@intlayer/design-system/input';
-import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Tag } from '@intlayer/design-system/tag';
-import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
-import { cn } from '@intlayer/design-system/utils';
-import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import {
   ArrowLeftRight,
   Braces,
   Check,
-  Code2,
+  Code as Code2,
   Columns2,
   FileCode,
   Hash,
@@ -24,7 +17,14 @@ import {
   Play,
   Sparkles,
   Split,
-} from 'lucide-react';
+} from '@intlayer/design-system/icons';
+import { CodeBlock, type CodeLanguage } from '@intlayer/design-system/ide';
+import { Input } from '@intlayer/design-system/input';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { Tag } from '@intlayer/design-system/tag';
+import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
+import { cn } from '@intlayer/design-system/utils';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { type FC, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DIALECT_OPTIONS, DIALECTS, PRESET_EXAMPLES } from './constants';

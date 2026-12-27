@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Check, Plus } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
-import { Check, Plus } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { m, type MotionValue, useTransform } from '~/motion';

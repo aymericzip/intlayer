@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { useDevice } from '@intlayer/design-system/hooks';
+import { RotateCcw } from '@intlayer/design-system/icons';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
-import { RotateCcw } from 'lucide-react';
 import { type FC, type ReactNode, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Reveal } from '~/components/ProductLanding/motion';

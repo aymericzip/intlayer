@@ -1,7 +1,12 @@
 import { Button } from '@intlayer/design-system/button';
+import {
+  KeyRound,
+  Plus,
+  RotateCw,
+  Trash2 as Trash,
+} from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { KeyRound, Plus, RotateCw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmationDialog } from '../ConfirmationDialog';

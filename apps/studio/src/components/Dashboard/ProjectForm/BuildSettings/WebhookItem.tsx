@@ -1,8 +1,8 @@
 import type { Webhook } from '@intlayer/backend-contract/project';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Pencil, Play, Trash2 as Trash } from '@intlayer/design-system/icons';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { Pencil, Play, Trash } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

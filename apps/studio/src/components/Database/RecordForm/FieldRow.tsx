@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
+import { Languages, Maximize2, Minimize2 } from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
-import { Languages, Maximize2, Minimize2 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { FormFieldDescriptor } from '../utils/formFields';

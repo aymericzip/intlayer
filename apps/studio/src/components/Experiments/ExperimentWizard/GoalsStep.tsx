@@ -4,9 +4,9 @@ import { Accordion } from '@intlayer/design-system/accordion';
 import { useGetAnalyticsReport } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Plus, Trash2 } from '@intlayer/design-system/icons';
 import { Input, Radio } from '@intlayer/design-system/input';
 import { Select } from '@intlayer/design-system/select';
-import { Plus, Trash2 } from 'lucide-react';
 import { type FC, useId, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

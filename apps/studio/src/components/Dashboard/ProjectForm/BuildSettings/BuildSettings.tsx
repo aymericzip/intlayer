@@ -16,8 +16,8 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
+import { Play, Plus } from '@intlayer/design-system/icons';
 import { useToast } from '@intlayer/design-system/toaster';
-import { Play, Plus } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';

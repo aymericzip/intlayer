@@ -3,12 +3,12 @@ import {
   useRemoteMcpTools,
   useWebMCPTools,
 } from '@intlayer/design-system/hooks';
+import { Settings } from '@intlayer/design-system/icons';
 import { Link } from '@intlayer/design-system/link';
 import { LocaleSwitcher } from '@intlayer/design-system/locale-switcher-drop-down';
 import { Logo } from '@intlayer/design-system/logo';
 import { Website_Scanner } from '@intlayer/design-system/routes';
 import { getHTMLTextDir } from 'intlayer';
-import { Settings } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import { useEffect, useState } from 'preact/hooks';

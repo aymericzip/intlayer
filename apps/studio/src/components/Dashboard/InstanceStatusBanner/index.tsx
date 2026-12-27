@@ -5,8 +5,8 @@ import type {
 import { useGetInstanceServices } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
+import { TriangleAlert, X } from '@intlayer/design-system/icons';
 import { Website_Doc_SelfHosting } from '@intlayer/design-system/routes';
-import { TriangleAlert, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';

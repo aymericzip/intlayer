@@ -4,8 +4,8 @@ import type {
 } from '@intlayer/backend-contract/experiment';
 import { usePromoteExperiment } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { CircleCheck as CheckCircle2 } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
-import { CheckCircle2 } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PermissionButton } from '#components/Database/PermissionButton';

@@ -1,3 +1,4 @@
+import { Target, Users } from '@intlayer/design-system/icons';
 import {
   App_Dashboard,
   App_Dashboard_Analytics,
@@ -16,7 +17,6 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { Target, Users } from 'lucide-react';
 import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';

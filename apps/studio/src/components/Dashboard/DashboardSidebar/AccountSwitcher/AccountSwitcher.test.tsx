@@ -82,7 +82,7 @@ it('shows the loader in the sign-out button while it is pending', () => {
   const switchButton = screen.getByRole('button', { name: 'Switch to Bob' });
 
   expect(signOutButton.querySelector('[role="status"]')).not.toBeNull();
-  expect(signOutButton.querySelector('.lucide-log-out')).toBeNull();
+  expect(signOutButton.querySelector('.icon-log-out')).toBeNull();
   expect(switchButton.querySelector('[role="status"]')).toBeNull();
 
   fireEvent.click(signOutButton);

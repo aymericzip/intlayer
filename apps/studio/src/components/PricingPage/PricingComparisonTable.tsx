@@ -1,5 +1,5 @@
+import { Check, Minus } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, Minus } from 'lucide-react';
 import { type FC, Fragment, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

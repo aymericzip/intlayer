@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from '@intlayer/design-system/icons';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProviderButton } from './ProviderButton';

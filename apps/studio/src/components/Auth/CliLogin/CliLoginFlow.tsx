@@ -8,9 +8,15 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { H2, H3 } from '@intlayer/design-system/headers';
 import { HideShow } from '@intlayer/design-system/hide-show';
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  KeyRound,
+  Plus,
+} from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
-import { ArrowLeft, Check, Clock, KeyRound, Plus } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationDropdown } from '#components/Dashboard/DashboardNavbar/OrganizationDropdown';

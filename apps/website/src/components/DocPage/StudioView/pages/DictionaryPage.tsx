@@ -1,8 +1,13 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import {
+  Columns2,
+  FileText,
+  Plus,
+  Trash2 as Trash,
+} from '@intlayer/design-system/icons';
 import { Checkbox, Input } from '@intlayer/design-system/input';
 import { cn } from '@intlayer/design-system/utils';
-import { Columns2, FileText, Plus, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { GuideBadge } from '../GuideCard';

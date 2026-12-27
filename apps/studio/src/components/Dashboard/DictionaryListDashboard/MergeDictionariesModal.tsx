@@ -1,12 +1,12 @@
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { ArrowRight, Eye } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
 import { LongPressButton } from '@intlayer/design-system/long-press-button';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { cn } from '@intlayer/design-system/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { ArrowRight, Eye } from 'lucide-react';
 import { type FC, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DictionaryPreviewModal } from './DictionaryPreviewModal';

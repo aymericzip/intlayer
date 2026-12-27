@@ -1,9 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
+import { RefreshCw } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { getUrlPath } from '@intlayer/design-system/scan-report';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
-import { RefreshCw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

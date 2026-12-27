@@ -1,10 +1,14 @@
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import {
+  ChartColumn as BarChart3,
+  ChevronsUp,
+  Sparkles,
+} from '@intlayer/design-system/icons';
+import {
   App_Dashboard_Projects_Path,
   App_Pricing_Path,
 } from '@intlayer/design-system/routes';
-import { BarChart3, ChevronsUp, Sparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

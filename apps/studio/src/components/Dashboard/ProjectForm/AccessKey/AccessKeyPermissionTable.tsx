@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { FormCheckbox, useWatch } from '@intlayer/design-system/form';
+import { ChevronDown, ChevronUp, Info } from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
-import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useSidebarSections } from '#hooks/useSidebarSections';

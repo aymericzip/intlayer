@@ -1,7 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
+import { ExternalLink } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { Link } from '~/components/Link/Link';
 import { loadLinkPreview } from '~/serverFunctions/linkPreview';

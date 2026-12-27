@@ -1,5 +1,5 @@
+import { RotateCw } from '@components/Icons';
 import { relativeTime } from 'intlayer/format';
-import { RotateCw } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Button } from '../Button';

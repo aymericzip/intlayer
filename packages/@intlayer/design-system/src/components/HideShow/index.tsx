@@ -1,7 +1,7 @@
 'use client';
 
+import { Eye, EyeOff } from '@components/Icons';
 import { cn } from '@utils/cn';
-import { Eye, EyeOff } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 
 /**

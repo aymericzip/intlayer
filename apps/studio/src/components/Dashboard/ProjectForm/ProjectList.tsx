@@ -1,8 +1,8 @@
 import { useGetProjects, useSelectProject } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useSearch } from '@intlayer/design-system/hooks';
+import { Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
-import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';

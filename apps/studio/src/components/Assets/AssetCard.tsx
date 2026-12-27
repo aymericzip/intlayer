@@ -1,8 +1,8 @@
 import type { AssetAPI } from '@intlayer/backend-contract/asset';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Maximize2 } from '@intlayer/design-system/icons';
 import { PopoverHint } from '@intlayer/design-system/popover';
-import { Maximize2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {

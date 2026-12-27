@@ -1,11 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { CircleCheck as CheckCircle } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Marketplace_Admin_Reviewer_Path } from '@intlayer/design-system/routes';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { Tag } from '@intlayer/design-system/tag';
-import { CheckCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ReviewerProfileAPI } from '#/types/reviewer';

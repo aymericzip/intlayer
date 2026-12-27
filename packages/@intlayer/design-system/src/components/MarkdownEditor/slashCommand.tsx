@@ -1,17 +1,17 @@
-import { YoutubeLogo } from '@components/SocialNetworks';
 import {
-  CheckSquare,
+  SquareCheck as CheckSquare,
   Code,
   Heading1,
   Heading2,
   Heading3,
-  ImageIcon,
+  Image as ImageIcon,
   Images,
   List,
   ListOrdered,
   Text,
   TextQuote,
-} from 'lucide-react';
+} from '@components/Icons';
+import { YoutubeLogo } from '@components/SocialNetworks';
 import {
   Command,
   createSuggestionItems,

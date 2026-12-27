@@ -1,7 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { FileText, Plus } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { FileText, Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { SAMPLE_LOCALES } from './checkoutContent';

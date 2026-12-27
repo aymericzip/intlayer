@@ -1,6 +1,6 @@
 import type { ButtonProps } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 

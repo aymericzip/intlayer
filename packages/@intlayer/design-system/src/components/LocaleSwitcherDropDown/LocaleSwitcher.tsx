@@ -1,11 +1,11 @@
 'use client';
 
+import { MoveVertical } from '@components/Icons';
 import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import { ENGLISH } from '@intlayer/types/locales';
 import { cn } from '@utils/cn';
 import { searchItems } from '@utils/searchItems';
-import { MoveVertical } from 'lucide-react';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button, type ButtonColor, type ButtonVariant } from '../Button';
