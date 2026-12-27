@@ -90,6 +90,7 @@ import {
   type FlattenedDictionaryNode,
   flattenDictionary,
 } from './flattenDictionary';
+import { getDictionaryIdInView } from './getDictionaryIdInView';
 import { getParentPathStartIndices } from './getParentPathStartIndices';
 import { SaveAllButton } from './SaveAllButton';
 import {
@@ -214,7 +215,10 @@ const TranslateRow: FC<{
               return (
                 <Fragment key={dictionary.localId || index}>
                   {nodes.length > 1 && (
-                    <div className="col-span-full">
+                    <div
+                      className="col-span-full"
+                      data-dictionary-id={dictionary.localId}
+                    >
                       <DictionaryRowMarker dictionary={dictionary} />
                     </div>
                   )}
@@ -227,6 +231,7 @@ const TranslateRow: FC<{
                         <div
                           key={locale}
                           className="my-auto flex w-full justify-center"
+                          data-dictionary-id={dictionary.localId}
                         >
                           <Button
                             label={addTranslation.value}
@@ -266,6 +271,7 @@ const TranslateRow: FC<{
                       <div
                         key={locale}
                         className={cn('w-full', isLocked && 'opacity-60')}
+                        data-dictionary-id={dictionary.localId}
                         title={isLocked ? lockedTooltip.value : undefined}
                         onFocus={() =>
                           onFocusField(dictionary.key, dictionary.localId, [
@@ -328,6 +334,7 @@ const TranslateRow: FC<{
               <div
                 key={dictionary.localId || index}
                 className={cn(isLocked && 'opacity-60')}
+                data-dictionary-id={dictionary.localId}
                 title={isLocked ? lockedTooltip.value : undefined}
                 onFocus={() =>
                   onFocusField(dictionary.key, dictionary.localId, keyPath)
@@ -435,6 +442,7 @@ const TranslateDashboardList: FC = () => {
   const { mutateAsync: fillAll } = useFillAllTranslations();
   const { session } = useSession();
   const [currentDictionaryKey, setCurrentDictionaryKey] = useState<string>('');
+  const [dictionaryIdInView, setDictionaryIdInView] = useState<string>();
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
 
   const { isOpen } = useDashboardRightPanel();
@@ -535,7 +543,7 @@ const TranslateDashboardList: FC = () => {
     filteredLocaleOnlyDicts
   );
 
-  /** Dictionaries sharing the key shown in the toolbar (variants, items) */
+  /** Dictionaries sharing the key in view (variants, items), filled together */
   const currentDictionaries = Object.values(allLoadedDictionaries).filter(
     (dictionary) => dictionary.key === currentDictionaryKey
   );
@@ -597,6 +605,12 @@ const TranslateDashboardList: FC = () => {
     () => mergeFlattenedNodes(flattenedNodes),
     [flattenedNodes]
   );
+
+  /** Dictionary at the top of the list, the only one shown in the toolbar */
+  const dictionaryInView =
+    currentDictionaries.find(
+      (dictionary) => dictionary.localId === dictionaryIdInView
+    ) ?? mergedNodes[currentTopIndex]?.[0]?.dictionary;
 
   // Dictionaries can exist without any field to translate (empty content)
   const hasLoadedDictionaries =
@@ -719,12 +733,12 @@ const TranslateDashboardList: FC = () => {
           )}
 
           <div className="ms-auto flex min-w-0 items-center gap-4 overflow-x-auto">
-            {currentDictionaries.map((dictionary) => (
+            {dictionaryInView && (
               <DictionaryIdentity
-                key={dictionary.localId}
-                dictionary={dictionary}
+                key={dictionaryInView.localId}
+                dictionary={dictionaryInView}
               />
-            ))}
+            )}
           </div>
 
           <PopoverStatic identifier="translate-dictionary" className="shrink-0">
@@ -778,9 +792,12 @@ const TranslateDashboardList: FC = () => {
             ref={rowListRef}
             rowCount={mergedNodes.length}
             initialIndex={initialTopIndex}
-            onScroll={({ scrollLeft, scrollTop }) => {
+            onScroll={(scrollElement) => {
+              const { scrollLeft, scrollTop } = scrollElement;
+
               if (headerRef.current) headerRef.current.scrollLeft = scrollLeft;
               notifyScroll(scrollTop);
+              setDictionaryIdInView(getDictionaryIdInView(scrollElement));
             }}
             onStartIndexChange={setCurrentTopIndex}
             renderRow={(index) => (
