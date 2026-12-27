@@ -200,7 +200,7 @@ export const PopoverPanel: FC<PopoverPanelProps> = ({
   return (
     <Container
       transparency="xs"
-      roundedSize="md"
+      roundedSize="xl"
       role="group"
       aria-labelledby={triggerId}
       {...props}
@@ -212,7 +212,7 @@ export const PopoverPanel: FC<PopoverPanelProps> = ({
         // The UA places a popover in the middle of the viewport; it is
         // positioned against the trigger instead. Container is `flex`, which
         // would override the closed popover's `display: none`.
-        'fixed inset-auto m-0 hidden ring-1 ring-neutral [&:popover-open]:flex',
+        'fixed inset-auto m-0 hidden shadow-lg ring-1 shadow-black/10 ring-text/15 [&:popover-open]:flex',
         className
       )}
     />

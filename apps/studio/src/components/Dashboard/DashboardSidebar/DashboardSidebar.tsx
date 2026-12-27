@@ -1148,12 +1148,23 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
               )}
             </Button>
 
-            <PopoverStatic.Detail identifier="dashboard-nav-collapse">
-              <KeyboardShortcut
-                shortcut="Alt + ArrowLeft"
-                onTriggered={toggleCollapsed}
-                size="sm"
-              />
+            <PopoverStatic.Detail
+              identifier="dashboard-nav-collapse"
+              yAlign="above"
+            >
+              <span
+                className={cn(
+                  'flex items-center gap-3 text-sm text-nowrap text-text',
+                  isCollapsed ? 'p-1.5' : 'py-2 ps-3 pe-2'
+                )}
+              >
+                {!isCollapsed && collapseButton.label}
+                <KeyboardShortcut
+                  shortcut="Alt + ArrowLeft"
+                  onTriggered={toggleCollapsed}
+                  size="sm"
+                />
+              </span>
             </PopoverStatic.Detail>
           </PopoverStatic>
         </div>

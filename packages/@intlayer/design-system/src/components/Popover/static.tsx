@@ -207,10 +207,10 @@ export type DetailProps = ComponentProps<typeof Container> & {
  * - X-axis: START (left-aligned), CENTER (centered), or END (right-aligned)
  * - Y-axis: BELOW (underneath) or ABOVE (on top)
  * - The arrow spans the gap between the trigger and the panel
- * - Responsive minimum width matching trigger
+ * - The panel is as wide as its content, whatever the trigger width
  *
  * Arrow Indicators:
- * - CSS-generated triangular arrows
+ * - CSS-generated arrow continuing the border of the panel
  * - Positioned based on alignment settings
  * - Points toward trigger for visual connection
  * - Can be disabled for clean, minimal appearance
@@ -268,12 +268,13 @@ const Detail: FC<DetailProps> = ({
   return (
     <Container
       transparency="xs"
+      roundedSize="xl"
       role="group"
       aria-hidden={isHidden}
       aria-labelledby={triggerId}
       id={panelId}
       className={cn(
-        'absolute z-60 min-w-full rounded-md ring-1 ring-neutral',
+        'absolute z-60 shadow-lg ring-1 shadow-black/10 ring-text/15',
 
         /* Positioning */
         xAlign === 'start' && 'inset-s-0',
@@ -283,26 +284,27 @@ const Detail: FC<DetailProps> = ({
         yAlign === 'below' && 'top-full',
         yAlign === 'above' && 'bottom-full',
 
-        /* Arrow indicator */
+        /* Arrow: a rotated square sharing the background and the hairline of the
+           panel, clipped to its outer half so it never covers the content */
         displayArrow &&
-          'before:absolute before:z-99 before:h-0 before:w-0 before:content-[""]',
+          'before:absolute before:size-3 before:rotate-45 before:border-text/15 before:bg-card before:content-[""]',
 
         /* Horizontal positioning */
-        displayArrow && xAlign === 'start' && 'before:inset-s-2',
+        displayArrow && xAlign === 'start' && 'before:inset-s-3',
         displayArrow &&
           xAlign === 'center' &&
           'before:left-1/2 before:-translate-x-1/2',
-        displayArrow && xAlign === 'end' && 'before:inset-e-2',
+        displayArrow && xAlign === 'end' && 'before:inset-e-3',
 
         /* Arrow pointing up (when popover is below trigger) */
         displayArrow &&
           yAlign === 'below' &&
-          'before:bottom-full before:border-s-10 before:border-e-10 before:border-b-10 before:border-s-transparent before:border-e-transparent before:border-b-neutral',
+          'before:-top-1.5 before:border-t before:border-l before:[clip-path:polygon(0_0,100%_0,0_100%)]',
 
         /* Arrow pointing down (when popover is above trigger) */
         displayArrow &&
           yAlign === 'above' &&
-          'before:top-full before:border-s-10 before:border-e-10 before:border-t-10 before:border-s-transparent before:border-e-transparent before:border-t-neutral',
+          'before:-bottom-1.5 before:border-r before:border-b before:[clip-path:polygon(100%_0,100%_100%,0_100%)]',
 
         /* Visibility management */
         'overflow-x-visible opacity-0 transition-all duration-400 ease-in-out',

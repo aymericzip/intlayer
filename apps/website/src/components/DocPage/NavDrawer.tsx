@@ -81,7 +81,10 @@ export const NavDrawer: FC<NavDrawerProps> = ({
               className="rotate-180"
               onClick={() => setIsHidden(false)}
             />
-            <PopoverStatic.Detail identifier={expandIdentifier}>
+            <PopoverStatic.Detail
+              identifier={expandIdentifier}
+              className="p-1.5"
+            >
               <KeyboardShortcut
                 shortcut="Alt + ArrowLeft"
                 onTriggered={() => setIsHidden(false)}
@@ -160,7 +163,10 @@ export const NavDrawer: FC<NavDrawerProps> = ({
                         aria-controls={contentId}
                         onClick={() => setIsHidden(true)}
                       />
-                      <PopoverStatic.Detail identifier={collapseIdentifier}>
+                      <PopoverStatic.Detail
+                        identifier={collapseIdentifier}
+                        className="p-1.5"
+                      >
                         <KeyboardShortcut
                           shortcut="Alt + ArrowLeft"
                           onTriggered={() => setIsHidden(true)}

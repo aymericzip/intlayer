@@ -35,7 +35,7 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
             color="text"
             onClick={() => setIsModalOpen(true)}
           />
-          <PopoverStatic.Detail identifier="search-trigger">
+          <PopoverStatic.Detail identifier="search-trigger" className="p-1.5">
             <KeyboardShortcut
               shortcut="/"
               onTriggered={() => setIsModalOpen(true)}

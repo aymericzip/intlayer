@@ -127,7 +127,7 @@ export const PopoverHint: FC<PopoverHintProps> = ({
           className={cn(
             // Placed against the trigger instead of the middle of the viewport;
             // Container is `flex`, which would override `display: none`.
-            'pointer-events-none fixed inset-auto m-0 hidden p-3 text-sm ring-1 ring-neutral [&:popover-open]:flex',
+            'pointer-events-none fixed inset-auto m-0 hidden p-3 text-sm shadow-lg ring-1 shadow-black/10 ring-text/15 [&:popover-open]:flex',
             panelClassName
           )}
         >

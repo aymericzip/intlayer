@@ -92,27 +92,32 @@ export const SummarizeAI: FC<SummarizeAIProps> = ({ url, xAlign = 'end' }) => {
       </Link>
       <Popover.Detail
         identifier="summarize"
-        className="flex min-w-50 flex-col gap-3 p-3 text-sm"
+        className="flex w-72 flex-col text-sm"
         xAlign={xAlign}
       >
-        <strong>{title}</strong>
+        <div className="flex flex-col gap-1 border-b border-text/10 px-4 py-3">
+          <strong className="text-balance">{title}</strong>
+          <p className="text-xs text-pretty text-muted-foreground">
+            {description}
+          </p>
+        </div>
 
-        {providers.map((provider) => (
-          <Link
-            key={provider.name}
-            href={provider.url}
-            label={summarizeLabel({ provider: provider.name }).value}
-            variant="hoverable"
-            color="text"
-            className="flex flex-row items-center gap-4 p-3"
-            onClick={() => setSelectedProviderName(provider.name)}
-          >
-            {provider.icon}
-            {provider.name}
-          </Link>
-        ))}
-
-        <p className="text-muted-foreground">{description}</p>
+        <div className="flex flex-col p-1.5">
+          {providers.map((provider) => (
+            <Link
+              key={provider.name}
+              href={provider.url}
+              label={summarizeLabel({ provider: provider.name }).value}
+              variant="hoverable"
+              color="text"
+              className="flex flex-row items-center gap-3 px-2.5 py-2"
+              onClick={() => setSelectedProviderName(provider.name)}
+            >
+              {provider.icon}
+              {provider.name}
+            </Link>
+          ))}
+        </div>
       </Popover.Detail>
     </Popover>
   );
