@@ -110,7 +110,7 @@ export const PopoverHint: FC<PopoverHintProps> = ({
     <span
       ref={triggerRef}
       aria-describedby={isMounted ? hintId : undefined}
-      className={cn('inline-flex', className)}
+      className={cn('group/hint inline-flex', className)}
       onPointerEnter={show}
       onPointerLeave={hide}
       onFocus={show}

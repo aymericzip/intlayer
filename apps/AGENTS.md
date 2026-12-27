@@ -20,6 +20,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 | Framework, provider or forge logos | `TechLogo`                                                                                          |
 | Dialog                             | `Modal` (`title`, `description`, `padding="md"`), buttons in `ModalActions`                         |
 | Confirmation                       | `ConfirmModal`, `isDestructive` for a deletion                                                      |
+| Toolbar button with a known icon   | `Button` `isExpanding`: icon only, label revealed on hover. `ExpandingContent` for a link           |
 | Deletion button                    | `LongPressButton`, held until its red gradient is full                                              |
 
 - Dialogs: never redraw the title, close button, Cancel button, border or scroll of a `Modal`. Escape cancels and Enter submits; set `isSubmittedOnEnter={false}` when the dialog can open while the user types.

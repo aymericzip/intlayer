@@ -1,4 +1,8 @@
-import { Button } from '@intlayer/design-system/button';
+import {
+  Button,
+  EXPANDING_BUTTON_CLASS_NAME,
+  ExpandingContent,
+} from '@intlayer/design-system/button';
 import {
   Container,
   type ContainerProps,
@@ -9,6 +13,7 @@ import {
   ThumbsUp,
 } from '@intlayer/design-system/icons';
 import { Tag } from '@intlayer/design-system/tag';
+import { cn } from '@intlayer/design-system/utils';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -112,10 +117,15 @@ export const ProjectCard = ({
           href={project.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex size-9 items-center justify-center rounded-full bg-background/90 transition-colors hover:bg-background"
+          className={cn(
+            'flex items-center justify-center rounded-full bg-background/90 text-text transition-colors hover:bg-background',
+            EXPANDING_BUTTON_CLASS_NAME
+          )}
           aria-label={`${visitWebsite.value} ${project.title}`}
         >
-          <ExternalLink aria-hidden className="size-4 text-text" />
+          <ExpandingContent Icon={ExternalLink}>
+            {visitWebsite}
+          </ExpandingContent>
         </a>
       </div>
 

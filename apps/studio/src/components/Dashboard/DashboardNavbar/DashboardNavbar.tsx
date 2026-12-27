@@ -2,7 +2,12 @@ import {
   useSession,
   getSessionApplicationURL,
 } from '@intlayer/design-system/api';
-import { Button, buttonVariants } from '@intlayer/design-system/button';
+import {
+  Button,
+  buttonVariants,
+  EXPANDING_BUTTON_CLASS_NAME,
+  ExpandingContent,
+} from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
   ChevronRight,
@@ -11,7 +16,6 @@ import {
 } from '@intlayer/design-system/icons';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
-import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
@@ -62,8 +66,6 @@ const VisualEditorDrawer = lazy(() =>
     default: m.VisualEditorDrawer,
   }))
 );
-
-const VISIT_WEBSITE_POPOVER_ID = 'visit-website';
 
 export type DashboardNavbarProps = {
   items?: SidebarNavigationItem[];
@@ -229,33 +231,22 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
         </div>
         <div className="flex min-w-0 items-center gap-2 px-4 md:shrink-0 md:gap-3">
           {applicationURL && (
-            <PopoverStatic identifier={VISIT_WEBSITE_POPOVER_ID}>
-              <a
-                href={applicationURL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={content.visitWebsite.value}
-                className={buttonVariants({
-                  variant: 'outline-subtle',
-                  size: 'custom',
-                  roundedSize: 'sm',
-                  className: 'h-9 gap-2 text-sm max-md:w-9 md:px-3',
-                })}
-              >
-                <ExternalLink className="size-4 shrink-0" />
-                <span className="hidden text-nowrap md:inline">
-                  {content.visit}
-                </span>
-              </a>
-              <PopoverStatic.Detail
-                identifier={VISIT_WEBSITE_POPOVER_ID}
-                xAlign="end"
-              >
-                <span className="block px-4 py-2 text-sm text-nowrap text-text">
-                  {content.visitWebsite}
-                </span>
-              </PopoverStatic.Detail>
-            </PopoverStatic>
+            <a
+              href={applicationURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={content.visitWebsite.value}
+              className={buttonVariants({
+                variant: 'outline-subtle',
+                size: 'custom',
+                roundedSize: 'sm',
+                className: EXPANDING_BUTTON_CLASS_NAME,
+              })}
+            >
+              <ExpandingContent Icon={ExternalLink} className="max-md:hidden">
+                {content.visit}
+              </ExpandingContent>
+            </a>
           )}
           <GlobalSearch pages={searchPages} />
           <div className="flex items-center gap-1">

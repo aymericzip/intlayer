@@ -494,8 +494,8 @@ const RecordsView: FC<
             permission="databaseRecord:write"
             label={newRecordLabel}
             Icon={Plus}
+            isExpanding
             color="text"
-            size="md"
             disabled={isWriteBlocked}
             hint={isWriteBlocked ? toolbar.writeBlocked : undefined}
             onClick={() =>

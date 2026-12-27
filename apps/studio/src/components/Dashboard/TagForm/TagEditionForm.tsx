@@ -135,6 +135,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 type="button"
                 label={auditButton.label.value}
                 Icon={WandSparkles}
+                isExpanding
                 variant="outline"
                 color="neutral"
                 className="max-md:w-full"

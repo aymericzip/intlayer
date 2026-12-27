@@ -81,18 +81,14 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             <Button
               variant="hoverable"
               color="text"
-              size="md"
               className={TOOLBAR_BUTTON_CLASS_NAME}
+              isExpanding
               Icon={Columns}
               label={content.selectColumns.value}
             >
               {content.columnsButton}
             </Button>
-            <PopoverStatic.Detail
-              identifier="dictionary-columns"
-              isFocusable
-              xAlign="end"
-            >
+            <PopoverStatic.Detail identifier="dictionary-columns" isFocusable>
               <Container
                 className="flex w-max min-w-56 flex-col gap-1 p-3"
                 roundedSize="xl"
@@ -199,6 +195,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
         <PopoverStatic identifier="create-dictionary-toolbar">
           <Button
             Icon={Plus}
+            isExpanding
             color="text"
             label={content.createDictionaryButton.label.value}
             disabled={!hasDictionaryWritePermission}

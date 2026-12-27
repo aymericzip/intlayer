@@ -90,6 +90,7 @@ export const DictionaryPage: FC = () => {
             <Button
               label={labels.filters.value}
               Icon={Filter}
+              isExpanding
               variant="hoverable"
               color="text"
               className={TOOLBAR_BUTTON_CLASS_NAME}
@@ -107,6 +108,7 @@ export const DictionaryPage: FC = () => {
             <Button
               label={labels.columns.value}
               Icon={Columns}
+              isExpanding
               variant="hoverable"
               color="text"
               className={TOOLBAR_BUTTON_CLASS_NAME}
@@ -135,6 +137,7 @@ export const DictionaryPage: FC = () => {
             <Button
               label={labels.create.value}
               Icon={Plus}
+              isExpanding
               color="text"
               onClick={create}
             >

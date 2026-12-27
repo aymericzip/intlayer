@@ -23,8 +23,8 @@ export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
     <Button
       variant="hoverable"
       color="text"
-      size="md"
       className={TOOLBAR_BUTTON_CLASS_NAME}
+      isExpanding
       Icon={Columns}
       label={title}
     >

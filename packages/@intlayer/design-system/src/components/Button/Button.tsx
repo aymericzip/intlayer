@@ -2,6 +2,10 @@ import type { IconComponent } from '@components/Icons';
 import { cn, cva, type VariantProps } from '@utils/cn';
 import type { ButtonHTMLAttributes, DetailedHTMLProps, FC } from 'react';
 import { Loader } from '../Loader';
+import {
+  EXPANDING_BUTTON_CLASS_NAME,
+  ExpandingContent,
+} from './ExpandingContent';
 
 /**
  * Button size variants for different use cases
@@ -273,6 +277,12 @@ export type ButtonProps = DetailedHTMLProps<
     isFullWidth?: boolean;
 
     /**
+     * Shows the icon only, and reveals `children` on hover and keyboard focus.
+     * The button is 36px high, whatever its `size`.
+     */
+    isExpanding?: boolean;
+
+    /**
      * Additional description for complex buttons (optional)
      */
     'aria-describedby'?: string;
@@ -351,6 +361,7 @@ export const Button: FC<ButtonProps> = ({
   isActive,
   isSelected,
   isFullWidth,
+  isExpanding = false,
   roundedSize,
   textAlign,
   disabled,
@@ -379,6 +390,34 @@ export const Button: FC<ButtonProps> = ({
     'aria-disabled': disabled || isLoading,
     'aria-selected': isSelected,
   };
+
+  if (isExpanding && children) {
+    return (
+      <button
+        disabled={isLoading || disabled}
+        role={isLink ? 'link' : 'button'}
+        type={type}
+        className={buttonVariants({
+          variant,
+          size: 'custom',
+          color,
+          isFullWidth,
+          roundedSize,
+          className: cn(EXPANDING_BUTTON_CLASS_NAME, className),
+        })}
+        {...accessibilityProps}
+        {...props}
+      >
+        <ExpandingContent
+          Icon={Icon}
+          iconClassName={iconClassName}
+          isLoading={isLoading}
+        >
+          {children}
+        </ExpandingContent>
+      </button>
+    );
+  }
 
   const isSquareButton =
     size === 'icon-sm' ||

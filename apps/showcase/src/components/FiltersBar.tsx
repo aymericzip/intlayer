@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { ChevronDown, SlidersHorizontal } from '@intlayer/design-system/icons';
+import { SlidersHorizontal } from '@intlayer/design-system/icons';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import type { ChangeEvent } from 'react';
@@ -50,15 +50,12 @@ export const FiltersBar = ({
         <PopoverStatic identifier="use-case-filter">
           <Button
             variant="hoverable"
-            size="sm"
             color="text"
             label={content.showcase.filters.useCase.value}
+            Icon={SlidersHorizontal}
+            isExpanding
           >
-            <span className="flex items-center gap-2 text-sm">
-              <SlidersHorizontal aria-hidden className="size-3.5" />
-              <span>{content.showcase.filters.useCase}</span>
-              <ChevronDown aria-hidden className="size-3.5" />
-            </span>
+            {content.showcase.filters.useCase}
           </Button>
 
           <PopoverStatic.Detail

@@ -545,6 +545,30 @@ export const WithLeftIcons: Story = {
 };
 
 /**
+ * ### Expanding
+ *
+ * Icon at rest, label revealed on hover and keyboard focus. Suits toolbars,
+ * where a familiar icon is enough at a glance.
+ */
+export const Expanding: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Button Icon={PlusIcon} label="Add new item" color="text" isExpanding>
+        Add New
+      </Button>
+      <Button
+        Icon={DownloadIcon}
+        label="Download file"
+        variant="outline-subtle"
+        isExpanding
+      >
+        Download
+      </Button>
+    </div>
+  ),
+};
+
+/**
  * ### With Right Icons
  *
  * Icons on the right side, typically used for directional actions

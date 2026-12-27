@@ -221,6 +221,7 @@ export const TagList: FC = () => {
           )}
           <Button
             Icon={Plus}
+            isExpanding
             color="text"
             label={createTagButton.ariaLabel.value}
             disabled={!canWriteTags}

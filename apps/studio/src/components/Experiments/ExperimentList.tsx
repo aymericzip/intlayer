@@ -370,6 +370,7 @@ export const ExperimentList: FC<ExperimentListProps> = ({
           <Button
             color="text"
             Icon={Plus}
+            isExpanding
             label={actions('create').value}
             onClick={onCreate}
           >
