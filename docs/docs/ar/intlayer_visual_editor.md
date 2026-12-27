@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه"
 description: اكتشف كيفية استخدام محرر Intlayer لإدارة موقعك الإلكتروني متعدد اللغات. اتبع الخطوات في هذه الوثيقة عبر الإنترنت لإعداد مشروعك في بضع دقائق.
@@ -182,7 +182,7 @@ export default config;
 
    يمكنك عرض كل حقل مفهرس بواسطة Intlayer عن طريق التمرير فوق المحتوى الخاص بك باستخدام المؤشر.
 
-   ![التمرير فوق المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![التمرير فوق المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. انقر على المحتوى المحاط بإطار لفتح درج التعديل. النقر على رابط أو زر يحتفظ بسلوكه المعتاد: اضغط عليه مطولاً، أو استخدم ⌘ / Ctrl + نقرة.
 

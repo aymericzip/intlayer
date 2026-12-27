@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Chrome ve Firefox Uzantısı, i18n & SEO Tarayıcısı
 description: Intlayer Chrome uzantısı ile herhangi bir web sitesinin i18n yapılandırmasını inceleyin. Framework'ü, i18n kütüphanesini, dilleri, hreflang ve SEO etiketlerini tespit edin ve tam bir i18n SEO denetimi gerçekleştirin.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Intlayer kullansın veya kullanmasın tüm web sitelerinde çalışır.
 
-![Intlayer Chrome Uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome Uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Chrome uzantısı bağlantısı](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Tespit işlemi tarayıcınızda yerel olarak ve yalnızca geçerli sekmede çal�
 
 ### Locale'ler arasında gezinme
 
-![Intlayer Chrome Uzantısı gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Intlayer Chrome Uzantısı gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 **Gezin** bölümü, mevcut sayfanın hreflang etiketlerinden okunan **Yerelleştirilmiş sürümlerini** listeler. Bir locale'e tıklayarak o sürümü mevcut sekmede açın.
 
@@ -90,7 +90,7 @@ Tespit işlemi tarayıcınızda yerel olarak ve yalnızca geçerli sekmede çal�
 
 ### Tam denetim çalıştırma
 
-![Intlayer Chrome Uzantısı denetim puanı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome Uzantısı denetim puanı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 **Tam denetim** bölümüne kaydırın ve **Tam i18n denetimini çalıştır**'a tıklayın. Sonuçlar her kontrol tamamlandıkça anlık olarak akar ve şu şekilde gruplandırılır:
 

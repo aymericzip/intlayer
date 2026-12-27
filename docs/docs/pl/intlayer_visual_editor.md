@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Edytor wizualny Intlayer: edycja treści w kontekście"
 description: Odkryj, jak korzystać z Intlayer Editor do zarządzania swoją wielojęzyczną stroną internetową. Postępuj zgodnie z krokami w tej dokumentacji online, aby skonfigurować swój projekt w kilka minut.
@@ -191,7 +191,7 @@ export default config;
 
    Możesz zobaczyć każde pole indeksowane przez Intlayer, najeżdżając kursorem na zawartość.
 
-   ![Najazd kursorem na zawartość](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![Najazd kursorem na zawartość](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Kliknij obrysowaną zawartość, aby otworzyć panel edycji. Kliknięcie linku lub przycisku zachowuje zwykłe działanie: zamiast tego przytrzymaj go dłużej lub użyj ⌘ / Ctrl + kliknięcie.
 

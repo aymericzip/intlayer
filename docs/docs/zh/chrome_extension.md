@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Chrome 与 Firefox 扩展，i18n 与 SEO 扫描器
 description: 使用 Intlayer Chrome 扩展检查任何网站的 i18n 配置。检测框架、i18n 库、语言区域、hreflang 和 SEO 标签，并运行完整的 i18n SEO 审计。
@@ -36,7 +36,7 @@ author: aymericzip
 
 无论网站是否使用 Intlayer，它都能正常工作。
 
-![Intlayer Chrome 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Chrome 扩展链接](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ author: aymericzip
 
 ### 在语言环境之间切换
 
-![Intlayer Chrome 扩展导航](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Intlayer Chrome 扩展导航](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 **导航** 部分列出当前页面的 **本地化版本**，数据来自其 hreflang 标签。点击某个语言环境，即可在当前标签页中打开该版本。
 
@@ -90,7 +90,7 @@ author: aymericzip
 
 ### 运行完整审计
 
-![Intlayer Chrome 扩展审计评分](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome 扩展审计评分](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 滚动到 **完整审计** 部分，然后点击 **运行完整 i18n 审计**。随着每项检查的完成，结果将实时显示，分为以下几组：
 

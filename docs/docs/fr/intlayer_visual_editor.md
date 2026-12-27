@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Éditeur visuel Intlayer : modifier le contenu en contexte"
 description: Découvrez comment utiliser l'Éditeur Intlayer pour gérer votre site web multilingue. Suivez les étapes de cette documentation en ligne pour configurer votre projet en quelques minutes.
@@ -182,7 +182,7 @@ export default config;
 
    Vous pouvez visualiser chaque champ indexé par Intlayer en survolant votre contenu avec votre curseur.
 
-   ![Survoler le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![Survoler le contenu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Cliquez sur un contenu encadré pour ouvrir le tiroir d'édition. Un clic sur un lien ou un bouton garde son comportement habituel : faites plutôt un appui long, ou ⌘ / Ctrl + clic.
 

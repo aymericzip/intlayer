@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer ビジュアルエディター：その場でコンテンツを編集"
 description: Intlayerエディターを使用して多言語ウェブサイトを管理する方法を発見してください。このオンラインドキュメントの手順に従って、数分でプロジェクトを設定することができます。
@@ -182,7 +182,7 @@ export default config;
 
    コンテンツ上にカーソルをホバーすると、Intlayer によってインデックスされた各フィールドを確認できます。
 
-   ![コンテンツ上をホバー](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![コンテンツ上をホバー](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. アウトライン表示されたコンテンツをクリックすると、編集ドロワーが開きます。リンクやボタンのクリックは通常どおり動作するため、代わりに長押しするか、⌘ / Ctrl + クリックしてください。
 

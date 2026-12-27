@@ -75,7 +75,7 @@ This applies to the images that have no README card.
 Keep one file per image and theme, never an SVG and its WebP export side by side:
 
 - **SVG first** for anything drawn (charts, diagrams, cards, icons): easy to edit, sharp at any size, and 2 to 6 times lighter than WebP here
-- **WebP** for screenshots, photos and thumbnails, or when the SVG would be heavier
+- **WebP** for screenshots, photos and thumbnails, or when the SVG would be heavier. Lossless for interface screenshots (`cwebp -lossless -z 9 -metadata icc`): lighter than quality 90, with no artifacts
 - **Animated WebP** for screen recordings, never GIF (see "Screen recordings")
 
 An SVG shown in an `<img>` cannot load anything from outside, so it must be self-contained:
@@ -98,7 +98,7 @@ Charts:
 
 ## Deprecated images (to be deleted soon)
 
-These files are kept only because the READMEs of the 9.x packages on npm link them on the `main` branch (`github.com/aymericzip/intlayer/blob/main/docs/assets/...`): deleting them breaks the images of the npm pages.
+These files are kept only because the READMEs of the 9.x packages on npm link them on the `main` branch (`github.com/aymericzip/intlayer/blob/main/docs/assets/...`): deleting them breaks the images of the npm pages. The published 9.x docs and skills also link the `chrome_extension*.png` and `intlayer_editor_hover_content.png` files, now replaced by their WebP version.
 
 Do not add links to them. Delete them, and this section, once:
 
@@ -111,17 +111,22 @@ Files:
 - `CMS.webp`
 - `autocompletion.png`
 - `benchmark.png`
+- `chrome_extension.png`
+- `chrome_extension_audit_score.png`
+- `chrome_extension_navigation.png`
 - `compiler.webp`
 - `config_file.png`
 - `content_retrieval.png`
 - `file_tree.png`
 - `frameworks.webp`
 - `interoperability.png`
+- `intlayer_editor_hover_content.png`
 - `javascript_content_management.jpg`
 - `markdown.png`
 - `mcp.png`
 - `per_locale_content_declaration_file.png`
 - `server_component.png`
+- `star_banner.png`
 - `static_rendering.webp`
 - `url_routing.png`
 - `vscode_extension.webp`

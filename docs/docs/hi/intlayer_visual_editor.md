@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer विज़ुअल एडिटर: कंटेंट संदर्भ में बदलें"
 description: Intlayer एडिटर का उपयोग करके अपनी बहुभाषी वेबसाइट को प्रबंधित करने का तरीका जानें। इस ऑनलाइन दस्तावेज़ में दिए गए चरणों का पालन करके अपने प्रोजेक्ट को कुछ ही मिनटों में सेट करें।
@@ -182,7 +182,7 @@ export default config;
 
    आप अपने कर्सर के साथ अपनी सामग्री पर होवर करके Intlayer द्वारा इंडेक्स किए गए प्रत्येक फ़ील्ड को देख सकते हैं।
 
-   ![सामग्री पर होवर करना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![सामग्री पर होवर करना](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. संपादन ड्रॉअर खोलने के लिए रेखांकित सामग्री पर क्लिक करें। लिंक या बटन पर क्लिक करने पर उसका सामान्य व्यवहार बना रहता है: इसके बजाय उसे देर तक दबाएँ, या ⌘ / Ctrl + क्लिक करें।
 

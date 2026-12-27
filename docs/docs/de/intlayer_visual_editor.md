@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Visueller Intlayer-Editor: Inhalte im Kontext bearbeiten"
 description: Erfahren Sie, wie Sie den Intlayer-Editor zur Verwaltung Ihrer mehrsprachigen Website nutzen können. Befolgen Sie die Schritte in dieser Online-Dokumentation, um Ihr Projekt in wenigen Minuten einzurichten.
@@ -182,7 +182,7 @@ export default config;
 
    Sie können jedes von Intlayer indizierte Feld anzeigen, indem Sie mit dem Cursor über Ihren Inhalt fahren.
 
-   ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Klicken Sie auf umrandeten Inhalt, um die Bearbeitungsleiste zu öffnen. Ein Klick auf einen Link oder Button behält sein übliches Verhalten: Halten Sie ihn stattdessen lange gedrückt oder verwenden Sie ⌘ / Ctrl + Klick.
 

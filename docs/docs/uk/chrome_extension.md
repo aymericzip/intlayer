@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Розширення Chrome і Firefox, сканер i18n та SEO
 description: Перевіряйте налаштування i18n будь-якого вебсайту за допомогою розширення Intlayer для Chrome. Виявляйте фреймворк, бібліотеку i18n, локалі, теги hreflang та SEO, а також запускайте повний аудит i18n SEO.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Воно працює на будь-якому вебсайті, незалежно від того, чи використовує він Intlayer.
 
-![Розширення Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Розширення Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Посилання на розширення для Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ author: aymericzip
 
 ### Перехід між локалями
 
-![Навігація в розширенні Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Навігація в розширенні Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 Розділ **Навігація** показує **Локалізовані версії** поточної сторінки, отримані з її тегів hreflang. Натисніть на локаль, щоб відкрити цю версію в поточній вкладці.
 
@@ -90,7 +90,7 @@ author: aymericzip
 
 ### Запуск повного аудиту
 
-![Оцінка аудиту розширення Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Оцінка аудиту розширення Intlayer для Chrome](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Прокрутіть до розділу **Повний аудит** і натисніть **Запустити повний аудит i18n**. Результати надходять по мірі завершення кожної перевірки, згруповані за категоріями:
 

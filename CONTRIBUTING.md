@@ -320,7 +320,7 @@ To add new documentation files to the translation system:
 
 [![GitHub Stars Counter](https://img.shields.io/github/stars/aymericzip/intlayer?style=social)](https://github.com/aymericzip/intlayer)
 
-![GitHub Stars Banner](https://github.com/aymericzip/intlayer/blob/main/docs/assets/star_banner.png)
+![GitHub Stars Banner](https://github.com/aymericzip/intlayer/blob/main/docs/assets/star_banner.webp)
 
 The simplest way to support Intlayer is to star the repository on GitHub. Dropping a ⭐️ on the [repository](https://github.com/aymericzip/intlayer) on GitHub is on click, free, and takes only a few seconds.
 

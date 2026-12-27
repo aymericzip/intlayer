@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Chrome- & Firefox-Erweiterung, i18n & SEO Scanner
 description: Untersuchen Sie das i18n-Setup einer beliebigen Website mit der Intlayer Chrome-Erweiterung. Erkennen Sie Framework, i18n-Bibliothek, Locales, Hreflang- und SEO-Tags und führen Sie ein vollständiges i18n-SEO-Audit durch.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Sie funktioniert auf jeder Website, unabhängig davon, ob sie Intlayer verwendet oder nicht.
 
-![Intlayer Chrome-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Link zur Chrome-Erweiterung](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Die Erkennung läuft lokal in Ihrem Browser und nur auf dem aktuellen Tab.
 
 ### Zwischen Locales navigieren
 
-![Navigation der Intlayer Chrome-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Navigation der Intlayer Chrome-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 Der Abschnitt **Navigieren** listet die **Lokalisierten Versionen** der aktuellen Seite auf, ausgelesen aus ihren hreflang-Tags. Klicken Sie auf eine Locale, um diese Version im aktuellen Tab zu öffnen.
 
@@ -90,7 +90,7 @@ Unter **Sitemap-Seiten** durchsuchen Sie die URLs der Sitemap der Website und ö
 
 ### Ein vollständiges Audit durchführen
 
-![Intlayer Chrome-Erweiterung Audit-Score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome-Erweiterung Audit-Score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Scrollen Sie zum Abschnitt **Vollständiges Audit** und klicken Sie auf **Vollständiges i18n-Audit ausführen**. Die Ergebnisse werden gestreamt, sobald jede Prüfung abgeschlossen ist, gruppiert nach:
 

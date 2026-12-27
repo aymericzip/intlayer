@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: הרחבה ל-Chrome ו-Firefox, סורק i18n ו-SEO
 description: בדוק את הגדרות ה-i18n של כל אתר אינטרנט באמצעות הרחבת Chrome של Intlayer. זהה את הפריימוורק, ספריית ה-i18n, השפות, תגיות hreflang ו-SEO, והרץ ביקורת i18n SEO מלאה.
@@ -42,7 +42,7 @@ author: aymericzip
 
 ההרחבה פועלת בכל אתר אינטרנט, בין אם הוא משתמש ב-Intlayer ובין אם לא.
 
-![Intlayer Chrome Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [קישור להרחבת Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -88,7 +88,7 @@ author: aymericzip
 
 ### ניווט בין שפות
 
-![Intlayer Chrome Extension navigation](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Intlayer Chrome Extension navigation](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 סעיף **Navigate** מפרט את ה**גרסאות המתורגמות** של הדף הנוכחי, כפי שנקראו מתוך תגיות ה-hreflang שלו. לחץ על שפה כדי לפתוח את אותה גרסה בלשונית הנוכחית.
 
@@ -96,7 +96,7 @@ author: aymericzip
 
 ### הרצת ביקורת מלאה
 
-![Intlayer Chrome Extension audit score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome Extension audit score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 גלול לסעיף **Full audit** ולחץ על **Run full i18n audit**. התוצאות מוזרמות עם השלמת כל בדיקה, מקובצות לפי:
 

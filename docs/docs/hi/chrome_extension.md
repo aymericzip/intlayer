@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Chrome और Firefox एक्सटेंशन, i18n और SEO स्कैनर
 description: Intlayer Chrome एक्सटेंशन के साथ किसी भी वेबसाइट के i18n सेटअप का निरीक्षण करें। फ़्रेमवर्क, i18n लाइब्रेरी, लोकेल्स, hreflang और SEO टैग्स का पता लगाएं, और एक पूर्ण i18n SEO ऑडिट चलाएं।
@@ -36,7 +36,7 @@ author: aymericzip
 
 यह प्रत्येक वेबसाइट पर काम करता है, चाहे वह Intlayer का उपयोग करती हो या नहीं।
 
-![Intlayer Chrome एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Chrome एक्सटेंशन लिंक](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Firefox ऐड-ऑन से [**Intlayer i18n Scanner**](https://addons.mozilla.
 
 ### Locales के बीच नेविगेट करना
 
-![Intlayer Chrome एक्सटेंशन नेविगेशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Intlayer Chrome एक्सटेंशन नेविगेशन](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 **नेविगेट करें** सेक्शन वर्तमान पेज के hreflang टैग्स से पढ़े गए **स्थानीयकृत संस्करण** दिखाता है। किसी locale पर क्लिक करके उस संस्करण को वर्तमान टैब में खोलें।
 
@@ -90,7 +90,7 @@ Firefox ऐड-ऑन से [**Intlayer i18n Scanner**](https://addons.mozilla.
 
 ### पूर्ण ऑडिट चलाना
 
-![Intlayer Chrome एक्सटेंशन ऑडिट स्कोर](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome एक्सटेंशन ऑडिट स्कोर](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 **पूर्ण ऑडिट** अनुभाग तक स्क्रॉल करें और **पूर्ण i18n ऑडिट चलाएं** पर क्लिक करें। प्रत्येक जांच पूरी होने के साथ परिणाम स्ट्रीम होते हैं, जिन्हें निम्नानुसार समूहीकृत किया गया है:
 

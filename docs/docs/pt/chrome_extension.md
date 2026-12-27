@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Extensão do Chrome e Firefox, Scanner i18n & SEO
 description: Inspecione a configuração de i18n de qualquer site com a extensão do Chrome do Intlayer. Detecte o framework, a biblioteca de i18n, idiomas, tags hreflang e SEO, e execute uma auditoria de SEO i18n completa.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Funciona em qualquer site, usando ou não o Intlayer.
 
-![Extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Link da extensão para Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ A detecção é executada localmente no seu navegador, apenas na aba atual.
 
 ### Navegar entre locales
 
-![Navegação da extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Navegação da extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 A seção **Navegar** lista as **Versões localizadas** da página atual, lidas das suas tags hreflang. Clique em uma locale para abrir essa versão na aba atual.
 
@@ -90,7 +90,7 @@ Em **Páginas do sitemap**, digite para pesquisar os URLs do sitemap do site e c
 
 ### Executar uma auditoria completa
 
-![Pontuação de auditoria da extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Pontuação de auditoria da extensão do Chrome do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Role até a seção **Auditoria completa** e clique em **Executar auditoria i18n completa**. Os resultados são exibidos conforme cada verificação é concluída, agrupados em:
 

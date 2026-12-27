@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Editor visual Intlayer: edit konten langsung di tempat"
 description: Temukan cara menggunakan Intlayer Editor untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk mengatur proyek Anda dalam beberapa menit.
@@ -191,7 +191,7 @@ export default config;
 
    Anda dapat melihat setiap field yang diindeks oleh Intlayer dengan mengarahkan kursor Anda ke konten.
 
-   ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![Hovering over content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Klik konten yang diberi garis tepi untuk membuka laci edit. Klik pada tautan atau tombol tetap berperilaku seperti biasa: tekan lama, atau gunakan ⌘ / Ctrl + klik.
 

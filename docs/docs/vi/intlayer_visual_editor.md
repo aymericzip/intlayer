@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Trình chỉnh sửa trực quan Intlayer: sửa nội dung tại chỗ"
 description: Khám phá cách sử dụng Trình chỉnh sửa Intlayer để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -191,7 +191,7 @@ export default config;
 
    Bạn có thể xem từng trường được Intlayer lập chỉ mục bằng cách di chuột qua nội dung của bạn.
 
-![Di chuột qua nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+![Di chuột qua nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Nhấp vào nội dung được đánh dấu viền để mở ngăn chỉnh sửa. Nhấp vào liên kết hoặc nút vẫn giữ hành vi thông thường: thay vào đó, hãy nhấn giữ lâu hoặc dùng ⌘ / Ctrl + nhấp.
 

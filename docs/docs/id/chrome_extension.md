@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Ekstensi Chrome & Firefox, Pemindai i18n & SEO
 description: Periksa konfigurasi i18n dari situs web mana pun dengan ekstensi Chrome Intlayer. Deteksi framework, pustaka i18n, lokal, tag hreflang dan SEO, serta jalankan audit SEO i18n lengkap.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Ekstensi ini berfungsi di setiap situs web, baik yang menggunakan Intlayer maupun tidak.
 
-![Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Tautan ekstensi Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Deteksi berjalan secara lokal di peramban Anda, hanya pada tab yang sedang aktif
 
 ### Berpindah antar locale
 
-![Navigasi Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Navigasi Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 Bagian **Navigasi** menampilkan **Versi yang dilokalkan** dari halaman saat ini, dibaca dari tag hreflang-nya. Klik sebuah locale untuk membuka versi tersebut di tab saat ini.
 
@@ -90,7 +90,7 @@ Di **Halaman sitemap**, ketik untuk mencari URL dari sitemap situs, lalu klik ha
 
 ### Menjalankan audit lengkap
 
-![Skor audit Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Skor audit Ekstensi Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Gulir ke bagian **Audit lengkap** dan klik **Jalankan audit i18n lengkap**. Hasil akan ditampilkan secara bertahap saat setiap pemeriksaan selesai, yang dikelompokkan ke dalam:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "העורך הוויזואלי של Intlayer: עריכת תוכן בהקשר האפליקציה"
 description: גלו כיצד להשתמש בעורך של Intlayer כדי לנהל את האתר הרב-לשוני שלכם. עקבו אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלכם תוך מספר דקות.
@@ -191,7 +191,7 @@ export default config;
 
    תוכלו לצפות בכל שדה שמאונדקס על ידי Intlayer על ידי ריחוף עם העכבר מעל התוכן שלכם.
 
-   ![ריחוף מעל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![ריחוף מעל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. לחצו על תוכן המוקף במסגרת כדי לפתוח את מגירת העריכה (edit drawer). לחיצה על קישור או כפתור שומרת על ההתנהגות הרגילה שלו: במקום זאת, לחצו עליו לחיצה ארוכה, או ⌘ / Ctrl + לחיצה.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Rozszerzenie Chrome i Firefox, skaner i18n i SEO
 description: Sprawdź konfigurację i18n dowolnej witryny za pomocą rozszerzenia Intlayer dla Chrome. Wykrywaj framework, bibliotekę i18n, ustawienia regionalne, tagi hreflang i SEO oraz przeprowadzaj pełny audyt i18n SEO.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Działa na każdej stronie internetowej, niezależnie od tego, czy używa Intlayer.
 
-![Rozszerzenie Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Rozszerzenie Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Link do rozszerzenia dla Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Wykrywanie działa lokalnie w Twojej przeglądarce, tylko na aktywnej karcie.
 
 ### Przechodzenie między lokalizacjami
 
-![Nawigacja rozszerzenia Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Nawigacja rozszerzenia Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 Sekcja **Nawigacja** wyświetla **Wersje zlokalizowane** bieżącej strony, odczytane z jej tagów hreflang. Kliknij lokalizację, aby otworzyć tę wersję w bieżącej karcie.
 
@@ -90,7 +90,7 @@ W **Strony z mapy witryny** wpisz frazę, aby przeszukać adresy URL z mapy witr
 
 ### Przeprowadzanie pełnego audytu
 
-![Wynik audytu rozszerzenia Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Wynik audytu rozszerzenia Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Przewiń do sekcji **Pełny audyt** i kliknij **Uruchom pełny audyt i18n**. Wyniki pojawiają się na bieżąco w miarę kończenia poszczególnych testów, pogrupowane w:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer görsel editörü: içeriği bağlamında düzenleyin"
 description: Çok dilli web sitenizi yönetmek için Intlayer Düzenleyici'yi nasıl kullanacağınızı keşfedin. Bu çevrimiçi dokümantasyondaki adımları takip ederek projenizi birkaç dakikada kurun.
@@ -182,7 +182,7 @@ export default config;
 
    İmlecinizi içeriğinizin üzerine getirerek Intlayer tarafından indekslenen her alanı görüntüleyebilirsiniz.
 
-   ![İçerik üzerinde gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![İçerik üzerinde gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Düzenleme çekmecesini açmak için ana hatları çizilen içeriğe tıklayın. Bir bağlantıya veya düğmeye tıklamak olağan davranışını korur: bunun yerine uzun basın ya da ⌘ / Ctrl + tıklayın.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Візуальний редактор Intlayer: редагування контенту в контексті"
 description: Дізнайтеся, як використовувати Intlayer Editor для керування вашим багатомовним вебсайтом. Дотримуйтеся кроків цієї онлайн-документації, щоб налаштувати проєкт за кілька хвилин.
@@ -191,7 +191,7 @@ export default config;
 
    Ви можете переглянути кожне поле, індексоване Intlayer, навівши курсор на вміст.
 
-   ![Наведіть курсор на вміст](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![Наведіть курсор на вміст](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. Натисніть на контент із контуром, щоб відкрити панель редагування. Клік по посиланню чи кнопці зберігає звичну поведінку: натомість натисніть і утримуйте або використайте ⌘ / Ctrl + клік.
 

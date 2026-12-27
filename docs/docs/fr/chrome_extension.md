@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Extension Chrome & Firefox, Scanner i18n & SEO
 description: Inspectez la configuration i18n de n'importe quel site web avec l'extension Chrome Intlayer. Détectez le framework, la bibliothèque i18n, les locales, les balises hreflang et SEO, et lancez un audit SEO i18n complet.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Elle fonctionne sur tous les sites web, qu'ils utilisent Intlayer ou non.
 
-![Extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Lien de l'extension Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ La détection s'exécute localement dans votre navigateur, uniquement sur l'ongl
 
 ### Naviguer entre les locales
 
-![Navigation de l'extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Navigation de l'extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 La section **Naviguer** liste les **Versions localisées** de la page actuelle, lues depuis ses balises hreflang. Cliquez sur une locale pour ouvrir cette version dans l'onglet actuel.
 
@@ -90,7 +90,7 @@ Dans **Pages du sitemap**, saisissez une recherche parmi les URL du sitemap du s
 
 ### Lancer un audit complet
 
-![Score d'audit de l'extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Score d'audit de l'extension Chrome Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Faites défiler jusqu'à la section **Audit complet** et cliquez sur **Lancer l'audit i18n complet**. Les résultats s'affichent au fur et à mesure que chaque vérification se termine, regroupés en :
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Chrome & Firefox拡張機能、i18n & SEOスキャナー
 description: Intlayer Chrome拡張機能を使用して、あらゆるWebサイトのi18n設定を検査します。フレームワーク、i18nライブラリ、ロケール、hreflangおよびSEOタグを検出し、完全なi18n SEO監査を実行します。
@@ -36,7 +36,7 @@ author: aymericzip
 
 Intlayerを使用しているかどうかにかかわらず、すべてのWebサイトで動作します。
 
-![Intlayer Chrome拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Intlayer Chrome拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Chrome 拡張機能リンク](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ Firefox Add-ons から [**Intlayer i18n Scanner**](https://addons.mozilla.org/en
 
 ### ロケール間を移動する
 
-![Intlayer Chrome拡張機能 ナビゲーション](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Intlayer Chrome拡張機能 ナビゲーション](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 **ナビゲート** セクションには、現在のページの hreflang タグから読み取った **ローカライズ版** が一覧表示されます。ロケールをクリックすると、そのバージョンが現在のタブで開きます。
 
@@ -90,7 +90,7 @@ Firefox Add-ons から [**Intlayer i18n Scanner**](https://addons.mozilla.org/en
 
 ### 完全な監査を実行する
 
-![Intlayer Chrome拡張機能 監査スコア](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Intlayer Chrome拡張機能 監査スコア](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 **完全監査** セクションまでスクロールし、**完全なi18n監査を実行** をクリックします。各チェックの完了に合わせて結果がリアルタイムで表示され、以下のようにグループ化されます。
 

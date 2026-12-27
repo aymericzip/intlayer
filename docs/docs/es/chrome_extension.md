@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 6
 title: Extensión de Chrome y Firefox, Escáner i18n y SEO
 description: Inspecciona la configuración i18n de cualquier sitio web con la extensión de Chrome de Intlayer. Detecta el framework, la biblioteca i18n, los idiomas, etiquetas hreflang y SEO, y ejecuta una auditoría i18n SEO completa.
@@ -36,7 +36,7 @@ author: aymericzip
 
 Funciona en cualquier sitio web, utilice o no Intlayer.
 
-![Extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.png?raw=true)
+![Extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension.webp?raw=true)
 
 [Enlace de la extensión de Chrome](https://chromewebstore.google.com/detail/intlayer_i18n_scanner/pmlehcgmjmfimmjnembihbakhnheiabc)
 
@@ -82,7 +82,7 @@ La detección se ejecuta localmente en tu navegador, únicamente en la pestaña 
 
 ### Navegar entre locales
 
-![Navegación de la extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.png?raw=true)
+![Navegación de la extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_navigation.webp?raw=true)
 
 La sección **Navegar** muestra las **Versiones localizadas** de la página actual, obtenidas de sus etiquetas hreflang. Haz clic en una locale para abrir esa versión en la pestaña actual.
 
@@ -90,7 +90,7 @@ En **Páginas del sitemap**, escribe para buscar entre las URL del sitemap del s
 
 ### Ejecutar una auditoría completa
 
-![Puntuación de auditoría de la extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.png?raw=true)
+![Puntuación de auditoría de la extensión de Chrome de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/chrome_extension_audit_score.webp?raw=true)
 
 Desplázate hasta la sección **Auditoría completa** y haz clic en **Ejecutar auditoría i18n completa**. Los resultados se transmiten a medida que se completa cada verificación, agrupados en:
 

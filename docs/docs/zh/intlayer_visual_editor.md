@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer 可视化编辑器：就地编辑内容"
 description: 发现如何使用 Intlayer 编辑器来管理您的多语言网站。按照本在线文档中的步骤，在几分钟内设置您的项目。
@@ -182,7 +182,7 @@ export default config;
 
    您可以通过将光标悬停在内容上查看每个由 Intlayer 索引的字段。
 
-   ![悬停在内容上](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.png)
+   ![悬停在内容上](https://github.com/aymericzip/intlayer/blob/main/docs/assets/intlayer_editor_hover_content.webp)
 
 3. 点击被标出的内容即可打开编辑抽屉。点击链接或按钮仍执行其原有行为：请改用长按，或 ⌘ / Ctrl + 点击。
 
