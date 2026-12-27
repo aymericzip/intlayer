@@ -1,5 +1,5 @@
 import { useSession } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Check, FileCode, GitBranch } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
@@ -86,7 +86,7 @@ export const CliRepositorySetup: FC<CliRepositorySetupProps> = ({
       {isRepositoryConnected && <BuildSettings />}
 
       <div className="flex justify-end gap-3 border-t border-dotted border-neutral/30 pt-4">
-        <Button
+        <MagneticButton
           color="text"
           variant={isRepositoryConnected ? 'default' : 'outline'}
           Icon={Check}
@@ -95,7 +95,7 @@ export const CliRepositorySetup: FC<CliRepositorySetupProps> = ({
           onClick={onFinish}
         >
           {content.finish(isRepositoryConnected)}
-        </Button>
+        </MagneticButton>
       </div>
     </div>
   );
