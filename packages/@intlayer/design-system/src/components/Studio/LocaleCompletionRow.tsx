@@ -1,3 +1,6 @@
+'use client';
+
+import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 import { AnimatedNumber } from '../AnimatedNumber';
@@ -19,7 +22,10 @@ type LocaleCompletionRowProps = {
   onFocus?: () => void;
 };
 
-/** Completion of one locale: its name, a bar, then its figures. */
+/**
+ * Completion of one locale: its name, a bar, then its figures. The bar fills
+ * with the percentage, once on screen.
+ */
 export const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
   locale,
   localeName,
@@ -29,6 +35,9 @@ export const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
   hasMissingColumn,
   onFocus,
 }) => {
+  // The track is observed: the bar itself has no width before it fills
+  const { elementRef: trackRef, hasBecomeVisible } =
+    useHasBecomeVisible<HTMLSpanElement>('0px');
   const completion = `${Math.round(completionRate * 100)}%`;
 
   return (
@@ -57,10 +66,13 @@ export const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
           </span>
         )}
       </span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-neutral/15">
+      <span
+        ref={trackRef}
+        className="h-1.5 overflow-hidden rounded-full bg-neutral/15"
+      >
         <span
-          className="block h-full rounded-full bg-text/70 transition-[width] duration-700 motion-reduce:transition-none"
-          style={{ width: completion }}
+          className="block h-full rounded-full bg-text/70 transition-[width] duration-1200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={{ width: hasBecomeVisible ? completion : 0 }}
         />
       </span>
       {hasMissingColumn && (
