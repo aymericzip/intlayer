@@ -1,4 +1,4 @@
-import { SquareBand } from '@intlayer/design-system/pattern';
+import { PageTitle } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
@@ -33,9 +33,8 @@ export const DashboardContentLayout: FC<DashboardContentLayoutProps> = ({
 
   return (
     <DashboardScrollContext.Provider value={notifyScroll}>
-      <h1
+      <PageTitle
         ref={h1Ref}
-        className="sticky top-0 z-30 overflow-hidden border-b border-neutral/20 bg-background p-6 ps-10 text-3xl"
         style={{
           // Fallback CSS scroll-driven animation for pages whose scroll container
           // is the outer overflow-auto (e.g. projects, profile). Inner-scroll pages
@@ -47,9 +46,8 @@ export const DashboardContentLayout: FC<DashboardContentLayoutProps> = ({
           animationTimingFunction: 'linear',
         }}
       >
-        <SquareBand />
-        <span className="relative z-10">{title}</span>
-      </h1>
+        {title}
+      </PageTitle>
       <div
         className={cn(
           'relative flex min-h-0 w-full flex-1 flex-col',

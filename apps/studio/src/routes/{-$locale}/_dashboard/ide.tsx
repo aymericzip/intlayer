@@ -8,6 +8,7 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
@@ -19,7 +20,6 @@ import { useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({

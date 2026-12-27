@@ -5,8 +5,7 @@ import {
   useUnlinkAccount,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
-import { CircleCheck } from '@intlayer/design-system/icons';
+import { ConnectionRow, ProfileCard } from '@intlayer/design-system/studio';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -96,64 +95,44 @@ export const ConnectedAccounts: FC = () => {
   const renderProvider = (provider: ProviderDef) => {
     const connected = isConnected(provider.id);
     return (
-      <li
+      <ConnectionRow
         key={provider.id}
-        className="flex h-16 items-center justify-between gap-4 border-t border-neutral/10 first:border-t-0"
-      >
-        <div className="flex items-center gap-3">
-          <div className="relative shrink-0">
-            <div className="flex size-10 items-center justify-center">
-              <provider.Icon className="h-6 w-6" />
-            </div>
-            {connected && (
-              <CircleCheck className="absolute -inset-e-0.5 -bottom-0.5 h-4 w-4 rounded-full bg-card text-success" />
-            )}
-          </div>
-          <div>
-            <p className="text-sm font-medium text-text">{provider.name}</p>
-            <p className="text-xs text-neutral">
-              {providers[provider.id]?.description}
-            </p>
-          </div>
-        </div>
-        {connected ? (
-          <Button
-            disabled={pendingProvider === provider.id}
-            onClick={() => handleDisconnect(provider.id)}
-            color="text"
-            variant="hoverable"
-            size="sm"
-            className="text-text hover:text-error"
-            label={disconnectButton.value}
-          >
-            {disconnectButton}
-          </Button>
-        ) : (
-          <Button
-            disabled={pendingProvider === provider.id}
-            onClick={() => handleConnect(provider.id)}
-            color="text"
-            variant="outline"
-            size="sm"
-            label={connectButton.value}
-          >
-            {connectButton}
-          </Button>
-        )}
-      </li>
+        Icon={provider.Icon}
+        name={provider.name}
+        description={providers[provider.id]?.description}
+        isConnected={connected}
+        action={
+          connected ? (
+            <Button
+              disabled={pendingProvider === provider.id}
+              onClick={() => handleDisconnect(provider.id)}
+              color="text"
+              variant="hoverable"
+              size="sm"
+              className="text-text hover:text-error"
+              label={disconnectButton.value}
+            >
+              {disconnectButton}
+            </Button>
+          ) : (
+            <Button
+              disabled={pendingProvider === provider.id}
+              onClick={() => handleConnect(provider.id)}
+              color="text"
+              variant="outline"
+              size="sm"
+              label={connectButton.value}
+            >
+              {connectButton}
+            </Button>
+          )
+        }
+      />
     );
   };
 
   return (
-    <Container
-      roundedSize="2xl"
-      border
-      borderColor="neutral"
-      className="w-full p-5"
-    >
-      <h2 className="mb-2 text-base font-medium text-text">
-        {connectedAccountsTitle}
-      </h2>
+    <ProfileCard title={connectedAccountsTitle} titleClassName="mb-2">
       {connectedProviders.length > 0 && (
         <ul className="flex flex-col">
           {connectedProviders.map(renderProvider)}
@@ -175,6 +154,6 @@ export const ConnectedAccounts: FC = () => {
           </ul>
         </Accordion>
       )}
-    </Container>
+    </ProfileCard>
   );
 };

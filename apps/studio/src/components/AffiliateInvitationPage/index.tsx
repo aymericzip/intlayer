@@ -6,6 +6,7 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { playSound } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -13,7 +14,6 @@ import { useCallback, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { AffiliateOnboarding } from '#components/AffiliatePage/AffiliateOnboarding';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { CountrySelector } from './CountrySelector';
 
 type StripeAccountType = 'express' | 'standard';

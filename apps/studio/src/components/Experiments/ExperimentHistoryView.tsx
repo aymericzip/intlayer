@@ -3,16 +3,16 @@ import type {
   ExperimentHistoryEntry,
 } from '@intlayer/backend-contract/experiment';
 import { useGetExperimentHistory } from '@intlayer/design-system/api';
-import type { FC, ReactNode } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
   DataTableHeaderCell,
   DataTableStaticRow,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
-import { EmptyState } from '#components/EmptyState/EmptyState';
+  DATA_TABLE_CLASS_NAMES,
+  EmptyState,
+} from '@intlayer/design-system/studio';
+import type { FC, ReactNode } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { PageError } from '#components/PageStates/PageStates';
 import { ExperimentTableSkeleton } from './ExperimentSkeletons';
 import { ExperimentStatusTag } from './ExperimentStatusTag';

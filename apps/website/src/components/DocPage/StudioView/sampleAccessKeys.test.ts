@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { getExpirationDate, getMaskedSecret } from './sampleAccessKeys';
+import { getExpirationDate, getSampleSecret } from './sampleAccessKeys';
 
 describe('sample access keys', () => {
   it('computes the expiration date', () => {
@@ -10,6 +10,6 @@ describe('sample access keys', () => {
   });
 
   it('changes the secret after a refresh', () => {
-    expect(getMaskedSecret(2)).not.toBe(getMaskedSecret(1));
+    expect(getSampleSecret(2)).not.toBe(getSampleSecret(1));
   });
 });

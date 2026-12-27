@@ -1,8 +1,8 @@
 import { useDeleteUser, useUser } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { DangerZoneCard } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { DangerZoneCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
 
 /** Danger zone of the profile: deletes the account once its email is typed. */
 export const DeleteUser: FC = () => {

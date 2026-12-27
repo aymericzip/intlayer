@@ -1,7 +1,7 @@
 import type { UserAPI } from '@intlayer/backend-contract/user';
 import { useGetUsers } from '@intlayer/design-system/api';
+import { AvatarStack } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
-import { AvatarStack } from './AvatarStack';
 
 type MemberAvatarsProps = { membersIds: string[] };
 

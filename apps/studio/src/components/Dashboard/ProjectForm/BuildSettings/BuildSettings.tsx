@@ -17,12 +17,12 @@ import {
   useForm,
 } from '@intlayer/design-system/form';
 import { Play, Plus } from '@intlayer/design-system/icons';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { useToast } from '@intlayer/design-system/toaster';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   SettingsActions,
   SettingsHeader,

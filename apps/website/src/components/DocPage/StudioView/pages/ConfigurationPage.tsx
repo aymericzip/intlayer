@@ -1,9 +1,22 @@
+import { SettingsDetail, SettingsHeader } from '@intlayer/design-system/studio';
+import { Tag } from '@intlayer/design-system/tag';
 import { getLocaleName } from 'intlayer';
-import type { FC } from 'react';
+import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { GuideBadge, GuideCard } from '../GuideCard';
 import { Highlighted } from '../Highlighted';
-import { SAMPLE_LOCALES } from '../samplePages';
+import { SAMPLE_APPLICATION_URL, SAMPLE_LOCALES } from '../samplePages';
+
+const ConfigurationSection: FC<PropsWithChildren<{ title: ReactNode }>> = ({
+  title,
+  children,
+}) => (
+  <section className="flex flex-col gap-3">
+    <h4 className="text-sm font-medium text-text">{title}</h4>
+    <dl className="divide-y divide-neutral/20 border-t border-neutral/20">
+      {children}
+    </dl>
+  </section>
+);
 
 /** Locales and application URL of the project. */
 export const ConfigurationPage: FC = () => {
@@ -11,31 +24,32 @@ export const ConfigurationPage: FC = () => {
   const { locale } = useLocale();
 
   return (
-    <GuideCard title={labels.title} description={labels.updateMessage}>
-      <Highlighted id="locales" className="flex flex-wrap gap-x-8 gap-y-3">
-        <span className="flex flex-col gap-2 text-xs font-medium">
-          {labels.availableLocales}
-          <span className="flex flex-wrap gap-1.5">
-            {SAMPLE_LOCALES.map((sampleLocale) => (
-              <GuideBadge key={sampleLocale}>
-                {getLocaleName(sampleLocale, locale)}
-              </GuideBadge>
-            ))}
-          </span>
-        </span>
-        <span className="flex flex-col gap-2 text-xs font-medium">
-          {labels.defaultLocale}
-          <span className="flex">
-            <GuideBadge>{getLocaleName(SAMPLE_LOCALES[0], locale)}</GuideBadge>
-          </span>
-        </span>
-        <span className="flex flex-col gap-2 text-xs font-medium">
-          {labels.applicationURL}
-          <span className="flex" dir="ltr">
-            <GuideBadge>https://storefront.acme.com</GuideBadge>
-          </span>
-        </span>
+    <div className="flex w-full flex-col gap-8">
+      <SettingsHeader title={labels.title} />
+      <Highlighted id="locales">
+        <ConfigurationSection title={labels.internationalization}>
+          <SettingsDetail label={labels.defaultLocale}>
+            {getLocaleName(SAMPLE_LOCALES[0], locale)}
+          </SettingsDetail>
+          <SettingsDetail label={labels.availableLocales}>
+            <ul className="flex flex-wrap gap-1.5">
+              {SAMPLE_LOCALES.map((sampleLocale) => (
+                <li key={sampleLocale}>
+                  <Tag size="xs" roundedSize="full">
+                    {getLocaleName(sampleLocale, locale)}
+                  </Tag>
+                </li>
+              ))}
+            </ul>
+          </SettingsDetail>
+        </ConfigurationSection>
       </Highlighted>
-    </GuideCard>
+      <ConfigurationSection title={labels.authentication}>
+        <SettingsDetail label={labels.applicationURL}>
+          <bdi dir="ltr">{SAMPLE_APPLICATION_URL}</bdi>
+        </SettingsDetail>
+      </ConfigurationSection>
+      <p className="text-sm text-neutral">{labels.updateMessage}</p>
+    </div>
   );
 };

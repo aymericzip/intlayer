@@ -11,6 +11,12 @@ import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminAffiliateRoute } from '@intlayer/design-system/routes';
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeaderCell,
+  DataTableStaticRow,
+} from '@intlayer/design-system/studio';
 import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -20,12 +26,6 @@ import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import {
-  DataTableCell,
-  DataTableContainer,
-  DataTableHeaderCell,
-  DataTableStaticRow,
-} from '../../DictionaryListDashboard/DataTableElements';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { AdminListPagination } from '../AdminListPagination';
 

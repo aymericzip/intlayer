@@ -72,6 +72,8 @@ const logoRecord: Record<TechLogoName, ReturnType<typeof dynamicLogo>> = {
   gitee: dynamicLogo(() => import('./logos/Gitee'), 'GiteeLogo'),
   google: dynamicLogo(() => import('./logos/Google'), 'GoogleLogo'),
   linkedin: dynamicLogo(() => import('./logos/LinkedIn'), 'LinkedInLogo'),
+  atlassian: dynamicLogo(() => import('./logos/Atlassian'), 'AtlassianLogo'),
+  microsoft: dynamicLogo(() => import('./logos/Microsoft'), 'MicrosoftLogo'),
 };
 
 export const TechLogo: FC<TechLogoProps> = ({

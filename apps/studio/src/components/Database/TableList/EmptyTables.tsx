@@ -1,6 +1,6 @@
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   PUSH_CONFIGURATION_COMMAND,
   SetupSteps,

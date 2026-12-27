@@ -1,8 +1,8 @@
 import { useAddPasskey, useDeletePasskey } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AddPasskeyModal } from './AddPasskeyModal';
 import { PasskeyItem } from './PasskeyItem';
 import type { Passkey } from './types';

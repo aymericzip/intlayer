@@ -47,9 +47,6 @@ vi.mock('#hooks/useLocalizedNavigate.ts', () => ({
   useLocalizedNavigate: () => navigate,
 }));
 vi.mock('#components/PageStates/PageStates', () => ({ PageError: () => null }));
-vi.mock('#components/EmptyState/EmptyState', () => ({
-  EmptyState: () => null,
-}));
 vi.mock('@intlayer/design-system/copy-to-clipboard', () => ({
   CopyToClipboard: () => null,
 }));

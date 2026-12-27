@@ -2,8 +2,8 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Columns2 as Columns } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '@intlayer/design-system/studio';
 import type { FC, ReactNode } from 'react';
-import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 
 type ColumnsPopoverProps = {
   identifier: string;

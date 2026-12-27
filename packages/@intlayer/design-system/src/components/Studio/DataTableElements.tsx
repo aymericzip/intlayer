@@ -1,5 +1,6 @@
-import { Table, type TableProps } from '@intlayer/design-system/table';
-import { cn } from '@intlayer/design-system/utils';
+import { Table, type TableProps } from '@components/Table';
+import { useTableAnimation } from '@hooks/useTableAnimation';
+import { cn } from '@utils/cn';
 import type { ComponentProps, FC } from 'react';
 import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 
@@ -28,9 +29,22 @@ export const DataTableStaticRow: FC<ComponentProps<'tr'>> = ({
   />
 );
 
-/** Table written by hand in the style of the dictionary list. */
-export const DataTableContainer: FC<TableProps> = ({ className, ...props }) => (
-  <div className="w-full overflow-x-auto text-sm text-text/80">
-    <Table className={cn(DATA_TABLE_CLASS_NAMES.table, className)} {...props} />
-  </div>
-);
+/**
+ * Table written by hand in the style of the dictionary list. Its rows and
+ * columns are animated when they change.
+ */
+export const DataTableContainer: FC<TableProps> = ({ className, ...props }) => {
+  const animatedRef = useTableAnimation();
+
+  return (
+    <div
+      ref={animatedRef}
+      className="relative w-full overflow-x-auto overflow-y-hidden text-sm text-text/80"
+    >
+      <Table
+        className={cn(DATA_TABLE_CLASS_NAMES.table, className)}
+        {...props}
+      />
+    </div>
+  );
+};

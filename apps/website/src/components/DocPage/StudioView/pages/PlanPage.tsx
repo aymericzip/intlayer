@@ -1,61 +1,74 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { ChevronsUp } from '@intlayer/design-system/icons';
+import {
+  SettingsCard,
+  SettingsHeader,
+  UsageMeter,
+} from '@intlayer/design-system/studio';
+import { Tag } from '@intlayer/design-system/tag';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { GuideBadge, GuideCard } from '../GuideCard';
+import { useIntlayer } from 'react-intlayer';
 import { Highlighted } from '../Highlighted';
-
-/** AI credits of the sample organization this month. */
-const USED_CREDITS = 38;
-const FREE_CREDITS = 100;
+import { FREE_CREDITS, USED_CREDITS } from '../samplePages';
 
 /** Plan of the organization and its AI credits. */
 export const PlanPage: FC = () => {
   const { organization: labels } = useIntlayer('studio-guide');
-  const { locale } = useLocale();
-  const [isBillingShown, setIsBillingShown] = useState(false);
-  const numberFormat = new Intl.NumberFormat(locale);
+  const [arePlansShown, setArePlansShown] = useState(false);
 
   return (
     <>
-      <GuideCard title={labels.plan} aside={<GuideBadge>FREE</GuideBadge>}>
-        <Highlighted id="upgrade">
-          <Button
-            label={labels.upgrade.value}
-            Icon={ChevronsUp}
-            color="text"
-            size="sm"
-            isFullWidth
-            onClick={() => setIsBillingShown(!isBillingShown)}
-          >
-            {labels.upgrade}
-          </Button>
-        </Highlighted>
-        {isBillingShown && (
-          <span className="flex gap-2 text-sm">
-            <GuideBadge>Premium</GuideBadge>
-            <GuideBadge>Enterprise</GuideBadge>
-          </span>
-        )}
-      </GuideCard>
-      <GuideCard
-        title={labels.credits}
-        aside={
-          <span className="text-sm font-medium tabular-nums" dir="ltr">
-            {numberFormat.format(USED_CREDITS)} /{' '}
-            {numberFormat.format(FREE_CREDITS)}
-          </span>
-        }
-      >
-        <Highlighted id="credits">
-          <span className="block h-1.5 overflow-hidden rounded-full bg-text/10">
-            <span
-              className="block h-full rounded-full bg-text"
-              style={{ width: `${(USED_CREDITS / FREE_CREDITS) * 100}%` }}
+      <SettingsCard>
+        <div className="flex w-full flex-col gap-4">
+          <SettingsHeader
+            title={labels.plan}
+            tag={
+              <Tag color="text" size="xs" border="none">
+                FREE
+              </Tag>
+            }
+            actions={
+              <Highlighted id="upgrade">
+                <Button
+                  label={labels.upgrade.value}
+                  Icon={ChevronsUp}
+                  color="text"
+                  size="sm"
+                  aria-expanded={arePlansShown}
+                  onClick={() => setArePlansShown(!arePlansShown)}
+                >
+                  {labels.upgrade}
+                </Button>
+              </Highlighted>
+            }
+          />
+          {arePlansShown && (
+            <span className="flex gap-2" dir="ltr">
+              <Tag>Premium</Tag>
+              <Tag>Enterprise</Tag>
+            </span>
+          )}
+        </div>
+      </SettingsCard>
+      <SettingsCard>
+        <div className="flex w-full flex-col gap-6">
+          <SettingsHeader title={labels.credits} />
+          <Highlighted id="credits">
+            <UsageMeter
+              label={labels.credits}
+              accessibleLabel={labels.credits.value}
+              value={
+                <bdi dir="ltr">
+                  <AnimatedNumber value={USED_CREDITS} /> /{' '}
+                  <AnimatedNumber value={FREE_CREDITS} />
+                </bdi>
+              }
+              ratio={USED_CREDITS / FREE_CREDITS}
             />
-          </span>
-        </Highlighted>
-      </GuideCard>
+          </Highlighted>
+        </div>
+      </SettingsCard>
     </>
   );
 };

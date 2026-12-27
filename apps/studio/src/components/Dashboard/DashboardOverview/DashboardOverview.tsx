@@ -21,21 +21,21 @@ import {
   App_Dashboard_Scanner_Path,
   App_Dashboard_Translate_Path,
 } from '@intlayer/design-system/routes';
-import { cn } from '@intlayer/design-system/utils';
-import { getLocaleName } from 'intlayer';
-import type { FC, ReactNode } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
-import { Link } from '#components/Link/Link';
-import { useSidebarSections } from '#hooks/useSidebarSections';
 import {
+  EmptyState,
   INSIGHTS_COLUMN_CLASS_NAME,
   INSIGHTS_COLUMNS_CLASS_NAME,
   INSIGHTS_PAGE_CLASS_NAME,
   InsightsSection,
   Stat,
   StatStrip,
-} from '../Insights/Insights';
+} from '@intlayer/design-system/studio';
+import { cn } from '@intlayer/design-system/utils';
+import { getLocaleName } from 'intlayer';
+import type { FC, ReactNode } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import { Link } from '#components/Link/Link';
+import { useSidebarSections } from '#hooks/useSidebarSections';
 import type {
   SettingsScope,
   SettingsSectionId,

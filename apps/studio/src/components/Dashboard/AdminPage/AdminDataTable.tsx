@@ -1,7 +1,7 @@
 import type { SquareGlyphName } from '@intlayer/design-system/square-glyph';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { RowData } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { PageError } from '#components/PageStates/PageStates';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';

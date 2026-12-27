@@ -40,4 +40,6 @@ export type TechLogoName =
   | 'codeberg'
   | 'gitee'
   | 'google'
-  | 'linkedin';
+  | 'linkedin'
+  | 'atlassian'
+  | 'microsoft';

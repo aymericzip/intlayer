@@ -1,9 +1,12 @@
+import {
+  AvatarStack,
+  type MemberRow,
+  type RoleOption,
+} from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { setUrlHash } from '#hooks/useUrlHash';
-import { AvatarStack } from './AvatarStack';
 import { MemberProfileModal } from './MemberProfileModal';
-import type { MemberRow, RoleOption } from './MembersTable';
 import { useOrganizationMembers } from './useOrganizationMembers';
 import { useProjectMembers } from './useProjectMembers';
 

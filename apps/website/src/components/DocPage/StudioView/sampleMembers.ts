@@ -35,14 +35,12 @@ export const isLastAdmin = (
 /** Adds an invited person once, named after their address. */
 export const inviteMember = (
   members: readonly SampleMember[],
-  email: string
+  email: string,
+  role: MemberRole = 'member'
 ): readonly SampleMember[] => {
   const address = email.trim().toLowerCase();
   const isKnown = members.some((member) => member.email === address);
   if (isKnown || !/^[^\s@]+@[^\s@]+$/.test(address)) return members;
 
-  return [
-    ...members,
-    { name: address.split('@')[0], email: address, role: 'member' },
-  ];
+  return [...members, { name: address.split('@')[0], email: address, role }];
 };

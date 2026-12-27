@@ -1,5 +1,5 @@
-import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
-import { cn } from '@intlayer/design-system/utils';
+import { MaxHeightSmoother } from '@components/MaxHeightSmoother';
+import { cn } from '@utils/cn';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
 type SettingsHeaderProps = {

@@ -1,11 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
 import { RotateCw } from '@intlayer/design-system/icons';
 import { App_Home_Path } from '@intlayer/design-system/routes';
+import { UPPER_THIRD_CLASS_NAME } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { UPPER_THIRD_CLASS_NAME } from '#components/EmptyState/upperThird';
 import { Link } from '#components/Link/Link';
 
 type RouteErrorProps = ErrorComponentProps & { title?: ReactNode };

@@ -1,8 +1,16 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
+import { WandSparkles } from '@intlayer/design-system/icons';
+import {
+  InsightsSection,
+  LocaleCompletionRow,
+  Stat,
+  StatStrip,
+} from '@intlayer/design-system/studio';
+import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
-import { type FC, useState } from 'react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { GuideBadge } from '../GuideCard';
 import {
   DICTIONARIES,
   getCompletion,
@@ -11,90 +19,125 @@ import {
   SAMPLE_LOCALES,
 } from '../samplePages';
 
+const PERCENT_FORMAT = { style: 'percent' } as const;
+
+type FigureProps = {
+  label: ReactNode;
+  value: ReactNode;
+  isWarning?: boolean;
+};
+
+const Figure: FC<FigureProps> = ({ label, value, isWarning = false }) => (
+  <span>
+    {label}{' '}
+    <span
+      className={cn(
+        'font-medium tabular-nums',
+        isWarning ? 'text-warning' : 'text-text'
+      )}
+    >
+      {value}
+    </span>
+  </span>
+);
+
 /** Translation progress of the project. */
 export const OverviewPage: FC = () => {
   const { overview: labels } = useIntlayer('studio-guide');
   const { locale } = useLocale();
   const [missingKeys, setMissingKeys] = useState(MISSING_KEYS);
-  const percentFormat = new Intl.NumberFormat(locale, { style: 'percent' });
   const completion = getCompletion(SAMPLE_LOCALES, missingKeys);
-  const figures = [
-    {
-      key: 'completion',
-      label: labels.completion,
-      value: percentFormat.format(completion),
-    },
-    { key: 'locales', label: labels.locales, value: SAMPLE_LOCALES.length },
-    {
-      key: 'dictionaries',
-      label: labels.dictionaries,
-      value: DICTIONARIES.length,
-    },
-    { key: 'keys', label: labels.keys, value: KEY_COUNT },
-  ];
+  const totalCount = KEY_COUNT * SAMPLE_LOCALES.length;
+  const missingCount = SAMPLE_LOCALES.reduce(
+    (total, sampleLocale) => total + missingKeys[sampleLocale],
+    0
+  );
+  const translatedLocaleCount = SAMPLE_LOCALES.filter(
+    (sampleLocale) => missingKeys[sampleLocale] === 0
+  ).length;
+  const hasMissing = missingCount > 0;
 
   return (
-    <>
-      <div className="grid grid-cols-2 gap-y-4 md:grid-cols-4">
-        {figures.map(({ key, label, value }) => (
-          <div
-            key={key}
-            className="flex flex-col gap-1 border-neutral/20 pe-4 even:border-s even:ps-4 md:not-first:border-s md:not-first:ps-4"
-          >
-            <span className="text-xs text-muted-foreground">{label}</span>
-            <span className="text-2xl font-medium tabular-nums">{value}</span>
-          </div>
-        ))}
-      </div>
-      <section className="flex flex-col gap-3 border-t border-neutral/20 pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-base font-medium">
-            {labels.completionByLocale}
+    <div className="flex w-full min-w-0 flex-col gap-12">
+      <StatStrip>
+        <Stat
+          label={labels.completion}
+          value={<AnimatedNumber value={completion} format={PERCENT_FORMAT} />}
+          hint={
+            <>
+              <AnimatedNumber value={totalCount - missingCount} /> /{' '}
+              <AnimatedNumber value={totalCount} /> {labels.translatedSuffix}
+            </>
+          }
+        />
+        <Stat
+          label={labels.locales}
+          value={<AnimatedNumber value={SAMPLE_LOCALES.length} />}
+          hint={getLocaleName(SAMPLE_LOCALES[0], locale)}
+        />
+        <Stat
+          label={labels.dictionaries}
+          value={<AnimatedNumber value={DICTIONARIES.length} />}
+        />
+        <Stat
+          label={labels.keys}
+          value={<AnimatedNumber value={KEY_COUNT} />}
+        />
+      </StatStrip>
+      <InsightsSection
+        title={labels.completionByLocale}
+        description={
+          <span className="flex flex-wrap gap-x-6 gap-y-1">
+            <Figure
+              label={labels.missingTranslations}
+              value={<AnimatedNumber value={missingCount} />}
+              isWarning={hasMissing}
+            />
+            <Figure
+              label={labels.fullyTranslatedLocales}
+              value={
+                <>
+                  <AnimatedNumber value={translatedLocaleCount} /> /{' '}
+                  <AnimatedNumber value={SAMPLE_LOCALES.length} />
+                </>
+              }
+            />
           </span>
-          <Button
-            label={labels.fillMissing.value}
-            color="text"
-            size="sm"
-            disabled={completion === 1}
-            onClick={() => setMissingKeys({ en: 0, fr: 0, de: 0, ja: 0 })}
-          >
-            {labels.fillMissing}
-          </Button>
-        </div>
-        {SAMPLE_LOCALES.map((sampleLocale, localeIndex) => {
-          const localeCompletion = getCompletion([sampleLocale], missingKeys);
-
-          return (
-            <div
-              key={sampleLocale}
-              className="flex h-9 items-center gap-3 border-t border-neutral/20 text-sm"
+        }
+        actions={
+          hasMissing && (
+            <Button
+              label={labels.fillMissing.value}
+              Icon={WandSparkles}
+              color="text"
+              onClick={() => setMissingKeys({ en: 0, fr: 0, de: 0, ja: 0 })}
             >
-              <span className="flex w-36 shrink-0 items-center gap-2 font-medium">
-                {getLocaleName(sampleLocale, locale)}
-                {localeIndex === 0 && (
-                  <GuideBadge>{labels.defaultTag}</GuideBadge>
-                )}
-              </span>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-text/10">
-                <span
-                  className="block h-full rounded-full bg-text transition-[width] duration-700 motion-reduce:transition-none"
-                  style={{ width: `${localeCompletion * 100}%` }}
-                />
-              </span>
-              <span className="w-20 text-end text-xs text-warning max-md:hidden">
-                {missingKeys[sampleLocale] > 0 && (
+              {labels.fillMissing}
+            </Button>
+          )
+        }
+      >
+        <ul className="flex flex-col">
+          {SAMPLE_LOCALES.map((sampleLocale, localeIndex) => (
+            <LocaleCompletionRow
+              key={sampleLocale}
+              locale={sampleLocale}
+              localeName={getLocaleName(sampleLocale, locale)}
+              tag={localeIndex === 0 && labels.defaultTag}
+              completionRate={getCompletion([sampleLocale], missingKeys)}
+              missing={
+                missingKeys[sampleLocale] > 0 && (
                   <>
-                    {missingKeys[sampleLocale]} {labels.missingSuffix}
+                    <AnimatedNumber value={missingKeys[sampleLocale]} />{' '}
+                    {labels.missingSuffix}
                   </>
-                )}
-              </span>
-              <span className="w-11 text-end text-xs font-medium tabular-nums">
-                {percentFormat.format(localeCompletion)}
-              </span>
-            </div>
-          );
-        })}
-      </section>
-    </>
+                )
+              }
+              hasMissingColumn={hasMissing}
+            />
+          ))}
+        </ul>
+      </InsightsSection>
+    </div>
   );
 };

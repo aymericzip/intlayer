@@ -1,4 +1,4 @@
-import { cn } from '@intlayer/design-system/utils';
+import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 
 /** Column of an insights page: one section after the other, without cards. */

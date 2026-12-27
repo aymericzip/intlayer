@@ -1,13 +1,13 @@
 import { Container } from '@intlayer/design-system/container';
-import { cn } from '@intlayer/design-system/utils';
-import type { FC, ReactNode } from 'react';
-import { Skeleton, SkeletonGroup } from '#components/Skeleton';
 import {
   SETTINGS_BANNER_FOOTER_CLASS_NAME,
   SETTINGS_BANNER_HEADER_CLASS_NAME,
   SETTINGS_WIDTH_CLASS_NAME,
-} from './SettingsBanner';
-import { SettingsCard } from './SettingsCard';
+  SettingsCard,
+} from '@intlayer/design-system/studio';
+import { cn } from '@intlayer/design-system/utils';
+import type { FC, ReactNode } from 'react';
+import { Skeleton, SkeletonGroup } from '#components/Skeleton';
 
 /** Label and input still loading. */
 export const FieldSkeleton: FC = () => (

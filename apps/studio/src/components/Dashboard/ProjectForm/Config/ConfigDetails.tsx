@@ -9,6 +9,7 @@ import { Container } from '@intlayer/design-system/container';
 import { GitBranch, Info, Pencil, Upload } from '@intlayer/design-system/icons';
 import { Popover, PopoverStatic } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import { useToast } from '@intlayer/design-system/toaster';
 import { useMutation } from '@tanstack/react-query';
@@ -22,7 +23,6 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   CopyableCode,
   PUSH_CONFIGURATION_COMMAND,

@@ -9,11 +9,11 @@ import {
 } from '@intlayer/design-system/icons';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '@intlayer/design-system/studio';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FilterButton } from '#components/Filters/FilterButton';
-import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import {
   DashboardRightPanelId,

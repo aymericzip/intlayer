@@ -34,6 +34,8 @@ bun run typecheck    # bun check -p tsconfig.types.json
 
 Named component sub-exports (`/button`, `/modal`, `/form`, `/input`, `/select`, `/loader`, `/toaster`, `/accordion`, `/badge`, `/breadcrumb`, `/table`, `/tabs`, `/tag`, `/pagination`, `/popover`, `/dropdown`, `/avatar`, …) map 1-to-1 with `src/components/` folders.
 
+`/studio` holds the display parts of Intlayer Studio (settings cards and banners, members table, sidebar rows, page title…). Studio and the `<StudioView>` of the docs both render them: keep them free of data fetching and of `useIntlayer`, texts are props.
+
 ## Structure
 
 ```

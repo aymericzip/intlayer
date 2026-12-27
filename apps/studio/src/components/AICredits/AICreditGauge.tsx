@@ -1,10 +1,10 @@
 import type { AICreditBalance } from '@intlayer/backend-contract/ai';
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { TriangleAlert } from '@intlayer/design-system/icons';
+import { UsageMeter } from '@intlayer/design-system/studio';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { UsageMeter } from '#components/UsageMeter/UsageMeter';
 
 /** Share of the monthly allowance above which the gauge turns to warning. */
 export const WARNING_USAGE_RATIO = 0.8;

@@ -25,12 +25,12 @@ import {
   Website_Blog_Path,
   Website_Origin,
 } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { Tag, type TagColor } from '@intlayer/design-system/tag';
 import { TextArea } from '@intlayer/design-system/text-area';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { FilterPills } from '#components/Filters/FilterPills';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';

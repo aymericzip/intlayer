@@ -1,7 +1,7 @@
-import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
-import { Trash2 as Trash, TriangleAlert } from '@intlayer/design-system/icons';
-import { cn } from '@intlayer/design-system/utils';
+import { Button } from '@components/Button';
+import { Container } from '@components/Container';
+import { Trash2 as Trash, TriangleAlert } from '@components/Icons';
+import { cn } from '@utils/cn';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
 type SettingsCardProps = PropsWithChildren<{ className?: string }>;

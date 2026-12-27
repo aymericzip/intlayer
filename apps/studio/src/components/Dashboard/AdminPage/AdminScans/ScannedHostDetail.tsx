@@ -1,16 +1,16 @@
 import type { GetScannedHostResult } from '@intlayer/backend-contract/scan';
 import { useGetScannedHost } from '@intlayer/design-system/api';
-import type { FC } from 'react';
-import { useIntlayer } from 'react-intlayer';
-import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
-import { PageError } from '#components/PageStates/PageStates';
 import {
+  EmptyState,
   DataTableCell,
   DataTableContainer,
   DataTableHeaderCell,
   DataTableStaticRow,
-} from '../../DictionaryListDashboard/DataTableElements';
+} from '@intlayer/design-system/studio';
+import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { PageError } from '#components/PageStates/PageStates';
 import { DataTableSkeleton } from '../../DictionaryListDashboard/DataTableSkeleton';
 import { TechnologyTags } from './TechnologyTags';
 

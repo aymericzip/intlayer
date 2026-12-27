@@ -1,6 +1,6 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
+import { EntityLogo } from '@intlayer/design-system/studio';
 import type { ComponentProps, FC } from 'react';
-import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { getFrameworkDisplay } from './projectFrameworks';
 
 type ProjectLogoProps = Pick<

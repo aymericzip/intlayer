@@ -1,4 +1,4 @@
-import { cn } from '@intlayer/design-system/utils';
+import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 
 /** How close the usage is to the limit of the plan. */

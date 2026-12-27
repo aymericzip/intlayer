@@ -1,8 +1,5 @@
-import {
-  SquareGlyph,
-  type SquareGlyphName,
-} from '@intlayer/design-system/square-glyph';
-import { cn } from '@intlayer/design-system/utils';
+import { SquareGlyph, type SquareGlyphName } from '@components/SquareGlyph';
+import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 import { UPPER_THIRD_CLASS_NAME } from './upperThird';
 

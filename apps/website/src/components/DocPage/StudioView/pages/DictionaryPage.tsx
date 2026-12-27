@@ -1,16 +1,24 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import {
-  Columns2,
-  FileText,
+  Columns2 as Columns,
+  Filter,
   Plus,
   Trash2 as Trash,
 } from '@intlayer/design-system/icons';
-import { Checkbox, Input } from '@intlayer/design-system/input';
+import { Checkbox, SearchInput } from '@intlayer/design-system/input';
+import {
+  DATA_TABLE_CLASS_NAMES,
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeaderCell,
+  EmptyState,
+  TOOLBAR_BUTTON_CLASS_NAME,
+} from '@intlayer/design-system/studio';
+import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { GuideBadge } from '../GuideCard';
+import { ConfirmationDialog } from '../ConfirmationDialog';
 import { Highlighted } from '../Highlighted';
 import {
   DICTIONARIES,
@@ -18,8 +26,7 @@ import {
   searchDictionaries,
 } from '../samplePages';
 
-const ROW_GRID =
-  'grid grid-cols-[1.25rem_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-3 px-3 md:grid-cols-[1.25rem_minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1fr)]';
+const TAGS = [...new Set(DICTIONARIES.flatMap(({ tags }) => tags))];
 
 /** List of dictionaries: search, selection, creation and deletion. */
 export const DictionaryPage: FC = () => {
@@ -30,7 +37,12 @@ export const DictionaryPage: FC = () => {
   const [search, setSearch] = useState('');
   const [hasTags, setHasTags] = useState(true);
   const [createdCount, setCreatedCount] = useState(0);
-  const listed = searchDictionaries(dictionaries, search);
+  const [isFiltering, setIsFiltering] = useState(false);
+  const [draftTag, setDraftTag] = useState<string>();
+  const [filteredTag, setFilteredTag] = useState<string>();
+  const listed = searchDictionaries(dictionaries, search).filter(
+    ({ tags }) => !filteredTag || tags.includes(filteredTag)
+  );
 
   const toggleKey = (key: string) =>
     setSelectedKeys(
@@ -42,6 +54,8 @@ export const DictionaryPage: FC = () => {
     const count = createdCount + 1;
     setCreatedCount(count);
     setSearch('');
+    setDraftTag(undefined);
+    setFilteredTag(undefined);
     setDictionaries([
       {
         key: `new-dictionary-${count}`,
@@ -60,101 +74,167 @@ export const DictionaryPage: FC = () => {
   };
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-40 flex-1">
-          <Input
-            size="sm"
-            type="search"
-            aria-label={labels.searchPlaceholder.value}
-            placeholder={labels.searchPlaceholder.value}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-          />
-        </span>
-        <Highlighted id="columns" className="max-md:hidden">
-          <Button
-            label={labels.columns.value}
-            Icon={Columns2}
-            variant="outline"
-            color="text"
-            size="sm"
-            aria-pressed={hasTags}
-            onClick={() => setHasTags(!hasTags)}
-          >
-            {labels.columns}
-          </Button>
-        </Highlighted>
-        {selectedKeys.length > 0 && (
-          <Highlighted id="delete">
+    <div className="flex min-h-0 w-full flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-1 items-center gap-3">
+          <div className="w-full max-w-md min-w-36">
+            <SearchInput
+              name="studio-view-search"
+              aria-label={labels.searchPlaceholder.value}
+              placeholder={labels.searchPlaceholder.value}
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+            />
+          </div>
+          <div className="relative shrink-0 max-md:hidden">
             <Button
-              label={labels.delete.value}
-              Icon={Trash}
-              variant="outline"
-              color="error"
-              size="sm"
-              onClick={removeSelected}
+              label={labels.filters.value}
+              Icon={Filter}
+              variant="hoverable"
+              color="text"
+              className={TOOLBAR_BUTTON_CLASS_NAME}
+              onClick={() => setIsFiltering(true)}
             >
-              {`${labels.delete.value} (${selectedKeys.length})`}
+              {labels.filters}
+            </Button>
+            {filteredTag && (
+              <span className="pointer-events-none absolute -inset-e-1 -top-1 flex size-4 items-center justify-center rounded-full bg-text text-xs text-card">
+                1
+              </span>
+            )}
+          </div>
+          <Highlighted id="columns" className="shrink-0 max-md:hidden">
+            <Button
+              label={labels.columns.value}
+              Icon={Columns}
+              variant="hoverable"
+              color="text"
+              className={TOOLBAR_BUTTON_CLASS_NAME}
+              aria-pressed={hasTags}
+              onClick={() => setHasTags(!hasTags)}
+            >
+              {labels.columns}
             </Button>
           </Highlighted>
-        )}
-        <Highlighted id="create">
-          <Button
-            label={labels.create.value}
-            Icon={Plus}
-            color="text"
-            size="sm"
-            onClick={create}
-          >
-            {labels.create}
-          </Button>
-        </Highlighted>
-      </div>
-      <Container
-        roundedSize="xl"
-        background="none"
-        border
-        className="shrink-0 overflow-hidden border-neutral/20"
-      >
-        <div className={cn(ROW_GRID, 'h-9 text-xs text-muted-foreground')}>
-          <span />
-          <span>{labels.key}</span>
-          <span>{labels.title}</span>
-          <span className="max-md:hidden">{hasTags && labels.tags}</span>
         </div>
-        {listed.length === 0 && (
-          <span className="border-t border-neutral/20 p-6 text-center text-sm text-muted-foreground">
-            {labels.empty}
-          </span>
-        )}
-        {listed.map(({ key, title, tags }) => (
-          <label
-            key={key}
-            className={cn(
-              ROW_GRID,
-              'h-11 cursor-pointer border-t border-neutral/20 transition-colors hover:bg-text/5',
-              selectedKeys.includes(key) && 'bg-text/10'
-            )}
-          >
-            <Checkbox
+        <div className="flex shrink-0 items-center gap-2">
+          {selectedKeys.length > 0 && (
+            <Highlighted id="delete">
+              <Button
+                label={labels.delete.value}
+                Icon={Trash}
+                variant="outline"
+                color="error"
+                onClick={removeSelected}
+              >
+                {`${labels.delete.value} (${selectedKeys.length})`}
+              </Button>
+            </Highlighted>
+          )}
+          <Highlighted id="create" className="shrink-0">
+            <Button
+              label={labels.create.value}
+              Icon={Plus}
+              color="text"
+              onClick={create}
+            >
+              {labels.create}
+            </Button>
+          </Highlighted>
+        </div>
+      </div>
+
+      {listed.length === 0 ? (
+        <EmptyState size="sm" glyph="searchOff" title={labels.empty} />
+      ) : (
+        <div className="shrink-0 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
+          <DataTableContainer>
+            <thead>
+              <tr>
+                <DataTableHeaderCell className="w-px" />
+                <DataTableHeaderCell>{labels.key}</DataTableHeaderCell>
+                <DataTableHeaderCell>{labels.title}</DataTableHeaderCell>
+                {hasTags && (
+                  <DataTableHeaderCell className="max-md:hidden">
+                    {labels.tags}
+                  </DataTableHeaderCell>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {listed.map(({ key, title, tags }) => (
+                <tr
+                  key={key}
+                  className={cn(
+                    DATA_TABLE_CLASS_NAMES.row,
+                    selectedKeys.includes(key) && 'bg-text/5'
+                  )}
+                  onClick={() => toggleKey(key)}
+                >
+                  <DataTableCell onClick={(event) => event.stopPropagation()}>
+                    <Checkbox
+                      size="sm"
+                      color="text"
+                      name={`dictionary-${key}`}
+                      aria-label={key}
+                      checked={selectedKeys.includes(key)}
+                      onChange={() => toggleKey(key)}
+                    />
+                  </DataTableCell>
+                  <DataTableCell>
+                    <bdi dir="ltr" className="font-medium text-text">
+                      {key}
+                    </bdi>
+                  </DataTableCell>
+                  <DataTableCell>{title}</DataTableCell>
+                  {hasTags && (
+                    <DataTableCell className="max-md:hidden">
+                      <span className="flex gap-1.5">
+                        {tags.map((tag) => (
+                          <Tag key={tag} size="xs" roundedSize="full">
+                            {tag}
+                          </Tag>
+                        ))}
+                      </span>
+                    </DataTableCell>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </DataTableContainer>
+        </div>
+      )}
+
+      <ConfirmationDialog
+        isOpen={isFiltering}
+        title={labels.filters}
+        confirmLabel={labels.filters.value}
+        onConfirm={() => {
+          setFilteredTag(draftTag);
+          setIsFiltering(false);
+        }}
+        onCancel={() => {
+          setDraftTag(filteredTag);
+          setIsFiltering(false);
+        }}
+      >
+        <span className="text-sm font-medium">{labels.tags}</span>
+        <span className="flex flex-wrap gap-2">
+          {TAGS.map((tag) => (
+            <Button
+              key={tag}
+              label={tag}
               size="sm"
-              name={`dictionary-${key}`}
-              checked={selectedKeys.includes(key)}
-              onChange={() => toggleKey(key)}
-            />
-            <span className="flex min-w-0 items-center gap-2 font-mono text-xs">
-              <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate">{key}</span>
-            </span>
-            <span className="truncate text-sm font-medium">{title}</span>
-            <span className="flex gap-1 max-md:hidden">
-              {hasTags &&
-                tags.map((tag) => <GuideBadge key={tag}>{tag}</GuideBadge>)}
-            </span>
-          </label>
-        ))}
-      </Container>
-    </>
+              color="text"
+              variant={draftTag === tag ? 'default' : 'outline'}
+              aria-pressed={draftTag === tag}
+              onClick={() => setDraftTag(draftTag === tag ? undefined : tag)}
+            >
+              {tag}
+            </Button>
+          ))}
+        </span>
+      </ConfirmationDialog>
+    </div>
   );
 };

@@ -10,6 +10,7 @@ import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { Upload } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { keepPreviousData } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import {
@@ -26,7 +27,6 @@ import { AssetLocalesModal } from '#components/Assets/AssetLocalesModal';
 import { AssetPreviewModal } from '#components/Assets/AssetPreviewModal';
 import { useAssetLocales } from '#components/Assets/useAssetLocales';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';

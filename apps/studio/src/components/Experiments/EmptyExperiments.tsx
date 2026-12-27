@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Plus } from '@intlayer/design-system/icons';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type EmptyExperimentsProps = {
   canWrite: boolean;

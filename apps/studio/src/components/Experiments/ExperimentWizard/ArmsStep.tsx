@@ -2,15 +2,15 @@ import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { Plus } from '@intlayer/design-system/icons';
 import { Checkbox, Input, Radio } from '@intlayer/design-system/input';
 import { getAppVariantRoute } from '@intlayer/design-system/routes';
-import type { FC } from 'react';
-import { useIntlayer } from 'react-intlayer';
 import {
   DataTableCell as Td,
   DataTableContainer,
   DataTableHeaderCell as Th,
   DataTableStaticRow as Tr,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
+  DATA_TABLE_CLASS_NAMES,
+} from '@intlayer/design-system/studio';
+import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import {
   type ExperimentDraft,

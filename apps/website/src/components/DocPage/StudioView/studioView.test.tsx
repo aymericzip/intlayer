@@ -33,6 +33,12 @@ describe('StudioView', () => {
     expect(markup).toContain('studio.intlayer.org/projects#access-keys');
   });
 
+  it('has a button to enlarge the view', () => {
+    const markup = renderToStaticMarkup(<StudioView page="profile" />);
+
+    expect(markup.match(/aria-label="Enlarge"/g)).toHaveLength(1);
+  });
+
   it('renders nothing for an unknown page', () => {
     expect(renderToStaticMarkup(<StudioView page="unknown" />)).toBe('');
     expect(renderToStaticMarkup(<StudioView />)).toBe('');

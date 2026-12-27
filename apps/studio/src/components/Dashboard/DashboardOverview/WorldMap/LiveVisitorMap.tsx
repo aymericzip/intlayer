@@ -6,6 +6,7 @@ import type {
 import { getCachedIntl } from '@intlayer/core/utils';
 import { useGetLiveVisitorFlow } from '@intlayer/design-system/api';
 import { ArrowLeft, FileText, X } from '@intlayer/design-system/icons';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { WorldMap, type WorldMapRow } from '@intlayer/design-system/world-map';
 import {
   countryToFlag,
@@ -18,7 +19,6 @@ import {
 } from '@intlayer/design-system/world-map';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { SkeletonGroup, SkeletonText } from '#components/Skeleton';
 import {
   EMPTY_LIVE_VISITOR_SELECTION,

@@ -3,12 +3,12 @@ import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { ChevronDown } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
+import { EntityLogo } from '@intlayer/design-system/studio';
 import type { TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useId, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
-import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { Skeleton } from '#components/Skeleton';
 
 /** Logos of the detected technologies, by technology id. */

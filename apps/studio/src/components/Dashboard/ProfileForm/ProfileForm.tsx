@@ -6,7 +6,6 @@ import {
 } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormButton,
@@ -18,6 +17,11 @@ import {
   Pencil as PenIcon,
 } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import {
+  PROFILE_COLUMNS_CLASS_NAME,
+  ProfileBanner,
+  ProfileCard,
+} from '@intlayer/design-system/studio';
 import {
   type ChangeEvent,
   type FC,
@@ -90,85 +94,66 @@ const ProfileFormContent: FC = () => {
 
   return (
     <div className="flex w-full max-w-6xl flex-col items-center justify-center gap-8">
-      <Container
-        roundedSize="2xl"
-        border
-        borderColor="neutral"
-        className="w-full flex-row flex-wrap items-center gap-6 p-5"
-      >
-        <input
-          ref={avatarInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          className="hidden"
-          onChange={handleAvatarChange}
-        />
-        <Avatar
-          size="2xl"
-          src={user?.image ?? undefined}
-          fullname={user?.name}
-          isLoading={isUploadingAvatar}
-          onClick={() => avatarInputRef.current?.click()}
-          hoverable
-          alt={changeAvatar.value}
-        />
-        <div className="flex flex-col gap-1">
-          <span className="text-2xl font-medium text-text">{user?.name}</span>
-          <span className="text-sm text-neutral">{user?.email}</span>
-        </div>
-        <div className="ms-auto mt-auto flex flex-row gap-2">
-          <Button
-            onClick={() => setIsChangePasswordOpen(true)}
-            color="text"
-            variant="outline"
-            Icon={LockIcon}
-            label={changePasswordTitle.value}
-          >
-            {changePasswordTitle}
-          </Button>
-          <Button
-            onClick={() => setIsEditProfileOpen(true)}
-            color="text"
-            Icon={PenIcon}
-            label={editButton.ariaLabel.value}
-          >
-            {editButton.text}
-          </Button>
-        </div>
-      </Container>
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        className="hidden"
+        onChange={handleAvatarChange}
+      />
+      <ProfileBanner
+        avatar={
+          <Avatar
+            size="2xl"
+            src={user?.image ?? undefined}
+            fullname={user?.name}
+            isLoading={isUploadingAvatar}
+            onClick={() => avatarInputRef.current?.click()}
+            hoverable
+            alt={changeAvatar.value}
+          />
+        }
+        name={user?.name}
+        email={user?.email}
+        actions={
+          <>
+            <Button
+              onClick={() => setIsChangePasswordOpen(true)}
+              color="text"
+              variant="outline"
+              Icon={LockIcon}
+              label={changePasswordTitle.value}
+            >
+              {changePasswordTitle}
+            </Button>
+            <Button
+              onClick={() => setIsEditProfileOpen(true)}
+              color="text"
+              Icon={PenIcon}
+              label={editButton.ariaLabel.value}
+            >
+              {editButton.text}
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-2">
+      <div className={PROFILE_COLUMNS_CLASS_NAME}>
         <div className="flex w-full flex-col gap-6">
           <ConnectedAccounts />
         </div>
 
         <div className="flex w-full flex-col gap-6">
-          <Container
-            roundedSize="2xl"
-            border
-            borderColor="neutral"
-            className="relative w-full p-5"
-          >
-            <h2 className="mb-4 text-base font-medium text-text">
-              {twoFactorTitle}
-            </h2>
+          <ProfileCard title={twoFactorTitle}>
             <TwoFactorAuth />
-          </Container>
-          <Container
-            roundedSize="2xl"
-            border
-            borderColor="neutral"
-            className="w-full p-5"
-          >
-            <h2 className="mb-4 text-base font-medium text-text">
-              {passkeyTitle}
-            </h2>
+          </ProfileCard>
+          <ProfileCard title={passkeyTitle}>
             <PasskeyManagement
               passkeys={passkeys}
               onPasskeyAdded={refetchPasskeys}
               onPasskeyDeleted={refetchPasskeys}
             />
-          </Container>
+          </ProfileCard>
         </div>
       </div>
 

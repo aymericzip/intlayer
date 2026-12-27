@@ -11,16 +11,15 @@ import {
   App_Dashboard_Projects_Path,
   getAppAdminOrganizationRoute,
 } from '@intlayer/design-system/routes';
+import { EmptyState, SettingsBanner } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { ProjectLogo } from '../../ProjectForm/ProjectLogo';
 import { getDisplayedUrl } from '../../ProjectForm/projectUrl';
-import { SettingsBanner } from '../../SettingsSectionLayout/SettingsBanner';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { AdminMemberList } from '../AdminMemberList';

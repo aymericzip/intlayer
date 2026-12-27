@@ -7,16 +7,18 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { LogIn } from '@intlayer/design-system/icons';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
+import {
+  EmptyState,
+  EntityLogo,
+  SettingsBanner,
+} from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
-import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
-import { SettingsBanner } from '../../SettingsSectionLayout/SettingsBanner';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { AdminMemberList } from '../AdminMemberList';

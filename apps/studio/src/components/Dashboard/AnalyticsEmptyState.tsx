@@ -1,6 +1,6 @@
 import type { SquareGlyphName } from '@intlayer/design-system/square-glyph';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC, ReactNode } from 'react';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { CopyableCode } from '#components/EmptyState/SetupSteps';
 
 type AnalyticsEmptyStateProps = {

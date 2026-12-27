@@ -19,6 +19,12 @@ import {
   MapPin,
 } from '@intlayer/design-system/icons';
 import {
+  INSIGHTS_SECTION_CLASS_NAME,
+  InsightsHeader,
+  Stat,
+  StatStrip,
+} from '@intlayer/design-system/studio';
+import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
@@ -49,12 +55,6 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
-import {
-  INSIGHTS_SECTION_CLASS_NAME,
-  InsightsHeader,
-  Stat,
-  StatStrip,
-} from '../Insights/Insights';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';

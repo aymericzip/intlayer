@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { Filter } from '@intlayer/design-system/icons';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
 
 type FilterButtonProps = {
   /** Number of filter values applied, shown on the button. */

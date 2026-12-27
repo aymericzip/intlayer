@@ -17,7 +17,7 @@ export type SampleAccessKey = {
 };
 
 /** Day the sample keys are created. */
-const CREATION_DATE = Date.UTC(2027, 0, 15);
+export const CREATION_DATE = Date.UTC(2027, 0, 15);
 
 export const ACCESS_KEYS: readonly SampleAccessKey[] = [
   {
@@ -38,5 +38,5 @@ export const getExpirationDate = (expiration: Expiration): Date | null => {
 };
 
 /** Placeholder secret, different after each refresh. */
-export const getMaskedSecret = (secretVersion: number): string =>
-  `secret-v${secretVersion}-••••••••`;
+export const getSampleSecret = (secretVersion: number): string =>
+  `sample-secret-value-v${secretVersion}`;

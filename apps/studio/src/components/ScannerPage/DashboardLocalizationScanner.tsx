@@ -12,9 +12,9 @@ import {
   useSiteScan,
 } from '@intlayer/design-system/scan-report';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { isLocalUrl } from './isLocalUrl';
 import { PageList } from './PageList';

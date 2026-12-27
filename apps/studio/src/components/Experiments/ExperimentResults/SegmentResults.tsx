@@ -1,15 +1,15 @@
 import type { ExperimentResults } from '@intlayer/backend-contract/experiment';
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Select } from '@intlayer/design-system/select';
-import { type FC, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
   DataTableHeaderCell,
   DataTableStaticRow,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
+  DATA_TABLE_CLASS_NAMES,
+} from '@intlayer/design-system/studio';
+import { type FC, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { ArmLabel } from '../ArmLabel';
 import { getArmColors } from '../utils/armColors';
 import {

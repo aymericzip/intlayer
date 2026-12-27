@@ -442,6 +442,11 @@
       "import": "./dist/esm/components/Steps/index.mjs",
       "default": "./dist/esm/components/Steps/index.mjs"
     },
+    "./studio": {
+      "types": "./dist/types/components/Studio/index.d.ts",
+      "import": "./dist/esm/components/Studio/index.mjs",
+      "default": "./dist/esm/components/Studio/index.mjs"
+    },
     "./switch-selector": {
       "types": "./dist/types/components/SwitchSelector/index.d.ts",
       "import": "./dist/esm/components/SwitchSelector/index.mjs",

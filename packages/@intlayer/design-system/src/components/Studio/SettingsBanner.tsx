@@ -1,6 +1,6 @@
-import { Container } from '@intlayer/design-system/container';
-import { SquareBand } from '@intlayer/design-system/pattern';
-import { cn } from '@intlayer/design-system/utils';
+import { Container } from '@components/Container';
+import { SquareBand } from '@components/Pattern';
+import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 
 /** Width of the settings pages: the banner lines up with the cards below. */

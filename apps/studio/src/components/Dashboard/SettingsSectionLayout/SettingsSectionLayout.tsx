@@ -1,11 +1,11 @@
 import { useSession } from '@intlayer/design-system/api';
 import { useDevice } from '@intlayer/design-system/hooks';
+import { SETTINGS_WIDTH_CLASS_NAME } from '@intlayer/design-system/studio';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { iconMap } from '../DashboardSidebar/DashboardSidebar';
-import { SETTINGS_WIDTH_CLASS_NAME } from './SettingsBanner';
 import {
   getSettingsSections,
   type SettingsScope,

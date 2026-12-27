@@ -1,13 +1,14 @@
-export { SettingsBanner } from './SettingsBanner';
-export { DangerZoneCard, SettingsCard } from './SettingsCard';
 export {
+  DangerZoneCard,
   SettingsActions,
+  SettingsBanner,
+  SettingsCard,
   SettingsCollapse,
   SettingsDetail,
   SettingsHeader,
   SettingsRow,
   SettingsRows,
-} from './SettingsHeader';
+} from '@intlayer/design-system/studio';
 export { SettingsSectionLayout } from './SettingsSectionLayout';
 export {
   getSettingsSections,

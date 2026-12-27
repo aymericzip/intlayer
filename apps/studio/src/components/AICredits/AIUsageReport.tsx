@@ -1,12 +1,11 @@
 import type { AIUsageScope } from '@intlayer/backend-contract/ai';
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetAIUsage, useSession } from '@intlayer/design-system/api';
+import { SettingsHeader, EmptyState } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { SettingsHeader } from '#components/Dashboard/SettingsSectionLayout/SettingsHeader';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { AIUsageReportSkeleton } from './AICreditSkeletons';
 import { AIUsageBreakdown } from './AIUsageBreakdown';

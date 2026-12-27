@@ -12,11 +12,11 @@ import {
 import { ChevronLeft, Maximize2 } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
 import { Popover } from '@intlayer/design-system/popover';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   useDashboardRightPanel,
   useDashboardRightPanelContainer,

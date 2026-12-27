@@ -15,10 +15,10 @@ import {
   Trash2 as Trash,
 } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { SettingsDetail, SettingsHeader } from '../../SettingsSectionLayout';
 import { AccessKeyConfigurationHelp } from './AccessKeyConfigurationHelp';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';

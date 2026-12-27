@@ -8,9 +8,9 @@ import {
   useSession,
   useUpdateOrganizationMembers,
 } from '@intlayer/design-system/api';
+import type { MemberRow, RoleOption } from '@intlayer/design-system/studio';
 import { useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import type { MemberRow, RoleOption } from './MembersTable';
 
 /**
  * Members of the selected organization with their role, and the ways to edit

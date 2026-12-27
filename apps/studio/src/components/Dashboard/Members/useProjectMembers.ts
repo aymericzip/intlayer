@@ -8,10 +8,10 @@ import {
   useSession,
   useUpdateProjectMembers,
 } from '@intlayer/design-system/api';
+import type { MemberRow, RoleOption } from '@intlayer/design-system/studio';
 import { useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { isSettingsAdmin } from '../SettingsSectionLayout/settingsSections';
-import type { MemberRow, RoleOption } from './MembersTable';
 
 const ROLE_PRIORITY: Record<ProjectMemberRole, number> = {
   admin: 0,

@@ -1,7 +1,7 @@
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 export const NoApplicationURLView: FC = () => {

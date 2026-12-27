@@ -20,11 +20,10 @@ import {
   TriangleAlert,
 } from '@intlayer/design-system/icons';
 import { App_Dashboard_Database_Path } from '@intlayer/design-system/routes';
+import { SettingsCard, EmptyState } from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { SkeletonText } from '#components/Skeleton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';

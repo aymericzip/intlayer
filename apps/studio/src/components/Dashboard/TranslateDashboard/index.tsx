@@ -44,6 +44,7 @@ import {
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type {
   ContentNode,
@@ -63,7 +64,6 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterButton } from '#components/Filters/FilterButton';
 import { Link } from '#components/Link/Link';

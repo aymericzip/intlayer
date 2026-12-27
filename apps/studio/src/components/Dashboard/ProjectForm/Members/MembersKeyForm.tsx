@@ -12,13 +12,11 @@ import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
+import { RoleSelect } from '@intlayer/design-system/studio';
 import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import {
-  MembersTable,
-  RoleSelect,
-} from '#components/Dashboard/Members/MembersTable';
+import { MembersTable } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
 import { useProjectMembers } from '#components/Dashboard/Members/useProjectMembers';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';

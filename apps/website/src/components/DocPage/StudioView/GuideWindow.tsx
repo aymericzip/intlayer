@@ -1,12 +1,16 @@
 import { Avatar } from '@intlayer/design-system/avatar';
+import { Button } from '@intlayer/design-system/button';
 import {
   ArrowLeft,
   ChartColumn as BarChart3,
   Book,
   Building2,
+  ChevronDown,
   ChevronRight,
+  ChevronsUpDown,
   CreditCard,
   Database,
+  ExternalLink,
   Flag,
   FlaskConical,
   FolderKanban,
@@ -18,17 +22,47 @@ import {
   Lock,
   type IconComponent,
   Mail,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenTool,
   ScanLine,
+  Search,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  SquareCode,
   Tags,
   TriangleAlert,
   Users,
 } from '@intlayer/design-system/icons';
-import { Logo } from '@intlayer/design-system/logo';
+import {
+  App_Dashboard_Assets_Path,
+  App_Dashboard_Editor_Path,
+  App_Dashboard_Experiments_Path,
+  App_Dashboard_Flags_Path,
+  App_Dashboard_IDE_Path,
+  App_Dashboard_Organization_Path,
+  App_Dashboard_Projects_Path,
+  App_Dashboard_Scanner_Path,
+  App_Dashboard_Tags_Path,
+  App_Dashboard_Translate_Path,
+  Studio_Origin,
+} from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import {
+  AppBrand,
+  EntityLogo,
+  getSidebarItemClassName,
+  getSidebarItemStyle,
+  PageTitle,
+  SETTINGS_WIDTH_CLASS_NAME,
+  SettingsCard,
+  SidebarHeading,
+  SidebarItemContent,
+  SidebarTreeConnector,
+} from '@intlayer/design-system/studio';
+import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import {
   type FC,
@@ -54,7 +88,11 @@ import { NameForm } from './pages/NameForm';
 import { OverviewPage } from './pages/OverviewPage';
 import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
-import { RepositoryPage } from './pages/RepositoryPage';
+import {
+  type RepositoryProvider,
+  RepositoryPage,
+} from './pages/RepositoryPage';
+import { OrganizationBanner, ProjectBanner } from './pages/SettingsBanners';
 import { UsagePage } from './pages/UsagePage';
 import { ORGANIZATION_MEMBERS } from './sampleMembers';
 import {
@@ -91,6 +129,7 @@ type NavigationLabel =
   | 'database'
   | 'flags'
   | 'experiments'
+  | 'ide'
   | 'scanner'
   | 'analytics'
   | 'project'
@@ -99,33 +138,45 @@ type NavigationLabel =
 type NavigationItem = {
   label: NavigationLabel;
   Icon: IconComponent;
-  /** Missing for the pages that are only listed. */
-  page?: GuidePage;
-};
+} & (
+  | { page: GuidePage }
+  /** Page that is not rebuilt here: opens the real one. */
+  | { path: string }
+);
 
 /** Same groups and order as the sidebar of Studio. */
 const NAVIGATION: readonly {
-  group?: 'content' | 'insights' | 'settings';
+  group?: 'content' | 'development' | 'insights' | 'settings';
   items: readonly NavigationItem[];
 }[] = [
   { items: [{ label: 'overview', Icon: LayoutDashboard, page: 'overview' }] },
   {
     group: 'content',
     items: [
-      { label: 'editor', Icon: PenTool },
-      { label: 'translate', Icon: Globe },
+      { label: 'editor', Icon: PenTool, path: App_Dashboard_Editor_Path },
+      { label: 'translate', Icon: Globe, path: App_Dashboard_Translate_Path },
       { label: 'dictionaries', Icon: Book, page: 'dictionary' },
-      { label: 'tags', Icon: Tags },
-      { label: 'assets', Icon: Image },
+      { label: 'tags', Icon: Tags, path: App_Dashboard_Tags_Path },
+      { label: 'assets', Icon: Image, path: App_Dashboard_Assets_Path },
       { label: 'database', Icon: Database, page: 'database' },
-      { label: 'flags', Icon: Flag },
-      { label: 'experiments', Icon: FlaskConical },
+    ],
+  },
+  {
+    group: 'development',
+    items: [
+      { label: 'flags', Icon: Flag, path: App_Dashboard_Flags_Path },
+      {
+        label: 'experiments',
+        Icon: FlaskConical,
+        path: App_Dashboard_Experiments_Path,
+      },
+      { label: 'ide', Icon: SquareCode, path: App_Dashboard_IDE_Path },
     ],
   },
   {
     group: 'insights',
     items: [
-      { label: 'scanner', Icon: ScanLine },
+      { label: 'scanner', Icon: ScanLine, path: App_Dashboard_Scanner_Path },
       { label: 'analytics', Icon: BarChart3, page: 'analytics' },
     ],
   },
@@ -141,6 +192,9 @@ const NAVIGATION: readonly {
     ],
   },
 ];
+
+/** Space left visible under the selected row, in pixels. */
+const SIDEBAR_SCROLL_MARGIN = 96;
 
 const PROJECT_PAGES = PROJECT_SECTIONS.map(
   (section) => `projects#${section}` as const
@@ -158,53 +212,19 @@ const getSectionPages = (page: GuidePage): readonly GuidePage[] => {
 const getSection = (page: GuidePage) =>
   page.split('#')[1] as ProjectSection | OrganizationSection;
 
-type NavigationEntryProps = {
+type NavigationEntry = {
+  id: string;
   Icon: IconComponent;
   label: ReactNode;
-  isActive: boolean;
-  isNested?: boolean;
-  onOpen?: () => void;
-};
-
-const NavigationEntry: FC<NavigationEntryProps> = ({
-  Icon,
-  label,
-  isActive,
-  isNested = false,
-  onOpen,
-}) => {
-  const className = cn(
-    'flex h-5.75 shrink-0 items-center gap-2 rounded-md px-2 text-start text-xs whitespace-nowrap',
-    isNested && 'md:ms-3',
-    isActive ? 'bg-text/10 font-medium' : 'text-foreground/80'
-  );
-  const children = (
-    <>
-      <Icon className="size-3.5 shrink-0" />
-      <span className="truncate">{label}</span>
-    </>
-  );
-
-  return onOpen ? (
-    <button
-      type="button"
-      aria-current={isActive ? 'page' : undefined}
-      onClick={onOpen}
-      className={cn(
-        className,
-        'cursor-pointer transition-colors hover:bg-text/10'
-      )}
-    >
-      {children}
-    </button>
-  ) : (
-    <span className={cn(className, 'opacity-50')}>{children}</span>
-  );
-};
+  level?: number;
+  tone?: 'danger';
+} & Pick<Partial<{ page: GuidePage; path: string }>, 'page' | 'path'>;
 
 type GuideWindowProps = {
   /** Page shown first. */
   initialPage: GuidePage;
+  /** Enlarged in a modal: laid out on a wider screen. */
+  isExpanded?: boolean;
 };
 
 /**
@@ -212,17 +232,25 @@ type GuideWindowProps = {
  * a guide shows where a page is, then the visitor can try it. Laid out at a
  * fixed size and scaled to its container, like the window of the landing pages.
  */
-export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
+export const GuideWindow: FC<GuideWindowProps> = ({
+  initialPage,
+  isExpanded = false,
+}) => {
   const content = useIntlayer('studio-guide');
   const { demoLabel } = useIntlayer('studio-story-ui');
   const { navigation, groups, sections, titles } = content;
   const [page, setPage] = useState(initialPage);
   const [projectName, setProjectName] = useState('Storefront');
   const [organizationName, setOrganizationName] = useState('Acme');
+  const [repositoryProvider, setRepositoryProvider] =
+    useState<RepositoryProvider>();
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const [dialogContainer, setDialogContainer] = useState<HTMLElement | null>(
     null
   );
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const sectionsRef = useRef<HTMLElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const sectionPages = getSectionPages(page);
   const [{ name: userName, email: userEmail }] = ORGANIZATION_MEMBERS;
 
@@ -239,8 +267,41 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
     const scale = scrollerBox.height / scroller.offsetHeight || 1;
     const controlBox = control.getBoundingClientRect();
     const overflow = (controlBox.bottom - scrollerBox.bottom) / scale;
-    if (overflow > 0) scroller.scrollTop = overflow + 24;
+    const topOffset = (controlBox.top - scrollerBox.top) / scale;
+    // Shows the whole control, or its start when it is taller than the window
+    if (overflow > 0) {
+      scroller.scrollTop = Math.min(overflow + 24, Math.max(0, topOffset - 24));
+    }
   }, [page]);
+
+  // Keeps the row of the open page in the scrolled part of the sidebar
+  useEffect(() => {
+    const sidebar = sidebarRef.current;
+    const row = sidebar?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!sidebar || !row) return;
+
+    const bottom = row.offsetTop + row.offsetHeight + SIDEBAR_SCROLL_MARGIN;
+    if (
+      bottom > sidebar.scrollTop + sidebar.clientHeight ||
+      row.offsetTop < sidebar.scrollTop
+    ) {
+      sidebar.scrollTop = bottom - sidebar.clientHeight;
+    }
+  }, [page, isExpanded, isCollapsed]);
+
+  // Same for the sections on phones, listed on one scrolled line
+  useEffect(() => {
+    const tabList = sectionsRef.current?.querySelector('[role="tablist"]');
+    const tab = tabList?.querySelector('[aria-selected="true"]');
+    if (!tabList?.clientWidth || !tab) return;
+
+    const listBox = tabList.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const scale = listBox.width / tabList.clientWidth;
+    const offset =
+      tabBox.left + tabBox.width / 2 - (listBox.left + listBox.width / 2);
+    tabList.scrollBy({ left: offset / scale });
+  }, [page, isExpanded]);
 
   const sectionLabels: Record<ProjectSection | OrganizationSection, ReactNode> =
     {
@@ -273,12 +334,39 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
         <EnvironmentsCard />
       </>
     ),
-    'projects#members': () => <MembersPage scope="project" />,
-    'projects#access-keys': () => <AccessKeysPage />,
-    'projects#configuration': () => <ConfigurationPage />,
-    'projects#ai': () => <AutoFillPage />,
-    'projects#repository': () => <RepositoryPage />,
-    'projects#usage': () => <UsagePage />,
+    'projects#members': () => (
+      <SettingsCard>
+        <MembersPage scope="project" />
+      </SettingsCard>
+    ),
+    'projects#access-keys': () => (
+      <SettingsCard>
+        <AccessKeysPage />
+      </SettingsCard>
+    ),
+    'projects#configuration': () => (
+      <SettingsCard>
+        <ConfigurationPage />
+      </SettingsCard>
+    ),
+    'projects#ai': () => (
+      <SettingsCard>
+        <AutoFillPage />
+      </SettingsCard>
+    ),
+    'projects#repository': () => (
+      <SettingsCard>
+        <RepositoryPage
+          connectedProvider={repositoryProvider}
+          onConnect={setRepositoryProvider}
+        />
+      </SettingsCard>
+    ),
+    'projects#usage': () => (
+      <SettingsCard>
+        <UsagePage />
+      </SettingsCard>
+    ),
     'projects#danger-zone': () => (
       <DangerZone
         title={sections.dangerZone.value}
@@ -295,7 +383,11 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
         onRename={setOrganizationName}
       />
     ),
-    'organization#members': () => <MembersPage scope="organization" />,
+    'organization#members': () => (
+      <SettingsCard>
+        <MembersPage scope="organization" />
+      </SettingsCard>
+    ),
     'organization#plan': () => <PlanPage />,
     'organization#danger-zone': () => (
       <DangerZone
@@ -315,46 +407,169 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
     return page.startsWith('projects#') ? titles.project : titles.organization;
   };
 
-  const renderSections = (isNested: boolean) =>
-    sectionPages.map((sectionPage) => {
-      const section = getSection(sectionPage);
+  const getSectionEntry = (sectionPage: GuidePage): NavigationEntry => {
+    const section = getSection(sectionPage);
 
-      return (
-        <Fragment key={sectionPage}>
-          {sectionPage === 'organization#danger-zone' && (
-            <>
-              <NavigationEntry
-                Icon={ShieldCheck}
-                label={sections.security}
-                isActive={false}
-                isNested={isNested}
-              />
-              <NavigationEntry
-                Icon={Mail}
-                label={sections.email}
-                isActive={false}
-                isNested={isNested}
-              />
-            </>
-          )}
-          <NavigationEntry
-            Icon={SECTION_ICONS[section]}
-            label={sectionLabels[section]}
-            isActive={sectionPage === page}
-            isNested={isNested}
-            onOpen={() => setPage(sectionPage)}
-          />
-        </Fragment>
-      );
+    return {
+      id: sectionPage,
+      Icon: SECTION_ICONS[section],
+      label: sectionLabels[section],
+      page: sectionPage,
+      level: 1,
+      tone: section === 'danger-zone' ? 'danger' : undefined,
+    };
+  };
+
+  const sectionEntries = sectionPages.flatMap(
+    (sectionPage): NavigationEntry[] =>
+      sectionPage === 'organization#danger-zone'
+        ? [
+            {
+              id: 'security',
+              Icon: ShieldCheck,
+              label: sections.security,
+              path: `${App_Dashboard_Organization_Path}#security`,
+              level: 1,
+            },
+            {
+              id: 'email',
+              Icon: Mail,
+              label: sections.email,
+              path: `${App_Dashboard_Organization_Path}#email`,
+              level: 1,
+            },
+            getSectionEntry(sectionPage),
+          ]
+        : [getSectionEntry(sectionPage)]
+  );
+
+  /** Row of the sidebar: opens a page of the window, or the real Studio. */
+  const renderEntry = (
+    {
+      id,
+      Icon,
+      label,
+      level = 0,
+      tone,
+      page: entryPage,
+      path,
+    }: NavigationEntry,
+    isCompact: boolean
+  ) => {
+    const isActive = entryPage !== undefined && entryPage === page;
+    const className = getSidebarItemClassName({
+      tone,
+      isCollapsed: isCompact,
+      className: cn(
+        'group/entry cursor-pointer text-sm transition-colors',
+        isActive && 'font-medium text-text'
+      ),
     });
+    const style = isCompact ? undefined : getSidebarItemStyle(level);
+    const children = isCompact ? (
+      <Icon className="size-4 shrink-0" />
+    ) : (
+      <>
+        {level > 0 && <SidebarTreeConnector level={level} />}
+        <SidebarItemContent Icon={Icon}>{label}</SidebarItemContent>
+        {path && (
+          <ExternalLink
+            aria-hidden
+            className="size-3 shrink-0 opacity-0 transition-opacity group-hover/entry:opacity-60 group-focus-visible/entry:opacity-60"
+          />
+        )}
+      </>
+    );
+    const name = isCompact ? String(label) : undefined;
+
+    return entryPage ? (
+      <button
+        key={id}
+        type="button"
+        aria-label={name}
+        title={name}
+        className={className}
+        style={style}
+        onClick={() => setPage(entryPage)}
+      >
+        {children}
+      </button>
+    ) : (
+      <a
+        key={id}
+        href={`${Studio_Origin}${path}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={name}
+        title={name}
+        className={className}
+        style={style}
+      >
+        {children}
+      </a>
+    );
+  };
+
+  const sidebarTabs = NAVIGATION.flatMap(({ group, items }) => [
+    ...(group
+      ? [
+          <div
+            key={`group-${group}`}
+            data-tab-skip
+            className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
+          >
+            {!isCollapsed && <SidebarHeading>{groups[group]}</SidebarHeading>}
+          </div>,
+        ]
+      : []),
+    ...items.flatMap((item) => {
+      const itemPage = 'page' in item ? item.page : undefined;
+      const isOpen = itemPage !== undefined && sectionPages.includes(itemPage);
+      const entry = {
+        ...item,
+        id: item.label,
+        label: navigation[item.label],
+      };
+
+      return [
+        renderEntry(entry, isCollapsed),
+        ...(isOpen
+          ? sectionEntries.map((section) => renderEntry(section, isCollapsed))
+          : []),
+      ];
+    }),
+  ]);
+
+  /** The settings open on their first section, which is the selected row. */
+  const selectedEntry =
+    sectionPages.length > 0
+      ? page
+      : NAVIGATION.flatMap(({ items }) => items).find(
+          (item) => 'page' in item && item.page === page
+        )?.label;
+  const sidebarWidth = isExpanded ? 'w-72' : 'w-56';
 
   return (
     <div
       role="group"
       aria-label={demoLabel.value}
-      className="@container relative aspect-4/5 w-full overflow-hidden rounded-xl border border-text/10 bg-background shadow-lg select-none [--studio-width:440px] md:aspect-880/690 md:rounded-2xl md:[--studio-width:880px]"
+      // The enlarged window takes the focus, rather than one of its fields
+      {...(isExpanded && { 'data-autofocus': '', tabIndex: -1 })}
+      className={cn(
+        '@container relative w-full overflow-hidden bg-background outline-none select-none [--studio-width:440px]',
+        isExpanded
+          ? 'aspect-3/5 border-t border-text/10 md:aspect-1200/750 md:[--studio-width:1200px]'
+          : 'aspect-4/5 rounded-xl border border-text/10 shadow-lg md:aspect-880/690 md:rounded-2xl md:[--studio-width:880px]'
+      )}
     >
-      <div className="studio-scale absolute top-0 left-0 flex aspect-4/5 w-(--studio-width) origin-top-left flex-col text-sm leading-normal text-foreground md:aspect-880/690">
+      <div
+        className={cn(
+          'studio-scale absolute top-0 left-0 flex w-(--studio-width) origin-top-left flex-col text-sm leading-normal text-foreground',
+          isExpanded
+            ? 'aspect-3/5 md:aspect-1200/750'
+            : 'aspect-4/5 md:aspect-880/690'
+        )}
+      >
         <div className="flex h-9 shrink-0 items-center justify-center border-b border-neutral/20 bg-card px-4">
           <span
             dir="ltr"
@@ -364,100 +579,256 @@ export const GuideWindow: FC<GuideWindowProps> = ({ initialPage }) => {
             <span className="truncate">{getDisplayedUrl(page)}</span>
           </span>
         </div>
-        <header className="flex h-11 shrink-0 items-center gap-3 border-b border-neutral/20 px-4">
-          <Logo className="size-4 shrink-0" />
+        <header className="flex h-14 shrink-0 items-center border-b border-neutral/20">
+          <span
+            className={cn(
+              'flex h-full shrink-0 items-center px-4 transition-[width] duration-300 motion-reduce:transition-none md:border-e md:border-neutral/20',
+              isCollapsed
+                ? 'md:w-16 md:justify-center md:px-0'
+                : isExpanded
+                  ? 'md:w-72'
+                  : 'md:w-56'
+            )}
+          >
+            <AppBrand name={isCollapsed ? undefined : 'Studio'} />
+          </span>
           <Highlighted
             id="projects"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="flex min-w-0 items-center gap-1 md:ms-4"
           >
-            {organizationName}
-            <ChevronRight className="size-3 rtl:rotate-180" />
-            <span className="font-medium text-foreground">{projectName}</span>
+            {[
+              {
+                name: organizationName,
+                target: 'organization#general' as const,
+                className: 'max-md:hidden',
+              },
+              { name: projectName, target: 'projects#general' as const },
+            ].map(({ name, target, className }, index) => (
+              <Fragment key={target}>
+                {index > 0 && (
+                  <ChevronRight className="size-3.5 shrink-0 text-neutral/60 max-md:hidden rtl:rotate-180" />
+                )}
+                <Button
+                  label={name}
+                  variant="hoverable"
+                  color="text"
+                  size="custom"
+                  IconRight={ChevronsUpDown}
+                  iconClassName="ms-1 size-3.5 opacity-70"
+                  className={cn(
+                    'min-h-8 max-w-56 gap-1.5 rounded-lg! px-2! py-1! text-sm font-medium',
+                    className
+                  )}
+                  onClick={() => setPage(target)}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <EntityLogo name={name} size="sm" />
+                    <span className="truncate">{name}</span>
+                  </span>
+                </Button>
+              </Fragment>
+            ))}
           </Highlighted>
+          <span
+            aria-hidden
+            className="ms-auto flex items-center gap-3 px-4 max-md:hidden"
+          >
+            <span className="flex h-9 items-center gap-2 rounded-lg border border-text/10 px-3 text-sm">
+              <ExternalLink className="size-4 shrink-0" />
+              {navigation.visit}
+            </span>
+            <span
+              className={cn(
+                'flex h-9 items-center gap-2 rounded-lg border border-text/10 ps-3 pe-1.5 text-sm text-text/60',
+                isExpanded ? 'w-72' : 'w-44'
+              )}
+            >
+              <Search className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">
+                {navigation.search}
+              </span>
+              <kbd className="rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs">
+                ⌘ K
+              </kbd>
+            </span>
+          </span>
           <button
             type="button"
             aria-label={titles.profile.value}
             onClick={() => setPage('profile')}
-            className="ms-auto cursor-pointer rounded-full md:hidden"
+            className="ms-auto me-4 cursor-pointer rounded-full md:hidden"
           >
             <Avatar fullname={userName} size="sm" />
           </button>
         </header>
 
         <div className="flex min-h-0 flex-1">
-          <nav
-            aria-label={navigation.label.value}
-            className="hidden w-48 shrink-0 [scrollbar-width:none] flex-col gap-0.5 overflow-y-auto border-e border-neutral/20 px-2 py-2 md:flex"
+          <aside
+            className={cn(
+              'hidden shrink-0 flex-col border-e border-neutral/20 p-2 transition-[width] duration-300 motion-reduce:transition-none md:flex',
+              isCollapsed ? 'w-16' : sidebarWidth
+            )}
           >
-            <span className="flex h-5.75 shrink-0 items-center gap-2 px-2 text-xs text-muted-foreground">
-              <ArrowLeft className="size-3 shrink-0 rtl:rotate-180" />
-              <span className="truncate">{navigation.backToAllProjects}</span>
-            </span>
-            {NAVIGATION.map(({ group, items }) => (
-              <div key={group ?? 'overview'} className="flex flex-col">
-                {group && (
-                  <span className="mt-1.5 px-2 text-[0.625rem] text-muted-foreground">
-                    {groups[group]}
+            <a
+              href={`${Studio_Origin}${App_Dashboard_Projects_Path}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={navigation.backToAllProjects.value}
+              className={cn(
+                'flex h-9 shrink-0 items-center gap-3 rounded-lg px-4 text-sm font-medium text-text/80 transition-colors hover:bg-text/10',
+                isCollapsed && 'justify-center px-0'
+              )}
+            >
+              <ArrowLeft className="size-4 shrink-0 rtl:rotate-180" />
+              <span className={cn('truncate', isCollapsed && 'sr-only')}>
+                {navigation.backToAllProjects}
+              </span>
+            </a>
+            <nav
+              aria-label={navigation.label.value}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <ScrollFade ref={sidebarRef} className="-me-2 flex-1 pe-2">
+                <TabSelector
+                  // Measured on the rows it was mounted with
+                  key={sidebarTabs.length}
+                  tabs={sidebarTabs}
+                  selectedChoice={selectedEntry ?? ''}
+                  hoverable
+                  color="text"
+                  orientation="vertical"
+                  className="mt-2 mb-6 h-auto! flex-col gap-1"
+                />
+              </ScrollFade>
+            </nav>
+            <div className="border-t border-text/10 py-2">
+              <Button
+                label={navigation.collapseLabel.value}
+                Icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
+                variant="hoverable"
+                color="text"
+                size={isCollapsed ? 'icon-lg' : 'md'}
+                aria-expanded={!isCollapsed}
+                className={cn(
+                  'min-h-9.5 w-full text-text/80',
+                  isCollapsed && 'justify-center! px-0!'
+                )}
+                onClick={() => setIsCollapsed(!isCollapsed)}
+              >
+                {!isCollapsed && (
+                  <span className="ms-4 block w-full text-start">
+                    {navigation.collapse}
                   </span>
                 )}
-                {items.map(({ label, Icon, page: itemPage }) => {
-                  const isOpen =
-                    itemPage !== undefined && sectionPages.includes(itemPage);
-
-                  return (
-                    <div key={label} className="flex flex-col">
-                      <NavigationEntry
-                        Icon={Icon}
-                        label={navigation[label]}
-                        isActive={itemPage === page && !isOpen}
-                        onOpen={itemPage && (() => setPage(itemPage))}
-                      />
-                      {isOpen && renderSections(true)}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-            <Highlighted id="account" className="mt-auto">
+              </Button>
+            </div>
+            <Highlighted
+              id="account"
+              className="flex h-12 shrink-0 items-center border-t border-text/10"
+            >
               <button
                 type="button"
                 aria-label={titles.profile.value}
                 aria-current={page === 'profile' ? 'page' : undefined}
                 onClick={() => setPage('profile')}
                 className={cn(
-                  'flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-xs transition-colors hover:bg-text/10',
+                  'flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-text/10',
                   page === 'profile' && 'bg-text/10'
                 )}
               >
                 <Avatar fullname={userName} size="sm" />
-                <span className="truncate" dir="ltr">
-                  {userEmail}
-                </span>
+                {!isCollapsed && (
+                  <>
+                    <bdi
+                      dir="ltr"
+                      className="min-w-0 flex-1 truncate text-start"
+                    >
+                      {userEmail}
+                    </bdi>
+                    <ChevronDown className="size-4 shrink-0" />
+                  </>
+                )}
               </button>
             </Highlighted>
-          </nav>
+          </aside>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="flex h-12 shrink-0 items-center border-b border-neutral/20 px-4 text-lg font-medium md:px-6">
+            <PageTitle
+              // The article around the window has its own title
+              as="div"
+              className={isExpanded ? undefined : 'p-4 ps-6 text-2xl'}
+            >
               {getTitle()}
-            </span>
+            </PageTitle>
             {sectionPages.length > 0 && (
               <nav
-                aria-label={sections.general.value}
-                className="flex shrink-0 [scrollbar-width:none] gap-1 overflow-x-auto border-b border-neutral/20 p-2 md:hidden"
+                ref={sectionsRef}
+                aria-label={navigation.label.value}
+                className="shrink-0 border-b border-neutral/20 p-2 md:hidden"
               >
-                {renderSections(false)}
+                <TabSelector
+                  key={sectionPages.length}
+                  tabs={sectionPages.map((sectionPage) => {
+                    const { Icon, label, tone } = getSectionEntry(sectionPage);
+
+                    return (
+                      <button
+                        key={sectionPage}
+                        type="button"
+                        onClick={() => setPage(sectionPage)}
+                        className={cn(
+                          'relative flex shrink-0 cursor-pointer items-center gap-3 rounded-lg px-4 py-2 text-start text-sm whitespace-nowrap',
+                          tone === 'danger' ? 'text-error/80' : 'text-text/80'
+                        )}
+                      >
+                        <Icon aria-hidden className="size-4 shrink-0" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                  selectedChoice={page}
+                  hoverable
+                  color="text"
+                  className="gap-1 overflow-x-auto"
+                />
               </nav>
             )}
             <div
               ref={scrollerRef}
               // Another page starts from its own sample
               key={page}
-              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 md:px-6"
+              className={cn(
+                'min-h-0 flex-1 overflow-y-auto p-4 pb-8 md:p-6 md:pb-10',
+                isExpanded && 'md:p-10 md:pb-20'
+              )}
             >
-              <DialogContainerContext.Provider value={dialogContainer}>
-                {pages[page]()}
-              </DialogContainerContext.Provider>
+              <div
+                className={cn('flex flex-col gap-6', isExpanded && 'md:gap-8')}
+              >
+                <DialogContainerContext.Provider value={dialogContainer}>
+                  {page.startsWith('projects#') && (
+                    <ProjectBanner
+                      name={projectName}
+                      repositoryProvider={repositoryProvider}
+                    />
+                  )}
+                  {page.startsWith('organization#') && (
+                    <OrganizationBanner name={organizationName} />
+                  )}
+                  {sectionPages.length > 0 ? (
+                    <section
+                      className={cn(
+                        SETTINGS_WIDTH_CLASS_NAME,
+                        'flex flex-col gap-4'
+                      )}
+                    >
+                      {pages[page]()}
+                    </section>
+                  ) : (
+                    pages[page]()
+                  )}
+                </DialogContainerContext.Provider>
+              </div>
             </div>
           </div>
         </div>

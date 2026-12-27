@@ -8,10 +8,10 @@ import {
 import { Container } from '@intlayer/design-system/container';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { toast } from '@intlayer/design-system/toaster';
 import { type FC, useEffect, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { PageError } from '#components/PageStates/PageStates';
 import { useUserEditSchema } from '../../AdminPage/AdminUsers/useUserEditSchema';
 import { UserEditSkeleton } from '../UserEditSkeleton';

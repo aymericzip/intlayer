@@ -744,9 +744,9 @@ const SelectPopup: FC<SelectPopupProps> = ({
 const SelectCollectionContext = createContext(false);
 
 /**
- * The option list, portaled to `document.body` while open. While closed, its
- * items still render into a detached fragment so `Select.Value` can show the
- * selected label. Set `searchPlaceholder` to filter the options by typing.
+ * The option list, portaled to `document.body` (or to the popover around the
+ * trigger) while open. While closed, its items still render into a detached
+ * fragment so `Select.Value` can show the selected label. Set `searchPlaceholder` to filter the options by typing.
  *
  * @example
  * <Select.Content>
@@ -757,7 +757,7 @@ export const SelectContent: FC<SelectContentProps> = ({
   children,
   ...props
 }) => {
-  const { open } = useSelectContext();
+  const { open, triggerRef } = useSelectContext();
   const { isMounted, ref: presenceRef } = usePresence<HTMLDivElement>(open);
   const [collectionFragment, setCollectionFragment] =
     useState<DocumentFragment | null>(null);
@@ -771,7 +771,8 @@ export const SelectContent: FC<SelectContentProps> = ({
       <SelectPopup presenceRef={presenceRef} {...props}>
         {children}
       </SelectPopup>,
-      document.body
+      // The top layer covers the body: the list opens within it
+      triggerRef.current?.closest('[popover]') ?? document.body
     );
   }
 

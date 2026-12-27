@@ -1,10 +1,9 @@
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
+import { SettingsCard, SettingsHeader } from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
-import { SettingsHeader } from '#components/Dashboard/SettingsSectionLayout/SettingsHeader';
 import { DatabaseTable } from '../DatabaseTable';
 import { formatBytes } from '../utils/storage';
 import { StorageGauge } from './StorageGauge';

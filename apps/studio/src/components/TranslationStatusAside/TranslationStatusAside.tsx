@@ -30,6 +30,7 @@ import {
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { useToast } from '@intlayer/design-system/toaster';
 import { cn } from '@intlayer/design-system/utils';
@@ -45,7 +46,6 @@ import { createPortal } from 'react-dom';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { JobProgress } from '#components/Database/JobProgress';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import {
   DashboardRightPanelId,

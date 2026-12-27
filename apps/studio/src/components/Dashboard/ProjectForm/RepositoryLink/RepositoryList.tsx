@@ -1,10 +1,10 @@
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { searchItems } from '@intlayer/design-system/utils';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { type FC, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { SkeletonRows } from '#components/Skeleton';
 import { useRepositoryList } from './hooks/useRepositoryList';
 import { RepositoryItem } from './RepositoryItem';

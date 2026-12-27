@@ -1,5 +1,10 @@
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
+import {
+  UsageMeter,
+  SettingsCard,
+  SettingsHeader,
+} from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -7,9 +12,6 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { DatabaseTable } from '#components/Database/DatabaseTable';
 import { StorageGauge } from '#components/Database/TableList/StorageGauge';
 import { formatBytes } from '#components/Database/utils/storage';
-import { UsageMeter } from '#components/UsageMeter/UsageMeter';
-import { SettingsCard } from '../SettingsSectionLayout/SettingsCard';
-import { SettingsHeader } from '../SettingsSectionLayout/SettingsHeader';
 
 type ProjectStorageProps = { projectId: string };
 

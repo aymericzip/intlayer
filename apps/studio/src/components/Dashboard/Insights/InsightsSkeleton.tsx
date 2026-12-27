@@ -1,6 +1,9 @@
+import {
+  STAT_CLASS_NAME,
+  STAT_STRIP_CLASS_NAME,
+} from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { Skeleton } from '#components/Skeleton';
-import { STAT_CLASS_NAME, STAT_STRIP_CLASS_NAME } from './Insights';
 
 /** Placeholder of a `StatStrip` of four figures. */
 export const StatStripSkeleton: FC = () => (

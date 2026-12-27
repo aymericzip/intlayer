@@ -3,9 +3,9 @@ import {
   useGetAffiliateStats,
 } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AffiliateOnboarding } from './AffiliateOnboarding';
 import { AffiliateStatsPanel } from './AffiliateStats';
 import { ReferralLink } from './ReferralLink';

@@ -69,6 +69,12 @@ import {
   App_Home_Path,
 } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import {
+  getSidebarItemClassName,
+  getSidebarItemStyle,
+  SidebarHeading,
+  SidebarTreeConnector,
+} from '@intlayer/design-system/studio';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
@@ -377,50 +383,6 @@ export const groupFlatItemsBySection = (
   return groups;
 };
 
-/** Horizontal offset (px) of the level 2+ branch from the level 1 trunk */
-const TREE_NESTED_BRANCH_OFFSET = 24;
-
-type SidebarTreeConnectorProps = {
-  level: number;
-  continuationLevels: number[];
-};
-
-/**
- * Tree lines of a sidebar child row, drawn as a single SVG.
- *
- * Stacked bordered divs left sub-pixel seams between segments, so every
- * segment is an svg stroke. Paths are drawn from the vertical center (group
- * translated by 50% of the svg height) and overflow to the row edges, where
- * the svg clips them. The svg overhangs the row by 2px on each side to bridge
- * the `gap-1` between rows. Group opacity keeps overlapping strokes uniform.
- */
-const SidebarTreeConnector: FC<SidebarTreeConnectorProps> = ({
-  level,
-  continuationLevels,
-}) => {
-  const branchX = (level - 1) * TREE_NESTED_BRANCH_OFFSET;
-
-  return (
-    <>
-      {continuationLevels.map((depth) => (
-        <span
-          key={depth}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
-          style={{
-            insetInlineStart: 16 + (depth - 1) * TREE_NESTED_BRANCH_OFFSET,
-          }}
-        />
-      ))}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
-        style={{ insetInlineStart: 16 + branchX }}
-      />
-    </>
-  );
-};
-
 type SidebarTabItemProps = {
   databaseSidebar?: DashboardSidebarProps['databaseSidebar'];
   item: FlatSidebarItem;
@@ -627,23 +589,14 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             color="text"
             variant="invisible-link"
             preload="viewport"
-            className={cn(
-              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 group-data-[active=true]/sidebar-item:font-medium aria-[current]:bg-current/0',
-              item.tone === 'danger'
-                ? 'text-error/80 group-data-[active=true]/sidebar-item:text-error hover:text-error'
-                : 'text-text/80 group-data-[active=true]/sidebar-item:text-text',
-              dropPlacement === 'inside' &&
+            className={getSidebarItemClassName({
+              tone: item.tone,
+              isCollapsed,
+              className:
+                dropPlacement === 'inside' &&
                 'bg-text/10 ring-1 ring-text/30 ring-inset',
-              !isCollapsed && 'justify-start gap-3 px-4'
-            )}
-            style={
-              !isCollapsed && isChild
-                ? {
-                    paddingInlineStart:
-                      16 + item.level * TREE_NESTED_BRANCH_OFFSET,
-                  }
-                : undefined
-            }
+            })}
+            style={isCollapsed ? undefined : getSidebarItemStyle(item.level)}
             isActive={activeKey === item.key}
             draggable={false}
           >
@@ -1040,12 +993,9 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
                       className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
                     >
                       {heading && !isCollapsed && (
-                        <h2
-                          id={headingId}
-                          className="mb-1 px-1 text-start text-xs font-medium tracking-wider text-text/50 uppercase"
-                        >
+                        <SidebarHeading id={headingId}>
                           {heading}
-                        </h2>
+                        </SidebarHeading>
                       )}
                     </div>
                   ) : null;

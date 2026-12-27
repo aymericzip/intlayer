@@ -1,11 +1,11 @@
 import type { OrganizationStorageAPI } from '@intlayer/backend-contract/database';
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { App_Pricing_Path } from '@intlayer/design-system/routes';
+import { UsageMeter } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
-import { UsageMeter } from '#components/UsageMeter/UsageMeter';
 import {
   formatBytes,
   getCountedStorageBytes,

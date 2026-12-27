@@ -2,17 +2,17 @@ import type { ExperimentAPI } from '@intlayer/backend-contract/experiment';
 import { useUpdateExperiment } from '@intlayer/design-system/api';
 import { Input } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
-import { Tag } from '@intlayer/design-system/tag';
-import { cn } from '@intlayer/design-system/utils';
-import { type FC, useId, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
   DataTableHeaderCell,
   DataTableStaticRow,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
+  DATA_TABLE_CLASS_NAMES,
+} from '@intlayer/design-system/studio';
+import { Tag } from '@intlayer/design-system/tag';
+import { cn } from '@intlayer/design-system/utils';
+import { type FC, useId, useState } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { CopyableId } from '#components/Database/CopyableId';
 import { PermissionButton } from '#components/Database/PermissionButton';
 import { CopyableCode } from '#components/EmptyState/SetupSteps';

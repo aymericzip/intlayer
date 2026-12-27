@@ -1,13 +1,13 @@
-import type { UserAPI } from '@intlayer/backend-contract/user';
-import { Avatar } from '@intlayer/design-system/avatar';
+import { Avatar } from '@components/Avatar';
 import type { FC } from 'react';
+import type { MemberIdentity } from './MembersTable';
 
 /** Avatars shown before the rest is summed up as `+3`. */
 export const MAX_DISPLAYED_AVATARS = 6;
 
 type AvatarStackProps = {
   /** `user` is undefined while users load. */
-  members: { id: string; user?: UserAPI }[];
+  members: { id: string; user?: MemberIdentity }[];
   /** Makes each avatar a button. */
   onSelect?: (memberId: string) => void;
   /** Makes the `+3` a button. */

@@ -1,5 +1,5 @@
+import { SettingsCard } from '@intlayer/design-system/studio';
 import type { FC, ReactNode } from 'react';
-import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
 
 type ExperimentCardProps = {
   title: ReactNode;

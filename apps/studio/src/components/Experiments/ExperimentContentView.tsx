@@ -10,18 +10,18 @@ import {
   getAppDatabaseTableSettingsRoute,
   getAppVariantRoute,
 } from '@intlayer/design-system/routes';
-import { Tag } from '@intlayer/design-system/tag';
-import { cn } from '@intlayer/design-system/utils';
-import { type FC, type ReactNode, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
   DataTableHeaderCell,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
+  DATA_TABLE_CLASS_NAMES,
+  EmptyState,
+} from '@intlayer/design-system/studio';
+import { Tag } from '@intlayer/design-system/tag';
+import { cn } from '@intlayer/design-system/utils';
+import { type FC, type ReactNode, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { DatabaseRow } from '#components/Database/DatabaseTable';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { ArmLabel } from './ArmLabel';

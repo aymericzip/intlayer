@@ -1,4 +1,4 @@
-import { Logo } from '@intlayer/design-system/logo';
+import { Logo } from '@components/Logo';
 import type { FC, ReactNode } from 'react';
 
 type AppBrandProps = {

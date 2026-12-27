@@ -1,12 +1,12 @@
-import { cn } from '@intlayer/design-system/utils';
-import type { FC } from 'react';
-import { Skeleton, SkeletonGroup } from '#components/Skeleton';
 import {
   INSIGHTS_COLUMN_CLASS_NAME,
   INSIGHTS_COLUMNS_CLASS_NAME,
   INSIGHTS_PAGE_CLASS_NAME,
   INSIGHTS_SECTION_CLASS_NAME,
-} from '../Insights/Insights';
+} from '@intlayer/design-system/studio';
+import { cn } from '@intlayer/design-system/utils';
+import type { FC } from 'react';
+import { Skeleton, SkeletonGroup } from '#components/Skeleton';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 
 type SectionRowsProps = { rowCount: number };

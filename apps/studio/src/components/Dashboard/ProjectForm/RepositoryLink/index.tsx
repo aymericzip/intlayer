@@ -15,10 +15,10 @@ import {
 import { Input } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_IDE_Path } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { SettingsHeader } from '../../SettingsSectionLayout';
 import { ConfigPreviewModal } from './ConfigPreviewModal';

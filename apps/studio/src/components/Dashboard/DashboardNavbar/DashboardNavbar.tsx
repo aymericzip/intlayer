@@ -19,12 +19,12 @@ import {
   App_Dashboard_Variants_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
+import { AppBrand } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { AppBrand } from '#components/AppBrand/AppBrand';
 import { GlobalSearch, type GlobalSearchPage } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';

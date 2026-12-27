@@ -44,7 +44,7 @@ export const DatabasePage: FC = () => {
       onSelectField={toggleSort}
       onEdit={(edit) => setPosts(editPost(posts, edit, locale))}
       sort={sort}
-      className="-mx-4 border-y border-text/15 md:-mx-6"
+      className="overflow-hidden rounded-lg border border-text/15"
     />
   );
 };

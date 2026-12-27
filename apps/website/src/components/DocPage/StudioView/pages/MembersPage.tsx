@@ -1,11 +1,17 @@
-import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { Plus, Send, X } from '@intlayer/design-system/icons';
+import { UserPlus } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
-import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { Select } from '@intlayer/design-system/select';
+import {
+  type MemberRow,
+  MembersTable,
+  type RoleOption,
+  RoleSelect,
+  RolesOverview,
+  SettingsHeader,
+} from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { GuideBadge, GuideCard } from '../GuideCard';
 import { Highlighted } from '../Highlighted';
 import {
   inviteMember,
@@ -16,12 +22,17 @@ import {
   type SampleMember,
 } from '../sampleMembers';
 
-const SCOPE_ROLES = {
-  organization: ['admin', 'member'],
-  project: ['admin', 'member', 'reviewer'],
-} as const satisfies Record<string, readonly MemberRole[]>;
+type MembersPageProps = { scope: 'organization' | 'project' };
 
-type MembersPageProps = { scope: keyof typeof SCOPE_ROLES };
+const CURRENT_USER_EMAIL = ORGANIZATION_MEMBERS.find(
+  ({ isCurrentUser }) => isCurrentUser
+)?.email;
+
+const toMemberRow = (member: SampleMember): MemberRow<MemberRole> => ({
+  id: member.email,
+  user: member,
+  role: member.role,
+});
 
 /** Members of the organization, invited by email, or of one project. */
 export const MembersPage: FC<MembersPageProps> = ({ scope }) => {
@@ -30,145 +41,189 @@ export const MembersPage: FC<MembersPageProps> = ({ scope }) => {
     scope === 'organization' ? ORGANIZATION_MEMBERS : PROJECT_MEMBERS
   );
   const [email, setEmail] = useState('');
+  const [selectedEmail, setSelectedEmail] = useState<string>();
+  const [newRole, setNewRole] = useState<MemberRole>('member');
+  const { organization, project } = labels.roleDescriptions;
+  const roleDescriptions: Partial<Record<MemberRole, string>> =
+    scope === 'organization'
+      ? { admin: organization.admin.value, member: organization.member.value }
+      : {
+          admin: project.admin.value,
+          member: project.member.value,
+          reviewer: project.reviewer.value,
+        };
+  const roleOptions = (['admin', 'member', 'reviewer'] as const).flatMap(
+    (role): RoleOption<MemberRole>[] => {
+      const description = roleDescriptions[role];
+
+      return description
+        ? [{ value: role, name: labels.roles[role].value, description }]
+        : [];
+    }
+  );
   const availableMembers = ORGANIZATION_MEMBERS.filter(
     (person) => !members.some((member) => member.email === person.email)
   );
+  const countRole = (role: MemberRole) =>
+    members.filter((member) => member.role === role).length;
 
-  const changeRole = (changed: SampleMember, role: MemberRole) =>
-    setMembers(
-      members.map((member) =>
-        member.email === changed.email ? { ...member, role } : member
-      )
-    );
   const invite = () => {
-    setMembers(inviteMember(members, email));
+    setMembers(inviteMember(members, email, newRole));
     setEmail('');
+    setNewRole('member');
+  };
+  const add = () => {
+    const person = availableMembers.find(
+      (member) => member.email === selectedEmail
+    );
+    if (person) setMembers([...members, { ...person, role: newRole }]);
+    setSelectedEmail(undefined);
+    setNewRole('member');
   };
 
+  const roleSelect = (
+    <RoleSelect
+      value={newRole}
+      roleOptions={roleOptions}
+      label={labels.role.value}
+      onChange={setNewRole}
+    />
+  );
+
   return (
-    <>
-      <GuideCard
+    <div className="flex w-full min-w-0 flex-col">
+      <SettingsHeader
         title={sections.members}
-        aside={<GuideBadge>{members.length}</GuideBadge>}
-      >
-        <Highlighted id="role" className="flex flex-col">
-          {members.map((member) => {
-            const isProtected = isLastAdmin(members, member);
-
-            return (
-              <div
-                key={member.email}
-                className="flex min-h-12 items-center gap-3 border-t border-neutral/20 py-1.5 first:border-t-0"
+        count={members.length}
+        className="mb-6"
+      />
+      <div className="flex flex-col gap-8">
+        {scope === 'organization' ? (
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h4 className="text-sm font-medium">{labels.inviteTitle}</h4>
+              <p className="text-sm text-neutral">{labels.inviteDescription}</p>
+            </div>
+            <Highlighted id="invite">
+              <form
+                className="flex flex-wrap items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  invite();
+                }}
               >
-                <Avatar fullname={member.name} size="sm" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex items-center gap-2 truncate text-sm font-medium">
-                    {member.name}
-                    {member.isCurrentUser && (
-                      <GuideBadge>{labels.you}</GuideBadge>
-                    )}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground max-md:hidden">
-                    {member.email}
-                  </span>
-                </span>
-                <span title={isProtected ? labels.lastAdmin.value : undefined}>
-                  <SwitchSelector
-                    size="xs"
-                    aria-label={`${labels.role.value}: ${member.name}`}
-                    disabled={isProtected}
-                    value={member.role}
-                    choices={SCOPE_ROLES[scope].map((role) => ({
-                      content: labels.roles[role].value,
-                      value: role,
-                    }))}
-                    onChange={(role: MemberRole) => changeRole(member, role)}
+                <div className="min-w-60 flex-1">
+                  <Input
+                    type="email"
+                    aria-label={labels.email.value}
+                    placeholder={labels.emailPlaceholder.value}
+                    value={email}
+                    onChange={(event) => setEmail(event.currentTarget.value)}
                   />
-                </span>
+                </div>
+                {roleSelect}
                 <Button
-                  label={`${labels.remove.value}: ${member.name}`}
-                  Icon={X}
-                  variant="hoverable"
+                  type="submit"
+                  label={labels.invite.value}
+                  Icon={UserPlus}
                   color="text"
-                  size="icon-sm"
-                  disabled={isProtected}
-                  onClick={() =>
-                    setMembers(members.filter((other) => other !== member))
-                  }
-                />
-              </div>
-            );
-          })}
-        </Highlighted>
-      </GuideCard>
-
-      {scope === 'organization' ? (
-        <GuideCard
-          title={labels.inviteTitle}
-          description={labels.inviteDescription}
-        >
-          <Highlighted id="invite">
-            <form
-              className="flex items-center gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                invite();
-              }}
-            >
-              <Input
-                size="sm"
-                type="email"
-                aria-label={labels.email.value}
-                placeholder={labels.emailPlaceholder.value}
-                value={email}
-                onChange={(event) => setEmail(event.currentTarget.value)}
-              />
-              <Button
-                type="submit"
-                label={labels.invite.value}
-                Icon={Send}
-                color="text"
-                size="sm"
-              >
-                {labels.invite}
-              </Button>
-            </form>
-          </Highlighted>
-        </GuideCard>
-      ) : (
-        <GuideCard
-          title={labels.addTitle}
-          description={
-            availableMembers.length === 0
-              ? labels.noAvailable
-              : labels.addDescription
-          }
-        >
-          {availableMembers.length > 0 && (
-            <Highlighted id="add" className="flex flex-col gap-2">
-              {availableMembers.map((person) => (
-                <span key={person.email} className="flex items-center gap-3">
-                  <Avatar fullname={person.name} size="sm" />
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {person.name}
-                  </span>
-                  <Button
-                    label={`${labels.add.value}: ${person.name}`}
-                    Icon={Plus}
-                    color="text"
-                    size="sm"
-                    onClick={() =>
-                      setMembers([...members, { ...person, role: 'member' }])
-                    }
-                  >
-                    {labels.add}
-                  </Button>
-                </span>
-              ))}
+                >
+                  {labels.invite}
+                </Button>
+              </form>
             </Highlighted>
-          )}
-        </GuideCard>
-      )}
-    </>
+          </section>
+        ) : (
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h4 className="text-sm font-medium">{labels.addTitle}</h4>
+              <p className="text-sm text-neutral">{labels.addDescription}</p>
+            </div>
+            {availableMembers.length === 0 ? (
+              <p className="text-sm text-neutral">{labels.noAvailable}</p>
+            ) : (
+              <Highlighted
+                id="add"
+                className="flex flex-wrap items-center gap-2"
+              >
+                <Select value={selectedEmail} onValueChange={setSelectedEmail}>
+                  <Select.Trigger
+                    aria-label={labels.selectMember.value}
+                    className="min-w-60 flex-1"
+                  >
+                    <Select.Value placeholder={labels.selectMember.value} />
+                  </Select.Trigger>
+                  <Select.Content>
+                    {availableMembers.map((person) => (
+                      <Select.Item
+                        key={person.email}
+                        value={person.email}
+                        textValue={person.name}
+                      >
+                        {person.name}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select>
+                {roleSelect}
+                <Button
+                  label={labels.add.value}
+                  Icon={UserPlus}
+                  color="text"
+                  disabled={!selectedEmail}
+                  onClick={add}
+                >
+                  {labels.add}
+                </Button>
+              </Highlighted>
+            )}
+          </section>
+        )}
+
+        <Highlighted id="role">
+          <MembersTable
+            members={members.map(toMemberRow)}
+            roleOptions={roleOptions}
+            canManage
+            currentUserId={CURRENT_USER_EMAIL}
+            labels={{
+              memberColumn: labels.member,
+              roleColumn: labels.role,
+              you: labels.you,
+              role: labels.role.value,
+              removeMember: labels.remove.value,
+            }}
+            getRoleLockReason={({ id }) => {
+              const member = members.find((other) => other.email === id);
+
+              return member && isLastAdmin(members, member)
+                ? labels.lastAdmin.value
+                : undefined;
+            }}
+            onRoleChange={({ id }, role) =>
+              setMembers(
+                members.map((member) =>
+                  member.email === id ? { ...member, role } : member
+                )
+              )
+            }
+            onRemove={({ id }) =>
+              setMembers(members.filter((member) => member.email !== id))
+            }
+          />
+        </Highlighted>
+
+        <RolesOverview
+          title={labels.rolesTitle}
+          description={labels.rolesDescription}
+          roleOptions={roleOptions}
+          memberCountByRole={{
+            admin: countRole('admin'),
+            member: countRole('member'),
+            reviewer: countRole('reviewer'),
+          }}
+        />
+      </div>
+    </div>
   );
 };

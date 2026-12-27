@@ -13,11 +13,11 @@ import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
 } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';

@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
 import { RotateCcw } from '@intlayer/design-system/icons';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type PageErrorProps = {
   /** Retries the failed request. Without it, no button is shown. */

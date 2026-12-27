@@ -5,9 +5,9 @@ import {
   PopoverTrigger,
 } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerVisualEditor } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 const TIPS_IDENTIFIER = 'application-not-running-tips';

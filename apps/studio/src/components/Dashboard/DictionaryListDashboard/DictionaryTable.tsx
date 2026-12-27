@@ -1,5 +1,6 @@
 import { useTableAnimation } from '@intlayer/design-system/hooks';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { DATA_TABLE_CLASS_NAMES } from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type RowData } from '@tanstack/react-table';
@@ -13,7 +14,6 @@ import {
   DataTableSkeletonCards,
   DataTableSkeletonRows,
 } from './DataTableSkeleton';
-import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>;

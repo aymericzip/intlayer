@@ -15,6 +15,11 @@ import {
 import { Checkbox } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
+import {
+  DataTableCell as Td,
+  DataTableHeaderCell as Th,
+  DATA_TABLE_CLASS_NAMES,
+} from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
@@ -22,11 +27,6 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
-import {
-  DataTableCell as Td,
-  DataTableHeaderCell as Th,
-} from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
 import { AIFillButton } from '../AIFillButton';

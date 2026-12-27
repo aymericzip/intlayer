@@ -14,12 +14,12 @@ import {
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Variants_Path,
 } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FC, Suspense, useEffect, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { getDictionaryVariantName } from '#components/Experiments/utils/experimentUtils';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';

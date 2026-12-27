@@ -1,3 +1,10 @@
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeaderCell,
+  DataTableStaticRow,
+  DATA_TABLE_CLASS_NAMES,
+} from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import {
@@ -6,13 +13,6 @@ import {
   SkeletonGroup,
 } from '#components/Skeleton';
 import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
-import {
-  DataTableCell,
-  DataTableContainer,
-  DataTableHeaderCell,
-  DataTableStaticRow,
-} from './DataTableElements';
-import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 
 const DEFAULT_ROW_COUNT = 10;
 

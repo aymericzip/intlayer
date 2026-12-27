@@ -10,12 +10,10 @@ import {
   useForm,
 } from '@intlayer/design-system/form';
 import { UserPlus } from '@intlayer/design-system/icons';
+import { RoleSelect } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import {
-  MembersTable,
-  RoleSelect,
-} from '#components/Dashboard/Members/MembersTable';
+import { MembersTable } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
 import { useOrganizationMembers } from '#components/Dashboard/Members/useOrganizationMembers';
 import { SettingsHeader } from '../../SettingsSectionLayout';

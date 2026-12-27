@@ -1,10 +1,9 @@
 import { useDeleteUser, useGetUserById } from '@intlayer/design-system/api';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
+import { DangerZoneCard, EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { DangerZoneCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { PageError } from '#components/PageStates/PageStates';
 import { Skeleton } from '#components/Skeleton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';

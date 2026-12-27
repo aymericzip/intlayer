@@ -6,6 +6,7 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
+import { INSIGHTS_PAGE_CLASS_NAME } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import {
   createFileRoute,
@@ -24,7 +25,6 @@ import {
   type DashboardTab,
   DashboardTabs,
 } from '#components/Dashboard/DashboardTabs';
-import { INSIGHTS_PAGE_CLASS_NAME } from '#components/Dashboard/Insights/Insights';
 import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';

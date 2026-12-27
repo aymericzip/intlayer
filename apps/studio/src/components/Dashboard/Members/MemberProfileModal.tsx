@@ -3,8 +3,12 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Trash2 } from '@intlayer/design-system/icons';
 import { LongPressButton } from '@intlayer/design-system/long-press-button';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import {
+  type MemberRow,
+  type RoleOption,
+  RoleSelect,
+} from '@intlayer/design-system/studio';
 import { useIntlayer } from 'react-intlayer';
-import { type MemberRow, type RoleOption, RoleSelect } from './MembersTable';
 
 type MemberProfileModalProps<Role extends string> = {
   /** Member shown. The modal is closed without one. */

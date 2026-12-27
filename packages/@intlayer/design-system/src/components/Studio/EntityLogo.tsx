@@ -1,5 +1,5 @@
-import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
-import { cn } from '@intlayer/design-system/utils';
+import { TechLogo, type TechLogoName } from '@components/TechLogo';
+import { cn } from '@utils/cn';
 import type { FC } from 'react';
 
 type EntityLogoProps = {

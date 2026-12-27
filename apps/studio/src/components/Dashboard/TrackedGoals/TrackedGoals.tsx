@@ -7,6 +7,7 @@ import {
 import { FlaskConical } from '@intlayer/design-system/icons';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
+import { InsightsSection, Stat } from '@intlayer/design-system/studio';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -18,7 +19,6 @@ import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
-import { InsightsSection, Stat } from '../Insights/Insights';
 import {
   buildGoalExperiments,
   buildTrackedGoals,

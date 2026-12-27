@@ -56,3 +56,13 @@ export const searchDictionaries = (
     [key, title, ...tags].some((text) => text.toLowerCase().includes(query))
   );
 };
+
+/** Address of the site of the sample project. */
+export const SAMPLE_APPLICATION_URL = 'https://storefront.acme.com';
+
+/** Git repository of the sample project. */
+export const SAMPLE_REPOSITORY = 'acme/storefront';
+
+/** AI credits of the sample organization this month. */
+export const USED_CREDITS = 38;
+export const FREE_CREDITS = 100;

@@ -62,6 +62,20 @@ describe('Select', () => {
     ).toBe('cherry');
   });
 
+  test('opens within the popover around it', async () => {
+    const { container } = render(
+      <div popover="manual">
+        <Harness />
+      </div>
+    );
+
+    // jsdom holds a popover for closed, thus hidden
+    fireEvent.click(screen.getByRole('combobox', { hidden: true }));
+    const listbox = await screen.findByRole('listbox', { hidden: true });
+
+    expect(container.querySelector('[popover]')?.contains(listbox)).toBe(true);
+  });
+
   test('navigates with the keyboard, skipping disabled options', async () => {
     const onValueChange = vi.fn();
     render(<Harness defaultValue="apple" onValueChange={onValueChange} />);

@@ -1,27 +1,46 @@
 import { Button } from '@intlayer/design-system/button';
+import { Container } from '@intlayer/design-system/container';
+import { CopyButton } from '@intlayer/design-system/copy-button';
+import { HideShow } from '@intlayer/design-system/hide-show';
 import {
-  KeyRound,
   Plus,
-  RotateCw,
+  RefreshCw as RefreshCcw,
   Trash2 as Trash,
 } from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
+import {
+  EmptyState,
+  SettingsDetail,
+  SettingsHeader,
+} from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmationDialog } from '../ConfirmationDialog';
-import { GuideCard } from '../GuideCard';
 import { Highlighted } from '../Highlighted';
 import {
   ACCESS_KEYS,
+  CREATION_DATE,
   EXPIRATIONS,
   type Expiration,
   getExpirationDate,
-  getMaskedSecret,
+  getSampleSecret,
   type SampleAccessKey,
 } from '../sampleAccessKeys';
 
 type KeyAction = 'create' | 'refresh' | 'delete';
+
+/** Value masked until it is revealed, with a button to copy it. */
+const Credential: FC<{ text: string }> = ({ text }) => (
+  <div className="flex items-center gap-1" dir="ltr">
+    <HideShow
+      text={text}
+      isSingleLine
+      className="min-w-0 flex-1 hover:bg-transparent"
+    />
+    <CopyButton content={text} />
+  </div>
+);
 
 /** Access keys of the project: created, refreshed, then deleted. */
 export const AccessKeysPage: FC = () => {
@@ -75,84 +94,93 @@ export const AccessKeysPage: FC = () => {
 
   return (
     <>
-      <GuideCard title={sections.accessKeys} description={labels.description}>
-        {keys.length === 0 && (
-          <span className="py-3 text-center text-sm text-muted-foreground">
-            {labels.empty}
-          </span>
-        )}
-        {keys.map((key) => {
-          const expirationDate = getExpirationDate(key.expiration);
-
-          return (
-            <div
-              key={key.clientId}
-              className="flex flex-col gap-3 border-t border-neutral/20 pt-3"
-            >
-              <span className="flex items-center gap-2 text-sm font-medium">
-                <KeyRound className="size-4 text-muted-foreground" />
-                {key.name}
-                <span className="ms-auto text-xs font-normal text-muted-foreground">
-                  {expirationDate ? (
-                    <>
-                      {labels.expireOn} {dateFormat.format(expirationDate)}
-                    </>
-                  ) : (
-                    labels.expirations.none
-                  )}
-                </span>
-              </span>
-              <span
-                dir="ltr"
-                className="flex flex-col gap-1 rounded-lg bg-text/5 px-3 py-2 font-mono text-xs text-muted-foreground"
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <SettingsHeader
+          title={sections.accessKeys}
+          description={labels.description}
+          actions={
+            <Highlighted id="create">
+              <Button
+                label={labels.create.value}
+                Icon={Plus}
+                color="text"
+                size="sm"
+                onClick={() => setAction('create')}
               >
-                <span>INTLAYER_CLIENT_ID={key.clientId}</span>
-                <span>
-                  INTLAYER_CLIENT_SECRET={getMaskedSecret(key.secretVersion)}
-                </span>
-              </span>
-              <span className="flex justify-end gap-3">
-                <Highlighted id="delete">
-                  <Button
-                    label={`${labels.delete.value}: ${key.name}`}
-                    Icon={Trash}
-                    variant="outline"
-                    color="error"
-                    size="sm"
-                    onClick={() => ask('delete', key.clientId)}
-                  >
-                    {labels.delete}
-                  </Button>
-                </Highlighted>
-                <Highlighted id="refresh">
-                  <Button
-                    label={`${labels.refresh.value}: ${key.name}`}
-                    Icon={RotateCw}
-                    variant="outline"
-                    color="text"
-                    size="sm"
-                    onClick={() => ask('refresh', key.clientId)}
-                  >
-                    {labels.refresh}
-                  </Button>
-                </Highlighted>
-              </span>
-            </div>
-          );
-        })}
-        <Highlighted id="create">
-          <Button
-            label={labels.create.value}
-            Icon={Plus}
-            color="text"
-            size="sm"
-            isFullWidth
-            onClick={() => setAction('create')}
-          >
-            {labels.create}
-          </Button>
-        </Highlighted>
-      </GuideCard>
+                {labels.create}
+              </Button>
+            </Highlighted>
+          }
+        />
+        {keys.length === 0 ? (
+          <EmptyState size="sm" glyph="key" title={labels.empty} />
+        ) : (
+          <>
+            {keys.map((key) => {
+              const expirationDate = getExpirationDate(key.expiration);
+
+              return (
+                <Container
+                  key={key.clientId}
+                  roundedSize="2xl"
+                  border
+                  borderColor="neutral"
+                  background="none"
+                  padding="md"
+                  className="flex flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                    <h4 className="min-w-0 flex-1 basis-40 font-medium wrap-anywhere text-text">
+                      {key.name}
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      <Highlighted id="refresh">
+                        <Button
+                          label={`${labels.refresh.value}: ${key.name}`}
+                          Icon={RefreshCcw}
+                          variant="outline"
+                          color="text"
+                          size="sm"
+                          onClick={() => ask('refresh', key.clientId)}
+                        >
+                          {labels.refresh}
+                        </Button>
+                      </Highlighted>
+                      <Highlighted id="delete">
+                        <Button
+                          label={`${labels.delete.value}: ${key.name}`}
+                          Icon={Trash}
+                          variant="outline"
+                          color="error"
+                          size="sm"
+                          onClick={() => ask('delete', key.clientId)}
+                        >
+                          {labels.delete}
+                        </Button>
+                      </Highlighted>
+                    </div>
+                  </div>
+                  <dl className="divide-y divide-neutral/20 border-t border-neutral/20">
+                    <SettingsDetail label="clientId">
+                      <Credential text={key.clientId} />
+                    </SettingsDetail>
+                    <SettingsDetail label="clientSecret">
+                      <Credential text={getSampleSecret(key.secretVersion)} />
+                    </SettingsDetail>
+                    <SettingsDetail label={labels.addedOn}>
+                      {dateFormat.format(CREATION_DATE)}
+                    </SettingsDetail>
+                    <SettingsDetail label={labels.expireOn}>
+                      {expirationDate ? dateFormat.format(expirationDate) : '-'}
+                    </SettingsDetail>
+                  </dl>
+                </Container>
+              );
+            })}
+            <p className="text-sm text-error">{labels.warning}</p>
+          </>
+        )}
+      </div>
 
       <ConfirmationDialog
         isOpen={action === 'create'}
@@ -164,7 +192,6 @@ export const AccessKeysPage: FC = () => {
         <label className="flex flex-col gap-2 text-xs font-medium">
           {labels.name}
           <Input
-            size="sm"
             placeholder={labels.namePlaceholder.value}
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}

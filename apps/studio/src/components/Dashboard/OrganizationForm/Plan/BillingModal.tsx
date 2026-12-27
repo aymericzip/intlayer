@@ -8,10 +8,10 @@ import { Button } from '@intlayer/design-system/button';
 import { CreditCard, Info } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link.tsx';
 
 type BillingModalProps = {

@@ -5,15 +5,14 @@ import {
   useGetOrganizationStorage,
   useGetProjects,
 } from '@intlayer/design-system/api';
+import { EntityLogo, SettingsBanner } from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AICreditGauge } from '#components/AICredits/AICreditGauge';
 import { StorageGauge } from '#components/Database/TableList/StorageGauge';
-import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { OrganizationMemberProfiles } from '../Members/MemberProfiles';
-import { SettingsBanner } from '../SettingsSectionLayout/SettingsBanner';
 
 type OrganizationBannerProps = { organization: OrganizationAPI };
 

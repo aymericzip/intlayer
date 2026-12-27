@@ -1,9 +1,9 @@
 import { useGetDiscussions } from '@intlayer/design-system/api';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { MessagesList } from '#components/ChatBot/MessagesList';
-import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type DiscussionAdminDetailProps = {
   discussionId?: string;
