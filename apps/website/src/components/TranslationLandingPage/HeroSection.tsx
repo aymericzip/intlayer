@@ -149,11 +149,16 @@ export const HeroSection: FC = () => {
               <ProductAction
                 isPrimary
                 to={Website_Doc_CLI_Fill_Path}
+                signal="documentation_click"
                 label={documentation.value}
               >
                 {documentation}
               </ProductAction>
-              <ProductAction to="#run" label={tryIt.value}>
+              <ProductAction
+                to="#run"
+                signal="try_it_click"
+                label={tryIt.value}
+              >
                 <span className="flex items-center gap-2">
                   {tryIt}
                   <ArrowDown className="size-4" />

@@ -30,12 +30,14 @@ export const ABTestingStory: FC = () => {
       <ProductAction
         isPrimary
         to={App_Dashboard_Experiments}
+        signal="studio_open_click"
         label={hero.dashboard.value}
       >
         {hero.dashboard}
       </ProductAction>
       <ProductAction
         to={Website_Doc_ABTesting_Path}
+        signal="documentation_click"
         label={hero.documentation.value}
       >
         {hero.documentation}

@@ -47,6 +47,7 @@ export const ReviewerMarketplaceBanner: FC = () => {
       </span>
       <Link
         to={Marketplace_Root}
+        signal="marketplace_click"
         target="_blank"
         variant="button"
         color="text"

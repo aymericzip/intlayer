@@ -41,6 +41,7 @@ import { cn } from '@intlayer/design-system/utils';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import {
   convertMessage,
   evaluateMessagePreview,
@@ -109,6 +110,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
   dialect,
 }) => {
   const content = useIntlayer('message-formatter-page');
+  const { track } = useTracker();
 
   const allTemplates = useMemo(
     () => TEMPLATES_BY_DIALECT[dialect] || [],
@@ -421,7 +423,10 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                       color="text"
                       roundedSize="sm"
                       label={template.title}
-                      onClick={() => handleSelectTemplate(template)}
+                      onClick={() => {
+                        track('formatter_template_selected');
+                        handleSelectTemplate(template);
+                      }}
                       textAlign="left"
                       className={cn(
                         'h-auto w-full cursor-pointer p-3 transition-all duration-150 select-none [corner-shape:squircle]',
@@ -586,6 +591,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                 {/* Copy */}
                 <CopyButton
                   content={messageContent}
+                  onClick={() => track('formatter_message_copied')}
                   variant="outline"
                   color="text"
                   size="icon-sm"
@@ -836,6 +842,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                     ? intlayerConversion.contentDeclaration || ''
                     : intlayerConversion.contentJsonDeclaration || ''
                 }
+                onClick={() => track('formatter_declaration_copied')}
                 variant="outline"
                 color="text"
                 size="sm"

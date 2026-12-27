@@ -1,6 +1,7 @@
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, Fragment, type ReactNode } from 'react';
+import { useTracker } from 'react-intlayer/analytics';
 import { highlightCommand } from '~/components/ProductLanding/highlight/highlightCommand';
 import { HighlightedTokens } from '~/components/ProductLanding/highlight/HighlightedCode';
 import {
@@ -40,6 +41,7 @@ export const CommandLine: FC<CommandLineProps> = ({
   className,
   children,
 }) => {
+  const { track } = useTracker();
   const words = getCommandWords(command, highlightCommand(command));
 
   return (
@@ -62,7 +64,12 @@ export const CommandLine: FC<CommandLineProps> = ({
           </Fragment>
         ))}
       </code>
-      <CopyButton content={command} label={copyLabel} size="icon-md" />
+      <CopyButton
+        content={command}
+        onClick={() => track('command_copied')}
+        label={copyLabel}
+        size="icon-md"
+      />
       {children}
     </div>
   );

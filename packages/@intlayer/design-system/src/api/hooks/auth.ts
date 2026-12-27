@@ -28,7 +28,7 @@ export const useLogin = () => {
   return useMutation({
     mutationKey: ['login'],
     // The sign-in page opens its verification view instead
-    meta: { handledErrorCodes: ['EMAIL_NOT_VERIFIED'] },
+    meta: { signal: 'login', handledErrorCodes: ['EMAIL_NOT_VERIFIED'] },
     mutationFn: (args: Parameters<AuthAPI['signInEmail']>[0]) =>
       intlayerAuth.signInEmail(args),
     onSuccess: (data) => {
@@ -55,6 +55,7 @@ export const useSignInSocial = (): AuthMutationResult<'signInSocial'> => {
 
   return useMutation({
     mutationKey: ['signInSocial'],
+    meta: { signal: 'login_social_started' },
     mutationFn: (args: Parameters<AuthAPI['signInSocial']>[0]) =>
       intlayerAuth.signInSocial(args),
   });
@@ -86,6 +87,7 @@ export const useLinkSocial = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['linkSocial'],
+    meta: { signal: 'social_account_linked' },
     mutationFn: (args: Parameters<AuthAPI['linkSocial']>[0]) =>
       intlayerAuth.linkSocial(args),
     onSuccess: () => {
@@ -109,6 +111,7 @@ export const useRegister = (): AuthMutationResult<'signUpEmail'> => {
 
   return useMutation({
     mutationKey: ['register'],
+    meta: { signal: 'signup' },
     mutationFn: (args: Parameters<AuthAPI['signUpEmail']>[0]) =>
       intlayerAuth.signUpEmail(args),
   });
@@ -129,12 +132,13 @@ export const useLogout = () => {
 
   return useMutation({
     mutationKey: ['logout'],
+    meta: { signal: 'logout' },
     mutationFn: () => intlayerAuth.signOut({}),
+    onMutate: () => playSound('signOut'),
     // removeQueries instead of resetQueries: evicts cached data without
     // triggering a re-fetch. A re-fetch (resetQueries) can race with the
     // signOut response and resurrect a session from better-auth's
     // short-lived cookie cache, causing an infinite redirect loop between
-    onMutate: () => playSound('signOut'),
     // the dashboard and the login page.
     onSettled: () => {
       LOGOUT_QUERY_KEYS.forEach((queryKey) => {
@@ -159,6 +163,7 @@ export const useAskResetPassword = () => {
 
   return useMutation({
     mutationKey: ['askResetPassword'],
+    meta: { signal: 'password_reset_requested' },
     mutationFn: (args: Parameters<AuthAPI['requestPasswordResetSession']>[0]) =>
       intlayerAuth.requestPasswordResetSession(args),
   });
@@ -209,6 +214,7 @@ export const useEnableTwoFactor = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['enableTwoFactor'],
+    meta: { signal: 'two_factor_enabled' },
     mutationFn: (args: Parameters<AuthAPI['enableTwoFactor']>[0]) =>
       intlayerAuth.enableTwoFactor(args),
   });
@@ -218,6 +224,7 @@ export const useDisableTwoFactor = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['disableTwoFactor'],
+    meta: { signal: 'two_factor_disabled' },
     mutationFn: (args: Parameters<AuthAPI['disableTwoFactor']>[0]) =>
       intlayerAuth.disableTwoFactor(args),
   });
@@ -245,6 +252,7 @@ export const useAddPasskey = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['addPasskey'],
+    meta: { signal: 'passkey_added' },
     mutationFn: (args: Parameters<AuthAPI['addPasskey']>[0]) =>
       intlayerAuth.addPasskey(args),
   });
@@ -254,8 +262,13 @@ export const useSignInPasskey = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['signInPasskey'],
+    meta: { signal: 'login_passkey' },
     mutationFn: (args?: Parameters<AuthAPI['signInPasskey']>[0]) =>
       intlayerAuth.signInPasskey(args),
+    onSuccess: (result) => {
+      // better-auth resolves on failure, as for a cancelled prompt
+      if (!result?.error) playSound('signIn');
+    },
   });
 };
 
@@ -265,10 +278,6 @@ export const useDeletePasskey = () => {
     mutationKey: ['deletePasskey'],
     mutationFn: (args: Parameters<AuthAPI['deletePasskey']>[0]) =>
       intlayerAuth.deletePasskey(args),
-    onSuccess: (result) => {
-      // better-auth resolves on failure, as for a cancelled prompt
-      if (!result?.error) playSound('signIn');
-    },
   });
 };
 
@@ -284,6 +293,7 @@ export const useSignInMagicLink = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['signInMagicLink'],
+    meta: { signal: 'login_magic_link_requested' },
     mutationFn: (args?: any) => intlayerAuth.signInMagicLink(args),
   });
 };
@@ -293,6 +303,7 @@ export const useRegisterSSO = (): AuthMutationResult<'registerSSO'> => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['registerSSO'],
+    meta: { signal: 'sso_provider_added' },
     mutationFn: (args: Parameters<AuthAPI['registerSSO']>[0]) =>
       intlayerAuth.registerSSO(args),
     onSuccess: () => {
@@ -305,6 +316,7 @@ export const useSignInSSO = () => {
   const intlayerAuth = useIntlayerAuth();
   return useMutation({
     mutationKey: ['signInSSO'],
+    meta: { signal: 'login_sso_started' },
     mutationFn: (args: Parameters<AuthAPI['signInSSO']>[0]) =>
       intlayerAuth.signInSSO(args),
   });

@@ -15,6 +15,7 @@ import { VirtualizedList } from '@intlayer/design-system/virtualized-list';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { type FC, memo, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 /** Dictionaries saved at the same time by "save all". */
 const SAVE_ALL_CONCURRENCY = 5;
@@ -122,6 +123,8 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
     return null;
   }
 
+  const { track } = useTracker();
+
   const updateSavingIds = (
     localId: LocalDictionaryId,
     isSaving: boolean
@@ -150,6 +153,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
   };
 
   const handleSaveAll = async () => {
+    track('translations_saved');
     setIsGlobalSaving(true);
 
     for (

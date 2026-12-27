@@ -52,7 +52,12 @@ const HeroLink: FC<HeroLinkProps> = ({ to, label, isPrimary, isSource }) =>
       </span>
     </span>
   ) : (
-    <ProductAction to={to} label={label} isPrimary={isPrimary}>
+    <ProductAction
+      to={to}
+      signal="markdown_cta_click"
+      label={label}
+      isPrimary={isPrimary}
+    >
       {label}
     </ProductAction>
   );

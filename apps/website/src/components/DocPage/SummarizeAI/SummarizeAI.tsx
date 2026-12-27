@@ -4,6 +4,7 @@ import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 type SummarizeAIProps = {
   url: string;
@@ -65,6 +66,7 @@ export const SummarizeAI: FC<SummarizeAIProps> = ({ url, xAlign = 'end' }) => {
   const { title, description, summarizeLabel, summarizeMessage } =
     useIntlayer('summarize-ai');
 
+  const { track } = useTracker();
   const message = summarizeMessage({ url: `${url}.md` });
   const providers = getProviders(message.value);
 
@@ -83,6 +85,7 @@ export const SummarizeAI: FC<SummarizeAIProps> = ({ url, xAlign = 'end' }) => {
     <Popover identifier="summarize">
       <Link
         href={displayedProvider.url}
+        onClick={() => track('documentation_summarized')}
         label={summarizeLabel({ provider: displayedProvider.name }).value}
         variant="hoverable"
         color="text"
@@ -112,7 +115,10 @@ export const SummarizeAI: FC<SummarizeAIProps> = ({ url, xAlign = 'end' }) => {
               color="text"
               roundedSize="sm"
               className="flex flex-row items-center gap-3 px-2.5 py-2"
-              onClick={() => setSelectedProviderName(provider.name)}
+              onClick={() => {
+                track('documentation_summarized');
+                setSelectedProviderName(provider.name);
+              }}
             >
               {provider.icon}
               {provider.name}

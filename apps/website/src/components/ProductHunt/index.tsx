@@ -9,6 +9,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { useQuery } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 const VISIBLE_START_TIME = 3000;
 const MINIATURIZING_END_TIME = 6000;
@@ -83,6 +84,7 @@ export const ProductHunt: FC = () => {
   });
   const { title, content, details, linkLabel, closeLabel } =
     useIntlayer('product-hunt');
+  const { track } = useTracker();
 
   const upvotes = phData?.votesCount || 0;
   const launchActive = isLaunchActive(phData ?? null);
@@ -136,6 +138,7 @@ export const ProductHunt: FC = () => {
       roundedSize="2xl"
     >
       <Link
+        onClick={() => track('product_hunt_click')}
         href="https://www.producthunt.com/posts/intlayer?embed=true&utm_source=badge-featured&utm_medium=badge&utm_souce=badge-intlayer"
         label={linkLabel.value}
         color="custom"

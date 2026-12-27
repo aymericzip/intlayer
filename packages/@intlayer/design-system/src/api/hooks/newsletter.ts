@@ -12,6 +12,7 @@ export const useSubscribeToNewsletter = () => {
 
   return useMutation({
     mutationKey: ['newsletter'],
+    meta: { signal: 'newsletter_subscribed' },
     mutationFn: (args: NewsletterSubscriptionBody) =>
       newsletterAPI.subscribeToNewsletter(args),
   });
@@ -22,6 +23,7 @@ export const useUnsubscribeFromNewsletter = () => {
 
   return useMutation({
     mutationKey: ['newsletter'],
+    meta: { signal: 'newsletter_unsubscribed' },
     mutationFn: (args: NewsletterUnsubscriptionBody) =>
       newsletterAPI.unsubscribeFromNewsletter(args),
   });

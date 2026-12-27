@@ -226,6 +226,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             color="text"
             variant="invisible-link"
             className="flex px-4 py-0.5 text-sm text-nowrap aria-[current]:bg-current/0"
+            signal={id?.value === 'studio' ? 'studio_open_click' : undefined}
             onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
           >
             {title}
@@ -244,6 +245,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             color="text"
             variant="invisible-link"
             className="flex w-full items-center rounded-none border-b border-neutral/40 py-4 text-start text-2xl font-medium text-nowrap"
+            signal={id?.value === 'studio' ? 'studio_open_click' : undefined}
             onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
           >
             {title}
@@ -256,6 +258,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             <Link
               label={discord.label.value}
               to={discord.url.value}
+              signal="discord_click"
               target="_blank"
               color="text"
               rel="noopener noreferrer nofollow"
@@ -269,6 +272,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={github.label.value}
             to={github.url.value}
+            signal="github_click"
             variant="button-outlined"
             color="text"
             size="lg"
@@ -299,6 +303,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             <Link
               label={login.label.value}
               to={login.url.value}
+              signal="login_click"
               variant="button"
               color="text"
               size="lg"
@@ -328,6 +333,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={discord.label.value}
             to={discord.url.value}
+            signal="discord_click"
             target="_blank"
             color="text"
             variant="button-outlined"
@@ -340,6 +346,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           <Link
             label={github.label.value}
             to={github.url.value}
+            signal="github_click"
             color="text"
             variant="button"
             roundedSize="full"

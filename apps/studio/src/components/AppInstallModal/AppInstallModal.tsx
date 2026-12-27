@@ -3,6 +3,7 @@ import { Link } from '@intlayer/design-system/link';
 import { Modal } from '@intlayer/design-system/modal';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 const DISMISSED_KEY = 'app-install-modal-dismissed';
 const RELEASES_API =
@@ -52,6 +53,7 @@ export const AppInstallModal = () => {
     allReleases,
     notNow,
   } = useIntlayer('app-install-modal');
+  const { track } = useTracker();
 
   const [isOpen, setIsOpen] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState(RELEASES_PAGE);
@@ -105,7 +107,10 @@ export const AppInstallModal = () => {
             color="text"
             className="w-full justify-center"
             label={downloadLabel.value}
-            onClick={handleDismiss}
+            onClick={() => {
+              track('desktop_app_downloaded');
+              handleDismiss();
+            }}
           >
             {downloadLabel}
           </Link>
@@ -117,7 +122,10 @@ export const AppInstallModal = () => {
           color="text"
           className="w-full justify-center"
           label={allReleases.value}
-          onClick={handleDismiss}
+          onClick={() => {
+            track('desktop_releases_click');
+            handleDismiss();
+          }}
         >
           {allReleases}
         </Link>

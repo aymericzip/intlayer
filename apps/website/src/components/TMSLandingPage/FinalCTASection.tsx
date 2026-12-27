@@ -16,6 +16,7 @@ export const FinalCTASection: FC = () => {
         <ProductAction
           isPrimary
           to={App_Dashboard_Projects}
+          signal="studio_open_click"
           label={finalCtaButton.value}
         >
           {finalCtaButton}

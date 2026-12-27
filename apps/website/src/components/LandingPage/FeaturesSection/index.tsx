@@ -46,6 +46,7 @@ const FeaturesStory: FC = () => {
     'visual-editor': (
       <ProductAction
         to={Website_Playground_Path}
+        signal="playground_click"
         label={editorLink.value}
         className="w-fit"
       >
@@ -54,11 +55,16 @@ const FeaturesStory: FC = () => {
     ),
     studio: (
       <div className="flex flex-wrap gap-3">
-        <ProductAction to={Website_Studio_Path} label={studioLink.value}>
+        <ProductAction
+          to={Website_Studio_Path}
+          signal="product_page_click"
+          label={studioLink.value}
+        >
           {studioLink}
         </ProductAction>
         <ProductAction
           to={Website_Doc_SelfHosting_Path}
+          signal="documentation_click"
           label={selfHostingLink.value}
         >
           {selfHostingLink}

@@ -14,6 +14,7 @@ import {
 } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
 import { MagneticLink } from '~/components/Link/MagneticLink';
@@ -43,12 +44,18 @@ export const HeroSection: FC = () => {
     copyButton,
   } = useIntlayer('hero-section');
 
+  const { track } = useTracker();
   const { isCopied, copy } = useCopyToClipboard(INIT_COMMAND);
   // Bundled version renders first; refreshed from GitHub once the page is idle
   const latestVersion = useRevalidatedValue(
     packageJSON.version,
     revalidateLatestVersion
   );
+
+  const copyCommand = () => {
+    track('init_command_copied');
+    copy();
+  };
 
   return (
     <section className="relative flex min-h-[calc(100dvh-60px)] flex-col">
@@ -59,6 +66,7 @@ export const HeroSection: FC = () => {
             <div className="hero-enter flex items-center justify-center gap-2">
               <Link
                 to={Website_ReleasesV10_Path}
+                signal="release_notes_click"
                 label={`${newVersion.value} v${latestVersion}`}
                 variant="button-outlined"
                 color="text"
@@ -98,7 +106,7 @@ export const HeroSection: FC = () => {
 
           {/* Copyable code block */}
           <Container
-            onClick={copy}
+            onClick={copyCommand}
             roundedSize="xl"
             // Shell prompt + command read left-to-right in every locale
             dir="ltr"
@@ -114,7 +122,6 @@ export const HeroSection: FC = () => {
               color="neutral"
               size="icon-lg"
               roundedSize="sm"
-              onClick={copy}
               Icon={isCopied ? Check : Copy}
               label={copyButton.value}
               className="shrink-0"
@@ -135,6 +142,7 @@ export const HeroSection: FC = () => {
           >
             <MagneticLink
               to={Website_Doc_Path}
+              signal="get_started_click"
               variant="button"
               color="text"
               label={getStartedButton.value}
@@ -151,6 +159,7 @@ export const HeroSection: FC = () => {
 
             <Link
               to={External_Github}
+              signal="github_click"
               variant="button-outlined"
               color="text"
               label={supportButton.value}

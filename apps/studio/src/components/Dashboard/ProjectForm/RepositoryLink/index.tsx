@@ -17,6 +17,7 @@ import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_IDE_Path } from '@intlayer/design-system/routes';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { SettingsHeader } from '../../SettingsSectionLayout';
@@ -42,6 +43,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
   detectedRepository,
 }) => {
   const content = useIntlayer('repository-link');
+  const { track } = useTracker();
   const navigate = useLocalizedNavigate();
   const { session } = useSession();
   const hasProjectWritePermission =
@@ -257,7 +259,10 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               description={content.connectDescription}
             >
               <Button
-                onClick={handleConnectClick}
+                onClick={() => {
+                  track('repository_connect_click');
+                  handleConnectClick();
+                }}
                 label={
                   content.actions?.connectWithProvider({
                     provider: PROVIDER_NAMES[selectedProvider],
@@ -296,7 +301,10 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               </div>
               <div className="ms-auto flex gap-3">
                 <Button
-                  onClick={handleConnectClick}
+                  onClick={() => {
+                    track('repository_connect_click');
+                    handleConnectClick();
+                  }}
                   isLoading={isLinking}
                   disabled={isLinking || !hasProjectWritePermission}
                   label={content.actions?.renewAuth?.value}

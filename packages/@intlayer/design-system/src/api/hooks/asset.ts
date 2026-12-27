@@ -70,6 +70,7 @@ export const useUploadAsset = () => {
       caption?: string;
     }) => assetAPI.uploadAsset(file, alt, caption),
     meta: {
+      signal: 'asset_uploaded',
       invalidateQueries: [['assets']],
     },
   });
@@ -110,6 +111,7 @@ export const useDeleteAsset = () => {
     mutationKey: ['assets'],
     mutationFn: (assetId: string) => assetAPI.deleteAsset(assetId),
     meta: {
+      signal: 'asset_deleted',
       invalidateQueries: [['assets']],
     },
   });
@@ -133,6 +135,7 @@ export const useUploadAssetLocalizedFile = () => {
       file: File;
     }) => assetAPI.uploadAssetLocalizedFile(assetId, locale, file),
     meta: {
+      signal: 'asset_localized',
       invalidateQueries: [['assets']],
     },
   });

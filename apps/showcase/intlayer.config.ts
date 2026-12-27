@@ -4,7 +4,8 @@ const config: IntlayerConfig = {
   preset: '@utils/intlayer-config',
 
   auth: {
-    // clientId: process.env.INTLAYER_CLIENT_ID,
+    // Public project key: signals are only collected when it is set
+    clientId: process.env.INTLAYER_CLIENT_ID,
     // clientSecret: process.env.INTLAYER_CLIENT_SECRET,
     applicationURL: process.env.VITE_SHOWCASE_URL,
   },

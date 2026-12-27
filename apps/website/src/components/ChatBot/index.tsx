@@ -243,6 +243,7 @@ export const ChatBot: FC<ChatBotProps> = ({
             <span>{rateLimitExceededMessage}</span>
             <Link
               to={App_Auth_SignIn}
+              signal="login_click"
               label={signInButton.label.value}
               color="text"
               variant="button-outlined"

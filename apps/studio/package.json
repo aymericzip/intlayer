@@ -39,6 +39,7 @@
   "dependencies": {
     "@better-auth/sso": "1.7.32",
     "@electron-toolkit/utils": "^4.0.0",
+    "@intlayer/analytics": "workspace:*",
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",

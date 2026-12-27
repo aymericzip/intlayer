@@ -109,6 +109,7 @@ export const LocalizationAnalyzer: FC = () => {
                   )}`}
                   color="text"
                   variant="button"
+                  signal="login_click"
                   label={loginToAuditFullSite.value}
                 >
                   {loginToAuditFullSite}

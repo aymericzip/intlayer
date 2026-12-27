@@ -25,4 +25,5 @@ export * from './useSearch';
 export * from './useSearchShortcut';
 export * from './useStickToBottom';
 export * from './useTableAnimation';
+export * from './useTrackedClick';
 export * from './useWebMCPTools';

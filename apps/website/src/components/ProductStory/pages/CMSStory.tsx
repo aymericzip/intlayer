@@ -32,12 +32,14 @@ export const CMSStory: FC = () => {
             <ProductAction
               isPrimary
               to={Studio_Origin}
+              signal="studio_open_click"
               label={primaryCta.value}
             >
               {primaryCta}
             </ProductAction>
             <ProductAction
               to={Website_Doc_IntlayerStudio_Path}
+              signal="documentation_click"
               label={secondaryCta.value}
             >
               {secondaryCta}

@@ -15,6 +15,7 @@ export const useAddEnvironment = () => {
 
   return useMutation({
     mutationKey: ['projects', 'environments'],
+    meta: { signal: 'environment_created' },
     mutationFn: (args: AddEnvironmentBody) =>
       environmentAPI.addEnvironment(args),
     onSuccess: (data) => {
@@ -67,6 +68,7 @@ export const useDeleteEnvironment = () => {
 
   return useMutation({
     mutationKey: ['projects', 'environments'],
+    meta: { signal: 'environment_deleted' },
     mutationFn: (environmentId: string) =>
       environmentAPI.deleteEnvironment(environmentId),
     onSuccess: (data) => {
@@ -130,6 +132,7 @@ export const useMigrateEnvironment = () => {
     mutationFn: (args: MigrateEnvironmentBody) =>
       environmentAPI.migrateEnvironment(args),
     meta: {
+      signal: 'environment_migrated',
       invalidateQueries: [['dictionaries']],
     },
   });

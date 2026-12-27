@@ -42,6 +42,7 @@ export const useAddOrganization = () => {
     mutationFn: (args: AddOrganizationBody) =>
       organizationAPI.addOrganization(args),
     meta: {
+      signal: 'organization_created',
       invalidateQueries: [['organizations'], ['session'], ['projects']],
     },
     onSuccess: (data) => {
@@ -77,6 +78,7 @@ export const useUpdateOrganizationMailerConfig = () => {
     mutationFn: (args: UpdateOrganizationMailerConfigBody) =>
       organizationAPI.updateOrganizationMailerConfig(args),
     meta: {
+      signal: 'mailer_configured',
       invalidateQueries: [['organizations'], ['session']],
     },
   });
@@ -134,6 +136,7 @@ export const useAddOrganizationMember = () => {
     mutationFn: (args: AddOrganizationMemberBody) =>
       organizationAPI.addOrganizationMember(args),
     meta: {
+      signal: 'member_invited',
       invalidateQueries: [['organizations'], ['users'], ['session']],
     },
     onSuccess: (data) => {
@@ -156,6 +159,7 @@ export const useDeleteOrganization = () => {
     mutationKey: ['organizations'],
     mutationFn: () => organizationAPI.deleteOrganization(),
     meta: {
+      signal: 'organization_deleted',
       invalidateQueries: [['organizations'], ['session']],
     },
   });

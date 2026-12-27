@@ -14,6 +14,7 @@ import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ExperimentWizardSkeleton } from '../ExperimentSkeletons';
@@ -71,6 +72,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
   const { wizard } = useIntlayer('experiments-dashboard');
   const navigate = useLocalizedNavigate();
   const addExperiment = useAddExperiment();
+  const { track } = useTracker();
   const transitionExperiment = useTransitionExperiment();
   const preflightExperiment = usePreflightExperiment();
   const [draft, setDraft] = useState<ExperimentDraft>(() =>
@@ -145,7 +147,10 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
 
         transitionExperiment.mutate(
           { experimentKey: data.key, transition: 'start' },
-          { onSettled: open }
+          {
+            onSuccess: () => track('experiment_start'),
+            onSettled: open,
+          }
         );
       },
     });

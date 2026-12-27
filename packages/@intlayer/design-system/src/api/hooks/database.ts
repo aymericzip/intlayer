@@ -394,7 +394,7 @@ export const useTruncateDatabaseTable = () => {
       ...confirmation
     }: DestructiveTableConfirmation & { table: string }) =>
       databaseAPI.truncateTable(table, confirmation),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_table_truncated' },
   });
 };
 
@@ -409,7 +409,7 @@ export const useDeleteDatabaseTable = () => {
       ...confirmation
     }: DestructiveTableConfirmation & { table: string }) =>
       databaseAPI.deleteTable(table, confirmation),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_table_deleted' },
   });
 };
 
@@ -444,7 +444,7 @@ export const useInsertDatabaseRecords = () => {
     mutationKey: [DATABASE_QUERY_KEY, 'insertRecords'],
     mutationFn: ({ table, ...body }: InsertRecordsBody & { table: string }) =>
       databaseAPI.insertRecords(table, body),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_records_created' },
   });
 };
 
@@ -460,7 +460,7 @@ export const useUpdateDatabaseRecord = () => {
       ...body
     }: UpdateRecordBody & { table: string; recordId: string }) =>
       databaseAPI.updateRecord(table, recordId, body),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_record_updated' },
   });
 };
 
@@ -472,7 +472,7 @@ export const useDeleteDatabaseRecord = () => {
     mutationKey: [DATABASE_QUERY_KEY, 'deleteRecord'],
     mutationFn: ({ table, recordId }: { table: string; recordId: string }) =>
       databaseAPI.deleteRecord(table, recordId),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_records_deleted' },
   });
 };
 
@@ -484,7 +484,7 @@ export const useDeleteDatabaseRecords = () => {
     mutationKey: [DATABASE_QUERY_KEY, 'deleteRecords'],
     mutationFn: ({ table, ids }: { table: string; ids: string[] }) =>
       databaseAPI.deleteRecords(table, { ids }),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_records_deleted' },
   });
 };
 
@@ -504,7 +504,7 @@ export const useUpsertDatabaseRecordVariant = () => {
       recordId: string;
       variantKey: string;
     }) => databaseAPI.upsertRecordVariant(table, recordId, variantKey, body),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_variant_saved' },
   });
 };
 
@@ -542,7 +542,7 @@ export const usePromoteDatabaseRecordVariant = () => {
       recordId: string;
       variantKey: string;
     }) => databaseAPI.promoteRecordVariant(table, recordId, variantKey),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_variant_promoted' },
   });
 };
 
@@ -582,6 +582,7 @@ export const useExportDatabaseRecords = () => {
 
   return useMutation({
     mutationKey: [DATABASE_QUERY_KEY, 'exportRecords'],
+    meta: { signal: 'database_records_exported' },
     mutationFn: ({ table, ...query }: ExportRecordsQuery & { table: string }) =>
       databaseAPI.exportRecords(table, query),
   });
@@ -595,6 +596,6 @@ export const useImportDatabaseRecords = () => {
     mutationKey: [DATABASE_QUERY_KEY, 'importRecords'],
     mutationFn: ({ table, ...body }: ImportRecordsBody & { table: string }) =>
       databaseAPI.importRecords(table, body),
-    meta: invalidateDatabaseQueries,
+    meta: { ...invalidateDatabaseQueries, signal: 'database_records_imported' },
   });
 };

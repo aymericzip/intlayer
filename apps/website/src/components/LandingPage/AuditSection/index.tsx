@@ -31,6 +31,7 @@ export const AuditSection: FC = () => {
         />
         <Link
           to={Website_Scanner_Path}
+          signal="scanner_click"
           className="flex w-full items-center justify-end gap-2 px-2 text-sm"
           label={goToScanner.text.value}
           color="neutral"

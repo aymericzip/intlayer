@@ -61,6 +61,7 @@ export const useCancelSubscription = () => {
     mutationKey: ['subscription'],
     mutationFn: () => stripeAPI.cancelSubscription(),
     meta: {
+      signal: 'subscription_canceled',
       invalidateQueries: [['session'], ['subscription']],
     },
   });
@@ -95,6 +96,7 @@ export const useCreatePortalSession = () => {
 
   return useMutation({
     mutationKey: ['portalSession'],
+    meta: { signal: 'billing_portal_opened' },
     mutationFn: () => stripeAPI.createPortalSession(),
   });
 };
@@ -205,6 +207,7 @@ export const useSendAffiliateInvitation = () => {
     mutationFn: (body: SendAffiliateInvitationBody) =>
       stripeAPI.sendAffiliateInvitation(body),
     meta: {
+      signal: 'affiliate_invitation_sent',
       invalidateQueries: [['affiliate-invitations']],
     },
   });
@@ -230,6 +233,7 @@ export const useAcceptAffiliateInvitation = () => {
 
   return useMutation({
     mutationKey: ['affiliate', 'invitation', 'accept'],
+    meta: { signal: 'affiliate_invitation_accepted' },
     mutationFn: ({
       token,
       country,

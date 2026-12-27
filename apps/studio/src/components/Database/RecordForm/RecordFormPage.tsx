@@ -32,6 +32,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { useBlocker } from '@tanstack/react-router';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -168,6 +169,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
   const insertRecords = useInsertDatabaseRecords();
   const updateRecord = useUpdateDatabaseRecord();
   const translateRecords = useTranslateDatabaseRecords();
+  const { track } = useTracker();
 
   const savedData = useMemo<PlainObject>(
     () => (isNew ? getNewRecordData(formFields) : (savedRecord?.data ?? {})),
@@ -228,6 +230,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
     });
     const job = result.data?.job;
 
+    track('database_records_translated');
     if (job) setJobs((previousJobs) => [job, ...previousJobs]);
   };
 

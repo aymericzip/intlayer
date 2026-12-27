@@ -16,6 +16,7 @@ import {
   useRef,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import {
   type FormSectionSchemaData,
   useFormSectionSchema,
@@ -44,6 +45,7 @@ export const FormSection: FC<FormSectionProps> = ({
   isLoading,
 }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const { track } = useTracker();
   const schema = useFormSectionSchema();
   const form = useForm(schema);
   const { isSubmitting } = useFormState(form);
@@ -55,11 +57,12 @@ export const FormSection: FC<FormSectionProps> = ({
   const handleSubmit = (data: FormSectionSchemaData) => {
     if (!data.question?.trim() || isLoading) return;
 
+    track('chatbot_question_sent');
     askNewQuestion(data.question);
+    playSound('send');
     form.reset({ question: '' });
     historyIndexRef.current = -1;
     draftRef.current = '';
-    playSound('send');
   };
 
   const handleClear = () => {

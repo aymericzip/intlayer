@@ -27,6 +27,7 @@ import { cn } from '@intlayer/design-system/utils';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { type FC, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { DIALECT_OPTIONS, DIALECTS, PRESET_EXAMPLES } from './constants';
 import {
   convertMessage,
@@ -61,6 +62,7 @@ const PRESET_ICONS: Record<string, FC<{ className?: string }>> = {
 
 export const ConverterEditor: FC = () => {
   const content = useIntlayer('message-converter-page');
+  const { track } = useTracker();
 
   const [sourceDialect, setSourceDialect] = useState<MessageDialect>('icu');
   const [targetDialect, setTargetDialect] = useState<MessageDialect>('i18next');
@@ -294,7 +296,10 @@ export const ConverterEditor: FC = () => {
                     ? 'bg-muted/90 text-foreground shadow-sm ring-1 ring-foreground/25'
                     : 'bg-card/40 text-muted-foreground hover:bg-card/80 hover:text-foreground'
                 )}
-                onClick={() => handleSelectPreset(preset)}
+                onClick={() => {
+                  track('converter_preset_selected');
+                  handleSelectPreset(preset);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -487,6 +492,7 @@ export const ConverterEditor: FC = () => {
               {displayedOutput && (
                 <CopyButton
                   content={displayedOutput}
+                  onClick={() => track('converter_result_copied')}
                   variant="outline"
                   size="icon-sm"
                   label={content.copyResult.value}

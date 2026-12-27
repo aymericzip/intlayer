@@ -20,6 +20,7 @@ import {
 import { App_Dashboard_Experiment_Setup_Path } from '@intlayer/design-system/routes';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { PermissionButton } from '#components/Database/PermissionButton';
 import { isProductionEnvironment } from '#components/Database/utils/databaseAccess';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -55,6 +56,7 @@ export const ExperimentStatusActions: FC<ExperimentStatusActionsProps> = ({
   const { actions } = useIntlayer('experiments-dashboard');
   const { session } = useSession();
   const navigate = useLocalizedNavigate();
+  const { track } = useTracker();
   const transitionMutation = useTransitionExperiment();
   const duplicateMutation = useDuplicateExperiment();
   const deleteMutation = useDeleteExperiment();
@@ -65,7 +67,10 @@ export const ExperimentStatusActions: FC<ExperimentStatusActionsProps> = ({
   const runTransition = (transition: ExperimentTransition) =>
     transitionMutation.mutate(
       { experimentKey: experiment.key, transition },
-      { onSettled: () => setPendingAction(null) }
+      {
+        onSuccess: () => track(`experiment_${transition}`),
+        onSettled: () => setPendingAction(null),
+      }
     );
 
   const handleTransition = (transition: ExperimentTransition) => {

@@ -3,6 +3,7 @@ import { Bot } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import {
   Skeleton,
   SkeletonGroup,
@@ -32,7 +33,10 @@ export const ChatBotModal: FC = () => {
   const [hasOpenedModal, setHasOpenedModal] = useState(false);
   const { button } = useIntlayer('chatbot-modal');
 
+  const { track } = useTracker();
+
   const openModal = () => {
+    track('chatbot_opened');
     setHasOpenedModal(true);
     setIsModalOpen(true);
   };

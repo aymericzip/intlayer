@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { type Tracker, useTracker } from 'react-intlayer/analytics';
 import { useToast } from '../components/Toaster';
 
 const isServer = typeof window === 'undefined';
@@ -106,6 +107,8 @@ declare module '@tanstack/react-query' {
       resetQueries?: QueryKey[];
       /** Error codes the interface explains itself: no toast for them. */
       handledErrorCodes?: string[];
+      /** Goal tracked with `useTracker` once the mutation succeeds. */
+      signal?: string;
     };
   }
 }
@@ -269,14 +272,15 @@ type ToastHandlers = ReturnType<typeof useToastEvents>;
 const wiredQueryClients = new WeakSet<QueryClient>();
 
 /**
- * Chains the toast handlers and the meta-driven invalidation onto the client's
- * mutation cache, once per client. Chained rather than replaced: the router
+ * Chains the toast handlers, the meta-driven invalidation and the tracked
+ * goals onto the client's mutation cache, once per client. Chained rather than replaced: the router
  * SSR-query integration wraps `onError` to turn a `redirect()` thrown inside a
  * mutation into a navigation.
  */
 const wireMutationCache = (
   queryClient: QueryClient,
-  handlersRef: RefObject<ToastHandlers>
+  handlersRef: RefObject<ToastHandlers>,
+  track: Tracker['track']
 ): QueryClient => {
   if (wiredQueryClients.has(queryClient)) return queryClient;
   wiredQueryClients.add(queryClient);
@@ -289,8 +293,12 @@ const wireMutationCache = (
     previousOnSuccess?.(...callbackArguments);
 
     const [data, , , mutation] = callbackArguments;
-    const errorCode = (data as { error?: { code?: string } } | undefined)?.error
-      ?.code;
+    // The auth API resolves on failure, with `error` set
+    const error = (data as { error?: { code?: string } } | undefined)?.error;
+    const errorCode = error?.code;
+
+    if (mutation.meta?.signal && !error) track(mutation.meta.signal);
+
     if (errorCode && mutation.meta?.handledErrorCodes?.includes(errorCode)) {
       return;
     }
@@ -324,6 +332,7 @@ export const ReactQueryProvider: FC<
   PropsWithChildren<ReactQueryProviderProps>
 > = ({ children, client }) => {
   const toastHandlers = useToastEvents();
+  const { track } = useTracker();
   // The cache config is wired once, so it reads the latest closures from a ref
   const handlersRef = useRef(toastHandlers);
 
@@ -333,7 +342,7 @@ export const ReactQueryProvider: FC<
 
   // oxlint-disable-next-line react/refs -- the ref is only read later, inside mutation callbacks
   const [queryClient] = useState(() =>
-    wireMutationCache(client ?? getQueryClient(), handlersRef)
+    wireMutationCache(client ?? getQueryClient(), handlersRef, track)
   );
 
   useEffect(() => {

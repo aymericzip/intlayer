@@ -10,6 +10,7 @@ export const useFillAllTranslations = () => {
 
   return useMutation({
     mutationKey: ['fill-all-translations'],
+    meta: { signal: 'translations_filled' },
     mutationFn: async (
       args: Pick<TranslateDictionariesBody, 'targetLocales' | 'mode'> & {
         dictionaryIds?: string[];

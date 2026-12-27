@@ -8,6 +8,7 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { useSearchParamState } from '~/hooks/useSearchParamState';
 import type { AnalyzerFormData } from './useAnalyzerUrlSchema';
 import { useAnalyzerUrlSchema } from './useAnalyzerUrlSchema';
@@ -33,12 +34,14 @@ export const AnalyzerForm: FC<AnalyzerFormProps> = ({
     url: { type: 'string', fallbackValue: '' },
   });
   const { input, button } = useIntlayer('analyzer-form');
+  const { track } = useTracker();
   const urlSchema = useAnalyzerUrlSchema();
   const form = useForm(urlSchema, {
     defaultValues: { url: params.url },
   });
 
   const onSubmitSuccess = (data: AnalyzerFormData) => {
+    track('website_scan_started');
     setParam('url', data.url);
     onAnalyze(data.url);
   };

@@ -52,7 +52,7 @@ export const useUpdateFlagValue = () => {
       value,
     }: UpdateFlagValueParams & UpdateFlagValueBody) =>
       flagAPI.updateFlagValue(flagKey, { value }),
-    meta: invalidateFlagQueries,
+    meta: { ...invalidateFlagQueries, signal: 'flag_value_updated' },
   });
 };
 
@@ -67,7 +67,7 @@ export const useUpdateFlagRules = () => {
       rules,
     }: UpdateFlagRulesParams & UpdateFlagRulesBody) =>
       flagAPI.updateFlagRules(flagKey, { rules }),
-    meta: invalidateFlagQueries,
+    meta: { ...invalidateFlagQueries, signal: 'flag_rules_updated' },
   });
 };
 
@@ -79,7 +79,7 @@ export const useCreateContentFlag = () => {
     mutationKey: [FLAG_QUERY_KEY, 'createContent'],
     mutationFn: (body: CreateContentFlagBody) =>
       flagAPI.createContentFlag(body),
-    meta: invalidateFlagQueries,
+    meta: { ...invalidateFlagQueries, signal: 'flag_created' },
   });
 };
 
@@ -91,6 +91,6 @@ export const useDeleteFlag = () => {
     mutationKey: [FLAG_QUERY_KEY, 'delete'],
     mutationFn: (flagKey: DeleteFlagParams['flagKey']) =>
       flagAPI.deleteFlag(flagKey),
-    meta: invalidateFlagQueries,
+    meta: { ...invalidateFlagQueries, signal: 'flag_deleted' },
   });
 };

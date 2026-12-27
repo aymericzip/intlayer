@@ -156,6 +156,7 @@ export const useGetReviewerReviews = (
 export const useContactReviewer = () =>
   useMutation({
     mutationKey: ['reviewer', 'contact'],
+    meta: { signal: 'reviewer_contacted' },
     mutationFn: ({
       reviewerId,
       message,
@@ -191,6 +192,7 @@ export const useRegisterAsReviewer = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'register'],
+    meta: { signal: 'reviewer_registered' },
     mutationFn: (body: RegisterReviewerBody) =>
       requestApi<ResponseData<ReviewerProfileAPI>>(buildApiPath('/reviewers'), {
         method: 'POST',
@@ -208,6 +210,7 @@ export const useUpdateReviewerProfile = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'update'],
+    meta: { signal: 'reviewer_profile_updated' },
     mutationFn: (body: UpdateReviewerBody) =>
       requestApi<ResponseData<ReviewerProfileAPI>>(
         buildApiPath('/reviewers/me'),
@@ -225,6 +228,7 @@ export const useDeleteReviewerProfile = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'delete'],
+    meta: { signal: 'reviewer_profile_deleted' },
     mutationFn: () =>
       requestApi<ResponseData<null>>(buildApiPath('/reviewers/me'), {
         method: 'DELETE',
@@ -280,6 +284,7 @@ export const useCreateMission = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'mission', 'create'],
+    meta: { signal: 'mission_booked' },
     mutationFn: (body: CreateMissionBody) =>
       requestApi<ResponseData<TranslationMissionAPI>>(
         buildApiPath('/missions'),
@@ -332,6 +337,7 @@ export const useUpdateMissionStatus = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'mission', 'status'],
+    meta: { signal: 'mission_status_updated' },
     mutationFn: ({
       missionId,
       body,
@@ -357,6 +363,7 @@ export const useSubmitReview = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'review'],
+    meta: { signal: 'mission_reviewed' },
     mutationFn: ({
       missionId,
       body,
@@ -403,6 +410,7 @@ export const useSendReviewerMessage = () => {
 
   return useMutation({
     mutationKey: ['reviewer', 'chat', 'send'],
+    meta: { signal: 'mission_message_sent' },
     mutationFn: ({
       missionId,
       content,

@@ -52,7 +52,12 @@ export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
         <div className="text-sm leading-relaxed text-muted-foreground max-md:line-clamp-4 md:text-[0.9375rem]">
           {description}
         </div>
-        <ProductAction to={cta.href} label={cta.label} className="mt-auto">
+        <ProductAction
+          to={cta.href}
+          signal="product_page_click"
+          label={cta.label}
+          className="mt-auto"
+        >
           {cta.text}
         </ProductAction>
       </div>

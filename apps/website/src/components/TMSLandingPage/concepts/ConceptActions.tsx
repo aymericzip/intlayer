@@ -16,11 +16,16 @@ export const ConceptActions: FC<{ className?: string }> = ({ className }) => {
       <ProductAction
         isPrimary
         to={App_Dashboard_Projects}
+        signal="studio_open_click"
         label={primaryAction.value}
       >
         {primaryAction}
       </ProductAction>
-      <ProductAction to={App_Pricing} label={secondaryAction.value}>
+      <ProductAction
+        to={App_Pricing}
+        signal="pricing_click"
+        label={secondaryAction.value}
+      >
         {secondaryAction}
       </ProductAction>
     </div>

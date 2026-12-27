@@ -21,6 +21,7 @@ import { cn } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import {
   DataTableCell as Td,
   DataTableHeaderCell as Th,
@@ -299,6 +300,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
   const { locale: uiLocale } = useLocale();
   const { grid } = useIntlayer('database-records');
   const translateRecords = useTranslateDatabaseRecords();
+  const { track } = useTracker();
   const animatedRef = useTableAnimation();
   const { table, fields } = definition;
   const displayPath = getDisplayFieldPath(definition.analysis);
@@ -330,6 +332,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
     });
     const job = result.data?.job;
 
+    track('database_records_translated');
     if (job) onJobStarted?.(job);
   };
 

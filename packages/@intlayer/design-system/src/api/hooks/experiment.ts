@@ -116,7 +116,7 @@ export const useAddExperiment = () => {
   return useMutation({
     mutationKey: [EXPERIMENT_QUERY_KEY, 'add'],
     mutationFn: (body: AddExperimentBody) => experimentAPI.addExperiment(body),
-    meta: invalidateExperimentQueries,
+    meta: { ...invalidateExperimentQueries, signal: 'experiment_created' },
   });
 };
 
@@ -143,7 +143,7 @@ export const useDeleteExperiment = () => {
     mutationKey: [EXPERIMENT_QUERY_KEY, 'delete'],
     mutationFn: (experimentKey: DeleteExperimentParams['experimentKey']) =>
       experimentAPI.deleteExperiment(experimentKey),
-    meta: invalidateExperimentQueries,
+    meta: { ...invalidateExperimentQueries, signal: 'experiment_deleted' },
   });
 };
 
@@ -167,7 +167,7 @@ export const useDuplicateExperiment = () => {
     mutationKey: [EXPERIMENT_QUERY_KEY, 'duplicate'],
     mutationFn: (experimentKey: DuplicateExperimentParams['experimentKey']) =>
       experimentAPI.duplicateExperiment(experimentKey),
-    meta: invalidateExperimentQueries,
+    meta: { ...invalidateExperimentQueries, signal: 'experiment_duplicated' },
   });
 };
 
@@ -193,6 +193,6 @@ export const usePromoteExperiment = () => {
       ...body
     }: PromoteExperimentParams & PromoteExperimentBody) =>
       experimentAPI.promoteExperiment(experimentKey, body),
-    meta: invalidateExperimentQueries,
+    meta: { ...invalidateExperimentQueries, signal: 'experiment_promoted' },
   });
 };

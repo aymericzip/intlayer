@@ -1,3 +1,4 @@
+import { useTrackedClick } from '@intlayer/design-system/hooks';
 import {
   ExternalLink,
   ArrowRight as MoveRight,
@@ -28,6 +29,8 @@ export type LinkProps = Omit<LinkUIProps, 'href'> &
     to:
       | StripRoutePrefix<TansStackLinkProps['to'], typeof LOCALE_ROUTE>
       | (string & {});
+    /** Goal tracked on click. */
+    signal?: string;
   };
 
 const URL = import.meta.env.VITE_MARKETPLACE_URL;
@@ -46,8 +49,11 @@ export const Link: FC<LinkProps> = ({
   isPageSection: isPageSectionProp,
   roundedSize,
   size,
+  signal,
+  onClick,
   ...otherProps
 }) => {
+  const handleClick = useTrackedClick(signal, onClick);
   // Normalize internal links: convert https://intlayer.org/xxx to /xxx
   let normalizedHref = to;
   if (typeof to === 'string' && URL && to.startsWith(URL)) {
@@ -90,6 +96,7 @@ export const Link: FC<LinkProps> = ({
           })
         )}
         {...otherProps}
+        onClick={handleClick}
       >
         {isButton && isChildrenString ? <span>{children}</span> : children}
         {isExternalLink && isChildrenString && (
@@ -118,6 +125,7 @@ export const Link: FC<LinkProps> = ({
         })
       )}
       {...otherProps}
+      onClick={handleClick}
     >
       {isButton && isChildrenString ? <span>{children}</span> : children}
     </LocalizedTanStackLink>

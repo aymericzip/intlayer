@@ -110,6 +110,7 @@ export const useAddDictionary = () => {
     mutationKey: ['dictionaries'],
     mutationFn: (args: AddDictionaryBody) => dictionaryAPI.addDictionary(args),
     meta: {
+      signal: 'dictionary_created',
       invalidateQueries: [['dictionaries'], ['dictionariesKeys']],
     },
   });
@@ -134,6 +135,7 @@ export const usePushDictionaries = () => {
         { onProgress: setProgress }
       ),
     meta: {
+      signal: 'dictionaries_pushed',
       invalidateQueries: [
         ['dictionaries'],
         ['dictionary'],
@@ -170,6 +172,7 @@ export const useDeleteDictionary = () => {
     mutationFn: (args: DeleteDictionaryParam) =>
       dictionaryAPI.deleteDictionary(args.dictionaryId),
     meta: {
+      signal: 'dictionary_deleted',
       invalidateQueries: [
         ['dictionaries'],
         ['dictionary'],
@@ -191,6 +194,7 @@ export const useDeleteDictionaries = () => {
     mutationFn: (args: DeleteDictionariesBody) =>
       dictionaryAPI.deleteDictionaries(args),
     meta: {
+      signal: 'dictionaries_deleted',
       invalidateQueries: [
         ['dictionaries'],
         ['dictionary'],

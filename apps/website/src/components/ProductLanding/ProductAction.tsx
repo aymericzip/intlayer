@@ -10,6 +10,8 @@ export type ProductActionProps = Omit<
 > & {
   /** Filled and magnetic button for the main action, outlined otherwise. */
   isPrimary?: boolean;
+  /** Goal tracked on click. */
+  signal: string;
 };
 
 const isSectionLink = (to: LinkProps['to']): boolean =>

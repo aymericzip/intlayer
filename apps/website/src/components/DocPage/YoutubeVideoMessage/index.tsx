@@ -22,6 +22,7 @@ export const YoutubeVideoMessage: FC<YoutubeVideoMessageProps> = ({
     <PopoverStatic identifier="youtube-video">
       <Link
         to={youtubeVideoUrl}
+        signal="documentation_video_click"
         label={label.value}
         color="text"
         className="flex p-2"

@@ -7,6 +7,7 @@ import { TechLogo, type TechLogoName } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { getTechLogoSymbolId } from './SpriteLogosContext';
 
 export type FrameworkLogoKey =
@@ -253,12 +254,16 @@ const FrameworkFilterUI: FC<FrameworkFilterUIProps> = ({
   const { title, popoverLabel, filterActiveLabel, allFrameworks } =
     useIntlayer('framework-filter');
 
+  const { track } = useTracker();
+
   const activeEntries =
     selected?.map((id) =>
       frameworks.find((framework) => framework.id === id)!
     ) ?? [];
 
   const handleSelect = (id: string | null) => {
+    track('documentation_framework_selected');
+
     if (id === ALL_ID) {
       onSelect(null);
     } else {

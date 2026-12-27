@@ -153,6 +153,7 @@ export const MessageConverterPage: FC = () => {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <MagneticLink
                   to={Website_Doc_Path}
+                  signal="get_started_click"
                   variant="button"
                   color="text"
                   size="xl"
@@ -168,6 +169,7 @@ export const MessageConverterPage: FC = () => {
 
                 <Link
                   to={External_Github}
+                  signal="github_click"
                   variant="button-outlined"
                   color="text"
                   size="xl"

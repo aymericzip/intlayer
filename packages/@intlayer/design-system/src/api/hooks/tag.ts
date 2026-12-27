@@ -34,6 +34,7 @@ export const useAddTag = () => {
     mutationKey: ['tags'],
     mutationFn: (args: AddTagBody) => tagAPI.addTag(args),
     meta: {
+      signal: 'tag_created',
       invalidateQueries: [['tags']],
     },
   });

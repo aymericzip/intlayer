@@ -5,6 +5,7 @@ import { Modal } from '@intlayer/design-system/modal';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { SearchView } from './SearchView';
 
 type SearchTriggerProps = {
@@ -22,6 +23,12 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { searchButton } = useIntlayer('doc-search-trigger');
+  const { track } = useTracker();
+
+  const openSearch = () => {
+    track('documentation_search_opened');
+    setIsModalOpen(true);
+  };
 
   return (
     <>
@@ -33,12 +40,12 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
             variant="hoverable"
             size="icon-md"
             color="text"
-            onClick={() => setIsModalOpen(true)}
+            onClick={openSearch}
           />
           <PopoverStatic.Detail identifier="search-trigger" className="p-1.5">
             <KeyboardShortcut
               shortcut="/"
-              onTriggered={() => setIsModalOpen(true)}
+              onTriggered={openSearch}
               disabled={isShortcutDisabled}
               size="sm"
             />
@@ -50,7 +57,7 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
           Icon={Search}
           variant="input"
           color="custom"
-          onClick={() => setIsModalOpen(true)}
+          onClick={openSearch}
           isFullWidth={false}
           className="mb-1 border bg-text-opposite pe-1.5"
         >
@@ -58,7 +65,7 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
             {searchButton.text}
             <KeyboardShortcut
               shortcut="/"
-              onTriggered={() => setIsModalOpen(true)}
+              onTriggered={openSearch}
               disabled={isShortcutDisabled}
               size="sm"
               className="ms-auto"

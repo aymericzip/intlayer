@@ -29,12 +29,14 @@ export const AnalyticsLanding: FC = () => {
       <ProductAction
         isPrimary
         to={App_Dashboard_Analytics}
+        signal="studio_open_click"
         label={openAnalytics.value}
       >
         {openAnalytics}
       </ProductAction>
       <ProductAction
         to={Website_Doc_Analytics_Path}
+        signal="documentation_click"
         label={documentation.value}
       >
         {documentation}

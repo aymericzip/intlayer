@@ -1,6 +1,7 @@
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import { useRef, useState } from 'react';
+import { useTracker } from 'react-intlayer/analytics';
 
 export type AllStep =
   | 'START'
@@ -29,6 +30,7 @@ import type { SubmitProjectFormData } from './useSubmitProjectFormSchema';
 const SHOWCASE_API = '/api/projects';
 
 export const useProjectSubmit = () => {
+  const { track } = useTracker();
   const [submitStep, setSubmitStep] = useState<AllStep | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedProject, setSubmittedProject] =
@@ -145,6 +147,7 @@ export const useProjectSubmit = () => {
             if (event.step === 'SUCCESS') {
               setSubmittedProject(event.project ?? null);
               setSubmitStep('SUCCESS');
+              track('showcase_project_submitted');
               clearFormValue();
             } else if (event.step === 'ERROR') {
               setSubmitError(event.message ?? 'Scan failed.');

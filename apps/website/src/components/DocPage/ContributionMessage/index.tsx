@@ -17,6 +17,7 @@ export const ContributionMessage: FC<{
     <PopoverStatic identifier="contribute">
       <Link
         to={githubUrl}
+        signal="documentation_edit_click"
         label={contribution.title.value}
         color="text"
         className="flex p-2"
@@ -31,7 +32,12 @@ export const ContributionMessage: FC<{
       >
         <strong>{contribution.title}</strong>
         <p className="text-muted-foreground">{contribution.text}</p>
-        <Link to={githubUrl} label={contribution.title.value} color="text">
+        <Link
+          to={githubUrl}
+          signal="documentation_edit_click"
+          label={contribution.title.value}
+          color="text"
+        >
           {contribution.button}
         </Link>
       </PopoverStatic.Detail>

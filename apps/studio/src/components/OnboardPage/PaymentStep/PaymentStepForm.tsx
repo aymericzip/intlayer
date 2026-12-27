@@ -21,6 +21,7 @@ import { type Appearance, loadStripe } from '@stripe/stripe-js';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { type FC, type SubmitEvent, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import type Stripe from 'stripe';
 import { useTheme } from '#/providers/ThemeProvider';
 import { AuthPanel } from '#components/Auth/AuthPanel';
@@ -125,6 +126,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
   } = useIntlayer('payment-step');
   const [isLoading, setIsLoading] = useState(false);
   const [paymentErrorMessage, setPaymentErrorMessage] = useState<string>();
+  const { track } = useTracker();
   const [isPaymentElementReady, setIsPaymentElementReady] = useState(false);
   const navigate = useLocalizedNavigate();
   const search = useSearch({ strict: false }) as any;
@@ -160,6 +162,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
       return;
     }
 
+    track('payment_submitted');
     setIsLoading(true);
     setPaymentErrorMessage(undefined);
 
@@ -181,6 +184,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
       return;
     }
 
+    track('subscription_paid');
     goNextStep();
   };
 

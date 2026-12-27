@@ -109,6 +109,7 @@ function AuditContent() {
       <LocalizationAnalyzer />
       <Link
         to={Website_Doc_ChromeExtension_Path}
+        signal="chrome_extension_click"
         label={chromeExtension.label.value}
         color="neutral"
         className="mt-12 text-center text-sm"

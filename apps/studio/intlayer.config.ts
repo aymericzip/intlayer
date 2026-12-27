@@ -3,7 +3,9 @@ import type { CustomIntlayerConfig } from '@intlayer/types/config';
 const config: CustomIntlayerConfig = {
   preset: '@utils/intlayer-config',
   auth: {
-    // process.env.VITE_STUDIO_URL,
+    // Public project key: signals are only collected when it is set
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    applicationURL: process.env.VITE_STUDIO_URL,
   },
 
   // routing: {

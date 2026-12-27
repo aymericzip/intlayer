@@ -50,6 +50,7 @@ export const useToggleBlogCommentLike = () => {
 
   return useMutation({
     mutationKey: [BLOG_COMMENTS_QUERY_KEY, 'like'],
+    meta: { signal: 'blog_comment_like_toggled' },
     mutationFn: ({
       commentId,
       visitorId,
@@ -102,6 +103,7 @@ export const useSubmitBlogComment = () => {
 
   return useMutation({
     mutationKey: [BLOG_COMMENTS_QUERY_KEY, 'submit'],
+    meta: { signal: 'blog_comment_submitted' },
     mutationFn: (body: SubmitBlogCommentBody) =>
       blogCommentAPI.submitBlogComment(body),
   });

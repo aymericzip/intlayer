@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 const RELEASES_API =
   'https://api.github.com/repos/aymericzip/intlayer/releases/latest';
@@ -57,6 +58,7 @@ export const AppDownloadButton = () => {
     selfHostingGuide,
     dockerHubImage,
   } = useIntlayer('app-install-modal');
+  const { track } = useTracker();
 
   const [os] = useState<OS>(detectOS);
   const [downloadUrl, setDownloadUrl] = useState(RELEASES_PAGE);
@@ -113,7 +115,12 @@ export const AppDownloadButton = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <a href={RELEASES_PAGE} target="_blank" rel="noreferrer">
+            <a
+              href={RELEASES_PAGE}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track('desktop_releases_click')}
+            >
               <Button
                 variant="outline"
                 size="sm"
@@ -126,7 +133,12 @@ export const AppDownloadButton = () => {
               </Button>
             </a>
             {os !== 'unknown' && (
-              <a href={downloadUrl} target="_blank" rel="noreferrer">
+              <a
+                href={downloadUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => track('desktop_app_downloaded')}
+              >
                 <Button
                   size="sm"
                   roundedSize="sm"
@@ -145,7 +157,12 @@ export const AppDownloadButton = () => {
               <Container className="size-4" />
               {selfHost}
             </p>
-            <a href={Website_Doc_SelfHosting} target="_blank" rel="noreferrer">
+            <a
+              href={Website_Doc_SelfHosting}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track('self_hosting_click')}
+            >
               <Button
                 Icon={BookText}
                 variant="outline"
@@ -159,6 +176,7 @@ export const AppDownloadButton = () => {
             </a>
             <a
               href={External_DockerHub_SelfHost}
+              onClick={() => track('self_hosting_click')}
               target="_blank"
               rel="noreferrer"
             >

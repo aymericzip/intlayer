@@ -103,6 +103,7 @@ export const PricingColumn: FC<PricingColumnProps> = ({
       <Link
         label={callToActionLabel}
         to={callToActionUrl}
+        signal="pricing_plan_click"
         variant={isActive ? 'button' : 'button-outlined'}
         color="text"
         roundedSize="lg"

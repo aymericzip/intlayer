@@ -7,6 +7,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { AuthLayout, AuthPanel } from '#components/Auth/AuthPanel';
 import { useDemoBootstrap } from '#hooks/useDemoBootstrap';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -19,6 +20,7 @@ type DemoPageUIProps = {
 export const DemoPageUI = ({ autoBootstrap }: DemoPageUIProps) => {
   const content = useIntlayer('demo-route');
   const navigate = useLocalizedNavigate();
+  const { track } = useTracker();
   const { switchToDemoSession, isBootstrapping } = useDemoBootstrap();
 
   const { data: session, isFetching: isSessionLoading } = useQuery({
@@ -78,7 +80,10 @@ export const DemoPageUI = ({ autoBootstrap }: DemoPageUIProps) => {
           {primaryAction.label}
         </Button>
         <Button
-          onClick={switchToDemoSession}
+          onClick={() => {
+            track('demo_opened');
+            switchToDemoSession();
+          }}
           color="text"
           variant="outline"
           isFullWidth

@@ -2,6 +2,7 @@ import { CopyButton } from '@intlayer/design-system/copy-button';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { type FC, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 
 type CopyMarkdownMessageProps = {
   /** Address serving the page's markdown source, e.g. `/doc/concept/studio.md`. */
@@ -21,6 +22,7 @@ export const CopyMarkdownMessage: FC<CopyMarkdownMessageProps> = ({
   markdownUrl,
 }) => {
   const { title, description } = useIntlayer('copy-markdown-message');
+  const { track } = useTracker();
   const markdownRequest = useRef<Promise<string> | null>(null);
 
   const loadMarkdown = () => {
@@ -38,6 +40,7 @@ export const CopyMarkdownMessage: FC<CopyMarkdownMessageProps> = ({
     <PopoverStatic identifier="copy">
       <CopyButton
         content={loadMarkdown}
+        onClick={() => track('documentation_markdown_copied')}
         onPointerEnter={loadMarkdown}
         onFocus={loadMarkdown}
         size="icon-md"

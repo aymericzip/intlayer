@@ -212,6 +212,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to={project.websiteUrl}
+          signal="showcase_website_click"
           color="text"
           variant="button"
           roundedSize="full"
@@ -223,6 +224,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
         {project.githubUrl && (
           <Link
             to={project.githubUrl}
+            signal="showcase_repository_click"
             isExternalLink
             variant="button-outlined"
             color="text"

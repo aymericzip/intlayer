@@ -24,6 +24,7 @@
     "test": "bun test --isolate --pass-with-no-tests"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
     "@intlayer/api": "workspace:*",
     "@intlayer/backend-contract": "workspace:*",
     "@intlayer/config": "workspace:*",

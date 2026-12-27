@@ -3,6 +3,7 @@ import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, type PropsWithChildren, type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { Link } from '~/components/Link/Link';
 import { CompatLibraryPicker } from './CompatLibraryPicker';
 import {
@@ -21,6 +22,7 @@ type GuideLinkProps = PropsWithChildren<{
 const GuideLink: FC<GuideLinkProps> = ({ to, label, children }) => (
   <Link
     to={to}
+    signal="get_started_click"
     label={label}
     color="text"
     className="inline-flex items-center gap-1 whitespace-nowrap"
@@ -47,6 +49,7 @@ const StartingPointItem: FC<StartingPointItemProps> = ({
   onSelect,
 }) => {
   const { startingPoint, setStartingPoint } = useStartingPoint();
+  const { track } = useTracker();
   const panelId = useId();
   const isSelected = startingPoint === value;
 
@@ -58,6 +61,7 @@ const StartingPointItem: FC<StartingPointItemProps> = ({
           aria-expanded={isSelected}
           aria-controls={panelId}
           onClick={() => {
+            track(`starting_point_${value}_selected`);
             setStartingPoint(value);
             onSelect(STARTING_POINTS.indexOf(value));
           }}

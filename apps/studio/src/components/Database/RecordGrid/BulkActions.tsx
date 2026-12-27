@@ -15,6 +15,7 @@ import { Download, Trash2, WandSparkles } from '@intlayer/design-system/icons';
 import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { PermissionButton } from '../PermissionButton';
 import {
   downloadTextFile,
@@ -58,6 +59,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
   const deleteRecord = useDeleteDatabaseRecord();
   const deleteRecords = useDeleteDatabaseRecords();
   const translateRecords = useTranslateDatabaseRecords();
+  const { track } = useTracker();
   const exportRecords = useExportDatabaseRecords();
   const count = selectedIds.length;
   const numberFormat = new Intl.NumberFormat(locale);
@@ -92,6 +94,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
       recordIds: selectedIds,
     });
 
+    track('database_records_translated');
     setEstimate(null);
     if (result.data?.job) onJobStarted(result.data.job);
   };

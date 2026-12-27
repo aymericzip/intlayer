@@ -23,6 +23,7 @@ export const ApplicationShowcaseMessage: FC<
     <PopoverStatic identifier="application-showcase">
       <Link
         to={applicationShowcaseUrl}
+        signal="application_showcase_click"
         label={label.value}
         color="text"
         className="flex p-2"

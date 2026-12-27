@@ -77,6 +77,7 @@ export const useAddProject = () => {
     mutationKey: ['projects'],
     mutationFn: (args: AddProjectBody) => projectAPI.addProject(args),
     meta: {
+      signal: 'project_created',
       invalidateQueries: [['projects'], ['session'], ['dictionaries']],
     },
     onSuccess: (data) => {
@@ -122,6 +123,7 @@ export const usePushProjectConfiguration = () => {
     mutationFn: (args: PushProjectConfigurationBody) =>
       projectAPI.pushProjectConfiguration(args),
     meta: {
+      signal: 'project_configuration_saved',
       // The application URL sets the framework logo shown in the lists
       invalidateQueries: [['projects']],
     },
@@ -145,6 +147,7 @@ export const useUpdateProjectMembers = () => {
     mutationFn: (args: UpdateProjectMembersBody) =>
       projectAPI.updateProjectMembers(args),
     meta: {
+      signal: 'project_members_updated',
       invalidateQueries: [['projects'], ['users'], ['session']],
     },
     onSuccess: (data) => {
@@ -169,6 +172,7 @@ export const useDeleteProject = () => {
     mutationKey: ['projects'],
     mutationFn: () => projectAPI.deleteProject(),
     meta: {
+      signal: 'project_deleted',
       invalidateQueries: [
         ['session'],
         ['projects'],
@@ -287,6 +291,7 @@ export const usePushCIConfig = () => {
     mutationKey: ['ci-config'],
     mutationFn: () => projectAPI.pushCIConfig(),
     meta: {
+      signal: 'ci_configuration_pushed',
       invalidateQueries: [['ci-config']],
     },
   });
@@ -299,6 +304,7 @@ export const useTriggerBuild = () => {
     mutationKey: ['projects', 'build'],
     mutationFn: () => projectAPI.triggerBuild(),
     meta: {
+      signal: 'build_triggered',
       invalidateQueries: [['projects']],
     },
   });
@@ -380,6 +386,7 @@ export const useTriggerWebhook = () => {
     mutationFn: (webhookIndex: number) =>
       projectAPI.triggerWebhook(webhookIndex),
     meta: {
+      signal: 'webhook_triggered',
       invalidateQueries: [['projects']],
     },
   });
@@ -392,6 +399,7 @@ export const useAddNewAccessKey = () => {
     mutationKey: ['session', 'access-keys'],
     mutationFn: (args: AddNewAccessKeyBody) => projectAPI.addNewAccessKey(args),
     meta: {
+      signal: 'access_key_created',
       invalidateQueries: [['session']],
     },
   });
@@ -405,6 +413,7 @@ export const useDeleteAccessKey = () => {
     mutationFn: (clientId: DeleteAccessKeyBody['clientId']) =>
       projectAPI.deleteAccessKey(clientId),
     meta: {
+      signal: 'access_key_deleted',
       invalidateQueries: [['session']],
     },
   });
@@ -418,6 +427,7 @@ export const useRefreshAccessKey = () => {
     mutationFn: (clientId: RefreshAccessKeyBody['clientId']) =>
       projectAPI.refreshAccessKey(clientId),
     meta: {
+      signal: 'access_key_refreshed',
       invalidateQueries: [['session']],
     },
   });

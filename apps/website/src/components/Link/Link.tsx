@@ -1,3 +1,4 @@
+import { useTrackedClick } from '@intlayer/design-system/hooks';
 import { ExternalLink } from '@intlayer/design-system/icons';
 import {
   checkIsExternalLink,
@@ -23,7 +24,11 @@ export const LOCALE_ROUTE = '{-$locale}' as const;
 const LocalizedTanStackLink = localize(TanStackLink);
 
 export type LinkProps = Omit<TanStackLinkProps, 'to'> &
-  Omit<LinkUIProps, 'href'> & { to: TanStackLinkProps['to'] | (string & {}) };
+  Omit<LinkUIProps, 'href'> & {
+    to: TanStackLinkProps['to'] | (string & {});
+    /** Goal tracked on click. */
+    signal?: string;
+  };
 
 const URL = import.meta.env.VITE_WEBSITE_URL;
 
@@ -113,8 +118,12 @@ export const Link: FC<LinkProps> = (props) => {
     rel: relProp,
     target: targetProp,
     'aria-current': ariaCurrentProp,
+    signal,
+    onClick,
     ...otherProps
   } = props;
+
+  const handleClick = useTrackedClick(signal, onClick);
 
   const { isExternalLink, isAsset, isSamePage, href } = getLinkInfo(
     toProp,
@@ -151,6 +160,7 @@ export const Link: FC<LinkProps> = (props) => {
     return (
       <a
         {...(otherProps as any)}
+        onClick={handleClick}
         href={href}
         aria-label={label}
         rel={rel}
@@ -178,6 +188,7 @@ export const Link: FC<LinkProps> = (props) => {
   return (
     <LocalizedTanStackLink
       {...(otherProps as any)}
+      onClick={handleClick}
       locale={locale}
       aria-label={label}
       rel={rel}

@@ -44,11 +44,16 @@ export const AiTranslationLandingCore: FC = () => {
               <ProductAction
                 isPrimary
                 to={Website_Doc_CLI_Fill_Path}
+                signal="documentation_click"
                 label={hero.documentation.value}
               >
                 {hero.documentation}
               </ProductAction>
-              <ProductAction to="#run" label={hero.tryIt.value}>
+              <ProductAction
+                to="#run"
+                signal="try_it_click"
+                label={hero.tryIt.value}
+              >
                 {hero.tryIt}
               </ProductAction>
             </>

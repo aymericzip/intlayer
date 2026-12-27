@@ -21,11 +21,16 @@ export const FinalCTASection: FC = () => {
           <ProductAction
             isPrimary
             to={App_Onboarding}
+            signal="onboarding_open_click"
             label={finalCtaPrimary.value}
           >
             {finalCtaPrimary}
           </ProductAction>
-          <ProductAction to={App_Pricing} label={finalCtaSecondary.value}>
+          <ProductAction
+            to={App_Pricing}
+            signal="pricing_click"
+            label={finalCtaSecondary.value}
+          >
             {finalCtaSecondary}
           </ProductAction>
         </>

@@ -23,6 +23,7 @@ export const ApplicationTemplateMessage: FC<
     <PopoverStatic identifier="application-template">
       <Link
         to={applicationTemplateUrl}
+        signal="application_template_click"
         label={label.value}
         color="text"
         className="flex p-2"

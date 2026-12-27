@@ -23,6 +23,7 @@ export const MCPMessage: FC<MCPMessageProps> = ({ xAlign = 'end' }) => {
     <PopoverStatic identifier="mcp">
       <Link
         to={Website_Doc_MCP}
+        signal="mcp_documentation_click"
         label={link.label.value}
         color="text"
         className="flex p-2"
@@ -39,6 +40,7 @@ export const MCPMessage: FC<MCPMessageProps> = ({ xAlign = 'end' }) => {
         <p className="text-muted-foreground">{description}</p>
         <Link
           to={Website_Doc_MCP}
+          signal="mcp_documentation_click"
           label={link.label.value}
           color="text"
           className="flex flex-row items-center gap-2 p-3"

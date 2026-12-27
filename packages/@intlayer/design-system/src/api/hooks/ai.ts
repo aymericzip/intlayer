@@ -34,7 +34,10 @@ export const useAuditContentDeclaration = () => {
 
   return useMutation({
     mutationKey: ['ai-auditContentDeclaration'],
-    meta: { invalidateQueries: [AI_CREDITS_QUERY_KEY] },
+    meta: {
+      signal: 'dictionary_audited',
+      invalidateQueries: [AI_CREDITS_QUERY_KEY],
+    },
     mutationFn: (args: AuditContentDeclarationBody) =>
       aiAPI.auditContentDeclaration(args),
   });
@@ -67,7 +70,7 @@ export const useAuditTag = () => {
 
   return useMutation({
     mutationKey: ['ai-auditTag'],
-    meta: { invalidateQueries: [AI_CREDITS_QUERY_KEY] },
+    meta: { signal: 'tag_audited', invalidateQueries: [AI_CREDITS_QUERY_KEY] },
     mutationFn: (args: AuditTagBody) => aiAPI.auditTag(args),
   });
 };

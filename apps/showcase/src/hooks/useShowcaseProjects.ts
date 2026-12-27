@@ -108,6 +108,7 @@ export const useUpdateShowcaseProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { signal: 'showcase_project_updated' },
     mutationFn: ({ projectId, ...update }: UpdateShowcaseProjectInput) =>
       requestShowcaseApi<ApiSuccessResponse<ShowcaseProject>>(
         `${PROJECTS_API_PATH}/${projectId}`,
@@ -123,6 +124,7 @@ export const useDeleteShowcaseProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { signal: 'showcase_project_deleted' },
     mutationFn: (projectId: string) =>
       requestShowcaseApi<ApiSuccessResponse<{ success: boolean }>>(
         `${PROJECTS_API_PATH}/${projectId}`,
@@ -136,6 +138,7 @@ export const useDeleteShowcaseProject = () => {
 /** Toggles the signed-in user's vote on a project. */
 export const useToggleShowcaseVote = () =>
   useMutation({
+    meta: { signal: 'showcase_project_voted' },
     mutationFn: ({
       projectId,
       direction,
