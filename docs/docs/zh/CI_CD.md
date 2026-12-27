@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer 翻译的 CI/CD 集成"
 description: 了解如何将 Intlayer 集成到您的 CI/CD 流水线中，实现内容管理和部署的自动化。
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+在 GitHub 上，[Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/github_app.md) 也可以通过 Pull Request 提议这些文件。
 
 提供方根据你的 `origin` 远程仓库确定。也可用 `--provider <github|gitlab|bitbucket|codeberg>` 指定。
 

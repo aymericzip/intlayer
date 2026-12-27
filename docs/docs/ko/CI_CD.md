@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+GitHub에서는 [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/github_app.md)이 이 파일들을 풀 리퀘스트로 제안할 수도 있습니다.
 
 프로바이더는 `origin` 리모트에서 결정됩니다. `--provider <github|gitlab|bitbucket|codeberg>`로 지정할 수 있습니다.
 

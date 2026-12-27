@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Çeviriler için Intlayer CI/CD entegrasyonu"
 description: Otomatik içerik yönetimi ve dağıtım için Intlayer'ı CI/CD hattınıza nasıl entegre edeceğinizi öğrenin.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+GitHub'da [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/github_app.md) da bu dosyaları bir pull request ile önerebilir.
 
 Sağlayıcı `origin` remote'unuzdan belirlenir. `--provider <github|gitlab|bitbucket|codeberg>` ile ayarlayabilirsiniz.
 

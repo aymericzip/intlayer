@@ -1,16 +1,17 @@
 # Intlayer GitHub App
 
-Connects GitHub repositories to Intlayer. See [AGENTS.md](./AGENTS.md) for the architecture.
+Connects GitHub repositories to Intlayer. User documentation: [github_app.md](../../docs/docs/en/github_app.md). See [AGENTS.md](./AGENTS.md) for the architecture.
 
 ## Create the GitHub App
 
 In GitHub, open **Settings → Developer settings → GitHub Apps → New GitHub App**:
 
-| Setting        | Value                                               |
-| -------------- | --------------------------------------------------- |
-| Webhook URL    | `https://<address of this service>/webhooks/github` |
-| Webhook secret | A random value, `GITHUB_APP_WEBHOOK_SECRET`         |
-| Setup URL      | Address of the Studio (optional)                    |
+| Setting                                 | Value                                               |
+| --------------------------------------- | --------------------------------------------------- |
+| Webhook URL                             | `https://<address of this service>/webhooks/github` |
+| Webhook secret                          | A random value, `GITHUB_APP_WEBHOOK_SECRET`         |
+| Setup URL                               | Address of the Studio (optional)                    |
+| Where can this GitHub App be installed? | **Any account**                                     |
 
 Repository permissions:
 

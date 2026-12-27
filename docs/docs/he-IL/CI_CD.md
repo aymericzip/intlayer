@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+ב-GitHub, גם ה-[GitHub App של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/github_app.md) יכול להציע את הקבצים האלה ב-pull request.
 
 הספק נקבע לפי ה-remote `origin`. אפשר להגדיר אותו עם `--provider <github|gitlab|bitbucket|codeberg>`.
 

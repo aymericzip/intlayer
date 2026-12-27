@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "تكامل Intlayer مع CI/CD للترجمات"
 description: تعلّم كيفية دمج Intlayer في خط أنابيب CI/CD الخاص بك لإدارة المحتوى والنشر بشكل آلي.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+على GitHub، يمكن لـ [GitHub App من Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/github_app.md) أيضًا اقتراح هذه الملفات في pull request.
 
 يُحدَّد المزود من الـ remote المسمى `origin`. ويمكنك تعيينه بـ `--provider <github|gitlab|bitbucket|codeberg>`.
 

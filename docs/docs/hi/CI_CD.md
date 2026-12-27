@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "अनुवाद के लिए Intlayer CI/CD इंटीग्रेशन"
 description: स्वचालित सामग्री प्रबंधन और परिनियोजन के लिए Intlayer को अपने CI/CD पाइपलाइन में एकीकृत करना सीखें।
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+GitHub पर [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/github_app.md) भी इन फ़ाइलों को pull request में प्रस्तावित कर सकता है।
 
 Provider आपके `origin` remote से तय होता है। इसे `--provider <github|gitlab|bitbucket|codeberg>` से सेट करें।
 

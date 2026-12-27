@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Tích hợp CI/CD của Intlayer cho bản dịch"
 description: Tìm hiểu cách tích hợp Intlayer vào pipeline CI/CD của bạn để quản lý và triển khai nội dung tự động.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+Trên GitHub, [GitHub App của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/github_app.md) cũng có thể đề xuất các tệp này trong một pull request.
 
 Nhà cung cấp được lấy từ remote `origin` của bạn. Chỉ định bằng `--provider <github|gitlab|bitbucket|codeberg>`.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Integrasi CI/CD Intlayer untuk terjemahan"
 description: Pelajari cara mengintegrasikan Intlayer ke dalam pipeline CI/CD Anda untuk manajemen konten dan deployment otomatis.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+Di GitHub, [GitHub App Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/github_app.md) juga dapat mengusulkan file ini melalui pull request.
 
 Provider ditentukan dari remote `origin` Anda. Atur dengan `--provider <github|gitlab|bitbucket|codeberg>`.
 

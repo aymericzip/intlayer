@@ -2739,6 +2739,10 @@ const docDataContent: Dictionary = {
           }),
           default: getDocMetadata('./docs/en/chrome_extension.md'),
         },
+        'github-app': {
+          title: 'GitHub App',
+          default: getDocMetadata('./docs/en/github_app.md'),
+        },
       },
     },
     releases: {

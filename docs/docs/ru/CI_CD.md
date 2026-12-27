@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Интеграция Intlayer с CI/CD для переводов"
 description: Узнайте, как интегрировать Intlayer в ваш CI/CD конвейер для автоматизированного управления контентом и развертывания.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+На GitHub эти файлы может предложить в pull request и [GitHub App Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/github_app.md).
 
 Провайдер определяется по remote `origin`. Задать его можно через `--provider <github|gitlab|bitbucket|codeberg>`.
 

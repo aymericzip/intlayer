@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer CI/CD Integration for Translations"
 description: Learn how to integrate Intlayer into your CI/CD pipeline for automated content management and deployment.
@@ -141,6 +141,8 @@ yarn intlayer init ci
 ```bash packageManager="bun"
 bunx intlayer init ci
 ```
+
+On GitHub, the [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/github_app.md) can propose these files in a pull request instead.
 
 The provider comes from your `origin` remote. Set it with `--provider <github|gitlab|bitbucket|codeberg>`.
 
