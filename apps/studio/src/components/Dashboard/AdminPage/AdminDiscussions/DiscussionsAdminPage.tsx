@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
+import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -42,15 +43,18 @@ export const DiscussionsAdminPageContent: FC = () => {
     undefined
   );
 
-  const discussionsQuery = useGetDiscussions({
-    fetchAll: 'true',
-    includeMessages: 'false',
-    page: params.page.toString(),
-    pageSize: params.pageSize.toString(),
-    ...(params.sortBy && { sortBy: params.sortBy }),
-    ...(params.sortOrder && { sortOrder: params.sortOrder }),
-    ...(params.search && { search: params.search }),
-  });
+  const discussionsQuery = useGetDiscussions(
+    {
+      fetchAll: 'true',
+      includeMessages: 'false',
+      page: params.page.toString(),
+      pageSize: params.pageSize.toString(),
+      ...(params.sortBy && { sortBy: params.sortBy }),
+      ...(params.sortOrder && { sortOrder: params.sortOrder }),
+      ...(params.search && { search: params.search }),
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   // users fetched after discussions are loaded
 

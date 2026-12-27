@@ -7,6 +7,7 @@ import { Select } from '@components/Select';
 import { Tag } from '@components/Tag';
 import { useFocusUnmergedDictionary } from '@editor/index';
 import { useDragReorder } from '@hooks/useDragReorder';
+import { useTableAnimation } from '@hooks/useTableAnimation';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
@@ -133,6 +134,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
   const { selectedLocales } = useLocaleSwitcherContent();
   const { containerRef, isNarrow } = useIsNarrowContainer();
   const gridRef = useRef<HTMLDivElement>(null);
+  const animatedRef = useTableAnimation();
 
   const {
     focusedContent,
@@ -580,7 +582,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
             onFocus={handleGridFocus}
             className="min-h-0 min-w-0 flex-1 overflow-auto"
           >
-            <div className="w-full min-w-min">
+            <div ref={animatedRef} className="relative w-full min-w-min">
               {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells */}
               <div
                 role="row"

@@ -8,6 +8,7 @@ import { Button } from '@intlayer/design-system/button';
 import { ArrowRight, Plus, Trash2 } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, type MouseEvent, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -64,11 +65,14 @@ export const TagList: FC = () => {
     isError,
     isPending,
     refetch,
-  } = useGetTags({
-    page: params.page,
-    pageSize: params.pageSize,
-    search: params.search || undefined,
-  });
+  } = useGetTags(
+    {
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search || undefined,
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   const { mutateAsync: deleteTag, isPending: isDeleting } = useDeleteTag();
 

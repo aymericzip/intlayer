@@ -7,6 +7,7 @@ import {
 import { useDictionariesRecord } from '@intlayer/design-system/editor';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { keepPreviousData } from '@tanstack/react-query';
 import type {
   ColumnVisibilityState,
   RowSelectionState,
@@ -128,21 +129,24 @@ export const useDictionaryDashboard = (
     });
 
   // Queries & Mutations
-  const { data, isPending, isError, refetch } = useGetDictionaries({
-    kind,
-    type: getDictionaryQueryTypes(type, kind),
-    page: params.page,
-    pageSize: params.pageSize,
-    search: params.search,
-    sortBy: params.sortBy,
-    sortOrder: params.sortOrder,
-    tags: fixedTag ? [fixedTag] : params.tags,
-    location:
-      params.location !== 'none'
-        ? (params.location as 'none' | 'remote' | 'local' | 'both')
-        : undefined,
-    keys: activeVisualEditorKeys,
-  });
+  const { data, isPending, isError, refetch } = useGetDictionaries(
+    {
+      kind,
+      type: getDictionaryQueryTypes(type, kind),
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search,
+      sortBy: params.sortBy,
+      sortOrder: params.sortOrder,
+      tags: fixedTag ? [fixedTag] : params.tags,
+      location:
+        params.location !== 'none'
+          ? (params.location as 'none' | 'remote' | 'local' | 'both')
+          : undefined,
+      keys: activeVisualEditorKeys,
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   const { mutateAsync: deleteDictionaries, isPending: isDeleting } =
     useDeleteDictionaries();

@@ -1,3 +1,4 @@
+import { useTableAnimation } from '@intlayer/design-system/hooks';
 import {
   ArrowDown,
   ArrowUp,
@@ -6,7 +7,7 @@ import {
 } from '@intlayer/design-system/icons';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { type FC, type ReactNode, useEffect, useRef } from 'react';
+import { type FC, type ReactNode, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useReducedMotion } from '~/motion';
 import {
@@ -115,7 +116,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
   className,
 }) => {
   const { grid } = useIntlayer('database-page');
-  const scrollerRef = useRef<HTMLElement>(null);
+  const scrollerRef = useTableAnimation<HTMLElement>();
   const isMotionReduced = useReducedMotion();
 
   // Small screens: brings the active column into the scrolled area
@@ -171,7 +172,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
         aria-label={grid.label.value}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrolled with the keyboard on small screens
         tabIndex={0}
-        className="min-w-0 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-text/40 focus-visible:ring-inset"
+        className="relative min-w-0 overflow-x-auto overflow-y-hidden outline-none focus-visible:ring-2 focus-visible:ring-text/40 focus-visible:ring-inset"
       >
         <table className="w-full min-w-3xl table-fixed border-collapse text-start text-sm lg:min-w-0">
           <thead>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTableAnimation } from '@hooks/useTableAnimation';
 import { cn } from '@utils/cn';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { ExpandCollapse } from '../ExpandCollapse';
@@ -176,6 +177,7 @@ export const SmartTable: FC<SmartTableProps> = ({
 
   const tableRef = useRef<HTMLTableElement>(null);
   const modalTableRef = useRef<HTMLTableElement>(null);
+  const animatedRef = useTableAnimation();
 
   useTableWidths(tableRef, modalTableRef, [props.children, isModalOpen]);
 
@@ -220,7 +222,11 @@ export const SmartTable: FC<SmartTableProps> = ({
         isRollable={isRollable}
         className="max-w-full overflow-x-auto bg-background text-start"
       >
-        <ScrollFade orientation="horizontal">
+        <ScrollFade
+          ref={animatedRef}
+          orientation="horizontal"
+          className="relative overflow-y-hidden"
+        >
           <Table
             ref={tableRef}
             className={className}

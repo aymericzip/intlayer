@@ -10,6 +10,7 @@ import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { Trash2 } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, type MouseEvent, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -39,11 +40,14 @@ export const PromoCodesAdminPage: FC = () => {
     isError,
     isPending,
     refetch,
-  } = useGetPromoCodes({
-    page: params.page,
-    pageSize: params.pageSize,
-    search: params.search || undefined,
-  });
+  } = useGetPromoCodes(
+    {
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search || undefined,
+    },
+    { placeholderData: keepPreviousData }
+  );
   const { mutate: deletePromoCode, isPending: isDeleting } =
     useDeletePromoCode();
   const { mutate: updatePromoCode } = useUpdatePromoCode();

@@ -1,3 +1,4 @@
+import { useTableAnimation } from '@intlayer/design-system/hooks';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
@@ -51,6 +52,7 @@ const DataTableComponent = <TData extends RowData>({
   frameClassName,
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
+  const animatedRef = useTableAnimation();
 
   useEffect(() => {
     notifyScroll(0);
@@ -101,7 +103,10 @@ const DataTableComponent = <TData extends RowData>({
             frameClassName
           )}
         >
-          <div className="overflow-x-auto">
+          <div
+            ref={animatedRef}
+            className="relative overflow-x-auto overflow-y-hidden"
+          >
             <Table
               className={cn(
                 DATA_TABLE_CLASS_NAMES.table,

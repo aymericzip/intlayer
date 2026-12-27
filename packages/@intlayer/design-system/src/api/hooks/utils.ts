@@ -3,6 +3,7 @@
 import { useConfiguration } from '@editor/index';
 import {
   type DefaultError,
+  type keepPreviousData,
   type QueryKey,
   type UseQueryOptions,
   type UseQueryResult,
@@ -69,6 +70,8 @@ export type AppQueryOptions = {
   refetchOnMount?: boolean;
   refetchOnWindowFocus?: boolean;
   retry?: boolean | number;
+  /** Keeps the previous list displayed while its filters or page change. */
+  placeholderData?: typeof keepPreviousData;
 };
 
 /** `useQuery` gated on the session (user / organization / project). */

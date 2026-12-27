@@ -5,6 +5,7 @@ import type {
 import type { TableField } from '@intlayer/db/core';
 import { useTranslateDatabaseRecords } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
+import { useTableAnimation } from '@intlayer/design-system/hooks';
 import {
   ArrowRight,
   Check,
@@ -298,6 +299,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
   const { locale: uiLocale } = useLocale();
   const { grid } = useIntlayer('database-records');
   const translateRecords = useTranslateDatabaseRecords();
+  const animatedRef = useTableAnimation();
   const { table, fields } = definition;
   const displayPath = getDisplayFieldPath(definition.analysis);
   const fieldsByPath = new Map(fields.map((field) => [field.path, field]));
@@ -394,7 +396,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
     );
 
   return (
-    <div className="relative max-h-[65dvh] overflow-auto">
+    <div ref={animatedRef} className="relative max-h-[65dvh] overflow-auto">
       <Table className={DATA_TABLE_CLASS_NAMES.table}>
         <thead className="sticky top-0 z-10 bg-background">
           <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>

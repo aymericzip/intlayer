@@ -13,6 +13,7 @@ import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -46,11 +47,14 @@ export const UsersAdminPageContent: FC = () => {
   const organizations =
     (organizationsData as GetOrganizationsResult | undefined)?.data ?? [];
 
-  const usersQuery = useGetUsers({
-    fetchAll: 'true',
-    ...params,
-    ...(params.organizationId === 'all' && { organizationId: undefined }),
-  });
+  const usersQuery = useGetUsers(
+    {
+      fetchAll: 'true',
+      ...params,
+      ...(params.organizationId === 'all' && { organizationId: undefined }),
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   const { data: usersData, isError, isPending, refetch } = usersQuery;
 

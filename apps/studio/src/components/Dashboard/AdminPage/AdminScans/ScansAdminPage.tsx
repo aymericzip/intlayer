@@ -12,6 +12,7 @@ import { Button } from '@intlayer/design-system/button';
 import { X } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -77,12 +78,15 @@ export const ScansAdminPageContent: FC = () => {
   const selectedHost = params.host || undefined;
 
   const technologyUsageQuery = useGetTechnologyUsage({ category });
-  const scannedHostsQuery = useGetScannedHosts({
-    ...(technologyId ? { technologyId } : category ? { category } : {}),
-    ...(params.search ? { search: params.search } : {}),
-    page: params.page.toString(),
-    pageSize: params.pageSize.toString(),
-  });
+  const scannedHostsQuery = useGetScannedHosts(
+    {
+      ...(technologyId ? { technologyId } : category ? { category } : {}),
+      ...(params.search ? { search: params.search } : {}),
+      page: params.page.toString(),
+      pageSize: params.pageSize.toString(),
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   const technologyUsage =
     (technologyUsageQuery.data as GetTechnologyUsageResult | undefined)?.data ??

@@ -183,6 +183,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus -- ARIA grid built on CSS grid; focus is roving on gridcells
       <div
         role="row"
+        data-animated-row
         aria-expanded={isGroup ? !isCollapsed : undefined}
         aria-level={row.depth + 1}
         className={cn(

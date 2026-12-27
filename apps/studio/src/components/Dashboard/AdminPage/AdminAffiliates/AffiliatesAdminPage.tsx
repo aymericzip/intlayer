@@ -11,6 +11,7 @@ import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
 import { getAppAdminAffiliateRoute } from '@intlayer/design-system/routes';
+import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -123,11 +124,14 @@ export const AffiliatesAdminPage: FC = () => {
     isError,
     isPending,
     refetch,
-  } = useGetAffiliates({
-    page: params.page,
-    pageSize: params.pageSize,
-    ...(params.search ? { search: params.search as string } : {}),
-  });
+  } = useGetAffiliates(
+    {
+      page: params.page,
+      pageSize: params.pageSize,
+      ...(params.search ? { search: params.search as string } : {}),
+    },
+    { placeholderData: keepPreviousData }
+  );
 
   const affiliates = (affiliatesData?.data ?? []) as AffiliateAPI[];
 

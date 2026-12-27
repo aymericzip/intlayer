@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/api';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { SearchInput } from '@intlayer/design-system/input';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -38,6 +39,7 @@ export const ProjectsAdminPageContent: FC = () => {
       ...params,
     },
     {
+      placeholderData: keepPreviousData,
       enabled: true, // Because need organization by default to fetch projects, no need organization for admin users
     }
   );

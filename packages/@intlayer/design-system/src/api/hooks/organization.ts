@@ -12,17 +12,20 @@ import type {
 import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useOrganizationAPI } from '../useIntlayerAPI';
-import { useAppQuery } from './utils';
+import { type AppQueryOptions, useAppQuery } from './utils';
 
-export const useGetOrganizations = (filters?: GetOrganizationsParams) => {
+export const useGetOrganizations = (
+  filters?: GetOrganizationsParams,
+  options?: AppQueryOptions
+) => {
   const organizationAPI = useOrganizationAPI();
 
   return useAppQuery({
     queryKey: ['organizations', filters],
     queryFn: ({ signal }) =>
       organizationAPI.getOrganizations(filters, { signal }),
-    // placeholderData: keepPreviousData,
     requireUser: true,
+    ...options,
   });
 };
 
