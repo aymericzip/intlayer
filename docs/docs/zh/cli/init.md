@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
 description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
@@ -108,7 +108,7 @@ bunx intlayer init
 - 安装对应的 `@intlayer/*` 兼容适配器
 - 将原库移到 `devDependencies`，因为适配器在 bundle 中取代了它
 - 创建 `intlayer.config.ts`，包含找到的 locale 以及指向你消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)，例如 `{ format: 'next-intl' }`
-- 将适配器插件添加到 `vite.config.ts`、`next.config.ts` 或 `nuxt.config.ts`
+- 将适配器插件添加到 `vite.config.ts`、`astro.config.mjs`、`next.config.ts` 或 `nuxt.config.ts`
 - 不改动你的路由、provider 和 layout
 
 你的翻译调用照常工作。参见各个库的[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。

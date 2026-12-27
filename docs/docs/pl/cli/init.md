@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: konfiguracja Intlayer w projekcie"
 description: "Uruchom intlayer init, aby dodać Intlayer do istniejącego projektu: polecenie wykrywa framework lub obecną bibliotekę i18n, instaluje pakiety, zapisuje konfigurację i podłącza bundler."
@@ -108,7 +108,7 @@ Jeśli projekt już używa biblioteki i18n (i18next, react-i18next, next-intl, n
 - instaluje odpowiedni adapter kompatybilności `@intlayer/*`
 - przenosi oryginalną bibliotekę do `devDependencies`, ponieważ adapter zajmuje jej miejsce w bundlu
 - tworzy `intlayer.config.ts` ze znalezionymi locale i [regułą treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) wskazującą na Twoje pliki komunikatów, na przykład `{ format: 'next-intl' }`
-- dodaje plugin adaptera do `vite.config.ts`, `next.config.ts` lub `nuxt.config.ts`
+- dodaje plugin adaptera do `vite.config.ts`, `astro.config.mjs`, `next.config.ts` lub `nuxt.config.ts`
 - nie zmienia Twoich tras, providerów ani layoutów
 
 Twoje wywołania tłumaczeń działają tak jak dotąd. Zobacz [przewodnik migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration.md) dla każdej biblioteki.

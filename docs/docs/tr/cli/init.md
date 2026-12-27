@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: projenize Intlayer kurun"
 description: "Mevcut bir projeye Intlayer eklemek için intlayer init çalıştırın: framework'ünüzü veya mevcut i18n kütüphanenizi algılar, paketleri yükler, yapılandırmayı yazar ve bundler'ınızı bağlar."
@@ -108,7 +108,7 @@ Proje zaten bir i18n kütüphanesi kullanıyorsa (i18next, react-i18next, next-i
 - eşleşen `@intlayer/*` uyumluluk adaptörünü kurar
 - orijinal kütüphaneyi `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
 - bulunan locale'ler ve mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur, örneğin `{ format: 'next-intl' }`
-- adaptör plugin'ini `vite.config.ts`, `next.config.ts` veya `nuxt.config.ts` dosyasına ekler
+- adaptör plugin'ini `vite.config.ts`, `astro.config.mjs`, `next.config.ts` veya `nuxt.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
 Çeviri çağrılarınız olduğu gibi çalışmaya devam eder. Her kütüphane için [geçiş rehberine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration.md) bakın.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: 프로젝트에 Intlayer 설정"
 description: "intlayer init을 실행해 기존 프로젝트에 Intlayer를 추가하세요. 프레임워크나 현재 i18n 라이브러리를 감지하고, 패키지를 설치하고, 설정을 작성하고, 번들러를 연결합니다."
@@ -108,7 +108,7 @@ bunx intlayer init
 - 해당 `@intlayer/*` 호환 어댑터를 설치합니다
 - bundle에서 어댑터가 원래 라이브러리를 대신하므로, 원래 라이브러리를 `devDependencies`로 옮깁니다
 - 찾은 로케일과, 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)(예: `{ format: 'next-intl' }`)으로 `intlayer.config.ts`를 생성합니다
-- 어댑터 플러그인을 `vite.config.ts`, `next.config.ts` 또는 `nuxt.config.ts`에 추가합니다
+- 어댑터 플러그인을 `vite.config.ts`, `astro.config.mjs`, `next.config.ts` 또는 `nuxt.config.ts`에 추가합니다
 - 라우트, 프로바이더, 레이아웃은 그대로 둡니다
 
 번역 호출은 그대로 계속 동작합니다. 라이브러리별 [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration.md)를 참고하세요.

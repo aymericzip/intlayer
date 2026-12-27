@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "מתאמי תאימות של Intlayer עבור ספריות i18n קיימות"
 description: "הגרו את פתרון ה-i18n הקיים שלכם ל-Intlayer ללא חיכוך באמצעות מתאמי תאימות (compat adapters)."
@@ -62,7 +62,7 @@ Intlayer מספקת **מתאמי תאימות** לספריות ה-i18n הנפו�
 
 <Question title="האם adapters התאימות של Intlayer עובדים רק עם Vite?">
 
-לא. `next-intl` ו-`next-i18next` כוללים תוסף ל-Next.js, `@nuxtjs/i18n` מוחלף במודול Nuxt, ול-`ngx-translate` יש תוסף esbuild עבור Angular CLI לצד תוסף ה-Vite. במקומות אחרים, אפשר לשנות את שמות ה-imports לחבילת `@intlayer/*` ולהוסיף את תוסף Intlayer של ה-bundler שלכם, כפי שמתואר ב[מדריכי המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md).
+לא. `next-intl` ו-`next-i18next` כוללים תוסף ל-Next.js, `@nuxtjs/i18n` מוחלף במודול Nuxt, ול-`ngx-translate` יש תוסף esbuild עבור Angular CLI לצד תוסף ה-Vite. במקומות אחרים, אפשר לשנות את שמות ה-imports לחבילת `@intlayer/*` ולהוסיף את תוסף Intlayer של ה-bundler שלכם, כפי שמתואר ב[מדריכי המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md). עם Astro, `astro-intlayer/compat` מייצא אינטגרציה אחת לכל מתאם.
 
 </Question>
 

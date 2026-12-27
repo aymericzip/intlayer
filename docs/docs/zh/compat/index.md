@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "适用于现有 i18n 库的 Intlayer 兼容适配器"
 description: "使用兼容适配器将您现有的 i18n 解决方案零摩擦迁移到 Intlayer。"
@@ -62,7 +62,7 @@ Intlayer 为最常用的 i18n 库提供**兼容适配器**，因此无需重写�
 
 <Question title="Intlayer compat adapter 只支持 Vite 吗？">
 
-不是。`next-intl` 和 `next-i18next` 提供 Next.js 插件，`@nuxtjs/i18n` 由 Nuxt module 替代，`ngx-translate` 除 Vite 插件外还有用于 Angular CLI 的 esbuild 插件。其他情况下，可以把 import 改为 `@intlayer/*` package，并添加你所用 bundler 的 Intlayer 插件，做法见[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。
+不是。`next-intl` 和 `next-i18next` 提供 Next.js 插件，`@nuxtjs/i18n` 由 Nuxt module 替代，`ngx-translate` 除 Vite 插件外还有用于 Angular CLI 的 esbuild 插件。其他情况下，可以把 import 改为 `@intlayer/*` package，并添加你所用 bundler 的 Intlayer 插件，做法见[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。在 Astro 中，`astro-intlayer/compat` 为每个适配器导出一个集成。
 
 </Question>
 

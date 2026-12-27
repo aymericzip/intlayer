@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: प्रोजेक्ट में Intlayer सेट करें"
 description: "किसी मौजूदा प्रोजेक्ट में Intlayer जोड़ने के लिए intlayer init चलाएँ: यह आपका फ़्रेमवर्क या मौजूदा i18n लाइब्रेरी पहचानता है, पैकेज इंस्टॉल करता है, कॉन्फ़िगरेशन लिखता है और आपका बंडलर जोड़ता है।"
@@ -108,7 +108,7 @@ bunx intlayer init
 - मेल खाता `@intlayer/*` compat adapter इंस्टॉल करता है
 - मूल लाइब्रेरी को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - मिले हुए locales और आपकी message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है, जैसे `{ format: 'next-intl' }`
-- adapter प्लगइन को `vite.config.ts`, `next.config.ts` या `nuxt.config.ts` में जोड़ता है
+- adapter प्लगइन को `vite.config.ts`, `astro.config.mjs`, `next.config.ts` या `nuxt.config.ts` में जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
 आपकी अनुवाद कॉल पहले की तरह काम करती रहती हैं। हर लाइब्रेरी के लिए [माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration.md) देखें।

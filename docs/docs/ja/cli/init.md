@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -108,7 +108,7 @@ bunx intlayer init
 - 対応する `@intlayer/*` 互換アダプターをインストールする
 - アダプターが bundle 内で元のライブラリの代わりになるため、元のライブラリを `devDependencies` に移動します
 - 見つかったロケールと、メッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)（`{ format: 'next-intl' }` など）を含む `intlayer.config.ts` を作成する
-- アダプターのプラグインを `vite.config.ts`、`next.config.ts`、`nuxt.config.ts` のいずれかに追加します
+- アダプターのプラグインを `vite.config.ts`、`astro.config.mjs`、`next.config.ts`、`nuxt.config.ts` のいずれかに追加します
 - ルート、プロバイダー、レイアウトには手を加えません
 
 翻訳の呼び出しはそのまま動き続けます。各ライブラリの[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration.md)を参照してください。

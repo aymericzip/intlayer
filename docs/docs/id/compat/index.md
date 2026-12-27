@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Adaptor kompatibilitas Intlayer untuk library i18n"
 description: "Migrasikan solusi i18n Anda yang sudah ada ke Intlayer tanpa hambatan menggunakan adapter kompatibilitas."
@@ -62,7 +62,7 @@ Panduan langkah demi langkah tercantum di [ikhtisar migrasi](https://github.com/
 
 <Question title="Apakah compat adapter Intlayer hanya berfungsi dengan Vite?">
 
-Tidak. `next-intl` dan `next-i18next` menyertakan plugin Next.js, `@nuxtjs/i18n` digantikan oleh Nuxt module, dan `ngx-translate` punya plugin esbuild untuk Angular CLI selain plugin Vite-nya. Di tempat lain, Anda bisa mengganti nama import ke package `@intlayer/*` dan menambahkan plugin Intlayer untuk bundler Anda, seperti dijelaskan di [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md).
+Tidak. `next-intl` dan `next-i18next` menyertakan plugin Next.js, `@nuxtjs/i18n` digantikan oleh Nuxt module, dan `ngx-translate` punya plugin esbuild untuk Angular CLI selain plugin Vite-nya. Di tempat lain, Anda bisa mengganti nama import ke package `@intlayer/*` dan menambahkan plugin Intlayer untuk bundler Anda, seperti dijelaskan di [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md). Dengan Astro, `astro-intlayer/compat` mengekspor satu integrasi per adapter.
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: thiết lập Intlayer trong dự án"
 description: "Chạy intlayer init để thêm Intlayer vào một dự án có sẵn: lệnh phát hiện framework hoặc thư viện i18n hiện tại của bạn, cài đặt các gói, ghi cấu hình và kết nối bundler."
@@ -108,7 +108,7 @@ Nếu dự án đã dùng một thư viện i18n (i18next, react-i18next, next-i
 - cài compat adapter `@intlayer/*` tương ứng
 - chuyển thư viện gốc sang `devDependencies`, vì adapter thay thế nó trong bundle
 - tạo `intlayer.config.ts` với các locale tìm thấy và một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp của bạn, ví dụ `{ format: 'next-intl' }`
-- thêm plugin của adapter vào `vite.config.ts`, `next.config.ts` hoặc `nuxt.config.ts`
+- thêm plugin của adapter vào `vite.config.ts`, `astro.config.mjs`, `next.config.ts` hoặc `nuxt.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
 Các lời gọi dịch của bạn vẫn hoạt động như cũ. Xem [hướng dẫn chuyển đổi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration.md) cho từng thư viện.

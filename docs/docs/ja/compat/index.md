@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "既存の i18n ライブラリ向け Intlayer 互換アダプター"
 description: "既存の i18n ソリューションを、compat アダプターを使用して、ゼロの摩擦で Intlayer に移行してください。"
@@ -62,7 +62,7 @@ compat アダプターを使用する場合、アプリケーションのイン�
 
 <Question title="Intlayer の互換アダプターは Vite でしか動作しないのですか？">
 
-いいえ。`next-intl` と `next-i18next` には Next.js プラグインがあり、`@nuxtjs/i18n` は Nuxt モジュールに置き換えられ、`ngx-translate` には Vite プラグインに加えて Angular CLI 向けの esbuild プラグインがあります。それ以外の環境では、import を `@intlayer/*` パッケージに書き換え、使用する bundler の Intlayer プラグインを追加してください。[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration.md)で説明しています。
+いいえ。`next-intl` と `next-i18next` には Next.js プラグインがあり、`@nuxtjs/i18n` は Nuxt モジュールに置き換えられ、`ngx-translate` には Vite プラグインに加えて Angular CLI 向けの esbuild プラグインがあります。それ以外の環境では、import を `@intlayer/*` パッケージに書き換え、使用する bundler の Intlayer プラグインを追加してください。[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration.md)で説明しています。 Astro では、`astro-intlayer/compat` がアダプターごとに1つのインテグレーションをエクスポートします。
 
 </Question>
 

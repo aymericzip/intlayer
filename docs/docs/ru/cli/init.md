@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: настройка Intlayer в проекте"
 description: "Запустите intlayer init, чтобы добавить Intlayer в существующий проект: команда определяет ваш фреймворк или текущую i18n-библиотеку, устанавливает пакеты, пишет конфигурацию и подключает бандлер."
@@ -108,7 +108,7 @@ bunx intlayer init
 - устанавливает соответствующий адаптер совместимости `@intlayer/*`
 - переносит исходную библиотеку в `devDependencies`, так как адаптер занимает её место в бандле
 - создаёт `intlayer.config.ts` с найденными локалями и [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши файлы сообщений, например `{ format: 'next-intl' }`
-- добавляет плагин адаптера в `vite.config.ts`, `next.config.ts` или `nuxt.config.ts`
+- добавляет плагин адаптера в `vite.config.ts`, `astro.config.mjs`, `next.config.ts` или `nuxt.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
 Ваши вызовы перевода продолжают работать как есть. См. [руководство по миграции](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration.md) для каждой библиотеки.

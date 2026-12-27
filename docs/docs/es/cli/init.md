@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: instalar Intlayer en tu proyecto"
 description: "Ejecuta intlayer init para añadir Intlayer a un proyecto existente: detecta tu framework o tu librería de i18n actual, instala los paquetes, escribe la configuración y conecta tu bundler."
@@ -108,7 +108,7 @@ Si el proyecto ya usa una librería de i18n (i18next, react-i18next, next-intl, 
 - instala el adaptador de compatibilidad `@intlayer/*` correspondiente
 - mueve la librería original a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
 - crea `intlayer.config.ts` con los locales encontrados y una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) que apunta a tus archivos de mensajes, como `{ format: 'next-intl' }`
-- añade el plugin del adaptador a `vite.config.ts`, `next.config.ts` o `nuxt.config.ts`
+- añade el plugin del adaptador a `vite.config.ts`, `astro.config.mjs`, `next.config.ts` o `nuxt.config.ts`
 - deja intactos tus rutas, providers y layouts
 
 Tus llamadas de traducción siguen funcionando tal cual. Consulta la [guía de migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration.md) de cada librería.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
 description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
@@ -108,7 +108,7 @@ Jika proyek sudah menggunakan library i18n (i18next, react-i18next, next-intl, n
 - menginstal adapter kompatibilitas `@intlayer/*` yang sesuai
 - memindahkan library asli ke `devDependencies`, karena adapter menggantikan posisinya di bundle
 - membuat `intlayer.config.ts` dengan locale yang ditemukan dan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda, misalnya `{ format: 'next-intl' }`
-- menambahkan plugin adapter ke `vite.config.ts`, `next.config.ts`, atau `nuxt.config.ts`
+- menambahkan plugin adapter ke `vite.config.ts`, `astro.config.mjs`, `next.config.ts`, atau `nuxt.config.ts`
 - membiarkan route, provider, dan layout Anda tetap utuh
 
 Pemanggilan terjemahan Anda tetap berjalan seperti biasa. Lihat [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md) untuk setiap library.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: הגדרת Intlayer בפרויקט שלך"
 description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק או את ספריית ה-i18n הנוכחית שלך, מתקינה את החבילות, כותבת את התצורה ומחברת את הבאנדלר."
@@ -109,7 +109,7 @@ bunx intlayer init
 - מתקינה את מתאם התאימות `@intlayer/*` המתאים
 - מעבירה את הספרייה המקורית ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם השפות שנמצאו ו[כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות שלכם, למשל `{ format: 'next-intl' }`
-- מוסיפה את הפלאגין של המתאם ל-`vite.config.ts`, `next.config.ts` או `nuxt.config.ts`
+- מוסיפה את הפלאגין של המתאם ל-`vite.config.ts`, `astro.config.mjs`, `next.config.ts` או `nuxt.config.ts`
 - משאירה את ה-routes, ה-providers וה-layouts שלך ללא שינוי
 
 קריאות התרגום שלך ממשיכות לעבוד כמו שהן. ראה את [מדריך המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md) לכל ספרייה.

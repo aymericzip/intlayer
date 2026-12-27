@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "محوّلات التوافق من Intlayer لمكتبات i18n"
 description: ارحل حل i18n الحالي الخاص بك إلى Intlayer دون احتكاك باستخدام محولات التوافق.
@@ -62,7 +62,7 @@ author: aymericzip
 
 <Question title="هل تعمل محوّلات التوافق في Intlayer مع Vite فقط؟">
 
-لا. يأتي `next-intl` و`next-i18next` مع plugin لـ Next.js، ويُستبدل `@nuxtjs/i18n` بوحدة Nuxt، ويملك `ngx-translate` plugin لـ esbuild لـ Angular CLI إلى جانب plugin الخاص بـ Vite. وفي غير ذلك، يمكنك إعادة تسمية الاستيرادات إلى حزمة `@intlayer/*` وإضافة plugin الخاص بـ Intlayer لأداة الحزم لديك، كما هو موضح في [أدلة الترحيل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md).
+لا. يأتي `next-intl` و`next-i18next` مع plugin لـ Next.js، ويُستبدل `@nuxtjs/i18n` بوحدة Nuxt، ويملك `ngx-translate` plugin لـ esbuild لـ Angular CLI إلى جانب plugin الخاص بـ Vite. وفي غير ذلك، يمكنك إعادة تسمية الاستيرادات إلى حزمة `@intlayer/*` وإضافة plugin الخاص بـ Intlayer لأداة الحزم لديك، كما هو موضح في [أدلة الترحيل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md). مع Astro، يصدّر `astro-intlayer/compat` تكاملًا واحدًا لكل محوّل.
 
 </Question>
 

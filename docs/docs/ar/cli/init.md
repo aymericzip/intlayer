@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
 description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
@@ -108,7 +108,7 @@ bunx intlayer init
 - يثبّت محوّل التوافق `@intlayer/*` المطابق
 - ينقل المكتبة الأصلية إلى `devDependencies`، لأن المحوّل يأخذ مكانها في الـ bundle
 - ينشئ `intlayer.config.ts` باللغات التي عُثر عليها و[قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك، مثل `{ format: 'next-intl' }`
-- يضيف إضافة المحوّل إلى `vite.config.ts` أو `next.config.ts` أو `nuxt.config.ts`
+- يضيف إضافة المحوّل إلى `vite.config.ts` أو `astro.config.mjs` أو `next.config.ts` أو `nuxt.config.ts`
 - يترك المسارات والمزوّدات (providers) والـ layouts كما هي
 
 تستمر استدعاءات الترجمة لديك في العمل كما هي. راجع [دليل الانتقال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md) لكل مكتبة.
