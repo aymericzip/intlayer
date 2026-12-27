@@ -1,7 +1,8 @@
 import type { ExperimentResults } from '@intlayer/backend-contract/experiment';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Select } from '@intlayer/design-system/select';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
@@ -13,8 +14,8 @@ import { ArmLabel } from '../ArmLabel';
 import { getArmColors } from '../utils/armColors';
 import {
   formatArmValue,
-  formatLift,
-  formatRate,
+  LIFT_FORMAT,
+  RATE_FORMAT,
 } from '../utils/experimentUtils';
 
 type SegmentDimension = ExperimentResults['segments'][number]['dimension'];
@@ -23,7 +24,6 @@ type SegmentDimension = ExperimentResults['segments'][number]['dimension'];
 export const SegmentResults: FC<{ results: ExperimentResults }> = ({
   results: { arms, segments },
 }) => {
-  const { locale } = useLocale();
   const { results } = useIntlayer('experiments-dashboard');
   const dimensions = [...new Set(segments.map((segment) => segment.dimension))];
   const [selected, setSelected] = useState<SegmentDimension | undefined>();
@@ -88,10 +88,18 @@ export const SegmentResults: FC<{ results: ExperimentResults }> = ({
                   <DataTableCell key={formatArmValue(arm.value)}>
                     {result && result.exposed > 0 ? (
                       <span className="inline-flex gap-2">
-                        <span>{formatRate(result.rate, locale)}</span>
+                        <span>
+                          <AnimatedNumber
+                            value={result.rate}
+                            format={RATE_FORMAT}
+                          />
+                        </span>
                         {result.lift !== null && (
                           <span className="text-neutral">
-                            {formatLift(result.lift, locale)}
+                            <AnimatedNumber
+                              value={result.lift}
+                              format={LIFT_FORMAT}
+                            />
                           </span>
                         )}
                       </span>

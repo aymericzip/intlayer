@@ -1,10 +1,10 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Website_Doc_MCP_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { m, type MotionValue, useTransform } from '~/motion';
-import { AnimatedNumber } from '../AnimatedNumber';
 import { CONTENT_EXPOSURES } from '../sampleContent';
 import { useChartCursor } from '../useChartCursor';
 import { useDrawProgress } from '../useDrawProgress';

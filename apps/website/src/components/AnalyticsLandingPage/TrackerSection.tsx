@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -7,7 +8,6 @@ import {
 } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
 import { FrameworkSelector } from '~/components/LandingPage/FeaturesSection/FrameworkSelector';
 import { CodePanel } from '~/components/ProductLanding/CodePanel';
-import { AnimatedNumber } from './AnimatedNumber';
 import { ChapterText } from './chapters/ChapterText';
 import { TRACKER_EXAMPLES } from './trackerExamples';
 

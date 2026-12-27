@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import type { FC, ReactNode } from 'react';
 
 type PlanPriceProps = {
@@ -7,6 +8,9 @@ type PlanPriceProps = {
   basePrice: number;
   unit: string;
 };
+
+/** Prices keep western digits, whatever the locale. */
+const formatInteger = (value: number): string => value.toFixed(0);
 
 type AmountProps = {
   amount: number;
@@ -18,7 +22,7 @@ const Amount: FC<AmountProps> = ({ amount, unit }) => {
 
   return (
     <>
-      {integerPart}
+      <AnimatedNumber value={Number(integerPart)} format={formatInteger} />
       <span className="text-[0.5em] tracking-[-0.02em]">
         .{decimalPart}
         {unit}

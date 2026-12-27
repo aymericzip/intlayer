@@ -107,22 +107,28 @@ export const getExperimentKeyFromName = (name: string): string =>
 export const formatArmValue = (value: ExperimentArm['value']): string =>
   String(value);
 
+/** Format of a conversion rate: `0.0421` → `4.21 %`. */
+export const RATE_FORMAT = {
+  style: 'percent',
+  maximumFractionDigits: 2,
+} as const satisfies Intl.NumberFormatOptions;
+
+/** Format of a lift: `0.123` → `+12.3 %`. */
+export const LIFT_FORMAT = {
+  style: 'percent',
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+} as const satisfies Intl.NumberFormatOptions;
+
 /** `0.0421` → `4.21 %`, with the locale decimal separator. */
 export const formatRate = (rate: number, locale: string): string =>
-  new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 2,
-  }).format(rate);
+  new Intl.NumberFormat(locale, RATE_FORMAT).format(rate);
 
 /** `0.123` → `+12.3 %`; `null` for the control, which has no lift. */
 export const formatLift = (lift: number | null, locale: string): string => {
   if (lift === null) return '—';
 
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-    signDisplay: 'exceptZero',
-  }).format(lift);
+  return new Intl.NumberFormat(locale, LIFT_FORMAT).format(lift);
 };
 
 /** Whole number with the thousands separator of the locale. */

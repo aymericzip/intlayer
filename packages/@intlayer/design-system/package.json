@@ -522,6 +522,11 @@
       "import": "./dist/esm/components/PageFlow/index.mjs",
       "default": "./dist/esm/components/PageFlow/index.mjs"
     },
+    "./animated-number": {
+      "types": "./dist/types/components/AnimatedNumber/index.d.ts",
+      "import": "./dist/esm/components/AnimatedNumber/index.mjs",
+      "default": "./dist/esm/components/AnimatedNumber/index.mjs"
+    },
     "./breakdown-list": {
       "types": "./dist/types/components/BreakdownList/index.d.ts",
       "import": "./dist/esm/components/BreakdownList/index.mjs",

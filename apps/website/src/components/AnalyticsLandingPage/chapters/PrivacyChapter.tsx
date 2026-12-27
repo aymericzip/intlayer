@@ -1,7 +1,7 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { AnimatedNumber } from '../AnimatedNumber';
 import { ChapterFigure, ChapterText } from './ChapterText';
 
 const CELL = 'border-t border-text/10 py-3.5 pe-3 text-start align-top';

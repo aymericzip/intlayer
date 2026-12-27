@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useGetAIStats,
   useGetProjectInsights,
@@ -42,6 +43,8 @@ import type {
 import { DashboardAudience } from './DashboardAudience';
 import { DashboardOverviewSkeleton } from './DashboardOverviewSkeleton';
 import { LocaleCompletionList } from './LocaleCompletionList';
+
+const PERCENT_FORMAT = { style: 'percent' } as const;
 
 /** Formats a `[0, 1]` ratio as an integer percentage (e.g. `0.5` → `50%`). */
 const formatPercent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
@@ -133,7 +136,6 @@ export const DashboardOverview: FC = () => {
     return <DashboardOverviewSkeleton />;
   }
 
-  const formatNumber = (value: number): string => value.toLocaleString(locale);
   const hasMissing = insights.missingTranslationCount > 0;
 
   return (
@@ -142,18 +144,23 @@ export const DashboardOverview: FC = () => {
       <StatStrip>
         <Stat
           label={content.statCompletion}
-          value={formatPercent(insights.overallCompletionRate)}
+          value={
+            <AnimatedNumber
+              value={insights.overallCompletionRate}
+              format={PERCENT_FORMAT}
+            />
+          }
           hint={
             <>
-              {formatNumber(insights.translatedUnitCount)} /{' '}
-              {formatNumber(insights.translationUnitCount)}{' '}
+              <AnimatedNumber value={insights.translatedUnitCount} /> /{' '}
+              <AnimatedNumber value={insights.translationUnitCount} />{' '}
               {content.translatedSuffix}
             </>
           }
         />
         <Stat
           label={content.statLocales}
-          value={formatNumber(insights.localeCount)}
+          value={<AnimatedNumber value={insights.localeCount} />}
           hint={
             insights.defaultLocale
               ? getLocaleName(insights.defaultLocale, locale)
@@ -162,11 +169,11 @@ export const DashboardOverview: FC = () => {
         />
         <Stat
           label={content.statDictionaries}
-          value={formatNumber(insights.dictionaryCount)}
+          value={<AnimatedNumber value={insights.dictionaryCount} />}
         />
         <Stat
           label={content.statKeys}
-          value={formatNumber(insights.keyCount)}
+          value={<AnimatedNumber value={insights.keyCount} />}
         />
       </StatStrip>
 
@@ -183,19 +190,22 @@ export const DashboardOverview: FC = () => {
                   hasMissing ? 'text-warning' : 'text-text'
                 )}
               >
-                {formatNumber(insights.missingTranslationCount)}
+                <AnimatedNumber value={insights.missingTranslationCount} />
               </span>
             </span>
             <span>
               {content.dictionariesWithMissing}{' '}
               <span className="font-medium text-text tabular-nums">
-                {formatNumber(insights.dictionariesWithMissingTranslations)}
+                <AnimatedNumber
+                  value={insights.dictionariesWithMissingTranslations}
+                />
               </span>
             </span>
             <span>
               {content.fullyTranslatedLocales}{' '}
               <span className="font-medium text-text tabular-nums">
-                {insights.fullyTranslatedLocaleCount} / {insights.localeCount}
+                <AnimatedNumber value={insights.fullyTranslatedLocaleCount} /> /{' '}
+                <AnimatedNumber value={insights.localeCount} />
               </span>
             </span>
           </span>
@@ -223,19 +233,19 @@ export const DashboardOverview: FC = () => {
           <StatStrip>
             <Stat
               label={content.aiTotalConversations}
-              value={formatNumber(aiStats.totalDiscussions)}
+              value={<AnimatedNumber value={aiStats.totalDiscussions} />}
             />
             <Stat
               label={content.aiTotalTokens}
-              value={formatNumber(aiStats.totalTokens)}
+              value={<AnimatedNumber value={aiStats.totalTokens} />}
             />
             <Stat
               label={content.aiInputTokens}
-              value={formatNumber(aiStats.totalInputTokens)}
+              value={<AnimatedNumber value={aiStats.totalInputTokens} />}
             />
             <Stat
               label={content.aiOutputTokens}
-              value={formatNumber(aiStats.totalOutputTokens)}
+              value={<AnimatedNumber value={aiStats.totalOutputTokens} />}
             />
           </StatStrip>
 
@@ -263,11 +273,11 @@ export const DashboardOverview: FC = () => {
                     </span>
                     <span className="flex items-center gap-3 text-neutral tabular-nums">
                       <span>
-                        {formatNumber(modelEntry.discussionCount)}{' '}
+                        <AnimatedNumber value={modelEntry.discussionCount} />{' '}
                         {content.aiConversations}
                       </span>
                       <span className="font-medium text-text">
-                        {formatNumber(modelEntry.totalTokens)}
+                        <AnimatedNumber value={modelEntry.totalTokens} />
                       </span>
                     </span>
                   </li>
@@ -332,14 +342,14 @@ export const DashboardOverview: FC = () => {
               isActive
               icon={<Users className="size-4" />}
               label={content.members}
-              value={formatNumber(insights.memberCount)}
+              value={<AnimatedNumber value={insights.memberCount} />}
             />
             <ConfigRow
               to={App_Dashboard_Translate_Path}
               isActive
               icon={<Layers className="size-4" />}
               label={content.environments}
-              value={formatNumber(insights.environmentCount)}
+              value={<AnimatedNumber value={insights.environmentCount} />}
             />
             <ConfigRow
               to={App_Dashboard_Projects_Path}

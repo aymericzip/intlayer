@@ -4,6 +4,7 @@ import type {
   AudienceSeriesPoint,
   AudienceStats,
 } from '@intlayer/backend-contract/analytics';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useGetAnalyticsAudience,
   useGetPageMetadata,
@@ -804,7 +805,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
           <StatStrip>
             <Stat
               label={content.statActiveUsers}
-              value={audience.usersInRange.toLocaleString()}
+              value={<AnimatedNumber value={audience.usersInRange} />}
               hint={
                 isLive
                   ? content.liveActiveUsersHint
@@ -813,15 +814,15 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
             />
             <Stat
               label={content.statToday}
-              value={audience.usersToday.toLocaleString()}
+              value={<AnimatedNumber value={audience.usersToday} />}
             />
             <Stat
               label={content.statLast7Days}
-              value={audience.usersLast7Days.toLocaleString()}
+              value={<AnimatedNumber value={audience.usersLast7Days} />}
             />
             <Stat
               label={content.statViews}
-              value={audience.viewsInRange.toLocaleString()}
+              value={<AnimatedNumber value={audience.viewsInRange} />}
             />
           </StatStrip>
 
@@ -876,7 +877,6 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
               {tab === 'locales' && (
                 <BreakdownList
-                  locale={locale}
                   rows={localeRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -886,7 +886,6 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'location' && (
                 <BreakdownList
-                  locale={locale}
                   rows={countryRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -896,7 +895,6 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'pages' && (
                 <BreakdownList
-                  locale={locale}
                   rows={pageRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}

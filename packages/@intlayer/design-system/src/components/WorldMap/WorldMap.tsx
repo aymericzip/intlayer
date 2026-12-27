@@ -1,6 +1,7 @@
 import { Minus, Plus, RotateCcw } from '@components/Icons';
 import type { LiveVisitor } from '@intlayer/backend-contract/analytics';
 import { type FC, type PointerEvent, useMemo, useRef, useState } from 'react';
+import { AnimatedNumber } from '../AnimatedNumber';
 import { useMapZoom } from './useMapZoom';
 import {
   countryToFlag,
@@ -341,7 +342,7 @@ export const WorldMap: FC<WorldMapProps> = ({
             }}
           />
           <span>
-            {maxUsers.toLocaleString(locale)} {usersLabel}
+            <AnimatedNumber value={maxUsers} /> {usersLabel}
           </span>
         </div>
       )}

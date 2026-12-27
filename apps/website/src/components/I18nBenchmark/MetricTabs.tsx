@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
@@ -58,7 +59,11 @@ export const MetricTabs: FC<MetricTabsProps> = ({
               isLarge ? 'text-2xl' : 'text-lg'
             )}
           >
-            {score === null ? '–' : formatNumber(score)}
+            {score === null ? (
+              '–'
+            ) : (
+              <AnimatedNumber value={score} format={formatNumber} />
+            )}
             {score !== null && (
               <span className="ms-1 text-xs font-normal tracking-normal">
                 {metric.unit}

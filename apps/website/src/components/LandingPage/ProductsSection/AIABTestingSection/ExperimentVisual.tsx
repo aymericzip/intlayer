@@ -1,7 +1,8 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
 import { ArmName } from '~/components/ProductStory/studio/ArmName';
 import {
   getConversionRate,
@@ -11,19 +12,19 @@ import {
   SAMPLE_ARMS,
 } from '~/components/ProductStory/studio/experimentSample';
 
+const RATE_FORMAT = {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+} as const;
+
 /** Conversion rate filling a whole bar. */
 const HIGHEST_RATE = 0.06;
 
 /** Conversion rate of each version, in the chosen language. */
 export const ExperimentVisual: FC = () => {
-  const { locale } = useLocale();
   const { rateColumn, languageColumn } = useIntlayer('experiment-studio');
   const [resultLocale, setResultLocale] = useState<ResultLocale>('fr');
-  const percentFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -45,7 +46,7 @@ export const ExperimentVisual: FC = () => {
             <div className="flex items-end justify-between gap-4">
               <ArmName arm={arm} />
               <span className="text-2xl leading-none font-medium tabular-nums md:text-3xl">
-                {percentFormat.format(rate)}
+                <AnimatedNumber value={rate} format={RATE_FORMAT} />
               </span>
             </div>
             <span className="h-2 w-full overflow-hidden rounded-full bg-text/8">

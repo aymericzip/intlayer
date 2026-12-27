@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { X } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
@@ -11,7 +12,6 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Reveal } from '~/components/ProductLanding/motion';
-import { AnimatedNumber } from './AnimatedNumber';
 import { BoardMap } from './BoardMap';
 import { BoardRanking } from './BoardRanking';
 import {

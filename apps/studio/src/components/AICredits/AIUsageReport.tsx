@@ -1,9 +1,9 @@
 import type { AIUsageScope } from '@intlayer/backend-contract/ai';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetAIUsage, useSession } from '@intlayer/design-system/api';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useNumber } from 'react-intlayer/format';
 import { SettingsHeader } from '#components/Dashboard/SettingsSectionLayout/SettingsHeader';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -16,6 +16,8 @@ import { AIUsageChart } from './AIUsageChart';
 const USAGE_RANGES = [7, 30, 90] as const;
 
 type UsageRange = (typeof USAGE_RANGES)[number];
+
+const FIGURE_FORMAT = { maximumFractionDigits: 2 } as const;
 
 const DEFAULT_USAGE_RANGE: UsageRange = 30;
 
@@ -33,7 +35,6 @@ export const AIUsageReport: FC = () => {
     totalRequests,
     noUsage,
   } = useIntlayer('ai-usage-report');
-  const formatNumber = useNumber();
   const { session } = useSession();
   const [scope, setScope] = useState<AIUsageScope>('project');
   const [usageRange, setUsageRange] = useState<UsageRange>(DEFAULT_USAGE_RANGE);
@@ -124,7 +125,7 @@ export const AIUsageReport: FC = () => {
               <div key={key} className="flex flex-col gap-1">
                 <dt className="text-sm text-neutral">{label}</dt>
                 <dd className="text-2xl font-medium text-text tabular-nums">
-                  {formatNumber(value, { maximumFractionDigits: 2 })}
+                  <AnimatedNumber value={value} format={FIGURE_FORMAT} />
                 </dd>
               </div>
             ))}

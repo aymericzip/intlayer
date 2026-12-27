@@ -1,6 +1,6 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { cn } from '@intlayer/design-system/utils';
 import type { ReactNode } from 'react';
-import { useLocale } from 'react-intlayer';
 import type { BoardRow } from './sampleAudience';
 
 /** Rows shown on phones, besides the selected one. */
@@ -23,8 +23,6 @@ export const BoardRanking = <Key extends string>({
   getLabel,
   remainder,
 }: BoardRankingProps<Key>) => {
-  const { locale } = useLocale();
-  const numberFormat = new Intl.NumberFormat(locale);
   const highest = Math.max(1, ...rows.map(({ value }) => value));
 
   return (
@@ -55,7 +53,7 @@ export const BoardRanking = <Key extends string>({
                   {getLabel(key)}
                 </span>
                 <span className="text-muted-foreground tabular-nums">
-                  {numberFormat.format(value)}
+                  <AnimatedNumber value={value} />
                 </span>
               </span>
               <span className="h-1.5 w-full overflow-hidden rounded-full bg-text/8">
@@ -72,7 +70,7 @@ export const BoardRanking = <Key extends string>({
         <li className="flex justify-between gap-3 px-2 py-1.5 text-sm text-muted-foreground max-md:hidden">
           <span>{remainder.label}</span>
           <span className="tabular-nums">
-            {numberFormat.format(remainder.value)}
+            <AnimatedNumber value={remainder.value} />
           </span>
         </li>
       )}

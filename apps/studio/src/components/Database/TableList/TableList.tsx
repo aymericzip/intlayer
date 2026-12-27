@@ -2,6 +2,7 @@ import type {
   DatabaseTableAPI,
   DatabaseTableStatus,
 } from '@intlayer/backend-contract/database';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { useGetTags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
@@ -116,10 +117,10 @@ export const sortTables = (
   });
 };
 
+const PERCENT_FORMAT = { style: 'percent' } as const;
+
 /** Share of translated values per locale, as `FR 80 %`. */
 const TranslationRatios: FC<{ table: DatabaseTableAPI }> = ({ table }) => {
-  const { locale } = useLocale();
-  const percentFormat = new Intl.NumberFormat(locale, { style: 'percent' });
   const entries = Object.entries(table.translatedRatioByLocale ?? {});
 
   if (entries.length === 0) return <span className="text-neutral">-</span>;
@@ -131,7 +132,9 @@ const TranslationRatios: FC<{ table: DatabaseTableAPI }> = ({ table }) => {
           <span dir="ltr" className="uppercase">
             {ratioLocale}
           </span>{' '}
-          <span className="tabular-nums">{percentFormat.format(ratio)}</span>
+          <span className="tabular-nums">
+            <AnimatedNumber value={ratio} format={PERCENT_FORMAT} />
+          </span>
         </Tag>
       ))}
     </div>
@@ -180,7 +183,6 @@ const TableRows: FC<TableRowsProps> = ({
   const { tableList } = useIntlayer('database-tables-page');
   const { navigation } = useIntlayer('database-common');
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
-  const numberFormat = new Intl.NumberFormat(locale);
 
   const renderSortHeader = (column: TableSortColumn, label: string) => () => (
     <SortHeader
@@ -221,7 +223,7 @@ const TableRows: FC<TableRowsProps> = ({
       header: renderSortHeader('records', tableList.columns.records.value),
       cell: ({ row }) => (
         <span className="tabular-nums">
-          {numberFormat.format(row.original.recordCount)}
+          <AnimatedNumber value={row.original.recordCount} />
         </span>
       ),
     },

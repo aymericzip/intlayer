@@ -1,10 +1,10 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { AnimatedNumber } from './AnimatedNumber';
 import { MorphingArea } from './MorphingArea';
 import {
   getTrafficSeries,

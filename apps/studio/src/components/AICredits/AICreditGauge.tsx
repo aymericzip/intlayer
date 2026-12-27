@@ -1,8 +1,9 @@
 import type { AICreditBalance } from '@intlayer/backend-contract/ai';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { TriangleAlert } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useDate, useNumber } from 'react-intlayer/format';
+import { useDate } from 'react-intlayer/format';
 import { UsageMeter } from '#components/UsageMeter/UsageMeter';
 
 /** Share of the monthly allowance above which the gauge turns to warning. */
@@ -37,13 +38,12 @@ export const AICreditGauge: FC<AICreditGaugeProps> = ({ balance, title }) => {
     resetsOn,
     exhausted,
   } = useIntlayer('organization-ai-credits');
-  const formatNumber = useNumber();
   const formatDate = useDate();
 
   const usageRatio = getUsageRatio(balance);
   const isExhausted = balance.remainingCredits <= 0;
-  const used = formatNumber(balance.usedCredits);
-  const total = formatNumber(balance.monthlyCredits);
+  const used = <AnimatedNumber value={balance.usedCredits} />;
+  const total = <AnimatedNumber value={balance.monthlyCredits} />;
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,9 +52,13 @@ export const AICreditGauge: FC<AICreditGaugeProps> = ({ balance, title }) => {
         label={title ?? usedOf({ used, total })}
         value={
           title ? (
-            <bdi dir="ltr">{`${used} / ${total}`}</bdi>
+            <bdi dir="ltr">
+              {used} / {total}
+            </bdi>
           ) : (
-            remaining({ remaining: formatNumber(balance.remainingCredits) })
+            remaining({
+              remaining: <AnimatedNumber value={balance.remainingCredits} />,
+            })
           )
         }
         ratio={usageRatio}

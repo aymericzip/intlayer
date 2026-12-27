@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { AnimatedNumber } from '../AnimatedNumber';
 import { getBundleSummary, getCheckValue } from './scanResult';
 import type { ScanResult } from './types';
 
@@ -15,18 +16,15 @@ export const SiteOverview: FC<SiteOverviewProps> = ({
 }) => {
   const { messages, fields, sitemapLabels, bundleContentLabels } =
     useIntlayer('analyzer-results');
-  const { locale } = useLocale();
 
   if (!site && !isScanning) return null;
 
   const { totalsTable } = bundleContentLabels.summary;
   const bundle = getBundleSummary(checks);
   const formatValue = (value: string | number | undefined) =>
-    typeof value === 'number'
-      ? new Intl.NumberFormat(locale).format(value)
-      : value;
+    typeof value === 'number' ? <AnimatedNumber value={value} /> : value;
 
-  const figures: { id: string; label: ReactNode; value?: string }[] = [
+  const figures: { id: string; label: ReactNode; value?: ReactNode }[] = [
     {
       id: 'locales',
       label: fields.localeCount,

@@ -1,8 +1,8 @@
 import type { AICreditBalance } from '@intlayer/backend-contract/ai';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Badge } from '@intlayer/design-system/badge';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useNumber } from 'react-intlayer/format';
 
 /** Which AI key the listed usage ran on. */
 export type AIModelUsageKeyFilter = 'all' | 'own' | 'intlayer';
@@ -23,7 +23,6 @@ export const AIModelUsageList: FC<AIModelUsageListProps> = ({
 }) => {
   const { title, ownKey, intlayerKey, unknown, tokens, requests } =
     useIntlayer('ai-model-usage');
-  const formatNumber = useNumber();
 
   const modelUsages = balance.usageByModel.filter(
     (modelUsage) =>
@@ -56,9 +55,11 @@ export const AIModelUsageList: FC<AIModelUsageListProps> = ({
               </Badge>
             </div>
             <span className="text-neutral">
-              {tokens({ count: formatNumber(modelUsage.tokens) })}
+              {tokens({ count: <AnimatedNumber value={modelUsage.tokens} /> })}
               {' · '}
-              {requests({ count: formatNumber(modelUsage.requestCount) })}
+              {requests({
+                count: <AnimatedNumber value={modelUsage.requestCount} />,
+              })}
             </span>
           </li>
         ))}

@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -47,7 +48,7 @@ export const BillScene: FC = () => {
       <div ref={chartRef} aria-hidden className="flex flex-col gap-10">
         <p className="flex flex-wrap items-baseline gap-x-4 text-foreground">
           <span className="text-6xl leading-none font-medium tabular-nums md:text-9xl">
-            {formatNumber(WORD_COUNT * languageCount)}
+            <AnimatedNumber value={WORD_COUNT * languageCount} />
           </span>
           <span className="text-lg text-muted-foreground">
             {strings.bill.words} ({strings.bill.languages}: {languageCount})

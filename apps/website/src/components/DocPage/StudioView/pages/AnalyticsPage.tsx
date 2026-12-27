@@ -1,8 +1,8 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { getCountryName } from '@intlayer/design-system/world-map-utils';
 import { getLocaleName } from 'intlayer';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { AnimatedNumber } from '~/components/AnalyticsLandingPage/AnimatedNumber';
 import { BoardRanking } from '~/components/AnalyticsLandingPage/BoardRanking';
 import {
   type BoardDimension,

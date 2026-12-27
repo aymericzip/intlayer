@@ -1,4 +1,5 @@
 import type { AnalyticsReport } from '@intlayer/backend-contract/analytics';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useGetAnalyticsReport,
   useGetExperiments,
@@ -68,7 +69,6 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
   range,
 }) => {
   const content = useIntlayer('tracked-goals');
-  const { locale } = useLocale();
   const { data, isLoading } = useGetAnalyticsReport(
     getGoalExperimentsRequest(goal, range)
   );
@@ -82,7 +82,6 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
   const experimentNames = new Map(
     (experimentsData?.data ?? []).map(({ key, name }) => [key, name])
   );
-  const numberFormatter = new Intl.NumberFormat(locale);
 
   return (
     <div className="flex flex-col gap-2">
@@ -117,11 +116,11 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
             <span className="flex flex-wrap items-center gap-1.5">
               {variants.map(({ variant, conversions: variantConversions }) => (
                 <Tag key={variant} size="xs" color="neutral">
-                  {variant} · {numberFormatter.format(variantConversions)}
+                  {variant} · <AnimatedNumber value={variantConversions} />
                 </Tag>
               ))}
               <span className="text-xs text-neutral">
-                {numberFormatter.format(conversions)}
+                <AnimatedNumber value={conversions} />
               </span>
             </span>
           </li>
@@ -150,7 +149,6 @@ export const TrackedGoals: FC = () => {
     [report]
   );
   const goal = goals.find((item) => item.goal === selectedGoal) ?? goals[0];
-  const numberFormatter = new Intl.NumberFormat(locale);
 
   const rangeLabels: Record<TrackedGoalRange, string> = {
     7: audienceContent.rangeLast7Days.value,
@@ -215,12 +213,12 @@ export const TrackedGoals: FC = () => {
             <dl className="flex flex-wrap gap-y-6">
               <Stat
                 label={content.conversionsLabel}
-                value={numberFormatter.format(goal.conversions)}
+                value={<AnimatedNumber value={goal.conversions} />}
               />
               {goal.value > 0 && (
                 <Stat
                   label={content.valueLabel}
-                  value={numberFormatter.format(goal.value)}
+                  value={<AnimatedNumber value={goal.value} />}
                 />
               )}
             </dl>

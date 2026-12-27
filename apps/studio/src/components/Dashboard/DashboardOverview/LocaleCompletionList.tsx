@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import type { useGetProjectInsights } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronUp } from '@intlayer/design-system/icons';
@@ -15,6 +16,8 @@ type LocaleInsight = ProjectInsights['localeInsights'][number];
 
 /** Locales displayed before the "Show all" button. */
 export const COLLAPSED_LOCALE_COUNT = 6;
+
+const COMPLETION_FORMAT = { style: 'percent' } as const;
 
 type LocaleCompletionRowProps = {
   localeInsight: LocaleInsight;
@@ -71,8 +74,11 @@ const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
       </span>
       {hasMissingColumn && (
         <span className="truncate text-end text-xs text-warning tabular-nums max-sm:hidden">
-          {missingKeys > 0 &&
-            `${missingKeys.toLocaleString(locale)} ${missingSuffix.value}`}
+          {missingKeys > 0 && (
+            <>
+              <AnimatedNumber value={missingKeys} /> {missingSuffix}
+            </>
+          )}
         </span>
       )}
       <span
@@ -81,7 +87,7 @@ const LocaleCompletionRow: FC<LocaleCompletionRowProps> = ({
           completionRate > 0 ? 'font-medium text-text' : 'text-neutral'
         )}
       >
-        {completion}
+        <AnimatedNumber value={completionRate} format={COMPLETION_FORMAT} />
       </span>
     </li>
   );

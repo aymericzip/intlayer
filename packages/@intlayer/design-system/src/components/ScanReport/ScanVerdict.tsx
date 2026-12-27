@@ -2,6 +2,7 @@ import { RotateCw } from '@components/Icons';
 import { relativeTime } from 'intlayer/format';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { AnimatedNumber } from '../AnimatedNumber';
 import { Button } from '../Button';
 import { Tag } from '../Tag';
 import { ScoreSquares } from './ScoreSquares';
@@ -57,7 +58,7 @@ export const ScanVerdict: FC<ScanVerdictProps> = ({
           <p dir="ltr" className="flex items-baseline gap-2">
             <span className="sr-only">{scoreContent.title}</span>
             <span className="text-7xl leading-none font-medium tracking-tight text-text tabular-nums @3xl:text-8xl">
-              {value}
+              <AnimatedNumber value={value} />
             </span>
             <span className="text-xl text-muted-foreground">
               {progress ? '%' : '/100'}
@@ -78,7 +79,11 @@ export const ScanVerdict: FC<ScanVerdictProps> = ({
                 {statuses[status]}
               </span>
               <span className="font-medium text-text tabular-nums">
-                {results.filter((check) => check?.status === status).length}
+                <AnimatedNumber
+                  value={
+                    results.filter((check) => check?.status === status).length
+                  }
+                />
               </span>
             </li>
           ))}

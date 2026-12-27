@@ -1,6 +1,7 @@
 import type { ExperimentArmResult } from '@intlayer/backend-contract/experiment';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
 import {
   DataTableCell,
   DataTableContainer,
@@ -12,10 +13,11 @@ import { ArmLabel } from '../ArmLabel';
 import { getArmColors } from '../utils/armColors';
 import {
   formatArmValue,
-  formatCount,
-  formatLift,
-  formatRate,
+  LIFT_FORMAT,
+  RATE_FORMAT,
 } from '../utils/experimentUtils';
+
+const CHANCE_FORMAT = { style: 'percent', maximumFractionDigits: 1 } as const;
 
 type ResultsTableProps = {
   arms: ExperimentArmResult[];
@@ -28,16 +30,11 @@ const NoFigure: FC = () => <span className="text-neutral">—</span>;
 
 /** One row per arm: exposure, rate, lift with its interval, chance to win. */
 export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
-  const { locale } = useLocale();
   const { results } = useIntlayer('experiments-dashboard');
   const { columns } = results;
   const colors = getArmColors(arms);
   // Estimates made without a visitor (±160 %, 50 %) only mislead
   const hasEstimates = arms.every((arm) => arm.exposed > 0);
-  const percent = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
 
   return (
     <DataTableContainer>
@@ -70,18 +67,24 @@ export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
             <DataTableCell className="font-medium text-text">
               <ArmLabel arm={arm} color={colors[index]} />
             </DataTableCell>
-            <DataTableCell>{formatCount(arm.exposed, locale)}</DataTableCell>
             <DataTableCell>
-              {formatCount(arm.conversions, locale)}
+              <AnimatedNumber value={arm.exposed} />
             </DataTableCell>
             <DataTableCell>
-              {arm.exposed > 0 ? formatRate(arm.rate, locale) : <NoFigure />}
+              <AnimatedNumber value={arm.conversions} />
+            </DataTableCell>
+            <DataTableCell>
+              {arm.exposed > 0 ? (
+                <AnimatedNumber value={arm.rate} format={RATE_FORMAT} />
+              ) : (
+                <NoFigure />
+              )}
             </DataTableCell>
             <DataTableCell>
               {hasEstimates && arm.lift !== null ? (
                 <span className="flex flex-col">
                   <span className="font-medium text-text">
-                    {formatLift(arm.lift, locale)}
+                    <AnimatedNumber value={arm.lift} format={LIFT_FORMAT} />
                   </span>
                   {arm.liftInterval && (
                     <span
@@ -89,8 +92,15 @@ export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
                       className="text-xs text-neutral"
                       title={columns.interval.value}
                     >
-                      {formatLift(arm.liftInterval[0], locale)} →{' '}
-                      {formatLift(arm.liftInterval[1], locale)}
+                      <AnimatedNumber
+                        value={arm.liftInterval[0]}
+                        format={LIFT_FORMAT}
+                      />{' '}
+                      →{' '}
+                      <AnimatedNumber
+                        value={arm.liftInterval[1]}
+                        format={LIFT_FORMAT}
+                      />
                     </span>
                   )}
                 </span>
@@ -100,7 +110,10 @@ export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
             </DataTableCell>
             <DataTableCell>
               {hasEstimates ? (
-                percent.format(arm.probabilityBest)
+                <AnimatedNumber
+                  value={arm.probabilityBest}
+                  format={CHANCE_FORMAT}
+                />
               ) : (
                 <NoFigure />
               )}

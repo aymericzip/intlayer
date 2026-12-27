@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { Check, Plus } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
@@ -5,7 +6,6 @@ import { getLocaleName } from 'intlayer';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { m, type MotionValue, useTransform } from '~/motion';
-import { AnimatedNumber } from '../AnimatedNumber';
 import {
   getCountryLanguageRanking,
   getLanguageCoverage,
@@ -60,7 +60,6 @@ export const LanguageChapter: FC = () => {
   const progress = useDrawProgress(chartRef);
   const [addedLanguages, setAddedLanguages] = useState<string[]>([]);
   const languages: string[] = [...SITE_LOCALES, ...addedLanguages];
-  const numberFormat = new Intl.NumberFormat(locale);
 
   const toggleLanguage = (language: string) =>
     setAddedLanguages((current) =>
@@ -106,7 +105,7 @@ export const LanguageChapter: FC = () => {
                       {languageName}
                     </span>
                     <span className="text-muted-foreground tabular-nums">
-                      {numberFormat.format(value)}
+                      <AnimatedNumber value={value} />
                     </span>
                   </span>
                   <LanguageBar

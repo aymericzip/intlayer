@@ -2,6 +2,7 @@ import type {
   ActivityEventAPI,
   ActivityType,
 } from '@intlayer/backend-contract/common';
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Badge } from '@intlayer/design-system/badge';
 import { Container } from '@intlayer/design-system/container';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@intlayer/design-system/icons';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useDate, useNumber, useRelativeTime } from 'react-intlayer/format';
+import { useDate, useRelativeTime } from 'react-intlayer/format';
 import { PageError } from '#components/PageStates/PageStates';
 import { Skeleton } from '#components/Skeleton';
 
@@ -87,7 +88,6 @@ export const AdminActivityCard: FC<AdminActivityCardProps> = ({
   } = useIntlayer('admin-activity-card');
   const [now] = useState(() => new Date());
   const formatDate = useDate();
-  const formatNumber = useNumber();
   const formatRelativeTime = useRelativeTime();
 
   if (isError) return <PageError size="sm" onRetry={onRetry} />;
@@ -139,7 +139,7 @@ export const AdminActivityCard: FC<AdminActivityCardProps> = ({
           <div key={key} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-neutral">{counterLabels[key]}</dt>
             <dd className="text-xl font-medium text-text tabular-nums">
-              {formatNumber(count)}
+              <AnimatedNumber value={count} />
             </dd>
           </div>
         ))}

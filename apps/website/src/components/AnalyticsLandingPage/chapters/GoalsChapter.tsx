@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Website_ABTesting_Path } from '@intlayer/design-system/routes';
 import {
   SwitchSelector,
@@ -8,7 +9,6 @@ import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { m, useTransform } from '~/motion';
-import { AnimatedNumber } from '../AnimatedNumber';
 import { SITE_GOALS, type SiteGoal } from '../sampleAudience';
 import {
   ARM_GOALS,
@@ -34,6 +34,12 @@ const ARM_STYLES: Record<GoalArm, { stroke: string; fill: string }> = {
     fill: 'bg-blue-600 dark:bg-blue-400',
   },
 };
+
+const RATE_FORMAT = {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+} as const;
 
 const LIFT_FORMAT = {
   style: 'percent',
@@ -67,12 +73,7 @@ export const GoalsChapter: FC = () => {
   );
   const [goal, setGoal] = useState<SiteGoal>('signup');
 
-  const numberFormat = new Intl.NumberFormat(locale);
-  const percentFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  const percentFormat = new Intl.NumberFormat(locale, RATE_FORMAT);
 
   const histories = GOAL_ARMS.map((arm) => ({
     arm,
@@ -242,13 +243,16 @@ export const GoalsChapter: FC = () => {
                     </span>
                   </th>
                   <td className={TABLE_CELL}>
-                    {numberFormat.format(ARM_VISITORS[arm])}
+                    <AnimatedNumber value={ARM_VISITORS[arm]} />
                   </td>
                   <td className={TABLE_CELL}>
-                    {numberFormat.format(ARM_GOALS[goal][arm])}
+                    <AnimatedNumber value={ARM_GOALS[goal][arm]} />
                   </td>
                   <td className={cn(TABLE_CELL, 'font-medium')}>
-                    {percentFormat.format(getGoalRate(goal, arm))}
+                    <AnimatedNumber
+                      value={getGoalRate(goal, arm)}
+                      format={RATE_FORMAT}
+                    />
                   </td>
                 </tr>
               ))}

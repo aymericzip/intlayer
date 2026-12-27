@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Check } from '@intlayer/design-system/icons';
@@ -17,6 +18,18 @@ import {
 
 /** Chance to win of each arm, once every result is in. */
 const CHANCE_TO_WIN = { default: 0.001, black_friday: 0.999 } as const;
+
+const RATE_FORMAT = {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+} as const;
+
+const LIFT_FORMAT = {
+  style: 'percent',
+  signDisplay: 'exceptZero',
+  maximumFractionDigits: 1,
+} as const;
 
 /** Cumulative conversion rates, in percent, along the experiment. */
 const CHART_LINES = [
@@ -96,16 +109,7 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
   } = useIntlayer('experiment-studio');
   const isComplete = progress === 100;
   const numberFormat = new Intl.NumberFormat(locale);
-  const percentFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const liftFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    signDisplay: 'exceptZero',
-    maximumFractionDigits: 1,
-  });
+  const percentFormat = new Intl.NumberFormat(locale, RATE_FORMAT);
   const getCountedResult = ({ exposed, conversions }: ArmResult) => ({
     exposed: Math.round((exposed * progress) / 100),
     conversions: Math.round((conversions * progress) / 100),
@@ -164,10 +168,24 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
                 )}
               </span>
               <span className={cn(isWinner && 'font-medium')}>
-                {isWinner ? liftFormat.format(getLift(total, control)) : '—'}
+                {isWinner ? (
+                  <AnimatedNumber
+                    value={getLift(total, control)}
+                    format={LIFT_FORMAT}
+                  />
+                ) : (
+                  '—'
+                )}
               </span>
               <span>
-                {isComplete ? percentFormat.format(CHANCE_TO_WIN[arm]) : '—'}
+                {isComplete ? (
+                  <AnimatedNumber
+                    value={CHANCE_TO_WIN[arm]}
+                    format={RATE_FORMAT}
+                  />
+                ) : (
+                  '—'
+                )}
               </span>
             </div>
           );
@@ -240,13 +258,17 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
                 </span>
                 {SAMPLE_ARMS.map((arm) => (
                   <span key={arm}>
-                    {percentFormat.format(getConversionRate(results[arm]))}
+                    <AnimatedNumber
+                      value={getConversionRate(results[arm])}
+                      format={RATE_FORMAT}
+                    />
                   </span>
                 ))}
                 <span className="font-medium">
-                  {liftFormat.format(
-                    getLift(results.black_friday, results.default)
-                  )}
+                  <AnimatedNumber
+                    value={getLift(results.black_friday, results.default)}
+                    format={LIFT_FORMAT}
+                  />
                 </span>
               </div>
             );
