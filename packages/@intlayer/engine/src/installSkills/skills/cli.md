@@ -63,6 +63,10 @@ npm install @intlayer/cli
 | `npx intlayer extract`        | Extract content from component to create dictionary.                                                                                                 |
 | `npx intlayer@latest upgrade` | Upgrades every Intlayer package of the repo to latest and migrates the configuration files (v9 to v10), and refreshes the installed Intlayer skills. |
 
+## Translate with the user's coding agent
+
+`npx intlayer fill --provider claude-code` (or `codex`, `opencode`) translates with the agent CLI the user is signed in to, without an API key. It needs `@intlayer/ai` in the project. Set `ai: { provider: 'claude-code' }` in `intlayer.config.ts` to make it the default.
+
 ## References
 
 - [Website](https://intlayer.org)

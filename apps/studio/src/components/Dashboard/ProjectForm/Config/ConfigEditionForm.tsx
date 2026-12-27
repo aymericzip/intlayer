@@ -19,7 +19,7 @@ import { Save } from '@intlayer/design-system/icons';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { MultiSelect, Select } from '@intlayer/design-system/select';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
-import { AiProviders } from '@intlayer/types/config';
+import { AiProviders, isLocalAgentProvider } from '@intlayer/types/config';
 import { getLocaleName, type Locale } from 'intlayer';
 import {
   type FC,
@@ -71,6 +71,14 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
     useIntlayer('config-edition-form');
 
   const configSchema = useConfigFormSchema();
+
+  // Coding agents only run in the CLI: listed when the pushed configuration
+  // already uses one
+  const availableAiProviders = allAiProviders.filter(
+    (provider) =>
+      !isLocalAgentProvider(provider) ||
+      provider === projectConfig?.ai?.provider
+  );
 
   const defaultValues: ConfigFormData = useMemo(
     () => ({
@@ -248,7 +256,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
                 />
               </Select.Trigger>
               <Select.Content>
-                {allAiProviders.map((provider) => (
+                {availableAiProviders.map((provider) => (
                   <Select.Item key={provider} value={provider}>
                     {provider}
                   </Select.Item>

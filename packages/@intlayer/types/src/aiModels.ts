@@ -52,4 +52,9 @@ export type AiProviderModelMap = {
   togetherai: ProviderModelId<TogetherAIProvider>;
   lmstudio: ProviderModelId<OpenAICompatibleProvider>;
   moonshotai: ProviderModelId<MoonshotAIProvider>;
+  /** Aliases of the latest models, or a full model name */
+  'claude-code': 'haiku' | 'sonnet' | 'opus' | (string & {});
+  codex: string;
+  /** `provider/model`, as listed by `opencode models` */
+  opencode: string;
 };

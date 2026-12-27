@@ -29,7 +29,7 @@ import type {
 import type { createTogetherAI, TogetherAIProvider } from '@ai-sdk/togetherai';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, logger, x } from '@intlayer/config/logger';
-import { AiProviders } from '@intlayer/types/config';
+import { AiProviders, type LocalAgentProvider } from '@intlayer/types/config';
 import type {
   createOpenRouter,
   OpenRouterProvider,
@@ -194,6 +194,8 @@ export type AIOptions = (
   | ({
       provider: AiProviders.MOONSHOTAI | `${AiProviders.MOONSHOTAI}`;
     } & MoonshotAIProviderOptions)
+  // Run by the CLI, see `createLocalAgentModel`
+  | { provider: LocalAgentProvider }
   | ({ provider?: undefined } & OpenAIProviderOptions)
 ) &
   CommonAIOptions;

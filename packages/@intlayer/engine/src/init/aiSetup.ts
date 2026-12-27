@@ -219,6 +219,21 @@ export const AI_PROVIDER_SETUPS: AiProviderSetup[] = [
     getModelsRequest: () => ({ url: 'http://localhost:1234/v1/models' }),
     suggestedModels: [],
   },
+  {
+    provider: AiProviders.CLAUDE_CODE,
+    label: 'Claude Code (your signed-in CLI)',
+    suggestedModels: ['haiku', 'sonnet', 'opus'],
+  },
+  {
+    provider: AiProviders.CODEX,
+    label: 'Codex (your signed-in CLI)',
+    suggestedModels: [],
+  },
+  {
+    provider: AiProviders.OPENCODE,
+    label: 'OpenCode (your signed-in CLI)',
+    suggestedModels: [],
+  },
 ];
 
 /** Providers accepted by `--provider`. */

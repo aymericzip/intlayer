@@ -21,6 +21,7 @@ import {
 import { getTranslationFiles } from '@intlayer/engine/contentRules';
 import { getGlobalLimiter, getTaskLimiter } from '@intlayer/engine/utils';
 import type { Locale } from '@intlayer/types/allLocales';
+import { isLocalAgentProvider } from '@intlayer/types/config';
 import type { Fill } from '@intlayer/types/dictionary';
 import {
   ensureArray,
@@ -36,6 +37,9 @@ import { translateDictionary } from './translateDictionary';
 import { writeFill } from './writeFill';
 
 const NB_CONCURRENT_TRANSLATIONS = 7;
+
+/** Lower for the coding agents: each call starts a process. */
+const NB_CONCURRENT_AGENT_TRANSLATIONS = 3;
 
 // Arguments for the fill function
 export type FillOptions = {
@@ -194,7 +198,12 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
 
   // AI calls in flight at once (translateJSON + metadata audit)
   const nbConcurrentTranslations =
-    options?.nbConcurrentTranslations ?? NB_CONCURRENT_TRANSLATIONS;
+    options?.nbConcurrentTranslations ??
+    (isLocalAgentProvider(
+      options?.aiOptions?.provider ?? configuration.ai?.provider
+    )
+      ? NB_CONCURRENT_AGENT_TRANSLATIONS
+      : NB_CONCURRENT_TRANSLATIONS);
   const globalLimiter = getGlobalLimiter(nbConcurrentTranslations);
 
   // NEW: number of *tasks* that may run at once (start/prepare/log/write)

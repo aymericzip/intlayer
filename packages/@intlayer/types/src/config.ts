@@ -639,7 +639,30 @@ export enum AiProviders {
   TOGETHERAI = 'togetherai',
   LMSTUDIO = 'lmstudio',
   MOONSHOTAI = 'moonshotai',
+  CLAUDE_CODE = 'claude-code',
+  CODEX = 'codex',
+  OPENCODE = 'opencode',
 }
+
+/**
+ * Providers running a coding agent installed on the machine of the user, with
+ * the account it is signed in to. They only exist in the CLI: a server cannot
+ * use them.
+ */
+export type LocalAgentProvider =
+  `${AiProviders.CLAUDE_CODE | AiProviders.CODEX | AiProviders.OPENCODE}`;
+
+export const LOCAL_AGENT_PROVIDERS: readonly LocalAgentProvider[] = [
+  'claude-code',
+  'codex',
+  'opencode',
+];
+
+/** Whether the provider is a coding agent run by the CLI. */
+export const isLocalAgentProvider = (
+  provider: string | undefined
+): provider is LocalAgentProvider =>
+  LOCAL_AGENT_PROVIDERS.some((agentProvider) => agentProvider === provider);
 
 export type CommonAiConfig = {
   /**

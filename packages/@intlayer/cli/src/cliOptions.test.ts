@@ -40,4 +40,17 @@ describe('command options', () => {
       model: 'model of /apps/web',
     });
   });
+
+  it('drops the configured model when --provider switches to a coding agent', async () => {
+    await run('fill', '--provider', 'claude-code');
+    expect(fill.mock.calls[0]?.[0].aiOptions).toEqual({
+      provider: 'claude-code',
+    });
+
+    await run('fill', '--provider', 'claude-code', '--model', 'sonnet');
+    expect(fill.mock.calls[1]?.[0].aiOptions).toEqual({
+      provider: 'claude-code',
+      model: 'sonnet',
+    });
+  });
 });

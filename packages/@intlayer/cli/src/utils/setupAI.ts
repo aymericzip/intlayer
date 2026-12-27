@@ -1,8 +1,14 @@
 import type { AIConfig, AIOptions } from '@intlayer/ai';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger, type logger } from '@intlayer/config/logger';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import {
+  type IntlayerConfig,
+  isLocalAgentProvider,
+  type LocalAgentProvider,
+} from '@intlayer/types/config';
 import { checkAIAccess } from './checkAccess';
+import { createLocalAgentModel } from './localAgent/createLocalAgentModel';
+import { LOCAL_AGENTS } from './localAgent/localAgents';
 
 export type AIClient = typeof import('@intlayer/ai');
 
@@ -28,6 +34,54 @@ const logAIConfig = (aiOptions: AIOptions, appLogger: typeof logger) => {
 };
 
 /**
+ * Configures a coding agent CLI (Claude Code, Codex, OpenCode) as AI provider.
+ * Never falls back to the backend, which would spend credits instead of the
+ * account the user asked for.
+ */
+const setupLocalAgent = async (
+  provider: LocalAgentProvider,
+  aiOptions: AIOptions,
+  appLogger: typeof logger
+): Promise<SetupAIResult> => {
+  const { label, defaultModel } = LOCAL_AGENTS[provider];
+  const model = aiOptions.model as string | undefined;
+
+  let aiClient: AIClient;
+
+  try {
+    aiClient = await import('@intlayer/ai');
+  } catch {
+    appLogger(
+      [
+        colorize('Install the', ANSIColors.GREY),
+        colorize('@intlayer/ai', ANSIColors.GREY_LIGHT),
+        colorize(`package to translate with ${label}`, ANSIColors.GREY),
+      ],
+      { level: 'error' }
+    );
+
+    return { isCustomAI: false, hasAIAccess: false };
+  }
+
+  appLogger([
+    colorize('Provider:', ANSIColors.GREY_DARK),
+    colorize(label, ANSIColors.BLUE),
+    colorize('- Model:', ANSIColors.GREY_DARK),
+    colorize(model ?? defaultModel ?? '(default)', ANSIColors.BLUE),
+  ]);
+
+  return {
+    aiClient,
+    aiConfig: {
+      model: createLocalAgentModel(provider, model),
+      dataSerialization: aiOptions.dataSerialization,
+    },
+    isCustomAI: true,
+    hasAIAccess: true,
+  };
+};
+
+/**
  * Checks if the @intlayer/ai package is available and configured when an API key is provided.
  * If API key is present but package is missing, logs a warning.
  * Also checks if the user has access to AI (either via local key or CMS auth).
@@ -37,6 +91,24 @@ export const setupAI = async (
   aiOptions?: AIOptions
 ): Promise<SetupAIResult | undefined> => {
   const appLogger = getAppLogger(configuration);
+
+  const projectOptions = configuration.ai as AIOptions | undefined;
+  const provider = aiOptions?.provider ?? projectOptions?.provider;
+
+  if (isLocalAgentProvider(provider)) {
+    // The model of the project belongs to the provider of the project
+    const model =
+      aiOptions?.model ??
+      (projectOptions?.provider === provider
+        ? projectOptions.model
+        : undefined);
+
+    return setupLocalAgent(
+      provider,
+      { ...projectOptions, ...aiOptions, provider, model } as AIOptions,
+      appLogger
+    );
+  }
 
   const isLocalAI =
     aiOptions?.apiKey ||
@@ -83,7 +155,10 @@ export const setupAI = async (
 
     const aiConfig = await aiClient.getAIConfig({
       userOptions: aiOptions,
-      projectOptions: configuration.ai as AIOptions,
+      // The model of a coding agent means nothing to another provider
+      projectOptions: (isLocalAgentProvider(projectOptions?.provider)
+        ? { ...projectOptions, model: undefined }
+        : projectOptions) as AIOptions,
       accessType: ['public'],
     });
 

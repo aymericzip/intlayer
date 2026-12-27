@@ -9,7 +9,10 @@ import {
 } from '@intlayer/config/node';
 import { extractErrorMessage } from '@intlayer/config/utils';
 import type { DiffMode, ListGitFilesOptions } from '@intlayer/engine/cli';
-import type { CustomIntlayerConfig } from '@intlayer/types/config';
+import {
+  type CustomIntlayerConfig,
+  isLocalAgentProvider,
+} from '@intlayer/types/config';
 import { Command, Option } from 'commander';
 import type { FillOptions } from './fill/fill';
 import { installManPages, linkGlobalManPages, openManPage } from './man';
@@ -109,6 +112,13 @@ const extractAiOptions = (
 
   const { ai } = configuration;
 
+  // Coding agents have their own model names (`haiku`), which mean nothing to
+  // the other providers
+  const isSwitchingAgent =
+    provider !== undefined &&
+    provider !== ai?.provider &&
+    (isLocalAgentProvider(provider) || isLocalAgentProvider(ai?.provider));
+
   // `AIOptions` is discriminated on `provider`, which is only known at runtime
   // here (CLI flag or configuration file), so the merged object cannot be
   // narrowed to a single member of the union.
@@ -116,7 +126,7 @@ const extractAiOptions = (
     ...ai,
     apiKey: apiKey ?? configuration.ai?.apiKey,
     provider: provider ?? (configuration.ai?.provider as AIOptions['provider']),
-    model: model ?? configuration.ai?.model,
+    model: model ?? (isSwitchingAgent ? undefined : ai?.model),
     temperature: temperature ?? configuration.ai?.temperature,
     applicationContext:
       applicationContext ?? configuration.ai?.applicationContext,
