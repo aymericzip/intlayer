@@ -151,6 +151,21 @@ export const MessageConverterPage: FC = () => {
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Link
+                  to={External_Github}
+                  signal="github_click"
+                  variant="button-outlined"
+                  color="text"
+                  size="xl"
+                  roundedSize="full"
+                  label={content.githubButton.value}
+                  isExternalLink={true}
+                  className="flex flex-row items-center justify-center gap-2"
+                >
+                  <ExternalLink className="size-4" />
+                  {content.githubButton}
+                </Link>
+
                 <MagneticLink
                   to={Website_Doc_Path}
                   signal="get_started_click"
@@ -166,21 +181,6 @@ export const MessageConverterPage: FC = () => {
                     <ArrowRight className="size-5 transition-transform" />
                   </span>
                 </MagneticLink>
-
-                <Link
-                  to={External_Github}
-                  signal="github_click"
-                  variant="button-outlined"
-                  color="text"
-                  size="xl"
-                  roundedSize="full"
-                  label={content.githubButton.value}
-                  isExternalLink={true}
-                  className="flex flex-row items-center justify-center gap-2"
-                >
-                  <ExternalLink className="size-4" />
-                  {content.githubButton}
-                </Link>
               </div>
             </div>
           </Container>

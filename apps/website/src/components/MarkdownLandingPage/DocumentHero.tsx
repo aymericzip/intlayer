@@ -147,13 +147,13 @@ export const DocumentHero: FC = () => {
               isSource ? 'text-sm md:gap-x-8' : 'sm:flex-row'
             )}
           >
+            <HeroLink to="#write" label={hero.edit.value} isSource={isSource} />
             <HeroLink
               isPrimary
               to={Website_Doc_Markdown_Path}
               label={readTheDocs.value}
               isSource={isSource}
             />
-            <HeroLink to="#write" label={hero.edit.value} isSource={isSource} />
           </div>
 
           <ul className="mt-10 flex flex-col gap-3 text-sm leading-6 text-foreground md:text-base">

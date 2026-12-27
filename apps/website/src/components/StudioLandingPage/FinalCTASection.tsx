@@ -19,19 +19,19 @@ export const FinalCTASection: FC = () => {
       actions={
         <>
           <ProductAction
+            to={App_Pricing}
+            signal="pricing_click"
+            label={finalCtaSecondary.value}
+          >
+            {finalCtaSecondary}
+          </ProductAction>
+          <ProductAction
             isPrimary
             to={App_Onboarding}
             signal="onboarding_open_click"
             label={finalCtaPrimary.value}
           >
             {finalCtaPrimary}
-          </ProductAction>
-          <ProductAction
-            to={App_Pricing}
-            signal="pricing_click"
-            label={finalCtaSecondary.value}
-          >
-            {finalCtaSecondary}
           </ProductAction>
         </>
       }

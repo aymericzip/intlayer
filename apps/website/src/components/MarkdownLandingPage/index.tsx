@@ -74,19 +74,19 @@ export const MarkdownLandingPage: FC = () => {
           actions={
             <>
               <ProductAction
+                to="#write"
+                signal="try_it_click"
+                label={hero.edit.value}
+              >
+                {hero.edit}
+              </ProductAction>
+              <ProductAction
                 isPrimary
                 to={Website_Doc_Markdown_Path}
                 signal="documentation_click"
                 label={readTheDocs.value}
               >
                 {readTheDocs}
-              </ProductAction>
-              <ProductAction
-                to="#write"
-                signal="try_it_click"
-                label={hero.edit.value}
-              >
-                {hero.edit}
               </ProductAction>
             </>
           }

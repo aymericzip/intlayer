@@ -30,19 +30,19 @@ export const TMSStory: FC = () => {
         actions={
           <>
             <ProductAction
+              to={App_Pricing}
+              signal="pricing_click"
+              label={secondaryCta.value}
+            >
+              {secondaryCta}
+            </ProductAction>
+            <ProductAction
               isPrimary
               to={App_Dashboard_Projects}
               signal="studio_open_click"
               label={primaryCta.value}
             >
               {primaryCta}
-            </ProductAction>
-            <ProductAction
-              to={App_Pricing}
-              signal="pricing_click"
-              label={secondaryCta.value}
-            >
-              {secondaryCta}
             </ProductAction>
           </>
         }

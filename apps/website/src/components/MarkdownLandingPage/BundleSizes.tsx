@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -45,7 +44,7 @@ export const BundleSizes: FC = () => {
                   isIntlayer && 'font-medium'
                 )}
               >
-                <AnimatedNumber value={Math.round(kilobytes)} /> {size.unit}
+                {Math.round(kilobytes)} {size.unit}
               </dd>
               <div
                 aria-hidden

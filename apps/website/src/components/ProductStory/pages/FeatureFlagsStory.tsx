@@ -28,19 +28,19 @@ export const FeatureFlagsStory: FC = () => {
   const actions = (
     <>
       <ProductAction
+        to={Website_Doc_FeatureFlags_Path}
+        signal="documentation_click"
+        label={hero.documentation.value}
+      >
+        {hero.documentation}
+      </ProductAction>
+      <ProductAction
         isPrimary
         to={App_Dashboard_Flags}
         signal="studio_open_click"
         label={hero.dashboard.value}
       >
         {hero.dashboard}
-      </ProductAction>
-      <ProductAction
-        to={Website_Doc_FeatureFlags_Path}
-        signal="documentation_click"
-        label={hero.documentation.value}
-      >
-        {hero.documentation}
       </ProductAction>
     </>
   );

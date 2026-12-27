@@ -14,19 +14,19 @@ export const ConceptActions: FC<{ className?: string }> = ({ className }) => {
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row', className)}>
       <ProductAction
+        to={App_Pricing}
+        signal="pricing_click"
+        label={secondaryAction.value}
+      >
+        {secondaryAction}
+      </ProductAction>
+      <ProductAction
         isPrimary
         to={App_Dashboard_Projects}
         signal="studio_open_click"
         label={primaryAction.value}
       >
         {primaryAction}
-      </ProductAction>
-      <ProductAction
-        to={App_Pricing}
-        signal="pricing_click"
-        label={secondaryAction.value}
-      >
-        {secondaryAction}
       </ProductAction>
     </div>
   );

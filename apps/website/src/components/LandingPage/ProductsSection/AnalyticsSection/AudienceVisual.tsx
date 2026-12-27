@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
 import { useLocale } from 'react-intlayer';
@@ -21,6 +20,7 @@ const CHART_SIZE = { width: 400, height: 120 } as const;
 export const AudienceVisual: FC = () => {
   const { locale } = useLocale();
   const [selectedLocale, setSelectedLocale] = useState<AudienceLocale>('en');
+  const numberFormat = new Intl.NumberFormat(locale);
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
 
   const visits = VISITS_BY_LOCALE[selectedLocale];
@@ -72,7 +72,7 @@ export const AudienceVisual: FC = () => {
                   {languageNames.of(audienceLocale)}
                 </span>
                 <span className="tabular-nums">
-                  <AnimatedNumber value={total} />
+                  {numberFormat.format(total)}
                 </span>
               </button>
             </li>

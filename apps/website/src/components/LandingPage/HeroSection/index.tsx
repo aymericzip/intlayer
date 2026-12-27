@@ -140,6 +140,21 @@ export const HeroSection: FC = () => {
             className="hero-enter flex w-full flex-row flex-wrap justify-center gap-3 sm:gap-4"
             style={{ animationDelay: '0.8s' }}
           >
+            <Link
+              to={External_Github}
+              signal="github_click"
+              variant="button-outlined"
+              color="text"
+              label={supportButton.value}
+              isExternalLink={false}
+              size="lg"
+              roundedSize="full"
+              // The menu of the phones already links to GitHub
+              className="w-full max-sm:hidden sm:w-auto"
+            >
+              <span className="block text-sm sm:text-lg">{supportButton}</span>
+            </Link>
+
             <MagneticLink
               to={Website_Doc_Path}
               signal="get_started_click"
@@ -156,21 +171,6 @@ export const HeroSection: FC = () => {
 
               <ArrowRight width={20} height={20} />
             </MagneticLink>
-
-            <Link
-              to={External_Github}
-              signal="github_click"
-              variant="button-outlined"
-              color="text"
-              label={supportButton.value}
-              isExternalLink={false}
-              size="lg"
-              roundedSize="full"
-              // The menu of the phones already links to GitHub
-              className="w-full max-sm:hidden sm:w-auto"
-            >
-              <span className="block text-sm sm:text-lg">{supportButton}</span>
-            </Link>
           </div>
         </div>
       </section>

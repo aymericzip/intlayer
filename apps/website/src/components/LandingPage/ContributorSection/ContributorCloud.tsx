@@ -170,19 +170,6 @@ export const ContributorCloud: FC<ContributorCloudProps> = ({
             <H2 className="mb-3 text-3xl font-bold sm:text-4xl">{title}</H2>
             <p className="text-base text-muted-foreground">{subtitle}</p>
             <div className="flex gap-4">
-              <MagneticLink
-                to={Website_Contributors_Path}
-                label={seeAllLink.value}
-                color="text"
-                variant="button"
-                roundedSize="full"
-                className="flex w-fit"
-              >
-                <span className="flex items-center gap-2">
-                  {seeAllLink}
-                  <ArrowRight className="size-4" />
-                </span>
-              </MagneticLink>
               <Link
                 to={External_Discord}
                 label={discordLinkLabel.value}
@@ -196,6 +183,19 @@ export const ContributorCloud: FC<ContributorCloudProps> = ({
                   {discordLinkLabel}
                 </span>
               </Link>
+              <MagneticLink
+                to={Website_Contributors_Path}
+                label={seeAllLink.value}
+                color="text"
+                variant="button"
+                roundedSize="full"
+                className="flex w-fit"
+              >
+                <span className="flex items-center gap-2">
+                  {seeAllLink}
+                  <ArrowRight className="size-4" />
+                </span>
+              </MagneticLink>
             </div>
           </div>
         </div>

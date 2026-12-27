@@ -147,14 +147,6 @@ export const HeroSection: FC = () => {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ProductAction
-                isPrimary
-                to={Website_Doc_CLI_Fill_Path}
-                signal="documentation_click"
-                label={documentation.value}
-              >
-                {documentation}
-              </ProductAction>
-              <ProductAction
                 to="#run"
                 signal="try_it_click"
                 label={tryIt.value}
@@ -163,6 +155,14 @@ export const HeroSection: FC = () => {
                   {tryIt}
                   <ArrowDown className="size-4" />
                 </span>
+              </ProductAction>
+              <ProductAction
+                isPrimary
+                to={Website_Doc_CLI_Fill_Path}
+                signal="documentation_click"
+                label={documentation.value}
+              >
+                {documentation}
               </ProductAction>
             </div>
           </div>

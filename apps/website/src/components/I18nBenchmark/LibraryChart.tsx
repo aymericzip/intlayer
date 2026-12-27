@@ -1,4 +1,3 @@
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Checkbox } from '@intlayer/design-system/input';
 import { cn } from '@intlayer/design-system/utils';
 import { type CSSProperties, type FC, useId } from 'react';
@@ -58,13 +57,7 @@ const getBars = ({
       isCurrent: item === current,
     })),
     valueLabel:
-      isVisible && current ? (
-        <>
-          <AnimatedNumber value={current.value} format={formatNumber} /> {unit}
-        </>
-      ) : (
-        '–'
-      ),
+      isVisible && current ? `${formatNumber(current.value)} ${unit}` : '–',
   };
 };
 
