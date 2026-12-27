@@ -486,6 +486,8 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 然后在容器前放置一个启用 TLS 的反向代理：`studio.example.org` → 端口 `3000`，`back.example.org` → `3100`。这两个主机必须共享 `DOMAIN` 后缀，因为会话 Cookie 的作用域限定在该域名。
 
+[限制了 IP 地址的访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/access_keys.md#限制-ip-地址)会从此代理设置的 `X-Forwarded-For` 请求头中读取客户端地址。如果其前面还有 Cloudflare 以外的公共代理或负载均衡器，则检查的是后者的地址。
+
 ### 可选变量（未配置时相关功能优雅降级）
 
 | Variable                                         | Feature                                   |

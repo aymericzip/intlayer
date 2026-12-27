@@ -51,13 +51,13 @@ Bearbeiten Sie Übersetzungen im mehrsprachigen CMS von [Intlayer Studio](https:
 
 | Anleitung                                                                                                | Inhalt                                                               |
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Welche URL Sie für welche Aufgabe öffnen                             |
-| [Zugriffsschlüssel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Client-ID und Client-Secret erstellen, erneuern und löschen          |
-| [Mitglieder und Rollen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Team einladen, Rollen wählen, Zugriff einschränken                   |
-| [Projekte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)             | Konfiguration, Umgebungen, Git-Repository, KI-Einstellungen, Löschen |
-| [Inhalte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)               | Wörterbücher, Übersetzungen, visueller Editor, Tags, Bilder          |
-| [Organisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)     | Tarif, Rechnungen, KI-Guthaben, SSO, Löschen                         |
-| [Konto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                 | Passwort, 2FA, Passkeys, Kontolöschung                               |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/navigation.md)         | Welche URL Sie für welche Aufgabe öffnen                             |
+| [Zugriffsschlüssel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/access_keys.md) | Client-ID und Client-Secret erstellen, erneuern und löschen          |
+| [Mitglieder und Rollen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/members.md) | Team einladen, Rollen wählen, Zugriff einschränken                   |
+| [Projekte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/projects.md)             | Konfiguration, Umgebungen, Git-Repository, KI-Einstellungen, Löschen |
+| [Inhalte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/content.md)               | Wörterbücher, Übersetzungen, visueller Editor, Tags, Bilder          |
+| [Organisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/organization.md)     | Tarif, Rechnungen, KI-Guthaben, SSO, Löschen                         |
+| [Konto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/account.md)                 | Passwort, 2FA, Passkeys, Kontolöschung                               |
 
 <StudioView page="overview" />
 

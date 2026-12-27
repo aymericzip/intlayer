@@ -51,13 +51,13 @@ Usa el CMS multilingüe de [Intlayer Studio](https://studio.intlayer.org) para e
 
 | Guía                                                                                                    | Contenido                                                            |
 | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Navegación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)        | Qué URL abrir para cada tarea                                        |
-| [Claves de acceso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Crear, renovar y eliminar un client ID y un client secret            |
-| [Miembros y roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)     | Invitar a tu equipo, elegir roles, limitar el acceso                 |
-| [Proyectos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)           | Configuración, entornos, repositorio Git, ajustes de IA, eliminación |
-| [Contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | Diccionarios, traducciones, editor visual, etiquetas, imágenes       |
-| [Organización](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)    | Plan, facturas, créditos de IA, SSO, eliminación                     |
-| [Cuenta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)               | Contraseña, 2FA, passkeys, eliminación de la cuenta                  |
+| [Navegación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/navigation.md)        | Qué URL abrir para cada tarea                                        |
+| [Claves de acceso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/access_keys.md) | Crear, renovar y eliminar un client ID y un client secret            |
+| [Miembros y roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/members.md)     | Invitar a tu equipo, elegir roles, limitar el acceso                 |
+| [Proyectos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/projects.md)           | Configuración, entornos, repositorio Git, ajustes de IA, eliminación |
+| [Contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/content.md)            | Diccionarios, traducciones, editor visual, etiquetas, imágenes       |
+| [Organización](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/organization.md)    | Plan, facturas, créditos de IA, SSO, eliminación                     |
+| [Cuenta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/account.md)               | Contraseña, 2FA, passkeys, eliminación de la cuenta                  |
 
 <StudioView page="overview" />
 

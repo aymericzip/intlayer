@@ -486,6 +486,8 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ثم ضع وكيلًا عكسيًا (reverse proxy) مع TLS أمام الحاوية: `studio.example.org` → المنفذ `3000`، `back.example.org` → `3100`. يجب أن يشترك المضيفان في اللاحقة `DOMAIN`، لأن ملف تعريف ارتباط الجلسة مقيّد بها.
 
+تقرأ [مفاتيح الوصول المقيّدة بعناوين IP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/access_keys.md#تقييد-عناوين-ip) عنوان العميل من الترويسة `X-Forwarded-For` التي يضبطها هذا الوكيل. إذا كان أمامه وكيل عام أو موازن أحمال آخر غير Cloudflare، فإن عنوان هذا الأخير هو الذي يُتحقق منه.
+
 ### اختياري (تتراجع الميزات بسلاسة عند غيابها)
 
 | المتغير                                          | الميزة                                         |

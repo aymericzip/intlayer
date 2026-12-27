@@ -486,6 +486,8 @@ Compose `app` सेवा `backend` सेवा का नेटवर्क �
 
 फिर कंटेनर के सामने TLS के साथ एक रिवर्स प्रॉक्सी लगाएँ: `studio.example.org` → पोर्ट `3000`, `back.example.org` → `3100`। दोनों होस्ट को `DOMAIN` प्रत्यय साझा करना होगा, क्योंकि सेशन कुकी उसी तक सीमित है।
 
+[IP पतों तक सीमित एक्सेस कुंजियाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/access_keys.md#ip-पते-सीमित-करना) क्लाइंट का पता इस प्रॉक्सी द्वारा सेट किए गए `X-Forwarded-For` header से पढ़ती हैं। यदि इसके आगे Cloudflare के अलावा कोई अन्य सार्वजनिक प्रॉक्सी या load balancer है, तो उसी का पता जाँचा जाता है।
+
 ### वैकल्पिक (अनुपस्थित होने पर सुविधाएं सुचारू रूप से कार्य करती हैं)
 
 | Variable                                         | Feature                                   |

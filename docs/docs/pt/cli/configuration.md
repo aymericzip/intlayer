@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## Argumentos:
 
-- **`--env`**: Especifica o ambiente (ex: `development`, `production`). Com `--env staging`, a configuração é salva apenas no [ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Por padrão, o próprio projeto é atualizado.
+- **`--env`**: Especifica o ambiente (ex: `development`, `production`). Com `--env staging`, a configuração é salva apenas no [ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/projects.md#use-environments) `staging`. Por padrão, o próprio projeto é atualizado.
 - **`--env-file`**: Fornece um arquivo de ambiente personalizado para carregar variáveis.
 - **`--base-dir`**: Especifica o diretório base para o projeto.
 - **`--verbose`**: Ativa o log detalhado para depuração. (padrão para true usando CLI)

@@ -51,13 +51,13 @@ Modifiez vos traductions dans le CMS multilingue d’[Intlayer Studio](https://s
 
 | Guide                                                                                                | Contenu                                                            |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)     | Quelle URL ouvrir pour chaque tâche                                |
-| [Clés d'accès](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)  | Créer, renouveler et supprimer un client ID et un client secret    |
-| [Membres et rôles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Inviter votre équipe, choisir les rôles, limiter l'accès           |
-| [Projets](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Configuration, environnements, dépôt Git, réglages IA, suppression |
-| [Contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Dictionnaires, traductions, éditeur visuel, tags, images           |
-| [Organisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Forfait, factures, crédits IA, SSO, suppression                    |
-| [Compte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)            | Mot de passe, 2FA, passkeys, suppression du compte                 |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/navigation.md)     | Quelle URL ouvrir pour chaque tâche                                |
+| [Clés d'accès](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/access_keys.md)  | Créer, renouveler et supprimer un client ID et un client secret    |
+| [Membres et rôles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/members.md)  | Inviter votre équipe, choisir les rôles, limiter l'accès           |
+| [Projets](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/projects.md)          | Configuration, environnements, dépôt Git, réglages IA, suppression |
+| [Contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/content.md)           | Dictionnaires, traductions, éditeur visuel, tags, images           |
+| [Organisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/organization.md) | Forfait, factures, crédits IA, SSO, suppression                    |
+| [Compte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/studio/account.md)            | Mot de passe, 2FA, passkeys, suppression du compte                 |
 
 <StudioView page="overview" />
 

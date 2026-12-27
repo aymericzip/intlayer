@@ -51,13 +51,13 @@ Edit terjemahan di CMS multibahasa [Intlayer Studio](https://studio.intlayer.org
 
 | Panduan                                                                                              | Cakupan                                                              |
 | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Navigasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)       | URL mana yang dibuka untuk setiap tugas                              |
-| [Access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)    | Membuat, memperbarui, dan menghapus client ID dan client secret      |
-| [Anggota dan peran](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Mengundang tim, memilih peran, membatasi akses                       |
-| [Proyek](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)           | Konfigurasi, environment, repository Git, pengaturan AI, penghapusan |
-| [Konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | Kamus, terjemahan, editor visual, tag, gambar                        |
-| [Organisasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)   | Paket, tagihan, kredit AI, SSO, penghapusan                          |
-| [Akun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)              | Kata sandi, 2FA, passkey, penghapusan akun                           |
+| [Navigasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/navigation.md)       | URL mana yang dibuka untuk setiap tugas                              |
+| [Access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/access_keys.md)    | Membuat, memperbarui, dan menghapus client ID dan client secret      |
+| [Anggota dan peran](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/members.md) | Mengundang tim, memilih peran, membatasi akses                       |
+| [Proyek](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/projects.md)           | Konfigurasi, environment, repository Git, pengaturan AI, penghapusan |
+| [Konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/content.md)            | Kamus, terjemahan, editor visual, tag, gambar                        |
+| [Organisasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/organization.md)   | Paket, tagihan, kredit AI, SSO, penghapusan                          |
+| [Akun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/account.md)              | Kata sandi, 2FA, passkey, penghapusan akun                           |
 
 <StudioView page="overview" />
 

@@ -51,13 +51,13 @@ author: aymericzip
 
 | Kılavuz                                                                                                   | Kapsam                                                                |
 | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)             | Her görev için hangi URL'nin açılacağı                                |
-| [Erişim anahtarları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | client ID ve client secret oluşturma, yenileme ve silme               |
-| [Üyeler ve roller](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)       | Ekibinizi davet etme, rol seçme, erişimi sınırlama                    |
-| [Projeler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)              | Yapılandırma, ortamlar, Git repository'si, yapay zeka ayarları, silme |
-| [İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)                 | Sözlükler, çeviriler, görsel editör, etiketler, görseller             |
-| [Organizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | Plan, faturalar, yapay zeka kredileri, SSO, silme                     |
-| [Hesap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                  | Parola, 2FA, passkey'ler, hesap silme                                 |
+| [Gezinme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/navigation.md)             | Her görev için hangi URL'nin açılacağı                                |
+| [Erişim anahtarları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/access_keys.md) | client ID ve client secret oluşturma, yenileme ve silme               |
+| [Üyeler ve roller](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/members.md)       | Ekibinizi davet etme, rol seçme, erişimi sınırlama                    |
+| [Projeler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/projects.md)              | Yapılandırma, ortamlar, Git repository'si, yapay zeka ayarları, silme |
+| [İçerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/content.md)                 | Sözlükler, çeviriler, görsel editör, etiketler, görseller             |
+| [Organizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/organization.md)      | Plan, faturalar, yapay zeka kredileri, SSO, silme                     |
+| [Hesap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/account.md)                  | Parola, 2FA, passkey'ler, hesap silme                                 |
 
 <StudioView page="overview" />
 

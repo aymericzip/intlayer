@@ -49,15 +49,15 @@ author: aymericzip
 
 ## להתמצא ב-Studio
 
-| מדריך                                                                                              | מה הוא מכסה                                      |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [ניווט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)        | איזה URL לפתוח לכל משימה                         |
-| [מפתחות גישה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | יצירה, רענון ומחיקה של client ID ו-client secret |
-| [חברים ותפקידים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | הזמנת הצוות, בחירת תפקידים, הגבלת גישה           |
-| [פרויקטים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)       | תצורה, סביבות, מאגר Git, הגדרות AI, מחיקה        |
-| [תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | מילונים, תרגומים, עורך ויזואלי, תגיות, תמונות    |
-| [ארגון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | תוכנית, חשבוניות, קרדיטים של AI,‏ SSO, מחיקה      |
-| [חשבון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | סיסמה, 2FA,‏ passkeys, מחיקת חשבון                |
+| מדריך                                                                                                 | מה הוא מכסה                                      |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [ניווט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/navigation.md)        | איזה URL לפתוח לכל משימה                         |
+| [מפתחות גישה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/access_keys.md) | יצירה, רענון ומחיקה של client ID ו-client secret |
+| [חברים ותפקידים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/members.md)  | הזמנת הצוות, בחירת תפקידים, הגבלת גישה           |
+| [פרויקטים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/projects.md)       | תצורה, סביבות, מאגר Git, הגדרות AI, מחיקה        |
+| [תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/content.md)            | מילונים, תרגומים, עורך ויזואלי, תגיות, תמונות    |
+| [ארגון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/organization.md)      | תוכנית, חשבוניות, קרדיטים של AI,‏ SSO, מחיקה      |
+| [חשבון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/account.md)           | סיסמה, 2FA,‏ passkeys, מחיקת חשבון                |
 
 <StudioView page="overview" />
 

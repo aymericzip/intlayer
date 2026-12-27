@@ -486,6 +486,8 @@ Serving Intlayer on your own domain therefore takes two things, both prepared by
 
 Then put a reverse proxy with TLS in front of the container: `studio.example.org` → port `3000`, `back.example.org` → `3100`. Both hosts must share the `DOMAIN` suffix, since the session cookie is scoped to it.
 
+[Access keys restricted to IP addresses](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/access_keys.md#restrict-the-ip-addresses) read the client address from the `X-Forwarded-For` header set by this proxy. If another public proxy or load balancer other than Cloudflare sits in front of it, its address is the one checked.
+
 ### Optional (features degrade gracefully when absent)
 
 | Variable                                         | Feature                                   |

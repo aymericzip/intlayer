@@ -487,6 +487,8 @@ Vì vậy, phục vụ Intlayer trên tên miền của riêng bạn cần hai t
 
 Sau đó đặt một reverse proxy có TLS phía trước container: `studio.example.org` → cổng `3000`, `back.example.org` → `3100`. Hai máy chủ phải có chung hậu tố `DOMAIN`, vì cookie phiên được giới hạn trong phạm vi đó.
 
+[Khóa truy cập giới hạn theo địa chỉ IP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/access_keys.md#gioi-han-đia-chi-ip) đọc địa chỉ client từ header `X-Forwarded-For` do proxy này đặt. Nếu phía trước còn có một proxy công khai hoặc load balancer khác ngoài Cloudflare, địa chỉ được kiểm tra là địa chỉ của nó.
+
 ### Tùy chọn (các tính năng sẽ giảm cấp nhẹ nhàng khi không được đặt)
 
 | Variable                                         | Feature                                   |

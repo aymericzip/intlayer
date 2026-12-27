@@ -51,13 +51,13 @@ author: aymericzip
 
 | ガイド                                                                                               | 内容                                          |
 | ---------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| [ナビゲーション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md) | 作業ごとに開く URL                            |
-| [アクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)  | client ID と client secret の作成、更新、削除 |
-| [メンバーとロール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | チームの招待、ロールの選択、アクセス制限      |
-| [プロジェクト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)     | 設定、環境、Git リポジトリ、AI 設定、削除     |
-| [コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)        | 辞書、翻訳、ビジュアルエディター、タグ、画像  |
-| [組織](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)         | プラン、請求書、AI クレジット、SSO、削除      |
-| [アカウント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)        | パスワード、2FA、パスキー、アカウント削除     |
+| [ナビゲーション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/navigation.md) | 作業ごとに開く URL                            |
+| [アクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/access_keys.md)  | client ID と client secret の作成、更新、削除 |
+| [メンバーとロール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/members.md)  | チームの招待、ロールの選択、アクセス制限      |
+| [プロジェクト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md)     | 設定、環境、Git リポジトリ、AI 設定、削除     |
+| [コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/content.md)        | 辞書、翻訳、ビジュアルエディター、タグ、画像  |
+| [組織](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/organization.md)         | プラン、請求書、AI クレジット、SSO、削除      |
+| [アカウント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/account.md)        | パスワード、2FA、パスキー、アカウント削除     |
 
 <StudioView page="overview" />
 

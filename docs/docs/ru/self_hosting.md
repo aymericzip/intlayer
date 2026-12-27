@@ -486,6 +486,8 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 Затем поставьте перед контейнером обратный прокси с TLS: `studio.example.org` → порт `3000`, `back.example.org` → `3100`. Оба хоста должны иметь общий суффикс `DOMAIN`, так как область действия сессионного cookie ограничена им.
 
+[Ключи доступа, ограниченные IP-адресами](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/access_keys.md#ограничение-ip-адресов), берут адрес клиента из заголовка `X-Forwarded-For`, который задаёт этот прокси. Если перед ним стоит другой публичный прокси или балансировщик нагрузки, кроме Cloudflare, проверяется адрес последнего.
+
 ### Необязательные (функции мягко деградируют при отсутствии)
 
 | Variable                                         | Feature                           |

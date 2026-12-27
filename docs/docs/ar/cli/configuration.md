@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## الوسائط:
 
-- **`--env`**: تحديد البيئة (مثل `development`، `production`). مع `--env staging`، يُحفظ التكوين في [بيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging` فقط. افتراضيًا يُحدَّث المشروع نفسه.
+- **`--env`**: تحديد البيئة (مثل `development`، `production`). مع `--env staging`، يُحفظ التكوين في [بيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/projects.md#use-environments) `staging` فقط. افتراضيًا يُحدَّث المشروع نفسه.
 - **`--env-file`**: توفير ملف بيئة مخصص لتحميل المتغيرات منه.
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع.
 - **`--verbose`**: تمكين التسجيل التفصيلي لأغراض التصحيح. (افتراضيًا true باستخدام CLI)

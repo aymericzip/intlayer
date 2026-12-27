@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## 인수:
 
-- **`--env`**: 환경을 지정합니다 (예: `development`, `production`). `--env staging`을 사용하면 구성이 `staging` [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)에만 저장됩니다. 기본적으로는 프로젝트 자체가 업데이트됩니다.
+- **`--env`**: 환경을 지정합니다 (예: `development`, `production`). `--env staging`을 사용하면 구성이 `staging` [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md#use-environments)에만 저장됩니다. 기본적으로는 프로젝트 자체가 업데이트됩니다.
 - **`--env-file`**: 변수 로드를 위한 사용자 정의 환경 파일을 제공합니다.
 - **`--base-dir`**: 프로젝트의 기본 디렉토리를 지정합니다.
 - **`--verbose`**: 디버깅을 위해 자세한 로깅을 활성화합니다. (CLI에서 기본값은 true입니다)

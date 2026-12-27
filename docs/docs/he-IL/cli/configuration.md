@@ -86,7 +86,7 @@ bun x intlayer configuration push
 
 ## ארגומנטים:
 
-- **`--env`**: ציון הסביבה (למשל, `development`, `production`). עם `--env staging`, התצורה נשמרת רק ב[סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. כברירת מחדל מתעדכן הפרויקט עצמו.
+- **`--env`**: ציון הסביבה (למשל, `development`, `production`). עם `--env staging`, התצורה נשמרת רק ב[סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/projects.md#use-environments) `staging`. כברירת מחדל מתעדכן הפרויקט עצמו.
 - **`--env-file`**: סיפוק קובץ סביבה מותאם אישית לטעינת משתנים ממנו.
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט.
 - **`--verbose`**: הפעלת רישום מפורט (verbose logging) לצורך ניפוי שגיאות (ברירת מחדל true בשימוש ב-CLI).

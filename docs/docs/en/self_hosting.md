@@ -486,6 +486,8 @@ Your own domain therefore needs two things. The installer prepares both when you
 
 Then put a reverse proxy with TLS in front of the container: `studio.example.org` → port `3000`, `back.example.org` → `3100`. The session cookie is scoped to `DOMAIN`, so both hosts must share that suffix.
 
+[Access keys restricted to IP addresses](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md#restrict-the-ip-addresses) read the client address from the `X-Forwarded-For` header set by this proxy. If another public proxy or load balancer other than Cloudflare sits in front of it, its address is the one checked.
+
 ### Optional (features degrade gracefully when absent)
 
 | Variable                                         | Feature                                   |

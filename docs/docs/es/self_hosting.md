@@ -486,6 +486,8 @@ Servir Intlayer en su propio dominio requiere, por tanto, dos cosas, ambas prepa
 
 Después, coloque un reverse proxy con TLS delante del contenedor: `studio.example.org` → puerto `3000`, `back.example.org` → `3100`. Ambos hosts deben compartir el sufijo `DOMAIN`, ya que la cookie de sesión está limitada a él.
 
+[Las claves de acceso restringidas a direcciones IP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/access_keys.md#restringir-las-direcciones-ip) leen la dirección del cliente en la cabecera `X-Forwarded-For` que define este proxy. Si delante de él hay otro proxy público o load balancer distinto de Cloudflare, la dirección que se comprueba es la de este último.
+
 ### Opcionales (las funciones se degradan suavemente si están ausentes)
 
 | Variable                                         | Feature                                   |

@@ -51,13 +51,13 @@ author: aymericzip
 
 | 가이드                                                                                           | 다루는 내용                                |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| [내비게이션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md) | 작업별로 열어야 할 URL                     |
-| [액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | client ID와 client secret 생성, 갱신, 삭제 |
-| [멤버와 역할](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)   | 팀 초대, 역할 선택, 접근 제한              |
-| [프로젝트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)     | 구성, 환경, Git 저장소, AI 설정, 삭제      |
-| [콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)        | 사전, 번역, 비주얼 에디터, 태그, 이미지    |
-| [조직](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)     | 플랜, 청구서, AI 크레딧, SSO, 삭제         |
-| [계정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)          | 비밀번호, 2FA, 패스키, 계정 삭제           |
+| [내비게이션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/navigation.md) | 작업별로 열어야 할 URL                     |
+| [액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/access_keys.md) | client ID와 client secret 생성, 갱신, 삭제 |
+| [멤버와 역할](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/members.md)   | 팀 초대, 역할 선택, 접근 제한              |
+| [프로젝트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md)     | 구성, 환경, Git 저장소, AI 설정, 삭제      |
+| [콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/content.md)        | 사전, 번역, 비주얼 에디터, 태그, 이미지    |
+| [조직](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/organization.md)     | 플랜, 청구서, AI 크레딧, SSO, 삭제         |
+| [계정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/account.md)          | 비밀번호, 2FA, 패스키, 계정 삭제           |
 
 <StudioView page="overview" />
 

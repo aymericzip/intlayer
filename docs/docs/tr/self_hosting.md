@@ -487,6 +487,8 @@ Bu nedenle Intlayer'ı kendi alan adınızda sunmak iki şey gerektirir; alan ad
 
 Ardından kapsayıcının önüne TLS'li bir ters proxy koyun: `studio.example.org` → port `3000`, `back.example.org` → `3100`. Oturum çerezi `DOMAIN` ile sınırlı olduğundan, iki ana bilgisayar bu soneki paylaşmalıdır.
 
+[IP adresleriyle kısıtlanan erişim anahtarları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/access_keys.md#ip-adreslerini-kısıtlama), istemci adresini bu proxy'nin ayarladığı `X-Forwarded-For` header'ından okur. Önünde Cloudflare dışında başka bir genel proxy veya load balancer varsa, onun adresi kontrol edilir.
+
 ### İsteğe Bağlı (ayarlanmadığında özellikler sorunsuz bir şekilde devre dışı kalır)
 
 | Variable                                         | Feature                                   |

@@ -49,15 +49,15 @@ Edit translations in the multilingual CMS, manage database records and track sit
 
 ## Find your way in Studio
 
-| Guide                                                                                                | Covers                                                             |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)     | Which URL to open for each task                                    |
-| [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)   | Create, refresh and delete a client ID and client secret           |
-| [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Invite your team, choose roles, limit access                       |
-| [Projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | Configuration, environments, Git repository, AI settings, deletion |
-| [Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Dictionaries, translations, visual editor, tags, images            |
-| [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
-| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
+| Guide                                                                                                   | Covers                                                             |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/navigation.md)     | Which URL to open for each task                                    |
+| [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/access_keys.md)   | Create, refresh and delete a client ID and client secret           |
+| [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/members.md) | Invite your team, choose roles, limit access                       |
+| [Projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/projects.md)         | Configuration, environments, Git repository, AI settings, deletion |
+| [Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/content.md)           | Dictionaries, translations, visual editor, tags, images            |
+| [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
+| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
 
 <StudioView page="overview" />
 

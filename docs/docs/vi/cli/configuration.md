@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## Tham số:
 
-- **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`). Với `--env staging`, cấu hình chỉ được lưu trên [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Mặc định, chính dự án được cập nhật.
+- **`--env`**: Chỉ định môi trường (ví dụ: `development`, `production`). Với `--env staging`, cấu hình chỉ được lưu trên [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/projects.md#use-environments) `staging`. Mặc định, chính dự án được cập nhật.
 - **`--env-file`**: Cung cấp file môi trường tùy chỉnh để tải biến từ đó.
 - **`--base-dir`**: Chỉ định thư mục gốc cho dự án.
 - **`--verbose`**: Bật ghi log chi tiết để gỡ lỗi. (mặc định là true khi sử dụng CLI)

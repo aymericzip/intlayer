@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## Argumen:
 
-- **`--env`**: Tentukan environment (misalnya, `development`, `production`). Dengan `--env staging`, konfigurasi hanya disimpan di [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. Secara default, proyek itu sendiri yang diperbarui.
+- **`--env`**: Tentukan environment (misalnya, `development`, `production`). Dengan `--env staging`, konfigurasi hanya disimpan di [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/projects.md#use-environments) `staging`. Secara default, proyek itu sendiri yang diperbarui.
 - **`--env-file`**: Berikan file environment kustom untuk memuat variabel dari.
 - **`--base-dir`**: Tentukan direktori dasar untuk proyek.
 - **`--verbose`**: Aktifkan logging verbose untuk debugging. (default true menggunakan CLI)

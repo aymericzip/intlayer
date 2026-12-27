@@ -51,13 +51,13 @@ Chỉnh sửa bản dịch trong CMS đa ngôn ngữ của [Intlayer Studio](htt
 
 | Hướng dẫn                                                                                                | Nội dung                                                    |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [Điều hướng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Mở URL nào cho từng công việc                               |
-| [Khóa truy cập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)     | Tạo, làm mới và xóa client ID và client secret              |
-| [Thành viên và vai trò](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Mời nhóm của bạn, chọn vai trò, giới hạn quyền truy cập     |
-| [Dự án](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)                | Cấu hình, môi trường, repository Git, cài đặt AI, xóa       |
-| [Nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)              | Từ điển, bản dịch, trình chỉnh sửa trực quan, thẻ, hình ảnh |
-| [Tổ chức](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)          | Gói, hóa đơn, tín dụng AI, SSO, xóa                         |
-| [Tài khoản](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)             | Mật khẩu, 2FA, passkey, xóa tài khoản                       |
+| [Điều hướng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/navigation.md)         | Mở URL nào cho từng công việc                               |
+| [Khóa truy cập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/access_keys.md)     | Tạo, làm mới và xóa client ID và client secret              |
+| [Thành viên và vai trò](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/members.md) | Mời nhóm của bạn, chọn vai trò, giới hạn quyền truy cập     |
+| [Dự án](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/projects.md)                | Cấu hình, môi trường, repository Git, cài đặt AI, xóa       |
+| [Nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/content.md)              | Từ điển, bản dịch, trình chỉnh sửa trực quan, thẻ, hình ảnh |
+| [Tổ chức](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/organization.md)          | Gói, hóa đơn, tín dụng AI, SSO, xóa                         |
+| [Tài khoản](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/account.md)             | Mật khẩu, 2FA, passkey, xóa tài khoản                       |
 
 <StudioView page="overview" />
 

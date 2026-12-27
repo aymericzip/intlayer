@@ -51,13 +51,13 @@ author: aymericzip
 
 | Руководство                                                                                          | О чём                                                            |
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [Навигация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | Какой URL открывать для каждой задачи                            |
-| [Ключи доступа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Создание, обновление и удаление client ID и client secret        |
-| [Участники и роли](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Приглашение команды, выбор ролей, ограничение доступа            |
-| [Проекты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Конфигурация, окружения, репозиторий Git, настройки ИИ, удаление |
-| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Словари, переводы, визуальный редактор, теги, изображения        |
-| [Организация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)  | Тариф, счета, кредиты ИИ, SSO, удаление                          |
-| [Аккаунт](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Пароль, 2FA, passkeys, удаление аккаунта                         |
+| [Навигация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/navigation.md)      | Какой URL открывать для каждой задачи                            |
+| [Ключи доступа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/access_keys.md) | Создание, обновление и удаление client ID и client secret        |
+| [Участники и роли](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/members.md)  | Приглашение команды, выбор ролей, ограничение доступа            |
+| [Проекты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/projects.md)          | Конфигурация, окружения, репозиторий Git, настройки ИИ, удаление |
+| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/content.md)           | Словари, переводы, визуальный редактор, теги, изображения        |
+| [Организация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/organization.md)  | Тариф, счета, кредиты ИИ, SSO, удаление                          |
+| [Аккаунт](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/studio/account.md)           | Пароль, 2FA, passkeys, удаление аккаунта                         |
 
 <StudioView page="overview" />
 

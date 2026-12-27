@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## 引数:
 
-- **`--env`**: 環境を指定します（例：`development`、`production`）。`--env staging` を指定すると、設定は `staging` [環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)にのみ保存されます。デフォルトではプロジェクト自体が更新されます。
+- **`--env`**: 環境を指定します（例：`development`、`production`）。`--env staging` を指定すると、設定は `staging` [環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md#use-environments)にのみ保存されます。デフォルトではプロジェクト自体が更新されます。
 - **`--env-file`**: 変数を読み込むためのカスタム環境ファイルを指定します。
 - **`--base-dir`**: プロジェクトのベースディレクトリを指定します。
 - **`--verbose`**: デバッグのために詳細なログ出力を有効にします。（CLIではデフォルトでtrue）

@@ -51,13 +51,13 @@ author: aymericzip
 
 | गाइड                                                                                              | विषय                                                     |
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [नेविगेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | हर काम के लिए कौन-सा URL खोलें                              |
-| [एक्सेस कुंजियाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | client ID और client secret बनाएँ, रीफ़्रेश करें और हटाएँ        |
-| [सदस्य और भूमिकाएँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | टीम को आमंत्रित करें, भूमिकाएँ चुनें, एक्सेस सीमित करें               |
-| [प्रोजेक्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)        | कॉन्फ़िगरेशन, environments, Git repository, AI सेटिंग्स, हटाना |
-| [कंटेंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)            | शब्दकोश, अनुवाद, विज़ुअल एडिटर, टैग, इमेज                      |
-| [ऑर्गनाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | प्लान, इनवॉइस, AI क्रेडिट, SSO, हटाना                       |
-| [खाता](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | पासवर्ड, 2FA, passkeys, खाता हटाना                        |
+| [नेविगेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/navigation.md)      | हर काम के लिए कौन-सा URL खोलें                              |
+| [एक्सेस कुंजियाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/access_keys.md) | client ID और client secret बनाएँ, रीफ़्रेश करें और हटाएँ        |
+| [सदस्य और भूमिकाएँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/members.md) | टीम को आमंत्रित करें, भूमिकाएँ चुनें, एक्सेस सीमित करें               |
+| [प्रोजेक्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/projects.md)        | कॉन्फ़िगरेशन, environments, Git repository, AI सेटिंग्स, हटाना |
+| [कंटेंट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/content.md)            | शब्दकोश, अनुवाद, विज़ुअल एडिटर, टैग, इमेज                      |
+| [ऑर्गनाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/organization.md) | प्लान, इनवॉइस, AI क्रेडिट, SSO, हटाना                       |
+| [खाता](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/account.md)           | पासवर्ड, 2FA, passkeys, खाता हटाना                        |
 
 <StudioView page="overview" />
 

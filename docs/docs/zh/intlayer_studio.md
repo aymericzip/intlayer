@@ -51,13 +51,13 @@ author: aymericzip
 
 | 指南                                                                                            | 内容                                        |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| [导航](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | 每项任务应打开哪个 URL                      |
-| [访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | 创建、刷新和删除 client ID 与 client secret |
-| [成员与角色](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)   | 邀请团队、选择角色、限制访问                |
-| [项目](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)        | 配置、环境、Git 仓库、AI 设置、删除         |
-| [内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)         | 字典、翻译、可视化编辑器、标签、图片        |
-| [组织](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)    | 套餐、发票、AI 额度、SSO、删除              |
-| [账户](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)         | 密码、2FA、passkey、删除账户                |
+| [导航](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/navigation.md)      | 每项任务应打开哪个 URL                      |
+| [访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/access_keys.md) | 创建、刷新和删除 client ID 与 client secret |
+| [成员与角色](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/members.md)   | 邀请团队、选择角色、限制访问                |
+| [项目](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md)        | 配置、环境、Git 仓库、AI 设置、删除         |
+| [内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/content.md)         | 字典、翻译、可视化编辑器、标签、图片        |
+| [组织](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/organization.md)    | 套餐、发票、AI 额度、SSO、删除              |
+| [账户](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/account.md)         | 密码、2FA、passkey、删除账户                |
 
 <StudioView page="overview" />
 

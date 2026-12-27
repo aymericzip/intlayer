@@ -51,13 +51,13 @@ Modifica le traduzioni nel CMS multilingue di [Intlayer Studio](https://studio.i
 
 | Guida                                                                                                    | Contenuto                                                               |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Navigazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)        | Quale URL aprire per ogni attività                                      |
-| [Chiavi di accesso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Creare, rigenerare ed eliminare un client ID e un client secret         |
-| [Membri e ruoli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)        | Invitare il team, scegliere i ruoli, limitare l’accesso                 |
-| [Progetti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)             | Configurazione, ambienti, repository Git, impostazioni IA, eliminazione |
-| [Contenuti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)             | Dizionari, traduzioni, editor visivo, tag, immagini                     |
-| [Organizzazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)   | Piano, fatture, crediti IA, SSO, eliminazione                           |
-| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)               | Password, 2FA, passkey, eliminazione dell’account                       |
+| [Navigazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/navigation.md)        | Quale URL aprire per ogni attività                                      |
+| [Chiavi di accesso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/access_keys.md) | Creare, rigenerare ed eliminare un client ID e un client secret         |
+| [Membri e ruoli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/members.md)        | Invitare il team, scegliere i ruoli, limitare l’accesso                 |
+| [Progetti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/projects.md)             | Configurazione, ambienti, repository Git, impostazioni IA, eliminazione |
+| [Contenuti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/content.md)             | Dizionari, traduzioni, editor visivo, tag, immagini                     |
+| [Organizzazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/organization.md)   | Piano, fatture, crediti IA, SSO, eliminazione                           |
+| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/studio/account.md)               | Password, 2FA, passkey, eliminazione dell’account                       |
 
 <StudioView page="overview" />
 

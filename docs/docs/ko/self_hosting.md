@@ -486,6 +486,8 @@ Compose `app` 서비스는 `backend` 서비스의 네트워크를 공유합니�
 
 그런 다음 컨테이너 앞에 TLS를 사용하는 리버스 프록시를 둡니다: `studio.example.org` → 포트 `3000`, `back.example.org` → `3100`. 세션 쿠키의 범위가 `DOMAIN`으로 지정되므로 두 호스트는 이 접미사를 공유해야 합니다.
 
+[IP 주소로 제한된 액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/access_keys.md#ip-주소-제한)는 이 프록시가 설정한 `X-Forwarded-For` 헤더에서 클라이언트 주소를 읽습니다. 그 앞에 Cloudflare가 아닌 다른 공개 프록시나 로드 밸런서가 있으면 해당 주소를 검사합니다.
+
 ### 선택 항목 (누락 시 기능이 점진적으로 저하됨)
 
 | Variable                                         | Feature                                   |

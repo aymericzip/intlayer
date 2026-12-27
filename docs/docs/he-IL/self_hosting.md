@@ -487,6 +487,8 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 לאחר מכן הציבו reverse proxy עם TLS לפני הקונטיינר: `studio.example.org` ← פורט `3000`, `back.example.org` ← `3100`. שני המארחים חייבים לחלוק את אותה סיומת `DOMAIN`, שכן עוגיית הסשן מוגבלת אליה.
 
+[מפתחות גישה שמוגבלים לכתובות IP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/access_keys.md#הגבלת-כתובות-ip) קוראים את כתובת הלקוח מה-header `X-Forwarded-For` שה-proxy הזה מגדיר. אם לפניו יש proxy ציבורי או load balancer אחר שאינו Cloudflare, הכתובת שנבדקת היא שלו.
+
 ### משתנים אופציונליים (היעדרם גורם להשבתה חיננית של התכונה)
 
 | משתנה                                            | תכונה                           |

@@ -486,6 +486,8 @@ Karena itu, menyajikan Intlayer di domain Anda sendiri memerlukan dua hal, yang 
 
 Kemudian pasang reverse proxy dengan TLS di depan kontainer: `studio.example.org` → port `3000`, `back.example.org` → `3100`. Kedua host harus berbagi sufiks `DOMAIN`, karena cookie sesi dibatasi pada domain tersebut.
 
+[Kunci akses yang dibatasi ke alamat IP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/access_keys.md#membatasi-alamat-ip) membaca alamat klien dari header `X-Forwarded-For` yang ditetapkan proxy ini. Jika ada proxy publik atau load balancer lain selain Cloudflare di depannya, alamat itulah yang diperiksa.
+
 ### Opsional (fitur akan dinonaktifkan dengan lancar jika tidak disetel)
 
 | Variabel                                         | Fitur                                     |

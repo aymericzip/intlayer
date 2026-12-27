@@ -50,13 +50,13 @@ author: aymericzip
 
 | الدليل                                                                                               | المحتوى                                                       |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [التنقل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | أي URL تفتحه لكل مهمة                                         |
-| [مفاتيح الوصول](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | إنشاء client ID و client secret وتحديثهما وحذفهما             |
-| [الأعضاء والأدوار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)    | دعوة فريقك واختيار الأدوار وتقييد الوصول                       |
-| [المشاريع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | الإعدادات، البيئات، مستودع Git، إعدادات الذكاء الاصطناعي، الحذف |
-| [المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | القواميس، الترجمات، المحرر المرئي، الوسوم، الصور              |
-| [المؤسسة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)      | الخطة، الفواتير، أرصدة الذكاء الاصطناعي، SSO، الحذف            |
-| [الحساب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)            | كلمة المرور، 2FA، passkeys، حذف الحساب                        |
+| [التنقل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/navigation.md)         | أي URL تفتحه لكل مهمة                                         |
+| [مفاتيح الوصول](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/access_keys.md) | إنشاء client ID و client secret وتحديثهما وحذفهما             |
+| [الأعضاء والأدوار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/members.md)    | دعوة فريقك واختيار الأدوار وتقييد الوصول                       |
+| [المشاريع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/projects.md)         | الإعدادات، البيئات، مستودع Git، إعدادات الذكاء الاصطناعي، الحذف |
+| [المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/content.md)           | القواميس، الترجمات، المحرر المرئي، الوسوم، الصور              |
+| [المؤسسة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/organization.md)      | الخطة، الفواتير، أرصدة الذكاء الاصطناعي، SSO، الحذف            |
+| [الحساب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/account.md)            | كلمة المرور، 2FA، passkeys، حذف الحساب                        |
 
 <StudioView page="overview" />
 

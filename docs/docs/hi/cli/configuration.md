@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## तर्क:
 
-- **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)। `--env staging` के साथ कॉन्फ़िगरेशन केवल `staging` [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) पर सहेजा जाता है। डिफ़ॉल्ट रूप से प्रोजेक्ट स्वयं अपडेट होता है।
+- **`--env`**: पर्यावरण निर्दिष्ट करें (जैसे, `development`, `production`)। `--env staging` के साथ कॉन्फ़िगरेशन केवल `staging` [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/projects.md#use-environments) पर सहेजा जाता है। डिफ़ॉल्ट रूप से प्रोजेक्ट स्वयं अपडेट होता है।
 - **`--env-file`**: वेरिएबल्स लोड करने के लिए एक कस्टम पर्यावरण फ़ाइल प्रदान करें।
 - **`--base-dir`**: परियोजना के लिए बेस डायरेक्टरी निर्दिष्ट करें।
 - **`--verbose`**: डिबगिंग के लिए विस्तृत लॉगिंग सक्षम करें। (CLI का उपयोग करते समय डिफ़ॉल्ट रूप से true)

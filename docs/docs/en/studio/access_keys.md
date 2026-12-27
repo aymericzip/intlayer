@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Access Keys: Create and Manage Intlayer Studio Credentials"
 description: "Create an Intlayer Studio access key, get your client ID and client secret, choose its permissions, then refresh or delete it."
@@ -50,6 +50,7 @@ Select your project, then open [Projects > Access keys](https://studio.intlayer.
 - **Expires at**: from 1 day to 3 years, a custom date, or no expiration.
 - **Rights**: see [Choose the rights](#choose-the-rights).
 - **Environment scope** and **Locale scope**: limit the key to some environments or locales. Each appears only if the project has several of them. A key limited to some locales [cannot write dictionaries](#choose-the-rights).
+- **Allowed IP addresses** (optional): see [Restrict the IP addresses](#restrict-the-ip-addresses).
 
 </Step>
 <Step number={3} title="Copy the credentials">
@@ -100,6 +101,23 @@ A key limited to some locales can read dictionaries but not write them, because 
 
 The **Database**, **Development** and **Insights** categories follow the sidebar: if the section is hidden there, click **See more options** to display its rights. The rights already checked in a hidden category are listed under the button.
 
+## Restrict the IP addresses
+
+This limit is optional: by default, a key works from every address. To set it, in **Allowed IP addresses**, enter one IPv4 or IPv6 address, or one CIDR range, per line:
+
+```text
+203.0.113.7
+198.51.100.0/24
+2001:db8::/32
+```
+
+Requests from any other address are refused with the error `ACCESS_KEY_IP_NOT_ALLOWED`, even with a valid secret.
+
+- Use it for clients with a fixed outgoing address, such as a production server. Most CI runners and home connections change address.
+- If your server also has an IPv6 address, add it too.
+- The addresses are set when the key is created. To change them, create a new key.
+- The hosted MCP server calls Studio from its own address, so a restricted key does not work with it.
+
 ## Who can use a key
 
 A key acts as the member who created it. Only that member can see its client secret, refresh it or delete it. Other project members, admins included, see its name, rights and a masked secret.
@@ -131,6 +149,11 @@ You need write access to the project. Ask a project admin to change your role in
 <Question title="Why does intlayer push fail with a permission error?">
 
 The key may be limited to some locales, or belong to a member who is. Create a key without a locale limit, from an account that has access to every locale.
+
+</Question>
+<Question title="Why do I get ACCESS_KEY_IP_NOT_ALLOWED?">
+
+The key is limited to some IP addresses and your request comes from another one. Check the outgoing address of your server, then create a key that allows it.
 
 </Question>
 <Question title="My secret leaked. What should I do?">

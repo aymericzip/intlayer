@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## Аргументи:
 
-- **`--env`**: Вказати середовище (наприклад, `development`, `production`). З `--env staging` конфігурація зберігається лише в [середовищі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) `staging`. За замовчуванням оновлюється сам проєкт.
+- **`--env`**: Вказати середовище (наприклад, `development`, `production`). З `--env staging` конфігурація зберігається лише в [середовищі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/projects.md#use-environments) `staging`. За замовчуванням оновлюється сам проєкт.
 - **`--env-file`**: Надати власний файл середовища для завантаження змінних.
 - **`--base-dir`**: Вказати базовий каталог проекту.
 - **`--verbose`**: Увімкнути детальне логування для налагодження. (за замовчуванням true при використанні CLI)

@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## 参数：
 
-- **`--env`**：指定环境（例如，`development`，`production`）。使用 `--env staging` 时，配置仅保存到 `staging` [环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments)。默认情况下，更新的是项目本身。
+- **`--env`**：指定环境（例如，`development`，`production`）。使用 `--env staging` 时，配置仅保存到 `staging` [环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md#use-environments)。默认情况下，更新的是项目本身。
 - **`--env-file`**：提供自定义环境文件以加载变量。
 - **`--base-dir`**：指定项目的基础目录。
 - **`--verbose`**：启用详细日志以便调试。（CLI 默认启用）

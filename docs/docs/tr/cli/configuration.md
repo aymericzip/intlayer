@@ -85,7 +85,7 @@ bun x intlayer configuration push
 
 ## Argümanlar:
 
-- **`--env`**: Ortamı belirtin (örneğin, `development`, `production`). `--env staging` ile yapılandırma yalnızca `staging` [ortamına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#use-environments) kaydedilir. Varsayılan olarak projenin kendisi güncellenir.
+- **`--env`**: Ortamı belirtin (örneğin, `development`, `production`). `--env staging` ile yapılandırma yalnızca `staging` [ortamına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/projects.md#use-environments) kaydedilir. Varsayılan olarak projenin kendisi güncellenir.
 - **`--env-file`**: Değişkenleri yüklemek için özel bir ortam dosyası sağlayın.
 - **`--base-dir`**: Proje için temel dizini belirtin.
 - **`--verbose`**: Hata ayıklama için ayrıntılı günlüklemeyi etkinleştirin. (CLI kullanılarak varsayılan olarak true)

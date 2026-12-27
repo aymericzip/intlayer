@@ -51,13 +51,13 @@ Edite traduções no CMS multilíngue do [Intlayer Studio](https://studio.intlay
 
 | Guia                                                                                                    | Conteúdo                                                                |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Navegação](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)         | Qual URL abrir para cada tarefa                                         |
-| [Chaves de acesso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Criar, renovar e excluir um client ID e um client secret                |
-| [Membros e funções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)    | Convidar a equipe, escolher funções, limitar o acesso                   |
-| [Projetos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)            | Configuração, ambientes, repositório Git, configurações de IA, exclusão |
-| [Conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)             | Dicionários, traduções, editor visual, tags, imagens                    |
-| [Organização](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)     | Plano, faturas, créditos de IA, SSO, exclusão                           |
-| [Conta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)                | Senha, 2FA, passkeys, exclusão da conta                                 |
+| [Navegação](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/navigation.md)         | Qual URL abrir para cada tarefa                                         |
+| [Chaves de acesso](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/access_keys.md) | Criar, renovar e excluir um client ID e um client secret                |
+| [Membros e funções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/members.md)    | Convidar a equipe, escolher funções, limitar o acesso                   |
+| [Projetos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/projects.md)            | Configuração, ambientes, repositório Git, configurações de IA, exclusão |
+| [Conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/content.md)             | Dicionários, traduções, editor visual, tags, imagens                    |
+| [Organização](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/organization.md)     | Plano, faturas, créditos de IA, SSO, exclusão                           |
+| [Conta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/account.md)                | Senha, 2FA, passkeys, exclusão da conta                                 |
 
 <StudioView page="overview" />
 

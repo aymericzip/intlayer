@@ -486,6 +486,8 @@ Compose の `app` サービスは `backend` サービスのネットワークを
 
 次に、TLS 対応のリバースプロキシをコンテナの前に配置します: `studio.example.org` → ポート `3000`、`back.example.org` → `3100`。セッション Cookie のスコープが `DOMAIN` に限定されるため、2つのホストはこのサフィックスを共有する必要があります。
 
+[IP アドレスを制限したアクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/access_keys.md#ip-アドレスを制限する)は、このプロキシが設定する `X-Forwarded-For` ヘッダーからクライアントのアドレスを読み取ります。その前段に Cloudflare 以外の公開プロキシやロードバランサーがある場合は、そのアドレスが検証対象になります。
+
 ### オプション（設定しない場合でも機能は正常にフォールバックします）
 
 | Variable                                         | Feature                                   |

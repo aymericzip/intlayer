@@ -51,13 +51,13 @@ author: aymericzip
 
 | Посібник                                                                                             | Про що                                                                |
 | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Навігація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)      | Який URL відкривати для кожного завдання                              |
-| [Ключі доступу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) | Створення, оновлення та видалення client ID і client secret           |
-| [Учасники та ролі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)  | Запрошення команди, вибір ролей, обмеження доступу                    |
-| [Проєкти](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)          | Конфігурація, середовища, репозиторій Git, налаштування ШІ, видалення |
-| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Словники, переклади, візуальний редактор, теги, зображення            |
-| [Організація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md)  | Тариф, рахунки, кредити ШІ, SSO, видалення                            |
-| [Обліковий запис](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)   | Пароль, 2FA, passkeys, видалення облікового запису                    |
+| [Навігація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/navigation.md)      | Який URL відкривати для кожного завдання                              |
+| [Ключі доступу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/access_keys.md) | Створення, оновлення та видалення client ID і client secret           |
+| [Учасники та ролі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/members.md)  | Запрошення команди, вибір ролей, обмеження доступу                    |
+| [Проєкти](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/projects.md)          | Конфігурація, середовища, репозиторій Git, налаштування ШІ, видалення |
+| [Контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/content.md)           | Словники, переклади, візуальний редактор, теги, зображення            |
+| [Організація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/organization.md)  | Тариф, рахунки, кредити ШІ, SSO, видалення                            |
+| [Обліковий запис](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/account.md)   | Пароль, 2FA, passkeys, видалення облікового запису                    |
 
 <StudioView page="overview" />
 
