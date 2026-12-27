@@ -1,5 +1,5 @@
 import { useSignInSocial } from '@intlayer/design-system/api';
-import { MagneticButton } from '@intlayer/design-system/button';
+import { Button } from '@intlayer/design-system/button';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useOAuthCallbackError } from '#hooks/useOAuthCallbackError.ts';
@@ -26,7 +26,7 @@ const SocialLoginButton: FC<SocialLoginButtonProps> = ({
     SOCIAL_PROVIDERS[provider];
 
   const button = (
-    <MagneticButton
+    <Button
       color="text"
       variant="fade"
       isFullWidth
@@ -45,7 +45,7 @@ const SocialLoginButton: FC<SocialLoginButtonProps> = ({
       }
     >
       {name}
-    </MagneticButton>
+    </Button>
   );
 
   return provider === 'github' || provider === 'google' ? (
