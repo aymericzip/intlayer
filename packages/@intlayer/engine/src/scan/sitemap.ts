@@ -1,3 +1,4 @@
+import { crawlPageUrls } from './crawlPageUrls';
 import { decodeEntities } from './decodeEntities';
 import { fetchText, type ScanFetchOptions } from './fetchText';
 import { parseRobots } from './robots';
@@ -124,20 +125,20 @@ export const getDefaultSitemapUrls = (origin: string): string[] => [
 ];
 
 /**
- * List the page URLs of a site from its sitemaps (primary `<loc>` and every
- * hreflang alternate), used to seed a multi-page audit.
+ * List the page URLs of a site, used to seed a multi-page audit: from its
+ * sitemaps (primary `<loc>` and every hreflang alternate) or, when they list
+ * nothing, by crawling the links of its pages.
  *
- * @returns De-duplicated URLs, or `[targetUrl]` when no sitemap is found.
+ * @returns De-duplicated URLs, at least `targetUrl`.
  */
-export const discoverSitemapUrls = async (
+export const discoverSiteUrls = async (
   targetUrl: string,
   fetchOptions: ScanFetchOptions
 ): Promise<string[]> => {
   const { origin } = new URL(targetUrl);
   const robots = await fetchText(`${origin}/robots.txt`, fetchOptions);
-  const declaredSitemaps = robots?.ok
-    ? parseRobots(robots.text).sitemapUrls
-    : [];
+  const parsedRobots = robots?.ok ? parseRobots(robots.text) : undefined;
+  const declaredSitemaps = parsedRobots?.sitemapUrls ?? [];
 
   const { entries } = await collectSitemapEntries(
     declaredSitemaps.length > 0
@@ -152,5 +153,7 @@ export const discoverSitemapUrls = async (
     for (const { href } of alternates) urls.add(href);
   }
 
-  return urls.size > 0 ? Array.from(urls) : [targetUrl];
+  return urls.size > 0
+    ? Array.from(urls)
+    : crawlPageUrls(targetUrl, fetchOptions, { robots: parsedRobots });
 };

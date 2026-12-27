@@ -5,9 +5,9 @@ import { useEffect, useRef } from 'react';
 import { useAuditAPI } from '../../api/useIntlayerAPI';
 
 /**
- * Lists the pages of a site from its sitemap. Without a sitemap, the page
- * itself is returned, as it can always be scanned. Leaving the page cancels the
- * request.
+ * Lists the pages of a site from its sitemap, or from its links without one.
+ * When none is found, the page itself is returned, as it can always be scanned.
+ * Leaving the page cancels the request.
  *
  * @param onDiscovered - Receives the URLs, never empty.
  */

@@ -61,6 +61,12 @@ export const extractHtmlDir = (html: string): string | undefined => {
     : undefined;
 };
 
+/** Extract the `href` of the `<base>` element, if present. */
+export const extractBaseHref = (html: string): string | undefined => {
+  const baseTag = findOpeningTags(html, 'base')[0];
+  return baseTag ? readAttribute(baseTag.attributes, 'href') : undefined;
+};
+
 /** Extract the document `<title>` text. */
 export const extractTitle = (html: string): string => {
   const titleElement = findElements(html, 'title')[0];

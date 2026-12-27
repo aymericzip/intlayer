@@ -1,6 +1,7 @@
 export * from './analyzeBundleContent';
 export * from './calculateScore';
 export * from './checks';
+export * from './crawlPageUrls';
 export * from './detection';
 export * from './fetchText';
 export * from './parseHtml';

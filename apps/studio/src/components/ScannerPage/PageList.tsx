@@ -16,7 +16,7 @@ type PageListProps = {
   onRefresh: () => void;
 };
 
-/** Pages of the site, read from its sitemap, to scan one in a click. */
+/** Pages of the site, read from its sitemap or links, to scan one in a click. */
 export const PageList: FC<PageListProps> = ({
   urls,
   activeUrl,

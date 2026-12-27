@@ -9,9 +9,9 @@ import { useDiscoverUrls } from './useDiscoverUrls';
 import { useFullSiteAudit } from './useFullSiteAudit';
 
 type FullSiteAuditProps = {
-  /** URL of the site, whose sitemap lists the pages to choose from. */
+  /** URL of the site, whose pages are listed to choose from. */
   url: string;
-  /** Pages already known, instead of reading them from the sitemap. */
+  /** Pages already known, instead of discovering them. */
   knownUrls?: string[];
   /** Shown in place of the audit button to a visitor who has to sign in. */
   signInAction?: ReactNode;
