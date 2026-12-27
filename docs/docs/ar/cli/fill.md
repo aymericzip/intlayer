@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: ترجمة القواميس بالذكاء الاصطناعي"
 description: "أكمل الترجمات الناقصة، وراجع الموجودة، وترجم قواميس Intlayer بالذكاء الاصطناعي من سطر الأوامر، محليًا أو في CI."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **خيارات السجل:**
 
 - **`--verbose`**: تمكين تسجيل مفصل لأغراض التصحيح. (الإعداد الافتراضي هو true عند استخدام CLI)
+
+## الترجمة باستخدام Claude Code أو Codex أو OpenCode
+
+إذا كنت قد سجّلت الدخول إلى وكيل برمجة، يمكن لـ `intlayer fill` الترجمة من خلاله. لا حاجة إلى مفتاح API:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+لجعله الخيار الافتراضي، حدّد الـ provider في إعداداتك:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- ثبّت CLI الخاص بالوكيل وسجّل الدخول، ثم ثبّت `@intlayer/ai` في مشروعك.
+- يشغّل Intlayer الـ CLI على جهازك ولا يقرأ بيانات اعتماده أبدًا. يُحتسب الاستخدام على حسابك الخاص وضمن حدوده.
+- يستخدم `claude-code` نموذج `haiku` افتراضيًا، ويختار `codex` و`opencode` نموذجهما. غيّره عبر `--model`.
+- إذا كان `ANTHROPIC_API_KEY` معرّفًا في بيئتك، يستخدم Claude Code هذا المفتاح بدلًا من اشتراكك.
+- تعمل هذه الـ providers في الـ CLI فقط، وليس في Studio. ولا تأثير لـ `--temperature` عليها.
 
 ## مثال:
 

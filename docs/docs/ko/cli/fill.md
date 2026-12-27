@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: AI로 사전 번역하기"
 description: "CLI에서 로컬 또는 CI로 누락된 번역을 채우고, 기존 번역을 점검하며, Intlayer 사전을 AI로 번역합니다."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **로그 옵션:**
 
 - **`--verbose`**: 디버깅을 위한 상세 로그를 활성화합니다. (CLI 기본값은 true)
+
+## Claude Code, Codex 또는 OpenCode로 번역하기
+
+코딩 에이전트에 이미 로그인되어 있다면 `intlayer fill`이 그 에이전트로 번역할 수 있습니다. API 키는 필요 없습니다:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+기본값으로 사용하려면 설정에서 provider를 지정하세요:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- 에이전트 CLI를 설치하고 로그인한 다음, 프로젝트에 `@intlayer/ai`를 설치하세요.
+- Intlayer는 사용자의 머신에서 CLI를 실행할 뿐, 인증 정보를 읽지 않습니다. 사용량은 본인 계정과 그 한도에 집계됩니다.
+- `claude-code`는 기본으로 `haiku` 모델을 사용하고, `codex`와 `opencode`는 자체 기본 모델을 사용합니다. `--model`로 변경할 수 있습니다.
+- 환경에 `ANTHROPIC_API_KEY`가 설정되어 있으면 Claude Code는 구독 대신 그 키를 사용합니다.
+- 이 provider들은 CLI에서만 동작하며 Studio에서는 사용할 수 없습니다. `--temperature`는 적용되지 않습니다.
 
 ## 예시:
 

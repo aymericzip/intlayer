@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: תרגום מילונים באמצעות AI"
 description: "השלם תרגומים חסרים, בצע ביקורת על תרגומים קיימים ותרגם את מילוני ה-Intlayer שלך באמצעות AI משורת הפקודה, באופן מקומי או ב-CI."
@@ -181,6 +181,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **אפשרויות רישום (Log):**
 
 - **`--verbose`**: הפעלת לוגים מפורטים לניפוי שגיאות (ברירת מחדל true בשימוש ב-CLI).
+
+## תרגום עם Claude Code, Codex או OpenCode
+
+אם אתם כבר מחוברים לסוכן קוד, `intlayer fill` יכול לתרגם באמצעותו. אין צורך במפתח API:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+כדי להשתמש בו כברירת מחדל, הגדירו את ה-provider בתצורה:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- התקינו את ה-CLI של הסוכן והתחברו, ואז התקינו את `@intlayer/ai` בפרויקט.
+- Intlayer מפעיל את ה-CLI במחשב שלכם ולעולם לא קורא את פרטי ההתחברות שלו. השימוש נספר בחשבון שלכם ובמגבלות שלו.
+- `claude-code` משתמש כברירת מחדל במודל `haiku`, ואילו `codex` ו-`opencode` בוחרים מודל משלהם. אפשר לשנות עם `--model`.
+- אם `ANTHROPIC_API_KEY` מוגדר בסביבה שלכם, Claude Code משתמש במפתח הזה במקום במינוי שלכם.
+- ה-providers האלה עובדים רק ב-CLI, לא ב-Studio. ל-`--temperature` אין השפעה עליהם.
 
 ## דוגמה:
 

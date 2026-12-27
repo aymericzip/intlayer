@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: terjemahkan kamus dengan AI"
 description: "Lengkapi terjemahan yang hilang, audit yang sudah ada, dan terjemahkan kamus Intlayer dengan AI dari CLI, secara lokal atau di CI."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **Opsi log:**
 
 - **`--verbose`**: Aktifkan logging verbose untuk debugging. (default true saat menggunakan CLI)
+
+## Menerjemahkan dengan Claude Code, Codex, atau OpenCode
+
+Jika Anda sudah login ke sebuah coding agent, `intlayer fill` bisa menerjemahkan dengannya. Tidak perlu API key:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+Untuk menjadikannya default, atur provider di konfigurasi Anda:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- Instal CLI agent tersebut dan login, lalu instal `@intlayer/ai` di proyek Anda.
+- Intlayer menjalankan CLI di mesin Anda dan tidak pernah membaca kredensialnya. Pemakaian dihitung ke akun Anda sendiri beserta limitnya.
+- `claude-code` memakai model `haiku` secara default, `codex` dan `opencode` memilih modelnya sendiri. Ubah dengan `--model`.
+- Jika `ANTHROPIC_API_KEY` diatur di environment Anda, Claude Code memakai key itu, bukan langganan Anda.
+- Provider ini hanya berfungsi di CLI, tidak di Studio. `--temperature` tidak berpengaruh padanya.
 
 ## Contoh:
 

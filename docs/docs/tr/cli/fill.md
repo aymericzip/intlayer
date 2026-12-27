@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: sözlükleri yapay zekayla çevirin"
 description: "CLI'dan, yerelde veya CI'da eksik çevirileri tamamlayın, mevcut olanları denetleyin ve Intlayer sözlüklerini yapay zekayla çevirin."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **Günlük seçenekleri:**
 
 - **`--verbose`**: Hata ayıklama için ayrıntılı günlüklemeyi etkinleştirir. (CLI kullanıldığında varsayılan olarak true)
+
+## Claude Code, Codex veya OpenCode ile çeviri
+
+Bir kodlama agent'ında zaten oturum açtıysanız `intlayer fill` onunla çeviri yapabilir. API anahtarı gerekmez:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+Varsayılan yapmak için provider'ı yapılandırmanızda ayarlayın:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- Agent'ın CLI'ını kurup oturum açın, ardından projenize `@intlayer/ai` paketini kurun.
+- Intlayer, CLI'ı makinenizde başlatır ve kimlik bilgilerini asla okumaz. Kullanım kendi hesabınıza ve limitlerine sayılır.
+- `claude-code` varsayılan olarak `haiku` modelini kullanır, `codex` ve `opencode` kendi modelini seçer. `--model` ile değiştirebilirsiniz.
+- Ortamınızda `ANTHROPIC_API_KEY` tanımlıysa Claude Code, aboneliğiniz yerine bu anahtarı kullanır.
+- Bu provider'lar yalnızca CLI'da çalışır, Studio'da çalışmaz. `--temperature` bunları etkilemez.
 
 ## Örnek:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: tłumaczenie słowników z AI"
 description: "Uzupełniaj brakujące tłumaczenia, sprawdzaj istniejące i tłumacz słowniki Intlayer za pomocą AI z CLI, lokalnie lub w CI."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **Opcje logowania:**
 
 - **`--verbose`**: Włącz szczegółowe logowanie do debugowania. (domyślnie true przy użyciu CLI)
+
+## Tłumaczenie z Claude Code, Codex lub OpenCode
+
+Jeśli jesteś już zalogowany do agenta do kodowania, `intlayer fill` może tłumaczyć za jego pomocą. Klucz API nie jest potrzebny:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+Aby używać go domyślnie, ustaw providera w konfiguracji:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- Zainstaluj CLI agenta i zaloguj się, a potem zainstaluj `@intlayer/ai` w projekcie.
+- Intlayer uruchamia CLI na Twoim komputerze i nigdy nie odczytuje jego danych logowania. Użycie jest liczone na Twoim koncie i w jego limitach.
+- `claude-code` domyślnie używa modelu `haiku`, a `codex` i `opencode` wybierają własny. Zmienisz go przez `--model`.
+- Jeśli w środowisku jest ustawiony `ANTHROPIC_API_KEY`, Claude Code używa tego klucza zamiast Twojej subskrypcji.
+- Ci providerzy działają tylko w CLI, nie w Studio. `--temperature` nie ma na nich wpływu.
 
 ## Przykład:
 

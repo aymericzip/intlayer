@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill：用 AI 翻译字典"
 description: "通过 CLI 在本地或 CI 中补全缺失的翻译、审查已有翻译，并用 AI 翻译 Intlayer 字典。"
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **日志选项：**
 
 - **`--verbose`**：启用详细日志以便调试。（CLI 默认启用）
+
+## 使用 Claude Code、Codex 或 OpenCode 翻译
+
+如果你已登录某个编码 agent，`intlayer fill` 可以直接用它翻译，无需 API key：
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+要将其设为默认，请在配置中设置 provider：
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- 安装该 agent 的 CLI 并登录，然后在项目中安装 `@intlayer/ai`。
+- Intlayer 在你的机器上启动 CLI，从不读取其凭据。用量计入你自己的账户及其限额。
+- `claude-code` 默认使用 `haiku` 模型，`codex` 和 `opencode` 使用各自的默认模型。可通过 `--model` 更改。
+- 如果环境中设置了 `ANTHROPIC_API_KEY`，Claude Code 会使用该 key，而不是你的订阅。
+- 这些 provider 仅适用于 CLI，不适用于 Studio。`--temperature` 对它们无效。
 
 ## 示例：
 

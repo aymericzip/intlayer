@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 5
 title: "intlayer fill: Translate Dictionaries with AI"
 description: "Fill missing translations, audit existing ones and translate your Intlayer dictionaries with AI from the CLI, locally or in CI."
@@ -177,6 +177,33 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 **Log options:**
 
 - **`--verbose`**: Enable verbose logging for debugging. (defaults to true when using CLI)
+
+## Translate with Claude Code, Codex or OpenCode
+
+If you are already signed in to a coding agent, `intlayer fill` can translate with it. No API key is needed:
+
+```bash
+# claude-code | codex | opencode
+npx intlayer fill --provider claude-code
+```
+
+To make it the default, set the provider in your configuration:
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+export default {
+  ai: {
+    provider: "claude-code",
+  },
+} satisfies IntlayerConfig;
+```
+
+- Install the agent CLI and sign in to it, then install `@intlayer/ai` in your project.
+- Intlayer starts the CLI on your machine and never reads its credentials. The usage counts towards your own account and its limits.
+- `claude-code` uses the `haiku` model by default, `codex` and `opencode` pick their own. Change it with `--model`.
+- If `ANTHROPIC_API_KEY` is set in your environment, Claude Code uses that key instead of your subscription.
+- These providers only work in the CLI, not in Studio. `--temperature` has no effect on them.
 
 ## Example:
 
