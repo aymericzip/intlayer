@@ -203,7 +203,7 @@ Opakuj istniejącą konfigurację Next.js za pomocą `createNextIntl` z `@intlay
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
 - import createNextIntlPlugin from "next-intl/plugin";
-+ import { createNextIntl } from "@intlayer/next-intl/plugin";
++ import createNextIntl from "@intlayer/next-intl/plugin";
 
 - const withNextIntl = createNextIntlPlugin();
 + const withIntlayer = createNextIntl();

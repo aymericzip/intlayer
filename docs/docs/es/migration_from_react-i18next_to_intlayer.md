@@ -227,14 +227,12 @@ Luego, agrega el plugin de compatibilidad a tu `next.config.ts` (inyecta los ali
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {/* tus opciones */};
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Ya no necesitas `i18next.init()` ni configuración manual del provider.** Intlayer compila todos los diccionarios **en tiempo de compilación**, por lo que no hay paso de carga en tiempo de ejecución. El proveedor aliasado maneja la inicialización por ti.

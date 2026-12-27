@@ -227,14 +227,12 @@ npm install @intlayer/next-i18next next-intlayer
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {/* האפשרויות שלכם */};
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **אינכם זקוקים יותר ל-`i18next.init()` או לאתחול ידני של provider.** Intlayer מהדרת את כל המילונים ב**זמן ה-build**, כך שאין שלב טעינה בזמן ריצה. ה-provider בעל הכינוי מטפל באתחול עבורכם.

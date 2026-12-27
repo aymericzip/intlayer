@@ -422,7 +422,7 @@ Du musst Komponenten nicht neu schreiben, um die oben genannten Benchmark-Zahlen
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+import createNextIntl from "@intlayer/next-intl/plugin";
 
 const withIntlayer = createNextIntl();
 

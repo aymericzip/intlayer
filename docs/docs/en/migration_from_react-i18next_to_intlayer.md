@@ -227,14 +227,12 @@ Then add the compat plugin to your `next.config.ts` (it injects the `next-i18nex
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {/* your options */};
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **You no longer need `i18next.init()` or manual provider bootstrapping.** Intlayer compiles all dictionaries at **build time**, so there is no runtime loading step. The aliased provider handles initialization for you.

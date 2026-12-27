@@ -47,7 +47,7 @@ O `i18next` é um runtime. `i18n.init({ resources })` ou um plugin de backend ca
 
 Os adaptadores preservam a API e substituem a instância:
 
-1. **Aliases de importação.** `createNextI18n()` do `@intlayer/next-i18next/plugin` (ou `withI18next`) envolve o `withIntlayer` e cria aliases no Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resolvam para os pacotes `@intlayer/*`. No Vite, o `reactI18next()` do `@intlayer/react-i18next/plugin` tem o mesmo papel. Nenhuma importação precisa ser renomeada.
+1. **Aliases de importação.** `withNextI18n()` do `@intlayer/next-i18next/plugin` envolve o `withIntlayer` e cria aliases no Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resolvam para os pacotes `@intlayer/*`. No Vite, o `reactI18next()` do `@intlayer/react-i18next/plugin` tem o mesmo papel. Nenhuma importação precisa ser renomeada.
 2. **JSON como fonte da verdade.** Uma regra de conteúdo lê seus `locales/{lng}/{ns}.json` existentes com `format: "i18next"` (assim `{{name}}`, o aninhamento `$t()`, `_one` / `_other` e os sufixos de contexto são interpretados corretamente) e grava as traduções de volta quando a CLI ou o CMS as atualiza.
 3. **Vinculação no ponto de chamada.** A etapa de otimização do Intlayer reescreve `useTranslation("about")` em uma chamada que recebe o dicionário `about` diretamente, no idioma ativo. O componente deixa de acessar a store global.
 
@@ -275,11 +275,11 @@ Caso você mantenha um único arquivo `translation.json` por locale (o namespace
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 No App Router, componentes de cliente identificam o idioma pelo segmento `[locale]`. O `I18nextProvider` do adaptador não aceita locale como propriedade, logo substitua-o uma única vez no arquivo de provider:

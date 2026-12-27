@@ -425,7 +425,7 @@ Non devi riscrivere i componenti per ottenere i numeri di benchmark sopra. `@int
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+import createNextIntl from "@intlayer/next-intl/plugin";
 
 const withIntlayer = createNextIntl();
 

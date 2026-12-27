@@ -45,7 +45,7 @@ Esto creará un `intlayer.config.ts`. En tu `next.config.ts`, usa el wrapper del
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
 - import createNextIntlPlugin from "next-intl/plugin";
-+ import { createNextIntl } from "@intlayer/next-intl/plugin";
++ import createNextIntl from "@intlayer/next-intl/plugin";
 
 - const withNextIntl = createNextIntlPlugin();
 + const withIntlayer = createNextIntl();

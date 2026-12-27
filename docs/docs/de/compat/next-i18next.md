@@ -17,7 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-27
-    changes: "Plugin in `createNextI18n()` umbenannt"
+    changes: "Plugin in `withNextI18n()` umbenannt"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Spracherkennung von `getT` unter Next.js 14 und 15 sowie die Build-Caller von `getT`, `useT` und `<Trans>` dokumentiert"
@@ -47,19 +47,17 @@ Dies erstellt die erforderliche Intlayer-Setup-Datei. Um im Hintergrund zu Intla
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 ## Was im Hintergrund geschieht
 
-Das `createNextI18n` kombiniert das native Verhalten von Next.js mit dem Kern-`next-intlayer`-Plugin und injiziert alle erforderlichen Webpack/Turbopack-Aliase für `next-i18next`, `react-i18next` und `i18next`.
+Das `withNextI18n()` kombiniert das native Verhalten von Next.js mit dem Kern-`next-intlayer`-Plugin und injiziert alle erforderlichen Webpack/Turbopack-Aliase für `next-i18next`, `react-i18next` und `i18next`.
 
 - **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation` umschließt Ihre `App` mit `IntlayerProvider`. `serverSideTranslations` lädt kein JSON in die Page-Props, da die Wörterbücher zur Build-Zeit kompiliert werden: Es gibt nur die `_nextI18Next`-Struktur zurück, die Ihre Seiten erwarten.
 - **Client-Hooks:** Delegiert sofort an `@intlayer/react-i18next` und behält alle Formatierungs-, Plural- und verschachtelte Namespace-Funktionen bei.
@@ -94,7 +92,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="Funktioniert der `next-i18next`-Adapter mit Turbopack und webpack?">
 
-Ja. `createNextI18n()` schreibt die Aliase für `next-i18next`, `react-i18next` und `i18next` sowohl in `turbopack.resolveAlias` als auch in `resolve.alias` von webpack und fügt diese Packages zu `transpilePackages` hinzu. Der Pages Router braucht diesen letzten Schritt, sonst würde Node auf dem Server die Originalbibliothek laden. Ihre vorhandene `webpack`-Funktion läuft weiterhin.
+Ja. `withNextI18n()` schreibt die Aliase für `next-i18next`, `react-i18next` und `i18next` sowohl in `turbopack.resolveAlias` als auch in `resolve.alias` von webpack und fügt diese Packages zu `transpilePackages` hinzu. Der Pages Router braucht diesen letzten Schritt, sonst würde Node auf dem Server die Originalbibliothek laden. Ihre vorhandene `webpack`-Funktion läuft weiterhin.
 
 </Question>
 

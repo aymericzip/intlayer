@@ -47,7 +47,7 @@ Artikel ini mengukur pertukaran tersebut pada aplikasi Next.js yang sama, dibang
 
 Adapter mempertahankan API dan mengganti instance:
 
-1. **Import aliasing.** `createNextI18n()` dari `@intlayer/next-i18next/plugin` (atau `withI18next`) membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-i18next`, `react-i18next`, dan `i18next` mengarah ke padanan `@intlayer/*` mereka. Pada Vite, `reactI18next()` dari `@intlayer/react-i18next/plugin` melakukan hal yang sama. Tidak ada import yang diganti namanya.
+1. **Import aliasing.** `withNextI18n()` dari `@intlayer/next-i18next/plugin` membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-i18next`, `react-i18next`, dan `i18next` mengarah ke padanan `@intlayer/*` mereka. Pada Vite, `reactI18next()` dari `@intlayer/react-i18next/plugin` melakukan hal yang sama. Tidak ada import yang diganti namanya.
 2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `locales/{lng}/{ns}.json` yang sudah ada dengan `format: "i18next"` (sehingga `{{name}}`, nesting `$t()`, `_one` / `_other`, dan sufiks konteks di-parse dengan benar), dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 3. **Pengikatan titik panggilan (call-site binding).** Tahap optimasi Intlayer menulis ulang `useTranslation("about")` menjadi panggilan yang menerima kamus `about` secara langsung, dalam locale yang aktif. Komponen tidak lagi mengakses store global.
 
@@ -275,11 +275,11 @@ Jika Anda memiliki satu `translation.json` per locale (namespace bawaan i18next)
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 Pada App Router, komponen klien mendapatkan locale dari segmen `[locale]`. Komponen `I18nextProvider` adapter tidak menerima parameter locale, jadi ganti sekali di file provider Anda:

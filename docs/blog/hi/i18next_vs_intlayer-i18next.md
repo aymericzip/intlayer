@@ -47,7 +47,7 @@ author: aymericzip
 
 एडेप्टर API को बनाए रखते हैं और ग्लोबल इंस्टेंस को प्रतिस्थापित करते हैं:
 
-1. **आयात उपनामकरण (Import aliasing)।** `@intlayer/next-i18next/plugin` का `createNextI18n()` (या `withI18next`) `withIntlayer` को लपेटता है और Webpack / Turbopack उपनाम जोड़ता है ताकि `next-i18next`, `react-i18next` और `i18next` अपने समकक्ष `@intlayer/*` पैकेजों पर हल हो सकें। Vite पर, `@intlayer/react-i18next/plugin` से `reactI18next()` यही कार्य करता है। किसी भी आयात का नाम बदलने की आवश्यकता नहीं होती।
+1. **आयात उपनामकरण (Import aliasing)।** `@intlayer/next-i18next/plugin` का `withNextI18n()` `withIntlayer` को लपेटता है और Webpack / Turbopack उपनाम जोड़ता है ताकि `next-i18next`, `react-i18next` और `i18next` अपने समकक्ष `@intlayer/*` पैकेजों पर हल हो सकें। Vite पर, `@intlayer/react-i18next/plugin` से `reactI18next()` यही कार्य करता है। किसी भी आयात का नाम बदलने की आवश्यकता नहीं होती।
 2. **JSON ही source of truth।** एक content rule आपके मौजूदा `locales/{lng}/{ns}.json` को `format: "i18next"` के साथ पढ़ता है (ताकि `{{name}}`, `$t()` nesting, `_one` / `_other` और context suffixes सही तरह parse हों), और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 3. **कॉल-साइट बाइंडिंग।** Intlayer अनुकूलन पास `useTranslation("about")` को एक ऐसे कॉल में फिर से लिखता है जो सीधे सक्रिय लोकेल में `about` शब्दकोश प्राप्त करता है। घटक ग्लोबल स्टोर तक पहुंचना बंद कर देता है।
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 App Router पर, क्लाइंट घटक `[locale]` सेगमेंट से अपना लोकेल प्राप्त करते हैं। एडेप्टर का `I18nextProvider` कोई लोकेल नहीं लेता है, इसलिए इसे अपनी प्रोवाइडर फ़ाइल में एक बार बदलें:

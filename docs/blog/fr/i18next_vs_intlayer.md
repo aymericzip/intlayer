@@ -446,13 +446,11 @@ Il n'est pas nécessaire de réécrire vos composants pour bénéficier des rés
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-
-const withIntlayer = createNextI18n();
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withIntlayer(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 ```ts fileName="vite.config.ts"

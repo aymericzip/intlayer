@@ -282,7 +282,7 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+import createNextIntl from "@intlayer/next-intl/plugin";
 
 const withIntlayer = createNextIntl();
 

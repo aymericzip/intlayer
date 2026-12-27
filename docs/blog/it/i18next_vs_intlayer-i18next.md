@@ -47,7 +47,7 @@ Questo articolo misura tale sostituzione sulla medesima applicazione Next.js, co
 
 Gli adattatori mantengono l'API e sostituiscono l'istanza globale:
 
-1. **Alias di importazione.** `createNextI18n()` da `@intlayer/next-i18next/plugin` (o `withI18next`) incapsula `withIntlayer` e aggiunge alias Webpack / Turbopack affinché `next-i18next`, `react-i18next` e `i18next` puntino ai corrispondenti `@intlayer/*`. Su Vite, `reactI18next()` da `@intlayer/react-i18next/plugin` fa lo stesso. Nessun import deve essere rinominato.
+1. **Alias di importazione.** `withNextI18n()` da `@intlayer/next-i18next/plugin` incapsula `withIntlayer` e aggiunge alias Webpack / Turbopack affinché `next-i18next`, `react-i18next` e `i18next` puntino ai corrispondenti `@intlayer/*`. Su Vite, `reactI18next()` da `@intlayer/react-i18next/plugin` fa lo stesso. Nessun import deve essere rinominato.
 2. **Il JSON come fonte di verità.** Una regola di contenuto legge i tuoi `locales/{lng}/{ns}.json` esistenti con `format: "i18next"` (così `{{name}}`, l'annidamento `$t()`, `_one` / `_other` e i suffissi di contesto vengono analizzati correttamente) e riscrive le traduzioni quando la CLI o il CMS le aggiornano.
 3. **Collegamento al punto di chiamata.** Il passaggio di ottimizzazione di Intlayer riscrive `useTranslation("about")` in una chiamata che riceve direttamente il dizionario `about`, nella lingua attiva. Il componente smette di interrogare lo store globale.
 
@@ -275,11 +275,11 @@ Se disponi di un unico file `translation.json` per lingua (il namespace predefin
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 Sull'App Router, i componenti client desumono la propria lingua dal segmento `[locale]`. L'`I18nextProvider` dell'adattatore non accetta alcuna lingua come parametro, pertanto sostituiscilo una sola volta nel file di provider:

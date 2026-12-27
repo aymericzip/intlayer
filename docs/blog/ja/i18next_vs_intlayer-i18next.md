@@ -47,7 +47,7 @@ author: aymericzip
 
 互換アダプターはAPIを維持しつつ、そのインスタンスを置き換えます。
 
-1. **インポートのエイリアス化。** `@intlayer/next-i18next/plugin` の `createNextI18n()`（または `withI18next`）が `withIntlayer` をラップし、Webpack / Turbopack のエイリアスを追加することで、`next-i18next`、`react-i18next`、`i18next` がそれぞれの `@intlayer/*` パッケージに解決されるようにします。Vite環境では `@intlayer/react-i18next/plugin` の `reactI18next()` が同様の処理を行います。インポート文を変更する必要はありません。
+1. **インポートのエイリアス化。** `@intlayer/next-i18next/plugin` の `withNextI18n()` が `withIntlayer` をラップし、Webpack / Turbopack のエイリアスを追加することで、`next-i18next`、`react-i18next`、`i18next` がそれぞれの `@intlayer/*` パッケージに解決されるようにします。Vite環境では `@intlayer/react-i18next/plugin` の `reactI18next()` が同様の処理を行います。インポート文を変更する必要はありません。
 2. **JSON を信頼できる情報源に。** コンテンツルールが既存の `locales/{lng}/{ns}.json` を `format: "i18next"` で読み込み（`{{name}}`、`$t()` のネスト、`_one` / `_other`、コンテキストのサフィックスが正しくパースされます）、CLI や CMS が更新したときに翻訳を書き戻します。
 3. **コールサイト（呼び出し箇所）でのバインディング。** Intlayerの最適化パスが `useTranslation("about")` を書き換え、アクティブなロケールにおける `about` 辞書を直接受け取る呼び出しに変換します。これにより、コンポーネントはグローバルストアを参照しなくなります。
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 App Routerでは、クライアントコンポーネントは `[locale]` セグメントからロケールを取得します。アダプターの `I18nextProvider` はロケール引数を取らないため、Providerファイルを一度だけ更新します。

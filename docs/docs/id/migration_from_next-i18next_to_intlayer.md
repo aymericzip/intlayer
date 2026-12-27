@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="Update Next.js Configuration">
 
-Bungkus `next.config.ts` (atau `.js`) yang sudah ada dengan `createNextI18n` dari `@intlayer/next-i18next/plugin`. Wrapper ini membuat `withIntlayer` **dan** menyuntikkan alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, sehingga panggilan `import { useTranslation } from 'next-i18next'` yang sudah ada dialihkan secara transparan saat build. Tidak ada perubahan file sumber yang diperlukan.
+Bungkus `next.config.ts` (atau `.js`) yang sudah ada dengan `withNextI18n()` dari `@intlayer/next-i18next/plugin`. Wrapper ini membuat `withIntlayer` **dan** menyuntikkan alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, sehingga panggilan `import { useTranslation } from 'next-i18next'` yang sudah ada dialihkan secara transparan saat build. Tidak ada perubahan file sumber yang diperlukan.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: pertahankan blok i18n bawaan yang mengatur routing locale
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Pertahankan `next-i18next.config.js` selama `next.config.ts` mengimpor blok `i18n` darinya**: Pages Router melakukan routing locale dengannya, dan plugin membaca `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, dan `interpolation.escapeValue` dari file tersebut. Pemuatan kamus tidak memerlukan konfigurasi: Intlayer mengkompilasi semua kamus pada **waktu build**.
@@ -358,7 +356,7 @@ Tambahkan direktori yang dihasilkan Intlayer ke `.gitignore` Anda:
 
 <Question title="Bisakah saya migrasi dari next-i18next tanpa pindah ke App Router?">
 
-Bisa. Pertahankan Pages Router, `getStaticProps`, dan `appWithTranslation` Anda, lalu bungkus `next.config.ts` dengan `createNextI18n()`. URL locale Anda tetap sama karena blok `i18n` bawaan Next.js masih me-route-nya. Migrasi App Router adalah proyek terpisah yang bisa direncanakan nanti.
+Bisa. Pertahankan Pages Router, `getStaticProps`, dan `appWithTranslation` Anda, lalu bungkus `next.config.ts` dengan `withNextI18n()`. URL locale Anda tetap sama karena blok `i18n` bawaan Next.js masih me-route-nya. Migrasi App Router adalah proyek terpisah yang bisa direncanakan nanti.
 
 </Question>
 

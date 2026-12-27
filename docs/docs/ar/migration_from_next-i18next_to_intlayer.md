@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="تحديث إعداد Next.js">
 
-لف إعداد `next.config.ts` (أو `.js`) الموجود مع `createNextI18n` من `@intlayer/next-i18next/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** حقن بدائل `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`، بحيث تتم إعادة توجيه استدعاءات `import { useTranslation } from 'next-i18next'` الموجودة بشفافية في وقت البناء. لا توجد حاجة لتغييرات ملفات المصدر.
+لف إعداد `next.config.ts` (أو `.js`) الموجود مع `withNextI18n()` من `@intlayer/next-i18next/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** حقن بدائل `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`، بحيث تتم إعادة توجيه استدعاءات `import { useTranslation } from 'next-i18next'` الموجودة بشفافية في وقت البناء. لا توجد حاجة لتغييرات ملفات المصدر.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: أبقِ كتلة i18n المدمجة التي توجّه اللغات
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **أبقِ `next-i18next.config.js` ما دام `next.config.ts` يستورد كتلة `i18n` منه**: يوجّه Pages Router اللغات بها، ويقرأ الـ plugin من الملف `defaultNS` و `fallbackNS` و `keySeparator` و `nsSeparator` و `interpolation.escapeValue`. تحميل القواميس لا يحتاج إلى إعداد: يجمّع Intlayer جميع القواميس في **وقت البناء**.
@@ -358,7 +356,7 @@ bun x intlayer fill
 
 <Question title="هل يمكنني الترحيل من next-i18next دون الانتقال إلى App Router؟">
 
-نعم. أبقِ Pages Router و`getStaticProps` و`appWithTranslation`، وغلّف `next.config.ts` بـ `createNextI18n()`. تبقى عناوين لغاتك كما هي لأن كتلة `i18n` المدمجة في Next.js ما زالت توجهها. أما الترحيل إلى App Router فمشروع منفصل يمكنك التخطيط له لاحقًا.
+نعم. أبقِ Pages Router و`getStaticProps` و`appWithTranslation`، وغلّف `next.config.ts` بـ `withNextI18n()`. تبقى عناوين لغاتك كما هي لأن كتلة `i18n` المدمجة في Next.js ما زالت توجهها. أما الترحيل إلى App Router فمشروع منفصل يمكنك التخطيط له لاحقًا.
 
 </Question>
 

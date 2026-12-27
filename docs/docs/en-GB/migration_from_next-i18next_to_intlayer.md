@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="Update Next.js Configuration">
 
-Wrap your existing `next.config.ts` (or `.js`) with `createNextI18n` from `@intlayer/next-i18next/plugin`. This wrapper composes `withIntlayer` **and** injects the `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` aliases, so your existing `import { useTranslation } from 'next-i18next'` calls are transparently redirected at build time. No source file changes are needed.
+Wrap your existing `next.config.ts` (or `.js`) with `withNextI18n()` from `@intlayer/next-i18next/plugin`. This wrapper composes `withIntlayer` **and** injects the `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` aliases, so your existing `import { useTranslation } from 'next-i18next'` calls are transparently redirected at build time. No source file changes are needed.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: keep the built-in i18n block that routes the locales
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Keep `next-i18next.config.js` while `next.config.ts` imports its `i18n` block**: the Pages Router routes locales with it, and the plugin reads `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` and `interpolation.escapeValue` from the file. Dictionary loading needs no config: Intlayer compiles all dictionaries at **build time**.
@@ -358,7 +356,7 @@ Add Intlayer's generated directory to your `.gitignore`:
 
 <Question title="Can I migrate from next-i18next without moving to the App Router?">
 
-Yes. Keep the Pages Router, your `getStaticProps` and `appWithTranslation`, and wrap `next.config.ts` with `createNextI18n()`. Your locale URLs stay the same because the built-in `i18n` block of Next.js still routes them. An App Router migration is a separate project that you can plan later.
+Yes. Keep the Pages Router, your `getStaticProps` and `appWithTranslation`, and wrap `next.config.ts` with `withNextI18n()`. Your locale URLs stay the same because the built-in `i18n` block of Next.js still routes them. An App Router migration is a separate project that you can plan later.
 
 </Question>
 

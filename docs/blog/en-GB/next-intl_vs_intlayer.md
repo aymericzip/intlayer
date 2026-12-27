@@ -422,7 +422,7 @@ You don't have to rewrite components to get the benchmark numbers above. `@intla
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+import createNextIntl from "@intlayer/next-intl/plugin";
 
 const withIntlayer = createNextIntl();
 

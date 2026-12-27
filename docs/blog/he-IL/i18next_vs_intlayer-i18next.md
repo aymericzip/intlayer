@@ -47,7 +47,7 @@ author: aymericzip
 
 מתאמי התאימות משמרים את ה-API ומחליפים את המופע:
 
-1. **הגדרת Aliases לייבוא (Import aliasing).** הפונקציה `createNextI18n()` מתוך `@intlayer/next-i18next/plugin` (או `withI18next`) עוטפת את `withIntlayer` ומוסיפה aliases ב-Webpack וב-Turbopack, כך ש-`next-i18next`, `react-i18next` ו-`i18next` מנותבים אל המקבילים שלהם תחת `@intlayer/*`. ב-Vite, הפונקציה `reactI18next()` מתוך `@intlayer/react-i18next/plugin` מבצעת את אותה פעולה. אין צורך לשנות אף פקודת ייבוא בקוד.
+1. **הגדרת Aliases לייבוא (Import aliasing).** הפונקציה `withNextI18n()` מתוך `@intlayer/next-i18next/plugin` עוטפת את `withIntlayer` ומוסיפה aliases ב-Webpack וב-Turbopack, כך ש-`next-i18next`, `react-i18next` ו-`i18next` מנותבים אל המקבילים שלהם תחת `@intlayer/*`. ב-Vite, הפונקציה `reactI18next()` מתוך `@intlayer/react-i18next/plugin` מבצעת את אותה פעולה. אין צורך לשנות אף פקודת ייבוא בקוד.
 2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `locales/{lng}/{ns}.json` הקיימים עם `format: "i18next"` (כך ש-`{{name}}`, קינון `$t()`, `_one` / `_other` וסיומות הקשר מפוענחים נכון), וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 3. **חיבור ישיר בנקודת הקריאה (Call-site binding).** שלב האופטימיזציה של Intlayer משכתב את הקריאה `useTranslation("about")` לקריאה המקבלת ישירות את מילון `about` בשפה הפעילה. הקומפוננטה מפסיקה לגשת ל-store הגלובלי.
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 ב-App Router, קומפוננטות לקוח מקבלות את השפה ממקטע `[locale]`. ה-`I18nextProvider` של המתאם אינו מקבל שפה כ-prop, לכן החליפו אותו פעם אחת בקובץ ה-provider שלכם:

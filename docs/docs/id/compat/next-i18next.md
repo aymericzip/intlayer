@@ -17,7 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-27
-    changes: "Plugin diganti namanya menjadi `createNextI18n()`"
+    changes: "Plugin diganti namanya menjadi `withNextI18n()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Mendokumentasikan deteksi bahasa `getT` di Next.js 14 dan 15, serta build callers untuk `getT`, `useT`, dan `<Trans>`"
@@ -47,19 +47,17 @@ Ini membuat file setup Intlayer yang diperlukan. Untuk beralih ke Intlayer di ba
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 ## Yang terjadi di balik layar
 
-`createNextI18n` mengomposisikan perilaku native Next.js bersama plugin inti `next-intlayer`, menyuntikkan semua alias Webpack/Turbopack yang diperlukan untuk `next-i18next`, `react-i18next`, dan `i18next`.
+`withNextI18n()` mengomposisikan perilaku native Next.js bersama plugin inti `next-intlayer`, menyuntikkan semua alias Webpack/Turbopack yang diperlukan untuk `next-i18next`, `react-i18next`, dan `i18next`.
 
 - **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation` membungkus `App` Anda dengan `IntlayerProvider`. `serverSideTranslations` tidak memuat JSON apa pun ke props halaman, karena kamus dikompilasi saat build: ia hanya mengembalikan bentuk `_nextI18Next` yang diharapkan halaman Anda.
 - **Hook klien:** Mendelegasikan langsung ke `@intlayer/react-i18next` yang mempertahankan semua fitur pemformatan, plural, dan namespace bersarang.
@@ -94,7 +92,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="Apakah adapter `next-i18next` berfungsi dengan Turbopack dan webpack?">
 
-Ya. `createNextI18n()` menulis alias untuk `next-i18next`, `react-i18next`, dan `i18next` ke `turbopack.resolveAlias` maupun `resolve.alias` webpack, serta menambahkan package ini ke `transpilePackages`. Pages Router memerlukan langkah terakhir itu, jika tidak Node akan memuat library asli di server. Fungsi `webpack` Anda yang sudah ada tetap dijalankan.
+Ya. `withNextI18n()` menulis alias untuk `next-i18next`, `react-i18next`, dan `i18next` ke `turbopack.resolveAlias` maupun `resolve.alias` webpack, serta menambahkan package ini ke `transpilePackages`. Pages Router memerlukan langkah terakhir itu, jika tidak Node akan memuat library asli di server. Fungsi `webpack` Anda yang sudah ada tetap dijalankan.
 
 </Question>
 

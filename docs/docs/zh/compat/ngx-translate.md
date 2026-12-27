@@ -41,6 +41,67 @@ npx intlayer init --interactive
 
 这将创建 `intlayer.config.ts`。然后使用 `@intlayer/ngx-translate/plugin` 的 `ngxTranslate()`（Vite、Analog）或 `@intlayer/ngx-translate/esbuild`（Angular CLI），将 `@ngx-translate/core` 别名到 `@intlayer/ngx-translate`。将 `TranslateModule.forRoot()` 替换为 `provideTranslateService()`：适配器没有 `TranslateModule`。
 
+### Angular CLI
+
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ...
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
+      },
+    },
+  }
+```
+
+### Vite (Analog)
+
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
+```
+
+### `provideTranslateService()`
+
+```diff fileName="src/app/app.config.ts"
+- import { type ApplicationConfig, importProvidersFrom } from "@angular/core";
+- import { TranslateModule } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
++ import type { ApplicationConfig } from "@angular/core";
++ import { provideTranslateService } from "@ngx-translate/core";
+
+  export const appConfig: ApplicationConfig = {
+    providers: [
+-     importProvidersFrom(
+-       TranslateModule.forRoot({
+-         lang: "en",
+-         fallbackLang: "en",
+-         loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+-       })
+-     ),
++     provideTranslateService({ lang: "en", fallbackLang: "en" }),
+    ],
+  };
+```
+
 ## 底层原理
 
 `ngx-translate` 使用 `TranslateService`（`instant`、`get`、`stream`）以及 `{{ 'KEY' | translate:params }}` 管道和 `[translate]` 指令。

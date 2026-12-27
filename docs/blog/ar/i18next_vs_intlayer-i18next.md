@@ -47,7 +47,7 @@ author: aymericzip
 
 تحافظ المحولات على نفس واجهة البرمجة وتستبدل الكائن العام:
 
-1. **الأسماء المستعارة للاستيراد (Import Aliasing).** تقوم `createNextI18n()` من حزمة `@intlayer/next-i18next/plugin` (أو `withI18next`) بتغليف `withIntlayer` وإضافة أسماء مستعارة لـ Webpack / Turbopack بحيث يتم توجيه استيرادات `next-i18next` و `react-i18next` و `i18next` إلى نظيراتها في `@intlayer/*`. وفي Vite، تؤدي `reactI18next()` من حزمة `@intlayer/react-i18next/plugin` نفس الغرض. لا حاجة لتغيير أي عبارة استيراد.
+1. **الأسماء المستعارة للاستيراد (Import Aliasing).** تقوم `withNextI18n()` من حزمة `@intlayer/next-i18next/plugin` بتغليف `withIntlayer` وإضافة أسماء مستعارة لـ Webpack / Turbopack بحيث يتم توجيه استيرادات `next-i18next` و `react-i18next` و `i18next` إلى نظيراتها في `@intlayer/*`. وفي Vite، تؤدي `reactI18next()` من حزمة `@intlayer/react-i18next/plugin` نفس الغرض. لا حاجة لتغيير أي عبارة استيراد.
 2. **JSON كمصدر للحقيقة.** تقرأ قاعدة محتوى ملفات `locales/{lng}/{ns}.json` الحالية باستخدام `format: "i18next"` (فيتم تحليل `{{name}}` وتداخل `$t()` و`_one` / `_other` ولواحق السياق بشكل صحيح)، وتكتب الترجمات مرة أخرى عندما يحدّثها CLI أو CMS.
 3. **الربط عند نقطة الاستدعاء.** تقوم مرحلة التحسين في Intlayer بإعادة كتابة `useTranslation("about")` لتصبح استدعاءً يستلم مباشرة قاموس `about` في اللغة النشطة. يتوقف المكون تماماً عن الوصول إلى المخزن العام.
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 في بنية App Router، تستقبل مكونات العميل اللغة من جزء المسار `[locale]`. لا يستقبل `I18nextProvider` الخاص بالمحول خاصية اللغة، لذا قم باستبداله لمرة واحدة فقط في ملف المزود الرئيسي:

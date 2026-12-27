@@ -227,14 +227,12 @@ Kemudian tambahkan plugin kompatibilitas ke `next.config.ts` Anda (plugin ini me
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {/* opsi Anda */};
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Anda tidak lagi memerlukan `i18next.init()` atau penyetup penyedia manual.** Intlayer mengompilasi semua kamus pada **waktu build**, sehingga tidak ada langkah pemuatan runtime. Penyedia dengan alias menangani inisialisasi untuk Anda.

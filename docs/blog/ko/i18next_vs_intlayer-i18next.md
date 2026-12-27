@@ -47,7 +47,7 @@ author: aymericzip
 
 어댑터는 기존 API를 그대로 보존하면서 전역 인스턴스 구조를 제거합니다.
 
-1. **임포트 별칭(Aliasing).** `@intlayer/next-i18next/plugin`의 `createNextI18n()`(또는 `withI18next`)이 `withIntlayer`를 감싸고 Webpack / Turbopack 별칭을 추가하여, `next-i18next`, `react-i18next`, `i18next`가 각각의 `@intlayer/*` 패키지로 해석되도록 합니다. Vite 환경에서는 `@intlayer/react-i18next/plugin`의 `reactI18next()`이 같은 역할을 담당합니다. 임포트 경로를 수정할 필요가 없습니다.
+1. **임포트 별칭(Aliasing).** `@intlayer/next-i18next/plugin`의 `withNextI18n()`이 `withIntlayer`를 감싸고 Webpack / Turbopack 별칭을 추가하여, `next-i18next`, `react-i18next`, `i18next`가 각각의 `@intlayer/*` 패키지로 해석되도록 합니다. Vite 환경에서는 `@intlayer/react-i18next/plugin`의 `reactI18next()`이 같은 역할을 담당합니다. 임포트 경로를 수정할 필요가 없습니다.
 2. **JSON을 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 `locales/{lng}/{ns}.json`을 `format: "i18next"`로 읽고(`{{name}}`, `$t()` 중첩, `_one` / `_other`, 컨텍스트 접미사가 올바르게 파싱됩니다), CLI나 CMS가 번역을 업데이트하면 다시 씁니다.
 3. **호출 위치 바인딩.** Intlayer 최적화 단계가 `useTranslation("about")`을 재작성하여, 활성 로케일의 `about` 딕셔너리를 직접 전달받는 호출로 변환합니다. 컴포넌트는 전역 스토어에 접근하지 않게 됩니다.
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 App Router 환경에서 클라이언트 컴포넌트는 `[locale]` 세그먼트에서 로케일을 수신합니다. 어댑터의 `I18nextProvider`는 locale 파라미터를 받지 않으므로, Provider 파일에서 한 번만 교체합니다.

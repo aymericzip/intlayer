@@ -41,6 +41,67 @@ npx intlayer init --interactive
 
 Questo crea `intlayer.config.ts`. Quindi crea l'alias da `@ngx-translate/core` a `@intlayer/ngx-translate` con `ngxTranslate()` da `@intlayer/ngx-translate/plugin` (Vite, Analog) o con `@intlayer/ngx-translate/esbuild` (Angular CLI). Sostituisci `TranslateModule.forRoot()` con `provideTranslateService()`: l'adapter non ha `TranslateModule`.
 
+### Angular CLI
+
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ...
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
+      },
+    },
+  }
+```
+
+### Vite (Analog)
+
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
+```
+
+### `provideTranslateService()`
+
+```diff fileName="src/app/app.config.ts"
+- import { type ApplicationConfig, importProvidersFrom } from "@angular/core";
+- import { TranslateModule } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
++ import type { ApplicationConfig } from "@angular/core";
++ import { provideTranslateService } from "@ngx-translate/core";
+
+  export const appConfig: ApplicationConfig = {
+    providers: [
+-     importProvidersFrom(
+-       TranslateModule.forRoot({
+-         lang: "en",
+-         fallbackLang: "en",
+-         loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+-       })
+-     ),
++     provideTranslateService({ lang: "en", fallbackLang: "en" }),
+    ],
+  };
+```
+
 ## Cosa fa sotto il cofano
 
 `ngx-translate` usa `TranslateService` (`instant`, `get`, `stream`) insieme alla pipe `{{ 'KEY' | translate:params }}` e alla direttiva `[translate]`.

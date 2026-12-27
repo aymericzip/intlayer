@@ -47,7 +47,7 @@ Cet article mesure ce remplacement sur la même application Next.js, construite 
 
 Les adaptateurs conservent l'API et remplacent l'instance :
 
-1. **Alias d'importation.** `createNextI18n()` depuis `@intlayer/next-i18next/plugin` (ou `withI18next`) enveloppe `withIntlayer` et ajoute des alias Webpack / Turbopack pour que `next-i18next`, `react-i18next` et `i18next` renvoient vers leurs équivalents `@intlayer/*`. Sur Vite, `reactI18next()` depuis `@intlayer/react-i18next/plugin` fait de même. Aucun import n'a besoin d'être renommé.
+1. **Alias d'importation.** `withNextI18n()` depuis `@intlayer/next-i18next/plugin` enveloppe `withIntlayer` et ajoute des alias Webpack / Turbopack pour que `next-i18next`, `react-i18next` et `i18next` renvoient vers leurs équivalents `@intlayer/*`. Sur Vite, `reactI18next()` depuis `@intlayer/react-i18next/plugin` fait de même. Aucun import n'a besoin d'être renommé.
 2. **Le JSON comme source de vérité.** Une règle de contenu lit vos fichiers `locales/{lng}/{ns}.json` existants avec `format: "i18next"` (`{{name}}`, l'imbrication `$t()`, `_one` / `_other` et les suffixes de contexte sont donc parsés correctement) et réécrit les traductions quand le CLI ou le CMS les met à jour.
 3. **Liaison sur le site d'appel.** La passe d'optimisation d'Intlayer réécrit `useTranslation("about")` en un appel qui reçoit directement le dictionnaire `about`, dans la locale active. Le composant cesse d'interroger le store global.
 
@@ -275,11 +275,11 @@ Si vous disposez d'un unique fichier `translation.json` par locale (le namespace
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 Sur l'App Router, les composants clients obtiennent leur locale via le segment `[locale]`. L'`I18nextProvider` de l'adaptateur ne prenant aucune locale en paramètre, remplacez-le une seule fois dans votre fichier de provider :

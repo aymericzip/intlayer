@@ -47,7 +47,7 @@ Este artículo mide ese reemplazo en la misma aplicación Next.js, construida un
 
 Los adaptadores conservan la API y reemplazan la instancia:
 
-1. **Alias de importación.** `createNextI18n()` de `@intlayer/next-i18next/plugin` (o `withI18next`) envuelve `withIntlayer` y agrega alias de Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resuelvan hacia sus equivalentes en `@intlayer/*`. En Vite, `reactI18next()` de `@intlayer/react-i18next/plugin` hace lo mismo. No es necesario renombrar ninguna importación.
+1. **Alias de importación.** `withNextI18n()` de `@intlayer/next-i18next/plugin` envuelve `withIntlayer` y agrega alias de Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resuelvan hacia sus equivalentes en `@intlayer/*`. En Vite, `reactI18next()` de `@intlayer/react-i18next/plugin` hace lo mismo. No es necesario renombrar ninguna importación.
 2. **El JSON como fuente de verdad.** Una regla de contenido lee tus `locales/{lng}/{ns}.json` existentes con `format: "i18next"` (así `{{name}}`, el anidamiento `$t()`, `_one` / `_other` y los sufijos de contexto se parsean correctamente) y vuelve a escribir las traducciones cuando la CLI o el CMS las actualizan.
 3. **Vinculación en el punto de llamada.** El paso de optimización de Intlayer reescribe `useTranslation("about")` en una llamada que recibe directamente el diccionario `about`, en el idioma activo. El componente deja de consultar el store global.
 
@@ -275,11 +275,11 @@ Si dispones de un único archivo `translation.json` por idioma (el namespace pre
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 En App Router, los componentes cliente obtienen su idioma mediante el segmento `[locale]`. Dado que el `I18nextProvider` del adaptador no recibe idioma, reemplázalo una única vez en tu archivo de provider:

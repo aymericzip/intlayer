@@ -47,7 +47,7 @@ Ten artykuł mierzy tę zamianę na tej samej aplikacji Next.js, zbudowanej raz 
 
 Adaptery zachowują API i zastępują instancję:
 
-1. **Aliasy importów.** `createNextI18n()` z `@intlayer/next-i18next/plugin` (lub `withI18next`) opakowuje `withIntlayer` i dodaje aliasy Webpack / Turbopack, dzięki czemu `next-i18next`, `react-i18next` i `i18next` wskazują na ich odpowiedniki `@intlayer/*`. W Vite `reactI18next()` z `@intlayer/react-i18next/plugin` robi to samo. Żaden import nie jest zmieniany.
+1. **Aliasy importów.** `withNextI18n()` z `@intlayer/next-i18next/plugin` opakowuje `withIntlayer` i dodaje aliasy Webpack / Turbopack, dzięki czemu `next-i18next`, `react-i18next` i `i18next` wskazują na ich odpowiedniki `@intlayer/*`. W Vite `reactI18next()` z `@intlayer/react-i18next/plugin` robi to samo. Żaden import nie jest zmieniany.
 2. **JSON jako źródło prawdy.** Reguła treści odczytuje istniejące `locales/{lng}/{ns}.json` z `format: "i18next"` (dzięki czemu `{{name}}`, zagnieżdżanie `$t()`, `_one` / `_other` i sufiksy kontekstu są poprawnie parsowane) i zapisuje tłumaczenia z powrotem, gdy CLI lub CMS je aktualizuje.
 3. **Wiązanie w miejscu wywołania (call-site binding).** Krok optymalizacji Intlayer przepisuje `useTranslation("about")` na wywołanie, które otrzymuje słownik `about` bezpośrednio, w aktywnym języku. Komponent przestaje odwoływać się do globalnego magazynu.
 
@@ -275,11 +275,11 @@ Jeśli masz pojedynczy plik `translation.json` na język (domyślna przestrzeń 
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 W App Router komponenty klienckie pobierają swój język z segmentu `[locale]`. Komponent `I18nextProvider` adaptera nie przyjmuje parametru locale, więc zastąp go raz w pliku providera:

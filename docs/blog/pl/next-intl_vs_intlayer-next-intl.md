@@ -281,7 +281,7 @@ Plik `messages/{locale}.json` pozostaje w swoim miejscu. Każdy klucz na najwyż
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+import createNextIntl from "@intlayer/next-intl/plugin";
 
 const withIntlayer = createNextIntl();
 

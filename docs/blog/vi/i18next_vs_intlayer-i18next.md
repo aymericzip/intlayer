@@ -47,7 +47,7 @@ Bài viết này đo lường sự thay thế đó trên cùng một ứng dụn
 
 Các adapter giữ nguyên API và thay thế instance:
 
-1. **Import aliasing.** Hàm `createNextI18n()` từ `@intlayer/next-i18next/plugin` (hoặc `withI18next`) bọc `withIntlayer` và thêm các alias cho Webpack / Turbopack để `next-i18next`, `react-i18next` và `i18next` tự động phân giải tới các gói tương ứng của `@intlayer/*`. Trên Vite, `reactI18next()` từ `@intlayer/react-i18next/plugin` cũng thực hiện tương tự. Không có lệnh import nào bị đổi tên.
+1. **Import aliasing.** Hàm `withNextI18n()` từ `@intlayer/next-i18next/plugin` bọc `withIntlayer` và thêm các alias cho Webpack / Turbopack để `next-i18next`, `react-i18next` và `i18next` tự động phân giải tới các gói tương ứng của `@intlayer/*`. Trên Vite, `reactI18next()` từ `@intlayer/react-i18next/plugin` cũng thực hiện tương tự. Không có lệnh import nào bị đổi tên.
 2. **JSON là nguồn sự thật.** Một content rule đọc các file `locales/{lng}/{ns}.json` hiện có với `format: "i18next"` (để `{{name}}`, lồng `$t()`, `_one` / `_other` và các hậu tố ngữ cảnh được parse đúng), và ghi lại bản dịch khi CLI hoặc CMS cập nhật chúng.
 3. **Liên kết điểm gọi (call-site binding).** Quá trình tối ưu hóa của Intlayer viết lại lệnh gọi `useTranslation("about")` thành một lời gọi nhận trực tiếp từ điển `about` theo ngôn ngữ đang hoạt động. Component không còn phải truy cập vào bộ lưu trữ toàn cục.
 
@@ -275,11 +275,11 @@ Nếu bạn có một tệp `translation.json` duy nhất cho mỗi ngôn ngữ 
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 Trên App Router, các client component nhận ngôn ngữ từ phân đoạn `[locale]`. `I18nextProvider` của adapter không nhận giá trị locale, do đó chỉ cần thay thế một lần duy nhất trong tệp provider của bạn:

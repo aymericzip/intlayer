@@ -203,7 +203,7 @@ Envolva a sua configuração existente do Next.js com `createNextIntl` provenien
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
 - import createNextIntlPlugin from "next-intl/plugin";
-+ import { createNextIntl } from "@intlayer/next-intl/plugin";
++ import createNextIntl from "@intlayer/next-intl/plugin";
 
 - const withNextIntl = createNextIntlPlugin();
 + const withIntlayer = createNextIntl();

@@ -47,7 +47,7 @@ author: aymericzip
 
 适配器完整保留了 API，但彻底替换了底层的全局单例模式：
 
-1. **导入路径别名化。** `@intlayer/next-i18next/plugin` 中的 `createNextI18n()`（或 `withI18next`）包装了 `withIntlayer`，并注入 Webpack / Turbopack 别名，使 `next-i18next`、`react-i18next` 和 `i18next` 自动解析到对应的 `@intlayer/*` 模块。在 Vite 上，`@intlayer/react-i18next/plugin` 中的 `reactI18next()` 执行相同的重定向。无需重命名代码中的任何 import 语句。
+1. **导入路径别名化。** `@intlayer/next-i18next/plugin` 中的 `withNextI18n()` 包装了 `withIntlayer`，并注入 Webpack / Turbopack 别名，使 `next-i18next`、`react-i18next` 和 `i18next` 自动解析到对应的 `@intlayer/*` 模块。在 Vite 上，`@intlayer/react-i18next/plugin` 中的 `reactI18next()` 执行相同的重定向。无需重命名代码中的任何 import 语句。
 2. **以 JSON 为唯一可信源。** 内容规则以 `format: "i18next"` 读取你现有的 `locales/{lng}/{ns}.json`（因此 `{{name}}`、`$t()` 嵌套、`_one` / `_other` 和上下文后缀都能被正确解析），并在 CLI 或 CMS 更新翻译时写回。
 3. **调用点精准绑定。** Intlayer 的编译优化通道会将 `useTranslation("about")` 重写为一个直接接收当前语言环境对应 `about` 字典的调用。组件彻底摆脱了对全局 Store 的依赖。
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 在 Next.js App Router 下，客户端组件从 `[locale]` 动态路由段捕获当前语言。适配器的 `I18nextProvider` 不再接收手动传入的语言实例，只需在全局 Provider 中完成一次替换：

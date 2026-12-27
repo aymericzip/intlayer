@@ -47,7 +47,7 @@ author: aymericzip
 
 Адаптери зберігають API і замінюють екземпляр:
 
-1. **Аліаси імпорту.** `createNextI18n()` з `@intlayer/next-i18next/plugin` (або `withI18next`) огортає `withIntlayer` та додає аліаси Webpack / Turbopack, завдяки чому `next-i18next`, `react-i18next` та `i18next` резолвляться до відповідників `@intlayer/*`. У Vite `reactI18next()` з `@intlayer/react-i18next/plugin` робить те саме. Жоден імпорт не перейменовується.
+1. **Аліаси імпорту.** `withNextI18n()` з `@intlayer/next-i18next/plugin` огортає `withIntlayer` та додає аліаси Webpack / Turbopack, завдяки чому `next-i18next`, `react-i18next` та `i18next` резолвляться до відповідників `@intlayer/*`. У Vite `reactI18next()` з `@intlayer/react-i18next/plugin` робить те саме. Жоден імпорт не перейменовується.
 2. **JSON як джерело істини.** Правило контенту читає наявні `locales/{lng}/{ns}.json` з `format: "i18next"` (тож `{{name}}`, вкладеність `$t()`, `_one` / `_other` і суфікси контексту розбираються коректно) і записує переклади назад, коли їх оновлює CLI або CMS.
 3. **Зв'язування у місці виклику (call-site binding).** Етап оптимізації Intlayer переписує `useTranslation("about")` у виклик, який отримує словник `about` напряму, в активній локалі. Компонент більше не звертається до глобального сховища.
 
@@ -275,11 +275,11 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 В App Router клієнтські компоненти отримують свою локаль із сегмента `[locale]`. Компонент `I18nextProvider` адаптера не приймає проп locale, тому замініть його один раз у файлі провайдера:

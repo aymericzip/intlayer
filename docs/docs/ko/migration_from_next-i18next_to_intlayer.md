@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="Next.js 설정 업데이트">
 
-기존 `next.config.ts` (또는 `.js`) 파일을 `@intlayer/next-i18next/plugin`의 `createNextI18n`으로 래핑하세요. 이 래퍼는 `withIntlayer`를 결합**하면서** 동시에 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 별칭을 주입합니다. 이를 통해 기존의 `import { useTranslation } from 'next-i18next'`와 같은 호출이 빌드 시 자동으로 리디렉션됩니다. 소스 코드를 변경할 필요가 없습니다.
+기존 `next.config.ts` (또는 `.js`) 파일을 `@intlayer/next-i18next/plugin`의 `withNextI18n()`으로 래핑하세요. 이 래퍼는 `withIntlayer`를 결합**하면서** 동시에 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 별칭을 주입합니다. 이를 통해 기존의 `import { useTranslation } from 'next-i18next'`와 같은 호출이 빌드 시 자동으로 리디렉션됩니다. 소스 코드를 변경할 필요가 없습니다.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: 로케일 라우팅을 담당하는 내장 i18n 블록은 유지하세요
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **`next.config.ts`가 `i18n` 블록을 가져오는 동안에는 `next-i18next.config.js`를 유지하세요.** Pages Router는 이 블록으로 로케일을 라우팅하고, 플러그인은 이 파일에서 `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, `interpolation.escapeValue`를 읽습니다. 사전 불러오기에는 설정이 필요 없습니다. Intlayer는 모든 사전을 **빌드 시간**에 컴파일합니다.
@@ -358,7 +356,7 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 
 <Question title="App Router로 옮기지 않고 next-i18next에서 마이그레이션할 수 있나요?">
 
-네. Pages Router, `getStaticProps`, `appWithTranslation`을 그대로 두고 `next.config.ts`를 `createNextI18n()`으로 감싸세요. Next.js의 내장 `i18n` 블록이 계속 라우팅하므로 locale URL은 동일하게 유지됩니다. App Router 마이그레이션은 나중에 별도 프로젝트로 계획할 수 있습니다.
+네. Pages Router, `getStaticProps`, `appWithTranslation`을 그대로 두고 `next.config.ts`를 `withNextI18n()`으로 감싸세요. Next.js의 내장 `i18n` 블록이 계속 라우팅하므로 locale URL은 동일하게 유지됩니다. App Router 마이그레이션은 나중에 별도 프로젝트로 계획할 수 있습니다.
 
 </Question>
 

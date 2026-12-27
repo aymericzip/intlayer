@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="Next.js設定の更新">
 
-既存の`next.config.ts`（または`.js`）を`@intlayer/next-i18next/plugin`の`createNextI18n`でラップします。このラッパーは`withIntlayer`を合成**しつつ**、`next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`のエイリアスを注入するため、既存の`import { useTranslation } from 'next-i18next'`がビルド時に透過的にリダイレクトされます。ソースファイルの変更は不要です。
+既存の`next.config.ts`（または`.js`）を`@intlayer/next-i18next/plugin`の`withNextI18n()`でラップします。このラッパーは`withIntlayer`を合成**しつつ**、`next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`のエイリアスを注入するため、既存の`import { useTranslation } from 'next-i18next'`がビルド時に透過的にリダイレクトされます。ソースファイルの変更は不要です。
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: ロケールのルーティングを担う組み込みのi18nブロックは残します
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **`next.config.ts`が`i18n`ブロックをインポートしている間は、`next-i18next.config.js`を残してください。** Pages Routerはこれでロケールをルーティングし、プラグインはこのファイルから`defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator`、`interpolation.escapeValue`を読み込みます。辞書の読み込みに設定は不要です。Intlayerはすべての辞書を**ビルド時**にコンパイルします。
@@ -358,7 +356,7 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 
 <Question title="App Router に移行せずに next-i18next から移行できますか？">
 
-はい。Pages Router、`getStaticProps`、`appWithTranslation` をそのまま維持し、`next.config.ts` を `createNextI18n()` で包みます。Next.js 組み込みの `i18n` ブロックが引き続きルーティングするため、ロケールの URL は変わりません。App Router への移行は別のプロジェクトとして後で計画できます。
+はい。Pages Router、`getStaticProps`、`appWithTranslation` をそのまま維持し、`next.config.ts` を `withNextI18n()` で包みます。Next.js 組み込みの `i18n` ブロックが引き続きルーティングするため、ロケールの URL は変わりません。App Router への移行は別のプロジェクトとして後で計画できます。
 
 </Question>
 

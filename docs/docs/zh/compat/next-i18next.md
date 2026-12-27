@@ -17,7 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-27
-    changes: "插件更名为 `createNextI18n()`"
+    changes: "插件更名为 `withNextI18n()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "说明 `getT` 在 Next.js 14 和 15 上的语言检测,以及 `getT`、`useT` 和 `<Trans>` 的构建 caller"
@@ -47,19 +47,17 @@ npx intlayer init --interactive
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 ## 底层原理
 
-`createNextI18n` 将 Next.js 的原生行为与核心 `next-intlayer` 插件组合在一起，为 `next-i18next`、`react-i18next` 和 `i18next` 注入所有必需的 Webpack/Turbopack 别名。
+`withNextI18n()` 将 Next.js 的原生行为与核心 `next-intlayer` 插件组合在一起，为 `next-i18next`、`react-i18next` 和 `i18next` 注入所有必需的 Webpack/Turbopack 别名。
 
 - **`serverSideTranslations` 和 `appWithTranslation`：** `appWithTranslation` 用 `IntlayerProvider` 包裹您的 `App`。字典在构建时编译，因此 `serverSideTranslations` 不会向页面 props 加载任何 JSON：它只返回页面所期望的 `_nextI18Next` 结构。
 - **客户端 hook：** 立即委托给 `@intlayer/react-i18next`，保留所有格式化、复数和嵌套命名空间功能。
@@ -94,7 +92,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="`next-i18next` adapter 支持 Turbopack 和 webpack 吗？">
 
-支持。`createNextI18n()` 会把 `next-i18next`、`react-i18next` 和 `i18next` 的别名同时写入 `turbopack.resolveAlias` 和 webpack 的 `resolve.alias`，并将这些 package 加入 `transpilePackages`。Pages Router 需要最后这一步，否则 Node 会在服务端加载原始库。你现有的 `webpack` 函数仍会执行。
+支持。`withNextI18n()` 会把 `next-i18next`、`react-i18next` 和 `i18next` 的别名同时写入 `turbopack.resolveAlias` 和 webpack 的 `resolve.alias`，并将这些 package 加入 `transpilePackages`。Pages Router 需要最后这一步，否则 Node 会在服务端加载原始库。你现有的 `webpack` 函数仍会执行。
 
 </Question>
 

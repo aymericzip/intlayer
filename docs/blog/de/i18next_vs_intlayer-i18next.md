@@ -47,7 +47,7 @@ Dieser Artikel misst diesen Austausch an derselben Next.js-Anwendung, die einmal
 
 Die Adapter behalten die API bei und ersetzen die globale Instanz:
 
-1. **Import-Aliasing.** `createNextI18n()` aus `@intlayer/next-i18next/plugin` (oder `withI18next`) umschließt `withIntlayer` und richtet Webpack- / Turbopack-Aliase ein, sodass `next-i18next`, `react-i18next` und `i18next` auf ihre `@intlayer/*`-Gegenstücke aufgelöst werden. Unter Vite übernimmt `reactI18next()` aus `@intlayer/react-i18next/plugin` die gleiche Aufgabe. Kein einziger Import muss umbenannt werden.
+1. **Import-Aliasing.** `withNextI18n()` aus `@intlayer/next-i18next/plugin` umschließt `withIntlayer` und richtet Webpack- / Turbopack-Aliase ein, sodass `next-i18next`, `react-i18next` und `i18next` auf ihre `@intlayer/*`-Gegenstücke aufgelöst werden. Unter Vite übernimmt `reactI18next()` aus `@intlayer/react-i18next/plugin` die gleiche Aufgabe. Kein einziger Import muss umbenannt werden.
 2. **JSON als Source of Truth.** Eine Inhaltsregel liest Ihre vorhandenen `locales/{lng}/{ns}.json` mit `format: "i18next"` (so werden `{{name}}`, `$t()`-Verschachtelung, `_one` / `_other` und Kontextsuffixe korrekt geparst) und schreibt Übersetzungen zurück, wenn CLI oder CMS sie aktualisieren.
 3. **Bindung am Aufrufpunkt.** Der Optimierungsschritt von Intlayer schreibt `useTranslation("about")` in einen Aufruf um, der das Wörterbuch `about` direkt in der aktiven Locale empfängt. Die Komponente greift nicht mehr auf den globalen Store zu.
 
@@ -275,11 +275,11 @@ Wenn Sie eine einzige `translation.json` pro Sprache verwenden (der Standard-Nam
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 Im App Router erhalten Client-Komponenten ihre Sprache über das `[locale]`-Segment. Der `I18nextProvider` des Adapters nimmt keine Sprache entgegen, daher ersetzen Sie ihn einmalig in Ihrer Provider-Datei:

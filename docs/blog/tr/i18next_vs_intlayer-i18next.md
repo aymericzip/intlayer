@@ -47,7 +47,7 @@ Bu makale, biri `next-i18next` ve diğeri `@intlayer/next-i18next` ile oluşturu
 
 Bağdaştırıcılar API'yi korur ve genel örneğin yerini alır:
 
-1. **İçe aktarma takma adları (Import aliasing).** `@intlayer/next-i18next/plugin` paketindeki `createNextI18n()` (veya `withI18next`), `withIntlayer`'ı sarar ve Webpack / Turbopack takma adları ekleyerek `next-i18next`, `react-i18next` ve `i18next` çağrılarının `@intlayer/*` karşılıklarına yönlendirilmesini sağlar. Vite üzerinde `@intlayer/react-i18next/plugin` içindeki `reactI18next()` aynı görevi üstlenir. Hiçbir import ifadesini yeniden adlandırmanız gerekmez.
+1. **İçe aktarma takma adları (Import aliasing).** `@intlayer/next-i18next/plugin` paketindeki `withNextI18n()`, `withIntlayer`'ı sarar ve Webpack / Turbopack takma adları ekleyerek `next-i18next`, `react-i18next` ve `i18next` çağrılarının `@intlayer/*` karşılıklarına yönlendirilmesini sağlar. Vite üzerinde `@intlayer/react-i18next/plugin` içindeki `reactI18next()` aynı görevi üstlenir. Hiçbir import ifadesini yeniden adlandırmanız gerekmez.
 2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `locales/{lng}/{ns}.json` dosyalarınızı `format: "i18next"` ile okur (böylece `{{name}}`, `$t()` iç içe kullanımı, `_one` / `_other` ve bağlam sonekleri doğru ayrıştırılır) ve CLI ya da CMS çevirileri güncellediğinde bunları geri yazar.
 3. **Çağrı yerinde bağlama.** Intlayer optimizasyon adımı, `useTranslation("about")` çağrısını doğrudan etkin dildeki `about` sözlüğünü alan bir çağrıya dönüştürür. Bileşen artık genel depoya (global store) erişmeyi bırakır.
 
@@ -275,11 +275,11 @@ Dil başına tek bir `translation.json` dosyanız varsa (i18next'in varsayılan 
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 App Router mimarisinde istemci bileşenleri dili `[locale]` segmentinden alır. Bağdaştırıcının `I18nextProvider` bileşeni dil parametresi almaz, bu nedenle sağlayıcı dosyanızda tek seferlik bir değişiklik yapın:

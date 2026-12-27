@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="更新 Next.js 配置">
 
-使用来自 `@intlayer/next-i18next/plugin` 的 `createNextI18n` 包装现有的 `next.config.ts`(或 `.js`)。此包装器组合 `withIntlayer` **并且** 注入 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 别名,因此您现有的 `import { useTranslation } from 'next-i18next'` 调用在构建时透明地重定向。不需要更改源文件。
+使用来自 `@intlayer/next-i18next/plugin` 的 `withNextI18n()` 包装现有的 `next.config.ts`(或 `.js`)。此包装器组合 `withIntlayer` **并且** 注入 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 别名,因此您现有的 `import { useTranslation } from 'next-i18next'` 调用在构建时透明地重定向。不需要更改源文件。
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router：保留负责语言路由的内置 i18n 配置块
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **只要 `next.config.ts` 还导入其中的 `i18n` 配置块，就保留 `next-i18next.config.js`**：Pages Router 用它做语言路由，插件也会从该文件读取 `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator` 和 `interpolation.escapeValue`。字典加载无需配置：Intlayer 在**构建时**编译所有字典。
@@ -358,7 +356,7 @@ Intlayer 使用模块扩充来为你的翻译键提供完整的 TypeScript intel
 
 <Question title="能在不迁移到 App Router 的情况下从 next-i18next 迁移吗？">
 
-能。保留 Pages Router、`getStaticProps` 和 `appWithTranslation`，并用 `createNextI18n()` 包裹 `next.config.ts`。locale URL 保持不变，因为仍由 Next.js 内置的 `i18n` 配置块负责路由。App Router 迁移是另一个项目，可以以后再规划。
+能。保留 Pages Router、`getStaticProps` 和 `appWithTranslation`，并用 `withNextI18n()` 包裹 `next.config.ts`。locale URL 保持不变，因为仍由 Next.js 内置的 `i18n` 配置块负责路由。App Router 迁移是另一个项目，可以以后再规划。
 
 </Question>
 

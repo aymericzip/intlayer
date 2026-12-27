@@ -47,7 +47,7 @@ This article measures that swap on the same Next.js application, built once with
 
 The adapters keep the API and replace the instance:
 
-1. **Import aliasing.** `createNextI18n()` from `@intlayer/next-i18next/plugin` (or `withI18next`) wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-i18next`, `react-i18next` and `i18next` resolve to their `@intlayer/*` counterparts. On Vite, `reactI18next()` from `@intlayer/react-i18next/plugin` does the same. No import is renamed.
+1. **Import aliasing.** `withNextI18n()` from `@intlayer/next-i18next/plugin` wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-i18next`, `react-i18next` and `i18next` resolve to their `@intlayer/*` counterparts. On Vite, `reactI18next()` from `@intlayer/react-i18next/plugin` does the same. No import is renamed.
 2. **JSON as source of truth.** A content rule reads your existing `locales/{lng}/{ns}.json` with `format: "i18next"` (so `{{name}}`, `$t()` nesting, `_one` / `_other` and context suffixes are parsed correctly) and writes translations back when the CLI or the CMS updates them.
 3. **Call-site binding.** The Intlayer optimize pass rewrites `useTranslation("about")` into a call that receives the `about` dictionary directly, in the active locale. The component stops reaching the global store.
 
@@ -275,11 +275,11 @@ If you have a single `translation.json` per locale (i18next's default namespace)
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { withI18next } from "@intlayer/next-i18next/plugin";
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withI18next(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 On the App Router, client components get their locale from the `[locale]` segment. The adapter's `I18nextProvider` takes no locale, so replace it once in your provider file:

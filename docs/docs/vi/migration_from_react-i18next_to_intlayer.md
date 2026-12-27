@@ -227,14 +227,12 @@ Sau đó thêm plugin tương thích vào `next.config.ts` của bạn (nó tiê
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = {/* các tùy chọn của bạn */};
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Bạn không còn cần `i18next.init()` hoặc khởi động provider thủ công.** Intlayer biên dịch tất cả các từ điển tại **thời gian xây dựng**, vì vậy không có bước tải hạng nhân tài nào. Nhà cung cấp bị tính bí danh xử lý việc khởi tạo cho bạn.

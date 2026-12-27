@@ -446,13 +446,11 @@ You don't have to rewrite components to get the benchmark numbers above. `@intla
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-
-const withIntlayer = createNextI18n();
+import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 const nextConfig: NextConfig = {};
 
-export default withIntlayer(nextConfig);
+export default withNextI18n(nextConfig);
 ```
 
 ```ts fileName="vite.config.ts"

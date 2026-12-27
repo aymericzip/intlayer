@@ -198,20 +198,18 @@ export default config;
 </Step>
 <Step number={4} title="Aggiornare la Configurazione Next.js">
 
-Avvolgi la tua `next.config.ts` (o `.js`) esistente con `createNextI18n` da `@intlayer/next-i18next/plugin`. Questo wrapper applica `withIntlayer` **e** inietta gli alias per `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, così che le chiamate esistenti a `import { useTranslation } from 'next-i18next'` vengano reindirizzate trasparentemente a tempo di build. Non sono necessarie modifiche ai file sorgente.
+Avvolgi la tua `next.config.ts` (o `.js`) esistente con `withNextI18n()` da `@intlayer/next-i18next/plugin`. Questo wrapper applica `withIntlayer` **e** inietta gli alias per `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, così che le chiamate esistenti a `import { useTranslation } from 'next-i18next'` vengano reindirizzate trasparentemente a tempo di build. Non sono necessarie modifiche ai file sorgente.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: mantieni il blocco i18n integrato, che instrada i locale
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **Mantieni `next-i18next.config.js` finché `next.config.ts` importa il suo blocco `i18n`**: il Pages Router instrada i locale con esso, e il plugin legge `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` e `interpolation.escapeValue` dal file. Il caricamento dei dizionari non richiede configurazione: Intlayer compila tutti i dizionari **a tempo di build**.
@@ -358,7 +356,7 @@ Aggiungi la directory generata da Intlayer al tuo `.gitignore`:
 
 <Question title="Posso migrare da next-i18next senza passare all'App Router?">
 
-Sì. Mantieni il Pages Router, i tuoi `getStaticProps` e `appWithTranslation`, e racchiudi `next.config.ts` con `createNextI18n()`. Gli URL delle locale restano gli stessi perché il blocco `i18n` integrato di Next.js continua a instradarli. La migrazione all'App Router è un progetto separato che puoi pianificare in seguito.
+Sì. Mantieni il Pages Router, i tuoi `getStaticProps` e `appWithTranslation`, e racchiudi `next.config.ts` con `withNextI18n()`. Gli URL delle locale restano gli stessi perché il blocco `i18n` integrato di Next.js continua a instradarli. La migrazione all'App Router è un progetto separato che puoi pianificare in seguito.
 
 </Question>
 

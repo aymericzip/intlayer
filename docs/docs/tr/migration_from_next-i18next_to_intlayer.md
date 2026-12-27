@@ -199,20 +199,18 @@ export default config;
 </Step>
 <Step number={4} title="Next.js Yapılandırmanızı Güncelleyin">
 
-Mevcut `next.config.ts` (veya `.js`) dosyanızı `@intlayer/next-i18next/plugin` tarafından sağlanan `createNextI18n` fonksiyonuyla sarın. Bu sarmalayıcı (wrapper) fonksiyon, `withIntlayer`ı uygular **ve eşzamanlı olarak** `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` takma adlarını (alias) enjekte eder; böylece `import { useTranslation } from 'next-i18next'` şeklindeki çağrılarınız yapı (build) aşamasında şeffaf bir şekilde yeniden yönlendirilir. Kod tabanınızda hiçbir değişiklik yapmanız gerekmez.
+Mevcut `next.config.ts` (veya `.js`) dosyanızı `@intlayer/next-i18next/plugin` tarafından sağlanan `withNextI18n()` fonksiyonuyla sarın. Bu sarmalayıcı (wrapper) fonksiyon, `withIntlayer`ı uygular **ve eşzamanlı olarak** `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` takma adlarını (alias) enjekte eder; böylece `import { useTranslation } from 'next-i18next'` şeklindeki çağrılarınız yapı (build) aşamasında şeffaf bir şekilde yeniden yönlendirilir. Kod tabanınızda hiçbir değişiklik yapmanız gerekmez.
 
 ```diff fileName="next.config.ts"
   import type { NextConfig } from "next";
-+ import { createNextI18n } from "@intlayer/next-i18next/plugin";
++ import { withNextI18n } from "@intlayer/next-i18next/plugin";
   // Pages Router: dilleri yönlendiren yerleşik i18n bloğunu koruyun
   import { i18n } from "./next-i18next.config";
 
-+ const withIntlayer = createNextI18n();
-+
   const nextConfig: NextConfig = { i18n };
 
 - export default nextConfig;
-+ export default withIntlayer(nextConfig);
++ export default withNextI18n(nextConfig);
 ```
 
 > **`next.config.ts`, `i18n` bloğunu içe aktardığı sürece `next-i18next.config.js` dosyasını tutun**: Pages Router dilleri onunla yönlendirir, plugin de dosyadan `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ve `interpolation.escapeValue` değerlerini okur. Sözlük yüklemesi için yapılandırma gerekmez: Intlayer tüm sözlükleri **derleme (build)** zamanında derler.
@@ -359,7 +357,7 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 
 <Question title="App Router'a geçmeden next-i18next'ten migrate edebilir miyim?">
 
-Evet. Pages Router'ı, `getStaticProps`'unuzu ve `appWithTranslation`'ı koruyun ve `next.config.ts`'i `createNextI18n()` ile sarın. Next.js'in yerleşik `i18n` bloğu yönlendirmeye devam ettiği için locale URL'leriniz aynı kalır. App Router migration'ı sonradan planlayabileceğiniz ayrı bir projedir.
+Evet. Pages Router'ı, `getStaticProps`'unuzu ve `appWithTranslation`'ı koruyun ve `next.config.ts`'i `withNextI18n()` ile sarın. Next.js'in yerleşik `i18n` bloğu yönlendirmeye devam ettiği için locale URL'leriniz aynı kalır. App Router migration'ı sonradan planlayabileceğiniz ayrı bir projedir.
 
 </Question>
 
