@@ -105,20 +105,24 @@ describe('watchBuiltEditorConfiguration', () => {
     });
 
     try {
-      // An application rebuild restores the configured value
-      await writeConfiguration(configuration);
+      // The first rebuild lands while the watcher starts, the second one once
+      // it runs
+      for (const rebuildCount of [1, 2]) {
+        // An application rebuild restores the configured value
+        await writeConfiguration(configuration);
 
-      // `onRestore` fires once both formats are written: waiting on a single
-      // file races the other write
-      await waitFor(async () => onRestore.mock.calls.length > 0);
+        // `onRestore` fires once both formats are written: waiting on a single
+        // file races the other write
+        await waitFor(async () => onRestore.mock.calls.length >= rebuildCount);
 
-      for (const format of ['mjs', 'cjs'] as const) {
-        const content = await readFile(
-          join(configDir, `configuration.${format}`),
-          'utf8'
-        );
+        for (const format of ['mjs', 'cjs'] as const) {
+          const content = await readFile(
+            join(configDir, `configuration.${format}`),
+            'utf8'
+          );
 
-        expect(content).toContain('"enabled": true');
+          expect(content).toContain('"enabled": true');
+        }
       }
     } finally {
       stopWatching();

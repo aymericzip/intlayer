@@ -153,9 +153,7 @@ export const watchBuiltEditorConfiguration = (
     }
   };
 
-  const scheduleRestore = (_eventType: string, fileName: string | null) => {
-    if (fileName && !BUILT_CONFIGURATION_FILE_NAMES.has(fileName)) return;
-
+  const scheduleRestore = () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(
       () => void restoreOverrides(),
@@ -163,11 +161,20 @@ export const watchBuiltEditorConfiguration = (
     );
   };
 
+  const handleChange = (_eventType: string, fileName: string | null) => {
+    if (fileName && !BUILT_CONFIGURATION_FILE_NAMES.has(fileName)) return;
+
+    scheduleRestore();
+  };
+
   try {
     mkdirSync(configDir, { recursive: true });
     // The directory, not the files: atomic writes replace their inode
-    watcher = watch(configDir, { persistent: false }, scheduleRestore);
+    watcher = watch(configDir, { persistent: false }, handleChange);
     watcher.on('error', (error) => onError?.(error));
+    // `watch` returns before the system delivers events (macOS): a rebuild
+    // landing in between emits none, so check the files once
+    scheduleRestore();
   } catch (error) {
     onError?.(error);
   }
