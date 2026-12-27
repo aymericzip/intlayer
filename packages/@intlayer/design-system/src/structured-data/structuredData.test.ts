@@ -147,7 +147,7 @@ describe('buildSoftwareApplicationJsonLd', () => {
       'https://intlayer.org/assets/logo.png'
     );
     expect(softwareApplicationJsonLd.image).toBe(
-      'https://intlayer.org/cover.png'
+      'https://intlayer.org/thumbnail.jpeg'
     );
     expect(softwareApplicationJsonLd.author.sameAs).toEqual([
       'https://github.com/aymericzip/intlayer',

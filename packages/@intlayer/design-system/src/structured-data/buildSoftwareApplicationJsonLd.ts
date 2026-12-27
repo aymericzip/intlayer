@@ -123,7 +123,7 @@ export const buildSoftwareApplicationJsonLd = ({
     },
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'Developer Tools',
-    image: normalizedLogoUrl?.replace('/assets/logo.png', '/cover.png'),
+    image: normalizedLogoUrl?.replace('/assets/logo.png', '/thumbnail.jpeg'),
     operatingSystem,
     datePublished,
     audience: {
