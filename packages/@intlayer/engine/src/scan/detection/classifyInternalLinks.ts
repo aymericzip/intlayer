@@ -35,8 +35,9 @@ export type LinkClassification<Anchor extends LinkAnchor> = {
   switcherLinks: Anchor[];
 };
 
-const NON_PAGE_EXTENSION_PATTERN =
-  /\.(?:pdf|png|jpe?g|gif|svg|webp|avif|ico|zip|xml|txt|json|css|js|mp4|webm|mp3)$/i;
+/** Path of a file that is not a web page (image, document, archive…). */
+export const ASSET_EXTENSION_PATTERN =
+  /\.(?:pdf|png|jpe?g|gif|svg|webp|avif|ico|zip|gz|dmg|exe|apk|docx?|xlsx?|pptx?|csv|xml|rss|txt|json|css|js|mp4|webm|mov|mp3)$/i;
 
 /**
  * Group the internal anchors of a page by the locale they lead to, reading
@@ -78,7 +79,7 @@ export const classifyInternalLinks = <Anchor extends LinkAnchor>({
 
     const hostname = normalizeHostname(url.hostname);
     if (hostname !== targetHostname && !localeHostnames.has(hostname)) continue;
-    if (NON_PAGE_EXTENSION_PATTERN.test(url.pathname)) continue;
+    if (ASSET_EXTENSION_PATTERN.test(url.pathname)) continue;
 
     if (
       (anchor.hreflang && !isSameLanguage(anchor.hreflang, pageLocale)) ||

@@ -1,4 +1,4 @@
-import { discoverSitemapUrls } from '@intlayer/engine/scan';
+import { discoverSiteUrls } from '@intlayer/engine/scan';
 import { logger } from '@logger';
 import { AuditJobModel, AuditJobStatus } from '@schemas/auditJob.schema';
 import { AuditPageModel, AuditPageStatus } from '@schemas/auditPage.schema';
@@ -37,16 +37,16 @@ const filterPublicUrls = async (urls: string[]): Promise<string[]> => {
 
 /**
  * Lists the page URLs of a site from its sitemaps (robots.txt `Sitemap:`
- * directives or default locations, sitemap indexes included), keeping only
- * public URLs. Falls back to `[targetUrl]` when no sitemap is found, or once
- * `signal` is aborted.
+ * directives or default locations, sitemap indexes included), or by crawling
+ * its links when it has none, keeping only public URLs. Falls back to
+ * `[targetUrl]` when nothing is found.
  */
-export const discoverUrlsFromSitemap = async (
+export const discoverPublicSiteUrls = async (
   targetUrl: string,
   signal?: AbortSignal
 ): Promise<string[]> => {
   try {
-    const urls = await discoverSitemapUrls(targetUrl, {
+    const urls = await discoverSiteUrls(targetUrl, {
       userAgent: 'Mozilla/5.0 (compatible; SEO-Audit-Bot/1.0)',
       timeoutMs: 10_000,
       shouldFetchUrl: isPublicHttpUrl,

@@ -1,6 +1,6 @@
 import {
   cancelAuditJob,
-  discoverUrlsFromSitemap,
+  discoverPublicSiteUrls,
   getAuditJobStatus,
   pauseAuditJob,
   resumeAuditJob,
@@ -68,7 +68,7 @@ export const discoverUrls = async (
   }
 
   try {
-    const urls = await discoverUrlsFromSitemap(url, disconnectSignal);
+    const urls = await discoverPublicSiteUrls(url, disconnectSignal);
     return reply.send({ urls });
   } catch (err) {
     return reply.status(500).send({ error: String(err) });
