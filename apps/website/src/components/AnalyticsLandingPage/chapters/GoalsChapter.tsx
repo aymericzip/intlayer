@@ -6,7 +6,8 @@ import {
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useRef, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '~/components/Link/Link';
 import { m, useTransform } from '~/motion';
 import { SITE_GOALS, type SiteGoal } from '../sampleAudience';
@@ -64,7 +65,7 @@ export const GoalsChapter: FC = () => {
     day,
     link,
   } = useIntlayer('analytics-chapters').goals;
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const chartRef = useRef<HTMLDivElement>(null);
   const progress = useDrawProgress(chartRef);
   const clipPath = useTransform(
@@ -72,9 +73,6 @@ export const GoalsChapter: FC = () => {
     (value) => `inset(-8px ${(1 - value) * 100}% -8px 0)`
   );
   const [goal, setGoal] = useState<SiteGoal>('signup');
-
-  const numberFormat = new Intl.NumberFormat(locale);
-  const percentFormat = new Intl.NumberFormat(locale, RATE_FORMAT);
 
   const histories = GOAL_ARMS.map((arm) => ({
     arm,
@@ -101,7 +99,8 @@ export const GoalsChapter: FC = () => {
       [
         day({ number: index + 1 }),
         ...histories.map(
-          ({ arm, rates }) => `${arm} ${percentFormat.format(rates[index])}`
+          ({ arm, rates }) =>
+            `${arm} ${formatNumber(rates[index], RATE_FORMAT)}`
         ),
       ].join(', '),
   });
@@ -179,7 +178,7 @@ export const GoalsChapter: FC = () => {
                       translate: `-${readRatio * 100}% -150%`,
                     }}
                   >
-                    {percentFormat.format(rates[readIndex])}
+                    {formatNumber(rates[readIndex], RATE_FORMAT)}
                   </span>
                 ))}
               </m.div>
@@ -244,13 +243,13 @@ export const GoalsChapter: FC = () => {
                     </span>
                   </th>
                   <td className={TABLE_CELL}>
-                    {numberFormat.format(ARM_VISITORS[arm])}
+                    {formatNumber(ARM_VISITORS[arm])}
                   </td>
                   <td className={TABLE_CELL}>
-                    {numberFormat.format(ARM_GOALS[goal][arm])}
+                    {formatNumber(ARM_GOALS[goal][arm])}
                   </td>
                   <td className={cn(TABLE_CELL, 'font-medium')}>
-                    {percentFormat.format(getGoalRate(goal, arm))}
+                    {formatNumber(getGoalRate(goal, arm), RATE_FORMAT)}
                   </td>
                 </tr>
               ))}

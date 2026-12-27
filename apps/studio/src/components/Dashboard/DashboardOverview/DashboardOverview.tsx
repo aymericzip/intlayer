@@ -34,6 +34,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { useSidebarSections } from '#hooks/useSidebarSections';
 import type {
@@ -113,6 +114,7 @@ const ConfigRow: FC<ConfigRowProps> = ({
 export const DashboardOverview: FC = () => {
   const content = useIntlayer('dashboard-overview');
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { session } = useSession();
   const { sections } = useSidebarSections();
   const hasProject = Boolean(session?.project);
@@ -136,7 +138,6 @@ export const DashboardOverview: FC = () => {
     return <DashboardOverviewSkeleton />;
   }
 
-  const formatNumber = (value: number): string => value.toLocaleString(locale);
   const hasMissing = insights.missingTranslationCount > 0;
 
   return (

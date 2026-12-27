@@ -15,6 +15,7 @@ import {
   useRef,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { FunnelTargetLabel } from './FunnelTargetLabel';
 import {
   applyDrop,
@@ -55,7 +56,7 @@ const StepTransition: FC<{
 }> = ({ previous, current }) => {
   const content = useIntlayer('analytics-funnels');
   const { locale } = useLocale();
-  const numberFormatter = new Intl.NumberFormat(locale);
+  const formatNumber = useNumber();
   const lostVisits = previous.visits - current.visits;
   const lostRate = getRate(lostVisits, previous.visits);
 
@@ -64,8 +65,8 @@ const StepTransition: FC<{
   return (
     <li className="ms-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-s border-neutral/30 py-2 ps-4 text-xs text-neutral">
       <span className="font-medium text-text tabular-nums">
-        {content.lost} {numberFormatter.format(lostVisits)} (
-        {new Intl.NumberFormat(locale, PERCENT_FORMAT).format(lostRate)})
+        {content.lost} {formatNumber(lostVisits)} (
+        {formatNumber(lostRate, PERCENT_FORMAT)})
       </span>
       {previous.exits.slice(0, MAX_LISTED_EXITS).map(({ target, visits }) => (
         <span
@@ -77,7 +78,7 @@ const StepTransition: FC<{
           ) : (
             <span>{content.visitEnded}</span>
           )}
-          <span className="tabular-nums">{numberFormatter.format(visits)}</span>
+          <span className="tabular-nums">{formatNumber(visits)}</span>
         </span>
       ))}
       {current.medianSeconds !== null && (
@@ -120,7 +121,7 @@ const StepCard: FC<StepCardProps> = ({
   onMove,
 }) => {
   const content = useIntlayer('analytics-funnels');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const rate = result ? getRate(result.visits, enteredVisits) : null;
 
   const handleGripKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -189,11 +190,11 @@ const StepCard: FC<StepCardProps> = ({
           {result && (
             <span className="flex shrink-0 flex-col items-end tabular-nums">
               <span className="text-lg leading-tight font-medium text-text">
-                {new Intl.NumberFormat(locale).format(result.visits)}
+                {formatNumber(result.visits)}
               </span>
               {rate !== null && (
                 <span className="text-xs text-neutral">
-                  {new Intl.NumberFormat(locale, PERCENT_FORMAT).format(rate)}
+                  {formatNumber(rate, PERCENT_FORMAT)}
                 </span>
               )}
             </span>

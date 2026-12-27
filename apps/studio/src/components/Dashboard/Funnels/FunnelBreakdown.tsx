@@ -22,7 +22,13 @@ import {
 import { getLocaleName } from 'intlayer';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { findWeakSteps, getRate } from './funnelUtils';
+
+const PERCENT_FORMAT = {
+  style: 'percent',
+  maximumFractionDigits: 1,
+} as const;
 
 /** Rows listed: the next languages and countries have too few visits. */
 const MAX_LISTED_ROWS = 25;
@@ -58,7 +64,7 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
   onSegmentChange,
 }) => {
   const content = useIntlayer('analytics-funnels');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [dimension, setDimension] =
     useState<FunnelSegment['dimension']>('locale');
   const rows = dimension === 'locale' ? report.byLocale : report.byCountry;
@@ -66,14 +72,9 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
   const hasWeakStep = listedRows.some(
     (row) => findWeakSteps(row, rows).length > 0
   );
-  const numberFormatter = new Intl.NumberFormat(locale);
-  const percentFormatter = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
   const formatRate = (part = 0, total = 0): string => {
     const rate = getRate(part, total);
-    return rate === null ? '—' : percentFormatter.format(rate);
+    return rate === null ? '—' : formatNumber(rate, PERCENT_FORMAT);
   };
 
   return (
@@ -141,7 +142,7 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
                   </Button>
                 </DataTableCell>
                 <DataTableCell>
-                  {numberFormatter.format(row.visits[0] ?? 0)}
+                  {formatNumber(row.visits[0] ?? 0)}
                 </DataTableCell>
                 {row.visits.slice(1).map((visits, index) => {
                   const isWeak = weakSteps.includes(index + 1);

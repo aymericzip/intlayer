@@ -6,6 +6,7 @@ import type {
   ExperimentTransition,
 } from '@intlayer/backend-contract/experiment';
 import type { Tag } from '@intlayer/design-system/tag';
+import { number } from 'intlayer/format';
 import type { ComponentProps } from 'react';
 
 type TagColor = NonNullable<ComponentProps<typeof Tag>['color']>;
@@ -109,25 +110,23 @@ export const formatArmValue = (value: ExperimentArm['value']): string =>
 
 /** `0.0421` → `4.21 %`, with the locale decimal separator. */
 export const formatRate = (rate: number, locale: string): string =>
-  new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 2,
-  }).format(rate);
+  number(rate, { locale, style: 'percent', maximumFractionDigits: 2 });
 
 /** `0.123` → `+12.3 %`; `null` for the control, which has no lift. */
 export const formatLift = (lift: number | null, locale: string): string => {
   if (lift === null) return '—';
 
-  return new Intl.NumberFormat(locale, {
+  return number(lift, {
+    locale,
     style: 'percent',
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
-  }).format(lift);
+  });
 };
 
 /** Whole number with the thousands separator of the locale. */
 export const formatCount = (count: number, locale: string): string =>
-  new Intl.NumberFormat(locale).format(count);
+  number(count, { locale });
 
 /** Draft of the creation wizard. */
 export type ExperimentDraft = {

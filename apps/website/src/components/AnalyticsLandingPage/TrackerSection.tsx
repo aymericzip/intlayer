@@ -1,7 +1,8 @@
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Button } from '@intlayer/design-system/button';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import {
   FrameworkProvider,
   useFramework,
@@ -41,7 +42,7 @@ const TrackerCode: FC = () => {
 export const TrackerSection: FC = () => {
   const { title, description, tryIt, counted, chartLabel } =
     useIntlayer('analytics-tracker');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [clickCount, setClickCount] = useState(0);
   const days = [...CLICKS_PER_DAY, CLICKS_TODAY + clickCount];
   const busiestDay = Math.max(...days);
@@ -91,7 +92,7 @@ export const TrackerSection: FC = () => {
                 <span
                   // oxlint-disable-next-line react/no-array-index-key -- days are positional
                   key={index}
-                  title={new Intl.NumberFormat(locale).format(clicks)}
+                  title={formatNumber(clicks)}
                   className={`flex-1 rounded-t-sm transition-[height] duration-300 ease-out motion-reduce:transition-none ${index === today ? 'bg-text' : 'bg-text/25'}`}
                   style={{ height: `${(clicks / busiestDay) * 100}%` }}
                 />

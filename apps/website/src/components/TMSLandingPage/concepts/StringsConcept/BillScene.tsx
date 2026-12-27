@@ -1,7 +1,8 @@
 import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useRef, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import {
   ProductSection,
   SectionHeading,
@@ -21,7 +22,6 @@ export const BillScene: FC = () => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [scrolledCount, setScrolledCount] = useState(1);
   const isMotionReduced = useReducedMotion();
-  const { locale } = useLocale();
   const { strings } = useIntlayer('tms-concepts');
   const { scrollYProgress } = useScroll({
     target: chartRef,
@@ -33,7 +33,7 @@ export const BillScene: FC = () => {
   );
 
   const languageCount = isMotionReduced ? LANGUAGE_COUNT : scrolledCount;
-  const formatNumber = (value: number) => value.toLocaleString(locale);
+  const formatNumber = useNumber();
 
   return (
     <ProductSection className="mx-auto max-w-325 md:py-32">

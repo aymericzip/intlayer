@@ -4,6 +4,7 @@ import { Check } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { ArmName } from './ArmName';
 import {
   type ArmResult,
@@ -14,6 +15,18 @@ import {
   RESULTS_BY_LOCALE,
   SAMPLE_ARMS,
 } from './experimentSample';
+
+const LIFT_FORMAT = {
+  style: 'percent',
+  signDisplay: 'exceptZero',
+  maximumFractionDigits: 1,
+} as const;
+
+const PERCENT_FORMAT = {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+} as const;
 
 /** Chance to win of each arm, once every result is in. */
 const CHANCE_TO_WIN = { default: 0.001, black_friday: 0.999 } as const;
@@ -76,6 +89,7 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
   onMerge,
 }) => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const {
     collecting,
     winnerFound,
@@ -95,17 +109,6 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
     mergedLabel,
   } = useIntlayer('experiment-studio');
   const isComplete = progress === 100;
-  const numberFormat = new Intl.NumberFormat(locale);
-  const percentFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const liftFormat = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    signDisplay: 'exceptZero',
-    maximumFractionDigits: 1,
-  });
   const getCountedResult = ({ exposed, conversions }: ArmResult) => ({
     exposed: Math.round((exposed * progress) / 100),
     conversions: Math.round((conversions * progress) / 100),
@@ -156,18 +159,23 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
             >
               <ArmName arm={arm} />
               <span className="max-md:hidden">
-                {numberFormat.format(getCountedResult(total).exposed)}
+                {formatNumber(getCountedResult(total).exposed)}
               </span>
               <span>
-                {percentFormat.format(
-                  getConversionRate(getCountedResult(total))
+                {formatNumber(
+                  getConversionRate(getCountedResult(total)),
+                  PERCENT_FORMAT
                 )}
               </span>
               <span className={cn(isWinner && 'font-medium')}>
-                {isWinner ? liftFormat.format(getLift(total, control)) : '—'}
+                {isWinner
+                  ? formatNumber(getLift(total, control), LIFT_FORMAT)
+                  : '—'}
               </span>
               <span>
-                {isComplete ? percentFormat.format(CHANCE_TO_WIN[arm]) : '—'}
+                {isComplete
+                  ? formatNumber(CHANCE_TO_WIN[arm], PERCENT_FORMAT)
+                  : '—'}
               </span>
             </div>
           );
@@ -240,12 +248,16 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
                 </span>
                 {SAMPLE_ARMS.map((arm) => (
                   <span key={arm}>
-                    {percentFormat.format(getConversionRate(results[arm]))}
+                    {formatNumber(
+                      getConversionRate(results[arm]),
+                      PERCENT_FORMAT
+                    )}
                   </span>
                 ))}
                 <span className="font-medium">
-                  {liftFormat.format(
-                    getLift(results.black_friday, results.default)
+                  {formatNumber(
+                    getLift(results.black_friday, results.default),
+                    LIFT_FORMAT
                   )}
                 </span>
               </div>

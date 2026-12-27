@@ -1,10 +1,13 @@
 import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { ArmName } from './ArmName';
 import { BrowserFrame } from './BrowserFrame';
 import { SAMPLE_ARMS, type SampleArm } from './experimentSample';
+
+const PERCENT_FORMAT = { style: 'percent' } as const;
 
 type ArmsPreviewProps = {
   /** Whether everyone gets the winner. */
@@ -20,10 +23,9 @@ export const ArmsPreview: FC<ArmsPreviewProps> = ({ isPromoted }) => {
     default: 0,
     black_friday: 0,
   });
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { headlines, pageText, pageAction, visitorsLabel, goalLabel } =
     useIntlayer('experiment-studio');
-  const percentFormat = new Intl.NumberFormat(locale, { style: 'percent' });
   const getShare = (arm: SampleArm) => {
     if (isPromoted) return arm === 'black_friday' ? 1 : 0;
     return 1 / SAMPLE_ARMS.length;
@@ -42,7 +44,7 @@ export const ArmsPreview: FC<ArmsPreviewProps> = ({ isPromoted }) => {
           <span className="flex h-6 items-center justify-between gap-2">
             <ArmName arm={arm} />
             <span className="text-xs text-muted-foreground">
-              {percentFormat.format(getShare(arm))} {visitorsLabel}
+              {formatNumber(getShare(arm), PERCENT_FORMAT)} {visitorsLabel}
             </span>
           </span>
           <BrowserFrame url="storefront.example">

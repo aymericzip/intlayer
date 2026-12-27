@@ -11,7 +11,8 @@ import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
@@ -30,13 +31,12 @@ type MigrationItemProps = { migration: DatabaseMigrationAPI };
  * paused and resumed (UI-61).
  */
 const MigrationItem: FC<MigrationItemProps> = ({ migration }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { migrations: content } = useIntlayer('database-schema');
   const { actions } = useIntlayer('database-common');
   const controlMigration = useControlDatabaseMigration();
   const { isProduction } = useDatabaseSession();
   const [isRevertOpen, setIsRevertOpen] = useState(false);
-  const numberFormat = new Intl.NumberFormat(locale);
   const isFunction = migration.kind === 'function';
   const isFinished =
     migration.status === 'done' || migration.status === 'failed';
@@ -90,8 +90,8 @@ const MigrationItem: FC<MigrationItemProps> = ({ migration }) => {
       />
       <span className="text-xs text-neutral">
         {content.progress({
-          processed: numberFormat.format(migration.processed),
-          total: numberFormat.format(migration.total),
+          processed: formatNumber(migration.processed),
+          total: formatNumber(migration.total),
         })}
       </span>
       {isFunction && !isFinished && (

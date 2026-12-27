@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 
 type MonthStyle = 'long' | 'short';
 
 /** Locale-aware formatters of the history charts. */
 export const useHistoryFormat = () => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
 
   return useMemo(() => {
     const createMonthFormat = (month: MonthStyle) =>
@@ -18,19 +20,8 @@ export const useHistoryFormat = () => {
       long: createMonthFormat('long'),
       short: createMonthFormat('short'),
     };
-    const createUnitFormat = (unit: 'year' | 'month') =>
-      new Intl.NumberFormat(locale, {
-        style: 'unit',
-        unit,
-        unitDisplay: 'long',
-      });
-    const yearFormat = createUnitFormat('year');
-    const monthCountFormat = createUnitFormat('month');
-    const numberFormat = new Intl.NumberFormat(locale);
-    const compactFormat = new Intl.NumberFormat(locale, {
-      notation: 'compact',
-      maximumFractionDigits: 1,
-    });
+    const formatUnit = (value: number, unit: 'year' | 'month'): string =>
+      formatNumber(value, { style: 'unit', unit, unitDisplay: 'long' });
 
     return {
       formatMonth: (monthIndex: number, style: MonthStyle): string =>
@@ -43,14 +34,18 @@ export const useHistoryFormat = () => {
         const months = monthCount % 12;
 
         return [
-          years > 0 && yearFormat.format(years),
-          (months > 0 || years === 0) && monthCountFormat.format(months),
+          years > 0 && formatUnit(years, 'year'),
+          (months > 0 || years === 0) && formatUnit(months, 'month'),
         ]
           .filter(Boolean)
           .join(' ');
       },
-      formatNumber: (value: number): string => numberFormat.format(value),
-      formatCompact: (value: number): string => compactFormat.format(value),
+      formatNumber: (value: number): string => formatNumber(value),
+      formatCompact: (value: number): string =>
+        formatNumber(value, {
+          notation: 'compact',
+          maximumFractionDigits: 1,
+        }),
     };
-  }, [locale]);
+  }, [locale, formatNumber]);
 };

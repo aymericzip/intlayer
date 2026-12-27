@@ -15,6 +15,7 @@ import {
 import { Tag } from '@intlayer/design-system/tag';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
@@ -69,7 +70,7 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
   range,
 }) => {
   const content = useIntlayer('tracked-goals');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { data, isLoading } = useGetAnalyticsReport(
     getGoalExperimentsRequest(goal, range)
   );
@@ -83,7 +84,6 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
   const experimentNames = new Map(
     (experimentsData?.data ?? []).map(({ key, name }) => [key, name])
   );
-  const numberFormatter = new Intl.NumberFormat(locale);
 
   return (
     <div className="flex flex-col gap-2">
@@ -118,11 +118,11 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
             <span className="flex flex-wrap items-center gap-1.5">
               {variants.map(({ variant, conversions: variantConversions }) => (
                 <Tag key={variant} size="xs" color="neutral">
-                  {variant} · {numberFormatter.format(variantConversions)}
+                  {variant} · {formatNumber(variantConversions)}
                 </Tag>
               ))}
               <span className="text-xs text-neutral">
-                {numberFormatter.format(conversions)}
+                {formatNumber(conversions)}
               </span>
             </span>
           </li>

@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@utils/cn';
+import { number } from 'intlayer/format';
 import {
   type FC,
   useLayoutEffect,
@@ -78,13 +79,14 @@ const getFrameFormatter = (
     new Intl.NumberFormat(locale, format)
       .formatToParts(value)
       .find(({ type }) => type === 'fraction')?.value.length ?? 0;
-  const frameFormat = new Intl.NumberFormat(locale, {
-    ...format,
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  });
 
-  return (frameValue) => frameFormat.format(frameValue);
+  return (frameValue) =>
+    number(frameValue, {
+      ...format,
+      locale,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    });
 };
 
 /**
@@ -114,7 +116,7 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
   const text =
     typeof format === 'function'
       ? format(value)
-      : new Intl.NumberFormat(locale, format).format(value);
+      : number(value, { ...format, locale });
 
   useLayoutEffect(() => {
     const element = elementRef.current;

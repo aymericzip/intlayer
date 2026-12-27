@@ -11,6 +11,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import {
   DICTIONARIES,
   getCompletion,
@@ -45,8 +46,8 @@ const Figure: FC<FigureProps> = ({ label, value, isWarning = false }) => (
 export const OverviewPage: FC = () => {
   const { overview: labels } = useIntlayer('studio-guide');
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [missingKeys, setMissingKeys] = useState(MISSING_KEYS);
-  const numberFormat = new Intl.NumberFormat(locale);
   const completion = getCompletion(SAMPLE_LOCALES, missingKeys);
   const totalCount = KEY_COUNT * SAMPLE_LOCALES.length;
   const missingCount = SAMPLE_LOCALES.reduce(
@@ -66,8 +67,8 @@ export const OverviewPage: FC = () => {
           value={<AnimatedNumber value={completion} format={PERCENT_FORMAT} />}
           hint={
             <>
-              {numberFormat.format(totalCount - missingCount)} /{' '}
-              {numberFormat.format(totalCount)} {labels.translatedSuffix}
+              {formatNumber(totalCount - missingCount)} /{' '}
+              {formatNumber(totalCount)} {labels.translatedSuffix}
             </>
           }
         />
@@ -91,7 +92,7 @@ export const OverviewPage: FC = () => {
           <span className="flex flex-wrap gap-x-6 gap-y-1">
             <Figure
               label={labels.missingTranslations}
-              value={numberFormat.format(missingCount)}
+              value={formatNumber(missingCount)}
               isWarning={hasMissing}
             />
             <Figure
@@ -123,7 +124,7 @@ export const OverviewPage: FC = () => {
               completionRate={getCompletion([sampleLocale], missingKeys)}
               missing={
                 missingKeys[sampleLocale] > 0 &&
-                `${numberFormat.format(missingKeys[sampleLocale])} ${labels.missingSuffix.value}`
+                `${formatNumber(missingKeys[sampleLocale])} ${labels.missingSuffix.value}`
               }
               hasMissingColumn={hasMissing}
             />

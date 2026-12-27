@@ -5,6 +5,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { m, type MotionValue, useTransform } from '~/motion';
 import {
   getCountryLanguageRanking,
@@ -56,11 +57,11 @@ export const LanguageChapter: FC = () => {
   const { title, description, figureLabel, chartLabel, offered, add, remove } =
     useIntlayer('analytics-chapters').language;
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const chartRef = useRef<HTMLUListElement>(null);
   const progress = useDrawProgress(chartRef);
   const [addedLanguages, setAddedLanguages] = useState<string[]>([]);
   const languages: string[] = [...SITE_LOCALES, ...addedLanguages];
-  const numberFormat = new Intl.NumberFormat(locale);
 
   const toggleLanguage = (language: string) =>
     setAddedLanguages((current) =>
@@ -106,7 +107,7 @@ export const LanguageChapter: FC = () => {
                       {languageName}
                     </span>
                     <span className="text-muted-foreground tabular-nums">
-                      {numberFormat.format(value)}
+                      {formatNumber(value)}
                     </span>
                   </span>
                   <LanguageBar

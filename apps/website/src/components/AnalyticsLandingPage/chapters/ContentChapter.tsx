@@ -2,7 +2,8 @@ import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { Website_Doc_MCP_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useRef } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '~/components/Link/Link';
 import { m, type MotionValue, useTransform } from '~/motion';
 import { CONTENT_EXPOSURES } from '../sampleContent';
@@ -50,7 +51,7 @@ const ExposureColumn: FC<ExposureColumnProps> = ({
 export const ContentChapter: FC = () => {
   const { title, description, figureLabel, chartLabel, access, link } =
     useIntlayer('analytics-chapters').content;
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const chartRef = useRef<HTMLDivElement>(null);
   const progress = useDrawProgress(chartRef);
   const getTextName = (index: number): string => {
@@ -63,7 +64,7 @@ export const ContentChapter: FC = () => {
     layout: 'bands',
     label: chartLabel.value,
     getValueText: (index) =>
-      `${getTextName(index)}, ${new Intl.NumberFormat(locale).format(CONTENT_EXPOSURES[index].exposures)} ${figureLabel.value}`,
+      `${getTextName(index)}, ${formatNumber(CONTENT_EXPOSURES[index].exposures)} ${figureLabel.value}`,
   });
   const readIndex = cursorIndex ?? LEAST_DISPLAYED_INDEX;
 

@@ -5,6 +5,7 @@ import {
   type FunnelStep,
   type FunnelTarget,
 } from '@intlayer/backend-contract/analytics';
+import { number } from 'intlayer/format';
 
 /** What is being dragged: a page or signal of the list, or a step. */
 export type DraggedItem =
@@ -229,9 +230,10 @@ export const formatDuration = (seconds: number, locale: string): string => {
     ([, unitLength]) => seconds >= unitLength
   ) ?? ['second', 1];
 
-  return new Intl.NumberFormat(locale, {
+  return number(seconds / length, {
+    locale,
     style: 'unit',
     unit,
     maximumFractionDigits: 0,
-  }).format(seconds / length);
+  });
 };

@@ -1,3 +1,5 @@
+import { number } from 'intlayer/format';
+
 /** Level of the storage gauge (UI-13). */
 export type StorageLevel = 'normal' | 'warning' | 'full' | 'unlimited';
 
@@ -49,7 +51,8 @@ export const formatBytes = (bytes: number, locale?: string): string => {
   );
   const value = bytes / 1000 ** unitIndex;
 
-  return `${new Intl.NumberFormat(locale, {
+  return `${number(value, {
+    locale,
     maximumFractionDigits: unitIndex === 0 ? 0 : 1,
-  }).format(value)} ${BYTE_UNITS[unitIndex]}`;
+  })} ${BYTE_UNITS[unitIndex]}`;
 };

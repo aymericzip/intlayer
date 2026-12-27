@@ -9,7 +9,8 @@ import { Pause, Play, Square } from '@intlayer/design-system/icons';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { CopyableId } from './CopyableId';
 import { ProgressBar } from './ProgressBar';
@@ -37,13 +38,12 @@ type JobProgressProps = {
  * a link to the record (UI-46).
  */
 export const JobProgress: FC<JobProgressProps> = ({ job: initialJob }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { jobs, actions } = useIntlayer('database-common');
   // Refreshed by the hook while the job moves
   const jobQuery = useGetDatabaseJob(initialJob.id);
   const controlJob = useControlDatabaseJob();
   const job = jobQuery.data?.data?.job ?? initialJob;
-  const numberFormat = new Intl.NumberFormat(locale);
   const isActive = isActiveJob(job);
   const title = jobs.types[job.type].value;
 
@@ -70,8 +70,8 @@ export const JobProgress: FC<JobProgressProps> = ({ job: initialJob }) => {
       <ProgressBar processed={job.processed} total={job.total} label={title} />
       <span className="text-xs text-neutral">
         {jobs.progress({
-          processed: numberFormat.format(job.processed),
-          total: numberFormat.format(job.total),
+          processed: formatNumber(job.processed),
+          total: formatNumber(job.total),
         })}
       </span>
       {job.progressByLocale && (
@@ -80,8 +80,8 @@ export const JobProgress: FC<JobProgressProps> = ({ job: initialJob }) => {
             ([progressLocale, progress]) => (
               <li key={progressLocale} className="flex flex-col gap-1 text-xs">
                 <span dir="ltr">
-                  {progressLocale} {numberFormat.format(progress.processed)} /{' '}
-                  {numberFormat.format(progress.total)}
+                  {progressLocale} {formatNumber(progress.processed)} /{' '}
+                  {formatNumber(progress.total)}
                 </span>
                 <ProgressBar
                   processed={progress.processed}
@@ -98,7 +98,7 @@ export const JobProgress: FC<JobProgressProps> = ({ job: initialJob }) => {
           {Object.entries(job.report).map(([outcome, count]) => (
             <div key={outcome} className="flex gap-1">
               <dt className="text-neutral">{outcome}</dt>
-              <dd>{numberFormat.format(count)}</dd>
+              <dd>{formatNumber(count)}</dd>
             </div>
           ))}
         </dl>

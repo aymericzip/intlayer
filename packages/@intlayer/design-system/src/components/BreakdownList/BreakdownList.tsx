@@ -1,3 +1,4 @@
+import { number } from 'intlayer/format';
 import type { FC, ReactNode } from 'react';
 import { ExpandCollapse } from '../ExpandCollapse';
 
@@ -32,7 +33,7 @@ const formatRowCounters = (
     ] as const
   )
     .filter(([dimension, value]) => value > 0 || dimension === metric)
-    .map(([, value, label]) => `${value.toLocaleString(locale)} ${label}`);
+    .map(([, value, label]) => `${number(value, { locale })} ${label}`);
 
 /**
  * Ranked horizontal-bar list for a breakdown tab. Long lists (countries can run

@@ -1,6 +1,7 @@
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, useState } from 'react';
 import { useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { getChartPaths } from '~/components/AnalyticsLandingPage/chartPath';
 
 /** Illustrative visits of a week, by language. */
@@ -19,8 +20,8 @@ const CHART_SIZE = { width: 400, height: 120 } as const;
 /** Visits by language: choosing one draws its week. */
 export const AudienceVisual: FC = () => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [selectedLocale, setSelectedLocale] = useState<AudienceLocale>('en');
-  const numberFormat = new Intl.NumberFormat(locale);
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
 
   const visits = VISITS_BY_LOCALE[selectedLocale];
@@ -71,9 +72,7 @@ export const AudienceVisual: FC = () => {
                 <span className="truncate first-letter:uppercase">
                   {languageNames.of(audienceLocale)}
                 </span>
-                <span className="tabular-nums">
-                  {numberFormat.format(total)}
-                </span>
+                <span className="tabular-nums">{formatNumber(total)}</span>
               </button>
             </li>
           );

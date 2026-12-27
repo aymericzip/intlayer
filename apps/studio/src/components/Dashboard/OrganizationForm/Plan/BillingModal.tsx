@@ -9,6 +9,7 @@ import { CreditCard, Info } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { EmptyState } from '@intlayer/design-system/studio';
+import { number } from 'intlayer/format';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -146,7 +147,8 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
                     </td>
                     <td className="py-2">
                       <div className="flex items-center gap-1 text-sm text-text">
-                        {(invoice.total / 100).toLocaleString('en-US', {
+                        {number(invoice.total / 100, {
+                          locale: 'en-US',
                           style: 'currency',
                           currency: invoice.currency,
                         })}

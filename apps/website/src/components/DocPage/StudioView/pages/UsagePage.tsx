@@ -2,15 +2,15 @@ import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { SettingsHeader } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { getSampleUsage, USAGE_RANGES, type UsageRange } from '../sampleUsage';
 
 /** AI usage of the sample project, day by day. */
 export const UsagePage: FC = () => {
   const { usage: labels } = useIntlayer('studio-guide');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [range, setRange] = useState<UsageRange>('last30Days');
-  const numberFormat = new Intl.NumberFormat(locale);
   const { dailyTokens, tokens, credits, requests } = getSampleUsage(range);
   const maximumTokens = Math.max(...dailyTokens);
   const figures = [
@@ -53,7 +53,7 @@ export const UsagePage: FC = () => {
             <li
               // oxlint-disable-next-line react/no-array-index-key -- one bar per day, in a fixed order
               key={dayIndex}
-              title={numberFormat.format(dayTokens)}
+              title={formatNumber(dayTokens)}
               className="flex-1 rounded-t-sm bg-text/60 transition-colors hover:bg-text"
               style={{ height: `${(dayTokens / maximumTokens) * 100}%` }}
             />

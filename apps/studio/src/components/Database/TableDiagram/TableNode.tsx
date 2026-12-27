@@ -16,7 +16,8 @@ import {
   type PointerEvent,
   useRef,
 } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import {
   type DiagramNode,
   type DiagramPosition,
@@ -89,7 +90,7 @@ const TableNodeComponent: FC<TableNodeProps> = ({
   onOpen,
   keyboardHintId,
 }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { node: content } = useIntlayer('database-table-diagram');
   const { tableList } = useIntlayer('database-tables-page');
   const dragStateRef = useRef<DragState | null>(null);
@@ -223,7 +224,7 @@ const TableNodeComponent: FC<TableNodeProps> = ({
           className="ms-auto shrink-0 text-xs text-neutral tabular-nums"
           title={tableList.columns.records.value}
         >
-          {new Intl.NumberFormat(locale).format(table.recordCount)}
+          {formatNumber(table.recordCount)}
         </span>
         <PopoverHint hint={content.openTable.value} xAlign="end">
           <Button

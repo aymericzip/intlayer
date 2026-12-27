@@ -1,6 +1,7 @@
 import type { PageFlow as PageFlowReport } from '@intlayer/backend-contract/analytics';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 import { cn } from '@utils/cn';
+import { number } from 'intlayer/format';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Select } from '../Select';
@@ -23,13 +24,15 @@ const NODE_GAP = 32;
 
 /** Readable average: whole numbers, one decimal under 10. */
 const formatFlowValue = (value: number, locale: string): string =>
-  value.toLocaleString(locale, {
+  number(value, {
+    locale,
     maximumFractionDigits: value < 10 ? 1 : 0,
   });
 
 /** "42%" share of `value` in `total`. */
 const formatShare = (value: number, total: number, locale: string): string =>
-  (total > 0 ? value / total : 0).toLocaleString(locale, {
+  number(total > 0 ? value / total : 0, {
+    locale,
     style: 'percent',
     maximumFractionDigits: 0,
   });

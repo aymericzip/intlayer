@@ -25,6 +25,7 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { NoResults } from '#components/EmptyState/NoResults';
@@ -50,6 +51,8 @@ import {
   type TableFilters,
 } from '../utils/tableFilters';
 import { TableBulkActions } from './TableBulkActions';
+
+const PERCENT_FORMAT = { style: 'percent' } as const;
 
 type TableListProps = {
   tables: DatabaseTableAPI[];
@@ -118,8 +121,7 @@ export const sortTables = (
 
 /** Share of translated values per locale, as `FR 80 %`. */
 const TranslationRatios: FC<{ table: DatabaseTableAPI }> = ({ table }) => {
-  const { locale } = useLocale();
-  const percentFormat = new Intl.NumberFormat(locale, { style: 'percent' });
+  const formatNumber = useNumber();
   const entries = Object.entries(table.translatedRatioByLocale ?? {});
 
   if (entries.length === 0) return <span className="text-neutral">-</span>;
@@ -131,7 +133,9 @@ const TranslationRatios: FC<{ table: DatabaseTableAPI }> = ({ table }) => {
           <span dir="ltr" className="uppercase">
             {ratioLocale}
           </span>{' '}
-          <span className="tabular-nums">{percentFormat.format(ratio)}</span>
+          <span className="tabular-nums">
+            {formatNumber(ratio, PERCENT_FORMAT)}
+          </span>
         </Tag>
       ))}
     </div>
@@ -176,11 +180,11 @@ const TableRows: FC<TableRowsProps> = ({
   onRowSelectionChange,
 }) => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const navigate = useLocalizedNavigate();
   const { tableList } = useIntlayer('database-tables-page');
   const { navigation } = useIntlayer('database-common');
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
-  const numberFormat = new Intl.NumberFormat(locale);
 
   const renderSortHeader = (column: TableSortColumn, label: string) => () => (
     <SortHeader
@@ -221,7 +225,7 @@ const TableRows: FC<TableRowsProps> = ({
       header: renderSortHeader('records', tableList.columns.records.value),
       cell: ({ row }) => (
         <span className="tabular-nums">
-          {numberFormat.format(row.original.recordCount)}
+          {formatNumber(row.original.recordCount)}
         </span>
       ),
     },

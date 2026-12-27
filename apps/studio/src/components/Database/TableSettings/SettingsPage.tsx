@@ -23,7 +23,8 @@ import { App_Dashboard_Database_Path } from '@intlayer/design-system/routes';
 import { SettingsCard, EmptyState } from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { SkeletonText } from '#components/Skeleton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -49,7 +50,7 @@ type PendingVariantAction = {
  * a background job.
  */
 const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { variants: content } = useIntlayer('database-settings');
   const { table } = definition;
   const variantsQuery = useGetDatabaseTableVariants(table.name);
@@ -57,7 +58,6 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
   const [pendingAction, setPendingAction] =
     useState<PendingVariantAction | null>(null);
   const [jobs, setJobs] = useState<DatabaseJobAPI[]>([]);
-  const numberFormat = new Intl.NumberFormat(locale);
   const summaries = variantsQuery.data?.data?.variants ?? [];
 
   return (
@@ -89,7 +89,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
                   <Td>
                     <VariantLabel variant={summary.variant} />
                   </Td>
-                  <Td>{numberFormat.format(summary.recordCount)}</Td>
+                  <Td>{formatNumber(summary.recordCount)}</Td>
                   <Td>
                     <div className="flex flex-wrap gap-2">
                       <PermissionButton
@@ -170,7 +170,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
         {pendingAction && (
           <p className="text-sm">
             {content.actionDescription({
-              count: numberFormat.format(pendingAction.summary.recordCount),
+              count: formatNumber(pendingAction.summary.recordCount),
             })}
           </p>
         )}

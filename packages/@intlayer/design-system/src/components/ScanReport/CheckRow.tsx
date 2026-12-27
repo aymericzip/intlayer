@@ -4,7 +4,8 @@ import { ChevronDown } from '@components/Icons';
 import { splitCheckDetails } from '@intlayer/engine/scan/detection';
 import { cn } from '@utils/cn';
 import { type FC, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { CodeBlock } from '../IDE';
 import { getCheckDetails, getCheckIssue, getCheckValue } from './scanResult';
 import { StatusMark } from './StatusMark';
@@ -69,7 +70,7 @@ export const CheckRow: FC<CheckRowProps> = ({
   isScanning,
 }) => {
   const { resultTitle } = useIntlayer('scan-report');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   // The details are only mounted on demand: they load a syntax highlighter.
   const [isOpen, setIsOpen] = useState(false);
 
@@ -97,9 +98,7 @@ export const CheckRow: FC<CheckRowProps> = ({
               dir="ltr"
               className="max-w-full truncate font-mono text-xs text-muted-foreground"
             >
-              {typeof value === 'number'
-                ? new Intl.NumberFormat(locale).format(value)
-                : value}
+              {typeof value === 'number' ? formatNumber(value) : value}
             </bdi>
           )}
           {issue && (

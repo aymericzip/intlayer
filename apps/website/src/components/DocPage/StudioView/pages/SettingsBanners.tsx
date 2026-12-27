@@ -8,7 +8,8 @@ import {
 import { Tag } from '@intlayer/design-system/tag';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import {
   ORGANIZATION_MEMBERS,
   PROJECT_MEMBERS,
@@ -68,8 +69,7 @@ export const ProjectBanner: FC<ProjectBannerProps> = ({
 /** Figures of the sample organization, above its settings. */
 export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
   const { organization: labels, sections } = useIntlayer('studio-guide');
-  const { locale } = useLocale();
-  const numberFormat = new Intl.NumberFormat(locale);
+  const formatNumber = useNumber();
   const figures = [
     {
       key: 'members',
@@ -99,7 +99,7 @@ export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
             <div key={key} className="flex items-baseline gap-1.5">
               <dt className="text-neutral">{label}</dt>
               <dd className="font-medium text-text tabular-nums">
-                {numberFormat.format(count)}
+                {formatNumber(count)}
               </dd>
             </div>
           ))}
@@ -112,8 +112,7 @@ export const OrganizationBanner: FC<{ name: string }> = ({ name }) => {
         accessibleLabel={labels.credits.value}
         value={
           <bdi dir="ltr">
-            {numberFormat.format(USED_CREDITS)} /{' '}
-            {numberFormat.format(FREE_CREDITS)}
+            {formatNumber(USED_CREDITS)} / {formatNumber(FREE_CREDITS)}
           </bdi>
         }
         ratio={USED_CREDITS / FREE_CREDITS}

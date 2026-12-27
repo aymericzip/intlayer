@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { Check, MousePointer2 } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
+import { number } from 'intlayer/format';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BrowserFrame } from './BrowserFrame';
@@ -39,11 +40,12 @@ export const PagePreview: FC<PagePreviewProps> = ({
   const { previewLocale } = progress;
   const productNames = { lamp, chair };
   const formatPrice = (price: number) =>
-    new Intl.NumberFormat(previewLocale, {
+    number(price, {
+      locale: previewLocale,
       style: 'currency',
       currency: 'EUR',
       maximumFractionDigits: 0,
-    }).format(price);
+    });
   const getText = (fieldKey: FieldKey) =>
     getCell(fieldKey, previewLocale, progress).text;
   const getFieldProps = (fieldKey: FieldKey) =>

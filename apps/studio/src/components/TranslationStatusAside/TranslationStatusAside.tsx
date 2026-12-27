@@ -43,6 +43,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { JobProgress } from '#components/Database/JobProgress';
 import { Link } from '#components/Link/Link';
@@ -304,8 +305,7 @@ const ActivityCard: FC<ActivityCardProps> = memo(
     canControl,
   }) => {
     const content = useIntlayer('translation-status-aside');
-    const { locale } = useLocale();
-    const numberFormat = new Intl.NumberFormat(locale);
+    const formatNumber = useNumber();
     const percentage = Math.round(getJobPercentage(job.progress));
     const tasks = getJobTasks(job);
     const completedCount = tasks.filter(
@@ -375,8 +375,8 @@ const ActivityCard: FC<ActivityCardProps> = memo(
           <span className="text-sm text-neutral">
             {tasks.length > 0 &&
               `${content.itemsProgress({
-                processed: numberFormat.format(completedCount),
-                total: numberFormat.format(tasks.length),
+                processed: formatNumber(completedCount),
+                total: formatNumber(tasks.length),
               })} · `}
             <span className="font-medium text-text">{percentage}%</span>
           </span>

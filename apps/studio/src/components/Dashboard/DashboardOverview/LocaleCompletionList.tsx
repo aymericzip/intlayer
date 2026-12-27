@@ -6,6 +6,7 @@ import { LocaleCompletionRow } from '@intlayer/design-system/studio';
 import { getLocaleName } from 'intlayer';
 import { type FC, useId, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { sortLocaleInsights } from './sortLocaleInsights';
 
 type ProjectInsights = NonNullable<
@@ -30,6 +31,7 @@ export const LocaleCompletionList: FC<LocaleCompletionListProps> = ({
   const { showAll, showLess, defaultTag, missingSuffix } =
     useIntlayer('dashboard-overview');
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [isShowingAll, setIsShowingAll] = useState(false);
   const foldedListId = useId();
 
@@ -48,7 +50,7 @@ export const LocaleCompletionList: FC<LocaleCompletionListProps> = ({
       completionRate={localeInsight.completionRate}
       missing={
         localeInsight.missingKeys > 0 &&
-        `${localeInsight.missingKeys.toLocaleString(locale)} ${missingSuffix.value}`
+        `${formatNumber(localeInsight.missingKeys)} ${missingSuffix.value}`
       }
       hasMissingColumn={hasMissingColumn}
       onFocus={
@@ -93,7 +95,7 @@ export const LocaleCompletionList: FC<LocaleCompletionListProps> = ({
               showLess
             ) : (
               <>
-                {showAll} ({localeInsights.length.toLocaleString(locale)})
+                {showAll} ({formatNumber(localeInsights.length)})
               </>
             )}
           </Button>

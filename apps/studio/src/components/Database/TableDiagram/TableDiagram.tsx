@@ -23,7 +23,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useDatabaseSession } from '../useDatabaseSession';
 import {
@@ -209,7 +210,7 @@ type TableDiagramProps = {
  */
 export const TableDiagram: FC<TableDiagramProps> = ({ tables }) => {
   const content = useIntlayer('database-table-diagram');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const navigate = useLocalizedNavigate();
   const { session, environment, isProduction } = useDatabaseSession();
   const markerPrefix = useId();
@@ -480,9 +481,7 @@ export const TableDiagram: FC<TableDiagramProps> = ({ tables }) => {
               aria-label={content.toolbar.resetZoom.value}
               className="min-w-12 cursor-pointer rounded-md px-1 py-1 text-xs text-text/80 tabular-nums hover:bg-text/10"
             >
-              {new Intl.NumberFormat(locale, { style: 'percent' }).format(
-                viewport.scale
-              )}
+              {formatNumber(viewport.scale, { style: 'percent' })}
             </button>
           </PopoverHint>
           <ToolbarButton

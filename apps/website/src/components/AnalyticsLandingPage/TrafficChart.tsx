@@ -5,6 +5,7 @@ import {
 } from '@intlayer/design-system/switch-selector';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { MorphingArea } from './MorphingArea';
 import {
   getTrafficSeries,
@@ -19,6 +20,7 @@ export const TrafficChart: FC = () => {
   const { views, rangeLabel, chartLabel } = useIntlayer('analytics-hero');
   const { sampleData } = useIntlayer('analytics-landing');
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [range, setRange] = useState<TrafficRange>('30d');
   const { bucket } = TRAFFIC_RANGE_DEFINITIONS[range];
   const series = useMemo(() => getTrafficSeries(range), [range]);
@@ -39,7 +41,7 @@ export const TrafficChart: FC = () => {
     layout: 'edges',
     label: chartLabel.value,
     getValueText: (index) =>
-      `${new Intl.NumberFormat(locale).format(series[index])} ${views.value}, ${getBucketName(index)}`,
+      `${formatNumber(series[index])} ${views.value}, ${getBucketName(index)}`,
   });
 
   const total = series.reduce((sum, value) => sum + value, 0);
@@ -52,10 +54,7 @@ export const TrafficChart: FC = () => {
       unit,
     }: (typeof TRAFFIC_RANGE_DEFINITIONS)[TrafficRange]['duration'],
     unitDisplay: 'narrow' | 'long'
-  ): string =>
-    new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay }).format(
-      value
-    );
+  ): string => formatNumber(value, { style: 'unit', unit, unitDisplay });
 
   const rangeChoices: SwitchSelectorChoices<TrafficRange> = TRAFFIC_RANGES.map(
     (option) => {

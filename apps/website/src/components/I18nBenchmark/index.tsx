@@ -8,7 +8,8 @@ import {
 import { buildDatasetJsonLd } from '@intlayer/design-system/structured-data';
 import { useQuery } from '@tanstack/react-query';
 import { type FC, type ReactNode, useId, useMemo, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { JsonLd } from '~/components/JsonLd';
 import { Link } from '~/components/Link/Link';
 import { useTheme } from '~/providers/ThemeProvider';
@@ -163,7 +164,6 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     'vite-svelte': vite_svelte,
   } satisfies Record<FrameworkKey, ReactNode>;
 
-  const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
   const isDarkMode = resolvedTheme === 'dark';
   const isLandingSection = layout === 'columns';
@@ -214,11 +214,9 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     staleTime: BENCHMARK_STALE_TIME_MS,
   });
 
-  const numberFormat = useMemo(
-    () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
-    [locale]
-  );
-  const formatNumber = (value: number): string => numberFormat.format(value);
+  const formatLocalizedNumber = useNumber();
+  const formatNumber = (value: number): string =>
+    formatLocalizedNumber(value, { maximumFractionDigits: 1 });
 
   const getValue = (metric: MetricDefinition, libId: string): number | null =>
     getMetricValue(metric, summary, libId, category);

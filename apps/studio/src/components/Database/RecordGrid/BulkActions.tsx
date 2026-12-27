@@ -16,6 +16,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
+import { useNumber } from 'react-intlayer/format';
 import { PermissionButton } from '../PermissionButton';
 import {
   downloadTextFile,
@@ -52,6 +53,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
   onJobStarted,
 }) => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { bulkActions } = useIntlayer('database-records');
   const { actions } = useIntlayer('database-common');
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -62,7 +64,6 @@ export const BulkActions: FC<BulkActionsProps> = ({
   const { track } = useTracker();
   const exportRecords = useExportDatabaseRecords();
   const count = selectedIds.length;
-  const numberFormat = new Intl.NumberFormat(locale);
 
   if (count === 0) return null;
 
@@ -205,9 +206,9 @@ export const BulkActions: FC<BulkActionsProps> = ({
           <div className="flex flex-col gap-2 text-sm">
             <p>
               {bulkActions.estimate({
-                values: numberFormat.format(estimate.valueCount),
-                records: numberFormat.format(estimate.recordCount),
-                credits: numberFormat.format(estimate.aiCredits),
+                values: formatNumber(estimate.valueCount),
+                records: formatNumber(estimate.recordCount),
+                credits: formatNumber(estimate.aiCredits),
               })}
             </p>
             <p>

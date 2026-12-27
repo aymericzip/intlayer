@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import type { FC, ReactNode } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { STORY_FLAG_KEY } from './flagSample';
 import { PanelHeader } from './PanelHeader';
 
@@ -41,7 +42,7 @@ export const FlagRules: FC<FlagRulesProps> = ({
   onSave,
   onClose,
 }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const {
     targetTitle,
     targetAudience,
@@ -69,9 +70,7 @@ export const FlagRules: FC<FlagRulesProps> = ({
               className="h-5 min-w-0 flex-1 cursor-pointer accent-text"
             />
             <span className="w-11 text-end text-xs font-medium tabular-nums">
-              {new Intl.NumberFormat(locale, { style: 'percent' }).format(
-                percentage / 100
-              )}
+              {formatNumber(percentage / 100, { style: 'percent' })}
             </span>
           </span>
         </RuleCard>

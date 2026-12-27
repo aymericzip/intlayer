@@ -7,11 +7,16 @@ import { GripVertical, Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { type FC, type ReactNode, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Skeleton } from '#components/Skeleton';
 import { FunnelTargetLabel } from './FunnelTargetLabel';
 import { parseTypedPage } from './funnelUtils';
 import type { FunnelDragProps } from './useFunnelDrag';
+
+const COMPACT_FORMAT = {
+  notation: 'compact',
+} as const;
 
 /** Pages, or signals, listed at once: the search finds the others. */
 const MAX_LISTED_TARGETS = 40;
@@ -34,13 +39,10 @@ export const FunnelPalette: FC<FunnelPaletteProps> = ({
   getDragProps,
 }) => {
   const content = useIntlayer('analytics-funnels');
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
   const typedPage = parseTypedPage(search);
-  const numberFormatter = new Intl.NumberFormat(locale, {
-    notation: 'compact',
-  });
 
   const listOptions = (type: FunnelTarget['type']) =>
     options
@@ -110,7 +112,7 @@ export const FunnelPalette: FC<FunnelPaletteProps> = ({
             <h4 className="px-1 text-xs font-medium text-neutral">{title}</h4>
             <ul className="flex flex-col">
               {items.map((option) =>
-                renderTarget(option, numberFormatter.format(option.count))
+                renderTarget(option, formatNumber(option.count, COMPACT_FORMAT))
               )}
             </ul>
           </div>

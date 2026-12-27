@@ -2,7 +2,8 @@ import type { DatabaseTableAPI } from '@intlayer/backend-contract/database';
 import { useGetDatabaseMigrations } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 
 type TableBannersProps = {
   table: Pick<DatabaseTableAPI, 'name' | 'status' | 'migrationId'>;
@@ -17,7 +18,7 @@ export const TableBanners: FC<TableBannersProps> = ({
   table,
   isStorageFull,
 }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { banners } = useIntlayer('database-records');
   const isMigrating = table.status === 'migrating';
   const migrationsQuery = useGetDatabaseMigrations(
@@ -27,7 +28,6 @@ export const TableBanners: FC<TableBannersProps> = ({
   const migration = migrationsQuery.data?.data?.migrations.find(
     (candidate) => candidate.id === table.migrationId
   );
-  const numberFormat = new Intl.NumberFormat(locale);
 
   return (
     <>
@@ -45,8 +45,8 @@ export const TableBanners: FC<TableBannersProps> = ({
           {migration && (
             <p className="text-sm">
               {banners.migrationProgress({
-                processed: numberFormat.format(migration.processed),
-                total: numberFormat.format(migration.total),
+                processed: formatNumber(migration.processed),
+                total: formatNumber(migration.total),
               })}
             </p>
           )}

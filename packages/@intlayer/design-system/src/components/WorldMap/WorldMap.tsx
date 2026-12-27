@@ -1,5 +1,6 @@
 import { Minus, Plus, RotateCcw } from '@components/Icons';
 import type { LiveVisitor } from '@intlayer/backend-contract/analytics';
+import { number } from 'intlayer/format';
 import { type FC, type PointerEvent, useMemo, useRef, useState } from 'react';
 import { useMapZoom } from './useMapZoom';
 import {
@@ -301,9 +302,7 @@ export const WorldMap: FC<WorldMapProps> = ({
                   {getCountryName(tooltip.code, locale)}
                 </span>
                 <span className="text-muted-foreground">
-                  {(usersByCountry.get(tooltip.code) ?? 0).toLocaleString(
-                    locale
-                  )}{' '}
+                  {number(usersByCountry.get(tooltip.code) ?? 0, { locale })}{' '}
                   {usersLabel}
                 </span>
               </>
@@ -318,7 +317,7 @@ export const WorldMap: FC<WorldMapProps> = ({
                     : getCountryName(tooltip.place.country, locale)}
                 </span>
                 <span className="text-muted-foreground">
-                  {tooltip.place.visitors.length.toLocaleString(locale)}{' '}
+                  {number(tooltip.place.visitors.length, { locale })}{' '}
                   {usersLabel}
                 </span>
               </>
@@ -341,7 +340,7 @@ export const WorldMap: FC<WorldMapProps> = ({
             }}
           />
           <span>
-            {maxUsers.toLocaleString(locale)} {usersLabel}
+            {number(maxUsers, { locale })} {usersLabel}
           </span>
         </div>
       )}

@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { ArmLabel } from '../ArmLabel';
 import { getArmColors } from '../utils/armColors';
 import {
@@ -16,6 +17,11 @@ import {
   formatLift,
   formatRate,
 } from '../utils/experimentUtils';
+
+const PERCENT_FORMAT = {
+  style: 'percent',
+  maximumFractionDigits: 1,
+} as const;
 
 type ResultsTableProps = {
   arms: ExperimentArmResult[];
@@ -29,15 +35,12 @@ const NoFigure: FC = () => <span className="text-neutral">—</span>;
 /** One row per arm: exposure, rate, lift with its interval, chance to win. */
 export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { results } = useIntlayer('experiments-dashboard');
   const { columns } = results;
   const colors = getArmColors(arms);
   // Estimates made without a visitor (±160 %, 50 %) only mislead
   const hasEstimates = arms.every((arm) => arm.exposed > 0);
-  const percent = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
 
   return (
     <DataTableContainer>
@@ -100,7 +103,7 @@ export const ResultsTable: FC<ResultsTableProps> = ({ arms, winnerValue }) => {
             </DataTableCell>
             <DataTableCell>
               {hasEstimates ? (
-                percent.format(arm.probabilityBest)
+                formatNumber(arm.probabilityBest, PERCENT_FORMAT)
               ) : (
                 <NoFigure />
               )}

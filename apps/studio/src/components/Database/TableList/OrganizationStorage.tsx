@@ -4,6 +4,7 @@ import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { DatabaseTable } from '../DatabaseTable';
 import { formatBytes } from '../utils/storage';
 import { StorageGauge } from './StorageGauge';
@@ -15,13 +16,13 @@ import { StorageGauge } from './StorageGauge';
  */
 export const OrganizationStorage: FC = () => {
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { organizationStorage } = useIntlayer('database-tables-page');
   const storageQuery = useGetOrganizationStorage();
   const storage = storageQuery.data?.data;
 
   if (!storage) return null;
 
-  const numberFormat = new Intl.NumberFormat(locale);
   const breakdown = [...storage.breakdown].sort(
     (first, second) => second.storageBytes - first.storageBytes
   );
@@ -56,7 +57,7 @@ export const OrganizationStorage: FC = () => {
                     <Td>
                       <span dir="ltr">{formatFieldLabel(entry.table)}</span>
                     </Td>
-                    <Td>{numberFormat.format(entry.recordCount)}</Td>
+                    <Td>{formatNumber(entry.recordCount)}</Td>
                     <Td>{formatBytes(entry.storageBytes, locale)}</Td>
                   </Tr>
                 ))}

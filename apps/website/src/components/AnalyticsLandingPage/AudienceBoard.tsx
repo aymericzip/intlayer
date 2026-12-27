@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Reveal } from '~/components/ProductLanding/motion';
 import { BoardMap } from './BoardMap';
 import { BoardRanking } from './BoardRanking';
@@ -64,6 +65,7 @@ const BoardTile: FC<BoardTileProps> = ({
 export const AudienceBoard: FC = () => {
   const content = useIntlayer('analytics-audience-board');
   const { locale } = useLocale();
+  const formatNumber = useNumber();
   const [filters, setFilters] = useState<BoardFilters>({});
   const board = getAudienceBoard(filters);
   const activeDimensions = FILTER_DIMENSIONS.filter(
@@ -181,7 +183,7 @@ export const AudienceBoard: FC = () => {
               content.empty
             ) : (
               <>
-                {new Intl.NumberFormat(locale).format(board.views)}{' '}
+                {formatNumber(board.views)}{' '}
                 {content.views.value.toLocaleLowerCase(locale)}
               </>
             )}
@@ -246,7 +248,7 @@ export const AudienceBoard: FC = () => {
               <span
                 // oxlint-disable-next-line react/no-array-index-key -- days are positional
                 key={index}
-                title={new Intl.NumberFormat(locale).format(views)}
+                title={formatNumber(views)}
                 className="flex-1 rounded-t-sm bg-text/70 transition-[height] duration-500 ease-out hover:bg-text motion-reduce:transition-none"
                 style={{ height: `${(views / busiestDay) * 100}%` }}
               />

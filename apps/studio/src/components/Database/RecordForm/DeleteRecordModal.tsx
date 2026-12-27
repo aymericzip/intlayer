@@ -6,7 +6,8 @@ import {
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { SkeletonText } from '#components/Skeleton';
 
@@ -59,7 +60,7 @@ export const DeleteRecordModal: FC<DeleteRecordModalProps> = ({
   onClose,
   onDeleted,
 }) => {
-  const { locale } = useLocale();
+  const formatNumber = useNumber();
   const { deleteRecord: content } = useIntlayer('database-record-form');
   const { actions } = useIntlayer('database-common');
   const referencesQuery = useGetDatabaseRecordReferences(table, recordId, {
@@ -68,7 +69,6 @@ export const DeleteRecordModal: FC<DeleteRecordModalProps> = ({
   const deleteRecord = useDeleteDatabaseRecord();
   const groups = referencesQuery.data?.data?.references ?? [];
   const impact = getDeletionImpact(groups);
-  const numberFormat = new Intl.NumberFormat(locale);
   const isBlocked = impact.blockingGroups.length > 0;
 
   return (
@@ -101,7 +101,7 @@ export const DeleteRecordModal: FC<DeleteRecordModalProps> = ({
                     <span dir="ltr">
                       {group.table}.{group.field}
                     </span>{' '}
-                    {numberFormat.format(group.count)}{' '}
+                    {formatNumber(group.count)}{' '}
                     <span className="text-neutral">
                       ({content.onDeleteLabels[group.onDelete]})
                     </span>
@@ -138,8 +138,8 @@ export const DeleteRecordModal: FC<DeleteRecordModalProps> = ({
           ) : (
             <p>
               {content.impact({
-                cascade: numberFormat.format(impact.cascadeCount),
-                unlink: numberFormat.format(impact.unlinkCount),
+                cascade: formatNumber(impact.cascadeCount),
+                unlink: formatNumber(impact.unlinkCount),
               })}
             </p>
           )}
