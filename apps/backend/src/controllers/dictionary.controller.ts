@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import * as eventListener from '@controllers/eventListener.controller';
 import type { DictionaryRoutes } from '@intlayer/backend-contract/dictionary';
+import type { UndoAPI } from '@intlayer/backend-contract/responseData';
 import { getEditedContent } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import type {
@@ -11,6 +12,9 @@ import type {
 } from '@intlayer/types/dictionary';
 import { getNodeAttributeKey } from '@intlayer/types/nodeType';
 import { logger } from '@logger';
+import { DictionaryModel } from '@schemas/dictionary.schema';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { scheduleDictionarySourceSync } from '@services/sourceSync/sourceSyncQueue';
@@ -1366,6 +1370,9 @@ export const deleteDictionary = async (
 
     assertEnvironmentAllowed(request.session, dictionaryToDelete.environmentId);
 
+    const undo = await saveDeletedItem(request.session, 'dictionary', () =>
+      readStoredDocuments(DictionaryModel, [dictionaryId])
+    );
     const deletedDictionary =
       await dictionaryService.deleteDictionaryById(dictionaryId);
 
@@ -1427,6 +1434,7 @@ export const deleteDictionary = async (
         'he-IL': 'המילון שלכם נמחק בהצלחה',
       }),
       data: apiResult,
+      undo,
     });
 
     eventListener.sendDictionaryUpdate([
@@ -1456,10 +1464,19 @@ export const deleteDictionaries = async (
     const { project } = requireSession(request, 'project');
     assertPermission(request.session, 'dictionary:admin');
 
+    let undo: UndoAPI | undefined;
     const deletedDictionaries = await dictionaryService.deleteDictionariesByIds(
       [...new Set(dictionaryIds)],
       project.id,
-      getEnvironmentLimitsFilter(request.session)
+      getEnvironmentLimitsFilter(request.session),
+      async (dictionaries) => {
+        undo = await saveDeletedItem(request.session, 'dictionary', () =>
+          readStoredDocuments(
+            DictionaryModel,
+            dictionaries.map(({ id }) => id)
+          )
+        );
+      }
     );
     const deletedDictionariesAPI = deletedDictionaries.map((dictionary) =>
       mapDictionaryToAPI(dictionary)
@@ -1513,6 +1530,7 @@ export const deleteDictionaries = async (
         'he-IL': 'המילונים שנבחרו נמחקו',
       }),
       data: { deletedIds: deletedDictionariesAPI.map(({ id }) => id) },
+      undo,
     });
 
     if (deletedDictionariesAPI.length > 0) {

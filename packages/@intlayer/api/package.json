@@ -74,6 +74,9 @@
       "cms": [
         "./dist/types/cms/index.d.ts"
       ],
+      "deletedItem": [
+        "./dist/types/getIntlayerAPI/deletedItem.d.ts"
+      ],
       "dictionary": [
         "./dist/types/getIntlayerAPI/dictionary.d.ts"
       ],
@@ -193,6 +196,11 @@
       "types": "./dist/types/cms/index.d.ts",
       "require": "./dist/cjs/cms/index.cjs",
       "import": "./dist/esm/cms/index.mjs"
+    },
+    "./deletedItem": {
+      "types": "./dist/types/getIntlayerAPI/deletedItem.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/deletedItem.cjs",
+      "import": "./dist/esm/getIntlayerAPI/deletedItem.mjs"
     },
     "./dictionary": {
       "types": "./dist/types/getIntlayerAPI/dictionary.d.ts",

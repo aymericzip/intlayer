@@ -13,6 +13,7 @@ import { getBitbucketAPI } from './bitbucket';
 import { getBlogCommentAPI } from './blogComment';
 import { getCodebergAPI } from './codeberg';
 import { getDatabaseAPI } from './database';
+import { getDeletedItemAPI } from './deletedItem';
 import { getDictionaryAPI } from './dictionary';
 import { getEditorAPI } from './editor';
 import { getEnvironmentAPI } from './environment';
@@ -40,6 +41,7 @@ interface IntlayerAPIReturn {
   environment: ReturnType<typeof getEnvironmentAPI>;
   user: ReturnType<typeof getUserAPI>;
   oAuth: ReturnType<typeof getOAuthAPI>;
+  deletedItem: ReturnType<typeof getDeletedItemAPI>;
   dictionary: ReturnType<typeof getDictionaryAPI>;
   stripe: ReturnType<typeof getStripeAPI>;
   ai: ReturnType<typeof getAiAPI>;
@@ -80,6 +82,7 @@ export const getIntlayerAPI = (
     environment: getEnvironmentAPI(authAPIOptions, resolvedConfig),
     user: getUserAPI(authAPIOptions, resolvedConfig),
     oAuth: getOAuthAPI(authAPIOptions, resolvedConfig),
+    deletedItem: getDeletedItemAPI(authAPIOptions, resolvedConfig),
     dictionary: getDictionaryAPI(authAPIOptions, resolvedConfig),
     stripe: getStripeAPI(authAPIOptions, resolvedConfig),
     ai: getAiAPI(authAPIOptions, resolvedConfig),

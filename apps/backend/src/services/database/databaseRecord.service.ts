@@ -25,6 +25,10 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
 import { mongo, Types } from 'mongoose';
 import type { DatabaseActor, RecordDocument } from '@/types/database.types';
+import type {
+  DeletedRecordEntry,
+  UnlinkedRecord,
+} from '@/types/deletedItem.types';
 import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import { clearTableRecords } from './databaseTable.service';
 import {
@@ -70,7 +74,7 @@ export type RecordOperationContext = {
 };
 
 /** Same context, joined to the transaction of `store`. */
-const withStore = (
+export const withStore = (
   context: RecordOperationContext,
   store: RecordStore
 ): RecordOperationContext => ({ ...context, store });
@@ -103,7 +107,7 @@ const recordNotFound = (table: string, recordId: string): never => {
 };
 
 /** Refuses writes on a table that is not active. */
-const assertWritable = (context: TableContext): void => {
+export const assertWritable = (context: TableContext): void => {
   const { status, name } = context.document;
 
   if (status === 'migrating') {
@@ -141,7 +145,7 @@ export const measureRecord = (
 };
 
 /** Checks that the referenced records exist (spec §4.6). */
-const assertReferencesExist = async (
+export const assertReferencesExist = async (
   store: RecordStore,
   table: string,
   references: HeldReference[]
@@ -182,7 +186,9 @@ const assertReferencesExist = async (
 };
 
 /** Stored form of the references of a record. */
-const toReferenceEntries = (references: HeldReference[]): OutgoingReference[] =>
+export const toReferenceEntries = (
+  references: HeldReference[]
+): OutgoingReference[] =>
   references.flatMap((reference) => {
     const toId = toRecordObjectId(reference.toId);
 
@@ -202,7 +208,7 @@ const toReferenceEntries = (references: HeldReference[]): OutgoingReference[] =>
  * Runs a write of `unique` values, and answers `UNIQUE_CONSTRAINT_FAILED`
  * when another record holds one of them.
  */
-const withUniqueConflict = async (
+export const withUniqueConflict = async (
   store: RecordStore,
   context: TableContext,
   recordIds: Types.ObjectId[],
@@ -574,17 +580,21 @@ export const updateOneRecord = async (
   return patchStoredRecord(operationContext, context, previous, patch, options);
 };
 
-/** Removes the references to deleted records from a record that keeps living. */
+/**
+ * Removes the references to deleted records from a record that keeps living.
+ *
+ * @returns The record before the change, `null` when it does not exist.
+ */
 const unlinkReferences = async (
   operationContext: RecordOperationContext,
   fromTable: string,
   fromId: Types.ObjectId,
   removedIds: Set<string>
-): Promise<void> => {
+): Promise<UnlinkedRecord | null> => {
   const context = await operationContext.getTable(fromTable);
   const record = await operationContext.store.findRecord(fromTable, fromId);
 
-  if (!record) return;
+  if (!record) return null;
 
   let data: PlainObject = { ...record.data };
 
@@ -603,7 +613,7 @@ const unlinkReferences = async (
     }
   }
 
-  await updateStoredRecord(
+  const { updatedAt } = await updateStoredRecord(
     operationContext,
     context,
     record,
@@ -614,6 +624,39 @@ const unlinkReferences = async (
     },
     { keepsSchemaState: true }
   );
+
+  return { record, unlinkedAt: updatedAt };
+};
+
+/**
+ * Receives what a deletion removes, before the records are deleted.
+ *
+ * @param entries - Deleted records, cascades and variants included, those of
+ * the requested table first; then the records that lost a reference.
+ * @param transaction - Transaction of the deletion.
+ */
+export type RecordDeletionListener = (
+  entries: DeletedRecordEntry[],
+  transaction: mongo.ClientSession | undefined
+) => Promise<void>;
+
+/** Reads records about to be deleted, with their variants. */
+const readDeletedRecords = async (
+  { store, getTable }: RecordOperationContext,
+  table: string,
+  recordIds: Types.ObjectId[]
+): Promise<DeletedRecordEntry[]> => {
+  const { document } = await getTable(table);
+  const records = [
+    ...(await store.findRecords(table, recordIds)),
+    ...(await store.findVariants(table, recordIds)),
+  ];
+
+  return records.map((record) => ({
+    type: 'deleted',
+    record,
+    tableVersion: document.version,
+  }));
 };
 
 const createCascadeLimitError = (table: string): DatabaseError =>
@@ -633,7 +676,8 @@ const createCascadeLimitError = (table: string): DatabaseError =>
 const deleteRecordsWithReferences = async (
   operationContext: RecordOperationContext,
   table: string,
-  recordIds: Types.ObjectId[]
+  recordIds: Types.ObjectId[],
+  onBeforeDelete?: RecordDeletionListener
 ): Promise<number> => {
   const { store } = operationContext;
   const existing = await store.findRecords(table, recordIds);
@@ -722,14 +766,41 @@ const deleteRecordsWithReferences = async (
     [...deletions.values()].flatMap((ids) => [...ids.keys()])
   );
 
+  const unlinkedRecords: UnlinkedRecord[] = [];
+
   for (const unlink of unlinks.values()) {
     if (isDeleted(unlink.table, unlink.id)) continue;
 
-    await unlinkReferences(
+    const unlinkedRecord = await unlinkReferences(
       operationContext,
       unlink.table,
       unlink.id,
       removedIds
+    );
+
+    if (unlinkedRecord) unlinkedRecords.push(unlinkedRecord);
+  }
+
+  if (onBeforeDelete) {
+    const entries: DeletedRecordEntry[] = [];
+
+    for (const [deletedTable, ids] of deletions) {
+      entries.push(
+        ...(await readDeletedRecords(operationContext, deletedTable, [
+          ...ids.values(),
+        ]))
+      );
+    }
+
+    await onBeforeDelete(
+      [
+        ...entries,
+        ...unlinkedRecords.map((unlinkedRecord) => ({
+          type: 'unlinked' as const,
+          ...unlinkedRecord,
+        })),
+      ],
+      store.session
     );
   }
 
@@ -1088,12 +1159,14 @@ export const findRecordForWrite = async (
 /**
  * Deletes records and applies `onDelete` to the records referencing them.
  *
+ * @param onBeforeDelete - Receives what the deletion removes.
  * @returns The number of records of `table` deleted.
  */
 export const deleteRecords = async (
   operationContext: RecordOperationContext,
   table: string,
-  recordIds: string[]
+  recordIds: string[],
+  onBeforeDelete?: RecordDeletionListener
 ): Promise<number> => {
   const context = await operationContext.getTable(table);
 
@@ -1111,7 +1184,8 @@ export const deleteRecords = async (
     deleteRecordsWithReferences(
       withStore(operationContext, store),
       table,
-      objectIds
+      objectIds,
+      onBeforeDelete
     )
   );
 };
@@ -1457,24 +1531,37 @@ export const upsertRecordVariant = async (
 /**
  * Deletes a variant of a record.
  *
+ * @param onBeforeDelete - Receives the variant before its deletion.
  * @returns Whether a variant was deleted.
  */
 export const deleteRecordVariant = async (
   operationContext: RecordOperationContext,
   table: string,
   recordId: string,
-  variantKey: string
+  variantKey: string,
+  onBeforeDelete?: RecordDeletionListener
 ): Promise<boolean> => {
   const context = await operationContext.getTable(table);
 
   assertWritable(context);
 
   return operationContext.store.withTransaction(async (store) => {
-    const deleted = await store.deleteVariant(
-      table,
-      parseRecordId(table, recordId),
-      variantKey
-    );
+    const baseId = parseRecordId(table, recordId);
+
+    if (onBeforeDelete) {
+      const variants = await store.findVariants(table, [baseId], [variantKey]);
+
+      await onBeforeDelete(
+        variants.map((record) => ({
+          type: 'deleted',
+          record,
+          tableVersion: context.document.version,
+        })),
+        store.session
+      );
+    }
+
+    const deleted = await store.deleteVariant(table, baseId, variantKey);
 
     if (!deleted) return false;
 

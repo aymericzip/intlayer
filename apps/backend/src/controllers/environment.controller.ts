@@ -4,6 +4,8 @@ import {
   type EnvironmentCopyReport,
 } from '@services/database/databaseEnvironmentCopy.service';
 import { getStorageLimitBytes } from '@services/database/databaseStorage.service';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readProjectEntry } from '@services/deletedItemRestore.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { setActiveEnvironment } from '@services/session.service';
@@ -277,6 +279,10 @@ export const deleteEnvironment = async (
         'CANNOT_DELETE_DEFAULT_ENVIRONMENT'
       );
 
+    const undo = await saveDeletedItem(request.session, 'environment', () =>
+      readProjectEntry(project.id, 'environments', environmentId)
+    );
+
     projectDoc.environments!.splice(environmentIndex, 1);
     await projectDoc.save();
 
@@ -312,6 +318,7 @@ export const deleteEnvironment = async (
           'he-IL': 'הסביבה נמחקה',
         }),
         data: mapProjectToAPI(projectDoc).environments as EnvironmentAPI[],
+        undo,
       })
     );
   } catch (error) {

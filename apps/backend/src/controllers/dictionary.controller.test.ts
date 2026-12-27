@@ -68,7 +68,8 @@ describe('deleteDictionaries', () => {
     expect(deleteDictionariesByIds).toHaveBeenCalledExactlyOnceWith(
       ['first', 'second'],
       'project',
-      {}
+      {},
+      expect.any(Function)
     );
     expect(sendDictionaryUpdate).toHaveBeenCalledExactlyOnceWith([
       { dictionary: { id: 'first', key: 'first-key' }, status: 'DELETED' },

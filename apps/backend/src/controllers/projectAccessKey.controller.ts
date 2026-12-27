@@ -2,6 +2,8 @@ import type { RouteBody } from '@intlayer/backend-contract/defineRoute';
 import type { ProjectRoutes } from '@intlayer/backend-contract/project';
 import { logger } from '@logger';
 import { sendAccessKeyNotification } from '@services/accessKeyNotification.service';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readProjectEntry } from '@services/deletedItemRestore.service';
 import { sendEmail } from '@services/email.service';
 import * as projectAccessKeyService from '@services/projectAccessKey.service';
 import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
@@ -213,6 +215,18 @@ export const deleteAccessKey = async (
       targetProjectIds: [project.id],
     });
 
+    const undo = await saveDeletedItem(request.session, 'accessKey', () => {
+      const accessKey = project.oAuth2Access.find(
+        (candidate) =>
+          candidate.clientId === clientId &&
+          String(candidate.userId) === String(user.id)
+      );
+
+      return accessKey
+        ? readProjectEntry(project.id, 'oAuth2Access', accessKey.id)
+        : [];
+    });
+
     const deletedAccessKey = await projectAccessKeyService.deleteAccessKey(
       clientId,
       project,
@@ -273,6 +287,7 @@ export const deleteAccessKey = async (
         'he-IL': 'מפתח הגישה נמחק בהצלחה',
       }),
       data: null,
+      undo,
     });
 
     sendAccessKeyNotification({

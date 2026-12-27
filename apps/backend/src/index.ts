@@ -42,6 +42,10 @@ import {
   publicDatabaseRoute,
   publicDatabaseRouter,
 } from '@routes/database.routes';
+import {
+  deletedItemRoute,
+  deletedItemRouter,
+} from '@routes/deletedItem.routes';
 import { demoRoute, demoRouter } from '@routes/demo.routes';
 import { dictionaryRoute, dictionaryRouter } from '@routes/dictionary.routes';
 import {
@@ -412,6 +416,7 @@ const startServer = async () => {
   await app.register(flagRouter, { prefix: flagRoute });
   await app.register(experimentRouter, { prefix: experimentRoute });
   await app.register(dictionaryRouter, { prefix: dictionaryRoute });
+  await app.register(deletedItemRouter, { prefix: deletedItemRoute });
   await app.register(databaseRouter, { prefix: databaseRoute });
   await app.register(organizationStorageRouter, {
     prefix: organizationStorageRoute,

@@ -1,6 +1,9 @@
 import { sendFlagUpdate } from '@controllers/eventListener.controller';
 import type { FlagRoutes } from '@intlayer/backend-contract/flag';
 import type { FlagsConfig } from '@intlayer/types/flag';
+import { FlagModel } from '@schemas/flag.schema';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as flagService from '@services/flag.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import {
@@ -10,6 +13,7 @@ import {
 import { mapFlagsToAPI, mapFlagToAPI } from '@utils/mapper/flag';
 import { formatResponse } from '@utils/responseData';
 import type { FastifyReply } from 'fastify';
+import { t } from 'fastify-intlayer';
 import type { FlagAPI } from '@/types/flag.types';
 
 /**
@@ -98,13 +102,44 @@ export const deleteFlag = async (
 
     context.assertPermission('flag:admin');
 
+    const { flagKey } = request.params;
+    const flagToDelete = await flagService.getFlagByKey(context.scope, flagKey);
+    const undo = await saveDeletedItem(request.session, 'flag', () =>
+      readStoredDocuments(FlagModel, [flagToDelete.id])
+    );
     const flag = mapFlagToAPI(
-      await flagService.deleteFlag(context.scope, request.params.flagKey)
+      await flagService.deleteFlag(context.scope, flagKey)
     );
 
     sendFlagUpdate({ flags: [flag], status: 'DELETED' });
 
-    reply.send(formatResponse<FlagAPI>({ data: flag }));
+    reply.send(
+      formatResponse<FlagAPI>({
+        message: t({
+          en: 'Flag deleted',
+          'en-GB': 'Flag deleted',
+          fr: 'Flag supprimé',
+          es: 'Flag eliminado',
+          ru: 'Флаг удалён',
+          ja: 'フラグを削除しました',
+          ko: '플래그가 삭제되었습니다',
+          zh: '标志已删除',
+          de: 'Flag gelöscht',
+          ar: 'تم حذف العلم',
+          it: 'Flag eliminato',
+          pt: 'Flag excluída',
+          hi: 'फ़्लैग हटाया गया',
+          tr: 'Flag silindi',
+          pl: 'Usunięto flagę',
+          id: 'Flag dihapus',
+          vi: 'Đã xóa cờ',
+          uk: 'Прапорець видалено',
+          'he-IL': 'הדגל נמחק',
+        }),
+        data: flag,
+        undo,
+      })
+    );
   });
 
 /**

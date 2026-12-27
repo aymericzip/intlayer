@@ -17,7 +17,8 @@ vi.mock('@schemas/blogComment.schema', () => ({
 
 const {
   createBlogComment,
-  deleteBlogComment,
+  getThreadCommentIds,
+  deleteBlogComments,
   hashVisitorId,
   toggleBlogCommentLike,
 } = await import('./blogComment.service');
@@ -81,8 +82,8 @@ describe('createBlogComment', () => {
   });
 });
 
-describe('deleteBlogComment', () => {
-  it('deletes the comment and every reply below it', async () => {
+describe('deleting a thread', () => {
+  it('lists then deletes the comment and every reply below it', async () => {
     const rootId = new Types.ObjectId();
     const replyId = new Types.ObjectId();
     const nestedReplyId = new Types.ObjectId();
@@ -94,7 +95,8 @@ describe('deleteBlogComment', () => {
       .mockReturnValueOnce(findResult([]));
     blogCommentModel.deleteMany.mockResolvedValue({ deletedCount: 3 });
 
-    const deletedCount = await deleteBlogComment(rootId.toString());
+    const commentIds = await getThreadCommentIds(rootId.toString());
+    const deletedCount = await deleteBlogComments(commentIds);
 
     expect(blogCommentModel.deleteMany).toHaveBeenCalledWith({
       _id: { $in: [rootId, replyId, nestedReplyId] },
@@ -106,7 +108,7 @@ describe('deleteBlogComment', () => {
     blogCommentModel.exists.mockResolvedValue(null);
 
     await expect(
-      deleteBlogComment(new Types.ObjectId().toString())
+      getThreadCommentIds(new Types.ObjectId().toString())
     ).rejects.toThrow();
     expect(blogCommentModel.deleteMany).not.toHaveBeenCalled();
   });

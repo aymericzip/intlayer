@@ -148,13 +148,11 @@ export const useReplyToBlogComment = () => {
 /** Admin — deletes a comment and its replies. */
 export const useDeleteBlogComment = () => {
   const blogCommentAPI = useBlogCommentAPI();
-  const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: [BLOG_COMMENTS_QUERY_KEY, 'delete'],
     mutationFn: (commentId: string) =>
       blogCommentAPI.deleteBlogComment(commentId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: [BLOG_COMMENTS_QUERY_KEY] }),
+    meta: { invalidateQueries: [[BLOG_COMMENTS_QUERY_KEY]] },
   });
 };

@@ -442,12 +442,14 @@ export const deleteDictionaryById = async (
  * @param dictionaryIds - The IDs of the dictionaries to delete.
  * @param projectId - The project the dictionaries must belong to.
  * @param environmentFilter - Environments the dictionaries must belong to.
+ * @param onBeforeDelete - Called with the dictionaries before their deletion.
  * @returns The deleted dictionaries.
  */
 export const deleteDictionariesByIds = async (
   dictionaryIds: string[],
   projectId: string | Types.ObjectId,
-  environmentFilter: DictionaryFilters = {}
+  environmentFilter: DictionaryFilters = {},
+  onBeforeDelete?: (dictionaries: DictionaryDocument[]) => Promise<void>
 ): Promise<DictionaryDocument[]> => {
   const dictionaries = await DictionaryModel.find({
     ...environmentFilter,
@@ -457,6 +459,7 @@ export const deleteDictionariesByIds = async (
 
   if (dictionaries.length === 0) return [];
 
+  await onBeforeDelete?.(dictionaries);
   await DictionaryModel.deleteMany({
     _id: { $in: dictionaries.map((dictionary) => dictionary._id) },
   });

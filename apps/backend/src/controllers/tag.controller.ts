@@ -1,4 +1,7 @@
 import { logger } from '@logger';
+import { TagModel } from '@schemas/tag.schema';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as tagService from '@services/tag.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
@@ -286,6 +289,9 @@ export const deleteTag = async (
       );
     }
 
+    const undo = await saveDeletedItem(request.session, 'tag', () =>
+      readStoredDocuments(TagModel, [tagToDelete.id])
+    );
     const deletedTag = await tagService.deleteTagById(tagId);
 
     if (!deletedTag) {
@@ -342,6 +348,7 @@ export const deleteTag = async (
         'he-IL': 'התגית שלכם נמחקה בהצלחה',
       }),
       data: formattedTag,
+      undo,
     });
 
     return reply.send(responseData);

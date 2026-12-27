@@ -8,6 +8,14 @@ export const errorDataSchema = z.looseObject({
   message: z.string(),
 });
 
+/** Deletion that can still be undone, see `/api/deleted-item`. */
+export const undoSchema = z.object({
+  /** Id to restore the deleted elements with. */
+  id: z.string(),
+  /** Date after which they are deleted for good (ISO 8601). */
+  expiresAt: z.string(),
+});
+
 /** Wraps a data schema in the backend `ResponseData<T>` envelope. */
 export const responseDataSchema = <DataSchema extends $ZodType>(
   data: DataSchema
@@ -19,6 +27,7 @@ export const responseDataSchema = <DataSchema extends $ZodType>(
     description: z.optional(z.string()),
     data: z.nullable(data),
     error: z.optional(z.union([errorDataSchema, z.array(errorDataSchema)])),
+    undo: z.optional(undoSchema),
   });
 
 /** Wraps an item schema in the backend `PaginatedResponse<T>` envelope. */
@@ -36,6 +45,9 @@ export const paginatedResponseSchema = <ItemSchema extends $ZodType>(
 /** Error payload attached to failed responses. */
 export type ErrorData = z.output<typeof errorDataSchema>;
 
+/** Deletion that can still be undone. */
+export type UndoAPI = z.output<typeof undoSchema>;
+
 /** Envelope of every backend response. */
 export type ResponseData<Data = null> = {
   message?: string;
@@ -44,6 +56,8 @@ export type ResponseData<Data = null> = {
   status: number;
   data: Data | null;
   error?: ErrorData | ErrorData[];
+  /** Set by a deletion made from a browser session. */
+  undo?: UndoAPI;
 };
 
 /** Envelope of paginated list responses. */

@@ -13,8 +13,10 @@ import type {
   ReferenceDocument,
   UniqueKeyDocument,
 } from '@/types/database.types';
+import type { DeletedRecordEntry } from '@/types/deletedItem.types';
 import {
   deleteRecords,
+  deleteRecordVariant,
   getRecord,
   importRecords,
   insertRecords,
@@ -25,6 +27,7 @@ import {
   updateRecord,
   upsertRecordVariant,
 } from './databaseRecord.service';
+import { restoreDeletedRecords } from './databaseRecordRestore.service';
 import { reserveStorage } from './databaseStorage.service';
 import { getTestTableContext } from './databaseTestFixtures';
 import type {
@@ -609,6 +612,155 @@ describe('record writes', () => {
     );
 
     expect(updated.data.slug).toBe('b');
+  });
+});
+
+describe('undoing a deletion', () => {
+  /** Deletes a record and returns what is needed to restore it. */
+  const deleteOne = async (table: string, recordId: string) => {
+    let deletedEntries: DeletedRecordEntry[] = [];
+
+    await deleteRecords(
+      operationContext,
+      table,
+      [recordId],
+      async (entries) => {
+        deletedEntries = copyEntries(entries);
+      }
+    );
+
+    return deletedEntries;
+  };
+
+  const copyEntries = (entries: DeletedRecordEntry[]) =>
+    entries.map((entry) => ({ ...entry, record: { ...entry.record } }));
+
+  /** Content of the store, whatever the order. */
+  const readStore = () => ({
+    records: memory.records
+      .map(({ _id, table, data }) => `${table}:${_id}:${JSON.stringify(data)}`)
+      .sort(),
+    references: memory.references
+      .map(({ fromId, field, toId }) => `${fromId}:${field}:${toId}`)
+      .sort(),
+    uniqueKeys: memory.uniqueKeys
+      .map(({ recordId, field, value }) => `${recordId}:${field}:${value}`)
+      .sort(),
+  });
+
+  it('restores the record, its cascades, references and unique values', async () => {
+    const tagId = await insertOne('tag', { label: 'news' });
+    const postId = await insertOne('post', {
+      title: 'A',
+      slug: 'a',
+      tagIds: [tagId],
+    });
+
+    await insertOne('comment', { body: 'Nice', postId });
+
+    const initialStore = readStore();
+    const entries = await deleteOne('post', postId);
+
+    expect(memory.records).toHaveLength(1);
+
+    await restoreDeletedRecords(operationContext, entries);
+
+    expect(readStore()).toEqual(initialStore);
+  });
+
+  it('gives its reference back to a record left unchanged', async () => {
+    const tagId = await insertOne('tag', { label: 'news' });
+
+    await insertOne('post', { title: 'A', slug: 'a', tagIds: [tagId] });
+
+    const initialStore = readStore();
+    const entries = await deleteOne('tag', tagId);
+
+    expect(readStore()).not.toEqual(initialStore);
+
+    await restoreDeletedRecords(operationContext, entries);
+
+    expect(readStore()).toEqual(initialStore);
+  });
+
+  it('keeps the later changes of a record that lost its reference', async () => {
+    const tagId = await insertOne('tag', { label: 'news' });
+    const postId = await insertOne('post', {
+      title: 'A',
+      slug: 'a',
+      tagIds: [tagId],
+    });
+    const entries = await deleteOne('tag', tagId);
+
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    await updateRecord(operationContext, 'post', postId, { slug: 'b' }, {});
+    await restoreDeletedRecords(operationContext, entries);
+
+    const post = memory.records.find((record) => record.table === 'post');
+
+    expect(post?.data).toMatchObject({ slug: 'b', tagIds: [] });
+  });
+
+  it('restores nothing when a unique value was taken', async () => {
+    const postId = await insertOne('post', { title: 'A', slug: 'a' });
+    const entries = await deleteOne('post', postId);
+
+    await insertOne('post', { title: 'B', slug: 'a' });
+
+    const storeBefore = readStore();
+    const error = await catchDatabaseError(() =>
+      restoreDeletedRecords(operationContext, entries)
+    );
+
+    expect(error.code).toBe('UNIQUE_CONSTRAINT_FAILED');
+    expect(readStore()).toEqual(storeBefore);
+  });
+
+  it('refuses records of an older schema', async () => {
+    const tagId = await insertOne('tag', { label: 'news' });
+    const entries = (await deleteOne('tag', tagId)).map((entry) => ({
+      ...entry,
+      tableVersion: 0,
+    }));
+
+    await expect(
+      restoreDeletedRecords(operationContext, entries)
+    ).rejects.toMatchObject({ errorKey: 'DELETED_ITEM_CONFLICT' });
+    expect(memory.records).toHaveLength(0);
+  });
+
+  it('restores a variant once', async () => {
+    const postId = await insertOne('post', { title: 'A', slug: 'a' });
+
+    await upsertRecordVariant(
+      operationContext,
+      'post',
+      postId,
+      'b',
+      'b',
+      { title: 'B' },
+      {}
+    );
+
+    let entries: DeletedRecordEntry[] = [];
+
+    await deleteRecordVariant(
+      operationContext,
+      'post',
+      postId,
+      'b',
+      async (deletedEntries) => {
+        entries = deletedEntries;
+      }
+    );
+    expect(memory.records).toHaveLength(1);
+
+    await restoreDeletedRecords(operationContext, entries);
+    expect(memory.records).toHaveLength(2);
+
+    await expect(
+      restoreDeletedRecords(operationContext, entries)
+    ).rejects.toMatchObject({ errorKey: 'DELETED_ITEM_CONFLICT' });
   });
 });
 

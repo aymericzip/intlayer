@@ -61,6 +61,9 @@
       "defineRoute": [
         "./dist/types/defineRoute.d.ts"
       ],
+      "deletedItem": [
+        "./dist/types/deletedItem.d.ts"
+      ],
       "demo": [
         "./dist/types/demo.d.ts"
       ],
@@ -178,6 +181,11 @@
       "types": "./dist/types/defineRoute.d.ts",
       "require": "./dist/cjs/defineRoute.cjs",
       "import": "./dist/esm/defineRoute.mjs"
+    },
+    "./deletedItem": {
+      "types": "./dist/types/deletedItem.d.ts",
+      "require": "./dist/cjs/deletedItem.cjs",
+      "import": "./dist/esm/deletedItem.mjs"
     },
     "./demo": {
       "types": "./dist/types/demo.d.ts",

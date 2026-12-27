@@ -8,6 +8,7 @@ export * from './hooks/auth';
 export * from './hooks/bitbucket';
 export * from './hooks/blogComment';
 export * from './hooks/database';
+export * from './hooks/deletedItem';
 export * from './hooks/dictionary';
 export * from './hooks/discussions';
 export * from './hooks/editor';

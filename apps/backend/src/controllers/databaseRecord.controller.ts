@@ -14,6 +14,7 @@ import type {
   TranslateRecordsResult,
   UpsertRecordVariantResult,
 } from '@intlayer/backend-contract/database';
+import type { UndoAPI } from '@intlayer/backend-contract/responseData';
 import {
   DatabaseError,
   type PlainObject,
@@ -62,6 +63,7 @@ import {
   toStoredWrite,
 } from '@services/database/schemaVersion';
 import type { TableContext } from '@services/database/tableContext';
+import { saveDeletedItem } from '@services/deletedItem.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import {
   type DatabaseRequestContext,
@@ -74,6 +76,7 @@ import { GenericError } from '@utils/errors';
 import { mapDatabaseJobToAPI } from '@utils/mapper/database';
 import { formatResponse } from '@utils/responseData';
 import type { FastifyReply } from 'fastify';
+import { t } from 'fastify-intlayer';
 
 /**
  * Access to a table reached by `include`: reading it needs its own
@@ -366,10 +369,19 @@ export const deleteRecord = async (
 
     context.assertPermission('databaseRecord:write', { table, recordId });
 
+    let undo: UndoAPI | undefined;
     const deleted = await deleteStoredRecords(
       context.createOperationContext(),
       table,
-      [recordId]
+      [recordId],
+      async (entries, transaction) => {
+        undo = await saveDeletedItem(
+          request.session,
+          'databaseRecord',
+          () => entries,
+          transaction
+        );
+      }
     );
 
     if (deleted === 0) {
@@ -381,7 +393,31 @@ export const deleteRecord = async (
     }
 
     reply.send(
-      formatResponse<DeletedCountResult['data']>({ data: { deleted } })
+      formatResponse<DeletedCountResult['data']>({
+        message: t({
+          en: 'Record deleted',
+          'en-GB': 'Record deleted',
+          fr: 'Enregistrement supprimé',
+          es: 'Registro eliminado',
+          ru: 'Запись удалена',
+          ja: 'レコードを削除しました',
+          ko: '레코드가 삭제되었습니다',
+          zh: '记录已删除',
+          de: 'Datensatz gelöscht',
+          ar: 'تم حذف السجل',
+          it: 'Record eliminato',
+          pt: 'Registro excluído',
+          hi: 'रिकॉर्ड हटाया गया',
+          tr: 'Kayıt silindi',
+          pl: 'Usunięto rekord',
+          id: 'Rekaman dihapus',
+          vi: 'Đã xóa bản ghi',
+          uk: 'Запис видалено',
+          'he-IL': 'הרשומה נמחקה',
+        }),
+        data: { deleted },
+        undo,
+      })
     );
   });
 
@@ -396,14 +432,49 @@ export const deleteRecords = async (
 
     context.assertPermission('databaseRecord:admin', { table });
 
+    let undo: UndoAPI | undefined;
     const deleted = await deleteStoredRecords(
       context.createOperationContext(),
       table,
-      request.body.ids
+      request.body.ids,
+      async (entries, transaction) => {
+        undo = await saveDeletedItem(
+          request.session,
+          'databaseRecord',
+          () => entries,
+          transaction
+        );
+      }
     );
 
     reply.send(
-      formatResponse<DeletedCountResult['data']>({ data: { deleted } })
+      formatResponse<DeletedCountResult['data']>({
+        message: deleted
+          ? t({
+              en: 'Records deleted',
+              'en-GB': 'Records deleted',
+              fr: 'Enregistrements supprimés',
+              es: 'Registros eliminados',
+              ru: 'Записи удалены',
+              ja: 'レコードを削除しました',
+              ko: '레코드가 삭제되었습니다',
+              zh: '记录已删除',
+              de: 'Datensätze gelöscht',
+              ar: 'تم حذف السجلات',
+              it: 'Record eliminati',
+              pt: 'Registros excluídos',
+              hi: 'रिकॉर्ड हटाए गए',
+              tr: 'Kayıtlar silindi',
+              pl: 'Usunięto rekordy',
+              id: 'Rekaman dihapus',
+              vi: 'Đã xóa các bản ghi',
+              uk: 'Записи видалено',
+              'he-IL': 'הרשומות נמחקו',
+            })
+          : undefined,
+        data: { deleted },
+        undo,
+      })
     );
   });
 
@@ -611,15 +682,50 @@ export const deleteRecordVariant = async (
 
     context.assertPermission('databaseRecord:write', { table, recordId });
 
+    let undo: UndoAPI | undefined;
     const deleted = await deleteStoredVariant(
       context.createOperationContext(),
       table,
       recordId,
-      variantKey
+      variantKey,
+      async (entries, transaction) => {
+        undo = await saveDeletedItem(
+          request.session,
+          'databaseRecord',
+          () => entries,
+          transaction
+        );
+      }
     );
 
     reply.send(
-      formatResponse<DeleteRecordVariantResult['data']>({ data: { deleted } })
+      formatResponse<DeleteRecordVariantResult['data']>({
+        message: deleted
+          ? t({
+              en: 'Variant deleted',
+              'en-GB': 'Variant deleted',
+              fr: 'Variante supprimée',
+              es: 'Variante eliminada',
+              ru: 'Вариант удалён',
+              ja: 'バリアントを削除しました',
+              ko: '변형이 삭제되었습니다',
+              zh: '变体已删除',
+              de: 'Variante gelöscht',
+              ar: 'تم حذف المتغير',
+              it: 'Variante eliminata',
+              pt: 'Variante excluída',
+              hi: 'वैरिएंट हटाया गया',
+              tr: 'Varyant silindi',
+              pl: 'Usunięto wariant',
+              id: 'Varian dihapus',
+              vi: 'Đã xóa biến thể',
+              uk: 'Варіант видалено',
+              'he-IL': 'הווריאנט נמחק',
+            })
+          : undefined,
+        data: { deleted },
+        undo,
+      })
     );
   });
 

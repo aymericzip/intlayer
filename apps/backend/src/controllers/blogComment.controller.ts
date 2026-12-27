@@ -6,7 +6,10 @@ import type {
   BlogCommentRoutes,
 } from '@intlayer/backend-contract/blogComment';
 import { logger } from '@logger';
+import { BlogCommentModel } from '@schemas/blogComment.schema';
 import * as blogCommentService from '@services/blogComment.service';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import { sendEmail } from '@services/email.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { type AppError, ErrorHandler } from '@utils/errors';
@@ -390,7 +393,26 @@ export const deleteBlogComment = async (
   const { commentId } = request.params;
 
   try {
-    await blogCommentService.deleteBlogComment(commentId);
+    const commentIds = await blogCommentService.getThreadCommentIds(commentId);
+    const undo = await saveDeletedItem(
+      request.session,
+      'blogComment',
+      async () => {
+        const comments = await readStoredDocuments(
+          BlogCommentModel,
+          commentIds
+        );
+
+        // The deleted comment first: the restoration checks its parent
+        return comments.sort(
+          (left, right) =>
+            Number(String(right._id) === commentId) -
+            Number(String(left._id) === commentId)
+        );
+      }
+    );
+
+    await blogCommentService.deleteBlogComments(commentIds);
 
     const responseData = formatResponse<null>({
       message: t({
@@ -415,6 +437,7 @@ export const deleteBlogComment = async (
         'he-IL': 'התגובה נמחקה',
       }),
       data: null,
+      undo,
     });
 
     return reply.send(responseData);

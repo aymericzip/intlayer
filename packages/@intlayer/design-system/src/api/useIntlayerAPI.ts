@@ -14,6 +14,7 @@ import { getBitbucketAPI } from '@intlayer/api/bitbucket';
 import { getBlogCommentAPI } from '@intlayer/api/blogComment';
 import { getCodebergAPI } from '@intlayer/api/codeberg';
 import { getDatabaseAPI } from '@intlayer/api/database';
+import { getDeletedItemAPI } from '@intlayer/api/deletedItem';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
 import { getEnvironmentAPI } from '@intlayer/api/environment';
@@ -118,6 +119,13 @@ export const useOAuthAPI = (
 ): ReturnType<typeof getOAuthAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getOAuthAPI(options, resolvedConfig);
+};
+
+export const useDeletedItemAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getDeletedItemAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getDeletedItemAPI(options, resolvedConfig);
 };
 
 export const useDictionaryAPI = (

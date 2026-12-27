@@ -13,6 +13,7 @@ import { getBitbucketAPI } from './getIntlayerAPI/bitbucket';
 import { getBlogCommentAPI } from './getIntlayerAPI/blogComment';
 import { getCodebergAPI } from './getIntlayerAPI/codeberg';
 import { getDatabaseAPI } from './getIntlayerAPI/database';
+import { getDeletedItemAPI } from './getIntlayerAPI/deletedItem';
 import { getDictionaryAPI } from './getIntlayerAPI/dictionary';
 import { getEditorAPI } from './getIntlayerAPI/editor';
 import { getEnvironmentAPI } from './getIntlayerAPI/environment';
@@ -55,6 +56,7 @@ const sectionFactories: SectionFactories = {
   environment: getEnvironmentAPI,
   user: getUserAPI,
   oAuth: getOAuthAPI,
+  deletedItem: getDeletedItemAPI,
   dictionary: getDictionaryAPI,
   stripe: getStripeAPI,
   ai: getAiAPI,

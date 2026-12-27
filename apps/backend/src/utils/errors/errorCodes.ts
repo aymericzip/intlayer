@@ -4,6 +4,7 @@ import { billingErrors } from './billing.errors';
 import { blogErrors } from './blog.errors';
 import { commonErrors } from './common.errors';
 import { databaseErrors } from './database.errors';
+import { deletedItemErrors } from './deletedItem.errors';
 import { dictionaryErrors } from './dictionary.errors';
 import type { ErrorCode } from './errorCodes.types';
 import { experimentErrors } from './experiment.errors';
@@ -37,6 +38,7 @@ export const errorData = {
   ...blogErrors,
   ...scanErrors,
   ...databaseErrors,
+  ...deletedItemErrors,
   ...commonErrors,
 } satisfies Record<string, ErrorCode>;
 

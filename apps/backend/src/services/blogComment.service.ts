@@ -223,19 +223,20 @@ export const toggleBlogCommentLike = async (
 };
 
 /**
- * Hard-deletes a comment and every reply below it.
+ * Lists the ids of a comment and of every reply below it, parents first.
  *
- * @returns The number of deleted comments.
  * @throws BLOG_COMMENT_NOT_FOUND when it does not exist.
  */
-export const deleteBlogComment = async (commentId: string): Promise<number> => {
+export const getThreadCommentIds = async (
+  commentId: string
+): Promise<Types.ObjectId[]> => {
   const exists = await BlogCommentModel.exists({ _id: commentId });
 
   if (!exists) {
     throw new GenericError('BLOG_COMMENT_NOT_FOUND', { commentId });
   }
 
-  const idsToDelete: Types.ObjectId[] = [exists._id];
+  const threadIds: Types.ObjectId[] = [exists._id];
   let currentLevelIds: Types.ObjectId[] = [exists._id];
 
   // Walk the thread level by level to collect every descendant reply.
@@ -248,11 +249,22 @@ export const deleteBlogComment = async (commentId: string): Promise<number> => {
       .exec();
 
     currentLevelIds = replies.map((reply) => reply._id);
-    idsToDelete.push(...currentLevelIds);
+    threadIds.push(...currentLevelIds);
   }
 
+  return threadIds;
+};
+
+/**
+ * Hard-deletes comments, see {@link getThreadCommentIds}.
+ *
+ * @returns The number of deleted comments.
+ */
+export const deleteBlogComments = async (
+  commentIds: Types.ObjectId[]
+): Promise<number> => {
   const result = await BlogCommentModel.deleteMany({
-    _id: { $in: idsToDelete },
+    _id: { $in: commentIds },
   });
 
   return result.deletedCount;

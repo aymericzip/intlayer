@@ -1,7 +1,9 @@
+import type { UndoAPI } from '@intlayer/backend-contract/responseData';
 import {
   type DefaultError,
   type DefaultedQueryObserverOptions,
   type DefaultOptions,
+  type Mutation,
   MutationCache,
   QueryClient,
   QueryClientProvider,
@@ -12,14 +14,23 @@ import {
 } from '@tanstack/react-query';
 import {
   type FC,
+  lazy,
   type PropsWithChildren,
   type RefObject,
+  Suspense,
   useEffect,
   useRef,
   useState,
 } from 'react';
 import { type Tracker, useTracker } from 'react-intlayer/analytics';
 import { useToast } from '../components/Toaster';
+
+/** Loaded with the first deletion: most visitors never delete anything. */
+const UndoToastAction = lazy(() =>
+  import('./UndoToastAction').then((module) => ({
+    default: module.UndoToastAction,
+  }))
+);
 
 const isServer = typeof window === 'undefined';
 
@@ -113,6 +124,25 @@ declare module '@tanstack/react-query' {
   }
 }
 
+/** Time left to undo a deletion from its toast, in ms. */
+const UNDO_TOAST_DURATION = 10_000;
+
+/**
+ * Time between two deletions of a same selection, in ms. Lists delete their
+ * selected rows one request at a time: they share one toast.
+ */
+const UNDO_GROUP_DELAY = 2000;
+
+/** Toast undoing one or several deletions made together. */
+type UndoGroup = {
+  deletionKey: string;
+  deletedItemIds: string[];
+  lastDeletionDate: number;
+  toast: ReturnType<ReturnType<typeof useToast>['toast']>;
+};
+
+type AnyMutation = Mutation<unknown, unknown, unknown>;
+
 const formatErrorCode = (errorCode: string) => errorCode.split('_').join(' ');
 
 const errorNotification = (title: string, description: string) => ({
@@ -145,6 +175,50 @@ const formatFieldErrors = (fieldErrors: unknown): string | undefined => {
  */
 const useToastEvents = () => {
   const { toast } = useToast();
+  const undoGroupRef = useRef<UndoGroup | null>(null);
+
+  /** Shows the toast of a deletion, or adds it to the one of its selection. */
+  const notifyDeletion = (
+    { id }: UndoAPI,
+    content: { title: string; description?: string },
+    mutation: AnyMutation,
+    queryClient: QueryClient
+  ) => {
+    const deletionKey = JSON.stringify(mutation.options.mutationKey ?? null);
+    const previousGroup = undoGroupRef.current;
+    const isSameSelection =
+      previousGroup !== null &&
+      previousGroup.deletionKey === deletionKey &&
+      Date.now() - previousGroup.lastDeletionDate < UNDO_GROUP_DELAY;
+    const deletedItemIds = isSameSelection
+      ? [...previousGroup.deletedItemIds, id]
+      : [id];
+    const undoToast = {
+      ...content,
+      variant: 'success' as const,
+      duration: UNDO_TOAST_DURATION,
+      action: (
+        <Suspense>
+          <UndoToastAction
+            deletedItemIds={deletedItemIds}
+            meta={mutation.meta}
+            queryClient={queryClient}
+          />
+        </Suspense>
+      ),
+    };
+
+    if (isSameSelection) {
+      previousGroup.toast.update({ ...undoToast, id: previousGroup.toast.id });
+    }
+
+    undoGroupRef.current = {
+      deletionKey,
+      deletedItemIds,
+      lastDeletionDate: Date.now(),
+      toast: isSameSelection ? previousGroup.toast : toast(undoToast),
+    };
+  };
 
   const onError: MutationCache['config']['onError'] = (error: any) => {
     const parsed = (() => {
@@ -185,7 +259,11 @@ const useToastEvents = () => {
     });
   };
 
-  const onSuccess: MutationCache['config']['onSuccess'] = (data: any) => {
+  const onSuccess = (
+    data: any,
+    mutation: AnyMutation,
+    queryClient: QueryClient
+  ) => {
     if (data?.error) {
       toast(
         errorNotification(
@@ -195,6 +273,16 @@ const useToastEvents = () => {
             data.error.code ??
             'An error occurred'
         )
+      );
+      return;
+    }
+
+    if (data?.message && data.undo) {
+      notifyDeletion(
+        data.undo,
+        { title: data.message, description: data.description },
+        mutation,
+        queryClient
       );
       return;
     }
@@ -303,7 +391,7 @@ const wireMutationCache = (
       return;
     }
 
-    handlersRef.current.onSuccess?.(...callbackArguments);
+    handlersRef.current.onSuccess(data, mutation, queryClient);
   };
 
   cache.config.onError = (...callbackArguments) => {

@@ -1,3 +1,4 @@
+import type { UndoAPI } from '@intlayer/backend-contract/responseData';
 import { HttpStatusCodes } from '@utils/httpStatusCodes';
 
 type ErrorData = {
@@ -13,6 +14,8 @@ export type ResponseData<T = null> = {
   status: HttpStatusCodes;
   data: T | null;
   error?: ErrorData | ErrorData[];
+  /** Set by a deletion that can still be undone. */
+  undo?: UndoAPI;
 };
 
 type ValidResponseStatus =
@@ -33,6 +36,7 @@ type SuccessResponseArgs<T = undefined> = {
   data: T;
   status?: ValidResponseStatus;
   error?: null;
+  undo?: UndoAPI;
 };
 
 type ErrorResponseArgs = {
@@ -41,6 +45,7 @@ type ErrorResponseArgs = {
   data?: null;
   message?: null;
   description?: null;
+  undo?: undefined;
 };
 
 const isSuccessStatus = (
@@ -62,6 +67,7 @@ export function formatResponse<T>({
   description,
   data,
   status,
+  undo,
 }: SuccessResponseArgs<T>): ResponseData<T>;
 export function formatResponse<T>({
   error,
@@ -73,6 +79,7 @@ export function formatResponse<T>({
   data,
   error,
   status = HttpStatusCodes.OK_200,
+  undo,
 }: SuccessResponseArgs<T> | ErrorResponseArgs): ResponseData<T> {
   const success = isSuccessStatus(status);
 
@@ -83,6 +90,7 @@ export function formatResponse<T>({
     data: data ?? null,
     error: error ?? undefined,
     status,
+    ...(undo ? { undo } : {}),
   };
 }
 

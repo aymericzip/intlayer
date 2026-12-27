@@ -68,7 +68,10 @@ export const useDeleteEnvironment = () => {
 
   return useMutation({
     mutationKey: ['projects', 'environments'],
-    meta: { signal: 'environment_deleted' },
+    meta: {
+      signal: 'environment_deleted',
+      invalidateQueries: [['session'], ['projects'], ['dictionaries']],
+    },
     mutationFn: (environmentId: string) =>
       environmentAPI.deleteEnvironment(environmentId),
     onSuccess: (data) => {

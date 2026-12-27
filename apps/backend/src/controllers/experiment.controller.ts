@@ -6,6 +6,9 @@ import type {
   ExperimentPromotionIssue,
   ExperimentRoutes,
 } from '@intlayer/backend-contract/experiment';
+import { ExperimentModel } from '@schemas/experiment.schema';
+import { saveDeletedItem } from '@services/deletedItem.service';
+import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as experimentService from '@services/experiment/experiment.service';
 import {
   createLaunchGuard,
@@ -31,6 +34,7 @@ import {
 import { mapFlagToAPI } from '@utils/mapper/flag';
 import { formatResponse } from '@utils/responseData';
 import type { FastifyReply } from 'fastify';
+import { t } from 'fastify-intlayer';
 import type {
   ExperimentAPI,
   ExperimentHistoryEntryData,
@@ -141,13 +145,45 @@ export const deleteExperiment = async (
 
     context.assertPermission('experiment:admin');
 
+    const { experimentKey } = request.params;
+    const experimentToDelete = await experimentService.getExperimentByKey(
+      context.scope,
+      experimentKey
+    );
+    const undo = await saveDeletedItem(request.session, 'experiment', () =>
+      readStoredDocuments(ExperimentModel, [experimentToDelete.id])
+    );
     const experiment = await experimentService.deleteExperiment(
       context.scope,
-      request.params.experimentKey
+      experimentKey
     );
 
     reply.send(
-      formatResponse<ExperimentAPI>({ data: mapExperimentToAPI(experiment) })
+      formatResponse<ExperimentAPI>({
+        message: t({
+          en: 'Experiment deleted',
+          'en-GB': 'Experiment deleted',
+          fr: 'Expérience supprimée',
+          es: 'Experimento eliminado',
+          ru: 'Эксперимент удалён',
+          ja: '実験を削除しました',
+          ko: '실험이 삭제되었습니다',
+          zh: '实验已删除',
+          de: 'Experiment gelöscht',
+          ar: 'تم حذف التجربة',
+          it: 'Esperimento eliminato',
+          pt: 'Experimento excluído',
+          hi: 'प्रयोग हटाया गया',
+          tr: 'Deney silindi',
+          pl: 'Usunięto eksperyment',
+          id: 'Eksperimen dihapus',
+          vi: 'Đã xóa thử nghiệm',
+          uk: 'Експеримент видалено',
+          'he-IL': 'הניסוי נמחק',
+        }),
+        data: mapExperimentToAPI(experiment),
+        undo,
+      })
     );
   });
 
