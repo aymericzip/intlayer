@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 9
 title: "use-intl ile TanStack Start i18n: Kapsamlı 2027 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı use-intl ile yerelleştirin: dil yönlendirmesi, tipli mesajlar, SSR, hreflang, site haritası ve robots.txt, ayrıca gerçek paket boyutu kıyaslama verileri."
@@ -1007,13 +1007,13 @@ bunx intlayer init
 Vite eklentisi `use-intl` paketini adaptöre yönlendirir (alias), böylece mevcut import ifadeleri çalışmaya devam eder:
 
 ```ts fileName="vite.config.ts"
-import useIntlVitePlugin from "@intlayer/use-intl/plugin";
+import { useIntl } from "@intlayer/use-intl/plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [tanstackStart(), viteReact(), useIntlVitePlugin()],
+  plugins: [tanstackStart(), viteReact(), useIntl()],
 });
 ```
 

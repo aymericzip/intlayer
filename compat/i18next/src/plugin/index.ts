@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { I18NEXT_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  I18NEXT_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -7,7 +10,7 @@ import { runOnce } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
 import { intlayer } from 'vite-intlayer';
 
-export const i18nextVitePlugin = (
+export const i18next = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -47,9 +50,7 @@ export const i18nextVitePlugin = (
     config: () => {
       return {
         resolve: {
-          alias: {
-            i18next: '@intlayer/i18next',
-          },
+          alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/i18next'],
         },
       };
     },
@@ -61,4 +62,7 @@ export const i18nextVitePlugin = (
   ];
 };
 
-export default i18nextVitePlugin;
+/** @deprecated Use {@link i18next} instead. */
+export const i18nextVitePlugin = i18next;
+
+export default i18next;

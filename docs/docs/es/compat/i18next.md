@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next: adaptador de compatibilidad para i18next"
 description: "Conserva tu código de i18next y sírvelo con Intlayer: instala @intlayer/i18next, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin renombrado a `i18next()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Se añadió la configuración de Astro"
@@ -46,32 +49,29 @@ Si estás usando Vite, incluye el plugin de Intlayer para enrutar importaciones 
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-`astro-intlayer` ya añade el plugin de Vite de Intlayer y detecta `@intlayer/i18next` una vez instalado: no añadas `i18nextVitePlugin()`. El alias conserva los imports de `i18next` de tu código:
+Con Astro, usa la integración de `astro-intlayer/compat`. Sustituye a `intlayer()` y al plugin de Vite, y tus imports de `i18next` quedan tal cual:
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## Qué hace bajo el capó
 
-El `i18nextVitePlugin` asigna importaciones de `i18next` a `@intlayer/i18next`, evitando la inflación del bundle de las inclusiones de archivos JSON.
+El `i18next()` asigna importaciones de `i18next` a `@intlayer/i18next`, evitando la inflación del bundle de las inclusiones de archivos JSON.
 
 - **Configuración de instancia:** `createInstance` analiza correctamente y aplica fallbacks de namespace mientras aprovecha el pipeline de compilación de Intlayer para la recuperación de diccionarios.
 - **Interpolación:** Soporte nativo para reemplazos de `{{name}}` y anidamiento `$t(key)` recursivamente.

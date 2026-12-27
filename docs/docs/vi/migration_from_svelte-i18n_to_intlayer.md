@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di chuyển từ svelte-i18n sang Intlayer"
 description: "Di chuyển ứng dụng Svelte hoặc SvelteKit từ svelte-i18n sang Intlayer từng bước. Giữ cho các store $_, $date và $number tiếp tục hoạt động với compat adapter @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ Lệnh này phát hiện `svelte-i18n` và kết nối Intlayer phía sau nó, k
 - cài Intlayer và adapter `@intlayer/svelte-i18n`
 - chuyển `svelte-i18n` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
 - tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
-- thêm `svelteI18nVitePlugin` vào `vite.config.ts`
+- thêm `svelteI18n()` vào `vite.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
 Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Thêm plugin Vite">
 
-`svelteI18nVitePlugin()` chạy build Intlayer và tạo alias `svelte-i18n` sang `@intlayer/svelte-i18n`, không cần thay đổi file nguồn.
+`svelteI18n()` chạy build Intlayer và tạo alias `svelte-i18n` sang `@intlayer/svelte-i18n`, không cần thay đổi file nguồn.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> Với SvelteKit, hãy thêm `svelteI18nVitePlugin()` sau `sveltekit()` trong cùng mảng `plugins`.
+> Với SvelteKit, hãy thêm `svelteI18n()` sau `sveltekit()` trong cùng mảng `plugins`.
 
 </Step>
 <Step number={5} title="Đơn giản hóa thiết lập i18n">

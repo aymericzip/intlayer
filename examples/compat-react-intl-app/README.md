@@ -6,7 +6,7 @@ A Vite app written with the **react-intl** API (`useIntl`, `<FormattedMessage>`,
 
 ## How it works
 
-- `vite.config.ts` registers `reactIntlVitePlugin()`, which aliases `react-intl`
+- `vite.config.ts` registers `reactIntl()`, which aliases `react-intl`
   and adds the Intlayer Vite plugins.
 - The message files stay in `src/i18n/{locale}.json`. One
   [content rule](../../docs/docs/en/content_rules.md) in `intlayer.config.ts`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-vue-i18n ל-Intlayer"
 description: "הגרו אפליקציית Vue או Nuxt מ-vue-i18n ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/vue-i18n כך ששום דבר לא יישבר."
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - מתקינה את Intlayer ואת המתאם `@intlayer/vue-i18n`
 - מעבירה את `vue-i18n` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
-- מוסיפה את `vueI18nVitePlugin` ל-`vite.config.ts`
+- מוסיפה את `vueI18n()` ל-`vite.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
 עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את ה-alias `vue-i18n`. התוסף `intlayer()` הרגיל מקמפל מילונים אך **לא** מוסיף את ה-alias: שנו את הייבואים בעצמכם (שלב 5).
+> `vueI18n()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את ה-alias `vue-i18n`. התוסף `intlayer()` הרגיל מקמפל מילונים אך **לא** מוסיף את ה-alias: שנו את הייבואים בעצמכם (שלב 5).
 
 **עבור Nuxt:**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
-`vueI18nVitePlugin()` כבר יוצר ב-bundler את ה-alias `vue-i18n` → `@intlayer/vue-i18n`. כדי שהתלות תהיה מפורשת בקוד, שנו את הייבואים:
+`vueI18n()` כבר יוצר ב-bundler את ה-alias `vue-i18n` → `@intlayer/vue-i18n`. כדי שהתלות תהיה מפורשת בקוד, שנו את הייבואים:
 
 | לפני                                    | אחרי                                              |
 | --------------------------------------- | ------------------------------------------------- |

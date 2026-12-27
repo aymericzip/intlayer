@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "next-intl'den Intlayer'a geçiş"
 description: "Bir Next.js uygulamasını adım adım next-intl'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/next-intl adaptörüyle başlayın."
@@ -199,20 +199,20 @@ export default config;
 </Step>
 <Step number={4} title="Intlayer Eklentisini Next.js'e Entegre Edin">
 
-Mevcut Next.js konfigürasyonunuzu `@intlayer/next-intl/plugin` paketindeki `createNextIntlPlugin` fonksiyonu ile sarmalayın. Bu eklenti `withIntlayer` kuralını uygular **ve eşzamanlı olarak** `next-intl` → `@intlayer/next-intl` takma ad (alias) enjeksiyonunu otomatik olarak kaydeder:
+Mevcut Next.js konfigürasyonunuzu `@intlayer/next-intl/plugin` paketindeki `createNextIntl` fonksiyonu ile sarmalayın. Bu eklenti `withIntlayer` kuralını uygular **ve eşzamanlı olarak** `next-intl` → `@intlayer/next-intl` takma ad (alias) enjeksiyonunu otomatik olarak kaydeder:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* Mevcut Next.js seçenekleriniz */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()`, `withIntlayer`'ı sarmalar: **Webpack** veya **Turbopack**'i algılar, içeriği izler, sözlükleri derler ve `/server`, `/routing`, `/navigation` ile `/middleware` dahil `import … from 'next-intl'` çağrılarınızı build sırasında `@intlayer/next-intl`'a yönlendiren **alias'lar ekler**. Kaynak kodda değişiklik gerekmez.
+> `createNextIntl()`, `withIntlayer`'ı sarmalar: **Webpack** veya **Turbopack**'i algılar, içeriği izler, sözlükleri derler ve `/server`, `/routing`, `/navigation` ile `/middleware` dahil `import … from 'next-intl'` çağrılarınızı build sırasında `@intlayer/next-intl`'a yönlendiren **alias'lar ekler**. Kaynak kodda değişiklik gerekmez.
 >
 > `next-intlayer/server`'daki düz `withIntlayer` ile sözlükler derlenir ama `next-intl` alias'ları **eklenmez**: import'ları kendiniz yeniden adlandırın (Adım 5).
 
@@ -244,7 +244,7 @@ Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunla
 <Steps>
 <Step number={5} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
 
-`createNextIntlPlugin()` bundler'da `next-intl` → `@intlayer/next-intl` alias'ını zaten kurar. Bağımlılığı kaynak kodunuzda açık hale getirmek (ve düz `withIntlayer` plugin'ini kullanmak) için import'ları yeniden adlandırın:
+`createNextIntl()` bundler'da `next-intl` → `@intlayer/next-intl` alias'ını zaten kurar. Bağımlılığı kaynak kodunuzda açık hale getirmek (ve düz `withIntlayer` plugin'ini kullanmak) için import'ları yeniden adlandırın:
 
 | Öncesi                                                | Sonrası                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

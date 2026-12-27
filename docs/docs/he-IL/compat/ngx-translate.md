@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-NGX-Translate ל-Intlayer"
 description: "למדו כיצד להגר את אפליקציית ה-Angular שלכם מ-ngx-translate ל-Intlayer באמצעות מתאם התאימות (compat adapter)."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "שם התוסף שונה ל-`ngxTranslate()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-פקודה זו יוצרת את `intlayer.config.ts`. לאחר מכן הגדירו alias מ-`@ngx-translate/core` אל `@intlayer/ngx-translate` בעזרת `ngxTranslateVitePlugin` מ-`@intlayer/ngx-translate/plugin` (Vite, Analog) או `@intlayer/ngx-translate/esbuild` (Angular CLI). החליפו את `TranslateModule.forRoot()` ב-`provideTranslateService()`: במתאם אין `TranslateModule`.
+פקודה זו יוצרת את `intlayer.config.ts`. לאחר מכן הגדירו alias מ-`@ngx-translate/core` אל `@intlayer/ngx-translate` בעזרת `ngxTranslate()` מ-`@intlayer/ngx-translate/plugin` (Vite, Analog) או `@intlayer/ngx-translate/esbuild` (Angular CLI). החליפו את `TranslateModule.forRoot()` ב-`provideTranslateService()`: במתאם אין `TranslateModule`.
 
 ## מה קורה מתחת למכסה המנוע
 

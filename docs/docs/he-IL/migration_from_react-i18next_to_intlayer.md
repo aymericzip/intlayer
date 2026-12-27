@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-react-i18next ל-Intlayer"
 description: "הגרו אפליקציית React או Next.js מ-react-i18next ל-Intlayer שלב אחר שלב, החל ממתאמי התאימות כך ששום דבר לא יישבר."
@@ -205,14 +205,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את הכינויים `react-i18next` / `i18next`. שימוש בתוסף `intlayer()` הפשוט מ-`vite-intlayer` מהדר מילונים אך **אינו** מוסיף כינויים אלו. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/*` ידנית (ראו שלב 5).
+> `reactI18next()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את הכינויים `react-i18next` / `i18next`. שימוש בתוסף `intlayer()` הפשוט מ-`vite-intlayer` מהדר מילונים אך **אינו** מוסיף כינויים אלו. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/*` ידנית (ראו שלב 5).
 
 **עבור Next.js:**
 
@@ -226,9 +226,9 @@ npm install @intlayer/next-i18next next-intlayer
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* האפשרויות שלכם */};
 

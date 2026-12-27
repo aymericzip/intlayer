@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-i18next: next-i18next के लिए संगतता एडैप्टर"
 description: "अपना next-i18next कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/next-i18next इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "प्लगइन का नाम बदलकर `createNextI18n()` किया गया"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Next.js 14 और 15 पर `getT` की भाषा पहचान, और `getT`, `useT` व `<Trans>` के build callers का दस्तावेज़ीकरण"
@@ -44,9 +47,9 @@ npx intlayer init --interactive
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
@@ -55,7 +58,7 @@ export default withIntlayer(nextConfig);
 
 ## यह हुड के अंतर्गत क्या करता है
 
-`createNextI18nPlugin` Next.js के मूल व्यवहार को `next-intlayer` प्लगइन के साथ संयोजित करता है, `next-i18next`, `react-i18next`, और `i18next` के लिए सभी आवश्यक Webpack/Turbopack aliases को इंजेक्ट करता है।
+`createNextI18n` Next.js के मूल व्यवहार को `next-intlayer` प्लगइन के साथ संयोजित करता है, `next-i18next`, `react-i18next`, और `i18next` के लिए सभी आवश्यक Webpack/Turbopack aliases को इंजेक्ट करता है।
 
 - **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation` आपके `App` को `IntlayerProvider` में wrap करता है। `serverSideTranslations` page props में कोई JSON load नहीं करता, क्योंकि डिक्शनरी build time पर compile होती हैं: यह केवल वही `_nextI18Next` shape लौटाता है जिसकी आपके pages को उम्मीद होती है।
 - **Client hooks:** तुरंत `@intlayer/react-i18next` को डेलीगेट करते हैं सभी formatting, plurals, और nested namespace features को बनाए रखते हुए।
@@ -90,7 +93,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="क्या `next-i18next` adapter Turbopack और webpack के साथ काम करता है?">
 
-हाँ। `createNextI18nPlugin()` `next-i18next`, `react-i18next` और `i18next` के aliases को `turbopack.resolveAlias` और webpack के `resolve.alias` दोनों में लिखता है, और इन packages को `transpilePackages` में जोड़ता है। Pages Router को इस आख़िरी step की ज़रूरत होती है, वरना Node server पर original library load करेगा। आपका मौजूदा `webpack` function फिर भी चलता है।
+हाँ। `createNextI18n()` `next-i18next`, `react-i18next` और `i18next` के aliases को `turbopack.resolveAlias` और webpack के `resolve.alias` दोनों में लिखता है, और इन packages को `transpilePackages` में जोड़ता है। Pages Router को इस आख़िरी step की ज़रूरत होती है, वरना Node server पर original library load करेगा। आपका मौजूदा `webpack` function फिर भी चलता है।
 
 </Question>
 

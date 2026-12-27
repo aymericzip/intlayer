@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: 同じAPI、異なるBundle"
 description: "Next.js アプリが next-intl のインポートを残し、@intlayer/next-intl アダプター経由で配信。バンドルサイズ、リーク、コンポーネントサイズ、ハイドレーションを計測。"
@@ -47,7 +47,7 @@ author: aymericzip
 
 3 つのメカニズムでこれを実現します:
 
-1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` は `withIntlayer` をラップし、Webpack / Turbopack aliases を追加します。これにより、`next-intl`、`next-intl/server`、`next-intl/navigation`、`next-intl/middleware` が `@intlayer/next-intl` に解決されます。codebase 内のいかなる import も変更されません。
+1. **Import aliasing.** `createNextIntl()` from `@intlayer/next-intl/plugin` は `withIntlayer` をラップし、Webpack / Turbopack aliases を追加します。これにより、`next-intl`、`next-intl/server`、`next-intl/navigation`、`next-intl/middleware` が `@intlayer/next-intl` に解決されます。codebase 内のいかなる import も変更されません。
 2. **JSON を信頼できる情報源に。** コンテンツルールが既存の `messages/{locale}.json` を読み込み、トップレベルのキーを namespace ごとの辞書に分割し、CLI や CMS が更新したときに同じファイルへ翻訳を書き戻します。翻訳者のワークフローは変わりません。
 3. **Call-site binding。** Intlayer optimize pass (Babel または SWC) は `useTranslations("about")` を、`about` dictionary を直接受け取る呼び出しに書き換えます。コンポーネントはもはやグローバルメッセージツリーにアクセスせず、自身のコンテンツにアクセスします。
 
@@ -282,16 +282,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` は `withIntlayer` (コンテンツ監視、辞書コンパイル、最適化パス) と Webpack および Turbopack の `next-intl` → `@intlayer/next-intl` エイリアスを構成します。ビルドすれば、上記の表の数字があなたのものになります。
+`createNextIntl()` は `withIntlayer` (コンテンツ監視、辞書コンパイル、最適化パス) と Webpack および Turbopack の `next-intl` → `@intlayer/next-intl` エイリアスを構成します。ビルドすれば、上記の表の数字があなたのものになります。
 
 </Step>
 </Steps>

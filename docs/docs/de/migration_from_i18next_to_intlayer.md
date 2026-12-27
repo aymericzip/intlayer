@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Von i18next zu Intlayer migrieren"
 description: "Migrieren Sie eine JavaScript- oder TypeScript-App Schritt für Schritt von i18next zu Intlayer, zuerst mit dem @intlayer/i18next-Adapter, damit nichts bricht."
@@ -122,7 +122,7 @@ Er erkennt `i18next` und schaltet Intlayer dahinter, ohne Ihre Komponenten zu ä
 - installiert Intlayer und den Adapter `@intlayer/i18next`
 - verschiebt `i18next` in die `devDependencies`, da der Adapter seinen Platz im Bundle einnimmt
 - erstellt `intlayer.config.ts` mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md), die auf Ihre vorhandenen Nachrichtendateien zeigt
-- fügt `i18nextVitePlugin` zu `vite.config.ts` hinzu
+- fügt `i18next()` zu `vite.config.ts` hinzu
 - lässt Ihre Routen, Provider und Layouts unverändert
 
 Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
@@ -200,14 +200,14 @@ Wenn Sie einen Bundler verwenden (Vite, Webpack, esbuild), können Sie einen Mod
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` kapselt das Plugin `intlayer()` von `vite-intlayer` und fügt automatisch den Alias `i18next` → `@intlayer/i18next` für Sie hinzu. Wenn Sie das normale `intlayer()`-Plugin von `vite-intlayer` verwenden, werden die Wörterbücher zwar kompiliert, der Alias wird jedoch **nicht** hinzugefügt, dann müssten Sie Importe manuell in `@intlayer/i18next` umbenennen (siehe nächster Schritt).
+> `i18next()` kapselt das Plugin `intlayer()` von `vite-intlayer` und fügt automatisch den Alias `i18next` → `@intlayer/i18next` für Sie hinzu. Wenn Sie das normale `intlayer()`-Plugin von `vite-intlayer` verwenden, werden die Wörterbücher zwar kompiliert, der Alias wird jedoch **nicht** hinzugefügt, dann müssten Sie Importe manuell in `@intlayer/i18next` umbenennen (siehe nächster Schritt).
 
 </Step>
 

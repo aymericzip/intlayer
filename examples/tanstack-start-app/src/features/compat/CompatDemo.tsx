@@ -33,7 +33,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: ReactI18nextDemo,
     importCode: "import { Trans, useTranslation } from 'react-i18next';",
     pluginCode:
-      "import { reactI18nextVitePlugin } from '@intlayer/react-i18next/plugin';\n\nplugins: [tanstackStart(), viteReact(), reactI18nextVitePlugin()]",
+      "import { reactI18next } from '@intlayer/react-i18next/plugin';\n\nplugins: [tanstackStart(), viteReact(), reactI18next()]",
     messagesFile: 'compatDemoI18next.content.ts',
   },
   reactIntl: {
@@ -41,7 +41,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: ReactIntlDemo,
     importCode: "import { FormattedMessage, useIntl } from 'react-intl';",
     pluginCode:
-      "import { reactIntlVitePlugin } from '@intlayer/react-intl/plugin';\n\nplugins: [tanstackStart(), viteReact(), reactIntlVitePlugin()]",
+      "import { reactIntl } from '@intlayer/react-intl/plugin';\n\nplugins: [tanstackStart(), viteReact(), reactIntl()]",
     messagesFile: 'compatDemo.content.ts',
   },
   useIntl: {
@@ -49,7 +49,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: UseIntlDemo,
     importCode: "import { useTranslations } from 'use-intl';",
     pluginCode:
-      "import { useIntlVitePlugin } from '@intlayer/use-intl/plugin';\n\nplugins: [tanstackStart(), viteReact(), useIntlVitePlugin()]",
+      "import { useIntl } from '@intlayer/use-intl/plugin';\n\nplugins: [tanstackStart(), viteReact(), useIntl()]",
     messagesFile: 'compatDemo.content.ts',
   },
   lingui: {
@@ -57,7 +57,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: LinguiDemo,
     importCode: "import { Trans, useLingui } from '@lingui/react';",
     pluginCode:
-      "import { linguiVitePlugin } from '@intlayer/lingui/plugin';\n\nplugins: [tanstackStart(), viteReact(), linguiVitePlugin()]",
+      "import { lingui } from '@intlayer/lingui/plugin';\n\nplugins: [tanstackStart(), viteReact(), lingui()]",
     messagesFile: 'compatDemo.content.ts',
   },
 };

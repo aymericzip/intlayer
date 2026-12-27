@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrer de ngx-translate vers Intlayer"
 description: "Migrez une application Angular de ngx-translate vers Intlayer étape par étape. Gardez le pipe translate, la directive translate et TranslateService fonctionnels grâce au compat adapter @intlayer/ngx-translate."
@@ -240,10 +240,10 @@ Ajoutez le plugin Vite à côté de `analog()` dans `vite.config.ts` :
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import analog from "@analogjs/platform";
-import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
 export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslateVitePlugin()],
+  plugins: [analog(), ngxTranslate()],
 }));
 ```
 
@@ -422,7 +422,7 @@ Cherchez un `loader` resté dans `provideTranslateService()`. Un loader que vous
 
 <Question title="Dois-je changer mon builder Angular pour migrer depuis ngx-translate ?">
 
-Avec les builders standards `@angular/build`, oui : passez aux builders `angular-intlayer` et ajoutez `@intlayer/ngx-translate/esbuild` dans `plugins`. Un builder esbuild personnalisé peut rester, il suffit d'y ajouter le plugin. Analog et les autres installations Vite utilisent `ngxTranslateVitePlugin()` à la place.
+Avec les builders standards `@angular/build`, oui : passez aux builders `angular-intlayer` et ajoutez `@intlayer/ngx-translate/esbuild` dans `plugins`. Un builder esbuild personnalisé peut rester, il suffit d'y ajouter le plugin. Analog et les autres installations Vite utilisent `ngxTranslate()` à la place.
 
 </Question>
 

@@ -5,7 +5,7 @@ A Vite app written with the **use-intl** API (`useTranslations`, `useFormatter`,
 
 ## How it works
 
-- `vite.config.ts` registers `useIntlVitePlugin()`, which aliases `use-intl`
+- `vite.config.ts` registers `useIntl()`, which aliases `use-intl`
   and adds the Intlayer Vite plugins.
 - The message files stay in `messages/{locale}.json`. One
   [content rule](../../docs/docs/en/content_rules.md) in `intlayer.config.ts`

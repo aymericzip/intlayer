@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 9
 title: "تدويل TanStack Start مع use-intl: دليل الإعداد الشامل لعام 2027"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام use-intl: التوجيه بحسب اللغة، الرسائل المكتوبة بأنواع TypeScript، العرض على الخادم SSR، و hreflang وخريطة الموقع sitemap و robots.txt، مع بيانات مقارنة حجم الحزمة الحقيقية."
@@ -1007,13 +1007,13 @@ bunx intlayer init
 تقوم إضافة Vite بإنشاء اسم مستعار (alias) يحول `use-intl` إلى المحول، حتى تستمر عمليات الاستيراد الحالية في العمل بسلاسة:
 
 ```ts fileName="vite.config.ts"
-import useIntlVitePlugin from "@intlayer/use-intl/plugin";
+import { useIntl } from "@intlayer/use-intl/plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [tanstackStart(), viteReact(), useIntlVitePlugin()],
+  plugins: [tanstackStart(), viteReact(), useIntl()],
 });
 ```
 

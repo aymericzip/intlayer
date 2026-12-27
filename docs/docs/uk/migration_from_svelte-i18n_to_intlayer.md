@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Міграція з svelte-i18n на Intlayer"
 description: "Покроково перенесіть застосунок Svelte або SvelteKit з svelte-i18n на Intlayer. Stores $_, $date і $number продовжують працювати з compat adapter @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - встановлює Intlayer і адаптер `@intlayer/svelte-i18n`
 - переносить `svelte-i18n` до `devDependencies`, бо адаптер займає її місце в бандлі
 - створює `intlayer.config.ts` з [правилом контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), що вказує на ваші наявні файли повідомлень
-- додає `svelteI18nVitePlugin` до `vite.config.ts`
+- додає `svelteI18n()` до `vite.config.ts`
 - не чіпає ваші маршрути, провайдери та layouts
 
 З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Додавання Vite-плагіна">
 
-`svelteI18nVitePlugin()` запускає збірку Intlayer і створює аліас `svelte-i18n` на `@intlayer/svelte-i18n`, без змін у вихідних файлах.
+`svelteI18n()` запускає збірку Intlayer і створює аліас `svelte-i18n` на `@intlayer/svelte-i18n`, без змін у вихідних файлах.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> Для SvelteKit додайте `svelteI18nVitePlugin()` після `sveltekit()` у той самий масив `plugins`.
+> Для SvelteKit додайте `svelteI18n()` після `sveltekit()` у той самий масив `plugins`.
 
 </Step>
 <Step number={5} title="Спрощення налаштування i18n">

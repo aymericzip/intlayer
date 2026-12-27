@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrare da vue-i18n a Intlayer"
 description: "Migra un'app Vue o Nuxt da vue-i18n a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/vue-i18n per non rompere nulla."
@@ -125,7 +125,7 @@ Rileva `vue-i18n` e collega Intlayer dietro di essa, senza modificare i tuoi com
 - installa Intlayer e l'adapter `@intlayer/vue-i18n`
 - sposta `vue-i18n` nelle `devDependencies`, perché l'adapter ne prende il posto nel bundle
 - crea `intlayer.config.ts` con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) che punta ai tuoi file di messaggi esistenti
-- aggiunge `vueI18nVitePlugin` a `vite.config.ts`
+- aggiunge `vueI18n()` a `vite.config.ts`
 - lascia intatti route, provider e layout
 
 Con `--interactive`, puoi anche aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e Studio.
@@ -203,14 +203,14 @@ Avvolgi la configurazione del bundler con il plugin di compatibilità. Aggrega i
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` avvolge il plugin `intlayer()` di `vite-intlayer` e aggiunge l'alias `vue-i18n`. Il semplice plugin `intlayer()` compila i dizionari ma **non** aggiunge l'alias: in quel caso rinomina tu gli import (passo 5).
+> `vueI18n()` avvolge il plugin `intlayer()` di `vite-intlayer` e aggiunge l'alias `vue-i18n`. Il semplice plugin `intlayer()` compila i dizionari ma **non** aggiunge l'alias: in quel caso rinomina tu gli import (passo 5).
 
 **Per Nuxt:**
 
@@ -251,7 +251,7 @@ I passaggi seguenti sono opzionali e possono essere eseguiti in modo incremental
 <Steps>
 <Step number={5} title="Rinominare Esplicitamente le Importazioni (Opzionale)" isOptional={true}>
 
-`vueI18nVitePlugin()` crea già l'alias `vue-i18n` → `@intlayer/vue-i18n` nel bundler. Per rendere esplicita la dipendenza nei sorgenti, rinomina gli import:
+`vueI18n()` crea già l'alias `vue-i18n` → `@intlayer/vue-i18n` nel bundler. Per rendere esplicita la dipendenza nei sorgenti, rinomina gli import:
 
 | Prima                                   | Dopo                                              |
 | --------------------------------------- | ------------------------------------------------- |

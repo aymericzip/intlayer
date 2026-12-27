@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الترحيل من svelte-i18n إلى Intlayer"
 description: "رحّل تطبيق Svelte أو SvelteKit من svelte-i18n إلى Intlayer خطوة بخطوة. تستمر مخازن $_ و$date و$number في العمل مع compat adapter ‏@intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - يثبّت Intlayer ومحوّل `@intlayer/svelte-i18n`
 - ينقل `svelte-i18n` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
 - ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
-- يضيف `svelteI18nVitePlugin` إلى `vite.config.ts`
+- يضيف `svelteI18n()` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
 مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="إضافة إضافة Vite">
 
-تشغّل `svelteI18nVitePlugin()` بناء Intlayer وتنشئ اسمًا مستعارًا من `svelte-i18n` إلى `@intlayer/svelte-i18n`، دون أي تغيير في ملفات المصدر.
+تشغّل `svelteI18n()` بناء Intlayer وتنشئ اسمًا مستعارًا من `svelte-i18n` إلى `@intlayer/svelte-i18n`، دون أي تغيير في ملفات المصدر.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> في SvelteKit، أضف `svelteI18nVitePlugin()` بعد `sveltekit()` في مصفوفة `plugins` نفسها.
+> في SvelteKit، أضف `svelteI18n()` بعد `sveltekit()` في مصفوفة `plugins` نفسها.
 
 </Step>
 <Step number={5} title="تبسيط إعداد i18n">

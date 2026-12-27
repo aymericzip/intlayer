@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: Same API, Different Bundle"
 description: "A React or Next.js app keeps its i18next calls, served through the @intlayer/i18next adapters. Per-page JavaScript, component size and leakage measured."
@@ -47,7 +47,7 @@ Here I measure that swap on one Next.js app, built once with `next-i18next` and 
 
 The adapters keep the API and replace that instance:
 
-1. **Import aliasing.** `createNextI18nPlugin()` from `@intlayer/next-i18next/plugin` (or `withI18next`) wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-i18next`, `react-i18next` and `i18next` resolve to their `@intlayer/*` counterparts. On Vite, `reactI18nextVitePlugin()` from `@intlayer/react-i18next/plugin` does the same. No import is renamed.
+1. **Import aliasing.** `createNextI18n()` from `@intlayer/next-i18next/plugin` (or `withI18next`) wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-i18next`, `react-i18next` and `i18next` resolve to their `@intlayer/*` counterparts. On Vite, `reactI18next()` from `@intlayer/react-i18next/plugin` does the same. No import is renamed.
 2. **JSON as source of truth.** A content rule reads your existing `locales/{lng}/{ns}.json` with `format: "i18next"` (so `{{name}}`, `$t()` nesting, `_one` / `_other` and context suffixes are parsed correctly) and writes translations back when the CLI or the CMS updates them.
 3. **Call-site binding.** The Intlayer optimize pass rewrites `useTranslation("about")` to receive the `about` dictionary in the active locale. The component no longer reads the global store.
 
@@ -309,14 +309,14 @@ Components below it still call `useTranslation()`.
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` wraps `vite-intlayer` and aliases `react-i18next` and `i18next`. For a non-React project, `i18nextVitePlugin()` from `@intlayer/i18next/plugin` aliases `i18next` alone.
+`reactI18next()` wraps `vite-intlayer` and aliases `react-i18next` and `i18next`. For a non-React project, `i18next()` from `@intlayer/i18next/plugin` aliases `i18next` alone.
 
 </Tab>
 </Tabs>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs Intlayer: 2027 Benchmark & Comparison"
 description: Bundle size, content leakage, locale-switch reactivity and developer experience measured on Next.js and TanStack Start. Which i18n library should you pick in 2027?
@@ -424,9 +424,9 @@ You can get these numbers without rewriting components. `@intlayer/next-intl` is
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

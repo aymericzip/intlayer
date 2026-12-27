@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "מעבר מ-ngx-translate ל-Intlayer"
 description: "העבירו אפליקציית Angular מ-ngx-translate ל-Intlayer שלב אחר שלב. ה-pipe ‏translate, הדירקטיבה translate ו-TranslateService ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/ngx-translate."
@@ -240,10 +240,10 @@ export default [ngxTranslateEsbuildPlugin()];
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import analog from "@analogjs/platform";
-import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
 export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslateVitePlugin()],
+  plugins: [analog(), ngxTranslate()],
 }));
 ```
 
@@ -422,7 +422,7 @@ bun x intlayer fill
 
 <Question title="האם צריך להחליף את ה-builder של Angular כדי לעבור מ-ngx-translate?">
 
-עם ה-builders הסטנדרטיים של `@angular/build`, כן: עברו ל-builders של `angular-intlayer` והעבירו את `@intlayer/ngx-translate/esbuild` ב-`plugins`. builder מותאם אישית של esbuild יכול להישאר, רק מוסיפים אליו את התוסף. Analog והגדרות Vite אחרות משתמשים ב-`ngxTranslateVitePlugin()` במקום זאת.
+עם ה-builders הסטנדרטיים של `@angular/build`, כן: עברו ל-builders של `angular-intlayer` והעבירו את `@intlayer/ngx-translate/esbuild` ב-`plugins`. builder מותאם אישית של esbuild יכול להישאר, רק מוסיפים אליו את התוסף. Analog והגדרות Vite אחרות משתמשים ב-`ngxTranslate()` במקום זאת.
 
 </Question>
 

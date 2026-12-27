@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari vue-i18n ke Intlayer"
 description: "Migrasikan aplikasi Vue atau Nuxt dari vue-i18n ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/vue-i18n agar tidak ada yang rusak."
@@ -125,7 +125,7 @@ Perintah ini mendeteksi `vue-i18n` dan menghubungkan Intlayer di belakangnya, ta
 - menginstal Intlayer dan adapter `@intlayer/vue-i18n`
 - memindahkan `vue-i18n` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
 - membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
-- menambahkan `vueI18nVitePlugin` ke `vite.config.ts`
+- menambahkan `vueI18n()` ke `vite.config.ts`
 - tidak mengubah route, provider, dan layout Anda
 
 Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan Studio.
@@ -203,14 +203,14 @@ Bungkus konfigurasi bundler Anda dengan plugin kompatibilitas. Plugin ini mengga
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Plugin `intlayer()` biasa mengompilasi dictionary tetapi **tidak** menambahkan alias: ganti sendiri nama impornya (Langkah 5).
+> `vueI18n()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Plugin `intlayer()` biasa mengompilasi dictionary tetapi **tidak** menambahkan alias: ganti sendiri nama impornya (Langkah 5).
 
 **For Nuxt:**
 
@@ -251,7 +251,7 @@ Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertah
 <Steps>
 <Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
-`vueI18nVitePlugin()` sudah membuat alias `vue-i18n` → `@intlayer/vue-i18n` di bundler. Agar dependensinya eksplisit di source, ganti nama impornya:
+`vueI18n()` sudah membuat alias `vue-i18n` → `@intlayer/vue-i18n` di bundler. Agar dependensinya eksplisit di source, ganti nama impornya:
 
 | Sebelum                                 | Sesudah                                           |
 | --------------------------------------- | ------------------------------------------------- |

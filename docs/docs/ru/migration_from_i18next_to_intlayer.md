@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с i18next на Intlayer"
 description: "Пошагово перенесите приложение на JavaScript или TypeScript с i18next на Intlayer, начав с адаптера @intlayer/i18next, чтобы ничего не сломать."
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - устанавливает Intlayer и адаптер `@intlayer/i18next`
 - переносит `i18next` в `devDependencies`, так как адаптер занимает её место в бандле
 - создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
-- добавляет `i18nextVitePlugin` в `vite.config.ts`
+- добавляет `i18next()` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
 С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и Studio.
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` оборачивает плагин `intlayer()` из `vite-intlayer` и автоматически добавляет алиас `i18next` → `@intlayer/i18next`. Использование обычного плагина `intlayer()` из `vite-intlayer` скомпилирует словари, но **не** добавит алиас, в таком случае вам придется вручную переименовывать импорты в `@intlayer/i18next` (см. следующий шаг).
+> `i18next()` оборачивает плагин `intlayer()` из `vite-intlayer` и автоматически добавляет алиас `i18next` → `@intlayer/i18next`. Использование обычного плагина `intlayer()` из `vite-intlayer` скомпилирует словари, но **не** добавит алиас, в таком случае вам придется вручную переименовывать импорты в `@intlayer/i18next` (см. следующий шаг).
 
 </Step>
 

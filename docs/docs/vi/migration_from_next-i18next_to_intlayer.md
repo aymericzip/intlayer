@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Chuyển từ next-i18next sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-i18next để không làm hỏng gì."
@@ -198,15 +198,15 @@ export default config;
 </Step>
 <Step number={4} title="Cập nhật Cấu hình Next.js">
 
-Bọc `next.config.ts` (hoặc `.js`) hiện tại của bạn với `createNextI18nPlugin` từ `@intlayer/next-i18next/plugin`. Wrapper này soạn `withIntlayer` **và** tiêm các alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, vì vậy các cuộc gọi `import { useTranslation } from 'next-i18next'` hiện tại của bạn được chuyển hướng một cách trong suốt tại thời gian xây dựng. Không cần thay đổi tệp nguồn.
+Bọc `next.config.ts` (hoặc `.js`) hiện tại của bạn với `createNextI18n` từ `@intlayer/next-i18next/plugin`. Wrapper này soạn `withIntlayer` **và** tiêm các alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, vì vậy các cuộc gọi `import { useTranslation } from 'next-i18next'` hiện tại của bạn được chuyển hướng một cách trong suốt tại thời gian xây dựng. Không cần thay đổi tệp nguồn.
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 // Pages Router: giữ block i18n tích hợp để định tuyến các locale
 import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = { i18n };
 
@@ -357,7 +357,7 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 
 <Question title="Tôi có thể migrate từ next-i18next mà không chuyển sang App Router không?">
 
-Có. Giữ Pages Router, `getStaticProps` và `appWithTranslation`, và bọc `next.config.ts` bằng `createNextI18nPlugin()`. URL theo locale giữ nguyên vì khối `i18n` tích hợp của Next.js vẫn định tuyến chúng. Migrate sang App Router là một dự án riêng mà bạn có thể lên kế hoạch sau.
+Có. Giữ Pages Router, `getStaticProps` và `appWithTranslation`, và bọc `next.config.ts` bằng `createNextI18n()`. URL theo locale giữ nguyên vì khối `i18n` tích hợp của Next.js vẫn định tuyến chúng. Migrate sang App Router là một dự án riêng mà bạn có thể lên kế hoạch sau.
 
 </Question>
 

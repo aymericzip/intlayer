@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Один API, різні Bundle"
 description: "Застосунок Next.js зберігає імпорти next-intl, які обслуговує адаптер @intlayer/next-intl. Виміряно розмір бандла, витоки, розмір компонентів і гідратацію."
@@ -47,7 +47,7 @@ author: aymericzip
 
 Три механізми роблять це можливим:
 
-1. **Import aliasing.** `createNextIntlPlugin()` з `@intlayer/next-intl/plugin` обертає `withIntlayer` і додає aliases у Webpack / Turbopack, щоб `next-intl`, `next-intl/server`, `next-intl/navigation` та `next-intl/middleware` були перенаправлені на `@intlayer/next-intl`. Жоден import у вашій codebase не перейменовується.
+1. **Import aliasing.** `createNextIntl()` з `@intlayer/next-intl/plugin` обертає `withIntlayer` і додає aliases у Webpack / Turbopack, щоб `next-intl`, `next-intl/server`, `next-intl/navigation` та `next-intl/middleware` були перенаправлені на `@intlayer/next-intl`. Жоден import у вашій codebase не перейменовується.
 2. **JSON як джерело істини.** Правило контенту читає наявні `messages/{locale}.json`, розбиває ключі верхнього рівня на словники за namespace і записує переклади назад у ті самі файли, коли їх оновлює CLI або CMS. Workflow ваших перекладачів не змінюється.
 3. **Прив'язка за місцем виклику (Call-site binding).** Етап оптимізації Intlayer (Babel або SWC) переписує `useTranslations("about")` у виклик, який отримує словник `about` безпосередньо. Компонент більше не звертається до глобального дерева повідомлень; він отримує лише власний контент.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` компонує `withIntlayer` (спостереження за контентом, компіляція словників, оптимізаційний прохід) та `next-intl` → `@intlayer/next-intl` aliases для Webpack та Turbopack. Збуйте, і цифри в таблицях вище будуть вашими.
+`createNextIntl()` компонує `withIntlayer` (спостереження за контентом, компіляція словників, оптимізаційний прохід) та `next-intl` → `@intlayer/next-intl` aliases для Webpack та Turbopack. Збуйте, і цифри в таблицях вище будуть вашими.
 
 </Step>
 </Steps>

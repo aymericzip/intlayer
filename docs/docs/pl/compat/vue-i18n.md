@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/vue-i18n: adapter zgodności dla vue-i18n"
 description: "Zachowaj kod vue-i18n i serwuj go przez Intlayer: zainstaluj @intlayer/vue-i18n, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Zmiana nazwy pluginu na `vueI18n()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -38,16 +41,30 @@ To tworzy `intlayer.config.ts`. Następnie dodaj plugin Intlayer do konfiguracji
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
+});
+```
+
+### Astro
+
+W Astro użyj integracji z `astro-intlayer/compat`. Zastępuje ona `intlayer()` i plugin Vite, a importy `vue-i18n` pozostają bez zmian:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import vue from "@astrojs/vue";
+import { vueI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [vue(), vueI18n()],
 });
 ```
 
 ## Co się dzieje za kulisami
 
-Plugin `vueI18nVitePlugin` wstrzykuje alias modułu do bundlera. Każdy import `vue-i18n` w twoim kodzie będzie transparentnie przekierowany do `@intlayer/vue-i18n`.
+Plugin `vueI18n()` wstrzykuje alias modułu do bundlera. Każdy import `vue-i18n` w twoim kodzie będzie transparentnie przekierowany do `@intlayer/vue-i18n`.
 
 **Za kulisami, adapter obsługuje złożoną składnię `vue-i18n` natywnie:**
 

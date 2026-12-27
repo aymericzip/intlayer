@@ -199,6 +199,23 @@ module.exports = {
   });
 
   describe('updateAstroConfig', () => {
+    it('registers the integration of a compat adapter', () => {
+      const content = `import { defineConfig } from 'astro/config';
+
+export default defineConfig({ integrations: [] });
+`;
+
+      const updated = updateAstroConfig(content, 'mjs', {
+        name: 'i18next',
+        source: 'astro-intlayer/compat',
+      });
+
+      expect(updated).toContain(
+        'import { i18next } from "astro-intlayer/compat";'
+      );
+      expect(updated).toContain('integrations: [i18next()]');
+    });
+
     it('adds the named integration import and call', () => {
       const content = `import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
@@ -279,16 +296,16 @@ export default { plugins: [intlayer()] };
 
     it('detects a compat adapter plugin (react-i18next)', () => {
       const content = `
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
-export default { plugins: [reactI18nextVitePlugin()] };
+import { reactI18next } from "@intlayer/react-i18next/plugin";
+export default { plugins: [reactI18next()] };
 `;
       expect(hasIntlayerVitePlugin(content)).toBe(true);
     });
 
     it('detects a compat adapter plugin (vue-i18n)', () => {
       const content = `
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
-export default { plugins: [vueI18nVitePlugin()] };
+import vueI18n from "@intlayer/vue-i18n/plugin";
+export default { plugins: [vueI18n()] };
 `;
       expect(hasIntlayerVitePlugin(content)).toBe(true);
     });

@@ -547,9 +547,16 @@ export const updateViteConfig = (
   return recast.print(ast).code;
 };
 
+/** Integration `updateAstroConfig` registers, with the module exporting it. */
+type AstroIntegrationImport = { name: string; source: string };
+
 export const updateAstroConfig = (
   content: string,
-  extension: string
+  extension: string,
+  integration: AstroIntegrationImport = {
+    name: 'intlayer',
+    source: 'astro-intlayer',
+  }
 ): string => {
   const ast = recast.parse(content, {
     parser: typescriptParser,
@@ -559,10 +566,10 @@ export const updateAstroConfig = (
     extension === 'cjs' ||
     (content.includes('module.exports') && !content.includes('import '));
 
-  injectImport(ast, isCJSFile, 'intlayer', 'astro-intlayer');
+  injectImport(ast, isCJSFile, integration.name, integration.source);
 
   genericRecastVisit(ast, (obj) =>
-    updatePluginArray(obj, 'integrations', 'intlayer')
+    updatePluginArray(obj, 'integrations', integration.name)
   );
 
   return recast.print(ast).code;
@@ -1057,10 +1064,16 @@ export const updateNextConfigForNextI18next = (
     '@intlayer/next-i18next/plugin'
   );
 
+/** Current and deprecated names of the next-intl plugin factory. */
+const NEXT_INTL_PLUGIN_FACTORIES = ['createNextIntl', 'createNextIntlPlugin'];
+
+const isNextIntlPluginFactory = (name: unknown): boolean =>
+  typeof name === 'string' && NEXT_INTL_PLUGIN_FACTORIES.includes(name);
+
 /**
  * Updates a Next.js config for next-intl compat: replaces any existing
  * `next-intl/plugin` import source with `@intlayer/next-intl/plugin`, or
- * injects `createNextIntlPlugin` with a factory-call wrapper when no such
+ * injects `createNextIntl` with a factory-call wrapper when no such
  * import is present.
  */
 export const updateNextConfigForNextIntl = (
@@ -1089,16 +1102,16 @@ export const updateNextConfigForNextIntl = (
     return recast.print(ast).code;
   }
 
-  // No existing next-intl/plugin import: check whether createNextIntlPlugin is
+  // No existing next-intl/plugin import: check whether the plugin factory is
   // already present from any source before injecting the full factory pattern.
   const hasCreatePlugin = (ast.program.body as any[]).some((stmt: any) => {
     if (!n.ImportDeclaration.check(stmt)) return false;
     return (stmt.specifiers ?? []).some(
       (spec: any) =>
         (n.ImportSpecifier.check(spec) &&
-          spec.imported.name === 'createNextIntlPlugin') ||
+          isNextIntlPluginFactory(spec.imported.name)) ||
         (n.ImportDefaultSpecifier.check(spec) &&
-          spec.local?.name === 'createNextIntlPlugin')
+          isNextIntlPluginFactory(spec.local?.name))
     );
   });
 
@@ -1107,12 +1120,7 @@ export const updateNextConfigForNextIntl = (
   }
 
   // Inject the import.
-  injectImport(
-    ast,
-    isCJSFile,
-    'createNextIntlPlugin',
-    '@intlayer/next-intl/plugin'
-  );
+  injectImport(ast, isCJSFile, 'createNextIntl', '@intlayer/next-intl/plugin');
 
   // Insert a factory-call variable declaration after the last import.
   const lastImportIndex = (ast.program.body as any[]).reduce(
@@ -1126,7 +1134,7 @@ export const updateNextConfigForNextIntl = (
   const factoryCallDeclaration = b.variableDeclaration('const', [
     b.variableDeclarator(
       b.identifier('_withNextIntlayer'),
-      b.callExpression(b.identifier('createNextIntlPlugin'), [])
+      b.callExpression(b.identifier('createNextIntl'), [])
     ),
   ]);
 

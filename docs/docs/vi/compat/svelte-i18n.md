@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di Chuyển Từ Svelte I18n Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Svelte của bạn từ svelte-i18n sang Intlayer bằng bộ điều hợp tương thích."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `svelteI18n()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ Chạy lệnh init trong dự án của bạn:
 npx intlayer init --interactive
 ```
 
-Lệnh này sinh ra `intlayer.config.ts`. Sau đó thêm `svelteI18nVitePlugin()` từ `@intlayer/svelte-i18n/plugin` vào các plugin SvelteKit / Vite: nó đặt bí danh `svelte-i18n` sang `@intlayer/svelte-i18n`. Trong quy tắc nội dung, đặt `format: "icu"`: hiện `init` ghi `i18next`, khiến `{name}` được in ra dưới dạng văn bản thuần.
+Lệnh này sinh ra `intlayer.config.ts`. Sau đó thêm `svelteI18n()` từ `@intlayer/svelte-i18n/plugin` vào các plugin SvelteKit / Vite: nó đặt bí danh `svelte-i18n` sang `@intlayer/svelte-i18n`. Trong quy tắc nội dung, đặt `format: "icu"`: hiện `init` ghi `i18next`, khiến `{name}` được in ra dưới dạng văn bản thuần.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `svelte-i18n` của bạn giữ nguyên:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## Những gì diễn ra bên dưới
 

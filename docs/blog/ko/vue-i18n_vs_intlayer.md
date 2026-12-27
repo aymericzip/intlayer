@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n vs Intlayer: 2027 벤치마크 및 비교"
 description: "같은 Vite + Vue 3 앱에서 vue-i18n과 Intlayer를 측정: 라이브러리 크기, 페이지별 JavaScript, 누출, 컴포넌트 크기, 반응성."
@@ -345,10 +345,10 @@ const config: IntlayerConfig = {
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 

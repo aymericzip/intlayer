@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Міграція з i18next на Intlayer"
 description: "Покроково перенесіть застосунок на JavaScript чи TypeScript з i18next на Intlayer, почавши з адаптера @intlayer/i18next, щоб нічого не зламати."
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - встановлює Intlayer і адаптер `@intlayer/i18next`
 - переносить `i18next` до `devDependencies`, бо адаптер займає її місце в бандлі
 - створює `intlayer.config.ts` з [правилом контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), що вказує на ваші наявні файли повідомлень
-- додає `i18nextVitePlugin` до `vite.config.ts`
+- додає `i18next()` до `vite.config.ts`
 - не чіпає ваші маршрути, провайдери та layouts
 
 З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і Studio.
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` обгортає плагін `intlayer()` від `vite-intlayer` та додає
+> `i18next()` обгортає плагін `intlayer()` від `vite-intlayer` та додає
 > псевдонім `i18next` → `@intlayer/i18next` за вас. Використання звичайного плагіна `intlayer()`
 > від `vite-intlayer` компілює словники, але **не** додає цей псевдонім, ви
 > тоді вручну перейменуєте імпорти на `@intlayer/i18next` (див. наступний крок).

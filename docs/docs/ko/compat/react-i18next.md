@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: react-i18next 호환 어댑터"
 description: "react-i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/react-i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "플러그인 이름을 `reactI18next()`로 변경"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `react-i18next` import는 그대로 유지됩니다:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## 내부 동작 원리
 
-`reactI18nextVitePlugin`은 핵심 `vite-intlayer` plugin을 래핑하고 `react-i18next` 및 `i18next`에 대한 resolve alias를 주입하여 `@intlayer/react-i18next` 및 `@intlayer/i18next`로 리디렉션합니다.
+`reactI18next()`은 핵심 `vite-intlayer` plugin을 래핑하고 `react-i18next` 및 `i18next`에 대한 resolve alias를 주입하여 `@intlayer/react-i18next` 및 `@intlayer/i18next`로 리디렉션합니다.
 
 - **`useTranslation` & `withTranslation`:** Intlayer의 기본 hook을 기반으로 다시 작성되었으며, dictionary key에 TypeScript 자동 완성을 제공합니다. namespace(예: `t('namespace:key')`)와 `initReactI18next`로 등록한 i18next instance의 `fallbackNS`를 지원합니다. i18next의 `CustomTypeOptions['fallbackNS']`에 선언한 namespace의 key도 타입 검사를 통과합니다. React가 렌더링된 텍스트를 이스케이프하므로 보간 값은 HTML 이스케이프하지 않습니다.
 - **복수형 & Context:** 네이티브 `Intl.PluralRules` 및 context 접미사(`key_male`)를 사용하여 i18next의 접미사 기반 복수화(`key_one`, `key_other`)를 처리합니다.
@@ -80,7 +97,7 @@ export default defineConfig({
 
 <Question title="`react-i18next`와 `i18next`용 커스텀 Vite alias가 필요한가요?">
 
-아니요. `@intlayer/react-i18next/plugin`의 `reactI18nextVitePlugin()`이 두 alias를 추가하고 Intlayer 빌드를 실행하므로 import는 그대로 둘 수 있습니다. TypeScript는 번들러 alias를 따라가지 않으므로, 키를 dictionary 기준으로 검사하려면 `@intlayer/react-i18next`에서 import하세요.
+아니요. `@intlayer/react-i18next/plugin`의 `reactI18next()`이 두 alias를 추가하고 Intlayer 빌드를 실행하므로 import는 그대로 둘 수 있습니다. TypeScript는 번들러 alias를 따라가지 않으므로, 키를 dictionary 기준으로 검사하려면 `@intlayer/react-i18next`에서 import하세요.
 
 </Question>
 

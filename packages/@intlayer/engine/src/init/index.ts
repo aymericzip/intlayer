@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { COMPAT_ALIASES_BY_PACKAGE } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { ROUTING_MODE } from '@intlayer/config/defaultValues';
 import { colorize, colorizePath, logger, v, x } from '@intlayer/config/logger';
@@ -941,7 +942,7 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
             );
           }
         } else if (hasIntlayerVitePlugin(content)) {
-          // A compat adapter plugin (e.g. `reactI18nextVitePlugin`) already wraps
+          // A compat adapter plugin (e.g. `reactI18next`) already wraps
           // `intlayer()` internally, so skip adding a redundant standalone plugin.
           logger(
             `${v} ${colorizePath(file)} already includes an Intlayer plugin`
@@ -1077,10 +1078,30 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
 
           if (!content.includes('astro-intlayer')) {
             const extension = file.split('.').pop()!;
-            const updatedContent = updateAstroConfig(content, extension);
+            const compatPackage =
+              compatVitePluginConfig?.pluginPackageSource.replace(
+                '/plugin',
+                ''
+              );
+            // `astro-intlayer/compat` exports each adapter integration under
+            // the name of its Vite plugin.
+            const integration =
+              compatVitePluginConfig &&
+              compatPackage &&
+              compatPackage in COMPAT_ALIASES_BY_PACKAGE
+                ? {
+                    name: compatVitePluginConfig.pluginFunctionName,
+                    source: 'astro-intlayer/compat',
+                  }
+                : undefined;
+            const updatedContent = updateAstroConfig(
+              content,
+              extension,
+              integration
+            );
             await writeFileToRoot(rootDir, file, updatedContent);
             logger(
-              `${v} Updated ${colorizePath(file)} to include Intlayer integration`
+              `${v} Updated ${colorizePath(file)} to include the ${integration?.name ?? 'Intlayer'} integration`
             );
           }
         }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с react-intl (FormatJS) на Intlayer"
 description: "Пошагово перенесите React-приложение с react-intl на Intlayer. useIntl, FormattedMessage и все компоненты Formatted* продолжают работать с compat adapter @intlayer/react-intl."
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - устанавливает Intlayer и адаптер `@intlayer/react-intl`
 - переносит `react-intl` в `devDependencies`, так как адаптер занимает её место в бандле
 - создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
-- добавляет `reactIntlVitePlugin` в `vite.config.ts`
+- добавляет `reactIntl()` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
 С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Добавление Vite-плагина">
 
-`reactIntlVitePlugin()` запускает сборку Intlayer и создаёт алиас `react-intl` на `@intlayer/react-intl`, без изменений в исходных файлах.
+`reactIntl()` запускает сборку Intlayer и создаёт алиас `react-intl` на `@intlayer/react-intl`, без изменений в исходных файлах.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="Можно ли мигрировать с react-intl в проекте на Next.js или Webpack?">
 
-Да, с одним дополнительным шагом. `reactIntlVitePlugin()` покрывает только Vite, поэтому в остальных случаях переименуйте импорты из `react-intl` в `@intlayer/react-intl` и добавьте плагин Intlayer вашего бандлера для сборки словарей, например `withIntlayer` из `next-intlayer/server` для Next.js.
+Да, с одним дополнительным шагом. `reactIntl()` покрывает только Vite, поэтому в остальных случаях переименуйте импорты из `react-intl` в `@intlayer/react-intl` и добавьте плагин Intlayer вашего бандлера для сборки словарей, например `withIntlayer` из `next-intlayer/server` для Next.js.
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "i18next से Intlayer पर माइग्रेट करें"
 description: "JavaScript या TypeScript ऐप को चरण-दर-चरण i18next से Intlayer पर ले जाएँ, @intlayer/i18next एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - Intlayer और `@intlayer/i18next` adapter इंस्टॉल करता है
 - `i18next` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
-- `vite.config.ts` में `i18nextVitePlugin` जोड़ता है
+- `vite.config.ts` में `i18next()` जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
 `--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और Studio।
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और
+> `i18next()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और
 > `i18next` → `@intlayer/i18next` एलिएस आपके लिए जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब अगले चरण में imports को `@intlayer/i18next` पर नाम दें (देखें)।
 
 </Step>

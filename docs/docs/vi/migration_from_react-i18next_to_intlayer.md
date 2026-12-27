@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Chuyển từ react-i18next sang Intlayer"
 description: "Chuyển ứng dụng React hoặc Next.js từ react-i18next sang Intlayer từng bước, bắt đầu với các adapter tương thích để không làm hỏng gì."
@@ -205,14 +205,14 @@ Bọc cấu hình bundler hiện tại của bạn bằng plugin tương thích.
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` bọc plugin `intlayer()` của `vite-intlayer` và thêm các alias `react-i18next` / `i18next`. Sử dụng plugin `intlayer()` đơn giản từ `vite-intlayer` biên dịch các từ điển nhưng **không** thêm các alias đó, bạn sau đó sẽ phải đổi tên các import thành `@intlayer/*` theo cách thủ công (xem Bước 5).
+> `reactI18next()` bọc plugin `intlayer()` của `vite-intlayer` và thêm các alias `react-i18next` / `i18next`. Sử dụng plugin `intlayer()` đơn giản từ `vite-intlayer` biên dịch các từ điển nhưng **không** thêm các alias đó, bạn sau đó sẽ phải đổi tên các import thành `@intlayer/*` theo cách thủ công (xem Bước 5).
 
 **Đối với Next.js:**
 
@@ -226,9 +226,9 @@ Sau đó thêm plugin tương thích vào `next.config.ts` của bạn (nó tiê
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* các tùy chọn của bạn */};
 

@@ -1,7 +1,7 @@
 import analog from '@analogjs/platform';
 import angular from '@analogjs/vite-plugin-angular';
 import nitro from '@analogjs/vite-plugin-nitro';
-import { ngxTranslateVitePlugin } from '@intlayer/ngx-translate/plugin';
+import { ngxTranslate } from '@intlayer/ngx-translate/plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { localeMap } from 'intlayer';
 import { defineConfig, loadEnv } from 'vite';
@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       // declarations. It builds the dictionaries, watches the `.content` files
       // and, on the dev server, redirects `/` to the stored or
       // `Accept-Language` locale
-      ngxTranslateVitePlugin(),
+      ngxTranslate(),
     ],
   };
 });

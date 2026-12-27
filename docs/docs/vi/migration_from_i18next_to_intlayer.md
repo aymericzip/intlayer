@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Chuyển từ i18next sang Intlayer"
 description: "Chuyển ứng dụng JavaScript hoặc TypeScript từ i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/i18next để không làm hỏng gì."
@@ -122,7 +122,7 @@ Lệnh này phát hiện `i18next` và kết nối Intlayer phía sau nó, khôn
 - cài Intlayer và adapter `@intlayer/i18next`
 - chuyển `i18next` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
 - tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
-- thêm `i18nextVitePlugin` vào `vite.config.ts`
+- thêm `i18next()` vào `vite.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
 Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
@@ -200,14 +200,14 @@ Nếu bạn đang sử dụng một bundler (Vite, Webpack, esbuild), bạn có 
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` bao bọc plugin `intlayer()` của `vite-intlayer` và thêm
+> `i18next()` bao bọc plugin `intlayer()` của `vite-intlayer` và thêm
 > alias `i18next` → `@intlayer/i18next` cho bạn. Sử dụng plugin `intlayer()` đơn giản
 > từ `vite-intlayer` biên dịch các từ điển nhưng **không** thêm alias đó, bạn
 > sẽ cần đổi tên các import thành `@intlayer/i18next` theo cách thủ công (xem bước tiếp theo).

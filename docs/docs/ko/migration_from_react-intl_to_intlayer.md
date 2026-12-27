@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "react-intl (FormatJS)에서 Intlayer로 마이그레이션"
 description: "React 앱을 react-intl에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/react-intl로 useIntl, FormattedMessage, 모든 Formatted* 컴포넌트가 그대로 동작합니다."
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - Intlayer와 `@intlayer/react-intl` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `react-intl`를 `devDependencies`로 옮깁니다
 - 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
-- `vite.config.ts`에 `reactIntlVitePlugin`을 추가합니다
+- `vite.config.ts`에 `reactIntl()`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
 `--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Vite 플러그인 추가">
 
-`reactIntlVitePlugin()`은 Intlayer 빌드를 실행하고 `react-intl`을 `@intlayer/react-intl`로 alias하므로 소스 파일을 수정할 필요가 없습니다.
+`reactIntl()`은 Intlayer 빌드를 실행하고 `react-intl`을 `@intlayer/react-intl`로 alias하므로 소스 파일을 수정할 필요가 없습니다.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="Next.js나 Webpack 프로젝트에서도 react-intl에서 마이그레이션할 수 있나요?">
 
-네, 한 단계가 추가됩니다. `reactIntlVitePlugin()`은 Vite만 지원하므로, 그 외에서는 `react-intl` import를 `@intlayer/react-intl`로 바꾸고 dictionary를 빌드하는 번들러의 Intlayer 플러그인을 추가하세요. 예를 들어 Next.js에서는 `next-intlayer/server`의 `withIntlayer`입니다.
+네, 한 단계가 추가됩니다. `reactIntl()`은 Vite만 지원하므로, 그 외에서는 `react-intl` import를 `@intlayer/react-intl`로 바꾸고 dictionary를 빌드하는 번들러의 Intlayer 플러그인을 추가하세요. 예를 들어 Next.js에서는 `next-intlayer/server`의 `withIntlayer`입니다.
 
 </Question>
 

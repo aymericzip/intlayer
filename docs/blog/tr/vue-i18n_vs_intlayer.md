@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n ve Intlayer Karşılaştırması: 2027 Kıyaslama Testi"
 description: "vue-i18n ve Intlayer aynı Vite + Vue 3 uygulamasında ölçüldü: kütüphane boyutu, sayfa başına JavaScript, sızıntı, bileşen boyutu ve reaktivite."
@@ -339,10 +339,10 @@ const config: IntlayerConfig = {
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migracja z vue-i18n do Intlayer"
 description: "Przenieś aplikację Vue lub Nuxt z vue-i18n do Intlayer krok po kroku, zaczynając od adaptera @intlayer/vue-i18n, aby niczego nie zepsuć."
@@ -125,7 +125,7 @@ Wykrywa `vue-i18n` i podłącza za nią Intlayer, bez zmieniania Twoich komponen
 - instaluje Intlayer i adapter `@intlayer/vue-i18n`
 - przenosi `vue-i18n` do `devDependencies`, ponieważ adapter zajmuje jej miejsce w bundlu
 - tworzy `intlayer.config.ts` z [regułą treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) wskazującą na istniejące pliki komunikatów
-- dodaje `vueI18nVitePlugin` do `vite.config.ts`
+- dodaje `vueI18n()` do `vite.config.ts`
 - nie zmienia Twoich tras, providerów ani layoutów
 
 Z flagą `--interactive` możesz też dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i Studio.
@@ -203,14 +203,14 @@ Opakuj konfigurację bundlera pluginem compat. Łączy on podstawowy plugin Intl
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` opakowuje plugin `intlayer()` z `vite-intlayer` i dodaje alias `vue-i18n`. Zwykły plugin `intlayer()` kompiluje słowniki, ale **nie** dodaje aliasu: wtedy zmień importy samodzielnie (krok 5).
+> `vueI18n()` opakowuje plugin `intlayer()` z `vite-intlayer` i dodaje alias `vue-i18n`. Zwykły plugin `intlayer()` kompiluje słowniki, ale **nie** dodaje aliasu: wtedy zmień importy samodzielnie (krok 5).
 
 **Dla Nuxt:**
 
@@ -251,7 +251,7 @@ Poniższe kroki są opcjonalne i mogą być wykonywane stopniowo. Odblokowują p
 <Steps>
 <Step number={5} title="Jawne zmianę nazwy importu (opcjonalnie)" isOptional={true}>
 
-`vueI18nVitePlugin()` już tworzy w bundlerze alias `vue-i18n` → `@intlayer/vue-i18n`. Aby zależność była jawna w kodzie źródłowym, zmień importy:
+`vueI18n()` już tworzy w bundlerze alias `vue-i18n` → `@intlayer/vue-i18n`. Aby zależność była jawna w kodzie źródłowym, zmień importy:
 
 | Przed                                   | Po                                                |
 | --------------------------------------- | ------------------------------------------------- |

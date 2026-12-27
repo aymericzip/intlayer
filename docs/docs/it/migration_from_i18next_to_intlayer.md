@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrare da i18next a Intlayer"
 description: "Migra un'app JavaScript o TypeScript da i18next a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/i18next per non rompere nulla."
@@ -122,7 +122,7 @@ Rileva `i18next` e collega Intlayer dietro di essa, senza modificare i tuoi comp
 - installa Intlayer e l'adapter `@intlayer/i18next`
 - sposta `i18next` nelle `devDependencies`, perché l'adapter ne prende il posto nel bundle
 - crea `intlayer.config.ts` con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) che punta ai tuoi file di messaggi esistenti
-- aggiunge `i18nextVitePlugin` a `vite.config.ts`
+- aggiunge `i18next()` a `vite.config.ts`
 - lascia intatti route, provider e layout
 
 Con `--interactive`, puoi anche aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e Studio.
@@ -200,14 +200,14 @@ Se stai utilizzando un bundler (Vite, Webpack, esbuild), puoi iniettare un alias
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` avvolge il plugin `intlayer()` da `vite-intlayer` e aggiunge automaticamente l'alias `i18next` → `@intlayer/i18next` per te. Usare il normale plugin `intlayer()` di `vite-intlayer` compila i dizionari ma **non** aggiunge l'alias, in tal caso dovrai rinominare manualmente le importazioni a `@intlayer/i18next` (vedi passaggio successivo).
+> `i18next()` avvolge il plugin `intlayer()` da `vite-intlayer` e aggiunge automaticamente l'alias `i18next` → `@intlayer/i18next` per te. Usare il normale plugin `intlayer()` di `vite-intlayer` compila i dizionari ma **non** aggiunge l'alias, in tal caso dovrai rinominare manualmente le importazioni a `@intlayer/i18next` (vedi passaggio successivo).
 
 </Step>
 

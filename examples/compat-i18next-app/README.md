@@ -5,7 +5,7 @@ A Vite app written with the **i18next** API (`t`, `changeLanguage`, plurals, `re
 
 ## How it works
 
-- `vite.config.ts` registers `i18nextVitePlugin()`, which aliases `i18next`
+- `vite.config.ts` registers `i18next()`, which aliases `i18next`
   and adds the Intlayer Vite plugins.
 - The message files stay in `src/locales/{locale}/{namespace}.json`. One
   [content rule](../../docs/docs/en/content_rules.md) in `intlayer.config.ts`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "next-intl から Intlayer への移行"
 description: "Next.js アプリを next-intl から Intlayer へ段階的に移行。まず @intlayer/next-intl アダプターで何も壊さずに始めます。"
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="IntlayerプラグインをNext.jsに追加する">
 
-既存のNext.js設定を`@intlayer/next-intl/plugin`の`createNextIntlPlugin`でラップします。このラッパーは`withIntlayer`を合成**しつつ**、`next-intl` → `@intlayer/next-intl`のエイリアスを登録します：
+既存のNext.js設定を`@intlayer/next-intl/plugin`の`createNextIntl`でラップします。このラッパーは`withIntlayer`を合成**しつつ**、`next-intl` → `@intlayer/next-intl`のエイリアスを登録します：
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* 既存の設定オプション */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()`は`withIntlayer`をラップします。**Webpack**か**Turbopack**を検出し、コンテンツを監視して辞書をコンパイルし、`/server`、`/routing`、`/navigation`、`/middleware`を含む`import … from 'next-intl'`をビルド時に`@intlayer/next-intl`へ向ける**エイリアスを注入**します。ソースの変更は不要です。
+> `createNextIntl()`は`withIntlayer`をラップします。**Webpack**か**Turbopack**を検出し、コンテンツを監視して辞書をコンパイルし、`/server`、`/routing`、`/navigation`、`/middleware`を含む`import … from 'next-intl'`をビルド時に`@intlayer/next-intl`へ向ける**エイリアスを注入**します。ソースの変更は不要です。
 >
 > `next-intlayer/server`の素の`withIntlayer`では辞書はコンパイルされますが、`next-intl`のエイリアスは追加**されません**。インポートを自分で書き換えてください（ステップ5）。
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="インポートの明示的な変更（オプション）" isOptional={true}>
 
-`createNextIntlPlugin()`はバンドラーで`next-intl` → `@intlayer/next-intl`のエイリアスをすでに設定しています。ソース上で依存関係を明示する（素の`withIntlayer`プラグインを使う）場合は、インポートを書き換えます。
+`createNextIntl()`はバンドラーで`next-intl` → `@intlayer/next-intl`のエイリアスをすでに設定しています。ソース上で依存関係を明示する（素の`withIntlayer`プラグインを使う）場合は、インポートを書き換えます。
 
 | 変更前                                                | 変更後                                                          |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

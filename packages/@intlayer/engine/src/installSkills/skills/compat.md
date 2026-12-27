@@ -25,14 +25,16 @@ Compat adapters expose the **exact same public API** as an existing i18n library
 
 | Existing library                | Adapter                   | Bundler plugin (`<adapter>/plugin`) |
 | ------------------------------- | ------------------------- | ----------------------------------- |
-| `i18next`                       | `@intlayer/i18next`       | `i18nextVitePlugin`                 |
-| `react-i18next`                 | `@intlayer/react-i18next` | `reactI18nextVitePlugin`            |
-| `next-i18next`                  | `@intlayer/next-i18next`  | `createNextI18nPlugin`              |
-| `next-intl`                     | `@intlayer/next-intl`     | `createNextIntlPlugin`              |
-| `use-intl`                      | `@intlayer/use-intl`      | `useIntlVitePlugin`                 |
-| `react-intl`                    | `@intlayer/react-intl`    | `reactIntlVitePlugin`               |
-| `vue-i18n`                      | `@intlayer/vue-i18n`      | `vueI18nVitePlugin`                 |
-| `@lingui/core`, `@lingui/react` | `@intlayer/lingui`        | `linguiVitePlugin`                  |
+| `i18next`                       | `@intlayer/i18next`       | `i18next()`                         |
+| `react-i18next`                 | `@intlayer/react-i18next` | `reactI18next()`                    |
+| `next-i18next`                  | `@intlayer/next-i18next`  | `createNextI18n`                    |
+| `next-intl`                     | `@intlayer/next-intl`     | `createNextIntl`                    |
+| `use-intl`                      | `@intlayer/use-intl`      | `useIntl()`                         |
+| `react-intl`                    | `@intlayer/react-intl`    | `reactIntl()`                       |
+| `vue-i18n`                      | `@intlayer/vue-i18n`      | `vueI18n()`                         |
+| `@lingui/core`, `@lingui/react` | `@intlayer/lingui`        | `lingui()`                          |
+
+> Astro: use the integration of the same name from `astro-intlayer/compat` (e.g. `integrations: [i18next()]`). It replaces `intlayer()` and the Vite plugin.
 
 > Lingui: keep the Lingui macro plugin (`@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`) running before the Intlayer compiler.
 

@@ -33,7 +33,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: ReactI18nextDemo,
     importCode: "import { Trans, useTranslation } from 'react-i18next';",
     pluginCode:
-      "import { reactI18nextVitePlugin } from '@intlayer/react-i18next/plugin';\n\nplugins: [react(), reactI18nextVitePlugin()]",
+      "import { reactI18next } from '@intlayer/react-i18next/plugin';\n\nplugins: [react(), reactI18next()]",
     messagesFile: 'compatDemoI18next.content.ts',
   },
   reactIntl: {
@@ -41,7 +41,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: ReactIntlDemo,
     importCode: "import { FormattedMessage, useIntl } from 'react-intl';",
     pluginCode:
-      "import { reactIntlVitePlugin } from '@intlayer/react-intl/plugin';\n\nplugins: [react(), reactIntlVitePlugin()]",
+      "import { reactIntl } from '@intlayer/react-intl/plugin';\n\nplugins: [react(), reactIntl()]",
     messagesFile: 'compatDemo.content.ts',
   },
   useIntl: {
@@ -49,7 +49,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: UseIntlDemo,
     importCode: "import { useTranslations } from 'use-intl';",
     pluginCode:
-      "import { useIntlVitePlugin } from '@intlayer/use-intl/plugin';\n\nplugins: [react(), useIntlVitePlugin()]",
+      "import { useIntl } from '@intlayer/use-intl/plugin';\n\nplugins: [react(), useIntl()]",
     messagesFile: 'compatDemo.content.ts',
   },
   lingui: {
@@ -57,7 +57,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     Demo: LinguiDemo,
     importCode: "import { Trans, useLingui } from '@lingui/react';",
     pluginCode:
-      "import { linguiVitePlugin } from '@intlayer/lingui/plugin';\n\nplugins: [react(), linguiVitePlugin()]",
+      "import { lingui } from '@intlayer/lingui/plugin';\n\nplugins: [react(), lingui()]",
     messagesFile: 'compatDemo.content.ts',
   },
 };

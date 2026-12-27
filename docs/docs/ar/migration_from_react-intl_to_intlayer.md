@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الترحيل من react-intl (FormatJS) إلى Intlayer"
 description: "رحّل تطبيق React من react-intl إلى Intlayer خطوة بخطوة. تستمر useIntl وFormattedMessage وكل مكوّنات Formatted* في العمل مع compat adapter ‏@intlayer/react-intl."
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - يثبّت Intlayer ومحوّل `@intlayer/react-intl`
 - ينقل `react-intl` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
 - ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
-- يضيف `reactIntlVitePlugin` إلى `vite.config.ts`
+- يضيف `reactIntl()` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
 مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="إضافة إضافة Vite">
 
-تشغّل `reactIntlVitePlugin()` بناء Intlayer وتنشئ اسمًا مستعارًا من `react-intl` إلى `@intlayer/react-intl`، دون أي تغيير في ملفات المصدر.
+تشغّل `reactIntl()` بناء Intlayer وتنشئ اسمًا مستعارًا من `react-intl` إلى `@intlayer/react-intl`، دون أي تغيير في ملفات المصدر.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="هل يمكنني الترحيل من react-intl في مشروع Next.js أو Webpack؟">
 
-نعم، مع خطوة إضافية واحدة. لا يغطي `reactIntlVitePlugin()` إلا Vite، لذا في غيره أعد تسمية الاستيرادات من `react-intl` إلى `@intlayer/react-intl` وأضف plugin الخاص بـ Intlayer لأداة الحزم لديك لبناء القواميس، مثل `withIntlayer` من `next-intlayer/server` لـ Next.js.
+نعم، مع خطوة إضافية واحدة. لا يغطي `reactIntl()` إلا Vite، لذا في غيره أعد تسمية الاستيرادات من `react-intl` إلى `@intlayer/react-intl` وأضف plugin الخاص بـ Intlayer لأداة الحزم لديك لبناء القواميس، مثل `withIntlayer` من `next-intlayer/server` لـ Next.js.
 
 </Question>
 

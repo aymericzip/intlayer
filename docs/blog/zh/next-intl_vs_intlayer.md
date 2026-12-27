@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs Intlayer: 2027 基准测试与对比"
 description: Bundle 大小、内容泄漏、locale 切换响应性和开发者体验在 Next.js 和 TanStack Start 上的测量。你应该在 2027 年选择哪个 i18n 库？
@@ -429,9 +429,9 @@ export const generateMetadata = async ({
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
 ts fileName="next.config.ts"
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

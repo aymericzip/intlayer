@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari react-intl (FormatJS) ke Intlayer"
 description: "Migrasikan aplikasi React dari react-intl ke Intlayer langkah demi langkah. useIntl, FormattedMessage, dan semua komponen Formatted* tetap berfungsi dengan compat adapter @intlayer/react-intl."
@@ -101,7 +101,7 @@ Perintah ini mendeteksi `react-intl` dan menghubungkan Intlayer di belakangnya, 
 - menginstal Intlayer dan adapter `@intlayer/react-intl`
 - memindahkan `react-intl` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
 - membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
-- menambahkan `reactIntlVitePlugin` ke `vite.config.ts`
+- menambahkan `reactIntl()` ke `vite.config.ts`
 - tidak mengubah route, provider, dan layout Anda
 
 Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Tambahkan plugin Vite">
 
-`reactIntlVitePlugin()` menjalankan build Intlayer dan membuat alias `react-intl` ke `@intlayer/react-intl`, tanpa perubahan pada file sumber.
+`reactIntl()` menjalankan build Intlayer dan membuat alias `react-intl` ke `@intlayer/react-intl`, tanpa perubahan pada file sumber.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ Periksa id pesannya. Segmen pertama sebelum titik pada id menamai dictionary, se
 
 <Question title="Bisakah saya migrasi dari react-intl di proyek Next.js atau Webpack?">
 
-Bisa, dengan satu langkah tambahan. `reactIntlVitePlugin()` hanya mencakup Vite, jadi di tempat lain ganti import dari `react-intl` menjadi `@intlayer/react-intl` dan tambahkan plugin Intlayer untuk bundler Anda agar dictionary di-build, seperti `withIntlayer` dari `next-intlayer/server` untuk Next.js.
+Bisa, dengan satu langkah tambahan. `reactIntl()` hanya mencakup Vite, jadi di tempat lain ganti import dari `react-intl` menjadi `@intlayer/react-intl` dan tambahkan plugin Intlayer untuk bundler Anda agar dictionary di-build, seperti `withIntlayer` dari `next-intlayer/server` untuk Next.js.
 
 </Question>
 

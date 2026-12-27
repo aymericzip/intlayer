@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 Svelte I18n 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 Svelte 应用程序从 svelte-i18n 迁移到 Intlayer。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "插件更名为 `svelteI18n()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-这将生成 `intlayer.config.ts`。然后将 `@intlayer/svelte-i18n/plugin` 的 `svelteI18nVitePlugin()` 添加到 SvelteKit / Vite 插件中：它把 `svelte-i18n` 别名到 `@intlayer/svelte-i18n`。在内容规则中设置 `format: "icu"`：`init` 目前写入的是 `i18next`，会将 `{name}` 作为纯文本输出。
+这将生成 `intlayer.config.ts`。然后将 `@intlayer/svelte-i18n/plugin` 的 `svelteI18n()` 添加到 SvelteKit / Vite 插件中：它把 `svelte-i18n` 别名到 `@intlayer/svelte-i18n`。在内容规则中设置 `format: "icu"`：`init` 目前写入的是 `i18next`，会将 `{name}` 作为纯文本输出。
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`svelte-i18n` 的导入保持不变：
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## 底层原理
 

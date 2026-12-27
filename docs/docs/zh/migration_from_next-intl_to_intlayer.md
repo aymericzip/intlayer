@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 next-intl 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-intl 迁移到 Intlayer，先使用 @intlayer/next-intl 适配器，确保不破坏现有代码。"
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="将 Intlayer 插件添加到 Next.js">
 
-使用来自 `@intlayer/next-intl/plugin` 的 `createNextIntlPlugin` 包装你现有的 Next.js 配置。此包装器组合了 `withIntlayer` **并**为你注册了 `next-intl` → `@intlayer/next-intl` 别名：
+使用来自 `@intlayer/next-intl/plugin` 的 `createNextIntl` 包装你现有的 Next.js 配置。此包装器组合了 `withIntlayer` **并**为你注册了 `next-intl` → `@intlayer/next-intl` 别名：
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* 你现有的配置选项 */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` 封装了 `withIntlayer`：它检测 **Webpack** 或 **Turbopack**，监听内容，编译字典，并**注入别名**，在构建时将你的 `import … from 'next-intl'`（包括 `/server`、`/routing`、`/navigation` 和 `/middleware`）指向 `@intlayer/next-intl`。无需修改源码。
+> `createNextIntl()` 封装了 `withIntlayer`：它检测 **Webpack** 或 **Turbopack**，监听内容，编译字典，并**注入别名**，在构建时将你的 `import … from 'next-intl'`（包括 `/server`、`/routing`、`/navigation` 和 `/middleware`）指向 `@intlayer/next-intl`。无需修改源码。
 >
 > 如果使用 `next-intlayer/server` 中的普通 `withIntlayer`，字典会编译，但**不会**添加 `next-intl` 别名：需要自行重命名导入（第 5 步）。
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
-`createNextIntlPlugin()` 已在打包器中将 `next-intl` 别名为 `@intlayer/next-intl`。如果想在源码中显式声明依赖（并使用普通的 `withIntlayer` 插件），请重命名导入：
+`createNextIntl()` 已在打包器中将 `next-intl` 别名为 `@intlayer/next-intl`。如果想在源码中显式声明依赖（并使用普通的 `withIntlayer` 插件），请重命名导入：
 
 | 之前                                                  | 之后                                                            |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

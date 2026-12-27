@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: Aynı API, Farklı Paket Boyutu"
 description: "Bir React veya Next.js uygulaması i18next çağrılarını korur, @intlayer/i18next adaptörleriyle sunulur. Sayfa başına JavaScript, bileşen boyutu ve sızıntı ölçüldü."
@@ -47,7 +47,7 @@ Bu makale, biri `next-i18next` ve diğeri `@intlayer/next-i18next` ile oluşturu
 
 Bağdaştırıcılar API'yi korur ve genel örneğin yerini alır:
 
-1. **İçe aktarma takma adları (Import aliasing).** `@intlayer/next-i18next/plugin` paketindeki `createNextI18nPlugin()` (veya `withI18next`), `withIntlayer`'ı sarar ve Webpack / Turbopack takma adları ekleyerek `next-i18next`, `react-i18next` ve `i18next` çağrılarının `@intlayer/*` karşılıklarına yönlendirilmesini sağlar. Vite üzerinde `@intlayer/react-i18next/plugin` içindeki `reactI18nextVitePlugin()` aynı görevi üstlenir. Hiçbir import ifadesini yeniden adlandırmanız gerekmez.
+1. **İçe aktarma takma adları (Import aliasing).** `@intlayer/next-i18next/plugin` paketindeki `createNextI18n()` (veya `withI18next`), `withIntlayer`'ı sarar ve Webpack / Turbopack takma adları ekleyerek `next-i18next`, `react-i18next` ve `i18next` çağrılarının `@intlayer/*` karşılıklarına yönlendirilmesini sağlar. Vite üzerinde `@intlayer/react-i18next/plugin` içindeki `reactI18next()` aynı görevi üstlenir. Hiçbir import ifadesini yeniden adlandırmanız gerekmez.
 2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `locales/{lng}/{ns}.json` dosyalarınızı `format: "i18next"` ile okur (böylece `{{name}}`, `$t()` iç içe kullanımı, `_one` / `_other` ve bağlam sonekleri doğru ayrıştırılır) ve CLI ya da CMS çevirileri güncellediğinde bunları geri yazar.
 3. **Çağrı yerinde bağlama.** Intlayer optimizasyon adımı, `useTranslation("about")` çağrısını doğrudan etkin dildeki `about` sözlüğünü alan bir çağrıya dönüştürür. Bileşen artık genel depoya (global store) erişmeyi bırakır.
 
@@ -309,14 +309,14 @@ Bunun altındaki tüm bileşenler `useTranslation()` çağrısını olduğu gibi
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()`, `vite-intlayer`'ı sarmalar ve `react-i18next` ile `i18next` için takma ad tanımlar. React dışı projelerde `@intlayer/i18next/plugin` içindeki `i18nextVitePlugin()` yalnızca `i18next` için yönlendirme yapar.
+`reactI18next()`, `vite-intlayer`'ı sarmalar ve `react-i18next` ile `i18next` için takma ad tanımlar. React dışı projelerde `@intlayer/i18next/plugin` içindeki `i18next()` yalnızca `i18next` için yönlendirme yapar.
 
 </Tab>
 </Tabs>

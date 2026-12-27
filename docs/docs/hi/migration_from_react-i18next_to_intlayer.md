@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "react-i18next से Intlayer पर माइग्रेट करें"
 description: "React या Next.js ऐप को चरण-दर-चरण react-i18next से Intlayer पर ले जाएँ, कम्पैट एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -205,14 +205,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और `react-i18next` / `i18next` एलिएस को जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 5 देखें)।
+> `reactI18next()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और `react-i18next` / `i18next` एलिएस को जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 5 देखें)।
 
 **Next.js के लिए:**
 
@@ -226,9 +226,9 @@ npm install @intlayer/next-i18next next-intlayer
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* आपके विकल्प */};
 

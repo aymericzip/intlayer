@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next: bộ chuyển đổi tương thích cho i18next"
 description: "Giữ nguyên mã i18next và phục vụ bằng Intlayer: cài @intlayer/i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `i18next()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Thêm phần cấu hình cho Astro"
@@ -46,32 +49,29 @@ Nếu bạn đang sử dụng Vite, hãy bao gồm plugin Intlayer để định
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-`astro-intlayer` đã thêm plugin Vite của Intlayer và phát hiện `@intlayer/i18next` khi đã cài đặt: đừng thêm `i18nextVitePlugin()`. Alias giữ nguyên các import `i18next` trong mã của bạn:
+Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `i18next` của bạn giữ nguyên:
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## Những gì diễn ra bên dưới
 
-`i18nextVitePlugin` tạo bí danh cho các import `i18next` sang `@intlayer/i18next`, tránh việc bundle bị phình to do bao gồm các file JSON.
+`i18next()` tạo bí danh cho các import `i18next` sang `@intlayer/i18next`, tránh việc bundle bị phình to do bao gồm các file JSON.
 
 - **Cấu hình instance:** `createInstance` phân tích chính xác và áp dụng các namespace fallback trong khi tận dụng pipeline biên dịch của Intlayer để truy xuất từ điển.
 - **Nội suy:** Hỗ trợ gốc cho các thay thế `{{name}}` và lồng `$t(key)` theo đệ quy.

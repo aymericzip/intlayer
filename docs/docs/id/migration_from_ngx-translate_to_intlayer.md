@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari ngx-translate ke Intlayer"
 description: "Migrasikan aplikasi Angular dari ngx-translate ke Intlayer langkah demi langkah. Pipe translate, directive translate, dan TranslateService tetap berfungsi dengan compat adapter @intlayer/ngx-translate."
@@ -240,10 +240,10 @@ Tambahkan plugin Vite di samping `analog()` dalam `vite.config.ts`:
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import analog from "@analogjs/platform";
-import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
 export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslateVitePlugin()],
+  plugins: [analog(), ngxTranslate()],
 }));
 ```
 
@@ -422,7 +422,7 @@ Cari `loader` yang masih tersisa di `provideTranslateService()`. Loader yang And
 
 <Question title="Apakah saya harus mengganti Angular builder untuk migrasi dari ngx-translate?">
 
-Dengan builder standar `@angular/build`, ya: beralih ke builder `angular-intlayer` dan teruskan `@intlayer/ngx-translate/esbuild` di `plugins`. Custom esbuild builder bisa tetap dipakai, Anda hanya menambahkan plugin ke dalamnya. Analog dan setup Vite lain memakai `ngxTranslateVitePlugin()`.
+Dengan builder standar `@angular/build`, ya: beralih ke builder `angular-intlayer` dan teruskan `@intlayer/ngx-translate/esbuild` di `plugins`. Custom esbuild builder bisa tetap dipakai, Anda hanya menambahkan plugin ke dalamnya. Analog dan setup Vite lain memakai `ngxTranslate()`.
 
 </Question>
 

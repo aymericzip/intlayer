@@ -61,7 +61,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     },
     importCode: "import { useTranslations } from 'next-intl';",
     configCode:
-      "import { createNextIntlPlugin } from '@intlayer/next-intl/plugin';\n\nexport default createNextIntlPlugin()(nextConfig);",
+      "import { createNextIntl } from '@intlayer/next-intl/plugin';\n\nexport default createNextIntl()(nextConfig);",
     messagesFile: 'compatDemo.content.ts',
   },
   nextI18next: {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "مقارنة i18next مقابل @intlayer/i18next: نفس واجهة البرمجة (API)، وحزمة برمجية مختلفة تماماً"
 description: "تطبيق React أو Next.js يحتفظ باستدعاءات i18next التي تخدمها محوّلات @intlayer/i18next. قياس JavaScript لكل صفحة وحجم المكوّنات والتسرّب."
@@ -47,7 +47,7 @@ author: aymericzip
 
 تحافظ المحولات على نفس واجهة البرمجة وتستبدل الكائن العام:
 
-1. **الأسماء المستعارة للاستيراد (Import Aliasing).** تقوم `createNextI18nPlugin()` من حزمة `@intlayer/next-i18next/plugin` (أو `withI18next`) بتغليف `withIntlayer` وإضافة أسماء مستعارة لـ Webpack / Turbopack بحيث يتم توجيه استيرادات `next-i18next` و `react-i18next` و `i18next` إلى نظيراتها في `@intlayer/*`. وفي Vite، تؤدي `reactI18nextVitePlugin()` من حزمة `@intlayer/react-i18next/plugin` نفس الغرض. لا حاجة لتغيير أي عبارة استيراد.
+1. **الأسماء المستعارة للاستيراد (Import Aliasing).** تقوم `createNextI18n()` من حزمة `@intlayer/next-i18next/plugin` (أو `withI18next`) بتغليف `withIntlayer` وإضافة أسماء مستعارة لـ Webpack / Turbopack بحيث يتم توجيه استيرادات `next-i18next` و `react-i18next` و `i18next` إلى نظيراتها في `@intlayer/*`. وفي Vite، تؤدي `reactI18next()` من حزمة `@intlayer/react-i18next/plugin` نفس الغرض. لا حاجة لتغيير أي عبارة استيراد.
 2. **JSON كمصدر للحقيقة.** تقرأ قاعدة محتوى ملفات `locales/{lng}/{ns}.json` الحالية باستخدام `format: "i18next"` (فيتم تحليل `{{name}}` وتداخل `$t()` و`_one` / `_other` ولواحق السياق بشكل صحيح)، وتكتب الترجمات مرة أخرى عندما يحدّثها CLI أو CMS.
 3. **الربط عند نقطة الاستدعاء.** تقوم مرحلة التحسين في Intlayer بإعادة كتابة `useTranslation("about")` لتصبح استدعاءً يستلم مباشرة قاموس `about` في اللغة النشطة. يتوقف المكون تماماً عن الوصول إلى المخزن العام.
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-تغلف `reactI18nextVitePlugin()` ملحق `vite-intlayer` وتنشئ الأسماء المستعارة لـ `react-i18next` و `i18next`. للمشاريع غير المعتمدة على React، تقوم `i18nextVitePlugin()` من حزمة `@intlayer/i18next/plugin` بتعيين الاسم المستعار لـ `i18next` بمفردها.
+تغلف `reactI18next()` ملحق `vite-intlayer` وتنشئ الأسماء المستعارة لـ `react-i18next` و `i18next`. للمشاريع غير المعتمدة على React، تقوم `i18next()` من حزمة `@intlayer/i18next/plugin` بتعيين الاسم المستعار لـ `i18next` بمفردها.
 
 </Tab>
 </Tabs>

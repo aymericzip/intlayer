@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 9
 title: "TanStack Start i18n with use-intl: Complete 2027 Setup Guide"
 description: "Translate your TanStack Start app with use-intl: locale routing, typed messages, SSR, hreflang, sitemap and robots.txt, plus real bundle-size benchmark data."
@@ -1007,13 +1007,13 @@ bunx intlayer init
 The Vite plugin aliases `use-intl` to the adapter, so existing imports keep working:
 
 ```ts fileName="vite.config.ts"
-import useIntlVitePlugin from "@intlayer/use-intl/plugin";
+import { useIntl } from "@intlayer/use-intl/plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [tanstackStart(), viteReact(), useIntlVitePlugin()],
+  plugins: [tanstackStart(), viteReact(), useIntl()],
 });
 ```
 

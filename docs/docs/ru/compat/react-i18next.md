@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: адаптер совместимости для react-i18next"
 description: "Сохраните код на react-i18next и обслуживайте его через Intlayer: установите @intlayer/react-i18next, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Плагин переименован в `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Инициализация истории"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+В Astro используйте интеграцию из `astro-intlayer/compat`. Она заменяет `intlayer()` и Vite-плагин, а импорты `react-i18next` остаются без изменений:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## Что происходит под капотом
 
-`reactI18nextVitePlugin` оборачивает основной плагин `vite-intlayer` и впрыскивает resolve псевдонимы для `react-i18next` и `i18next`, перенаправляя их на `@intlayer/react-i18next` и `@intlayer/i18next`.
+`reactI18next()` оборачивает основной плагин `vite-intlayer` и впрыскивает resolve псевдонимы для `react-i18next` и `i18next`, перенаправляя их на `@intlayer/react-i18next` и `@intlayer/i18next`.
 
 - **`useTranslation` & `withTranslation`:** Переписаны на встроенных хуках Intlayer, с автодополнением TypeScript для ключей словаря. Поддерживают пространства имён (например, `t('namespace:key')`) и `fallbackNS`, заданный на экземпляре i18next, зарегистрированном через `initReactI18next`. Ключи из пространств имён, объявленных в `CustomTypeOptions['fallbackNS']` i18next, тоже проходят проверку типов. Интерполируемые значения не экранируются как HTML, поскольку React сам экранирует отображаемый текст.
 - **Множественное число и контекст:** Обрабатывает множественное число на основе суффиксов i18next (`key_one`, `key_other`), используя встроенный `Intl.PluralRules` и суффиксы контекста (`key_male`).
@@ -80,7 +97,7 @@ export default defineConfig({
 
 <Question title="Нужен ли собственный алиас Vite для `react-i18next` и `i18next`?">
 
-Нет. `reactI18nextVitePlugin()` из `@intlayer/react-i18next/plugin` добавляет оба алиаса и запускает сборку Intlayer, так что ваши импорты остаются как есть. TypeScript не следует алиасу бандлера: импортируйте из `@intlayer/react-i18next` там, где хотите проверять ключи по своим словарям.
+Нет. `reactI18next()` из `@intlayer/react-i18next/plugin` добавляет оба алиаса и запускает сборку Intlayer, так что ваши импорты остаются как есть. TypeScript не следует алиасу бандлера: импортируйте из `@intlayer/react-i18next` там, где хотите проверять ключи по своим словарям.
 
 </Question>
 

@@ -177,7 +177,7 @@ const toTurbopackAlias = (absolutePath: string): string =>
  * @param i18nConfigPath - Path of the next-i18next config; defaults to
  * `I18NEXT_DEFAULT_CONFIG_PATH`, then `./next-i18next.config.js`.
  */
-export const createNextI18nPlugin = (i18nConfigPath?: string) => {
+export const createNextI18n = (i18nConfigPath?: string) => {
   return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
     const intlayerConfig = getConfiguration();
     const appLogger = getAppLogger(intlayerConfig);
@@ -297,7 +297,10 @@ export const createNextI18nPlugin = (i18nConfigPath?: string) => {
   };
 };
 
-export default createNextI18nPlugin;
+/** @deprecated Use {@link createNextI18n} instead. */
+export const createNextI18nPlugin = createNextI18n;
+
+export default createNextI18n;
 
 /**
  * A pre-instantiated Next.js plugin for next-i18next compat.
@@ -309,4 +312,4 @@ export default createNextI18nPlugin;
  * export default withI18next(nextConfig);
  * ```
  */
-export const withI18next = createNextI18nPlugin();
+export const withI18next = createNextI18n();

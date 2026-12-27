@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "React Intl से Intlayer में माइग्रेट करें"
 description: "सीखें कि कैसे compat adapter का उपयोग करके अपने React एप्लिकेशन को react-intl से Intlayer में माइग्रेट करें।"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "प्लगइन का नाम बदलकर `reactIntl()` किया गया"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,15 +39,29 @@ Compat adapter ICU MessageFormat और `react-intl` (FormatJS) के सभी
 npx intlayer init --interactive
 ```
 
-Vite के साथ `reactIntlVitePlugin()` जोड़ें: यह build time पर `react-intl` को `@intlayer/react-intl` पर alias करता है। किसी दूसरे bundler के साथ, जैसे Next.js के साथ, imports खुद बदलें और अपने bundler का Intlayer plugin जोड़ें (`next-intlayer/server` से `withIntlayer`)।
+Vite के साथ `reactIntl()` जोड़ें: यह build time पर `react-intl` को `@intlayer/react-intl` पर alias करता है। किसी दूसरे bundler के साथ, जैसे Next.js के साथ, imports खुद बदलें और अपने bundler का Intlayer plugin जोड़ें (`next-intlayer/server` से `withIntlayer`)।
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import reactIntlVitePlugin from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
+});
+```
+
+### Astro
+
+Astro के साथ `astro-intlayer/compat` का इंटीग्रेशन इस्तेमाल करें। यह `intlayer()` और Vite प्लगइन की जगह लेता है, और आपके `react-intl` इम्पोर्ट वैसे ही रहते हैं:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactIntl } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactIntl()],
 });
 ```
 

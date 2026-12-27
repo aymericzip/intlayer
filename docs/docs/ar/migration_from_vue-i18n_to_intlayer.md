@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الانتقال من vue-i18n إلى Intlayer"
 description: "انقل تطبيق Vue أو Nuxt من vue-i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/vue-i18n حتى لا يتعطل شيء."
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - يثبّت Intlayer ومحوّل `@intlayer/vue-i18n`
 - ينقل `vue-i18n` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
 - ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
-- يضيف `vueI18nVitePlugin` إلى `vite.config.ts`
+- يضيف `vueI18n()` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
 مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام Studio.
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> يغلّف `vueI18nVitePlugin()` إضافة `intlayer()` من `vite-intlayer` ويضيف الاسم المستعار `vue-i18n`. إضافة `intlayer()` العادية تجمّع القواميس لكنها **لا** تضيف الاسم المستعار: أعد تسمية الاستيرادات بنفسك (الخطوة 5).
+> يغلّف `vueI18n()` إضافة `intlayer()` من `vite-intlayer` ويضيف الاسم المستعار `vue-i18n`. إضافة `intlayer()` العادية تجمّع القواميس لكنها **لا** تضيف الاسم المستعار: أعد تسمية الاستيرادات بنفسك (الخطوة 5).
 
 **لـ Nuxt:**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="إعادة تسمية الاستيراد الصريحة (اختياري)" isOptional={true}>
 
-ينشئ `vueI18nVitePlugin()` بالفعل الاسم المستعار `vue-i18n` → `@intlayer/vue-i18n` في أداة التحزيم. لجعل الاعتماد صريحاً في ملفاتك المصدرية، أعد تسمية الاستيرادات:
+ينشئ `vueI18n()` بالفعل الاسم المستعار `vue-i18n` → `@intlayer/vue-i18n` في أداة التحزيم. لجعل الاعتماد صريحاً في ملفاتك المصدرية، أعد تسمية الاستيرادات:
 
 | قبل                                     | بعد                                               |
 | --------------------------------------- | ------------------------------------------------- |

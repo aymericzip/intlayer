@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Міграція з next-intl на Intlayer"
 description: "Покроково перенесіть застосунок Next.js з next-intl на Intlayer, почавши з адаптера @intlayer/next-intl, щоб нічого не зламати."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Додайте плагін Intlayer до Next.js">
 
-Обгорніть вашу існуючу конфігурацію Next.js за допомогою `createNextIntlPlugin` із `@intlayer/next-intl/plugin`. Цей wrapper складає `withIntlayer` **та** реєструє псевдоніми `next-intl` → `@intlayer/next-intl` для вас:
+Обгорніть вашу існуючу конфігурацію Next.js за допомогою `createNextIntl` із `@intlayer/next-intl/plugin`. Цей wrapper складає `withIntlayer` **та** реєструє псевдоніми `next-intl` → `@intlayer/next-intl` для вас:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* ваші існуючі параметри конфігурації */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` обгортає `withIntlayer`: визначає **Webpack** або **Turbopack**, стежить за контентом, компілює словники та **додає аліаси**, які під час збірки спрямовують ваші `import … from 'next-intl'`, зокрема `/server`, `/routing`, `/navigation` і `/middleware`, у `@intlayer/next-intl`. Змінювати вихідний код не потрібно.
+> `createNextIntl()` обгортає `withIntlayer`: визначає **Webpack** або **Turbopack**, стежить за контентом, компілює словники та **додає аліаси**, які під час збірки спрямовують ваші `import … from 'next-intl'`, зокрема `/server`, `/routing`, `/navigation` і `/middleware`, у `@intlayer/next-intl`. Змінювати вихідний код не потрібно.
 >
 > Зі звичайним `withIntlayer` з `next-intlayer/server` словники компілюються, але аліаси `next-intl` **не** додаються: перейменуйте імпорти самостійно (крок 5).
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="Явне перейменування імпортів (опціонально)" isOptional={true}>
 
-`createNextIntlPlugin()` уже створює аліас `next-intl` → `@intlayer/next-intl` у бандлері. Щоб зробити залежність явною у вихідному коді (і використовувати звичайний плагін `withIntlayer`), перейменуйте імпорти:
+`createNextIntl()` уже створює аліас `next-intl` → `@intlayer/next-intl` у бандлері. Щоб зробити залежність явною у вихідному коді (і використовувати звичайний плагін `withIntlayer`), перейменуйте імпорти:
 
 | До                                                    | Після                                                           |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

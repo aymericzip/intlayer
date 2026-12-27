@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrar do i18next para o Intlayer"
 description: "Migre um app JavaScript ou TypeScript do i18next para o Intlayer passo a passo, começando pelo adaptador @intlayer/i18next para não quebrar nada."
@@ -122,7 +122,7 @@ Ele detecta `i18next` e conecta o Intlayer por trás, sem alterar seus component
 - instala o Intlayer e o adaptador `@intlayer/i18next`
 - move `i18next` para as `devDependencies`, já que o adaptador ocupa o lugar dela no bundle
 - cria o `intlayer.config.ts` com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) apontando para os seus arquivos de mensagens existentes
-- adiciona `i18nextVitePlugin` ao `vite.config.ts`
+- adiciona `i18next()` ao `vite.config.ts`
 - mantém intactos suas rotas, providers e layouts
 
 Com `--interactive`, você também pode adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e Studio.
@@ -200,14 +200,14 @@ Se você usa um empacotador (Vite, Webpack, esbuild), você pode injetar um alia
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> O `i18nextVitePlugin()` encapsula o plugin `intlayer()` do `vite-intlayer` e adiciona automaticamente o alias de `i18next` → `@intlayer/i18next` para você. Usar o plugin `intlayer()` comum do `vite-intlayer` compila os dicionários, mas **não** adiciona o alias, você teria que renomear as importações para `@intlayer/i18next` manualmente nesse caso (veja o próximo passo).
+> O `i18next()` encapsula o plugin `intlayer()` do `vite-intlayer` e adiciona automaticamente o alias de `i18next` → `@intlayer/i18next` para você. Usar o plugin `intlayer()` comum do `vite-intlayer` compila os dicionários, mas **não** adiciona o alias, você teria que renomear as importações para `@intlayer/i18next` manualmente nesse caso (veja o próximo passo).
 
 </Step>
 

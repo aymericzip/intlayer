@@ -47,7 +47,7 @@ export type CompatSyncConfig = {
  * require alias injection (e.g. `vue-i18n` → `@intlayer/vue-i18n`).
  */
 export type CompatVitePluginConfig = {
-  /** Exported function name from the plugin package, e.g. `'vueI18nVitePlugin'`. */
+  /** Exported function name from the plugin package, e.g. `'vueI18n'`. */
   pluginFunctionName: string;
   /** Import path for the plugin package, e.g. `'@intlayer/vue-i18n/plugin'`. */
   pluginPackageSource: string;
@@ -643,7 +643,7 @@ export const detectMissingIntlayerPackages = (
       !isInstalled('@intlayer/react-i18next')
     ) {
       compatVitePluginConfig ??= {
-        pluginFunctionName: 'i18nextVitePlugin',
+        pluginFunctionName: 'i18next',
         pluginPackageSource: '@intlayer/i18next/plugin',
       };
     }
@@ -659,7 +659,7 @@ export const detectMissingIntlayerPackages = (
       sourceTemplate: './src/locales/${locale}/${key}.json',
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'reactI18nextVitePlugin',
+      pluginFunctionName: 'reactI18next',
       pluginPackageSource: '@intlayer/react-i18next/plugin',
     };
   }
@@ -672,7 +672,7 @@ export const detectMissingIntlayerPackages = (
       sourceTemplate: './locales/${locale}/${key}.json',
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'vueI18nVitePlugin',
+      pluginFunctionName: 'vueI18n',
       pluginPackageSource: '@intlayer/vue-i18n/plugin',
     };
   }
@@ -690,7 +690,7 @@ export const detectMissingIntlayerPackages = (
       splitKeys: true,
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'useIntlVitePlugin',
+      pluginFunctionName: 'useIntl',
       pluginPackageSource: '@intlayer/use-intl/plugin',
     };
   }
@@ -703,7 +703,7 @@ export const detectMissingIntlayerPackages = (
       sourceTemplate: './src/i18n/${locale}.json',
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'reactIntlVitePlugin',
+      pluginFunctionName: 'reactIntl',
       pluginPackageSource: '@intlayer/react-intl/plugin',
     };
   }
@@ -726,7 +726,7 @@ export const detectMissingIntlayerPackages = (
       sourceTemplate: './src/locales/${locale}.json',
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'svelteI18nVitePlugin',
+      pluginFunctionName: 'svelteI18n',
       pluginPackageSource: '@intlayer/svelte-i18n/plugin',
     };
   }
@@ -762,7 +762,7 @@ export const detectMissingIntlayerPackages = (
       sourceTemplate: './assets/i18n/${locale}.json',
     };
     compatVitePluginConfig ??= {
-      pluginFunctionName: 'ngxTranslateVitePlugin',
+      pluginFunctionName: 'ngxTranslate',
       pluginPackageSource: '@intlayer/ngx-translate/plugin',
     };
   }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "vue-i18n से Intlayer पर माइग्रेट करें"
 description: "Vue या Nuxt ऐप को चरण-दर-चरण vue-i18n से Intlayer पर ले जाएँ, @intlayer/vue-i18n एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - Intlayer और `@intlayer/vue-i18n` adapter इंस्टॉल करता है
 - `vue-i18n` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
-- `vite.config.ts` में `vueI18nVitePlugin` जोड़ता है
+- `vite.config.ts` में `vueI18n()` जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
 `--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और Studio।
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` `vite-intlayer` के `intlayer()` plugin को wrap करता है और `vue-i18n` alias जोड़ता है। सादा `intlayer()` plugin dictionaries compile करता है पर alias **नहीं** जोड़ता: तब imports खुद rename करें (Step 5)।
+> `vueI18n()` `vite-intlayer` के `intlayer()` plugin को wrap करता है और `vue-i18n` alias जोड़ता है। सादा `intlayer()` plugin dictionaries compile करता है पर alias **नहीं** जोड़ता: तब imports खुद rename करें (Step 5)।
 
 **Nuxt के लिए:**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="स्पष्ट import नाम देना (वैकल्पिक)" isOptional={true}>
 
-`vueI18nVitePlugin()` bundler में `vue-i18n` → `@intlayer/vue-i18n` alias पहले ही लगा देता है। source में dependency को स्पष्ट करने के लिए imports rename करें:
+`vueI18n()` bundler में `vue-i18n` → `@intlayer/vue-i18n` alias पहले ही लगा देता है। source में dependency को स्पष्ट करने के लिए imports rename करें:
 
 | पहले                                     | बाद में                                             |
 | --------------------------------------- | ------------------------------------------------- |

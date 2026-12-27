@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migration von Svelte I18n zu Intlayer"
 description: "Erfahren Sie, wie Sie Ihre Svelte-Anwendung von svelte-i18n zu Intlayer mithilfe des Compat-Adapters migrieren."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin in `svelteI18n()` umbenannt"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ Führen Sie den init-Befehl in Ihrem Projekt aus:
 npx intlayer init --interactive
 ```
 
-Dies erzeugt `intlayer.config.ts`. Fügen Sie dann `svelteI18nVitePlugin()` aus `@intlayer/svelte-i18n/plugin` zu Ihren SvelteKit-/Vite-Plugins hinzu: Es leitet `svelte-i18n` per Alias auf `@intlayer/svelte-i18n` um. Setzen Sie in der Content-Regel `format: "icu"`: `init` schreibt derzeit `i18next`, wodurch `{name}` als reiner Text ausgegeben wird.
+Dies erzeugt `intlayer.config.ts`. Fügen Sie dann `svelteI18n()` aus `@intlayer/svelte-i18n/plugin` zu Ihren SvelteKit-/Vite-Plugins hinzu: Es leitet `svelte-i18n` per Alias auf `@intlayer/svelte-i18n` um. Setzen Sie in der Content-Regel `format: "icu"`: `init` schreibt derzeit `i18next`, wodurch `{name}` als reiner Text ausgegeben wird.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+Verwenden Sie mit Astro die Integration aus `astro-intlayer/compat`. Sie ersetzt `intlayer()` und das Vite-Plugin, und Ihre `svelte-i18n`-Imports bleiben unverändert:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## Was im Hintergrund geschieht
 

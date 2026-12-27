@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { USE_INTL_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  USE_INTL_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -14,14 +17,14 @@ import { intlayer } from 'vite-intlayer';
  * @example
  * ```ts
  * // vite.config.ts
- * import useIntlVitePlugin from '@intlayer/use-intl/plugin';
+ * import { useIntl } from '@intlayer/use-intl/plugin';
  *
  * export default defineConfig({
- *   plugins: [useIntlVitePlugin()],
+ *   plugins: [useIntl()],
  * });
  * ```
  */
-export const useIntlVitePlugin = (
+export const useIntl = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -60,9 +63,7 @@ export const useIntlVitePlugin = (
     name: 'vite-use-intl-compat-plugin',
     config: () => ({
       resolve: {
-        alias: {
-          'use-intl': '@intlayer/use-intl',
-        },
+        alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/use-intl'],
       },
     }),
   };
@@ -73,4 +74,7 @@ export const useIntlVitePlugin = (
   ];
 };
 
-export default useIntlVitePlugin;
+/** @deprecated Use {@link useIntl} instead. */
+export const useIntlVitePlugin = useIntl;
+
+export default useIntl;

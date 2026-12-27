@@ -6,7 +6,7 @@ A Vite + Svelte 5 app written with the **svelte-i18n** API (`$_`, `$json`,
 
 ## How it works
 
-- `vite.config.ts` registers `svelteI18nVitePlugin()`, which aliases
+- `vite.config.ts` registers `svelteI18n()`, which aliases
   `svelte-i18n` to `@intlayer/svelte-i18n` and adds the Intlayer Vite plugin.
 - The message files stay in `src/locales/{locale}/{namespace}.json`. The
   content rule of `intlayer.config.ts` turns each file into a dictionary:

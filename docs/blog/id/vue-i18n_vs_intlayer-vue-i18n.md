@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: API yang Sama, Bundle Berbeda"
 description: "Aplikasi Vue 3 tetap memakai panggilan vue-i18n yang dilayani adaptor @intlayer/vue-i18n. JavaScript per halaman, ukuran runtime dan komponen, serta kebocoran diukur."
@@ -44,7 +44,7 @@ Artikel ini mengukur pertukaran tersebut pada aplikasi Vite + Vue 3 yang sama, d
 
 `@intlayer/vue-i18n` mempertahankan API dan mengganti hierarki tersebut:
 
-1. **Import aliasing.** `vueI18nVitePlugin()` dari `@intlayer/vue-i18n/plugin` membungkus `vite-intlayer` dan menambahkan `resolve.alias` sehingga `vue-i18n` diselesaikan ke `@intlayer/vue-i18n`. Tidak ada impor yang diganti namanya.
+1. **Import aliasing.** `vueI18n()` dari `@intlayer/vue-i18n/plugin` membungkus `vite-intlayer` dan menambahkan `resolve.alias` sehingga `vue-i18n` diselesaikan ke `@intlayer/vue-i18n`. Tidak ada impor yang diganti namanya.
 2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `locales/{locale}.json` yang sudah ada dengan `format: "vue-i18n"` (sehingga `{name}`, interpolasi list `{0}`, dan plural pipe `"car | cars"` di-parse dengan benar), dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 3. **Pengikatan call-site.** Tahap optimalisasi Intlayer menulis ulang lokasi pemanggilan `useI18n()` sehingga komponen menerima kamus yang disebutkan oleh kuncinya, dalam lokal aktif, sebagai impor yang dapat dilacak dan dipecah oleh bundler.
 
@@ -243,10 +243,10 @@ export default config;
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
@@ -257,7 +257,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-`vueI18nVitePlugin()` membungkus `vite-intlayer` (pemantauan konten, kompilasi kamus, fase optimasi) dan membuat alias `vue-i18n` ke adapter. Menghapus impor `messages` adalah apa yang memangkas 88 KB; membiarkannya tetap membuat aplikasi berjalan namun mengirimkan keduanya.
+`vueI18n()` membungkus `vite-intlayer` (pemantauan konten, kompilasi kamus, fase optimasi) dan membuat alias `vue-i18n` ke adapter. Menghapus impor `messages` adalah apa yang memangkas 88 KB; membiarkannya tetap membuat aplikasi berjalan namun mengirimkan keduanya.
 
 </Step>
 </Steps>

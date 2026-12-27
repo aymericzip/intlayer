@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: Compat Adapter for react-i18next"
 description: "Keep your react-i18next code and serve it from Intlayer: install @intlayer/react-i18next, alias the imports, and see what the adapter changes under the hood."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Rename the plugin to `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -42,16 +45,30 @@ During initialisation, Intlayer will install `@intlayer/react-i18next` and creat
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+With Astro, use the integration from `astro-intlayer/compat`. It replaces `intlayer()` and the Vite plugin, and your `react-i18next` imports stay as they are:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## What it does under the hood
 
-The `reactI18nextVitePlugin` wraps the core `vite-intlayer` plugin and injects resolve aliases for `react-i18next` and `i18next`, redirecting them to `@intlayer/react-i18next` and `@intlayer/i18next`.
+The `reactI18next()` plugin wraps the core `vite-intlayer` plugin and injects resolve aliases for `react-i18next` and `i18next`, redirecting them to `@intlayer/react-i18next` and `@intlayer/i18next`.
 
 - **`useTranslation` & `withTranslation`:** Rewritten on Intlayer's native hooks, with TypeScript completion for your dictionary keys. Supports namespaces (e.g. `t('namespace:key')`) and the `fallbackNS` set on the i18next instance registered with `initReactI18next`. Keys from the namespaces declared in i18next's `CustomTypeOptions['fallbackNS']` type-check too. Interpolated values are not HTML-escaped, since React escapes rendered text.
 - **Plurals & Context:** Handles i18next's suffix-based pluralisation (`key_one`, `key_other`) using native `Intl.PluralRules` and context suffixes (`key_male`).
@@ -80,7 +97,7 @@ Yes. The language of the instance registered with `initReactI18next`, or passed 
 
 <Question title="Do I need a custom Vite alias for `react-i18next` and `i18next`?">
 
-No. `reactI18nextVitePlugin()` from `@intlayer/react-i18next/plugin` adds both aliases and runs the Intlayer build, so your imports stay as they are. TypeScript does not follow a bundler alias: import from `@intlayer/react-i18next` where you want keys checked against your dictionaries.
+No. `reactI18next()` from `@intlayer/react-i18next/plugin` adds both aliases and runs the Intlayer build, so your imports stay as they are. TypeScript does not follow a bundler alias: import from `@intlayer/react-i18next` where you want keys checked against your dictionaries.
 
 </Question>
 

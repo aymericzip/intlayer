@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: समान API, विभिन्न Bundle"
 description: "एक Next.js ऐप अपने next-intl इम्पोर्ट रखता है, जिन्हें @intlayer/next-intl एडैप्टर परोसता है। बंडल आकार, लीकेज, कंपोनेंट आकार और हाइड्रेशन मापे गए।"
@@ -47,7 +47,7 @@ author: aymericzip
 
 तीन mechanisms इसे काम करते हैं:
 
-1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` `withIntlayer` को wrap करता है और Webpack / Turbopack aliases जोड़ता है ताकि `next-intl`, `next-intl/server`, `next-intl/navigation` और `next-intl/middleware` `@intlayer/next-intl` को resolve करें। आपके codebase में कोई भी import rename नहीं है।
+1. **Import aliasing.** `createNextIntl()` from `@intlayer/next-intl/plugin` `withIntlayer` को wrap करता है और Webpack / Turbopack aliases जोड़ता है ताकि `next-intl`, `next-intl/server`, `next-intl/navigation` और `next-intl/middleware` `@intlayer/next-intl` को resolve करें। आपके codebase में कोई भी import rename नहीं है।
 2. **JSON ही source of truth।** एक content rule आपके मौजूदा `messages/{locale}.json` को पढ़ता है, top-level keys को हर namespace के लिए अलग dictionaries में बाँटता है, और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें उन्हीं फ़ाइलों में वापस लिखता है। आपके translators का workflow नहीं बदलता।
 3. **कॉल-साइट बाइंडिंग।** Intlayer optimize pass (Babel या SWC) `useTranslations("about")` को एक कॉल में फिर से लिखता है जो `about` dictionary को सीधे प्राप्त करता है। कंपोनेंट अब global message tree तक नहीं पहुँचता; यह अपनी खुद की content तक पहुँचता है।
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` `withIntlayer` को compose करता है (content watching, dictionary compilation, the optimize pass) और `next-intl` → `@intlayer/next-intl` aliases को Webpack और Turbopack के लिए। Build करें, और ऊपर दी गई tables में संख्याएं आपकी होंगी।
+`createNextIntl()` `withIntlayer` को compose करता है (content watching, dictionary compilation, the optimize pass) और `next-intl` → `@intlayer/next-intl` aliases को Webpack और Turbopack के लिए। Build करें, और ऊपर दी गई tables में संख्याएं आपकी होंगी।
 
 </Step>
 </Steps>

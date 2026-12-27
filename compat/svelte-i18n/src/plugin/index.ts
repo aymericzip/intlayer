@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { SVELTE_I18N_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  SVELTE_I18N_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -11,7 +14,7 @@ import { intlayer } from 'vite-intlayer';
  * A Vite plugin for svelte-i18n compat that wraps vite-intlayer
  * and configures resolve aliases for svelte-i18n.
  */
-export const svelteI18nVitePlugin = (
+export const svelteI18n = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -51,9 +54,7 @@ export const svelteI18nVitePlugin = (
     config: () => {
       return {
         resolve: {
-          alias: {
-            'svelte-i18n': '@intlayer/svelte-i18n',
-          },
+          alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/svelte-i18n'],
         },
       };
     },
@@ -65,4 +66,7 @@ export const svelteI18nVitePlugin = (
   ];
 };
 
-export default svelteI18nVitePlugin;
+/** @deprecated Use {@link svelteI18n} instead. */
+export const svelteI18nVitePlugin = svelteI18n;
+
+export default svelteI18n;

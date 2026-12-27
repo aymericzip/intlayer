@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrare da react-i18next a Intlayer"
 description: "Migra un'app React o Next.js da react-i18next a Intlayer passo dopo passo, partendo dagli adattatori di compatibilità per non rompere nulla."
@@ -205,14 +205,14 @@ Avvolgi la configurazione del tuo bundler esistente con il plugin di compatibili
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` avvolge il plugin `intlayer()` da `vite-intlayer` e aggiunge automaticamente gli alias per `react-i18next` / `i18next`. Usare il normale plugin `intlayer()` di `vite-intlayer` compila i dizionari ma **non** aggiunge gli alias, in tal caso dovrai rinominare manualmente le importazioni a `@intlayer/*` (vedi passaggio 5).
+> `reactI18next()` avvolge il plugin `intlayer()` da `vite-intlayer` e aggiunge automaticamente gli alias per `react-i18next` / `i18next`. Usare il normale plugin `intlayer()` di `vite-intlayer` compila i dizionari ma **non** aggiunge gli alias, in tal caso dovrai rinominare manualmente le importazioni a `@intlayer/*` (vedi passaggio 5).
 
 **Per Next.js:**
 
@@ -226,9 +226,9 @@ Poi, aggiungi il plugin di compatibilità a `next.config.ts` (questo inietta gli
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* le tue opzioni di configurazione */};
 

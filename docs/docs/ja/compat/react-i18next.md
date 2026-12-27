@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 互換アダプター"
 description: "react-i18next のコードはそのままで Intlayer から配信：@intlayer/react-i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "プラグイン名を `reactI18next()` に変更"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+Astro では `astro-intlayer/compat` のインテグレーションを使用します。`intlayer()` と Vite プラグインの代わりになり、`react-i18next` のインポートはそのまま使えます:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## 内部的な動作
 
-`reactI18nextVitePlugin` は、コアの `vite-intlayer` プラグインをラップし、`react-i18next` と `i18next` のリゾルブエイリアスを注入して、`@intlayer/react-i18next` と `@intlayer/i18next` にリダイレクトします。
+`reactI18next()` は、コアの `vite-intlayer` プラグインをラップし、`react-i18next` と `i18next` のリゾルブエイリアスを注入して、`@intlayer/react-i18next` と `@intlayer/i18next` にリダイレクトします。
 
 - **`useTranslation` と `withTranslation`:** Intlayer のネイティブ hook をベースに書き直されており、辞書キーを TypeScript が補完します。namespace（例: `t('namespace:key')`）と、`initReactI18next` で登録した i18next インスタンスの `fallbackNS` に対応します。i18next の `CustomTypeOptions['fallbackNS']` で宣言した namespace のキーも型チェックを通ります。React が描画テキストをエスケープするため、補間される値は HTML エスケープされません。
 - **Plurals & Context:** i18next のサフィックスベースの複数形処理 (`key_one`、`key_other`) をネイティブ `Intl.PluralRules` とコンテキストサフィックス (`key_male`) を使用して処理します。
@@ -80,7 +97,7 @@ React はレンダリングするテキストをすでにエスケープする�
 
 <Question title="`react-i18next` と `i18next` に独自の Vite alias は必要ですか？">
 
-いいえ。`@intlayer/react-i18next/plugin` の `reactI18nextVitePlugin()` が両方の alias を追加して Intlayer のビルドを実行するので、import はそのままで構いません。TypeScript は bundler の alias を追跡しないため、キーを辞書に対してチェックしたい箇所では `@intlayer/react-i18next` から import してください。
+いいえ。`@intlayer/react-i18next/plugin` の `reactI18next()` が両方の alias を追加して Intlayer のビルドを実行するので、import はそのままで構いません。TypeScript は bundler の alias を追跡しないため、キーを辞書に対してチェックしたい箇所では `@intlayer/react-i18next` から import してください。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-intl: адаптер сумісності для next-intl"
 description: "Збережіть код на next-intl і обслуговуйте його через Intlayer: встановіть @intlayer/next-intl, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Плагін перейменовано на `createNextIntl()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -41,9 +44,9 @@ npx intlayer init --interactive
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

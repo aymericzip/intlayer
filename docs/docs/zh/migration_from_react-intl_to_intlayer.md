@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 react-intl（FormatJS）迁移到 Intlayer"
 description: "分步将 React 应用从 react-intl 迁移到 Intlayer。借助 compat adapter @intlayer/react-intl，useIntl、FormattedMessage 和所有 Formatted* 组件照常工作。"
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - 安装 Intlayer 和 `@intlayer/react-intl` 适配器
 - 将 `react-intl` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
 - 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
-- 将 `reactIntlVitePlugin` 添加到 `vite.config.ts`
+- 将 `reactIntl()` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
 使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="添加 Vite 插件">
 
-`reactIntlVitePlugin()` 会运行 Intlayer 构建，并将 `react-intl` 别名到 `@intlayer/react-intl`，无需修改源文件。
+`reactIntl()` 会运行 Intlayer 构建，并将 `react-intl` 别名到 `@intlayer/react-intl`，无需修改源文件。
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="能在 Next.js 或 Webpack 项目中从 react-intl 迁移吗？">
 
-能，多一个步骤。`reactIntlVitePlugin()` 只覆盖 Vite，因此在其他环境中请把 `react-intl` 的 import 改为 `@intlayer/react-intl`，并添加所用 bundler 的 Intlayer 插件来构建字典，例如 Next.js 用 `next-intlayer/server` 的 `withIntlayer`。
+能，多一个步骤。`reactIntl()` 只覆盖 Vite，因此在其他环境中请把 `react-intl` 的 import 改为 `@intlayer/react-intl`，并添加所用 bundler 的 Intlayer 插件来构建字典，例如 Next.js 用 `next-intlayer/server` 的 `withIntlayer`。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Aynı API, Farklı Bundle"
 description: "Bir Next.js uygulaması next-intl import'larını korur, @intlayer/next-intl adaptörüyle sunulur. Bundle boyutu, sızıntı, bileşen boyutu ve hydration ölçüldü."
@@ -47,7 +47,7 @@ Bu makale, aynı Next.js uygulamasında ikisini karşılaştırır: bir kez `nex
 
 Üç mekanizma bunu çalışır hale getirir:
 
-1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` wraps `withIntlayer` ve Webpack / Turbopack aliases ekler, böylece `next-intl`, `next-intl/server`, `next-intl/navigation` ve `next-intl/middleware` `@intlayer/next-intl` olarak çözümlenir. Codebase'nizdeki hiçbir import yeniden adlandırılmaz.
+1. **Import aliasing.** `createNextIntl()` from `@intlayer/next-intl/plugin` wraps `withIntlayer` ve Webpack / Turbopack aliases ekler, böylece `next-intl`, `next-intl/server`, `next-intl/navigation` ve `next-intl/middleware` `@intlayer/next-intl` olarak çözümlenir. Codebase'nizdeki hiçbir import yeniden adlandırılmaz.
 2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `messages/{locale}.json` dosyalarınızı okur, üst düzey anahtarları namespace başına sözlüklere böler ve CLI ya da CMS çevirileri güncellediğinde bunları aynı dosyalara geri yazar. Çevirmenlerinizin workflow'u değişmez.
 3. **Call-site binding.** Intlayer optimize pass (Babel veya SWC), `useTranslations("about")` çağrısını `about` dictionary'sini doğrudan alan bir çağrıya dönüştürür. Component artık global bir message tree'ye erişmez; kendi içeriğine erişir.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()`, `withIntlayer` (içerik izleme, sözlük derleme, optimize geçişi) ve Webpack ve Turbopack için `next-intl` → `@intlayer/next-intl` aliaslarını birleştirir. Derleme yapın ve yukarıdaki tablolardaki sayılar sizin olacaktır.
+`createNextIntl()`, `withIntlayer` (içerik izleme, sözlük derleme, optimize geçişi) ve Webpack ve Turbopack için `next-intl` → `@intlayer/next-intl` aliaslarını birleştirir. Derleme yapın ve yukarıdaki tablolardaki sayılar sizin olacaktır.
 
 </Step>
 </Steps>

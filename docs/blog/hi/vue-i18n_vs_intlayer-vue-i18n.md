@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n बनाम @intlayer/vue-i18n: समान API, विभिन्न Bundle"
 description: "एक Vue 3 ऐप अपने vue-i18n कॉल रखता है, जिन्हें @intlayer/vue-i18n एडैप्टर परोसता है। प्रति पेज JavaScript, रनटाइम और कंपोनेंट आकार, लीकेज मापे गए।"
@@ -44,7 +44,7 @@ author: aymericzip
 
 `@intlayer/vue-i18n` API को keep करता है और tree को replace करता है:
 
-1. **Import aliasing.** `@intlayer/vue-i18n/plugin` से `vueI18nVitePlugin()` `vite-intlayer` को wrap करता है और एक `resolve.alias` add करता है ताकि `vue-i18n` `@intlayer/vue-i18n` को resolve करे। कोई import rename नहीं है।
+1. **Import aliasing.** `@intlayer/vue-i18n/plugin` से `vueI18n()` `vite-intlayer` को wrap करता है और एक `resolve.alias` add करता है ताकि `vue-i18n` `@intlayer/vue-i18n` को resolve करे। कोई import rename नहीं है।
 2. **JSON ही source of truth।** एक content rule आपके मौजूदा `locales/{locale}.json` को `format: "vue-i18n"` के साथ पढ़ता है (ताकि `{name}`, `{0}` list interpolation और `"car | cars"` pipe plurals सही तरह parse हों), और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 3. **Call-site binding.** The Intlayer optimize pass rewrites `useI18n()` call sites so the component receives the dictionaries its keys name, in the active locale, as imports the bundler can trace and split.
 
@@ -243,10 +243,10 @@ export default config;
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
@@ -257,7 +257,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-`vueI18nVitePlugin()` `vite-intlayer` को लपेटता है (content watching, dictionary compilation, optimize pass) और `vue-i18n` को adapter के रूप में alias करता है। `messages` import को हटाना ही 88 KB को छोड़ता है; इसे रखने से ऐप काम करता रहता है लेकिन दोनों को ship करता है।
+`vueI18n()` `vite-intlayer` को लपेटता है (content watching, dictionary compilation, optimize pass) और `vue-i18n` को adapter के रूप में alias करता है। `messages` import को हटाना ही 88 KB को छोड़ता है; इसे रखने से ऐप काम करता रहता है लेकिन दोनों को ship करता है।
 
 </Step>
 </Steps>

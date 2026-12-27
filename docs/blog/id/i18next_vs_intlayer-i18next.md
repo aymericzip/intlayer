@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: API yang Sama, Bundle Berbeda"
 description: "Aplikasi React atau Next.js tetap memakai panggilan i18next yang dilayani adaptor @intlayer/i18next. JavaScript per halaman, ukuran komponen, dan kebocoran diukur."
@@ -47,7 +47,7 @@ Artikel ini mengukur pertukaran tersebut pada aplikasi Next.js yang sama, dibang
 
 Adapter mempertahankan API dan mengganti instance:
 
-1. **Import aliasing.** `createNextI18nPlugin()` dari `@intlayer/next-i18next/plugin` (atau `withI18next`) membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-i18next`, `react-i18next`, dan `i18next` mengarah ke padanan `@intlayer/*` mereka. Pada Vite, `reactI18nextVitePlugin()` dari `@intlayer/react-i18next/plugin` melakukan hal yang sama. Tidak ada import yang diganti namanya.
+1. **Import aliasing.** `createNextI18n()` dari `@intlayer/next-i18next/plugin` (atau `withI18next`) membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-i18next`, `react-i18next`, dan `i18next` mengarah ke padanan `@intlayer/*` mereka. Pada Vite, `reactI18next()` dari `@intlayer/react-i18next/plugin` melakukan hal yang sama. Tidak ada import yang diganti namanya.
 2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `locales/{lng}/{ns}.json` yang sudah ada dengan `format: "i18next"` (sehingga `{{name}}`, nesting `$t()`, `_one` / `_other`, dan sufiks konteks di-parse dengan benar), dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 3. **Pengikatan titik panggilan (call-site binding).** Tahap optimasi Intlayer menulis ulang `useTranslation("about")` menjadi panggilan yang menerima kamus `about` secara langsung, dalam locale yang aktif. Komponen tidak lagi mengakses store global.
 
@@ -309,14 +309,14 @@ Setiap komponen di bawahnya tetap memanggil `useTranslation()`.
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` membungkus `vite-intlayer` dan membuat alias untuk `react-i18next` dan `i18next`. Untuk proyek non-React, `i18nextVitePlugin()` dari `@intlayer/i18next/plugin` membuat alias untuk `i18next` saja.
+`reactI18next()` membungkus `vite-intlayer` dan membuat alias untuk `react-i18next` dan `i18next`. Untuk proyek non-React, `i18next()` dari `@intlayer/i18next/plugin` membuat alias untuk `i18next` saja.
 
 </Tab>
 </Tabs>

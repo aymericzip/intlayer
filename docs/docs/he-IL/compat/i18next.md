@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next: מתאם תאימות עבור i18next"
 description: "שמרו על קוד ה-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "שם התוסף שונה ל-`i18next()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "נוספה הגדרת Astro"
@@ -46,32 +49,29 @@ npx intlayer init --interactive
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-`astro-intlayer` כבר מוסיף את תוסף ה-Vite של Intlayer ומזהה את `@intlayer/i18next` לאחר ההתקנה: אל תוסיפו `i18nextVitePlugin()`. הכינוי (alias) שומר על ייבואי `i18next` בקוד שלכם:
+עם Astro, השתמשו באינטגרציה מתוך `astro-intlayer/compat`. היא מחליפה את `intlayer()` ואת תוסף ה-Vite, וייבואי `i18next` שלכם נשארים כפי שהם:
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## מה קורה מתחת למכסה המנוע
 
-התוסף `i18nextVitePlugin` מבצע כינוי (alias) לייבואי `i18next` ומפנה אותם אל `@intlayer/i18next`, ובכך נמנע ניפוח של ה-bundle מהכללת קובצי JSON.
+התוסף `i18next()` מבצע כינוי (alias) לייבואי `i18next` ומפנה אותם אל `@intlayer/i18next`, ובכך נמנע ניפוח של ה-bundle מהכללת קובצי JSON.
 
 - **תצורת מופע (Instance configuration):** `createInstance` מנתח ומחיל נסיגות (fallbacks) של מרחבי שמות בצורה נכונה, תוך ניצול צינור ההידור של Intlayer לשליפת מילונים.
 - **אינטרפולציה (Interpolation):** תמיכה טבעית בהחלפות `{{name}}` ובקינון רקורסיבי של `$t(key)`.

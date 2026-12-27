@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari Svelte I18n ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Svelte Anda dari svelte-i18n ke Intlayer menggunakan adapter kompatibilitas."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin diganti namanya menjadi `svelteI18n()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ Jalankan perintah init di proyek Anda:
 npx intlayer init --interactive
 ```
 
-Ini menghasilkan `intlayer.config.ts`. Lalu tambahkan `svelteI18nVitePlugin()` dari `@intlayer/svelte-i18n/plugin` ke plugin SvelteKit / Vite: ia membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`. Pada aturan konten, atur `format: "icu"`: `init` saat ini menulis `i18next`, yang mencetak `{name}` sebagai teks biasa.
+Ini menghasilkan `intlayer.config.ts`. Lalu tambahkan `svelteI18n()` dari `@intlayer/svelte-i18n/plugin` ke plugin SvelteKit / Vite: ia membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`. Pada aturan konten, atur `format: "icu"`: `init` saat ini menulis `i18next`, yang mencetak `{name}` sebagai teks biasa.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `svelte-i18n` Anda tetap sama:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## Yang terjadi di balik layar
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-i18next：next-i18next 互換アダプター"
 description: "next-i18next のコードはそのままで Intlayer から配信：@intlayer/next-i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "プラグイン名を `createNextI18n()` に変更"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Next.js 14 と 15 での `getT` の言語検出と、`getT`・`useT`・`<Trans>` のビルド用 caller を記載"
@@ -44,9 +47,9 @@ npx intlayer init --interactive
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
@@ -55,7 +58,7 @@ export default withIntlayer(nextConfig);
 
 ## 仕組みの詳細
 
-`createNextI18nPlugin` は Next.js のネイティブな動作と core `next-intlayer` プラグインを合成し、`next-i18next`、`react-i18next`、`i18next` に必要なすべての Webpack/Turbopack エイリアスをインジェクトします。
+`createNextI18n` は Next.js のネイティブな動作と core `next-intlayer` プラグインを合成し、`next-i18next`、`react-i18next`、`i18next` に必要なすべての Webpack/Turbopack エイリアスをインジェクトします。
 
 - **`serverSideTranslations` と `appWithTranslation`:** `appWithTranslation` は `App` を `IntlayerProvider` でラップします。辞書はビルド時にコンパイルされるため、`serverSideTranslations` はページの props に JSON を読み込みません。ページが期待する `_nextI18Next` の形を返すだけです。
 - **Client hooks:** `@intlayer/react-i18next` に直接委譲され、すべてのフォーマット、複数形、およびネストされた namespace 機能を保持します。
@@ -90,7 +93,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="`next-i18next` アダプターは Turbopack と webpack で動作しますか？">
 
-はい。`createNextI18nPlugin()` は `next-i18next`、`react-i18next`、`i18next` の alias を `turbopack.resolveAlias` と webpack の `resolve.alias` の両方に書き込み、これらのパッケージを `transpilePackages` に追加します。Pages Router にはこの最後の手順が必要で、これがないと Node がサーバー上で元のライブラリを読み込んでしまいます。既存の `webpack` 関数も引き続き実行されます。
+はい。`createNextI18n()` は `next-i18next`、`react-i18next`、`i18next` の alias を `turbopack.resolveAlias` と webpack の `resolve.alias` の両方に書き込み、これらのパッケージを `transpilePackages` に追加します。Pages Router にはこの最後の手順が必要で、これがないと Node がサーバー上で元のライブラリを読み込んでしまいます。既存の `webpack` 関数も引き続き実行されます。
 
 </Question>
 

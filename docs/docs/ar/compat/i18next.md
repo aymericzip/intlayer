@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next: محوّل توافق لـ i18next"
 description: "احتفظ بشيفرة i18next وقدّمها عبر Intlayer: ثبّت @intlayer/i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "إعادة تسمية الإضافة إلى `i18next()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "إضافة إعداد Astro"
@@ -46,32 +49,29 @@ npx intlayer init --interactive
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-يضيف `astro-intlayer` إضافة Vite الخاصة بـ Intlayer بالفعل ويكتشف `@intlayer/i18next` بمجرد تثبيته: لا تُضف `i18nextVitePlugin()`. يحافظ الاسم المستعار على استيرادات `i18next` في شيفرتك:
+مع Astro، استخدم التكامل من `astro-intlayer/compat`. فهو يحل محل `intlayer()` وإضافة Vite، وتبقى استيرادات `i18next` كما هي:
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## كيف يعمل تحت الغطاء
 
-يقوم `i18nextVitePlugin` بإنشاء اسم مستعار لواردات `i18next` إلى `@intlayer/i18next`، مما يتجنب انتفاخ bundle من استيراد الملفات JSON.
+يقوم `i18next()` بإنشاء اسم مستعار لواردات `i18next` إلى `@intlayer/i18next`، مما يتجنب انتفاخ bundle من استيراد الملفات JSON.
 
 - **تكوين النموذج:** `createInstance` يحلل بشكل صحيح ويطبق namespace fallbacks أثناء الاستفادة من pipeline الترجمة في Intlayer لاسترجاع القاموس.
 - **الاستيفاء:** دعم أصلي لاستبدالات `{{name}}` و `$t(key)` متداخلة بشكل متكرر.

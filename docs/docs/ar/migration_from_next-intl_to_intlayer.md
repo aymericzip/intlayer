@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الانتقال من next-intl إلى Intlayer"
 description: "انقل تطبيق Next.js من next-intl إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/next-intl حتى لا يتعطل شيء."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="إضافة مكون Intlayer إلى Next.js">
 
-لف إعداد Next.js الموجود لديك مع `createNextIntlPlugin` من `@intlayer/next-intl/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** تسجيل بدائل `next-intl` → `@intlayer/next-intl` لك:
+لف إعداد Next.js الموجود لديك مع `createNextIntl` من `@intlayer/next-intl/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** تسجيل بدائل `next-intl` → `@intlayer/next-intl` لك:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* خيارات التكوين الموجودة */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> يغلّف `createNextIntlPlugin()` الدالة `withIntlayer`: يكتشف **Webpack** أو **Turbopack**، ويراقب المحتوى، ويجمّع القواميس، و**يحقن أسماء مستعارة** توجّه أثناء البناء استدعاءات `import … from 'next-intl'`، بما فيها `/server` و `/routing` و `/navigation` و `/middleware`، إلى `@intlayer/next-intl`. لا حاجة لتغيير الشيفرة المصدرية.
+> يغلّف `createNextIntl()` الدالة `withIntlayer`: يكتشف **Webpack** أو **Turbopack**، ويراقب المحتوى، ويجمّع القواميس، و**يحقن أسماء مستعارة** توجّه أثناء البناء استدعاءات `import … from 'next-intl'`، بما فيها `/server` و `/routing` و `/navigation` و `/middleware`، إلى `@intlayer/next-intl`. لا حاجة لتغيير الشيفرة المصدرية.
 >
 > مع `withIntlayer` العادي من `next-intlayer/server` تُجمَّع القواميس لكن الأسماء المستعارة لـ `next-intl` **لا** تُضاف: أعد تسمية الاستيرادات بنفسك (الخطوة 5).
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="إعادة تسمية الاستيراد الصريح (اختياري)" isOptional={true}>
 
-ينشئ `createNextIntlPlugin()` بالفعل الاسم المستعار `next-intl` → `@intlayer/next-intl` في أداة التحزيم. لجعل الاعتماد صريحاً في ملفاتك المصدرية (واستخدام إضافة `withIntlayer` العادية)، أعد تسمية الاستيرادات:
+ينشئ `createNextIntl()` بالفعل الاسم المستعار `next-intl` → `@intlayer/next-intl` في أداة التحزيم. لجعل الاعتماد صريحاً في ملفاتك المصدرية (واستخدام إضافة `withIntlayer` العادية)، أعد تسمية الاستيرادات:
 
 | قبل                                                   | بعد                                                             |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

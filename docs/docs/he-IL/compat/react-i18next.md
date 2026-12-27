@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: מתאם תאימות עבור react-i18next"
 description: "שמרו על קוד ה-react-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/react-i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "שם התוסף שונה ל-`reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "אתחול היסטוריה"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+עם Astro, השתמשו באינטגרציה מתוך `astro-intlayer/compat`. היא מחליפה את `intlayer()` ואת תוסף ה-Vite, וייבואי `react-i18next` שלכם נשארים כפי שהם:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## מה קורה מתחת למכסה המנוע
 
-התוסף `reactI18nextVitePlugin` עוטף את תוסף הליבה `vite-intlayer` ומזריק כינויי פתרון (resolve aliases) עבור `react-i18next` ו-`i18next`, כשהוא מנתב אותם מחדש אל `@intlayer/react-i18next` ו-`@intlayer/i18next`.
+התוסף `reactI18next()` עוטף את תוסף הליבה `vite-intlayer` ומזריק כינויי פתרון (resolve aliases) עבור `react-i18next` ו-`i18next`, כשהוא מנתב אותם מחדש אל `@intlayer/react-i18next` ו-`@intlayer/i18next`.
 
 - **`useTranslation` ו-`withTranslation`:** שוכתבו מעל ה-hooks המקוריים של Intlayer, עם השלמת TypeScript למפתחות המילון שלכם. תומכים במרחבי שמות (למשל `t('namespace:key')`) וב-`fallbackNS` שהוגדר במופע ה-i18next שנרשם עם `initReactI18next`. גם מפתחות ממרחבי השמות שהוגדרו ב-`CustomTypeOptions['fallbackNS']` של i18next עוברים בדיקת טיפוסים. ערכים משולבים אינם עוברים escape ל-HTML, מכיוון ש-React כבר עושה escape לטקסט המוצג.
 - **צורות רבים והקשר (Plurals & Context):** מטפל בריבוי מבוסס סיומות של i18next (`key_one`, `key_other`) באמצעות `Intl.PluralRules` המקורי וסיומות הקשר (`key_male`).
@@ -80,7 +97,7 @@ export default defineConfig({
 
 <Question title="האם צריך alias מותאם אישית ב-Vite עבור `react-i18next` ו-`i18next`?">
 
-לא. `reactI18nextVitePlugin()` מתוך `@intlayer/react-i18next/plugin` מוסיף את שני ה-aliases ומריץ את ה-build של Intlayer, כך שה-imports שלכם נשארים כפי שהם. TypeScript לא עוקב אחרי alias של bundler: ייבאו מ-`@intlayer/react-i18next` היכן שאתם רוצים שהמפתחות ייבדקו מול המילונים שלכם.
+לא. `reactI18next()` מתוך `@intlayer/react-i18next/plugin` מוסיף את שני ה-aliases ומריץ את ה-build של Intlayer, כך שה-imports שלכם נשארים כפי שהם. TypeScript לא עוקב אחרי alias של bundler: ייבאו מ-`@intlayer/react-i18next` היכן שאתם רוצים שהמפתחות ייבדקו מול המילונים שלכם.
 
 </Question>
 

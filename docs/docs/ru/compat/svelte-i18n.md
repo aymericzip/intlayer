@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с Svelte I18n на Intlayer"
 description: "Узнайте, как перенести ваше приложение Svelte с svelte-i18n на Intlayer, используя адаптер совместимости."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Плагин переименован в `svelteI18n()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Это генерирует `intlayer.config.ts`. Затем добавьте `svelteI18nVitePlugin()` из `@intlayer/svelte-i18n/plugin` в плагины SvelteKit / Vite: он задает псевдоним `svelte-i18n` на `@intlayer/svelte-i18n`. В правиле контента укажите `format: "icu"`: `init` сейчас записывает `i18next`, из-за чего `{name}` выводится как обычный текст.
+Это генерирует `intlayer.config.ts`. Затем добавьте `svelteI18n()` из `@intlayer/svelte-i18n/plugin` в плагины SvelteKit / Vite: он задает псевдоним `svelte-i18n` на `@intlayer/svelte-i18n`. В правиле контента укажите `format: "icu"`: `init` сейчас записывает `i18next`, из-за чего `{name}` выводится как обычный текст.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+В Astro используйте интеграцию из `astro-intlayer/compat`. Она заменяет `intlayer()` и Vite-плагин, а импорты `svelte-i18n` остаются без изменений:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## Что происходит под капотом
 

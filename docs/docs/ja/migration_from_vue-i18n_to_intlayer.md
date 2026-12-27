@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "vue-i18n から Intlayer への移行"
 description: "Vue や Nuxt のアプリを vue-i18n から Intlayer へ段階的に移行。まず @intlayer/vue-i18n アダプターで何も壊さずに始めます。"
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - Intlayer と `@intlayer/vue-i18n` アダプターをインストールする
 - `vue-i18n` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
 - 既存のメッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を含む `intlayer.config.ts` を作成する
-- `vite.config.ts` に `vueI18nVitePlugin` を追加する
+- `vite.config.ts` に `vueI18n()` を追加する
 - ルート、プロバイダー、レイアウトには手を加えない
 
 `--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`vue-i18n`エイリアスを追加します。素の`intlayer()`プラグインは辞書をコンパイルしますが、エイリアスは追加**しません**。その場合はインポートを自分で書き換えてください（ステップ5）。
+> `vueI18n()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`vue-i18n`エイリアスを追加します。素の`intlayer()`プラグインは辞書をコンパイルしますが、エイリアスは追加**しません**。その場合はインポートを自分で書き換えてください（ステップ5）。
 
 **Nuxtの場合：**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="インポートの明示的な変更（オプション）" isOptional={true}>
 
-`vueI18nVitePlugin()`はバンドラーで`vue-i18n` → `@intlayer/vue-i18n`のエイリアスをすでに設定しています。ソース上で依存関係を明示するには、インポートを書き換えます。
+`vueI18n()`はバンドラーで`vue-i18n` → `@intlayer/vue-i18n`のエイリアスをすでに設定しています。ソース上で依存関係を明示するには、インポートを書き換えます。
 
 | 変更前                                  | 変更後                                            |
 | --------------------------------------- | ------------------------------------------------- |

@@ -1,4 +1,4 @@
-import { reactIntlVitePlugin } from '@intlayer/react-intl/plugin';
+import { reactIntl } from '@intlayer/react-intl/plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -10,6 +10,6 @@ export default defineConfig({
      * Aliases `react-intl` to `@intlayer/react-intl` and registers the Intlayer
      * plugins (dictionaries, compiler, purge, minify).
      */
-    reactIntlVitePlugin(),
+    reactIntl(),
   ],
 });

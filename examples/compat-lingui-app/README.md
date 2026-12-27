@@ -5,7 +5,7 @@ A Vite app written with the **Lingui** API (macros, `useLingui`, `<Trans>`, `<Pl
 
 ## How it works
 
-- `vite.config.ts` registers `linguiVitePlugin()`, which aliases `@lingui/core` and
+- `vite.config.ts` registers `lingui()`, which aliases `@lingui/core` and
   `@lingui/react`
   and adds the Intlayer Vite plugins.
 - The message files stay in `src/locales/{locale}/messages.po`. One

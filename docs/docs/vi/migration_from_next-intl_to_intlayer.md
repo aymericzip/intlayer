@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Chuyển từ next-intl sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-intl sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-intl để không làm hỏng gì."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Thêm Plugin Intlayer vào Next.js">
 
-Bao bọc cấu hình Next.js hiện tại của bạn với `createNextIntlPlugin` từ `@intlayer/next-intl/plugin`. Wrapper này soạn `withIntlayer` **và** đăng ký các alias `next-intl` → `@intlayer/next-intl` cho bạn:
+Bao bọc cấu hình Next.js hiện tại của bạn với `createNextIntl` từ `@intlayer/next-intl/plugin`. Wrapper này soạn `withIntlayer` **và** đăng ký các alias `next-intl` → `@intlayer/next-intl` cho bạn:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* các tùy chọn cấu hình hiện tại của bạn */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` bọc `withIntlayer`: nó phát hiện **Webpack** hoặc **Turbopack**, theo dõi nội dung, biên dịch từ điển và **chèn alias** để khi build chuyển các `import … from 'next-intl'` của bạn, gồm cả `/server`, `/routing`, `/navigation` và `/middleware`, sang `@intlayer/next-intl`. Không cần sửa mã nguồn.
+> `createNextIntl()` bọc `withIntlayer`: nó phát hiện **Webpack** hoặc **Turbopack**, theo dõi nội dung, biên dịch từ điển và **chèn alias** để khi build chuyển các `import … from 'next-intl'` của bạn, gồm cả `/server`, `/routing`, `/navigation` và `/middleware`, sang `@intlayer/next-intl`. Không cần sửa mã nguồn.
 >
 > Với `withIntlayer` thông thường từ `next-intlayer/server`, từ điển vẫn được biên dịch nhưng alias `next-intl` **không** được thêm: hãy tự đổi tên import (Bước 5).
 
@@ -243,7 +243,7 @@ Các bước dưới đây là tùy chọn và có thể được thực hiện 
 <Steps>
 <Step number={5} title="Đổi tên nhập khẩu rõ ràng (tùy chọn)" isOptional={true}>
 
-`createNextIntlPlugin()` đã tạo alias `next-intl` → `@intlayer/next-intl` trong bundler. Để phụ thuộc hiển thị rõ trong mã nguồn (và dùng plugin `withIntlayer` thông thường), hãy đổi tên import:
+`createNextIntl()` đã tạo alias `next-intl` → `@intlayer/next-intl` trong bundler. Để phụ thuộc hiển thị rõ trong mã nguồn (và dùng plugin `withIntlayer` thông thường), hãy đổi tên import:
 
 | Trước                                                 | Sau                                                             |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

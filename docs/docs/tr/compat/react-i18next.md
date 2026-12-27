@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: react-i18next için uyumluluk adaptörü"
 description: "react-i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/react-i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Eklenti `reactI18next()` olarak yeniden adlandırıldı"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -42,16 +45,30 @@ Başlatma sırasında Intlayer, `@intlayer/react-i18next` yükleyecek ve `intlay
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+Astro ile `astro-intlayer/compat` içindeki entegrasyonu kullanın. `intlayer()` ve Vite eklentisinin yerini alır, `react-i18next` importlarınız olduğu gibi kalır:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## Arka Planda Neler Olur
 
-`reactI18nextVitePlugin`, core `vite-intlayer` plugin'ini sarmalamakta ve `react-i18next` ve `i18next` için çözüm takma adları enjekte etmektedir, onları `@intlayer/react-i18next` ve `@intlayer/i18next`'e yönlendirmektedir.
+`reactI18next()`, core `vite-intlayer` plugin'ini sarmalamakta ve `react-i18next` ve `i18next` için çözüm takma adları enjekte etmektedir, onları `@intlayer/react-i18next` ve `@intlayer/i18next`'e yönlendirmektedir.
 
 - **`useTranslation` & `withTranslation`:** Intlayer'ın yerel hook'ları üzerine yeniden yazılmıştır ve sözlük anahtarlarınız için TypeScript tamamlama sunar. Ad alanlarını (örneğin `t('namespace:key')`) ve `initReactI18next` ile kaydedilen i18next instance'ında ayarlanan `fallbackNS` değerini destekler. i18next'in `CustomTypeOptions['fallbackNS']` ayarında tanımlanan ad alanlarının anahtarları da tip kontrolünden geçer. React render edilen metni zaten escape ettiği için interpolasyon değerleri HTML olarak escape edilmez.
 - **Çoğullar & Bağlam:** i18next'in sonek tabanlı çoğullaştırmasını (`key_one`, `key_other`) yerel `Intl.PluralRules` ve bağlam sonekleri (`key_male`) kullanarak işler.
@@ -80,7 +97,7 @@ Evet. `initReactI18next` ile kaydedilen veya `I18nextProvider`'a verilen instanc
 
 <Question title="`react-i18next` ve `i18next` için özel bir Vite alias'ı gerekir mi?">
 
-Hayır. `@intlayer/react-i18next/plugin`'den `reactI18nextVitePlugin()` her iki alias'ı da ekler ve Intlayer build'ini çalıştırır, böylece import'larınız olduğu gibi kalır. TypeScript bundler alias'ını takip etmez: key'lerin dictionary'lerinize karşı kontrol edilmesini istediğiniz yerlerde `@intlayer/react-i18next`'ten import edin.
+Hayır. `@intlayer/react-i18next/plugin`'den `reactI18next()` her iki alias'ı da ekler ve Intlayer build'ini çalıştırır, böylece import'larınız olduğu gibi kalır. TypeScript bundler alias'ını takip etmez: key'lerin dictionary'lerinize karşı kontrol edilmesini istediğiniz yerlerde `@intlayer/react-i18next`'ten import edin.
 
 </Question>
 

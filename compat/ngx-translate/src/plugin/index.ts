@@ -17,7 +17,7 @@ export { NGX_TRANSLATE_BUILD_CALLERS };
  *
  * Angular CLI apps use `@intlayer/ngx-translate/esbuild` instead.
  */
-export const ngxTranslateVitePlugin = (
+export const ngxTranslate = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -73,4 +73,7 @@ export const ngxTranslateVitePlugin = (
   ];
 };
 
-export default ngxTranslateVitePlugin;
+/** @deprecated Use {@link ngxTranslate} instead. */
+export const ngxTranslateVitePlugin = ngxTranslate;
+
+export default ngxTranslate;

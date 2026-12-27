@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: API yang Sama, Bundle Berbeda"
 description: "Aplikasi Next.js tetap memakai import next-intl yang dilayani adaptor @intlayer/next-intl. Ukuran bundle, kebocoran, ukuran komponen, dan hidrasi diukur."
@@ -47,7 +47,7 @@ Artikel ini membandingkan keduanya pada aplikasi Next.js yang sama, dibangun sek
 
 Tiga mekanisme membuat hal ini berfungsi:
 
-1. **Import aliasing.** `createNextIntlPlugin()` dari `@intlayer/next-intl/plugin` membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-intl`, `next-intl/server`, `next-intl/navigation` dan `next-intl/middleware` diselesaikan ke `@intlayer/next-intl`. Tidak ada import dalam codebase Anda yang diubah.
+1. **Import aliasing.** `createNextIntl()` dari `@intlayer/next-intl/plugin` membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-intl`, `next-intl/server`, `next-intl/navigation` dan `next-intl/middleware` diselesaikan ke `@intlayer/next-intl`. Tidak ada import dalam codebase Anda yang diubah.
 2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `messages/{locale}.json` yang sudah ada, memecah kunci tingkat atas menjadi kamus per namespace, dan menulis kembali terjemahan ke file yang sama saat CLI atau CMS memperbaruinya. Workflow penerjemah Anda tidak berubah.
 3. **Call-site binding.** Intlayer optimize pass (Babel atau SWC) menulis ulang `useTranslations("about")` menjadi call yang menerima dictionary `about` secara langsung. Component tidak lagi menjangkau global message tree; ia menjangkau kontennya sendiri.
 
@@ -282,16 +282,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` menyusun `withIntlayer` (content watching, dictionary compilation, the optimize pass) dan `next-intl` → `@intlayer/next-intl` aliases untuk Webpack dan Turbopack. Build, dan angka-angka dalam tabel di atas adalah milik Anda.
+`createNextIntl()` menyusun `withIntlayer` (content watching, dictionary compilation, the optimize pass) dan `next-intl` → `@intlayer/next-intl` aliases untuk Webpack dan Turbopack. Build, dan angka-angka dalam tabel di atas adalah milik Anda.
 
 </Step>
 </Steps>

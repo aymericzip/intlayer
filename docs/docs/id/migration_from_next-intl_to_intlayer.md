@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari next-intl ke Intlayer"
 description: "Migrasikan aplikasi Next.js dari next-intl ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/next-intl agar tidak ada yang rusak."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Tambahkan Plugin Intlayer ke Next.js">
 
-Bungkus konfigurasi Next.js yang ada dengan `createNextIntlPlugin` dari `@intlayer/next-intl/plugin`. Wrapper ini mengomposisi `withIntlayer` **dan** mendaftarkan alias `next-intl` → `@intlayer/next-intl` untuk Anda:
+Bungkus konfigurasi Next.js yang ada dengan `createNextIntl` dari `@intlayer/next-intl/plugin`. Wrapper ini mengomposisi `withIntlayer` **dan** mendaftarkan alias `next-intl` → `@intlayer/next-intl` untuk Anda:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* opsi konfigurasi yang sudah ada */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` membungkus `withIntlayer`: mendeteksi **Webpack** atau **Turbopack**, memantau konten, mengompilasi dictionary, dan **menyuntikkan alias** yang saat build mengarahkan `import … from 'next-intl'` Anda, termasuk `/server`, `/routing`, `/navigation`, dan `/middleware`, ke `@intlayer/next-intl`. Tidak perlu mengubah source code.
+> `createNextIntl()` membungkus `withIntlayer`: mendeteksi **Webpack** atau **Turbopack**, memantau konten, mengompilasi dictionary, dan **menyuntikkan alias** yang saat build mengarahkan `import … from 'next-intl'` Anda, termasuk `/server`, `/routing`, `/navigation`, dan `/middleware`, ke `@intlayer/next-intl`. Tidak perlu mengubah source code.
 >
 > Dengan `withIntlayer` biasa dari `next-intlayer/server`, dictionary dikompilasi tetapi alias `next-intl` **tidak** ditambahkan: ganti sendiri nama impornya (Langkah 5).
 
@@ -243,7 +243,7 @@ Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertah
 <Steps>
 <Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
-`createNextIntlPlugin()` sudah membuat alias `next-intl` → `@intlayer/next-intl` di bundler. Agar dependensinya eksplisit di source (dan memakai plugin `withIntlayer` biasa), ganti nama impornya:
+`createNextIntl()` sudah membuat alias `next-intl` → `@intlayer/next-intl` di bundler. Agar dependensinya eksplisit di source (dan memakai plugin `withIntlayer` biasa), ganti nama impornya:
 
 | Sebelum                                               | Sesudah                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

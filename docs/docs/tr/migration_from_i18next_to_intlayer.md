@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "i18next'ten Intlayer'a geçiş"
 description: "Bir JavaScript veya TypeScript uygulamasını adım adım i18next'ten Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/i18next adaptörüyle başlayın."
@@ -123,7 +123,7 @@ Komut `i18next` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Int
 - Intlayer'ı ve `@intlayer/i18next` adaptörünü kurar
 - `i18next` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
 - mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
-- `i18nextVitePlugin` öğesini `vite.config.ts` dosyasına ekler
+- `i18next()` öğesini `vite.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
 `--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve Studio.
@@ -201,14 +201,14 @@ Bir bundler (Vite, Webpack, esbuild) kullanıyorsanız, `import ... from 'i18nex
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()`, `vite-intlayer` altındaki normal `intlayer()` eklentisini sarmalar ve `i18next` → `@intlayer/i18next` alias'ını otomatik olarak ekler. Düzenli `intlayer()` `vite-intlayer` eklentisini kullanmak sözlükleri derler ancak alias **eklemez**; bu durumda içe aktarmaları manuel olarak `@intlayer/i18next` olarak yeniden adlandırmanız gerekir (sonraki adıma bakın).
+> `i18next()`, `vite-intlayer` altındaki normal `intlayer()` eklentisini sarmalar ve `i18next` → `@intlayer/i18next` alias'ını otomatik olarak ekler. Düzenli `intlayer()` `vite-intlayer` eklentisini kullanmak sözlükleri derler ancak alias **eklemez**; bu durumda içe aktarmaları manuel olarak `@intlayer/i18next` olarak yeniden adlandırmanız gerekir (sonraki adıma bakın).
 
 </Step>
 

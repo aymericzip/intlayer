@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di Chuyển Từ React Intl Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng React của bạn từ react-intl sang Intlayer bằng bộ điều hợp tương thích."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `reactIntl()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,15 +39,29 @@ Bắt đầu bằng cách chạy lệnh khởi tạo trong dự án của bạn:
 npx intlayer init --interactive
 ```
 
-Với Vite, thêm `reactIntlVitePlugin()`: nó chuyển hướng `react-intl` sang `@intlayer/react-intl` khi build. Với bundler khác, ví dụ với Next.js, hãy tự đổi các import và thêm plugin Intlayer cho bundler của bạn (`withIntlayer` từ `next-intlayer/server`).
+Với Vite, thêm `reactIntl()`: nó chuyển hướng `react-intl` sang `@intlayer/react-intl` khi build. Với bundler khác, ví dụ với Next.js, hãy tự đổi các import và thêm plugin Intlayer cho bundler của bạn (`withIntlayer` từ `next-intlayer/server`).
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import reactIntlVitePlugin from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
+});
+```
+
+### Astro
+
+Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `react-intl` của bạn giữ nguyên:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactIntl } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactIntl()],
 });
 ```
 

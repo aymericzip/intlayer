@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الانتقال من i18next إلى Intlayer"
 description: "انقل تطبيق JavaScript أو TypeScript من i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/i18next حتى لا يتعطل شيء."
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - يثبّت Intlayer ومحوّل `@intlayer/i18next`
 - ينقل `i18next` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
 - ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
-- يضيف `i18nextVitePlugin` إلى `vite.config.ts`
+- يضيف `i18next()` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
 مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام Studio.
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` يغلف مكوّن `intlayer()` من `vite-intlayer` ويضيف
+> `i18next()` يغلف مكوّن `intlayer()` من `vite-intlayer` ويضيف
 > اسم مستعار `i18next` → `@intlayer/i18next` لك. يجمّع المكوّن العادي `intlayer()`
 > من `vite-intlayer` القواامس ولكن **لا** يضيف هذا الاسم المستعار، يمكنك حينها
 > إعادة تسمية الاستيرادات إلى `@intlayer/i18next` يدويياً (انظر الخطوة التالية).

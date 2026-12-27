@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next：相同的 API，截然不同的 Bundle"
 description: "React 或 Next.js 应用保留 i18next 调用，由 @intlayer/i18next 适配器提供内容。测量每页 JavaScript、组件大小和内容泄漏。"
@@ -47,7 +47,7 @@ author: aymericzip
 
 适配器完整保留了 API，但彻底替换了底层的全局单例模式：
 
-1. **导入路径别名化。** `@intlayer/next-i18next/plugin` 中的 `createNextI18nPlugin()`（或 `withI18next`）包装了 `withIntlayer`，并注入 Webpack / Turbopack 别名，使 `next-i18next`、`react-i18next` 和 `i18next` 自动解析到对应的 `@intlayer/*` 模块。在 Vite 上，`@intlayer/react-i18next/plugin` 中的 `reactI18nextVitePlugin()` 执行相同的重定向。无需重命名代码中的任何 import 语句。
+1. **导入路径别名化。** `@intlayer/next-i18next/plugin` 中的 `createNextI18n()`（或 `withI18next`）包装了 `withIntlayer`，并注入 Webpack / Turbopack 别名，使 `next-i18next`、`react-i18next` 和 `i18next` 自动解析到对应的 `@intlayer/*` 模块。在 Vite 上，`@intlayer/react-i18next/plugin` 中的 `reactI18next()` 执行相同的重定向。无需重命名代码中的任何 import 语句。
 2. **以 JSON 为唯一可信源。** 内容规则以 `format: "i18next"` 读取你现有的 `locales/{lng}/{ns}.json`（因此 `{{name}}`、`$t()` 嵌套、`_one` / `_other` 和上下文后缀都能被正确解析），并在 CLI 或 CMS 更新翻译时写回。
 3. **调用点精准绑定。** Intlayer 的编译优化通道会将 `useTranslation("about")` 重写为一个直接接收当前语言环境对应 `about` 字典的调用。组件彻底摆脱了对全局 Store 的依赖。
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` 内部集成 `vite-intlayer` 并自动完成对 `react-i18next` 与 `i18next` 的无缝拦截重定向。若是非 React 项目，直接使用 `@intlayer/i18next/plugin` 的 `i18nextVitePlugin()` 即可。
+`reactI18next()` 内部集成 `vite-intlayer` 并自动完成对 `react-i18next` 与 `i18next` 的无缝拦截重定向。若是非 React 项目，直接使用 `@intlayer/i18next/plugin` 的 `i18next()` 即可。
 
 </Tab>
 </Tabs>

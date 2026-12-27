@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrate from react-i18next to Intlayer"
 description: "Migrate a React or Next.js app from react-i18next to Intlayer step by step, starting with the compat adapters so nothing breaks."
@@ -205,14 +205,14 @@ Wrap your existing bundler config with the compat plugin. It composes the core I
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` wraps `vite-intlayer`'s `intlayer()` plugin and adds the `react-i18next` / `i18next` aliases. Using the plain `intlayer()` plugin from `vite-intlayer` compiles dictionaries but does **not** add those aliases. You would then rename imports to `@intlayer/*` manually (see Step 5).
+> `reactI18next()` wraps `vite-intlayer`'s `intlayer()` plugin and adds the `react-i18next` / `i18next` aliases. Using the plain `intlayer()` plugin from `vite-intlayer` compiles dictionaries but does **not** add those aliases. You would then rename imports to `@intlayer/*` manually (see Step 5).
 
 **For Next.js:**
 
@@ -226,9 +226,9 @@ Then add the compat plugin to your `next.config.ts` (it injects the `next-i18nex
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* your options */};
 

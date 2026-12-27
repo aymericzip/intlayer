@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 react-i18next 迁移到 Intlayer"
 description: "逐步将 React 或 Next.js 应用从 react-i18next 迁移到 Intlayer，先使用兼容适配器，确保不破坏现有代码。"
@@ -205,14 +205,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` 包装 `vite-intlayer` 的 `intlayer()` 插件并添加 `react-i18next` / `i18next` 别名。使用来自 `vite-intlayer` 的普通 `intlayer()` 插件会编译字典，但**不会**添加这些别名，之后你需要手动将导入重命名为 `@intlayer/*`（参见步骤 5）。
+> `reactI18next()` 包装 `vite-intlayer` 的 `intlayer()` 插件并添加 `react-i18next` / `i18next` 别名。使用来自 `vite-intlayer` 的普通 `intlayer()` 插件会编译字典，但**不会**添加这些别名，之后你需要手动将导入重命名为 `@intlayer/*`（参见步骤 5）。
 
 **对于 Next.js：**
 
@@ -226,9 +226,9 @@ npm install @intlayer/next-i18next next-intlayer
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* your options */};
 

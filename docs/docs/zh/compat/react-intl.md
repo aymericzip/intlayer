@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 React Intl 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 React 应用程序从 react-intl 迁移到 Intlayer。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "插件更名为 `reactIntl()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,15 +39,29 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-使用 Vite 时添加 `reactIntlVitePlugin()`：它在构建时将 `react-intl` 别名到 `@intlayer/react-intl`。使用其他打包器（例如 Next.js）时，请自行修改导入，并添加对应打包器的 Intlayer 插件（`next-intlayer/server` 的 `withIntlayer`）。
+使用 Vite 时添加 `reactIntl()`：它在构建时将 `react-intl` 别名到 `@intlayer/react-intl`。使用其他打包器（例如 Next.js）时，请自行修改导入，并添加对应打包器的 Intlayer 插件（`next-intlayer/server` 的 `withIntlayer`）。
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import reactIntlVitePlugin from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
+});
+```
+
+### Astro
+
+在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`react-intl` 的导入保持不变：
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactIntl } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactIntl()],
 });
 ```
 

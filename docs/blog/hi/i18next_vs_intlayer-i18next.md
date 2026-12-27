@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next बनाम @intlayer/i18next: समान API, पूरी तरह भिन्न बंडल"
 description: "एक React या Next.js ऐप अपने i18next कॉल रखता है, जिन्हें @intlayer/i18next एडैप्टर परोसते हैं। प्रति पेज JavaScript, कंपोनेंट आकार और लीकेज मापे गए।"
@@ -47,7 +47,7 @@ author: aymericzip
 
 एडेप्टर API को बनाए रखते हैं और ग्लोबल इंस्टेंस को प्रतिस्थापित करते हैं:
 
-1. **आयात उपनामकरण (Import aliasing)।** `@intlayer/next-i18next/plugin` का `createNextI18nPlugin()` (या `withI18next`) `withIntlayer` को लपेटता है और Webpack / Turbopack उपनाम जोड़ता है ताकि `next-i18next`, `react-i18next` और `i18next` अपने समकक्ष `@intlayer/*` पैकेजों पर हल हो सकें। Vite पर, `@intlayer/react-i18next/plugin` से `reactI18nextVitePlugin()` यही कार्य करता है। किसी भी आयात का नाम बदलने की आवश्यकता नहीं होती।
+1. **आयात उपनामकरण (Import aliasing)।** `@intlayer/next-i18next/plugin` का `createNextI18n()` (या `withI18next`) `withIntlayer` को लपेटता है और Webpack / Turbopack उपनाम जोड़ता है ताकि `next-i18next`, `react-i18next` और `i18next` अपने समकक्ष `@intlayer/*` पैकेजों पर हल हो सकें। Vite पर, `@intlayer/react-i18next/plugin` से `reactI18next()` यही कार्य करता है। किसी भी आयात का नाम बदलने की आवश्यकता नहीं होती।
 2. **JSON ही source of truth।** एक content rule आपके मौजूदा `locales/{lng}/{ns}.json` को `format: "i18next"` के साथ पढ़ता है (ताकि `{{name}}`, `$t()` nesting, `_one` / `_other` और context suffixes सही तरह parse हों), और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 3. **कॉल-साइट बाइंडिंग।** Intlayer अनुकूलन पास `useTranslation("about")` को एक ऐसे कॉल में फिर से लिखता है जो सीधे सक्रिय लोकेल में `about` शब्दकोश प्राप्त करता है। घटक ग्लोबल स्टोर तक पहुंचना बंद कर देता है।
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` `vite-intlayer` को लपेटता है और `react-i18next` तथा `i18next` को उपनाम देता है। गैर-React प्रोजेक्ट के लिए, `@intlayer/i18next/plugin` से `i18nextVitePlugin()` अकेले `i18next` को उपनाम देता है।
+`reactI18next()` `vite-intlayer` को लपेटता है और `react-i18next` तथा `i18next` को उपनाम देता है। गैर-React प्रोजेक्ट के लिए, `@intlayer/i18next/plugin` से `i18next()` अकेले `i18next` को उपनाम देता है।
 
 </Tab>
 </Tabs>

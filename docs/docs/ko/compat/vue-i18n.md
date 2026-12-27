@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n 호환 어댑터"
 description: "vue-i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/vue-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "플러그인 이름을 `vueI18n()`로 변경"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -38,16 +41,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
+});
+```
+
+### Astro
+
+Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `vue-i18n` import는 그대로 유지됩니다:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import vue from "@astrojs/vue";
+import { vueI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [vue(), vueI18n()],
 });
 ```
 
 ## 내부적으로 어떻게 작동하는지
 
-`vueI18nVitePlugin`은 bundler에 module alias를 주입합니다. 코드베이스의 `vue-i18n` import는 투명하게 `@intlayer/vue-i18n`으로 리다이렉트됩니다.
+`vueI18n()`은 bundler에 module alias를 주입합니다. 코드베이스의 `vue-i18n` import는 투명하게 `@intlayer/vue-i18n`으로 리다이렉트됩니다.
 
 **내부적으로 adapter는 복잡한 `vue-i18n` 구문을 네이티브로 처리합니다:**
 

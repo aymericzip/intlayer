@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrar de next-intl a Intlayer"
 description: "Migra una app Next.js de next-intl a Intlayer paso a paso, empezando por el adaptador @intlayer/next-intl para no romper nada."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Añadir el Plugin de Intlayer a Next.js">
 
-Envuelve tu configuración existente de Next.js con `createNextIntlPlugin` desde `@intlayer/next-intl/plugin`. Este envoltorio compone `withIntlayer` **e** inyecta los alias `next-intl` → `@intlayer/next-intl` por ti:
+Envuelve tu configuración existente de Next.js con `createNextIntl` desde `@intlayer/next-intl/plugin`. Este envoltorio compone `withIntlayer` **e** inyecta los alias `next-intl` → `@intlayer/next-intl` por ti:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* tus opciones de configuración existentes */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` envuelve `withIntlayer`: detecta **Webpack** o **Turbopack**, observa el contenido, compila los diccionarios e **inyecta alias** que redirigen en el build tus `import … from 'next-intl'`, incluidos `/server`, `/routing`, `/navigation` y `/middleware`, a `@intlayer/next-intl`. No hace falta cambiar el código fuente.
+> `createNextIntl()` envuelve `withIntlayer`: detecta **Webpack** o **Turbopack**, observa el contenido, compila los diccionarios e **inyecta alias** que redirigen en el build tus `import … from 'next-intl'`, incluidos `/server`, `/routing`, `/navigation` y `/middleware`, a `@intlayer/next-intl`. No hace falta cambiar el código fuente.
 >
 > Con el `withIntlayer` simple de `next-intlayer/server`, los diccionarios se compilan pero **no** se añaden los alias de `next-intl`: renombra los imports tú mismo (paso 5).
 
@@ -243,7 +243,7 @@ Los pasos a continuación son opcionales y pueden hacerse incrementalmente. Desb
 <Steps>
 <Step number={5} title="Renombrar importaciones explícitamente (opcional)" isOptional={true}>
 
-`createNextIntlPlugin()` ya crea el alias `next-intl` → `@intlayer/next-intl` en el bundler. Para hacer explícita la dependencia en tu código fuente (y usar el plugin `withIntlayer` simple), renombra los imports:
+`createNextIntl()` ya crea el alias `next-intl` → `@intlayer/next-intl` en el bundler. Para hacer explícita la dependencia en tu código fuente (y usar el plugin `withIntlayer` simple), renombra los imports:
 
 | Antes                                                 | Después                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

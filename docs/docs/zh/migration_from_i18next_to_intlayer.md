@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 i18next 迁移到 Intlayer"
 description: "逐步将 JavaScript 或 TypeScript 应用从 i18next 迁移到 Intlayer，先使用 @intlayer/i18next 适配器，确保不破坏现有代码。"
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - 安装 Intlayer 和 `@intlayer/i18next` 适配器
 - 将 `i18next` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
 - 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
-- 将 `i18nextVitePlugin` 添加到 `vite.config.ts`
+- 将 `i18next()` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
 使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` 包装 `vite-intlayer` 的 `intlayer()` 插件，并为你添加 `i18next` → `@intlayer/i18next` 别名。使用来自 `vite-intlayer` 的普通 `intlayer()` 插件会编译字典，但 **不会** 添加该别名，你需要手动将导入重命名为 `@intlayer/i18next`（见下一步）。
+> `i18next()` 包装 `vite-intlayer` 的 `intlayer()` 插件，并为你添加 `i18next` → `@intlayer/i18next` 别名。使用来自 `vite-intlayer` 的普通 `intlayer()` 插件会编译字典，但 **不会** 添加该别名，你需要手动将导入重命名为 `@intlayer/i18next`（见下一步）。
 
 </Step>
 

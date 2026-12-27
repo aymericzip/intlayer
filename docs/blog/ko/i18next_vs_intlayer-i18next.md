@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: 동일한 API, 완전히 다른 번들 크기"
 description: "React 또는 Next.js 앱이 i18next 호출을 유지한 채 @intlayer/i18next 어댑터로 제공됩니다. 페이지별 JavaScript, 컴포넌트 크기, 누출을 측정했습니다."
@@ -47,7 +47,7 @@ author: aymericzip
 
 어댑터는 기존 API를 그대로 보존하면서 전역 인스턴스 구조를 제거합니다.
 
-1. **임포트 별칭(Aliasing).** `@intlayer/next-i18next/plugin`의 `createNextI18nPlugin()`(또는 `withI18next`)이 `withIntlayer`를 감싸고 Webpack / Turbopack 별칭을 추가하여, `next-i18next`, `react-i18next`, `i18next`가 각각의 `@intlayer/*` 패키지로 해석되도록 합니다. Vite 환경에서는 `@intlayer/react-i18next/plugin`의 `reactI18nextVitePlugin()`이 같은 역할을 담당합니다. 임포트 경로를 수정할 필요가 없습니다.
+1. **임포트 별칭(Aliasing).** `@intlayer/next-i18next/plugin`의 `createNextI18n()`(또는 `withI18next`)이 `withIntlayer`를 감싸고 Webpack / Turbopack 별칭을 추가하여, `next-i18next`, `react-i18next`, `i18next`가 각각의 `@intlayer/*` 패키지로 해석되도록 합니다. Vite 환경에서는 `@intlayer/react-i18next/plugin`의 `reactI18next()`이 같은 역할을 담당합니다. 임포트 경로를 수정할 필요가 없습니다.
 2. **JSON을 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 `locales/{lng}/{ns}.json`을 `format: "i18next"`로 읽고(`{{name}}`, `$t()` 중첩, `_one` / `_other`, 컨텍스트 접미사가 올바르게 파싱됩니다), CLI나 CMS가 번역을 업데이트하면 다시 씁니다.
 3. **호출 위치 바인딩.** Intlayer 최적화 단계가 `useTranslation("about")`을 재작성하여, 활성 로케일의 `about` 딕셔너리를 직접 전달받는 호출로 변환합니다. 컴포넌트는 전역 스토어에 접근하지 않게 됩니다.
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()`은 `vite-intlayer`를 래핑하여 `react-i18next`와 `i18next`의 별칭을 설정합니다. React가 아닌 프로젝트에서는 `@intlayer/i18next/plugin`의 `i18nextVitePlugin()`을 사용하여 `i18next`만을 단독으로 별칭화할 수 있습니다.
+`reactI18next()`은 `vite-intlayer`를 래핑하여 `react-i18next`와 `i18next`의 별칭을 설정합니다. React가 아닌 프로젝트에서는 `@intlayer/i18next/plugin`의 `i18next()`을 사용하여 `i18next`만을 단독으로 별칭화할 수 있습니다.
 
 </Tab>
 </Tabs>

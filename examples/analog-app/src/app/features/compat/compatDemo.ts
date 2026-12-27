@@ -31,7 +31,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     importCode:
       "import { TranslatePipe, TranslateService } from '@ngx-translate/core';",
     pluginCode:
-      "import { ngxTranslateVitePlugin } from '@intlayer/ngx-translate/plugin';\n\nplugins: [analog(), angular(), ngxTranslateVitePlugin()]",
+      "import { ngxTranslate } from '@intlayer/ngx-translate/plugin';\n\nplugins: [analog(), angular(), ngxTranslate()]",
     messagesFile: 'compatDemo.content.ts',
   },
 };

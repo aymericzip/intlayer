@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migracja z next-intl do Intlayer"
 description: "Przenieś aplikację Next.js z next-intl do Intlayer krok po kroku, zaczynając od adaptera @intlayer/next-intl, aby niczego nie zepsuć."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Dodaj plugin Intlayer do Next.js">
 
-Opakuj istniejącą konfigurację Next.js za pomocą `createNextIntlPlugin` z `@intlayer/next-intl/plugin`. To opakowanie komponuje `withIntlayer` **i** rejestruje aliasy `next-intl` → `@intlayer/next-intl` dla Ciebie:
+Opakuj istniejącą konfigurację Next.js za pomocą `createNextIntl` z `@intlayer/next-intl/plugin`. To opakowanie komponuje `withIntlayer` **i** rejestruje aliasy `next-intl` → `@intlayer/next-intl` dla Ciebie:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* twoje istniejące opcje konfiguracji */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` opakowuje `withIntlayer`: wykrywa **Webpack** lub **Turbopack**, obserwuje treść, kompiluje słowniki i **wstrzykuje aliasy**, które podczas builda kierują Twoje `import … from 'next-intl'`, w tym `/server`, `/routing`, `/navigation` i `/middleware`, do `@intlayer/next-intl`. Bez zmian w kodzie źródłowym.
+> `createNextIntl()` opakowuje `withIntlayer`: wykrywa **Webpack** lub **Turbopack**, obserwuje treść, kompiluje słowniki i **wstrzykuje aliasy**, które podczas builda kierują Twoje `import … from 'next-intl'`, w tym `/server`, `/routing`, `/navigation` i `/middleware`, do `@intlayer/next-intl`. Bez zmian w kodzie źródłowym.
 >
 > Przy zwykłym `withIntlayer` z `next-intlayer/server` słowniki się kompilują, ale aliasy `next-intl` **nie** są dodawane: zmień importy samodzielnie (krok 5).
 
@@ -243,7 +243,7 @@ Poniższe kroki są opcjonalne i można je wykonywać stopniowo. Odblokowują pe
 <Steps>
 <Step number={5} title="Jawne zmianę nazwy importu (opcjonalnie)" isOptional={true}>
 
-`createNextIntlPlugin()` już tworzy w bundlerze alias `next-intl` → `@intlayer/next-intl`. Aby zależność była jawna w kodzie źródłowym (i używać zwykłego pluginu `withIntlayer`), zmień importy:
+`createNextIntl()` już tworzy w bundlerze alias `next-intl` → `@intlayer/next-intl`. Aby zależność była jawna w kodzie źródłowym (i używać zwykłego pluginu `withIntlayer`), zmień importy:
 
 | Przed                                                 | Po                                                              |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

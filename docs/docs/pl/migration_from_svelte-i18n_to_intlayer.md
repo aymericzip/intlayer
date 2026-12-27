@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migracja z svelte-i18n do Intlayer"
 description: "Przenieś aplikację Svelte lub SvelteKit z svelte-i18n do Intlayer krok po kroku. Stores $_, $date i $number działają dalej dzięki compat adapterowi @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ Wykrywa `svelte-i18n` i podłącza za nią Intlayer, bez zmieniania Twoich kompo
 - instaluje Intlayer i adapter `@intlayer/svelte-i18n`
 - przenosi `svelte-i18n` do `devDependencies`, ponieważ adapter zajmuje jej miejsce w bundlu
 - tworzy `intlayer.config.ts` z [regułą treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) wskazującą na istniejące pliki komunikatów
-- dodaje `svelteI18nVitePlugin` do `vite.config.ts`
+- dodaje `svelteI18n()` do `vite.config.ts`
 - nie zmienia Twoich tras, providerów ani layoutów
 
 Z flagą `--interactive` możesz też dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Dodanie pluginu Vite">
 
-`svelteI18nVitePlugin()` uruchamia build Intlayer i tworzy alias `svelte-i18n` na `@intlayer/svelte-i18n`, bez zmian w plikach źródłowych.
+`svelteI18n()` uruchamia build Intlayer i tworzy alias `svelte-i18n` na `@intlayer/svelte-i18n`, bez zmian w plikach źródłowych.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> W SvelteKit dodaj `svelteI18nVitePlugin()` po `sveltekit()` w tej samej tablicy `plugins`.
+> W SvelteKit dodaj `svelteI18n()` po `sveltekit()` w tej samej tablicy `plugins`.
 
 </Step>
 <Step number={5} title="Uproszczenie konfiguracji i18n">

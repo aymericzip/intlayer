@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import {
+  COMPAT_ALIASES_BY_PACKAGE,
   I18NEXT_CALLERS,
   REACT_I18NEXT_CALLERS,
 } from '@intlayer/config/callers';
@@ -14,7 +15,7 @@ import { intlayer } from 'vite-intlayer';
  * A Vite plugin for react-i18next compat that wraps vite-intlayer
  * and configures resolve aliases for react-i18next and i18next.
  */
-export const reactI18nextVitePlugin = (
+export const reactI18next = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -59,10 +60,7 @@ export const reactI18nextVitePlugin = (
     config: () => {
       return {
         resolve: {
-          alias: {
-            'react-i18next': '@intlayer/react-i18next',
-            i18next: '@intlayer/i18next',
-          },
+          alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/react-i18next'],
         },
       };
     },
@@ -74,4 +72,7 @@ export const reactI18nextVitePlugin = (
   ];
 };
 
-export default reactI18nextVitePlugin;
+/** @deprecated Use {@link reactI18next} instead. */
+export const reactI18nextVitePlugin = reactI18next;
+
+export default reactI18next;

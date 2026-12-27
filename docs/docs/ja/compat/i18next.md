@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next：i18next 互換アダプター"
 description: "i18next のコードはそのままで Intlayer から配信：@intlayer/i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "プラグイン名を `i18next()` に変更"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Astro のセットアップを追加"
@@ -46,32 +49,29 @@ Vite を使用している場合、Intlayer プラグインを含めて `@intlay
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-`astro-intlayer` はすでに Intlayer の Vite プラグインを追加しており、インストール済みの `@intlayer/i18next` も検出します。`i18nextVitePlugin()` は追加しないでください。エイリアスにより、コード内の `i18next` のインポートはそのまま使えます:
+Astro では `astro-intlayer/compat` のインテグレーションを使用します。`intlayer()` と Vite プラグインの代わりになり、`i18next` のインポートはそのまま使えます:
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## 内部動作
 
-`i18nextVitePlugin` は `i18next` インポートを `@intlayer/i18next` にエイリアスし、JSON ファイル含有によるバンドル肥大化を回避します。
+`i18next()` は `i18next` インポートを `@intlayer/i18next` にエイリアスし、JSON ファイル含有によるバンドル肥大化を回避します。
 
 - **インスタンス設定:** `createInstance` は名前空間フォールバックを正しく解析・適用し、Intlayer のコンパイルパイプラインを活用して辞書取得を行います。
 - **補間:** `{{name}}` 置換と `$t(key)` ネストの再帰的なネイティブサポート。

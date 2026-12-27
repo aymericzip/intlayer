@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl مقابل @intlayer/next-intl: نفس الواجهة البرمجية، حزمة مختلفة"
 description: "تطبيق Next.js يحتفظ باستيرادات next-intl التي يخدمها محوّل @intlayer/next-intl. قياس حجم الحزمة والتسرّب وحجم المكوّنات والإماهة."
@@ -47,7 +47,7 @@ author: aymericzip
 
 ثلاث آليات تجعل ذلك يعمل:
 
-1. **Import aliasing.** `createNextIntlPlugin()` من `@intlayer/next-intl/plugin` يغلف `withIntlayer` ويضيف aliases لـ Webpack / Turbopack بحيث يتم حل `next-intl`، `next-intl/server`، `next-intl/navigation` و `next-intl/middleware` إلى `@intlayer/next-intl`. لا يتم إعادة تسمية أي import في codebase الخاص بك.
+1. **Import aliasing.** `createNextIntl()` من `@intlayer/next-intl/plugin` يغلف `withIntlayer` ويضيف aliases لـ Webpack / Turbopack بحيث يتم حل `next-intl`، `next-intl/server`، `next-intl/navigation` و `next-intl/middleware` إلى `@intlayer/next-intl`. لا يتم إعادة تسمية أي import في codebase الخاص بك.
 2. **JSON كمصدر للحقيقة.** تقرأ قاعدة محتوى ملفات `messages/{locale}.json` الحالية، وتقسّم المفاتيح العليا إلى قواميس لكل namespace، وتكتب الترجمات في الملفات نفسها عندما يحدّثها CLI أو CMS. لا يتغير سير عمل المترجمين.
 3. **Call-site binding.** يقوم تمرير التحسين في Intlayer (Babel أو SWC) بإعادة كتابة `useTranslations("about")` إلى استدعاء يتلقى قاموس `about` مباشرة. لا يعود المكون يصل إلى شجرة الرسائل العامة؛ بل يصل إلى محتواه الخاص.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` ينشئ `withIntlayer` (مراقبة المحتوى، وتجميع القواموس، وتمرير التحسين) والأسماء المستعارة `next-intl` → `@intlayer/next-intl` لـ Webpack و Turbopack. قم بالبناء، والأرقام في الجداول أعلاه هي لك.
+`createNextIntl()` ينشئ `withIntlayer` (مراقبة المحتوى، وتجميع القواموس، وتمرير التحسين) والأسماء المستعارة `next-intl` → `@intlayer/next-intl` لـ Webpack و Turbopack. قم بالبناء، والأرقام في الجداول أعلاه هي لك.
 
 </Step>
 </Steps>

@@ -19,12 +19,12 @@ the canonical, `hreflang` and Open Graph URLs, of `sitemap.xml` and of
 
 ## How it is built
 
-| Concern                 | Where                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| Locale routes           | `src/app/pages/index.page.ts` (`/`) and `[locale].page.ts` (`/fr`, `/he-IL`…)                             |
-| Localized `<head>`      | `routeMeta` (`utils/showcaseRouteMeta.ts`) and `utils/injectShowcaseLinks.ts`                             |
-| 404 page                | `[...not-found].page.ts`, plus unknown `/:locale` segments, in the language of the URL                    |
-| Pre-rendering           | `prerender.routes` in `vite.config.ts`: the 19 locale URLs, the sitemap and robots                        |
-| Sitemap with alternates | Nitro routes `src/server/routes/sitemap.xml.ts` and `robots.txt.ts`                                       |
-| Per-request locale      | `app.config.server.ts` gives each server render its own `IntlayerProvider`                                |
-| Compat adapters card    | `src/app/features/compat/` with `@intlayer/ngx-translate`; `ngxTranslateVitePlugin()` in `vite.config.ts` |
+| Concern                 | Where                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| Locale routes           | `src/app/pages/index.page.ts` (`/`) and `[locale].page.ts` (`/fr`, `/he-IL`…)                   |
+| Localized `<head>`      | `routeMeta` (`utils/showcaseRouteMeta.ts`) and `utils/injectShowcaseLinks.ts`                   |
+| 404 page                | `[...not-found].page.ts`, plus unknown `/:locale` segments, in the language of the URL          |
+| Pre-rendering           | `prerender.routes` in `vite.config.ts`: the 19 locale URLs, the sitemap and robots              |
+| Sitemap with alternates | Nitro routes `src/server/routes/sitemap.xml.ts` and `robots.txt.ts`                             |
+| Per-request locale      | `app.config.server.ts` gives each server render its own `IntlayerProvider`                      |
+| Compat adapters card    | `src/app/features/compat/` with `@intlayer/ngx-translate`; `ngxTranslate()` in `vite.config.ts` |

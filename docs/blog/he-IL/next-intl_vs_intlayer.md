@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl מול Intlayer: השוואה ומבחן ביצועים לשנת 2027"
 description: גודל bundle, דליפת תוכן, מהירות החלפת שפה וחוויית מפתח שנמדדו על Next.js ו-TanStack Start. באיזו ספריית i18n כדאי לבחור ב-2027?
@@ -421,9 +421,9 @@ export const generateMetadata = async ({
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

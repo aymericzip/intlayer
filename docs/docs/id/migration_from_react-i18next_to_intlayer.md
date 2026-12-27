@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari react-i18next ke Intlayer"
 description: "Migrasikan aplikasi React atau Next.js dari react-i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor kompatibilitas agar tidak ada yang rusak."
@@ -205,14 +205,14 @@ Bungkus konfigurasi bundler yang ada dengan plugin kompatibilitas. Plugin ini me
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-> `reactI18nextVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `react-i18next` / `i18next`. Menggunakan plugin `intlayer()` biasa dari `vite-intlayer` mengompilasi kamus tetapi **tidak** menambahkan alias tersebut, Anda kemudian harus mengganti nama impor ke `@intlayer/*` secara manual (lihat Langkah 5).
+> `reactI18next()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `react-i18next` / `i18next`. Menggunakan plugin `intlayer()` biasa dari `vite-intlayer` mengompilasi kamus tetapi **tidak** menambahkan alias tersebut, Anda kemudian harus mengganti nama impor ke `@intlayer/*` secara manual (lihat Langkah 5).
 
 **For Next.js:**
 
@@ -226,9 +226,9 @@ Kemudian tambahkan plugin kompatibilitas ke `next.config.ts` Anda (plugin ini me
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {/* opsi Anda */};
 

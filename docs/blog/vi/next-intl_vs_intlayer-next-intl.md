@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Cùng API, Bundle Khác Nhau"
 description: "Ứng dụng Next.js giữ nguyên import next-intl, được phục vụ qua adapter @intlayer/next-intl. Đo kích thước bundle, rò rỉ, kích thước component và hydration."
@@ -47,7 +47,7 @@ Bài viết này so sánh hai cái trên cùng một ứng dụng Next.js, đư�
 
 Ba cơ chế làm cho nó hoạt động:
 
-1. **Import aliasing.** `createNextIntlPlugin()` từ `@intlayer/next-intl/plugin` bao bọc `withIntlayer` và thêm các alias Webpack / Turbopack để `next-intl`, `next-intl/server`, `next-intl/navigation` và `next-intl/middleware` được phân giải thành `@intlayer/next-intl`. Không có import nào trong codebase của bạn bị đổi tên.
+1. **Import aliasing.** `createNextIntl()` từ `@intlayer/next-intl/plugin` bao bọc `withIntlayer` và thêm các alias Webpack / Turbopack để `next-intl`, `next-intl/server`, `next-intl/navigation` và `next-intl/middleware` được phân giải thành `@intlayer/next-intl`. Không có import nào trong codebase của bạn bị đổi tên.
 2. **JSON là nguồn sự thật.** Một content rule đọc các file `messages/{locale}.json` hiện có, tách các key cấp cao nhất thành dictionary theo từng namespace, và ghi lại bản dịch vào cùng các file đó khi CLI hoặc CMS cập nhật chúng. Workflow của người dịch không thay đổi.
 3. **Call-site binding.** Lần pass tối ưu hóa Intlayer (Babel hoặc SWC) viết lại `useTranslations("about")` thành một lệnh gọi nhận trực tiếp dictionary `about`. Component không còn tiếp cận một cây message toàn cục; nó tiếp cận nội dung của riêng nó.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` kết hợp `withIntlayer` (xem nội dung, biên dịch từ điển, bước tối ưu hóa) và các alias `next-intl` → `@intlayer/next-intl` cho Webpack và Turbopack. Build, và các số trong bảng trên là của bạn.
+`createNextIntl()` kết hợp `withIntlayer` (xem nội dung, biên dịch từ điển, bước tối ưu hóa) và các alias `next-intl` → `@intlayer/next-intl` cho Webpack và Turbopack. Build, và các số trong bảng trên là của bạn.
 
 </Step>
 </Steps>

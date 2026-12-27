@@ -1,4 +1,4 @@
-import { svelteI18nVitePlugin } from '@intlayer/svelte-i18n/plugin';
+import { svelteI18n } from '@intlayer/svelte-i18n/plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 
@@ -10,6 +10,6 @@ export default defineConfig({
      * Aliases `svelte-i18n` to `@intlayer/svelte-i18n` and registers the
      * intlayer vite plugin (dictionary build, optimize, purge, minify).
      */
-    svelteI18nVitePlugin(),
+    svelteI18n(),
   ],
 });

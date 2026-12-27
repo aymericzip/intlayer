@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: Cùng API, Khác biệt Bundle"
 description: "Ứng dụng React hoặc Next.js giữ nguyên lệnh gọi i18next, được phục vụ qua adapter @intlayer/i18next. Đo JavaScript mỗi trang, kích thước component và rò rỉ."
@@ -47,7 +47,7 @@ Bài viết này đo lường sự thay thế đó trên cùng một ứng dụn
 
 Các adapter giữ nguyên API và thay thế instance:
 
-1. **Import aliasing.** Hàm `createNextI18nPlugin()` từ `@intlayer/next-i18next/plugin` (hoặc `withI18next`) bọc `withIntlayer` và thêm các alias cho Webpack / Turbopack để `next-i18next`, `react-i18next` và `i18next` tự động phân giải tới các gói tương ứng của `@intlayer/*`. Trên Vite, `reactI18nextVitePlugin()` từ `@intlayer/react-i18next/plugin` cũng thực hiện tương tự. Không có lệnh import nào bị đổi tên.
+1. **Import aliasing.** Hàm `createNextI18n()` từ `@intlayer/next-i18next/plugin` (hoặc `withI18next`) bọc `withIntlayer` và thêm các alias cho Webpack / Turbopack để `next-i18next`, `react-i18next` và `i18next` tự động phân giải tới các gói tương ứng của `@intlayer/*`. Trên Vite, `reactI18next()` từ `@intlayer/react-i18next/plugin` cũng thực hiện tương tự. Không có lệnh import nào bị đổi tên.
 2. **JSON là nguồn sự thật.** Một content rule đọc các file `locales/{lng}/{ns}.json` hiện có với `format: "i18next"` (để `{{name}}`, lồng `$t()`, `_one` / `_other` và các hậu tố ngữ cảnh được parse đúng), và ghi lại bản dịch khi CLI hoặc CMS cập nhật chúng.
 3. **Liên kết điểm gọi (call-site binding).** Quá trình tối ưu hóa của Intlayer viết lại lệnh gọi `useTranslation("about")` thành một lời gọi nhận trực tiếp từ điển `about` theo ngôn ngữ đang hoạt động. Component không còn phải truy cập vào bộ lưu trữ toàn cục.
 
@@ -309,14 +309,14 @@ Tất cả các component bên dưới nó vẫn gọi `useTranslation()` như b
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` bọc `vite-intlayer` và tạo alias cho `react-i18next` cùng `i18next`. Đối với dự án không dùng React, plugin `i18nextVitePlugin()` từ `@intlayer/i18next/plugin` sẽ tạo alias cho riêng `i18next`.
+`reactI18next()` bọc `vite-intlayer` và tạo alias cho `react-i18next` cùng `i18next`. Đối với dự án không dùng React, plugin `i18next()` từ `@intlayer/i18next/plugin` sẽ tạo alias cho riêng `i18next`.
 
 </Tab>
 </Tabs>

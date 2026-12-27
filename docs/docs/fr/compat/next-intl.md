@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-intl : adaptateur de compatibilité pour next-intl"
 description: "Conservez votre code next-intl et servez-le avec Intlayer : installez @intlayer/next-intl, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Renommage du plugin en `createNextIntl()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -41,9 +44,9 @@ Cela créera un fichier `intlayer.config.ts`. Dans votre `next.config.ts`, utili
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

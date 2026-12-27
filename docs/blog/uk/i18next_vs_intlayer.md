@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next проти Intlayer: бенчмарк та детальне порівняння 2027"
 description: "Порівняння react-i18next та next-i18next з Intlayer на Next.js та TanStack Start. Розмір bundle, витік контенту, швидкість перемикання мови та досвід розробника."
@@ -446,9 +446,9 @@ export const ServerCounter = ({ count }: { count: number }) => {
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {};
 
@@ -457,10 +457,10 @@ export default withIntlayer(nextConfig);
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [reactI18nextVitePlugin()],
+  plugins: [reactI18next()],
 });
 ```
 

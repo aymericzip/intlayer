@@ -1,4 +1,4 @@
-import { linguiVitePlugin } from '@intlayer/lingui/plugin';
+import { lingui } from '@intlayer/lingui/plugin';
 import babel from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -13,6 +13,6 @@ export default defineConfig({
      * Aliases `@lingui/core` and `@lingui/react` to `@intlayer/lingui`, and
      * registers the Intlayer plugins (dictionaries, compiler, purge, minify).
      */
-    linguiVitePlugin(),
+    lingui(),
   ],
 });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "react-intl (FormatJS) से Intlayer पर माइग्रेट करें"
 description: "React ऐप को चरण-दर-चरण react-intl से Intlayer पर माइग्रेट करें। compat adapter @intlayer/react-intl के साथ useIntl, FormattedMessage और सभी Formatted* कॉम्पोनेंट्स काम करते रहते हैं।"
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - Intlayer और `@intlayer/react-intl` adapter इंस्टॉल करता है
 - `react-intl` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
-- `vite.config.ts` में `reactIntlVitePlugin` जोड़ता है
+- `vite.config.ts` में `reactIntl()` जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
 `--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और Studio।
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Vite प्लगइन जोड़ें">
 
-`reactIntlVitePlugin()` Intlayer build चलाता है और `react-intl` को `@intlayer/react-intl` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
+`reactIntl()` Intlayer build चलाता है और `react-intl` को `@intlayer/react-intl` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ message ids check करें। id का पहला dotted segment dictiona
 
 <Question title="क्या Next.js या Webpack project में react-intl से migrate कर सकते हैं?">
 
-हाँ, एक अतिरिक्त step के साथ। `reactIntlVitePlugin()` सिर्फ़ Vite को cover करता है, इसलिए बाकी जगहों पर `react-intl` के imports को `@intlayer/react-intl` में rename करें और dictionaries build करने के लिए अपने bundler का Intlayer plugin जोड़ें, जैसे Next.js के लिए `next-intlayer/server` का `withIntlayer`।
+हाँ, एक अतिरिक्त step के साथ। `reactIntl()` सिर्फ़ Vite को cover करता है, इसलिए बाकी जगहों पर `react-intl` के imports को `@intlayer/react-intl` में rename करें और dictionaries build करने के लिए अपने bundler का Intlayer plugin जोड़ें, जैसे Next.js के लिए `next-intlayer/server` का `withIntlayer`।
 
 </Question>
 

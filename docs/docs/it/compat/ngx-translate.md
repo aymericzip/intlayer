@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrare da NGX-Translate a Intlayer"
 description: "Scopri come migrare la tua applicazione Angular da ngx-translate a Intlayer utilizzando l'adattatore di compatibilità."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin rinominato in `ngxTranslate()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ Inizia eseguendo:
 npx intlayer init --interactive
 ```
 
-Questo crea `intlayer.config.ts`. Quindi crea l'alias da `@ngx-translate/core` a `@intlayer/ngx-translate` con `ngxTranslateVitePlugin` da `@intlayer/ngx-translate/plugin` (Vite, Analog) o con `@intlayer/ngx-translate/esbuild` (Angular CLI). Sostituisci `TranslateModule.forRoot()` con `provideTranslateService()`: l'adapter non ha `TranslateModule`.
+Questo crea `intlayer.config.ts`. Quindi crea l'alias da `@ngx-translate/core` a `@intlayer/ngx-translate` con `ngxTranslate()` da `@intlayer/ngx-translate/plugin` (Vite, Analog) o con `@intlayer/ngx-translate/esbuild` (Angular CLI). Sostituisci `TranslateModule.forRoot()` con `provideTranslateService()`: l'adapter non ha `TranslateModule`.
 
 ## Cosa fa sotto il cofano
 

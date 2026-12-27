@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-next-intl ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-intl ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-intl כך ששום דבר לא יישבר."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="הוספת תוסף Intlayer ל-Next.js">
 
-עטפו את תצורת ה-Next.js הקיימת שלכם ב-`createNextIntlPlugin` מתוך `@intlayer/next-intl/plugin`. עוטף זה משלב את `withIntlayer` **ורושם** את הכינויים `next-intl` → `@intlayer/next-intl` עבורכם:
+עטפו את תצורת ה-Next.js הקיימת שלכם ב-`createNextIntl` מתוך `@intlayer/next-intl/plugin`. עוטף זה משלב את `withIntlayer` **ורושם** את הכינויים `next-intl` → `@intlayer/next-intl` עבורכם:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* אפשרויות התצורה הקיימות שלכם */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` עוטף את `withIntlayer`: הוא מזהה **Webpack** או **Turbopack**, עוקב אחר התוכן, מקמפל מילונים ו**מזריק aliases** שמפנים בזמן ה-build את קריאות `import … from 'next-intl'`, כולל `/server`, `/routing`, `/navigation` ו-`/middleware`, אל `@intlayer/next-intl`. אין צורך בשינויי קוד.
+> `createNextIntl()` עוטף את `withIntlayer`: הוא מזהה **Webpack** או **Turbopack**, עוקב אחר התוכן, מקמפל מילונים ו**מזריק aliases** שמפנים בזמן ה-build את קריאות `import … from 'next-intl'`, כולל `/server`, `/routing`, `/navigation` ו-`/middleware`, אל `@intlayer/next-intl`. אין צורך בשינויי קוד.
 >
 > עם `withIntlayer` הרגיל מ-`next-intlayer/server` המילונים מתקמפלים, אבל ה-aliases של `next-intl` **לא** נוספים: שנו את הייבואים בעצמכם (שלב 5).
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
-`createNextIntlPlugin()` כבר יוצר ב-bundler את ה-alias `next-intl` → `@intlayer/next-intl`. כדי שהתלות תהיה מפורשת בקוד (ולהשתמש בתוסף `withIntlayer` הרגיל), שנו את הייבואים:
+`createNextIntl()` כבר יוצר ב-bundler את ה-alias `next-intl` → `@intlayer/next-intl`. כדי שהתלות תהיה מפורשת בקוד (ולהשתמש בתוסף `withIntlayer` הרגיל), שנו את הייבואים:
 
 | לפני                                                  | אחרי                                                            |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

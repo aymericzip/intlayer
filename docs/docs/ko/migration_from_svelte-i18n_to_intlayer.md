@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "svelte-i18n에서 Intlayer로 마이그레이션"
 description: "Svelte 또는 SvelteKit 앱을 svelte-i18n에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/svelte-i18n으로 $_, $date, $number 스토어가 그대로 동작합니다."
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - Intlayer와 `@intlayer/svelte-i18n` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `svelte-i18n`를 `devDependencies`로 옮깁니다
 - 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
-- `vite.config.ts`에 `svelteI18nVitePlugin`을 추가합니다
+- `vite.config.ts`에 `svelteI18n()`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
 `--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Vite 플러그인 추가">
 
-`svelteI18nVitePlugin()`은 Intlayer 빌드를 실행하고 `svelte-i18n`을 `@intlayer/svelte-i18n`으로 alias하므로 소스 파일을 수정할 필요가 없습니다.
+`svelteI18n()`은 Intlayer 빌드를 실행하고 `svelte-i18n`을 `@intlayer/svelte-i18n`으로 alias하므로 소스 파일을 수정할 필요가 없습니다.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> SvelteKit에서는 같은 `plugins` 배열에서 `sveltekit()` 뒤에 `svelteI18nVitePlugin()`을 추가하세요.
+> SvelteKit에서는 같은 `plugins` 배열에서 `sveltekit()` 뒤에 `svelteI18n()`을 추가하세요.
 
 </Step>
 <Step number={5} title="i18n 설정 단순화">

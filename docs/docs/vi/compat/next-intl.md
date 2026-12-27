@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-intl: bộ chuyển đổi tương thích cho next-intl"
 description: "Giữ nguyên mã next-intl và phục vụ bằng Intlayer: cài @intlayer/next-intl, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `createNextIntl()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Khởi tạo lịch sử"
@@ -41,9 +44,9 @@ Lệnh này sẽ tạo một `intlayer.config.ts`. Trong `next.config.ts` của 
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 

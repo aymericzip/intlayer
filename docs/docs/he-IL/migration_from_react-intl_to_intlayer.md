@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "מעבר מ-react-intl ‏(FormatJS) ל-Intlayer"
 description: "העבירו אפליקציית React מ-react-intl ל-Intlayer שלב אחר שלב. ‏useIntl, ‏FormattedMessage וכל קומפוננטות ה-Formatted* ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/react-intl."
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - מתקינה את Intlayer ואת המתאם `@intlayer/react-intl`
 - מעבירה את `react-intl` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
-- מוסיפה את `reactIntlVitePlugin` ל-`vite.config.ts`
+- מוסיפה את `reactIntl()` ל-`vite.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
 עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="הוספת תוסף ה-Vite">
 
-`reactIntlVitePlugin()` מריץ את ה-build של Intlayer ויוצר alias מ-`react-intl` אל `@intlayer/react-intl`, בלי שינוי בקובצי המקור.
+`reactIntl()` מריץ את ה-build של Intlayer ויוצר alias מ-`react-intl` אל `@intlayer/react-intl`, בלי שינוי בקובצי המקור.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="האם אפשר לעבור מ-react-intl בפרויקט Next.js או Webpack?">
 
-כן, עם צעד נוסף אחד. `reactIntlVitePlugin()` מכסה רק Vite, לכן במקומות אחרים שנו imports מ-`react-intl` ל-`@intlayer/react-intl` והוסיפו את תוסף Intlayer של ה-bundler שלכם כדי לבנות את המילונים, כמו `withIntlayer` מתוך `next-intlayer/server` עבור Next.js.
+כן, עם צעד נוסף אחד. `reactIntl()` מכסה רק Vite, לכן במקומות אחרים שנו imports מ-`react-intl` ל-`@intlayer/react-intl` והוסיפו את תוסף Intlayer של ה-bundler שלכם כדי לבנות את המילונים, כמו `withIntlayer` מתוך `next-intlayer/server` עבור Next.js.
 
 </Question>
 

@@ -31,6 +31,10 @@ export { SVELTE_I18N_CALLERS } from './compat/svelteI18n';
 export { USE_INTL_CALLERS } from './compat/useIntl';
 export { VUE_I18N_CALLERS } from './compat/vueI18n';
 export {
+  type AliasedCompatPackage,
+  COMPAT_ALIASES_BY_PACKAGE,
+} from './compatAliases';
+export {
   getRewritableCallers,
   isRewritableCaller,
   requiresDictionaryRegistry,

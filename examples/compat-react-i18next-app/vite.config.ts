@@ -1,4 +1,4 @@
-import { reactI18nextVitePlugin } from '@intlayer/react-i18next/plugin';
+import { reactI18next } from '@intlayer/react-i18next/plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -10,6 +10,6 @@ export default defineConfig({
      * Aliases `react-i18next` and `i18next` to their Intlayer adapters, and
      * registers the Intlayer plugins (dictionaries, compiler, purge, minify).
      */
-    reactI18nextVitePlugin(),
+    reactI18next(),
   ],
 });

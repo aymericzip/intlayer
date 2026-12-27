@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di Chuyển Từ NGX-Translate Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Angular của bạn từ ngx-translate sang Intlayer bằng bộ điều hợp tương thích."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `ngxTranslate()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ Bắt đầu bằng cách chạy:
 npx intlayer init --interactive
 ```
 
-Lệnh này tạo `intlayer.config.ts`. Sau đó đặt bí danh `@ngx-translate/core` sang `@intlayer/ngx-translate` bằng `ngxTranslateVitePlugin` từ `@intlayer/ngx-translate/plugin` (Vite, Analog) hoặc bằng `@intlayer/ngx-translate/esbuild` (Angular CLI). Thay `TranslateModule.forRoot()` bằng `provideTranslateService()`: adapter không có `TranslateModule`.
+Lệnh này tạo `intlayer.config.ts`. Sau đó đặt bí danh `@ngx-translate/core` sang `@intlayer/ngx-translate` bằng `ngxTranslate()` từ `@intlayer/ngx-translate/plugin` (Vite, Analog) hoặc bằng `@intlayer/ngx-translate/esbuild` (Angular CLI). Thay `TranslateModule.forRoot()` bằng `provideTranslateService()`: adapter không có `TranslateModule`.
 
 ## Những gì diễn ra bên dưới
 

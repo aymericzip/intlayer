@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { LINGUI_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  LINGUI_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -63,12 +66,7 @@ export const lingui = (
     name: 'vite-lingui-compat-plugin',
     config: () => ({
       resolve: {
-        alias: {
-          '@lingui/core/macro': '@intlayer/lingui/macro',
-          '@lingui/react/macro': '@intlayer/lingui/react/macro',
-          '@lingui/core': '@intlayer/lingui',
-          '@lingui/react': '@intlayer/lingui',
-        },
+        alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/lingui'],
       },
     }),
   };
@@ -79,10 +77,7 @@ export const lingui = (
   ];
 };
 
-/**
- * Backwards-compatible alias for {@link lingui}, matching the naming used by the
- * other compat adapters' Vite plugins (e.g. `i18nextVitePlugin`).
- */
+/** @deprecated Use {@link lingui} instead. */
 export const linguiVitePlugin = lingui;
 
 export default lingui;

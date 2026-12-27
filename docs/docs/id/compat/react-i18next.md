@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: adaptor kompatibilitas untuk react-i18next"
 description: "Pertahankan kode react-i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/react-i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin diganti namanya menjadi `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Inisialisasi riwayat"
@@ -42,16 +45,30 @@ Selama inisialisasi, Intlayer akan menginstal `@intlayer/react-i18next` dan memb
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `react-i18next` Anda tetap sama:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## Yang terjadi di balik layar
 
-`reactI18nextVitePlugin` membungkus plugin inti `vite-intlayer` dan menyuntikkan alias resolve untuk `react-i18next` dan `i18next`, mengalihkannya ke `@intlayer/react-i18next` dan `@intlayer/i18next`.
+`reactI18next()` membungkus plugin inti `vite-intlayer` dan menyuntikkan alias resolve untuk `react-i18next` dan `i18next`, mengalihkannya ke `@intlayer/react-i18next` dan `@intlayer/i18next`.
 
 - **`useTranslation` & `withTranslation`:** Ditulis ulang di atas hook native Intlayer, dengan penyelesaian TypeScript untuk key kamus Anda. Mendukung namespace (misalnya `t('namespace:key')`) dan `fallbackNS` yang diatur pada instance i18next yang didaftarkan dengan `initReactI18next`. Key dari namespace yang dideklarasikan di `CustomTypeOptions['fallbackNS']` milik i18next juga lolos pemeriksaan tipe. Nilai interpolasi tidak di-escape HTML, karena React sudah meng-escape teks yang dirender.
 - **Plural & Konteks:** Menangani pluralisasi berbasis sufiks i18next (`key_one`, `key_other`) menggunakan `Intl.PluralRules` native dan sufiks konteks (`key_male`).
@@ -80,7 +97,7 @@ Bisa. Bahasa instance yang didaftarkan dengan `initReactI18next`, atau diteruska
 
 <Question title="Apakah saya perlu alias Vite kustom untuk `react-i18next` dan `i18next`?">
 
-Tidak. `reactI18nextVitePlugin()` dari `@intlayer/react-i18next/plugin` menambahkan kedua alias dan menjalankan build Intlayer, sehingga import Anda tetap seperti semula. TypeScript tidak mengikuti alias bundler: import dari `@intlayer/react-i18next` di tempat Anda ingin key diperiksa terhadap dictionary.
+Tidak. `reactI18next()` dari `@intlayer/react-i18next/plugin` menambahkan kedua alias dan menjalankan build Intlayer, sehingga import Anda tetap seperti semula. TypeScript tidak mengikuti alias bundler: import dari `@intlayer/react-i18next` di tempat Anda ingin key diperiksa terhadap dictionary.
 
 </Question>
 

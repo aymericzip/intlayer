@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrate from next-intl to Intlayer"
 description: "Migrate a Next.js app from next-intl to Intlayer step by step, starting with the @intlayer/next-intl compat adapter so nothing breaks."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Add the Intlayer Plugin to Next.js">
 
-Wrap your existing Next.js config with `createNextIntlPlugin` from `@intlayer/next-intl/plugin`. This wrapper composes `withIntlayer` **and** registers the `next-intl` → `@intlayer/next-intl` aliases for you:
+Wrap your existing Next.js config with `createNextIntl` from `@intlayer/next-intl/plugin`. This wrapper composes `withIntlayer` **and** registers the `next-intl` → `@intlayer/next-intl` aliases for you:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* your existing config options */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` wraps `withIntlayer`: it detects **Webpack** or **Turbopack**, watches content, compiles dictionaries and **injects aliases** that point your `import … from 'next-intl'` calls, including `/server`, `/routing`, `/navigation` and `/middleware`, to `@intlayer/next-intl` at build time. No source changes needed.
+> `createNextIntl()` wraps `withIntlayer`: it detects **Webpack** or **Turbopack**, watches content, compiles dictionaries and **injects aliases** that point your `import … from 'next-intl'` calls, including `/server`, `/routing`, `/navigation` and `/middleware`, to `@intlayer/next-intl` at build time. No source changes needed.
 >
 > With the plain `withIntlayer` from `next-intlayer/server`, dictionaries compile but the `next-intl` aliases are **not** added: rename the imports yourself (Step 5).
 
@@ -243,7 +243,7 @@ The steps below are optional and can be done incrementally. They unlock the full
 <Steps>
 <Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
-`createNextIntlPlugin()` already aliases `next-intl` → `@intlayer/next-intl` in the bundler. To make the dependency explicit in your sources (and use the plain `withIntlayer` plugin), rename the imports:
+`createNextIntl()` already aliases `next-intl` → `@intlayer/next-intl` in the bundler. To make the dependency explicit in your sources (and use the plain `withIntlayer` plugin), rename the imports:
 
 | Before                                                | After                                                           |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

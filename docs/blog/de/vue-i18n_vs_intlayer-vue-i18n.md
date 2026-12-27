@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: Gleiche API, Anderes Bundle"
 description: "Eine Vue-3-App behält ihre vue-i18n-Aufrufe, ausgeliefert über den @intlayer/vue-i18n-Adapter. JavaScript pro Seite, Runtime- und Komponentengröße, Leakage gemessen."
@@ -44,7 +44,7 @@ Dieser Artikel misst diesen Austausch auf derselben Vite + Vue 3 Anwendung, die 
 
 `@intlayer/vue-i18n` behält die API und ersetzt den Baum:
 
-1. **Import-Aliasing.** `vueI18nVitePlugin()` aus `@intlayer/vue-i18n/plugin` umhüllt `vite-intlayer` und fügt einen `resolve.alias` hinzu, damit `vue-i18n` zu `@intlayer/vue-i18n` aufgelöst wird. Kein Import wird umbenannt.
+1. **Import-Aliasing.** `vueI18n()` aus `@intlayer/vue-i18n/plugin` umhüllt `vite-intlayer` und fügt einen `resolve.alias` hinzu, damit `vue-i18n` zu `@intlayer/vue-i18n` aufgelöst wird. Kein Import wird umbenannt.
 2. **JSON als Source of Truth.** Eine Inhaltsregel liest Ihre vorhandenen `locales/{locale}.json` mit `format: "vue-i18n"` (so werden `{name}`, die Listeninterpolation `{0}` und Pipe-Plurale wie `"car | cars"` korrekt geparst) und schreibt Übersetzungen zurück, wenn CLI oder CMS sie aktualisieren.
 3. **Call-site Binding.** Der Intlayer-Optimierungspass schreibt `useI18n()`-Aufrufe so um, dass die Komponente die Dictionaries mit ihren Keys, in der aktiven Sprache, als Imports erhält, die der Bundler nachverfolgen und teilen kann.
 
@@ -243,10 +243,10 @@ export default config;
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
@@ -257,7 +257,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-`vueI18nVitePlugin()` umhüllt `vite-intlayer` (Content-Watching, Dictionary-Kompilierung, der Optimierungspass) und aliasiert `vue-i18n` zum Adapter. Das Entfernen des `messages`-Imports ist das, was die 88 KB spart; wenn man es behält, funktioniert die App weiterhin, aber versendet beide.
+`vueI18n()` umhüllt `vite-intlayer` (Content-Watching, Dictionary-Kompilierung, der Optimierungspass) und aliasiert `vue-i18n` zum Adapter. Das Entfernen des `messages`-Imports ist das, was die 88 KB spart; wenn man es behält, funktioniert die App weiterhin, aber versendet beide.
 
 </Step>
 </Steps>

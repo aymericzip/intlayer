@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 ngx-translate 迁移到 Intlayer"
 description: "分步将 Angular 应用从 ngx-translate 迁移到 Intlayer。借助 compat adapter @intlayer/ngx-translate，translate 管道、translate 指令和 TranslateService 照常工作。"
@@ -240,10 +240,10 @@ export default [ngxTranslateEsbuildPlugin()];
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import analog from "@analogjs/platform";
-import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
 export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslateVitePlugin()],
+  plugins: [analog(), ngxTranslate()],
 }));
 ```
 
@@ -422,7 +422,7 @@ bun x intlayer fill
 
 <Question title="从 ngx-translate 迁移需要更换 Angular builder 吗？">
 
-如果使用标准的 `@angular/build` builder，需要：切换到 `angular-intlayer` builder，并在 `plugins` 中传入 `@intlayer/ngx-translate/esbuild`。自定义 esbuild builder 可以保留，只需把插件添加进去。Analog 和其他 Vite 方案则使用 `ngxTranslateVitePlugin()`。
+如果使用标准的 `@angular/build` builder，需要：切换到 `angular-intlayer` builder，并在 `plugins` 中传入 `@intlayer/ngx-translate/esbuild`。自定义 esbuild builder 可以保留，只需把插件添加进去。Analog 和其他 Vite 方案则使用 `ngxTranslate()`。
 
 </Question>
 

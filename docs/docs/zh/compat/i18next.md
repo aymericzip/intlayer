@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/i18next：i18next 兼容适配器"
 description: "保留 i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "插件更名为 `i18next()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "新增 Astro 配置"
@@ -46,32 +49,29 @@ npx intlayer init --interactive
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
 ### Astro
 
-`astro-intlayer` 已经添加了 Intlayer 的 Vite 插件，并会检测已安装的 `@intlayer/i18next`：请勿再添加 `i18nextVitePlugin()`。别名让代码中的 `i18next` 导入保持不变：
+在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`i18next` 的导入保持不变：
 
 ```ts fileName="astro.config.mjs"
 import { defineConfig } from "astro/config";
-import { intlayer } from "astro-intlayer";
+import { i18next } from "astro-intlayer/compat";
 
 export default defineConfig({
-  integrations: [intlayer()],
-  vite: {
-    resolve: { alias: { i18next: "@intlayer/i18next" } },
-  },
+  integrations: [i18next()],
 });
 ```
 
 ## 底层原理
 
-`i18nextVitePlugin` 将 `i18next` 导入别名指向 `@intlayer/i18next`，避免因 JSON 文件包含而导致 bundle 体积膨胀。
+`i18next()` 将 `i18next` 导入别名指向 `@intlayer/i18next`，避免因 JSON 文件包含而导致 bundle 体积膨胀。
 
 - **实例配置：** `createInstance` 正确解析和应用命名空间回退，同时利用 Intlayer 的编译管道进行字典检索。
 - **插值：** 原生支持 `{{name}}` 替换和 `$t(key)` 递归嵌套。

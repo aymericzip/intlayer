@@ -86,7 +86,7 @@ export const BookingCard = () => {
     bundler: getViteDiff({
       frameworkImport: REACT_IMPORT,
       frameworkPlugin: 'react()',
-      adapterPlugin: 'reactI18nextVitePlugin',
+      adapterPlugin: 'reactI18next',
       adapterPackage: '@intlayer/react-i18next',
     }),
     contentRule: `{
@@ -168,7 +168,7 @@ export const BookingCard = () => (
     bundler: getViteDiff({
       frameworkImport: REACT_IMPORT,
       frameworkPlugin: 'react()',
-      adapterPlugin: 'reactIntlVitePlugin',
+      adapterPlugin: 'reactIntl',
       adapterPackage: '@intlayer/react-intl',
     }),
     contentRule: `{
@@ -202,7 +202,7 @@ const { t } = useI18n();
     bundler: getViteDiff({
       frameworkImport: 'import vue from "@vitejs/plugin-vue";',
       frameworkPlugin: 'vue()',
-      adapterPlugin: 'vueI18nVitePlugin',
+      adapterPlugin: 'vueI18n',
       adapterPackage: '@intlayer/vue-i18n',
     }),
     contentRule: `{
@@ -286,7 +286,7 @@ msgstr "Book"`,
     bundler: getViteDiff({
       frameworkImport: 'import { svelte } from "@sveltejs/vite-plugin-svelte";',
       frameworkPlugin: 'svelte()',
-      adapterPlugin: 'svelteI18nVitePlugin',
+      adapterPlugin: 'svelteI18n',
       adapterPackage: '@intlayer/svelte-i18n',
     }),
     contentRule: `{
@@ -322,10 +322,10 @@ export const BookingCard = () => {
       lang: 'diff',
       code: ` import type { NextConfig } from "next";
 -import { i18n } from "./next-i18next.config";
-+import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
++import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
 -const nextConfig: NextConfig = { i18n };
-+const withIntlayer = createNextI18nPlugin();
++const withIntlayer = createNextI18n();
 +
 +const nextConfig: NextConfig = {};
 
@@ -359,7 +359,7 @@ export const BookingCard = () => {
       lang: 'diff',
       code: ` export default defineNuxtConfig({
 -  modules: ["@nuxtjs/i18n"],
-+  modules: ["nuxt-intlayer"],
++  modules: ["@intlayer/nuxtjs-i18n"],
  });`,
     },
     contentRule: `{
@@ -442,10 +442,10 @@ export const renderBookingCard = () => {
       path: 'vite.config.ts',
       lang: 'diff',
       code: ` import { defineConfig } from "vite";
-+import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
++import { i18next } from "@intlayer/i18next/plugin";
 
  export default defineConfig({
-+  plugins: [i18nextVitePlugin()],
++  plugins: [i18next()],
  });`,
     },
     contentRule: `{

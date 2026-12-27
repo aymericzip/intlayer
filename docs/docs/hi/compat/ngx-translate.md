@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "NGX-Translate से Intlayer में माइग्रेट करें"
 description: "compat adapter का उपयोग करके अपने Angular एप्लिकेशन को ngx-translate से Intlayer में माइग्रेट करना सीखें।"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "प्लगइन का नाम बदलकर `ngxTranslate()` किया गया"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ compat adapter आपके Angular app को templates दोबारा ल�
 npx intlayer init --interactive
 ```
 
-यह `intlayer.config.ts` बनाता है। फिर `@intlayer/ngx-translate/plugin` के `ngxTranslateVitePlugin` (Vite, Analog) या `@intlayer/ngx-translate/esbuild` (Angular CLI) से `@ngx-translate/core` को `@intlayer/ngx-translate` पर alias करें। `TranslateModule.forRoot()` की जगह `provideTranslateService()` लगाएँ: adapter में `TranslateModule` नहीं है।
+यह `intlayer.config.ts` बनाता है। फिर `@intlayer/ngx-translate/plugin` के `ngxTranslate()` (Vite, Analog) या `@intlayer/ngx-translate/esbuild` (Angular CLI) से `@ngx-translate/core` को `@intlayer/ngx-translate` पर alias करें। `TranslateModule.forRoot()` की जगह `provideTranslateService()` लगाएँ: adapter में `TranslateModule` नहीं है।
 
 ## यह हुड के अंदर क्या करता है
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next מול @intlayer/i18next: אותו API, Bundle שונה"
 description: "אפליקציית React או Next.js שומרת על קריאות ה-i18next שלה, המוגשות דרך מתאמי @intlayer/i18next. מדידת JavaScript לכל עמוד, גודל קומפוננטות וזליגת תוכן."
@@ -47,7 +47,7 @@ author: aymericzip
 
 מתאמי התאימות משמרים את ה-API ומחליפים את המופע:
 
-1. **הגדרת Aliases לייבוא (Import aliasing).** הפונקציה `createNextI18nPlugin()` מתוך `@intlayer/next-i18next/plugin` (או `withI18next`) עוטפת את `withIntlayer` ומוסיפה aliases ב-Webpack וב-Turbopack, כך ש-`next-i18next`, `react-i18next` ו-`i18next` מנותבים אל המקבילים שלהם תחת `@intlayer/*`. ב-Vite, הפונקציה `reactI18nextVitePlugin()` מתוך `@intlayer/react-i18next/plugin` מבצעת את אותה פעולה. אין צורך לשנות אף פקודת ייבוא בקוד.
+1. **הגדרת Aliases לייבוא (Import aliasing).** הפונקציה `createNextI18n()` מתוך `@intlayer/next-i18next/plugin` (או `withI18next`) עוטפת את `withIntlayer` ומוסיפה aliases ב-Webpack וב-Turbopack, כך ש-`next-i18next`, `react-i18next` ו-`i18next` מנותבים אל המקבילים שלהם תחת `@intlayer/*`. ב-Vite, הפונקציה `reactI18next()` מתוך `@intlayer/react-i18next/plugin` מבצעת את אותה פעולה. אין צורך לשנות אף פקודת ייבוא בקוד.
 2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `locales/{lng}/{ns}.json` הקיימים עם `format: "i18next"` (כך ש-`{{name}}`, קינון `$t()`, `_one` / `_other` וסיומות הקשר מפוענחים נכון), וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 3. **חיבור ישיר בנקודת הקריאה (Call-site binding).** שלב האופטימיזציה של Intlayer משכתב את הקריאה `useTranslation("about")` לקריאה המקבלת ישירות את מילון `about` בשפה הפעילה. הקומפוננטה מפסיקה לגשת ל-store הגלובלי.
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-הפונקציה `reactI18nextVitePlugin()` עוטפת את `vite-intlayer` ומגדירה aliases עבור `react-i18next` ו-`i18next`. עבור פרויקטים שאינם React, הפונקציה `i18nextVitePlugin()` מתוך `@intlayer/i18next/plugin` מגדירה alias עבור `i18next` לבדו.
+הפונקציה `reactI18next()` עוטפת את `vite-intlayer` ומגדירה aliases עבור `react-i18next` ו-`i18next`. עבור פרויקטים שאינם React, הפונקציה `i18next()` מתוך `@intlayer/i18next/plugin` מגדירה alias עבור `i18next` לבדו.
 
 </Tab>
 </Tabs>

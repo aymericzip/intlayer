@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "NGX-Translate에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 Angular 애플리케이션을 ngx-translate에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "플러그인 이름을 `ngxTranslate()`로 변경"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ compat adapter를 사용하면 템플릿을 다시 작성하지 않고 Angular �
 npx intlayer init --interactive
 ```
 
-`intlayer.config.ts`가 생성됩니다. 그런 다음 `@intlayer/ngx-translate/plugin`의 `ngxTranslateVitePlugin`(Vite, Analog) 또는 `@intlayer/ngx-translate/esbuild`(Angular CLI)로 `@ngx-translate/core`를 `@intlayer/ngx-translate`에 alias하세요. `TranslateModule.forRoot()`는 `provideTranslateService()`로 바꾸세요. adapter에는 `TranslateModule`이 없습니다.
+`intlayer.config.ts`가 생성됩니다. 그런 다음 `@intlayer/ngx-translate/plugin`의 `ngxTranslate()`(Vite, Analog) 또는 `@intlayer/ngx-translate/esbuild`(Angular CLI)로 `@ngx-translate/core`를 `@intlayer/ngx-translate`에 alias하세요. `TranslateModule.forRoot()`는 `provideTranslateService()`로 바꾸세요. adapter에는 `TranslateModule`이 없습니다.
 
 ## 내부적으로 어떻게 작동하는지
 

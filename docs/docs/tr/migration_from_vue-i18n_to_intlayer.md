@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "vue-i18n'den Intlayer'a geçiş"
 description: "Bir Vue veya Nuxt uygulamasını adım adım vue-i18n'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/vue-i18n adaptörüyle başlayın."
@@ -126,7 +126,7 @@ Komut `vue-i18n` kütüphanesini algılar ve bileşenlerinizi değiştirmeden In
 - Intlayer'ı ve `@intlayer/vue-i18n` adaptörünü kurar
 - `vue-i18n` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
 - mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
-- `vueI18nVitePlugin` öğesini `vite.config.ts` dosyasına ekler
+- `vueI18n()` öğesini `vite.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
 `--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve Studio.
@@ -204,14 +204,14 @@ Bundler yapılandırmanızı uyumluluk plugin'iyle sarmalayın. Temel Intlayer p
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()`, `vite-intlayer`'ın `intlayer()` plugin'ini sarmalar ve `vue-i18n` alias'ını ekler. Düz `intlayer()` plugin'i sözlükleri derler ama alias'ı **eklemez**: bu durumda import'ları kendiniz yeniden adlandırın (5. adım).
+> `vueI18n()`, `vite-intlayer`'ın `intlayer()` plugin'ini sarmalar ve `vue-i18n` alias'ını ekler. Düz `intlayer()` plugin'i sözlükleri derler ama alias'ı **eklemez**: bu durumda import'ları kendiniz yeniden adlandırın (5. adım).
 
 **Nuxt İçin:**
 
@@ -252,7 +252,7 @@ Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunla
 <Steps>
 <Step number={5} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
 
-`vueI18nVitePlugin()` bundler'da `vue-i18n` → `@intlayer/vue-i18n` alias'ını zaten kurar. Bağımlılığı kaynak kodunuzda açık hale getirmek için import'ları yeniden adlandırın:
+`vueI18n()` bundler'da `vue-i18n` → `@intlayer/vue-i18n` alias'ını zaten kurar. Bağımlılığı kaynak kodunuzda açık hale getirmek için import'ları yeniden adlandırın:
 
 | Öncesi                                  | Sonrası                                           |
 | --------------------------------------- | ------------------------------------------------- |

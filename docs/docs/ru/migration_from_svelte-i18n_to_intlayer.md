@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с svelte-i18n на Intlayer"
 description: "Пошагово перенесите приложение Svelte или SvelteKit с svelte-i18n на Intlayer. Stores $_, $date и $number продолжают работать с compat adapter @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - устанавливает Intlayer и адаптер `@intlayer/svelte-i18n`
 - переносит `svelte-i18n` в `devDependencies`, так как адаптер занимает её место в бандле
 - создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
-- добавляет `svelteI18nVitePlugin` в `vite.config.ts`
+- добавляет `svelteI18n()` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
 С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Добавление Vite-плагина">
 
-`svelteI18nVitePlugin()` запускает сборку Intlayer и создаёт алиас `svelte-i18n` на `@intlayer/svelte-i18n`, без изменений в исходных файлах.
+`svelteI18n()` запускает сборку Intlayer и создаёт алиас `svelte-i18n` на `@intlayer/svelte-i18n`, без изменений в исходных файлах.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> Для SvelteKit добавьте `svelteI18nVitePlugin()` после `sveltekit()` в тот же массив `plugins`.
+> Для SvelteKit добавьте `svelteI18n()` после `sveltekit()` в тот же массив `plugins`.
 
 </Step>
 <Step number={5} title="Упрощение настройки i18n">

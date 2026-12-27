@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-i18next ל-Intlayer"
 description: "הגרו אפליקציית JavaScript או TypeScript מ-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/i18next כך ששום דבר לא יישבר."
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - מתקינה את Intlayer ואת המתאם `@intlayer/i18next`
 - מעבירה את `i18next` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
-- מוסיפה את `i18nextVitePlugin` ל-`vite.config.ts`
+- מוסיפה את `i18next()` ל-`vite.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
 עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את הכינוי `i18next` → `@intlayer/i18next` עבורכם. שימוש בתוסף הרגיל `intlayer()` מ-`vite-intlayer` מהדר מילונים אך **אינו** מוסיף את הכינוי הזה. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/i18next` ידנית (ראו את השלב הבא).
+> `i18next()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את הכינוי `i18next` → `@intlayer/i18next` עבורכם. שימוש בתוסף הרגיל `intlayer()` מ-`vite-intlayer` מהדר מילונים אך **אינו** מוסיף את הכינוי הזה. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/i18next` ידנית (ראו את השלב הבא).
 
 </Step>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-i18next: bộ chuyển đổi tương thích cho next-i18next"
 description: "Giữ nguyên mã next-i18next và phục vụ bằng Intlayer: cài @intlayer/next-i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `createNextI18n()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Ghi lại cách `getT` nhận diện ngôn ngữ trên Next.js 14 và 15, cùng các build caller của `getT`, `useT` và `<Trans>`"
@@ -44,9 +47,9 @@ Lệnh này tạo file thiết lập Intlayer cần thiết. Để chuyển sang
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
@@ -55,7 +58,7 @@ export default withIntlayer(nextConfig);
 
 ## Những gì diễn ra bên dưới
 
-`createNextI18nPlugin` kết hợp hành vi gốc của Next.js cùng với plugin `next-intlayer` cốt lõi, chèn tất cả các bí danh Webpack/Turbopack cần thiết cho `next-i18next`, `react-i18next` và `i18next`.
+`createNextI18n` kết hợp hành vi gốc của Next.js cùng với plugin `next-intlayer` cốt lõi, chèn tất cả các bí danh Webpack/Turbopack cần thiết cho `next-i18next`, `react-i18next` và `i18next`.
 
 - **`serverSideTranslations` & `appWithTranslation`:** `appWithTranslation` bọc `App` của bạn trong `IntlayerProvider`. `serverSideTranslations` không tải JSON nào vào props của trang, vì từ điển được biên dịch lúc build: nó chỉ trả về cấu trúc `_nextI18Next` mà các trang của bạn mong đợi.
 - **Hook phía client:** Ủy thác ngay lập tức cho `@intlayer/react-i18next`, giữ lại tất cả các tính năng định dạng, số nhiều và namespace lồng nhau.
@@ -90,7 +93,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="Adapter `next-i18next` có hoạt động với Turbopack và webpack không?">
 
-Có. `createNextI18nPlugin()` ghi alias cho `next-i18next`, `react-i18next` và `i18next` vào cả `turbopack.resolveAlias` lẫn `resolve.alias` của webpack, và thêm các package này vào `transpilePackages`. Pages Router cần bước cuối đó, nếu không Node sẽ tải thư viện gốc trên server. Hàm `webpack` hiện có của bạn vẫn chạy.
+Có. `createNextI18n()` ghi alias cho `next-i18next`, `react-i18next` và `i18next` vào cả `turbopack.resolveAlias` lẫn `resolve.alias` của webpack, và thêm các package này vào `transpilePackages`. Pages Router cần bước cuối đó, nếu không Node sẽ tải thư viện gốc trên server. Hàm `webpack` hiện có của bạn vẫn chạy.
 
 </Question>
 

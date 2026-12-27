@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrate from react-intl (FormatJS) to Intlayer"
 description: "Migrate a React app from react-intl to Intlayer step by step. Keep useIntl, FormattedMessage and every Formatted* component working with the @intlayer/react-intl compat adapter."
@@ -101,7 +101,7 @@ It detects `react-intl` and plugs Intlayer in behind it, without changing your c
 - installs Intlayer and the `@intlayer/react-intl` adapter
 - moves `react-intl` to `devDependencies`, as the adapter takes its place in the bundle
 - creates `intlayer.config.ts` with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) pointing at your existing message files
-- adds `reactIntlVitePlugin` to `vite.config.ts`
+- adds `reactIntl()` to `vite.config.ts`
 - leaves your routes, providers and layouts untouched
 
 With `--interactive`, you can also add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Add the Vite plugin">
 
-`reactIntlVitePlugin()` runs the Intlayer build and aliases `react-intl` to `@intlayer/react-intl`, so no source file changes are needed.
+`reactIntl()` runs the Intlayer build and aliases `react-intl` to `@intlayer/react-intl`, so no source file changes are needed.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ Check the message ids. The first dotted segment of an id names the dictionary, s
 
 <Question title="Can I migrate from react-intl in a Next.js or Webpack project?">
 
-Yes, with one extra step. `reactIntlVitePlugin()` only covers Vite, so elsewhere rename imports from `react-intl` to `@intlayer/react-intl` and add the Intlayer plugin of your bundler to build the dictionaries, such as `withIntlayer` from `next-intlayer/server` for Next.js.
+Yes, with one extra step. `reactIntl()` only covers Vite, so elsewhere rename imports from `react-intl` to `@intlayer/react-intl` and add the Intlayer plugin of your bundler to build the dictionaries, such as `withIntlayer` from `next-intlayer/server` for Next.js.
 
 </Question>
 

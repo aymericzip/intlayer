@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "next-intl에서 Intlayer로 마이그레이션"
 description: "Next.js 앱을 next-intl에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/next-intl 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Next.js에 Intlayer 플러그인 통합">
 
-기존 Next.js 설정을 `@intlayer/next-intl/plugin`의 `createNextIntlPlugin`으로 래핑하세요. 이 래퍼는 `withIntlayer`를 결합**하면서** 동시에 `next-intl` → `@intlayer/next-intl` 별칭을 등록합니다:
+기존 Next.js 설정을 `@intlayer/next-intl/plugin`의 `createNextIntl`으로 래핑하세요. 이 래퍼는 `withIntlayer`를 결합**하면서** 동시에 `next-intl` → `@intlayer/next-intl` 별칭을 등록합니다:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* 기존 설정 옵션들 */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()`은 `withIntlayer`를 감쌉니다. **Webpack** 또는 **Turbopack**을 감지하고, 콘텐츠를 감시하고, 딕셔너리를 컴파일하며, `/server`, `/routing`, `/navigation`, `/middleware`를 포함한 `import … from 'next-intl'` 호출을 빌드 시 `@intlayer/next-intl`로 연결하는 **별칭을 주입**합니다. 소스 변경은 필요 없습니다.
+> `createNextIntl()`은 `withIntlayer`를 감쌉니다. **Webpack** 또는 **Turbopack**을 감지하고, 콘텐츠를 감시하고, 딕셔너리를 컴파일하며, `/server`, `/routing`, `/navigation`, `/middleware`를 포함한 `import … from 'next-intl'` 호출을 빌드 시 `@intlayer/next-intl`로 연결하는 **별칭을 주입**합니다. 소스 변경은 필요 없습니다.
 >
 > `next-intlayer/server`의 기본 `withIntlayer`를 쓰면 딕셔너리는 컴파일되지만 `next-intl` 별칭은 추가되지 **않습니다**. 가져오기를 직접 바꾸세요(5단계).
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="명시적으로 가져오기 이름 변경 (선택 사항)" isOptional={true}>
 
-`createNextIntlPlugin()`은 번들러에서 이미 `next-intl` → `@intlayer/next-intl` 별칭을 설정합니다. 소스에서 의존성을 명시하고 기본 `withIntlayer` 플러그인을 사용하려면 가져오기를 바꾸세요.
+`createNextIntl()`은 번들러에서 이미 `next-intl` → `@intlayer/next-intl` 별칭을 설정합니다. 소스에서 의존성을 명시하고 기본 `withIntlayer` 플러그인을 사용하려면 가져오기를 바꾸세요.
 
 | 변경 전                                               | 변경 후                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

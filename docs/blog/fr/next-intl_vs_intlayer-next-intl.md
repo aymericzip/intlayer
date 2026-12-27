@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl : Même API, Bundle différent"
 description: "Une app Next.js garde ses imports next-intl, servis par l'adaptateur @intlayer/next-intl. Taille du bundle, fuites, taille des composants et hydratation mesurées."
@@ -47,7 +47,7 @@ Cet article compare les deux sur la même application Next.js, construite une fo
 
 Trois mécanismes le rendent possible :
 
-1. **Aliasing d'imports.** `createNextIntlPlugin()` depuis `@intlayer/next-intl/plugin` encapsule `withIntlayer` et ajoute des alias Webpack / Turbopack pour que `next-intl`, `next-intl/server`, `next-intl/navigation` et `next-intl/middleware` se résolvent en `@intlayer/next-intl`. Aucun import dans votre codebase n'est renommé.
+1. **Aliasing d'imports.** `createNextIntl()` depuis `@intlayer/next-intl/plugin` encapsule `withIntlayer` et ajoute des alias Webpack / Turbopack pour que `next-intl`, `next-intl/server`, `next-intl/navigation` et `next-intl/middleware` se résolvent en `@intlayer/next-intl`. Aucun import dans votre codebase n'est renommé.
 2. **Le JSON comme source de vérité.** Une règle de contenu lit vos fichiers `messages/{locale}.json` existants, répartit leurs clés de premier niveau en un dictionnaire par namespace, et réécrit les traductions dans les mêmes fichiers quand le CLI ou le CMS les met à jour. Le workflow de vos traducteurs ne change pas.
 3. **Call-site binding.** The Intlayer optimize pass (Babel or SWC) rewrites `useTranslations("about")` into a call that receives the `about` dictionary directly. The component no longer reaches a global message tree; it reaches its own content.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` compose `withIntlayer` (surveillance du contenu, compilation des dictionnaires, la passe d'optimisation) et les alias `next-intl` → `@intlayer/next-intl` pour Webpack et Turbopack. Compilez, et les chiffres dans les tableaux ci-dessus sont les vôtres.
+`createNextIntl()` compose `withIntlayer` (surveillance du contenu, compilation des dictionnaires, la passe d'optimisation) et les alias `next-intl` → `@intlayer/next-intl` pour Webpack et Turbopack. Compilez, et les chiffres dans les tableaux ci-dessus sont les vôtres.
 
 </Step>
 </Steps>

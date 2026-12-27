@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "react-intl（FormatJS）から Intlayer への移行"
 description: "React アプリを react-intl から Intlayer へ段階的に移行します。compat adapter @intlayer/react-intl により、useIntl、FormattedMessage、すべての Formatted* コンポーネントはそのまま動作します。"
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - Intlayer と `@intlayer/react-intl` アダプターをインストールする
 - `react-intl` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
 - 既存のメッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を含む `intlayer.config.ts` を作成する
-- `vite.config.ts` に `reactIntlVitePlugin` を追加する
+- `vite.config.ts` に `reactIntl()` を追加する
 - ルート、プロバイダー、レイアウトには手を加えない
 
 `--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Vite プラグインを追加する">
 
-`reactIntlVitePlugin()` は Intlayer のビルドを実行し、`react-intl` を `@intlayer/react-intl` にエイリアスするため、ソースファイルの変更は不要です。
+`reactIntl()` は Intlayer のビルドを実行し、`react-intl` を `@intlayer/react-intl` にエイリアスするため、ソースファイルの変更は不要です。
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ bun x intlayer fill
 
 <Question title="Next.js や Webpack のプロジェクトでも react-intl から移行できますか？">
 
-はい、追加の手順が 1 つあります。`reactIntlVitePlugin()` は Vite のみに対応するため、それ以外では `react-intl` からの import を `@intlayer/react-intl` に書き換え、辞書をビルドするために使用する bundler の Intlayer プラグイン（Next.js では `next-intlayer/server` の `withIntlayer` など）を追加してください。
+はい、追加の手順が 1 つあります。`reactIntl()` は Vite のみに対応するため、それ以外では `react-intl` からの import を `@intlayer/react-intl` に書き換え、辞書をビルドするために使用する bundler の Intlayer プラグイン（Next.js では `next-intlayer/server` の `withIntlayer` など）を追加してください。
 
 </Question>
 

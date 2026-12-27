@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: bộ chuyển đổi tương thích cho react-i18next"
 description: "Giữ nguyên mã react-i18next và phục vụ bằng Intlayer: cài @intlayer/react-i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Đổi tên plugin thành `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Khởi tạo lịch sử"
@@ -42,16 +45,30 @@ Trong quá trình khởi tạo, Intlayer sẽ cài đặt `@intlayer/react-i18ne
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `react-i18next` của bạn giữ nguyên:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## Những gì diễn ra bên dưới
 
-`reactI18nextVitePlugin` bao bọc plugin `vite-intlayer` cốt lõi và chèn các bí danh resolve cho `react-i18next` và `i18next`, chuyển hướng chúng sang `@intlayer/react-i18next` và `@intlayer/i18next`.
+`reactI18next()` bao bọc plugin `vite-intlayer` cốt lõi và chèn các bí danh resolve cho `react-i18next` và `i18next`, chuyển hướng chúng sang `@intlayer/react-i18next` và `@intlayer/i18next`.
 
 - **`useTranslation` & `withTranslation`:** Được viết lại trên các hook gốc của Intlayer, có tự động hoàn thành TypeScript cho các key từ điển. Hỗ trợ namespace (ví dụ: `t('namespace:key')`) và `fallbackNS` đặt trên instance i18next đã đăng ký với `initReactI18next`. Các key thuộc namespace khai báo trong `CustomTypeOptions['fallbackNS']` của i18next cũng vượt qua kiểm tra kiểu. Giá trị nội suy không bị escape HTML, vì React đã escape văn bản được render.
 - **Số nhiều & Ngữ cảnh:** Xử lý số nhiều dựa trên hậu tố của i18next (`key_one`, `key_other`) bằng cách sử dụng `Intl.PluralRules` gốc và các hậu tố ngữ cảnh (`key_male`).
@@ -80,7 +97,7 @@ Có. Ngôn ngữ của instance đăng ký với `initReactI18next`, hoặc truy
 
 <Question title="Tôi có cần tự cấu hình alias Vite cho `react-i18next` và `i18next` không?">
 
-Không. `reactI18nextVitePlugin()` từ `@intlayer/react-i18next/plugin` thêm cả hai alias và chạy build của Intlayer, nên các import giữ nguyên. TypeScript không đi theo alias của bundler: hãy import từ `@intlayer/react-i18next` ở những nơi bạn muốn khóa được kiểm tra theo từ điển.
+Không. `reactI18next()` từ `@intlayer/react-i18next/plugin` thêm cả hai alias và chạy build của Intlayer, nên các import giữ nguyên. TypeScript không đi theo alias của bundler: hãy import từ `@intlayer/react-i18next` ở những nơi bạn muốn khóa được kiểm tra theo từ điển.
 
 </Question>
 

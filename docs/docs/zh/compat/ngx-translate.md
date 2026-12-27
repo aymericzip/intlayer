@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 NGX-Translate 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 Angular 应用程序从 ngx-translate 迁移到 Intlayer。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "插件更名为 `ngxTranslate()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,7 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-这将创建 `intlayer.config.ts`。然后使用 `@intlayer/ngx-translate/plugin` 的 `ngxTranslateVitePlugin`（Vite、Analog）或 `@intlayer/ngx-translate/esbuild`（Angular CLI），将 `@ngx-translate/core` 别名到 `@intlayer/ngx-translate`。将 `TranslateModule.forRoot()` 替换为 `provideTranslateService()`：适配器没有 `TranslateModule`。
+这将创建 `intlayer.config.ts`。然后使用 `@intlayer/ngx-translate/plugin` 的 `ngxTranslate()`（Vite、Analog）或 `@intlayer/ngx-translate/esbuild`（Angular CLI），将 `@ngx-translate/core` 别名到 `@intlayer/ngx-translate`。将 `TranslateModule.forRoot()` 替换为 `provideTranslateService()`：适配器没有 `TranslateModule`。
 
 ## 底层原理
 

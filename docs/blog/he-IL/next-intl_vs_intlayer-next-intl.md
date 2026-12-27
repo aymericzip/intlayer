@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl מול @intlayer/next-intl: אותו ה-API, חבילת קוד (Bundle) שונה"
 description: "יישום Next.js שומר על הייבואים של next-intl, המוגשים דרך מתאם @intlayer/next-intl. מדידת גודל bundle, דליפות, גודל קומפוננטה והידרציה."
@@ -47,7 +47,7 @@ author: aymericzip
 
 שלושה מנגנונים גורמים לזה לעבוד:
 
-1. **כינויי ייבוא (Import aliasing):** הפונקציה `createNextIntlPlugin()` מתוך `@intlayer/next-intl/plugin` עוטפת את `withIntlayer` ומוסיפה כינויים ל-Webpack ול-Turbopack כך ש-`next-intl`, ‏`next-intl/server`, ‏`next-intl/navigation` ו-`next-intl/middleware` מנותבים אל `@intlayer/next-intl`. אין צורך לשנות אף שורת ייבוא בקוד שלכם.
+1. **כינויי ייבוא (Import aliasing):** הפונקציה `createNextIntl()` מתוך `@intlayer/next-intl/plugin` עוטפת את `withIntlayer` ומוסיפה כינויים ל-Webpack ול-Turbopack כך ש-`next-intl`, ‏`next-intl/server`, ‏`next-intl/navigation` ו-`next-intl/middleware` מנותבים אל `@intlayer/next-intl`. אין צורך לשנות אף שורת ייבוא בקוד שלכם.
 2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `messages/{locale}.json` הקיימים, מפצל את מפתחות העל למילונים לפי namespace, וכותב את התרגומים בחזרה לאותם קבצים כשה-CLI או ה-CMS מעדכנים אותם. תהליך העבודה של המתרגמים לא משתנה.
 3. **קישור ברמת מוקד הקריאה (Call-site binding):** שלב האופטימיזציה של Intlayer (דרך Babel או SWC) משכתב את הקריאה `useTranslations("about")` לקריאה שמקבלת ישירות את מילון `about`. הקומפוננטה אינה ניגשת עוד לעץ הודעות גלובלי, אלא אך ורק לתוכן שלה.
 
@@ -279,16 +279,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-הפונקציה `createNextIntlPlugin()` משלבת את `withIntlayer` (מעקב תוכן, קימפול מילונים, שלב האופטימיזציה) ואת הכינויים של `next-intl` ל-`@intlayer/next-intl` עבור Webpack ו-Turbopack. בצעו build, והתוצאות בטבלאות שלעיל שלכם.
+הפונקציה `createNextIntl()` משלבת את `withIntlayer` (מעקב תוכן, קימפול מילונים, שלב האופטימיזציה) ואת הכינויים של `next-intl` ל-`@intlayer/next-intl` עבור Webpack ו-Turbopack. בצעו build, והתוצאות בטבלאות שלעיל שלכם.
 
 </Step>
 </Steps>

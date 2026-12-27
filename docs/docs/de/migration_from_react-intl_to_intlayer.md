@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Von react-intl (FormatJS) zu Intlayer migrieren"
 description: "Migriere eine React-App Schritt für Schritt von react-intl zu Intlayer. useIntl, FormattedMessage und alle Formatted*-Komponenten funktionieren mit dem Compat Adapter @intlayer/react-intl weiter."
@@ -101,7 +101,7 @@ Er erkennt `react-intl` und schaltet Intlayer dahinter, ohne Ihre Komponenten zu
 - installiert Intlayer und den Adapter `@intlayer/react-intl`
 - verschiebt `react-intl` in die `devDependencies`, da der Adapter seinen Platz im Bundle einnimmt
 - erstellt `intlayer.config.ts` mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md), die auf Ihre vorhandenen Nachrichtendateien zeigt
-- fügt `reactIntlVitePlugin` zu `vite.config.ts` hinzu
+- fügt `reactIntl()` zu `vite.config.ts` hinzu
 - lässt Ihre Routen, Provider und Layouts unverändert
 
 Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Das Vite-Plugin hinzufügen">
 
-`reactIntlVitePlugin()` führt den Intlayer-Build aus und setzt einen Alias von `react-intl` auf `@intlayer/react-intl`, ohne Änderungen an deinen Quelldateien.
+`reactIntl()` führt den Intlayer-Build aus und setzt einen Alias von `react-intl` auf `@intlayer/react-intl`, ohne Änderungen an deinen Quelldateien.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ Prüfen Sie die Message-ids. Das erste durch Punkt getrennte Segment einer id be
 
 <Question title="Kann ich in einem Next.js- oder Webpack-Projekt von react-intl migrieren?">
 
-Ja, mit einem zusätzlichen Schritt. `reactIntlVitePlugin()` deckt nur Vite ab. Benennen Sie andernorts die Imports von `react-intl` in `@intlayer/react-intl` um und fügen Sie das Intlayer-Plugin Ihres Bundlers hinzu, um die Dictionaries zu bauen, etwa `withIntlayer` aus `next-intlayer/server` für Next.js.
+Ja, mit einem zusätzlichen Schritt. `reactIntl()` deckt nur Vite ab. Benennen Sie andernorts die Imports von `react-intl` in `@intlayer/react-intl` um und fügen Sie das Intlayer-Plugin Ihres Bundlers hinzu, um die Dictionaries zu bauen, etwa `withIntlayer` aus `next-intlayer/server` für Next.js.
 
 </Question>
 

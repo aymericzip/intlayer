@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari svelte-i18n ke Intlayer"
 description: "Migrasikan aplikasi Svelte atau SvelteKit dari svelte-i18n ke Intlayer langkah demi langkah. Store $_, $date, dan $number tetap berfungsi dengan compat adapter @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ Perintah ini mendeteksi `svelte-i18n` dan menghubungkan Intlayer di belakangnya,
 - menginstal Intlayer dan adapter `@intlayer/svelte-i18n`
 - memindahkan `svelte-i18n` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
 - membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
-- menambahkan `svelteI18nVitePlugin` ke `vite.config.ts`
+- menambahkan `svelteI18n()` ke `vite.config.ts`
 - tidak mengubah route, provider, dan layout Anda
 
 Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Tambahkan plugin Vite">
 
-`svelteI18nVitePlugin()` menjalankan build Intlayer dan membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`, tanpa perubahan pada file sumber.
+`svelteI18n()` menjalankan build Intlayer dan membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`, tanpa perubahan pada file sumber.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> Untuk SvelteKit, tambahkan `svelteI18nVitePlugin()` setelah `sveltekit()` di array `plugins` yang sama.
+> Untuk SvelteKit, tambahkan `svelteI18n()` setelah `sveltekit()` di array `plugins` yang sama.
 
 </Step>
 <Step number={5} title="Sederhanakan penyiapan i18n">

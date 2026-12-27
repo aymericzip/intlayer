@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrer d'i18next vers Intlayer"
 description: "Migrez une app JavaScript ou TypeScript d'i18next vers Intlayer pas à pas, en commençant par l'adaptateur @intlayer/i18next pour ne rien casser."
@@ -122,7 +122,7 @@ Elle détecte `i18next` et branche Intlayer derrière, sans modifier vos composa
 - installe Intlayer et l'adaptateur `@intlayer/i18next`
 - déplace `i18next` dans les `devDependencies`, car l'adaptateur prend sa place dans le bundle
 - crée `intlayer.config.ts` avec une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointant vers vos fichiers de messages existants
-- ajoute `i18nextVitePlugin` à `vite.config.ts`
+- ajoute `i18next()` à `vite.config.ts`
 - laisse vos routes, providers et layouts intacts
 
 Avec `--interactive`, vous pouvez aussi ajouter des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et Studio.
@@ -200,14 +200,14 @@ Si vous utilisez un bundle (Vite, Webpack, esbuild), vous pouvez injecter un ali
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` enveloppe le plugin `intlayer()` de `vite-intlayer` et ajoute l'alias `i18next` → `@intlayer/i18next` pour vous. L'utilisation du simple plugin `intlayer()` de `vite-intlayer` compile les dictionnaires mais n'ajoute **pas** cet alias, vous devrez alors renommer les imports vers `@intlayer/i18next` manuellement (voir l'étape suivante).
+> `i18next()` enveloppe le plugin `intlayer()` de `vite-intlayer` et ajoute l'alias `i18next` → `@intlayer/i18next` pour vous. L'utilisation du simple plugin `intlayer()` de `vite-intlayer` compile les dictionnaires mais n'ajoute **pas** cet alias, vous devrez alors renommer les imports vers `@intlayer/i18next` manuellement (voir l'étape suivante).
 
 </Step>
 

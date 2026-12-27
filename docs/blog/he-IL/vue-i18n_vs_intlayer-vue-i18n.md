@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n מול @intlayer/vue-i18n: אותו API, חבילה שונה לחלוטין"
 description: "אפליקציית Vue 3 שומרת על קריאות ה-vue-i18n שלה, המוגשות דרך מתאם @intlayer/vue-i18n. מדידת גודל JavaScript לכל דף, משקל בזמן ריצה, גודל רכיבים ודליפת מחרוזות."
@@ -50,7 +50,7 @@ author: aymericzip
 
 `@intlayer/vue-i18n` שומרת על ה-API ומחליפה את העץ:
 
-1. **כינויי ייבוא (Import Aliasing):** הפלאגין `vueI18nVitePlugin()` מתוך `@intlayer/vue-i18n/plugin` עוטף את `vite-intlayer` ומוסיף `resolve.alias` כך שכל ייבוא מ-`vue-i18n` מנותב אל `@intlayer/vue-i18n`. אין צורך לשנות שום ייבוא בקוד.
+1. **כינויי ייבוא (Import Aliasing):** הפלאגין `vueI18n()` מתוך `@intlayer/vue-i18n/plugin` עוטף את `vite-intlayer` ומוסיף `resolve.alias` כך שכל ייבוא מ-`vue-i18n` מנותב אל `@intlayer/vue-i18n`. אין צורך לשנות שום ייבוא בקוד.
 2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `locales/{locale}.json` הקיימים עם `format: "vue-i18n"` (כך ש-`{name}`, אינטרפולציית רשימה `{0}` וצורות רבים עם pipe `"car | cars"` מפוענחים נכון), וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 3. **קשירה מדויקת באתר הקריאה (Call-site Binding):** שלב האופטימיזציה של Intlayer משכתב את מקומות הקריאה ל-`useI18n()`, כך שהרכיב מקבל רק את המילונים שהמפתחות שלו מזכירים, בשפה הפעילה, כייבוא שה-bundler יכול לעקוב אחריו ולפצל.
 
@@ -249,10 +249,10 @@ export default config;
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
@@ -263,7 +263,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-הפלאגין `vueI18nVitePlugin()` עוטף את `vite-intlayer` (מעקב אחר תוכן, קומפילציית מילונים ושלב האופטימיזציה) ומפנה את `vue-i18n` למתאם. הסרת ייבוא ה-`messages` היא הפעולה שמפחיתה את ה-88 KB; השארתה תשאיר את האפליקציה עובדת אך תשלח את שני המנגנונים לחבילה.
+הפלאגין `vueI18n()` עוטף את `vite-intlayer` (מעקב אחר תוכן, קומפילציית מילונים ושלב האופטימיזציה) ומפנה את `vue-i18n` למתאם. הסרת ייבוא ה-`messages` היא הפעולה שמפחיתה את ה-88 KB; השארתה תשאיר את האפליקציה עובדת אך תשלח את שני המנגנונים לחבילה.
 
 </Step>
 </Steps>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "הגירה מ-next-i18next ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-i18next כך ששום דבר לא יישבר."
@@ -198,15 +198,15 @@ export default config;
 </Step>
 <Step number={4} title="עדכון תצורת Next.js">
 
-עטפו את קובץ `next.config.ts` (או `.js`) הקיים שלכם ב-`createNextI18nPlugin` מתוך `@intlayer/next-i18next/plugin`. עוטף זה משלב את `withIntlayer` **ומזריק** את הכינויים `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, כך שקריאות ה-`import { useTranslation } from 'next-i18next'` הקיימות שלכם מנותבות מחדש באופן שקוף בזמן ה-build. אין צורך בשינויי קובצי מקור.
+עטפו את קובץ `next.config.ts` (או `.js`) הקיים שלכם ב-`createNextI18n` מתוך `@intlayer/next-i18next/plugin`. עוטף זה משלב את `withIntlayer` **ומזריק** את הכינויים `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, כך שקריאות ה-`import { useTranslation } from 'next-i18next'` הקיימות שלכם מנותבות מחדש באופן שקוף בזמן ה-build. אין צורך בשינויי קובצי מקור.
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 // Pages Router: השאירו את בלוק ה-i18n המובנה שמנתב את השפות
 import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = { i18n };
 
@@ -357,7 +357,7 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 
 <Question title="האם אפשר לעבור מ-next-i18next בלי לעבור ל-App Router?">
 
-כן. שמרו על ה-Pages Router, על `getStaticProps` ועל `appWithTranslation`, ועטפו את `next.config.ts` ב-`createNextI18nPlugin()`. כתובות ה-URL לפי locale נשארות זהות, כי בלוק ה-`i18n` המובנה של Next.js עדיין מנתב אותן. מעבר ל-App Router הוא פרויקט נפרד שאפשר לתכנן אחר כך.
+כן. שמרו על ה-Pages Router, על `getStaticProps` ועל `appWithTranslation`, ועטפו את `next.config.ts` ב-`createNextI18n()`. כתובות ה-URL לפי locale נשארות זהות, כי בלוק ה-`i18n` המובנה של Next.js עדיין מנתב אותן. מעבר ל-App Router הוא פרויקט נפרד שאפשר לתכנן אחר כך.
 
 </Question>
 

@@ -283,7 +283,7 @@ describe('detectMissingIntlayerPackages', () => {
       expect(result.packagesToInstall).toContain('react-intlayer');
 
       expect(result.compatVitePluginConfig).toEqual({
-        pluginFunctionName: 'useIntlVitePlugin',
+        pluginFunctionName: 'useIntl',
         pluginPackageSource: '@intlayer/use-intl/plugin',
       });
 
@@ -310,9 +310,7 @@ describe('detectMissingIntlayerPackages', () => {
       expect(result.packagesToInstall).not.toContain('@intlayer/use-intl');
       expect(result.packagesToInstall).not.toContain('use-intl');
       // still recognized as a compat lib, so the plugin config is present
-      expect(result.compatVitePluginConfig?.pluginFunctionName).toBe(
-        'useIntlVitePlugin'
-      );
+      expect(result.compatVitePluginConfig?.pluginFunctionName).toBe('useIntl');
     });
 
     it('lets next-intl take precedence over a transitive use-intl dep', () => {
@@ -404,7 +402,7 @@ describe('detectMissingIntlayerPackages', () => {
       expect(result.packagesToInstall).toContain('@intlayer/react-i18next');
       // react-i18next's wrapper wins over the bare i18next plugin
       expect(result.compatVitePluginConfig).toEqual({
-        pluginFunctionName: 'reactI18nextVitePlugin',
+        pluginFunctionName: 'reactI18next',
         pluginPackageSource: '@intlayer/react-i18next/plugin',
       });
     });
@@ -416,7 +414,7 @@ describe('detectMissingIntlayerPackages', () => {
       });
 
       expect(result.compatVitePluginConfig).toEqual({
-        pluginFunctionName: 'i18nextVitePlugin',
+        pluginFunctionName: 'i18next',
         pluginPackageSource: '@intlayer/i18next/plugin',
       });
     });

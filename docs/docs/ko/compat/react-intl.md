@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "React Intl에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 React 애플리케이션을 react-intl에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "플러그인 이름을 `reactIntl()`로 변경"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,15 +39,29 @@ author: aymericzip
 npx intlayer init --interactive
 ```
 
-Vite에서는 `reactIntlVitePlugin()`을 추가하세요. 빌드 시점에 `react-intl`을 `@intlayer/react-intl`로 alias합니다. Next.js 같은 다른 번들러에서는 import를 직접 바꾸고 해당 번들러용 Intlayer 플러그인(`next-intlayer/server`의 `withIntlayer`)을 추가하세요.
+Vite에서는 `reactIntl()`을 추가하세요. 빌드 시점에 `react-intl`을 `@intlayer/react-intl`로 alias합니다. Next.js 같은 다른 번들러에서는 import를 직접 바꾸고 해당 번들러용 Intlayer 플러그인(`next-intlayer/server`의 `withIntlayer`)을 추가하세요.
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import reactIntlVitePlugin from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
+});
+```
+
+### Astro
+
+Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `react-intl` import는 그대로 유지됩니다:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactIntl } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactIntl()],
 });
 ```
 

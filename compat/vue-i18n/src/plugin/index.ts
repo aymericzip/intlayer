@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { VUE_I18N_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  VUE_I18N_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -11,7 +14,7 @@ import { intlayer } from 'vite-intlayer';
  * A Vite plugin for vue-i18n compat that wraps vite-intlayer
  * and configures resolve aliases for vue-i18n.
  */
-export const vueI18nVitePlugin = (
+export const vueI18n = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -51,9 +54,7 @@ export const vueI18nVitePlugin = (
     config: () => {
       return {
         resolve: {
-          alias: {
-            'vue-i18n': '@intlayer/vue-i18n',
-          },
+          alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/vue-i18n'],
         },
       };
     },
@@ -65,4 +66,7 @@ export const vueI18nVitePlugin = (
   ];
 };
 
-export default vueI18nVitePlugin;
+/** @deprecated Use {@link vueI18n} instead. */
+export const vueI18nVitePlugin = vueI18n;
+
+export default vueI18n;

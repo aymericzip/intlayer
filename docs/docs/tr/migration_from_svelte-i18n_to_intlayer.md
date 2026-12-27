@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "svelte-i18n'den Intlayer'a geçiş"
 description: "Bir Svelte veya SvelteKit uygulamasını adım adım svelte-i18n'den Intlayer'a taşıyın. $_, $date ve $number store'ları @intlayer/svelte-i18n compat adapter'ı ile çalışmaya devam eder."
@@ -100,7 +100,7 @@ Komut `svelte-i18n` kütüphanesini algılar ve bileşenlerinizi değiştirmeden
 - Intlayer'ı ve `@intlayer/svelte-i18n` adaptörünü kurar
 - `svelte-i18n` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
 - mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
-- `svelteI18nVitePlugin` öğesini `vite.config.ts` dosyasına ekler
+- `svelteI18n()` öğesini `vite.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
 `--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Vite plugin'ini ekleyin">
 
-`svelteI18nVitePlugin()` Intlayer build'ini çalıştırır ve `svelte-i18n` için `@intlayer/svelte-i18n`'e alias oluşturur; kaynak dosyalarınızda değişiklik gerekmez.
+`svelteI18n()` Intlayer build'ini çalıştırır ve `svelte-i18n` için `@intlayer/svelte-i18n`'e alias oluşturur; kaynak dosyalarınızda değişiklik gerekmez.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> SvelteKit için `svelteI18nVitePlugin()` öğesini aynı `plugins` dizisinde `sveltekit()` öğesinden sonra ekleyin.
+> SvelteKit için `svelteI18n()` öğesini aynı `plugins` dizisinde `sveltekit()` öğesinden sonra ekleyin.
 
 </Step>
 <Step number={5} title="i18n kurulumunu sadeleştirin">

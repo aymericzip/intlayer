@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 svelte-i18n 迁移到 Intlayer"
 description: "分步将 Svelte 或 SvelteKit 应用从 svelte-i18n 迁移到 Intlayer。借助 compat adapter @intlayer/svelte-i18n，$_、$date 和 $number store 照常工作。"
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - 安装 Intlayer 和 `@intlayer/svelte-i18n` 适配器
 - 将 `svelte-i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
 - 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
-- 将 `svelteI18nVitePlugin` 添加到 `vite.config.ts`
+- 将 `svelteI18n()` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
 使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="添加 Vite 插件">
 
-`svelteI18nVitePlugin()` 会运行 Intlayer 构建，并将 `svelte-i18n` 别名到 `@intlayer/svelte-i18n`，无需修改源文件。
+`svelteI18n()` 会运行 Intlayer 构建，并将 `svelte-i18n` 别名到 `@intlayer/svelte-i18n`，无需修改源文件。
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> 对于 SvelteKit，请在同一个 `plugins` 数组中将 `svelteI18nVitePlugin()` 添加到 `sveltekit()` 之后。
+> 对于 SvelteKit，请在同一个 `plugins` 数组中将 `svelteI18n()` 添加到 `sveltekit()` 之后。
 
 </Step>
 <Step number={5} title="简化 i18n 配置">

@@ -53,6 +53,9 @@
       "client/locale-redirect": [
         "./dist/types/client/localeRedirect.d.ts"
       ],
+      "compat": [
+        "./dist/types/compat/index.d.ts"
+      ],
       "format": [
         "./dist/types/format/index.d.ts"
       ],
@@ -122,6 +125,11 @@
       "types": "./dist/types/client/localeRedirect.d.ts",
       "require": "./dist/cjs/client/localeRedirect.cjs",
       "import": "./dist/esm/client/localeRedirect.mjs"
+    },
+    "./compat": {
+      "types": "./dist/types/compat/index.d.ts",
+      "require": "./dist/cjs/compat/index.cjs",
+      "import": "./dist/esm/compat/index.mjs"
     },
     "./integration": {
       "types": "./dist/types/integration.d.ts",

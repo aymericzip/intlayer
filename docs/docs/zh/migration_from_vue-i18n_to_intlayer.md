@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 vue-i18n 迁移到 Intlayer"
 description: "逐步将 Vue 或 Nuxt 应用从 vue-i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - 安装 Intlayer 和 `@intlayer/vue-i18n` 适配器
 - 将 `vue-i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
 - 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
-- 将 `vueI18nVitePlugin` 添加到 `vite.config.ts`
+- 将 `vueI18n()` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
 使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` 封装了 `vite-intlayer` 的 `intlayer()` 插件，并添加 `vue-i18n` 别名。普通的 `intlayer()` 插件会编译字典，但**不会**添加别名：此时请自行重命名导入（第 5 步）。
+> `vueI18n()` 封装了 `vite-intlayer` 的 `intlayer()` 插件，并添加 `vue-i18n` 别名。普通的 `intlayer()` 插件会编译字典，但**不会**添加别名：此时请自行重命名导入（第 5 步）。
 
 **对于 Nuxt：**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="显式 import 重命名（可选）" isOptional={true}>
 
-`vueI18nVitePlugin()` 已在打包器中将 `vue-i18n` 别名为 `@intlayer/vue-i18n`。如果想在源码中显式声明依赖，请重命名导入：
+`vueI18n()` 已在打包器中将 `vue-i18n` 别名为 `@intlayer/vue-i18n`。如果想在源码中显式声明依赖，请重命名导入：
 
 | 之前                                    | 之后                                              |
 | --------------------------------------- | ------------------------------------------------- |

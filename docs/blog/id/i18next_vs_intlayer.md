@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs Intlayer: Benchmark & Perbandingan 2027"
 description: "react-i18next dan next-i18next diuji terhadap Intlayer pada Next.js dan TanStack Start. Ukuran bundle, kebocoran konten, responsivitas pergantian bahasa, dan pengalaman pengembang."
@@ -446,9 +446,9 @@ Anda tidak harus menulis ulang komponen yang ada untuk menikmati keuntungan benc
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {};
 
@@ -457,10 +457,10 @@ export default withIntlayer(nextConfig);
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [reactI18nextVitePlugin()],
+  plugins: [reactI18next()],
 });
 ```
 

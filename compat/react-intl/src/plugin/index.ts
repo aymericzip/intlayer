@@ -1,5 +1,8 @@
 import { join } from 'node:path';
-import { REACT_INTL_CALLERS } from '@intlayer/config/callers';
+import {
+  COMPAT_ALIASES_BY_PACKAGE,
+  REACT_INTL_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
@@ -15,14 +18,14 @@ import { intlayer } from 'vite-intlayer';
  * @example
  * ```ts
  * // vite.config.ts
- * import reactIntlVitePlugin from '@intlayer/react-intl/plugin';
+ * import { reactIntl } from '@intlayer/react-intl/plugin';
  *
  * export default defineConfig({
- *   plugins: [reactIntlVitePlugin()],
+ *   plugins: [reactIntl()],
  * });
  * ```
  */
-export const reactIntlVitePlugin = (
+export const reactIntl = (
   options?: Parameters<typeof intlayer>[0]
 ): PluginOption[] => {
   const intlayerConfig = getConfiguration();
@@ -61,9 +64,7 @@ export const reactIntlVitePlugin = (
     name: 'vite-react-intl-compat-plugin',
     config: () => ({
       resolve: {
-        alias: {
-          'react-intl': '@intlayer/react-intl',
-        },
+        alias: COMPAT_ALIASES_BY_PACKAGE['@intlayer/react-intl'],
       },
     }),
   };
@@ -74,4 +75,7 @@ export const reactIntlVitePlugin = (
   ];
 };
 
-export default reactIntlVitePlugin;
+/** @deprecated Use {@link reactIntl} instead. */
+export const reactIntlVitePlugin = reactIntl;
+
+export default reactIntl;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "next-intl से Intlayer पर माइग्रेट करें"
 description: "Next.js ऐप को चरण-दर-चरण next-intl से Intlayer पर ले जाएँ, @intlayer/next-intl एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -198,20 +198,20 @@ export default config;
 </Step>
 <Step number={4} title="Next.js में Intlayer Plugin जोड़ें">
 
-अपने मौजूदा Next.js config को `@intlayer/next-intl/plugin` से `createNextIntlPlugin` से लपेटें। यह wrapper `withIntlayer` को compose करता है **और** आपके लिए `next-intl` → `@intlayer/next-intl` एलिएस को register करता है:
+अपने मौजूदा Next.js config को `@intlayer/next-intl/plugin` से `createNextIntl` से लपेटें। यह wrapper `withIntlayer` को compose करता है **और** आपके लिए `next-intl` → `@intlayer/next-intl` एलिएस को register करता है:
 
 ```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {/* आपके मौजूदा config विकल्प */};
 
 export default withIntlayer(nextConfig);
 ```
 
-> `createNextIntlPlugin()` `withIntlayer` को wrap करता है: यह **Webpack** या **Turbopack** पहचानता है, कंटेंट watch करता है, dictionaries compile करता है और **aliases inject करता है**, जो build के समय आपके `import … from 'next-intl'` calls को (`/server`, `/routing`, `/navigation` और `/middleware` सहित) `@intlayer/next-intl` पर भेजते हैं। source में बदलाव ज़रूरी नहीं।
+> `createNextIntl()` `withIntlayer` को wrap करता है: यह **Webpack** या **Turbopack** पहचानता है, कंटेंट watch करता है, dictionaries compile करता है और **aliases inject करता है**, जो build के समय आपके `import … from 'next-intl'` calls को (`/server`, `/routing`, `/navigation` और `/middleware` सहित) `@intlayer/next-intl` पर भेजते हैं। source में बदलाव ज़रूरी नहीं।
 >
 > `next-intlayer/server` के सादे `withIntlayer` के साथ dictionaries compile होती हैं, पर `next-intl` aliases **नहीं** जुड़ते: imports खुद rename करें (Step 5)।
 
@@ -243,7 +243,7 @@ export default withIntlayer(nextConfig);
 <Steps>
 <Step number={5} title="स्पष्ट import नाम देना (वैकल्पिक)" isOptional={true}>
 
-`createNextIntlPlugin()` bundler में `next-intl` → `@intlayer/next-intl` alias पहले ही लगा देता है। source में dependency को स्पष्ट करने (और सादा `withIntlayer` plugin उपयोग करने) के लिए imports rename करें:
+`createNextIntl()` bundler में `next-intl` → `@intlayer/next-intl` alias पहले ही लगा देता है। source में dependency को स्पष्ट करने (और सादा `withIntlayer` plugin उपयोग करने) के लिए imports rename करें:
 
 | पहले                                                   | बाद में                                                           |
 | ----------------------------------------------------- | --------------------------------------------------------------- |

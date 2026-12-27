@@ -4,7 +4,7 @@
  * @intlayer/lingui — Drop-in replacement for `@lingui/core` and `@lingui/react`.
  *
  * Alias BOTH `@lingui/core` and `@lingui/react` to this package in your
- * bundler configuration (e.g. via the `linguiVitePlugin`).
+ * bundler configuration (e.g. via the `lingui` plugin).
  *
  * Messages are served from intlayer's `messages` dictionary rather than
  * lingui's compiled catalogs. ICU MessageFormat syntax is fully supported.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrate from Svelte I18n to Intlayer"
 description: "Learn how to migrate your Svelte application from svelte-i18n to Intlayer using the compat adapter."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Rename the plugin to `svelteI18n()`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Link the migration guide"
@@ -36,7 +39,31 @@ Run the init command in your project:
 npx intlayer init --interactive
 ```
 
-This generates `intlayer.config.ts`. Then add `svelteI18nVitePlugin()` from `@intlayer/svelte-i18n/plugin` to your SvelteKit / Vite plugins: it aliases `svelte-i18n` to `@intlayer/svelte-i18n`. In the content rule, set `format: "icu"`: `init` currently writes `i18next`, which prints `{name}` as plain text.
+This generates `intlayer.config.ts`. Then add `svelteI18n()` from `@intlayer/svelte-i18n/plugin` to your SvelteKit / Vite plugins: it aliases `svelte-i18n` to `@intlayer/svelte-i18n`. In the content rule, set `format: "icu"`: `init` currently writes `i18next`, which prints `{name}` as plain text.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+
+export default defineConfig({
+  plugins: [sveltekit(), svelteI18n()],
+});
+```
+
+### Astro
+
+With Astro, use the integration from `astro-intlayer/compat`. It replaces `intlayer()` and the Vite plugin, and your `svelte-i18n` imports stay as they are:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import svelte from "@astrojs/svelte";
+import { svelteI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [svelte(), svelteI18n()],
+});
+```
 
 ## What it does under the hood
 

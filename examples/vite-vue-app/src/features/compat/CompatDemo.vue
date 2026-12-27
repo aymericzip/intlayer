@@ -12,7 +12,7 @@ import VueI18nDemo from './VueI18nDemo.vue';
 
 const IMPORT_CODE = "import { useI18n } from 'vue-i18n';";
 const PLUGIN_CODE =
-  "import { vueI18nVitePlugin } from '@intlayer/vue-i18n/plugin';\n\nplugins: [vue(), vueI18nVitePlugin()]";
+  "import vueI18n from '@intlayer/vue-i18n/plugin';\n\nplugins: [vue(), vueI18n()]";
 const MESSAGES_FILE = 'compatDemoVueI18n.content.ts';
 
 const STEPPER_BUTTON_CLASS_NAME =

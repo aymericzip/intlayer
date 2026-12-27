@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n için uyumluluk adaptörü"
 description: "vue-i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/vue-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Eklenti `vueI18n()` olarak yeniden adlandırıldı"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -38,16 +41,30 @@ Bu, `intlayer.config.ts` dosyasını oluşturur. Ardından `vue-i18n` import'lar
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
+});
+```
+
+### Astro
+
+Astro ile `astro-intlayer/compat` içindeki entegrasyonu kullanın. `intlayer()` ve Vite eklentisinin yerini alır, `vue-i18n` importlarınız olduğu gibi kalır:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import vue from "@astrojs/vue";
+import { vueI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [vue(), vueI18n()],
 });
 ```
 
 ## Arka Planda Neler Olur
 
-`vueI18nVitePlugin`, bundler'a bir modül takma adı enjekte eder. Codebase'deki `vue-i18n`'in herhangi bir import'u `@intlayer/vue-i18n`'ye saydam olarak yeniden yönlendirilecektir.
+`vueI18n()`, bundler'a bir modül takma adı enjekte eder. Codebase'deki `vue-i18n`'in herhangi bir import'u `@intlayer/vue-i18n`'ye saydam olarak yeniden yönlendirilecektir.
 
 **Arka planda, adaptör karmaşık `vue-i18n` sözdizimini doğal olarak işler:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/next-i18next: adaptador de compatibilidad para next-i18next"
 description: "Conserva tu código de next-i18next y sírvelo con Intlayer: instala @intlayer/next-i18next, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "Plugin renombrado a `createNextI18n()`"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Documentar la detección de idioma de `getT` en Next.js 14 y 15, y los callers de build de `getT`, `useT` y `<Trans>`"
@@ -44,9 +47,9 @@ Esto crea el archivo de configuración requerido de Intlayer. Para cambiar a Int
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextI18nPlugin } from "@intlayer/next-i18next/plugin";
+import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18nPlugin();
+const withIntlayer = createNextI18n();
 
 const nextConfig: NextConfig = {}; // Pages Router: { i18n }
 
@@ -55,7 +58,7 @@ export default withIntlayer(nextConfig);
 
 ## Qué hace bajo el capó
 
-El `createNextI18nPlugin` compone el comportamiento nativo de Next.js junto con el plugin principal `next-intlayer`, inyectando todos los alias requeridos de Webpack/Turbopack para `next-i18next`, `react-i18next` e `i18next`.
+El `createNextI18n` compone el comportamiento nativo de Next.js junto con el plugin principal `next-intlayer`, inyectando todos los alias requeridos de Webpack/Turbopack para `next-i18next`, `react-i18next` e `i18next`.
 
 - **`serverSideTranslations` y `appWithTranslation`:** `appWithTranslation` envuelve tu `App` en `IntlayerProvider`. `serverSideTranslations` no carga ningún JSON en las props de la página, ya que los diccionarios se compilan en el build: solo devuelve la forma `_nextI18Next` que esperan tus páginas.
 - **Hooks del cliente:** Delegan inmediatamente a `@intlayer/react-i18next` reteniendo todas las características de formateo, plurales y namespace anidados.
@@ -90,7 +93,7 @@ const changeLanguage = useChangeLanguage();
 
 <Question title="¿El adaptador de `next-i18next` funciona con Turbopack y webpack?">
 
-Sí. `createNextI18nPlugin()` escribe los alias de `next-i18next`, `react-i18next` e `i18next` tanto en `turbopack.resolveAlias` como en el `resolve.alias` de webpack, y añade estos paquetes a `transpilePackages`. El Pages Router necesita este último paso, o Node cargaría la biblioteca original en el servidor. Tu función `webpack` existente sigue ejecutándose.
+Sí. `createNextI18n()` escribe los alias de `next-i18next`, `react-i18next` e `i18next` tanto en `turbopack.resolveAlias` como en el `resolve.alias` de webpack, y añade estos paquetes a `transpilePackages`. El Pages Router necesita este último paso, o Node cargaría la biblioteca original en el servidor. Tu función `webpack` existente sigue ejecutándose.
 
 </Question>
 

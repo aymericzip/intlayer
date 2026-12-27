@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di chuyển từ react-intl (FormatJS) sang Intlayer"
 description: "Di chuyển ứng dụng React từ react-intl sang Intlayer từng bước. Giữ cho useIntl, FormattedMessage và mọi component Formatted* tiếp tục hoạt động với compat adapter @intlayer/react-intl."
@@ -101,7 +101,7 @@ Lệnh này phát hiện `react-intl` và kết nối Intlayer phía sau nó, kh
 - cài Intlayer và adapter `@intlayer/react-intl`
 - chuyển `react-intl` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
 - tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
-- thêm `reactIntlVitePlugin` vào `vite.config.ts`
+- thêm `reactIntl()` vào `vite.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
 Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
@@ -175,15 +175,15 @@ export default config;
 </Step>
 <Step number={4} title="Thêm plugin Vite">
 
-`reactIntlVitePlugin()` chạy build Intlayer và tạo alias `react-intl` sang `@intlayer/react-intl`, không cần thay đổi file nguồn.
+`reactIntl()` chạy build Intlayer và tạo alias `react-intl` sang `@intlayer/react-intl`, không cần thay đổi file nguồn.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactIntlVitePlugin } from "@intlayer/react-intl/plugin";
+import { reactIntl } from "@intlayer/react-intl/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactIntlVitePlugin()],
+  plugins: [react(), reactIntl()],
 });
 ```
 
@@ -341,7 +341,7 @@ Kiểm tra id message. Đoạn đầu tiên trước dấu chấm của id là t
 
 <Question title="Tôi có thể migrate từ react-intl trong dự án Next.js hoặc Webpack không?">
 
-Có, với một bước thêm. `reactIntlVitePlugin()` chỉ dành cho Vite, nên ở nơi khác hãy đổi import từ `react-intl` sang `@intlayer/react-intl` và thêm plugin Intlayer của bundler để build từ điển, như `withIntlayer` từ `next-intlayer/server` cho Next.js.
+Có, với một bước thêm. `reactIntl()` chỉ dành cho Vite, nên ở nơi khác hãy đổi import từ `react-intl` sang `@intlayer/react-intl` và thêm plugin Intlayer của bundler để build từ điển, như `withIntlayer` từ `next-intlayer/server` cho Next.js.
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrate from i18next to Intlayer"
 description: "Migrate a JavaScript or TypeScript app from i18next to Intlayer step by step, starting with the @intlayer/i18next compat adapter so nothing breaks."
@@ -122,7 +122,7 @@ It detects `i18next` and plugs Intlayer in behind it, without changing your comp
 - installs Intlayer and the `@intlayer/i18next` adapter
 - moves `i18next` to `devDependencies`, as the adapter takes its place in the bundle
 - creates `intlayer.config.ts` with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) pointing at your existing message files
-- adds `i18nextVitePlugin` to `vite.config.ts`
+- adds `i18next()` to `vite.config.ts`
 - leaves your routes, providers and layouts untouched
 
 With `--interactive`, you can also add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
@@ -200,14 +200,14 @@ If you are using a bundler (Vite, Webpack, esbuild), you can inject a module ali
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()` wraps `vite-intlayer`'s `intlayer()` plugin and adds the
+> `i18next()` wraps `vite-intlayer`'s `intlayer()` plugin and adds the
 > `i18next` → `@intlayer/i18next` alias for you. Using the plain `intlayer()` plugin
 > from `vite-intlayer` compiles dictionaries but does **not** add that alias. You
 > would then rename imports to `@intlayer/i18next` manually (see the next step).

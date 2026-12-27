@@ -18,9 +18,9 @@ await i18next.changeLanguage(locale);
 const t = i18next.getFixedT(null, '${COMPAT_NAMESPACE}');`;
 
 /** `vite.config.ts` of an app that keeps the `i18next` import. */
-const PLUGIN_CODE = `import { i18nextVitePlugin } from '@intlayer/i18next/plugin';
+const PLUGIN_CODE = `import { i18next } from '@intlayer/i18next/plugin';
 
-plugins: [i18nextVitePlugin()]`;
+plugins: [i18next()]`;
 
 const STEPPER_BUTTON_CLASS_NAME =
   'size-7 cursor-pointer rounded-md font-mono text-sm text-neutral transition-colors hover:bg-foreground/10 hover:text-foreground disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';

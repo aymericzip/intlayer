@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next: محوّل توافق لـ react-i18next"
 description: "احتفظ بشيفرة react-i18next وقدّمها عبر Intlayer: ثبّت @intlayer/react-i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "إعادة تسمية الإضافة إلى `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "بدء السجل"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+مع Astro، استخدم التكامل من `astro-intlayer/compat`. فهو يحل محل `intlayer()` وإضافة Vite، وتبقى استيرادات `react-i18next` كما هي:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## كيف يعمل تحت الغطاء
 
-يغلّف `reactI18nextVitePlugin` مكوّن `vite-intlayer` الأساسي ويحقن اسم مستعار resolve لـ `react-i18next` و `i18next`، مما يعيد توجيهها إلى `@intlayer/react-i18next` و `@intlayer/i18next`.
+يغلّف `reactI18next()` مكوّن `vite-intlayer` الأساسي ويحقن اسم مستعار resolve لـ `react-i18next` و `i18next`، مما يعيد توجيهها إلى `@intlayer/react-i18next` و `@intlayer/i18next`.
 
 - **`useTranslation` و `withTranslation`:** أُعيدت كتابتهما فوق خطافات Intlayer الأصلية، مع إكمال TypeScript لمفاتيح القاموس. يدعمان مساحات الأسماء (مثل `t('namespace:key')`) و `fallbackNS` المضبوط على مثيل i18next المسجل عبر `initReactI18next`. كما تجتاز فحص الأنواع مفاتيح الـ namespaces المعلنة في `CustomTypeOptions['fallbackNS']` الخاص بـ i18next. لا تُهرَّب القيم المُدرجة بصيغة HTML، لأن React يهرّب النص المعروض.
 - **الجمع والسياق:** يتعامل مع جمع i18next المبني على اللاحقات (`key_one` و `key_other`) باستخدام `Intl.PluralRules` الأصلي ولواحق السياق (`key_male`).
@@ -80,7 +97,7 @@ export default defineConfig({
 
 <Question title="هل أحتاج إلى alias مخصص في Vite لـ `react-i18next` و`i18next`؟">
 
-لا. يضيف `reactI18nextVitePlugin()` من `@intlayer/react-i18next/plugin` كلا الـ aliasين ويشغّل build الخاص بـ Intlayer، فتبقى استيراداتك كما هي. لا يتبع TypeScript الـ alias الخاص بأداة الحزم: استورد من `@intlayer/react-i18next` حيث تريد التحقق من المفاتيح مقابل قواميسك.
+لا. يضيف `reactI18next()` من `@intlayer/react-i18next/plugin` كلا الـ aliasين ويشغّل build الخاص بـ Intlayer، فتبقى استيراداتك كما هي. لا يتبع TypeScript الـ alias الخاص بأداة الحزم: استورد من `@intlayer/react-i18next` حيث تريد التحقق من المفاتيح مقابل قواميسك.
 
 </Question>
 

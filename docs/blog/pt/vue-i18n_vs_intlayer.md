@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n vs Intlayer: Benchmark & Comparação 2027"
 description: "vue-i18n e Intlayer medidos no mesmo app Vite + Vue 3: tamanho da biblioteca, JavaScript por página, vazamento, tamanho de componentes e reatividade."
@@ -340,10 +340,10 @@ const config: IntlayerConfig = {
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 兼容适配器"
 description: "保留 react-i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/react-i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "插件更名为 `reactI18next()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -42,16 +45,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
+});
+```
+
+### Astro
+
+在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`react-i18next` 的导入保持不变：
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import react from "@astrojs/react";
+import { reactI18next } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [react(), reactI18next()],
 });
 ```
 
 ## 底层原理
 
-`reactI18nextVitePlugin` 包装了核心 `vite-intlayer` 插件，并为 `react-i18next` 和 `i18next` 注入解析别名，将它们重定向到 `@intlayer/react-i18next` 和 `@intlayer/i18next`。
+`reactI18next()` 包装了核心 `vite-intlayer` 插件，并为 `react-i18next` 和 `i18next` 注入解析别名，将它们重定向到 `@intlayer/react-i18next` 和 `@intlayer/i18next`。
 
 - **`useTranslation` 和 `withTranslation`：** 基于 Intlayer 的原生 hook 重写，为您的字典键提供 TypeScript 补全。支持命名空间（例如 `t('namespace:key')`），以及在通过 `initReactI18next` 注册的 i18next 实例上设置的 `fallbackNS`。在 i18next 的 `CustomTypeOptions['fallbackNS']` 中声明的命名空间里的键也能通过类型检查。插值不会做 HTML 转义，因为 React 会转义渲染的文本。
 - **复数与上下文：** 使用原生 `Intl.PluralRules` 和上下文后缀（`key_male`）处理 i18next 基于后缀的复数化（`key_one`、`key_other`）。
@@ -80,7 +97,7 @@ export default defineConfig({
 
 <Question title="需要为 `react-i18next` 和 `i18next` 自定义 Vite 别名吗？">
 
-不需要。`@intlayer/react-i18next/plugin` 的 `reactI18nextVitePlugin()` 会添加这两个别名并运行 Intlayer 构建，因此 import 保持原样。TypeScript 不会跟随 bundler 别名：如果希望根据字典检查 key，请从 `@intlayer/react-i18next` 导入。
+不需要。`@intlayer/react-i18next/plugin` 的 `reactI18next()` 会添加这两个别名并运行 Intlayer 构建，因此 import 保持原样。TypeScript 不会跟随 bundler 别名：如果希望根据字典检查 key，请从 `@intlayer/react-i18next` 导入。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrar de svelte-i18n a Intlayer"
 description: "Migra una aplicación Svelte o SvelteKit de svelte-i18n a Intlayer paso a paso. Mantén funcionando los stores $_, $date y $number con el compat adapter @intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ Detecta `svelte-i18n` y conecta Intlayer detrás, sin cambiar tus componentes:
 - instala Intlayer y el adaptador `@intlayer/svelte-i18n`
 - mueve `svelte-i18n` a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
 - crea `intlayer.config.ts` con una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) que apunta a tus archivos de mensajes existentes
-- añade `svelteI18nVitePlugin` a `vite.config.ts`
+- añade `svelteI18n()` a `vite.config.ts`
 - deja intactos tus rutas, providers y layouts
 
 Con `--interactive`, también puedes añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Añadir el plugin de Vite">
 
-`svelteI18nVitePlugin()` ejecuta el build de Intlayer y crea un alias de `svelte-i18n` hacia `@intlayer/svelte-i18n`, sin cambios en tus archivos fuente.
+`svelteI18n()` ejecuta el build de Intlayer y crea un alias de `svelte-i18n` hacia `@intlayer/svelte-i18n`, sin cambios en tus archivos fuente.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> Para SvelteKit, añade `svelteI18nVitePlugin()` después de `sveltekit()` en el mismo array `plugins`.
+> Para SvelteKit, añade `svelteI18n()` después de `sveltekit()` en el mismo array `plugins`.
 
 </Step>
 <Step number={5} title="Simplificar la configuración i18n">

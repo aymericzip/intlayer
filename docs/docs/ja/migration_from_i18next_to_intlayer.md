@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "i18next から Intlayer への移行"
 description: "JavaScript や TypeScript のアプリを i18next から Intlayer へ段階的に移行。まず @intlayer/i18next アダプターで何も壊さずに始めます。"
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - Intlayer と `@intlayer/i18next` アダプターをインストールする
 - `i18next` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
 - 既存のメッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を含む `intlayer.config.ts` を作成する
-- `vite.config.ts` に `i18nextVitePlugin` を追加する
+- `vite.config.ts` に `i18next()` を追加する
 - ルート、プロバイダー、レイアウトには手を加えない
 
 `--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`i18next` → `@intlayer/i18next`のエイリアスを自動的に追加します。通常の`vite-intlayer`の`intlayer()`プラグインを使用すると、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを`@intlayer/i18next`に手動で名前変更する必要があります（次のステップを参照）。
+> `i18next()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`i18next` → `@intlayer/i18next`のエイリアスを自動的に追加します。通常の`vite-intlayer`の`intlayer()`プラグインを使用すると、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを`@intlayer/i18next`に手動で名前変更する必要があります（次のステップを参照）。
 
 </Step>
 

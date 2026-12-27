@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Same API, Different Bundle"
 description: "A Next.js app keeps its next-intl imports, served by the @intlayer/next-intl adapter. Bundle size, leakage, component size and hydration measured."
@@ -47,7 +47,7 @@ Both are compared here on the same Next.js app. The numbers come from [Benchmark
 
 It relies on three mechanisms:
 
-1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-intl`, `next-intl/server`, `next-intl/navigation` and `next-intl/middleware` resolve to `@intlayer/next-intl`. No import in your codebase is renamed.
+1. **Import aliasing.** `createNextIntl()` from `@intlayer/next-intl/plugin` wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-intl`, `next-intl/server`, `next-intl/navigation` and `next-intl/middleware` resolve to `@intlayer/next-intl`. No import in your codebase is renamed.
 2. **JSON as source of truth.** A content rule reads your existing `messages/{locale}.json`, makes one dictionary per top-level key (namespace), and writes CLI or CMS translations back to the same files. Translators keep their workflow.
 3. **Call-site binding.** The Intlayer optimize pass (Babel or SWC) rewrites `useTranslations("about")` into a call that receives the `about` dictionary directly. The component reads its own content instead of a global message tree.
 
@@ -281,16 +281,16 @@ export default config;
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
-import { createNextIntlPlugin } from "@intlayer/next-intl/plugin";
+import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntlPlugin();
+const withIntlayer = createNextIntl();
 
 const nextConfig: NextConfig = {};
 
 export default withIntlayer(nextConfig);
 ```
 
-`createNextIntlPlugin()` composes `withIntlayer` (content watching, dictionary compilation, the optimize pass) and the `next-intl` → `@intlayer/next-intl` aliases for Webpack and Turbopack. Then build.
+`createNextIntl()` composes `withIntlayer` (content watching, dictionary compilation, the optimize pass) and the `next-intl` → `@intlayer/next-intl` aliases for Webpack and Turbopack. Then build.
 
 </Step>
 </Steps>

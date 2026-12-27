@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: Misma API, Distinto Bundle"
 description: "Una app React o Next.js mantiene sus llamadas a i18next, servidas por los adaptadores @intlayer/i18next. JavaScript por página, tamaño de componentes y fugas medidos."
@@ -47,7 +47,7 @@ Este artículo mide ese reemplazo en la misma aplicación Next.js, construida un
 
 Los adaptadores conservan la API y reemplazan la instancia:
 
-1. **Alias de importación.** `createNextI18nPlugin()` de `@intlayer/next-i18next/plugin` (o `withI18next`) envuelve `withIntlayer` y agrega alias de Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resuelvan hacia sus equivalentes en `@intlayer/*`. En Vite, `reactI18nextVitePlugin()` de `@intlayer/react-i18next/plugin` hace lo mismo. No es necesario renombrar ninguna importación.
+1. **Alias de importación.** `createNextI18n()` de `@intlayer/next-i18next/plugin` (o `withI18next`) envuelve `withIntlayer` y agrega alias de Webpack / Turbopack para que `next-i18next`, `react-i18next` e `i18next` resuelvan hacia sus equivalentes en `@intlayer/*`. En Vite, `reactI18next()` de `@intlayer/react-i18next/plugin` hace lo mismo. No es necesario renombrar ninguna importación.
 2. **El JSON como fuente de verdad.** Una regla de contenido lee tus `locales/{lng}/{ns}.json` existentes con `format: "i18next"` (así `{{name}}`, el anidamiento `$t()`, `_one` / `_other` y los sufijos de contexto se parsean correctamente) y vuelve a escribir las traducciones cuando la CLI o el CMS las actualizan.
 3. **Vinculación en el punto de llamada.** El paso de optimización de Intlayer reescribe `useTranslation("about")` en una llamada que recibe directamente el diccionario `about`, en el idioma activo. El componente deja de consultar el store global.
 
@@ -309,14 +309,14 @@ Todos los componentes inferiores seguirán invocando `useTranslation()`.
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` envuelve `vite-intlayer` y crea los alias de `react-i18next` e `i18next`. Para un proyecto sin React, `i18nextVitePlugin()` de `@intlayer/i18next/plugin` crea el alias de `i18next` en solitario.
+`reactI18next()` envuelve `vite-intlayer` y crea los alias de `react-i18next` e `i18next`. Para un proyecto sin React, `i18next()` de `@intlayer/i18next/plugin` crea el alias de `i18next` en solitario.
 
 </Tab>
 </Tabs>

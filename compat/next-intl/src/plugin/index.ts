@@ -153,7 +153,7 @@ const toTurbopackAlias = (absolutePath: string): string =>
  * and configures resolve aliases so `next-intl` imports are served by
  * `@intlayer/next-intl`.
  */
-export const createNextIntlPlugin = (_i18nPath?: string) => {
+export const createNextIntl = (_i18nPath?: string) => {
   return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
     const intlayerConfig = getConfiguration();
     const appLogger = getAppLogger(intlayerConfig);
@@ -290,4 +290,7 @@ export const createNextIntlPlugin = (_i18nPath?: string) => {
   };
 };
 
-export default createNextIntlPlugin;
+/** @deprecated Use {@link createNextIntl} instead. */
+export const createNextIntlPlugin = createNextIntl;
+
+export default createNextIntl;

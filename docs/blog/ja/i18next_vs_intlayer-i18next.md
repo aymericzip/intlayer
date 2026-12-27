@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "i18next vs @intlayer/i18next: 同じAPI、異なるバンドルサイズ"
 description: "React や Next.js アプリが i18next の呼び出しをそのまま残し、@intlayer/i18next アダプター経由で配信。ページごとの JavaScript、コンポーネントサイズ、リークを計測。"
@@ -47,7 +47,7 @@ author: aymericzip
 
 互換アダプターはAPIを維持しつつ、そのインスタンスを置き換えます。
 
-1. **インポートのエイリアス化。** `@intlayer/next-i18next/plugin` の `createNextI18nPlugin()`（または `withI18next`）が `withIntlayer` をラップし、Webpack / Turbopack のエイリアスを追加することで、`next-i18next`、`react-i18next`、`i18next` がそれぞれの `@intlayer/*` パッケージに解決されるようにします。Vite環境では `@intlayer/react-i18next/plugin` の `reactI18nextVitePlugin()` が同様の処理を行います。インポート文を変更する必要はありません。
+1. **インポートのエイリアス化。** `@intlayer/next-i18next/plugin` の `createNextI18n()`（または `withI18next`）が `withIntlayer` をラップし、Webpack / Turbopack のエイリアスを追加することで、`next-i18next`、`react-i18next`、`i18next` がそれぞれの `@intlayer/*` パッケージに解決されるようにします。Vite環境では `@intlayer/react-i18next/plugin` の `reactI18next()` が同様の処理を行います。インポート文を変更する必要はありません。
 2. **JSON を信頼できる情報源に。** コンテンツルールが既存の `locales/{lng}/{ns}.json` を `format: "i18next"` で読み込み（`{{name}}`、`$t()` のネスト、`_one` / `_other`、コンテキストのサフィックスが正しくパースされます）、CLI や CMS が更新したときに翻訳を書き戻します。
 3. **コールサイト（呼び出し箇所）でのバインディング。** Intlayerの最適化パスが `useTranslation("about")` を書き換え、アクティブなロケールにおける `about` 辞書を直接受け取る呼び出しに変換します。これにより、コンポーネントはグローバルストアを参照しなくなります。
 
@@ -309,14 +309,14 @@ export const AppProviders = ({
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { reactI18nextVitePlugin } from "@intlayer/react-i18next/plugin";
+import { reactI18next } from "@intlayer/react-i18next/plugin";
 
 export default defineConfig({
-  plugins: [react(), reactI18nextVitePlugin()],
+  plugins: [react(), reactI18next()],
 });
 ```
 
-`reactI18nextVitePlugin()` は `vite-intlayer` をラップし、`react-i18next` と `i18next` のエイリアスを設定します。React以外のプロジェクトでは、`@intlayer/i18next/plugin` の `i18nextVitePlugin()` が `i18next` 単体をエイリアス化します。
+`reactI18next()` は `vite-intlayer` をラップし、`react-i18next` と `i18next` のエイリアスを設定します。React以外のプロジェクトでは、`@intlayer/i18next/plugin` の `i18next()` が `i18next` 単体をエイリアス化します。
 
 </Tab>
 </Tabs>

@@ -11,7 +11,7 @@ const IMPORT_CODE = "import i18next from 'i18next';";
 
 /** `vite.config.ts` of an app that keeps that import. */
 const PLUGIN_CODE =
-  "import { i18nextVitePlugin } from '@intlayer/i18next/plugin';\n\nplugins: [solid(), i18nextVitePlugin()]";
+  "import { i18next } from '@intlayer/i18next/plugin';\n\nplugins: [solid(), i18next()]";
 
 const STEPPER_BUTTON_CLASS_NAME =
   'size-7 cursor-pointer rounded-md font-mono text-sm text-neutral transition-colors hover:bg-foreground/10 hover:text-foreground disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';

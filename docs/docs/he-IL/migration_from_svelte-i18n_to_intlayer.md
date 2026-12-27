@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "מעבר מ-svelte-i18n ל-Intlayer"
 description: "העבירו אפליקציית Svelte או SvelteKit מ-svelte-i18n ל-Intlayer שלב אחר שלב. ה-stores ‏$_, ‏$date ו-$number ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/svelte-i18n."
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - מתקינה את Intlayer ואת המתאם `@intlayer/svelte-i18n`
 - מעבירה את `svelte-i18n` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
 - יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
-- מוסיפה את `svelteI18nVitePlugin` ל-`vite.config.ts`
+- מוסיפה את `svelteI18n()` ל-`vite.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
 עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="הוספת תוסף ה-Vite">
 
-`svelteI18nVitePlugin()` מריץ את ה-build של Intlayer ויוצר alias מ-`svelte-i18n` אל `@intlayer/svelte-i18n`, בלי שינוי בקובצי המקור.
+`svelteI18n()` מריץ את ה-build של Intlayer ויוצר alias מ-`svelte-i18n` אל `@intlayer/svelte-i18n`, בלי שינוי בקובצי המקור.
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> ב-SvelteKit, הוסיפו את `svelteI18nVitePlugin()` אחרי `sveltekit()` באותו מערך `plugins`.
+> ב-SvelteKit, הוסיפו את `svelteI18n()` אחרי `sveltekit()` באותו מערך `plugins`.
 
 </Step>
 <Step number={5} title="פישוט הגדרת ה-i18n">

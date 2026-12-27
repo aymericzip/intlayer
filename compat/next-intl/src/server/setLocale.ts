@@ -6,7 +6,7 @@ import { cookies } from 'next/headers.js';
  * Drop-in replacement for next-intl's `setLocale()` server action.
  *
  * Writes the locale to whichever cookie(s) the active `routing.storage`
- * configuration specifies. When `createNextIntlPlugin` is used (the default),
+ * configuration specifies. When `createNextIntl` is used (the default),
  * this is `NEXT_LOCALE`; when the user has configured a custom storage in
  * `intlayer.config.ts`, that name is used instead.
  *

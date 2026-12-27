@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с vue-i18n на Intlayer"
 description: "Пошагово перенесите приложение Vue или Nuxt с vue-i18n на Intlayer, начав с адаптера @intlayer/vue-i18n, чтобы ничего не сломать."
@@ -125,7 +125,7 @@ bunx intlayer init --interactive
 - устанавливает Intlayer и адаптер `@intlayer/vue-i18n`
 - переносит `vue-i18n` в `devDependencies`, так как адаптер занимает её место в бандле
 - создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
-- добавляет `vueI18nVitePlugin` в `vite.config.ts`
+- добавляет `vueI18n()` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
 С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и Studio.
@@ -203,14 +203,14 @@ export default config;
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` оборачивает плагин `intlayer()` из `vite-intlayer` и добавляет алиас `vue-i18n`. Обычный плагин `intlayer()` компилирует словари, но алиас **не** добавляет: тогда переименуйте импорты сами (шаг 5).
+> `vueI18n()` оборачивает плагин `intlayer()` из `vite-intlayer` и добавляет алиас `vue-i18n`. Обычный плагин `intlayer()` компилирует словари, но алиас **не** добавляет: тогда переименуйте импорты сами (шаг 5).
 
 **Для Nuxt:**
 
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
 <Steps>
 <Step number={5} title="Явное переименование импортов (Опционально)" isOptional={true}>
 
-`vueI18nVitePlugin()` уже создаёт алиас `vue-i18n` → `@intlayer/vue-i18n` в бандлере. Чтобы сделать зависимость явной в исходниках, переименуйте импорты:
+`vueI18n()` уже создаёт алиас `vue-i18n` → `@intlayer/vue-i18n` в бандлере. Чтобы сделать зависимость явной в исходниках, переименуйте импорты:
 
 | Было                                    | Стало                                             |
 | --------------------------------------- | ------------------------------------------------- |

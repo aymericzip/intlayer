@@ -6,7 +6,7 @@ A Vite app written with the **react-i18next** API (`useTranslation`, `<Trans>`, 
 
 ## How it works
 
-- `vite.config.ts` registers `reactI18nextVitePlugin()`, which aliases `react-i18next` and
+- `vite.config.ts` registers `reactI18next()`, which aliases `react-i18next` and
   `i18next`
   and adds the Intlayer Vite plugins.
 - The message files stay in `src/locales/{locale}/{namespace}.json`. One

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: 同じAPI、異なるBundle"
 description: "Vue 3 アプリが vue-i18n の呼び出しを残し、@intlayer/vue-i18n アダプター経由で配信。ページごとの JavaScript、ランタイムとコンポーネントのサイズ、リークを計測。"
@@ -44,7 +44,7 @@ author: aymericzip
 
 `@intlayer/vue-i18n` はAPIを保持し、ツリーを置き換えます：
 
-1. **インポートエイリアシング。** `@intlayer/vue-i18n/plugin` の `vueI18nVitePlugin()` は `vite-intlayer` をラップし、`vue-i18n` が `@intlayer/vue-i18n` に解決されるように `resolve.alias` を追加します。インポートは名前変更されません。
+1. **インポートエイリアシング。** `@intlayer/vue-i18n/plugin` の `vueI18n()` は `vite-intlayer` をラップし、`vue-i18n` が `@intlayer/vue-i18n` に解決されるように `resolve.alias` を追加します。インポートは名前変更されません。
 2. **JSON を信頼できる情報源に。** コンテンツルールが既存の `locales/{locale}.json` を `format: "vue-i18n"` で読み込み（`{name}`、`{0}` のリスト補間、`"car | cars"` のパイプ複数形が正しくパースされます）、CLI や CMS が更新したときに翻訳を書き戻します。
 3. **コール・サイト・バインディング。** Intlayer の最適化パスは `useI18n()` コール・サイトを書き直すため、コンポーネントはキー名の辞書を受け取り、アクティブなロケールでインポートとして存在し、bundler がトレースして分割できます。
 
@@ -243,10 +243,10 @@ export default config;
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
@@ -257,7 +257,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-`vueI18nVitePlugin()` は `vite-intlayer`（コンテンツ監視、辞書コンパイル、最適化パス）をラップし、`vue-i18n` をアダプターにエイリアスします。`messages` インポートを削除することで 88 KB が削減されます。削除しないままにすると、アプリは動作し続けますが、両方がシップされます。
+`vueI18n()` は `vite-intlayer`（コンテンツ監視、辞書コンパイル、最適化パス）をラップし、`vue-i18n` をアダプターにエイリアスします。`messages` インポートを削除することで 88 KB が削減されます。削除しないままにすると、アプリは動作し続けますが、両方がシップされます。
 
 </Step>
 </Steps>

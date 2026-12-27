@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "svelte-i18n से Intlayer पर माइग्रेट करें"
 description: "Svelte या SvelteKit ऐप को चरण-दर-चरण svelte-i18n से Intlayer पर माइग्रेट करें। compat adapter @intlayer/svelte-i18n के साथ $_, $date और $number stores काम करते रहते हैं।"
@@ -100,7 +100,7 @@ bunx intlayer init --interactive
 - Intlayer और `@intlayer/svelte-i18n` adapter इंस्टॉल करता है
 - `svelte-i18n` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
 - आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
-- `vite.config.ts` में `svelteI18nVitePlugin` जोड़ता है
+- `vite.config.ts` में `svelteI18n()` जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
 `--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और Studio।
@@ -167,19 +167,19 @@ export default config;
 </Step>
 <Step number={4} title="Vite प्लगइन जोड़ें">
 
-`svelteI18nVitePlugin()` Intlayer build चलाता है और `svelte-i18n` को `@intlayer/svelte-i18n` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
+`svelteI18n()` Intlayer build चलाता है और `svelte-i18n` को `@intlayer/svelte-i18n` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18nVitePlugin } from "@intlayer/svelte-i18n/plugin";
+import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
 export default defineConfig({
-  plugins: [svelte(), svelteI18nVitePlugin()],
+  plugins: [svelte(), svelteI18n()],
 });
 ```
 
-> SvelteKit के लिए, उसी `plugins` array में `sveltekit()` के बाद `svelteI18nVitePlugin()` जोड़ें।
+> SvelteKit के लिए, उसी `plugins` array में `sveltekit()` के बाद `svelteI18n()` जोड़ें।
 
 </Step>
 <Step number={5} title="i18n सेटअप को आसान बनाएँ">

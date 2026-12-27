@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@intlayer/vue-i18n: מתאם תאימות עבור vue-i18n"
 description: "שמרו על קוד ה-vue-i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/vue-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-27
+    changes: "שם התוסף שונה ל-`vueI18n()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "אתחול היסטוריה"
@@ -38,16 +41,30 @@ npx intlayer init --interactive
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vueI18nVitePlugin from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
+});
+```
+
+### Astro
+
+עם Astro, השתמשו באינטגרציה מתוך `astro-intlayer/compat`. היא מחליפה את `intlayer()` ואת תוסף ה-Vite, וייבואי `vue-i18n` שלכם נשארים כפי שהם:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import vue from "@astrojs/vue";
+import { vueI18n } from "astro-intlayer/compat";
+
+export default defineConfig({
+  integrations: [vue(), vueI18n()],
 });
 ```
 
 ## מה קורה מתחת למכסה המנוע
 
-התוסף `vueI18nVitePlugin` מזריק כינוי מודול לתוך ה-bundler שלכם. כל ייבוא של `vue-i18n` בבסיס הקוד שלכם ינותב מחדש באופן שקוף אל `@intlayer/vue-i18n`.
+התוסף `vueI18n()` מזריק כינוי מודול לתוך ה-bundler שלכם. כל ייבוא של `vue-i18n` בבסיס הקוד שלכם ינותב מחדש באופן שקוף אל `@intlayer/vue-i18n`.
 
 **מתחת למכסה המנוע, המתאם מטפל בתחביר המורכב של `vue-i18n` באופן טבעי:**
 

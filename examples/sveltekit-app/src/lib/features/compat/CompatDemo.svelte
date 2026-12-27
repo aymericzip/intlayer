@@ -10,7 +10,7 @@ import SvelteI18nDemo from './SvelteI18nDemo.svelte';
 const IMPORT_CODE = "import { _, locale } from 'svelte-i18n';";
 /** `vite.config.ts` of an app that keeps that import. */
 const PLUGIN_CODE =
-  "import { svelteI18nVitePlugin } from '@intlayer/svelte-i18n/plugin';\n\nplugins: [svelteI18nVitePlugin(), sveltekit()]";
+  "import { svelteI18n } from '@intlayer/svelte-i18n/plugin';\n\nplugins: [svelteI18n(), sveltekit()]";
 /** Content file holding the messages. */
 const MESSAGES_FILE = 'compatDemo.content.ts';
 const STEPPER_BUTTON_CLASS_NAME =

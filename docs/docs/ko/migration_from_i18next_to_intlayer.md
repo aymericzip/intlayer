@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "i18next에서 Intlayer로 마이그레이션"
 description: "JavaScript 또는 TypeScript 앱을 i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/i18next 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -122,7 +122,7 @@ bunx intlayer init --interactive
 - Intlayer와 `@intlayer/i18next` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `i18next`를 `devDependencies`로 옮깁니다
 - 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
-- `vite.config.ts`에 `i18nextVitePlugin`을 추가합니다
+- `vite.config.ts`에 `i18next()`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
 `--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, Studio.
@@ -200,14 +200,14 @@ export default config;
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import i18nextVitePlugin from "@intlayer/i18next/plugin";
+import { i18next } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
-  plugins: [i18nextVitePlugin()],
+  plugins: [i18next()],
 });
 ```
 
-> `i18nextVitePlugin()`은 `vite-intlayer`의 `intlayer()` 플러그인을 래핑하며, `i18next` → `@intlayer/i18next` 별칭을 자동으로 추가합니다. 일반적인 `vite-intlayer`의 `intlayer()` 플러그인을 사용하면 사전은 컴파일되지만 별칭은 추가**되지 않습니다**, 이 경우 수동으로 `@intlayer/i18next`를 참조하도록 가져오기 경로를 이름을 변경해야 합니다(다음 단계 참고).
+> `i18next()`은 `vite-intlayer`의 `intlayer()` 플러그인을 래핑하며, `i18next` → `@intlayer/i18next` 별칭을 자동으로 추가합니다. 일반적인 `vite-intlayer`의 `intlayer()` 플러그인을 사용하면 사전은 컴파일되지만 별칭은 추가**되지 않습니다**, 이 경우 수동으로 `@intlayer/i18next`를 참조하도록 가져오기 경로를 이름을 변경해야 합니다(다음 단계 참고).
 
 </Step>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Chuyển từ vue-i18n sang Intlayer"
 description: "Chuyển ứng dụng Vue hoặc Nuxt từ vue-i18n sang Intlayer từng bước, bắt đầu với adapter @intlayer/vue-i18n để không làm hỏng gì."
@@ -125,7 +125,7 @@ Lệnh này phát hiện `vue-i18n` và kết nối Intlayer phía sau nó, khô
 - cài Intlayer và adapter `@intlayer/vue-i18n`
 - chuyển `vue-i18n` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
 - tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
-- thêm `vueI18nVitePlugin` vào `vite.config.ts`
+- thêm `vueI18n()` vào `vite.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
 Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
@@ -203,14 +203,14 @@ Bọc cấu hình bundler của bạn bằng plugin tương thích. Nó kết h�
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { vueI18nVitePlugin } from "@intlayer/vue-i18n/plugin";
+import vueI18n from "@intlayer/vue-i18n/plugin";
 
 export default defineConfig({
-  plugins: [vue(), vueI18nVitePlugin()],
+  plugins: [vue(), vueI18n()],
 });
 ```
 
-> `vueI18nVitePlugin()` bọc plugin `intlayer()` của `vite-intlayer` và thêm alias `vue-i18n`. Plugin `intlayer()` thông thường biên dịch từ điển nhưng **không** thêm alias: khi đó hãy tự đổi tên import (Bước 5).
+> `vueI18n()` bọc plugin `intlayer()` của `vite-intlayer` và thêm alias `vue-i18n`. Plugin `intlayer()` thông thường biên dịch từ điển nhưng **không** thêm alias: khi đó hãy tự đổi tên import (Bước 5).
 
 **Cho Nuxt:**
 
@@ -251,7 +251,7 @@ Các bước dưới đây là tùy chọn và có thể thực hiện từng b�
 <Steps>
 <Step number={5} title="Đổi tên import rõ ràng (tùy chọn)" isOptional={true}>
 
-`vueI18nVitePlugin()` đã tạo alias `vue-i18n` → `@intlayer/vue-i18n` trong bundler. Để phụ thuộc hiển thị rõ trong mã nguồn, hãy đổi tên import:
+`vueI18n()` đã tạo alias `vue-i18n` → `@intlayer/vue-i18n` trong bundler. Để phụ thuộc hiển thị rõ trong mã nguồn, hãy đổi tên import:
 
 | Trước                                   | Sau                                               |
 | --------------------------------------- | ------------------------------------------------- |

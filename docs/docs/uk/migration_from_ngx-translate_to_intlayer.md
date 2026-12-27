@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Міграція з ngx-translate на Intlayer"
 description: "Покроково перенесіть Angular-застосунок з ngx-translate на Intlayer. Pipe translate, директива translate і TranslateService продовжують працювати з compat adapter @intlayer/ngx-translate."
@@ -243,10 +243,10 @@ export default [ngxTranslateEsbuildPlugin()];
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import analog from "@analogjs/platform";
-import { ngxTranslateVitePlugin } from "@intlayer/ngx-translate/plugin";
+import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
 export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslateVitePlugin()],
+  plugins: [analog(), ngxTranslate()],
 }));
 ```
 
@@ -425,7 +425,7 @@ bun x intlayer fill
 
 <Question title="Чи потрібно змінювати Angular builder під час міграції з ngx-translate?">
 
-Зі стандартними builders `@angular/build` так: перейдіть на builders `angular-intlayer` і передайте `@intlayer/ngx-translate/esbuild` у `plugins`. Власний esbuild builder можна залишити, ви лише додаєте до нього плагін. Analog та інші налаштування на Vite натомість використовують `ngxTranslateVitePlugin()`.
+Зі стандартними builders `@angular/build` так: перейдіть на builders `angular-intlayer` і передайте `@intlayer/ngx-translate/esbuild` у `plugins`. Власний esbuild builder можна залишити, ви лише додаєте до нього плагін. Analog та інші налаштування на Vite натомість використовують `ngxTranslate()`.
 
 </Question>
 
