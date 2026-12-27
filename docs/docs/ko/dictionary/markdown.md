@@ -1599,14 +1599,15 @@ remark / rehype 같은 파서와 달리 Intlayer Markdown은 의존성이 없고
 
 이러한 옵션은 `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` 및 `renderMarkdown`에 전달될 수 있습니다.
 
-| Option                | Type        | Default | 설명                                                                             |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | 출력을 블록 수준 요소(예: `<div>`)로 래핑하도록 강제합니다.                      |
-| `forceInline`         | `boolean`   | `false` | 출력을 인라인 요소(예: `<span>`)로 래핑하도록 강제합니다.                        |
-| `preserveFrontmatter` | `boolean`   | `false` | `true`인 경우 Markdown 문자열의 시작 부분에 있는 프런트매터가 제거되지 않습니다. |
-| `components`          | `Overrides` | `{}`    | HTML 태그를 사용자 정의 구성 요소에 매핑(예: `{ h1: MyHeading }`).               |
-| `wrapper`             | `Component` | `null`  | 렌더링된 Markdown을 래핑하는 사용자 정의 구성 요소입니다.                        |
-| `renderMarkdown`      | `Function`  | `null`  | 기본 Markdown 컴파일러를 완전히 교체하는 사용자 정의 렌더링 기능입니다.          |
+| Option                | Type        | Default | 설명                                                                                                                                                |
+| :-------------------- | :---------- | :------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | 출력을 블록 수준 요소(예: `<div>`)로 래핑하도록 강제합니다.                                                                                         |
+| `forceInline`         | `boolean`   | `false` | 출력을 인라인 요소(예: `<span>`)로 래핑하도록 강제합니다.                                                                                           |
+| `tagfilter`           | `boolean`   | `false` | `script`, `iframe`, `style` 같은 위험한 HTML 태그를 제거합니다. 직접 관리하지 않는 콘텐츠에는 켜세요. 완전한 HTML 새니타이저를 대체하지는 않습니다. |
+| `preserveFrontmatter` | `boolean`   | `false` | `true`인 경우 Markdown 문자열의 시작 부분에 있는 프런트매터가 제거되지 않습니다.                                                                    |
+| `components`          | `Overrides` | `{}`    | HTML 태그를 사용자 정의 구성 요소에 매핑(예: `{ h1: MyHeading }`).                                                                                  |
+| `wrapper`             | `Component` | `null`  | 렌더링된 Markdown을 래핑하는 사용자 정의 구성 요소입니다.                                                                                           |
+| `renderMarkdown`      | `Function`  | `null`  | 기본 Markdown 컴파일러를 완전히 교체하는 사용자 정의 렌더링 기능입니다.                                                                             |
 
 ## 자주 묻는 질문
 

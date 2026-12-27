@@ -1594,14 +1594,15 @@ export class MyComponent {
 
 ניתן להעביר אפשרויות אלו ל-`MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` ו-`renderMarkdown`.
 
-| אפשרות                | טיפוס       | ברירת מחדל | תיאור                                                                               |
-| :-------------------- | :---------- | :--------- | :---------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט ברמת בלוק (כגון `<div>`).                                |
-| `forceInline`         | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט מוטבע (inline, כגון `<span>`).                           |
-| `preserveFrontmatter` | `boolean`   | `false`    | אם מוגדר כ-`true`, ה-frontmatter בתחילת מחרוזת ה-Markdown לא יוסר.                  |
-| `components`          | `Overrides` | `{}`       | מפה של תגיות HTML לרכיבים מותאמים אישית (למשל `{ h1: MyHeading }`).                 |
-| `wrapper`             | `Component` | `null`     | רכיב מותאם אישית לעטיפת ה-Markdown המרונדר.                                         |
-| `renderMarkdown`      | `Function`  | `null`     | פונקציית רינדור מותאמת אישית להחלפה מלאה של קומפיילר ה-Markdown המוגדר כברירת מחדל. |
+| אפשרות                | טיפוס       | ברירת מחדל | תיאור                                                                                                                    |
+| :-------------------- | :---------- | :--------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט ברמת בלוק (כגון `<div>`).                                                                     |
+| `forceInline`         | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט מוטבע (inline, כגון `<span>`).                                                                |
+| `tagfilter`           | `boolean`   | `false`    | מסיר תגיות HTML מסוכנות כמו `script`, `iframe`, `style`. הפעילו עבור תוכן שאינו בשליטתכם. אינו מחליף כלי ניקוי HTML מלא. |
+| `preserveFrontmatter` | `boolean`   | `false`    | אם מוגדר כ-`true`, ה-frontmatter בתחילת מחרוזת ה-Markdown לא יוסר.                                                       |
+| `components`          | `Overrides` | `{}`       | מפה של תגיות HTML לרכיבים מותאמים אישית (למשל `{ h1: MyHeading }`).                                                      |
+| `wrapper`             | `Component` | `null`     | רכיב מותאם אישית לעטיפת ה-Markdown המרונדר.                                                                              |
+| `renderMarkdown`      | `Function`  | `null`     | פונקציית רינדור מותאמת אישית להחלפה מלאה של קומפיילר ה-Markdown המוגדר כברירת מחדל.                                      |
 
 ## שאלות נפוצות
 

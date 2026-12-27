@@ -1599,14 +1599,15 @@ Khi đó việc phân tích chạy hoàn toàn trên server, giảm thời gian 
 
 Các tùy chọn này có thể được truyền đến `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` và `renderMarkdown`.
 
-| Option                | Type        | Default | Mô tả                                                                                 |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------ |
-| `forceBlock`          | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử cấp khối (ví dụ: `<div>`).            |
-| `forceInline`         | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử nội tuyến (ví dụ: `<span>`).          |
-| `preserveFrontmatter` | `boolean`   | `false` | Nếu `true`, frontmatter ở đầu chuỗi Markdown sẽ không bị tước đi.                     |
-| `components`          | `Overrides` | `{}`    | Bản đồ các thẻ HTML cho các thành phần tùy chỉnh (ví dụ: `{ h1: MyHeading }`).        |
-| `wrapper`             | `Component` | `null`  | Thành phần tùy chỉnh để bọc Markdown đã kết xuất.                                     |
-| `renderMarkdown`      | `Function`  | `null`  | Chức năng kết xuất tùy chỉnh để thay thế hoàn toàn trình biên dịch Markdown mặc định. |
+| Option                | Type        | Default | Mô tả                                                                                                                                               |
+| :-------------------- | :---------- | :------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử cấp khối (ví dụ: `<div>`).                                                                          |
+| `forceInline`         | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử nội tuyến (ví dụ: `<span>`).                                                                        |
+| `tagfilter`           | `boolean`   | `false` | Loại bỏ các thẻ HTML nguy hiểm như `script`, `iframe`, `style`. Hãy bật cho nội dung bạn không kiểm soát. Không thay thế một HTML sanitizer đầy đủ. |
+| `preserveFrontmatter` | `boolean`   | `false` | Nếu `true`, frontmatter ở đầu chuỗi Markdown sẽ không bị tước đi.                                                                                   |
+| `components`          | `Overrides` | `{}`    | Bản đồ các thẻ HTML cho các thành phần tùy chỉnh (ví dụ: `{ h1: MyHeading }`).                                                                      |
+| `wrapper`             | `Component` | `null`  | Thành phần tùy chỉnh để bọc Markdown đã kết xuất.                                                                                                   |
+| `renderMarkdown`      | `Function`  | `null`  | Chức năng kết xuất tùy chỉnh để thay thế hoàn toàn trình biên dịch Markdown mặc định.                                                               |
 
 ## Các Câu Hỏi Thường Gặp
 

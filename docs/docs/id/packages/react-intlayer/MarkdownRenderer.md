@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Properti
 
-| Prop                                               | Tipe             | Deskripsi                                                           |
-| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
-| `children`                                         | `string`         | Konten markdown yang akan dirender.                                 |
-| `components`                                       | `HTMLComponents` | Peta komponen kustom yang digunakan untuk elemen markdown tertentu. |
-| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Opsi tambahan untuk renderer markdown.                              |
+| Prop                                                            | Tipe             | Deskripsi                                                           |
+| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| `children`                                                      | `string`         | Konten markdown yang akan dirender.                                 |
+| `components`                                                    | `HTMLComponents` | Peta komponen kustom yang digunakan untuk elemen markdown tertentu. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Opsi tambahan untuk renderer markdown.                              |

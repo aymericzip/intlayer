@@ -1600,14 +1600,15 @@ Parsing then runs entirely on the server, which reduces client-side execution ti
 
 These options can be passed to `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer`, and `renderMarkdown`.
 
-| Option                | Type        | Default | Description                                                                          |
-| :-------------------- | :---------- | :------ | :----------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Forces the output to be wrapped in a block-level element (e.g., `<div>`).            |
-| `forceInline`         | `boolean`   | `false` | Forces the output to be wrapped in an inline element (e.g., `<span>`).               |
-| `preserveFrontmatter` | `boolean`   | `false` | If `true`, frontmatter at the beginning of the Markdown string will not be stripped. |
-| `components`          | `Overrides` | `{}`    | A map of HTML tags to custom components (e.g., `{ h1: MyHeading }`).                 |
-| `wrapper`             | `Component` | `null`  | A custom component to wrap the rendered Markdown.                                    |
-| `renderMarkdown`      | `Function`  | `null`  | A custom rendering function to completely replace the default Markdown compiler.     |
+| Option                | Type        | Default | Description                                                                                                                                         |
+| :-------------------- | :---------- | :------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Forces the output to be wrapped in a block-level element (e.g., `<div>`).                                                                           |
+| `forceInline`         | `boolean`   | `false` | Forces the output to be wrapped in an inline element (e.g., `<span>`).                                                                              |
+| `tagfilter`           | `boolean`   | `false` | Removes unsafe HTML tags such as `script`, `iframe`, `style`. Turn it on for content you do not control. It does not replace a full HTML sanitizer. |
+| `preserveFrontmatter` | `boolean`   | `false` | If `true`, frontmatter at the beginning of the Markdown string will not be stripped.                                                                |
+| `components`          | `Overrides` | `{}`    | A map of HTML tags to custom components (e.g., `{ h1: MyHeading }`).                                                                                |
+| `wrapper`             | `Component` | `null`  | A custom component to wrap the rendered Markdown.                                                                                                   |
+| `renderMarkdown`      | `Function`  | `null`  | A custom rendering function to completely replace the default Markdown compiler.                                                                    |
 
 ## Frequently Asked Questions
 

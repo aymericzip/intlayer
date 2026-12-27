@@ -1599,14 +1599,15 @@ Así el análisis se ejecuta por completo en el servidor, lo que reduce el tiemp
 
 Estas opciones se pueden pasar a `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` y `renderMarkdown`.
 
-| Option                | Type        | Default | Descripción                                                                                                      |
-| :-------------------- | :---------- | :------ | :--------------------------------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Fuerza la salida para que esté envuelta en un elemento de nivel de bloque (ej. `<div>`).                         |
-| `forceInline`         | `boolean`   | `false` | Fuerza la salida para que esté envuelta en un elemento en línea (ej. `<span>`).                                  |
-| `preserveFrontmatter` | `boolean`   | `false` | Si es `true`, no se eliminará el frontmatter al principio de la cadena Markdown.                                 |
-| `components`          | `Overrides` | `{}`    | Un mapa de etiquetas HTML a componentes personalizados (ej. `{ h1: MyHeading }`).                                |
-| `wrapper`             | `Component` | `null`  | Un componente personalizado para envolver el Markdown renderizado.                                               |
-| `renderMarkdown`      | `Function`  | `null`  | Una función de renderizado personalizada para reemplazar completamente el compilador de Markdown predeterminado. |
+| Option                | Type        | Default | Descripción                                                                                                                                              |
+| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Fuerza la salida para que esté envuelta en un elemento de nivel de bloque (ej. `<div>`).                                                                 |
+| `forceInline`         | `boolean`   | `false` | Fuerza la salida para que esté envuelta en un elemento en línea (ej. `<span>`).                                                                          |
+| `tagfilter`           | `boolean`   | `false` | Elimina etiquetas HTML peligrosas como `script`, `iframe`, `style`. Actívalo para contenido que no controlas. No sustituye a un sanitizer HTML completo. |
+| `preserveFrontmatter` | `boolean`   | `false` | Si es `true`, no se eliminará el frontmatter al principio de la cadena Markdown.                                                                         |
+| `components`          | `Overrides` | `{}`    | Un mapa de etiquetas HTML a componentes personalizados (ej. `{ h1: MyHeading }`).                                                                        |
+| `wrapper`             | `Component` | `null`  | Un componente personalizado para envolver el Markdown renderizado.                                                                                       |
+| `renderMarkdown`      | `Function`  | `null`  | Una función de renderizado personalizada para reemplazar completamente el compilador de Markdown predeterminado.                                         |
 
 ## Preguntas frecuentes
 

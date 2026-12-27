@@ -1599,14 +1599,15 @@ export class MyComponent {
 
 يمكن تمرير هذه الخيارات إلى `MarkdownProvider` و `MarkdownRenderer` و `useMarkdownRenderer` و `renderMarkdown`.
 
-| الخيار                | النوع       | القيمة الافتراضية | الوصف                                                                                |
-| :-------------------- | :---------- | :--------------- | :----------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر على مستوى الكتلة (مثل `<div>`).                      |
-| `forceInline`         | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر مضمن (مثل `<span>`).                                 |
-| `preserveFrontmatter` | `boolean`   | `false`          | إذا كان `true`، فلن يتم إزالة البيانات الأولية (frontmatter) في بداية سلسلة Markdown. |
-| `components`          | `Overrides` | `{}`             | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                        |
-| `wrapper`             | `Component` | `null`           | مكون مخصص لتغليف Markdown المعروض.                                                   |
-| `renderMarkdown`      | `Function`  | `null`           | وظيفة عرض مخصصة لاستبدال مترجم Markdown الافتراضي بالكامل.                             |
+| الخيار                | النوع       | القيمة الافتراضية | الوصف                                                                                                                   |
+| :-------------------- | :---------- | :--------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر على مستوى الكتلة (مثل `<div>`).                                                         |
+| `forceInline`         | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر مضمن (مثل `<span>`).                                                                    |
+| `tagfilter`           | `boolean`   | `false`          | يزيل وسوم HTML الخطيرة مثل `script`, `iframe`, `style`. فعّله للمحتوى الذي لا تتحكم فيه. لا يغني عن أداة تنقية HTML كاملة. |
+| `preserveFrontmatter` | `boolean`   | `false`          | إذا كان `true`، فلن يتم إزالة البيانات الأولية (frontmatter) في بداية سلسلة Markdown.                                    |
+| `components`          | `Overrides` | `{}`             | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                                                           |
+| `wrapper`             | `Component` | `null`           | مكون مخصص لتغليف Markdown المعروض.                                                                                      |
+| `renderMarkdown`      | `Function`  | `null`           | وظيفة عرض مخصصة لاستبدال مترجم Markdown الافتراضي بالكامل.                                                                |
 
 ## الأسئلة الشائعة
 

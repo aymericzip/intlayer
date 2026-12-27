@@ -1599,14 +1599,15 @@ remark / rehype जैसे पार्सरों के विपरीत,
 
 इन विकल्पों को `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` और `renderMarkdown` में पास किया जा सकता है।
 
-| Option                | Type        | Default | विवरण                                                                |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | आउटपुट को ब्लॉक-स्तरीय तत्व (उदा., `<div>`) में लपेटने के लिए बाध्य करता है।    |
-| `forceInline`         | `boolean`   | `false` | आउटपुट को इनलाइन तत्व (उदा., `<span>`) में लपेटने के लिए बाध्य करता है।       |
-| `preserveFrontmatter` | `boolean`   | `false` | यदि `true` है, तो Markdown स्ट्रिंग के प्रारंभ में फ्रंटमैटर को नहीं हटाया जाएगा। |
-| `components`          | `Overrides` | `{}`    | कस्टम घटकों के लिए HTML टैग का मानचित्र (उदा., `{ h1: MyHeading }`)।      |
-| `wrapper`             | `Component` | `null`  | रेंडर किए गए Markdown को लपेटने के लिए एक कस्टम घटक।                       |
-| `renderMarkdown`      | `Function`  | `null`  | डिफ़ॉल्ट Markdown कंपाइलर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन।   |
+| Option                | Type        | Default | विवरण                                                                                                                                           |
+| :-------------------- | :---------- | :------ | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | आउटपुट को ब्लॉक-स्तरीय तत्व (उदा., `<div>`) में लपेटने के लिए बाध्य करता है।                                                                               |
+| `forceInline`         | `boolean`   | `false` | आउटपुट को इनलाइन तत्व (उदा., `<span>`) में लपेटने के लिए बाध्य करता है।                                                                                  |
+| `tagfilter`           | `boolean`   | `false` | `script`, `iframe`, `style` जैसे खतरनाक HTML tags हटाता है। जो content आपके नियंत्रण में नहीं है, उसके लिए इसे चालू करें। यह पूरे HTML sanitizer की जगह नहीं लेता। |
+| `preserveFrontmatter` | `boolean`   | `false` | यदि `true` है, तो Markdown स्ट्रिंग के प्रारंभ में फ्रंटमैटर को नहीं हटाया जाएगा।                                                                            |
+| `components`          | `Overrides` | `{}`    | कस्टम घटकों के लिए HTML टैग का मानचित्र (उदा., `{ h1: MyHeading }`)।                                                                                 |
+| `wrapper`             | `Component` | `null`  | रेंडर किए गए Markdown को लपेटने के लिए एक कस्टम घटक।                                                                                                  |
+| `renderMarkdown`      | `Function`  | `null`  | डिफ़ॉल्ट Markdown कंपाइलर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन।                                                                              |
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Thuộc tính (Props)
 
-| Thuộc tính                                         | Kiểu             | Mô tả                                                                       |
-| -------------------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
-| `children`                                         | `string`         | Nội dung markdown để render.                                                |
-| `components`                                       | `HTMLComponents` | Một map các component tùy chỉnh để sử dụng cho các phần tử markdown cụ thể. |
-| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Các tuỳ chọn bổ sung cho trình render Markdown.                             |
+| Thuộc tính                                                      | Kiểu             | Mô tả                                                                       |
+| --------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| `children`                                                      | `string`         | Nội dung markdown để render.                                                |
+| `components`                                                    | `HTMLComponents` | Một map các component tùy chỉnh để sử dụng cho các phần tử markdown cụ thể. |
+| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Các tuỳ chọn bổ sung cho trình render Markdown.                             |

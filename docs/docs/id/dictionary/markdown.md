@@ -1599,14 +1599,15 @@ Dengan begitu parsing berjalan sepenuhnya di server, sehingga waktu eksekusi di 
 
 Opsi ini dapat diteruskan ke `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer`, dan `renderMarkdown`.
 
-| Option                | Type        | Default | Deskripsi                                                                           |
-| :-------------------- | :---------- | :------ | :---------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen tingkat blok (mis., `<div>`).           |
-| `forceInline`         | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen sebaris (mis., `<span>`).               |
-| `preserveFrontmatter` | `boolean`   | `false` | Jika `true`, frontmatter di awal string Markdown tidak akan dihapus.                |
-| `components`          | `Overrides` | `{}`    | Peta tag HTML ke komponen kustom (mis., `{ h1: MyHeading }`).                       |
-| `wrapper`             | `Component` | `null`  | Komponen kustom untuk membungkus Markdown yang dirender.                            |
-| `renderMarkdown`      | `Function`  | `null`  | Fungsi perenderan kustom untuk sepenuhnya menggantikan kompilator Markdown default. |
+| Option                | Type        | Default | Deskripsi                                                                                                                                                           |
+| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forceBlock`          | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen tingkat blok (mis., `<div>`).                                                                                           |
+| `forceInline`         | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen sebaris (mis., `<span>`).                                                                                               |
+| `tagfilter`           | `boolean`   | `false` | Menghapus tag HTML berbahaya seperti `script`, `iframe`, `style`. Aktifkan untuk konten yang tidak Anda kendalikan. Tidak menggantikan sanitizer HTML yang lengkap. |
+| `preserveFrontmatter` | `boolean`   | `false` | Jika `true`, frontmatter di awal string Markdown tidak akan dihapus.                                                                                                |
+| `components`          | `Overrides` | `{}`    | Peta tag HTML ke komponen kustom (mis., `{ h1: MyHeading }`).                                                                                                       |
+| `wrapper`             | `Component` | `null`  | Komponen kustom untuk membungkus Markdown yang dirender.                                                                                                            |
+| `renderMarkdown`      | `Function`  | `null`  | Fungsi perenderan kustom untuk sepenuhnya menggantikan kompilator Markdown default.                                                                                 |
 
 ## Pertanyaan yang Sering Diajukan
 

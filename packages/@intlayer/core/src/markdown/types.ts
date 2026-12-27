@@ -495,7 +495,10 @@ export type MarkdownOptions = {
   preserveFrontmatter?: boolean;
 
   /**
-   * Whether to use tag filter.
+   * Removes unsafe HTML tags (`script`, `iframe`, `style`…). Turn it on for
+   * content you do not control; it does not replace a full HTML sanitizer.
+   *
+   * @default false
    */
   tagfilter?: boolean;
 };
