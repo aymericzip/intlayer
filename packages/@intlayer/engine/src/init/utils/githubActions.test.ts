@@ -91,6 +91,35 @@ describe('githubActions', () => {
       expect(bunFill?.content).toContain('oven-sh/setup-bun@v2');
     });
 
+    it.each([
+      ['npm', 'npm install --no-package-lock'],
+      ['yarn', 'yarn install --no-lockfile'],
+      ['pnpm', 'pnpm install --no-lockfile'],
+      ['bun', 'bun install --no-save'],
+    ] as const)(
+      'installs with %s without a lock file nor writing one',
+      (packageManager, installCommand) => {
+        for (const { content } of getGithubWorkflows(packageManager, {
+          hasLockFile: false,
+        })) {
+          expect(content).toContain(`run: ${installCommand}\n`);
+          expect(content).not.toContain('cache:');
+        }
+      }
+    );
+
+    it('sets the pnpm version only when the project gives none', () => {
+      const [pinned] = getGithubWorkflows('pnpm');
+      const [unpinned] = getGithubWorkflows('pnpm', {
+        hasPackageManagerVersion: false,
+      });
+
+      expect(pinned?.content).not.toContain('version: 10');
+      expect(unpinned?.content).toContain(
+        'pnpm/action-setup@v4\n        with:\n          version: 10\n'
+      );
+    });
+
     it('always appends the `--ci` flag to the intlayer commands', () => {
       const [fillWorkflow, testWorkflow] = getGithubWorkflows('npm');
 
@@ -173,6 +202,22 @@ describe('githubActions', () => {
       expect(context.packageManager).toBe('npm');
       expect(context.options.isMonorepo).toBeFalsy();
       expect(context.options.workingDirectory).toBeUndefined();
+      expect(context.options.hasLockFile).toBe(false);
+      expect(context.options.hasPackageManagerVersion).toBe(false);
+    });
+
+    it('finds the lock file and the version of the package manager', async () => {
+      const projectDir = createTemporaryDir();
+      writeFileSync(
+        join(projectDir, 'package.json'),
+        JSON.stringify({ packageManager: 'pnpm@10.1.0' })
+      );
+      writeFileSync(join(projectDir, 'pnpm-lock.yaml'), '');
+
+      const { options } = await resolveCIPipelinesContext(projectDir, 'pnpm');
+
+      expect(options.hasLockFile).toBe(true);
+      expect(options.hasPackageManagerVersion).toBe(true);
     });
 
     it('detects a monorepo when the root hosts a workspace manifest', async () => {

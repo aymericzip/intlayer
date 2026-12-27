@@ -12,7 +12,11 @@ const COMMIT_MESSAGE = 'ci: add Intlayer workflows';
 export type SetupPullRequestResult =
   | { status: 'created'; url: string }
   | {
-      status: 'already-proposed' | 'already-configured' | 'no-intlayer-config';
+      status:
+        | 'already-proposed'
+        | 'already-configured'
+        | 'no-intlayer-config'
+        | 'fork-or-archived';
     };
 
 const getPullRequestBody = (
@@ -111,6 +115,12 @@ export const openSetupPullRequest = async (
   const repo = { owner, repo: repository };
 
   const { data: repositoryDetails } = await client.rest.repos.get(repo);
+
+  // A fork carries the configuration of its parent, an archive is read-only
+  if (repositoryDetails.fork || repositoryDetails.archived) {
+    return { status: 'fork-or-archived' };
+  }
+
   const defaultBranch = repositoryDetails.default_branch;
   const headSha = await getDefaultBranchHead(client, reference, defaultBranch);
 

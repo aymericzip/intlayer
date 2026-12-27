@@ -6,6 +6,7 @@ import {
   DEFAULT_CI_AI_PROVIDER,
   getCommitScript,
   getFillCommand,
+  getInstallCommand,
   getSourceBranchCheckoutScript,
   PACKAGE_MANAGER_COMMANDS,
   renderScriptItems,
@@ -33,15 +34,16 @@ const INCLUDE_SNIPPET = `include:
  */
 export const getGitlabPipelines = (
   packageManager: PackageManager,
-  { isMonorepo, workingDirectory }: CIPipelineOptions = {}
+  options: CIPipelineOptions = {}
 ): CIPipelineFile[] => {
-  const { containerSetupCommand, installCommand, execCommand } =
+  const { isMonorepo, workingDirectory } = options;
+  const { containerSetupCommand, execCommand } =
     PACKAGE_MANAGER_COMMANDS[packageManager];
 
   const setupCommands = [
     containerSetupCommand,
     workingDirectory && `cd "${workingDirectory}"`,
-    installCommand,
+    getInstallCommand(packageManager, options),
     `${execCommand} build --ci`,
   ];
 

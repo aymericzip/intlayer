@@ -30,10 +30,24 @@ export type CIPipelineOptions = {
    * from. Undefined = repository root.
    */
   workingDirectory?: string;
+  /**
+   * Whether a lock file is committed where the dependencies are installed.
+   * Without one, frozen installs and the dependency cache fail. Defaults to
+   * `true`.
+   */
+  hasLockFile?: boolean;
+  /**
+   * Whether the `packageManager` field of `package.json` gives a version.
+   * `pnpm/action-setup` needs an explicit one otherwise. Defaults to `true`.
+   */
+  hasPackageManagerVersion?: boolean;
 };
 
 /** Node.js version of the generated pipelines. */
 export const CI_NODE_VERSION = 22;
+
+/** pnpm version of the projects that do not declare one. */
+export const CI_PNPM_VERSION = 10;
 
 /** Docker image of the pipelines running in a container. Ships git and yarn. */
 export const CI_NODE_IMAGE = `node:${CI_NODE_VERSION}`;
@@ -49,6 +63,8 @@ type PackageManagerCommands = {
   containerSetupCommand?: string;
   /** Installs the project dependencies. */
   installCommand: string;
+  /** Same without a lock file. Writes none: the fill job commits every change. */
+  lockFreeInstallCommand: string;
   /** Prefix used to run the locally installed `intlayer` binary. */
   execCommand: string;
 };
@@ -60,18 +76,36 @@ export const PACKAGE_MANAGER_COMMANDS: Record<
   bun: {
     containerSetupCommand: 'npm install -g bun',
     installCommand: 'bun install --frozen-lockfile',
+    lockFreeInstallCommand: 'bun install --no-save',
     execCommand: 'bunx intlayer',
   },
   pnpm: {
     containerSetupCommand: 'corepack enable',
     installCommand: 'pnpm install --frozen-lockfile',
+    lockFreeInstallCommand: 'pnpm install --no-lockfile',
     execCommand: 'pnpm exec intlayer',
   },
   yarn: {
     installCommand: 'yarn install --frozen-lockfile',
+    lockFreeInstallCommand: 'yarn install --no-lockfile',
     execCommand: 'yarn intlayer',
   },
-  npm: { installCommand: 'npm ci', execCommand: 'npx intlayer' },
+  npm: {
+    installCommand: 'npm ci',
+    lockFreeInstallCommand: 'npm install --no-package-lock',
+    execCommand: 'npx intlayer',
+  },
+};
+
+/** Returns the command installing the dependencies of the repository. */
+export const getInstallCommand = (
+  packageManager: PackageManager,
+  { hasLockFile = true }: CIPipelineOptions
+): string => {
+  const { installCommand, lockFreeInstallCommand } =
+    PACKAGE_MANAGER_COMMANDS[packageManager];
+
+  return hasLockFile ? installCommand : lockFreeInstallCommand;
 };
 
 /**

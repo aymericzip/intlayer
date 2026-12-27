@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import { configurationFilesCandidates } from '@intlayer/config/node';
 import {
   type CIPipelineOptions,
+  isVersionedPackageManager,
   LOCK_FILE_PACKAGE_MANAGERS,
   PACKAGE_MANAGERS,
   type PackageManager,
@@ -56,6 +57,18 @@ const detectPackageManager = (
   return PACKAGE_MANAGERS.find((name) => name === declaredName) ?? 'npm';
 };
 
+/** Describes how the dependencies of a directory can be installed. */
+const getInstallOptions = (
+  paths: ReadonlySet<string>,
+  directory: string,
+  { packageManager }: PackageManifest
+): Pick<CIPipelineOptions, 'hasLockFile' | 'hasPackageManagerVersion'> => ({
+  hasLockFile: LOCK_FILE_PACKAGE_MANAGERS.some(([fileName]) =>
+    paths.has(posix.join(directory, fileName))
+  ),
+  hasPackageManagerVersion: isVersionedPackageManager(packageManager),
+});
+
 /**
  * Resolves how the workflows run in a repository, from its file list. Follows
  * the rules of `resolveCIPipelinesContext` (`intlayer init ci`), which needs a
@@ -88,7 +101,10 @@ export const resolveWorkflowContext = async (
         firstProjectDirectory,
         manifest
       ),
-      options: { workingDirectory: firstProjectDirectory },
+      options: {
+        workingDirectory: firstProjectDirectory,
+        ...getInstallOptions(paths, firstProjectDirectory, manifest),
+      },
     };
   }
 
@@ -102,6 +118,7 @@ export const resolveWorkflowContext = async (
         projectDirectories.length > 1 ||
         Boolean(rootManifest.workspaces) ||
         paths.has('pnpm-workspace.yaml'),
+      ...getInstallOptions(paths, '.', rootManifest),
     },
   };
 };

@@ -4,16 +4,23 @@ import { getGitRootDir, listProjects } from '../../listProjects';
 import {
   CI_NODE_IMAGE,
   CI_NODE_VERSION,
+  CI_PNPM_VERSION,
   type CIPipelineFile,
   type CIPipelineOptions,
   DEFAULT_CI_AI_MODEL,
   DEFAULT_CI_AI_PROVIDER,
   getCommitScript,
   getFillCommand,
+  getInstallCommand,
   indentLines,
   PACKAGE_MANAGER_COMMANDS,
 } from './ciScripts';
-import { detectPackageManager, type PackageManager } from './packageManager';
+import {
+  detectPackageManager,
+  hasLockFile,
+  hasPackageManagerVersion,
+  type PackageManager,
+} from './packageManager';
 
 /**
  * Resolved placement and generation parameters for the CI workflows.
@@ -51,6 +58,14 @@ const hasWorkspaceManifest = (repositoryRootDir: string): boolean => {
     return false;
   }
 };
+
+/** Describes how the dependencies of a directory can be installed. */
+const getInstallOptions = (
+  installDir: string
+): Pick<CIPipelineOptions, 'hasLockFile' | 'hasPackageManagerVersion'> => ({
+  hasLockFile: hasLockFile(installDir),
+  hasPackageManagerVersion: hasPackageManagerVersion(installDir),
+});
 
 /**
  * Resolves where the CI workflows must be written and how their commands must
@@ -109,6 +124,7 @@ export const resolveCIPipelinesContext = async (
       packageManager: projectPackageManager,
       options: {
         isMonorepo: isWorkspaceRepository || repositoryProjectCount > 1,
+        ...getInstallOptions(projectRootDir),
       },
     };
   }
@@ -117,7 +133,7 @@ export const resolveCIPipelinesContext = async (
     return {
       workflowsRootDir: repositoryRootDir,
       packageManager: detectPackageManager(repositoryRootDir),
-      options: { isMonorepo: true },
+      options: { isMonorepo: true, ...getInstallOptions(repositoryRootDir) },
     };
   }
 
@@ -130,6 +146,7 @@ export const resolveCIPipelinesContext = async (
       workingDirectory: relative(repositoryRootDir, projectRootDir)
         .split(sep)
         .join('/'),
+      ...getInstallOptions(projectRootDir),
     },
   };
 };
@@ -146,13 +163,16 @@ const LOCK_FILE_BY_PACKAGE_MANAGER: Record<PackageManager, string> = {
  * Returns the YAML steps (already indented for the `steps:` list) installing
  * the package manager and Node.js on a GitHub runner, with dependency caching.
  *
- * `workingDirectory` is the repository-relative directory holding the lock
- * file when the project is nested: `actions/setup-node` looks for the lock
+ * `workingDirectory` holds the lock file when the project is nested: `actions/setup-node` looks for the lock
  * file at the repository root by default and fails the cache setup otherwise.
  */
 const getGithubSetupSteps = (
   packageManager: PackageManager,
-  workingDirectory?: string
+  {
+    workingDirectory,
+    hasLockFile = true,
+    hasPackageManagerVersion = true,
+  }: CIPipelineOptions
 ): string => {
   if (packageManager === 'bun') {
     return `      - name: 🥟 Setup Bun
@@ -162,15 +182,22 @@ const getGithubSetupSteps = (
   const cacheDependencyPath = workingDirectory
     ? `\n          cache-dependency-path: ${workingDirectory}/${LOCK_FILE_BY_PACKAGE_MANAGER[packageManager]}`
     : '';
+  const cache = hasLockFile
+    ? `\n          cache: ${packageManager}${cacheDependencyPath}`
+    : '';
   const setupNodeStep = `      - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${CI_NODE_VERSION}
-          cache: ${packageManager}${cacheDependencyPath}`;
+          node-version: ${CI_NODE_VERSION}${cache}`;
+  const pnpmVersion = hasPackageManagerVersion
+    ? ''
+    : `
+        with:
+          version: ${CI_PNPM_VERSION}`;
 
   return packageManager === 'pnpm'
     ? `      - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v4${pnpmVersion}
 ${setupNodeStep}`
     : setupNodeStep;
 };
@@ -188,7 +215,7 @@ type WorkflowRunner = {
   botEmail: string;
   getSetupSteps: (
     packageManager: PackageManager,
-    workingDirectory?: string
+    options: CIPipelineOptions
   ) => string;
 };
 
@@ -271,10 +298,10 @@ const joinBlocks = (...blocks: string[]): string =>
 const generateFillWorkflow = (
   runner: WorkflowRunner,
   packageManager: PackageManager,
-  { isMonorepo, workingDirectory }: CIPipelineOptions
+  options: CIPipelineOptions
 ): string => {
-  const { installCommand, execCommand } =
-    PACKAGE_MANAGER_COMMANDS[packageManager];
+  const { isMonorepo, workingDirectory } = options;
+  const { execCommand } = PACKAGE_MANAGER_COMMANDS[packageManager];
 
   const setupSteps = joinBlocks(
     `      - name: ⬇️ Checkout repository
@@ -283,9 +310,9 @@ const generateFillWorkflow = (
           ref: \${{ github.head_ref }} # PR branch, not the merge commit
           persist-credentials: true # Keep credentials to push back to the PR
           fetch-depth: 0 # Full history so --git-diff can compare refs`,
-    runner.getSetupSteps(packageManager, workingDirectory),
+    runner.getSetupSteps(packageManager, options),
     `      - name: 📦 Install dependencies
-        run: ${installCommand}`
+        run: ${getInstallCommand(packageManager, options)}`
   );
 
   return `name: Intlayer Fill
@@ -349,17 +376,17 @@ ${indentLines(
 const generateTestWorkflow = (
   runner: WorkflowRunner,
   packageManager: PackageManager,
-  { workingDirectory }: CIPipelineOptions
+  options: CIPipelineOptions
 ): string => {
-  const { installCommand, execCommand } =
-    PACKAGE_MANAGER_COMMANDS[packageManager];
+  const { workingDirectory } = options;
+  const { execCommand } = PACKAGE_MANAGER_COMMANDS[packageManager];
 
   const setupSteps = joinBlocks(
     `      - name: ⬇️ Checkout repository
         uses: ${runner.checkoutAction}`,
-    runner.getSetupSteps(packageManager, workingDirectory),
+    runner.getSetupSteps(packageManager, options),
     `      - name: 📦 Install dependencies
-        run: ${installCommand}`
+        run: ${getInstallCommand(packageManager, options)}`
   );
 
   return `name: Intlayer Test

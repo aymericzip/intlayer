@@ -24,7 +24,14 @@ describe('resolveWorkflowContext', () => {
         'package.json': '{}',
         'pnpm-lock.yaml': '',
       })
-    ).toEqual({ packageManager: 'pnpm', options: { isMonorepo: false } });
+    ).toEqual({
+      packageManager: 'pnpm',
+      options: {
+        isMonorepo: false,
+        hasLockFile: true,
+        hasPackageManagerVersion: false,
+      },
+    });
   });
 
   it('reads the declared package manager without a lock file', async () => {
@@ -33,7 +40,14 @@ describe('resolveWorkflowContext', () => {
         'intlayer.config.ts': '',
         'package.json': '{"packageManager":"yarn@4.0.0"}',
       })
-    ).toEqual({ packageManager: 'yarn', options: { isMonorepo: false } });
+    ).toEqual({
+      packageManager: 'yarn',
+      options: {
+        isMonorepo: false,
+        hasLockFile: false,
+        hasPackageManagerVersion: true,
+      },
+    });
   });
 
   it('runs a workspace from its root', async () => {
@@ -43,7 +57,14 @@ describe('resolveWorkflowContext', () => {
         'package.json': '{"workspaces":["apps/*"]}',
         'bun.lock': '',
       })
-    ).toEqual({ packageManager: 'bun', options: { isMonorepo: true } });
+    ).toEqual({
+      packageManager: 'bun',
+      options: {
+        isMonorepo: true,
+        hasLockFile: true,
+        hasPackageManagerVersion: false,
+      },
+    });
   });
 
   it('runs inside a nested project when the root has no manifest', async () => {
@@ -55,7 +76,11 @@ describe('resolveWorkflowContext', () => {
       })
     ).toEqual({
       packageManager: 'yarn',
-      options: { workingDirectory: 'frontend' },
+      options: {
+        workingDirectory: 'frontend',
+        hasLockFile: true,
+        hasPackageManagerVersion: false,
+      },
     });
   });
 });

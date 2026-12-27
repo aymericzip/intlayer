@@ -107,6 +107,29 @@ export const PACKAGE_MANAGERS: readonly PackageManager[] = [
   'npm',
 ];
 
+/** Whether a `packageManager` field gives a version, e.g. `pnpm@10.1.0`. */
+export const isVersionedPackageManager = (packageManager: unknown): boolean =>
+  typeof packageManager === 'string' && /^[a-z]+@\d/.test(packageManager);
+
+/** Whether the `package.json` of the directory gives its package manager version. */
+export const hasPackageManagerVersion = (directory: string): boolean => {
+  try {
+    const { packageManager } = JSON.parse(
+      readFileSync(join(directory, 'package.json'), 'utf8')
+    ) as { packageManager?: unknown };
+
+    return isVersionedPackageManager(packageManager);
+  } catch {
+    return false;
+  }
+};
+
+/** Whether the directory holds a lock file. */
+export const hasLockFile = (directory: string): boolean =>
+  LOCK_FILE_PACKAGE_MANAGERS.some(([lockFile]) =>
+    existsSync(join(directory, lockFile))
+  );
+
 /**
  * Reads the package manager pinned by the `packageManager` field of the
  * `package.json` in `directory` (e.g. `"pnpm@9.0.0"`), if any.
@@ -147,10 +170,7 @@ export const findLockFileDir = (startDir: string): string | null => {
   let currentDir = resolve(startDir);
 
   while (true) {
-    const hasLockFile = LOCK_FILE_PACKAGE_MANAGERS.some(([lockFile]) =>
-      existsSync(join(currentDir, lockFile))
-    );
-    if (hasLockFile) return currentDir;
+    if (hasLockFile(currentDir)) return currentDir;
     if (existsSync(join(currentDir, '.git'))) return null;
 
     const parentDir = dirname(currentDir);

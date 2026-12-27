@@ -172,6 +172,8 @@ describe('POST /webhooks/github', () => {
       'that closed the pull request',
       { files: configuredFiles, hasPreviousPullRequest: true },
     ],
+    ['that is a fork', { files: configuredFiles, isFork: true }],
+    ['that is archived', { files: configuredFiles, isArchived: true }],
   ])('writes nothing to a repository %s', async (_case, options) => {
     const requests = mockGitHub(options);
     await sendWebhook('installation', installationPayload);

@@ -25,6 +25,8 @@ export type FakeGitHubOptions = {
   isSuspended?: boolean;
   /** The setup branch was left by a deleted pull request. */
   hasSetupBranch?: boolean;
+  isFork?: boolean;
+  isArchived?: boolean;
 };
 
 const REPOSITORY_ROUTE = '/repos/acme/website';
@@ -36,6 +38,8 @@ export const mockGitHub = ({
   isInstalled = true,
   isSuspended = false,
   hasSetupBranch = false,
+  isFork = false,
+  isArchived = false,
 }: FakeGitHubOptions = {}): RecordedRequest[] => {
   const requests: RecordedRequest[] = [];
 
@@ -60,7 +64,10 @@ export const mockGitHub = ({
           { token: 'installation-token', expires_at: '2026-12-27T13:00:00Z' },
         ];
       case `GET ${REPOSITORY_ROUTE}`:
-        return [200, { default_branch: 'main' }];
+        return [
+          200,
+          { default_branch: 'main', fork: isFork, archived: isArchived },
+        ];
       case `GET ${REPOSITORY_ROUTE}/git/ref/heads/main`:
         return [200, { object: { sha: 'head' } }];
       case `GET ${REPOSITORY_ROUTE}/git/trees/head`:

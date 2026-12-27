@@ -53,6 +53,7 @@ export {
   findLockFileDir,
   hasLintTooling,
   installPackages,
+  isVersionedPackageManager,
   LOCK_FILE_PACKAGE_MANAGERS,
   PACKAGE_MANAGERS,
   type PackageManager,
