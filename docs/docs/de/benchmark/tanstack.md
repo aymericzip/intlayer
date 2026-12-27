@@ -75,7 +75,7 @@ Ein weiterer Aspekt ist die Developer Experience (DX): Wie deklarieren Sie Inhal
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): die beste Performance auf TanStack Start und die leichteste Seite ohne Leaks aus anderen Seiten oder Locales (127.8 KB).
+- **Intlayer** (v9.5.10): die beste Performance auf TanStack Start und die leichteste Seite (127,8 KB) bei gleichwertigem Funktionsumfang, ohne Leaks aus anderen Seiten oder Locales. Die drei leichteren Setups sind weniger vollständig oder zahlen an anderer Stelle: `lingo.dev` hat fast 40 % der Inhalte übersehen, `wuchale` liefert weiterhin Inhalte anderer Seiten aus, und `lingui` braucht 42,1 ms für den Sprachwechsel, gegenüber 6,0 ms.
 - **react-i18next** & **use-intl**: Ausgereifte Alternativen mit großen Ökosystemen, aber deutlich schwerer und komplexer zu optimieren.
 - **Paraglide**: Innovative Tree-shaking-Idee, die in der Praxis nicht funktioniert. Komplexe DX und Reaktivitäts-Overhead in TanStack Start.
 - **Vermeiden**: **General Translation (GT)** und **Lingo.dev** aufgrund schwerwiegender Performance-Probleme, AI-Quota-Limits und Vendor-Lock-in.

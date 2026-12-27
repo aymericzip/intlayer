@@ -613,7 +613,7 @@ Markdown レンダリングは **MDX** をサポートしています。Markdown
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -652,7 +652,7 @@ Markdown レンダリングは **MDX** をサポートしています。Markdown
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -1601,15 +1601,14 @@ remark / rehype などのパーサーと異なり、Intlayer Markdown は依存�
 
 これらのオプションは `MarkdownProvider`、`MarkdownRenderer`、`useMarkdownRenderer`、`renderMarkdown` に渡すことができます。
 
-| Option                | Type        | Default | Description                                                                                    |
-| :-------------------- | :---------- | :------ | :--------------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | 出力をブロックレベル要素（例：`<div>`）でラップすることを強制します。                          |
-| `forceInline`         | `boolean`   | `false` | 出力をインライン要素（例：`<span>`）でラップすることを強制します。                             |
-| `tagfilter`           | `boolean`   | `true`  | GitHub Tag Filter を有効にして、危険な HTML タグを削除することで、セキュリティを向上させます。 |
-| `preserveFrontmatter` | `boolean`   | `false` | `true` の場合、Markdown 文字列の先頭にある frontmatter は削除されません。                      |
-| `components`          | `Overrides` | `{}`    | HTML タグをカスタムコンポーネントにマップするオブジェクト（例：`{ h1: MyHeading }`）。         |
-| `wrapper`             | `Component` | `null`  | レンダリングされた Markdown をラップするカスタムコンポーネント。                               |
-| `renderMarkdown`      | `Function`  | `null`  | デフォルトの Markdown コンパイラを完全に置き換えるカスタムレンダリング関数。                   |
+| Option                | Type        | Default | Description                                                                            |
+| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | 出力をブロックレベル要素（例：`<div>`）でラップすることを強制します。                  |
+| `forceInline`         | `boolean`   | `false` | 出力をインライン要素（例：`<span>`）でラップすることを強制します。                     |
+| `preserveFrontmatter` | `boolean`   | `false` | `true` の場合、Markdown 文字列の先頭にある frontmatter は削除されません。              |
+| `components`          | `Overrides` | `{}`    | HTML タグをカスタムコンポーネントにマップするオブジェクト（例：`{ h1: MyHeading }`）。 |
+| `wrapper`             | `Component` | `null`  | レンダリングされた Markdown をラップするカスタムコンポーネント。                       |
+| `renderMarkdown`      | `Function`  | `null`  | デフォルトの Markdown コンパイラを完全に置き換えるカスタムレンダリング関数。           |
 
 ## よくある質問
 

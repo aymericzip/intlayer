@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Özellikler
 
-| Prop                                                            | Type             | Description                                                                |
-| --------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
-| `children`                                                      | `string`         | Render edilecek markdown içeriği.                                          |
-| `components`                                                    | `HTMLComponents` | Belirli markdown öğeleri için kullanılacak özel bileşenlerin bir haritası. |
-| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Markdown renderer için ek seçenekler.                                      |
+| Prop                                               | Type             | Description                                                                |
+| -------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `children`                                         | `string`         | Render edilecek markdown içeriği.                                          |
+| `components`                                       | `HTMLComponents` | Belirli markdown öğeleri için kullanılacak özel bileşenlerin bir haritası. |
+| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Markdown renderer için ek seçenekler.                                      |

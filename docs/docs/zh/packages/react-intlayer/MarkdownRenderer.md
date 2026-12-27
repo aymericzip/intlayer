@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## 属性（Props）
 
-| Prop                                                            | Type             | 描述                                           |
-| --------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
-| `children`                                                      | `string`         | 要渲染的 Markdown 内容。                       |
-| `components`                                                    | `HTMLComponents` | 用于为特定 Markdown 元素指定自定义组件的映射。 |
-| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Markdown 渲染器的附加选项。                    |
+| Prop                                               | Type             | 描述                                           |
+| -------------------------------------------------- | ---------------- | ---------------------------------------------- |
+| `children`                                         | `string`         | 要渲染的 Markdown 内容。                       |
+| `components`                                       | `HTMLComponents` | 用于为特定 Markdown 元素指定自定义组件的映射。 |
+| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Markdown 渲染器的附加选项。                    |

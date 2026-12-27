@@ -75,7 +75,7 @@ The other impact is on developer experience: how you declare content, types, nam
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): best performance on TanStack Start, and the lightest page with no leakage from other pages or locales (127.8 KB).
+- **Intlayer** (v9.5.10): best performance on TanStack Start, and the lightest page (127.8 KB) at equivalent features, with no leakage from other pages or locales. The three lighter setups are less complete or pay for it elsewhere: `lingo.dev` missed almost 40% of the content, `wuchale` still ships the content of other pages, and `lingui` takes 42.1 ms to switch language, against 6.0 ms.
 - **react-i18next** & **use-intl**: Mature alternatives with large ecosystems, but significantly heavier and more complex to optimize.
 - **Paraglide**: Innovative tree-shaking idea that does not work in practice. Complex DX and reactivity overhead in TanStack Start.
 - **Avoid**: **General Translation (GT)** and **Lingo.dev** due to severe performance issues, AI quota limits, and vendor lock-in.

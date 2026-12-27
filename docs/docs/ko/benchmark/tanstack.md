@@ -75,7 +75,7 @@ history:
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): TanStack Start에서 최고의 성능을 보이며, 다른 페이지나 locale의 누수가 없는 페이지 중 가장 가볍습니다(127.8 KB).
+- **Intlayer** (v9.5.10): TanStack Start에서 최고의 성능을 보이며, 동등한 기능 기준으로 페이지가 가장 가볍고(127.8 KB) 다른 페이지나 locale의 누수가 없습니다. 더 가벼운 세 가지 구성은 기능이 부족하거나 다른 곳에서 대가를 치릅니다. `lingo.dev`는 콘텐츠의 거의 40%를 누락했고, `wuchale`은 여전히 다른 페이지의 콘텐츠를 전송하며, `lingui`는 언어 전환에 42.1 ms가 걸립니다(Intlayer는 6.0 ms).
 - **react-i18next** & **use-intl**: 큰 에코시스템을 가진 성숙한 대안이지만, 훨씬 더 무겁고 최적화가 복잡합니다.
 - **Paraglide**: 혁신적인 트리 쉐이킹 아이디어이지만 실제로는 작동하지 않습니다. TanStack Start에서 복잡한 DX와 반응성 오버헤드가 발생합니다.
 - **피해야 할 솔루션**: **General Translation (GT)** 및 **Lingo.dev**. 심각한 성능 문제, AI 쿼터 제한 및 벤더 종속성(vendor lock-in) 때문입니다.

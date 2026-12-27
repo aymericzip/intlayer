@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Props
 
-| Prop                                                            | Tipo             | Descrição                                                                             |
-| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
-| `children`                                                      | `string`         | O conteúdo Markdown a ser renderizado.                                                |
-| `components`                                                    | `HTMLComponents` | Um mapa de componentes personalizados para usar em elementos específicos do Markdown. |
-| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Opções adicionais para o renderizador de Markdown.                                    |
+| Prop                                               | Tipo             | Descrição                                                                             |
+| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `children`                                         | `string`         | O conteúdo Markdown a ser renderizado.                                                |
+| `components`                                       | `HTMLComponents` | Um mapa de componentes personalizados para usar em elementos específicos do Markdown. |
+| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Opções adicionais para o renderizador de Markdown.                                    |

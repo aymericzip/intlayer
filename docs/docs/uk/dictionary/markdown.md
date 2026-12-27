@@ -611,7 +611,7 @@ Intlayer надає два незалежні способи рендеринг�
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Мій Заголовок"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Intlayer надає два незалежні способи рендеринг�
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Мій Заголовок"}
     </MarkdownRenderer>
     ```
@@ -1599,15 +1599,14 @@ export class MyComponent {
 
 Ці параметри можна передати до `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` та `renderMarkdown`.
 
-| Option                | Type        | Default | Опис                                                                                         |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Примушує вивід обгортатися блочним елементом (наприклад, `<div>`).                           |
-| `forceInline`         | `boolean`   | `false` | Примушує вивід обгортатися вбудованим елементом (наприклад, `<span>`).                       |
-| `tagfilter`           | `boolean`   | `true`  | Увімкнює фільтр тегів GitHub для підвищення безпеки шляхом видалення небезпечних тегів HTML. |
-| `preserveFrontmatter` | `boolean`   | `false` | Якщо `true`, початкові метадані (frontmatter) на початку рядка Markdown не будуть видалені.  |
-| `components`          | `Overrides` | `{}`    | Карта тегів HTML до власних компонентів (наприклад, `{ h1: MyHeading }`).                    |
-| `wrapper`             | `Component` | `null`  | Спеціальний компонент для обгортання відображеного Markdown.                                 |
-| `renderMarkdown`      | `Function`  | `null`  | Власна функція рендерингу для повної заміни компілятора Markdown за замовчуванням.           |
+| Option                | Type        | Default | Опис                                                                                        |
+| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------ |
+| `forceBlock`          | `boolean`   | `false` | Примушує вивід обгортатися блочним елементом (наприклад, `<div>`).                          |
+| `forceInline`         | `boolean`   | `false` | Примушує вивід обгортатися вбудованим елементом (наприклад, `<span>`).                      |
+| `preserveFrontmatter` | `boolean`   | `false` | Якщо `true`, початкові метадані (frontmatter) на початку рядка Markdown не будуть видалені. |
+| `components`          | `Overrides` | `{}`    | Карта тегів HTML до власних компонентів (наприклад, `{ h1: MyHeading }`).                   |
+| `wrapper`             | `Component` | `null`  | Спеціальний компонент для обгортання відображеного Markdown.                                |
+| `renderMarkdown`      | `Function`  | `null`  | Власна функція рендерингу для повної заміни компілятора Markdown за замовчуванням.          |
 
 ## Поширені запитання
 

@@ -75,7 +75,7 @@ Inny wpływ dotyczy doświadczenia programisty (DX): sposobu deklarowania treśc
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): najlepsza wydajność na TanStack Start i najlżejsza strona bez wycieków z innych stron i locale (127.8 KB).
+- **Intlayer** (v9.5.10): najlepsza wydajność na TanStack Start i najlżejsza strona (127,8 KB) przy równoważnych funkcjach, bez wycieków z innych stron i locale. Trzy lżejsze konfiguracje są mniej kompletne lub płacą za to gdzie indziej: `lingo.dev` pominął prawie 40% treści, `wuchale` nadal wysyła treść innych stron, a `lingui` zmienia język w 42,1 ms, wobec 6,0 ms.
 - **react-i18next** & **use-intl**: Dojrzałe alternatywy z dużymi ekosystemami, ale znacznie cięższe i bardziej złożone w optymalizacji.
 - **Paraglide**: Innowacyjny pomysł na tree-shaking, który nie działa w praktyce. Skomplikowane DX i narzut reaktywności w TanStack Start.
 - **Unikaj**: **General Translation (GT)** i **Lingo.dev** ze względu na poważne problemy z wydajnością, limity AI i uzależnienie od dostawcy (vendor lock-in).

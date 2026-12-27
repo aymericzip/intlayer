@@ -462,9 +462,9 @@ Zobacz [Dokumentację Intlayer CLI](https://github.com/aymericzip/intlayer/blob/
 
 ## Dlaczego to ma znaczenie
 
-- Możemy polecać sprawdzone rozwiązania i18n i pozycjonować Intlayer jako dodatek.
-- Wykorzystujemy ich SEO/słowa kluczowe z tutorialami, które kończą się sugestią użycia Intlayer do zarządzania JSON.
-- Rozszerza docelową grupę odbiorców z „nowych projektów” na „każdy zespół już korzystający z i18n”.
+- Aplikacja zachowuje obecną bibliotekę i18n: żadnego komponentu nie trzeba przepisywać.
+- Brakujące komunikaty w plikach JSON są tłumaczone za pomocą Intlayer CLI, w CI lub z własnym dostawcą AI.
+- Nowe treści można deklarować w plikach `.content` obok plików JSON i przechodzić na Intlayer krok po kroku.
 
 ## Często Zadawane Pytania
 

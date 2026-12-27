@@ -462,9 +462,9 @@ Daha fazla detay için [Intlayer CLI](https://github.com/aymericzip/intlayer/blo
 
 ## Neden bu önemli
 
-- Yerleşik i18n çözümlerini önerebilir ve Intlayer'ı bir eklenti olarak konumlandırabiliriz.
-- JSON yönetimi için Intlayer öneren eğitimlerle onların SEO/anahtar kelimelerinden faydalanırız.
-- Hedef kitlesini “yeni projeler”den “zaten i18n kullanan herhangi bir ekip”e genişletir.
+- Uygulamanız mevcut i18n kütüphanesini korur: yeniden yazılacak bileşen yoktur.
+- JSON dosyalarınızdaki eksik mesajlar Intlayer CLI ile, CI içinde veya kendi yapay zeka sağlayıcınızla çevrilir.
+- Yeni içerikleri JSON dosyalarınızın yanındaki `.content` dosyalarında tanımlayabilir ve Intlayer'a adım adım geçebilirsiniz.
 
 ## Sıkça Sorulan Sorular
 

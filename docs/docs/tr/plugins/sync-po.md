@@ -341,9 +341,9 @@ Daha fazla ayrıntı için [Intlayer CLI](https://github.com/aymericzip/intlayer
 
 ## Bu neden önemli?
 
-- Yerleşik i18n çözümlerini önerebilir ve Intlayer'ı bir eklenti olarak konumlandırabiliriz.
-- PO'ları yönetmek için Intlayer'ı önererek sona eren öğreticilerle onların SEO/anahtar kelimelerinden yararlanırız.
-- Adreslenebilir kitleyi "yeni projelerden", "zaten i18n kullanan herhangi bir ekibe" genişletir.
+- Uygulamanız mevcut i18n kütüphanesini korur: yeniden yazılacak bileşen yoktur.
+- PO dosyalarınızdaki eksik mesajlar Intlayer CLI ile, CI içinde veya kendi yapay zeka sağlayıcınızla çevrilir.
+- Yeni içerikleri PO dosyalarınızın yanındaki `.content` dosyalarında tanımlayabilir ve Intlayer'a adım adım geçebilirsiniz.
 
 ## Sıkça Sorulan Sorular
 

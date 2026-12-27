@@ -614,7 +614,7 @@ These utilities render **only raw Markdown strings** and are independent of `use
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -653,7 +653,7 @@ These utilities render **only raw Markdown strings** and are independent of `use
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -1602,15 +1602,14 @@ Parsing then runs entirely on the server, which reduces client-side execution ti
 
 These options can be passed to `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer`, and `renderMarkdown`.
 
-| Option                | Type        | Default | Description                                                                           |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------ |
-| `forceBlock`          | `boolean`   | `false` | Forces the output to be wrapped in a block-level element (e.g., `<div>`).             |
-| `forceInline`         | `boolean`   | `false` | Forces the output to be wrapped in an inline element (e.g., `<span>`).                |
-| `tagfilter`           | `boolean`   | `true`  | Enables the GitHub Tag Filter for improved security by stripping dangerous HTML tags. |
-| `preserveFrontmatter` | `boolean`   | `false` | If `true`, frontmatter at the beginning of the Markdown string will not be stripped.  |
-| `components`          | `Overrides` | `{}`    | A map of HTML tags to custom components (e.g., `{ h1: MyHeading }`).                  |
-| `wrapper`             | `Component` | `null`  | A custom component to wrap the rendered Markdown.                                     |
-| `renderMarkdown`      | `Function`  | `null`  | A custom rendering function to completely replace the default Markdown compiler.      |
+| Option                | Type        | Default | Description                                                                          |
+| :-------------------- | :---------- | :------ | :----------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Forces the output to be wrapped in a block-level element (e.g., `<div>`).            |
+| `forceInline`         | `boolean`   | `false` | Forces the output to be wrapped in an inline element (e.g., `<span>`).               |
+| `preserveFrontmatter` | `boolean`   | `false` | If `true`, frontmatter at the beginning of the Markdown string will not be stripped. |
+| `components`          | `Overrides` | `{}`    | A map of HTML tags to custom components (e.g., `{ h1: MyHeading }`).                 |
+| `wrapper`             | `Component` | `null`  | A custom component to wrap the rendered Markdown.                                    |
+| `renderMarkdown`      | `Function`  | `null`  | A custom rendering function to completely replace the default Markdown compiler.     |
 
 ## Frequently Asked Questions
 

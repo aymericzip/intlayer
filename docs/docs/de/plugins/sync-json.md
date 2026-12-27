@@ -462,9 +462,9 @@ Siehe [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 ## Warum das wichtig ist
 
-- Wir können etablierte i18n-Lösungen empfehlen und Intlayer als Zusatzmodul positionieren.
-- Wir nutzen deren SEO/Schlüsselwörter mit Tutorials, die abschließend vorschlagen, Intlayer zur Verwaltung von JSON einzusetzen.
-- Erweitert die ansprechbare Zielgruppe von „neuen Projekten“ auf „jedes Team, das bereits i18n verwendet“.
+- Ihre App behält ihre aktuelle i18n-Bibliothek: Keine Komponente muss umgeschrieben werden.
+- Fehlende Nachrichten in Ihren JSON-Dateien werden mit der Intlayer CLI übersetzt, in der CI oder mit Ihrem eigenen KI-Anbieter.
+- Neue Inhalte können Sie in `.content`-Dateien neben Ihren JSON-Dateien deklarieren und Schritt für Schritt zu Intlayer wechseln.
 
 ## Häufig gestellte Fragen
 

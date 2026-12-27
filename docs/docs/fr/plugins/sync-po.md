@@ -341,9 +341,9 @@ Voir [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/f
 
 ## Pourquoi c'est important
 
-- Nous pouvons recommander des solutions i18n établies et positionner Intlayer comme un complément.
-- Nous exploitons leur SEO/mots-clés avec des tutoriels qui se terminent par la suggestion d'utiliser Intlayer pour gérer les PO.
-- Étend l'audience adressable des « nouveaux projets » à « toute équipe utilisant déjà i18n ».
+- Votre application garde sa librairie i18n actuelle : aucun composant à réécrire.
+- Les messages manquants de vos fichiers PO sont traduits avec le CLI Intlayer, en CI ou avec votre propre fournisseur d'IA.
+- Vous pouvez déclarer les nouveaux contenus dans des fichiers `.content` à côté de vos fichiers PO, et passer à Intlayer étape par étape.
 
 ## Questions fréquentes
 

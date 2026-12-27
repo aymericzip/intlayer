@@ -618,7 +618,7 @@ Intlayer предоставляет два независимых способа
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -657,7 +657,7 @@ Intlayer предоставляет два независимых способа
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -1606,15 +1606,14 @@ export class MyComponent {
 
 Эти параметры могут быть переданы в `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` и `renderMarkdown`.
 
-| Option                | Type        | Default | Описание                                                                                   |
-| :-------------------- | :---------- | :------ | :----------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Принудительно оборачивает вывод в блочный элемент (например, `<div>`).                     |
-| `forceInline`         | `boolean`   | `false` | Принудительно оборачивает вывод во встроенный элемент (например, `<span>`).                |
-| `tagfilter`           | `boolean`   | `true`  | Включает фильтр тегов GitHub для повышения безопасности путем удаления опасных тегов HTML. |
-| `preserveFrontmatter` | `boolean`   | `false` | Если `true`, начальный мета-блок (frontmatter) в строке Markdown не будет удален.          |
-| `components`          | `Overrides` | `{}`    | Карта HTML-тегов в пользовательские компоненты (например, `{ h1: MyHeading }`).            |
-| `wrapper`             | `Component` | `null`  | Пользовательский компонент для обертывания отрендеренного Markdown.                        |
-| `renderMarkdown`      | `Function`  | `null`  | Пользовательская функция рендеринга для полной замены компилятора Markdown по умолчанию.   |
+| Option                | Type        | Default | Описание                                                                                 |
+| :-------------------- | :---------- | :------ | :--------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Принудительно оборачивает вывод в блочный элемент (например, `<div>`).                   |
+| `forceInline`         | `boolean`   | `false` | Принудительно оборачивает вывод во встроенный элемент (например, `<span>`).              |
+| `preserveFrontmatter` | `boolean`   | `false` | Если `true`, начальный мета-блок (frontmatter) в строке Markdown не будет удален.        |
+| `components`          | `Overrides` | `{}`    | Карта HTML-тегов в пользовательские компоненты (например, `{ h1: MyHeading }`).          |
+| `wrapper`             | `Component` | `null`  | Пользовательский компонент для обертывания отрендеренного Markdown.                      |
+| `renderMarkdown`      | `Function`  | `null`  | Пользовательская функция рендеринга для полной замены компилятора Markdown по умолчанию. |
 
 ## Часто задаваемые вопросы
 

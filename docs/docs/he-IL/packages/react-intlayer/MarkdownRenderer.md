@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## מאפיינים (Props)
 
-| מאפיין (Prop)                                                   | טיפוס            | תיאור                                                                    |
-| --------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
-| `children`                                                      | `string`         | תוכן ה-Markdown לרינדור.                                                 |
-| `components`                                                    | `HTMLComponents` | מפת רכיבים מותאמים אישית (overrides) לשימוש עבור רכיבי Markdown מסוימים. |
-| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | אפשרויות נוספות עבור מרנדר ה-Markdown.                                   |
+| מאפיין (Prop)                                      | טיפוס            | תיאור                                                                    |
+| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| `children`                                         | `string`         | תוכן ה-Markdown לרינדור.                                                 |
+| `components`                                       | `HTMLComponents` | מפת רכיבים מותאמים אישית (overrides) לשימוש עבור רכיבי Markdown מסוימים. |
+| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | אפשרויות נוספות עבור מרנדר ה-Markdown.                                   |

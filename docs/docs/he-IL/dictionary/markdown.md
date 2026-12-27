@@ -612,7 +612,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -651,7 +651,7 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# My Title"}
     </MarkdownRenderer>
     ```
@@ -1598,7 +1598,6 @@ export class MyComponent {
 | :-------------------- | :---------- | :--------- | :---------------------------------------------------------------------------------- |
 | `forceBlock`          | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט ברמת בלוק (כגון `<div>`).                                |
 | `forceInline`         | `boolean`   | `false`    | מאלץ את הפלט להיעטף באלמנט מוטבע (inline, כגון `<span>`).                           |
-| `tagfilter`           | `boolean`   | `true`     | מפעיל את מסנן התגיות של GitHub לאבטחה משופרת על ידי הסרת תגיות HTML מסוכנות.        |
 | `preserveFrontmatter` | `boolean`   | `false`    | אם מוגדר כ-`true`, ה-frontmatter בתחילת מחרוזת ה-Markdown לא יוסר.                  |
 | `components`          | `Overrides` | `{}`       | מפה של תגיות HTML לרכיבים מותאמים אישית (למשל `{ h1: MyHeading }`).                 |
 | `wrapper`             | `Component` | `null`     | רכיב מותאם אישית לעטיפת ה-Markdown המרונדר.                                         |

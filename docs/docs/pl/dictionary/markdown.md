@@ -611,7 +611,7 @@ Te narzędzia renderują **tylko surowe ciągi znaków Markdown** i są niezale�
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mój Tytuł"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Te narzędzia renderują **tylko surowe ciągi znaków Markdown** i są niezale�
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mój Tytuł"}
     </MarkdownRenderer>
     ```
@@ -1599,15 +1599,14 @@ Parsowanie odbywa się wtedy w całości na serwerze, co skraca czas wykonywania
 
 Te opcje można przekazać do `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` i `renderMarkdown`.
 
-| Option                | Type        | Default | Opis                                                                                                    |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------------------ |
-| `forceBlock`          | `boolean`   | `false` | Wymusza zawijanie wyjścia w element blokowy (np. `<div>`).                                              |
-| `forceInline`         | `boolean`   | `false` | Wymusza zawijanie wyjścia w element liniowy (np. `<span>`).                                             |
-| `tagfilter`           | `boolean`   | `true`  | Włącza GitHub Tag Filter w celu zwiększenia bezpieczeństwa poprzez usuwanie niebezpiecznych tagów HTML. |
-| `preserveFrontmatter` | `boolean`   | `false` | Jeśli `true`, frontmatter na początku ciągu Markdown nie zostanie usunięty.                             |
-| `components`          | `Overrides` | `{}`    | Mapa tagów HTML na niestandardowe komponenty (np. `{ h1: MyHeading }`).                                 |
-| `wrapper`             | `Component` | `null`  | Niestandardowy komponent do zawijania renderowanego Markdown.                                           |
-| `renderMarkdown`      | `Function`  | `null`  | Niestandardowa funkcja renderowania, aby całkowicie zastąpić domyślny kompilator Markdown.              |
+| Option                | Type        | Default | Opis                                                                                       |
+| :-------------------- | :---------- | :------ | :----------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Wymusza zawijanie wyjścia w element blokowy (np. `<div>`).                                 |
+| `forceInline`         | `boolean`   | `false` | Wymusza zawijanie wyjścia w element liniowy (np. `<span>`).                                |
+| `preserveFrontmatter` | `boolean`   | `false` | Jeśli `true`, frontmatter na początku ciągu Markdown nie zostanie usunięty.                |
+| `components`          | `Overrides` | `{}`    | Mapa tagów HTML na niestandardowe komponenty (np. `{ h1: MyHeading }`).                    |
+| `wrapper`             | `Component` | `null`  | Niestandardowy komponent do zawijania renderowanego Markdown.                              |
+| `renderMarkdown`      | `Function`  | `null`  | Niestandardowa funkcja renderowania, aby całkowicie zastąpić domyślny kompilator Markdown. |
 
 ## Często Zadawane Pytania
 

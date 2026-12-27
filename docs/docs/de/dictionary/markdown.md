@@ -611,7 +611,7 @@ Diese Dienstprogramme rendern **nur reine Markdown-Strings** und sind unabhängi
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mein Titel"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Diese Dienstprogramme rendern **nur reine Markdown-Strings** und sind unabhängi
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mein Titel"}
     </MarkdownRenderer>
     ```
@@ -1599,15 +1599,14 @@ Das Parsen läuft dann vollständig auf dem Server, was die clientseitige Ausfü
 
 Diese Optionen können an `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` und `renderMarkdown` übergeben werden.
 
-| Option                | Type        | Default | Beschreibung                                                                                             |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Erzwingt, dass die Ausgabe in ein Element auf Blockebene (z. B. `<div>`) eingeschlossen wird.            |
-| `forceInline`         | `boolean`   | `false` | Erzwingt, dass die Ausgabe in ein Inline-Element (z. B. `<span>`) eingeschlossen wird.                   |
-| `tagfilter`           | `boolean`   | `true`  | Aktiviert den GitHub-Tag-Filter für verbesserte Sicherheit, indem gefährliche HTML-Tags entfernt werden. |
-| `preserveFrontmatter` | `boolean`   | `false` | Wenn `true`, wird Frontmatter am Anfang der Markdown-Zeichenfolge nicht entfernt.                        |
-| `components`          | `Overrides` | `{}`    | Eine Zuordnung von HTML-Tags zu benutzerdefinierten Komponenten (z. B. `{ h1: MyHeading }`).             |
-| `wrapper`             | `Component` | `null`  | Eine benutzerdefinierte Komponente zum Umschließen des gerenderten Markdowns.                            |
-| `renderMarkdown`      | `Function`  | `null`  | Eine benutzerdefinierte Rendering-Funktion, um den Standard-Markdown-Compiler vollständig zu ersetzen.   |
+| Option                | Type        | Default | Beschreibung                                                                                           |
+| :-------------------- | :---------- | :------ | :----------------------------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Erzwingt, dass die Ausgabe in ein Element auf Blockebene (z. B. `<div>`) eingeschlossen wird.          |
+| `forceInline`         | `boolean`   | `false` | Erzwingt, dass die Ausgabe in ein Inline-Element (z. B. `<span>`) eingeschlossen wird.                 |
+| `preserveFrontmatter` | `boolean`   | `false` | Wenn `true`, wird Frontmatter am Anfang der Markdown-Zeichenfolge nicht entfernt.                      |
+| `components`          | `Overrides` | `{}`    | Eine Zuordnung von HTML-Tags zu benutzerdefinierten Komponenten (z. B. `{ h1: MyHeading }`).           |
+| `wrapper`             | `Component` | `null`  | Eine benutzerdefinierte Komponente zum Umschließen des gerenderten Markdowns.                          |
+| `renderMarkdown`      | `Function`  | `null`  | Eine benutzerdefinierte Rendering-Funktion, um den Standard-Markdown-Compiler vollständig zu ersetzen. |
 
 ## Häufig gestellte Fragen
 

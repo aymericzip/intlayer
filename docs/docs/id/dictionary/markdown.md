@@ -611,7 +611,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Judul Saya"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Judul Saya"}
     </MarkdownRenderer>
     ```
@@ -1599,15 +1599,14 @@ Dengan begitu parsing berjalan sepenuhnya di server, sehingga waktu eksekusi di 
 
 Opsi ini dapat diteruskan ke `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer`, dan `renderMarkdown`.
 
-| Option                | Type        | Default | Deskripsi                                                                                            |
-| :-------------------- | :---------- | :------ | :--------------------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen tingkat blok (mis., `<div>`).                            |
-| `forceInline`         | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen sebaris (mis., `<span>`).                                |
-| `tagfilter`           | `boolean`   | `true`  | Mengaktifkan GitHub Tag Filter untuk keamanan yang ditingkatkan dengan menghapus tag HTML berbahaya. |
-| `preserveFrontmatter` | `boolean`   | `false` | Jika `true`, frontmatter di awal string Markdown tidak akan dihapus.                                 |
-| `components`          | `Overrides` | `{}`    | Peta tag HTML ke komponen kustom (mis., `{ h1: MyHeading }`).                                        |
-| `wrapper`             | `Component` | `null`  | Komponen kustom untuk membungkus Markdown yang dirender.                                             |
-| `renderMarkdown`      | `Function`  | `null`  | Fungsi perenderan kustom untuk sepenuhnya menggantikan kompilator Markdown default.                  |
+| Option                | Type        | Default | Deskripsi                                                                           |
+| :-------------------- | :---------- | :------ | :---------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen tingkat blok (mis., `<div>`).           |
+| `forceInline`         | `boolean`   | `false` | Memaksa output untuk dibungkus dalam elemen sebaris (mis., `<span>`).               |
+| `preserveFrontmatter` | `boolean`   | `false` | Jika `true`, frontmatter di awal string Markdown tidak akan dihapus.                |
+| `components`          | `Overrides` | `{}`    | Peta tag HTML ke komponen kustom (mis., `{ h1: MyHeading }`).                       |
+| `wrapper`             | `Component` | `null`  | Komponen kustom untuk membungkus Markdown yang dirender.                            |
+| `renderMarkdown`      | `Function`  | `null`  | Fungsi perenderan kustom untuk sepenuhnya menggantikan kompilator Markdown default. |
 
 ## Pertanyaan yang Sering Diajukan
 

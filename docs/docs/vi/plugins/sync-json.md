@@ -462,9 +462,9 @@ Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi
 
 ## Tại sao điều này lại quan trọng
 
-- Chúng ta có thể đề xuất các giải pháp i18n đã được thiết lập và định vị Intlayer như một tiện ích bổ sung.
-- Chúng ta tận dụng SEO/từ khóa của họ với các hướng dẫn kết thúc bằng việc gợi ý sử dụng Intlayer để quản lý JSON.
-- Mở rộng đối tượng người dùng từ “dự án mới” sang “bất kỳ nhóm nào đã sử dụng i18n”.
+- Ứng dụng của bạn giữ nguyên thư viện i18n hiện tại: không phải viết lại component nào.
+- Các thông điệp còn thiếu trong tệp JSON được dịch bằng Intlayer CLI, trong CI hoặc với nhà cung cấp AI của riêng bạn.
+- Bạn có thể khai báo nội dung mới trong tệp `.content` bên cạnh các tệp JSON, rồi chuyển sang Intlayer từng bước.
 
 ## Các Câu Hỏi Thường Gặp
 

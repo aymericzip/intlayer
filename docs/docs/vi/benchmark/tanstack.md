@@ -75,7 +75,7 @@ Tác động khác là đối với trải nghiệm phát triển (DX): cách b�
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): hiệu năng tốt nhất trên TanStack Start, và là trang nhẹ nhất không rò rỉ từ trang hay locale khác (127.8 KB).
+- **Intlayer** (v9.5.10): hiệu năng tốt nhất trên TanStack Start, và là trang nhẹ nhất (127,8 KB) với tính năng tương đương, không rò rỉ từ trang hay locale khác. Ba cấu hình nhẹ hơn thì kém đầy đủ hơn hoặc phải trả giá ở chỗ khác: `lingo.dev` bỏ sót gần 40% nội dung, `wuchale` vẫn gửi nội dung của các trang khác, và `lingui` mất 42,1 ms để đổi ngôn ngữ, so với 6,0 ms.
 - **react-i18next** & **use-intl**: Các lựa chọn thay thế thuần thục với hệ sinh thái lớn, nhưng nặng hơn đáng kể và phức tạp hơn để tối ưu hóa.
 - **Paraglide**: Ý tưởng tree-shaking sáng tạo nhưng không hoạt động trong thực tế. DX phức tạp và chi phí phản ứng trên TanStack Start.
 - **Cần tránh**: **General Translation (GT)** và **Lingo.dev** do các vấn đề hiệu năng nghiêm trọng, giới hạn hạn mức AI và bị ràng buộc vào nhà cung cấp (vendor lock-in).

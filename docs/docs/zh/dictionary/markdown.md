@@ -611,7 +611,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# 我的标题"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# 我的标题"}
     </MarkdownRenderer>
     ```
@@ -1598,15 +1598,14 @@ export class MyComponent {
 
 这些选项可传递给`MarkdownProvider`、`MarkdownRenderer`、`useMarkdownRenderer`和`renderMarkdown`。
 
-| Option                | Type        | Default | 描述                                                       |
-| :-------------------- | :---------- | :------ | :--------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | 强制将输出包装在块级元素（例如`<div>`）中。                |
-| `forceInline`         | `boolean`   | `false` | 强制将输出包装在内联元素（例如`<span>`）中。               |
-| `tagfilter`           | `boolean`   | `true`  | 启用GitHub标签过滤器以通过剥离危险的HTML标签来提高安全性。 |
-| `preserveFrontmatter` | `boolean`   | `false` | 如果为`true`，则不会剥离Markdown字符串开头的frontmatter。  |
-| `components`          | `Overrides` | `{}`    | HTML标签到自定义组件的映射（例如`{ h1: MyHeading }`）。    |
-| `wrapper`             | `Component` | `null`  | 用于包装渲染Markdown的自定义组件。                         |
-| `renderMarkdown`      | `Function`  | `null`  | 自定义渲染函数，用于完全替换默认的Markdown编译器。         |
+| Option                | Type        | Default | 描述                                                      |
+| :-------------------- | :---------- | :------ | :-------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | 强制将输出包装在块级元素（例如`<div>`）中。               |
+| `forceInline`         | `boolean`   | `false` | 强制将输出包装在内联元素（例如`<span>`）中。              |
+| `preserveFrontmatter` | `boolean`   | `false` | 如果为`true`，则不会剥离Markdown字符串开头的frontmatter。 |
+| `components`          | `Overrides` | `{}`    | HTML标签到自定义组件的映射（例如`{ h1: MyHeading }`）。   |
+| `wrapper`             | `Component` | `null`  | 用于包装渲染Markdown的自定义组件。                        |
+| `renderMarkdown`      | `Function`  | `null`  | 自定义渲染函数，用于完全替换默认的Markdown编译器。        |
 
 ## 常见问题
 

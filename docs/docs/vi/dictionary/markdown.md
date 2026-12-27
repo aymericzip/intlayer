@@ -611,7 +611,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Tiêu đề của tôi"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Tiêu đề của tôi"}
     </MarkdownRenderer>
     ```
@@ -1603,7 +1603,6 @@ Các tùy chọn này có thể được truyền đến `MarkdownProvider`, `Ma
 | :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------ |
 | `forceBlock`          | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử cấp khối (ví dụ: `<div>`).            |
 | `forceInline`         | `boolean`   | `false` | Bắt buộc đầu ra phải được bọc trong một phần tử nội tuyến (ví dụ: `<span>`).          |
-| `tagfilter`           | `boolean`   | `true`  | Bật Bộ lọc thẻ GitHub để cải thiện bảo mật bằng cách loại bỏ các thẻ HTML nguy hiểm.  |
 | `preserveFrontmatter` | `boolean`   | `false` | Nếu `true`, frontmatter ở đầu chuỗi Markdown sẽ không bị tước đi.                     |
 | `components`          | `Overrides` | `{}`    | Bản đồ các thẻ HTML cho các thành phần tùy chỉnh (ví dụ: `{ h1: MyHeading }`).        |
 | `wrapper`             | `Component` | `null`  | Thành phần tùy chỉnh để bọc Markdown đã kết xuất.                                     |

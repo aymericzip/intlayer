@@ -39,8 +39,8 @@ const MyComponent = () => (
 
 ## Пропси
 
-| Prop                                                            | Type             | Description                                                                |
-| --------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
-| `children`                                                      | `string`         | Вміст у форматі markdown для відображення.                                 |
-| `components`                                                    | `HTMLComponents` | Мапа кастомних компонентів для використання з певними елементами markdown. |
-| `forceBlock`, `forceInline`, `tagfilter`, `preserveFrontmatter` | `boolean`        | Додаткові опції для рендерера markdown.                                    |
+| Prop                                               | Type             | Description                                                                |
+| -------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `children`                                         | `string`         | Вміст у форматі markdown для відображення.                                 |
+| `components`                                       | `HTMLComponents` | Мапа кастомних компонентів для використання з певними елементами markdown. |
+| `forceBlock`, `forceInline`, `preserveFrontmatter` | `boolean`        | Додаткові опції для рендерера markdown.                                    |

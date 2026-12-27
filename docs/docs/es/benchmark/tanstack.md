@@ -75,7 +75,7 @@ El otro impacto es en la experiencia del desarrollador: cómo declaras el conten
 
 ## TL;DR
 
-- **Intlayer** (v9.5.10): el mejor rendimiento en TanStack Start, y la página más ligera sin fugas de otras páginas ni de otros locales (127.8 KB).
+- **Intlayer** (v9.5.10): el mejor rendimiento en TanStack Start, y la página más ligera (127,8 KB) con funciones equivalentes, sin fugas de otras páginas ni de otros locales. Las tres configuraciones más ligeras son menos completas o lo pagan en otro punto: `lingo.dev` omitió casi el 40 % del contenido, `wuchale` sigue enviando el contenido de otras páginas y `lingui` tarda 42,1 ms en cambiar de idioma, frente a 6,0 ms.
 - **react-i18next** & **use-intl**: Alternativas maduras con grandes ecosistemas, mas significativamente más pesadas y complejas de optimizar.
 - **Paraglide**: Idea innovadora de tree-shaking que no funciona en la práctica. DX compleja y sobrecarga de reactividad en TanStack Start.
 - **Evitar**: **General Translation (GT)** y **Lingo.dev** debido a graves problemas de rendimiento, límites de cuota de IA y bloqueo del proveedor (vendor lock-in).

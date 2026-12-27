@@ -610,7 +610,7 @@ Ces utilitaires rendent **des chaînes Markdown brutes** et sont indépendants d
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mon Titre"}
     </MarkdownRenderer>
     ```
@@ -649,7 +649,7 @@ Ces utilitaires rendent **des chaînes Markdown brutes** et sont indépendants d
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# Mon Titre"}
     </MarkdownRenderer>
     ```
@@ -1602,7 +1602,6 @@ Ces options peuvent être passées à `MarkdownProvider`, `MarkdownRenderer`, `u
 | :-------------------- | :---------- | :------ | :-------------------------------------------------------------------------------------------------- |
 | `forceBlock`          | `boolean`   | `false` | Force la sortie à être enveloppée dans un élément de niveau bloc (ex: `<div>`).                     |
 | `forceInline`         | `boolean`   | `false` | Force la sortie à être enveloppée dans un élément en ligne (ex: `<span>`).                          |
-| `tagfilter`           | `boolean`   | `true`  | Active le GitHub Tag Filter pour une meilleure sécurité en supprimant les balises HTML dangereuses. |
 | `preserveFrontmatter` | `boolean`   | `false` | Si `true`, le frontmatter au début de la chaîne Markdown ne sera pas supprimé.                      |
 | `components`          | `Overrides` | `{}`    | Une carte des balises HTML vers des composants personnalisés (ex: `{ h1: MyHeading }`).             |
 | `wrapper`             | `Component` | `null`  | Un composant personnalisé pour envelopper le Markdown rendu.                                        |

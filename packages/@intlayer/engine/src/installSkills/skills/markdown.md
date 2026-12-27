@@ -78,7 +78,7 @@ For Markdown that does not come from a dictionary, use the helpers from `<packag
 
 ## Options
 
-Accepted by the global configuration and the helpers: `forceBlock`, `forceInline`, `tagfilter` (default `true`, strips dangerous HTML), `preserveFrontmatter`, `components`, `wrapper`, `renderMarkdown`.
+Accepted by the global configuration and the helpers: `forceBlock`, `forceInline`, `preserveFrontmatter`, `components`, `wrapper`, `renderMarkdown`.
 
 ## References
 

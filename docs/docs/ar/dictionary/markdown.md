@@ -611,7 +611,7 @@ author: aymericzip
     ```tsx
     import { MarkdownRenderer } from "react-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# عنواني"}
     </MarkdownRenderer>
     ```
@@ -650,7 +650,7 @@ author: aymericzip
     ```tsx
     import { MarkdownRenderer } from "next-intlayer/markdown";
 
-    <MarkdownRenderer forceBlock={true} tagfilter={true}>
+    <MarkdownRenderer forceBlock={true}>
       {"# عنواني"}
     </MarkdownRenderer>
     ```
@@ -1603,7 +1603,6 @@ export class MyComponent {
 | :-------------------- | :---------- | :--------------- | :----------------------------------------------------------------------------------- |
 | `forceBlock`          | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر على مستوى الكتلة (مثل `<div>`).                      |
 | `forceInline`         | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر مضمن (مثل `<span>`).                                 |
-| `tagfilter`           | `boolean`   | `true`           | يمكّن عامل تصفية علامات GitHub لتحسين الأمان عن طريق إزالة علامات HTML الخطيرة.          |
 | `preserveFrontmatter` | `boolean`   | `false`          | إذا كان `true`، فلن يتم إزالة البيانات الأولية (frontmatter) في بداية سلسلة Markdown. |
 | `components`          | `Overrides` | `{}`             | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                        |
 | `wrapper`             | `Component` | `null`           | مكون مخصص لتغليف Markdown المعروض.                                                   |
