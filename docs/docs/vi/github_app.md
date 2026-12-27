@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: tự động dịch trong pull request của bạn
 
-[GitHub App của Intlayer](https://github.com/apps/intlayer) kết nối kho mã của bạn với Intlayer. Sau khi cài đặt, app sẽ:
+[GitHub App của Intlayer](https://github.com/apps/intlayer-i18n) kết nối kho mã của bạn với Intlayer. Sau khi cài đặt, app sẽ:
 
 - mở một pull request chứa các workflow dịch và kiểm tra nội dung của bạn,
 - cho phép [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) commit vào các kho mã bạn đã chọn, không phụ thuộc vào tài khoản GitHub của một thành viên trong nhóm.
@@ -64,7 +64,7 @@ Bạn cũng có thể cài app trước: app sẽ mở pull request khi tệp n�
 
 App được cài đặt từ trang của nó trên GitHub. Trang này không phải là kho mã nguồn của Intlayer, và không có gì được thêm vào máy tính hay các dependency của bạn.
 
-1. Mở [trang app Intlayer](https://github.com/apps/intlayer) và nhấp vào **Install**.
+1. Mở [trang app Intlayer](https://github.com/apps/intlayer-i18n) và nhấp vào **Install**.
 2. Chọn tài khoản hoặc tổ chức của bạn.
 3. Chọn **Only select repositories**, rồi chọn các kho mã dùng Intlayer.
 4. Nhấp vào **Install**.

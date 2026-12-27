@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: अपने Pull Request में अनुवाद स्वचालित करें
 
-[Intlayer GitHub App](https://github.com/apps/intlayer) आपकी रिपॉज़िटरी को Intlayer से जोड़ता है। इंस्टॉल होने के बाद यह:
+[Intlayer GitHub App](https://github.com/apps/intlayer-i18n) आपकी रिपॉज़िटरी को Intlayer से जोड़ता है। इंस्टॉल होने के बाद यह:
 
 - एक pull request खोलता है, जिसमें आपके कंटेंट का अनुवाद और जाँच करने वाले workflow होते हैं,
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) को आपकी चुनी हुई रिपॉज़िटरी में commit करने देता है, और इसके लिए टीम के किसी सदस्य के GitHub खाते पर निर्भर नहीं रहता।
@@ -64,7 +64,7 @@ bunx intlayer init
 
 App को GitHub पर उसके पेज से इंस्टॉल किया जाता है। यह पेज Intlayer के source code की रिपॉज़िटरी नहीं है, और आपके कंप्यूटर या dependencies में कुछ नहीं जोड़ा जाता।
 
-1. [Intlayer app का पेज](https://github.com/apps/intlayer) खोलें और **Install** पर क्लिक करें।
+1. [Intlayer app का पेज](https://github.com/apps/intlayer-i18n) खोलें और **Install** पर क्लिक करें।
 2. अपना खाता या organization चुनें।
 3. **Only select repositories** चुनें, फिर वे रिपॉज़िटरी चुनें जो Intlayer का उपयोग करती हैं।
 4. **Install** पर क्लिक करें।

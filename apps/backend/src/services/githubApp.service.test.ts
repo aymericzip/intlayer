@@ -130,3 +130,31 @@ describe('linkGitHubApp', () => {
     expect(links).toEqual([]);
   });
 });
+
+describe('without the GitHub App, as in self-hosting', () => {
+  it.each([
+    ['nothing', undefined, undefined],
+    ['empty values', '', ''],
+    ['only the address', 'http://github-app.test', undefined],
+    ['only the secret', undefined, 'secret'],
+  ])('does nothing with %s set', async (_case, url, secret) => {
+    await linkProject();
+    const existingLinks = links;
+    const requests: unknown[] = [];
+
+    globalThis.fetch = (async (input: unknown) => {
+      requests.push(input);
+      return new Response(null, { status: 500 });
+    }) as typeof fetch;
+    delete process.env.GITHUB_APP_URL;
+    delete process.env.GITHUB_APP_SERVICE_SECRET;
+    if (url !== undefined) process.env.GITHUB_APP_URL = url;
+    if (secret !== undefined) process.env.GITHUB_APP_SERVICE_SECRET = secret;
+
+    expect(await getGitHubAppToken('project', repository)).toBeNull();
+    await linkGitHubApp({ projectId: 'other', repository, userId: 'user' });
+
+    expect(requests).toEqual([]);
+    expect(links).toEqual(existingLinks);
+  });
+});

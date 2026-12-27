@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: Übersetzungen in Ihren Pull Requests automatisieren
 
-Die [Intlayer GitHub App](https://github.com/apps/intlayer) verbindet Ihr Repository mit Intlayer. Nach der Installation:
+Die [Intlayer GitHub App](https://github.com/apps/intlayer-i18n) verbindet Ihr Repository mit Intlayer. Nach der Installation:
 
 - öffnet sie einen Pull Request mit den Workflows, die Ihre Inhalte übersetzen und prüfen,
 - ermöglicht sie [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md), in die von Ihnen gewählten Repositories zu committen, unabhängig vom GitHub-Konto eines Teammitglieds.
@@ -64,7 +64,7 @@ Sie können die App auch zuerst installieren: Sie öffnet ihren Pull Request, so
 
 Die App wird über ihre Seite auf GitHub installiert. Diese Seite ist nicht das Quellcode-Repository von Intlayer, und weder auf Ihrem Computer noch in Ihren Abhängigkeiten wird etwas hinzugefügt.
 
-1. Öffnen Sie die [Seite der Intlayer-App](https://github.com/apps/intlayer) und klicken Sie auf **Install**.
+1. Öffnen Sie die [Seite der Intlayer-App](https://github.com/apps/intlayer-i18n) und klicken Sie auf **Install**.
 2. Wählen Sie Ihr Konto oder Ihre Organisation.
 3. Wählen Sie **Only select repositories** und dann die Repositories, die Intlayer verwenden.
 4. Klicken Sie auf **Install**.

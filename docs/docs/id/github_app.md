@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: Otomatiskan Terjemahan di Pull Request Anda
 
-[GitHub App Intlayer](https://github.com/apps/intlayer) menghubungkan repositori Anda ke Intlayer. Setelah diinstal, app ini:
+[GitHub App Intlayer](https://github.com/apps/intlayer-i18n) menghubungkan repositori Anda ke Intlayer. Setelah diinstal, app ini:
 
 - membuka pull request berisi workflow yang menerjemahkan dan memeriksa konten Anda,
 - memungkinkan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) melakukan commit ke repositori yang Anda pilih, tanpa bergantung pada akun GitHub anggota tim.
@@ -64,7 +64,7 @@ Anda juga bisa menginstal app terlebih dahulu: app membuka pull request setelah 
 
 App diinstal dari halamannya di GitHub. Halaman ini bukan repositori kode sumber Intlayer, dan tidak ada yang ditambahkan ke komputer atau dependensi Anda.
 
-1. Buka [halaman app Intlayer](https://github.com/apps/intlayer) dan klik **Install**.
+1. Buka [halaman app Intlayer](https://github.com/apps/intlayer-i18n) dan klik **Install**.
 2. Pilih akun atau organisasi Anda.
 3. Pilih **Only select repositories**, lalu repositori yang menggunakan Intlayer.
 4. Klik **Install**.

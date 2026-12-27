@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: 풀 리퀘스트 번역 자동화
 
-[Intlayer GitHub App](https://github.com/apps/intlayer)은 저장소를 Intlayer에 연결합니다. 설치하면 다음을 수행합니다.
+[Intlayer GitHub App](https://github.com/apps/intlayer-i18n)은 저장소를 Intlayer에 연결합니다. 설치하면 다음을 수행합니다.
 
 - 콘텐츠를 번역하고 확인하는 workflow가 담긴 풀 리퀘스트를 엽니다.
 - 팀원의 GitHub 계정에 의존하지 않고 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)가 선택한 저장소에 커밋할 수 있게 합니다.
@@ -64,7 +64,7 @@ bunx intlayer init
 
 앱은 GitHub에 있는 앱 페이지에서 설치합니다. 이 페이지는 Intlayer의 소스 코드 저장소가 아니며, 컴퓨터나 의존성에는 아무것도 추가되지 않습니다.
 
-1. [Intlayer 앱 페이지](https://github.com/apps/intlayer)를 열고 **Install**을 클릭합니다.
+1. [Intlayer 앱 페이지](https://github.com/apps/intlayer-i18n)를 열고 **Install**을 클릭합니다.
 2. 계정 또는 조직을 선택합니다.
 3. **Only select repositories**를 선택한 다음 Intlayer를 사용하는 저장소를 선택합니다.
 4. **Install**을 클릭합니다.

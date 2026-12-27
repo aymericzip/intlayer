@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: автоматические переводы в ваших pull request
 
-[GitHub App Intlayer](https://github.com/apps/intlayer) связывает ваш репозиторий с Intlayer. После установки приложение:
+[GitHub App Intlayer](https://github.com/apps/intlayer-i18n) связывает ваш репозиторий с Intlayer. После установки приложение:
 
 - открывает pull request с workflow, которые переводят и проверяют ваш контент,
 - позволяет [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) коммитить в выбранные вами репозитории, не завися от аккаунта GitHub участника команды.
@@ -64,7 +64,7 @@ bunx intlayer init
 
 Приложение устанавливается со своей страницы на GitHub. Эта страница не является репозиторием исходного кода Intlayer, и ничего не добавляется ни на ваш компьютер, ни в зависимости.
 
-1. Откройте [страницу приложения Intlayer](https://github.com/apps/intlayer) и нажмите **Install**.
+1. Откройте [страницу приложения Intlayer](https://github.com/apps/intlayer-i18n) и нажмите **Install**.
 2. Выберите свой аккаунт или организацию.
 3. Выберите **Only select repositories**, затем репозитории, в которых используется Intlayer.
 4. Нажмите **Install**.

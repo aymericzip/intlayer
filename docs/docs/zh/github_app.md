@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App：在你的 Pull Request 中自动翻译
 
-[Intlayer GitHub App](https://github.com/apps/intlayer) 将你的代码仓库连接到 Intlayer。安装后，它会：
+[Intlayer GitHub App](https://github.com/apps/intlayer-i18n) 将你的代码仓库连接到 Intlayer。安装后，它会：
 
 - 打开一个 Pull Request，其中包含翻译和检查内容的 workflow，
 - 让 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 向你选择的仓库提交，而不依赖某位团队成员的 GitHub 账号。
@@ -64,7 +64,7 @@ bunx intlayer init
 
 应用通过其 GitHub 页面安装。该页面不是 Intlayer 的源代码仓库，也不会向你的电脑或依赖中添加任何内容。
 
-1. 打开 [Intlayer 应用页面](https://github.com/apps/intlayer)，点击 **Install**。
+1. 打开 [Intlayer 应用页面](https://github.com/apps/intlayer-i18n)，点击 **Install**。
 2. 选择你的账号或组织。
 3. 选择 **Only select repositories**，然后选择使用 Intlayer 的仓库。
 4. 点击 **Install**。

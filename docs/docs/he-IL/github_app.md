@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: אוטומציה של תרגומים ב-pull requests שלכם
 
-ה-[GitHub App של Intlayer](https://github.com/apps/intlayer) מחבר את המאגר שלכם ל-Intlayer. לאחר ההתקנה הוא:
+ה-[GitHub App של Intlayer](https://github.com/apps/intlayer-i18n) מחבר את המאגר שלכם ל-Intlayer. לאחר ההתקנה הוא:
 
 - פותח pull request עם ה-workflows שמתרגמים ובודקים את התוכן שלכם,
 - מאפשר ל-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) לעשות commit למאגרים שבחרתם, בלי להיות תלוי בחשבון ה-GitHub של חבר צוות.
@@ -64,7 +64,7 @@ bunx intlayer init
 
 מתקינים את האפליקציה מהדף שלה ב-GitHub. הדף הזה אינו מאגר קוד המקור של Intlayer, ושום דבר לא נוסף למחשב שלכם או לתלויות שלכם.
 
-1. פתחו את [דף האפליקציה של Intlayer](https://github.com/apps/intlayer) ולחצו על **Install**.
+1. פתחו את [דף האפליקציה של Intlayer](https://github.com/apps/intlayer-i18n) ולחצו על **Install**.
 2. בחרו את החשבון או הארגון שלכם.
 3. בחרו **Only select repositories**, ואז את המאגרים שמשתמשים ב-Intlayer.
 4. לחצו על **Install**.

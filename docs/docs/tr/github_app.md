@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: pull request'lerinizde çevirileri otomatikleştirin
 
-[Intlayer GitHub App](https://github.com/apps/intlayer), deponuzu Intlayer'a bağlar. Kurulduktan sonra:
+[Intlayer GitHub App](https://github.com/apps/intlayer-i18n), deponuzu Intlayer'a bağlar. Kurulduktan sonra:
 
 - içeriğinizi çeviren ve kontrol eden workflow'larla bir pull request açar,
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)'nun seçtiğiniz depolara, bir ekip üyesinin GitHub hesabına bağlı kalmadan commit yapmasını sağlar.
@@ -64,7 +64,7 @@ Uygulamayı önceden de kurabilirsiniz: dosya varsayılan branch'e ulaştığın
 
 Uygulama, GitHub'daki kendi sayfasından kurulur. Bu sayfa Intlayer'ın kaynak kod deposu değildir; bilgisayarınıza veya bağımlılıklarınıza hiçbir şey eklenmez.
 
-1. [Intlayer uygulama sayfasını](https://github.com/apps/intlayer) açın ve **Install** düğmesine tıklayın.
+1. [Intlayer uygulama sayfasını](https://github.com/apps/intlayer-i18n) açın ve **Install** düğmesine tıklayın.
 2. Hesabınızı veya organizasyonunuzu seçin.
 3. **Only select repositories** seçeneğini, ardından Intlayer kullanan depoları seçin.
 4. **Install** düğmesine tıklayın.

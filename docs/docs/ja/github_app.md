@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App：プルリクエストの翻訳を自動化
 
-[Intlayer GitHub App](https://github.com/apps/intlayer) は、リポジトリを Intlayer に接続します。インストールすると、次のことを行います。
+[Intlayer GitHub App](https://github.com/apps/intlayer-i18n) は、リポジトリを Intlayer に接続します。インストールすると、次のことを行います。
 
 - コンテンツを翻訳して確認する workflow を含むプルリクエストを開きます。
 - 選択したリポジトリに [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) がコミットできるようにします。チームメンバーの GitHub アカウントには依存しません。
@@ -64,7 +64,7 @@ bunx intlayer init
 
 アプリは GitHub 上の専用ページからインストールします。このページは Intlayer のソースコードのリポジトリではありません。お使いのコンピューターや依存関係には何も追加されません。
 
-1. [Intlayer アプリのページ](https://github.com/apps/intlayer)を開き、**Install** をクリックします。
+1. [Intlayer アプリのページ](https://github.com/apps/intlayer-i18n)を開き、**Install** をクリックします。
 2. アカウントまたは組織を選びます。
 3. **Only select repositories** を選択し、Intlayer を使うリポジトリを選びます。
 4. **Install** をクリックします。

@@ -25,7 +25,7 @@ author: aymericzip
 
 # GitHub App: أتمتة الترجمة في pull requests الخاصة بك
 
-يربط [GitHub App من Intlayer](https://github.com/apps/intlayer) مستودعك بـ Intlayer. بعد تثبيته، فإنه:
+يربط [GitHub App من Intlayer](https://github.com/apps/intlayer-i18n) مستودعك بـ Intlayer. بعد تثبيته، فإنه:
 
 - يفتح pull request يحتوي على ملفات workflow التي تترجم محتواك وتتحقق منه،
 - يتيح لـ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) عمل commit في المستودعات التي اخترتها، دون الاعتماد على حساب GitHub لأحد أعضاء الفريق.
@@ -64,7 +64,7 @@ bunx intlayer init
 
 يُثبَّت التطبيق من صفحته على GitHub. هذه الصفحة ليست مستودع الكود المصدري لـ Intlayer، ولا يُضاف أي شيء إلى جهازك أو إلى اعتمادياتك.
 
-1. افتح [صفحة تطبيق Intlayer](https://github.com/apps/intlayer) وانقر على **Install**.
+1. افتح [صفحة تطبيق Intlayer](https://github.com/apps/intlayer-i18n) وانقر على **Install**.
 2. اختر حسابك أو مؤسستك.
 3. حدّد **Only select repositories**، ثم المستودعات التي تستخدم Intlayer.
 4. انقر على **Install**.
