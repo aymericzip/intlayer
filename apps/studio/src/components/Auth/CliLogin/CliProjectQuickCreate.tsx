@@ -22,13 +22,14 @@ export const CliProjectQuickCreate: FC<CliProjectQuickCreateProps> = ({
 
   return (
     <Container
-      roundedSize="3xl"
+      roundedSize="2xl"
       padding="md"
+      background="none"
       border
-      borderColor="text"
+      borderColor="neutral"
       className="gap-3"
     >
-      <strong className="text-base">
+      <strong className="font-medium">
         {quickCreateProject.title({ projectName })}
       </strong>
       <span className="text-sm text-neutral">

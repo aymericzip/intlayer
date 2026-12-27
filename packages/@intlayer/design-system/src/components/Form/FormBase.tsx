@@ -64,6 +64,12 @@ const FormContext = createContext<AnyFormInstance | null>(null);
 export const useFormContext = (): AnyFormInstance | null =>
   useContext(FormContext);
 
+const FormSubmittedOnEnterContext = createContext(false);
+
+/** Whether Enter submits the closest `<Form>` from any of its fields. */
+export const useIsFormSubmittedOnEnter = (): boolean =>
+  useContext(FormSubmittedOnEnterContext);
+
 const subscribeToNothing = () => () => {};
 
 /**
@@ -235,25 +241,28 @@ export const Form = <TValues,>({
 
   return (
     <FormContext value={form as unknown as AnyFormInstance}>
-      <form
-        className={cn('flex flex-col gap-y-6', className)}
-        onKeyDown={(event) =>
-          focusNextFieldOnEnter(
-            event,
-            () => isSubmittedOnEnter || (isInModal && form.getState().isValid),
-            isInModal
-          )
-        }
-        noValidate
-        {...props}
-        onSubmit={submit}
-        autoComplete={autoComplete ? 'on' : 'off'}
-        {...getFormWebMCPAttributes({
-          toolName,
-          toolDescription,
-          toolAutoSubmit,
-        })}
-      />
+      <FormSubmittedOnEnterContext value={isSubmittedOnEnter}>
+        <form
+          className={cn('flex flex-col gap-y-6', className)}
+          onKeyDown={(event) =>
+            focusNextFieldOnEnter(
+              event,
+              () =>
+                isSubmittedOnEnter || (isInModal && form.getState().isValid),
+              isInModal
+            )
+          }
+          noValidate
+          {...props}
+          onSubmit={submit}
+          autoComplete={autoComplete ? 'on' : 'off'}
+          {...getFormWebMCPAttributes({
+            toolName,
+            toolDescription,
+            toolAutoSubmit,
+          })}
+        />
+      </FormSubmittedOnEnterContext>
     </FormContext>
   );
 };

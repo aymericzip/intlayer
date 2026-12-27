@@ -1,19 +1,21 @@
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
 import type { RepositoryConnection } from '@intlayer/backend-contract/project';
 import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
 import { Loader } from '@intlayer/design-system/loader';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { OrganizationDropdown } from '#components/Dashboard/DashboardNavbar/OrganizationDropdown';
-import { ProjectDropdown } from '#components/Dashboard/DashboardNavbar/ProjectDropdown';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
 import { ProjectList } from '#components/Dashboard/ProjectForm/ProjectList';
 import type { DetectedRepository } from '#components/Dashboard/ProjectForm/RepositoryLink/types';
-import { AuthLayout } from '../AuthPanel';
+import { AuthLayout, AuthPanel } from '../AuthPanel';
+import { CliCommandPanel } from '../CliLogin/CliCommandPanel';
+import { CliContext } from '../CliLogin/CliContext';
 import { SignInForm } from '../SignIn';
 import { CliRepositorySetup } from './CliRepositorySetup';
+
+/** Command that opens this page. */
+const CLI_REPOSITORY_COMMAND = 'npx intlayer init repository';
 
 type CliRepositoryFlowProps = {
   /** Port of the local CLI server waiting for the result */
@@ -23,7 +25,9 @@ type CliRepositoryFlowProps = {
   detectedRepository?: DetectedRepository;
 };
 
-type CliRepositoryStep = 'login' | 'org' | 'project' | 'repository';
+const CLI_REPOSITORY_STEPS = ['login', 'org', 'project', 'repository'] as const;
+
+type CliRepositoryStep = (typeof CLI_REPOSITORY_STEPS)[number];
 
 /**
  * URL of the local CLI server reporting the outcome: the connected repository
@@ -57,12 +61,12 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
 }) => {
   const { session } = useSession();
   const { mutate: selectOrganization } = useSelectOrganization();
-  const { signInTitle } = useIntlayer('cli-repository-flow');
+  const { signInTitle, title, description } = useIntlayer(
+    'cli-repository-flow'
+  );
   const {
     selectOrganization: selectOrganizationText,
     selectProject: selectProjectText,
-    context,
-    noPortDefined,
   } = useIntlayer('cli-login-flow');
 
   const currentStep: CliRepositoryStep = !session?.user
@@ -83,13 +87,7 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
     );
   };
 
-  if (!port) {
-    return (
-      <Container className="flex h-screen w-screen items-center justify-center">
-        <span className="text-error">{noPortDefined}</span>
-      </Container>
-    );
-  }
+  if (!port) return <CliCommandPanel command={CLI_REPOSITORY_COMMAND} />;
 
   // Brings the user back here, with the CLI context, after signing in
   const callbackUrl =
@@ -100,59 +98,55 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
   return (
     <Loader isLoading={session === undefined}>
       <AuthLayout>
-        {currentStep === 'login' ? (
-          <SignInForm title={signInTitle} callbackUrl={callbackUrl} />
-        ) : (
-          <Container
-            className="w-full max-w-2xl"
-            roundedSize="4xl"
-            padding="xl"
-            border
-            borderColor="neutral"
-          >
-            {(session?.organization || session?.project) && (
-              <div className="z-10 mb-6 border-b border-dotted border-neutral/20 p-2 pb-6">
-                <H2 className="mb-5">{context}</H2>
-                <Container
-                  className="z-10 me-auto w-fit flex-row items-center gap-2 p-2"
-                  border
-                  borderColor="text"
-                  roundedSize="xl"
-                >
-                  {session?.organization && <OrganizationDropdown />}
-                  {session?.project && (
-                    <>
-                      <span className="text-neutral">/</span>
-                      <ProjectDropdown />
-                    </>
-                  )}
-                </Container>
-              </div>
-            )}
-            {currentStep === 'org' && (
-              <div className="flex flex-col gap-5">
-                <H2>{selectOrganizationText}</H2>
-                <OrganizationList
-                  onSelectOrganization={(organization: OrganizationAPI) =>
-                    selectOrganization(organization.id)
-                  }
-                />
-              </div>
-            )}
-            {currentStep === 'project' && (
-              <div className="flex flex-col gap-5">
-                <H2>{selectProjectText}</H2>
-                <ProjectList />
-              </div>
-            )}
-            {currentStep === 'repository' && (
+        <SlideTransition
+          stepKey={currentStep}
+          stepIndex={CLI_REPOSITORY_STEPS.indexOf(currentStep)}
+          className="flex flex-col items-center"
+        >
+          {currentStep === 'login' && (
+            <SignInForm title={signInTitle} callbackUrl={callbackUrl} />
+          )}
+          {currentStep === 'org' && (
+            <AuthPanel
+              key="org"
+              glyph="building"
+              title={selectOrganizationText}
+              size="lg"
+            >
+              <OrganizationList
+                onSelectOrganization={(organization: OrganizationAPI) =>
+                  selectOrganization(organization.id)
+                }
+              />
+            </AuthPanel>
+          )}
+          {currentStep === 'project' && (
+            <AuthPanel
+              key="project"
+              glyph="folder"
+              title={selectProjectText}
+              size="lg"
+            >
+              <CliContext />
+              <ProjectList />
+            </AuthPanel>
+          )}
+          {currentStep === 'repository' && (
+            <AuthPanel
+              key="repository"
+              glyph="branch"
+              title={title}
+              description={description}
+              size="lg"
+            >
+              <CliContext />
               <CliRepositorySetup
                 detectedRepository={detectedRepository}
                 onFinish={handleFinish}
               />
-            )}
-          </Container>
-        )}
+            </AuthPanel>
+          )}
+        </SlideTransition>
       </AuthLayout>
     </Loader>
   );

@@ -67,6 +67,25 @@ describe('Form', () => {
     }
   );
 
+  it.each([
+    [false, null],
+    [true, 'Enter'],
+  ])(
+    'shows the Enter shortcut only with isSubmittedOnEnter (%s)',
+    (isSubmittedOnEnter, shortcut) => {
+      render(
+        <TestForm
+          onSubmitSuccess={vi.fn()}
+          isSubmittedOnEnter={isSubmittedOnEnter}
+        />
+      );
+
+      expect(
+        screen.getByLabelText('Submit').getAttribute('aria-keyshortcuts')
+      ).toBe(shortcut);
+    }
+  );
+
   it('shows schema errors on submit and blocks onSubmitSuccess', async () => {
     const onSubmitSuccess = vi.fn();
     render(<TestForm onSubmitSuccess={onSubmitSuccess} />);

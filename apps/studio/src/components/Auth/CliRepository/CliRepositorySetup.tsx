@@ -1,7 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
 import { Check, FileCode, GitBranch } from '@intlayer/design-system/icons';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -35,11 +34,6 @@ export const CliRepositorySetup: FC<CliRepositorySetupProps> = ({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <H2>{content.title}</H2>
-        <p className="text-sm text-neutral">{content.description}</p>
-      </div>
-
       {detectedRepository && !isRepositoryConnected && (
         <Container
           roundedSize="2xl"

@@ -1,8 +1,9 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { H2 } from '@intlayer/design-system/headers';
-import { Check, UserPlus } from '@intlayer/design-system/icons';
+import { Container } from '@intlayer/design-system/container';
+import { Check } from '@intlayer/design-system/icons';
+import { EnterShortcutIcon } from '@intlayer/design-system/keyboard-shortcut';
 import { Loader } from '@intlayer/design-system/loader';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -12,6 +13,8 @@ import {
   useDeviceSessions,
   useSwitchDeviceSession,
 } from '#hooks/useDeviceSessions';
+import { useSubmitOnEnter } from '#hooks/useSubmitOnEnter';
+import { AuthPanel } from '../AuthPanel';
 
 type CliAccountSelectorProps = {
   /** Called once the user confirmed the active account for the CLI login */
@@ -73,106 +76,106 @@ export const CliAccountSelector: FC<CliAccountSelectorProps> = ({
     ? getDisplayName(activeDeviceSession.user)
     : '';
 
+  const canConfirm = Boolean(activeDeviceSession) && !isSwitching;
+
+  useSubmitOnEnter(onConfirm, canConfirm);
+
   return (
-    <div className="flex flex-col gap-5">
-      <H2>{accountSelector.title}</H2>
-      <span className="text-sm text-neutral">
-        {accountSelector.description}
-      </span>
-
-      <div
-        role="listbox"
-        aria-label={accountSelector.listAriaLabel.value}
-        className={cn(
-          'flex flex-col gap-2 py-4',
-          isSwitching && 'pointer-events-none'
-        )}
-      >
-        {sessions.map((deviceSession, i) => {
-          const isActive =
-            deviceSession.user.id === activeDeviceSession?.user.id;
-          const isSwitchingToThisSession =
-            isSwitching && switchingSessionToken === deviceSession.token;
-          const displayName = getDisplayName(deviceSession.user);
-
-          return (
-            <div key={deviceSession.user.id} className="w-full">
-              <Button
-                type="button"
-                role="option"
-                aria-selected={isActive}
-                isActive={isActive}
-                label={
-                  isActive
-                    ? accountSelector.activeAccountAriaLabel.value
-                    : accountSelector.switchToAriaLabel({ name: displayName })
-                        .value
-                }
-                variant="hoverable"
-                color="text"
-                size="md"
-                roundedSize="xl"
-                className="w-full border border-neutral py-2"
-                onClick={() => {
-                  if (!isActive) {
-                    switchDeviceSession(deviceSession.token);
-                  }
-                }}
-              >
-                <div className="flex w-full flex-row items-center gap-4 py-1">
-                  <Avatar
-                    fullname={displayName}
-                    src={deviceSession.user.image ?? undefined}
-                    size="md"
-                    isLoggedIn
-                  />
-                  <div className="flex min-w-0 flex-1 flex-col text-start">
-                    <span className="truncate text-sm leading-tight font-semibold text-text">
-                      {displayName}
-                    </span>
-                    <span className="truncate text-xs leading-snug text-neutral">
-                      {deviceSession.user.email}
-                    </span>
-                  </div>
-                  <Loader
-                    className="size-4 h-full max-w-5 shrink-0 justify-end"
-                    isLoading={isSwitchingToThisSession}
-                  >
-                    {isActive && (
-                      <Check size={16} className="shrink-0 text-neutral" />
-                    )}
-                  </Loader>
-                </div>
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-col gap-3">
+    <AuthPanel
+      glyph="user"
+      title={accountSelector.title}
+      description={accountSelector.description}
+      footer={
         <Button
-          className="w-full"
+          variant="link"
           color="text"
-          variant="outline"
-          Icon={UserPlus}
           label={accountSelector.useAnotherAccount.value}
           onClick={onUseAnotherAccount}
           disabled={isSwitching}
         >
           {accountSelector.useAnotherAccount}
         </Button>
-
-        <Button
-          className="w-full"
-          color="text"
-          Icon={Check}
-          label={accountSelector.continueAs({ name: activeDisplayName }).value}
-          onClick={onConfirm}
-          disabled={!activeDeviceSession || isSwitching}
+      }
+    >
+      <Container
+        padding="none"
+        roundedSize="2xl"
+        border
+        borderColor="neutral"
+        className="overflow-hidden"
+      >
+        <ul
+          aria-label={accountSelector.listAriaLabel.value}
+          className="flex flex-col divide-y divide-neutral/15"
         >
-          {accountSelector.continueAs({ name: activeDisplayName })}
-        </Button>
-      </div>
-    </div>
+          {sessions.map((deviceSession) => {
+            const isActive =
+              deviceSession.user.id === activeDeviceSession?.user.id;
+            const isSwitchingToThisSession =
+              isSwitching && switchingSessionToken === deviceSession.token;
+            const displayName = getDisplayName(deviceSession.user);
+
+            return (
+              <li key={deviceSession.user.id}>
+                <button
+                  type="button"
+                  aria-label={
+                    isActive
+                      ? `${displayName}, ${accountSelector.activeAccountAriaLabel.value}`
+                      : accountSelector.switchToAriaLabel({ name: displayName })
+                          .value
+                  }
+                  aria-pressed={isActive}
+                  aria-busy={isSwitchingToThisSession || undefined}
+                  disabled={isSwitching}
+                  onClick={() => {
+                    if (!isActive) switchDeviceSession(deviceSession.token);
+                  }}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none disabled:cursor-default',
+                    isActive && 'bg-text/5'
+                  )}
+                >
+                  <Avatar
+                    fullname={displayName}
+                    src={deviceSession.user.image ?? undefined}
+                    size="md"
+                    isLoggedIn
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium text-text">
+                      {displayName}
+                    </span>
+                    <span className="truncate text-sm text-neutral">
+                      <bdi dir="ltr">{deviceSession.user.email}</bdi>
+                    </span>
+                  </span>
+                  <span className="flex size-5 shrink-0 items-center justify-center">
+                    {isSwitchingToThisSession ? (
+                      <Loader className="size-5 flex-none" />
+                    ) : (
+                      isActive && <Check className="size-5" aria-hidden />
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Container>
+
+      <Button
+        isFullWidth
+        color="text"
+        textAlign="center"
+        IconRight={EnterShortcutIcon}
+        aria-keyshortcuts="Enter"
+        label={accountSelector.continueAs({ name: activeDisplayName }).value}
+        onClick={onConfirm}
+        disabled={!canConfirm}
+      >
+        {accountSelector.continueAs({ name: activeDisplayName })}
+      </Button>
+    </AuthPanel>
   );
 };
