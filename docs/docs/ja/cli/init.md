@@ -121,8 +121,8 @@ npx intlayer init --interactive
 
 `--interactive`（`-i`）を使うと、セットアップする項目を選べます。
 
-1. **セットアップ手順のチェックリスト**。Chrome 拡張機能、ビジュアルエディター、アナリティクス、データベース、インフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
-   - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、CI パイプライン
+1. **セットアップ手順のチェックリスト**。GitHub App、Chrome 拡張機能、ビジュアルエディター、アナリティクス、データベース、インフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
+   - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、CI パイプライン、GitHub App
    - **DevTools**: VS Code 拡張機能、lint ルール、Prettier プラグイン、Chrome 拡張機能
    - **コーディングアシスタント**: AI skills、MCP サーバー、エディター LSP
    - **Studio**: Studio へのログイン、ローカルのビジュアルエディター、アナリティクス、データベース、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
@@ -160,25 +160,26 @@ npx intlayer init --interactive
 
 `--interactive` のチェックリストの各手順には専用のサブコマンドがあります。値をフラグで渡すと質問をしないため、AI エージェントや CI ジョブから実行できます（`studio` と `repository` はブラウザーでの操作を待ちます）。
 
-| コマンド                                                                       | セットアップ内容                                                                                                               |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `intlayer init packages`                                                       | 不足している Intlayer パッケージをインストールし、古いパッケージを更新します                                                   |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | 設定ファイル、TypeScript、`.gitignore`、[フレームワークのセットアップ](#フレームワークのセットアップ)                          |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI プロバイダーの SDK をインストールし、モデルを一覧表示して、API キーを `.env` に保存します                                   |
-| `intlayer init ci [--provider <provider>]`                                     | `github`、`gitlab`、`bitbucket`、`codeberg` 向けの `fill` と `test` のパイプライン。デフォルトは `origin` リモートのホストです |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` で Intlayer 拡張機能を推奨します                                                                     |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` に Intlayer の言語サーバー                                                                             |
-| `intlayer init eslint`                                                         | Intlayer の lint ルール（ESLint / oxlint）、プロジェクトがすでに lint している場合                                             |
-| `intlayer init prettier`                                                       | Intlayer の Prettier プラグイン、プロジェクトがすでに Prettier でフォーマットしている場合                                      |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI エージェント用 skills としての Intlayer ドキュメント                                                                        |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                                                       |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                                            |
-| `intlayer init studio`                                                         | ブラウザー経由で Intlayer Studio にログインし、認証情報を `.env` に保存します                                                  |
-| `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                                           |
-| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします                                  |
-| `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします                               |
-| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを Studio プロジェクトに接続し、ビルド設定を行います                                            |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                                                 |
+| コマンド                                                                       | セットアップ内容                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | 不足している Intlayer パッケージをインストールし、古いパッケージを更新します                                                                                                                      |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 設定ファイル、TypeScript、`.gitignore`、[フレームワークのセットアップ](#フレームワークのセットアップ)                                                                                             |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI プロバイダーの SDK をインストールし、モデルを一覧表示して、API キーを `.env` に保存します                                                                                                      |
+| `intlayer init ci [--provider <provider>]`                                     | `github`、`gitlab`、`bitbucket`、`codeberg` 向けの `fill` と `test` のパイプライン。デフォルトは `origin` リモートのホストです                                                                    |
+| `intlayer init github-app`                                                     | [GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/github_app.md) のインストールページを開きます。同じパイプラインをプルリクエストで追加します。GitHub リポジトリのみ対応 |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` で Intlayer 拡張機能を推奨します                                                                                                                                        |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` に Intlayer の言語サーバー                                                                                                                                                |
+| `intlayer init eslint`                                                         | Intlayer の lint ルール（ESLint / oxlint）、プロジェクトがすでに lint している場合                                                                                                                |
+| `intlayer init prettier`                                                       | Intlayer の Prettier プラグイン、プロジェクトがすでに Prettier でフォーマットしている場合                                                                                                         |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI エージェント用 skills としての Intlayer ドキュメント                                                                                                                                           |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                                                                                                                          |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                                                                                                               |
+| `intlayer init studio`                                                         | ブラウザー経由で Intlayer Studio にログインし、認証情報を `.env` に保存します                                                                                                                     |
+| `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                                                                                                              |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします                                                                                                     |
+| `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします                                                                                                  |
+| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを Studio プロジェクトに接続し、ビルド設定を行います                                                                                                               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                                                                                                                    |
 
 ### AI エージェントや CI ジョブから実行する
 

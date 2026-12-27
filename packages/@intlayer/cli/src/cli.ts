@@ -496,6 +496,20 @@ export const createProgram = (): Command => {
     });
 
   initCmd
+    .command('github-app')
+    .description(
+      'Install the Intlayer GitHub App: it opens a pull request adding the fill and test workflows, and lets Studio commit to the repository'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const [{ initGitHubApp }, { resolveProjectRoot }] = await Promise.all([
+        import('./initGitHubApp'),
+        import('./init'),
+      ]);
+      return initGitHubApp(resolveProjectRoot(options.projectRoot));
+    });
+
+  initCmd
     .command('vscode-extension')
     .alias('vscode')
     .description(

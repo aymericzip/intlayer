@@ -121,8 +121,8 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) से आप चुन सकते हैं कि क्या सेट अप करना है:
 
-1. **सेटअप स्टेप्स की चेकलिस्ट**, Chrome एक्सटेंशन, विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस और इंफ्रास्ट्रक्चर को छोड़कर सभी पहले से चुने हुए (lint और Prettier तभी जब प्रोजेक्ट उन्हें पहले से इस्तेमाल करता हो):
-   - **Codebase**: पैकेज, प्रोजेक्ट सेटअप, AI अनुवाद, CI pipelines
+1. **सेटअप स्टेप्स की चेकलिस्ट**, GitHub App, Chrome एक्सटेंशन, विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस और इंफ्रास्ट्रक्चर को छोड़कर सभी पहले से चुने हुए (lint और Prettier तभी जब प्रोजेक्ट उन्हें पहले से इस्तेमाल करता हो):
+   - **Codebase**: पैकेज, प्रोजेक्ट सेटअप, AI अनुवाद, CI pipelines, GitHub App
    - **DevTools**: VS Code एक्सटेंशन, lint नियम, Prettier प्लगइन, Chrome एक्सटेंशन
    - **कोडिंग असिस्टेंट**: AI skills, MCP सर्वर, एडिटर LSP
    - **Studio**: Studio लॉगिन, लोकल विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस, git रिपॉज़िटरी, इंफ्रास्ट्रक्चर (डेस्कटॉप ऐप या self-hosting)
@@ -160,25 +160,26 @@ npx intlayer init --interactive
 
 `--interactive` चेकलिस्ट के हर स्टेप का अपना सबकमांड है। जब उनकी वैल्यू flags के रूप में दी जाती हैं तो वे कोई सवाल नहीं पूछते, इसलिए आप उन्हें किसी AI एजेंट या CI job से चला सकते हैं (`studio` और `repository` फिर भी आपके ब्राउज़र का इंतज़ार करते हैं)।
 
-| कमांड                                                                           | क्या सेट अप करता है                                                                                                     |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | छूटे हुए Intlayer पैकेज इंस्टॉल करता है और पुराने अपडेट करता है                                                                  |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | कॉन्फ़िगरेशन फ़ाइल, TypeScript, `.gitignore` और [फ़्रेमवर्क सेटअप](#फ़्रेमवर्क-सेटअप)                                              |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI प्रोवाइडर का SDK इंस्टॉल करता है, उसके मॉडल दिखाता है और API key को `.env` में सेव करता है                                  |
-| `intlayer init ci [--provider <provider>]`                                     | `github`, `gitlab`, `bitbucket` या `codeberg` के लिए `fill` और `test` pipelines। डिफ़ॉल्ट आपके `origin` remote का host है |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` में Intlayer एक्सटेंशन की सिफ़ारिश करता है                                                        |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` में Intlayer language server                                                                   |
-| `intlayer init eslint`                                                         | Intlayer lint नियम (ESLint / oxlint), अगर प्रोजेक्ट पहले से lint करता है                                                   |
-| `intlayer init prettier`                                                       | Intlayer Prettier प्लगइन, अगर प्रोजेक्ट पहले से Prettier से फ़ॉर्मैट करता है                                                    |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI एजेंट skills के रूप में Intlayer डॉक्यूमेंटेशन                                                                               |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP सर्वर                                                                                                    |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ब्राउज़र एक्सटेंशन का स्टोर पेज खोलता है                                                                            |
-| `intlayer init studio`                                                         | आपके ब्राउज़र से Intlayer Studio में लॉगिन करता है और क्रेडेंशियल `.env` में सेव करता है                                            |
-| `intlayer init editor`                                                         | `intlayer-editor` को dev dependency के रूप में इंस्टॉल करता है और कॉन्फ़िगरेशन में एडिटर चालू करता है                              |
-| `intlayer init analytics`                                                      | `@intlayer/analytics` इंस्टॉल करता है, ताकि दिखाए गए कंटेंट को ट्रैक किया जा सके और उस पर A/B टेस्ट चलाए जा सकें                  |
-| `intlayer init database`                                                       | ऐप का डेटा बहुभाषी टेबल में रखने के लिए `@intlayer/db` और `zod` इंस्टॉल करता है                                                |
-| `intlayer init repository`                                                     | आपके ब्राउज़र से आपकी git रिपॉज़िटरी को Studio प्रोजेक्ट से जोड़ता है और उसकी build सेटिंग्स सेट करता है                             |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | डेस्कटॉप ऐप या self-hosted stack                                                                                       |
+| कमांड                                                                           | क्या सेट अप करता है                                                                                                                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intlayer init packages`                                                       | छूटे हुए Intlayer पैकेज इंस्टॉल करता है और पुराने अपडेट करता है                                                                                                                                        |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | कॉन्फ़िगरेशन फ़ाइल, TypeScript, `.gitignore` और [फ़्रेमवर्क सेटअप](#फ़्रेमवर्क-सेटअप)                                                                                                                    |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI प्रोवाइडर का SDK इंस्टॉल करता है, उसके मॉडल दिखाता है और API key को `.env` में सेव करता है                                                                                                        |
+| `intlayer init ci [--provider <provider>]`                                     | `github`, `gitlab`, `bitbucket` या `codeberg` के लिए `fill` और `test` pipelines। डिफ़ॉल्ट आपके `origin` remote का host है                                                                       |
+| `intlayer init github-app`                                                     | [GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/github_app.md) का इंस्टॉलेशन पेज खोलता है, जो वही pipelines एक pull request में जोड़ता है। केवल GitHub repositories के लिए |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` में Intlayer एक्सटेंशन की सिफ़ारिश करता है                                                                                                                              |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` में Intlayer language server                                                                                                                                         |
+| `intlayer init eslint`                                                         | Intlayer lint नियम (ESLint / oxlint), अगर प्रोजेक्ट पहले से lint करता है                                                                                                                         |
+| `intlayer init prettier`                                                       | Intlayer Prettier प्लगइन, अगर प्रोजेक्ट पहले से Prettier से फ़ॉर्मैट करता है                                                                                                                          |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI एजेंट skills के रूप में Intlayer डॉक्यूमेंटेशन                                                                                                                                                     |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP सर्वर                                                                                                                                                                          |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ब्राउज़र एक्सटेंशन का स्टोर पेज खोलता है                                                                                                                                                  |
+| `intlayer init studio`                                                         | आपके ब्राउज़र से Intlayer Studio में लॉगिन करता है और क्रेडेंशियल `.env` में सेव करता है                                                                                                                  |
+| `intlayer init editor`                                                         | `intlayer-editor` को dev dependency के रूप में इंस्टॉल करता है और कॉन्फ़िगरेशन में एडिटर चालू करता है                                                                                                    |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` इंस्टॉल करता है, ताकि दिखाए गए कंटेंट को ट्रैक किया जा सके और उस पर A/B टेस्ट चलाए जा सकें                                                                                        |
+| `intlayer init database`                                                       | ऐप का डेटा बहुभाषी टेबल में रखने के लिए `@intlayer/db` और `zod` इंस्टॉल करता है                                                                                                                      |
+| `intlayer init repository`                                                     | आपके ब्राउज़र से आपकी git रिपॉज़िटरी को Studio प्रोजेक्ट से जोड़ता है और उसकी build सेटिंग्स सेट करता है                                                                                                   |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | डेस्कटॉप ऐप या self-hosted stack                                                                                                                                                             |
 
 ### AI एजेंट या CI job से
 

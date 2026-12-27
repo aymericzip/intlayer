@@ -121,8 +121,8 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) neyin kurulacağını seçmenizi sağlar:
 
-1. **Kurulum adımlarının kontrol listesi**, Chrome eklentisi, görsel düzenleyici, analitik, veritabanı ve altyapı dışında hepsi önceden seçili (lint ve Prettier yalnızca proje bunları zaten kullanıyorsa):
-   - **Codebase**: paketler, proje kurulumu, AI ile çeviri, CI pipeline'ları
+1. **Kurulum adımlarının kontrol listesi**, GitHub App, Chrome eklentisi, görsel düzenleyici, analitik, veritabanı ve altyapı dışında hepsi önceden seçili (lint ve Prettier yalnızca proje bunları zaten kullanıyorsa):
+   - **Codebase**: paketler, proje kurulumu, AI ile çeviri, CI pipeline'ları, GitHub App
    - **DevTools**: VS Code eklentisi, lint kuralları, Prettier plugin'i, Chrome eklentisi
    - **Kodlama asistanı**: AI skill'leri, MCP sunucusu, editör LSP'si
    - **Studio**: Studio girişi, yerel görsel düzenleyici, analitik, veritabanı, git deposu, altyapı (masaüstü uygulaması veya self-hosting)
@@ -160,25 +160,26 @@ Mevcut bir i18n kütüphanesi algılandığında routing ve içerik soruları at
 
 `--interactive` kontrol listesindeki her adımın kendi alt komutu vardır. Değerleri flag olarak verildiğinde hiçbir şey sormazlar, bu yüzden bir AI agent'tan veya CI job'dan güvenle çalıştırılabilirler (`studio` ve `repository` yine de tarayıcınızı bekler).
 
-| Komut                                                                          | Neyi kurar                                                                                                                        |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Eksik Intlayer paketlerini yükler ve eski olanları günceller                                                                      |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Yapılandırma dosyası, TypeScript, `.gitignore` ve [framework kurulumu](#framework-kurulumu)                                       |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI sağlayıcısının SDK'sını yükler, modellerini listeler ve API anahtarını `.env` dosyasına kaydeder                               |
-| `intlayer init ci [--provider <provider>]`                                     | `github`, `gitlab`, `bitbucket` veya `codeberg` için `fill` ve `test` pipeline'ları. Varsayılan, `origin` remote'unuzun host'udur |
-| `intlayer init vscode-extension`                                               | Intlayer eklentisini `.vscode/extensions.json` dosyasında önerir                                                                  |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` içinde Intlayer dil sunucusu                                                                              |
-| `intlayer init eslint`                                                         | Proje zaten lint yapıyorsa Intlayer lint kuralları (ESLint / oxlint)                                                              |
-| `intlayer init prettier`                                                       | Proje zaten Prettier ile biçimlendiriyorsa Intlayer Prettier plugin'i                                                             |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI agent skill'leri olarak Intlayer dokümantasyonu                                                                                |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP sunucusu                                                                                                             |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer tarayıcı eklentisinin mağaza sayfasını açar                                                                              |
-| `intlayer init studio`                                                         | Tarayıcınız üzerinden Intlayer Studio'e giriş yapar ve kimlik bilgilerini `.env` dosyasına kaydeder                               |
-| `intlayer init editor`                                                         | `intlayer-editor` paketini geliştirme bağımlılığı olarak kurar ve yapılandırmada düzenleyiciyi etkinleştirir                      |
-| `intlayer init analytics`                                                      | Hangi içeriğin gösterildiğini izlemek ve üzerinde A/B testleri yapmak için `@intlayer/analytics` paketini kurar                   |
-| `intlayer init database`                                                       | Uygulama verilerini çok dilli tablolarda saklamak için `@intlayer/db` ve `zod` paketlerini kurar                                  |
-| `intlayer init repository`                                                     | Tarayıcınız üzerinden git deponuzu Studio projesine bağlar ve build ayarlarını yapar                                              |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Masaüstü uygulaması veya self-hosted bir stack                                                                                    |
+| Komut                                                                          | Neyi kurar                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Eksik Intlayer paketlerini yükler ve eski olanları günceller                                                                                                                                    |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Yapılandırma dosyası, TypeScript, `.gitignore` ve [framework kurulumu](#framework-kurulumu)                                                                                                     |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI sağlayıcısının SDK'sını yükler, modellerini listeler ve API anahtarını `.env` dosyasına kaydeder                                                                                             |
+| `intlayer init ci [--provider <provider>]`                                     | `github`, `gitlab`, `bitbucket` veya `codeberg` için `fill` ve `test` pipeline'ları. Varsayılan, `origin` remote'unuzun host'udur                                                               |
+| `intlayer init github-app`                                                     | Aynı pipeline'ları bir pull request ile ekleyen [GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/github_app.md) kurulum sayfasını açar. Yalnızca GitHub depoları için |
+| `intlayer init vscode-extension`                                               | Intlayer eklentisini `.vscode/extensions.json` dosyasında önerir                                                                                                                                |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` içinde Intlayer dil sunucusu                                                                                                                                            |
+| `intlayer init eslint`                                                         | Proje zaten lint yapıyorsa Intlayer lint kuralları (ESLint / oxlint)                                                                                                                            |
+| `intlayer init prettier`                                                       | Proje zaten Prettier ile biçimlendiriyorsa Intlayer Prettier plugin'i                                                                                                                           |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI agent skill'leri olarak Intlayer dokümantasyonu                                                                                                                                              |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP sunucusu                                                                                                                                                                           |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer tarayıcı eklentisinin mağaza sayfasını açar                                                                                                                                            |
+| `intlayer init studio`                                                         | Tarayıcınız üzerinden Intlayer Studio'e giriş yapar ve kimlik bilgilerini `.env` dosyasına kaydeder                                                                                             |
+| `intlayer init editor`                                                         | `intlayer-editor` paketini geliştirme bağımlılığı olarak kurar ve yapılandırmada düzenleyiciyi etkinleştirir                                                                                    |
+| `intlayer init analytics`                                                      | Hangi içeriğin gösterildiğini izlemek ve üzerinde A/B testleri yapmak için `@intlayer/analytics` paketini kurar                                                                                 |
+| `intlayer init database`                                                       | Uygulama verilerini çok dilli tablolarda saklamak için `@intlayer/db` ve `zod` paketlerini kurar                                                                                                |
+| `intlayer init repository`                                                     | Tarayıcınız üzerinden git deponuzu Studio projesine bağlar ve build ayarlarını yapar                                                                                                            |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Masaüstü uygulaması veya self-hosted bir stack                                                                                                                                                  |
 
 ### Bir AI agent'tan veya CI job'dan
 

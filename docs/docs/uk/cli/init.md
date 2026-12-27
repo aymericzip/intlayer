@@ -121,8 +121,8 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) дає змогу обрати, що налаштовувати:
 
-1. **Чек-лист кроків налаштування**, усі обрані заздалегідь, крім розширення Chrome, візуального редактора, аналітики, бази даних та інфраструктури (lint і Prettier, лише якщо проєкт їх уже використовує):
-   - **Codebase**: пакети, налаштування проєкту, переклад за допомогою ШІ, CI-пайплайни
+1. **Чек-лист кроків налаштування**, усі обрані заздалегідь, крім GitHub App, розширення Chrome, візуального редактора, аналітики, бази даних та інфраструктури (lint і Prettier, лише якщо проєкт їх уже використовує):
+   - **Codebase**: пакети, налаштування проєкту, переклад за допомогою ШІ, CI-пайплайни, GitHub App
    - **DevTools**: розширення VS Code, правила лінтера, плагін Prettier, розширення Chrome
    - **Асистент для коду**: skills для ШІ, MCP-сервер, LSP для редактора
    - **Studio**: вхід до Studio, локальний візуальний редактор, аналітика, база даних, git-репозиторій, інфраструктура (десктопний застосунок або self-hosting)
@@ -160,25 +160,26 @@ npx intlayer init --interactive
 
 Кожен крок чек-листа `--interactive` має власну підкоманду. Вони нічого не питають, якщо значення передано прапорцями, тож їх можна запускати з ШІ-агента або CI-завдання (`studio` і `repository` все одно чекають на дії в браузері).
 
-| Команда                                                                        | Що налаштовує                                                                                                                       |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Встановлює відсутні пакети Intlayer і оновлює застарілі                                                                             |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Файл конфігурації, TypeScript, `.gitignore` і [налаштування фреймворку](#що-init-змінює-в-проєкті)                                  |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Встановлює SDK провайдера ШІ, виводить список його моделей і зберігає API-ключ у `.env`                                             |
-| `intlayer init ci [--provider <provider>]`                                     | Пайплайни `fill` і `test` для `github`, `gitlab`, `bitbucket` або `codeberg`. За замовчуванням береться хост вашого remote `origin` |
-| `intlayer init vscode-extension`                                               | Рекомендує розширення Intlayer у `.vscode/extensions.json`                                                                          |
-| `intlayer init lsp`                                                            | Мовний сервер Intlayer у `.vscode/settings.json`                                                                                    |
-| `intlayer init eslint`                                                         | Правила лінтера Intlayer (ESLint / oxlint), якщо в проєкті вже є лінтер                                                             |
-| `intlayer init prettier`                                                       | Плагін Prettier від Intlayer, якщо проєкт уже форматується Prettier                                                                 |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Документацію Intlayer у вигляді skills для ШІ-агентів                                                                               |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP-сервер Intlayer                                                                                                                 |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Відкриває сторінку браузерного розширення Intlayer у магазині                                                                       |
-| `intlayer init studio`                                                         | Виконує вхід до Intlayer Studio через браузер і зберігає облікові дані в `.env`                                                     |
-| `intlayer init editor`                                                         | Встановлює `intlayer-editor` як залежність для розробки та вмикає редактор у конфігурації                                           |
-| `intlayer init analytics`                                                      | Встановлює `@intlayer/analytics`, щоб відстежувати, який контент показується, і проводити на ньому A/B-тести                        |
-| `intlayer init database`                                                       | Встановлює `@intlayer/db` і `zod` для зберігання даних застосунку в багатомовних таблицях                                           |
-| `intlayer init repository`                                                     | Підключає ваш git-репозиторій до проєкту Studio і задає його налаштування збирання, через браузер                                   |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Десктопний застосунок або self-hosted стек                                                                                          |
+| Команда                                                                        | Що налаштовує                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Встановлює відсутні пакети Intlayer і оновлює застарілі                                                                                                                                              |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Файл конфігурації, TypeScript, `.gitignore` і [налаштування фреймворку](#що-init-змінює-в-проєкті)                                                                                                   |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Встановлює SDK провайдера ШІ, виводить список його моделей і зберігає API-ключ у `.env`                                                                                                              |
+| `intlayer init ci [--provider <provider>]`                                     | Пайплайни `fill` і `test` для `github`, `gitlab`, `bitbucket` або `codeberg`. За замовчуванням береться хост вашого remote `origin`                                                                  |
+| `intlayer init github-app`                                                     | Відкриває сторінку встановлення [GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/github_app.md), який додає ті самі пайплайни в pull request. Лише для репозиторіїв GitHub |
+| `intlayer init vscode-extension`                                               | Рекомендує розширення Intlayer у `.vscode/extensions.json`                                                                                                                                           |
+| `intlayer init lsp`                                                            | Мовний сервер Intlayer у `.vscode/settings.json`                                                                                                                                                     |
+| `intlayer init eslint`                                                         | Правила лінтера Intlayer (ESLint / oxlint), якщо в проєкті вже є лінтер                                                                                                                              |
+| `intlayer init prettier`                                                       | Плагін Prettier від Intlayer, якщо проєкт уже форматується Prettier                                                                                                                                  |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Документацію Intlayer у вигляді skills для ШІ-агентів                                                                                                                                                |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP-сервер Intlayer                                                                                                                                                                                  |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Відкриває сторінку браузерного розширення Intlayer у магазині                                                                                                                                        |
+| `intlayer init studio`                                                         | Виконує вхід до Intlayer Studio через браузер і зберігає облікові дані в `.env`                                                                                                                      |
+| `intlayer init editor`                                                         | Встановлює `intlayer-editor` як залежність для розробки та вмикає редактор у конфігурації                                                                                                            |
+| `intlayer init analytics`                                                      | Встановлює `@intlayer/analytics`, щоб відстежувати, який контент показується, і проводити на ньому A/B-тести                                                                                         |
+| `intlayer init database`                                                       | Встановлює `@intlayer/db` і `zod` для зберігання даних застосунку в багатомовних таблицях                                                                                                            |
+| `intlayer init repository`                                                     | Підключає ваш git-репозиторій до проєкту Studio і задає його налаштування збирання, через браузер                                                                                                    |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Десктопний застосунок або self-hosted стек                                                                                                                                                           |
 
 ### З ШІ-агента або CI-завдання
 

@@ -26,6 +26,7 @@ import { initAnalytics } from './initAnalytics';
 import { initChromeExtension } from './initChromeExtension';
 import { initDatabase } from './initDatabase';
 import { initEditor } from './initEditor';
+import { initGitHubApp } from './initGitHubApp';
 import { initInfra } from './initInfra';
 import { initMCP } from './initMCP';
 import { initSkills } from './initSkills';
@@ -64,6 +65,7 @@ export type InitStep =
   | 'packages'
   | 'ai'
   | 'githubActions'
+  | 'githubApp'
   | 'projectSetup'
   | 'vscodeExtension'
   | 'lsp'
@@ -90,12 +92,13 @@ export type InitStepOption = {
  * Steps shown but not pre-selected. The infrastructure installer touches the
  * machine (downloads an app, pulls Docker images), browser extensions open
  * external URLs rather than modifying the project, analytics tracks the app
- * visitors, the database adds a runtime client most apps don't need, and the
- * local visual editor is redundant with Studio, so they must be an explicit
- * choice.
+ * visitors, the database adds a runtime client most apps don't need, the local
+ * visual editor is redundant with Studio, and the GitHub App gets write access
+ * to repositories, so they must be an explicit choice.
  */
 export const OPT_IN_INIT_STEPS: InitStep[] = [
   'infra',
+  'githubApp',
   'chromeExtension',
   'visualEditor',
   'analytics',
@@ -125,6 +128,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   projectSetup:
     'intlayer init project [--routing <routing>] [--content <layout>] [--content-format <format>] [--message-format <format>]',
   githubActions: 'intlayer init ci [--provider <provider>]',
+  githubApp: 'intlayer init github-app',
   vscodeExtension: 'intlayer init vscode-extension',
   eslint: 'intlayer init eslint',
   prettier: 'intlayer init prettier',
@@ -295,6 +299,11 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
       value: 'githubActions',
       label: 'CI/CD (GitHub, GitLab, Bitbucket, Codeberg)',
       hint: 'scaffold the fill and test pipelines that run on every pull request (covers every project in a monorepo)',
+    },
+    {
+      value: 'githubApp',
+      label: 'GitHub App',
+      hint: 'open the same pipelines as a pull request, and let Studio commit to the repository without the account of a member',
     },
   ],
   DevTools: [
@@ -827,6 +836,11 @@ const runInteractiveInit = async (
   // so the browser flow does not interrupt setup.
   if (steps.includes('studio')) {
     await initStudio(root);
+  }
+
+  // Before the repository: connecting it is what lets its project use the app
+  if (steps.includes('githubApp')) {
+    await initGitHubApp(root);
   }
 
   // After the Studio login, so the browser is already signed in

@@ -139,6 +139,17 @@ describe('chromeExtension in init flow', () => {
   });
 });
 
+describe('GitHub App in init flow', () => {
+  it('is offered next to the CI pipelines, but not selected by default', () => {
+    expect(
+      INIT_STEP_GROUPS.Codebase?.some((option) => option.value === 'githubApp')
+    ).toBe(true);
+    expect(getInitialInitSteps({ react: '^19.0.0' })).not.toContain(
+      'githubApp'
+    );
+  });
+});
+
 describe('analytics in init flow', () => {
   it('includes analytics in the Studio step group', () => {
     expect(

@@ -121,8 +121,8 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) memungkinkan Anda memilih apa yang akan disiapkan:
 
-1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome, visual editor, analitik, basis data, dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
-   - **Codebase**: paket, setup proyek, terjemahan AI, pipeline CI
+1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali GitHub App, ekstensi Chrome, visual editor, analitik, basis data, dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
+   - **Codebase**: paket, setup proyek, terjemahan AI, pipeline CI, GitHub App
    - **DevTools**: ekstensi VS Code, aturan lint, plugin Prettier, ekstensi Chrome
    - **Asisten coding**: AI skills, server MCP, LSP editor
    - **Studio**: login Studio, visual editor lokal, analitik, basis data, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
@@ -160,25 +160,26 @@ Pertanyaan tentang routing dan konten dilewati jika library i18n yang sudah ada 
 
 Setiap langkah dalam checklist `--interactive` punya subperintah sendiri. Subperintah ini tidak menanyakan apa pun jika nilainya diberikan lewat flags, sehingga Anda bisa menjalankannya dari agen AI atau job CI (`studio` dan `repository` tetap menunggu browser Anda).
 
-| Perintah                                                                       | Yang disiapkan                                                                                                                |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Memasang paket Intlayer yang belum ada dan memperbarui yang usang                                                             |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | File konfigurasi, TypeScript, `.gitignore`, dan [setup framework](#setup-framework)                                           |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Memasang SDK penyedia AI, menampilkan daftar modelnya, dan menyimpan API key di `.env`                                        |
-| `intlayer init ci [--provider <provider>]`                                     | Pipeline `fill` dan `test`, untuk `github`, `gitlab`, `bitbucket`, atau `codeberg`. Defaultnya host dari remote `origin` Anda |
-| `intlayer init vscode-extension`                                               | Merekomendasikan ekstensi Intlayer di `.vscode/extensions.json`                                                               |
-| `intlayer init lsp`                                                            | Language server Intlayer di `.vscode/settings.json`                                                                           |
-| `intlayer init eslint`                                                         | Aturan lint Intlayer (ESLint / oxlint), jika proyek sudah melakukan lint                                                      |
-| `intlayer init prettier`                                                       | Plugin Prettier Intlayer, jika proyek sudah memformat dengan Prettier                                                         |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentasi Intlayer dalam bentuk skills untuk agen AI                                                                        |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                                           |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                                               |
-| `intlayer init studio`                                                         | Login ke Intlayer Studio melalui browser Anda dan menyimpan kredensial di `.env`                                              |
-| `intlayer init editor`                                                         | Memasang `intlayer-editor` sebagai dependensi pengembangan dan mengaktifkan editor di konfigurasi                             |
-| `intlayer init analytics`                                                      | Memasang `@intlayer/analytics` untuk melacak konten yang ditampilkan dan menjalankan tes A/B padanya                          |
-| `intlayer init database`                                                       | Memasang `@intlayer/db` dan `zod` untuk menyimpan data aplikasi dalam tabel multibahasa                                       |
-| `intlayer init repository`                                                     | Menghubungkan repositori git Anda ke proyek Studio dan mengatur pengaturan build-nya, melalui browser Anda                    |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Aplikasi desktop atau stack self-hosted                                                                                       |
+| Perintah                                                                       | Yang disiapkan                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Memasang paket Intlayer yang belum ada dan memperbarui yang usang                                                                                                                                          |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | File konfigurasi, TypeScript, `.gitignore`, dan [setup framework](#setup-framework)                                                                                                                        |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Memasang SDK penyedia AI, menampilkan daftar modelnya, dan menyimpan API key di `.env`                                                                                                                     |
+| `intlayer init ci [--provider <provider>]`                                     | Pipeline `fill` dan `test`, untuk `github`, `gitlab`, `bitbucket`, atau `codeberg`. Defaultnya host dari remote `origin` Anda                                                                              |
+| `intlayer init github-app`                                                     | Membuka halaman instalasi [GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/github_app.md), yang menambahkan pipeline yang sama dalam pull request. Hanya untuk repositori GitHub |
+| `intlayer init vscode-extension`                                               | Merekomendasikan ekstensi Intlayer di `.vscode/extensions.json`                                                                                                                                            |
+| `intlayer init lsp`                                                            | Language server Intlayer di `.vscode/settings.json`                                                                                                                                                        |
+| `intlayer init eslint`                                                         | Aturan lint Intlayer (ESLint / oxlint), jika proyek sudah melakukan lint                                                                                                                                   |
+| `intlayer init prettier`                                                       | Plugin Prettier Intlayer, jika proyek sudah memformat dengan Prettier                                                                                                                                      |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentasi Intlayer dalam bentuk skills untuk agen AI                                                                                                                                                     |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                                                                                                                        |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                                                                                                                            |
+| `intlayer init studio`                                                         | Login ke Intlayer Studio melalui browser Anda dan menyimpan kredensial di `.env`                                                                                                                           |
+| `intlayer init editor`                                                         | Memasang `intlayer-editor` sebagai dependensi pengembangan dan mengaktifkan editor di konfigurasi                                                                                                          |
+| `intlayer init analytics`                                                      | Memasang `@intlayer/analytics` untuk melacak konten yang ditampilkan dan menjalankan tes A/B padanya                                                                                                       |
+| `intlayer init database`                                                       | Memasang `@intlayer/db` dan `zod` untuk menyimpan data aplikasi dalam tabel multibahasa                                                                                                                    |
+| `intlayer init repository`                                                     | Menghubungkan repositori git Anda ke proyek Studio dan mengatur pengaturan build-nya, melalui browser Anda                                                                                                 |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Aplikasi desktop atau stack self-hosted                                                                                                                                                                    |
 
 ### Dari agen AI atau job CI
 
