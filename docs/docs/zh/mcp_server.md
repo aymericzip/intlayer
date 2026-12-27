@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "面向 AI 助手的 Intlayer MCP 服务器"
 description: "将 Intlayer MCP 服务器连接到 Cursor、VS Code 或 Claude Desktop，让 AI 助手阅读文档并协助配置 Intlayer。"
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCP 服务器
 
 **Intlayer MCP（模型上下文协议）服务器** 提供针对 Intlayer 生态系统量身定制的 AI 驱动的 IDE 辅助。
+
+## 通过 Intlayer CLI 设置（推荐）
+
+Intlayer 提供了一个 CLI 命令，用于在项目中自动配置 MCP 服务器。
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+此命令将：
+
+1. 询问您正在使用的平台（Cursor、VS Code、Claude Code 等）。
+2. 询问您要使用的传输方法（本地服务器 (stdio) 或远程服务器 (Streamable HTTP)）。
+3. 更新您的配置文件（例如 `.cursor/mcp.json`、`.vscode/mcp.json`，或 Claude Code 使用的 `.mcp.json`）。
 
 ## 我可以在哪里使用它？
 
@@ -79,32 +105,6 @@ Intlayer 提供了一个可以在您的机器上本地安装的 NPM 包。它可
 它不提供 CLI 工具、AI 自动补全等。没有凭据时，只有文档工具可用。发送访问密钥即可同时使用 Studio 和分析工具，参见[分析工具](#分析工具)。
 
 > 由于服务器托管成本，远程服务器的可用性无法保证。我们限制同时连接的数量。我们建议使用本地服务器（stdio）传输方式，以获得最可靠的体验。
-
-## 通过 Intlayer CLI 设置（推荐）
-
-Intlayer 提供了一个 CLI 命令，用于在项目中自动配置 MCP 服务器。
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-此命令将：
-
-1. 询问您正在使用的平台（Cursor、VS Code、Claude Code 等）。
-2. 询问您要使用的传输方法（本地服务器 (stdio) 或远程服务器 (Streamable HTTP)）。
-3. 更新您的配置文件（例如 `.cursor/mcp.json`、`.vscode/mcp.json`，或 Claude Code 使用的 `.mcp.json`）。
 
 ## Setup via Intlayer VS Code extension
 

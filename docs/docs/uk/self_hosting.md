@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Власний хостинг Intlayer у Docker"
 description: "Запускайте Intlayer на своїй інфраструктурі: десктопний застосунок, єдиний Docker-контейнер або стек Docker Compose, без хмарного акаунта."
@@ -47,6 +47,22 @@ Intlayer може працювати на вашій власній інфрас
 ## Налаштування
 
 Інсталятор запитує бажану конфігурацію, перевіряє вимоги (пропонуючи встановити Docker), записує файл середовища зі згенерованими секретами та завантажує образи.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 Він нічого не запускає самостійно: режимам Docker спочатку потрібен поштовий сервіс, тому в кінці виводиться команда для запуску. Повторний запуск безпечний: наявний файл середовища ніколи не перезаписується, що робить його також шляхом оновлення.
 

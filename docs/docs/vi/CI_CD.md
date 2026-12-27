@@ -31,6 +31,70 @@ Intlayer cho phép tự động tạo các bản dịch cho các file khai báo 
 
 <TOC/>
 
+## Trong pipeline CI của bạn
+
+`intlayer init ci` ghi hai job, chạy trên mỗi pull request hoặc merge request:
+
+- **fill** dùng AI dịch nội dung còn thiếu của pull request, rồi commit vào branch.
+- **test** thất bại khi các locale bắt buộc còn thiếu bản dịch.
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+Trên GitHub, [GitHub App của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/github_app.md) cũng có thể đề xuất các tệp này trong một pull request.
+
+Nhà cung cấp được lấy từ remote `origin` của bạn. Chỉ định bằng `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| Nhà cung cấp                 | Tệp                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions               | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, kể cả bản tự host | `.gitlab/intlayer.gitlab-ci.yml`, được include từ `.gitlab-ci.yml`             |
+| Bitbucket Pipelines          | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)   | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+`.gitlab-ci.yml` hoặc `bitbucket-pipelines.yml` đã có không bao giờ bị sửa: lệnh sẽ in ra các dòng cần thêm.
+
+### Cấp quyền truy cập AI cho pipeline
+
+Thêm một trong các mục sau vào secret hoặc biến của repository:
+
+- `AI_API_KEY`: key nhà cung cấp AI của riêng bạn. `AI_PROVIDER` và `AI_MODEL` chọn model.
+- `INTLAYER_CLIENT_ID` và `INTLAYER_CLIENT_SECRET`: [access key Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/access_keys.md) của bạn. Trên GitHub và Codeberg, hãy bỏ comment cả các dòng này trong workflow.
+
+Thêm chúng ở đâu:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. Để trống ô "Protect variable".
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### Cho phép GitLab push bản dịch
+
+Job GitLab cần quyền push. Hoặc cho phép yêu cầu Git push tại Settings → CI/CD → Job token permissions, hoặc thêm biến `INTLAYER_GIT_TOKEN` chứa project access token có scope `write_repository`.
+
+### Mã component làm ngữ cảnh
+
+Job chạy trên bản checkout mã của bạn, nên `intlayer fill` gửi cho AI mã nguồn của các component được [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất, giống như khi chạy cục bộ. Chỉ cần sửa một component là từ điển của nó được chọn. Thêm `--no-component-context` vào lệnh để tắt.
+
+> Trong monorepo, `--ci` chạy từng lệnh trong mọi dự án Intlayer của repository.
+
+> `--git-diff` chỉ chọn nội dung thay đổi so với branch đích, đặt bằng `--git-diff-base` (mặc định `origin/main`).
+
+- [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
+
 ## Sử dụng Studio
 
 Với Intlayer, bạn có thể áp dụng một quy trình làm việc trong đó chỉ một locale duy nhất được khai báo cục bộ, trong khi tất cả các bản dịch được quản lý từ xa thông qua CMS. Điều này cho phép nội dung và các bản dịch hoàn toàn tách biệt khỏi codebase, mang lại sự linh hoạt hơn cho các biên tập viên nội dung và kích hoạt Live Content (không cần phải xây dựng lại ứng dụng để áp dụng các thay đổi).
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## Trong pipeline CI của bạn
-
-`intlayer init ci` ghi hai job, chạy trên mỗi pull request hoặc merge request:
-
-- **fill** dùng AI dịch nội dung còn thiếu của pull request, rồi commit vào branch.
-- **test** thất bại khi các locale bắt buộc còn thiếu bản dịch.
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-Trên GitHub, [GitHub App của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/github_app.md) cũng có thể đề xuất các tệp này trong một pull request.
-
-Nhà cung cấp được lấy từ remote `origin` của bạn. Chỉ định bằng `--provider <github|gitlab|bitbucket|codeberg>`.
-
-| Nhà cung cấp                 | Tệp                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions               | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI, kể cả bản tự host | `.gitlab/intlayer.gitlab-ci.yml`, được include từ `.gitlab-ci.yml`             |
-| Bitbucket Pipelines          | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)   | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-`.gitlab-ci.yml` hoặc `bitbucket-pipelines.yml` đã có không bao giờ bị sửa: lệnh sẽ in ra các dòng cần thêm.
-
-### Cấp quyền truy cập AI cho pipeline
-
-Thêm một trong các mục sau vào secret hoặc biến của repository:
-
-- `AI_API_KEY`: key nhà cung cấp AI của riêng bạn. `AI_PROVIDER` và `AI_MODEL` chọn model.
-- `INTLAYER_CLIENT_ID` và `INTLAYER_CLIENT_SECRET`: [access key Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/access_keys.md) của bạn. Trên GitHub và Codeberg, hãy bỏ comment cả các dòng này trong workflow.
-
-Thêm chúng ở đâu:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. Để trống ô "Protect variable".
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### Cho phép GitLab push bản dịch
-
-Job GitLab cần quyền push. Hoặc cho phép yêu cầu Git push tại Settings → CI/CD → Job token permissions, hoặc thêm biến `INTLAYER_GIT_TOKEN` chứa project access token có scope `write_repository`.
-
-### Mã component làm ngữ cảnh
-
-Job chạy trên bản checkout mã của bạn, nên `intlayer fill` gửi cho AI mã nguồn của các component được [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất, giống như khi chạy cục bộ. Chỉ cần sửa một component là từ điển của nó được chọn. Thêm `--no-component-context` vào lệnh để tắt.
-
-> Trong monorepo, `--ci` chạy từng lệnh trong mọi dự án Intlayer của repository.
-
-> `--git-diff` chỉ chọn nội dung thay đổi so với branch đích, đặt bằng `--git-diff-base` (mặc định `origin/main`).
-
-- [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 
 ## Các Câu Hỏi Thường Gặp
 

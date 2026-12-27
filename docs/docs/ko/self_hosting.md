@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Docker로 Intlayer 셀프 호스팅"
 description: "데스크톱 앱, 올인원 Docker 컨테이너, Docker Compose 스택으로 클라우드 계정 없이 자체 인프라에서 Intlayer를 운영하세요."
@@ -47,6 +47,22 @@ Intlayer는 자체 인프라에서 실행할 수 있으며, Intlayer Cloud 계�
 ## 설정
 
 설치 프로그램은 원하는 설정을 묻고 사전 요구 사항을 확인한 후(Docker 설치 제안), 이미 생성된 시크릿과 함께 환경 파일을 작성하고 이미지를 가져옵니다.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 자체적으로 아무것도 시작하지 않습니다: Docker 모드는 먼저 메일러가 필요하므로 실행할 명령어를 출력하고 종료됩니다. 재실행해도 안전합니다: 기존 환경 파일은 절대 덮어쓰지 않으므로 업그레이드 경로로도 사용됩니다.
 

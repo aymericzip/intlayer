@@ -31,6 +31,70 @@ Intlayer는 콘텐츠 선언 파일에 대한 번역을 자동으로 생성할 �
 
 <TOC/>
 
+## CI 파이프라인에서
+
+`intlayer init ci`는 모든 pull request 또는 merge request에서 실행되는 두 개의 job을 작성합니다.
+
+- **fill**은 pull request에서 누락된 콘텐츠를 AI로 번역한 뒤 브랜치에 커밋합니다.
+- **test**는 필수 로케일에 번역이 누락되면 실패합니다.
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+GitHub에서는 [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/github_app.md)이 이 파일들을 풀 리퀘스트로 제안할 수도 있습니다.
+
+프로바이더는 `origin` 리모트에서 결정됩니다. `--provider <github|gitlab|bitbucket|codeberg>`로 지정할 수 있습니다.
+
+| 프로바이더                  | 파일                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI(self-hosted 포함) | `.gitlab/intlayer.gitlab-ci.yml`, 다음에서 include: `.gitlab-ci.yml`           |
+| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+기존 `.gitlab-ci.yml` 또는 `bitbucket-pipelines.yml`은 절대 수정되지 않으며, 명령어가 추가할 줄을 출력합니다.
+
+### 파이프라인에 AI 액세스 권한 부여
+
+저장소의 시크릿 또는 변수에 다음 중 하나를 추가하세요.
+
+- `AI_API_KEY`: 직접 발급한 AI 프로바이더 키입니다. `AI_PROVIDER`와 `AI_MODEL`로 모델을 선택합니다.
+- `INTLAYER_CLIENT_ID`와 `INTLAYER_CLIENT_SECRET`: [Studio 액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/access_keys.md)입니다. GitHub와 Codeberg에서는 workflow의 해당 줄 주석도 해제하세요.
+
+추가 위치:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. "Protect variable"은 체크하지 마세요.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### GitLab이 번역을 push하도록 허용
+
+GitLab job에는 push 권한이 필요합니다. Settings → CI/CD → Job token permissions에서 Git push 요청을 허용하거나, `write_repository` scope를 가진 project access token을 담은 `INTLAYER_GIT_TOKEN` 변수를 추가하세요.
+
+### 컨텍스트로서의 컴포넌트 코드
+
+job은 코드의 checkout에서 실행되므로 `intlayer fill`은 로컬에서처럼 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)가 추출한 컴포넌트의 소스를 AI에 보냅니다. 컴포넌트를 수정하는 것만으로 해당 딕셔너리가 선택됩니다. 끄려면 명령어에 `--no-component-context`를 추가하세요.
+
+> 모노레포에서 `--ci`는 저장소의 모든 Intlayer 프로젝트에서 각 명령어를 실행합니다.
+
+> `--git-diff`는 대상 브랜치 이후 변경된 콘텐츠만 선택하며, 브랜치는 `--git-diff-base`로 지정합니다(기본값 `origin/main`).
+
+- [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
+
 ## Studio 사용하기
 
 Intlayer를 사용하면 로컬에서는 단일 로케일만 선언하고 모든 번역은 Studio를 통해 원격으로 관리하는 워크플로우를 채택할 수 있습니다. 이를 통해 콘텐츠와 번역이 코드베이스와 완전히 분리되어 콘텐츠 편집자에게 더 많은 유연성을 제공하며, 핫 콘텐츠 리로딩이 가능해져(변경 사항 적용을 위해 애플리케이션을 다시 빌드할 필요 없음) 편리합니다.
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## CI 파이프라인에서
-
-`intlayer init ci`는 모든 pull request 또는 merge request에서 실행되는 두 개의 job을 작성합니다.
-
-- **fill**은 pull request에서 누락된 콘텐츠를 AI로 번역한 뒤 브랜치에 커밋합니다.
-- **test**는 필수 로케일에 번역이 누락되면 실패합니다.
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-GitHub에서는 [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/github_app.md)이 이 파일들을 풀 리퀘스트로 제안할 수도 있습니다.
-
-프로바이더는 `origin` 리모트에서 결정됩니다. `--provider <github|gitlab|bitbucket|codeberg>`로 지정할 수 있습니다.
-
-| 프로바이더                  | 파일                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI(self-hosted 포함) | `.gitlab/intlayer.gitlab-ci.yml`, 다음에서 include: `.gitlab-ci.yml`           |
-| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-기존 `.gitlab-ci.yml` 또는 `bitbucket-pipelines.yml`은 절대 수정되지 않으며, 명령어가 추가할 줄을 출력합니다.
-
-### 파이프라인에 AI 액세스 권한 부여
-
-저장소의 시크릿 또는 변수에 다음 중 하나를 추가하세요.
-
-- `AI_API_KEY`: 직접 발급한 AI 프로바이더 키입니다. `AI_PROVIDER`와 `AI_MODEL`로 모델을 선택합니다.
-- `INTLAYER_CLIENT_ID`와 `INTLAYER_CLIENT_SECRET`: [Studio 액세스 키](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/access_keys.md)입니다. GitHub와 Codeberg에서는 workflow의 해당 줄 주석도 해제하세요.
-
-추가 위치:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. "Protect variable"은 체크하지 마세요.
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### GitLab이 번역을 push하도록 허용
-
-GitLab job에는 push 권한이 필요합니다. Settings → CI/CD → Job token permissions에서 Git push 요청을 허용하거나, `write_repository` scope를 가진 project access token을 담은 `INTLAYER_GIT_TOKEN` 변수를 추가하세요.
-
-### 컨텍스트로서의 컴포넌트 코드
-
-job은 코드의 checkout에서 실행되므로 `intlayer fill`은 로컬에서처럼 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)가 추출한 컴포넌트의 소스를 AI에 보냅니다. 컴포넌트를 수정하는 것만으로 해당 딕셔너리가 선택됩니다. 끄려면 명령어에 `--no-component-context`를 추가하세요.
-
-> 모노레포에서 `--ci`는 저장소의 모든 Intlayer 프로젝트에서 각 명령어를 실행합니다.
-
-> `--git-diff`는 대상 브랜치 이후 변경된 콘텐츠만 선택하며, 브랜치는 `--git-diff-base`로 지정합니다(기본값 `origin/main`).
-
-- [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 
 ## 자주 묻는 질문
 

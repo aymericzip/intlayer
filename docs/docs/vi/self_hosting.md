@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -48,6 +48,22 @@ Cả ba hình ảnh đều được xây dựng từ cùng một tệp [`docker/
 ## Thiết lập
 
 Trình cài đặt sẽ hỏi cấu hình bạn mong muốn, kiểm tra các điều kiện tiên quyết (đề xuất cài đặt Docker), ghi tệp môi trường với các secret đã được tạo sẵn và kéo các hình ảnh.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 Nó không tự khởi động bất cứ điều gì: các chế độ Docker yêu cầu cấu hình trình gửi thư trước, vì vậy nó kết thúc bằng việc in lệnh cần chạy. Việc chạy lại là an toàn: tệp môi trường hiện có sẽ không bao giờ bị ghi đè, điều này cũng làm cho nó trở thành phương thức nâng cấp.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Self-hosting di Intlayer con Docker"
 description: "Esegui Intlayer sulla tua infrastruttura: app desktop, container Docker all-in-one o stack Docker Compose, senza account cloud."
@@ -47,6 +47,22 @@ Tutte e tre le immagini sono compilate dallo stesso [`docker/selfhost/Dockerfile
 ## Configurazione
 
 Il programma di installazione chiede quale configurazione desideri, controlla i prerequisiti (proponendo di installare Docker), scrive il file di ambiente con i segreti già generati e scarica le immagini.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 Non avvia nulla autonomamente: le modalità Docker richiedono prima un mailer, quindi termina stampando il comando da eseguire. Rieseguirlo è sicuro: un file di ambiente esistente non viene mai sovrascritto, fungendo anche da percorso di aggiornamento.
 

@@ -31,6 +31,70 @@ Intlayer は、コンテンツ宣言ファイルの翻訳を自動生成する�
 
 <TOC/>
 
+## CI パイプラインで使う
+
+`intlayer init ci` は、すべての pull request / merge request で実行される 2 つのジョブを生成します。
+
+- **fill** は pull request の不足しているコンテンツを AI で翻訳し、ブランチにコミットします。
+- **test** は必須ロケールの翻訳が欠けていると失敗します。
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+GitHub では、[Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/github_app.md) がこれらのファイルをプルリクエストで提案することもできます。
+
+プロバイダーは `origin` リモートから判定されます。`--provider <github|gitlab|bitbucket|codeberg>` で指定することもできます。
+
+| プロバイダー                  | ファイル                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions                | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI（セルフホスト含む） | `.gitlab/intlayer.gitlab-ci.yml`, 読み込み元: `.gitlab-ci.yml`                 |
+| Bitbucket Pipelines           | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)    | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+既存の `.gitlab-ci.yml` や `bitbucket-pipelines.yml` は変更されません。コマンドは追加すべき行を出力します。
+
+### パイプラインに AI へのアクセスを与える
+
+次のいずれかをリポジトリのシークレットまたは変数に追加します。
+
+- `AI_API_KEY`: ご自身の AI プロバイダーのキー。モデルは `AI_PROVIDER` と `AI_MODEL` で選択します。
+- `INTLAYER_CLIENT_ID` と `INTLAYER_CLIENT_SECRET`: [Studio のアクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/access_keys.md)。GitHub と Codeberg では、ワークフロー内の該当行のコメントも外してください。
+
+追加する場所:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. 「Protect variable」はチェックしないでください。
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### GitLab が翻訳を push できるようにする
+
+GitLab ジョブには push 権限が必要です。Settings → CI/CD → Job token permissions で Git push リクエストを許可するか、`write_repository` スコープを持つプロジェクトアクセストークンを `INTLAYER_GIT_TOKEN` 変数に追加します。
+
+### コンポーネントのコードをコンテキストにする
+
+ジョブはコードのチェックアウト上で実行されるため、`intlayer fill` はローカルと同じく、[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)が抽出したコンポーネントのソースを AI に送ります。コンポーネントを編集するだけで、その辞書が対象になります。無効にするにはコマンドに `--no-component-context` を追加します。
+
+> モノレポでは、`--ci` がリポジトリ内のすべての Intlayer プロジェクトで各コマンドを実行します。
+
+> `--git-diff` はターゲットブランチ以降に変更されたコンテンツだけを選びます。ブランチは `--git-diff-base` で指定します（デフォルトは `origin/main`）。
+
+- [CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
+
 ## Studioを使用する
 
 Intlayerを使用すると、単一のロケールのみをローカルで宣言し、すべての翻訳をStudioを介してリモートで管理するワークフローを採用できます。これにより、コンテンツと翻訳をコードベースから完全に分離でき、コンテンツエディターに対しより高い柔軟性を提供し、Live Content（アプリケーションを再構築することなく変更を適用）を有効にします。
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## CI パイプラインで使う
-
-`intlayer init ci` は、すべての pull request / merge request で実行される 2 つのジョブを生成します。
-
-- **fill** は pull request の不足しているコンテンツを AI で翻訳し、ブランチにコミットします。
-- **test** は必須ロケールの翻訳が欠けていると失敗します。
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-GitHub では、[Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/github_app.md) がこれらのファイルをプルリクエストで提案することもできます。
-
-プロバイダーは `origin` リモートから判定されます。`--provider <github|gitlab|bitbucket|codeberg>` で指定することもできます。
-
-| プロバイダー                  | ファイル                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions                | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI（セルフホスト含む） | `.gitlab/intlayer.gitlab-ci.yml`, 読み込み元: `.gitlab-ci.yml`                 |
-| Bitbucket Pipelines           | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)    | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-既存の `.gitlab-ci.yml` や `bitbucket-pipelines.yml` は変更されません。コマンドは追加すべき行を出力します。
-
-### パイプラインに AI へのアクセスを与える
-
-次のいずれかをリポジトリのシークレットまたは変数に追加します。
-
-- `AI_API_KEY`: ご自身の AI プロバイダーのキー。モデルは `AI_PROVIDER` と `AI_MODEL` で選択します。
-- `INTLAYER_CLIENT_ID` と `INTLAYER_CLIENT_SECRET`: [Studio のアクセスキー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/access_keys.md)。GitHub と Codeberg では、ワークフロー内の該当行のコメントも外してください。
-
-追加する場所:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. 「Protect variable」はチェックしないでください。
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### GitLab が翻訳を push できるようにする
-
-GitLab ジョブには push 権限が必要です。Settings → CI/CD → Job token permissions で Git push リクエストを許可するか、`write_repository` スコープを持つプロジェクトアクセストークンを `INTLAYER_GIT_TOKEN` 変数に追加します。
-
-### コンポーネントのコードをコンテキストにする
-
-ジョブはコードのチェックアウト上で実行されるため、`intlayer fill` はローカルと同じく、[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)が抽出したコンポーネントのソースを AI に送ります。コンポーネントを編集するだけで、その辞書が対象になります。無効にするにはコマンドに `--no-component-context` を追加します。
-
-> モノレポでは、`--ci` がリポジトリ内のすべての Intlayer プロジェクトで各コマンドを実行します。
-
-> `--git-diff` はターゲットブランチ以降に変更されたコンテンツだけを選びます。ブランチは `--git-diff-base` で指定します（デフォルトは `origin/main`）。
-
-- [CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 
 ## よくある質問
 

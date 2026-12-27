@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Yapay zeka asistanları için Intlayer MCP sunucusu"
 description: "Intlayer MCP sunucusunu Cursor, VS Code veya Claude Desktop'a bağlayın; yapay zeka asistanınız dokümanları okuyup Intlayer kurulumuna yardım etsin."
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCP Sunucusu
 
 **Intlayer MCP (Model Context Protocol) Sunucusu**, Intlayer ekosistemi için uyarlanmış AI destekli IDE yardımı sağlar.
+
+## Intlayer CLI aracılığıyla kurulum (önerilen)
+
+Intlayer, projenizde MCP sunucusunu otomatik olarak yapılandırmak için bir CLI komutu sağlar.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+Bu komut şunları yapacaktır:
+
+1. Hangi platformu kullandığınızı soracaktır (Cursor, VS Code, Claude Code vb.).
+2. Hangi taşıma yöntemini kullanmak istediğinizi soracaktır (Yerel sunucu (stdio) veya Uzak sunucu (Streamable HTTP)).
+3. Yapılandırma dosyanızı güncelleyecektir (örn. `.cursor/mcp.json`, `.vscode/mcp.json` veya Claude Code için `.mcp.json`).
 
 ## Nerede kullanabilirim?
 
@@ -79,32 +105,6 @@ Intlayer bu sunucuyu Streamable HTTP transport ile https://mcp.intlayer.org adre
 CLI araçları, yapay zeka otomatik tamamlama vb. içermez. Kimlik bilgisi olmadan yalnızca dokümantasyon araçları çalışır. Studio ve analitik araçlarını da kullanmak için bir erişim anahtarı gönderin, bkz. [Analitik araçları](#analitik-aracları).
 
 > Sunucu barındırma maliyetleri nedeniyle, uzak sunucunun kullanılabilirliği garanti edilemez. Eşzamanlı bağlantı sayısını sınırlıyoruz. En güvenilir deneyim için yerel sunucu (stdio) aktarım yöntemini kullanmanızı öneririz.
-
-## Intlayer CLI aracılığıyla kurulum (önerilen)
-
-Intlayer, projenizde MCP sunucusunu otomatik olarak yapılandırmak için bir CLI komutu sağlar.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-Bu komut şunları yapacaktır:
-
-1. Hangi platformu kullandığınızı soracaktır (Cursor, VS Code, Claude Code vb.).
-2. Hangi taşıma yöntemini kullanmak istediğinizi soracaktır (Yerel sunucu (stdio) veya Uzak sunucu (Streamable HTTP)).
-3. Yapılandırma dosyanızı güncelleyecektir (örn. `.cursor/mcp.json`, `.vscode/mcp.json` veya Claude Code için `.mcp.json`).
 
 ## Setup via Intlayer VS Code extension
 

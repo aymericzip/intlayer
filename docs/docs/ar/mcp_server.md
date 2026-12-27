@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "خادم MCP من Intlayer لمساعدي الذكاء الاصطناعي"
 description: "اربط خادم MCP من Intlayer بـ Cursor أو VS Code أو Claude Desktop ليقرأ مساعد الذكاء الاصطناعي التوثيق ويساعد في إعداد Intlayer."
@@ -37,6 +37,32 @@ author: aymericzip
 # خادم Intlayer MCP
 
 يوفر **خادم Intlayer MCP (بروتوكول سياق النموذج)** مساعدة مدعومة بالذكاء الاصطناعي لبيئات التطوير المتكاملة (IDE) مصممة خصيصًا لنظام Intlayer.
+
+## الإعداد عبر واجهة سطر أوامر Intlayer (موصى به)
+
+توفر Intlayer أمر CLI لتكوين خادم MCP تلقائيًا في مشروعك.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+سيقوم هذا الأمر بما يلي:
+
+1. سؤالك عن النظام الأساسي الذي تستخدمه (Cursor، VS Code، Claude Code، إلخ).
+2. سؤالك عن طريقة النقل التي تريد استخدامها (خادم محلي (stdio) أو خادم بعيد (Streamable HTTP)).
+3. تحديث ملف الإعدادات لديك (مثل `.cursor/mcp.json` أو `.vscode/mcp.json` أو `.mcp.json` لـ Claude Code).
 
 ## أين يمكنني استخدامه؟
 
@@ -79,32 +105,6 @@ author: aymericzip
 لا يتضمن أدوات CLI ولا الإكمال التلقائي بالذكاء الاصطناعي وغيرها. بدون بيانات اعتماد تعمل أدوات التوثيق فقط. أرسل مفتاح وصول لاستخدام أدوات Studio والتحليلات أيضًا، راجع [أدوات التحليلات](#أدوات-التحليلات).
 
 > بسبب تكاليف استضافة الخادم، لا يمكن ضمان توفر الخادم البعيد. نحن نحد من عدد الاتصالات المتزامنة. نوصي باستخدام طريقة النقل للخادم المحلي (stdio) للحصول على تجربة أكثر موثوقية.
-
-## الإعداد عبر واجهة سطر أوامر Intlayer (موصى به)
-
-توفر Intlayer أمر CLI لتكوين خادم MCP تلقائيًا في مشروعك.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-سيقوم هذا الأمر بما يلي:
-
-1. سؤالك عن النظام الأساسي الذي تستخدمه (Cursor، VS Code، Claude Code، إلخ).
-2. سؤالك عن طريقة النقل التي تريد استخدامها (خادم محلي (stdio) أو خادم بعيد (Streamable HTTP)).
-3. تحديث ملف الإعدادات لديك (مثل `.cursor/mcp.json` أو `.vscode/mcp.json` أو `.mcp.json` لـ Claude Code).
 
 ## Setup via Intlayer VS Code extension
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCP Server
 
 The **Intlayer MCP (Model Context Protocol) Server** provides AI-powered IDE assistance for Intlayer.
+
+## Setup via Intlayer CLI (recommended)
+
+This CLI command configures the MCP server in your project.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+This command will:
+
+1. Ask you which platform you are using (Cursor, VS Code, Claude Code, etc.).
+2. Ask you which transport you want (Local server (stdio) or Remote server (Streamable HTTP)).
+3. Update your configuration file (e.g. `.cursor/mcp.json`, `.vscode/mcp.json`, or `.mcp.json` for Claude Code).
 
 ## Where can I use it?
 
@@ -79,32 +105,6 @@ Intlayer hosts it at https://mcp.intlayer.org, using the Streamable HTTP transpo
 It has no CLI tools, AI autocompletion, etc. Without credentials, only the documentation tools work. Send an access key to also use Studio and analytics tools, see [Analytics tools](#analytics-tools).
 
 > Because of hosting costs, we cannot guarantee availability, and we limit simultaneous connections. For the most reliable experience, use the local server (stdio).
-
-## Setup via Intlayer CLI (recommended)
-
-This CLI command configures the MCP server in your project.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-This command will:
-
-1. Ask you which platform you are using (Cursor, VS Code, Claude Code, etc.).
-2. Ask you which transport you want (Local server (stdio) or Remote server (Streamable HTTP)).
-3. Update your configuration file (e.g. `.cursor/mcp.json`, `.vscode/mcp.json`, or `.mcp.json` for Claude Code).
 
 ## Setup via Intlayer VS Code extension
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -48,6 +48,22 @@ Intlayer יכול לפעול על התשתית שלכם, ללא צורך בחש�
 ## התקנה
 
 כלי ההתקנה שואל באיזו תצורה אתם מעוניינים, בודק את דרישות הקדם (ומציע להתקין את Docker במידת הצורך), כותב את קובץ הסביבה כאשר הסודות (secrets) כבר נוצרו, ומושך את התמונות.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 הוא לעולם אינו מפעיל דבר בעצמו: מצבי ה-Docker דורשים קודם כל שרת דוא"ל (mailer), ולכן הוא מסיים בהדפסת הפקודה שעליכם להריץ. הרצה חוזרת של הכלי בטוחה לחלוטין: קובץ סביבה קיים לעולם אינו נדרס, מה שהופך אותו גם לנתיב השדרוג.
 

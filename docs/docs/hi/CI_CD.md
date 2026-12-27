@@ -31,6 +31,70 @@ Intlayer आपके सामग्री घोषणा फ़ाइलो�
 
 <TOC/>
 
+## आपकी CI pipeline में
+
+`intlayer init ci` दो jobs लिखता है, जो हर pull request या merge request पर चलती हैं:
+
+- **fill** pull request की छूटी हुई content का AI से अनुवाद करती है, फिर उसे branch में commit करती है।
+- **test** तब fail होती है जब आवश्यक locales में अनुवाद छूटे हों।
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+GitHub पर [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/github_app.md) भी इन फ़ाइलों को pull request में प्रस्तावित कर सकता है।
+
+Provider आपके `origin` remote से तय होता है। इसे `--provider <github|gitlab|bitbucket|codeberg>` से सेट करें।
+
+| Provider                    | Files                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, self-hosted सहित | `.gitlab/intlayer.gitlab-ci.yml`, यहाँ से include: `.gitlab-ci.yml`              |
+| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+मौजूदा `.gitlab-ci.yml` या `bitbucket-pipelines.yml` कभी नहीं बदली जाती: command जोड़ी जाने वाली पंक्तियाँ print करता है।
+
+### Pipeline को AI का access दें
+
+अपनी repository के secrets या variables में इनमें से एक जोड़ें:
+
+- `AI_API_KEY`: आपकी अपनी AI provider key। `AI_PROVIDER` और `AI_MODEL` model चुनते हैं।
+- `INTLAYER_CLIENT_ID` और `INTLAYER_CLIENT_SECRET`: आपकी [Studio access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/access_keys.md)। GitHub और Codeberg पर workflow की इन पंक्तियों को भी uncomment करें।
+
+इन्हें कहाँ जोड़ें:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. "Protect variable" को unchecked रहने दें।
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### GitLab को अनुवाद push करने दें
+
+GitLab job को push का अधिकार चाहिए। Settings → CI/CD → Job token permissions में Git push requests की अनुमति दें, या `write_repository` scope वाले project access token के साथ `INTLAYER_GIT_TOKEN` variable जोड़ें।
+
+### Context के रूप में component code
+
+Job आपके code के checkout में चलती है, इसलिए `intlayer fill` local की तरह ही [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) द्वारा extract किए गए components का source AI को भेजता है। किसी component को edit करना उसकी dictionary चुनने के लिए काफ़ी है। इसे बंद करने के लिए command में `--no-component-context` जोड़ें।
+
+> Monorepo में, `--ci` हर command को repository के हर Intlayer project में चलाता है।
+
+> `--git-diff` केवल target branch के बाद बदली content चुनता है, जिसे `--git-diff-base` से सेट किया जाता है (default `origin/main`)।
+
+- [CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
+
 ## Studio का उपयोग करना
 
 Intlayer के साथ, आप एक ऐसा कार्यप्रवाह अपना सकते हैं जहाँ केवल एक ही स्थानीय भाषा स्थानीय रूप से घोषित की जाती है, जबकि सभी अनुवाद Studio के माध्यम से दूरस्थ रूप से प्रबंधित किए जाते हैं। यह सामग्री और अनुवादों को कोडबेस से पूरी तरह से अलग करने की अनुमति देता है, जिससे सामग्री संपादकों के लिए अधिक लचीलापन मिलता है और हॉट कंटेंट रीलोडिंग सक्षम होती है (परिवर्तन लागू करने के लिए एप्लिकेशन को पुनः निर्माण करने की आवश्यकता नहीं होती)।
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## आपकी CI pipeline में
-
-`intlayer init ci` दो jobs लिखता है, जो हर pull request या merge request पर चलती हैं:
-
-- **fill** pull request की छूटी हुई content का AI से अनुवाद करती है, फिर उसे branch में commit करती है।
-- **test** तब fail होती है जब आवश्यक locales में अनुवाद छूटे हों।
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-GitHub पर [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/github_app.md) भी इन फ़ाइलों को pull request में प्रस्तावित कर सकता है।
-
-Provider आपके `origin` remote से तय होता है। इसे `--provider <github|gitlab|bitbucket|codeberg>` से सेट करें।
-
-| Provider                    | Files                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI, self-hosted सहित | `.gitlab/intlayer.gitlab-ci.yml`, यहाँ से include: `.gitlab-ci.yml`              |
-| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-मौजूदा `.gitlab-ci.yml` या `bitbucket-pipelines.yml` कभी नहीं बदली जाती: command जोड़ी जाने वाली पंक्तियाँ print करता है।
-
-### Pipeline को AI का access दें
-
-अपनी repository के secrets या variables में इनमें से एक जोड़ें:
-
-- `AI_API_KEY`: आपकी अपनी AI provider key। `AI_PROVIDER` और `AI_MODEL` model चुनते हैं।
-- `INTLAYER_CLIENT_ID` और `INTLAYER_CLIENT_SECRET`: आपकी [Studio access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/access_keys.md)। GitHub और Codeberg पर workflow की इन पंक्तियों को भी uncomment करें।
-
-इन्हें कहाँ जोड़ें:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. "Protect variable" को unchecked रहने दें।
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### GitLab को अनुवाद push करने दें
-
-GitLab job को push का अधिकार चाहिए। Settings → CI/CD → Job token permissions में Git push requests की अनुमति दें, या `write_repository` scope वाले project access token के साथ `INTLAYER_GIT_TOKEN` variable जोड़ें।
-
-### Context के रूप में component code
-
-Job आपके code के checkout में चलती है, इसलिए `intlayer fill` local की तरह ही [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) द्वारा extract किए गए components का source AI को भेजता है। किसी component को edit करना उसकी dictionary चुनने के लिए काफ़ी है। इसे बंद करने के लिए command में `--no-component-context` जोड़ें।
-
-> Monorepo में, `--ci` हर command को repository के हर Intlayer project में चलाता है।
-
-> `--git-diff` केवल target branch के बाद बदली content चुनता है, जिसे `--git-diff-base` से सेट किया जाता है (default `origin/main`)।
-
-- [CLI दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

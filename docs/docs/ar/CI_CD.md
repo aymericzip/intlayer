@@ -31,6 +31,70 @@ author: aymericzip
 
 <TOC/>
 
+## في خط أنابيب CI لديك
+
+يكتب `intlayer init ci` مهمتين (jobs) تعملان مع كل pull request أو merge request:
+
+- **fill** تترجم المحتوى الناقص في الـ pull request بالذكاء الاصطناعي، ثم تعمل له commit على الفرع.
+- **test** تفشل عند وجود ترجمات ناقصة في اللغات المطلوبة.
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+على GitHub، يمكن لـ [GitHub App من Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/github_app.md) أيضًا اقتراح هذه الملفات في pull request.
+
+يُحدَّد المزود من الـ remote المسمى `origin`. ويمكنك تعيينه بـ `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| المزود                               | الملفات                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| GitHub Actions                       | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI، بما في ذلك المستضاف ذاتياً | `.gitlab/intlayer.gitlab-ci.yml`, مُضمَّن من `.gitlab-ci.yml`                     |
+| Bitbucket Pipelines                  | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)           | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+لا يُعدَّل أبداً ملف `.gitlab-ci.yml` أو `bitbucket-pipelines.yml` الموجود: يطبع الأمر الأسطر التي يجب إضافتها.
+
+### امنح خط الأنابيب الوصول إلى الذكاء الاصطناعي
+
+أضف أحد الخيارين إلى أسرار (secrets) أو متغيرات المستودع:
+
+- `AI_API_KEY`: مفتاحك الخاص لمزود الذكاء الاصطناعي. ويحدد `AI_PROVIDER` و`AI_MODEL` النموذج.
+- `INTLAYER_CLIENT_ID` و`INTLAYER_CLIENT_SECRET`: [مفتاح الوصول إلى Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/access_keys.md). في GitHub وCodeberg، أزل أيضاً التعليق عن هذه الأسطر في الـ workflow.
+
+أين تضيفها:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. اترك "Protect variable" غير محدد.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### اسمح لـ GitLab بدفع الترجمات
+
+تحتاج مهمة GitLab إلى صلاحية push. إما أن تسمح بطلبات Git push في Settings → CI/CD → Job token permissions، أو تضيف متغير `INTLAYER_GIT_TOKEN` يحوي project access token بنطاق `write_repository`.
+
+### شيفرة المكونات كسياق
+
+تعمل المهمة على checkout من شيفرتك، لذا يرسل `intlayer fill` إلى الذكاء الاصطناعي الشيفرة المصدرية للمكونات التي استخرجها [المترجم (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)، كما يفعل محلياً. يكفي تعديل مكون لاختيار قاموسه. أضف `--no-component-context` إلى الأمر لإيقاف ذلك.
+
+> في monorepo، ينفذ `--ci` كل أمر في جميع مشاريع Intlayer داخل المستودع.
+
+> لا يحدد `--git-diff` إلا المحتوى المتغير منذ الفرع الهدف، المعيَّن بـ `--git-diff-base` (الافتراضي `origin/main`).
+
+- [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
+
 ## استخدام نظام إدارة المحتوى (Studio)
 
 مع Intlayer، يمكنك اعتماد سير عمل حيث يتم إعلان لغة واحدة فقط محليًا، بينما تتم إدارة جميع الترجمات عن بُعد من خلال نظام إدارة المحتوى (Studio). يتيح هذا فصل المحتوى والترجمات تمامًا عن قاعدة الشيفرة، مما يوفر مزيدًا من المرونة لمحرري المحتوى ويمكّن من إعادة تحميل المحتوى الحي (دون الحاجة إلى إعادة بناء التطبيق لتطبيق التغييرات).
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## في خط أنابيب CI لديك
-
-يكتب `intlayer init ci` مهمتين (jobs) تعملان مع كل pull request أو merge request:
-
-- **fill** تترجم المحتوى الناقص في الـ pull request بالذكاء الاصطناعي، ثم تعمل له commit على الفرع.
-- **test** تفشل عند وجود ترجمات ناقصة في اللغات المطلوبة.
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-على GitHub، يمكن لـ [GitHub App من Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/github_app.md) أيضًا اقتراح هذه الملفات في pull request.
-
-يُحدَّد المزود من الـ remote المسمى `origin`. ويمكنك تعيينه بـ `--provider <github|gitlab|bitbucket|codeberg>`.
-
-| المزود                               | الملفات                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------ |
-| GitHub Actions                       | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI، بما في ذلك المستضاف ذاتياً | `.gitlab/intlayer.gitlab-ci.yml`, مُضمَّن من `.gitlab-ci.yml`                     |
-| Bitbucket Pipelines                  | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)           | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-لا يُعدَّل أبداً ملف `.gitlab-ci.yml` أو `bitbucket-pipelines.yml` الموجود: يطبع الأمر الأسطر التي يجب إضافتها.
-
-### امنح خط الأنابيب الوصول إلى الذكاء الاصطناعي
-
-أضف أحد الخيارين إلى أسرار (secrets) أو متغيرات المستودع:
-
-- `AI_API_KEY`: مفتاحك الخاص لمزود الذكاء الاصطناعي. ويحدد `AI_PROVIDER` و`AI_MODEL` النموذج.
-- `INTLAYER_CLIENT_ID` و`INTLAYER_CLIENT_SECRET`: [مفتاح الوصول إلى Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/access_keys.md). في GitHub وCodeberg، أزل أيضاً التعليق عن هذه الأسطر في الـ workflow.
-
-أين تضيفها:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. اترك "Protect variable" غير محدد.
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### اسمح لـ GitLab بدفع الترجمات
-
-تحتاج مهمة GitLab إلى صلاحية push. إما أن تسمح بطلبات Git push في Settings → CI/CD → Job token permissions، أو تضيف متغير `INTLAYER_GIT_TOKEN` يحوي project access token بنطاق `write_repository`.
-
-### شيفرة المكونات كسياق
-
-تعمل المهمة على checkout من شيفرتك، لذا يرسل `intlayer fill` إلى الذكاء الاصطناعي الشيفرة المصدرية للمكونات التي استخرجها [المترجم (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)، كما يفعل محلياً. يكفي تعديل مكون لاختيار قاموسه. أضف `--no-component-context` إلى الأمر لإيقاف ذلك.
-
-> في monorepo، ينفذ `--ci` كل أمر في جميع مشاريع Intlayer داخل المستودع.
-
-> لا يحدد `--git-diff` إلا المحتوى المتغير منذ الفرع الهدف، المعيَّن بـ `--git-diff-base` (الافتراضي `origin/main`).
-
-- [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 
 ## الأسئلة الشائعة
 

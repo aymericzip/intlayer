@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -47,6 +47,22 @@ All three images are built from the same [`docker/selfhost/Dockerfile`](https://
 ## Setup
 
 The installer asks which setup you want, checks the prerequisites (and offers to install Docker), writes the environment file with generated secrets, and pulls the images.
+
+```bash packageManager="npm"
+npx intlayer init infra
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init infra
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init infra
+```
+
+```bash packageManager="bun"
+bunx intlayer init infra
+```
 
 It never starts anything: the Docker modes need a mailer first, so it ends by printing the command to run. Re-running it is safe and is also how you upgrade, since an existing environment file is never overwritten.
 

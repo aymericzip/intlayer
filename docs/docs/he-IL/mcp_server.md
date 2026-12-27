@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "שרת Intlayer MCP עבור עוזרי AI"
 description: "חבר את שרת Intlayer MCP ל-Cursor, VS Code או Claude Desktop כדי שעוזר ה-AI שלך יוכל לקרוא את התיעוד ולעזור בהגדרת Intlayer."
@@ -43,6 +43,32 @@ author: aymericzip
 
 **שרת ה-MCP (Model Context Protocol) של Intlayer** מספק סיוע מבוסס AI בסביבת הפיתוח (IDE), המותאם במיוחד לאקוסיסטם של Intlayer.
 
+## הגדרה דרך Intlayer CLI (מומלץ)
+
+Intlayer מספק פקודת CLI כדי להגדיר אוטומטית את שרת ה-MCP בפרויקט שלך.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+פקודה זו:
+
+1. תשאל באיזו פלטפורמה אתה משתמש (Cursor, VS Code, Claude Code וכו').
+2. תשאל באיזו שיטת תעבורה תרצה להשתמש (שרת מקומי (stdio) או שרת מרוחק (Streamable HTTP)).
+3. תעדכן את קובץ התצורה שלך (למשל `.cursor/mcp.json`, `.vscode/mcp.json`, או `.mcp.json` עבור Claude Code).
+
 ## היכן ניתן להשתמש בו?
 
 - בסביבות פיתוח מודרניות כגון **Cursor**, **VS Code** וכל IDE התומך בפרוטוקול MCP.
@@ -84,32 +110,6 @@ Intlayer מארחת אותו בכתובת https://mcp.intlayer.org, עם תעב�
 אין בו כלי CLI, השלמה אוטומטית מבוססת AI וכדומה. ללא פרטי הרשאה פועלים רק כלי התיעוד. שלח מפתח גישה כדי להשתמש גם בכלי Studio והאנליטיקה, ראה [כלי אנליטיקה](#כלי-אנליטיקה).
 
 > עקב עלויות אירוח שרתים, זמינות השרת המרוחק אינה מובטחת בכל עת. אנו מגבילים את מספר החיבורים הבו-זמניים. אנו ממליצים להשתמש בשיטת התעבורה של שרת מקומי (stdio) לחוויה האמינה ביותר.
-
-## הגדרה דרך Intlayer CLI (מומלץ)
-
-Intlayer מספק פקודת CLI כדי להגדיר אוטומטית את שרת ה-MCP בפרויקט שלך.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-פקודה זו:
-
-1. תשאל באיזו פלטפורמה אתה משתמש (Cursor, VS Code, Claude Code וכו').
-2. תשאל באיזו שיטת תעבורה תרצה להשתמש (שרת מקומי (stdio) או שרת מרוחק (Streamable HTTP)).
-3. תעדכן את קובץ התצורה שלך (למשל `.cursor/mcp.json`, `.vscode/mcp.json`, או `.mcp.json` עבור Claude Code).
 
 ## הגדרה דרך הרחבת Intlayer ל-VS Code
 

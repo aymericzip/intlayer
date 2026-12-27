@@ -31,6 +31,70 @@ Intlayer מאפשר יצירה אוטומטית של תרגומים עבור ק�
 
 <TOC/>
 
+## בצינור ה-CI שלכם
+
+`intlayer init ci` כותב שתי משימות (jobs) שרצות בכל pull request או merge request:
+
+- **fill** מתרגמת עם AI את התוכן החסר ב-pull request, ואז מבצעת לו commit ל-branch.
+- **test** נכשלת כשחסרים תרגומים ל-locales הנדרשים.
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+ב-GitHub, גם ה-[GitHub App של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/github_app.md) יכול להציע את הקבצים האלה ב-pull request.
+
+הספק נקבע לפי ה-remote `origin`. אפשר להגדיר אותו עם `--provider <github|gitlab|bitbucket|codeberg>`.
+
+| ספק                         | קבצים                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, כולל self-hosted | `.gitlab/intlayer.gitlab-ci.yml`, נכלל מתוך `.gitlab-ci.yml`                   |
+| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+קובץ `.gitlab-ci.yml` או `bitbucket-pipelines.yml` קיים לעולם לא משתנה: הפקודה מדפיסה את השורות שיש להוסיף.
+
+### תנו לצינור גישה ל-AI
+
+הוסיפו אחת מהאפשרויות ל-secrets או למשתנים של המאגר:
+
+- `AI_API_KEY`: מפתח משלכם לספק AI. `AI_PROVIDER` ו-`AI_MODEL` בוחרים את המודל.
+- `INTLAYER_CLIENT_ID` ו-`INTLAYER_CLIENT_SECRET`: [מפתח הגישה ל-Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/access_keys.md) שלכם. ב-GitHub וב-Codeberg, בטלו גם את ההערה בשורות אלה ב-workflow.
+
+היכן להוסיף אותם:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. השאירו את "Protect variable" לא מסומן.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### אפשרו ל-GitLab לדחוף את התרגומים
+
+משימת GitLab זקוקה להרשאת push. אפשרו בקשות Git push ב-Settings → CI/CD → Job token permissions, או הוסיפו משתנה `INTLAYER_GIT_TOKEN` עם project access token בהיקף `write_repository`.
+
+### קוד הרכיבים כהקשר
+
+המשימה רצה ב-checkout של הקוד שלכם, ולכן `intlayer fill` שולח ל-AI את קוד המקור של הרכיבים שחולצו על ידי [המהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md), כמו בהרצה מקומית. עריכת רכיב מספיקה כדי לבחור את המילון שלו. הוסיפו `--no-component-context` לפקודה כדי לכבות זאת.
+
+> ב-monorepo, `--ci` מריץ כל פקודה בכל פרויקטי Intlayer שבמאגר.
+
+> `--git-diff` בוחר רק תוכן שהשתנה מאז ענף היעד, המוגדר עם `--git-diff-base` (ברירת מחדל `origin/main`).
+
+- [תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
+
 ## שימוש ב-Studio
 
 באמצעות Intlayer, תוכל לאמץ תהליך עבודה שבו שפה אחת בלבד מוצהרת מקומית, בעוד שכל שאר התרגומים מנוהלים מרחוק דרך ה-Studio. הדבר מאפשר לנתק את התוכן והתרגומים לחלוטין מבסיס הקוד, ומעניק גמישות רבה יותר לעורכי תוכן תוך הפעלת Live Content (ללא צורך בבנייה מחדש של האפליקציה כדי להחיל שינויים).
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## בצינור ה-CI שלכם
-
-`intlayer init ci` כותב שתי משימות (jobs) שרצות בכל pull request או merge request:
-
-- **fill** מתרגמת עם AI את התוכן החסר ב-pull request, ואז מבצעת לו commit ל-branch.
-- **test** נכשלת כשחסרים תרגומים ל-locales הנדרשים.
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-ב-GitHub, גם ה-[GitHub App של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/github_app.md) יכול להציע את הקבצים האלה ב-pull request.
-
-הספק נקבע לפי ה-remote `origin`. אפשר להגדיר אותו עם `--provider <github|gitlab|bitbucket|codeberg>`.
-
-| ספק                         | קבצים                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions              | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI, כולל self-hosted | `.gitlab/intlayer.gitlab-ci.yml`, נכלל מתוך `.gitlab-ci.yml`                   |
-| Bitbucket Pipelines         | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)  | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-קובץ `.gitlab-ci.yml` או `bitbucket-pipelines.yml` קיים לעולם לא משתנה: הפקודה מדפיסה את השורות שיש להוסיף.
-
-### תנו לצינור גישה ל-AI
-
-הוסיפו אחת מהאפשרויות ל-secrets או למשתנים של המאגר:
-
-- `AI_API_KEY`: מפתח משלכם לספק AI. `AI_PROVIDER` ו-`AI_MODEL` בוחרים את המודל.
-- `INTLAYER_CLIENT_ID` ו-`INTLAYER_CLIENT_SECRET`: [מפתח הגישה ל-Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/access_keys.md) שלכם. ב-GitHub וב-Codeberg, בטלו גם את ההערה בשורות אלה ב-workflow.
-
-היכן להוסיף אותם:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. השאירו את "Protect variable" לא מסומן.
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### אפשרו ל-GitLab לדחוף את התרגומים
-
-משימת GitLab זקוקה להרשאת push. אפשרו בקשות Git push ב-Settings → CI/CD → Job token permissions, או הוסיפו משתנה `INTLAYER_GIT_TOKEN` עם project access token בהיקף `write_repository`.
-
-### קוד הרכיבים כהקשר
-
-המשימה רצה ב-checkout של הקוד שלכם, ולכן `intlayer fill` שולח ל-AI את קוד המקור של הרכיבים שחולצו על ידי [המהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md), כמו בהרצה מקומית. עריכת רכיב מספיקה כדי לבחור את המילון שלו. הוסיפו `--no-component-context` לפקודה כדי לכבות זאת.
-
-> ב-monorepo, `--ci` מריץ כל פקודה בכל פרויקטי Intlayer שבמאגר.
-
-> `--git-diff` בוחר רק תוכן שהשתנה מאז ענף היעד, המוגדר עם `--git-diff-base` (ברירת מחדל `origin/main`).
-
-- [תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 
 ## שאלות נפוצות
 

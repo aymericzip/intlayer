@@ -31,6 +31,70 @@ Intlayer 允许自动生成内容声明文件的翻译。根据您的工作流�
 
 <TOC/>
 
+## 在 CI 流水线中
+
+`intlayer init ci` 会写入两个任务，在每个 pull request 或 merge request 上运行：
+
+- **fill** 用 AI 翻译 pull request 中缺失的内容，然后提交到分支。
+- **test** 在必需语言缺少翻译时失败。
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+在 GitHub 上，[Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/github_app.md) 也可以通过 Pull Request 提议这些文件。
+
+提供方根据你的 `origin` 远程仓库确定。也可用 `--provider <github|gitlab|bitbucket|codeberg>` 指定。
+
+| 提供方                     | 文件                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions             | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI（包括自托管）    | `.gitlab/intlayer.gitlab-ci.yml`, 引入自 `.gitlab-ci.yml`                      |
+| Bitbucket Pipelines        | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions) | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+已有的 `.gitlab-ci.yml` 或 `bitbucket-pipelines.yml` 永远不会被修改：命令会打印需要添加的行。
+
+### 为流水线提供 AI 访问权限
+
+将以下任一项添加到仓库的 secrets 或变量中：
+
+- `AI_API_KEY`：你自己的 AI 提供方密钥。`AI_PROVIDER` 和 `AI_MODEL` 用于选择模型。
+- `INTLAYER_CLIENT_ID` 和 `INTLAYER_CLIENT_SECRET`：你的 [Studio 访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/access_keys.md)。在 GitHub 和 Codeberg 上，还需取消 workflow 中这些行的注释。
+
+添加位置：
+
+- **GitHub**：Settings → Secrets and variables → Actions
+- **GitLab**：Settings → CI/CD → Variables. 不要勾选 "Protect variable"。
+- **Bitbucket**：Repository settings → Repository variables
+- **Codeberg**：Settings → Actions → Secrets
+
+### 允许 GitLab 推送翻译
+
+GitLab 任务需要推送权限。可以在 Settings → CI/CD → Job token permissions 中允许 Git push 请求，或添加 `INTLAYER_GIT_TOKEN` 变量，存放带 `write_repository` 权限范围的项目访问令牌。
+
+### 将组件代码作为上下文
+
+任务在代码的 checkout 中运行，因此 `intlayer fill` 会像在本地一样，将 [编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 提取的组件源码发送给 AI。只要编辑组件，就足以选中它的词典。给命令添加 `--no-component-context` 可关闭此功能。
+
+> 在 monorepo 中，`--ci` 会在仓库的每个 Intlayer 项目中运行各条命令。
+
+> `--git-diff` 只选择自目标分支以来变更的内容，目标分支用 `--git-diff-base` 设置（默认 `origin/main`）。
+
+- [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
+
 ## 使用 Studio
 
 使用 Intlayer，您可以采用一种工作流程，其中仅在本地声明单个语言环境，而所有翻译都通过 Studio 远程管理。这样可以使内容和翻译完全与代码库分离，为内容编辑人员提供更多灵活性，并支持实时同步（无需重建应用程序即可应用更改）。
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## 在 CI 流水线中
-
-`intlayer init ci` 会写入两个任务，在每个 pull request 或 merge request 上运行：
-
-- **fill** 用 AI 翻译 pull request 中缺失的内容，然后提交到分支。
-- **test** 在必需语言缺少翻译时失败。
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-在 GitHub 上，[Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/github_app.md) 也可以通过 Pull Request 提议这些文件。
-
-提供方根据你的 `origin` 远程仓库确定。也可用 `--provider <github|gitlab|bitbucket|codeberg>` 指定。
-
-| 提供方                     | 文件                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions             | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI（包括自托管）    | `.gitlab/intlayer.gitlab-ci.yml`, 引入自 `.gitlab-ci.yml`                      |
-| Bitbucket Pipelines        | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions) | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-已有的 `.gitlab-ci.yml` 或 `bitbucket-pipelines.yml` 永远不会被修改：命令会打印需要添加的行。
-
-### 为流水线提供 AI 访问权限
-
-将以下任一项添加到仓库的 secrets 或变量中：
-
-- `AI_API_KEY`：你自己的 AI 提供方密钥。`AI_PROVIDER` 和 `AI_MODEL` 用于选择模型。
-- `INTLAYER_CLIENT_ID` 和 `INTLAYER_CLIENT_SECRET`：你的 [Studio 访问密钥](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/access_keys.md)。在 GitHub 和 Codeberg 上，还需取消 workflow 中这些行的注释。
-
-添加位置：
-
-- **GitHub**：Settings → Secrets and variables → Actions
-- **GitLab**：Settings → CI/CD → Variables. 不要勾选 "Protect variable"。
-- **Bitbucket**：Repository settings → Repository variables
-- **Codeberg**：Settings → Actions → Secrets
-
-### 允许 GitLab 推送翻译
-
-GitLab 任务需要推送权限。可以在 Settings → CI/CD → Job token permissions 中允许 Git push 请求，或添加 `INTLAYER_GIT_TOKEN` 变量，存放带 `write_repository` 权限范围的项目访问令牌。
-
-### 将组件代码作为上下文
-
-任务在代码的 checkout 中运行，因此 `intlayer fill` 会像在本地一样，将 [编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 提取的组件源码发送给 AI。只要编辑组件，就足以选中它的词典。给命令添加 `--no-component-context` 可关闭此功能。
-
-> 在 monorepo 中，`--ci` 会在仓库的每个 Intlayer 项目中运行各条命令。
-
-> `--git-diff` 只选择自目标分支以来变更的内容，目标分支用 `--git-diff-base` 设置（默认 `origin/main`）。
-
-- [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 
 ## 常见问题
 

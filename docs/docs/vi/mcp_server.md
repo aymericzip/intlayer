@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Máy chủ MCP Intlayer cho trợ lý AI"
 description: "Kết nối máy chủ MCP Intlayer với Cursor, VS Code hoặc Claude Desktop để trợ lý AI đọc tài liệu và hỗ trợ thiết lập Intlayer."
@@ -37,6 +37,32 @@ author: aymericzip
 # Máy chủ MCP Intlayer
 
 Máy chủ **Intlayer MCP (Model Context Protocol)** cung cấp hỗ trợ IDE được trang bị AI, được thiết kế riêng cho hệ sinh thái Intlayer.
+
+## Thiết lập qua Intlayer CLI (khuyên dùng)
+
+Intlayer cung cấp lệnh CLI để tự động cấu hình máy chủ MCP trong dự án của bạn.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+Lệnh này sẽ:
+
+1. Hỏi bạn đang sử dụng nền tảng nào (Cursor, VS Code, Claude Code, v.v.).
+2. Hỏi bạn muốn sử dụng phương thức vận chuyển nào (Máy chủ cục bộ (stdio) hoặc Máy chủ từ xa (Streamable HTTP)).
+3. Cập nhật tệp cấu hình của bạn (ví dụ `.cursor/mcp.json`, `.vscode/mcp.json`, hoặc `.mcp.json` cho Claude Code).
 
 ## Tôi có thể sử dụng nó ở đâu?
 
@@ -79,32 +105,6 @@ Intlayer host máy chủ này tại https://mcp.intlayer.org, dùng transport St
 Nó không có công cụ CLI, tự động hoàn thành bằng AI, v.v. Không có thông tin xác thực thì chỉ công cụ tài liệu hoạt động. Gửi access key để dùng thêm công cụ Studio và analytics, xem [Công cụ analytics](#cong-cu-analytics).
 
 > Do chi phí lưu trữ máy chủ, không thể đảm bảo tính khả dụng của máy chủ từ xa. Chúng tôi giới hạn số lượng kết nối đồng thời. Chúng tôi khuyến nghị sử dụng phương thức truyền máy chủ cục bộ (stdio) để có trải nghiệm ổn định nhất.
-
-## Thiết lập qua Intlayer CLI (khuyên dùng)
-
-Intlayer cung cấp lệnh CLI để tự động cấu hình máy chủ MCP trong dự án của bạn.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-Lệnh này sẽ:
-
-1. Hỏi bạn đang sử dụng nền tảng nào (Cursor, VS Code, Claude Code, v.v.).
-2. Hỏi bạn muốn sử dụng phương thức vận chuyển nào (Máy chủ cục bộ (stdio) hoặc Máy chủ từ xa (Streamable HTTP)).
-3. Cập nhật tệp cấu hình của bạn (ví dụ `.cursor/mcp.json`, `.vscode/mcp.json`, hoặc `.mcp.json` cho Claude Code).
 
 ## Setup via Intlayer VS Code extension
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "AI アシスタント向け Intlayer MCP サーバー"
 description: "Intlayer MCP サーバーを Cursor、VS Code、Claude Desktop に接続し、AI アシスタントがドキュメントを読んで Intlayer のセットアップを手伝えるようにします。"
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCPサーバー
 
 **Intlayer MCP（Model Context Protocol）サーバー**は、Intlayerエコシステムに特化したAI搭載のIDE支援を提供します。
+
+## Intlayer CLI経由のセットアップ（推奨）
+
+Intlayerは、プロジェクト内でMCPサーバーを自動的に構成するためのCLIコマンドを提供します。
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+このコマンドは以下のことを行います：
+
+1. 使用しているプラットフォーム（Cursor、VS Code、Claude Codeなど）を尋ねます。
+2. 使用するトランスポート方法（ローカルサーバー (stdio) またはリモートサーバー (Streamable HTTP)）を尋ねます。
+3. 構成ファイルを更新します（例：`.cursor/mcp.json`、`.vscode/mcp.json`、Claude Code の場合は `.mcp.json`）。
 
 ## どこで使えますか？
 
@@ -79,32 +105,6 @@ Intlayer が https://mcp.intlayer.org でホストしており、Streamable HTTP
 CLI ツールや AI 自動補完などはありません。認証情報がない場合、動作するのはドキュメントツールのみです。Studio とアナリティクスのツールも使うにはアクセスキーを送信してください。[アナリティクスツール](#アナリティクスツール) を参照。
 
 > サーバーのホスティングコストのため、リモートサーバーの可用性は保証できません。同時接続数を制限しています。最も信頼性の高い体験のために、ローカルサーバー（stdio）トランスポート方式の使用を推奨します。
-
-## Intlayer CLI経由のセットアップ（推奨）
-
-Intlayerは、プロジェクト内でMCPサーバーを自動的に構成するためのCLIコマンドを提供します。
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-このコマンドは以下のことを行います：
-
-1. 使用しているプラットフォーム（Cursor、VS Code、Claude Codeなど）を尋ねます。
-2. 使用するトランスポート方法（ローカルサーバー (stdio) またはリモートサーバー (Streamable HTTP)）を尋ねます。
-3. 構成ファイルを更新します（例：`.cursor/mcp.json`、`.vscode/mcp.json`、Claude Code の場合は `.mcp.json`）。
 
 ## Setup via Intlayer VS Code extension
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Intlayer MCP-Server für KI-Assistenten"
 description: "Verbinden Sie den Intlayer MCP-Server mit Cursor, VS Code oder Claude Desktop, damit Ihr KI-Assistent die Doku liest und bei der Einrichtung hilft."
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCP Server
 
 Der **Intlayer MCP (Model Context Protocol) Server** bietet KI-gestützte IDE-Unterstützung, die speziell auf das Intlayer-Ökosystem zugeschnitten ist.
+
+## Einrichtung über die Intlayer CLI (empfohlen)
+
+Intlayer stellt einen CLI-Befehl zur Verfügung, um den MCP-Server automatisch in Ihrem Projekt zu konfigurieren.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+Dieser Befehl wird:
+
+1. Sie fragen, welche Plattform Sie verwenden (Cursor, VS Code, Claude Code usw.).
+2. Sie fragen, welche Transportmethode Sie verwenden möchten (lokal (stdio) oder remote (Streamable HTTP)).
+3. Automatisch Ihre Konfigurationsdatei aktualisieren (z. B. `.cursor/mcp.json`, `.vscode/mcp.json` oder `.mcp.json` für Claude Code).
 
 ## Wo kann ich ihn verwenden?
 
@@ -79,32 +105,6 @@ Intlayer hostet ihn unter https://mcp.intlayer.org mit dem Transport Streamable 
 Er hat keine CLI-Tools, keine KI-Autovervollständigung usw. Ohne Zugangsdaten funktionieren nur die Dokumentations-Tools. Senden Sie einen Access Key, um auch die Studio- und Analytics-Tools zu nutzen, siehe [Analytics-Tools](#analytics-tools).
 
 > Aufgrund der Hosting-Kosten für den Server kann die Verfügbarkeit des Remote-Servers nicht garantiert werden. Wir begrenzen die Anzahl gleichzeitiger Verbindungen. Für die zuverlässigste Erfahrung empfehlen wir die Verwendung der lokalen Server-Transportmethode (stdio).
-
-## Einrichtung über die Intlayer CLI (empfohlen)
-
-Intlayer stellt einen CLI-Befehl zur Verfügung, um den MCP-Server automatisch in Ihrem Projekt zu konfigurieren.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-Dieser Befehl wird:
-
-1. Sie fragen, welche Plattform Sie verwenden (Cursor, VS Code, Claude Code usw.).
-2. Sie fragen, welche Transportmethode Sie verwenden möchten (lokal (stdio) oder remote (Streamable HTTP)).
-3. Automatisch Ihre Konfigurationsdatei aktualisieren (z. B. `.cursor/mcp.json`, `.vscode/mcp.json` oder `.mcp.json` für Claude Code).
 
 ## Setup via Intlayer VS Code extension
 

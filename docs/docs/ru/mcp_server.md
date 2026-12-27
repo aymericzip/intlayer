@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "MCP-сервер Intlayer для ИИ-ассистентов"
 description: "Подключите MCP-сервер Intlayer к Cursor, VS Code или Claude Desktop, чтобы ИИ-ассистент читал документацию и помогал настроить Intlayer."
@@ -37,6 +37,32 @@ author: aymericzip
 # MCP сервер Intlayer
 
 **MCP сервер Intlayer (Model Context Protocol)** предоставляет помощь в IDE с поддержкой ИИ, адаптированную для экосистемы Intlayer.
+
+## Настройка через Intlayer CLI (рекомендуется)
+
+Intlayer предоставляет команду CLI для автоматической настройки MCP-сервера в вашем проекте.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+Эта команда:
+
+1. Спросит, какую платформу вы используете (Cursor, VS Code, Claude Code и т. д.).
+2. Спросит, какой метод транспортировки вы хотите использовать (локальный сервер (stdio) или удаленный сервер (Streamable HTTP)).
+3. Обновит файл конфигурации (например, `.cursor/mcp.json`, `.vscode/mcp.json` или `.mcp.json` для Claude Code).
 
 ## Где можно использовать?
 
@@ -79,32 +105,6 @@ Intlayer размещает его по адресу https://mcp.intlayer.org с
 В нём нет инструментов CLI, AI-автодополнения и т. п. Без учётных данных работают только инструменты документации. Передайте ключ доступа, чтобы использовать также инструменты Studio и аналитики, см. [Инструменты аналитики](#инструменты-аналитики).
 
 > Из-за затрат на хостинг сервера доступность удалённого сервера не гарантируется. Мы ограничиваем количество одновременных подключений. Рекомендуем использовать локальный сервер (stdio) для наиболее стабильной работы.
-
-## Настройка через Intlayer CLI (рекомендуется)
-
-Intlayer предоставляет команду CLI для автоматической настройки MCP-сервера в вашем проекте.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-Эта команда:
-
-1. Спросит, какую платформу вы используете (Cursor, VS Code, Claude Code и т. д.).
-2. Спросит, какой метод транспортировки вы хотите использовать (локальный сервер (stdio) или удаленный сервер (Streamable HTTP)).
-3. Обновит файл конфигурации (например, `.cursor/mcp.json`, `.vscode/mcp.json` или `.mcp.json` для Claude Code).
 
 ## Setup via Intlayer VS Code extension
 

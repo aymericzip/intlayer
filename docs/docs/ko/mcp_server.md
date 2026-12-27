@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "AI 어시스턴트를 위한 Intlayer MCP 서버"
 description: "Intlayer MCP 서버를 Cursor, VS Code, Claude Desktop에 연결해 AI 어시스턴트가 문서를 읽고 Intlayer 설정을 도울 수 있게 하세요."
@@ -37,6 +37,32 @@ author: aymericzip
 # Intlayer MCP 서버
 
 **Intlayer MCP (Model Context Protocol) 서버**는 Intlayer 생태계에 맞춤화된 AI 기반 IDE 지원을 제공합니다.
+
+## Intlayer CLI를 통한 설정 (권장)
+
+Intlayer는 프로젝트에서 MCP 서버를 자동으로 구성하는 CLI 명령을 제공합니다.
+
+```bash packageManager="npm"
+npx intlayer init mcp
+```
+
+```bash packageManager="yarn"
+yarn intlayer init mcp
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init mcp
+```
+
+```bash packageManager="bun"
+bun x intlayer init mcp
+```
+
+이 명령은 다음을 수행합니다:
+
+1. 사용 중인 플랫폼(Cursor, VS Code, Claude Code 등)을 묻습니다.
+2. 사용하려는 전송 방식(로컬 서버(stdio) 또는 원격 서버(Streamable HTTP))을 묻습니다.
+3. 구성 파일을 업데이트합니다(예: `.cursor/mcp.json`, `.vscode/mcp.json`, Claude Code의 경우 `.mcp.json`).
 
 ## 어디에서 사용할 수 있나요?
 
@@ -79,32 +105,6 @@ Intlayer가 https://mcp.intlayer.org에서 Streamable HTTP 전송 방식으로 �
 CLI 도구, AI 자동 완성 등은 없습니다. 자격 증명이 없으면 문서 도구만 동작합니다. Studio 및 분석 도구도 사용하려면 액세스 키를 보내세요. [분석 도구](#분석-도구)를 참고하세요.
 
 > 서버 호스팅 비용으로 인해 원격 서버의 가용성을 보장할 수 없습니다. 동시 연결 수를 제한하고 있습니다. 가장 안정적인 경험을 위해 로컬 서버(stdio) 전송 방식을 사용하는 것을 권장합니다.
-
-## Intlayer CLI를 통한 설정 (권장)
-
-Intlayer는 프로젝트에서 MCP 서버를 자동으로 구성하는 CLI 명령을 제공합니다.
-
-```bash packageManager="npm"
-npx intlayer init mcp
-```
-
-```bash packageManager="yarn"
-yarn intlayer init mcp
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init mcp
-```
-
-```bash packageManager="bun"
-bun x intlayer init mcp
-```
-
-이 명령은 다음을 수행합니다:
-
-1. 사용 중인 플랫폼(Cursor, VS Code, Claude Code 등)을 묻습니다.
-2. 사용하려는 전송 방식(로컬 서버(stdio) 또는 원격 서버(Streamable HTTP))을 묻습니다.
-3. 구성 파일을 업데이트합니다(예: `.cursor/mcp.json`, `.vscode/mcp.json`, Claude Code의 경우 `.mcp.json`).
 
 ## Setup via Intlayer VS Code extension
 

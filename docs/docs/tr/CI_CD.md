@@ -31,6 +31,70 @@ Intlayer, içerik bildirim dosyalarınız için çevirilerin otomatik olarak olu
 
 <TOC/>
 
+## CI pipeline'ınızda
+
+`intlayer init ci`, her pull veya merge request'te çalışan iki job yazar:
+
+- **fill**, pull request'teki eksik içeriği yapay zeka ile çevirir ve branch'e commit eder.
+- **test**, zorunlu locale'lerde çeviri eksikse başarısız olur.
+
+```bash packageManager="npm"
+npx intlayer init ci
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer init ci
+```
+
+```bash packageManager="yarn"
+yarn intlayer init ci
+```
+
+```bash packageManager="bun"
+bunx intlayer init ci
+```
+
+GitHub'da [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/github_app.md) da bu dosyaları bir pull request ile önerebilir.
+
+Sağlayıcı `origin` remote'unuzdan belirlenir. `--provider <github|gitlab|bitbucket|codeberg>` ile ayarlayabilirsiniz.
+
+| Sağlayıcı                    | Dosyalar                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| GitHub Actions               | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
+| GitLab CI, self-hosted dahil | `.gitlab/intlayer.gitlab-ci.yml`, şuradan dahil edilir: `.gitlab-ci.yml`       |
+| Bitbucket Pipelines          | `bitbucket-pipelines.yml`                                                      |
+| Codeberg (Forgejo Actions)   | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
+
+Mevcut bir `.gitlab-ci.yml` veya `bitbucket-pipelines.yml` asla değiştirilmez: komut eklenecek satırları yazdırır.
+
+### Pipeline'a yapay zeka erişimi verin
+
+Deponuzun secret veya değişkenlerine şunlardan birini ekleyin:
+
+- `AI_API_KEY`: kendi yapay zeka sağlayıcı anahtarınız. `AI_PROVIDER` ve `AI_MODEL` modeli seçer.
+- `INTLAYER_CLIENT_ID` ve `INTLAYER_CLIENT_SECRET`: [Studio erişim anahtarınız](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/access_keys.md). GitHub ve Codeberg'de workflow'daki bu satırların yorumunu da kaldırın.
+
+Nereye eklenir:
+
+- **GitHub**: Settings → Secrets and variables → Actions
+- **GitLab**: Settings → CI/CD → Variables. "Protect variable" seçeneğini işaretlemeyin.
+- **Bitbucket**: Repository settings → Repository variables
+- **Codeberg**: Settings → Actions → Secrets
+
+### GitLab'ın çevirileri push etmesine izin verin
+
+GitLab job'ının push yetkisine ihtiyacı vardır. Settings → CI/CD → Job token permissions altında Git push isteklerine izin verin veya `write_repository` kapsamlı bir project access token içeren `INTLAYER_GIT_TOKEN` değişkeni ekleyin.
+
+### Bağlam olarak bileşen kodu
+
+Job kodunuzun bir checkout'unda çalışır; bu yüzden `intlayer fill`, yerelde olduğu gibi [derleyicinin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) çıkardığı bileşenlerin kaynak kodunu yapay zekaya gönderir. Bir bileşeni düzenlemek, sözlüğünün seçilmesi için yeterlidir. Kapatmak için komuta `--no-component-context` ekleyin.
+
+> Monorepo'da `--ci`, her komutu depodaki tüm Intlayer projelerinde çalıştırır.
+
+> `--git-diff` yalnızca hedef branch'ten bu yana değişen içeriği seçer; branch `--git-diff-base` ile ayarlanır (varsayılan `origin/main`).
+
+- [CLI dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
+
 ## Studio Kullanarak
 
 Intlayer ile, sadece tek bir yerel ayar yerel olarak bildirilirken, tüm çevirilerin Studio aracılığıyla uzaktan yönetildiği bir iş akışı benimseyebilirsiniz. Bu, içerik ve çevirileri kod tabanından tamamen ayırmaya izin verir, içerik editörleri için daha fazla esneklik sunar ve sıcak içerik yeniden yüklemesini etkinleştirir (değişiklikleri uygulamak için uygulamayı yeniden oluşturmaya gerek yoktur).
@@ -118,70 +182,6 @@ npx intlayer fill --base-dir ./app1 --unpushed --mode complete
 npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
-
-## CI pipeline'ınızda
-
-`intlayer init ci`, her pull veya merge request'te çalışan iki job yazar:
-
-- **fill**, pull request'teki eksik içeriği yapay zeka ile çevirir ve branch'e commit eder.
-- **test**, zorunlu locale'lerde çeviri eksikse başarısız olur.
-
-```bash packageManager="npm"
-npx intlayer init ci
-```
-
-```bash packageManager="pnpm"
-pnpm intlayer init ci
-```
-
-```bash packageManager="yarn"
-yarn intlayer init ci
-```
-
-```bash packageManager="bun"
-bunx intlayer init ci
-```
-
-GitHub'da [Intlayer GitHub App](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/github_app.md) da bu dosyaları bir pull request ile önerebilir.
-
-Sağlayıcı `origin` remote'unuzdan belirlenir. `--provider <github|gitlab|bitbucket|codeberg>` ile ayarlayabilirsiniz.
-
-| Sağlayıcı                    | Dosyalar                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| GitHub Actions               | `.github/workflows/intlayer-fill.yml`, `.github/workflows/intlayer-test.yml`   |
-| GitLab CI, self-hosted dahil | `.gitlab/intlayer.gitlab-ci.yml`, şuradan dahil edilir: `.gitlab-ci.yml`       |
-| Bitbucket Pipelines          | `bitbucket-pipelines.yml`                                                      |
-| Codeberg (Forgejo Actions)   | `.forgejo/workflows/intlayer-fill.yml`, `.forgejo/workflows/intlayer-test.yml` |
-
-Mevcut bir `.gitlab-ci.yml` veya `bitbucket-pipelines.yml` asla değiştirilmez: komut eklenecek satırları yazdırır.
-
-### Pipeline'a yapay zeka erişimi verin
-
-Deponuzun secret veya değişkenlerine şunlardan birini ekleyin:
-
-- `AI_API_KEY`: kendi yapay zeka sağlayıcı anahtarınız. `AI_PROVIDER` ve `AI_MODEL` modeli seçer.
-- `INTLAYER_CLIENT_ID` ve `INTLAYER_CLIENT_SECRET`: [Studio erişim anahtarınız](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/access_keys.md). GitHub ve Codeberg'de workflow'daki bu satırların yorumunu da kaldırın.
-
-Nereye eklenir:
-
-- **GitHub**: Settings → Secrets and variables → Actions
-- **GitLab**: Settings → CI/CD → Variables. "Protect variable" seçeneğini işaretlemeyin.
-- **Bitbucket**: Repository settings → Repository variables
-- **Codeberg**: Settings → Actions → Secrets
-
-### GitLab'ın çevirileri push etmesine izin verin
-
-GitLab job'ının push yetkisine ihtiyacı vardır. Settings → CI/CD → Job token permissions altında Git push isteklerine izin verin veya `write_repository` kapsamlı bir project access token içeren `INTLAYER_GIT_TOKEN` değişkeni ekleyin.
-
-### Bağlam olarak bileşen kodu
-
-Job kodunuzun bir checkout'unda çalışır; bu yüzden `intlayer fill`, yerelde olduğu gibi [derleyicinin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) çıkardığı bileşenlerin kaynak kodunu yapay zekaya gönderir. Bir bileşeni düzenlemek, sözlüğünün seçilmesi için yeterlidir. Kapatmak için komuta `--no-component-context` ekleyin.
-
-> Monorepo'da `--ci`, her komutu depodaki tüm Intlayer projelerinde çalıştırır.
-
-> `--git-diff` yalnızca hedef branch'ten bu yana değişen içeriği seçer; branch `--git-diff-base` ile ayarlanır (varsayılan `origin/main`).
-
-- [CLI dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
 
 ## Sıkça Sorulan Sorular
 
