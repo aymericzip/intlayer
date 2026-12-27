@@ -1,9 +1,9 @@
+import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import { getRouteApi } from '@tanstack/react-router';
 import type { FC } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useNumber } from 'react-intlayer/format';
 import { useRevalidatedValue } from '~/hooks/useRevalidatedValue';
-import { animate, useReducedMotion } from '~/motion';
 import { revalidateGithubStars } from '~/serverFunctions/githubStars';
 
 const rootRoute = getRouteApi('__root__');
@@ -15,12 +15,6 @@ const compactFormat: Intl.NumberFormatOptions = {
 
 /** Count the first page load counts up from. */
 const COUNT_UP_START = 99;
-
-/** Seconds the count-up lasts on the first page load. */
-const COUNT_UP_DURATION = 2;
-
-/** Expo ease-out: fast start, long settle on the final count. */
-const COUNT_UP_EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Count last shown on screen. Kept outside React so the navbar remounted by a
@@ -45,39 +39,10 @@ export const GithubStarCount: FC = () => {
   const { githubStars } = rootRoute.useLoaderData();
   const stars = useRevalidatedValue(githubStars, revalidateGithubStars);
   const format = useNumber();
-  const reducedMotion = useReducedMotion();
-  const counterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const counter = counterRef.current;
-    if (stars === null || !counter) return;
-
-    const showStars = (value: number): void => {
-      lastDisplayedStars = value;
-      counter.textContent = format(value, compactFormat);
-    };
-
-    if (reducedMotion || lastDisplayedStars === stars) {
-      showStars(stars);
-      return;
-    }
-
-    let animation: ReturnType<typeof animate> | undefined;
-    // Hydration can block the main thread longer than the animation lasts, so
-    // its clock only starts on a browser frame, once the effect work is done.
-    const frame = requestAnimationFrame(() => {
-      animation = animate(lastDisplayedStars, stars, {
-        duration: COUNT_UP_DURATION,
-        ease: COUNT_UP_EASE,
-        onUpdate: (value) => showStars(Math.round(value)),
-      });
-    });
-
-    return () => {
-      cancelAnimationFrame(frame);
-      animation?.stop();
-    };
-  }, [stars, reducedMotion, format]);
+    if (stars !== null) lastDisplayedStars = stars;
+  }, [stars]);
 
   if (stars === null) {
     return <></>;
@@ -100,11 +65,14 @@ export const GithubStarCount: FC = () => {
       </span>
       <span className="sr-only">{formattedStars}</span>
       <span
-        ref={counterRef}
         className="absolute inset-0 motion-reduce:hidden"
         aria-hidden="true"
       >
-        {format(lastDisplayedStars, compactFormat)}
+        <AnimatedNumber
+          value={stars}
+          startValue={lastDisplayedStars}
+          format={(value) => format(Math.round(value), compactFormat)}
+        />
       </span>
     </strong>
   );

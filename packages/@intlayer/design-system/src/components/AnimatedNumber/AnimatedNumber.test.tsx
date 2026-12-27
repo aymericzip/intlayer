@@ -39,6 +39,11 @@ const runFrame = (time: number) =>
     callback?.(time);
   });
 
+/** Runs one frame every 50 ms, for the given duration. */
+const runFrames = (duration: number) => {
+  for (let time = 0; time <= duration; time += 50) runFrame(time);
+};
+
 const getNumber = (container: HTMLElement) =>
   container.querySelector('span') as HTMLSpanElement;
 
@@ -80,7 +85,7 @@ describe('AnimatedNumber', () => {
     runFrame(0);
     runFrame(100);
     expect(number.textContent).toMatch(/^\d{3}$/);
-    runFrame(5000);
+    runFrames(5000);
     expect(number.textContent).toBe('1,200');
     expect(number.style.minWidth).toBe('');
   });
@@ -95,21 +100,18 @@ describe('AnimatedNumber', () => {
 
     intersect(true);
     expect(getNumber(container).textContent).toBe('0.0%');
-    runFrame(0);
-    runFrame(5000);
+    runFrames(5000);
     expect(getNumber(container).textContent).toBe('12.5%');
   });
 
   it('goes from the previous value to the new one', () => {
     const { container, rerender } = render(<AnimatedNumber value={10} />);
     intersect(true);
-    runFrame(0);
-    runFrame(5000);
+    runFrames(5000);
 
     rerender(<AnimatedNumber value={20} />);
     expect(getNumber(container).textContent).toBe('10');
-    runFrame(0);
-    runFrame(5000);
+    runFrames(5000);
     expect(getNumber(container).textContent).toBe('20');
   });
 
@@ -143,5 +145,44 @@ describe('AnimatedNumber', () => {
     intersect(false);
     intersect(true);
     expect(getNumber(container).textContent).toBe('0');
+  });
+
+  it('counts from the start value at hydration, then to each new value', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const markup = <AnimatedNumber value={880} startValue={99} />;
+    container.innerHTML = renderToString(markup);
+    expect(getNumber(container).textContent).toBe('99');
+
+    const { rerender } = render(markup, { container, hydrate: true });
+    // Longer than an update: the first count takes its full duration
+    runFrames(600);
+    expect(getNumber(container).textContent).not.toBe('880');
+    runFrames(5000);
+    expect(getNumber(container).textContent).toBe('880');
+
+    rerender(<AnimatedNumber value={882} startValue={880} />);
+    runFrames(5000);
+    expect(getNumber(container).textContent).toBe('882');
+  });
+
+  it('skips the count from a start value with reduced motion', () => {
+    window.matchMedia = (() => ({
+      matches: true,
+    })) as unknown as typeof window.matchMedia;
+    const { container } = render(
+      <AnimatedNumber value={880} startValue={99} />
+    );
+
+    expect(getNumber(container).textContent).toBe('880');
+  });
+
+  it('does not skip the count when a frame is late', () => {
+    const { container } = render(<AnimatedNumber value={1000} />);
+    intersect(true);
+    runFrame(0);
+    runFrame(3000);
+
+    expect(Number(getNumber(container).textContent)).toBeLessThan(500);
   });
 });

@@ -10,11 +10,17 @@ import {
 } from 'react';
 import { useLocale } from 'react-intlayer';
 
-/** Milliseconds the number takes to count up from zero. */
+/** Milliseconds the first count lasts. */
 const APPEARANCE_DURATION = 1200;
 
 /** Milliseconds the number takes to reach a new value. */
 const UPDATE_DURATION = 500;
+
+/**
+ * Longest time one frame advances the count, in milliseconds. A blocked main
+ * thread, as during hydration, then pauses the count rather than skipping it.
+ */
+const MAX_FRAME_DURATION = 50;
 
 export type AnimatedNumberFormat =
   | Intl.NumberFormatOptions
@@ -24,6 +30,14 @@ export type AnimatedNumberProps = {
   value: number;
   /** Options of `Intl.NumberFormat`, or a function for custom units. */
   format?: AnimatedNumberFormat;
+  /**
+   * Counts from this value as soon as it is mounted, even over server-rendered
+   * HTML, instead of from zero once on screen. Read on mount only.
+   *
+   * The server then renders this value: write the final one next to it for
+   * assistive technologies.
+   */
+  startValue?: number;
   className?: string;
 };
 
@@ -79,13 +93,15 @@ const getFrameFormatter = (
  *
  * The final value is always what React renders: it is what crawlers, visitors
  * without JavaScript and visitors who reduce motion read. A number already on
- * screen at hydration stays still rather than restarting from zero.
+ * screen at hydration stays still rather than restarting from zero. Only
+ * `startValue` changes both.
  *
  * Avoid it inside an `aria-live` region, which would announce every step.
  */
 export const AnimatedNumber: FC<AnimatedNumberProps> = ({
   value,
   format,
+  startValue,
   className,
 }) => {
   const { locale } = useLocale();
@@ -93,6 +109,7 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
   const elementRef = useRef<HTMLSpanElement>(null);
   /** Value on screen, `null` until the number has been seen. */
   const displayedValue = useRef<number | null>(null);
+  const [initialValue] = useState(startValue);
 
   const text =
     typeof format === 'function'
@@ -112,19 +129,24 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
       element.style.minWidth = '';
     };
 
-    const countFrom = (startValue: number, duration: number) => {
+    const countFrom = (previousValue: number, duration: number) => {
       const formatFrame = getFrameFormatter(value, locale, format);
-      let startTime: number | undefined;
+      let previousTime: number | undefined;
+      let elapsedTime = 0;
 
       const showProgress = (progress: number) => {
-        const frameValue = startValue + (value - startValue) * progress;
+        const frameValue = previousValue + (value - previousValue) * progress;
         displayedValue.current = frameValue;
         textNode.nodeValue = formatFrame(frameValue);
       };
 
       const step = (time: number) => {
-        startTime ??= time;
-        const progress = (time - startTime) / duration;
+        elapsedTime += Math.min(
+          time - (previousTime ?? time),
+          MAX_FRAME_DURATION
+        );
+        previousTime = time;
+        const progress = elapsedTime / duration;
 
         if (progress >= 1) {
           settle();
@@ -147,10 +169,20 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
       return;
     }
 
-    if (displayedValue.current !== null) {
-      if (displayedValue.current === value) return;
+    displayedValue.current ??= initialValue ?? null;
 
-      countFrom(displayedValue.current, UPDATE_DURATION);
+    if (displayedValue.current !== null) {
+      if (displayedValue.current === value) {
+        settle();
+        return;
+      }
+
+      countFrom(
+        displayedValue.current,
+        displayedValue.current === initialValue
+          ? APPEARANCE_DURATION
+          : UPDATE_DURATION
+      );
       return stop;
     }
 
@@ -189,7 +221,7 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
     };
     // `text` stands for `format`, often an object written in the JSX
     // oxlint-disable-next-line react/exhaustive-deps -- see above
-  }, [value, text, locale, isHydrated]);
+  }, [value, text, locale, isHydrated, initialValue]);
 
   return (
     <span
@@ -199,7 +231,9 @@ export const AnimatedNumber: FC<AnimatedNumberProps> = ({
         className
       )}
     >
-      {text}
+      {initialValue === undefined
+        ? text
+        : getFrameFormatter(value, locale, format)(initialValue)}
     </span>
   );
 };
