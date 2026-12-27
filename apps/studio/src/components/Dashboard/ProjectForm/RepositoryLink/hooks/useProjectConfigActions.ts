@@ -141,6 +141,14 @@ export const useProjectConfigActions = () => {
     return true;
   };
 
+  /**
+   * Saves the connected repository again: the backend then looks for the
+   * GitHub App on it, which may have been installed after the connection.
+   */
+  const reconnectRepository = () => {
+    if (connectedRepository) updateProject({ repository: connectedRepository });
+  };
+
   const handleViewCurrentConfig = async (onLoadStart: () => void) => {
     if (!connectedRepository) return;
 
@@ -282,6 +290,8 @@ export const useProjectConfigActions = () => {
     handlePushConfig,
     importConfig,
     updateBranch,
+    reconnectRepository,
+    isUpdatingProjectRepository,
     viewOnlyConfigContent,
     setViewOnlyConfigContent,
     isFetchingConfig,

@@ -20,9 +20,11 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import { SettingsHeader } from '../../SettingsSectionLayout';
 import { ConfigPreviewModal } from './ConfigPreviewModal';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
+import { GitHubAppCard } from './GitHubAppCard';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import { useProviderLink } from './hooks/useProviderLink';
 import { PROVIDER_NAMES, ProviderLogo } from './providers';
@@ -84,9 +86,16 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
     handleRefreshConfig,
     importConfig,
     updateBranch,
+    reconnectRepository,
+    isUpdatingProjectRepository,
     viewOnlyConfigContent,
     isFetchingConfig,
   } = useProjectConfigActions();
+
+  // The hosted app only answers to the hosted backend
+  const isGitHubAppAvailable =
+    !IS_SELF_HOSTED &&
+    (connectedRepository?.provider ?? selectedProvider) === 'github';
 
   const handleSelectConfig = (repo: RepoData, configPath: string) =>
     importConfig(repo, configPath, {
@@ -327,6 +336,14 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
             </Container>
           )}
         </>
+      )}
+
+      {isGitHubAppAvailable && (
+        <GitHubAppCard
+          onUseForProject={isConnectedToRepo ? reconnectRepository : undefined}
+          isSaving={isUpdatingProjectRepository}
+          disabled={!hasProjectWritePermission}
+        />
       )}
 
       {/* Repository List Modal */}

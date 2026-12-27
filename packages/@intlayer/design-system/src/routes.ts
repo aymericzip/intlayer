@@ -683,6 +683,10 @@ export const LlmsTxt_Path = '/llms.txt' as const;
 export const External_Github =
   'https://github.com/aymericzip/intlayer' as const;
 
+/** Asks on which repositories to install the Intlayer GitHub App. */
+export const External_GithubApp_Install =
+  'https://github.com/apps/intlayer-i18n/installations/new' as const;
+
 export const External_DockerHub_SelfHost =
   'https://hub.docker.com/r/intlayer/cms-all' as const;
 
