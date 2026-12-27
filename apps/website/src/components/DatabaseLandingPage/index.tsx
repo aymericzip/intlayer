@@ -24,13 +24,16 @@ export const DatabaseLandingPage: FC = () => {
     <>
       <ProductAction
         isPrimary
+        to={App_Dashboard_Database}
+        label={hero.dashboard.value}
+      >
+        {hero.dashboard}
+      </ProductAction>
+      <ProductAction
         to={Website_Doc_Database_Path}
         label={hero.documentation.value}
       >
         {hero.documentation}
-      </ProductAction>
-      <ProductAction to={App_Dashboard_Database} label={hero.dashboard.value}>
-        {hero.dashboard}
       </ProductAction>
     </>
   );

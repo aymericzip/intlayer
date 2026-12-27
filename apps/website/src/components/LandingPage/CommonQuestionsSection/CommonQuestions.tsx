@@ -8,6 +8,7 @@ import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { JsonLd } from '~/components/JsonLd';
 import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 
 /** One question/answer pair of the `common-questions` dictionary. */
@@ -138,7 +139,7 @@ export const CommonQuestionsSection: FC<CommonQuestionsSectionProps> = ({
         ))}
       </Container>
 
-      <Link
+      <MagneticLink
         to={sectionLink.to}
         label={sectionLink.label.value}
         color="text"
@@ -150,7 +151,7 @@ export const CommonQuestionsSection: FC<CommonQuestionsSectionProps> = ({
           {sectionLink.text}
           <ArrowRight className="size-4" />
         </span>
-      </Link>
+      </MagneticLink>
       {footer}
     </section>
   );

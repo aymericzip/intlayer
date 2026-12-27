@@ -29,13 +29,16 @@ export const FeatureFlagsStory: FC = () => {
     <>
       <ProductAction
         isPrimary
+        to={App_Dashboard_Flags}
+        label={hero.dashboard.value}
+      >
+        {hero.dashboard}
+      </ProductAction>
+      <ProductAction
         to={Website_Doc_FeatureFlags_Path}
         label={hero.documentation.value}
       >
         {hero.documentation}
-      </ProductAction>
-      <ProductAction to={App_Dashboard_Flags} label={hero.dashboard.value}>
-        {hero.dashboard}
       </ProductAction>
     </>
   );

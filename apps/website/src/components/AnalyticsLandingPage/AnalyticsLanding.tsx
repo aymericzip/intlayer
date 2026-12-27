@@ -28,13 +28,16 @@ export const AnalyticsLanding: FC = () => {
     <>
       <ProductAction
         isPrimary
+        to={App_Dashboard_Analytics}
+        label={openAnalytics.value}
+      >
+        {openAnalytics}
+      </ProductAction>
+      <ProductAction
         to={Website_Doc_Analytics_Path}
         label={documentation.value}
       >
         {documentation}
-      </ProductAction>
-      <ProductAction to={App_Dashboard_Analytics} label={openAnalytics.value}>
-        {openAnalytics}
       </ProductAction>
     </>
   );

@@ -5,8 +5,8 @@ import {
   useItemSelector,
 } from '@hooks/useItemSelector';
 import { playSound } from '@utils/playSound';
+import { squashIndicator } from '@utils/squashIndicator';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { squashIndicator } from './squashIndicator';
 import type { SwitchSelectorBaseProps } from './SwitchSelector';
 
 export const useSwitchSelector = <T>(

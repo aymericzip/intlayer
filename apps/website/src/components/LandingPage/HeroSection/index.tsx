@@ -16,6 +16,7 @@ import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 import { highlightCommand } from '~/components/ProductLanding/highlight/highlightCommand';
 import { HighlightedTokens } from '~/components/ProductLanding/highlight/HighlightedCode';
 import { useRevalidatedValue } from '~/hooks/useRevalidatedValue';
@@ -132,21 +133,7 @@ export const HeroSection: FC = () => {
             className="hero-enter flex w-full flex-row flex-wrap justify-center gap-3 sm:gap-4"
             style={{ animationDelay: '0.8s' }}
           >
-            <Link
-              to={External_Github}
-              variant="button-outlined"
-              color="text"
-              label={supportButton.value}
-              isExternalLink={false}
-              size="lg"
-              roundedSize="full"
-              // The menu of the phones already links to GitHub
-              className="w-full max-sm:hidden sm:w-auto"
-            >
-              <span className="block text-sm sm:text-lg">{supportButton}</span>
-            </Link>
-
-            <Link
+            <MagneticLink
               to={Website_Doc_Path}
               variant="button"
               color="text"
@@ -160,6 +147,20 @@ export const HeroSection: FC = () => {
               </span>
 
               <ArrowRight width={20} height={20} />
+            </MagneticLink>
+
+            <Link
+              to={External_Github}
+              variant="button-outlined"
+              color="text"
+              label={supportButton.value}
+              isExternalLink={false}
+              size="lg"
+              roundedSize="full"
+              // The menu of the phones already links to GitHub
+              className="w-full max-sm:hidden sm:w-auto"
+            >
+              <span className="block text-sm sm:text-lg">{supportButton}</span>
             </Link>
           </div>
         </div>

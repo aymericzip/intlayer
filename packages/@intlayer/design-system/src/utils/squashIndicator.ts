@@ -7,7 +7,7 @@ const MOVE_DURATION_MS = 400;
 const PRESS_DURATION_MS = 250;
 
 /**
- * Squashes the indicator of a switch: `move` flattens it along its way and
+ * Squashes the sliding indicator of a selector: `move` flattens it along its way and
  * compresses it on arrival, `press` compresses it in place. Does nothing with
  * reduced motion.
  *
@@ -25,10 +25,10 @@ export const squashIndicator = (
 
   const isVertical = orientation === 'vertical';
   const length = isVertical ? indicator.offsetHeight : indicator.offsetWidth;
-  // Bounded in pixels, so a wide indicator stays within the switch
+  // Bounded in pixels, so a wide indicator stays within the selector
   const stretch = 1 + Math.min(0.18, MAX_STRETCH / Math.max(length, 1));
 
-  /** `along` is the scale on the axis of the switch, `across` on the other. */
+  /** `along` is the scale on the axis of the selector, `across` on the other. */
   const toScale = (along: number, across: number): string =>
     isVertical ? `${across} ${along}` : `${along} ${across}`;
 

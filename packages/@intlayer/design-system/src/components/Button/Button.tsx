@@ -70,6 +70,10 @@ export type ButtonColor =
  */
 export type ButtonTextAlign = 'left' | 'center' | 'right';
 
+/** Shrinks the button for as long as it is pressed. */
+const PRESS_CLASS_NAME =
+  'motion-safe:active:scale-96 active:duration-100' as const;
+
 /**
  * Enhanced button variants with improved accessibility and focus states
  */
@@ -120,12 +124,14 @@ export const buttonVariants = cva(
       variant: {
         default: [
           'bg-current',
+          PRESS_CLASS_NAME,
           'hover:bg-current/90',
           'hover:ring-5',
           'aria-selected:ring-5',
         ],
 
         outline: [
+          PRESS_CLASS_NAME,
           'rounded-2xl border-[1.3px] border-current! bg-current/0 *:text-current!',
           'hover:border-transparent hover:bg-current/30! focus-visible:bg-current/20',
           'hover:ring-5 focus-visible:ring-5',
@@ -134,6 +140,7 @@ export const buttonVariants = cva(
 
         // Quiet frame of the toolbar actions (search trigger, visit, fill…)
         'outline-subtle': [
+          PRESS_CLASS_NAME,
           'border border-text/10 bg-background font-normal! *:text-current!',
           'hover:border-text/30 focus-visible:border-text/30',
         ],
@@ -145,10 +152,13 @@ export const buttonVariants = cva(
         'invisible-link':
           'h-auto justify-start border-inherit bg-transparent underline-offset-4 *:text-current! hover:bg-transparent',
 
-        hoverable:
+        hoverable: [
+          PRESS_CLASS_NAME,
           'rounded-lg border-none bg-current/0 transition *:text-current! hover:bg-current/5 aria-[current]:bg-current/3',
+        ],
 
         fade: [
+          PRESS_CLASS_NAME,
           'rounded-lg border-none bg-current/10 ring-current/5 transition *:text-current! hover:bg-current/10 aria-[current]:bg-current/3',
           'hover:ring-5 focus-visible:ring-5',
           'aria-selected:ring-5',
@@ -189,7 +199,8 @@ export const buttonVariants = cva(
       },
 
       isFullWidth: {
-        true: 'w-full',
+        // A wide button shrinks by more pixels for the same scale
+        true: 'w-full motion-safe:active:scale-99!',
         false: '',
       },
     },

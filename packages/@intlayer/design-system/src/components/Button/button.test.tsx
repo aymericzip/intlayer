@@ -67,4 +67,25 @@ describe('Button', () => {
       rowElement?.firstElementChild?.contains(screen.getByTestId('icon'))
     ).toBe(true);
   });
+
+  test('shrinks while pressed, less when it is wide', () => {
+    render(
+      <>
+        <Button label="save">Save</Button>
+        <Button label="continue" isFullWidth>
+          Continue
+        </Button>
+        <Button label="more" variant="link">
+          More
+        </Button>
+      </>
+    );
+
+    const getClassNames = (name: string) =>
+      screen.getByLabelText(name).className.split(' ');
+
+    expect(getClassNames('save')).toContain('motion-safe:active:scale-96');
+    expect(getClassNames('continue')).toContain('motion-safe:active:scale-99!');
+    expect(getClassNames('more').join(' ')).not.toContain('active:scale');
+  });
 });

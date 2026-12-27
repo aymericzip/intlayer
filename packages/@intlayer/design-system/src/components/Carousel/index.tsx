@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from '@components/Icons';
 import { KeyboardShortcut } from '@components/KeyboardShortcut';
 import { Popover } from '@components/Popover';
 import { cn } from '@utils/cn';
+import { squashIndicator } from '@utils/squashIndicator';
 import {
   Children,
   createContext,
@@ -141,6 +142,23 @@ const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
     handleNext,
   } = useCarousel();
   const { goToSlide, previousSlide, nextSlide } = useIntlayer('carousel');
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const previousIndexRef = useRef(selectedIndex);
+
+  useEffect(() => {
+    if (previousIndexRef.current === selectedIndex) return;
+
+    previousIndexRef.current = selectedIndex;
+    if (!indicatorRef.current) return;
+
+    const animation = squashIndicator(
+      indicatorRef.current,
+      'move',
+      'horizontal'
+    );
+
+    return () => animation?.cancel();
+  }, [selectedIndex]);
 
   if (totalItems <= 1) return null;
 
@@ -184,31 +202,44 @@ const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
         </Popover.Detail>
       </Popover>
 
-      {Array.from({ length: totalItems }).map((_, index) => {
-        const isActive = index === selectedIndex;
-        return (
-          <button
-            key={index}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedIndex(index);
-            }}
-            aria-label={goToSlide({ index: index + 1 }).value}
-            aria-current={isActive ? 'true' : undefined}
-            className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
-          >
-            <span
+      <div className="relative flex items-center">
+        {Array.from({ length: totalItems }).map((_, index) => {
+          const isActive = index === selectedIndex;
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedIndex(index);
+              }}
+              aria-label={goToSlide({ index: index + 1 }).value}
+              aria-current={isActive ? 'true' : undefined}
               className={cn(
-                'h-2 rounded-full transition-all duration-300 motion-reduce:transition-none',
-                isActive
-                  ? 'w-6 bg-text'
-                  : 'w-2 bg-text/20 group-hover/dot:bg-text/40'
+                'group/dot flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[width] duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 motion-reduce:transition-none',
+                isActive ? 'w-8' : 'w-6'
               )}
-            />
-          </button>
-        );
-      })}
+            >
+              <span
+                className={cn(
+                  'size-2 rounded-full transition-colors duration-300 motion-reduce:transition-none',
+                  isActive
+                    ? 'bg-transparent'
+                    : 'bg-text/20 group-hover/dot:bg-text/40'
+                )}
+              />
+            </button>
+          );
+        })}
+        {/* Slides over the dots: each is 6 units wide, the selected one 8 */}
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          data-testid="carousel-indicator"
+          className="pointer-events-none absolute top-2 h-2 w-6 rounded-full bg-text transition-[left] duration-300 ease-in-out motion-reduce:transition-none"
+          style={{ left: `calc(var(--spacing) * ${selectedIndex * 6 + 1})` }}
+        />
+      </div>
 
       <Popover identifier="carousel-next">
         <Button

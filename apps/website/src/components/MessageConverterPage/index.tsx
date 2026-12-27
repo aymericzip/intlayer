@@ -24,6 +24,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 import { ConverterCheatSheet } from './ConverterCheatSheet';
 import { ConverterEditor } from './ConverterEditor';
 
@@ -150,7 +151,7 @@ export const MessageConverterPage: FC = () => {
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Link
+                <MagneticLink
                   to={Website_Doc_Path}
                   variant="button"
                   color="text"
@@ -163,7 +164,7 @@ export const MessageConverterPage: FC = () => {
                     {content.ctaButton}
                     <ArrowRight className="size-5 transition-transform" />
                   </span>
-                </Link>
+                </MagneticLink>
 
                 <Link
                   to={External_Github}

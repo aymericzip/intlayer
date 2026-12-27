@@ -8,8 +8,16 @@ import {
 } from '@intlayer/core/localization';
 import { cn } from '@utils/cn';
 import { playSound } from '@utils/playSound';
-import { type ComponentType, type FC, useId, useRef } from 'react';
+import {
+  type ComponentType,
+  type FC,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { setLocaleInStorage, useIntlayer, useLocale } from 'react-intlayer';
+import { useItemSelector } from '../../hooks/useItemSelector';
 import { useLocaleSearch } from '../../hooks/useLocaleSearch';
 import { Container } from '../Container';
 import { DropDown, type PanelProps } from '../DropDown';
@@ -93,11 +101,29 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
   const {
     searchResults,
     handleSearch,
-    highlightedIndex,
     highlightedLocale,
     setItemElement,
     handleKeyDown,
   } = useLocaleSearch(availableLocales, locale);
+
+  // One background slides to the pointed locale, then back to the current one
+  const [hoveredLocale, setHoveredLocale] = useState<string | null>(null);
+  const indicatedLocale = hoveredLocale ?? highlightedLocale ?? locale;
+  const localeItemsRef = useRef<HTMLLIElement[]>([]);
+  const { choiceIndicatorPosition, scheduleMeasurement } = useItemSelector(
+    localeItemsRef,
+    {
+      selector: (item) => item?.getAttribute('data-indicator') === 'true',
+      orientation: 'vertical',
+    }
+  );
+
+  // A search moves the items, or replaces them
+  useEffect(scheduleMeasurement, [
+    scheduleMeasurement,
+    searchResults,
+    indicatedLocale,
+  ]);
 
   const localeName = locale
     ? fullLocaleName
@@ -168,7 +194,11 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
                 aria-label={searchInput.ariaLabel.value}
                 placeholder={searchInput.placeholder.value}
                 onChange={(e) => handleSearch(e.target.value)}
-                onKeyDown={handleKeyDown}
+                onKeyDown={(event) => {
+                  // The keyboard takes over from a resting pointer
+                  setHoveredLocale(null);
+                  handleKeyDown(event);
+                }}
                 aria-activedescendant={
                   highlightedLocale
                     ? getLocaleOptionId(highlightedLocale)
@@ -179,9 +209,18 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
             </div>
             <ScrollFade className="min-h-0 flex-1">
               <ul
-                className="flex flex-col gap-0.5 p-1.5"
+                className="relative isolate flex flex-col gap-0.5 p-1.5"
                 aria-label={languageListLabel.value}
+                onMouseLeave={() => setHoveredLocale(null)}
               >
+                {choiceIndicatorPosition && (
+                  <li
+                    role="presentation"
+                    data-testid="locale-indicator"
+                    className="pointer-events-none absolute inset-x-1.5 -z-1 rounded-xl bg-text/10 transition-[top,height,opacity] duration-300 ease-in-out [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl motion-reduce:transition-none"
+                    style={choiceIndicatorPosition}
+                  />
+                )}
                 {searchResults.map(
                   (
                     { locale: localeItem, currentLocaleName, ownLocaleName },
@@ -189,7 +228,12 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
                   ) => (
                     <li
                       key={localeItem}
-                      ref={(element) => setItemElement(index, element)}
+                      ref={(element) => {
+                        setItemElement(index, element);
+                        localeItemsRef.current[index] = element!;
+                      }}
+                      data-indicator={localeItem === indicatedLocale}
+                      onMouseEnter={() => setHoveredLocale(localeItem)}
                     >
                       <Link
                         id={getLocaleOptionId(localeItem)}
@@ -199,13 +243,8 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
                         isActive={locale === localeItem}
                         variant="hoverable"
                         color="text"
-                        // Mirrors the `hoverable` hover background so keyboard
-                        // and pointer selection look the same
-                        className={
-                          index === highlightedIndex
-                            ? 'bg-current/10!'
-                            : undefined
-                        }
+                        // The sliding indicator draws the background
+                        className="hover:bg-transparent aria-[current]:bg-transparent"
                         // The closed panel still intersects the viewport:
                         // `viewport` would download the page in every locale
                         preload="intent"
@@ -216,6 +255,7 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
 
                           // The committed route supplies the locale to IntlayerProvider.
                           setLocale(localeItem);
+                          playSound('locale');
                         }}
                       >
                         <div className="flex items-center justify-between gap-6 px-2.5 py-1.5">
@@ -248,7 +288,6 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
                           </span>
                         </div>
                       </Link>
-                      playSound('locale');
                     </li>
                   )
                 )}

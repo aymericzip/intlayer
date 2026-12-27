@@ -25,6 +25,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 import { FormatterCheatSheet } from './FormatterCheatSheet';
 import { FormatterEditor } from './FormatterEditor';
 import type { FormatterDialect } from './types';
@@ -194,7 +195,7 @@ export const MessageFormatterPage: FC<{ dialect: FormatterDialect }> = ({
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Link
+                <MagneticLink
                   to={Website_Doc_Path}
                   variant="button"
                   color="text"
@@ -207,7 +208,7 @@ export const MessageFormatterPage: FC<{ dialect: FormatterDialect }> = ({
                     {content.cta.button}
                     <ArrowRight className="size-5 transition-transform" />
                   </span>
-                </Link>
+                </MagneticLink>
 
                 <Link
                   to={External_Github}

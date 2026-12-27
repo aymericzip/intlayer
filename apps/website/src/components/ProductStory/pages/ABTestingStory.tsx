@@ -29,16 +29,16 @@ export const ABTestingStory: FC = () => {
     <>
       <ProductAction
         isPrimary
-        to={Website_Doc_ABTesting_Path}
-        label={hero.documentation.value}
-      >
-        {hero.documentation}
-      </ProductAction>
-      <ProductAction
         to={App_Dashboard_Experiments}
         label={hero.dashboard.value}
       >
         {hero.dashboard}
+      </ProductAction>
+      <ProductAction
+        to={Website_Doc_ABTesting_Path}
+        label={hero.documentation.value}
+      >
+        {hero.documentation}
       </ProductAction>
     </>
   );
