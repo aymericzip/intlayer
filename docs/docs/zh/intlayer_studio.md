@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | 翻译、数据库与分析"
 description: "在 Intlayer Studio 中管理翻译和数据库，查看项目分析数据。"
@@ -60,6 +60,17 @@ author: aymericzip
 | [账户](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/account.md)         | 密码、2FA、passkey、删除账户                |
 
 <StudioView page="overview" />
+
+## 用 AI 代理操控 Studio
+
+你可以把 Studio 中的工作交给 AI 代理，而不必逐页点击。字典、标签、功能开关、A/B 测试和数据库记录都可以通过两种方式管理：
+
+- **在 Studio 中**：打开顶部栏的 AI 助手。它会先展示每项更改，经你批准后再应用。
+- **在代码编辑器中**：将 [Intlayer MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)连接到 Claude Code、Cursor、VS Code 或其他 MCP 客户端。你的编码代理还可以创建项目、环境和访问密钥，并读取分析数据。
+
+两者都受你自身权限的限制。管理成员、更改套餐以及删除项目或组织仍需在仪表板中完成。MCP 服务器会将 A/B 测试准备为草稿，请在 Studio 中启动。AI 助手可以添加数据库记录，但不能编辑或删除。
+
+<StudioView page="assistant" />
 
 ## 理解远程字典
 

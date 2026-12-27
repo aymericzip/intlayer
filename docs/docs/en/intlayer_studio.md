@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Translations, databases and analytics"
 description: "Manage translations and databases, and track project analytics in Intlayer Studio."
@@ -60,6 +60,17 @@ Edit translations in the multilingual CMS, manage database records and track sit
 | [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
 
 <StudioView page="overview" />
+
+## Control Studio with an AI agent
+
+You can ask an AI agent to do your Studio work instead of clicking through the pages. Dictionaries, tags, feature flags, A/B tests and database records can all be managed in two ways:
+
+- **From Studio**: open the AI assistant in the top bar. It shows each change first, and applies it once you approve.
+- **From your code editor**: connect the [Intlayer MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) to Claude Code, Cursor, VS Code or another MCP client. Your coding agent can also create projects, environments and access keys, and read your analytics.
+
+Both are limited to your own permissions. Managing members, changing plan and deleting a project or an organization stay in the dashboard. The MCP server prepares A/B tests as drafts: start them from Studio. The AI assistant can add database records, but not edit or delete them.
+
+<StudioView page="assistant" />
 
 ## Understanding distant dictionaries
 

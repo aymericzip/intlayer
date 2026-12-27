@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Çeviriler, veritabanları ve analizler"
 description: "Intlayer Studio’da çevirileri ve veritabanlarını yönetin, proje istatistiklerini takip edin."
@@ -60,6 +60,17 @@ author: aymericzip
 | [Hesap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/account.md)                  | Parola, 2FA, passkey'ler, hesap silme                                 |
 
 <StudioView page="overview" />
+
+## Studio'yu bir yapay zeka ajanıyla yönetin
+
+Studio'daki işlerinizi sayfa sayfa gezmek yerine bir yapay zeka ajanına yaptırabilirsiniz. Sözlükler, tag'ler, feature flag'ler, A/B testleri ve veritabanı kayıtları iki şekilde yönetilebilir:
+
+- **Studio'dan**: üst çubuktaki yapay zeka asistanını açın. Her değişikliği önce gösterir, siz onaylayınca uygular.
+- **Kod editörünüzden**: [Intlayer MCP sunucusunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) Claude Code, Cursor, VS Code veya başka bir MCP istemcisine bağlayın. Kod ajanınız ayrıca proje, ortam ve erişim anahtarı oluşturabilir, analytics verilerinizi okuyabilir.
+
+İkisi de sizin izinlerinizle sınırlıdır. Üyeleri yönetmek, planı değiştirmek ve bir projeyi ya da organizasyonu silmek dashboard'dan yapılır. MCP sunucusu A/B testlerini taslak olarak hazırlar: onları Studio'dan başlatın. Yapay zeka asistanı veritabanına kayıt ekleyebilir, ancak kayıtları düzenleyemez veya silemez.
+
+<StudioView page="assistant" />
 
 ## Uzak sözlükleri anlama
 

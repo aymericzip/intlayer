@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Terjemahan, basis data, dan analitik"
 description: "Kelola terjemahan dan basis data serta pantau analitik proyek di Intlayer Studio."
@@ -60,6 +60,17 @@ Edit terjemahan di CMS multibahasa [Intlayer Studio](https://studio.intlayer.org
 | [Akun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/studio/account.md)              | Kata sandi, 2FA, passkey, penghapusan akun                           |
 
 <StudioView page="overview" />
+
+## Mengendalikan Studio dengan agen AI
+
+Anda dapat meminta agen AI mengerjakan tugas Anda di Studio tanpa membuka halaman satu per satu. Kamus, tag, feature flag, A/B test, dan record database dapat dikelola dengan dua cara:
+
+- **Dari Studio**: buka asisten AI di bilah atas. Asisten menampilkan setiap perubahan terlebih dahulu, lalu menerapkannya setelah Anda setujui.
+- **Dari editor kode Anda**: hubungkan [server MCP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) ke Claude Code, Cursor, VS Code, atau klien MCP lain. Agen coding Anda juga dapat membuat proyek, environment, dan access key, serta membaca analytics Anda.
+
+Keduanya dibatasi oleh izin Anda sendiri. Mengelola anggota, mengganti paket, dan menghapus proyek atau organisasi tetap dilakukan di dashboard. Server MCP menyiapkan A/B test sebagai draf: jalankan dari Studio. Asisten AI dapat menambahkan record database, tetapi tidak dapat mengedit atau menghapusnya.
+
+<StudioView page="assistant" />
 
 ## Memahami kamus jauh
 

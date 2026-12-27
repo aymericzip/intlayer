@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Bản dịch, cơ sở dữ liệu và phân tích"
 description: "Quản lý bản dịch, cơ sở dữ liệu và theo dõi số liệu phân tích dự án trong Intlayer Studio."
@@ -60,6 +60,17 @@ Chỉnh sửa bản dịch trong CMS đa ngôn ngữ của [Intlayer Studio](htt
 | [Tài khoản](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/account.md)             | Mật khẩu, 2FA, passkey, xóa tài khoản                       |
 
 <StudioView page="overview" />
+
+## Điều khiển Studio bằng agent AI
+
+Bạn có thể giao công việc trong Studio cho một agent AI thay vì mở từng trang. Từ điển, tag, feature flag, A/B test và bản ghi cơ sở dữ liệu đều có thể được quản lý theo hai cách:
+
+- **Từ Studio**: mở trợ lý AI trên thanh trên cùng. Trợ lý hiển thị từng thay đổi trước và chỉ áp dụng sau khi bạn phê duyệt.
+- **Từ trình soạn thảo code**: kết nối [máy chủ MCP của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) với Claude Code, Cursor, VS Code hoặc một MCP client khác. Agent lập trình của bạn cũng có thể tạo dự án, môi trường và access key, và đọc dữ liệu analytics.
+
+Cả hai đều bị giới hạn theo quyền của chính bạn. Quản lý thành viên, đổi gói và xóa dự án hoặc tổ chức vẫn thực hiện trong dashboard. Máy chủ MCP chuẩn bị A/B test dưới dạng bản nháp: hãy khởi chạy chúng từ Studio. Trợ lý AI có thể thêm bản ghi vào cơ sở dữ liệu, nhưng không thể sửa hoặc xóa chúng.
+
+<StudioView page="assistant" />
 
 ## Hiểu về từ điển từ xa
 

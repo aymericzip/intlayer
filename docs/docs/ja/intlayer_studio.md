@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | 翻訳、データベース、分析"
 description: "Intlayer Studio で翻訳とデータベースを管理し、プロジェクトの分析データを確認できます。"
@@ -60,6 +60,17 @@ author: aymericzip
 | [アカウント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/account.md)        | パスワード、2FA、パスキー、アカウント削除     |
 
 <StudioView page="overview" />
+
+## AI エージェントで Studio を操作する
+
+Studio での作業は、ページを一つずつ開かなくても AI エージェントに任せられます。辞書、タグ、フィーチャーフラグ、A/B テスト、データベースのレコードは、次の 2 つの方法で管理できます。
+
+- **Studio から**：トップバーの AI アシスタントを開きます。変更内容を先に表示し、承認後に適用します。
+- **コードエディタから**：[Intlayer MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)を Claude Code、Cursor、VS Code などの MCP クライアントに接続します。コーディングエージェントは、プロジェクト、環境、アクセスキーの作成やアナリティクスの読み取りもできます。
+
+どちらも、あなた自身の権限の範囲内で動作します。メンバーの管理、プランの変更、プロジェクトや組織の削除はダッシュボードで行います。MCP サーバーは A/B テストを下書きとして準備するので、開始は Studio から行ってください。AI アシスタントはデータベースにレコードを追加できますが、編集や削除はできません。
+
+<StudioView page="assistant" />
 
 ## 遠隔辞書の理解
 

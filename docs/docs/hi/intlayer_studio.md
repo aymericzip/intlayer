@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | अनुवाद, डेटाबेस और विश्लेषण"
 description: "Intlayer Studio में अनुवाद और डेटाबेस प्रबंधित करें और अपने प्रोजेक्ट के आँकड़े देखें।"
@@ -60,6 +60,17 @@ author: aymericzip
 | [खाता](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/account.md)           | पासवर्ड, 2FA, passkeys, खाता हटाना                        |
 
 <StudioView page="overview" />
+
+## AI एजेंट से Studio नियंत्रित करें
+
+एक-एक पेज खोलने के बजाय आप Studio का काम AI एजेंट को सौंप सकते हैं। डिक्शनरी, टैग, feature flags, A/B टेस्ट और डेटाबेस रिकॉर्ड दो तरीकों से मैनेज किए जा सकते हैं:
+
+- **Studio से**: ऊपर की बार में एआई सहायक खोलें। वह हर बदलाव पहले दिखाता है और आपकी मंज़ूरी के बाद लागू करता है।
+- **अपने कोड एडिटर से**: [Intlayer MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md) को Claude Code, Cursor, VS Code या किसी दूसरे MCP client से जोड़ें। आपका coding एजेंट प्रोजेक्ट, environment और एक्सेस key भी बना सकता है और आपका analytics पढ़ सकता है।
+
+दोनों आपकी अपनी अनुमतियों तक सीमित हैं। सदस्यों को मैनेज करना, प्लान बदलना और प्रोजेक्ट या संगठन हटाना डैशबोर्ड में ही होता है। MCP सर्वर A/B टेस्ट को ड्राफ़्ट के रूप में तैयार करता है: उन्हें Studio से शुरू करें। एआई सहायक डेटाबेस में रिकॉर्ड जोड़ सकता है, लेकिन उन्हें बदल या हटा नहीं सकता।
+
+<StudioView page="assistant" />
 
 ## दूरस्थ शब्दकोश को समझना
 

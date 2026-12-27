@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | الترجمات وقواعد البيانات والتحليلات"
 description: "أدِر الترجمات وقواعد البيانات وتابع تحليلات مشاريعك في Intlayer Studio."
@@ -59,6 +59,17 @@ author: aymericzip
 | [الحساب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/studio/account.md)            | كلمة المرور، 2FA، passkeys، حذف الحساب                        |
 
 <StudioView page="overview" />
+
+## التحكم في Studio باستخدام وكيل ذكاء اصطناعي
+
+يمكنك أن تطلب من وكيل ذكاء اصطناعي إنجاز عملك في Studio بدلًا من التنقل بين الصفحات. تُدار القواميس والوسوم وfeature flags واختبارات A/B وسجلات قاعدة البيانات بطريقتين:
+
+- **من Studio**: افتح مساعد الذكاء الاصطناعي في الشريط العلوي. يعرض كل تغيير أولًا، ثم يطبقه بعد موافقتك.
+- **من محرر الأكواد**: اربط [خادم MCP الخاص بـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md) بـ Claude Code أو Cursor أو VS Code أو أي عميل MCP آخر. يمكن لوكيل البرمجة لديك أيضًا إنشاء المشاريع والبيئات ومفاتيح الوصول، وقراءة التحليلات.
+
+كلاهما مقيّد بصلاحياتك أنت. تبقى إدارة الأعضاء وتغيير الخطة وحذف مشروع أو مؤسسة في لوحة التحكم. يُعدّ خادم MCP اختبارات A/B كمسودات: ابدأها من Studio. يمكن لمساعد الذكاء الاصطناعي إضافة سجلات إلى قاعدة البيانات، لكن لا يمكنه تعديلها أو حذفها.
+
+<StudioView page="assistant" />
 
 ## فهم القواميس البعيدة
 

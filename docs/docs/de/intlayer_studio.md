@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Übersetzungen, Datenbanken und Analysen"
 description: "Verwalten Sie Übersetzungen und Datenbanken und verfolgen Sie Ihre Projektstatistiken in Intlayer Studio."
@@ -60,6 +60,17 @@ Bearbeiten Sie Übersetzungen im mehrsprachigen CMS von [Intlayer Studio](https:
 | [Konto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/studio/account.md)                 | Passwort, 2FA, Passkeys, Kontolöschung                               |
 
 <StudioView page="overview" />
+
+## Studio mit einem KI-Agenten steuern
+
+Sie können Ihre Arbeit in Studio einem KI-Agenten überlassen, statt sich durch die Seiten zu klicken. Wörterbücher, Tags, Feature Flags, A/B-Tests und Datenbankeinträge lassen sich auf zwei Wegen verwalten:
+
+- **In Studio**: Öffnen Sie den KI-Assistenten in der oberen Leiste. Er zeigt jede Änderung zuerst an und übernimmt sie, sobald Sie zustimmen.
+- **In Ihrem Code-Editor**: Verbinden Sie den [Intlayer MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md) mit Claude Code, Cursor, VS Code oder einem anderen MCP-Client. Ihr Coding-Agent kann außerdem Projekte, Umgebungen und Zugriffsschlüssel erstellen und Ihre Analytics lesen.
+
+Beide sind auf Ihre eigenen Berechtigungen beschränkt. Mitglieder verwalten, den Tarif wechseln und ein Projekt oder eine Organisation löschen bleibt dem Dashboard vorbehalten. Der MCP-Server bereitet A/B-Tests als Entwurf vor: Starten Sie sie in Studio. Der KI-Assistent kann Datenbankeinträge hinzufügen, aber nicht bearbeiten oder löschen.
+
+<StudioView page="assistant" />
 
 ## Verständnis von fernen Wörterbüchern
 

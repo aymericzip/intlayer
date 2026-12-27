@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | Traducciones, bases de datos y análisis"
 description: "Gestiona traducciones y bases de datos y consulta las estadísticas de tus proyectos en Intlayer Studio."
@@ -60,6 +60,17 @@ Usa el CMS multilingüe de [Intlayer Studio](https://studio.intlayer.org) para e
 | [Cuenta](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/studio/account.md)               | Contraseña, 2FA, passkeys, eliminación de la cuenta                  |
 
 <StudioView page="overview" />
+
+## Controla Studio con un agente de IA
+
+Puedes pedir a un agente de IA que haga tu trabajo en Studio en lugar de ir página por página. Los diccionarios, tags, feature flags, tests A/B y registros de la base de datos se gestionan de dos formas:
+
+- **Desde Studio**: abre el asistente de IA en la barra superior. Primero muestra cada cambio y lo aplica cuando lo apruebas.
+- **Desde tu editor de código**: conecta el [servidor MCP de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md) a Claude Code, Cursor, VS Code u otro cliente MCP. Tu agente de código también puede crear proyectos, entornos y claves de acceso, y leer tus analíticas.
+
+Ambos están limitados a tus propios permisos. Gestionar miembros, cambiar de plan y eliminar un proyecto o una organización se hace en el dashboard. El servidor MCP prepara los tests A/B como borradores: inícialos desde Studio. El asistente de IA puede añadir registros a la base de datos, pero no editarlos ni eliminarlos.
+
+<StudioView page="assistant" />
 
 ## Entendiendo los diccionarios distantes
 

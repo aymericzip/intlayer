@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | 번역, 데이터베이스 및 분석"
 description: "Intlayer Studio에서 번역과 데이터베이스를 관리하고 프로젝트 분석 데이터를 확인하세요."
@@ -60,6 +60,17 @@ author: aymericzip
 | [계정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/account.md)          | 비밀번호, 2FA, 패스키, 계정 삭제           |
 
 <StudioView page="overview" />
+
+## AI 에이전트로 Studio 제어하기
+
+페이지를 하나씩 열지 않고 Studio 작업을 AI 에이전트에 맡길 수 있습니다. 사전, 태그, 기능 플래그, A/B 테스트, 데이터베이스 레코드를 두 가지 방법으로 관리할 수 있습니다.
+
+- **Studio에서**: 상단 바의 AI 어시스턴트를 엽니다. 변경 사항을 먼저 보여 주고, 승인하면 적용합니다.
+- **코드 에디터에서**: [Intlayer MCP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)를 Claude Code, Cursor, VS Code 또는 다른 MCP 클라이언트에 연결합니다. 코딩 에이전트는 프로젝트, 환경, 액세스 키를 만들고 애널리틱스를 읽을 수도 있습니다.
+
+둘 다 사용자 본인의 권한 범위 안에서만 작동합니다. 멤버 관리, 요금제 변경, 프로젝트나 조직 삭제는 대시보드에서 합니다. MCP 서버는 A/B 테스트를 초안으로 준비하므로, 시작은 Studio에서 하세요. AI 어시스턴트는 데이터베이스 레코드를 추가할 수 있지만 수정하거나 삭제할 수는 없습니다.
+
+<StudioView page="assistant" />
 
 ## 원격 사전 이해하기
 

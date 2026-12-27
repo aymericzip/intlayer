@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Studio | תרגומים, מסדי נתונים וניתוח נתונים"
 description: "נהלו תרגומים ומסדי נתונים ועקבו אחר נתוני השימוש בפרויקטים שלכם ב־Intlayer Studio."
@@ -60,6 +60,17 @@ author: aymericzip
 | [חשבון](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/account.md)           | סיסמה, 2FA,‏ passkeys, מחיקת חשבון                |
 
 <StudioView page="overview" />
+
+## שליטה ב-Studio עם סוכן AI
+
+אפשר לבקש מסוכן AI לבצע את העבודה שלכם ב-Studio במקום לעבור מעמוד לעמוד. מילונים, תגיות, feature flags, בדיקות A/B ורשומות במסד הנתונים מנוהלים בשתי דרכים:
+
+- **מתוך Studio**: פתחו את עוזר ה-AI בסרגל העליון. הוא מציג כל שינוי קודם, ומחיל אותו אחרי שאישרתם.
+- **מתוך עורך הקוד**: חברו את [שרת ה-MCP של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) ל-Claude Code, ל-Cursor, ל-VS Code או ללקוח MCP אחר. סוכן הקוד שלכם יכול גם ליצור פרויקטים, סביבות ומפתחות גישה, ולקרוא את ה-analytics.
+
+שניהם מוגבלים להרשאות שלכם. ניהול חברים, שינוי תוכנית ומחיקה של פרויקט או ארגון נשארים בדשבורד. שרת ה-MCP מכין בדיקות A/B כטיוטות: הפעילו אותן מתוך Studio. עוזר ה-AI יכול להוסיף רשומות למסד הנתונים, אבל לא לערוך או למחוק אותן.
+
+<StudioView page="assistant" />
 
 ## הבנת מילונים מרוחקים
 
