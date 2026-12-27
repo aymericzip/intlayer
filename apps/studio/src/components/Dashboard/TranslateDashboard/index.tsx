@@ -651,21 +651,25 @@ const TranslateDashboardList: FC = () => {
     <div className="relative flex size-full flex-1 flex-col gap-2 overflow-hidden">
       <SaveAllButton dictionaries={allLoadedDictionaries} />
       <div className="flex w-full shrink-0 items-center justify-between gap-4 px-10 pt-6">
-        <div className="flex max-w-md flex-1 items-center gap-4">
-          <SearchInput
-            placeholder={searchPlaceholder.value}
-            value={searchInput}
-            onChange={(e) => {
-              setSearchInput(e.target.value);
-              setSearch(e.target.value);
-            }}
-          />
-          <FilterButton
-            appliedCount={countDictionaryFilters(
-              parseDictionaryFilters(params)
-            )}
-            onClick={() => setIsFiltersModalOpen(true)}
-          />
+        <div className="flex flex-1 items-center gap-4">
+          <div className="w-full max-w-md">
+            <SearchInput
+              placeholder={searchPlaceholder.value}
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setSearch(e.target.value);
+              }}
+            />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <FilterButton
+              appliedCount={countDictionaryFilters(
+                parseDictionaryFilters(params)
+              )}
+              onClick={() => setIsFiltersModalOpen(true)}
+            />
+          </div>
         </div>
         <LocaleSwitcherContent />
       </div>

@@ -35,7 +35,7 @@ export const FiltersBar = ({
       padding="sm"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-60 flex-1">
+        <div className="max-w-md min-w-60 flex-1">
           <SearchInput
             color="text"
             placeholder={content.showcase.searchPlaceholder.value}
@@ -85,7 +85,7 @@ export const FiltersBar = ({
             </div>
           </PopoverStatic.Detail>
         </PopoverStatic>
-        <div className="shrink-0">
+        <div className="ms-auto shrink-0">
           <Checkbox
             name="opensource"
             color="text"
