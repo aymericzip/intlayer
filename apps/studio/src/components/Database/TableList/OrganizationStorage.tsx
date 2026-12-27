@@ -1,4 +1,5 @@
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { SettingsCard, SettingsHeader } from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
@@ -36,7 +37,7 @@ export const OrganizationStorage: FC = () => {
         <SettingsHeader title={organizationStorage.title} />
         <StorageGauge storage={storage} />
         {breakdown.length > 0 && (
-          <div className="overflow-x-auto">
+          <ScrollFade orientation="horizontal">
             <DatabaseTable>
               <thead>
                 <tr>
@@ -63,7 +64,7 @@ export const OrganizationStorage: FC = () => {
                 ))}
               </tbody>
             </DatabaseTable>
-          </div>
+          </ScrollFade>
         )}
       </section>
     </SettingsCard>

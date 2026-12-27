@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollFade } from '@components/ScrollFade';
 import { Table } from '@components/Table';
 import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
@@ -42,7 +43,7 @@ export const LinkedTagsTable: FC<LinkedTagsTableProps> = ({
       <p className="text-xs font-medium tracking-wide text-muted uppercase">
         {title}
       </p>
-      <div className="max-h-96 w-full overflow-auto">
+      <ScrollFade orientation="both" className="max-h-96 w-full">
         <Table className="border-spacing-y-1 text-xs">
           <thead>
             <tr>
@@ -96,7 +97,7 @@ export const LinkedTagsTable: FC<LinkedTagsTableProps> = ({
             ))}
           </tbody>
         </Table>
-      </div>
+      </ScrollFade>
     </div>
   );
 };

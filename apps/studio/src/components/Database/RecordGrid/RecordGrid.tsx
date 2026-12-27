@@ -15,6 +15,7 @@ import {
 import { Checkbox } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   DataTableCell as Td,
   DataTableHeaderCell as Th,
@@ -399,9 +400,17 @@ export const RecordGrid: FC<RecordGridProps> = ({
     );
 
   return (
-    <div ref={animatedRef} className="relative max-h-[65dvh] overflow-auto">
-      <Table className={DATA_TABLE_CLASS_NAMES.table}>
-        <thead className="sticky top-0 z-10 bg-background">
+    <ScrollFade
+      ref={animatedRef}
+      orientation="both"
+      className="relative max-h-[65dvh]"
+    >
+      {/* `overflow-visible`: a clipped table would hold its sticky cells back */}
+      <Table className={cn(DATA_TABLE_CLASS_NAMES.table, 'overflow-visible')}>
+        <thead
+          data-scroll-fade-inset="top"
+          className="sticky top-0 z-10 bg-background"
+        >
           <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
             <Th scope="col" className="w-10">
               <Checkbox
@@ -442,7 +451,11 @@ export const RecordGrid: FC<RecordGridProps> = ({
               );
             })}
             {showVariantCount && <Th scope="col">{grid.variantCount}</Th>}
-            <Th scope="col" className="w-10">
+            <Th
+              scope="col"
+              data-scroll-fade-inset="end"
+              className="sticky inset-e-0 w-10 bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]"
+            >
               <span className="sr-only">{grid.openRecord}</span>
             </Th>
           </tr>
@@ -563,6 +576,6 @@ export const RecordGrid: FC<RecordGridProps> = ({
           })}
         </tbody>
       </Table>
-    </div>
+    </ScrollFade>
   );
 };

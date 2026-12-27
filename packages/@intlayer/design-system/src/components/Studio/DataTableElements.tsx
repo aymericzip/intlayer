@@ -1,3 +1,4 @@
+import { ScrollFade } from '@components/ScrollFade';
 import { Table, type TableProps } from '@components/Table';
 import { useTableAnimation } from '@hooks/useTableAnimation';
 import { cn } from '@utils/cn';
@@ -37,14 +38,15 @@ export const DataTableContainer: FC<TableProps> = ({ className, ...props }) => {
   const animatedRef = useTableAnimation();
 
   return (
-    <div
+    <ScrollFade
       ref={animatedRef}
-      className="relative w-full overflow-x-auto overflow-y-hidden text-sm text-text/80"
+      orientation="horizontal"
+      className="relative w-full overflow-y-hidden text-sm text-text/80"
     >
       <Table
         className={cn(DATA_TABLE_CLASS_NAMES.table, className)}
         {...props}
       />
-    </div>
+    </ScrollFade>
   );
 };

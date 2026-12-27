@@ -9,7 +9,7 @@ const meta: Meta<typeof ScrollFade> = {
     orientation: {
       description: 'Scroll axis',
       control: 'radio',
-      options: ['vertical', 'horizontal'],
+      options: ['vertical', 'horizontal', 'both'],
     },
     fadeSize: {
       description: 'Maximum length of each fade, in pixels',
@@ -43,6 +43,39 @@ export const Horizontal: Story = {
           <span key={index}>Tab {index + 1}</span>
         ))}
       </div>
+    </ScrollFade>
+  ),
+};
+
+export const Both: Story = {
+  args: { orientation: 'both' },
+  render: (args) => (
+    <ScrollFade {...args} className="h-48 w-64 rounded-lg border">
+      <table className="border-separate border-spacing-0">
+        <thead
+          data-scroll-fade-inset="top"
+          className="sticky top-0 bg-background"
+        >
+          <tr>
+            {Array.from({ length: 8 }, (_, index) => (
+              <th key={index} className="px-4 py-2 whitespace-nowrap">
+                Column {index + 1}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 20 }, (_, rowIndex) => (
+            <tr key={rowIndex}>
+              {Array.from({ length: 8 }, (_, columnIndex) => (
+                <td key={columnIndex} className="px-4 py-2">
+                  {rowIndex + 1}.{columnIndex + 1}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </ScrollFade>
   ),
 };

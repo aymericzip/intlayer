@@ -91,6 +91,60 @@ describe('ScrollFade', () => {
     expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('32px');
   });
 
+  test('fades both axes, next to the sticky header and column', async () => {
+    const { container } = render(
+      <ScrollFade orientation="both">
+        <div data-scroll-fade-inset="top" />
+        <div data-scroll-fade-inset="end" />
+      </ScrollFade>
+    );
+    const element = container.firstElementChild as HTMLElement;
+    const [header, lastColumn] = Array.from(element.children);
+
+    Object.defineProperty(header, 'offsetHeight', { value: 40 });
+    Object.defineProperty(lastColumn, 'offsetWidth', { value: 60 });
+    setScrollMetrics(element, {
+      scrollTop: 10,
+      scrollHeight: 500,
+      clientHeight: 100,
+    });
+    Object.defineProperty(element, 'scrollWidth', { value: 300 });
+    Object.defineProperty(element, 'clientWidth', { value: 280 });
+    element.dispatchEvent(new Event('scroll'));
+    await waitForFrame();
+
+    const readVariable = (name: string) =>
+      element.style.getPropertyValue(`--scroll-fade-${name}`);
+
+    expect(element.className).toContain('overflow-auto');
+    expect(readVariable('start')).toBe('10px');
+    expect(readVariable('end')).toBe('32px');
+    expect(readVariable('inline-start')).toBe('0px');
+    expect(readVariable('inline-end')).toBe('20px');
+    expect(readVariable('top-inset')).toBe('40px');
+    expect(readVariable('inline-end-inset')).toBe('60px');
+  });
+
+  test('ignores the sticky header of a nested container', async () => {
+    const { container } = render(
+      <ScrollFade>
+        <ScrollFade orientation="both">
+          <div data-scroll-fade-inset="top" />
+        </ScrollFade>
+      </ScrollFade>
+    );
+    const element = container.firstElementChild as HTMLElement;
+    const header = element.querySelector('[data-scroll-fade-inset]')!;
+
+    Object.defineProperty(header, 'offsetHeight', { value: 40 });
+    element.dispatchEvent(new Event('scroll'));
+    await waitForFrame();
+
+    expect(element.style.getPropertyValue('--scroll-fade-top-inset')).toBe(
+      '0px'
+    );
+  });
+
   test('keeps the consumer style and class', () => {
     const { container } = render(
       <ScrollFade className="max-h-10" style={{ color: 'red' }}>

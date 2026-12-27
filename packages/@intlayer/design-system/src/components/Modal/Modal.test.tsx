@@ -37,9 +37,7 @@ describe('Modal', () => {
     getScrollArea().dispatchEvent(new Event('scroll'));
 
     await waitFor(() =>
-      expect(scrollArea.style.getPropertyValue('--scroll-fade-direction')).toBe(
-        'to bottom'
-      )
+      expect(scrollArea.style.getPropertyValue('--scroll-fade-end')).toBe('0px')
     );
   });
 

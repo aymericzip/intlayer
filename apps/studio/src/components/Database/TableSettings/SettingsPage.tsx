@@ -20,6 +20,7 @@ import {
   TriangleAlert,
 } from '@intlayer/design-system/icons';
 import { App_Dashboard_Database_Path } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { SettingsCard, EmptyState } from '@intlayer/design-system/studio';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { type FC, useState } from 'react';
@@ -74,7 +75,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
       ) : summaries.length === 0 ? (
         <EmptyState size="sm" glyph="layers" title={content.empty} />
       ) : (
-        <div className="overflow-x-auto">
+        <ScrollFade orientation="horizontal">
           <DatabaseTable>
             <thead>
               <tr>
@@ -124,7 +125,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
               ))}
             </tbody>
           </DatabaseTable>
-        </div>
+        </ScrollFade>
       )}
       <ConfirmModal
         isOpen={pendingAction !== null}

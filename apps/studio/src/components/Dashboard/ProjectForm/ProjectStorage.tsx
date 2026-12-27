@@ -1,4 +1,5 @@
 import { useGetOrganizationStorage } from '@intlayer/design-system/api';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   UsageMeter,
   SettingsCard,
@@ -67,7 +68,7 @@ export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
         />
         <StorageGauge storage={storage} />
         {tables.length > 0 && (
-          <div className="overflow-x-auto">
+          <ScrollFade orientation="horizontal">
             <DatabaseTable>
               <thead>
                 <tr>
@@ -96,7 +97,7 @@ export const ProjectStorage: FC<ProjectStorageProps> = ({ projectId }) => {
                 ))}
               </tbody>
             </DatabaseTable>
-          </div>
+          </ScrollFade>
         )}
       </section>
     </SettingsCard>

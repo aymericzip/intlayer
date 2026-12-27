@@ -1,4 +1,5 @@
 import { Check, Minus } from '@intlayer/design-system/icons';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, Fragment, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -157,7 +158,7 @@ export const PricingComparisonTable: FC = () => {
       <h2 className="px-4 text-center text-3xl leading-tight font-medium tracking-[-0.035em] text-balance md:text-4xl">
         {title}
       </h2>
-      <div className="mt-10 overflow-x-auto px-4">
+      <ScrollFade orientation="horizontal" className="mt-10 px-4">
         <table className="w-full min-w-180 table-fixed border-separate border-spacing-0 text-base leading-snug">
           <thead>
             <tr>
@@ -232,7 +233,7 @@ export const PricingComparisonTable: FC = () => {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollFade>
     </section>
   );
 };

@@ -10,6 +10,7 @@ import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Braces, ListTree, Languages } from '@intlayer/design-system/icons';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Select } from '@intlayer/design-system/select';
 import { Td, Th, Tr } from '@intlayer/design-system/table';
 import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
@@ -54,7 +55,7 @@ const SchemaFields: FC<SchemaFieldsProps> = ({ definition }) => {
   );
 
   return (
-    <div className="overflow-x-auto">
+    <ScrollFade orientation="horizontal">
       <DatabaseTable>
         <thead>
           <tr>
@@ -136,7 +137,7 @@ const SchemaFields: FC<SchemaFieldsProps> = ({ definition }) => {
           ))}
         </tbody>
       </DatabaseTable>
-    </div>
+    </ScrollFade>
   );
 };
 

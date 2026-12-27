@@ -96,25 +96,32 @@ const DataTableComponent = <TData extends RowData>({
           ))}
         </ResponsiveCardGrid>
       ) : (
-        // `shrink-0`: a clipped flex child would shrink and hide the last rows
+        // Shrinks to the space left, so that the table scrolls in its frame,
+        // under its header
         <div
           className={cn(
-            'mx-10 shrink-0 overflow-hidden rounded-lg border border-neutral/20 bg-card/20',
+            'mx-10 flex min-h-0 flex-col overflow-hidden rounded-lg border border-neutral/20 bg-card/20',
             frameClassName
           )}
         >
-          <div
+          <ScrollFade
             ref={animatedRef}
-            className="relative overflow-x-auto overflow-y-hidden"
+            orientation="both"
+            className="relative min-h-0"
+            onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
           >
             <Table
               className={cn(
                 DATA_TABLE_CLASS_NAMES.table,
-                'rounded-lg! [&_tbody_tr:last-child_td:first-child]:rounded-es-lg! [&_tbody_tr:last-child_td:last-child]:rounded-ee-lg! [&_thead_tr:first-child_th:first-child]:rounded-ss-lg! [&_thead_tr:first-child_th:last-child]:rounded-se-lg!',
+                // A clipped table would hold its sticky header back
+                'overflow-visible rounded-lg! [&_tbody_tr:last-child_td:first-child]:rounded-es-lg! [&_tbody_tr:last-child_td:last-child]:rounded-ee-lg! [&_thead_tr:first-child_th:first-child]:rounded-ss-lg! [&_thead_tr:first-child_th:last-child]:rounded-se-lg!',
                 className
               )}
             >
-              <thead>
+              <thead
+                data-scroll-fade-inset="top"
+                className="sticky top-0 z-10 bg-background"
+              >
                 {table.getHeaderGroups().map((headerGroup) => (
                   <tr
                     key={headerGroup.id}
@@ -210,7 +217,7 @@ const DataTableComponent = <TData extends RowData>({
                 })}
               </tbody>
             </Table>
-          </div>
+          </ScrollFade>
         </div>
       )}
     </ScrollFade>

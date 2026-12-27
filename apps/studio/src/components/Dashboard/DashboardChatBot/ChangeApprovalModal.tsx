@@ -2,6 +2,7 @@ import type { ChangeApproval } from '@intlayer/backend-contract/ai';
 import { Button } from '@intlayer/design-system/button';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -38,7 +39,7 @@ const RowsPreview: FC<{ rows: Record<string, unknown>[] }> = ({ rows }) => {
   const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
 
   return (
-    <div className="overflow-x-auto">
+    <ScrollFade orientation="horizontal">
       <Table>
         <thead>
           <tr>
@@ -65,7 +66,7 @@ const RowsPreview: FC<{ rows: Record<string, unknown>[] }> = ({ rows }) => {
           ))}
         </tbody>
       </Table>
-    </div>
+    </ScrollFade>
   );
 };
 
