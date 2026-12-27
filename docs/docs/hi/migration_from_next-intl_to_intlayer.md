@@ -373,19 +373,6 @@ Intlayer के generated directory को अपने `.gitignore` में �
 
 </Question>
 
-<Question title="intlayer init चलाने के बाद next-intl के locale redirects काम करना बंद क्यों हो गए?">
-
-जिस app में पहले से i18n library है, उसकी नई config में `intlayer init` `routing.enableProxy: false` लिखता है। adapter का `createMiddleware` Intlayer proxy इस्तेमाल करता है, जो तब हर request को वैसे ही आगे जाने देता है। यह line हटा दें, या इसे `true` set करें:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="next-intl के localized pathnames को कैसे migrate करें?">
 
 उन्हें `routing.rewrite` में ले जाएँ। adapter API compatibility के लिए `pathnames` accept करता है, पर उसे लागू नहीं करता। अपने patterns में `[locale]` segment के साथ हर translated path को `intlayer/routing` के `nextjsRewrite` से declare करें। [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/custom_url_rewrites.md) देखें।

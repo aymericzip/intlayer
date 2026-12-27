@@ -401,6 +401,22 @@ export const detectCompatI18nLibraries = (
     library.packages.some((packageName) => Boolean(dependencies[packageName]))
   ).map((library) => library.label);
 
+/**
+ * True when the project routes through a compat adapter whose middleware is the
+ * Intlayer proxy: `createMiddleware` of `@intlayer/next-intl`. Disabling
+ * `routing.enableProxy` there turns the app's own middleware into a
+ * pass-through, so its locale redirects stop working.
+ *
+ * @param dependencies - Merged dependencies of the target project.
+ */
+export const usesProxyBackedCompatAdapter = (
+  dependencies: Record<string, string>
+): boolean =>
+  Boolean(
+    dependencies.next &&
+    (dependencies['next-intl'] || dependencies['@intlayer/next-intl'])
+  );
+
 /** Lowest ESLint major `eslint-plugin-intlayer` supports (flat config). */
 export const MINIMUM_ESLINT_MAJOR = 9;
 

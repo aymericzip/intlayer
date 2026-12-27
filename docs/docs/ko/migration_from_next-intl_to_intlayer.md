@@ -373,19 +373,6 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 
 </Question>
 
-<Question title="intlayer init 실행 후 next-intl locale 리디렉션이 작동하지 않는 이유는 무엇인가요?">
-
-이미 i18n 라이브러리가 있는 앱의 새 설정에는 `intlayer init`이 `routing.enableProxy: false`를 기록합니다. 어댑터의 `createMiddleware`는 Intlayer 프록시를 사용하는데, 이 경우 모든 요청을 그대로 통과시킵니다. 해당 줄을 제거하거나 `true`로 설정하세요:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="next-intl의 localized pathnames는 어떻게 마이그레이션하나요?">
 
 `routing.rewrite`로 옮기세요. 어댑터는 API 호환성을 위해 `pathnames`를 받지만 적용하지 않습니다. 패턴에 `[locale]` segment를 사용해 `intlayer/routing`의 `nextjsRewrite`로 번역 경로를 선언하세요. [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_url_rewrites.md)를 참조하세요.

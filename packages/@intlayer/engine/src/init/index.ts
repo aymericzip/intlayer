@@ -80,6 +80,7 @@ import {
   updateNuxtConfigForNuxtjsI18n,
   updateViteConfig,
   updateViteConfigForCompatPlugin,
+  usesProxyBackedCompatAdapter,
   writeFileToRoot,
   YAML_PRETTIER_CONFIG_FILES,
 } from './utils';
@@ -863,6 +864,8 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
     // is never rewritten without an explicit choice. A compat i18n library
     // owns the app routing, so its config keeps the template's disabled proxy:
     // compat bundler plugins wrap `intlayer()`, which would register it.
+    // next-intl is the exception: its adapter's `createMiddleware` is the
+    // Intlayer proxy, so disabling it would stop the app's locale redirects.
     const hasUrlRouting = hasUrlRoutingFramework(allDeps);
     const hasCompatI18nLibrary = detectCompatI18nLibraries(allDeps).length > 0;
     const shouldApplyDefaultRouting =
@@ -879,7 +882,10 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
       (shouldApplyDefaultRouting && hasUrlRouting ? ROUTING_MODE : undefined);
     const enableProxy =
       options?.enableProxy ??
-      (shouldApplyDefaultRouting && hasUrlRouting ? true : undefined);
+      ((shouldApplyDefaultRouting && hasUrlRouting) ||
+      (isConfigCreated && usesProxyBackedCompatAdapter(allDeps))
+        ? true
+        : undefined);
 
     if (routingMode) {
       await setRoutingModeInConfig(rootDir, routingMode);

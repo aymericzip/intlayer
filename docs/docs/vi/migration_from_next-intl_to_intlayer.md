@@ -373,19 +373,6 @@ Có thể. Middleware và API điều hướng của adapter theo `routing.mode`
 
 </Question>
 
-<Question title="Tại sao chuyển hướng locale của next-intl ngừng hoạt động sau khi chạy intlayer init?">
-
-Trong cấu hình mới cho ứng dụng đã có thư viện i18n, `intlayer init` ghi `routing.enableProxy: false`. `createMiddleware` của adapter dùng proxy Intlayer, khi đó proxy cho mọi request đi qua. Xóa dòng đó, hoặc đặt thành `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="Làm thế nào để migrate pathname bản địa hóa từ next-intl?">
 
 Chuyển chúng sang `routing.rewrite`. Adapter chấp nhận `pathnames` để tương thích API nhưng không áp dụng. Khai báo mỗi đường dẫn đã dịch bằng `nextjsRewrite` từ `intlayer/routing`, dùng đoạn `[locale]` trong pattern. Xem [viết lại URL tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md).

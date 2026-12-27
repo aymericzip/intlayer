@@ -374,19 +374,6 @@ Değişebilir. Adapter'ın middleware ve navigasyon API'leri `intlayer.config.ts
 
 </Question>
 
-<Question title="intlayer init çalıştırdıktan sonra next-intl locale yönlendirmeleri neden durdu?">
-
-Zaten bir i18n kütüphanesi olan uygulama için yeni bir config'de `intlayer init`, `routing.enableProxy: false` yazar. Adapter'ın `createMiddleware`'i Intlayer proxy'sini kullanır; proxy bu durumda her isteği olduğu gibi geçirir. Satırı kaldırın veya `true` yapın:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="next-intl'deki yerelleştirilmiş pathname'ler nasıl migrate edilir?">
 
 Onları `routing.rewrite`'a taşıyın. Adapter API uyumluluğu için `pathnames`'i kabul eder ama uygulamaz. Her çevrilmiş yolu, desenlerinizde `[locale]` segmentini kullanarak `intlayer/routing`'den `nextjsRewrite` ile bildirin. [Özel URL rewrite'larına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md) bakın.

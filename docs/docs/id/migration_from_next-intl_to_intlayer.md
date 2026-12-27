@@ -373,19 +373,6 @@ Bisa berubah. Middleware dan API navigasi adapter mengikuti `routing.mode` di `i
 
 </Question>
 
-<Question title="Mengapa redirect locale next-intl berhenti berfungsi setelah menjalankan intlayer init?">
-
-Pada konfigurasi baru untuk aplikasi yang sudah punya library i18n, `intlayer init` menulis `routing.enableProxy: false`. `createMiddleware` milik adapter memakai proxy Intlayer, yang kemudian meneruskan semua request begitu saja. Hapus baris tersebut, atau atur ke `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="Bagaimana cara memigrasikan localized pathnames dari next-intl?">
 
 Pindahkan ke `routing.rewrite`. Adapter menerima `pathnames` demi kompatibilitas API tetapi tidak menerapkannya. Deklarasikan setiap path terjemahan dengan `nextjsRewrite` dari `intlayer/routing`, memakai segmen `[locale]` di pattern Anda. Lihat [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_url_rewrites.md).

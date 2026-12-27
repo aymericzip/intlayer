@@ -373,19 +373,6 @@ Intlayer використовує module augmentation для забезпече�
 
 </Question>
 
-<Question title="Чому перенаправлення локалей next-intl перестали працювати після запуску intlayer init?">
-
-У новій конфігурації застосунку, який уже має i18n бібліотеку, `intlayer init` записує `routing.enableProxy: false`. `createMiddleware` адаптера використовує proxy Intlayer, який тоді просто пропускає кожен запит. Приберіть цей рядок або задайте `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="Як мігрувати локалізовані pathnames з next-intl?">
 
 Перенесіть їх у `routing.rewrite`. Адаптер приймає `pathnames` для сумісності API, але не застосовує їх. Оголосіть кожен перекладений шлях за допомогою `nextjsRewrite` з `intlayer/routing`, використовуючи сегмент `[locale]` у своїх шаблонах. Див. [власні перезаписи URL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/custom_url_rewrites.md).

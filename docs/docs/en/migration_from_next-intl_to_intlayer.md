@@ -373,19 +373,6 @@ They can. The adapter's middleware and navigation APIs follow `routing.mode` in 
 
 </Question>
 
-<Question title="Why did next-intl locale redirects stop working after running intlayer init?">
-
-In a new config for an app that already has an i18n library, `intlayer init` writes `routing.enableProxy: false`. The adapter's `createMiddleware` uses the Intlayer proxy, which then passes every request through. Remove the line, or set it to `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="How do I migrate localized pathnames from next-intl?">
 
 Move them to `routing.rewrite`. The adapter accepts `pathnames` for API compatibility but does not apply it. Declare each translated path with `nextjsRewrite` from `intlayer/routing`, using the `[locale]` segment in your patterns. See [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/custom_url_rewrites.md).

@@ -373,19 +373,6 @@ Podem mudar. O middleware e as APIs de navegação do adaptador seguem o `routin
 
 </Question>
 
-<Question title="Por que os redirecionamentos de locale do next-intl pararam de funcionar após executar intlayer init?">
-
-Em uma configuração nova para um app que já tem uma biblioteca de i18n, o `intlayer init` grava `routing.enableProxy: false`. O `createMiddleware` do adaptador usa o proxy do Intlayer, que então deixa todas as requisições passarem. Remova a linha ou defina-a como `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="Como migrar pathnames localizados do next-intl?">
 
 Mova-os para `routing.rewrite`. O adaptador aceita `pathnames` por compatibilidade de API, mas não o aplica. Declare cada caminho traduzido com `nextjsRewrite` de `intlayer/routing`, usando o segmento `[locale]` nos seus padrões. Consulte [reescritas de URL personalizadas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/custom_url_rewrites.md).

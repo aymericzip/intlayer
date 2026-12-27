@@ -373,19 +373,6 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 
 </Question>
 
-<Question title="intlayer init の実行後に next-intl のロケールリダイレクトが動かなくなったのはなぜですか？">
-
-すでに i18n ライブラリを持つアプリで新しい設定を作成する場合、`intlayer init` は `routing.enableProxy: false` を書き込みます。アダプターの `createMiddleware` は Intlayer の proxy を使うため、すべてのリクエストがそのまま通過します。この行を削除するか、`true` に設定してください：
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="next-intl のローカライズされたパス名を移行するにはどうすればよいですか？">
 
 `routing.rewrite` に移してください。アダプターは API 互換のために `pathnames` を受け付けますが適用しません。パターンに `[locale]` セグメントを使い、`intlayer/routing` の `nextjsRewrite` で翻訳後の各パスを宣言します。[カスタム URL rewrite](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/custom_url_rewrites.md)を参照してください。

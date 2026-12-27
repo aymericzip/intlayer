@@ -14,6 +14,7 @@ import {
   moveCompatPackagesToDevDependencies,
   normalizeVersion,
   type PackageManager,
+  usesProxyBackedCompatAdapter,
 } from './packageManager';
 
 describe('detectCompatI18nLibraries', () => {
@@ -67,6 +68,32 @@ describe('detectCompatI18nLibraries', () => {
         ).not.toEqual([]);
       }
     }
+  });
+});
+
+describe('usesProxyBackedCompatAdapter', () => {
+  it('is true for a Next.js app using next-intl or its adapter', () => {
+    expect(
+      usesProxyBackedCompatAdapter({ next: '^16.0.0', 'next-intl': '^4.0.0' })
+    ).toBe(true);
+    expect(
+      usesProxyBackedCompatAdapter({
+        next: '^16.0.0',
+        '@intlayer/next-intl': '^10.0.0',
+      })
+    ).toBe(true);
+  });
+
+  it('is false for libraries that own their routing', () => {
+    expect(
+      usesProxyBackedCompatAdapter({
+        next: '^16.0.0',
+        'next-i18next': '^15.0.0',
+      })
+    ).toBe(false);
+    expect(
+      usesProxyBackedCompatAdapter({ vite: '^7.0.0', 'use-intl': '^4.0.0' })
+    ).toBe(false);
   });
 });
 

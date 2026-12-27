@@ -374,19 +374,6 @@ Intlayer 使用模块扩展来为您的翻译键提供完整的 TypeScript intel
 
 </Question>
 
-<Question title="运行 intlayer init 后 next-intl 的语言重定向为什么失效了？">
-
-对于已有 i18n 库的应用，`intlayer init` 在新配置中写入 `routing.enableProxy: false`。adapter 的 `createMiddleware` 使用 Intlayer proxy，于是所有请求直接放行。删除该行，或设为 `true`：
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="如何迁移 next-intl 的本地化 pathnames？">
 
 移到 `routing.rewrite`。adapter 为 API 兼容而接受 `pathnames`，但不会应用它。用 `intlayer/routing` 的 `nextjsRewrite` 声明每个翻译后的路径，模式中使用 `[locale]` 片段。参阅[自定义 URL 重写](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_url_rewrites.md)。

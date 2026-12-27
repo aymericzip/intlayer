@@ -373,19 +373,6 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 
 </Question>
 
-<Question title="למה הפניות ה-locale של next-intl הפסיקו לעבוד אחרי הרצת intlayer init?">
-
-בתצורה חדשה לאפליקציה שכבר יש בה ספריית i18n, `intlayer init` כותב `routing.enableProxy: false`. ה-`createMiddleware` של ה-adapter משתמש ב-proxy של Intlayer, שמעביר אז כל בקשה הלאה. הסירו את השורה, או הגדירו אותה כ-`true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="איך מעבירים pathnames מתורגמים מ-next-intl?">
 
 העבירו אותם ל-`routing.rewrite`. ה-adapter מקבל `pathnames` לתאימות API אבל לא מחיל אותם. הצהירו על כל נתיב מתורגם עם `nextjsRewrite` מתוך `intlayer/routing`, תוך שימוש במקטע `[locale]` בדפוסים שלכם. ראו [שכתוב URL מותאם אישית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md).

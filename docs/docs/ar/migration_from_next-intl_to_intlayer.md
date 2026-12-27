@@ -373,19 +373,6 @@ export default config;
 
 </Question>
 
-<Question title="لماذا توقفت عمليات إعادة توجيه اللغة في next-intl بعد تشغيل intlayer init؟">
-
-في إعدادات جديدة لتطبيق يملك مكتبة i18n بالفعل، يكتب `intlayer init` القيمة `routing.enableProxy: false`. تستخدم `createMiddleware` في المحوّل proxy الخاص بـ Intlayer، الذي يمرر عندها كل الطلبات. احذف السطر، أو اضبطه على `true`:
-
-```typescript fileName="intlayer.config.ts"
-routing: {
-  mode: "prefix-all",
-  enableProxy: true,
-},
-```
-
-</Question>
-
 <Question title="كيف أرحّل المسارات المترجمة (pathnames) من next-intl؟">
 
 انقلها إلى `routing.rewrite`. يقبل المحوّل `pathnames` للتوافق مع الواجهة لكنه لا يطبقها. صرّح بكل مسار مترجم باستخدام `nextjsRewrite` من `intlayer/routing`، مع استخدام الجزء `[locale]` في أنماطك. راجع [إعادة كتابة URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md).
