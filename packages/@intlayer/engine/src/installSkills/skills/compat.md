@@ -27,7 +27,7 @@ Compat adapters expose the **exact same public API** as an existing i18n library
 | ------------------------------- | ------------------------- | ----------------------------------- |
 | `i18next`                       | `@intlayer/i18next`       | `i18next()`                         |
 | `react-i18next`                 | `@intlayer/react-i18next` | `reactI18next()`                    |
-| `next-i18next`                  | `@intlayer/next-i18next`  | `createNextI18n`                    |
+| `next-i18next`                  | `@intlayer/next-i18next`  | `withNextI18n()`                    |
 | `next-intl`                     | `@intlayer/next-intl`     | `createNextIntl`                    |
 | `use-intl`                      | `@intlayer/use-intl`      | `useIntl()`                         |
 | `react-intl`                    | `@intlayer/react-intl`    | `reactIntl()`                       |

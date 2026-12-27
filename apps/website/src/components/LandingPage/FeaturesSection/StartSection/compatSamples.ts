@@ -123,9 +123,10 @@ export const BookingCard = () => {
       lang: 'diff',
       code: ` import type { NextConfig } from "next";
 -import createNextIntlPlugin from "next-intl/plugin";
-+import createNextIntlPlugin from "@intlayer/next-intl/plugin";
++import createNextIntl from "@intlayer/next-intl/plugin";
 
- const withNextIntl = createNextIntlPlugin();
+-const withNextIntl = createNextIntlPlugin();
++const withNextIntl = createNextIntl();
 
  const nextConfig: NextConfig = {};
 
@@ -322,15 +323,13 @@ export const BookingCard = () => {
       lang: 'diff',
       code: ` import type { NextConfig } from "next";
 -import { i18n } from "./next-i18next.config";
-+import { createNextI18n } from "@intlayer/next-i18next/plugin";
++import { withNextI18n } from "@intlayer/next-i18next/plugin";
 
 -const nextConfig: NextConfig = { i18n };
-+const withIntlayer = createNextI18n();
-+
 +const nextConfig: NextConfig = {};
 
 -export default nextConfig;
-+export default withIntlayer(nextConfig);`,
++export default withNextI18n(nextConfig);`,
     },
     contentRule: `{
       format: "i18next",

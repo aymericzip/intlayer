@@ -165,151 +165,165 @@ const resolveEsmPath = (specifier: string): string => {
 const toTurbopackAlias = (absolutePath: string): string =>
   `./${relative(process.cwd(), absolutePath).split(sep).join('/')}`;
 
+/** Options of {@link withNextI18n}. */
+export type WithNextI18nOptions = {
+  /**
+   * Path of the next-i18next config; defaults to `I18NEXT_DEFAULT_CONFIG_PATH`,
+   * then `./next-i18next.config.js`.
+   */
+  i18nConfigPath?: string;
+};
+
 /**
- * A Next.js plugin for next-i18next compat that wraps next-intlayer's plugin
- * and configures resolve aliases so `next-i18next` imports are served by
+ * A Next.js plugin for next-i18next compat that wraps `withIntlayer` and
+ * configures resolve aliases so `next-i18next` imports are served by
  * `@intlayer/next-i18next`.
  *
  * The i18next options of `next-i18next.config.js` the runtime needs (e.g.
  * `fallbackNS`) are inlined through `env`, so pages honor them without
  * passing the config to `appWithTranslation` or `serverSideTranslations`.
  *
- * @param i18nConfigPath - Path of the next-i18next config; defaults to
- * `I18NEXT_DEFAULT_CONFIG_PATH`, then `./next-i18next.config.js`.
- */
-export const createNextI18n = (i18nConfigPath?: string) => {
-  return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
-    const intlayerConfig = getConfiguration();
-    const appLogger = getAppLogger(intlayerConfig);
-
-    runOnce(
-      join(
-        intlayerConfig.system.baseDir,
-        '.intlayer',
-        'cache',
-        'intlayer-issues-invitation.lock'
-      ),
-      () => {
-        appLogger([
-          colorize(
-            'Please report any issues you met on GitHub:',
-            ANSIColors.GREY
-          ),
-          colorize(
-            'https://github.com/aymericzip/intlayer/issues',
-            ANSIColors.GREY_LIGHT
-          ),
-        ]);
-      },
-      {
-        cacheTimeoutMs: 1000 * 60 * 60, // 1 hour
-      }
-    );
-
-    let runtimeI18nextOptions: Record<string, unknown> | undefined;
-    try {
-      runtimeI18nextOptions = readNextI18nextRuntimeOptions(i18nConfigPath);
-    } catch (error) {
-      appLogger(
-        `${colorize('next-i18next.config', ANSIColors.CYAN)} could not be loaded, its options are ignored: ${String(error)}`,
-        { level: 'warn' }
-      );
-    }
-
-    const customWebpack = nextConfig.webpack;
-
-    const aliasEntries = getIsRootParamsSupported(
-      nextConfig,
-      getProjectNextVersion()
-    )
-      ? [...ALIAS_ENTRIES, ROOT_PARAM_ALIAS_ENTRY]
-      : ALIAS_ENTRIES;
-
-    const resolvedTargets = aliasEntries.map(({ request, replacement }) => ({
-      request,
-      absolutePath: resolveEsmPath(replacement),
-    }));
-
-    // Webpack resolves aliases from absolute paths. The `$` suffix makes each
-    // key an exact match: a bare `next-i18next` key would also rewrite
-    // `next-i18next/<subpath>` to the unresolvable `<file>/<subpath>`.
-    const webpackAlias = Object.fromEntries(
-      resolvedTargets.map(({ request, absolutePath }) => [
-        `${request}$`,
-        absolutePath,
-      ])
-    );
-
-    // Turbopack only honours project-root-relative `./` paths.
-    const turboAlias = Object.fromEntries(
-      resolvedTargets.map(({ request, absolutePath }) => [
-        request,
-        toTurbopackAlias(absolutePath),
-      ])
-    );
-
-    const aliasConfig = {
-      webpack: (config: any, options: any) => {
-        config.resolve.alias = {
-          ...config.resolve.alias,
-          ...webpackAlias,
-        };
-
-        if (typeof customWebpack === 'function') {
-          return customWebpack(config, options);
-        }
-        return config;
-      },
-    };
-
-    const mergedConfig: NextConfig = {
-      ...nextConfig,
-      ...aliasConfig,
-      transpilePackages: [
-        ...new Set([
-          ...(nextConfig.transpilePackages ?? []),
-          ...TRANSPILED_PACKAGES,
-        ]),
-      ],
-      env: {
-        ...nextConfig.env,
-        ...(runtimeI18nextOptions && {
-          [NEXT_I18NEXT_CONFIG_ENV_KEY]: JSON.stringify(runtimeI18nextOptions),
-        }),
-      },
-      turbopack: {
-        ...(nextConfig.turbopack ?? {}),
-        resolveAlias: {
-          ...(nextConfig.turbopack?.resolveAlias ?? {}),
-          ...turboAlias,
-        },
-      },
-    };
-
-    // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
-    return await withIntlayer(mergedConfig, {
-      compatCallers: [
-        ...REACT_I18NEXT_CALLERS,
-        ...NEXT_I18NEXT_CALLERS,
-        ...I18NEXT_CALLERS,
-      ],
-    });
-  };
-};
-
-/** @deprecated Use {@link createNextI18n} instead. */
-export const createNextI18nPlugin = createNextI18n;
-
-export default createNextI18n;
-
-/**
- * A pre-instantiated Next.js plugin for next-i18next compat.
- * Wraps a NextConfig directly without requiring the factory call pattern.
- *
- * Usage:
+ * @example
  * ```ts
- * import { withI18next } from '@intlayer/next-i18next/plugin';
- * export default withI18next(nextConfig);
+ * // next.config.ts
+ * import { withNextI18n } from '@intlayer/next-i18next/plugin';
+ *
+ * export default withNextI18n(nextConfig);
  * ```
  */
+export const withNextI18n = async (
+  baseNextConfig: NextConfig | Promise<NextConfig> = {},
+  { i18nConfigPath }: WithNextI18nOptions = {}
+): Promise<NextConfig> => {
+  const nextConfig = await baseNextConfig;
+  const intlayerConfig = getConfiguration();
+  const appLogger = getAppLogger(intlayerConfig);
+
+  runOnce(
+    join(
+      intlayerConfig.system.baseDir,
+      '.intlayer',
+      'cache',
+      'intlayer-issues-invitation.lock'
+    ),
+    () => {
+      appLogger([
+        colorize(
+          'Please report any issues you met on GitHub:',
+          ANSIColors.GREY
+        ),
+        colorize(
+          'https://github.com/aymericzip/intlayer/issues',
+          ANSIColors.GREY_LIGHT
+        ),
+      ]);
+    },
+    {
+      cacheTimeoutMs: 1000 * 60 * 60, // 1 hour
+    }
+  );
+
+  let runtimeI18nextOptions: Record<string, unknown> | undefined;
+  try {
+    runtimeI18nextOptions = readNextI18nextRuntimeOptions(i18nConfigPath);
+  } catch (error) {
+    appLogger(
+      `${colorize('next-i18next.config', ANSIColors.CYAN)} could not be loaded, its options are ignored: ${String(error)}`,
+      { level: 'warn' }
+    );
+  }
+
+  const customWebpack = nextConfig.webpack;
+
+  const aliasEntries = getIsRootParamsSupported(
+    nextConfig,
+    getProjectNextVersion()
+  )
+    ? [...ALIAS_ENTRIES, ROOT_PARAM_ALIAS_ENTRY]
+    : ALIAS_ENTRIES;
+
+  const resolvedTargets = aliasEntries.map(({ request, replacement }) => ({
+    request,
+    absolutePath: resolveEsmPath(replacement),
+  }));
+
+  // Webpack resolves aliases from absolute paths. The `$` suffix makes each
+  // key an exact match: a bare `next-i18next` key would also rewrite
+  // `next-i18next/<subpath>` to the unresolvable `<file>/<subpath>`.
+  const webpackAlias = Object.fromEntries(
+    resolvedTargets.map(({ request, absolutePath }) => [
+      `${request}$`,
+      absolutePath,
+    ])
+  );
+
+  // Turbopack only honours project-root-relative `./` paths.
+  const turboAlias = Object.fromEntries(
+    resolvedTargets.map(({ request, absolutePath }) => [
+      request,
+      toTurbopackAlias(absolutePath),
+    ])
+  );
+
+  const aliasConfig = {
+    webpack: (config: any, options: any) => {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        ...webpackAlias,
+      };
+
+      if (typeof customWebpack === 'function') {
+        return customWebpack(config, options);
+      }
+      return config;
+    },
+  };
+
+  const mergedConfig: NextConfig = {
+    ...nextConfig,
+    ...aliasConfig,
+    transpilePackages: [
+      ...new Set([
+        ...(nextConfig.transpilePackages ?? []),
+        ...TRANSPILED_PACKAGES,
+      ]),
+    ],
+    env: {
+      ...nextConfig.env,
+      ...(runtimeI18nextOptions && {
+        [NEXT_I18NEXT_CONFIG_ENV_KEY]: JSON.stringify(runtimeI18nextOptions),
+      }),
+    },
+    turbopack: {
+      ...(nextConfig.turbopack ?? {}),
+      resolveAlias: {
+        ...(nextConfig.turbopack?.resolveAlias ?? {}),
+        ...turboAlias,
+      },
+    },
+  };
+
+  // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
+  return await withIntlayer(mergedConfig, {
+    compatCallers: [
+      ...REACT_I18NEXT_CALLERS,
+      ...NEXT_I18NEXT_CALLERS,
+      ...I18NEXT_CALLERS,
+    ],
+  });
+};
+
+/** @deprecated Use {@link withNextI18n} instead. */
+export const createNextI18n =
+  (i18nConfigPath?: string) =>
+  (nextConfig?: NextConfig): Promise<NextConfig> =>
+    withNextI18n(nextConfig, { i18nConfigPath });
+
+/** @deprecated Use {@link withNextI18n} instead. */
+export const createNextI18nPlugin = createNextI18n;
+
+/** @deprecated Use {@link withNextI18n} instead. */
 export const withI18next = createNextI18n();
+
+// The factory stays the default export, as in `next-intl/plugin`
+export default createNextI18n;

@@ -2,7 +2,7 @@ import { log } from '@intlayer/config/built';
 import { CYAN, MAGENTA } from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { createInstance } from '@intlayer/i18next';
-// Self-reference, so `withI18next` can alias it to `readNextRootParam`
+// Self-reference, so `withNextI18n` can alias it to `readNextRootParam`
 import { readRootParam } from '@intlayer/next-i18next/server/root-param';
 import type { i18n as I18nInstance, Resource } from 'i18next';
 import type { I18nConfig, NormalizedConfig } from 'next-i18next';
@@ -109,7 +109,7 @@ const matchSupported = (
 
 /**
  * The request language: the `localeParamName` root param (Next.js 16, or 15
- * with `experimental.rootParams`, through `withI18next`), then the proxy's
+ * with `experimental.rootParams`, through `withNextI18n`), then the proxy's
  * `headerName` header, then the `cookieName` cookie, then the locale
  * next-intlayer resolves (`x-intlayer-locale` header, locale cookie,
  * `Accept-Language`, default locale), then `fallbackLng`. Cached per request.

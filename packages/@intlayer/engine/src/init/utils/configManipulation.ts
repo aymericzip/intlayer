@@ -417,7 +417,8 @@ const injectImport = (
   ast: any,
   isCJS: boolean,
   importName: string,
-  source: string
+  source: string,
+  isDefaultImport = false
 ) => {
   // Never redeclare an identifier already bound at module scope (e.g. imported
   // from another source or declared locally) — that would be a parse error.
@@ -462,7 +463,11 @@ const injectImport = (
         ),
       ])
     : b.importDeclaration(
-        [b.importSpecifier(b.identifier(importName))],
+        [
+          isDefaultImport
+            ? b.importDefaultSpecifier(b.identifier(importName))
+            : b.importSpecifier(b.identifier(importName)),
+        ],
         b.stringLiteral(source)
       );
 
@@ -1051,7 +1056,7 @@ export const updateNuxtConfigForNuxtjsI18n = (content: string): string => {
 
 /**
  * Updates a Next.js config for next-i18next compat: wraps the default export
- * with `withI18next` from `@intlayer/next-i18next/plugin`.
+ * with `withNextI18n` from `@intlayer/next-i18next/plugin`.
  */
 export const updateNextConfigForNextI18next = (
   content: string,
@@ -1060,7 +1065,7 @@ export const updateNextConfigForNextI18next = (
   wrapNextConfigWithHoc(
     content,
     extension,
-    'withI18next',
+    'withNextI18n',
     '@intlayer/next-i18next/plugin'
   );
 
@@ -1120,7 +1125,13 @@ export const updateNextConfigForNextIntl = (
   }
 
   // Inject the import.
-  injectImport(ast, isCJSFile, 'createNextIntl', '@intlayer/next-intl/plugin');
+  injectImport(
+    ast,
+    isCJSFile,
+    'createNextIntl',
+    '@intlayer/next-intl/plugin',
+    true
+  );
 
   // Insert a factory-call variable declaration after the last import.
   const lastImportIndex = (ast.program.body as any[]).reduce(

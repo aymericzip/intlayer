@@ -1,7 +1,7 @@
 import { getOptions, isExternal } from '@utils/tsdown-config';
 import { defineConfig } from 'tsdown';
 
-/** Self-references stay imports, so `withI18next` can alias them. */
+/** Self-references stay imports, so `withNextI18n` can alias them. */
 const isSelfReference = (id: string): boolean =>
   id.startsWith('@intlayer/next-i18next/');
 

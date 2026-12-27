@@ -2,7 +2,7 @@ import type { readRootParam as ReadRootParam } from './readRootParam';
 
 /**
  * `readRootParam` backed by `next/root-params` (Next.js 16, or 15 with
- * `experimental.rootParams`). `withI18next` aliases
+ * `experimental.rootParams`). `withNextI18n` aliases
  * `@intlayer/next-i18next/server/root-param` to this module there.
  */
 export const readRootParam: typeof ReadRootParam = async (paramName) => {

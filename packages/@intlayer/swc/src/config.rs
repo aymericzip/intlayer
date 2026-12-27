@@ -34,7 +34,7 @@ pub struct NamespaceOptionConfig {
 /// object and swap the function name for a `*Dictionary` variant).
 ///
 /// These are supplied entirely by the compat adapter plugins (e.g.
-/// `createNextI18n`) and are forwarded into the SWC config; no compat
+/// `withNextI18n`) and are forwarded into the SWC config; no compat
 /// names are hard-coded inside this crate. The wire format is produced by
 /// `toSwcExtraCallers` in `@intlayer/config/callers` — both sides must stay
 /// in sync.

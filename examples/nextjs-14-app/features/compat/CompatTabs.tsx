@@ -61,7 +61,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     },
     importCode: "import { useTranslations } from 'next-intl';",
     configCode:
-      "import { createNextIntl } from '@intlayer/next-intl/plugin';\n\nexport default createNextIntl()(nextConfig);",
+      "import createNextIntl from '@intlayer/next-intl/plugin';\n\nexport default createNextIntl()(nextConfig);",
     messagesFile: 'compatDemo.content.ts',
   },
   nextI18next: {
@@ -74,7 +74,7 @@ const ADAPTER_SETUPS: Record<Adapter, AdapterSetup> = {
     importCode:
       "// Server Component\nimport { getT } from 'next-i18next/server';\nimport { Trans } from 'react-i18next/TransWithoutContext';\n\n// Client Component\nimport { Trans, useT } from 'next-i18next/client';",
     configCode:
-      "import { withI18next } from '@intlayer/next-i18next/plugin';\n\nexport default withI18next(nextConfig);",
+      "import { withNextI18n } from '@intlayer/next-i18next/plugin';\n\nexport default withNextI18n(nextConfig);",
     messagesFile: 'compatDemoI18next.content.ts',
   },
   reactIntl: {

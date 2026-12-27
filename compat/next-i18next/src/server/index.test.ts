@@ -6,7 +6,7 @@ const request = vi.hoisted(() => ({
   headers: new Map<string, string>(),
   cookies: new Map<string, string>(),
   rootParams: {} as Record<string, string | undefined>,
-  // Whether the build reads root params: `withI18next` on Next.js 16
+  // Whether the build reads root params: `withNextI18n` on Next.js 16
   hasRootParams: true,
   // What next-intlayer's getLocale() resolves (header, cookie, default)
   intlayerLocale: 'en',
@@ -33,7 +33,7 @@ vi.mock('next/root-params', () => ({
   locale: async () => request.rootParams.locale,
 }));
 
-// Stands for the alias `withI18next` sets: the next/root-params reader where
+// Stands for the alias `withNextI18n` sets: the next/root-params reader where
 // Next.js supports it, the default reader (no root params) elsewhere.
 vi.mock('@intlayer/next-i18next/server/root-param', async () => {
   const nextReader = await import('./readNextRootParam');
