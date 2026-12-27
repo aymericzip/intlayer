@@ -33,10 +33,34 @@ type LocaleLinkProps = Pick<
   preload: 'intent';
 };
 
+export type LocaleNavigationSwitcherSize = 'sm' | 'md';
+
+/**
+ * `md` keeps its text and icons in pixels, like the icons of the navbar buttons
+ * next to it, so they stay aligned in the apps with a smaller root font size.
+ */
+const sizeClassNames: Record<
+  LocaleNavigationSwitcherSize,
+  { trigger: string; globe: string; chevron: string }
+> = {
+  sm: {
+    trigger: 'h-8 gap-1.5 px-2.5 text-sm',
+    globe: 'size-4',
+    chevron: 'size-3.5',
+  },
+  md: {
+    trigger: 'h-[calc(20px+0.75rem)] gap-[6px] px-[10px] text-[14px]',
+    globe: 'size-[16px]',
+    chevron: 'size-[14px]',
+  },
+};
+
 export type LocaleNavigationSwitcherProps = {
   Link: ComponentType<LocaleLinkProps>;
   pathname: string;
   fullLocaleName?: boolean;
+  /** `md` matches the navbar buttons, `sm` scales with the root font size. */
+  size?: LocaleNavigationSwitcherSize;
   panelProps?: Omit<PanelProps, 'identifier'>;
 };
 
@@ -45,6 +69,7 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
   Link,
   pathname,
   fullLocaleName = false,
+  size = 'md',
   panelProps,
 }) => {
   const {
@@ -91,14 +116,25 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
           className="ring-text/20"
           onClick={() => inputRef.current?.focus()}
         >
-          <span className="flex h-8 items-center gap-1.5 rounded-full border-[1.3px] border-text/20 px-2.5 text-sm transition-colors duration-300 group-focus-within/dropdown:border-text/40 group-hover/dropdown:border-text/40 motion-reduce:transition-none">
+          <span
+            className={cn(
+              'flex items-center rounded-full border-[1.3px] border-text/20 transition-colors duration-300 group-focus-within/dropdown:border-text/40 group-hover/dropdown:border-text/40 motion-reduce:transition-none',
+              sizeClassNames[size].trigger
+            )}
+          >
             <Globe
-              className="size-4 shrink-0 max-[400px]:hidden"
+              className={cn(
+                'shrink-0 max-[400px]:hidden',
+                sizeClassNames[size].globe
+              )}
               aria-hidden="true"
             />
             <span suppressHydrationWarning>{localeName}</span>
             <ChevronDown
-              className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-300 group-focus-within/dropdown:rotate-180 group-hover/dropdown:rotate-180 motion-reduce:transition-none"
+              className={cn(
+                'shrink-0 text-muted-foreground transition-transform duration-300 group-focus-within/dropdown:rotate-180 group-hover/dropdown:rotate-180 motion-reduce:transition-none',
+                sizeClassNames[size].chevron
+              )}
               aria-hidden="true"
             />
           </span>
