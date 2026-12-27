@@ -29,8 +29,8 @@ type DatabaseLayoutProps = {
   table?: string;
   section: DatabaseSection;
   /**
-   * `list`: spacing of the dictionary list, the content handling its own
-   * horizontal padding (toolbar and table at `px-10`).
+   * `list`: the content handles its own horizontal padding (toolbar and table
+   * at `px-10`).
    */
   layout?: 'page' | 'list';
   children: ReactNode;
@@ -80,7 +80,7 @@ const DatabaseNavigation: FC<
   return (
     <nav
       aria-label={navigation.label.value}
-      className="flex min-w-0 flex-col gap-5"
+      className="flex min-w-0 flex-col gap-6"
     >
       <DatabaseTabs
         label={navigation.allTables.value}
@@ -175,19 +175,18 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
     );
     const content = isSessionLoading ? <SectionSkeleton /> : children;
 
-    if (layout === 'list') {
-      return (
-        <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
-          <div className="px-10">{navigation}</div>
-          {content}
-        </div>
-      );
-    }
-
+    // The navigation is outside of the layout variants, so it stays in place
+    // when navigating between the table list and a table
     return (
-      <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-5 px-4 py-5 md:px-10">
-        {navigation}
-        {content}
+      <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
+        <div className="px-10">{navigation}</div>
+        {layout === 'list' ? (
+          content
+        ) : (
+          <div className="flex w-full min-w-0 flex-1 flex-col px-4 md:px-10">
+            {content}
+          </div>
+        )}
       </div>
     );
   };
