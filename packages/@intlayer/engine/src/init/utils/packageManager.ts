@@ -89,7 +89,7 @@ export type IntlayerPackageAnalysis = {
 };
 
 /** Lock files revealing the package manager, in detection priority order. */
-const LOCK_FILE_PACKAGE_MANAGERS: ReadonlyArray<
+export const LOCK_FILE_PACKAGE_MANAGERS: ReadonlyArray<
   readonly [lockFile: string, packageManager: PackageManager]
 > = [
   ['bun.lock', 'bun'],
@@ -100,7 +100,7 @@ const LOCK_FILE_PACKAGE_MANAGERS: ReadonlyArray<
 ];
 
 /** Package managers accepted in the `packageManager` field of `package.json`. */
-const PACKAGE_MANAGERS: readonly PackageManager[] = [
+export const PACKAGE_MANAGERS: readonly PackageManager[] = [
   'bun',
   'pnpm',
   'yarn',

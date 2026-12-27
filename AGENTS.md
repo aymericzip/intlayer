@@ -4,6 +4,7 @@ Sub-AGENTS.md per workspace:
 
 - `apps/AGENTS.md` — frontend rules shared by the React apps
 - `apps/backend/AGENTS.md` — Fastify REST API
+- `apps/github-app/AGENTS.md` — GitHub App (repository tokens, CI setup pull request)
 - `apps/studio/AGENTS.md` — Intlayer Studio (TanStack Start) - studio.intlayer.org
 - `apps/website/AGENTS.md` — TanStack Start marketing/docs site - intlayer.org
 - `apps/showcase/AGENTS.md` — TanStack Start showcase app - showcase.intlayer.org
@@ -21,6 +22,7 @@ Sub-AGENTS.md per workspace:
 apps/
   studio/            Intlayer Studio (CMS, databases, analytics)
   backend/           Fastify API server
+  github-app/        GitHub App service
   website/           TanStack Start marketing/docs site (deployed)
   showcase/          Showcase app
 

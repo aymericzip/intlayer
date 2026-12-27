@@ -222,6 +222,32 @@ export const getGitHubTokenFromUser = async (
 };
 
 /**
+ * Whether the owner of the token can push to the repository. A renamed
+ * repository is refused: GitHub redirects its former name.
+ */
+export const hasPushAccess = async (
+  accessToken: string,
+  owner: string,
+  repo: string
+): Promise<boolean> => {
+  try {
+    const octokit = new Octokit({
+      auth: accessToken,
+      headers: { 'X-GitHub-Api-Version': '2026-03-10' },
+    });
+    const { data } = await octokit.rest.repos.get({ owner, repo });
+
+    return (
+      data.full_name.toLowerCase() === `${owner}/${repo}`.toLowerCase() &&
+      data.permissions?.push === true
+    );
+  } catch (error) {
+    logger.warn(`GitHub push access check failed: ${(error as Error).message}`);
+    return false;
+  }
+};
+
+/**
  * Check if a GitHub workflow file exists
  */
 export const checkWorkflowFileExists = async (

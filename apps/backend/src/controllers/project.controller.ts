@@ -10,6 +10,7 @@ import {
   createDemoDictionaries,
   findDictionaries,
 } from '@services/dictionary.service';
+import { linkGitHubApp } from '@services/githubApp.service';
 import { getS3State } from '@services/instance.service';
 import { getOrganizationById } from '@services/organization.service';
 import * as projectService from '@services/project.service';
@@ -59,6 +60,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
 import type {
+  Project,
   ProjectAPI,
   ProjectCreationData,
   ProjectData,
@@ -195,6 +197,21 @@ export type AddProjectBody = ProjectCreationData;
 export type AddProjectResult = ResponseData<ProjectAPI>;
 
 /**
+ * Lets the project use the GitHub App on the repository the user connects. Not
+ * for an access key: it acts without its owner, who holds the GitHub account.
+ */
+const linkConnectedRepository = async (
+  request: Pick<FastifyRequest, 'session'>,
+  { id: projectId, repository }: Pick<Project, 'id' | 'repository'>
+): Promise<void> => {
+  const { user, authType } = request.session ?? {};
+
+  if (!user || authType !== 'session') return;
+
+  await linkGitHubApp({ projectId, repository, userId: user.id });
+};
+
+/**
  * Adds a new project to the database.
  */
 export const addProject = async (
@@ -265,6 +282,8 @@ export const addProject = async (
 
   try {
     const newProject = await projectService.createProject(project);
+
+    await linkConnectedRepository(request, newProject);
 
     const formattedProject = mapProjectToAPI(newProject);
 
@@ -422,6 +441,10 @@ export const updateProject = async (
           }
         : projectData
     );
+
+    if (projectData.repository) {
+      await linkConnectedRepository(request, updatedProject);
+    }
 
     // A CLI session already selects this project
     if (!session.isCliSession) {
@@ -1606,6 +1629,8 @@ export const pushCIConfiguration = async (
       targetProjectIds: [String(project.id)],
     });
 
+    // Links the projects connected before the app was installed
+    await linkConnectedRepository(request, project);
     await ciService.installCI(project, user.id);
 
     const responseData = formatResponse<{ success: boolean }>({

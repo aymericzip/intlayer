@@ -9,6 +9,7 @@ import {
 import type { ForgeService } from './forge.service';
 import { GITEE_PIPELINE_FILENAME, giteeService } from './gitee.service';
 import * as githubService from './github.service';
+import { getGitHubAppToken } from './githubApp.service';
 import * as gitlabService from './gitlab.service';
 import { getProjectById } from './project.service';
 
@@ -113,14 +114,21 @@ export type CIStatus = {
 
 /**
  * Get the best available token for CI operations on a repository.
- * Prefers the repo-scoped token stored on the repository connection,
- * falls back to the social login token of `userId` from the account collection.
+ * Prefers the GitHub App linked to the project, then the repo-scoped token
+ * stored on the repository connection, and falls back to the social login token of `userId` from the account collection.
  */
 export const getProviderToken = async (
   projectId: string | Types.ObjectId,
   repository: NonNullable<Project['repository']>,
   userId?: string | Types.ObjectId
 ): Promise<string | null> => {
+  // 0. The GitHub App does not depend on the account of a member
+  if (repository.provider === 'github') {
+    const appToken = await getGitHubAppToken(projectId, repository);
+
+    if (appToken) return appToken;
+  }
+
   // 1. Prefer the repo-scoped token stored on the repository (has write access).
   // Read from the DB: API-mapped projects (session) never carry the token.
   const storedProject = await getProjectById(projectId);

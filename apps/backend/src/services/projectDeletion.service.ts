@@ -33,6 +33,7 @@ import { DictionaryModel } from '@schemas/dictionary.schema';
 import { DiscussionModel } from '@schemas/discussion.schema';
 import { ExperimentModel } from '@schemas/experiment.schema';
 import { FlagModel } from '@schemas/flag.schema';
+import { GitHubAppLinkModel } from '@schemas/githubAppLink.schema';
 import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { SessionModel } from '@schemas/session.schema';
@@ -223,6 +224,7 @@ export const deleteProjectsAndData = async (
     DiscussionModel.deleteMany(filter),
     FlagModel.deleteMany(filter),
     ExperimentModel.deleteMany(filter),
+    GitHubAppLinkModel.deleteMany(filter),
     DatabaseTableModel.deleteMany(filter),
     DatabaseTableVersionModel.deleteMany(filter),
     DatabaseMigrationModel.deleteMany(filter),

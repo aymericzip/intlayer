@@ -82,6 +82,7 @@ mockSchema('dictionary', createModels('DictionaryModel'));
 mockSchema('discussion', createModels('DiscussionModel'));
 mockSchema('experiment', createModels('ExperimentModel'));
 mockSchema('flag', createModels('FlagModel'));
+mockSchema('githubAppLink', createModels('GitHubAppLinkModel'));
 mockSchema('oAuth2', createModels('OAuth2AccessTokenModel'));
 mockSchema('project', {
   ProjectModel: createModel('ProjectModel', () => [

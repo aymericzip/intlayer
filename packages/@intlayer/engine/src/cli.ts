@@ -19,7 +19,12 @@ export * from './init/migrateConfig';
 export * from './init/removeUnusedSyncPlugins';
 export * from './init/upgradeIntlayerPackages';
 export type { RoutingMode } from './init/utils';
-export { CI_PROVIDERS, type CIProvider } from './init/utils/ciPipelines';
+export {
+  CI_PROVIDERS,
+  type CIProvider,
+  getCIPipelines,
+} from './init/utils/ciPipelines';
+export type { CIPipelineFile, CIPipelineOptions } from './init/utils/ciScripts';
 export {
   type GitRemoteRepository,
   type GitRepositoryProvider,
@@ -48,6 +53,8 @@ export {
   findLockFileDir,
   hasLintTooling,
   installPackages,
+  LOCK_FILE_PACKAGE_MANAGERS,
+  PACKAGE_MANAGERS,
   type PackageManager,
 } from './init/utils/packageManager';
 export {
