@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatter: numeri, date e valute per locale"
 description: "Formatta numeri, percentuali, valute, date, tempo relativo e unità in base alla locale con gli helper Intl in cache di Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Gli helper numerici e per le date accettano anche stringhe, convertite internamente in numeri o date.
 - Senza l'opzione `locale` si applica l'[ordine di risoluzione](#quale-locale-viene-usata?); `defaultLocale` è l'ultimo.
 - Queste utility sono wrapper leggeri: per formattazioni avanzate, passa le opzioni standard di `Intl`.
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come formatto una data in un fuso orario specifico con Intlayer?">
+
+Passa `timeZone` insieme alle altre opzioni di `Intl.DateTimeFormat`. Una stringa preset come `"short"` non accetta opzioni aggiuntive, quindi usa un oggetto:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Impostare esplicitamente il fuso mantiene anche l'output di server e browser sulla stessa ora.
+
+</Question>
+
+<Question title="Come mostro 'ieri' o '3 giorni fa' nella lingua dell'utente?">
+
+Chiama `relativeTime` con l'istante attuale come primo argomento, la data di destinazione come secondo e l'unità che vuoi. Aggiungi `numeric: "auto"` per parole come "yesterday" invece di "1 day ago". L'unità non viene scelta automaticamente e il default sono i secondi.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Perché percentage(1.5) restituisce 1,5% invece di 150%?">
+
+`percentage` considera ogni valore maggiore di 1 come già espresso in percentuale, quindi `1.5` significa 1,5%. Passa `150` per mostrare 150%. I valori pari o inferiori a 1 vengono letti come rapporti: `0.25` dà 25% e `1` dà 100%.
+
+</Question>
+
+<Question title="Il formatter di valuta di Intlayer converte tra valute?">
+
+No. `currency` formatta solo l'importo che gli passi, con simbolo, separatori e posizione della locale. L'opzione `currency` (`USD` di default) etichetta l'importo, non ne cambia il valore. Converti prima il prezzo con i tuoi tassi di cambio, poi passa il risultato e il codice valuta corrispondente.
+
+</Question>
+
+</FAQ>

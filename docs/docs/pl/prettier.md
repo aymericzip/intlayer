@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin Prettier x Oxfmt | Sortowanie tłumaczeń Intlayer i poprawka .value
 description: "Sortuj locale w t(), plural(), enu() i select() w deklaracjach treści oraz dodawaj .value tam, gdzie treść jest używana jako string, aby typy działały z edytorem wizualnym. Działa z Prettier i oxfmt."
@@ -357,3 +357,39 @@ Komentarze przenoszą się razem z kluczem, do którego należą.
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` oraz `jsonc`. Bloki `<script>` plików Vue, Svelte i Astro są formatowane za pomocą tych parserów.
 
 > **Znane ograniczenie.** Prettier uruchamia tylko jedną wtyczkę na dany parser. Jeśli inna wtyczka również zastępuje parsery JavaScript/TypeScript (na przykład `prettier-plugin-tailwindcss`), tylko ostatnia wymieniona wtyczka zostanie zastosowana do tych plików. Ogranicz `prettier-plugin-intlayer` do plików `*.content.*` za pomocą reguły override, aby uniknąć konfliktów. W oxfmt klasy Tailwind są sortowane przez wbudowaną opcję `sortTailwindcss`, więc ten konflikt nie występuje. W takim przypadku użyj [reguły ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/eslint.md) dla `.value` w komponentach.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Dlaczego TypeScript mówi, że `IntlayerNode` nie jest przypisywalny do typu `string`?">
+
+Przy włączonym [edytorze wizualnym](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) `useIntlayer` zwraca węzły do renderowania. Gdy przekazujesz string do natywnego atrybutu lub wywołujesz metodę stringa, odczytaj go przez `.value`:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` dodaje to przy formatowaniu. W szablonach Vue i Svelte użyj zamiast tego reguły ESLint `no-node-as-string`.
+
+</Question>
+
+<Question title="Czy sortowanie kluczy tłumaczeń przez Prettier zmienia to, co wyświetla aplikacja?">
+
+Nie powinno. Kolejność locales w `t()` i przypadków w `select()` nie wpływa na wartość wybieraną przez Intlayer, a warunki `enu()` są przestawiane tylko wtedy, gdy każda liczność nadal daje tę samą treść. Przepisanie na `.value` edytuje natomiast kod komponentów, więc przejrzyj pierwszy diff.
+
+</Question>
+
+<Question title="Jak sprawdzić w CI, czy tłumaczenia są posortowane?">
+
+Przy samym Prettierze uruchom `prettier --check` z pluginem w konfiguracji. Kończy się błędem, gdy jakiś plik zostałby przepisany, także z nieposortowanymi locales:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+Z oxfmt lub `bun fmt` uruchom swój skrypt `format`, a potem `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Remix 3: nhận diện locale trong middleware của router, handler route và view đã dịch, URL bản địa hóa."
@@ -625,3 +625,37 @@ Cấu hình `tsconfig.json` để trỏ JSX đến runtime `remix/component` và
 ## Kết luận
 
 Remix 3 và Intlayer mang đến một stack gọn nhẹ, đầy đủ kiểu, chạy được trên nhiều runtime và dựa trên tiêu chuẩn web mở, từ các trang tiếp thị bản địa hóa đến dịch vụ phân tán toàn cầu kết xuất tại edge.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để phát hiện ngôn ngữ của người dùng trong Remix 3?">
+
+Đăng ký `intlayer()` trong `createRouter()`, trước `render()`. Ở chế độ routing mặc định, nó dùng tiền tố URL trước. Nếu không có, nó đọc locale đã lưu (cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale`), rồi `Accept-Language`, rồi `defaultLocale` của bạn. Đọc kết quả bằng `useLocale()` ở bất kỳ đâu trong request, hoặc `context.intlayer.locale` trong handler.
+
+</Question>
+
+<Question title="Làm thế nào để thêm thẻ hreflang cho ứng dụng Remix 3?">
+
+Render một `<link rel="alternate">` cho mỗi locale trong `<head>` của component document. `getMultilingualUrls` từ `intlayer` trả về URL bản địa hóa của một đường dẫn cho mọi locale đã khai báo:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Thêm origin của trang vào trước mỗi URL, vì công cụ tìm kiếm yêu cầu link `hreflang` tuyệt đối.
+
+</Question>
+
+<Question title="Intlayer có hoạt động với Remix 3 trên Cloudflare Workers hoặc Bun không?">
+
+Có. `remix-intlayer` là middleware của Fetch router, nên cùng router đó chạy trên Node.js, Bun, Deno và Cloudflare Workers. Nó giữ locale của request trong `AsyncLocalStorage` từ `node:async_hooks`. Trên Cloudflare Workers, bật compatibility flag `nodejs_compat` trong cấu hình Wrangler để module này khả dụng.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "TanStack Start için en iyi i18n çözümü: 2027 benchmark"
 description: react-i18next, use-intl ve Intlayer gibi TanStack Start uluslararasılaştırma kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
@@ -320,3 +320,35 @@ Nesnellik adına kendi çözümüm olan `react-intlayer` hakkında kişisel olar
 Bu not kişiseldir ve benchmark sonuçlarını etkilemez. Yine de i18n dünyasında, çevrilmiş içerik için genellikle `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` gibi bir desen etrafında fikir birliği görülür.
 
 React uygulamalarında, bir React düğümü (ReactNode) olarak bir fonksiyon enjekte etmek bence bir antipatendir. Ayrıca, kaçınılabilir bir karmaşıklık ve (zar zor fark edilse bile) JavaScript yürütme yükü ekler.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="TanStack Start ile hangi i18n kütüphanesini kullanmalıyım?">
+
+Aralık 2026 raporunda, içerik sayfa ve dil bazında bölündüğünde sayfalar `react-intlayer` ile 127,8 KB, `use-intl` ile 130,5 KB ve `react-i18next` ile 137,0 KB; i18n'siz ise 117,3 KB. `react-i18next` ve `use-intl` geniş ekosisteme sahip olgun seçimlerdir, ancak optimize etmek daha fazla iş ister. `react-intlayer` benim kendi kütüphanem, önerimi buna göre değerlendirin.
+
+</Question>
+
+<Question title="TanStack Start'ta react-i18next ile use-intl arasındaki fark nedir?">
+
+`use-intl` ICU MessageFormat kullanır, `react-i18next` ise i18next formatını; birinden diğerine geçiyorsanız bu önemlidir. `use-intl` daha da hafiftir: kütüphane için yaklaşık 20,0 KB'a karşı 13,0 KB. İkisi de bir `t()` fonksiyonu kullanır ve diğer sayfaları ve locale'leri bir route'un bundle'ı dışında tutmak için elle yönetilen namespace'lere ve dynamic yüklemeye ihtiyaç duyar.
+
+</Question>
+
+<Question title="TanStack Start'ta çeviriler locale'e göre nasıl lazy load edilir?">
+
+Intlayer'da `intlayer.config.ts` içinde `dictionary.importMode` değerini `'dynamic'` yapın. Böylece her dictionary yalnızca geçerli locale için yüklenir. `t()` tarzı bir kütüphanede mesajları her locale ve namespace için ayrı dosyaya bölün, ardından her route için dynamic olarak import edin.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+[Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bakın.
+
+</Question>
+
+</FAQ>

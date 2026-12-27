@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Treść zależna od płci w Intlayer"
 description: "Dopasuj komunikaty do płci czytelnika za pomocą węzła gender() w Intlayer: wariant męski, żeński i domyślny w jednym miejscu."
@@ -290,6 +290,38 @@ document.getElementById("female-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak obsłużyć płeć niebinarną lub nieznaną w Intlayer?">
+
+Węzeł `gender()` zna `male`, `female` i `fallback`. W `fallback` napisz zdanie neutralne płciowo, które zostanie użyte, gdy płeć nie jest podana lub jest nieznana. Jeśli produkt przechowuje więcej wartości i każda potrzebuje własnego tekstu, użyj [węzła `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/select.md), który akceptuje dowolne przypadki stringowe.
+
+</Question>
+
+<Question title="Jak tłumaczyć komunikaty zależne od płci na francuski, hiszpański i inne języki?">
+
+Umieść `t()` w każdym przypadku płci. Języki, które nie odmieniają zdania, powtarzają ten sam tekst:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Czy mogę połączyć płeć ze zmienną, np. imieniem użytkownika?">
+
+Tak. Zadeklaruj każdy przypadek za pomocą [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md), na przykład `female: insert("{{name}} updated her profile")`. W komponencie najpierw wybierz płeć, a potem przekaż wartości: `profileUpdate("female")({ name: "Alice" })`. Możesz też opakować `t()` w `insert()`, aby przetłumaczyć każdy przypadek.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

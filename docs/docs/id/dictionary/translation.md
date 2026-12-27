@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten terjemahan: fungsi t()"
 description: "Deklarasikan terjemahan per locale dengan fungsi t() Intlayer, dengan pemeriksaan tipe yang menandai locale yang hilang saat build."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa yang terjadi jika terjemahan untuk suatu locale tidak ada di Intlayer?">
+
+TypeScript melaporkan error untuk setiap locale wajib yang tidak ada. Secara default, semua locale di `locales` bersifat wajib, dan Anda bisa mempersempit daftarnya dengan `requiredLocales` atau melonggarkan pemeriksaan dengan `strictMode`. Saat runtime, Intlayer memakai fallback ke default locale, sehingga user tetap melihat konten. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+
+</Question>
+
+<Question title="Bisakah fungsi `t()` Intlayer menerjemahkan objek dan array, bukan hanya string?">
+
+Bisa. Setiap locale pada node `t()` bisa berisi string, objek, array, atau content node lain seperti `plural()` atau `gender()`. Pertahankan bentuk yang sama di setiap locale agar nilai yang Anda baca di komponen tetap bertipe. Untuk objek yang diterjemahkan sebagian, Intlayer mengisi key yang kurang dari fallback locale.
+
+</Question>
+
+<Question title="Bagaimana cara menangani varian regional seperti `en-GB` atau `fr-CA` di Intlayer?">
+
+Deklarasikan locale regional di `locales`, lalu tambahkan key-nya ke `t()`. Intlayer mencari locale persis dulu (`en-GB`), lalu bahasa dasarnya (`en`), lalu default locale. Dengan konten objek, entri regional cukup mencantumkan key yang berbeda, sisanya berasal dari `en`. Jika varian tersebut locale wajib, TypeScript tetap mengharapkan key-nya.
+
+</Question>
+
+</FAQ>

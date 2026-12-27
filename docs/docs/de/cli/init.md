@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: Intlayer im Projekt einrichten"
 description: "Führen Sie intlayer init aus, um Intlayer zu einem bestehenden Projekt hinzuzufügen: Der Befehl erkennt Ihr Framework oder Ihre aktuelle i18n-Bibliothek, installiert die Pakete, schreibt die Konfiguration und bindet Ihren Bundler an."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie füge ich i18n zu einem bestehenden Next.js-, Vite- oder Nuxt-Projekt hinzu?">
+
+Führen Sie `npx intlayer init` im Projekt-Root aus. Der Befehl erkennt Framework und Package Manager, installiert die Packages, erstellt `intlayer.config.ts`, aktualisiert `tsconfig.json` und `.gitignore` und bindet den Bundler oder das Modul ein. Fügen Sie dann Ihre Sprachen zu `internationalization.locales` hinzu und deklarieren Sie Ihre Inhalte. Code, den er nicht sicher ändern kann, bleibt unangetastet, mit ausgegebenen Anweisungen für Sie.
+
+</Question>
+
+<Question title="Ist es sicher, intlayer init zweimal auszuführen?">
+
+Ja. Der Befehl ist idempotent: Ein zweiter Lauf überspringt, was bereits eingerichtet ist, und überschreibt nie eine vorhandene Konfigurationsdatei. Veraltete Intlayer-Packages werden allerdings aktualisiert. Wenn Sie die Package-Installation ohne Änderungen an Ihren Konfigurationsdateien, `tsconfig.json`, `.gitignore` oder Framework-Dateien wollen, übergeben Sie `--no-framework-setup`.
+
+</Question>
+
+<Question title="Warum schlägt intlayer init --interactive in der CI oder in einem AI-Agenten fehl?">
+
+Die Checkliste von `--interactive` braucht ein Terminal, um Ihre Antworten zu lesen, und CI-Jobs und Agent-Shells haben keines. Führen Sie `npx intlayer init` ohne das Flag aus und ergänzen Sie dann die gewünschten Schritte mit deren Unterbefehlen, etwa `intlayer init ci` oder `intlayer init mcp --platform Claude`. Als Flags übergebene Werte werden nie abgefragt.
+
+</Question>
+
+</FAQ>
 
 ## Hinweise
 

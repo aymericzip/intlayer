@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: מתאם תאימות עבור @nuxtjs/i18n"
 description: "שמרו על קוד ה-@nuxtjs/i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/nuxtjs-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -47,3 +47,35 @@ npx intlayer init --interactive
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך אסטרטגיות `@nuxtjs/i18n` ממופות למצבי הניתוב של Intlayer?">
+
+הגדירו `routing.mode` ב-`intlayer.config.ts` במקום `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+Intlayer מציע גם מצב `search-params`, שה-adapter מדווח עליו כ-`no_prefix`.
+
+</Question>
+
+<Question title="האם `defineI18nRoute` עדיין עובד עבור נתיבי דפים מתורגמים?">
+
+הקריאה עוברת קומפילציה אבל לא עושה דבר, כך שדפים קיימים לא נשברים. הצהירו על נתיבים מתורגמים בהגדרה `routing.rewrite` של `intlayer.config.ts`, המתוארת ב[שכתוב URL מותאם אישית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md). גם `useSetI18nParams()` הוא no-op, וקטלוגי הודעות שהוגדרו דרך `i18n.config.ts` אף פעם לא נטענים.
+
+</Question>
+
+<Question title="האם אפשר לשמור את קובצי `locales/*.json` ב-Nuxt עם Intlayer?">
+
+כן. הצהירו על [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "vue-i18n"` ונתיב כמו `./locales/${locale}.json`. Intlayer מקמפל את הקבצים למילונים בזמן ה-build ועוקב אחריהם בזמן הפיתוח. רשומות טעינה עצלה במפתח `i18n` של `nuxt.config.ts` כבר לא נקראות, ולכן הכלל מחליף אותן.
+
+</Question>
+
+</FAQ>

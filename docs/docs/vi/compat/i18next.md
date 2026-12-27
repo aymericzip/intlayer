@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: bộ chuyển đổi tương thích cho i18next"
 description: "Giữ nguyên mã i18next và phục vụ bằng Intlayer: cài @intlayer/i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -82,3 +82,36 @@ export default defineConfig({
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tại sao `t()` trả về khóa sau khi chuyển sang `@intlayer/i18next`?">
+
+Adapter không tìm thấy mục khớp trong các từ điển đã biên dịch. Mỗi namespace i18next là một khóa từ điển, nên hãy kiểm tra rằng có từ điển tên đó và chứa khóa cần tìm. Với namespace mặc định `translation`, adapter dùng từ điển `index` làm dự phòng, được tạo từ một tệp duy nhất cho mỗi locale. Tùy chọn `resources` bị bỏ qua, nên message truyền vào `init()` không bao giờ được đọc.
+
+</Question>
+
+<Question title="Plugin backend và language detector của i18next có hoạt động với Intlayer không?">
+
+Adapter không dùng chúng để tải hay phát hiện bất cứ thứ gì. Message đến từ các từ điển được biên dịch lúc build, nên `i18next-http-backend` không có gì để fetch và bạn có thể gỡ nó. `detect()` của language detector không bao giờ được gọi: hãy đặt ngôn ngữ bằng tùy chọn `lng` hoặc `i18next.changeLanguage()`. Các plugin logger đăng ký bằng `use()` vẫn áp dụng.
+
+</Question>
+
+<Question title="Tôi có thể giữ các tệp JSON bản dịch i18next khi dùng Intlayer không?">
+
+Có. Trỏ một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) vào chúng với `format: "i18next"` để placeholder `{{name}}` được parse. Intlayer đọc các tệp lúc build và theo dõi chúng khi phát triển.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

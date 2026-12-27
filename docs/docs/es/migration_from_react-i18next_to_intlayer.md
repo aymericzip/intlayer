@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de react-i18next a Intlayer"
 description: "Migra una app React o Next.js de react-i18next a Intlayer paso a paso, empezando por los adaptadores de compatibilidad para no romper nada."
@@ -381,6 +381,30 @@ Añade el directorio generado por Intlayer a tu `.gitignore`:
 # Ignorar los archivos generados por Intlayer
 .intlayer
 ```
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo cargo las traducciones con lazy loading después de migrar desde react-i18next?">
+
+Ya no necesitas `i18next-http-backend`, y `loadNamespaces()` no hace nada en el adaptador. Intlayer divide el contenido por diccionario en tiempo de build. Para cargar cada idioma bajo demanda, pon `dictionary.importMode` en `'dynamic'` en `intlayer.config.ts`. El modo dynamic se apoya en Suspense, así que mantén un límite `<Suspense>` alrededor de los componentes traducidos.
+
+</Question>
+
+<Question title="¿Puedo usar useIntlayer y el useTranslation de react-i18next en la misma aplicación?">
+
+Sí. Con el adaptador instalado, ambos hooks leen diccionarios de Intlayer, así que puedes migrar un componente cada vez. Los componentes existentes conservan `useTranslation`, mientras los nuevos declaran un archivo `.content.ts` y llaman a `useIntlayer` de `react-intlayer`. Cuando muevas un namespace, elimina sus entradas JSON para que una sola fuente declare cada clave.
+
+</Question>
+
+<Question title="¿La traducción con IA sobrescribirá mis archivos JSON de react-i18next existentes?">
+
+`intlayer fill` se ejecuta en modo `complete` por defecto: añade lo que falta y deja las traducciones existentes como están. Escribe en tus archivos JSON y conserva el orden de las claves, el anidamiento y la indentación. `--mode review` además revisa las claves existentes. Consulta el [comando `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## Profundizar Más
 

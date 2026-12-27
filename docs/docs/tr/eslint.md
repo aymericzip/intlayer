@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint Eklentisi | Intlayer için Lint Kuralları
 description: "eslint-plugin-intlayer ile sabit metinleri, Intlayer derleyicisinin optimize edemediği dinamik çağrıları ve kullanılmayan içeriği yakalayın; ESLint ve oxlint için."
@@ -143,7 +143,7 @@ bun lint
 bun lint --fix
 ```
 
-Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. [Çerçeveler (Frameworks)](<#cerceveler-(frameworks)>) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
+Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. [Çerçeveler (Frameworks)](#cerceveler-%28frameworks%29) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
 
 `package.json` içinde bir `lint` script'i varsa `bun lint` bunun yerine o script'i çalıştırır. Script'i `bun lint` olarak değiştirin veya `--no-script` verin.
 
@@ -425,3 +425,43 @@ export default [
 Yalnızca projenizin ihtiyaç duyduğu ayrıştırıcıları yükleyin.
 
 > **Bilinen sınırlama.** Vue ve Angular şablonlarında `{{ content[key] }}` gibi bir ifade `no-dynamic-field-access` tarafından kontrol edilmez. Script bloğunda yazılan dinamik okumalar normal şekilde yakalanır.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="ESLint ile React veya Vue'daki hardcoded string'ler nasıl tespit edilir?">
+
+`eslint-plugin-intlayer`'ı kurun ve önerilen flat config'ini spread edin. `intlayer/no-raw-text` kuralı bundan sonra markup'a doğrudan yazılan metni ve `placeholder` veya `alt` gibi attribute'lardaki metni bildirir:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+`.vue` dosyaları için [Frameworks](#cerceveler-%28frameworks%29) bölümünde gösterildiği gibi `vue-eslint-parser`'ı da ayarlayın.
+
+</Question>
+
+<Question title="ESLint ile kullanılmayan çeviri key'leri nasıl bulunur?">
+
+Hiçbir preset'in etkinleştirmediği `intlayer/no-unused-content` kuralını açın:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Projenizdeki hiçbir dosyanın okumadığı dictionary'leri ve alanları bildirir. Bir şey silmeden önce her raporu kontrol edin, özellikle kodunuz key üretiyor veya içeriği static taramanın izleyemeyeceği şekilde okuyorsa.
+
+</Question>
+
+<Question title="`intlayer/no-unused-content` neden hiçbir şey bildirmiyor?">
+
+Önce Node.js sürümünüzü kontrol edin: kural 20.19+ veya 22.12+ gerektirir ve eskilerde sessiz kalır. Ayrıca kullanımını izleyemediği dictionary'yi atlar, örneğin tüm content nesnesini başka bir fonksiyona verdiğinizde. Yinelenen key'ler yalnızca projeyi bir kez build ettikten sonra görünür.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nesting: Inhalte zwischen Wörterbüchern teilen"
 description: "Verweisen Sie mit dem nest()-Knoten von Intlayer von einem Wörterbuch auf ein anderes, um gemeinsame Inhalte ohne doppelte Übersetzungen zu nutzen."
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie verwende ich dieselbe Übersetzung in mehreren Dictionaries wieder?">
+
+Deklarieren Sie sie einmal in einem gemeinsamen Dictionary, etwa `common`, und referenzieren Sie sie dann überall, wo Sie sie brauchen, mit `nest("common", "buttons.save")`. Sie bearbeiten einen String, und jedes Dictionary, das ihn einbettet, folgt. Die Referenz funktioniert über `$nest` auch in JSON- und YAML-Dateien, hängt also nicht von einem TypeScript-Import ab.
+
+</Question>
+
+<Question title="Folgt eine verschachtelte Übersetzung der aktuellen Locale?">
+
+Ja. Eine `nest()`-Referenz wird beim Lesen des übergeordneten Dictionarys mit derselben Locale aufgelöst. Ist `common.buttons.save` mit `t()` deklariert, liefert das Lesen des Parents auf Französisch den französischen String, Sie umschließen den `nest()`-Aufruf also nicht mit einem weiteren `t()`.
+
+</Question>
+
+<Question title="Was passiert, wenn der an `nest()` übergebene Pfad nicht existiert?">
+
+Intlayer gibt anstelle des fehlenden Werts den gesamten Inhalt des referenzierten Dictionarys zurück, ein veralteter Pfad wirft also keinen Fehler. Sehen Sie ein Objekt oder `[object Object]`, wo Sie einen String erwartet haben, prüfen Sie das zweite Argument gegen die Keys des Ziel-Dictionarys, mit Punkten zwischen den Ebenen, etwa `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

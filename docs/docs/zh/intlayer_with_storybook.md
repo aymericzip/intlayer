@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - 翻译你的应用的完整指南"
 description: "在 Storybook 中配置 Intlayer：多语言故事装饰器和语言切换，使用与应用相同的类型化内容。"
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何在 Storybook 中预览阿拉伯语等从右到左的语言？">
+
+把该 locale 添加到 `intlayer.config.ts` 和工具栏的 `items` 中，然后在 decorator 里用 `getHTMLTextDir` 设置文字方向：
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="为什么我的翻译在 Storybook 中不显示？">
+
+确认 Intlayer 插件已添加到 `viteFinal` 或 `webpackFinal`。然后确认 `*.content.*` 文件匹配 `intlayer.config.ts` 的 `content` 模式（本指南中为 `/src/**`），且每个工具栏取值都是已声明的 locale。stories 还需要 `IntlayerProvider` decorator。
+
+</Question>
+
+<Question title="能在应用和设计系统 Storybook 之间共享翻译内容吗？">
+
+能。每个组件把内容放在旁边的 `.content.ts` 文件中，Storybook 用与应用相同的 `useIntlayer` hook 读取。stories 无需复制翻译：工具栏把 locale 传给 `IntlayerProvider`，组件用匹配的文本重新渲染。在 monorepo 中，把 `intlayer.config.ts` 放在设计系统 package 里。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

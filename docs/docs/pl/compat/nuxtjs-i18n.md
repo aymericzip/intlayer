@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: adapter zgodności dla @nuxtjs/i18n"
 description: "Zachowaj kod @nuxtjs/i18n i serwuj go przez Intlayer: zainstaluj @intlayer/nuxtjs-i18n, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -47,3 +47,35 @@ To tworzy `intlayer.config.ts`. Następnie zastąp `@nuxtjs/i18n` przez `@intlay
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak strategie `@nuxtjs/i18n` odpowiadają trybom routingu Intlayer?">
+
+Ustaw `routing.mode` w `intlayer.config.ts` zamiast `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+Intlayer oferuje też tryb `search-params`, który adapter raportuje jako `no_prefix`.
+
+</Question>
+
+<Question title="Czy `defineI18nRoute` nadal działa dla zlokalizowanych ścieżek stron?">
+
+Wywołanie się kompiluje, ale nic nie robi, więc istniejące strony się nie psują. Zlokalizowane ścieżki zadeklaruj w ustawieniu `routing.rewrite` w `intlayer.config.ts`, opisanym w [niestandardowych przepisaniach URL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/custom_url_rewrites.md). `useSetI18nParams()` też nic nie robi, a katalogi komunikatów zdefiniowane przez `i18n.config.ts` nigdy nie są ładowane.
+
+</Question>
+
+<Question title="Czy mogę zachować pliki `locales/*.json` w Nuxt z Intlayer?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "vue-i18n"` i ścieżką taką jak `./locales/${locale}.json`. Intlayer kompiluje pliki do słowników w czasie budowania i obserwuje je w trybie developerskim. Wpisy lazy loading w kluczu `i18n` w `nuxt.config.ts` nie są już czytane, więc reguła je zastępuje.
+
+</Question>
+
+</FAQ>

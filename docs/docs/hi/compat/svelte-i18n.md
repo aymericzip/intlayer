@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Svelte I18n से Intlayer में माइग्रेट करें"
 description: "compat adapter का उपयोग करके अपने Svelte एप्लिकेशन को svelte-i18n से Intlayer में माइग्रेट करना सीखें।"
@@ -55,3 +55,36 @@ svelte-i18n, stores (`$_`, `$t`, `$format` आदि) और ICU MessageFormat �
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
 
 चरण-दर-चरण सेटअप के लिए [svelte-i18n माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_svelte-i18n_to_intlayer.md) पढ़ें।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या मैं Intlayer के साथ अपनी svelte-i18n JSON files रख सकता हूँ?">
+
+हाँ। `format: "icu"` के साथ एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें, क्योंकि svelte-i18n ICU MessageFormat इस्तेमाल करता है। Intlayer build time पर files पढ़ता है। हर namespace की एक file होने पर, `$_('home.title')` `home.json` से `title` पढ़ता है।
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="क्या `addMessages`, `register` और `waitLocale` अब भी Intlayer के साथ काम करते हैं?">
+
+हाँ, उन messages के लिए जिन्हें आप Intlayer के बाहर रखते हैं, जैसे runtime पर fetch किए गए catalogs। `addMessages()` उनके ICU syntax को compile करता है, `register()` उन्हें asynchronously load करता है और `waitLocale()` loaders के पूरा होने पर resolve होता है। Intlayer dictionaries को इनमें से किसी call की ज़रूरत नहीं, और `$isLoading` हमेशा `false` रहता है।
+
+</Question>
+
+<Question title="translation missing होने पर `$_` क्या दिखाता है?">
+
+यह svelte-i18n का क्रम follow करता है: माँगा गया locale, फिर `init()` को pass किया गया `fallbackLocale`, फिर आपका `handleMissingMessage` callback, फिर call की `default` value, और आख़िर में खुद id। screen पर `home.title` दिखने का आमतौर पर मतलब है कि किसी भी `home` dictionary में `title` field नहीं है।
+
+</Question>
+
+</FAQ>

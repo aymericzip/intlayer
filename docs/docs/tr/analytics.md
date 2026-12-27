@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -474,6 +474,30 @@ Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer
 - **Sinyaller**: `track()` ile gönderilen her hedef, gün bazında, ve onu sayan deneyler.
 
 <StudioView page="analytics" />
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer Analytics localhost'ta neden veri göstermiyor?">
+
+Event'ler yalnızca `auth.applicationURL` domain'inden veya onun bir subdomain'inden geldiğinde kaydedilir. Intlayer; `localhost`'tan, başka bir domain'deki preview deployment'lardan gelen event'leri ve `Origin` header'ı olmayan istekleri yok sayar. Staging domain'i için bir environment oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Herkese açık bir siteyi kontrol etmek için Studio'daki veya Intlayer tarayıcı eklentisindeki kurulum testini kullanın.
+
+</Question>
+
+<Question title="React veya Next.js uygulamamın ziyaretçilerinin hangi dilleri kullandığını nasıl görürüm?">
+
+`@intlayer/analytics` paketini kurun, `auth.clientId` değerini ayarlayın ve `IntlayerProvider`'ınızı mounted tutun. Her sayfa görüntüleme; ilk yüklemede, route değişiminde ve dil değişiminde uygulamanızın sunduğu locale'i kaydeder. Intlayer Studio'da Analytics sayfasını açın, ardından kitlenizi dile göre sıralamak için **Locales** sekmesine girin. **Location** ayrı bir sekmedir, böylece sunulan dili ziyaretçinin ülkesiyle karşılaştırabilirsiniz.
+
+</Question>
+
+<Question title="Event kodu eklemeden kullanıcılara hangi çevirilerin gösterildiğini takip edebilir miyim?">
+
+Evet. `useIntlayer` içeriği görüntülemek üzere çözdüğünde, interpreter dictionary key'i, key path'i ve locale ile birlikte bir `content_exposure` event'i gönderir. İçerik bir experiment'e aitse variant'ı da ekler. Her node, sayfa görüntüleme başına bir kez sayılır, bu yüzden re-render'lar sayıları şişirmez. `track()` çağrılarını yalnızca kayıt veya satın alma gibi hedefler için yazarsınız.
+
+</Question>
+
+</FAQ>
 
 ## Faydalı bağlantılar (Useful links)
 

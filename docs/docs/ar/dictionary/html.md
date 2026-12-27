@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "محتوى HTML بمكوّنات مخصّصة"
 description: "عرّف محتوى HTML في Intlayer واستبدل الوسوم بمكوّناتك عند العرض، لنص منسّق مترجم دون dangerouslySetInnerHTML."
@@ -823,3 +823,40 @@ const myContent = html(
 | `renderHTML` | `Function`            | `null`   | دالة عرض مخصصة لاستبدال محلل HTML الافتراضي بالكامل (موفرو Vue وSvelte وRemix وAstro). |
 
 > ملاحظة: بالنسبة لـ React و Preact، يتم توفير علامات HTML القياسية تلقائيًا. تحتاج فقط إلى تمرير الخاصية `components` إذا أردت تجاوزها أو إضافة مكونات مخصصة.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أضع رابطًا أو مكوّنًا داخل جملة مترجمة في React؟">
+
+اكتب وسمًا مخصصًا في السلسلة المترجمة واربطه عبر `.use()`. يحتفظ المترجمون بالجملة كاملة ويمكنهم نقل الوسم حيث تقتضي لغتهم.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="لماذا تُعرض وسوم HTML كنص في Intlayer؟">
+
+تحقق من أمرين. يجب أن يكون المحتوى عقدة HTML: صرّح به عبر `html()`، أو فعّل `contentAutoTransformation` حتى تُكتشف الوسوم في السلاسل العادية. ويجب أن يصيّر إطار العمل الترميز أيضًا: يحتاج Svelte إلى `{@html}`، وAstro إلى `set:html`، وRemix إلى الخاصية `innerHTML`، وAngular إلى `[innerHTML]` مع [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="ما الفرق بين `html()` و`md()` في Intlayer؟">
+
+تحلل `html()` الوسوم، فاستخدمها عندما يحتوي النص على ترميز أصلًا أو يحتاج إلى مكونات مخصصة داخل جملة. أما `md()` فتحلل [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)، وهي أسهل في الكتابة للنصوص الطويلة مثل المقالات والقوائم والعناوين. كلتاهما تقبل المكونات المخصصة عبر `.use()`، ويمكن تغليف كلتيهما بـ `t()` لحمل نسخة لكل لغة.
+
+</Question>
+
+<Question title="هل تقوم `html()` بتنقية HTML غير الموثوق؟">
+
+لا، تعامل معها كأداة تصيير لا كأداة تنقية. فهي مخصصة لمحتوى تتحكم فيه، مثل القواميس في قاعدة الكود أو الإدخالات التي يحررها فريقك. إذا جاءت السلسلة من زوارك أو من مصدر لا تثق به، فنظّفها بأداة تنقية HTML مخصصة قبل تمريرها إلى `html()` أو `<HTMLRenderer />` أو `renderHTML()`.
+
+</Question>
+
+</FAQ>

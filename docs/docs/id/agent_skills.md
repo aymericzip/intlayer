@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari Studio melalui Live Content tanpa melakukan build ulang.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="AI coding agent apa saja yang bisa memakai Intlayer Agent Skills?">
+
+`intlayer init skills` mendukung Claude Code, Cursor, Windsurf, VS Code, GitHub Copilot, OpenCode, Cline, Continue, Roo Code, Kiro, dan lainnya. Command ini mendeteksi platform Anda jika bisa. Jika tidak, sebutkan sendiri:
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="Di mana skill Intlayer diinstal di proyek saya?">
+
+Setiap skill adalah folder berisi file `SKILL.md`, ditempatkan di direktori skills milik agent Anda: `.claude/skills` untuk Claude Code, `.cursor/skills` untuk Cursor, `.windsurf/skills` untuk Windsurf, `.github/skills` untuk GitHub Copilot. Commit folder tersebut jika Anda ingin agent tim Anda mengikuti instruksi yang sama.
+
+</Question>
+
+<Question title="Bagaimana cara memperbarui Intlayer Agent Skills setelah upgrade Intlayer?">
+
+Jalankan `npx intlayer upgrade`. Selain migrasi package dan konfigurasi, command ini memperbarui skill Intlayer yang sudah terinstal di proyek Anda beserta workspace-nya. Anda juga bisa menjalankan `npx intlayer init skills` lagi untuk menambahkan skill yang tidak Anda pilih sebelumnya. Lihat [command upgrade](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/upgrade.md).
+
+</Question>
+
+</FAQ>

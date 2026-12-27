@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Inhaltsregeln: wo Intlayer Ihre Übersetzungen liest und schreibt"
 description: "Legen Sie mit Inhaltsregeln fest, wo Ihre Inhalte liegen: .content-Dateien, Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui, Extraktionsziele und Ziele des KI-Fill."
@@ -366,6 +366,36 @@ Sind Ihre Pakete bereits auf v10, migriert `npx intlayer config migrate` nur die
 | `location` eines Plugins         | `name`                                                 |
 
 Die Sync-Plugins funktionieren in v10 weiterhin, mit einer Warnung, und werden in einer späteren Version entfernt. Siehe die [Release Notes zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md).
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann der Intlayer Compiler extrahierte Strings in JSON-Dateien von next-intl oder i18next schreiben?">
+
+Ja. Fügen Sie eine Content Rule mit einem `code`-Glob und dem `format` der Bibliothek hinzu, etwa `content: { code: "src/**/*.tsx", format: "next-intl" }`. Der Compiler und `intlayer extract` schreiben die Strings dieser Komponenten dann in die Nachrichtendateien dieser Bibliothek, die sie weiterhin ohne Intlayer lesen kann. Ohne `code`-Glob wird nichts in sie extrahiert.
+
+</Question>
+
+<Question title="Wie verhindere ich, dass Intlayer Stories oder einen Legacy-Ordner scannt?">
+
+Listen Sie sie im Feld `exclude` einer Regel auf. Das Setzen von `exclude` ersetzt die Standardliste, wiederholen Sie also die Standards, die Sie noch brauchen, etwa `node_modules`, Build-Ordner und Testdateien:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Warum werden meine .content.ts-Dateien ignoriert, nachdem ich eine Content Rule hinzugefügt habe?">
+
+Eine Regel, die das gesamte Projekt abdeckt und eine andere Endung nennt, etwa `./${componentName}.i18n.ts` mit `code: "**/*"`, ersetzt das Standardverhalten, sodass `.content.*`-Dateien nicht mehr gelesen werden. Benennen Sie sie um oder beschränken Sie den `code`-Glob auf einen Ordner. Prüfen Sie auch das `exclude` Ihrer Regeln und führen Sie `npx intlayer config explain <file>` aus, um zu sehen, welche Regel greift.
+
+</Question>
+
+</FAQ>
 
 ## Siehe auch
 

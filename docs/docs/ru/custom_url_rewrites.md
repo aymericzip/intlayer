@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Перезапись URL: локализованные пути"
 description: Узнайте, как настроить и использовать пользовательские перезаписи URL в Intlayer для задания путей, специфичных для локали.
@@ -381,3 +381,33 @@ Intlayer внутренне нормализует все синтаксисы �
 - `getLocalizedUrl(url, locale)`: Генерирует локализованный URL с учётом правил переписывания.
 - `getCanonicalPath(path, locale)`: Преобразует локализованный URL обратно в его внутренний канонический путь.
 - `getRewritePath(pathname, locale)`: Определяет, нужно ли скорректировать путь до более «красивого» локализованного алиаса.
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как перевести slug в URL в Next.js, например /about в /a-propos?">
+
+Объявите пары в `routing.rewrite` с помощью `nextjsRewrite` из `intlayer/routing`, затем добавьте `intlayerProxy` из `next-intlayer/proxy` в middleware. Папка маршрута сохраняет каноническое имя (`app/[locale]/about`). Proxy отдаёт её по адресу `/fr/a-propos`, а `getLocalizedUrl("/about", "fr")` генерирует такую переведённую ссылку.
+
+</Question>
+
+<Question title="Переводят ли URL rewrites Intlayer динамические slug из CMS или базы данных?">
+
+Нет. Правило вроде `/[locale]/products/[id]` переводит фиксированные сегменты (`products` в `produits`) и копирует значение `[id]` без изменений. Если у каждого товара или статьи свой slug для каждого языка, храните эти slug вместе с данными и ищите их в маршруте. Для нескольких фиксированных страниц можно объявить по одному буквальному правилу на страницу.
+
+</Question>
+
+<Question title="Используют ли теги hreflang и sitemap переведённые URL?">
+
+Да. `getMultilingualUrls("/about")` применяет правила rewrite ко всем локалям, так что французская запись - `/fr/a-propos`. `generateSitemap` строит альтернативы `hreflang` той же функцией. Передавайте обеим функциям канонический путь (`/about`), а локализованные пусть выводит Intlayer: тогда пути объявляются в одном месте.
+
+</Question>
+
+<Question title="Работают ли переведённые URL в production с Vite?">
+
+Да, если proxy выполняется на сервере. Vite-плагин `intlayer()` обрабатывает rewrites на dev- и preview-серверах, а сборка с `nitro/vite` включает proxy как server middleware. На собственном сервере Node.js подключите [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayerProxy.md) из `vite-intlayer`. Чисто статический хостинг не запускает middleware, поэтому настройте rewrites там или пререндерите локализованные пути.
+
+</Question>
+
+</FAQ>

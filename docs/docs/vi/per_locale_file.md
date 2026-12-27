@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "File khai báo nội dung theo từng locale"
 description: Tìm hiểu cách khai báo nội dung theo từng ngôn ngữ trong Intlayer. Theo dõi tài liệu để hiểu các định dạng và trường hợp sử dụng khác nhau.
@@ -268,3 +268,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Dùng [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để điền các bản dịch còn thiếu bằng dịch vụ bạn chọn.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Điều gì xảy ra nếu một tệp ngôn ngữ thiếu bản dịch trong Intlayer?">
+
+Trường thiếu được đọc từ `defaultLocale`. Với locale vùng như `fr-CA`, Intlayer thử `fr` trước. Để sinh giá trị còn thiếu thay vì dùng dự phòng, chạy `npx intlayer fill`. Xem [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md).
+
+</Question>
+
+<Question title="Tệp nào thắng khi hai tệp nội dung khai báo cùng khóa và trường?">
+
+Intlayer gộp mọi từ điển dùng chung một khóa, nên các trường khác nhau được kết hợp. Với cùng một trường, từ điển có `priority` cao hơn thắng, và từ điển viết tay ghi đè từ điển được điền tự động. Mặc định, tệp cục bộ cũng ghi đè nội dung từ xa. Xem [gộp từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

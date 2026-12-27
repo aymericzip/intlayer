@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: adapter zgodności dla i18next"
 description: "Zachowaj kod i18next i serwuj go przez Intlayer: zainstaluj @intlayer/i18next, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -82,3 +82,36 @@ Plugin `i18nextVitePlugin` aliasuje importy `i18next` do `@intlayer/i18next`, un
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Dlaczego `t()` zwraca klucz po przejściu na `@intlayer/i18next`?">
+
+Adapter nie znalazł pasującego wpisu w skompilowanych słownikach. Każda przestrzeń nazw i18next jest kluczem słownika, więc sprawdź, czy istnieje słownik o tej nazwie i czy zawiera dany klucz. Dla domyślnej przestrzeni `translation` adapter sięga awaryjnie do słownika `index`, budowanego z jednego pliku na locale. Opcja `resources` jest ignorowana, więc komunikaty przekazane do `init()` nigdy nie są czytane.
+
+</Question>
+
+<Question title="Czy pluginy backendu i wykrywania języka i18next działają z Intlayer?">
+
+Adapter nie używa ich do ładowania ani wykrywania czegokolwiek. Komunikaty pochodzą ze słowników skompilowanych w czasie budowania, więc `i18next-http-backend` nie ma czego pobierać i możesz go usunąć. Metoda `detect()` detektora języka nigdy nie jest wywoływana: ustaw język opcją `lng` lub przez `i18next.changeLanguage()`. Pluginy loggera zarejestrowane przez `use()` nadal działają.
+
+</Question>
+
+<Question title="Czy mogę zachować pliki tłumaczeń JSON z i18next w Intlayer?">
+
+Tak. Wskaż je [regułą treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "i18next"`, aby placeholdery `{{name}}` były parsowane. Intlayer czyta pliki w czasie budowania i obserwuje je w trybie developerskim.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

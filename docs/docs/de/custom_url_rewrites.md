@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "URL-Rewrites: lokalisierte Pfade"
 description: Erfahren Sie, wie Sie in Intlayer benutzerdefinierte URL Rewrites konfigurieren und verwenden, um locale-spezifische Pfade zu definieren.
@@ -383,3 +383,33 @@ Durch das Erzwingen von Weiterleitungen von kanonischen Pfaden zu sprechenden Al
 - `getLocalizedUrl(url, locale)`: Generiert eine lokalisierte URL unter Berücksichtigung der Rewrite-Regeln.
 - `getCanonicalPath(path, locale)`: Wandelt eine lokalisierte URL zurück in ihren internen kanonischen Pfad.
 - `getRewritePath(pathname, locale)`: Erkennt, ob ein Pfadname auf seinen schöneren lokalisierten Alias korrigiert werden muss.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie übersetze ich URL-Slugs in Next.js, etwa /about in /a-propos?">
+
+Deklarieren Sie die Paare in `routing.rewrite` mit `nextjsRewrite` aus `intlayer/routing` und fügen Sie dann `intlayerProxy` aus `next-intlayer/proxy` zu Ihrer Middleware hinzu. Ihr Routen-Ordner behält den kanonischen Namen (`app/[locale]/about`). Der Proxy liefert ihn unter `/fr/a-propos` aus, und `getLocalizedUrl("/about", "fr")` erzeugt diesen übersetzten Link.
+
+</Question>
+
+<Question title="Übersetzen die URL-Rewrites von Intlayer dynamische Slugs aus einem CMS oder einer Datenbank?">
+
+Nein. Eine Regel wie `/[locale]/products/[id]` übersetzt die festen Segmente (`products` in `produits`) und übernimmt den Wert von `[id]` unverändert. Hat jedes Produkt oder jeder Artikel pro Sprache einen anderen Slug, speichern Sie diese Slugs bei Ihren Daten und schlagen Sie sie in Ihrer Route nach. Für eine Handvoll fester Seiten können Sie auch eine wörtliche Regel pro Seite deklarieren.
+
+</Question>
+
+<Question title="Verwenden hreflang-Tags und Sitemaps die übersetzten URLs?">
+
+Ja. `getMultilingualUrls("/about")` wendet Ihre Rewrite-Regeln auf jede Locale an, der französische Eintrag ist also `/fr/a-propos`. `generateSitemap` baut seine `hreflang`-Alternates aus derselben Funktion. Übergeben Sie beiden Helfern den kanonischen Pfad (`/about`) und lassen Sie Intlayer die lokalisierten ableiten, so werden die Pfade an einer Stelle deklariert.
+
+</Question>
+
+<Question title="Funktionieren übersetzte URLs in Produktion mit Vite?">
+
+Ja, wenn ein Server den Proxy ausführt. Das Vite-Plugin `intlayer()` verarbeitet Rewrites auf dem Dev- und Preview-Server, und ein Build mit `nitro/vite` enthält den Proxy als Server-Middleware. Auf Ihrem eigenen Node.js-Server binden Sie [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayerProxy.md) aus `vite-intlayer` ein. Ein rein statischer Host führt keine Middleware aus, konfigurieren Sie die Rewrites also dort oder prerendern Sie die lokalisierten Pfade.
+
+</Question>
+
+</FAQ>

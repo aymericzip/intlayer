@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer の Markdown コンテンツ"
 description: "md() または .content.md ファイルで翻訳済み Markdown を宣言し、どのフレームワークでも独自コンポーネントで描画します。"
@@ -1610,3 +1610,33 @@ remark / rehype などのパーサーと異なり、Intlayer Markdown は依存�
 | `components`          | `Overrides` | `{}`    | HTML タグをカスタムコンポーネントにマップするオブジェクト（例：`{ h1: MyHeading }`）。         |
 | `wrapper`             | `Component` | `null`  | レンダリングされた Markdown をラップするカスタムコンポーネント。                               |
 | `renderMarkdown`      | `Function`  | `null`  | デフォルトの Markdown コンパイラを完全に置き換えるカスタムレンダリング関数。                   |
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で Markdown をレンダリングするのに react-markdown や remark は必要ですか？">
+
+いいえ。Intlayer には依存関係のない独自の Markdown パーサーとコンパイラが含まれています。`react-intlayer` や `next-intlayer` では、`useIntlayer` で読み取った `md()` ノードは JSX としてレンダリングされ、生の文字列は `/markdown` エントリーポイントの `<MarkdownRenderer />` で処理します。別のパーサーを使いたい場合は、`MarkdownProvider` またはフレームワークの相当するものの `renderMarkdown` オプションに渡してください。
+
+</Question>
+
+<Question title="Intlayer で Markdown がプレーンテキストとして表示されるのはなぜですか？">
+
+文字列が Markdown として宣言されていません。`md()` で包むか、`.content.md` ファイルに移すか、`contentAutoTransformation: true` を設定してください。このオプションはデフォルトでオフで、プレーンな文字列内の Markdown 構文を検出します。Svelte ではノードが HTML 文字列に解決されるため、`{@html}` も必要です。Astro では `set:html` を、Angular では `[innerHTML]` へのバインドを使います。
+
+</Question>
+
+<Question title="React や Next.js で翻訳した MDX 風のコンポーネントをレンダリングするにはどうすればよいですか？">
+
+Markdown 内で `<MyButton>` のようなコンポーネントタグを使い、`MarkdownProvider` の `components` prop でその名前を対応付けます。各言語はタグの周りの文を独自に持ち、コンポーネントはコード側に残ります。単一のノードには、同じマップを `.use()` に渡すと provider より優先されます。
+
+</Question>
+
+<Question title="ユーザーが投稿した Markdown を Intlayer でレンダリングしても安全ですか？">
+
+先にサニタイズしてください。コンパイラはリンクや画像の `javascript:` と `vbscript:` の URL を削除しますが、生の HTML は受け付けるため、完全な HTML サニタイザーではありません。チームがコードベースに書くコンテンツであれば問題ありません。コメント、プロフィール、その他のユーザー入力は、Markdown をレンダリングまたは保存する前に専用のサニタイザーで処理してください。
+
+</Question>
+
+</FAQ>

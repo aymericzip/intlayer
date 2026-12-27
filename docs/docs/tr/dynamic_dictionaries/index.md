@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dinamik sözlükler: koleksiyonlar ve varyantlar"
 description: Intlayer'in dinamik sözlük özelliklerine, koleksiyonlar ve varyantlar, genel bakış; esnek, çalışma zamanında yönlendirilen i18n içeriği oluşturmak için.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 Böylece variant × item anahtarında `{ variant: "promo" }`, tüm promo öğelerini bir dizi olarak döndürür ve `{ item: 2 }` eklemek bunu tek bir girdiye daraltır.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Birkaç content dosyası aynı dictionary key'ini paylaşabilir mi?">
+
+Evet. Aynı `key`'e sahip düz dosyalar tek dictionary'de birleştirilir ve çakışmada hangi değerin kazanacağını `priority` belirler. `item` veya `variant` eklemek ise dosyaları ayrı tutar: `item` tümünü veya tek tek okuduğunuz bir liste oluşturur, `variant` ise içinden biri seçilen alternatifler verir.
+
+</Question>
+
+<Question title="React veya Next.js'te veritabanı ID'sine göre çevrilmiş içerik nasıl yüklenir?">
+
+İki alan da işe yarar. Kayıtlar ürün veya yazı gibi bir liste oluşturuyorsa `item: "<record id>"` kullanın ve birini `useIntlayer("products", { item: id })` ile okuyun. Bir kaydı `{ id, userId }` gibi birkaç alan tanımlıyorsa nesne `variant` kullanın. Bilinmeyen ID `null` döndürür. [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/collections.md) sayfasına bakın.
+
+</Question>
+
+</FAQ>

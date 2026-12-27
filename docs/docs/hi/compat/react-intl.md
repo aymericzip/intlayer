@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "React Intl से Intlayer में माइग्रेट करें"
 description: "सीखें कि कैसे compat adapter का उपयोग करके अपने React एप्लिकेशन को react-intl से Intlayer में माइग्रेट करें।"
@@ -61,3 +61,34 @@ export default defineConfig({
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
 
 चरण-दर-चरण सेटअप के लिए [react-intl माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_react-intl_to_intlayer.md) पढ़ें।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या मैं react-intl की अपनी `lang/en.json` files रख सकता हूँ?">
+
+हाँ। `format: "react-intl"` के साथ एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें, जो `./src/lang/${locale}.json` जैसी files की ओर point करता हो। हर id का पहला हिस्सा एक Intlayer dictionary बन जाता है, इसलिए `home.title` `home` dictionary में रहता है। जब Intlayer translations वापस लिखता है, तो file अपना flat shape बनाए रखती है।
+
+</Question>
+
+<Question title="क्या Intlayer के साथ React components के बाहर `createIntl` काम करता है?">
+
+हाँ। `@intlayer/react-intl` का `createIntl` compiled dictionaries पर आधारित एक `IntlShape` return करता है, जिसे आप server route या utility में इस्तेमाल कर सकते हैं। `messages` और `cache` arguments accept होते हैं पर इस्तेमाल नहीं होते।
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="क्या `formats`, `defaultRichTextElements` और `onError` अब भी लागू होते हैं?">
+
+हाँ। इन्हें `timeZone` के साथ `IntlProvider` या `createIntl` को pass करते रहें: ये हर message और formatter पर लागू होते हैं। `messages` और `onWarn` API compatibility के लिए accept होते हैं और कुछ नहीं करते, क्योंकि Intlayer messages अपनी dictionaries से load करता है। `messages` भरने के लिए इस्तेमाल किए गए JSON imports हटा दें, ताकि वे bundle से बाहर रहें।
+
+</Question>
+
+</FAQ>

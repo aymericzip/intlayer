@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Integração CI/CD do Intlayer para traduções"
 description: Aprenda como integrar o Intlayer em seu pipeline CI/CD para gerenciamento e implantação automatizados de conteúdo.
@@ -180,3 +180,27 @@ O job corre num checkout do seu código, por isso o `intlayer fill` envia à IA,
 > `--git-diff` seleciona apenas o conteúdo alterado desde a branch de destino, definida com `--git-diff-base` (por predefinição `origin/main`).
 
 - [documentação CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Por que a verificação de testes do Intlayer continua vermelha depois que o job fill fez o commit das traduções?">
+
+No GitHub Actions, os workflows de fill e de teste começam juntos no pull request, então o job de teste verifica o commit que existia antes das traduções. A mensagem de commit do bot contém `[skip ci]`, o que significa que nenhuma nova execução é iniciada. Execute o job de teste novamente depois que o fill fizer o push, ou faça push de outro commit na branch.
+
+</Question>
+
+<Question title="Por que o workflow intlayer fill não roda em pull requests de forks?">
+
+O workflow do GitHub gerado ignora forks de propósito: um pull request de um fork não tem acesso aos secrets do seu repositório e não pode receber um push do job. O workflow de teste não precisa de chave de IA. Para traduzir o conteúdo do contribuidor, execute `intlayer fill` você mesmo em uma branch do repositório principal.
+
+</Question>
+
+<Question title="O job de CI traduz o projeto inteiro a cada pull request?">
+
+Não. O comando gerado é `intlayer fill --git-diff --mode complete`, comparado com a branch de destino. Ele seleciona o conteúdo alterado pelo pull request e preenche as traduções que faltam sem reescrever as existentes. Consulte o [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/fill.md) para ver os outros filtros.
+
+</Question>
+
+</FAQ>

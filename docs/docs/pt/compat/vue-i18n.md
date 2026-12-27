@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: adaptador de compatibilidade para vue-i18n"
 description: "Mantenha seu código vue-i18n e sirva-o com o Intlayer: instale @intlayer/vue-i18n, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -61,3 +61,36 @@ A sua aplicação é renderizada como antes, com o conteúdo dos seus dicionári
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso manter meus arquivos JSON de locale do vue-i18n com o Intlayer?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "vue-i18n"`, que analisa os placeholders `{name}` e os plurais com pipe. O Intlayer lê os arquivos no tempo de build e os observa em desenvolvimento.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="O que acontece com a opção `messages` do `createI18n()`?">
+
+O adaptador ainda a lê como fallback de busca, então um app parcialmente migrado continua renderizando. Esses imports de JSON permanecem no seu bundle, então remova-os quando seus dicionários cobrirem as mesmas chaves. Setters em tempo de execução como `setLocaleMessage()` e `mergeLocaleMessage()` apenas registram um aviso, porque os dicionários são compilados no tempo de build.
+
+</Question>
+
+<Question title="A Legacy API (`$t`, `this.$i18n`) funciona com `@intlayer/vue-i18n`?">
+
+Sim. `app.use(i18n)` registra `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` e `$i18n` no app, além dos componentes `<i18n-t>`, `<i18n-n>` e `<i18n-d>` e da diretiva `v-t`. Definir `this.$i18n.locale` muda o locale pelo cliente do Intlayer, então as duas APIs compartilham um único idioma ativo.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenu fichier : intégrer des fichiers externes"
 description: "Intégrez des fichiers externes comme du markdown ou du texte dans vos dictionnaires Intlayer avec la fonction file(), synchronisés avec le fichier source."
@@ -277,6 +277,30 @@ Le contenu suit la langue de l'utilisateur. L'éditeur visuel et Studio reconnai
 - Reconnaître que le contenu provient d'un fichier spécifique.
 - Mettre automatiquement à jour le contenu du dictionnaire lorsque le fichier lié est modifié.
 - Assurer la synchronisation entre le fichier et le dictionnaire, préservant ainsi l'intégrité du contenu.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="La fonction `file()` d'Intlayer fonctionne-t-elle dans le navigateur ?">
+
+Oui, car le navigateur ne lit jamais le fichier. `file()` s'exécute dans Node.js quand Intlayer construit vos dictionnaires : elle lit le fichier comme du texte UTF-8 et stocke ce texte dans le dictionnaire. Votre composant React, Vue ou Svelte reçoit une string, sans module `fs` ni loader de bundler côté client.
+
+</Question>
+
+<Question title="Que se passe-t-il si le fichier passé à `file()` n'existe pas ?">
+
+La déclaration de contenu échoue au chargement avec une erreur `File not found` dans la sortie du build, et son dictionnaire n'est pas construit à partir de ce fichier. Vérifiez la façon dont le chemin est écrit : `./` et `../` se résolvent depuis le fichier de contenu, un chemin sans eux se résout depuis la racine du projet, et un chemin absolu ne fonctionne que sur des machines ayant la même arborescence.
+
+</Question>
+
+<Question title="Les gros fichiers chargés avec `file()` augmentent-ils la taille de mon bundle ?">
+
+Oui, le texte du fichier fait partie du dictionnaire, un long article pèse donc autant que si vous l'aviez écrit en ligne, une fois par langue. Pour les longs documents, définissez `importMode: 'dynamic'` sur le dictionnaire pour le charger à la demande et uniquement pour la locale courante. Consultez l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Ressources supplémentaires
 

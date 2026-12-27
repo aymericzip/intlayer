@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "פתרון ה-i18n הטוב ביותר עבור TanStack Start: בנצ'מרק 2027"
 description: "השוו בין ספריות בינאום עבור TanStack Start כגון react-i18next, use-intl ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
@@ -321,3 +321,35 @@ history:
 הערה זו היא אישית ואינה משפיעה על תוצאות הבנצ'מרק. ועדיין, בעולם ה-i18n רואים לעתים קרובות קונצנזוס סביב תבנית כמו `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` עבור תוכן מתורגם.
 
 באפליקציות React, הזרקת פונקציה כ-`ReactNode` היא, לדעתי, anti-pattern. היא גם מוסיפה מורכבות מיותרת ותקורת ביצוע של JavaScript (גם אם היא בקושי מורגשת).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="באיזו ספריית i18n כדאי להשתמש עם TanStack Start?">
+
+בדוח של דצמבר 2026, כשהתוכן מפוצל לפי דף ולפי שפה, הדפים שוקלים 127.8 KB עם `react-intlayer`, 130.5 KB עם `use-intl` ו-137.0 KB עם `react-i18next`, לעומת 117.3 KB ללא i18n. `react-i18next` ו-`use-intl` הן בחירות בשלות עם ecosystem גדול, אבל דורשות יותר עבודה כדי לבצע אופטימיזציה. `react-intlayer` היא הספרייה שלי, אז שקלו את ההמלצה שלי בהתאם.
+
+</Question>
+
+<Question title="מה ההבדל בין react-i18next ל-use-intl ב-TanStack Start?">
+
+`use-intl` משתמשת ב-ICU MessageFormat, ואילו `react-i18next` משתמשת בפורמט של i18next, וזה משנה אם אתם עוברים ביניהן. `use-intl` גם קלה יותר: בערך 13.0 KB לעומת 20.0 KB עבור הספרייה. שתיהן משתמשות בפונקציית `t()` ודורשות namespaces יחד עם טעינה דינמית, שמתוחזקים ידנית, כדי להשאיר דפים ו-locales אחרים מחוץ ל-bundle של route.
+
+</Question>
+
+<Question title="איך טוענים תרגומים בטעינה עצלה לפי locale ב-TanStack Start?">
+
+עם Intlayer, הגדירו את `dictionary.importMode` ל-`'dynamic'` בקובץ `intlayer.config.ts`. כל מילון נטען אז רק עבור ה-locale הנוכחי. עם ספרייה בסגנון `t()`, פצלו את ההודעות לקובץ אחד לכל locale ו-namespace, ואז ייבאו אותן דינמית לכל route.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+ראו [אופטימיזציה של ה-bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

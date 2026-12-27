@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adaptor kompatibilitas Intlayer untuk library i18n"
 description: "Migrasikan solusi i18n Anda yang sudah ada ke Intlayer tanpa hambatan menggunakan adapter kompatibilitas."
@@ -55,3 +55,27 @@ Pilih library Anda yang sudah ada di bawah ini untuk melihat cara migrasi secara
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md)
 
 Panduan langkah demi langkah tercantum di [ikhtisar migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah compat adapter Intlayer hanya berfungsi dengan Vite?">
+
+Tidak. `next-intl` dan `next-i18next` menyertakan plugin Next.js, `@nuxtjs/i18n` digantikan oleh Nuxt module, dan `ngx-translate` punya plugin esbuild untuk Angular CLI selain plugin Vite-nya. Di tempat lain, Anda bisa mengganti nama import ke package `@intlayer/*` dan menambahkan plugin Intlayer untuk bundler Anda, seperti dijelaskan di [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md).
+
+</Question>
+
+<Question title="Apa perbedaan antara compat adapter dan migrasi penuh ke Intlayer?">
+
+Compat adapter mempertahankan pemanggilan Anda saat ini, seperti `t()` atau `<FormattedMessage>`, dan melayaninya dari dictionary Intlayer. Migrasi penuh mengganti pemanggilan tersebut dengan `useIntlayer` dan memindahkan konten ke file `.content.ts` di sebelah komponen Anda. Anda bisa mulai dengan adapter lalu mengonversi satu komponen demi satu.
+
+</Question>
+
+<Question title="Apakah saya perlu mengonversi file terjemahan JSON untuk memakai compat adapter?">
+
+Tidak. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) mengarahkan Intlayer ke file pesan yang sudah ada dan mendeklarasikan `format`-nya: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui`, atau `po`. Intlayer mengompilasinya menjadi dictionary saat build, sehingga penerjemah Anda bisa terus bekerja di file yang sama.
+
+</Question>
+
+</FAQ>

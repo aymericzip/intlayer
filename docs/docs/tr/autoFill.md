@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: eksik içeriği otomatik çevirin"
 description: "Intlayer auto fill ile kaynak locale'den eksik çevirileri oluşturun ve doğru içerik dosyalarına yazın."
@@ -331,3 +331,34 @@ Bu, aşağıdaki dosyaları oluşturacaktır:
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer, next-intl veya i18next JSON dosyalarını AI ile otomatik çevirebilir mi?">
+
+Evet. Dosyaları bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile bildirin, ardından `npx intlayer fill` komutunu çalıştırın. Komut, eksik çevirileri kütüphanenin formatında yazar ve mevcut olanları korur.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="intlayer fill mevcut çevirilerimin üzerine yazar mı?">
+
+Varsayılan olarak hayır. `complete` modu her locale'de yalnızca eksik olanları doldurur ve mevcut çevirileri atlar. AI'ın her locale'deki tüm içeriği yeniden gözden geçirmesini istiyorsanız `--mode review` kullanın. Bir dosyayı tamamen korumak için content declaration'ında veya dosyayı kapsayan content rule'da `fill: false` ayarlayın.
+
+</Question>
+
+<Question title="intlayer fill content dosyalarımdan birini neden atlıyor?">
+
+Üç şeyi kontrol edin. Dosyada veya content rule'unda `fill: false` ayarlanmış olabilir. Önceki bir run'ın ürettiği dosyanın metadata'sında `filled: true` bulunur ve Intlayer bu dosyayı tekrar çevirmez, bu yüzden kaynak dosyayı düzenleyin. Son olarak, komut yalnızca yerel declaration dosyalarını okur: Studio'da yönetilen içeriğin kendi çeviri workflow'u vardır.
+
+</Question>
+
+</FAQ>

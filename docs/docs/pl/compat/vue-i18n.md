@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: adapter zgodności dla vue-i18n"
 description: "Zachowaj kod vue-i18n i serwuj go przez Intlayer: zainstaluj @intlayer/vue-i18n, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -61,3 +61,36 @@ Aplikacja renderuje się jak wcześniej, z treścią ze słowników Intlayer, le
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować pliki JSON z locale vue-i18n w Intlayer?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "vue-i18n"`, która parsuje placeholdery `{name}` i liczby mnogie rozdzielane pionową kreską. Intlayer czyta pliki w czasie budowania i obserwuje je w trybie developerskim.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Co dzieje się z opcją `messages` w `createI18n()`?">
+
+Adapter nadal czyta ją jako fallback przy wyszukiwaniu, więc częściowo zmigrowana aplikacja dalej się renderuje. Te importy JSON zostają w bundle, więc usuń je, gdy słowniki obejmą te same klucze. Settery w runtime, takie jak `setLocaleMessage()` i `mergeLocaleMessage()`, tylko logują ostrzeżenie, bo słowniki są kompilowane w czasie budowania.
+
+</Question>
+
+<Question title="Czy Legacy API (`$t`, `this.$i18n`) działa z `@intlayer/vue-i18n`?">
+
+Tak. `app.use(i18n)` rejestruje w aplikacji `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` i `$i18n`, a także komponenty `<i18n-t>`, `<i18n-n>` i `<i18n-d>` oraz dyrektywę `v-t`. Ustawienie `this.$i18n.locale` zmienia locale przez klienta Intlayer, więc oba API współdzielą jeden aktywny język.
+
+</Question>
+
+</FAQ>

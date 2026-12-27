@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "ملفات تعريف المحتوى (.content.ts)"
 description: "عرّف محتواك متعدد اللغات في ملفات .content بجانب مكوّناتك: الصيغ المدعومة، وامتدادات الملفات، وكيف يعثر عليها Intlayer."
@@ -1175,3 +1175,27 @@ export default {
    - ضبط تكوين المحتوى لتحديد نطاق الملفات المراقبة
    - استخدم القواميس الحية فقط عندما تكون التحديثات في الوقت الحقيقي ضرورية، (مثل اختبار A/B، إلخ)
    - تأكد من تمكين مكون تحويل البناء (`@intlayer/swc`، أو `@intlayer/babel`) لتحسين القاموس أثناء وقت البناء
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="أين أضع ملفات `.content` في مشروعي؟">
+
+في أي مكان ضمن ملفاتك المصدرية. افتراضيًا، يفحص Intlayer المشروع بحثًا عن الامتدادات المذكورة أعلاه ويتجاوز مجلدات مثل `node_modules` و`dist` و`.next`، لذا تضع معظم الفرق `home.content.ts` بجوار `Home.tsx`. لقراءة مجلد أو امتداد آخر، صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) في إعداداتك.
+
+</Question>
+
+<Question title="هل أستخدم `.content.ts` أم `.content.json` للترجمات؟">
+
+استخدم TypeScript عندما تريد استيرادات أو دوال أو التحقق من الأنواع مقابل واجهة `Dictionary<Content>` أو JSX. واستخدم JSON أو YAML عندما تكتب الملفات أداة ترجمة أو عملية يقوم بها غير المطورين، لأنها بيانات بسيطة. كلاهما ينتج القواميس نفسها، إذ تقوم `$t` و`$plural` وبقية مفاتيح `$` مقام دوال TypeScript، ويمكنك المزج بينهما في مشروع واحد.
+
+</Question>
+
+<Question title="هل يمكنني استخدام ملف ترجمة واحد لكل لغة بدلًا من جمع كل اللغات في ملف واحد؟">
+
+نعم. اضبط الخاصية `locale` على القاموس واكتب قيمًا عادية دون `t()`. ثم صرّح بملف لكل لغة بالمفتاح `key` نفسه، مثل `welcome-page.en.content.ts` و`welcome-page.fr.content.ts`، ويدمجها Intlayer في قاموس واحد متعدد اللغات. راجع [تصريح المحتوى لكل لغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md) للمقارنة بين التخطيطين.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-next-i18next ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-i18next כך ששום דבר לא יישבר."
@@ -350,6 +350,30 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 # התעלמות מקבצים שנוצרו על ידי Intlayer
 .intlayer
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר לעבור מ-next-i18next בלי לעבור ל-App Router?">
+
+כן. שמרו על ה-Pages Router, על `getStaticProps` ועל `appWithTranslation`, ועטפו את `next.config.ts` ב-`createNextI18nPlugin()`. כתובות ה-URL לפי locale נשארות זהות, כי בלוק ה-`i18n` המובנה של Next.js עדיין מנתב אותן. מעבר ל-App Router הוא פרויקט נפרד שאפשר לתכנן אחר כך.
+
+</Question>
+
+<Question title="האם עדיין צריך serverSideTranslations אחרי המעבר מ-next-i18next?">
+
+אפשר להשאיר את הקריאות במקומן. גרסת ה-adapter כבר לא טוענת קובצי JSON: היא מחזירה את מבנה ה-props ש-`appWithTranslation` מצפה לו, ומחילה config override אם תעבירו אחד. בזמן פיתוח היא רושמת ב-log שהקריאה חסרת שימוש עם Intlayer. דפים חדשים לא צריכים אותה כדי לקבל את המילונים שלהם.
+
+</Question>
+
+<Question title="האם next-i18next.config.js עדיין עובד אחרי המעבר ל-Intlayer?">
+
+חלקית. התוסף קורא ממנו את `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ו-`interpolation.escapeValue`, וה-Pages Router עדיין משתמש בבלוק ה-`i18n` שלו. טעינת ההודעות עוברת ל-`intlayer.config.ts`, לכן הצהירו שם על אותם locales והפנו content rule אל `public/locales`.
+
+</Question>
+
+</FAQ>
 
 ## להעמקה נוספת
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "التعداد: رسائل حسب الكمية"
 description: "استخدم تعدادات Intlayer لعرض محتوى مختلف حسب رقم أو نطاق، مع العقدة enu() وشروط مثل '<-1' أو '>5'."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ما الفرق بين `enu()` و`plural()` في Intlayer؟">
+
+يختار `enu()` المحتوى من أعداد ونطاقات تكتبها بنفسك، مثل `0` أو `>5`، ويطبق القواعد نفسها في كل اللغات. أما `plural()` فيختار فئة CLDR (`one` و`few` و`many`، ...) من اللغة النشطة. استخدم `plural()` للصيغ النحوية و`enu()` للعتبات الخاصة بمنطق العمل. راجع [محتوى الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md).
+
+</Question>
+
+<Question title="لماذا يعيد تعداد Intlayer الخاص بي إدخالًا خاطئًا؟">
+
+تُختبر الإدخالات بترتيب مفاتيح الكائن، ويفوز أول تطابق. ضع النطاقات الضيقة قبل الواسعة، مثل `>19` قبل `>5`. كما أن JavaScript ينقل المفاتيح الصحيحة غير السالبة مثل `"0"` أو `"2"` إلى ما قبل جميع المفاتيح الأخرى، أيًا كان ترتيب كتابتك لها. لذا في `{ "<4": ..., "2": ... }` تطابق القيمة 2 المفتاح `"2"`.
+
+</Question>
+
+<Question title="كيف أعرض العدد داخل رسالة التعداد؟">
+
+اكتب عنصرًا نائبًا `{{count}}` في الحالات، مغلّفًا بـ `insert()`، واستدعِ العقدة بكائن:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+تحدد قيمة `count` الحالة وتملأ العنصر النائب في الوقت نفسه.
+
+</Question>
+
+<Question title="كيف أترجم تعدادًا إلى عدة لغات؟">
+
+غلّف `enu()` واحدًا لكل لغة داخل `t()`، حتى تعرّف كل لغة نطاقاتها وصياغتها:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+يستمر مكوّنك في استدعاء `numberOfCar(count)`، ويعيد Intlayer نص اللغة الحالية.
+
+</Question>
+
+</FAQ>
 
 ## موارد إضافية
 

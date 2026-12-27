@@ -224,3 +224,42 @@ bun x intlayer content test --verbose
 - Stellen Sie sicher, dass Ihre Intlayer-Konfiguration `locales` und (optional) `requiredLocales` definiert.
 - Wenn Ihre Anwendung dynamische oder entfernte Wörterbücher verwendet, führen Sie die Tests in einer Umgebung aus, in der die Wörterbücher verfügbar sind.
 - Für gemischte Monorepos verwenden Sie `--base-dir`, um die CLI auf das richtige Anwendungs-Stammverzeichnis zu verweisen.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Warum läuft `intlayer content test` durch, obwohl einige Übersetzungen fehlen?">
+
+Der Befehl schlägt nur bei Locales fehl, die in `requiredLocales` aufgeführt sind. Eine fehlende Übersetzung in einer optionalen Locale ändert den Exit-Code nicht. Lassen Sie `requiredLocales` ungesetzt, verlangt Intlayer jede Locale in `locales`. Fügen Sie eine Sprache in Ihrer [Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md) zu `requiredLocales` hinzu, sobald sie vollständig sein muss.
+
+</Question>
+
+<Question title="Wie teste ich eine React-Komponente mit Vitest oder Jest in mehreren Sprachen?">
+
+Parametrisieren Sie den Test mit `test.each` und übergeben Sie jede Locale an `IntlayerProvider`, zusammen mit dem erwarteten Text:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Muss ich die Intlayer-Dictionaries bauen, bevor ich in der CI Tests ausführe?">
+
+Ja, für Komponententests: Ihre Komponenten lesen die gebauten Dictionaries, und ein frischer CI-Checkout hat diese möglicherweise nicht. Führen Sie vor dem Test-Runner `npx intlayer build` aus. Für das Audit allein baut `npx intlayer content test --build` die Dictionaries zuerst neu, prüft also Ihre aktuellen Inhalte. Siehe den [build-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/build.md).
+
+</Question>
+
+</FAQ>

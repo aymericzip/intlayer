@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: react-i18next için uyumluluk adaptörü"
 description: "react-i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/react-i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -61,3 +61,27 @@ export default defineConfig({
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer ile `initReactI18next` ve `I18nextProvider`'ı koruyabilir miyim?">
+
+Evet. `initReactI18next` ile kaydedilen veya `I18nextProvider`'a verilen instance'ın dili bileşenlerinizi yönetir ve `i18n.changeLanguage()` locale'i değiştirir. Intlayer provider'ı onunla senkron tutulur. `resources` seçeneğini ve JSON import'larını kaldırın: adapter bunları yok sayar ve derlenmiş dictionary'leri okur.
+
+</Question>
+
+<Question title="`useTranslation` ile çevrilen değerim neden HTML-escape edilmiyor?">
+
+`useTranslation` ve `<Trans>`, interpolate edilen değerleri escape etmez, çünkü React render ettiği metni zaten escape eder; iki kez escape etmek ekranda `&amp;` gibi entity'ler gösterirdi. `<Trans>`'a `values` ile verilen değerler de metin olarak render edilir, yani kullanıcının verdiği bir değerin içindeki markup asla element'e dönüşmez.
+
+</Question>
+
+<Question title="`react-i18next` ve `i18next` için özel bir Vite alias'ı gerekir mi?">
+
+Hayır. `@intlayer/react-i18next/plugin`'den `reactI18nextVitePlugin()` her iki alias'ı da ekler ve Intlayer build'ini çalıştırır, böylece import'larınız olduğu gibi kalır. TypeScript bundler alias'ını takip etmez: key'lerin dictionary'lerinize karşı kontrol edilmesini istediğiniz yerlerde `@intlayer/react-i18next`'ten import edin.
+
+</Question>
+
+</FAQ>

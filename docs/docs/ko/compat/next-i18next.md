@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: next-i18next 호환 어댑터"
 description: "next-i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/next-i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer를 사용해도 `public/locales`와 `next-i18next.config.js`가 필요한가요?">
+
+둘 다 유지할 수 있습니다. `format: "i18next"`를 지정한 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 빌드 타임에 `public/locales`의 JSON 파일을 읽습니다. 플러그인은 `next-i18next.config.js`에서 `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, `interpolation.escapeValue`를 읽어 인라인하므로, 페이지는 해당 설정을 그대로 유지합니다.
+
+</Question>
+
+<Question title="`@intlayer/next-i18next`를 사용하는 App Router에서 언어를 어떻게 변경하나요?">
+
+이전처럼 `next-i18next/client`의 `useChangeLanguage`를 사용하세요. 언어 쿠키(기본값 `i18next`)를 기록하고, 클라이언트 언어를 전환한 뒤 `router.refresh()`를 호출해 Server Components가 다시 렌더링되도록 합니다. URL은 바뀌지 않습니다.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="`next-i18next` 어댑터는 Turbopack과 webpack에서 동작하나요?">
+
+네. `createNextI18nPlugin()`은 `next-i18next`, `react-i18next`, `i18next`의 alias를 `turbopack.resolveAlias`와 webpack `resolve.alias` 모두에 등록하고, 이 패키지들을 `transpilePackages`에 추가합니다. Pages Router에는 마지막 단계가 필요합니다. 그렇지 않으면 Node가 서버에서 원본 라이브러리를 로드합니다. 기존 `webpack` 함수도 계속 실행됩니다.
+
+</Question>
+
+</FAQ>

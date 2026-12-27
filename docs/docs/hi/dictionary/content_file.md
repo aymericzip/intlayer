@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "कंटेंट डिक्लेरेशन फ़ाइलें (.content.ts)"
 description: "कंपोनेंट के पास .content फ़ाइलों में बहुभाषी कंटेंट घोषित करें: समर्थित फ़ॉर्मैट, फ़ाइल एक्सटेंशन और Intlayer उन्हें कैसे खोजता है।"
@@ -1169,3 +1169,27 @@ export default {
    - देखे गए फ़ाइलों के दायरे को सीमित करने के लिए सामग्री कॉन्फ़िगरेशन को समायोजित करें
    - केवल तब लाइव शब्दकोश का उपयोग करें जब वास्तविक समय अपडेट आवश्यक हों, (जैसे A/B परीक्षण, आदि)
    - सुनिश्चित करें कि बिल्ड ट्रांसफ़ॉर्मेशन प्लगइन (`@intlayer/swc`, या `@intlayer/babel`) सक्षम है ताकि बिल्ड समय पर शब्दकोश का अनुकूलन किया जा सके
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="अपने project में `.content` files कहाँ रखें?">
+
+अपने sources में कहीं भी। Default रूप से Intlayer ऊपर दी गई extensions के लिए project scan करता है और `node_modules`, `dist` और `.next` जैसे folders skip करता है, इसलिए ज़्यादातर teams `home.content.ts` को `Home.tsx` के पास रखती हैं। कोई दूसरा folder या extension पढ़वाने के लिए, अपनी configuration में एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें।
+
+</Question>
+
+<Question title="Translations के लिए `.content.ts` इस्तेमाल करें या `.content.json`?">
+
+जब आपको imports, functions, `Dictionary<Content>` interface के ख़िलाफ़ type checking, या JSX चाहिए तो TypeScript इस्तेमाल करें। जब कोई translation tool या non-developer process files लिखता हो तो JSON या YAML इस्तेमाल करें, क्योंकि ये plain data हैं। दोनों एक जैसी dictionaries बनाते हैं, जहाँ `$t`, `$plural` और बाकी `$` keys TypeScript functions की जगह लेती हैं, और आप इन्हें एक project में mix कर सकते हैं।
+
+</Question>
+
+<Question title="क्या सारी भाषाएँ एक file में रखने के बजाय हर भाषा की एक translation file रख सकते हैं?">
+
+हाँ। dictionary पर `locale` property set करें और `t()` के बिना plain values लिखें। फिर एक ही `key` के साथ हर भाषा की एक file declare करें, जैसे `welcome-page.en.content.ts` और `welcome-page.fr.content.ts`, और Intlayer उन्हें एक multilingual dictionary में merge कर देता है। दोनों layouts की तुलना के लिए [per-locale content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) देखें।
+
+</Question>
+
+</FAQ>

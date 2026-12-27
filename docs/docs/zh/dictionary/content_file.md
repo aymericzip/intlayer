@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "内容声明文件（.content.ts）"
 description: "在组件旁的 .content 文件中声明多语言内容：支持的格式、文件扩展名，以及 Intlayer 如何发现它们。"
@@ -1188,3 +1188,27 @@ export default {
    - 调整内容配置以限制监视文件的范围
    - 仅在需要实时更新时使用实时字典（例如 A/B 测试等）
    - 确保启用构建转换插件（`@intlayer/swc` 或 `@intlayer/babel`）以在构建时 (build time)优化字典
+
+## 常见问题
+
+<FAQ>
+
+<Question title="`.content` 文件应该放在项目的什么位置？">
+
+源码中的任何位置都可以。默认情况下，Intlayer 按上面列出的扩展名扫描项目，并跳过 `node_modules`、`dist` 和 `.next` 等目录，所以大多数团队把 `home.content.ts` 放在 `Home.tsx` 旁边。要读取其他目录或扩展名，请在配置中声明 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
+
+</Question>
+
+<Question title="翻译应该用 `.content.ts` 还是 `.content.json`？">
+
+需要 import、函数、基于 `Dictionary<Content>` 接口的类型检查或 JSX 时，用 TypeScript。当翻译工具或非开发流程写入文件时，用 JSON 或 YAML，因为它们是纯数据。两者生成相同的字典，`$t`、`$plural` 等 `$` key 对应 TypeScript 函数，并且可以在同一项目中混用。
+
+</Question>
+
+<Question title="能否每种语言一个翻译文件，而不是所有语言放在一个文件里？">
+
+可以。在字典上设置 `locale` 属性，直接写纯值，不用 `t()`。然后用相同的 `key` 为每种语言声明一个文件，例如 `welcome-page.en.content.ts` 和 `welcome-page.fr.content.ts`，Intlayer 会把它们合并为一个多语言字典。参阅[按语言声明内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)比较两种布局。
+
+</Question>
+
+</FAQ>

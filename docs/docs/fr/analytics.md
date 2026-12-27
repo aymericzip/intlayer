@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics : exposition du contenu et tests A/B"
 description: Découvrez comment @intlayer/analytics suit les vues de pages/locales et l'exposition du contenu, et comment l'utiliser pour exécuter des tests A/B sur votre contenu Intlayer.
@@ -474,6 +474,30 @@ Une fois que votre projet a collecté des événements, la page **Analytics** da
 - **Signaux** : chaque objectif envoyé avec `track()`, par jour, et les expériences qui l'ont compté.
 
 <StudioView page="analytics" />
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Pourquoi Intlayer Analytics n'affiche-t-il aucune donnée en localhost ?">
+
+Les événements ne sont enregistrés que s'ils proviennent du domaine de `auth.applicationURL` ou de l'un de ses sous-domaines. Intlayer ignore les événements venant de `localhost`, des déploiements de preview sur un autre domaine, ainsi que les requêtes sans en-tête `Origin`. Pour un domaine de staging, créez un environnement et poussez son URL avec `npx intlayer config push --env staging`. Pour vérifier un site public, utilisez le test d'installation dans Studio ou dans l'extension navigateur Intlayer.
+
+</Question>
+
+<Question title="Comment voir quelles langues utilisent les visiteurs de mon application React ou Next.js ?">
+
+Installez `@intlayer/analytics`, définissez `auth.clientId` et gardez votre `IntlayerProvider` monté. Chaque page vue enregistre la locale servie par votre application, au premier chargement, au changement de route et au changement de langue. Ouvrez la page Analytics dans Intlayer Studio, puis l'onglet **Locales** pour classer votre audience par langue. **Location** est un onglet distinct, vous pouvez donc comparer la langue servie avec le pays du visiteur.
+
+</Question>
+
+<Question title="Puis-je suivre les traductions affichées aux utilisateurs sans ajouter de code d'événement ?">
+
+Oui. Quand `useIntlayer` résout du contenu à afficher, l'interpréteur envoie un événement `content_exposure` avec la clé du dictionnaire, le chemin de la clé et la locale. Il ajoute la variante quand le contenu fait partie d'une expérimentation. Chaque nœud compte une seule fois par page vue, les re-renders ne gonflent donc pas les chiffres. Vous n'écrivez des appels `track()` que pour des objectifs comme une inscription ou un achat.
+
+</Question>
+
+</FAQ>
 
 ## Liens utiles
 

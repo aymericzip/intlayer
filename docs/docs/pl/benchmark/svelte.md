@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Najlepsze rozwiązanie i18n dla Svelte w 2027 r. - raport z benchmarku
 description: Porównaj biblioteki internacjonalizacji (i18n) dla Svelte, takie jak svelte-i18n, Paraglide, Tolgee i Intlayer. Szczegółowy raport wydajności dotyczący rozmiaru paczki, wycieków i reaktywności.
@@ -242,3 +242,27 @@ Nie będę osobiście oceniać `svelte-intlayer` ze względu na obiektywizm, pon
 Ta notatka jest osobista i nie wpływa na wyniki benchmarku. Mimo to w świecie i18n często widać konsensus wokół wzorca takiego jak `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` dla treści przetłumaczonych.
 
 W aplikacjach Svelte wstrzykiwanie funkcji jako `Slot` jest moim zdaniem antywzorcem. Dodaje to również złożoność, której można uniknąć, oraz narzut na wykonywanie JavaScriptu (nawet jeśli jest on ledwo zauważalny).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jaka jest najlepsza biblioteka i18n dla Svelte?">
+
+W raporcie z grudnia 2026, przy treści podzielonej na strony i języki, strony ważą 42,7 KB z `svelte-intlayer`, 49,0 KB z Tolgee, 55,9 KB z `svelte-i18n` i 60,9 KB z Paraglide, wobec 31,5 KB bez i18n. `svelte-i18n` to ugruntowany wybór, a Tolgee dodaje edycję w kontekście. `svelte-intlayer` to moja własna biblioteka.
+
+</Question>
+
+<Question title="Czy Paraglide jest mniejszy niż svelte-i18n?">
+
+Zależy od sposobu ładowania treści. Paraglide generuje kod w Twoim projekcie, więc rozmiar jego biblioteki jest bliski zeru, a tree-shaking działa w aplikacji Vite i Svelte. Przy statycznym ładowaniu jego strony ważą 60,9 KB wobec 106,3 KB dla `svelte-i18n`. Gdy treść `svelte-i18n` zostanie podzielona i ładowana dynamicznie, `svelte-i18n` osiąga 55,9 KB.
+
+</Question>
+
+<Question title="Ile oszczędza lazy loading tłumaczeń w aplikacji Svelte?">
+
+W tym benchmarku strony `svelte-intlayer` spadają z 62,2 KB przy statycznym ładowaniu do 42,7 KB, gdy treść jest podzielona na strony i języki. `svelte-i18n` spada ze 106,3 KB do 55,9 KB. Oszczędność rośnie wraz z liczbą stron i locales. W Intlayer włączysz to ustawieniem `dictionary.importMode: 'dynamic'`, zobacz [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

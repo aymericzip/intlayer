@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de Svelte I18n para Intlayer"
 description: "Aprenda como migrar sua aplicação Svelte de svelte-i18n para Intlayer usando o adaptador de compatibilidade."
@@ -55,3 +55,36 @@ Nos bastidores:
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
 
 Para uma configuração passo a passo, leia o [guia de migração do svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/migration_from_svelte-i18n_to_intlayer.md).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso manter meus arquivos JSON do svelte-i18n com o Intlayer?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "icu"`, já que o svelte-i18n usa ICU MessageFormat. O Intlayer lê os arquivos no tempo de build. Com um arquivo por namespace, `$_('home.title')` lê `title` de `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`, `register` e `waitLocale` ainda funcionam com o Intlayer?">
+
+Sim, para mensagens que você mantém fora do Intlayer, como catálogos buscados em tempo de execução. `addMessages()` compila a sintaxe ICU deles, `register()` os carrega de forma assíncrona e `waitLocale()` resolve quando os loaders terminam. Os dicionários do Intlayer não precisam de nenhuma dessas chamadas, e `$isLoading` é sempre `false`.
+
+</Question>
+
+<Question title="O que o `$_` mostra quando falta uma tradução?">
+
+Ele segue a ordem do svelte-i18n: o locale solicitado, depois o `fallbackLocale` passado para `init()`, depois seu callback `handleMissingMessage`, depois o valor `default` da chamada e, por fim, o próprio id. Ver `home.title` na tela geralmente significa que nenhum dicionário `home` tem um campo `title`.
+
+</Question>
+
+</FAQ>

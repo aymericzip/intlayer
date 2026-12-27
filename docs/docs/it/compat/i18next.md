@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: adattatore di compatibilità per i18next"
 description: "Mantieni il tuo codice i18next e servilo con Intlayer: installa @intlayer/i18next, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -82,3 +82,36 @@ Il `i18nextVitePlugin` reindirizza gli import `i18next` a `@intlayer/i18next`, e
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Perché `t()` restituisce la chiave dopo il passaggio a `@intlayer/i18next`?">
+
+L'adattatore non ha trovato nessuna voce corrispondente nei tuoi dizionari compilati. Ogni namespace di i18next è una chiave di dizionario, quindi verifica che esista un dizionario con quel nome e che contenga la chiave. Per il namespace predefinito `translation`, l'adattatore ripiega sul dizionario `index`, costruito da un unico file per locale. L'opzione `resources` viene ignorata, quindi i messaggi passati a `init()` non vengono mai letti.
+
+</Question>
+
+<Question title="I plugin backend e language detector di i18next funzionano con Intlayer?">
+
+L'adattatore non li usa per caricare o rilevare nulla. I messaggi arrivano dai dizionari compilati in fase di build, quindi `i18next-http-backend` non ha nulla da scaricare e puoi rimuoverlo. Il `detect()` di un language detector non viene mai chiamato: imposta la lingua con l'opzione `lng` o con `i18next.changeLanguage()`. I plugin logger registrati con `use()` continuano a funzionare.
+
+</Question>
+
+<Question title="Posso mantenere i miei file di traduzione JSON di i18next con Intlayer?">
+
+Sì. Punta una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) su di essi con `format: "i18next"`, così i placeholder `{{name}}` vengono analizzati. Intlayer legge i file in fase di build e li osserva durante lo sviluppo.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

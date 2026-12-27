@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrate to Intlayer from i18next, next-intl, react-intl, Lingui, vue-i18n and more"
 description: "Move an existing app to Intlayer without rewriting translation calls. Compat adapters keep the API of i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n and ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Then follow the migration guide of your library above to review the result.
 
 - [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I undo a migration to Intlayer and go back to my previous i18n library?">
+
+Yes, as long as your code and message files are still in their original form. The adapter swaps imports at build time, and content rules write messages in your library's own syntax. Remove the adapter plugin, move the library back from `devDependencies` to `dependencies`, and build again. Imports you renamed and content moved to `.content.ts` files have to be reverted by hand.
+
+</Question>
+
+<Question title="Can I migrate to Intlayer if my translations are in TypeScript or JavaScript files?">
+
+Yes, with one limit. A content rule reads JSON and PO message files, but not `.ts` or `.js` ones. Use the [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) to read those. It never writes to them, so AI fill cannot save translations back into your source files. Convert them to JSON if you want a two-way flow.
+
+</Question>
+
+<Question title="How do I check that no translation was lost after an i18n migration?">
+
+Run `npx intlayer test`. It reports the content missing in any of the locales declared in `intlayer.config.ts`, so list every locale your old setup shipped before running it. It compares locales with each other, so also open your main pages to catch a key that a component requests but no file declares. See the [`test` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Starting from scratch?
 

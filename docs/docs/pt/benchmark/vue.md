@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Melhor solução i18n para Vue em 2027 - Relatório de Benchmark
 description: Compare bibliotecas de internacionalização (i18n) para Vue como vue-i18n, fluent-vue, Tolgee e Intlayer. Relatório de desempenho detalhado sobre tamanho do bundle, vazamento e reatividade.
@@ -225,3 +225,27 @@ Eu não julgarei pessoalmente o `vue-intlayer` por uma questão de objetividade,
 
 </Tab>
 </Tabs>
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Qual é a melhor biblioteca de i18n para Vue 3?">
+
+`vue-i18n` é a opção mais usada, com muitos recursos e um grande ecossistema, mas sua biblioteca pesa cerca de 27,3 KB neste benchmark. `vue-intlayer` é a mais leve, com cerca de 5,3 KB, com conteúdo por componente e carregamento dinâmico integrados. O Tolgee, com cerca de 13,7 KB, atende equipes que querem uma plataforma de tradução. Vale notar que sou o autor do Intlayer.
+
+</Question>
+
+<Question title="Como reduzir o tamanho do bundle do vue-i18n?">
+
+Faça lazy load das mensagens por locale, para que os visitantes não baixem todos os idiomas. O `vue-i18n` não delimita as mensagens por componente, então dividi-las por página fica por sua conta, especialmente no Nuxt, onde as mensagens das páginas podem acabar em um único arquivo. Para manter a API do `vue-i18n` enquanto migra para os dicionários do Intlayer, use o [adaptador `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="O lazy loading de traduções no Vue remove todo o conteúdo não utilizado?">
+
+Não. Carregar um locale por vez remove os outros idiomas, mas o arquivo ainda pode conter o texto de todas as páginas. Neste benchmark, o carregamento dinâmico do Tolgee elimina o vazamento de locales e reduz o JavaScript da página para cerca de 60,8 KB, mas 90% do vazamento de páginas permanece. Eliminar os dois exige dividir o conteúdo por página ou componente e carregá-lo por locale.
+
+</Question>
+
+</FAQ>

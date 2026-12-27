@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -474,6 +474,30 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
 
 <StudioView page="analytics" />
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why does Intlayer Analytics show no data on localhost?">
+
+Events are only recorded when they come from the domain of `auth.applicationURL` or one of its subdomains. Intlayer ignores events from `localhost`, from preview deployments on another domain, and requests without an `Origin` header. For a staging domain, create an environment and push its URL with `npx intlayer config push --env staging`. To check a public site, use the setup test in Studio or in the Intlayer browser extension.
+
+</Question>
+
+<Question title="How do I see which languages the visitors of my React or Next.js app use?">
+
+Install `@intlayer/analytics`, set `auth.clientId`, and keep your `IntlayerProvider` mounted. Each page view records the locale your app served, on first load, route change and locale switch. Open the Analytics page in Intlayer Studio, then the **Locales** tab to rank your audience by language. **Location** is a separate tab, so you can compare the language served with the visitor's country.
+
+</Question>
+
+<Question title="Can I track which translations are displayed to users without adding event code?">
+
+Yes. When `useIntlayer` resolves content for display, the interpreter sends a `content_exposure` event with the dictionary key, the key path and the locale. It adds the variant when the content belongs to an experiment. Each node counts once per page view, so re-renders do not inflate the numbers. You only write `track()` calls for goals such as a sign-up or a purchase.
+
+</Question>
+
+</FAQ>
 
 ## Useful links
 

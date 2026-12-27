@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adaptateurs de compatibilité Intlayer pour vos bibliothèques i18n"
 description: "Migrez votre solution i18n existante vers Intlayer sans friction en utilisant des adaptateurs de compatibilité."
@@ -55,3 +55,27 @@ Choisissez votre librairie existante ci-dessous pour voir comment migrer sans fr
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/lingui.md)
 
 Les guides pas à pas sont listés dans la [vue d'ensemble de la migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration.md).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Les adaptateurs de compatibilité Intlayer ne fonctionnent-ils qu'avec Vite ?">
+
+Non. `next-intl` et `next-i18next` fournissent un plugin Next.js, `@nuxtjs/i18n` est remplacé par un module Nuxt, et `ngx-translate` dispose d'un plugin esbuild pour l'Angular CLI en plus de son plugin Vite. Ailleurs, vous pouvez renommer les imports vers le package `@intlayer/*` et ajouter le plugin Intlayer de votre bundler, comme décrit dans les [guides de migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration.md).
+
+</Question>
+
+<Question title="Quelle est la différence entre un adaptateur de compatibilité et une migration complète vers Intlayer ?">
+
+Un adaptateur de compatibilité conserve vos appels actuels, comme `t()` ou `<FormattedMessage>`, et les sert depuis les dictionnaires Intlayer. Une migration complète remplace ces appels par `useIntlayer` et déplace le contenu dans des fichiers `.content.ts` à côté de vos composants. Vous pouvez commencer par l'adaptateur et convertir un composant à la fois.
+
+</Question>
+
+<Question title="Dois-je convertir mes fichiers de traduction JSON pour utiliser un adaptateur de compatibilité ?">
+
+Non. Une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) indique à Intlayer vos fichiers de messages existants et déclare leur `format` : `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` ou `po`. Intlayer les compile en dictionnaires au build, vos traducteurs peuvent donc continuer à travailler dans les mêmes fichiers.
+
+</Question>
+
+</FAQ>

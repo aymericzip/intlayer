@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Varian: uji A/B dan konten alternatif"
 description: "Deklarasikan alternatif konten bernama dengan varian Intlayer untuk uji A/B, banner musiman, feature flag, atau teks khusus pengguna."
@@ -836,3 +836,27 @@ Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/do
 - Teks pemasaran per-produk yang dikelola di Studio
 - Konten khusus pengguna atau akun
 - Konten apa pun yang dikunci oleh ID buram saat runtime
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara A/B test teks terjemahan di React atau Next.js?">
+
+Deklarasikan satu content file per arm dengan `key` yang sama dan `variant` berbeda, lalu teruskan arm tersebut ke `useIntlayer(key, { variant })` atau ke provider. Variant hanya menampung konten. Untuk membagi pengunjung dan menghitung konversi, deklarasikan eksperimen pada feature flag, seperti dijelaskan di [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
+
+</Question>
+
+<Question title="Mengapa `useIntlayer` mengembalikan `null` untuk variant saya?">
+
+Untuk variant bernama, key tersebut tidak punya entri default: tambahkan file tanpa `variant`, atau dengan `variant: "default"`, sebagai fallback. Untuk variant objek, selector tidak sama dengan objek yang dideklarasikan. Setiap field harus ada dengan nilai yang sama, meskipun urutannya tidak berpengaruh.
+
+</Question>
+
+<Question title="Apakah variant memperbesar ukuran bundle?">
+
+Tergantung `importMode`. Dengan `static`, yang merupakan default, semua variant sebuah key dibundel bersama, yang tidak masalah untuk beberapa banner pendek. Dengan `dynamic`, setiap variant adalah chunk terpisah per locale dan hanya yang dipilih yang dimuat, cocok untuk entri yang besar atau banyak. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

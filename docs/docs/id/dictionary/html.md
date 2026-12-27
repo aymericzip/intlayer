@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten HTML dengan komponen kustom"
 description: "Deklarasikan konten HTML di Intlayer dan ganti tag dengan komponen Anda saat render, untuk teks kaya terjemahan tanpa dangerouslySetInnerHTML."
@@ -822,3 +822,40 @@ Opsi-opsi ini dapat diteruskan ke `HTMLProvider`, `HTMLRenderer`, `useHTMLRender
 | `renderHTML` | `Function`            | `null`  | Fungsi rendering kustom untuk sepenuhnya menggantikan parser HTML default (penyedia Vue, Svelte, Remix, dan Astro). |
 
 > Catatan: Untuk React dan Preact, tag HTML standar disediakan secara otomatis. Anda hanya perlu meneruskan prop `components` jika ingin menimpanya atau menambahkan komponen kustom.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menaruh link atau komponen di dalam kalimat terjemahan di React?">
+
+Tulis tag kustom di string terjemahan dan petakan dengan `.use()`. Penerjemah tetap memegang seluruh kalimat dan bisa memindahkan tag sesuai kebutuhan bahasanya.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Mengapa tag HTML saya tampil sebagai teks di Intlayer?">
+
+Periksa dua hal. Konten harus berupa node HTML: deklarasikan dengan `html()`, atau aktifkan `contentAutoTransformation` agar tag di string biasa terdeteksi. Framework juga harus me-render markup: Svelte memerlukan `{@html}`, Astro `set:html`, Remix prop `innerHTML`, dan Angular `[innerHTML]` dengan [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="Apa perbedaan antara `html()` dan `md()` di Intlayer?">
+
+`html()` mem-parse tag, jadi gunakan ketika teks sudah berisi markup atau membutuhkan komponen kustom di dalam kalimat. `md()` mem-parse [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md), yang lebih mudah ditulis untuk teks panjang seperti artikel, list, dan heading. Keduanya menerima komponen kustom lewat `.use()`, dan keduanya bisa dibungkus `t()` untuk menyimpan satu versi per bahasa.
+
+</Question>
+
+<Question title="Apakah `html()` men-sanitize HTML yang tidak tepercaya?">
+
+Tidak, perlakukan sebagai renderer, bukan sanitizer. Fungsi ini ditujukan untuk konten yang Anda kendalikan, seperti dictionary di codebase atau entri yang diedit tim Anda. Jika string berasal dari pengunjung, atau dari sumber yang tidak Anda percayai, bersihkan dengan HTML sanitizer khusus sebelum meneruskannya ke `html()`, `<HTMLRenderer />`, atau `renderHTML()`.
+
+</Question>
+
+</FAQ>

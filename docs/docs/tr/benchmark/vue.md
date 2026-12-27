@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027'de Vue için En İyi i18n Çözümü - Benchmark Raporu
 description: vue-i18n, fluent-vue, Tolgee ve Intlayer gibi Vue uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
@@ -225,3 +225,27 @@ Kendi çözümüm olduğu için tarafsızlık adına `vue-intlayer`'ı kişisel 
 
 </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Vue 3 için en iyi i18n kütüphanesi hangisi?">
+
+`vue-i18n` birçok özelliği ve geniş ekosistemiyle en çok kullanılan seçenektir, ancak kütüphanesi bu benchmark'ta yaklaşık 27,3 KB ağırlığındadır. `vue-intlayer` yaklaşık 5,3 KB ile en hafifidir; bileşen başına içerik ve dynamic yükleme yerleşik gelir. Yaklaşık 13,7 KB'lık Tolgee, çeviri platformu isteyen ekiplere uyar. Intlayer'ın yazarı olduğumu belirteyim.
+
+</Question>
+
+<Question title="vue-i18n bundle boyutu nasıl küçültülür?">
+
+Mesajları locale başına lazy load edin, böylece ziyaretçiler her dili indirmez. `vue-i18n` mesajları bileşene göre kapsamlamaz, bu yüzden onları sayfaya göre bölmek size kalır; özellikle sayfa mesajlarının tek dosyada toplanabildiği Nuxt'ta. `vue-i18n` API'sini koruyarak Intlayer dictionary'lerine geçmek için [`@intlayer/vue-i18n` adapter'ını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/vue-i18n.md) kullanın.
+
+</Question>
+
+<Question title="Vue'da çevirileri lazy load etmek kullanılmayan tüm içeriği kaldırır mı?">
+
+Hayır. Her seferinde tek locale yüklemek diğer dilleri kaldırır, ancak dosya hâlâ her sayfanın metnini taşıyabilir. Bu benchmark'ta Tolgee'nin dynamic yüklemesi locale sızıntısını ortadan kaldırıyor ve sayfa JavaScript'ini yaklaşık 60,8 KB'a indiriyor, yine de %90 sayfa sızıntısı kalıyor. İkisini de gidermek için içeriği sayfaya veya bileşene göre bölüp locale'e göre yüklemek gerekir.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: محوّل توافق لـ @nuxtjs/i18n"
 description: "احتفظ بشيفرة @nuxtjs/i18n وقدّمها عبر Intlayer: ثبّت @intlayer/nuxtjs-i18n، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -47,3 +47,35 @@ npx intlayer init --interactive
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف تقابل استراتيجيات `@nuxtjs/i18n` أوضاع التوجيه في Intlayer؟">
+
+اضبط `routing.mode` في `intlayer.config.ts` بدلًا من `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+يوفر Intlayer أيضًا وضع `search-params`، ويُبلّغ عنه المحوّل على أنه `no_prefix`.
+
+</Question>
+
+<Question title="هل ما زال `defineI18nRoute` يعمل لمسارات الصفحات المترجمة؟">
+
+يُصرَّف الاستدعاء لكنه لا يفعل شيئًا، لذا لا تتعطل الصفحات الموجودة. صرّح بالمسارات المترجمة في إعداد `routing.rewrite` في `intlayer.config.ts`، كما هو موضح في [إعادة كتابة URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md). كما أن `useSetI18nParams()` لا يقوم بأي عملية، ولا تُحمَّل أبدًا كتالوجات الرسائل المعرَّفة عبر `i18n.config.ts`.
+
+</Question>
+
+<Question title="هل يمكنني الاحتفاظ بملفات `locales/*.json` في Nuxt مع Intlayer؟">
+
+نعم. صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "vue-i18n"` ومسار مثل `./locales/${locale}.json`. يصرّف Intlayer الملفات إلى قواميس في وقت البناء ويراقبها أثناء التطوير. ولم تعد تُقرأ إدخالات التحميل الكسول في مفتاح `i18n` داخل `nuxt.config.ts`، فتحلّ القاعدة محلها.
+
+</Question>
+
+</FAQ>

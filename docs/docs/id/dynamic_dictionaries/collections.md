@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Koleksi: daftar terlokalisasi berdasarkan posisi atau ID"
 description: "Bangun daftar terlokalisasi di Intlayer dengan satu file konten per item: FAQ, artikel blog, atau record database, dipilih berdasarkan posisi atau ID, dengan metadata untuk halaman daftar."
@@ -391,3 +391,27 @@ Item tanpa deklarasi `promo` tidak masuk ke daftar `promo`.
 - Instruksi langkah demi langkah
 - Artikel blog
 - Record dari database atau CMS, berdasarkan ID
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa perbedaan antara collection dan array di content file?">
+
+Array berada di satu file dan diedit sebagai satu blok. Collection menyebar item-itemnya, satu file untuk masing-masing, diidentifikasi oleh `item`, sehingga Anda bisa menambah atau menghapus entri tanpa menyentuh yang lain, membaca satu item berdasarkan posisi atau ID, dan lazy load item secara terpisah. Gunakan array untuk daftar pendek yang tetap.
+
+</Question>
+
+<Question title="Bagaimana cara membuat pagination daftar blog terjemahan dengan Intlayer?">
+
+Baca metadata dengan `useIntlayer("blog", { metadataOnly: true })`, yang mengembalikan array yang bisa Anda filter, urutkan, dan slice seperti array lainnya. Render judul dari slice saat ini dan tautkan masing-masing ke halaman detailnya, tempat `{ item }` membaca post tersebut. Dalam mode `dynamic`, daftar memuat satu indeks metadata, bukan post-nya.
+
+</Question>
+
+<Question title="Apakah saya perlu mendaftarkan setiap item collection di file index?">
+
+Tidak. Cukup tambahkan content file dengan `key` collection dan `item` baru: Intlayer menemukannya pada build berikutnya dan memasukkannya ke daftar, diurutkan berdasarkan angka dulu lalu ID string. Menghapus file akan menghapus item, dan `useIntlayer` mengembalikan `null` ketika halaman memintanya.
+
+</Question>
+
+</FAQ>

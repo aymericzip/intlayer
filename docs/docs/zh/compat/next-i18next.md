@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next：next-i18next 兼容适配器"
 description: "保留 next-i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/next-i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 Intlayer 后还需要 `public/locales` 和 `next-i18next.config.js` 吗？">
+
+两者都可以保留。带 `format: "i18next"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 会在构建时读取 `public/locales` 中的 JSON 文件。插件从 `next-i18next.config.js` 读取 `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator` 和 `interpolation.escapeValue` 并内联，因此你的页面会保留这些设置。
+
+</Question>
+
+<Question title="在 App Router 中如何用 `@intlayer/next-i18next` 切换语言？">
+
+和以前一样，使用 `next-i18next/client` 中的 `useChangeLanguage`。它会写入语言 cookie（默认是 `i18next`），切换客户端语言，并调用 `router.refresh()` 让 Server Components 重新渲染。URL 不变。
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="`next-i18next` adapter 支持 Turbopack 和 webpack 吗？">
+
+支持。`createNextI18nPlugin()` 会把 `next-i18next`、`react-i18next` 和 `i18next` 的别名同时写入 `turbopack.resolveAlias` 和 webpack 的 `resolve.alias`，并将这些 package 加入 `transpilePackages`。Pages Router 需要最后这一步，否则 Node 会在服务端加载原始库。你现有的 `webpack` 函数仍会执行。
+
+</Question>
+
+</FAQ>

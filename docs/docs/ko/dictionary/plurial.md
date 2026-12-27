@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "복수형 콘텐츠: CLDR 복수 규칙"
 description: "Intlayer에서 CLDR 범주(zero, one, two, few, many, other)로 로케일별 복수형을 선언하고 숫자로 해석합니다."
@@ -373,6 +373,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="`plural()`에서 개수가 0일 때 'No items' 메시지를 표시하려면 어떻게 하나요?">
+
+정확한 개수 키 `'=0'`을 추가하세요. Intlayer는 CLDR category보다 정확한 개수를 먼저 검사하므로 모든 언어에서 동작합니다:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+`zero` category는 다릅니다. 아랍어처럼 CLDR 규칙이 이를 정의하는 언어에만 적용됩니다. 영어에서 0은 `other`에 속합니다.
+
+</Question>
+
+<Question title="Intlayer의 `plural()`은 1st, 2nd, 3rd 같은 서수를 처리하나요?">
+
+아니요. `plural()`은 "몇 개"에 답하는 기수 규칙을 사용합니다. 서수는 JavaScript의 `new Intl.PluralRules(locale, { type: "ordinal" })`로 category를 구해 `one`, `two`, `few`, `other` case가 있는 [`select()` 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)에 전달하세요. 영어에서는 11th, 12th, 13th도 올바르게 처리됩니다.
+
+</Question>
+
+<Question title="모든 언어에 모든 CLDR 복수형 category를 선언해야 하나요?">
+
+아니요. `plural()` 타입에서 필수인 것은 `other`뿐입니다. 각 locale의 문법이 사용하는 category를 추가하세요. 예를 들어 영어는 `one`과 `other`, 폴란드어는 `one`, `few`, `many`, `other`입니다. 누락된 category는 `other`로 fallback하므로, 형태가 여러 개인 언어에서는 fallback 텍스트가 문법적으로 틀릴 수 있으니 확인하세요.
+
+</Question>
+
+</FAQ>
 
 ## 추가 리소스
 

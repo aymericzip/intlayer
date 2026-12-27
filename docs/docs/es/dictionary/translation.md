@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenido traducido: la función t()"
 description: "Declara traducciones por locale con la función t() de Intlayer, con tipado que señala las locales que faltan en el build."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Qué ocurre si falta la traducción de un idioma en Intlayer?">
+
+TypeScript informa de un error por cualquier idioma obligatorio que falte. Por defecto, todos los idiomas de `locales` son obligatorios, y puedes reducir la lista con `requiredLocales` o relajar la comprobación con `strictMode`. En tiempo de ejecución, Intlayer recurre al idioma por defecto, así que el usuario sigue viendo contenido. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+
+</Question>
+
+<Question title="¿La función `t()` de Intlayer puede traducir objetos y arrays, y no solo strings?">
+
+Sí. Cada idioma de un nodo `t()` puede contener un string, un objeto, un array u otro nodo de contenido como `plural()` o `gender()`. Mantén la misma estructura en todos los idiomas para que el valor que lees en tu componente siga tipado. En objetos traducidos parcialmente, Intlayer completa las claves que faltan desde el idioma de fallback.
+
+</Question>
+
+<Question title="¿Cómo gestiono variantes regionales como `en-GB` o `fr-CA` en Intlayer?">
+
+Declara el idioma regional en `locales` y añade su clave a `t()`. Intlayer busca primero el idioma exacto (`en-GB`), luego el idioma base (`en`) y luego el idioma por defecto. Con contenido de tipo objeto, una entrada regional puede incluir solo las claves que difieren, y las demás vienen de `en`. Si la variante es un idioma obligatorio, TypeScript sigue esperando su clave.
+
+</Question>
+
+</FAQ>

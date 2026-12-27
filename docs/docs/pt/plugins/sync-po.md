@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync PO: arquivos Gettext com o Intlayer"
 description: Sincronize os dicionários Intlayer com arquivos Gettext PO. Mantenha seu i18n existente enquanto usa o Intlayer para gerenciar, traduzir e testar suas mensagens.
@@ -344,3 +344,21 @@ Consulte o [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/
 - Podemos recomendar soluções de i18n estabelecidas e posicionar o Intlayer como um complemento.
 - Aproveitamos seu SEO/palavras-chave com tutoriais que terminam sugerindo o Intlayer para gerenciar PO.
 - Expande o público endereçável de “novos projetos” para “qualquer equipe que já use i18n”.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O Intlayer suporta formas plurais e msgctxt em arquivos PO?">
+
+Mensagens com `msgctxt` são suportadas: o contexto faz parte da chave do dicionário, então o mesmo `msgid` pode ter traduções diferentes. Mensagens plurais (`msgid_plural`) ainda não são mapeadas para dicionários. Elas permanecem no seu arquivo PO com suas próprias formas `msgstr[n]` quando o Intlayer o grava de volta, então continue traduzindo-as com suas ferramentas Gettext.
+
+</Question>
+
+<Question title="O que acontece com entradas fuzzy em um arquivo PO sincronizado com o Intlayer?">
+
+O Intlayer trata um `msgstr` fuzzy ou vazio como não traduzido, como o Gettext faz. No locale padrão, a entrada é lida como o seu `msgid`. Em outros locales, ela fica fora do dicionário, para que o `intlayer fill` possa traduzi-la quando o arquivo é sincronizado com `syncPO`. Uma nova tradução substitui o `msgstr` e remove a flag `fuzzy`.
+
+</Question>
+
+</FAQ>

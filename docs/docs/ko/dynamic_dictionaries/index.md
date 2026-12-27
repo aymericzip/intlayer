@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "동적 사전: 컬렉션과 변형"
 description: Intlayer의 동적 사전 기능(컬렉션 및 변형) 개요, 유연하고 런타임 기반의 i18n 콘텐츠를 구축하기 위한 것입니다.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 따라서 variant × item 키에서 `{ variant: "promo" }`는 모든 promo 항목을 배열로 반환하고, `{ item: 2 }`를 추가하면 단일 항목으로 좁혀집니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="여러 콘텐츠 파일이 같은 dictionary 키를 공유할 수 있나요?">
+
+네. 같은 `key`를 가진 일반 파일은 하나의 dictionary로 병합되며, 충돌 시 `priority`가 우선할 값을 결정합니다. 반면 `item`이나 `variant`를 추가하면 파일이 분리되어 유지됩니다. `item`은 전체 또는 항목 하나씩 읽는 목록을 만들고, `variant`는 그중 하나가 선택되는 대안을 제공합니다.
+
+</Question>
+
+<Question title="React나 Next.js에서 데이터베이스 ID로 번역 콘텐츠를 로드하려면 어떻게 하나요?">
+
+두 필드 모두 가능합니다. 상품이나 글처럼 레코드가 목록을 이룬다면 `item: "<record id>"`를 사용하고 `useIntlayer("products", { item: id })`로 하나를 읽으세요. `{ id, userId }`처럼 여러 필드로 항목을 식별한다면 객체 `variant`를 사용하세요. 알 수 없는 ID는 `null`을 반환합니다. [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/collections.md)를 참조하세요.
+
+</Question>
+
+</FAQ>

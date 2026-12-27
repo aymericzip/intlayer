@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Мовний сервер Intlayer (LSP) для вашої IDE"
 description: Дізнайтеся, як мовний сервер Intlayer додає перехід до визначення, пошук посилань, спливаючі підказки, автодоповнення ключів і діагностику до вашої IDE та вашого ШІ-агента.
@@ -300,3 +300,27 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | Немає попереднього перегляду значень у Zed  | Inlay hints за замовчуванням вимкнено | Задайте `inlay_hints.enabled` значення `true`                              |
 
 У VS Code сервер пише логи у **Вигляд → Вивід → «Intlayer LSP»** це допомагає з’ясувати, яку конфігурацію було розв’язано і скільки словників знайдено.
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи замінює language server Intlayer сервер мови TypeScript?">
+
+Ні. Обидва працюють паралельно з тими самими файлами. TypeScript далі відповідає за типи, помилки та імпорти, а `intlayer-lsp` додає те, що залежить від ваших словників: перехід від ключа до його файлу `.content`, пошук компонентів, які читають поле, попередній перегляд перекладів і позначення неоголошених ключів.
+
+</Question>
+
+<Question title="Чи можна використовувати Intlayer LSP з викликами `react-i18next` або `next-intl`?">
+
+Так, він розпізнає виклики `useTranslation`, `useTranslations` та `getTranslations`. Він резолвить їх за словниками Intlayer, тож проєкту потрібні конфігурація Intlayer і зібраний контент, зазвичай через [compat-адаптер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/react-i18next.md). Окреме налаштування i18next або next-intl він самостійно не індексує.
+
+</Question>
+
+<Question title="Яка різниця між Intlayer LSP та MCP-сервером?">
+
+LSP забезпечує навігацію кодом: визначення, посилання, hover, автодоповнення й діагностику в позиції курсора. [MCP-сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md) дає AI-асистенту інструменти для виклику, наприклад читання документації Intlayer або запуск build і fill. Можна встановити обидва, адже вони розв'язують різні задачі.
+
+</Question>
+
+</FAQ>

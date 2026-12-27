@@ -224,3 +224,42 @@ bun x intlayer content test --verbose
 - Assurez-vous que votre configuration Intlayer définit `locales` et (optionnellement) `requiredLocales`.
 - Si votre application utilise des dictionnaires dynamiques ou distants, exécutez les tests dans un environnement où les dictionnaires sont disponibles.
 - Pour les monorepos mixtes, utilisez `--base-dir` pour indiquer au CLI la racine correcte de l'application.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Pourquoi `intlayer content test` réussit-il alors que des traductions manquent ?">
+
+La commande n'échoue que pour les locales listées dans `requiredLocales`. Une traduction manquante dans une locale optionnelle ne change pas le code de sortie. Si vous ne définissez pas `requiredLocales`, Intlayer exige toutes les locales de `locales`. Ajoutez une langue à `requiredLocales` dans votre [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md) dès qu'elle doit être complète.
+
+</Question>
+
+<Question title="Comment tester un composant React dans plusieurs langues avec Vitest ou Jest ?">
+
+Paramétrez le test avec `test.each` et passez chaque locale à `IntlayerProvider`, avec le texte attendu :
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Faut-il builder les dictionnaires Intlayer avant de lancer les tests en CI ?">
+
+Oui, pour les tests de composants : vos composants lisent les dictionnaires buildés, et un checkout CI neuf peut ne pas les avoir. Lancez `npx intlayer build` avant le test runner. Pour l'audit seul, `npx intlayer content test --build` reconstruit d'abord les dictionnaires, il vérifie donc votre contenu actuel. Consultez la [commande build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/build.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Von i18next zu Intlayer migrieren"
 description: "Migrieren Sie eine JavaScript- oder TypeScript-App Schritt für Schritt von i18next zu Intlayer, zuerst mit dem @intlayer/i18next-Adapter, damit nichts bricht."
@@ -329,6 +329,36 @@ Fügen Sie das von Intlayer generierte Verzeichnis zu Ihrer `.gitignore` hinzu:
 # Intlayer-generierte Dateien ignorieren
 .intlayer
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was ersetzt i18next-browser-languagedetector und i18next-http-backend nach der Migration?">
+
+Nichts muss per HTTP geladen werden: Intlayer kompiliert Ihre Dictionaries zur Build-Zeit. Bei der Spracherkennung ist das anders. Die Instanz von `@intlayer/i18next` startet mit `lng` oder Ihrer `defaultLocale` und führt keinen Detector aus. Lesen Sie die Locale des Besuchers selbst aus und übergeben Sie sie an `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Warum werden die an i18next.init() übergebenen resources nach der Migration ignoriert?">
+
+Der Adapter liest Nachrichten aus kompilierten Intlayer-Dictionaries, an `init()` oder `createInstance()` übergebene `resources` werden daher ignoriert und eine Warnung ausgegeben. Richten Sie eine Content Rule auf die JSON-Dateien, die `resources` gefüllt haben, und entfernen Sie dann die Option. Behalten Sie den Rest des `init()`-Aufrufs, etwa `defaultNS` oder `interpolation`.
+
+</Question>
+
+<Question title="Wie werden i18next-Namespaces auf Intlayer-Dictionaries abgebildet?">
+
+Aus einem Namespace wird ein Dictionary, `t('common:title')` liest also das Feld `title` des Dictionarys `common`. Verwenden Sie bei einer Datei pro Namespace einen Pfad wie `./src/locales/{{locale}}/{{key}}.json`. Liegen alle Namespaces als Keys der ersten Ebene in einer Datei pro Locale, behalten Sie `splitKeys: true`. Siehe [Content Rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
+
+</Question>
+
+<Question title="Kann ich ein Node.js-Backend ohne Bundler von i18next migrieren?">
+
+Ja. Es gibt keinen Bundler, der Imports aliasen könnte, benennen Sie also in Ihren Serverdateien `from 'i18next'` in `from '@intlayer/i18next'` um und führen Sie vor dem Start des Servers `npx intlayer build` aus, damit die Dictionaries existieren. In Request-Handlern beschränkt `i18next.getFixedT(locale)` die Sprache auf einen Request.
+
+</Question>
+
+</FAQ>
 
 ## Weiterführende Themen
 

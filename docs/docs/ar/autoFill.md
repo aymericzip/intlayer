@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: ترجمة المحتوى الناقص تلقائيًا"
 description: "استخدم auto fill في Intlayer لتوليد الترجمات الناقصة من لغة المصدر وكتابتها في ملفات المحتوى الصحيحة."
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يستطيع Intlayer ترجمة ملفات JSON الخاصة بـ next-intl أو i18next تلقائيًا بالذكاء الاصطناعي؟">
+
+نعم. صرّح بالملفات عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)، ثم شغّل `npx intlayer fill`. يكتب الأمر الترجمات الناقصة بصيغة المكتبة ويحتفظ بالترجمات الموجودة.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="هل يستبدل intlayer fill ترجماتي الموجودة؟">
+
+ليس افتراضيًا. يملأ وضع `complete` ما ينقص في كل لغة فقط ويتجاوز الترجمات الموجودة. مرّر `--mode review` عندما تريد أن يمرّ الذكاء الاصطناعي على كامل محتوى كل لغة مرة أخرى. ولحماية ملف واحد بالكامل، اضبط `fill: false` في تصريح محتواه، أو اضبطه على قاعدة المحتوى التي تشمل الملف.
+
+</Question>
+
+<Question title="لماذا يتجاوز intlayer fill أحد ملفات المحتوى الخاصة بي؟">
+
+تحقق من ثلاثة أمور. قد يكون الملف أو قاعدة محتواه مضبوطًا على `fill: false`. والملف المُولَّد من تشغيل سابق يحمل `filled: true` في بياناته الوصفية، ولا يترجمه Intlayer مرة أخرى، فعدّل ملف المصدر بدلًا منه. وأخيرًا، يقرأ الأمر ملفات التصريح المحلية فقط: أما المحتوى المُدار في Studio فله سير ترجمة خاص به.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function Fetching: Inhalte aus Funktionen laden"
 description: "Deklarieren Sie Intlayer-Inhalte aus synchronen oder asynchronen Funktionen, etwa um Übersetzungen beim Build von einer API zu holen."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie aktualisiere ich Übersetzungen, die von einer API abgerufen werden?">
+
+Bauen Sie die Dictionaries neu, zum Beispiel mit `npx intlayer build`, oder deployen Sie erneut. Die Funktion läuft während des Builds, und ihr Ergebnis ist ein Snapshot, eine Änderung in Ihrer API erreicht eine laufende App also nicht. Wenn Redakteure Änderungen ohne Deployment veröffentlichen müssen, nutzen Sie [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) mit Intlayer Studio.
+
+</Question>
+
+<Question title="Kann eine Content-Funktion die aktuelle Locale erhalten?">
+
+Nein. Intlayer ruft sie ohne Argumente auf, einmal für das Dictionary. Geben Sie einen `t()`-Node mit allen Sprachen zurück, und die lesende Komponente wählt die richtige.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Kann ich in einer Content-Funktion einen API-Key verwenden?">
+
+Ja, lesen Sie ihn aus `process.env`. Die Funktion läuft in Node.js auf dem Rechner, der die Dictionaries baut, und nur ihr Rückgabewert wird gespeichert. Der Key gelangt also nicht ins Client-Bundle, sofern Sie ihn nicht zurückgeben. Stellen Sie sicher, dass die Variable auch in Ihrer CI- oder Hosting-Build-Umgebung definiert ist.
+
+</Question>
+
+<Question title="Was passiert, wenn der API-Request während des Builds fehlschlägt?">
+
+Wirft die Funktion oder wird das Promise rejected, loggt Intlayer den Fehler und lässt dieses Dictionary weg, einschließlich seiner statischen Felder. Fangen Sie Fehler innerhalb der Funktion ab und geben Sie Fallback-Text zurück, wenn der Inhalt immer vorhanden sein muss. Prüfen Sie auch den HTTP-Status, da `fetch` bei einem 404 oder 500 nicht rejected.
+
+</Question>
+
+</FAQ>

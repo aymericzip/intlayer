@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: adapter zgodności dla next-intl"
 description: "Zachowaj kod next-intl i serwuj go przez Intlayer: zainstaluj @intlayer/next-intl, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -62,3 +62,36 @@ Wrapper bundlera przekierowuje `next-intl`, `/server`, `/routing`, `/navigation`
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy middleware next-intl nadal działa z Intlayer?">
+
+Tak. `createMiddleware` z adaptera uruchamia proxy Intlayer i dodatkowo zapisuje ciasteczko `NEXT_LOCALE`. Argument `routing` jest akceptowany, ale ignorowany: locales, domyślne locale i tryb URL pochodzą z `intlayer.config.ts`, więc zadeklaruj je tam. Jeśli ustawisz własne `routing.storage`, zastąpi ono domyślne `NEXT_LOCALE` pluginu.
+
+</Question>
+
+<Question title="Czy mogę zachować pliki `messages/en.json` z next-intl?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "next-intl"`, która parsuje placeholdery ICU, takie jak `{count, plural, one {# item} other {# items}}`. Przy jednym pliku na locale każdy klucz najwyższego poziomu jest przestrzenią nazw.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Dlaczego klucze `useTranslations` nie są sprawdzane typami po migracji z next-intl?">
+
+Plugin aliasuje `next-intl` na `@intlayer/next-intl` tylko w czasie budowania, a TypeScript nie śledzi aliasów bundlera. Plik, który nadal importuje z `next-intl`, zachowuje oryginalne typy. Zmień import na `@intlayer/next-intl` (lub `@intlayer/next-intl/server`), aby sprawdzać przestrzenie nazw i klucze względem słowników Intlayer.
+
+</Question>
+
+</FAQ>

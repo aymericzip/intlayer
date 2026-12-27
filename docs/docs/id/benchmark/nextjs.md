@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Solusi i18n terbaik untuk Next.js tahun 2027 - Laporan Benchmark
 description: Bandingkan library internasionalisasi (i18n) Next.js seperti next-intl, next-i18next, dan Intlayer. Laporan performa terperinci tentang ukuran bundle, kebocoran, dan reaktivitas.
@@ -321,3 +321,27 @@ Ini solusi saya sendiri, jadi saya tidak akan mengulasnya.
 Catatan ini bersifat pribadi dan tidak memengaruhi hasil benchmark. Sebagian besar library i18n sepakat pada `const t = useTranslation('xx')` dan `<>{t('xx.xx')}</>`.
 
 Di React, menyisipkan fungsi sebagai `ReactNode`, menurut saya, adalah anti-pattern. Ini menambah kompleksitas yang bisa dihindari dan sedikit eksekusi JavaScript, meskipun hampir tidak terasa.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa library i18n terbaik untuk Next.js App Router?">
+
+Tergantung apa yang ingin Anda optimalkan. Dalam laporan Desember 2026, `next-intlayer` dan `next-translate` menghasilkan halaman paling ringan, hanya menambah 1 hingga 2 KB pada aplikasi yang sama tanpa i18n. `next-translate` adalah pilihan bagus untuk API bergaya `t()`. `next-intl` dan `next-i18next` populer, tetapi library-nya sekitar 2,6 dan 4,1 kali lebih berat daripada `next-intlayer`. Perlu dicatat bahwa saya adalah pembuat Intlayer.
+
+</Question>
+
+<Question title="Apa perbedaan antara next-intl dan next-i18next?">
+
+Keduanya menyediakan fungsi `t()` dan bergantung pada namespace yang Anda deklarasikan per halaman untuk membatasi konten yang tidak terpakai. Perbedaan utamanya adalah format pesan dan ukurannya: `next-intl` memakai ICU MessageFormat, sedangkan `next-i18next` memakai format i18next. Provider dan hook-nya berukuran 13,2 KB untuk `next-intl` dan 21,3 KB untuk `next-i18next` dalam benchmark ini.
+
+</Question>
+
+<Question title="Mengapa halaman Next.js saya memuat terjemahan untuk semua bahasa?">
+
+Next.js tidak memperlakukan `locale` sebagai konstanta saat build, bahkan dengan `[locale]/page.tsx` dan `generateStaticParams`, sehingga Webpack atau Turbopack bisa membundel semua bahasa ke setiap halaman. Muat pesan dengan dynamic import untuk locale saat ini, dengan biaya satu request tambahan. Dengan Intlayer, atur `dictionary.importMode` ke `'dynamic'` dan instal `@intlayer/swc`. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

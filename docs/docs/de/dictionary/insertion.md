@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Insertion: Variablen in übersetzten Inhalten"
 description: "Fügen Sie mit dem insert()-Knoten von Intlayer und {{Platzhaltern}} dynamische Werte in übersetzte Texte ein, typisiert aus Ihrer Deklaration."
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie füge ich in Intlayer eine Variable in einen übersetzten String ein?">
+
+Umschließen Sie `t()` mit `insert()`. Jede Sprache platziert den Platzhalter dort, wo ihre Grammatik ihn braucht:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+Rufen Sie in Ihrer Komponente `greeting({ name: "Alice" })` auf. TypeScript weiß dann, welche Platzhalternamen der Node erwartet.
+
+</Question>
+
+<Question title="Was passiert, wenn ein Platzhalterwert fehlt?">
+
+Intlayer ersetzt den Platzhalter durch einen leeren String, die Klammern erscheinen also nicht auf dem Bildschirm, der Satz kann aber seltsam klingen. Mit TypeScript listen die generierten Typen die erwarteten Platzhalternamen auf und melden einen Aufruf, der einen auslässt. Werte aus einer API können zur Laufzeit trotzdem `undefined` sein, geben Sie ihnen also vor der Übergabe einen Standardwert.
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

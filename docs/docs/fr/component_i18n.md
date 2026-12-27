@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Rendre multilingue un composant React ou Next.js"
 description: Apprenez à déclarer et récupérer du contenu localisé pour créer un composant React ou Next.js multilingue avec Intlayer.
@@ -172,6 +172,43 @@ Astuce : Pour les métadonnées de page et le SEO, vous pouvez également récup
 - **Expérience développeur & outils** : Middleware intégré, assistants SEO, et traductions optionnelles via éditeur visuel/IA facilitent le travail quotidien.
 
 Consultez les comparaisons et les modèles dans le résumé axé sur Next.js : https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment traduire les attributs alt, placeholder ou aria-label en React ?">
+
+Lisez le `.value` du champ de contenu, c'est la string brute qu'attendent les attributs HTML :
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Utilisez le champ sans `.value` quand vous le rendez comme enfant, pour que l'éditeur visuel puisse toujours le cibler.
+
+</Question>
+
+<Question title="Comment ajouter une variable dans une string traduite en React ?">
+
+Écrivez un placeholder `{{name}}` dans chaque traduction et enveloppez-les avec `insert`, par exemple `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Le champ devient alors une fonction : appelez `content.greeting({ name: "Alice" })` dans votre composant. Chaque langue peut placer la variable là où sa grammaire l'exige. Consultez l'[insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Comment gérer les pluriels dans un composant React ou Next.js multilingue ?">
+
+Déclarez un nœud `plural` dans chaque langue de `t`, avec les catégories utilisées par cette langue (`one`, `few`, `many`, `other`). Dans le composant, appelez le champ avec un nombre, comme `content.openings({ count: 3 })`. Intlayer choisit la catégorie avec les règles de la locale courante et remplace `{{count}}`. Consultez les [pluriels](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Guides et références associés
 

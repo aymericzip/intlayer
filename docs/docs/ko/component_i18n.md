@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "React 또는 Next.js 컴포넌트를 다국어로 만들기"
 description: Intlayer를 사용하여 다국어 React 또는 Next.js 컴포넌트를 만들기 위해 현지화된 콘텐츠를 선언하고 가져오는 방법을 배우세요.
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **개발자 경험(DX) 및 도구**: 내장 미들웨어, SEO 도우미, 선택적 비주얼 에디터/AI 번역 기능이 일상 작업을 간소화합니다.
 
 Next.js 중심 비교 및 패턴은 다음 링크에서 확인하세요: https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="React에서 alt, placeholder, aria-label 속성은 어떻게 번역하나요?">
+
+콘텐츠 필드의 `.value`를 읽으세요. HTML 속성이 요구하는 일반 문자열입니다:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+children으로 렌더링할 때는 `.value` 없이 필드를 사용해야 비주얼 에디터가 해당 필드를 계속 대상으로 지정할 수 있습니다.
+
+</Question>
+
+<Question title="React에서 번역 문자열에 변수를 넣으려면 어떻게 하나요?">
+
+각 번역에 `{{name}}` placeholder를 작성하고 `insert`로 감싸세요. 예: `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. 그러면 필드가 함수가 되므로, 컴포넌트에서 `content.greeting({ name: "Alice" })`를 호출합니다. 언어마다 문법에 맞는 위치에 변수를 둘 수 있습니다. [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)을 참조하세요.
+
+</Question>
+
+<Question title="다국어 React 또는 Next.js 컴포넌트에서 복수형은 어떻게 처리하나요?">
+
+`t`의 각 언어 안에 해당 언어가 사용하는 category(`one`, `few`, `many`, `other`)로 `plural` 노드를 선언하세요. 컴포넌트에서는 `content.openings({ count: 3 })`처럼 개수를 전달해 필드를 호출합니다. Intlayer는 현재 locale의 규칙에 따라 category를 선택하고 `{{count}}`를 치환합니다. [plurals](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)를 참조하세요.
+
+</Question>
+
+</FAQ>
 
 ## 관련 가이드 및 참고 자료
 

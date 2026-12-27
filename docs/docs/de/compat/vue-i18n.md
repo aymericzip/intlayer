@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: Kompatibilitätsadapter für vue-i18n"
 description: "Behalten Sie Ihren vue-i18n-Code und liefern Sie ihn mit Intlayer aus: @intlayer/vue-i18n installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -61,3 +61,36 @@ Ihre App rendert wie zuvor, mit Inhalten aus Ihren Intlayer-Wörterbüchern, bes
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich meine JSON-Locale-Dateien von vue-i18n mit Intlayer behalten?">
+
+Ja. Deklarieren Sie eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "vue-i18n"`, das `{name}`-Platzhalter und Pipe-Plurale parst. Intlayer liest die Dateien zur Build-Zeit und überwacht sie in der Entwicklung.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Was passiert mit der Option `messages` von `createI18n()`?">
+
+Der Adapter liest sie weiterhin als Lookup-Fallback, sodass eine teilweise migrierte App weiter rendert. Diese JSON-Imports bleiben in Ihrem Bundle, entfernen Sie sie also, sobald Ihre Dictionaries dieselben Keys abdecken. Laufzeit-Setter wie `setLocaleMessage()` und `mergeLocaleMessage()` geben nur eine Warnung aus, weil Dictionaries zur Build-Zeit kompiliert werden.
+
+</Question>
+
+<Question title="Funktioniert die Legacy-API (`$t`, `this.$i18n`) mit `@intlayer/vue-i18n`?">
+
+Ja. `app.use(i18n)` registriert `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` und `$i18n` in der App, dazu die Komponenten `<i18n-t>`, `<i18n-n>` und `<i18n-d>` sowie die Directive `v-t`. Das Setzen von `this.$i18n.locale` ändert die Locale über den Intlayer-Client, sodass beide APIs eine gemeinsame aktive Sprache haben.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next से Intlayer पर माइग्रेट करें"
 description: "JavaScript या TypeScript ऐप को चरण-दर-चरण i18next से Intlayer पर ले जाएँ, @intlayer/i18next एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -330,6 +330,36 @@ Intlayer के generated directory को अपने `.gitignore` में �
 # Intlayer द्वारा जनरेट की गई फाइलों को अनदेखा करें
 .intlayer
 ```
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Migrate करने के बाद i18next-browser-languagedetector और i18next-http-backend की जगह क्या आता है?">
+
+HTTP से कुछ भी load करने की ज़रूरत नहीं: Intlayer आपकी dictionaries build time पर compile करता है। Language detection अलग है। `@intlayer/i18next` instance `lng` पर, या आपके `defaultLocale` पर शुरू होता है, और कोई detector नहीं चलाता। visitor का locale खुद पढ़ें और उसे `i18next.changeLanguage()` को pass करें।
+
+</Question>
+
+<Question title="Migrate करने के बाद i18next.init() को pass किए गए resources ignore क्यों होते हैं?">
+
+adapter messages compiled Intlayer dictionaries से पढ़ता है, इसलिए `init()` या `createInstance()` को दिए गए `resources` ignore होते हैं और एक warning print होती है। एक content rule को उन JSON files की ओर point करें जो `resources` को भरती थीं, फिर option हटा दें। `init()` call का बाकी हिस्सा, जैसे `defaultNS` या `interpolation`, रहने दें।
+
+</Question>
+
+<Question title="i18next namespaces Intlayer dictionaries से कैसे map होते हैं?">
+
+एक namespace एक dictionary बनता है, इसलिए `t('common:title')` `common` dictionary का `title` field पढ़ता है। हर namespace की एक file होने पर `./src/locales/{{locale}}/{{key}}.json` जैसा path इस्तेमाल करें। अगर सारे namespaces हर locale की एक ही file की first-level keys हों, तो `splitKeys: true` रखें। [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) देखें।
+
+</Question>
+
+<Question title="क्या bundler के बिना Node.js backend को i18next से migrate कर सकते हैं?">
+
+हाँ। imports alias करने के लिए कोई bundler नहीं है, इसलिए अपनी server files में `from 'i18next'` को `from '@intlayer/i18next'` में बदलें, और server शुरू करने से पहले `npx intlayer build` चलाएँ ताकि dictionaries मौजूद हों। request handlers में `i18next.getFixedT(locale)` भाषा को एक request तक सीमित रखता है।
+
+</Question>
+
+</FAQ>
 
 ## आगे बढ़ें
 

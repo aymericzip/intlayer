@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumeração: mensagens por quantidade"
 description: "Use as enumerações do Intlayer para exibir conteúdo diferente conforme um número ou intervalo, com o nó enu() e condições como '<-1' ou '>5'."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Qual é a diferença entre `enu()` e `plural()` no Intlayer?">
+
+`enu()` escolhe o conteúdo a partir de números e intervalos que você mesmo escreve, como `0` ou `>5`, e aplica as mesmas regras em todos os locales. `plural()` escolhe uma categoria CLDR (`one`, `few`, `many`, ...) a partir do locale ativo. Use `plural()` para formas gramaticais e `enu()` para limites de negócio. Consulte [conteúdo no plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Por que minha enumeração do Intlayer retorna a entrada errada?">
+
+As entradas são testadas na ordem das chaves do objeto, e a primeira correspondência vence. Coloque intervalos estreitos antes dos amplos, como `>19` antes de `>5`. O JavaScript também move chaves inteiras não negativas como `"0"` ou `"2"` para antes de todas as outras, seja qual for a ordem em que você as escreveu. Então, em `{ "<4": ..., "2": ... }`, o valor 2 corresponde a `"2"`.
+
+</Question>
+
+<Question title="Como exibir o número dentro de uma mensagem de enumeração?">
+
+Escreva um placeholder `{{count}}` nos casos, envolvidos com `insert()`, e chame o nó com um objeto:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+O valor `count` seleciona o caso e também preenche o placeholder.
+
+</Question>
+
+<Question title="Como traduzir uma enumeração para vários idiomas?">
+
+Envolva um `enu()` por idioma em `t()`, para que cada locale possa definir seus próprios intervalos e textos:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Seu componente continua chamando `numberOfCar(count)`, e o Intlayer retorna o texto do locale atual.
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionais
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "让 React 或 Next.js 组件支持多语言"
 description: 学习如何声明和获取本地化内容，以使用 Intlayer 构建多语言 React 或 Next.js 组件。
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **开发体验与工具**：内置中间件、SEO助手，以及可选的可视化编辑器/AI翻译，简化日常工作流程。
 
 请参阅针对 Next.js 的对比和模式总结：https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/next-i18next_vs_next-intl_vs_intlayer.md
+
+## 常见问题
+
+<FAQ>
+
+<Question title="React 中如何翻译 alt、placeholder 或 aria-label 属性？">
+
+读取内容字段的 `.value`，它是 HTML 属性所需的纯字符串：
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+当作子节点渲染时请不带 `.value` 使用字段，这样可视化编辑器仍能定位它。
+
+</Question>
+
+<Question title="React 中如何在翻译字符串里插入变量？">
+
+在每个翻译中写一个 `{{name}}` 占位符，并用 `insert` 包裹，例如 `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`。该字段随即变成函数：在组件中调用 `content.greeting({ name: "Alice" })`。每种语言可以按语法需要放置变量。参阅 [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md)。
+
+</Question>
+
+<Question title="多语言 React 或 Next.js 组件中如何处理复数？">
+
+在 `t` 的每种语言中声明一个 `plural` 节点，使用该语言需要的类别（`one`、`few`、`many`、`other`）。在组件中带 count 调用该字段，例如 `content.openings({ count: 3 })`。Intlayer 按当前 locale 的规则选择类别并替换 `{{count}}`。参阅[复数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)。
+
+</Question>
+
+</FAQ>
 
 ## 相关指南和参考资料
 

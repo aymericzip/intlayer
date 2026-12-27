@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Najlepsze rozwiązanie i18n dla TanStack Start: benchmark 2027"
 description: Porównaj biblioteki internacjonalizacji dla TanStack Start, takie jak react-i18next, use-intl i Intlayer. Szczegółowy raport wydajności dotyczący rozmiaru pakietu, wycieków i reaktywności.
@@ -320,3 +320,35 @@ Nie będę osobiście oceniał `react-intlayer` ze względu na obiektywizm, poni
 Ta notatka jest osobista i nie wpływa na wyniki benchmarku. Mimo to w świecie i18n często widać konsensus wokół wzorca takiego jak `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` dla treści tłumaczonych.
 
 W aplikacjach React wstrzykiwanie funkcji jako `ReactNode` jest w mojej ocenie anty-wzorcem. Dodaje to również zbędną złożoność i narzut wykonania JavaScript (nawet jeśli prawie niezauważalny).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Której biblioteki i18n użyć w TanStack Start?">
+
+W raporcie z grudnia 2026, przy treści podzielonej na strony i języki, strony ważą 127,8 KB z `react-intlayer`, 130,5 KB z `use-intl` i 137,0 KB z `react-i18next`, wobec 117,3 KB bez i18n. `react-i18next` i `use-intl` to dojrzałe wybory z dużymi ekosystemami, ale wymagają więcej pracy przy optymalizacji. `react-intlayer` to moja własna biblioteka, więc uwzględnij to przy ocenie mojej rekomendacji.
+
+</Question>
+
+<Question title="Jaka jest różnica między react-i18next a use-intl w TanStack Start?">
+
+`use-intl` używa ICU MessageFormat, a `react-i18next` formatu i18next, co ma znaczenie przy migracji między nimi. `use-intl` jest też lżejszy: około 13,0 KB wobec 20,0 KB samej biblioteki. Obie używają funkcji `t()` i wymagają utrzymywanych ręcznie przestrzeni nazw oraz dynamicznego ładowania, aby inne strony i locales nie trafiały do bundle danej trasy.
+
+</Question>
+
+<Question title="Jak ładować tłumaczenia według locale (lazy loading) w TanStack Start?">
+
+W Intlayer ustaw `dictionary.importMode` na `'dynamic'` w `intlayer.config.ts`. Każdy słownik jest wtedy ładowany tylko dla bieżącego locale. W bibliotece w stylu `t()` podziel komunikaty na jeden plik na locale i przestrzeń nazw, a następnie importuj je dynamicznie dla każdej trasy.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+Zobacz [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

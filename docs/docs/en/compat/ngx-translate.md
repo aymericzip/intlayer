@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrate from NGX-Translate to Intlayer"
 description: "Learn how to migrate your Angular application from ngx-translate to Intlayer using the compat adapter."
@@ -49,6 +49,40 @@ Under the hood:
 - **Loaders:** Intlayer compiles your dictionaries at build time (or loads them with dynamic imports), so you need no HTTP loader: remove the `loader` option and `TranslateHttpLoader`. A loader you keep still runs, and its translations take precedence over the dictionaries.
 
 For a step-by-step setup, read the [ngx-translate migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_ngx-translate_to_intlayer.md).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I keep my ngx-translate `i18n/*.json` files with Intlayer?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "i18next"`, which matches the `{{name}}` placeholders of ngx-translate. With one nested file per locale, add `splitKeys: true` so each top level key becomes a dictionary.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="Does `TranslateService.use()` still change the language?">
+
+Yes. `use('fr')` sets the Intlayer locale and emits `onLangChange`, so pipes, directives and `useIntlayer` content share one active language. Services created with `provideChildTranslateService()` delegate `use()` to their parent, which suits lazy loaded routes.
+
+</Question>
+
+<Question title="Why does the translate pipe print the key instead of the text?">
+
+No translation was found in the current language or the fallback languages. With Intlayer, the first segment of a key names the dictionary, so `'home.title' | translate` needs a `home` dictionary with a `title` field. A custom `missingTranslationHandler` receives these keys, which helps you list the gaps during the migration.
+
+</Question>
+
+</FAQ>
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

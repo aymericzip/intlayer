@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Von @nuxtjs/i18n zu Intlayer migrieren"
 description: "Migrieren Sie eine Nuxt-App Schritt für Schritt von @nuxtjs/i18n zu Intlayer, zuerst mit dem @intlayer/nuxtjs-i18n-Adapter, damit nichts bricht."
@@ -325,6 +325,30 @@ Fügen Sie das von Intlayer generierte Verzeichnis zu Ihrer `.gitignore` hinzu:
 # Intlayer-generierte Dateien ignorieren
 .intlayer
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie übertrage ich die Option strategy von @nuxtjs/i18n auf Intlayer?">
+
+Setzen Sie `routing.mode` in `intlayer.config.ts`: `prefix_except_default` wird zu `'prefix-no-default'` (der Standard), `prefix` zu `'prefix-all'` und `no_prefix` zu `'no-prefix'`. Für `prefix_and_default` gibt es keine Entsprechung, planen Sie also Redirects ein, wenn Sie darauf angewiesen sind.
+
+</Question>
+
+<Question title="Behalten Besucher ihre Spracheinstellung, nachdem ich @nuxtjs/i18n abgelöst habe?">
+
+Standardmäßig nicht. `@nuxtjs/i18n` speichert sie meist im Cookie `i18n_redirected`, Intlayer liest `INTLAYER_LOCALE`. Um vorhandene Cookies zu berücksichtigen, nennen Sie Ihres in der Konfiguration: `routing: { storage: [{ type: 'cookie', name: 'i18n_redirected' }, 'header'] }`. Verwenden Sie Ihren eigenen Namen, wenn Sie `cookieKey` geändert hatten.
+
+</Question>
+
+<Question title="Muss ich meine Imports von #i18n und vue-i18n in Nuxt ändern?">
+
+Imports aus `#i18n` funktionieren weiter: Das Modul setzt Aliase dafür und importiert `useI18n()`, `useLocalePath()` und `useSwitchLocalePath()` automatisch. Für `vue-i18n` setzt es keinen Alias, benennen Sie also jeden direkten Import aus `vue-i18n` in `@intlayer/vue-i18n` um.
+
+</Question>
+
+</FAQ>
 
 ## Weiterführende Themen
 

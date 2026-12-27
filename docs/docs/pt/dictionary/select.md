@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Conteúdo por seleção no Intlayer"
 description: "Escolha conteúdo a partir de um valor de texto com o nó select do Intlayer, uma alternativa tipo switch para status, papéis ou variantes."
@@ -392,6 +392,31 @@ O caso ICU `other` é renomeado para `fallback`, que é o nome canônico do Intl
 > Um `select` do ICU em que os casos são valores de gênero (`male` / `female` / `other`) é, ao invés disso, importado como um nó [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/gender.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como traduzir um status ou valor de enum da minha API no React?">
+
+Declare um caso de `select()` por valor, com `t()` dentro de cada um, e chame o nó com o valor recebido, como em `publishStatus(post.status)`. Se o TypeScript tipa esse valor como uma `string` simples, adicione um caso `fallback`: o nó passa a aceitar qualquer string e mostra o texto de fallback para valores que você não declarou.
+
+</Question>
+
+<Question title="Posso selecionar conteúdo com base em dois valores, como um papel e um status?">
+
+Sim. Aninhe um `select()` dentro dos casos de outro e chame o resultado uma vez por valor, começando pelo externo:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Cada nível tem seus próprios casos e seu próprio `fallback`.
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionais
 

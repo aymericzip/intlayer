@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint 플러그인 | Intlayer 린트 규칙
 description: "eslint-plugin-intlayer로 하드코딩된 문자열, Intlayer 컴파일러가 최적화할 수 없는 동적 호출, 사용되지 않는 콘텐츠를 찾습니다. ESLint와 oxlint 지원."
@@ -425,3 +425,43 @@ export default [
 프로젝트에 필요한 파서만 설치하세요.
 
 > **알려진 제한 사항.** Vue 및 Angular 템플릿에서 `{{ content[key] }}`와 같은 표현식은 `no-dynamic-field-access`에 의해 검사되지 않습니다. 스크립트 블록에 작성된 동적 읽기는 정상적으로 감지됩니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="ESLint로 React나 Vue의 하드코딩된 문자열을 감지하려면 어떻게 하나요?">
+
+`eslint-plugin-intlayer`를 설치하고 권장 flat config를 spread하세요. 그러면 `intlayer/no-raw-text` 규칙이 마크업과 `placeholder`나 `alt` 같은 속성에 직접 작성된 텍스트를 보고합니다:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+`.vue` 파일의 경우 [프레임워크](#프레임워크)에 설명된 대로 `vue-eslint-parser`도 설정하세요.
+
+</Question>
+
+<Question title="ESLint로 사용하지 않는 번역 키를 찾으려면 어떻게 하나요?">
+
+어떤 preset에서도 활성화되지 않는 `intlayer/no-unused-content`를 켜세요:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+이 규칙은 프로젝트의 어떤 파일도 읽지 않는 dictionary와 필드를 보고합니다. 삭제하기 전에 각 보고를 확인하세요. 특히 코드에서 키를 조합하거나 정적 스캔이 따라갈 수 없는 방식으로 콘텐츠를 읽는 경우에는 더욱 그렇습니다.
+
+</Question>
+
+<Question title="`intlayer/no-unused-content`가 아무것도 보고하지 않는 이유는 무엇인가요?">
+
+먼저 Node.js 버전을 확인하세요. 이 규칙은 20.19+ 또는 22.12+가 필요하며 이전 버전에서는 아무 메시지도 출력하지 않습니다. 또한 전체 콘텐츠 객체를 다른 함수에 전달하는 경우처럼 사용처를 추적할 수 없는 dictionary는 건너뜁니다. 중복 키는 프로젝트를 한 번 빌드한 후에만 나타납니다.
+
+</Question>
+
+</FAQ>

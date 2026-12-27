@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Auswahlbasierte Inhalte in Intlayer"
 description: "Wählen Sie Inhalte anhand eines beliebigen Stringwerts mit dem select-Knoten von Intlayer, eine switch-artige Lösung für Status, Rollen oder Varianten."
@@ -392,6 +392,31 @@ Der ICU-Fall `other` wird in `fallback` umbenannt, was der kanonische Name von I
 > Ein ICU `select`, dessen Fälle Geschlechterwerte sind (`male` / `female` / `other`), wird stattdessen als [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/gender.md)-Knoten importiert.
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/gender.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie übersetze ich in React einen Status- oder Enum-Wert aus meiner API?">
+
+Deklarieren Sie pro Wert einen `select()`-Case mit `t()` darin und rufen Sie den Node dann mit dem erhaltenen Wert auf, wie in `publishStatus(post.status)`. Typisiert TypeScript diesen Wert als einfachen `string`, fügen Sie einen Case `fallback` hinzu: Der Node akzeptiert dann jeden String und zeigt den Fallback-Text für nicht deklarierte Werte.
+
+</Question>
+
+<Question title="Kann ich Inhalte anhand von zwei Werten auswählen, etwa einer Rolle und einem Status?">
+
+Ja. Verschachteln Sie ein `select()` in den Cases eines anderen und rufen Sie das Ergebnis einmal pro Wert auf, den äußeren Wert zuerst:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Jede Ebene hat eigene Cases und ein eigenes `fallback`.
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

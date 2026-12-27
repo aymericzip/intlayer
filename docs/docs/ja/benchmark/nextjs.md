@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027年におけるNext.jsの最適なi18nソリューション - ベンチマークレポート
 description: next-intl、next-i18next、IntlayerなどのNext.js国際化（i18n）ライブラリを比較。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
@@ -321,3 +321,27 @@ pushのたびにJSファイルを再生成しなければならない点が好�
 このメモは個人的なものであり、ベンチマークの結果には影響しません。ほとんどのi18nライブラリは`const t = useTranslation('xx')`と`<>{t('xx.xx')}</>`で一致しています。
 
 Reactで関数を`ReactNode`として注入するのは、私の考えではアンチパターンです。避けられる複雑さと、ほとんど気づかない程度とはいえJavaScriptの実行が増えます。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Next.js App Router に最適な i18n ライブラリは何ですか？">
+
+何を最適化するかによります。2026 年 12 月のレポートでは、`next-intlayer` と `next-translate` が最も軽いページを生成し、i18n なしの同じアプリへの追加は 1〜2 KB です。`t()` 形式の API には `next-translate` が適しています。`next-intl` と `next-i18next` は人気がありますが、ライブラリの重さは `next-intlayer` の約 2.6 倍と 4.1 倍です。なお、私は Intlayer の作者です。
+
+</Question>
+
+<Question title="next-intl と next-i18next の違いは何ですか？">
+
+どちらも `t()` 関数を提供し、未使用のコンテンツを抑えるためにページごとに宣言する namespace に依存します。主な違いはメッセージ形式と重さです。`next-intl` は ICU MessageFormat を使い、`next-i18next` は i18next 形式を使います。このベンチマークでは、provider と hook の重さは `next-intl` が 13.2 KB、`next-i18next` が 21.3 KB です。
+
+</Question>
+
+<Question title="Next.js のページがすべての言語の翻訳を読み込むのはなぜですか？">
+
+Next.js は、`[locale]/page.tsx` と `generateStaticParams` を使っていても `locale` をビルド時定数として扱わないため、Webpack や Turbopack がすべての言語をすべてのページにバンドルすることがあります。現在のロケールのメッセージを dynamic import で読み込んでください。リクエストが 1 つ増えます。Intlayer では `dictionary.importMode` を `'dynamic'` に設定し、`@intlayer/swc` をインストールします。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+
+</Question>
+
+</FAQ>

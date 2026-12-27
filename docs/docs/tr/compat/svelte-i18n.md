@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Svelte I18n'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak Svelte uygulamanızı svelte-i18n'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -55,3 +55,36 @@ Arka Planda:
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
 Adım adım kurulum için [svelte-i18n geçiş rehberini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_svelte-i18n_to_intlayer.md) okuyun.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="svelte-i18n JSON dosyalarımı Intlayer ile koruyabilir miyim?">
+
+Evet. svelte-i18n ICU MessageFormat kullandığından `format: "icu"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. Intlayer dosyaları build zamanında okur. Namespace başına tek dosyada `$_('home.title')`, `title` değerini `home.json`'dan okur.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`, `register` ve `waitLocale` Intlayer ile hâlâ çalışır mı?">
+
+Evet, runtime'da fetch edilen kataloglar gibi Intlayer dışında tuttuğunuz mesajlar için. `addMessages()` ICU söz dizimlerini derler, `register()` onları asenkron yükler ve `waitLocale()` loader'lar tamamlandığında resolve olur. Intlayer dictionary'leri bu çağrıların hiçbirine ihtiyaç duymaz ve `$isLoading` her zaman `false`'tur.
+
+</Question>
+
+<Question title="Çeviri eksik olduğunda `$_` ne gösterir?">
+
+svelte-i18n sırasını izler: istenen locale, ardından `init()`'e verilen `fallbackLocale`, sonra `handleMissingMessage` callback'iniz, sonra çağrının `default` değeri ve en son id'nin kendisi. Ekranda `home.title` görmek genellikle hiçbir `home` dictionary'sinde `title` alanı olmadığı anlamına gelir.
+
+</Question>
+
+</FAQ>

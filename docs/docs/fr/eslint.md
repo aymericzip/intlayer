@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin ESLint | Règles de lint pour Intlayer
 description: "Détectez les textes en dur, les appels dynamiques que le compilateur Intlayer ne peut pas optimiser et le contenu inutilisé avec eslint-plugin-intlayer, pour ESLint et oxlint."
@@ -425,3 +425,43 @@ export default [
 N'installez que les parsers dont votre projet a besoin.
 
 > **Limitation connue.** Dans les templates Vue et Angular, une expression telle que `{{ content[key] }}` n'est pas vérifiée par `no-dynamic-field-access`. Les lectures dynamiques écrites dans le bloc script sont détectées normalement.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment détecter les strings en dur en React ou Vue avec ESLint ?">
+
+Installez `eslint-plugin-intlayer` et étalez sa flat config recommandée. La règle `intlayer/no-raw-text` signale alors le texte écrit directement dans le markup et dans des attributs comme `placeholder` ou `alt` :
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Pour les fichiers `.vue`, définissez aussi `vue-eslint-parser` comme indiqué dans [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="Comment trouver les clés de traduction inutilisées avec ESLint ?">
+
+Activez `intlayer/no-unused-content`, qu'aucun preset n'active :
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Elle signale les dictionnaires et les champs qu'aucun fichier de votre projet ne lit. Vérifiez chaque signalement avant de supprimer quoi que ce soit, surtout si votre code construit des clés ou lit le contenu d'une façon qu'une analyse statique ne peut pas suivre.
+
+</Question>
+
+<Question title="Pourquoi `intlayer/no-unused-content` ne signale-t-elle rien ?">
+
+Vérifiez d'abord votre version de Node.js : la règle demande la 20.19+ ou la 22.12+ et reste silencieuse sur les versions plus anciennes. Elle ignore aussi un dictionnaire dont elle ne peut pas suivre l'usage, par exemple quand vous passez l'objet de contenu entier à une autre fonction. Les clés en double n'apparaissent qu'après un premier build du projet.
+
+</Question>
+
+</FAQ>

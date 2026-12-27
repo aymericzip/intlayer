@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Varianten: A/B-Tests und alternative Inhalte"
 description: "Deklarieren Sie benannte Inhaltsalternativen mit Intlayer-Varianten für A/B-Tests, saisonale Banner, Feature Flags oder nutzerspezifische Texte."
@@ -836,3 +836,27 @@ Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs
 - Produktspezifische Marketingtexte, die in einem Studio verwaltet werden
 - Benutzer- oder kontospezifische Inhalte
 - Beliebige Inhalte, die durch eine opake Laufzeit-ID adressiert werden
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie führe ich in React oder Next.js einen A/B-Test für übersetzte Texte durch?">
+
+Deklarieren Sie pro Arm eine Content-Datei mit demselben `key` und unterschiedlichem `variant` und übergeben Sie den Arm dann an `useIntlayer(key, { variant })` oder an den Provider. Varianten enthalten nur die Inhalte. Um Besucher aufzuteilen und Conversions zu zählen, deklarieren Sie ein Experiment auf einem Feature Flag, wie unter [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md) beschrieben.
+
+</Question>
+
+<Question title="Warum gibt `useIntlayer` für meine Variante `null` zurück?">
+
+Bei einer benannten Variante hat der Key keinen Standardeintrag: Fügen Sie als Fallback eine Datei ohne `variant` oder mit `variant: "default"` hinzu. Bei einer Objekt-Variante entspricht der Selector nicht dem deklarierten Objekt. Jedes Feld muss mit demselben Wert vorhanden sein, die Reihenfolge spielt allerdings keine Rolle.
+
+</Question>
+
+<Question title="Vergrößern Varianten meine Bundle-Größe?">
+
+Das hängt von `importMode` ab. Bei `static`, dem Standard, werden die Varianten eines Keys zusammen gebündelt, was für ein paar kurze Banner in Ordnung ist. Bei `dynamic` ist jede Variante ein eigener Chunk pro Locale, und nur die ausgewählte wird geladen, was zu großen oder zahlreichen Einträgen passt. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

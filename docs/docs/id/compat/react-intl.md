@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi dari React Intl ke Intlayer"
 description: "Pelajari cara migrasi aplikasi React Anda dari react-intl ke Intlayer menggunakan adapter kompatibilitas."
@@ -61,3 +61,34 @@ Anda tetap memakai `IntlProvider`, tanpa prop `messages`: build mengekstrak kunc
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
 
 Untuk penyiapan langkah demi langkah, baca [panduan migrasi react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_react-intl_to_intlayer.md).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya mempertahankan file `lang/en.json` dari react-intl?">
+
+Bisa. Deklarasikan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "react-intl"`, yang mengarah ke file seperti `./src/lang/${locale}.json`. Segmen pertama setiap id menjadi dictionary Intlayer, sehingga `home.title` berada di dictionary `home`. Ketika Intlayer menulis terjemahan kembali, file tetap dalam bentuk flat.
+
+</Question>
+
+<Question title="Apakah `createIntl` berfungsi di luar komponen React dengan Intlayer?">
+
+Ya. `createIntl` dari `@intlayer/react-intl` mengembalikan `IntlShape` yang didukung dictionary terkompilasi, yang bisa Anda gunakan di server route atau utility. Argumen `messages` dan `cache` diterima tetapi tidak dipakai.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="Apakah `formats`, `defaultRichTextElements`, dan `onError` masih berlaku?">
+
+Ya. Tetap teruskan ke `IntlProvider` atau `createIntl`, beserta `timeZone`: semuanya berlaku untuk setiap pesan dan formatter. `messages` dan `onWarn` diterima demi kompatibilitas API dan tidak melakukan apa-apa, karena Intlayer memuat pesan dari dictionary-nya sendiri. Hapus import JSON yang dulu mengisi `messages`, agar tidak ikut ke bundle.
+
+</Question>
+
+</FAQ>

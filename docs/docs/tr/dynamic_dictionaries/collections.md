@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Koleksiyonlar: konuma veya ID'ye göre yerelleştirilmiş listeler"
 description: "Intlayer'da öğe başına bir içerik dosyasıyla yerelleştirilmiş listeler oluşturun: SSS, blog yazıları veya veritabanı kayıtları, konuma veya ID'ye göre seçilir ve liste sayfaları için meta verilerle gelir."
@@ -391,3 +391,27 @@ const promoItem = useIntlayer("banner", { variant: "promo", item: 2 });
 - Adım adım talimatlar
 - Blog yazıları
 - ID'ye göre bir veritabanından veya CMS'ten gelen kayıtlar
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Content dosyasında collection ile dizi arasındaki fark nedir?">
+
+Dizi tek bir dosyada yaşar ve tek blok olarak düzenlenir. Collection ise öğelerini her biri `item` ile tanımlanan ayrı dosyalara dağıtır; böylece diğerlerine dokunmadan bir kayıt ekleyip çıkarabilir, bir öğeyi konumuna veya ID'sine göre okuyabilir ve öğeleri ayrı ayrı lazy load edebilirsiniz. Kısa, sabit bir liste için dizi kullanın.
+
+</Question>
+
+<Question title="Intlayer ile çevrilmiş bir blog listesi nasıl sayfalanır?">
+
+Metadata'yı `useIntlayer("blog", { metadataOnly: true })` ile okuyun; diğer diziler gibi filtreleyip sıralayabileceğiniz ve dilimleyebileceğiniz bir dizi döndürür. Geçerli dilimin başlıklarını render edin ve her birini, `{ item }`'ın o yazıyı okuduğu detay sayfasına bağlayın. `dynamic` modunda liste yazıları değil, tek bir metadata index'i yükler.
+
+</Question>
+
+<Question title="Her collection öğesini bir index dosyasına kaydetmem gerekir mi?">
+
+Hayır. Collection `key`'i ve yeni bir `item` içeren bir content dosyası eklemek yeterlidir: Intlayer onu bir sonraki build'de bulur ve önce sayıya, sonra string ID'ye göre sıralayarak listeye ekler. Dosyayı silmek öğeyi kaldırır ve bir sayfa onu istediğinde `useIntlayer` `null` döndürür.
+
+</Question>
+
+</FAQ>

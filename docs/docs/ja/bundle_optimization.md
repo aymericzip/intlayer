@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="翻訳の JSON ファイルを tree-shake するにはどうすればよいですか？">
+
+文字列による検索で読み込まれる JSON ファイルから、bundler が未使用のキーを削除することはできません。Intlayer はビルド時に処理します。各 `useIntlayer('key')` 呼び出しをその辞書だけの import に置き換えるため、import していないコンポーネントのコンテンツは含まれません。未使用のフィールドも削除するには `build.purge: true` を、ロケールを 1 つずつ読み込むには `dictionary.importMode: 'dynamic'` を設定してください。
+
+</Question>
+
+<Question title="purge を有効にしても未使用の翻訳フィールドがバンドルに残るのはなぜですか？">
+
+本番ビルドを確認していること、そして `build.optimize` が `false` でないことを確認してください。Next.js では `@intlayer/swc` をインストールし、`withIntlayerSync` ではなく `withIntlayer` を使います。また、ソースファイルを解析できない場合や、`useIntlayer` の結果がオブジェクトに展開されるなど静的解析が追跡できない形で受け渡される場合、purge は辞書全体を保持します。
+
+</Question>
+
+<Question title="バンドルに不要な翻訳が含まれていないかを確認するにはどうすればよいですか？">
+
+本番用にビルドしてから、バンドルアナライザーを開きます。Vite は `rollup-plugin-visualizer`、Turbopack は `next experimental-analyze`、Webpack は `@next/bundle-analyzer` と `webpack-bundle-analyzer` です。次に、あるページが読み込む chunk 内で、別のページの文章と別の言語の翻訳を検索してください。どちらかが見つかれば、コンテンツがリークしています。
+
+</Question>
+
+</FAQ>

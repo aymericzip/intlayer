@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next에서 Intlayer로 마이그레이션"
 description: "JavaScript 또는 TypeScript 앱을 i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/i18next 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -329,6 +329,36 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 # Intlayer에서 생성된 파일 무시
 .intlayer
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="마이그레이션 후 i18next-browser-languagedetector와 i18next-http-backend는 무엇으로 대체되나요?">
+
+HTTP로 로드할 것은 없습니다. Intlayer는 빌드 타임에 dictionary를 컴파일합니다. 언어 감지는 다릅니다. `@intlayer/i18next` 인스턴스는 `lng` 또는 `defaultLocale`로 시작하며 detector를 실행하지 않습니다. 방문자의 locale을 직접 읽어 `i18next.changeLanguage()`에 전달하세요.
+
+</Question>
+
+<Question title="마이그레이션 후 i18next.init()에 전달한 resources가 무시되는 이유는 무엇인가요?">
+
+어댑터는 컴파일된 Intlayer dictionary에서 메시지를 읽으므로 `init()`이나 `createInstance()`에 전달한 `resources`는 무시되고 경고가 출력됩니다. `resources`에 공급하던 JSON 파일을 content rule로 지정한 다음 옵션을 제거하세요. `defaultNS`나 `interpolation` 같은 `init()` 호출의 나머지는 유지합니다.
+
+</Question>
+
+<Question title="i18next namespace는 Intlayer dictionary와 어떻게 대응되나요?">
+
+namespace 하나가 dictionary 하나가 되므로 `t('common:title')`은 `common` dictionary의 `title` 필드를 읽습니다. namespace당 파일 하나를 사용한다면 `./src/locales/{{locale}}/{{key}}.json` 같은 경로를 사용하세요. 모든 namespace가 locale당 단일 파일의 최상위 키라면 `splitKeys: true`를 유지하세요. [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)를 참조하세요.
+
+</Question>
+
+<Question title="번들러 없이 i18next를 사용하는 Node.js 백엔드를 마이그레이션할 수 있나요?">
+
+네. import를 alias할 번들러가 없으므로 서버 파일에서 `from 'i18next'`를 `from '@intlayer/i18next'`로 바꾸고, dictionary가 존재하도록 서버를 시작하기 전에 `npx intlayer build`를 실행하세요. request handler에서는 `i18next.getFixedT(locale)`이 언어를 요청 하나로 한정합니다.
+
+</Question>
+
+</FAQ>
 
 ## 더 알아보기
 

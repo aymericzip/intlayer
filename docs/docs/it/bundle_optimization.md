@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Ottimizzazione delle dimensioni e delle prestazioni del bundle i18n
 description: Riduci le dimensioni del bundle della tua applicazione ottimizzando i contenuti di internazionalizzazione (i18n). Scopri come sfruttare il tree shaking e il lazy loading per i dizionari con Intlayer.
@@ -686,3 +686,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come faccio il tree-shaking dei file JSON di traduzione?">
+
+Un bundler non può eliminare le chiavi inutilizzate di un file JSON letto tramite ricerche per stringa. Intlayer lavora invece in fase di build: sostituisce ogni chiamata `useIntlayer('key')` con un import del solo dizionario interessato, quindi i componenti che non importi non portano alcun contenuto. Imposta `build.purge: true` per rimuovere anche i campi inutilizzati e `dictionary.importMode: 'dynamic'` per caricare una locale alla volta.
+
+</Question>
+
+<Question title="Perché i campi di traduzione inutilizzati sono ancora nel mio bundle dopo aver attivato purge?">
+
+Controlla di guardare una build di produzione e che `build.optimize` non sia `false`. Su Next.js, installa `@intlayer/swc` e usa `withIntlayer`, non `withIntlayerSync`. Purge conserva anche un intero dizionario quando un file sorgente non può essere analizzato, oppure quando il risultato di `useIntlayer` viene passato in un modo che l'analisi statica non riesce a seguire, per esempio con uno spread in un oggetto.
+
+</Question>
+
+<Question title="Come verifico se il mio bundle include traduzioni che non gli servono?">
+
+Fai la build di produzione, poi apri un bundle analyzer: `rollup-plugin-visualizer` per Vite, `next experimental-analyze` per Turbopack, oppure `@next/bundle-analyzer` e `webpack-bundle-analyzer` per Webpack. Poi cerca nei chunk caricati da una pagina una frase di un'altra pagina e una traduzione in un'altra lingua. Se ne trovi una, il contenuto sta trapelando.
+
+</Question>
+
+</FAQ>

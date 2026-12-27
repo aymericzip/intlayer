@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dosya içeriği: harici dosyaları gömün"
 description: "Markdown veya metin gibi harici dosyaları file() fonksiyonuyla Intlayer sözlüklerine gömün; kaynak dosyayla senkron kalır."
@@ -277,6 +277,30 @@ export default myMultilingualContent;
 - İçeriğin belirli bir dosyadan geldiğini tanımak.
 - Bağlantılı dosya düzenlendiğinde sözlük içeriğini otomatik olarak güncellemek.
 - Dosya ve sözlük arasında senkronizasyonu sağlamak ve içeriğin bütünlüğünü korumak.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer `file()` fonksiyonu tarayıcıda çalışır mı?">
+
+Evet, çünkü tarayıcı dosyayı hiç okumaz. `file()`, Intlayer dictionary'lerinizi build ederken Node.js'te çalışır: dosyayı UTF-8 metin olarak okur ve bu metni dictionary'de saklar. React, Vue veya Svelte bileşeniniz client'ta `fs` modülü veya bundler loader'ı olmadan bir string alır.
+
+</Question>
+
+<Question title="`file()`'a verilen dosya yoksa ne olur?">
+
+Content declaration, build çıktısında `File not found` hatasıyla yüklenemez ve dictionary'si o dosyadan oluşturulmaz. Yolun nasıl yazıldığını kontrol edin: `./` ve `../` content dosyasından çözülür, bunlar olmayan yol proje kökünden çözülür, mutlak yol ise yalnızca aynı klasör düzenine sahip makinelerde çalışır.
+
+</Question>
+
+<Question title="`file()` ile yüklenen büyük dosyalar bundle boyutumu artırır mı?">
+
+Evet, dosyanın metni dictionary'nin parçası olur; uzun bir makale, dil başına bir kez, satır içine yazmışsınız gibi ağır basar. Uzun belgeler için dictionary'de `importMode: 'dynamic'` ayarlayarak onu talep üzerine ve yalnızca geçerli locale için yükleyin. [Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bakın.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer में सेलेक्ट आधारित कंटेंट"
 description: "Intlayer के select नोड से किसी भी स्ट्रिंग मान के आधार पर कंटेंट चुनें, स्टेटस, रोल या वेरिएंट के लिए switch जैसा विकल्प।"
@@ -392,6 +392,31 @@ ICU की `other` स्थिति को `fallback` के रूप मे�
 > ध्यान दें, ICU `select` जिसमें स्थितियां लिंग मान (`male` / `female` / `other`) हैं, उन्हें इसके बजाय [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md) नोड के रूप में आयात किया जाता है।
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="React में अपने API से आए status या enum value को कैसे translate करें?">
+
+हर value के लिए एक `select()` case declare करें, हर एक के अंदर `t()` के साथ, फिर मिली हुई value के साथ node call करें, जैसे `publishStatus(post.status)` में। अगर TypeScript उस value को plain `string` type देता है, तो `fallback` case जोड़ें: तब node कोई भी string स्वीकार करता है और जिन values को आपने declare नहीं किया उनके लिए fallback text दिखाता है।
+
+</Question>
+
+<Question title="क्या content को दो values, जैसे role और status, के आधार पर select कर सकते हैं?">
+
+हाँ। एक `select()` को दूसरे के cases के अंदर nest करें, फिर हर value के लिए result को एक बार call करें, पहले बाहरी value:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+हर level के अपने cases और अपना `fallback` होता है।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

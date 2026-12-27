@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenuti da file: incorporare file esterni"
 description: "Incorpora file esterni come markdown o testo nei dizionari di Intlayer con la funzione file(), sincronizzati con il file sorgente."
@@ -277,6 +277,30 @@ Il contenuto segue la lingua dell'utente. L'editor visivo e Studio riconoscono c
 - Riconoscere che il contenuto ha origine da un file specifico.
 - Aggiornare automaticamente il contenuto del dizionario quando il file collegato viene modificato.
 - Garantire la sincronizzazione tra il file e il dizionario, preservando l'integrità del contenuto.
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="La funzione `file()` di Intlayer funziona nel browser?">
+
+Sì, perché il browser non legge mai il file. `file()` viene eseguita in Node.js quando Intlayer costruisce i tuoi dizionari: legge il file come testo UTF-8 e memorizza quel testo nel dizionario. Il tuo componente React, Vue o Svelte riceve una stringa, senza modulo `fs` né loader del bundler sul client.
+
+</Question>
+
+<Question title="Cosa succede se il file passato a `file()` non esiste?">
+
+La content declaration non si carica, con un errore `File not found` nell'output della build, e il suo dizionario non viene costruito da quel file. Controlla come è scritto il path: `./` e `../` si risolvono a partire dal file di contenuto, un path senza di essi si risolve dalla root del progetto, e un path assoluto funziona solo su macchine con la stessa struttura di cartelle.
+
+</Question>
+
+<Question title="I file grandi caricati con `file()` aumentano la dimensione del bundle?">
+
+Sì, il testo del file diventa parte del dizionario, quindi un articolo lungo pesa quanto se l'avessi scritto inline, una volta per lingua. Per documenti lunghi, imposta `importMode: 'dynamic'` sul dizionario per caricarlo su richiesta e solo per la locale corrente. Vedi [ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Risorse Aggiuntive
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "React Intl'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak React uygulamanızı react-intl'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -61,3 +61,34 @@ export default defineConfig({
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
 Adım adım kurulum için [react-intl geçiş rehberini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_react-intl_to_intlayer.md) okuyun.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="react-intl'den gelen `lang/en.json` dosyalarımı koruyabilir miyim?">
+
+Evet. `./src/lang/${locale}.json` gibi dosyaları gösteren, `format: "react-intl"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. Her id'nin ilk segmenti bir Intlayer dictionary'si olur, yani `home.title` `home` dictionary'sinde yaşar. Intlayer çevirileri geri yazdığında dosya düz yapısını korur.
+
+</Question>
+
+<Question title="Intlayer ile `createIntl` React bileşenleri dışında çalışır mı?">
+
+Evet. `@intlayer/react-intl`'in `createIntl`'i, derlenmiş dictionary'lerle desteklenen bir `IntlShape` döndürür; bunu bir server route'ta veya utility'de kullanabilirsiniz. `messages` ve `cache` argümanları kabul edilir ama kullanılmaz.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements` ve `onError` hâlâ uygulanır mı?">
+
+Evet. Bunları `timeZone` ile birlikte `IntlProvider`'a veya `createIntl`'e vermeye devam edin: her mesaja ve formatter'a uygulanırlar. `messages` ve `onWarn` API uyumluluğu için kabul edilir ve hiçbir şey yapmaz, çünkü Intlayer mesajları kendi dictionary'lerinden yükler. `messages`'ı beslemek için kullandığınız JSON import'larını kaldırın ki bundle dışında kalsınlar.
+
+</Question>
+
+</FAQ>

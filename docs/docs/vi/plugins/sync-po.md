@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync PO: file Gettext với Intlayer"
 description: Đồng bộ hóa từ điển Intlayer với các tệp Gettext PO. Giữ nguyên i18n hiện tại của bạn trong khi sử dụng Intlayer để quản lý, dịch và kiểm tra các tin nhắn của bạn.
@@ -344,3 +344,21 @@ Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi
 - Chúng ta có thể đề xuất các giải pháp i18n đã được thiết lập và định vị Intlayer như một tiện ích bổ sung.
 - Chúng ta tận dụng SEO/từ khóa của họ bằng các hướng dẫn kết thúc bằng việc đề xuất Intlayer để quản lý PO.
 - Mở rộng đối tượng có thể tiếp cận từ “các dự án mới” sang “bất kỳ nhóm nào đã sử dụng i18n”.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Intlayer có hỗ trợ dạng số nhiều và msgctxt trong tệp PO không?">
+
+Message có `msgctxt` được hỗ trợ: context là một phần của khóa từ điển, nên cùng một `msgid` có thể có bản dịch khác nhau. Message số nhiều (`msgid_plural`) chưa được ánh xạ vào từ điển. Chúng nằm trong tệp PO với các dạng `msgstr[n]` riêng khi Intlayer ghi lại tệp, nên hãy tiếp tục dịch chúng bằng công cụ Gettext.
+
+</Question>
+
+<Question title="Các mục fuzzy trong tệp PO được sync với Intlayer sẽ ra sao?">
+
+Intlayer coi `msgstr` fuzzy hoặc rỗng là chưa dịch, giống Gettext. Ở locale mặc định, mục đó đọc theo `msgid`. Ở locale khác, nó bị loại khỏi từ điển, nên `intlayer fill` có thể dịch khi tệp được sync bằng `syncPO`. Bản dịch mới thay `msgstr` và xóa cờ `fuzzy`.
+
+</Question>
+
+</FAQ>

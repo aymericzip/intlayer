@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Remix 3: визначення локалі в middleware роутера, перекладені обробники маршрутів і представлення, локалізовані URL."
@@ -625,3 +625,37 @@ bun x intlayer fill
 ## Висновок
 
 Remix 3 та Intlayer дають легкий, повністю типізований, переносний між runtime стек на відкритих вебстандартах, від локалізованих маркетингових сторінок до глобально розподілених сервісів із рендерингом на edge.
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Як визначити мову користувача в Remix 3?">
+
+Зареєструйте `intlayer()` у `createRouter()` перед `render()`. У режимі маршрутизації за замовчуванням спершу використовується префікс URL. Без нього читається збережена локаль (cookie `INTLAYER_LOCALE` або заголовок `x-intlayer-locale`), потім `Accept-Language`, а далі ваш `defaultLocale`. Читайте результат через `useLocale()` будь-де в межах запиту або як `context.intlayer.locale` в handler.
+
+</Question>
+
+<Question title="Як додати теги hreflang у застосунок Remix 3?">
+
+Рендерте по одному `<link rel="alternate">` на локаль у `<head>` компонента документа. `getMultilingualUrls` з `intlayer` повертає локалізований URL шляху для кожної оголошеної локалі:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Додайте до кожного URL origin вашого сайту, оскільки пошукові системи очікують абсолютні посилання `hreflang`.
+
+</Question>
+
+<Question title="Чи працює Intlayer з Remix 3 на Cloudflare Workers або Bun?">
+
+Так. `remix-intlayer` це middleware для Fetch router, тому той самий router працює на Node.js, Bun, Deno та Cloudflare Workers. Локаль запиту він тримає в `AsyncLocalStorage` з `node:async_hooks`. На Cloudflare Workers увімкніть compatibility flag `nodejs_compat` у конфігурації Wrangler, щоб цей модуль був доступний.
+
+</Question>
+
+</FAQ>

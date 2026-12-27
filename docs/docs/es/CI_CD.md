@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Integración CI/CD de Intlayer para traducciones"
 description: Aprende cómo integrar Intlayer en tu pipeline CI/CD para la gestión y despliegue automatizado de contenido.
@@ -180,3 +180,27 @@ El job se ejecuta en un checkout de tu código, así que `intlayer fill` envía 
 > `--git-diff` solo selecciona el contenido modificado desde la rama de destino, definida con `--git-diff-base` (por defecto `origin/main`).
 
 - [documentación CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Por qué el check de tests de Intlayer sigue en rojo después de que el job fill haya hecho commit de las traducciones?">
+
+En GitHub Actions, los workflows de fill y de test arrancan a la vez en la pull request, así que el job de test revisa el commit que existía antes de las traducciones. El mensaje de commit del bot contiene `[skip ci]`, por lo que no se lanza ninguna ejecución nueva. Vuelve a ejecutar el job de test cuando fill haya hecho push, o sube otro commit a la rama.
+
+</Question>
+
+<Question title="¿Por qué el workflow de fill de Intlayer no se ejecuta en las pull requests desde forks?">
+
+El workflow de GitHub generado omite los forks a propósito: una pull request desde un fork no tiene acceso a los secretos de tu repositorio y no puede recibir un push del job. El workflow de test no necesita ninguna clave de IA. Para traducir el contenido del colaborador, ejecuta tú `intlayer fill` en una rama del repositorio principal.
+
+</Question>
+
+<Question title="¿El job de CI traduce todo el proyecto en cada pull request?">
+
+No. El comando generado es `intlayer fill --git-diff --mode complete`, comparado con la rama de destino. Selecciona el contenido modificado por la pull request y completa las traducciones que faltan sin reescribir las existentes. Consulta el [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md) para ver los demás filtros.
+
+</Question>
+
+</FAQ>

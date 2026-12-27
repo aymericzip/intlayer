@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer の性別に応じたコンテンツ"
 description: "Intlayer の gender() ノードで読み手の性別にメッセージを合わせます。男性、女性、デフォルトのバリエーションを一か所で宣言。"
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer でノンバイナリや性別不明のケースを扱うにはどうすればよいですか？">
+
+`gender()` ノードは `male`、`female`、`fallback` を認識します。`fallback` に性別を問わない文を書いておくと、性別が未指定または不明な場合に使われます。製品がより多くの値を保持し、それぞれに別の文が必要な場合は、任意の文字列ケースを受け付ける [`select()` ノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)を使用してください。
+
+</Question>
+
+<Question title="性別に応じたメッセージをフランス語、スペイン語などの言語に翻訳するにはどうすればよいですか？">
+
+各性別ケースの中に `t()` を置きます。文が性によって変化しない言語では、同じテキストを繰り返します：
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="性別とユーザー名のような変数を組み合わせられますか？">
+
+はい。各ケースを [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md) で宣言します。例：`female: insert("{{name}} updated her profile")`。コンポーネントでは、まず性別を選び、次に値を渡します：`profileUpdate("female")({ name: "Alice" })`。各ケースを翻訳するために `insert()` の中で `t()` を使うこともできます。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

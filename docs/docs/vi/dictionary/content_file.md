@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "File khai báo nội dung (.content.ts)"
 description: "Khai báo nội dung đa ngôn ngữ trong file .content cạnh component: định dạng hỗ trợ, phần mở rộng file và cách Intlayer tìm chúng."
@@ -1233,3 +1233,27 @@ export default {
    - Điều chỉnh cấu hình nội dung để giới hạn phạm vi các tệp được theo dõi
    - Chỉ sử dụng từ điển trực tiếp khi cần cập nhật thời gian thực (ví dụ: thử nghiệm A/B, v.v.)
    - Đảm bảo plugin chuyển đổi build (`@intlayer/swc`, hoặc `@intlayer/babel`) được bật để tối ưu hóa từ điển trong quá trình build
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Nên đặt các tệp `.content` ở đâu trong dự án?">
+
+Ở bất kỳ đâu trong mã nguồn. Mặc định Intlayer quét dự án tìm các phần mở rộng liệt kê ở trên và bỏ qua các thư mục như `node_modules`, `dist` và `.next`, nên hầu hết nhóm đặt `home.content.ts` cạnh `Home.tsx`. Để đọc thư mục hoặc phần mở rộng khác, hãy khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trong cấu hình.
+
+</Question>
+
+<Question title="Nên dùng `.content.ts` hay `.content.json` cho bản dịch?">
+
+Dùng TypeScript khi bạn cần import, hàm, kiểm tra kiểu theo interface `Dictionary<Content>`, hoặc JSX. Dùng JSON hoặc YAML khi công cụ dịch hoặc quy trình không do lập trình viên thực hiện ghi các tệp, vì chúng là dữ liệu thuần. Cả hai tạo ra cùng loại từ điển, với `$t`, `$plural` và các khóa `$` khác thay cho hàm TypeScript, và bạn có thể trộn chúng trong một dự án.
+
+</Question>
+
+<Question title="Tôi có thể dùng mỗi ngôn ngữ một tệp bản dịch thay vì gộp mọi ngôn ngữ vào một tệp không?">
+
+Có. Đặt thuộc tính `locale` trên từ điển và viết giá trị thuần không dùng `t()`. Sau đó khai báo mỗi ngôn ngữ một tệp với cùng `key`, như `welcome-page.en.content.ts` và `welcome-page.fr.content.ts`, Intlayer sẽ gộp chúng thành một từ điển đa ngôn ngữ. Xem [khai báo nội dung theo từng locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) để so sánh hai cách bố trí.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Máy chủ MCP Intlayer cho trợ lý AI"
 description: "Kết nối máy chủ MCP Intlayer với Cursor, VS Code hoặc Claude Desktop để trợ lý AI đọc tài liệu và hỗ trợ thiết lập Intlayer."
@@ -380,3 +380,27 @@ Gửi thông tin xác thực dưới dạng header:
 </Tabs>
 
 > Tránh dán client secret vào chat: nó sẽ được lưu trong lịch sử trò chuyện.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có cần tài khoản Intlayer để dùng MCP server không?">
+
+Với các tính năng cơ bản thì không. Không cần đăng nhập, bạn vẫn tìm kiếm được tài liệu, và server cục bộ còn chạy các công cụ CLI như build và content test. Công cụ Studio và analytics cần `intlayer-login` hoặc access key. Dịch bằng `intlayer-fill` cần quyền truy cập AI, bằng API key của nhà cung cấp riêng hoặc tài khoản Intlayer.
+
+</Question>
+
+<Question title="Trợ lý AI có thể dịch ứng dụng của tôi qua Intlayer MCP server không?">
+
+Có, trên server cục bộ. Tool `intlayer-fill` dịch nội dung còn thiếu, và bạn có thể giới hạn theo khóa từ điển, tệp, locale đầu ra hoặc thay đổi git. Nó ghi vào tệp nội dung, nên hãy review diff sau đó. Yêu cầu trợ lý chạy `intlayer-content-test` để xem còn thiếu gì. Xem [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md).
+
+</Question>
+
+<Question title="Intlayer MCP server và Agent Skills khác nhau thế nào?">
+
+MCP server là một tiến trình đang chạy, cung cấp các tool để trợ lý gọi: tra cứu tài liệu, lệnh CLI và thao tác Studio. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md) là các tệp hướng dẫn được sao chép vào dự án, giải thích cách viết code Intlayer cho framework của bạn. Hai thứ phối hợp tốt với nhau.
+
+</Question>
+
+</FAQ>

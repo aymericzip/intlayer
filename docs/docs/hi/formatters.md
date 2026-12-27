@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "फ़ॉर्मैटर: लोकेल के अनुसार संख्या, तारीख और मुद्रा"
 description: "Intlayer के कैश किए गए Intl हेल्पर से संख्या, प्रतिशत, मुद्रा, तारीख, सापेक्ष समय और इकाइयों को लोकेल के अनुसार फ़ॉर्मैट करें।"
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - संख्या और तारीख वाले helpers strings भी लेते हैं, जिन्हें अंदर ही संख्या या तारीख में बदला जाता है।
 - `locale` option के बिना [तय करने का क्रम](#कौन-सा-locale-इस्तेमाल-होता-है?) लागू होता है; `defaultLocale` सबसे आखिर में आता है।
 - ये utilities पतले wrappers हैं: advanced formatting के लिए standard `Intl` options pass करें।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Intlayer से किसी specific time zone में date कैसे format करें?">
+
+बाकी `Intl.DateTimeFormat` options के साथ `timeZone` pass करें। `"short"` जैसी preset string अतिरिक्त options नहीं लेती, इसलिए object इस्तेमाल करें:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+zone को explicitly set करने से server और browser का output भी एक ही hour पर रहता है।
+
+</Question>
+
+<Question title="user की भाषा में 'yesterday' या '3 days ago' कैसे दिखाएँ?">
+
+`relativeTime` को पहले now, दूसरे स्थान पर target date और फिर मनचाही unit के साथ call करें। "1 day ago" की जगह "yesterday" जैसे शब्दों के लिए `numeric: "auto"` जोड़ें। unit अपने-आप नहीं चुनी जाती और default seconds होती है।
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="percentage(1.5) 150% की जगह 1.5% क्यों return करता है?">
+
+`percentage` 1 से बड़ी किसी भी value को पहले से percent में लिखी हुई मानता है, इसलिए `1.5` का मतलब 1.5% है। 150% दिखाने के लिए `150` pass करें। 1 या उससे कम values को ratio की तरह पढ़ा जाता है: `0.25` से 25% और `1` से 100% मिलता है।
+
+</Question>
+
+<Question title="क्या Intlayer का currency formatter currencies के बीच convert करता है?">
+
+नहीं। `currency` सिर्फ़ आपकी दी हुई amount को locale के symbol, separators और placement के साथ format करता है। `currency` option (default `USD`) amount को label करता है, उसकी value नहीं बदलता। पहले अपने exchange rates से price convert करें, फिर result और मेल खाता currency code pass करें।
+
+</Question>
+
+</FAQ>

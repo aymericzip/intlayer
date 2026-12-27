@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Resmi VS Code Eklentisi
 description: Geliştirme iş akışınızı geliştirmek için VS Code'da Intlayer eklentisinin nasıl kullanılacağını öğrenin. Yerelleştirilmiş içerikler arasında hızlıca gezin ve sözlüklerinizi verimli bir şekilde yönetin.
@@ -201,3 +201,27 @@ Yapay zeka API anahtarlarınızı, Intlayer istemci kimliğinizi ve gizli anahta
 #### Aktif ortamı seçme
 
 Komut Paleti'ni açıp `Intlayer: Select Environment` komutunu çalıştırın, ardından ortamı seçin (örneğin `development`, `staging`, `production`). Varsayılan değer `development` ortamıdır.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="VS Code'da eksik çeviriler nasıl bulunur?">
+
+Activity Bar'daki Intlayer ikonunu açın. Rozet eksik dictionary'leri sayar ve **Missing Translations** her birini eksik olan locale'lerle listeler. `requiredLocales` içindeki locale'ler hata, diğerleri uyarı olarak görünür. Satırdaki sihirli değnek boşlukları AI ile doldurur.
+
+</Question>
+
+<Question title="VS Code'da hardcoded string'ler çeviri dosyalarına nasıl çıkarılır?">
+
+Bir React, Vue, Svelte veya Angular bileşeni açın ve tek bir metni işlemek için satır sonundaki `Extract · Ignore` ipucunu kullanın ya da hepsini bir kerede content dosyasına taşımak için extract işlemini çalıştırın. Henüz yapılacak bileşenleri bulmak için Intlayer sekmesinde **Not Extracted**'ı açın.
+
+</Question>
+
+<Question title="Intlayer LSP'yi VS Code eklentisinden ayrı kurmam gerekir mi?">
+
+Hayır. [Language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) eklentiyle birlikte gelir ve kendiliğinden başlar, yani go to definition, hover önizlemeleri ve key tamamlama ek yapılandırma olmadan çalışır. `@intlayer/lsp`'yi yalnızca Neovim, Helix veya Claude Code gibi diğer editörler veya agent'lar için kendiniz kurun.
+
+</Question>
+
+</FAQ>

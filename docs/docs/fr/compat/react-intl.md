@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de React Intl vers Intlayer"
 description: "Apprenez comment migrer votre application React de react-intl vers Intlayer en utilisant l'adaptateur de compatibilité."
@@ -61,3 +61,34 @@ Vous gardez votre `IntlProvider`, sans sa prop `messages` : le build extrait les
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
 
 Pour une mise en place pas à pas, consultez le [guide de migration react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_react-intl_to_intlayer.md).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je garder mes fichiers `lang/en.json` de react-intl ?">
+
+Oui. Déclarez une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "react-intl"`, pointant vers des fichiers comme `./src/lang/${locale}.json`. Le premier segment de chaque id devient un dictionnaire Intlayer, `home.title` se trouve donc dans le dictionnaire `home`. Quand Intlayer réécrit des traductions, le fichier conserve sa structure à plat.
+
+</Question>
+
+<Question title="`createIntl` fonctionne-t-il en dehors des composants React avec Intlayer ?">
+
+Oui. `createIntl` de `@intlayer/react-intl` renvoie un `IntlShape` adossé aux dictionnaires compilés, que vous pouvez utiliser dans une route serveur ou un utilitaire. Les arguments `messages` et `cache` sont acceptés mais non utilisés.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements` et `onError` s'appliquent-ils toujours ?">
+
+Oui. Continuez à les passer à `IntlProvider` ou `createIntl`, avec `timeZone` : ils s'appliquent à chaque message et formatter. `messages` et `onWarn` sont acceptés pour la compatibilité d'API et ne font rien, puisqu'Intlayer charge les messages depuis ses propres dictionnaires. Supprimez les imports JSON qui alimentaient `messages`, pour qu'ils restent hors du bundle.
+
+</Question>
+
+</FAQ>

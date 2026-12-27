@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi dari react-i18next ke Intlayer"
 description: "Migrasikan aplikasi React atau Next.js dari react-i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor kompatibilitas agar tidak ada yang rusak."
@@ -381,6 +381,30 @@ Tambahkan direktori yang dihasilkan oleh Intlayer ke `.gitignore` Anda:
 # Abaikan file yang dihasilkan oleh Intlayer
 .intlayer
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara lazy load terjemahan setelah migrasi dari react-i18next?">
+
+Anda tidak lagi memerlukan `i18next-http-backend`, dan `loadNamespaces()` tidak melakukan apa-apa di adapter. Intlayer memisahkan konten per dictionary saat build. Untuk memuat setiap locale sesuai permintaan, atur `dictionary.importMode` ke `'dynamic'` di `intlayer.config.ts`. Mode dynamic bergantung pada Suspense, jadi pertahankan boundary `<Suspense>` di sekitar komponen yang diterjemahkan.
+
+</Question>
+
+<Question title="Bisakah saya memakai useIntlayer dan useTranslation dari react-i18next di aplikasi yang sama?">
+
+Bisa. Setelah adapter terpasang, kedua hook membaca dictionary Intlayer, sehingga Anda bisa memigrasikan satu komponen demi satu. Komponen lama tetap memakai `useTranslation`, sementara komponen baru mendeklarasikan file `.content.ts` dan memanggil `useIntlayer` dari `react-intlayer`. Ketika Anda memindahkan sebuah namespace, hapus entri JSON-nya agar setiap key dideklarasikan oleh satu sumber saja.
+
+</Question>
+
+<Question title="Apakah terjemahan AI akan menimpa file JSON react-i18next saya?">
+
+`intlayer fill` berjalan dalam mode `complete` secara default: ia menambahkan yang kurang dan membiarkan terjemahan yang sudah ada apa adanya. Ia menulis ke file JSON Anda dan mempertahankan urutan key, nesting, serta indentasinya. `--mode review` juga memeriksa ulang key yang sudah ada. Lihat [command `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## Pelajari Lebih Lanjut
 

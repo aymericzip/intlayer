@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next : adaptateur de compatibilité pour next-i18next"
 description: "Conservez votre code next-i18next et servez-le avec Intlayer : installez @intlayer/next-i18next, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -65,3 +65,33 @@ Le `createNextI18nPlugin` compose le comportement natif de Next.js aux côtés d
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Ai-je encore besoin de `public/locales` et `next-i18next.config.js` avec Intlayer ?">
+
+Vous pouvez garder les deux. Une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "i18next"` lit les fichiers JSON de `public/locales` au build. Le plugin lit `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` et `interpolation.escapeValue` dans `next-i18next.config.js` et les inline, vos pages conservent donc ces réglages.
+
+</Question>
+
+<Question title="Comment changer la langue dans le App Router avec `@intlayer/next-i18next` ?">
+
+Utilisez `useChangeLanguage` de `next-i18next/client`, comme avant. Il écrit le cookie de langue (`i18next` par défaut), change la langue côté client et appelle `router.refresh()` pour que les Server Components soient rendus à nouveau. L'URL ne change pas.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="L'adaptateur `next-i18next` fonctionne-t-il avec Turbopack et webpack ?">
+
+Oui. `createNextI18nPlugin()` écrit les alias de `next-i18next`, `react-i18next` et `i18next` à la fois dans `turbopack.resolveAlias` et dans le `resolve.alias` de webpack, et ajoute ces packages à `transpilePackages`. Le Pages Router a besoin de cette dernière étape, sans quoi Node chargerait la librairie d'origine sur le serveur. Votre fonction `webpack` existante s'exécute toujours.
+
+</Question>
+
+</FAQ>

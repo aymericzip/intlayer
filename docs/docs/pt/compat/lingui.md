@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar do Lingui para Intlayer"
 description: "Aprenda como migrar sua aplicação do Lingui para Intlayer usando o adaptador de compatibilidade."
@@ -52,3 +52,36 @@ Nos bastidores:
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
 
 Para uma configuração passo a passo, leia o [guia de migração do Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/migration_from_lingui_to_intlayer.md).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso manter meus catálogos `.po` do Lingui com o Intlayer?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "lingui"`. Um arquivo como `locales/en/messages.po` vira o dicionário `messages`, e catálogos JSON do `@lingui/format-json` funcionam com a mesma regra.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`i18n.load()` ainda funciona depois de trocar para `@intlayer/lingui`?">
+
+Sim, como fallback. As mensagens passadas para `i18n.load()` ou `loadAndActivate()` são usadas quando um id não existe nos dicionários compilados, que têm precedência. Esses catálogos continuam no seu bundle e o adaptador registra um aviso em desenvolvimento, então remova os imports quando a sua regra de conteúdo os cobrir.
+
+</Question>
+
+<Question title="Por que meu app mostra a mensagem de origem em vez da tradução?">
+
+O id não foi encontrado, então o adaptador recorre ao `message` escrito no seu código e depois ao id. A causa usual é um id gerado a partir do texto de origem. Dê a cada mensagem um id explícito que corresponda ao seu catálogo, como `t({ id: "hero.title", message: "Welcome" })` ou `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

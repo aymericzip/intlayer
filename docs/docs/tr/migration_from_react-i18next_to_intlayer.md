@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "react-i18next'ten Intlayer'a geçiş"
 description: "Bir React veya Next.js uygulamasını adım adım react-i18next'ten Intlayer'a taşıyın; hiçbir şeyi bozmamak için uyumluluk adaptörleriyle başlayın."
@@ -382,6 +382,30 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 # Intlayer tarafından oluşturulan dosyaları yoksay
 .intlayer
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="react-i18next'ten geçtikten sonra çeviriler nasıl lazy load edilir?">
+
+Artık `i18next-http-backend`'e ihtiyacınız yoktur ve adapter'da `loadNamespaces()` hiçbir şey yapmaz. Intlayer içeriği build zamanında dictionary'ye göre böler. Her locale'i talep üzerine yüklemek için `intlayer.config.ts` içinde `dictionary.importMode`'u `'dynamic'` yapın. Dynamic mod Suspense'e dayanır, bu yüzden çevrilmiş bileşenlerin etrafında bir `<Suspense>` sınırı tutun.
+
+</Question>
+
+<Question title="Aynı uygulamada useIntlayer ve react-i18next'in useTranslation'ını kullanabilir miyim?">
+
+Evet. Adapter kurulduktan sonra iki hook da Intlayer dictionary'lerini okur, yani bileşenleri tek tek migrate edebilirsiniz. Mevcut bileşenler `useTranslation`'ı korur, yenileri ise bir `.content.ts` dosyası bildirir ve `react-intlayer`'dan `useIntlayer` çağırır. Bir namespace'i taşıdığınızda, her key tek bir kaynakta bildirilsin diye JSON kayıtlarını kaldırın.
+
+</Question>
+
+<Question title="AI çevirisi mevcut react-i18next JSON dosyalarımın üzerine yazar mı?">
+
+`intlayer fill` varsayılan olarak `complete` modunda çalışır: eksik olanı ekler ve mevcut çevirileri olduğu gibi bırakır. JSON dosyalarınıza yazar ve key sırasını, iç içe yapısını ve girintisini korur. `--mode review` mevcut key'leri de yeniden gözden geçirir. [`fill` komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) bakın.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazlasını Keşfedin
 

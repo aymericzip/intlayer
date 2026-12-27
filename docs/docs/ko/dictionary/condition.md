@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer의 조건부 콘텐츠"
 description: "Intlayer의 cond() 노드로 불리언 조건에 따라 다른 콘텐츠를 표시합니다. 한 번 선언하고 렌더링 시 해석됩니다."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="React에서 로그인/로그아웃 같은 조건부 메시지는 어떻게 번역하나요?">
+
+`cond()`의 각 분기 안에서 `t()`를 사용한 다음, 컴포넌트에서 boolean을 전달하세요:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)`은 현재 locale에 맞는 텍스트를 반환합니다.
+
+</Question>
+
+<Question title="Intlayer에서 `cond()`, `enu()`, `select()`의 차이점은 무엇인가요?">
+
+전달하는 값이 다릅니다. `cond()`는 boolean을 받고, `enu()`는 숫자를 받아 정확한 값이나 범위를 매칭하며, `select()`는 상태나 역할 같은 문자열을 받습니다. 남성/여성 변형에는 `gender()`도 있습니다. [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/enumeration.md)과 [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)를 참조하세요.
+
+</Question>
+
+<Question title="`cond()`에 객체나 사용자 변수를 전달할 수 있나요?">
+
+`cond()`는 boolean을 기대하므로 먼저 값을 변환하세요. 예: `myCondition(Boolean(user))` 또는 `myCondition(items.length > 0)`. 그러면 판별 로직은 애플리케이션 코드에, 두 텍스트는 콘텐츠 파일에 남습니다. loading, empty, ready처럼 상태가 세 개 이상이면 중첩 조건보다 `select()`가 더 적합합니다.
+
+</Question>
+
+</FAQ>
 
 ## 추가 리소스
 

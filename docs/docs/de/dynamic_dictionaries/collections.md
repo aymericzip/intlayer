@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Collections: lokalisierte Listen nach Position oder ID"
 description: "Erstellen Sie lokalisierte Listen in Intlayer mit einer Inhaltsdatei pro Eintrag: FAQs, Blogartikel oder Datenbankeinträge, ausgewählt nach Position oder ID, mit Metadaten für Listenseiten."
@@ -391,3 +391,27 @@ Ein Eintrag ohne `promo`-Deklaration fehlt in der `promo`-Liste.
 - Schritt-für-Schritt-Anleitungen
 - Blogartikel
 - Datensätze aus einer Datenbank oder einem CMS, nach ID
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was ist der Unterschied zwischen einer Collection und einem Array in einer Content-Datei?">
+
+Ein Array liegt in einer Datei und wird als ein Block bearbeitet. Eine Collection verteilt ihre Einträge auf je eine Datei, identifiziert durch `item`. So können Sie einen Eintrag hinzufügen oder entfernen, ohne die anderen anzufassen, einen Eintrag nach Position oder ID lesen und Einträge separat per Lazy Loading laden. Verwenden Sie ein Array für eine kurze, feste Liste.
+
+</Question>
+
+<Question title="Wie paginiere ich eine übersetzte Blog-Liste mit Intlayer?">
+
+Lesen Sie die Metadaten mit `useIntlayer("blog", { metadataOnly: true })`, das ein Array zurückgibt, das Sie wie jedes andere filtern, sortieren und slicen können. Rendern Sie die Titel aus dem aktuellen Slice und verlinken Sie jeden auf seine Detailseite, wo `{ item }` diesen Post liest. Im Modus `dynamic` lädt die Liste einen Metadaten-Index, nicht die Posts.
+
+</Question>
+
+<Question title="Muss ich jedes Collection-Item in einer Index-Datei registrieren?">
+
+Nein. Es genügt, eine Content-Datei mit dem `key` der Collection und einem neuen `item` hinzuzufügen: Intlayer findet sie beim nächsten Build und nimmt sie in die Liste auf, zuerst nach Zahl und dann nach String-ID sortiert. Das Löschen der Datei entfernt das Item, und `useIntlayer` gibt `null` zurück, wenn eine Seite danach fragt.
+
+</Question>
+
+</FAQ>

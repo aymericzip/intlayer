@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync PO: pliki Gettext w Intlayer"
 description: Synchronizuj słowniki Intlayer z plikami Gettext PO. Zachowaj istniejące i18n, używając Intlayer do zarządzania, tłumaczenia i testowania swoich komunikatów.
@@ -344,3 +344,21 @@ Zobacz [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 - Możemy polecać uznane rozwiązania i18n i pozycjonować Intlayer jako dodatek.
 - Wykorzystujemy ich SEO/słowa kluczowe za pomocą samouczków, które kończą się sugestią użycia Intlayer do zarządzania plikami PO.
 - Rozszerza grono odbiorców z „nowych projektów” na „każdy zespół korzystający już z i18n”.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy Intlayer obsługuje formy liczby mnogiej i msgctxt w plikach PO?">
+
+Komunikaty z `msgctxt` są obsługiwane: kontekst jest częścią klucza słownika, więc ten sam `msgid` może mieć różne tłumaczenia. Komunikaty z liczbą mnogą (`msgid_plural`) nie są jeszcze mapowane na słowniki. Zostają w pliku PO z własnymi formami `msgstr[n]`, gdy Intlayer zapisuje go z powrotem, więc tłumacz je nadal narzędziami Gettext.
+
+</Question>
+
+<Question title="Co się dzieje z wpisami fuzzy w pliku PO synchronizowanym z Intlayer?">
+
+Intlayer traktuje `msgstr` oznaczony jako fuzzy lub pusty jako nieprzetłumaczony, tak jak Gettext. W domyślnym locale wpis czytany jest jako jego `msgid`. W innych locales jest pomijany w słowniku, więc `intlayer fill` może go przetłumaczyć, gdy plik jest synchronizowany przez `syncPO`. Nowe tłumaczenie zastępuje `msgstr` i usuwa flagę `fuzzy`.
+
+</Question>
+
+</FAQ>

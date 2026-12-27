@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Collections : listes localisées par position ou ID"
 description: "Construisez des listes localisées dans Intlayer avec un fichier de contenu par élément : FAQ, articles de blog ou enregistrements de base de données, sélectionnés par position ou ID, avec des métadonnées pour les pages de liste."
@@ -391,3 +391,27 @@ Un élément sans déclaration `promo` est exclu de la liste `promo`.
 - Instructions étape par étape
 - Articles de blog
 - Enregistrements d'une base de données ou d'un CMS, par ID
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Quelle est la différence entre une collection et un tableau dans un fichier de contenu ?">
+
+Un tableau vit dans un seul fichier et s'édite d'un seul bloc. Une collection répartit ses éléments à raison d'un fichier chacun, identifié par `item`, vous pouvez donc ajouter ou retirer une entrée sans toucher aux autres, lire un élément par position ou par ID, et charger les éléments séparément en lazy loading. Utilisez un tableau pour une courte liste fixe.
+
+</Question>
+
+<Question title="Comment paginer une liste d'articles de blog traduite avec Intlayer ?">
+
+Lisez les métadonnées avec `useIntlayer("blog", { metadataOnly: true })`, qui renvoie un tableau que vous pouvez filtrer, trier et découper comme n'importe quel autre. Affichez les titres de la tranche courante et liez chacun à sa page de détail, où `{ item }` lit cet article. En mode `dynamic`, la liste charge un seul index de métadonnées, pas les articles.
+
+</Question>
+
+<Question title="Dois-je enregistrer chaque élément d'une collection dans un fichier d'index ?">
+
+Non. Ajouter un fichier de contenu avec la `key` de la collection et un nouvel `item` suffit : Intlayer le trouve au build suivant et l'inclut dans la liste, triée d'abord par nombre puis par ID string. Supprimer le fichier retire l'élément, et `useIntlayer` renvoie `null` quand une page le demande.
+
+</Question>
+
+</FAQ>

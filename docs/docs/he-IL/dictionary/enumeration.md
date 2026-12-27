@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן Enumeration: הודעות מבוססות כמות"
 description: "השתמש ב-enumerations של Intlayer כדי להציג תוכן שונה בהתאם למספר או טווח, באמצעות הצומת enu() ותנאים כגון '<-1' או '>5'."
@@ -510,6 +510,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מה ההבדל בין `enu()` ל-`plural()` ב-Intlayer?">
+
+`enu()` בוחר תוכן ממספרים ומטווחים שאתם כותבים בעצמכם, כמו `0` או `>5`, ומחיל את אותם כללים בכל locale. `plural()` בוחר קטגוריית CLDR (`one`, `few`, `many`, ...) מה-locale הפעיל. השתמשו ב-`plural()` עבור צורות דקדוקיות וב-`enu()` עבור ספים עסקיים. ראו [תוכן ריבוי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md).
+
+</Question>
+
+<Question title="למה ה-enumeration של Intlayer מחזיר את הרשומה הלא נכונה?">
+
+הרשומות נבדקות לפי סדר המפתחות באובייקט, וההתאמה הראשונה מנצחת. שימו טווחים צרים לפני רחבים, כמו `>19` לפני `>5`. JavaScript גם מקדימה מפתחות שהם מספרים שלמים אי-שליליים, כמו `"0"` או `"2"`, לפני כל שאר המפתחות, בלי קשר לסדר שבו כתבתם אותם. כך ב-`{ "<4": ..., "2": ... }`, הערך 2 מתאים ל-`"2"`.
+
+</Question>
+
+<Question title="איך מציגים את המספר בתוך הודעת enumeration?">
+
+כתבו placeholder מסוג `{{count}}` במקרים, עטוף ב-`insert()`, וקראו ל-node עם אובייקט:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+הערך `count` גם בוחר את המקרה וגם ממלא את ה-placeholder.
+
+</Question>
+
+<Question title="איך מתרגמים enumeration לכמה שפות?">
+
+עטפו `enu()` אחד לכל שפה ב-`t()`, כדי שכל locale יוכל להגדיר טווחים וניסוח משלו:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+הקומפוננטה שלכם ממשיכה לקרוא ל-`numberOfCar(count)`, ו-Intlayer מחזיר את הטקסט עבור ה-locale הנוכחי.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Warianty: testy A/B i alternatywne treści"
 description: "Deklaruj nazwane alternatywy treści za pomocą wariantów Intlayer do testów A/B, sezonowych banerów, feature flag czy tekstów per użytkownik."
@@ -836,3 +836,27 @@ Zobacz [optymalizację bundla](https://github.com/aymericzip/intlayer/blob/main/
 - Teksty marketingowe per produkt zarządzane w Studio
 - Treść zależna od użytkownika lub konta
 - Dowolna treść adresowana nieprzezroczystym ID w czasie wykonywania
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak robić testy A/B przetłumaczonych tekstów w React lub Next.js?">
+
+Zadeklaruj po jednym pliku treści na ramię, z tym samym `key` i innym `variant`, a potem przekaż ramię do `useIntlayer(key, { variant })` lub do providera. Warianty zawierają tylko treść. Aby dzielić odwiedzających i liczyć konwersje, zadeklaruj eksperyment na feature flag, jak opisano w [testach A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/ab_testing.md).
+
+</Question>
+
+<Question title="Dlaczego `useIntlayer` zwraca `null` dla mojego wariantu?">
+
+Przy wariancie nazwanym klucz nie ma wpisu domyślnego: dodaj plik bez `variant` lub z `variant: "default"`, który posłuży jako fallback. Przy wariancie obiektowym selektor nie jest równy zadeklarowanemu obiektowi. Każde pole musi być obecne z tą samą wartością, choć kolejność nie ma znaczenia.
+
+</Question>
+
+<Question title="Czy warianty zwiększają rozmiar bundle?">
+
+Zależy od `importMode`. Przy `static`, domyślnym, warianty klucza są bundlowane razem, co wystarcza dla kilku krótkich banerów. Przy `dynamic` każdy wariant to osobny chunk na locale i ładuje się tylko wybrany, co pasuje do dużych lub licznych wpisów. Zobacz [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer vers Intlayer depuis i18next, next-intl, react-intl, Lingui, vue-i18n et plus"
 description: "Migrez une application existante vers Intlayer sans réécrire vos appels de traduction. Les compat adapters conservent l'API de i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n et ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Suivez ensuite le guide de migration de votre bibliothèque ci-dessus pour vérifier le résultat.
 
 - [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je annuler une migration vers Intlayer et revenir à mon ancienne librairie i18n ?">
+
+Oui, tant que votre code et vos fichiers de messages sont encore dans leur forme d'origine. L'adaptateur remplace les imports au build, et les règles de contenu écrivent les messages dans la syntaxe propre à votre librairie. Supprimez le plugin de l'adaptateur, repassez la librairie de `devDependencies` à `dependencies`, puis refaites un build. Les imports que vous avez renommés et le contenu déplacé dans des fichiers `.content.ts` doivent être rétablis à la main.
+
+</Question>
+
+<Question title="Puis-je migrer vers Intlayer si mes traductions sont dans des fichiers TypeScript ou JavaScript ?">
+
+Oui, avec une limite. Une règle de contenu lit les fichiers de messages JSON et PO, mais pas les `.ts` ni les `.js`. Utilisez le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) pour les lire. Il n'y écrit jamais, AI fill ne peut donc pas enregistrer les traductions dans vos fichiers sources. Convertissez-les en JSON si vous voulez un flux dans les deux sens.
+
+</Question>
+
+<Question title="Comment vérifier qu'aucune traduction n'a été perdue après une migration i18n ?">
+
+Lancez `npx intlayer test`. La commande signale le contenu manquant dans l'une des locales déclarées dans `intlayer.config.ts`, listez donc toutes les locales que livrait votre ancienne installation avant de la lancer. Elle compare les locales entre elles, ouvrez donc aussi vos pages principales pour repérer une clé qu'un composant demande mais qu'aucun fichier ne déclare. Consultez la [commande `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Vous partez de zéro ?
 

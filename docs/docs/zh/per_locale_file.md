@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "按语言环境拆分的内容声明文件"
 description: 了解如何在 Intlayer 中按语言声明内容。遵循文档以理解不同格式和使用场景。
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 使用 [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)，通过你选择的服务补全缺失的翻译。
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 Intlayer 中某个语言文件缺少翻译会怎样？">
+
+缺失字段从你的 `defaultLocale` 读取。对于 `fr-CA` 这样的地区 locale，Intlayer 会先尝试 `fr`。如果要生成缺失值而不是回退，运行 `npx intlayer fill`。参阅 [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。
+
+</Question>
+
+<Question title="两个内容文件声明了相同的 key 和字段时，哪个生效？">
+
+Intlayer 合并所有共享同一 key 的字典，因此不同字段会组合在一起。对同一字段，`priority` 更高的字典胜出，手写字典覆盖自动填充的字典。默认情况下，本地文件还会覆盖远程内容。参阅[字典合并](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
+
+</Question>
+
+</FAQ>

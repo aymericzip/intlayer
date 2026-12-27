@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "تكامل Intlayer مع CI/CD للترجمات"
 description: تعلّم كيفية دمج Intlayer في خط أنابيب CI/CD الخاص بك لإدارة المحتوى والنشر بشكل آلي.
@@ -180,3 +180,27 @@ bunx intlayer init ci
 > لا يحدد `--git-diff` إلا المحتوى المتغير منذ الفرع الهدف، المعيَّن بـ `--git-diff-base` (الافتراضي `origin/main`).
 
 - [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="لماذا يظل فحص اختبار Intlayer أحمر بعد أن قامت مهمة fill برفع الترجمات في commit؟">
+
+على GitHub Actions، يبدأ workflow الخاص بـ fill وworkflow الخاص بـ test معًا على pull request، لذا تفحص مهمة test الـ commit الذي كان موجودًا قبل الترجمات. تحتوي رسالة commit الخاصة بالبوت على `[skip ci]`، ما يعني أنه لن يبدأ أي تشغيل جديد. أعد تشغيل مهمة test بعد أن تنتهي مهمة fill من الـ push، أو ادفع commit آخر إلى الفرع.
+
+</Question>
+
+<Question title="لماذا لا يعمل workflow الخاص بـ Intlayer fill على pull requests القادمة من forks؟">
+
+يتجاوز workflow المُولَّد لـ GitHub الـ forks عن قصد: فالـ pull request القادم من fork لا يصل إلى أسرار المستودع ولا يمكنه استقبال push من المهمة. أما workflow الاختبار فلا يحتاج إلى مفتاح ذكاء اصطناعي. لترجمة محتوى المساهم، شغّل `intlayer fill` بنفسك على فرع من المستودع الرئيسي.
+
+</Question>
+
+<Question title="هل تترجم مهمة CI المشروع بأكمله مع كل pull request؟">
+
+لا. الأمر المُولَّد هو `intlayer fill --git-diff --mode complete`، ويقارن مع الفرع الهدف. يختار المحتوى الذي غيّره الـ pull request ويملأ الترجمات الناقصة دون إعادة كتابة الموجودة. راجع [أمر fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md) لمعرفة عوامل التصفية الأخرى.
+
+</Question>
+
+</FAQ>

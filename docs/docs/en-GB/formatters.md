@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatters: Numbers, Dates and Currency by Locale"
 description: "Format numbers, percentages, currency, dates, relative time and units by locale with Intlayer's cached Intl helpers."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - The numeric and date helpers also accept strings, converted internally to numbers or dates.
 - Without a `locale` option, the [resolution order](#which-locale-is-used?) applies; `defaultLocale` comes last.
 - These utilities are thin wrappers: for advanced formatting, pass the standard `Intl` options.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I format a date in a specific time zone with Intlayer?">
+
+Pass `timeZone` with the other `Intl.DateTimeFormat` options. A preset string such as `"short"` takes no extra options, so use an object:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Setting the zone explicitly also keeps server and browser output on the same hour.
+
+</Question>
+
+<Question title="How do I show 'yesterday' or '3 days ago' in the user's language?">
+
+Call `relativeTime` with now first, the target date second, and the unit you want. Add `numeric: "auto"` for words such as "yesterday" instead of "1 day ago". The unit is not chosen automatically and defaults to seconds.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Why does percentage(1.5) return 1.5% instead of 150%?">
+
+`percentage` treats any value greater than 1 as already expressed in percent, so `1.5` means 1.5%. Pass `150` to display 150%. Values of 1 or less are read as ratios: `0.25` gives 25% and `1` gives 100%.
+
+</Question>
+
+<Question title="Does the Intlayer currency formatter convert between currencies?">
+
+No. `currency` only formats the amount you give it, with the symbol, separators and placement of the locale. The `currency` option (`USD` by default) labels the amount, it does not change its value. Convert the price with your own exchange rates first, then pass the result and the matching currency code.
+
+</Question>
+
+</FAQ>

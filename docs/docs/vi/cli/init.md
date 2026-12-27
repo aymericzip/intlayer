@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: thiết lập Intlayer trong dự án"
 description: "Chạy intlayer init để thêm Intlayer vào một dự án có sẵn: lệnh phát hiện framework hoặc thư viện i18n hiện tại của bạn, cài đặt các gói, ghi cấu hình và kết nối bundler."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để thêm i18n vào dự án Next.js, Vite hoặc Nuxt có sẵn?">
+
+Chạy `npx intlayer init` từ thư mục gốc của dự án. Lệnh phát hiện framework và package manager, cài các package, tạo `intlayer.config.ts`, cập nhật `tsconfig.json` và `.gitignore`, và nối bundler hoặc module. Sau đó thêm ngôn ngữ vào `internationalization.locales` và khai báo nội dung. Những đoạn code không thể sửa an toàn sẽ được giữ nguyên, kèm hướng dẫn in ra cho bạn.
+
+</Question>
+
+<Question title="Chạy intlayer init hai lần có an toàn không?">
+
+Có. Lệnh có tính idempotent: lần chạy thứ hai bỏ qua những gì đã thiết lập và không bao giờ ghi đè tệp cấu hình hiện có. Nó có nâng cấp các package Intlayer đã cũ. Nếu bạn muốn cài package mà không thay đổi tệp cấu hình, `tsconfig.json`, `.gitignore` hay tệp framework, hãy truyền `--no-framework-setup`.
+
+</Question>
+
+<Question title="Tại sao intlayer init --interactive thất bại trong CI hoặc trong AI agent?">
+
+Checklist của `--interactive` cần một terminal để đọc câu trả lời, mà job CI và shell của agent không có. Hãy chạy `npx intlayer init` không kèm flag, rồi thêm các bước bạn muốn bằng lệnh con, như `intlayer init ci` hoặc `intlayer init mcp --platform Claude`. Giá trị đã truyền qua flag sẽ không bao giờ bị hỏi lại.
+
+</Question>
+
+</FAQ>
 
 ## Lưu ý
 

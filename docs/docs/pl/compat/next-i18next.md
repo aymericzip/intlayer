@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: adapter zgodności dla next-i18next"
 description: "Zachowaj kod next-i18next i serwuj go przez Intlayer: zainstaluj @intlayer/next-i18next, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -65,3 +65,33 @@ Plugin `createNextI18nPlugin` komponuje natywne zachowanie Next.js wraz z podsta
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy z Intlayer nadal potrzebuję `public/locales` i `next-i18next.config.js`?">
+
+Możesz zachować oba. [Reguła treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "i18next"` czyta pliki JSON z `public/locales` w czasie budowania. Plugin odczytuje `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` i `interpolation.escapeValue` z `next-i18next.config.js` i wstawia je inline, więc strony zachowują te ustawienia.
+
+</Question>
+
+<Question title="Jak zmienić język w App Router z `@intlayer/next-i18next`?">
+
+Użyj `useChangeLanguage` z `next-i18next/client`, tak jak wcześniej. Zapisuje ciasteczko języka (domyślnie `i18next`), przełącza język po stronie klienta i wywołuje `router.refresh()`, aby Server Components wyrenderowały się ponownie. URL się nie zmienia.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Czy adapter `next-i18next` działa z Turbopack i webpack?">
+
+Tak. `createNextI18nPlugin()` zapisuje aliasy dla `next-i18next`, `react-i18next` i `i18next` zarówno w `turbopack.resolveAlias`, jak i w webpackowym `resolve.alias`, oraz dodaje te pakiety do `transpilePackages`. Pages Router wymaga tego ostatniego kroku, inaczej Node załadowałby na serwerze oryginalną bibliotekę. Twoja istniejąca funkcja `webpack` nadal się wykonuje.
+
+</Question>
+
+</FAQ>

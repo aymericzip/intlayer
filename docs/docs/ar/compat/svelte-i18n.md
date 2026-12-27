@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: الترحيل من Svelte I18n إلى Intlayer
 description: تعرّف على كيفية ترحيل تطبيق Svelte الخاص بك من svelte-i18n إلى Intlayer باستخدام محول التوافق.
@@ -55,3 +55,36 @@ npx intlayer init --interactive
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
 
 للإعداد خطوة بخطوة، اقرأ [دليل الترحيل من svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_svelte-i18n_to_intlayer.md).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني الاحتفاظ بملفات JSON الخاصة بـ svelte-i18n مع Intlayer؟">
+
+نعم. صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "icu"`، لأن svelte-i18n يستخدم ICU MessageFormat. يقرأ Intlayer الملفات في وقت البناء. ومع ملف لكل فضاء أسماء، يقرأ `$_('home.title')` الحقل `title` من `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="هل ما زالت `addMessages` و`register` و`waitLocale` تعمل مع Intlayer؟">
+
+نعم، للرسائل التي تبقيها خارج Intlayer، مثل الكتالوجات المجلوبة أثناء التشغيل. يصرّف `addMessages()` صيغة ICU فيها، ويحمّلها `register()` بشكل غير متزامن، ويكتمل `waitLocale()` عندما تنتهي المحمِّلات. أما قواميس Intlayer فلا تحتاج إلى أي من هذه الاستدعاءات، و`$isLoading` تكون دائمًا `false`.
+
+</Question>
+
+<Question title="ماذا يعرض `$_` عندما تكون الترجمة مفقودة؟">
+
+يتبع ترتيب svelte-i18n: اللغة المطلوبة، ثم `fallbackLocale` الممرَّرة إلى `init()`، ثم callback `handleMissingMessage` الخاص بك، ثم قيمة `default` في الاستدعاء، وأخيرًا المعرّف نفسه. ظهور `home.title` على الشاشة يعني عادةً أنه لا يوجد قاموس `home` يحتوي على حقل `title`.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Ekstensi VS Code Resmi
 description: Pelajari cara menggunakan ekstensi Intlayer di VS Code untuk meningkatkan alur kerja pengembangan Anda. Navigasi cepat antar konten yang dilokalisasi dan kelola kamus Anda dengan efisien.
@@ -201,3 +201,27 @@ Jika `intlayer.config` membaca `process.env`, ekstensi memuat file env pertama y
 #### Memilih environment aktif
 
 Buka Command Palette dan jalankan `Intlayer: Select Environment`, lalu pilih environment (misalnya `development`, `staging`, `production`). Nilai default-nya adalah `development`.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menemukan terjemahan yang hilang di VS Code?">
+
+Buka ikon Intlayer di Activity Bar. Badge-nya menghitung dictionary yang belum lengkap, dan **Missing Translations** mencantumkan masing-masing beserta locale yang kurang. Locale yang tercantum di `requiredLocales` tampil sebagai error, lainnya sebagai warning. Ikon tongkat pada sebuah baris mengisi celahnya dengan AI.
+
+</Question>
+
+<Question title="Bagaimana cara mengekstrak string hardcoded ke file terjemahan di VS Code?">
+
+Buka komponen React, Vue, Svelte, atau Angular, lalu gunakan hint `Extract · Ignore` di ujung baris untuk menangani satu teks, atau jalankan aksi extract untuk memindahkan semuanya ke content file sekaligus. Untuk menemukan komponen yang belum dikerjakan, buka **Not Extracted** di tab Intlayer.
+
+</Question>
+
+<Question title="Apakah saya perlu menginstal Intlayer LSP terpisah dari extension VS Code?">
+
+Tidak. [Language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md) sudah dibundel dengan extension dan menyala sendiri, sehingga go to definition, hover preview, dan key completion berfungsi tanpa konfigurasi tambahan. Instal sendiri `@intlayer/lsp` hanya untuk editor atau agent lain, seperti Neovim, Helix, atau Claude Code.
+
+</Question>
+
+</FAQ>

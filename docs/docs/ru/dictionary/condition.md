@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Условный контент в Intlayer"
 description: "Показывайте разный контент в зависимости от булева условия с узлом cond() в Intlayer: объявляется один раз и вычисляется при рендеринге."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как перевести условное сообщение, например «вход выполнен» или «выход», в React?">
+
+Используйте `t()` внутри каждой ветки `cond()`, а затем передайте boolean из компонента:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` возвращает соответствующий текст на текущей локали.
+
+</Question>
+
+<Question title="Чем отличаются `cond()`, `enu()` и `select()` в Intlayer?">
+
+Разница в передаваемом значении. `cond()` принимает boolean, `enu()` принимает число и сопоставляет точные значения или диапазоны, а `select()` принимает строку, например статус или роль. Для мужских и женских вариантов есть ещё `gender()`. См. [перечисления](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/enumeration.md) и [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md).
+
+</Question>
+
+<Question title="Можно ли передать в `cond()` объект или пользовательскую переменную?">
+
+`cond()` ожидает boolean, поэтому сначала преобразуйте значение: `myCondition(Boolean(user))` или `myCondition(items.length > 0)`. Так проверка остаётся в коде приложения, а два текста - в файле контента. Когда состояний больше двух, например загрузка, пусто и готово, `select()` подходит лучше, чем вложенные условия.
+
+</Question>
+
+</FAQ>
 
 ## Дополнительные Ресурсы
 

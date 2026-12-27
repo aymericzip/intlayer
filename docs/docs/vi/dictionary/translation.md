@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung dịch: hàm t()"
 description: "Khai báo bản dịch theo từng locale với hàm t() của Intlayer, kèm kiểm tra kiểu báo các locale bị thiếu khi build."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Điều gì xảy ra nếu một locale thiếu bản dịch trong Intlayer?">
+
+TypeScript báo lỗi cho mọi locale bắt buộc bị thiếu. Mặc định, mọi locale trong `locales` đều bắt buộc, và bạn có thể thu hẹp danh sách bằng `requiredLocales` hoặc nới lỏng kiểm tra bằng `strictMode`. Lúc runtime, Intlayer dùng locale mặc định làm dự phòng, nên người dùng vẫn thấy nội dung. Xem [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+
+</Question>
+
+<Question title="Hàm `t()` của Intlayer có dịch được object và array, không chỉ chuỗi không?">
+
+Có. Mỗi locale của node `t()` có thể chứa chuỗi, object, array hoặc một node nội dung khác như `plural()` hay `gender()`. Giữ cùng cấu trúc ở mọi locale để giá trị đọc trong component vẫn có kiểu. Với object được dịch một phần, Intlayer điền các khóa thiếu từ locale dự phòng.
+
+</Question>
+
+<Question title="Làm thế nào để xử lý biến thể vùng như `en-GB` hoặc `fr-CA` trong Intlayer?">
+
+Khai báo locale vùng trong `locales`, rồi thêm khóa của nó vào `t()`. Intlayer tìm locale chính xác trước (`en-GB`), rồi ngôn ngữ gốc (`en`), rồi locale mặc định. Với nội dung dạng object, mục theo vùng chỉ cần liệt kê các khóa khác biệt, phần còn lại lấy từ `en`. Nếu biến thể là locale bắt buộc, TypeScript vẫn yêu cầu khóa của nó.
+
+</Question>
+
+</FAQ>

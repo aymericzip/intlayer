@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: tłumaczenie słowników z AI"
 description: "Uzupełniaj brakujące tłumaczenia, sprawdzaj istniejące i tłumacz słowniki Intlayer za pomocą AI z CLI, lokalnie lub w CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 To polecenie przetłumaczy zawartość z angielskiego na francuski i hiszpański dla wszystkich plików deklaracji zawartości w katalogu `src/home/` używając modelu Claude Haiku 5.5.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy potrzebuję konta Intlayer, aby tłumaczyć za pomocą intlayer fill?">
+
+Nie. Z własnym kluczem dostawcy AI (`--api-key` lub `ai.apiKey` w konfiguracji) i zainstalowanym pakietem `@intlayer/ai` tłumaczenie działa na Twoim komputerze, a płacisz swojemu dostawcy. Ollama nie wymaga klucza. Bez lokalnego klucza polecenie przechodzi przez backend Intlayer, który wymaga danych dostępowych do Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="Jakich dostawców AI obsługuje intlayer fill?">
+
+Domyślny jest Anthropic. Możesz też ustawić `ai.provider` lub `--provider` na OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI albo lokalny model z Ollama i inne. [Opis konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md) wymienia wszystkie akceptowane wartości. Model wybierzesz przez `ai.model` lub `--model`.
+
+</Question>
+
+<Question title="Jak przetłumaczyć tylko treść zmienioną w pull requeście?">
+
+Uruchom `fill` z `--git-diff`. Ogranicza to działanie do słowników ze zmianami między referencją bazową a bieżącą, domyślnie `origin/main` i `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+W CI pobierz wystarczająco dużo historii git, aby gałąź bazowa była dostępna.
+
+</Question>
+
+</FAQ>

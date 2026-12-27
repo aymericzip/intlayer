@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi dari i18next ke Intlayer"
 description: "Migrasikan aplikasi JavaScript atau TypeScript dari i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/i18next agar tidak ada yang rusak."
@@ -329,6 +329,36 @@ Tambahkan direktori yang dihasilkan oleh Intlayer ke `.gitignore` Anda:
 # Abaikan file yang dihasilkan oleh Intlayer
 .intlayer
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa pengganti i18next-browser-languagedetector dan i18next-http-backend setelah migrasi?">
+
+Tidak ada yang perlu dimuat lewat HTTP: Intlayer mengompilasi dictionary Anda saat build. Deteksi bahasa berbeda. Instance `@intlayer/i18next` mulai dari `lng`, atau dari `defaultLocale` Anda, dan tidak menjalankan detector. Baca sendiri locale pengunjung lalu teruskan ke `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Mengapa resources yang diteruskan ke i18next.init() diabaikan setelah migrasi?">
+
+Adapter membaca pesan dari dictionary Intlayer yang sudah dikompilasi, sehingga `resources` yang diberikan ke `init()` atau `createInstance()` diabaikan dan sebuah peringatan ditampilkan. Arahkan content rule ke file JSON yang dulu mengisi `resources`, lalu hapus opsi tersebut. Pertahankan sisa pemanggilan `init()`, seperti `defaultNS` atau `interpolation`.
+
+</Question>
+
+<Question title="Bagaimana namespace i18next dipetakan ke dictionary Intlayer?">
+
+Satu namespace menjadi satu dictionary, sehingga `t('common:title')` membaca field `title` dari dictionary `common`. Dengan satu file per namespace, gunakan path seperti `./src/locales/{{locale}}/{{key}}.json`. Jika semua namespace menjadi key tingkat pertama dalam satu file per locale, pertahankan `splitKeys: true`. Lihat [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
+
+</Question>
+
+<Question title="Bisakah saya migrasi backend Node.js dari i18next tanpa bundler?">
+
+Bisa. Tidak ada bundler untuk meng-alias import, jadi ganti `from 'i18next'` menjadi `from '@intlayer/i18next'` di file server Anda, dan jalankan `npx intlayer build` sebelum menyalakan server agar dictionary tersedia. Di request handler, `i18next.getFixedT(locale)` membuat bahasa tetap terbatas pada satu request.
+
+</Question>
+
+</FAQ>
 
 ## Lanjutkan Lebih Jauh
 

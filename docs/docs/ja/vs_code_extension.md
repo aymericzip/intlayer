@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: 公式 VS Code 拡張機能
 description: VS Code で Intlayer 拡張機能を使用して開発ワークフローを強化する方法を学びます。ローカライズされたコンテンツ間を素早く移動し、辞書を効率的に管理できます。
@@ -201,3 +201,27 @@ AI の API キーと、Intlayer のクライアント ID およびシークレ�
 #### アクティブ環境の選択
 
 コマンドパレットを開いて `Intlayer: Select Environment` を実行し、環境（例: `development`、`staging`、`production`）を選択します。デフォルトは `development` です。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="VS Code で不足している翻訳を見つけるにはどうすればよいですか？">
+
+Activity Bar の Intlayer アイコンを開きます。バッジは不完全な辞書の数を示し、**Missing Translations** には各辞書と不足しているロケールが一覧表示されます。`requiredLocales` に指定されたロケールはエラー、その他は警告として表示されます。行の杖アイコンは AI で不足分を補います。
+
+</Question>
+
+<Question title="VS Code でハードコードされた文字列を翻訳ファイルに抽出するにはどうすればよいですか？">
+
+React、Vue、Svelte、Angular のコンポーネントを開き、行末の `Extract · Ignore` ヒントで 1 つのテキストを処理するか、抽出アクションを実行してすべてを一度にコンテンツファイルへ移します。まだ処理していないコンポーネントを探すには、Intlayer タブの **Not Extracted** を展開してください。
+
+</Question>
+
+<Question title="VS Code 拡張機能とは別に Intlayer LSP をインストールする必要がありますか？">
+
+いいえ。[language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md) は拡張機能にバンドルされていて自動的に起動するため、定義へのジャンプ、ホバープレビュー、キー補完は追加の設定なしで動作します。`@intlayer/lsp` を自分でインストールするのは、Neovim、Helix、Claude Code など、他のエディタやエージェント向けの場合だけです。
+
+</Question>
+
+</FAQ>

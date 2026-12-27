@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-vue-i18n ל-Intlayer"
 description: "הגרו אפליקציית Vue או Nuxt מ-vue-i18n ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/vue-i18n כך ששום דבר לא יישבר."
@@ -356,6 +356,30 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 # התעלמות מקבצים שנוצרו על ידי Intlayer
 .intlayer
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם חייבים לעבור ל-Composition API כדי לעבור מ-vue-i18n?">
+
+לא. `createI18n()` של ה-adapter מקבל `legacy: true` ורושם את `$t`, `$tc`, `$te`, `$d`, `$n` ו-`$i18n` עבור קומפוננטות Options API. אפשר לשמור על הסגנון הזה במהלך המעבר ולהעביר קומפוננטות ל-`useI18n()` או ל-`useIntlayer` כשמעדכנים אותן.
+
+</Question>
+
+<Question title="האם אפשר להעביר אפליקציית Vue מ-vue-i18n ל-useIntlayer קומפוננטה אחת בכל פעם?">
+
+כן. עם ה-adapter, `app.use(i18n)` מתקין גם את Intlayer, כך שקומפוננטות שמשתמשות ב-`$t` וקומפוננטות שקוראות ל-`useIntlayer` מתוך `vue-intlayer` רצות זו לצד זו. העבירו מפתח ברמה הראשונה של ה-JSON לקובץ `.content.ts` בכל פעם, ומחקו אותו מה-JSON כדי שמקור אחד יצהיר עליו.
+
+</Question>
+
+<Question title="למה שינויים באפשרות messages של createI18n מתעלמים מהם אחרי המעבר?">
+
+`messages` הוא רק fallback ברגע שה-adapter במקומו: התוכן מגיע מהמילונים שקומפלו מהקבצים שלכם. ערכו את קובץ ההודעות שה-content rule שלכם מצביע עליו, ואז הסירו את האפשרות `messages` ואת ה-imports של ה-JSON שלה, שאחרת היו נשארים ב-bundle.
+
+</Question>
+
+</FAQ>
 
 ## להעמקה נוספת
 

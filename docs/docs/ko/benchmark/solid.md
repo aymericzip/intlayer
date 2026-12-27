@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027년 Solid를 위한 최고의 i18n 솔루션 - 벤치마크 리포트
 description: solid-primitives, solid-i18next, Tolgee, Intlayer와 같은 Solid 국제화(i18n) 라이브러리를 비교합니다. 번들 크기, 누수, 반응성에 관한 상세 성능 리포트.
@@ -256,3 +256,27 @@ Solid에서 페이지별 세분화된 분할 메커니즘이 없어 정적 설�
 이 의견은 개인적인 것이며 벤치마크 결과에는 영향을 미치지 않습니다. 그럼에도 불구하고 i18n 세계에서는 번역된 콘텐츠를 위해 `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>`와 같은 패턴에 대한 합의가 자주 보입니다.
 
 Solid 앱에서 함수를 `JSX.Element`로 주입하는 것은 내 견해로는 안티 패턴입니다. 또한 피할 수 있는 복잡성과 JavaScript 실행 오버헤드(거의 눈에 띄지 않더라도)를 추가합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="SolidJS에 가장 좋은 i18n 라이브러리는 무엇인가요?">
+
+2026년 12월 보고서에서 콘텐츠를 페이지별, 언어별로 분할한 경우 페이지 용량은 `solid-intlayer` 30.4 KB, Tolgee 38.1 KB, `solid-i18next` 40.3 KB, Paraglide 41.1 KB였고, i18n이 없는 경우는 21.2 KB였습니다. `@solid-primitives/i18n`은 콘텐츠를 분할하지 않기 때문에 80.8 KB에 머뭅니다. `solid-intlayer`는 제가 만든 라이브러리입니다.
+
+</Question>
+
+<Question title="프로덕션 SolidJS 앱에 @solid-primitives/i18n만으로 충분한가요?">
+
+아주 가벼운 라이브러리로 번역 조회만 하면 되는 작은 프로젝트에는 충분합니다. 더 큰 앱에는 쿠키 관리, 프록시 리디렉션, formatters, lazy loading, namespace 범위 지정이 필요한 경우가 많은데, 이를 직접 구현해야 합니다. 2026년 12월 보고서에서 이 라이브러리를 사용한 페이지는 90%의 페이지 leakage와 함께 80.8 KB였으므로, 앱이 커질수록 다른 페이지의 콘텐츠도 함께 늘어납니다.
+
+</Question>
+
+<Question title="SolidJS 페이지에 다른 페이지의 번역이 포함되는 이유는 무엇인가요?">
+
+공유 메시지 객체는 모든 키를 메모리에 유지하며, `t('a.b.c')` 조회 방식에서는 번들러가 사용하지 않는 키를 제거하기 어렵습니다. 콘텐츠를 페이지나 컴포넌트별로 분할하고 현재 locale만 로드하세요. `solid-intlayer`에서는 콘텐츠를 컴포넌트별로 선언하며, `dictionary.importMode: 'dynamic'`이 locale별로 로드합니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
+
+</Question>
+
+</FAQ>

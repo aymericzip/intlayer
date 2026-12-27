@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Tiện ích mở rộng chính thức cho VS Code
 description: Tìm hiểu cách sử dụng tiện ích mở rộng Intlayer trong VS Code để nâng cao quy trình phát triển của bạn. Dễ dàng điều hướng giữa các nội dung được bản địa hóa và quản lý từ điển của bạn một cách hiệu quả.
@@ -201,3 +201,27 @@ Khi `intlayer.config` đọc `process.env`, tiện ích mở rộng tải tệp 
 #### Chọn môi trường đang hoạt động
 
 Mở Bảng lệnh và chạy `Intlayer: Select Environment`, sau đó chọn môi trường (ví dụ `development`, `staging`, `production`). Giá trị mặc định là `development`.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để tìm bản dịch còn thiếu trong VS Code?">
+
+Mở biểu tượng Intlayer trên Activity Bar. Huy hiệu đếm số từ điển chưa đầy đủ, và **Missing Translations** liệt kê từng cái cùng các locale còn thiếu. Locale trong `requiredLocales` hiện dạng lỗi, các locale khác dạng cảnh báo. Cây đũa phép trên một dòng sẽ lấp chỗ thiếu bằng AI.
+
+</Question>
+
+<Question title="Làm thế nào để trích xuất chuỗi hardcode sang tệp bản dịch trong VS Code?">
+
+Mở component React, Vue, Svelte hoặc Angular và dùng gợi ý `Extract · Ignore` ở cuối dòng để xử lý một đoạn văn bản, hoặc chạy action extract để chuyển tất cả vào tệp nội dung cùng lúc. Để tìm các component còn phải làm, mở **Not Extracted** trong tab Intlayer.
+
+</Question>
+
+<Question title="Tôi có cần cài Intlayer LSP riêng ngoài extension VS Code không?">
+
+Không. [Language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) được đóng gói cùng extension và tự khởi động, nên go to definition, xem trước khi hover và gợi ý khóa hoạt động mà không cần cấu hình thêm. Chỉ tự cài `@intlayer/lsp` cho các editor hoặc agent khác, như Neovim, Helix hoặc Claude Code.
+
+</Question>
+
+</FAQ>

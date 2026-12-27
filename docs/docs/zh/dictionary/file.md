@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "文件内容：嵌入外部文件"
 description: "使用 file() 函数将 Markdown 或文本等外部文件嵌入 Intlayer 字典，并与源文件保持同步。"
@@ -278,6 +278,30 @@ export default myMultilingualContent;
 - 识别内容来源于特定文件。
 - 当关联文件被编辑时，自动更新字典内容。
 - 确保文件与字典之间的同步，保持内容的完整性。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer 的 `file()` 函数能在浏览器中工作吗？">
+
+能，因为浏览器从不读取该文件。`file()` 在 Intlayer 构建字典时于 Node.js 中运行：它以 UTF-8 文本读取文件，并把文本存入字典。你的 React、Vue 或 Svelte 组件收到的是字符串，客户端无需 `fs` 模块或 bundler loader。
+
+</Question>
+
+<Question title="如果传给 `file()` 的文件不存在会怎样？">
+
+内容声明会加载失败，构建输出中出现 `File not found` 错误，并且不会用该文件构建字典。检查路径写法：`./` 和 `../` 相对内容文件解析，不带它们的路径相对项目根目录解析，绝对路径只在目录结构相同的机器上有效。
+
+</Question>
+
+<Question title="用 `file()` 加载大文件会增大 bundle 体积吗？">
+
+会，文件的文本会成为字典的一部分，因此一篇长文章的体积和你直接内联写它一样，每种语言一份。对于长文档，在字典上设置 `importMode: 'dynamic'`，即可按需且只为当前 locale 加载。参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>
 
 ## 额外资源
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi dari NGX-Translate ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Angular Anda dari ngx-translate ke Intlayer menggunakan adapter kompatibilitas."
@@ -53,3 +53,37 @@ Di balik layar:
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
 
 Untuk penyiapan langkah demi langkah, baca [panduan migrasi ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_ngx-translate_to_intlayer.md).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya mempertahankan file `i18n/*.json` ngx-translate dengan Intlayer?">
+
+Bisa. Deklarasikan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "i18next"`, yang cocok dengan placeholder `{{name}}` milik ngx-translate. Dengan satu file bertingkat per locale, tambahkan `splitKeys: true` agar setiap key tingkat atas menjadi sebuah dictionary.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="Apakah `TranslateService.use()` masih mengganti bahasa?">
+
+Ya. `use('fr')` mengatur locale Intlayer dan memancarkan `onLangChange`, sehingga pipe, directive, dan konten `useIntlayer` berbagi satu bahasa aktif. Service yang dibuat dengan `provideChildTranslateService()` mendelegasikan `use()` ke parent-nya, cocok untuk route yang di-lazy load.
+
+</Question>
+
+<Question title="Mengapa pipe translate menampilkan key, bukan teksnya?">
+
+Tidak ada terjemahan yang ditemukan di bahasa saat ini maupun bahasa fallback. Dengan Intlayer, segmen pertama sebuah key menamai dictionary, jadi `'home.title' | translate` memerlukan dictionary `home` dengan field `title`. `missingTranslationHandler` kustom menerima key tersebut, yang membantu Anda mendaftar celah selama migrasi.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer CI/CD-Integration für Übersetzungen"
 description: Erfahren Sie, wie Sie Intlayer in Ihre CI/CD-Pipeline für automatisiertes Content-Management und Deployment integrieren.
@@ -180,3 +180,27 @@ Der Job läuft in einem Checkout Ihres Codes, daher sendet `intlayer fill` wie l
 > `--git-diff` wählt nur den seit dem Ziel-Branch geänderten Inhalt aus, festgelegt mit `--git-diff-base` (Standard `origin/main`).
 
 - [CLI-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Warum ist der Intlayer-Test-Check immer noch rot, obwohl der Fill-Job die Übersetzungen committet hat?">
+
+Bei GitHub Actions starten die Workflows für Fill und Test gemeinsam beim Pull Request, der Test-Job prüft also den Commit, der vor den Übersetzungen existierte. Die Commit-Nachricht des Bots enthält `[skip ci]`, es startet also kein neuer Run. Starten Sie den Test-Job neu, sobald Fill gepusht hat, oder pushen Sie einen weiteren Commit auf den Branch.
+
+</Question>
+
+<Question title="Warum läuft der Intlayer-Fill-Workflow nicht bei Pull Requests aus Forks?">
+
+Der generierte GitHub-Workflow überspringt Forks absichtlich: Ein Pull Request aus einem Fork hat keinen Zugriff auf die Secrets Ihres Repositorys und kann keinen Push vom Job empfangen. Der Test-Workflow braucht keinen AI-Key. Um die Inhalte eines Contributors zu übersetzen, führen Sie `intlayer fill` selbst auf einem Branch des Haupt-Repositorys aus.
+
+</Question>
+
+<Question title="Übersetzt der CI-Job bei jedem Pull Request das gesamte Projekt?">
+
+Nein. Der generierte Befehl ist `intlayer fill --git-diff --mode complete`, verglichen mit dem Ziel-Branch. Er wählt die vom Pull Request geänderten Inhalte aus und ergänzt fehlende Übersetzungen, ohne vorhandene neu zu schreiben. Die weiteren Filter finden Sie beim [fill-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md).
+
+</Question>
+
+</FAQ>

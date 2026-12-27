@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן תרגום: הפונקציה t()"
 description: "הצהר על תרגומים לכל שפה באמצעות הפונקציה t() של Intlayer, עם בדיקת טיפוסים המתריעה על שפות חסרות בזמן בנייה."
@@ -266,3 +266,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מה קורה אם חסר תרגום עבור locale ב-Intlayer?">
+
+TypeScript מדווח על שגיאה עבור כל locale נדרש שחסר. כברירת מחדל, כל locale ב-`locales` נדרש, ואפשר לצמצם את הרשימה עם `requiredLocales` או להקל על הבדיקה עם `strictMode`. בזמן ריצה, Intlayer נופל חזרה ל-locale ברירת המחדל, כך שהמשתמש עדיין רואה תוכן. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+
+</Question>
+
+<Question title="האם הפונקציה `t()` של Intlayer יכולה לתרגם אובייקטים ומערכים, ולא רק מחרוזות?">
+
+כן. כל locale של node `t()` יכול להכיל מחרוזת, אובייקט, מערך או node תוכן אחר כמו `plural()` או `gender()`. שמרו על אותו מבנה בכל locale כדי שהערך שאתם קוראים בקומפוננטה יישאר typed. עבור אובייקטים שתורגמו חלקית, Intlayer ממלא את המפתחות החסרים מה-locale של ה-fallback.
+
+</Question>
+
+<Question title="איך מטפלים בגרסאות אזוריות כמו `en-GB` או `fr-CA` ב-Intlayer?">
+
+הצהירו על ה-locale האזורי ב-`locales`, ואז הוסיפו את המפתח שלו ל-`t()`. Intlayer מחפש קודם את ה-locale המדויק (`en-GB`), אחר כך את שפת הבסיס (`en`), ואחר כך את ה-locale ברירת המחדל. בתוכן אובייקט, רשומה אזורית יכולה לפרט רק את המפתחות השונים, והאחרים מגיעים מ-`en`. אם הגרסה היא locale נדרש, TypeScript עדיין מצפה למפתח שלה.
+
+</Question>
+
+</FAQ>

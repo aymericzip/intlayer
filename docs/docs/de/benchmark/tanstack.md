@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Beste i18n-Lösung für TanStack Start: Benchmark 2027"
 description: Vergleichen Sie TanStack Start Internationalisierungs-Bibliotheken wie react-i18next, use-intl und Intlayer. Detaillierter Performance-Bericht zu Bundle-Größe, Leakage und Reaktivität.
@@ -320,3 +320,35 @@ Ich werde `react-intlayer` der Objektivität halber nicht persönlich bewerten, 
 Diese Anmerkung ist persönlicher Natur und beeinflusst die Benchmark-Ergebnisse nicht. Dennoch sieht man in der i18n-Welt oft einen Konsens um ein Muster wie `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` für übersetzte Inhalte.
 
 In React-Apps ist das Injizieren einer Funktion als `ReactNode` meiner Meinung nach ein Anti-Pattern. Es fügt zudem vermeidbare Komplexität und JavaScript-Ausführungs-Overhead hinzu (selbst wenn es kaum spürbar ist).
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Welche i18n-Bibliothek sollte ich mit TanStack Start verwenden?">
+
+Im Report vom Dezember 2026 wiegen die Seiten bei nach Seite und Sprache aufgeteilten Inhalten 127,8 KB mit `react-intlayer`, 130,5 KB mit `use-intl` und 137,0 KB mit `react-i18next`, gegenüber 117,3 KB ohne i18n. `react-i18next` und `use-intl` sind ausgereifte Optionen mit großem Ökosystem, erfordern aber mehr Aufwand bei der Optimierung. `react-intlayer` ist meine eigene Bibliothek, gewichten Sie meine Empfehlung also entsprechend.
+
+</Question>
+
+<Question title="Was ist der Unterschied zwischen react-i18next und use-intl in TanStack Start?">
+
+`use-intl` nutzt ICU MessageFormat, `react-i18next` das i18next-Format, was relevant ist, wenn Sie zwischen beiden migrieren. `use-intl` ist außerdem leichter: etwa 13,0 KB gegenüber 20,0 KB für die Bibliothek. Beide verwenden eine `t()`-Funktion und brauchen Namespaces plus dynamisches Laden, von Hand gepflegt, um andere Seiten und Locales aus dem Bundle einer Route herauszuhalten.
+
+</Question>
+
+<Question title="Wie lade ich Übersetzungen in TanStack Start per Lazy Loading nach Locale?">
+
+Setzen Sie mit Intlayer `dictionary.importMode` in `intlayer.config.ts` auf `'dynamic'`. Jedes Dictionary wird dann nur für die aktuelle Locale geladen. Teilen Sie bei einer Bibliothek im `t()`-Stil die Nachrichten in eine Datei pro Locale und Namespace auf und importieren Sie sie dann für jede Route dynamisch.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

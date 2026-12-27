@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer'da cinsiyete göre içerik"
 description: "Intlayer'ın gender() düğümüyle mesajları okuyucunun cinsiyetine uyarlayın: erkek, kadın ve varsayılan varyantlar tek yerde."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'da ikili olmayan veya bilinmeyen cinsiyet nasıl yönetilir?">
+
+`gender()` node'u `male`, `female` ve `fallback` değerlerini tanır. `fallback` içine cinsiyetten bağımsız bir cümle yazın; cinsiyet eksik veya bilinmiyorsa o kullanılır. Ürününüz daha fazla değer saklıyorsa ve her birinin kendi metni gerekiyorsa, herhangi bir string case'i kabul eden bir [`select()` node'u](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md) kullanın.
+
+</Question>
+
+<Question title="Cinsiyete göre değişen mesajlar Fransızca, İspanyolca ve diğer dillere nasıl çevrilir?">
+
+Her cinsiyet case'inin içine `t()` koyun. Cümleyi çekimlemeyen diller aynı metni tekrarlar:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Cinsiyet ile kullanıcı adı gibi bir değişkeni birleştirebilir miyim?">
+
+Evet. Her case'i [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) ile bildirin, örneğin `female: insert("{{name}} updated her profile")`. Bileşeninizde önce cinsiyeti seçin, sonra değerleri verin: `profileUpdate("female")({ name: "Alice" })`. Her case'i çevirmek için `t()`'yi `insert()` içine de sarabilirsiniz.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: adaptor kompatibilitas untuk i18next"
 description: "Pertahankan kode i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -82,3 +82,36 @@ export default defineConfig({
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Mengapa `t()` mengembalikan key setelah beralih ke `@intlayer/i18next`?">
+
+Adapter tidak menemukan entri yang cocok di dictionary yang sudah dikompilasi. Setiap namespace i18next adalah sebuah dictionary key, jadi pastikan dictionary dengan nama itu ada dan berisi key tersebut. Untuk namespace default `translation`, adapter memakai fallback ke dictionary `index`, yang dibangun dari satu file per locale. Opsi `resources` diabaikan, sehingga pesan yang diteruskan ke `init()` tidak pernah dibaca.
+
+</Question>
+
+<Question title="Apakah plugin backend dan language detector i18next berfungsi dengan Intlayer?">
+
+Adapter tidak memakainya untuk memuat atau mendeteksi apa pun. Pesan berasal dari dictionary yang dikompilasi saat build, sehingga `i18next-http-backend` tidak punya apa pun untuk di-fetch dan bisa Anda hapus. `detect()` milik language detector tidak pernah dipanggil: atur bahasa dengan opsi `lng` atau `i18next.changeLanguage()`. Plugin logger yang didaftarkan dengan `use()` tetap berlaku.
+
+</Question>
+
+<Question title="Bisakah saya mempertahankan file terjemahan JSON i18next dengan Intlayer?">
+
+Bisa. Arahkan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) ke file tersebut dengan `format: "i18next"`, agar placeholder `{{name}}` di-parse. Intlayer membaca file saat build dan memantaunya saat development.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

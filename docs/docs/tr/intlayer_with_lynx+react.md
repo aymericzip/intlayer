@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Lynx ve React mobil uygulamasında Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama ve dil seçici."
@@ -497,6 +497,38 @@ Bu uzantı şunları sağlar:
 Uzantının nasıl kullanılacağı hakkında daha fazla detay için [Intlayer VS Code Uzantısı dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakın.
 
 - [Intlayer VS Code Uzantısı dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="ReactLynx uygulamasında react-intlayer hook'larını kullanabilir miyim?">
+
+Evet. `intlayer`, `react-intlayer` ve `lynx-intlayer` paketlerini kurun, `lynx.config.ts`'e `pluginIntlayerLynx()` ekleyin ve kök bileşeni `IntlayerProvider` ile sarın. Bileşenler bundan sonra React web uygulamasındaki gibi `useIntlayer` ve `useLocale` çağırır. Değerleri `<text>` elemanlarının içinde render edin ve `accessibility-label` gibi yalnızca string kabul eden prop'lar için `.value` kullanın.
+
+</Question>
+
+<Question title="Lynx uygulamasında intlayerPolyfill() neden gerekli?">
+
+Lynx runtime'ı, Intlayer ve bağımlılıklarının bir tarayıcıdan beklediği API'lerden yoksun olabilir. `lynx-intlayer`'dan `intlayerPolyfill()`, eksikse `structuredClone` ekler; `window` bunlar olmadan varsa `window.addEventListener`, `removeEventListener` ve `postMessage`'ın no-op sürümlerini de ekler. Entry dosyanızda `root.render()`'dan önce bir kez çağırın.
+
+</Question>
+
+<Question title="Lynx uygulamasının varsayılan dili nasıl ayarlanır?">
+
+`intlayer.config.ts` içinde `internationalization.defaultLocale` ayarlayın. Başlangıçta, örneğin native host'unuzun uygulamaya verdiği bir değerden seçmek için onu provider'a verin:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Kullanıcılar daha sonra `useLocale`'den `setLocale` ile dili değiştirebilir.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazla Gidin
 

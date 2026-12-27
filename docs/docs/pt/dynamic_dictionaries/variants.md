@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Variantes: testes A/B e conteúdo alternativo"
 description: "Declare alternativas de conteúdo nomeadas com as variantes do Intlayer para testes A/B, banners sazonais, feature flags ou textos por usuário."
@@ -836,3 +836,27 @@ Veja [otimização do bundle](https://github.com/aymericzip/intlayer/blob/main/d
 - Texto de marketing por produto gerenciado em um Studio
 - Conteúdo específico do usuário ou da conta
 - Qualquer conteúdo indexado por um ID opaco em tempo de execução
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como fazer teste A/B de textos traduzidos no React ou Next.js?">
+
+Declare um arquivo de conteúdo por braço, com a mesma `key` e um `variant` diferente, e passe o braço para `useIntlayer(key, { variant })` ou para o provider. As variantes contêm apenas o conteúdo. Para dividir os visitantes e contar conversões, declare um experimento em uma feature flag, como descrito em [teste A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md).
+
+</Question>
+
+<Question title="Por que `useIntlayer` retorna `null` para a minha variante?">
+
+Para uma variante nomeada, a chave não tem uma entrada padrão: adicione um arquivo sem `variant`, ou com `variant: "default"`, para servir de fallback. Para uma variante em objeto, o seletor não é igual ao objeto declarado. Todos os campos precisam estar presentes com o mesmo valor, embora a ordem não importe.
+
+</Question>
+
+<Question title="As variantes aumentam o tamanho do meu bundle?">
+
+Depende de `importMode`. Com `static`, o padrão, as variantes de uma chave são empacotadas juntas, o que não é problema para alguns banners curtos. Com `dynamic`, cada variante é um chunk separado por locale e só a selecionada é carregada, o que serve para entradas grandes ou numerosas. Consulte [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

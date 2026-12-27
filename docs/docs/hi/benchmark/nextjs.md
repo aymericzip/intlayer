@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 में Next.js के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट
 description: next-intl, next-i18next और Intlayer जैसे Next.js अंतर्राष्ट्रीयकरण (i18n) लाइब्रेरीज़ की तुलना करें। बंडल आकार, लीकेज और रिएक्टिविटी पर विस्तृत परफॉरमेंस रिपोर्ट।
@@ -321,3 +321,27 @@ AI असिस्टेंट इसे और बढ़ाते हैं: �
 यह राय व्यक्तिगत है और बेंचमार्क परिणामों को प्रभावित नहीं करती है। ज़्यादातर i18n लाइब्रेरीज़ `const t = useTranslation('xx')` और `<>{t('xx.xx')}</>` पर सहमत हैं।
 
 React में किसी फ़ंक्शन को `ReactNode` के रूप में इंजेक्ट करना, मेरी राय में, एक anti-pattern है। यह टाली जा सकने वाली जटिलता और थोड़ा JavaScript एक्ज़ीक्यूशन जोड़ता है, भले ही वह मुश्किल से महसूस हो।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Next.js App Router के लिए सबसे अच्छी i18n library कौन सी है?">
+
+यह इस पर निर्भर करता है कि आप किस चीज़ के लिए optimize कर रहे हैं। December 2026 की report में `next-intlayer` और `next-translate` सबसे हल्के pages बनाती हैं, बिना i18n वाले उसी app में 1 से 2 KB जोड़कर। `t()`-style API के लिए `next-translate` एक अच्छा विकल्प है। `next-intl` और `next-i18next` लोकप्रिय हैं, लेकिन उनकी libraries `next-intlayer` से लगभग 2.6 और 4.1 गुना भारी हैं। ध्यान दें कि Intlayer का author मैं ही हूँ।
+
+</Question>
+
+<Question title="next-intl और next-i18next में क्या अंतर है?">
+
+दोनों एक `t()` function देती हैं और unused content को सीमित करने के लिए उन namespaces पर निर्भर करती हैं जिन्हें आप हर page के लिए declare करते हैं। मुख्य अंतर message format और वज़न में हैं: `next-intl` ICU MessageFormat का इस्तेमाल करती है, जबकि `next-i18next` i18next format का। इस benchmark में उनके provider और hook का वज़न `next-intl` के लिए 13.2 KB और `next-i18next` के लिए 21.3 KB है।
+
+</Question>
+
+<Question title="मेरा Next.js page हर भाषा के translations क्यों load करता है?">
+
+`[locale]/page.tsx` और `generateStaticParams` के साथ भी Next.js `locale` को build-time constant नहीं मानता, इसलिए Webpack या Turbopack हर भाषा को हर page में bundle कर सकते हैं। current locale के dynamic import से messages load करें, जिसकी कीमत एक अतिरिक्त request है। Intlayer के साथ, `dictionary.importMode` को `'dynamic'` set करें और `@intlayer/swc` install करें। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+
+</Question>
+
+</FAQ>

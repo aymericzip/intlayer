@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Міграція з React Intl на Intlayer"
 description: "Дізнайтеся, як перенести вашу React-додаток з react-intl на Intlayer, використовуючи адаптер сумісності."
@@ -61,3 +61,34 @@ export default defineConfig({
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
 
 Покрокове налаштування описано в [посібнику з міграції з react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_react-intl_to_intlayer.md).
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи можна залишити файли `lang/en.json` від react-intl?">
+
+Так. Оголосіть [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "react-intl"`, що вказує на файли на кшталт `./src/lang/${locale}.json`. Перший сегмент кожного id стає словником Intlayer, тому `home.title` живе у словнику `home`. Коли Intlayer записує переклади назад, файл зберігає пласку структуру.
+
+</Question>
+
+<Question title="Чи працює `createIntl` поза React-компонентами з Intlayer?">
+
+Так. `createIntl` з `@intlayer/react-intl` повертає `IntlShape` на основі скомпільованих словників, який можна використовувати в серверному маршруті чи утиліті. Аргументи `messages` і `cache` приймаються, але не використовуються.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="Чи досі діють `formats`, `defaultRichTextElements` та `onError`?">
+
+Так. Передавайте їх і далі в `IntlProvider` або `createIntl` разом із `timeZone`: вони застосовуються до кожного повідомлення та форматера. `messages` і `onWarn` приймаються для сумісності API і нічого не роблять, оскільки Intlayer завантажує повідомлення з власних словників. Приберіть JSON-імпорти, якими ви заповнювали `messages`, щоб вони не потрапляли в бандл.
+
+</Question>
+
+</FAQ>

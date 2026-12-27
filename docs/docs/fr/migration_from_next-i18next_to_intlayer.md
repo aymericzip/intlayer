@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de next-i18next vers Intlayer"
 description: "Migrez une app Next.js de next-i18next vers Intlayer pas à pas, en commençant par l'adaptateur @intlayer/next-i18next pour ne rien casser."
@@ -350,6 +350,30 @@ Ajoutez le répertoire généré par Intlayer à votre `.gitignore` :
 # Ignorer les fichiers générés par Intlayer
 .intlayer
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je migrer depuis next-i18next sans passer au App Router ?">
+
+Oui. Gardez le Pages Router, votre `getStaticProps` et `appWithTranslation`, et enveloppez `next.config.ts` avec `createNextI18nPlugin()`. Vos URL de locale restent identiques, car le bloc `i18n` intégré de Next.js continue de les router. Une migration vers le App Router est un projet distinct, que vous pourrez planifier plus tard.
+
+</Question>
+
+<Question title="Ai-je encore besoin de serverSideTranslations après la migration depuis next-i18next ?">
+
+Vous pouvez laisser les appels en place. La version de l'adaptateur ne charge plus de fichiers JSON : elle renvoie les props au format attendu par `appWithTranslation`, et applique une surcharge de configuration si vous en passez une. En développement, elle indique que l'appel n'a pas d'utilité avec Intlayer. Les nouvelles pages n'en ont pas besoin pour obtenir leurs dictionnaires.
+
+</Question>
+
+<Question title="next-i18next.config.js fonctionne-t-il encore après la migration vers Intlayer ?">
+
+En partie. Le plugin y lit `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` et `interpolation.escapeValue`, et le Pages Router utilise toujours son bloc `i18n`. Le chargement des messages passe dans `intlayer.config.ts`, déclarez-y donc les mêmes locales et faites pointer une règle de contenu vers `public/locales`.
+
+</Question>
+
+</FAQ>
 
 ## Aller plus loin
 

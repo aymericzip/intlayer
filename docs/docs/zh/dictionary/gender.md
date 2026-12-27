@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer 中按性别区分的内容"
 description: "使用 Intlayer 的 gender() 节点根据读者性别调整消息：男性、女性和默认变体集中声明。"
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 Intlayer 中如何处理非二元或未知性别？">
+
+`gender()` 节点识别 `male`、`female` 和 `fallback`。在 `fallback` 中写一个性别中立的句子，当性别缺失或未知时就会使用它。如果你的产品存储更多取值且每个都需要单独的文本，请使用 [`select()` 节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)，它接受任意字符串分支。
+
+</Question>
+
+<Question title="如何把带性别的消息翻译成法语、西班牙语等语言？">
+
+在每个性别分支中使用 `t()`。句子不随性别变化的语言重复相同的文本即可：
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="能把性别和用户名之类的变量结合使用吗？">
+
+能。用 [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/insertion.md) 声明每个分支，例如 `female: insert("{{name}} updated her profile")`。在组件中先选择性别，再传入值：`profileUpdate("female")({ name: "Alice" })`。也可以在 `insert()` 内包 `t()` 来翻译每个分支。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן מותנה ב-Intlayer"
 description: "הצג תוכן שונה על בסיס תנאי בוליאני באמצעות צומת cond() של Intlayer, המוגדר פעם אחת ומפוענח בזמן רינדור."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מתרגמים הודעה מותנית, כמו מחובר או מנותק, ב-React?">
+
+השתמשו ב-`t()` בתוך כל ענף של `cond()`, ואז העבירו את ה-boolean מהקומפוננטה:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` מחזיר את הטקסט המתאים ב-locale הנוכחי.
+
+</Question>
+
+<Question title="מה ההבדל בין `cond()`, `enu()` ו-`select()` ב-Intlayer?">
+
+ההבדל הוא הערך שאתם מעבירים. `cond()` מקבל boolean, `enu()` מקבל מספר ומתאים ערכים מדויקים או טווחים, ו-`select()` מקבל מחרוזת כמו סטטוס או תפקיד. עבור גרסאות זכר ונקבה יש גם `gender()`. ראו [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/enumeration.md) ו-[select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md).
+
+</Question>
+
+<Question title="האם אפשר להעביר אובייקט או משתנה משתמש ל-`cond()`?">
+
+`cond()` מצפה ל-boolean, לכן המירו את הערך קודם: `myCondition(Boolean(user))` או `myCondition(items.length > 0)`. כך הבדיקה נשארת בקוד האפליקציה ושני הטקסטים בקובץ התוכן. כשיש יותר משני מצבים, כמו טעינה, ריק ומוכן, `select()` מתאים יותר מתנאים מקוננים.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

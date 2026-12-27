@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Reguły treści: gdzie Intlayer odczytuje i zapisuje Twoje tłumaczenia"
 description: "Skonfiguruj, gdzie jest treść, za pomocą reguł treści: pliki .content, pliki komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui, cele ekstrakcji i cele AI fill."
@@ -366,6 +366,36 @@ Jeśli Twoje pakiety są już w v10, `npx intlayer config migrate` migruje tylko
 | `location` pluginu               | `name`                                                  |
 
 Pluginy sync nadal działają w v10, z ostrzeżeniem, i zostaną usunięte w przyszłej wersji. Zobacz [informacje o wydaniu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy compiler Intlayer może zapisywać wyciągnięte stringi do plików JSON next-intl lub i18next?">
+
+Tak. Dodaj regułę treści z globem `code` i `format` biblioteki, na przykład `content: { code: "src/**/*.tsx", format: "next-intl" }`. Compiler i `intlayer extract` zapisują wtedy stringi tych komponentów w plikach komunikatów tej biblioteki, która nadal może je czytać bez Intlayer. Bez globa `code` nic nie jest do nich wyciągane.
+
+</Question>
+
+<Question title="Jak zablokować skanowanie stories lub folderu legacy przez Intlayer?">
+
+Wymień je w polu `exclude` reguły. Ustawienie `exclude` zastępuje domyślną listę, więc powtórz domyślne wpisy, których nadal potrzebujesz, takie jak `node_modules`, foldery builda i pliki testów:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Dlaczego pliki .content.ts są ignorowane po dodaniu reguły treści?">
+
+Reguła obejmująca cały projekt i wskazująca inne rozszerzenie, na przykład `./${componentName}.i18n.ts` z `code: "**/*"`, zastępuje domyślne zachowanie, więc pliki `.content.*` nie są już czytane. Zmień ich nazwy albo zawęź glob `code` do jednego folderu. Sprawdź też `exclude` w swoich regułach i uruchom `npx intlayer config explain <file>`, aby zobaczyć, która reguła obowiązuje.
+
+</Question>
+
+</FAQ>
 
 ## Powiązane
 

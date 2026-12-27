@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: adapter zgodności dla react-i18next"
 description: "Zachowaj kod react-i18next i serwuj go przez Intlayer: zainstaluj @intlayer/react-i18next, ustaw aliasy importów i zobacz, co adapter zmienia pod spodem."
@@ -61,3 +61,27 @@ Plugin `reactI18nextVitePlugin` opakuje podstawową wtyczkę `vite-intlayer` i w
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować `initReactI18next` i `I18nextProvider` z Intlayer?">
+
+Tak. Język instancji zarejestrowanej przez `initReactI18next` lub przekazanej do `I18nextProvider` steruje komponentami, a `i18n.changeLanguage()` przełącza locale. Provider Intlayer jest z nią synchronizowany. Usuń opcję `resources` i jej importy JSON: adapter je ignoruje i czyta skompilowane słowniki.
+
+</Question>
+
+<Question title="Dlaczego przetłumaczona wartość nie jest escapowana jako HTML w `useTranslation`?">
+
+`useTranslation` i `<Trans>` zostawiają interpolowane wartości bez escapowania, ponieważ React już escapuje renderowany tekst, więc podwójne escapowanie pokazałoby na ekranie encje takie jak `&amp;`. Wartości przekazane do `<Trans>` przez `values` też renderują się jako tekst, więc markup w wartości od użytkownika nigdy nie staje się elementem.
+
+</Question>
+
+<Question title="Czy potrzebuję własnego aliasu Vite dla `react-i18next` i `i18next`?">
+
+Nie. `reactI18nextVitePlugin()` z `@intlayer/react-i18next/plugin` dodaje oba aliasy i uruchamia build Intlayer, więc importy zostają bez zmian. TypeScript nie śledzi aliasów bundlera: importuj z `@intlayer/react-i18next` tam, gdzie chcesz sprawdzać klucze względem słowników.
+
+</Question>
+
+</FAQ>

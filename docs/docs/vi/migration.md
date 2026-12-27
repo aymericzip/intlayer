@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Di chuyển sang Intlayer từ i18next, next-intl, react-intl, Lingui, vue-i18n và nhiều thư viện khác"
 description: "Chuyển một ứng dụng hiện có sang Intlayer mà không cần viết lại các lời gọi dịch. Các compat adapter giữ nguyên API của i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n và ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Sau đó, làm theo hướng dẫn di chuyển của thư viện bạn ở trên để kiểm tra kết quả.
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể hoàn tác việc migrate sang Intlayer và quay lại thư viện i18n cũ không?">
+
+Có, miễn là code và tệp message vẫn ở dạng ban đầu. Adapter đổi import lúc build, còn content rule ghi message theo cú pháp riêng của thư viện. Hãy gỡ plugin adapter, chuyển thư viện từ `devDependencies` về `dependencies` và build lại. Những import bạn đã đổi tên và nội dung đã chuyển sang tệp `.content.ts` phải hoàn nguyên thủ công.
+
+</Question>
+
+<Question title="Tôi có thể migrate sang Intlayer nếu bản dịch nằm trong tệp TypeScript hoặc JavaScript không?">
+
+Có, với một giới hạn. Content rule đọc tệp message JSON và PO, không đọc `.ts` hay `.js`. Dùng [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) để đọc chúng. Plugin không bao giờ ghi vào các tệp đó, nên AI fill không thể lưu bản dịch trở lại tệp nguồn. Hãy chuyển chúng sang JSON nếu bạn muốn luồng hai chiều.
+
+</Question>
+
+<Question title="Làm sao kiểm tra không mất bản dịch nào sau khi migrate i18n?">
+
+Chạy `npx intlayer test`. Lệnh báo nội dung còn thiếu ở bất kỳ locale nào khai báo trong `intlayer.config.ts`, nên hãy liệt kê mọi locale mà thiết lập cũ đã phát hành trước khi chạy. Nó so sánh các locale với nhau, nên cũng hãy mở các trang chính để bắt những khóa mà component yêu cầu nhưng không tệp nào khai báo. Xem [lệnh `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Bắt đầu từ đầu?
 

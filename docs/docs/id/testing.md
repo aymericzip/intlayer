@@ -225,3 +225,42 @@ bun x intlayer content test --verbose
 - Pastikan konfigurasi Intlayer Anda mendefinisikan `locales` dan (opsional) `requiredLocales`.
 - Jika aplikasi Anda menggunakan kamus dinamis atau jarak jauh, jalankan pengujian di lingkungan di mana kamus tersebut tersedia.
 - Untuk monorepo campuran, gunakan `--base-dir` untuk mengarahkan CLI ke root aplikasi yang benar.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Mengapa `intlayer content test` lolos padahal ada terjemahan yang hilang?">
+
+Command ini hanya gagal untuk locale yang tercantum di `requiredLocales`. Terjemahan yang hilang di locale opsional tidak mengubah exit code. Jika `requiredLocales` tidak diatur, Intlayer mewajibkan semua locale di `locales`. Tambahkan sebuah bahasa ke `requiredLocales` di [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) Anda begitu bahasa itu harus lengkap.
+
+</Question>
+
+<Question title="Bagaimana cara menguji komponen React dalam beberapa bahasa dengan Vitest atau Jest?">
+
+Parametrikan test dengan `test.each` dan teruskan setiap locale ke `IntlayerProvider`, beserta teks yang Anda harapkan:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Apakah saya perlu build dictionary Intlayer sebelum menjalankan test di CI?">
+
+Ya, untuk component test: komponen Anda membaca dictionary yang sudah di-build, dan checkout CI yang baru mungkin belum memilikinya. Jalankan `npx intlayer build` sebelum test runner. Untuk audit saja, `npx intlayer content test --build` mem-build ulang dictionary terlebih dahulu, sehingga memeriksa konten Anda saat ini. Lihat [command build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/build.md).
+
+</Question>
+
+</FAQ>

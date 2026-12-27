@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Servidor MCP de Intlayer para asistentes de IA"
 description: "Conecta el servidor MCP de Intlayer a Cursor, VS Code o Claude Desktop para que tu asistente de IA lea la documentación y ayude a configurar Intlayer."
@@ -380,3 +380,27 @@ Envía las credenciales como cabeceras:
 </Tabs>
 
 > Evita pegar tu client secret en el chat: quedaría guardado en el historial de la conversación.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Necesito una cuenta de Intlayer para usar el servidor MCP?">
+
+No para lo básico. Sin iniciar sesión puedes buscar en la documentación, y el servidor local también ejecuta herramientas de la CLI como build y content test. Las herramientas de Studio y de analítica necesitan `intlayer-login` o una clave de acceso. Traducir con `intlayer-fill` requiere acceso a IA, ya sea tu propia clave de API de un proveedor o una cuenta de Intlayer.
+
+</Question>
+
+<Question title="¿Puede mi asistente de IA traducir mi aplicación a través del servidor MCP de Intlayer?">
+
+Sí, con el servidor local. La herramienta `intlayer-fill` traduce el contenido que falta, y puedes limitarla por clave de diccionario, archivo, idioma de salida o cambios de git. Escribe en tus archivos de contenido, así que revisa el diff después. Pide al asistente que ejecute `intlayer-content-test` para ver lo que aún falta. Consulta el [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md).
+
+</Question>
+
+<Question title="¿Qué diferencia hay entre el servidor MCP de Intlayer y las Agent Skills?">
+
+El servidor MCP es un proceso en ejecución que expone herramientas que tu asistente puede llamar: búsqueda en la documentación, comandos de la CLI y acciones de Studio. Las [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md) son archivos de instrucciones copiados en tu proyecto que explican cómo escribir código de Intlayer para tu framework. Funcionan bien juntos.
+
+</Question>
+
+</FAQ>

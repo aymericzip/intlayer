@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Storybook'ta Intlayer kurulumu: çok dilli story decorator'ları ve locale değişimi, uygulamanızla aynı tipli içerikle."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Storybook'ta Arapça gibi sağdan sola diller nasıl önizlenir?">
+
+Locale'i `intlayer.config.ts`'e ve toolbar `items`'a ekleyin, ardından decorator'ınızda metin yönünü `getHTMLTextDir` ile ayarlayın:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Storybook'ta çevirilerim neden görünmüyor?">
+
+Intlayer plugin'inin `viteFinal` veya `webpackFinal` içine eklendiğini kontrol edin. Ardından `*.content.*` dosyalarınızın `intlayer.config.ts`'teki `content` desenine (bu rehberde `/src/**`) uyduğunu ve her toolbar değerinin bildirilmiş bir locale olduğunu doğrulayın. Story'ler ayrıca `IntlayerProvider` decorator'ına ihtiyaç duyar.
+
+</Question>
+
+<Question title="Çevrilmiş içeriği uygulamam ile design system Storybook'um arasında paylaşabilir miyim?">
+
+Evet. Her bileşen içeriğini yanındaki bir `.content.ts` dosyasında tutar ve Storybook onu uygulamayla aynı `useIntlayer` hook'u ile okur. Story'lerin çevirilerin kopyasına ihtiyacı yoktur: toolbar locale'i `IntlayerProvider`'a verir ve bileşen eşleşen metinle yeniden render edilir. Monorepo'da `intlayer.config.ts`'i design system paketine koyun.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatter: angka, tanggal, dan mata uang per locale"
 description: "Format angka, persentase, mata uang, tanggal, waktu relatif, dan satuan sesuai locale dengan helper Intl ber-cache milik Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Helper angka dan tanggal juga menerima string, yang secara internal dikonversi menjadi angka atau tanggal.
 - Tanpa opsi `locale`, berlaku [urutan penentuan](#locale-mana-yang-digunakan?); `defaultLocale` menjadi yang terakhir.
 - Utilitas ini adalah wrapper tipis: untuk pemformatan lanjutan, teruskan opsi `Intl` standar.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara memformat tanggal dalam time zone tertentu dengan Intlayer?">
+
+Teruskan `timeZone` bersama opsi `Intl.DateTimeFormat` lainnya. String preset seperti `"short"` tidak menerima opsi tambahan, jadi gunakan objek:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Menetapkan zona secara eksplisit juga membuat output server dan browser berada di jam yang sama.
+
+</Question>
+
+<Question title="Bagaimana cara menampilkan 'kemarin' atau '3 hari yang lalu' dalam bahasa user?">
+
+Panggil `relativeTime` dengan waktu sekarang sebagai argumen pertama, tanggal target sebagai argumen kedua, dan unit yang Anda inginkan. Tambahkan `numeric: "auto"` untuk kata seperti "yesterday" alih-alih "1 day ago". Unit tidak dipilih otomatis dan default-nya detik.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Mengapa percentage(1.5) mengembalikan 1.5% dan bukan 150%?">
+
+`percentage` menganggap nilai yang lebih besar dari 1 sudah dinyatakan dalam persen, sehingga `1.5` berarti 1,5%. Teruskan `150` untuk menampilkan 150%. Nilai 1 atau kurang dibaca sebagai rasio: `0.25` menghasilkan 25% dan `1` menghasilkan 100%.
+
+</Question>
+
+<Question title="Apakah currency formatter Intlayer mengonversi antar mata uang?">
+
+Tidak. `currency` hanya memformat jumlah yang Anda berikan, dengan simbol, pemisah, dan posisi sesuai locale. Opsi `currency` (default `USD`) memberi label pada jumlah, tidak mengubah nilainya. Konversi harga dengan kurs Anda sendiri dulu, lalu teruskan hasilnya beserta kode mata uang yang sesuai.
+
+</Question>
+
+</FAQ>

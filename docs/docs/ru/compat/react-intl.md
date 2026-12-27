@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Миграция с React Intl на Intlayer"
 description: "Узнайте, как перенести ваше приложение React с react-intl на Intlayer, используя адаптер совместимости."
@@ -61,3 +61,34 @@ export default defineConfig({
 - [История i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md)
 
 Пошаговая настройка описана в [руководстве по миграции с react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_react-intl_to_intlayer.md).
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли оставить файлы `lang/en.json` от react-intl?">
+
+Да. Объявите [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) с `format: "react-intl"`, указывающее на файлы вроде `./src/lang/${locale}.json`. Первый сегмент каждого id становится словарём Intlayer, так что `home.title` находится в словаре `home`. Когда Intlayer записывает переводы обратно, файл сохраняет плоскую структуру.
+
+</Question>
+
+<Question title="Работает ли `createIntl` вне React-компонентов с Intlayer?">
+
+Да. `createIntl` из `@intlayer/react-intl` возвращает `IntlShape` на основе скомпилированных словарей, который можно использовать в серверном маршруте или утилите. Аргументы `messages` и `cache` принимаются, но не используются.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="Продолжают ли действовать `formats`, `defaultRichTextElements` и `onError`?">
+
+Да. Передавайте их в `IntlProvider` или `createIntl`, как и раньше, вместе с `timeZone`: они применяются ко всем сообщениям и форматтерам. `messages` и `onWarn` принимаются ради совместимости API и ничего не делают, поскольку Intlayer загружает сообщения из своих словарей. Удалите JSON-импорты, которыми вы заполняли `messages`, чтобы они не попадали в бандл.
+
+</Question>
+
+</FAQ>

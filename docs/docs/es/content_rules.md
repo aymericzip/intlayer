@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Reglas de contenido: dónde lee y escribe Intlayer tus traducciones"
 description: "Configura dónde está tu contenido con reglas de contenido: archivos .content, archivos de mensajes de next-intl, i18next, vue-i18n, react-intl o Lingui, destinos de extracción y destinos del fill con IA."
@@ -366,6 +366,36 @@ Si tus paquetes ya están en v10, `npx intlayer config migrate` migra solo la co
 | `location` de un plugin          | `name`                                                     |
 
 Los plugins sync siguen funcionando en v10, con una advertencia, y se eliminarán en una versión futura. Consulta las [notas de la versión v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puede el compilador de Intlayer escribir los strings extraídos en archivos JSON de next-intl o i18next?">
+
+Sí. Añade una regla de contenido con un glob `code` y el `format` de la biblioteca, como `content: { code: "src/**/*.tsx", format: "next-intl" }`. El compilador e `intlayer extract` escriben entonces los strings de esos componentes en los archivos de mensajes de esa biblioteca, que puede seguir leyéndolos sin Intlayer. Sin un glob `code`, no se extrae nada hacia ellos.
+
+</Question>
+
+<Question title="¿Cómo evito que Intlayer escanee las stories o una carpeta legacy?">
+
+Lístalas en el campo `exclude` de una regla. Definir `exclude` reemplaza la lista por defecto, así que repite los valores por defecto que aún necesites, como `node_modules`, las carpetas de build y los archivos de test:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="¿Por qué se ignoran mis archivos .content.ts después de añadir una regla de contenido?">
+
+Una regla que cubre todo el proyecto y nombra otra extensión, como `./${componentName}.i18n.ts` con `code: "**/*"`, reemplaza el comportamiento por defecto, así que los archivos `.content.*` dejan de leerse. Renómbralos, o restringe el glob `code` a una carpeta. Revisa también el `exclude` de tus reglas y ejecuta `npx intlayer config explain <file>` para ver qué regla se aplica.
+
+</Question>
+
+</FAQ>
 
 ## Relacionado
 

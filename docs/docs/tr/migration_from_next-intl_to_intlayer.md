@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-intl'den Intlayer'a geçiş"
 description: "Bir Next.js uygulamasını adım adım next-intl'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/next-intl adaptörüyle başlayın."
@@ -363,6 +363,43 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 # Intlayer tarafından oluşturulan dosyaları yoksay
 .intlayer
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="next-intl'den Intlayer'a geçince URL'lerim değişir mi?">
+
+Değişebilir. Adapter'ın middleware ve navigasyon API'leri `intlayer.config.ts`'teki `routing.mode`'u izler. Varsayılanı `'prefix-no-default'`, `localePrefix: 'as-needed'` ile eşleşir. next-intl'in varsayılanı `'always'`'tir, bu yüzden `/en/about`'u korumak için `mode: 'prefix-all'` ayarlayın. `'never'` için `'no-prefix'` kullanın.
+
+</Question>
+
+<Question title="intlayer init çalıştırdıktan sonra next-intl locale yönlendirmeleri neden durdu?">
+
+Zaten bir i18n kütüphanesi olan uygulama için yeni bir config'de `intlayer init`, `routing.enableProxy: false` yazar. Adapter'ın `createMiddleware`'i Intlayer proxy'sini kullanır; proxy bu durumda her isteği olduğu gibi geçirir. Satırı kaldırın veya `true` yapın:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="next-intl'deki yerelleştirilmiş pathname'ler nasıl migrate edilir?">
+
+Onları `routing.rewrite`'a taşıyın. Adapter API uyumluluğu için `pathnames`'i kabul eder ama uygulamaz. Her çevrilmiş yolu, desenlerinizde `[locale]` segmentini kullanarak `intlayer/routing`'den `nextjsRewrite` ile bildirin. [Özel URL rewrite'larına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md) bakın.
+
+</Question>
+
+<Question title="next-intl migration'ından sonra ziyaretçiler kayıtlı dillerini korur mu?">
+
+Varsayılan olarak hayır. next-intl seçimi `NEXT_LOCALE` cookie'sinde saklar, Intlayer ise `INTLAYER_LOCALE`'i okur. Adapter'ın middleware'i `NEXT_LOCALE`'i yazmaya devam eder, ancak mevcut cookie'leri okumak için onu storage yapılandırmasında belirtin: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazlasını Keşfedin
 

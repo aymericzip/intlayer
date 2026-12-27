@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: 공식 VS 코드 확장
 description: VS 코드에서 Intlayer 확장을 사용하여 개발 워크플로우를 향상시키는 방법을 알아보세요. 현지화된 콘텐츠 간 빠른 탐색과 사전 관리를 효율적으로 수행할 수 있습니다.
@@ -201,3 +201,27 @@ AI API 키와 Intlayer 클라이언트 ID 및 시크릿을 환경 변수에 저�
 #### 활성 환경 선택
 
 명령 팔레트를 열고 `Intlayer: Select Environment`를 실행한 다음 환경(예: `development`, `staging`, `production`)을 선택합니다. 기본값은 `development`입니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="VS Code에서 누락된 번역은 어떻게 찾나요?">
+
+Activity Bar의 Intlayer 아이콘을 여세요. 배지는 불완전한 dictionary 수를 표시하고, **Missing Translations**는 각 dictionary와 누락된 locale을 나열합니다. `requiredLocales`에 있는 locale은 오류로, 나머지는 경고로 표시됩니다. 행의 마법봉 아이콘을 누르면 AI가 누락 부분을 채웁니다.
+
+</Question>
+
+<Question title="VS Code에서 하드코딩된 문자열을 번역 파일로 추출하려면 어떻게 하나요?">
+
+React, Vue, Svelte 또는 Angular 컴포넌트를 열고, 줄 끝의 `Extract · Ignore` 힌트로 텍스트 하나를 처리하거나 extract action을 실행해 모두 한 번에 콘텐츠 파일로 옮기세요. 아직 작업이 남은 컴포넌트를 찾으려면 Intlayer 탭에서 **Not Extracted**를 펼치세요.
+
+</Question>
+
+<Question title="VS Code 확장 프로그램과 별도로 Intlayer LSP를 설치해야 하나요?">
+
+아니요. [language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)는 확장 프로그램에 번들되어 자동으로 시작되므로, 정의로 이동, hover 미리 보기, 키 자동 완성이 추가 설정 없이 동작합니다. `@intlayer/lsp`는 Neovim, Helix, Claude Code 같은 다른 에디터나 에이전트에서만 직접 설치하세요.
+
+</Question>
+
+</FAQ>

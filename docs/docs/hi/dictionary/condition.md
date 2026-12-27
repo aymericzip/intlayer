@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer में कंडीशनल कंटेंट"
 description: "Intlayer के cond() नोड से बूलियन शर्त के आधार पर अलग कंटेंट दिखाएँ, एक बार घोषित और रेंडर पर तय।"
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="React में logged in या logged out जैसा conditional message कैसे translate करें?">
+
+`cond()` की हर branch के अंदर `t()` इस्तेमाल करें, फिर अपने component से boolean pass करें:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` current locale में matching text return करता है।
+
+</Question>
+
+<Question title="Intlayer में `cond()`, `enu()` और `select()` में क्या अंतर है?">
+
+अंतर उस value में है जो आप pass करते हैं। `cond()` boolean लेता है, `enu()` number लेकर exact values या ranges से match करता है, और `select()` status या role जैसी string लेता है। male और female variants के लिए `gender()` भी है। [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/enumeration.md) और [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md) देखें।
+
+</Question>
+
+<Question title="क्या `cond()` को object या user variable pass कर सकते हैं?">
+
+`cond()` को boolean चाहिए, इसलिए पहले value convert करें: `myCondition(Boolean(user))` या `myCondition(items.length > 0)`। इससे test आपके application code में और दोनों texts content file में रहते हैं। जब दो से ज़्यादा states हों, जैसे loading, empty और ready, तो nested conditions की तुलना में `select()` बेहतर है।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

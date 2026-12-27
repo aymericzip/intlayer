@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: configurar o Intlayer no projeto"
 description: "Execute intlayer init para adicionar o Intlayer a um projeto existente: ele detecta seu framework ou sua biblioteca de i18n atual, instala os pacotes, escreve a configuração e conecta seu bundler."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como adicionar i18n a um projeto Next.js, Vite ou Nuxt existente?">
+
+Execute `npx intlayer init` na raiz do projeto. Ele detecta o framework e o gerenciador de pacotes, instala os pacotes, cria o `intlayer.config.ts`, atualiza `tsconfig.json` e `.gitignore` e conecta o bundler ou módulo. Depois, adicione seus idiomas em `internationalization.locales` e declare seu conteúdo. Código que ele não consegue alterar com segurança é mantido como está, com instruções exibidas para você.
+
+</Question>
+
+<Question title="É seguro executar intlayer init duas vezes?">
+
+Sim. O comando é idempotente: uma segunda execução ignora o que já está configurado e nunca sobrescreve um arquivo de configuração existente. Ele atualiza os pacotes Intlayer desatualizados. Se quiser instalar os pacotes sem alterar seus arquivos de configuração, `tsconfig.json`, `.gitignore` ou arquivos do framework, passe `--no-framework-setup`.
+
+</Question>
+
+<Question title="Por que intlayer init --interactive falha no CI ou em um agente de IA?">
+
+A checklist do `--interactive` precisa de um terminal para ler suas respostas, e jobs de CI e shells de agentes não têm um. Execute `npx intlayer init` sem a flag e depois adicione os passos que quiser com os subcomandos, como `intlayer init ci` ou `intlayer init mcp --platform Claude`. Valores passados como flags nunca são perguntados.
+
+</Question>
+
+</FAQ>
 
 ## Observações
 

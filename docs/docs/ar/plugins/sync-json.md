@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "إضافة Sync JSON: احتفظ بملفات JSON للترجمة"
 description: "زامن قواميس Intlayer مع ملفات JSON الخاصة بـ i18next أو next-intl أو react-intl أو vue-i18n، وأدِرها وترجمها واختبرها عبر Intlayer."
@@ -465,3 +465,21 @@ loadJSON({
 - يمكننا التوصية بحلول i18n المعروفة ووضع Intlayer كإضافة.
 - نستفيد من تحسين محركات البحث/الكلمات المفتاحية الخاصة بهم مع الدروس التي تنتهي باقتراح استخدام Intlayer لإدارة JSON.
 - يوسع الجمهور المستهدف من "المشاريع الجديدة" إلى "أي فريق يستخدم i18n بالفعل".
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل ما زلت بحاجة إلى plugin مزامنة JSON الخاص بـ Intlayer في v10؟">
+
+في معظم المشاريع، لا. تقرأ [قاعدة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) ملفات JSON نفسها وتكتب فيها دون حزمة إضافية، ويحوّل `npx intlayer config migrate` استدعاءات `syncJSON` و`loadJSON` لديك. أبقِ الـ plugin إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المصرَّح بها في ملفات `.content` فقط إليها، أو إذا كانت رسائلك في ملفات JS أو TS.
+
+</Question>
+
+<Question title="لماذا تغيرت رسائل ICU أو i18next بعد مزامنة ملفات JSON؟">
+
+عند ضبط `format`، يحوّل الـ plugin الرسائل عند الإدخال وعند الإخراج. بالنسبة للصيغ المعقدة مثل جمع ICU، قد لا تعيد هذه الدورة السلسلة الأصلية نفسها تمامًا. إذا كان تطبيقك لا يستخدم بيئة تشغيل Intlayer لقراءة هذه الرسائل، فاترك `format` غير مضبوط في `syncJSON`، حتى لا يُطبَّق أي تحويل ICU أو i18next على سلاسلك.
+
+</Question>
+
+</FAQ>

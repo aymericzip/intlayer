@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Best i18n solution for Solid in 2027 - Benchmark Report
 description: Compare Solid internationalization libraries like solid-primitives, solid-i18next, Tolgee, and Intlayer. Detailed performance report on bundle size, leakage, and reactivity.
@@ -256,3 +256,27 @@ I will not personally judge `solid-intlayer` for objectivity’s sake, since it 
 This note is personal and does not affect the benchmark results. Still, in the i18n world you often see consensus around a pattern like `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` for translated content.
 
 In Solid apps, injecting a function as a `JSX.Element` is, in my view, an anti-pattern. It also adds avoidable complexity and JavaScript execution overhead (even if it is barely noticeable).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What is the best i18n library for SolidJS?">
+
+In the December 2026 report, with content split per page and per language, pages weigh 30.4 KB with `solid-intlayer`, 38.1 KB with Tolgee, 40.3 KB with `solid-i18next` and 41.1 KB with Paraglide, against 21.2 KB without i18n. `@solid-primitives/i18n` stays at 80.8 KB, since it does not split content. `solid-intlayer` is my own library.
+
+</Question>
+
+<Question title="Is @solid-primitives/i18n enough for a production SolidJS app?">
+
+It is enough for a small project that needs translation lookup with a very light library. Larger apps often need cookie management, proxy redirection, formatters, lazy loading and namespace scoping, which you have to build yourself. In the December 2026 report, its pages weigh 80.8 KB with 90% page leakage, so content from other pages grows with your app.
+
+</Question>
+
+<Question title="Why do my SolidJS pages include translations from other pages?">
+
+A shared messages object keeps every key in memory, and `t('a.b.c')` lookups make it hard for the bundler to drop unused ones. Split content by page or component and load only the current locale. With `solid-intlayer`, content is declared per component, and `dictionary.importMode: 'dynamic'` loads it by locale. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

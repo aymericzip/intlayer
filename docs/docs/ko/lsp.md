@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "IDE를 위한 Intlayer 언어 서버 (LSP)"
 description: Intlayer 언어 서버가 정의로 이동, 참조 찾기, 호버 미리보기, 키 자동 완성, 진단 기능을 IDE와 AI 에이전트에 제공하는 방법을 알아보세요.
@@ -300,3 +300,27 @@ LSP를 지원하는 모든 에디터에서 `@intlayer/lsp`를 실행할 수 있�
 | Zed에서 값 미리보기가 보이지 않음           | 인레이 힌트가 기본적으로 꺼져 있음 | `inlay_hints.enabled`를 `true`로 설정하세요                          |
 
 VS Code에서 서버는 **보기 → 출력 → "Intlayer LSP"**에 로그를 남깁니다. 어떤 설정이 해석되었고 사전이 몇 개 발견되었는지 확인하는 데 유용합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer language server는 TypeScript language server를 대체하나요?">
+
+아니요. 둘은 같은 파일에서 함께 실행됩니다. TypeScript는 타입, 오류, import를 계속 담당하고, `intlayer-lsp`는 dictionary에 의존하는 기능을 추가합니다. 키에서 `.content` 파일로 이동하기, 필드를 읽는 컴포넌트 찾기, 번역 미리 보기, 선언되지 않은 키 표시 등입니다.
+
+</Question>
+
+<Question title="`react-i18next`나 `next-intl` 호출에서도 Intlayer LSP를 사용할 수 있나요?">
+
+네, `useTranslation`, `useTranslations`, `getTranslations` 같은 호출을 인식합니다. 이 호출은 Intlayer dictionary를 기준으로 해석되므로, 프로젝트에 Intlayer 설정과 빌드된 콘텐츠가 필요합니다. 일반적으로 [compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/react-i18next.md)를 통해 구성합니다. 단독 i18next나 next-intl 설정만으로는 색인하지 않습니다.
+
+</Question>
+
+<Question title="Intlayer LSP와 MCP server의 차이점은 무엇인가요?">
+
+LSP는 코드 탐색을 제공합니다. 커서 위치의 정의, 참조, hover, 자동 완성, 진단입니다. [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)는 Intlayer 문서 읽기나 build, fill 실행처럼 AI 어시스턴트가 호출할 도구를 제공합니다. 서로 다른 필요에 대응하므로 둘 다 설치할 수 있습니다.
+
+</Question>
+
+</FAQ>

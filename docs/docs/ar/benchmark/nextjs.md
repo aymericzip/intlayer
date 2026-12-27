@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: أفضل حل i18n لـ Next.js في 2027 - تقرير المقارنة
 description: قارن بين مكتبات تدويل (i18n) Next.js مثل next-intl و next-i18next و Intlayer. تقرير مفصل للأداء حول حجم الحزمة، التسرب، والتفاعلية.
@@ -321,3 +321,27 @@ style="border:none;"
 هذه الملاحظة شخصية ولا تؤثر على نتائج المقارنة. تتفق معظم مكتبات i18n على `const t = useTranslation('xx')` و `<>{t('xx.xx')}</>`.
 
 في React، حقن دالة كـ `ReactNode` هو في رأيي نمط مضاد (anti-pattern). فهو يضيف تعقيدًا يمكن تجنبه وبعض تنفيذ JavaScript، حتى لو كان بالكاد ملحوظًا.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ما أفضل مكتبة i18n لـ Next.js App Router؟">
+
+يعتمد ذلك على ما تريد تحسينه. في تقرير ديسمبر 2026، ينتج `next-intlayer` و`next-translate` أخف الصفحات، إذ يضيفان من 1 إلى 2 KB إلى التطبيق نفسه بدون i18n. يُعد `next-translate` خيارًا جيدًا لمن يفضّل واجهة بنمط `t()`. أما `next-intl` و`next-i18next` فشائعان، لكن مكتبتيهما أثقل من `next-intlayer` بنحو 2.6 و4.1 مرة. للعلم، أنا مؤلف Intlayer.
+
+</Question>
+
+<Question title="ما الفرق بين next-intl وnext-i18next؟">
+
+كلاهما يوفر دالة `t()` ويعتمد على فضاءات أسماء تصرّح بها لكل صفحة للحد من المحتوى غير المستخدم. الفروق الأساسية هي صيغة الرسائل والحجم: يستخدم `next-intl` صيغة ICU MessageFormat، بينما يستخدم `next-i18next` صيغة i18next. ويبلغ حجم الـ provider والـ hook في هذا القياس 13.2 KB لـ `next-intl` و21.3 KB لـ `next-i18next`.
+
+</Question>
+
+<Question title="لماذا تُحمّل صفحة Next.js الخاصة بي ترجمات كل اللغات؟">
+
+لا يعامل Next.js القيمة `locale` كثابت في وقت البناء، حتى مع `[locale]/page.tsx` و`generateStaticParams`، لذا قد يحزم Webpack أو Turbopack كل اللغات في كل صفحة. حمّل الرسائل باستيراد ديناميكي للغة الحالية، مقابل طلب إضافي واحد. ومع Intlayer، اضبط `dictionary.importMode` على `'dynamic'` وثبّت `@intlayer/swc`. راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

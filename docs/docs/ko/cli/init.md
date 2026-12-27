@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: 프로젝트에 Intlayer 설정"
 description: "intlayer init을 실행해 기존 프로젝트에 Intlayer를 추가하세요. 프레임워크나 현재 i18n 라이브러리를 감지하고, 패키지를 설치하고, 설정을 작성하고, 번들러를 연결합니다."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="기존 Next.js, Vite 또는 Nuxt 프로젝트에 i18n을 추가하려면 어떻게 하나요?">
+
+프로젝트 루트에서 `npx intlayer init`을 실행하세요. 프레임워크와 패키지 매니저를 감지해 패키지를 설치하고, `intlayer.config.ts`를 생성하며, `tsconfig.json`과 `.gitignore`를 업데이트하고, 번들러나 모듈을 연결합니다. 그런 다음 `internationalization.locales`에 언어를 추가하고 콘텐츠를 선언하세요. 안전하게 변경할 수 없는 코드는 그대로 두고 안내 메시지를 출력합니다.
+
+</Question>
+
+<Question title="intlayer init을 두 번 실행해도 안전한가요?">
+
+네. 이 명령은 멱등성이 있습니다. 두 번째 실행은 이미 설정된 항목을 건너뛰며, 기존 설정 파일을 덮어쓰지 않습니다. 오래된 Intlayer 패키지는 업그레이드합니다. 설정 파일, `tsconfig.json`, `.gitignore`, 프레임워크 파일을 변경하지 않고 패키지만 설치하려면 `--no-framework-setup`을 전달하세요.
+
+</Question>
+
+<Question title="CI나 AI 에이전트에서 intlayer init --interactive가 실패하는 이유는 무엇인가요?">
+
+`--interactive` 체크리스트는 답변을 읽을 터미널이 필요한데, CI 작업과 에이전트 shell에는 터미널이 없습니다. 플래그 없이 `npx intlayer init`을 실행한 다음, `intlayer init ci`나 `intlayer init mcp --platform Claude` 같은 하위 명령으로 원하는 단계를 추가하세요. 플래그로 전달한 값은 다시 묻지 않습니다.
+
+</Question>
+
+</FAQ>
 
 ## 참고
 

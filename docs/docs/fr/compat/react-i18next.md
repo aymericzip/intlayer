@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next : adaptateur de compatibilité pour react-i18next"
 description: "Conservez votre code react-i18next et servez-le avec Intlayer : installez @intlayer/react-i18next, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -61,3 +61,27 @@ Le `reactI18nextVitePlugin` encapsule le plugin `vite-intlayer` principal et inj
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je garder `initReactI18next` et `I18nextProvider` avec Intlayer ?">
+
+Oui. La langue de l'instance enregistrée avec `initReactI18next`, ou passée à `I18nextProvider`, pilote vos composants, et `i18n.changeLanguage()` change la locale. Le provider Intlayer reste synchronisé avec elle. Supprimez l'option `resources` et ses imports JSON : l'adaptateur les ignore et lit les dictionnaires compilés.
+
+</Question>
+
+<Question title="Pourquoi ma valeur traduite n'est-elle pas échappée en HTML avec `useTranslation` ?">
+
+`useTranslation` et `<Trans>` n'échappent pas les valeurs interpolées, car React échappe déjà le texte qu'il rend : échapper deux fois afficherait des entités comme `&amp;` à l'écran. Les valeurs passées à `<Trans>` via `values` sont aussi rendues comme du texte, le markup contenu dans une valeur fournie par un utilisateur ne devient donc jamais un élément.
+
+</Question>
+
+<Question title="Ai-je besoin d'un alias Vite personnalisé pour `react-i18next` et `i18next` ?">
+
+Non. `reactI18nextVitePlugin()` de `@intlayer/react-i18next/plugin` ajoute les deux alias et exécute le build Intlayer, vos imports restent donc tels quels. TypeScript ne suit pas un alias de bundler : importez depuis `@intlayer/react-i18next` là où vous voulez que les clés soient vérifiées par rapport à vos dictionnaires.
+
+</Question>
+
+</FAQ>

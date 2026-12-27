@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Best i18n solution for Vue in 2027 - Benchmark Report
 description: Compare Vue internationalisation (i18n) libraries like vue-i18n, fluent-vue, Tolgee, and Intlayer. Detailed performance report on bundle size, leakage, and reactivity.
@@ -225,3 +225,27 @@ I will not personally judge `vue-intlayer` for objectivity’s sake, since it is
 
 </Tab>
 </Tabs>
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What is the best i18n library for Vue 3?">
+
+`vue-i18n` is the most used option, with many features and a large ecosystem, but its library weighs about 27.3 KB in this benchmark. `vue-intlayer` is the lightest, at about 5.3 KB, with per-component content and dynamic loading built in. Tolgee, at about 13.7 KB, suits teams that want a translation platform. Note that I am the author of Intlayer.
+
+</Question>
+
+<Question title="How do I reduce the bundle size of vue-i18n?">
+
+Lazy load messages per locale, so visitors do not download every language. `vue-i18n` does not scope messages by component, so splitting them by page is up to you, especially in Nuxt where page messages can end up in a single file. To keep the `vue-i18n` API while moving to Intlayer dictionaries, use the [`@intlayer/vue-i18n` adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Does lazy loading translations in Vue remove all unused content?">
+
+No. Loading one locale at a time removes the other languages, but the file can still hold the text of every page. In this benchmark, Tolgee's dynamic loading eliminates locale leakage and brings page JavaScript down to about 60.8 KB, yet 90% of page leakage remains. Removing both requires splitting content by page or component and loading it by locale.
+
+</Question>
+
+</FAQ>

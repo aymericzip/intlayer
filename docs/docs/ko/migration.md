@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n 등에서 Intlayer로 마이그레이션"
 description: "번역 호출을 다시 작성하지 않고 기존 앱을 Intlayer로 옮기세요. compat adapter는 i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, ngx-translate의 API를 그대로 유지합니다."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 그런 다음 위에서 사용 중인 라이브러리의 마이그레이션 가이드를 따라 결과를 검토하세요.
 
 - [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer 마이그레이션을 되돌려 이전 i18n 라이브러리로 돌아갈 수 있나요?">
+
+네, 코드와 메시지 파일이 원래 형태로 남아 있다면 가능합니다. 어댑터는 빌드 타임에 import를 교체하고, content rule은 메시지를 라이브러리 고유의 구문으로 작성합니다. 어댑터 플러그인을 제거하고 라이브러리를 `devDependencies`에서 `dependencies`로 다시 옮긴 후 빌드하세요. 이름을 바꾼 import와 `.content.ts` 파일로 옮긴 콘텐츠는 수동으로 되돌려야 합니다.
+
+</Question>
+
+<Question title="번역이 TypeScript나 JavaScript 파일에 있어도 Intlayer로 마이그레이션할 수 있나요?">
+
+네, 한 가지 제한이 있습니다. content rule은 JSON과 PO 메시지 파일은 읽지만 `.ts`나 `.js`는 읽지 않습니다. 이런 파일은 [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)으로 읽으세요. 이 플러그인은 파일에 절대 기록하지 않으므로 AI fill이 번역을 원본 파일에 다시 저장할 수 없습니다. 양방향 흐름이 필요하면 JSON으로 변환하세요.
+
+</Question>
+
+<Question title="i18n 마이그레이션 후 누락된 번역이 없는지 어떻게 확인하나요?">
+
+`npx intlayer test`를 실행하세요. `intlayer.config.ts`에 선언한 locale 중 누락된 콘텐츠를 보고하므로, 실행 전에 기존 설정이 제공하던 모든 locale을 나열하세요. 이 명령은 locale끼리 비교하므로, 컴포넌트가 요청하지만 어떤 파일도 선언하지 않은 키를 잡으려면 주요 페이지도 직접 열어 보세요. [`test` 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/test.md)을 참조하세요.
+
+</Question>
+
+</FAQ>
 
 ## 처음부터 시작하나요?
 

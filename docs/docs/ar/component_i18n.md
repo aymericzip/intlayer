@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "جعل مكوّن React أو Next.js متعدد اللغات"
 description: تعلم كيفية إعلان واسترجاع المحتوى المحلي لبناء مكون React أو Next.js متعدد اللغات باستخدام Intlayer.
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **تجربة المطور والأدوات**: تتضمن طبقة وسيطة مدمجة، ومساعدات تحسين محركات البحث، وترجمات اختيارية عبر المحرر المرئي/الذكاء الاصطناعي لتبسيط العمل اليومي.
 
 راجع المقارنات والأنماط في الملخص الموجه لـ Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/next-i18next_vs_next-intl_vs_intlayer.md
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أترجم سمات alt أو placeholder أو aria-label في React؟">
+
+اقرأ `.value` من حقل المحتوى، وهي السلسلة النصية العادية التي تتوقعها سمات HTML:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+استخدم الحقل دون `.value` عندما تصيّره كعنصر ابن، حتى يظل المحرر المرئي قادرًا على استهدافه.
+
+</Question>
+
+<Question title="كيف أضيف متغيرًا إلى سلسلة مترجمة في React؟">
+
+اكتب عنصرًا نائبًا `{{name}}` في كل ترجمة وغلّفها بـ `insert`، مثل `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. يصبح الحقل عندها دالة: استدعِ `content.greeting({ name: "Alice" })` في مكوّنك. ويمكن لكل لغة وضع المتغير حيث تقتضيه قواعدها. راجع [الإدراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md).
+
+</Question>
+
+<Question title="كيف أتعامل مع صيغ الجمع في مكوّن React أو Next.js متعدد اللغات؟">
+
+صرّح بعقدة `plural` داخل كل لغة في `t`، بالفئات التي تستخدمها تلك اللغة (`one` و`few` و`many` و`other`). في المكوّن، استدعِ الحقل مع عدد، مثل `content.openings({ count: 3 })`. يختار Intlayer الفئة وفق قواعد اللغة الحالية ويستبدل `{{count}}`. راجع [صيغ الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## الأدلة والمراجع ذات الصلة
 

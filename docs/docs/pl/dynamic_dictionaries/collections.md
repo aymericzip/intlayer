@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Kolekcje: zlokalizowane listy według pozycji lub ID"
 description: "Twórz zlokalizowane listy w Intlayer z jednym plikiem zawartości na element: FAQ, wpisy na blogu lub rekordy z bazy danych, wybierane według pozycji lub ID, z metadanymi dla stron list."
@@ -391,3 +391,27 @@ Element bez deklaracji `promo` jest pomijany na liście `promo`.
 - Instrukcje krok po kroku
 - Wpisy na blogu
 - Rekordy z bazy danych lub CMS-a, według ID
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czym różni się kolekcja od tablicy w pliku treści?">
+
+Tablica znajduje się w jednym pliku i edytuje się ją jako jeden blok. Kolekcja rozkłada elementy po jednym na plik, identyfikowany przez `item`, więc możesz dodać lub usunąć wpis bez ruszania pozostałych, odczytać jeden element po pozycji lub ID i ładować elementy leniwie osobno. Tablicy używaj do krótkiej, stałej listy.
+
+</Question>
+
+<Question title="Jak stronicować przetłumaczoną listę wpisów bloga w Intlayer?">
+
+Odczytaj metadane przez `useIntlayer("blog", { metadataOnly: true })`, które zwraca tablicę do filtrowania, sortowania i cięcia jak każda inna. Wyrenderuj tytuły z bieżącego wycinka i linkuj każdy do strony szczegółów, gdzie `{ item }` odczytuje dany wpis. W trybie `dynamic` lista ładuje jeden indeks metadanych, a nie wpisy.
+
+</Question>
+
+<Question title="Czy muszę rejestrować każdy element kolekcji w pliku indeksu?">
+
+Nie. Wystarczy dodać plik treści z `key` kolekcji i nowym `item`: Intlayer znajdzie go przy następnym buildzie i włączy do listy, uporządkowanej najpierw po liczbach, potem po stringowych ID. Usunięcie pliku usuwa element, a `useIntlayer` zwraca `null`, gdy strona o niego poprosi.
+
+</Question>
+
+</FAQ>

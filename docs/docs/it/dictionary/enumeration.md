@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumerazione: messaggi in base alla quantità"
 description: "Usa le enumerazioni di Intlayer per mostrare contenuti diversi in base a un numero o intervallo, con il nodo enu() e condizioni come '<-1' o '>5'."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Qual è la differenza tra `enu()` e `plural()` in Intlayer?">
+
+`enu()` sceglie il contenuto in base a numeri e intervalli che scrivi tu, come `0` o `>5`, e applica le stesse regole in ogni locale. `plural()` sceglie una categoria CLDR (`one`, `few`, `many`, ...) in base alla locale attiva. Usa `plural()` per le forme grammaticali ed `enu()` per le soglie di business. Vedi [contenuto plurale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Perché la mia enumerazione Intlayer restituisce la voce sbagliata?">
+
+Le voci vengono testate nell'ordine delle chiavi dell'oggetto, e vince la prima corrispondenza. Metti gli intervalli ristretti prima di quelli ampi, come `>19` prima di `>5`. Inoltre JavaScript sposta le chiavi intere non negative come `"0"` o `"2"` davanti a tutte le altre, in qualunque ordine le abbia scritte. Quindi in `{ "<4": ..., "2": ... }`, il valore 2 corrisponde a `"2"`.
+
+</Question>
+
+<Question title="Come mostro il numero all'interno di un messaggio di enumerazione?">
+
+Scrivi un placeholder `{{count}}` nei casi, racchiusi in `insert()`, e chiama il nodo con un oggetto:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+Il valore `count` seleziona il caso e riempie il placeholder.
+
+</Question>
+
+<Question title="Come traduco un'enumerazione in più lingue?">
+
+Racchiudi un `enu()` per lingua in `t()`, così ogni locale può definire i propri intervalli e le proprie formulazioni:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Il tuo componente continua a chiamare `numberOfCar(count)`, e Intlayer restituisce il testo per la locale corrente.
+
+</Question>
+
+</FAQ>
 
 ## Risorse Aggiuntive
 

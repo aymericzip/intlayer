@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "バリアント：A/B テストと代替コンテンツ"
 description: "Intlayer のバリアントで名前付きの代替コンテンツを宣言。A/B テスト、季節のバナー、フィーチャーフラグ、ユーザーごとの文言に使えます。"
@@ -836,3 +836,27 @@ export default dictionary;
 - Studio で管理される製品ごとのマーケティングコピー
 - ユーザー固有またはアカウント固有のコンテンツ
 - 実行時に不透明な ID をキーとする任意のコンテンツ
+
+## よくある質問
+
+<FAQ>
+
+<Question title="React や Next.js で翻訳した文言の A/B テストを行うにはどうすればよいですか？">
+
+同じ `key` と異なる `variant` を持つコンテンツファイルをパターンごとに宣言し、`useIntlayer(key, { variant })` または provider にパターンを渡します。variant はコンテンツを保持するだけです。訪問者を分けてコンバージョンを計測するには、[A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)で説明するように、feature flag に実験を宣言してください。
+
+</Question>
+
+<Question title="variant に対して `useIntlayer` が `null` を返すのはなぜですか？">
+
+名前付き variant の場合は、キーにデフォルトのエントリがありません。フォールバックとして、`variant` なし、または `variant: "default"` のファイルを追加してください。オブジェクト variant の場合は、セレクターが宣言されたオブジェクトと一致していません。順序は問いませんが、すべてのフィールドが同じ値で存在する必要があります。
+
+</Question>
+
+<Question title="variant はバンドルサイズを増やしますか？">
+
+`importMode` によります。デフォルトの `static` では、キーの variant はまとめてバンドルされ、短いバナー数個程度なら問題ありません。`dynamic` では、各 variant がロケールごとの別 chunk になり、選択されたものだけが読み込まれるため、大きなエントリや多数のエントリに適しています。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+
+</Question>
+
+</FAQ>

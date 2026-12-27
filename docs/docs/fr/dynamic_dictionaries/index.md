@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dictionnaires dynamiques : collections et variantes"
 description: Vue d'ensemble des fonctionnalités de dictionnaires dynamiques d'Intlayer, collections et variantes, pour créer du contenu i18n flexible et piloté à l'exécution.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 Ainsi `{ variant: "promo" }` sur une clé variante × item renvoie tous les éléments promo sous forme de tableau, et ajouter `{ item: 2 }` réduit le résultat à une seule entrée.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Plusieurs fichiers de contenu peuvent-ils partager la même clé de dictionnaire ?">
+
+Oui. Les fichiers simples ayant la même `key` sont fusionnés en un seul dictionnaire, et `priority` décide quelle valeur l'emporte en cas de conflit. Ajouter `item` ou `variant` garde au contraire les fichiers séparés : `item` construit une liste que vous lisez en entier ou une entrée à la fois, et `variant` fournit des alternatives dont une seule est sélectionnée.
+
+</Question>
+
+<Question title="Comment charger du contenu traduit par ID de base de données en React ou Next.js ?">
+
+Les deux champs conviennent. Utilisez `item: "<record id>"` quand les enregistrements forment une liste, comme des produits ou des articles, et lisez-en un avec `useIntlayer("products", { item: id })`. Utilisez un `variant` objet quand plusieurs champs identifient une entrée, comme `{ id, userId }`. Un ID inconnu renvoie `null`. Consultez les [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/collections.md).
+
+</Question>
+
+</FAQ>

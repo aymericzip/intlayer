@@ -224,3 +224,42 @@ bun x intlayer content test --verbose
 - Intlayerの設定で`locales`および（オプションで）`requiredLocales`が定義されていることを確認してください。
 - アプリが動的またはリモートの辞書を使用している場合は、辞書が利用可能な環境でテストを実行してください。
 - 混在するモノレポの場合は、CLIに正しいアプリケーションルートを指示するために`--base-dir`を使用してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="一部の翻訳がないのに `intlayer content test` が成功するのはなぜですか？">
+
+このコマンドは、`requiredLocales` に指定されたロケールでのみ失敗します。任意ロケールの翻訳が欠けていても終了コードは変わりません。`requiredLocales` を未設定のままにすると、Intlayer は `locales` のすべてのロケールを必須とします。完全である必要がある言語は、[設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)の `requiredLocales` に追加してください。
+
+</Question>
+
+<Question title="Vitest や Jest で React コンポーネントを複数の言語でテストするにはどうすればよいですか？">
+
+`test.each` でテストをパラメータ化し、各ロケールと期待するテキストを `IntlayerProvider` と一緒に渡します：
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="CI でテストを実行する前に Intlayer の辞書をビルドする必要がありますか？">
+
+コンポーネントテストでは必要です。コンポーネントはビルド済みの辞書を読み取りますが、CI のクリーンなチェックアウトには辞書がない場合があります。テストランナーの前に `npx intlayer build` を実行してください。監査だけであれば、`npx intlayer content test --build` が先に辞書を再ビルドするため、現在のコンテンツをチェックできます。[build コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/build.md)を参照してください。
+
+</Question>
+
+</FAQ>

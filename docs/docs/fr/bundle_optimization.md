@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Optimisation de la taille et des performances du bundle i18n
 description: Réduisez la taille du bundle de votre application en optimisant le contenu d'internationalisation (i18n). Apprenez à exploiter le tree shaking et le lazy loading pour les dictionnaires avec Intlayer.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment faire du tree-shaking sur des fichiers JSON de traduction ?">
+
+Un bundler ne peut pas éliminer les clés inutilisées d'un fichier JSON lu via des lookups par string. Intlayer travaille plutôt au build : il remplace chaque appel `useIntlayer('key')` par un import de ce seul dictionnaire, les composants que vous n'importez pas n'apportent donc aucun contenu. Définissez `build.purge: true` pour supprimer aussi les champs inutilisés, et `dictionary.importMode: 'dynamic'` pour charger une locale à la fois.
+
+</Question>
+
+<Question title="Pourquoi des champs de traduction inutilisés restent-ils dans mon bundle après activation de purge ?">
+
+Vérifiez que vous regardez un build de production et que `build.optimize` n'est pas à `false`. Sur Next.js, installez `@intlayer/swc` et utilisez `withIntlayer`, pas `withIntlayerSync`. Purge conserve aussi un dictionnaire entier quand un fichier source ne peut pas être parsé, ou quand le résultat de `useIntlayer` est transmis d'une façon que l'analyse statique ne peut pas suivre, par exemple en étant spread dans un objet.
+
+</Question>
+
+<Question title="Comment vérifier si mon bundle embarque des traductions dont il n'a pas besoin ?">
+
+Faites un build de production, puis ouvrez un analyseur de bundle : `rollup-plugin-visualizer` pour Vite, `next experimental-analyze` pour Turbopack, ou `@next/bundle-analyzer` et `webpack-bundle-analyzer` pour Webpack. Cherchez ensuite, dans les chunks chargés par une page, une phrase d'une autre page et une traduction dans une autre langue. Si vous trouvez l'une des deux, du contenu fuit.
+
+</Question>
+
+</FAQ>

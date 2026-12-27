@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > لمزيد من التفاصيل، راجع [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 
 - [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أستخرج النصوص المكتوبة مباشرة في الكود إلى ملفات ترجمة تلقائيًا؟">
+
+شغّل `npx intlayer extract` لنقل نصوص مكوناتك إلى ملفات المحتوى مرة واحدة. ولتنفيذ ذلك مع كل build، اضبط `compiler.enabled: true` في `intlayer.config.ts`: على Vite يتولى plugin `intlayer()` الاستخراج، وعلى Next.js يتولاه `withIntlayer` بعد تثبيت `@intlayer/babel`. افتراضيًا، يحصل كل مكوّن على ملف `.content.ts` بجواره.
+
+</Question>
+
+<Question title="لماذا لا يستخرج Intlayer Compiler بعض النصوص المكتوبة في الكود؟">
+
+يعتمد الاستخراج على التحليل الساكن، لذا لا يمكن العثور على النص الذي لا يوجد إلا أثناء التشغيل، مثل رسالة خطأ من API. تحتاج السمة المخصصة إلى `compiler.extractAttributes`، وقد يحتاج النص الممرَّر كخاصية لمكوّن إلى `compiler.extractComponentProps`. تحقق أيضًا من وجود `translate="no"` أو تعليق `intlayer-ignore`. على Next.js، لا يعالج الـ loader ملفات `.ts`.
+
+</Question>
+
+<Question title="هل يترجم Intlayer Compiler محتواي؟">
+
+الاستخراج والترجمة خطوتان منفصلتان. ينقل المترجم نصك إلى القواميس باللغة التي كتبته بها. لإضافة اللغات الأخرى، شغّل `npx intlayer test` لعرض الترجمات الناقصة، ثم [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md) لترجمتها بالذكاء الاصطناعي. راجع الترجمات المُولَّدة كأي تغيير آخر في الكود.
+
+</Question>
+
+<Question title="هل يستطيع Intlayer Compiler الكتابة في ملفات JSON الخاصة بـ next-intl أو i18next؟">
+
+نعم. ترسل قاعدة المحتوى التي تحمل `format` النص المستخرج إلى ملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui بدلًا من ملفات `.content.ts`. تطابق المكونات عبر نمط glob في `code`، لذا يمكنك الاحتفاظ بتخطيط ملفاتك الحالي لجزء من التطبيق. راجع [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
+
+</Question>
+
+</FAQ>

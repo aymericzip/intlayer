@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "枚举：按数量显示消息"
 description: "使用 Intlayer 枚举，根据数字或区间显示不同内容，配合 enu() 节点和 '<-1'、'>5' 等条件。"
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer 中 `enu()` 和 `plural()` 有什么区别？">
+
+`enu()` 根据你自己写的数字和范围（如 `0` 或 `>5`）选择内容，在每个 locale 中应用相同的规则。`plural()` 从当前 locale 选择 CLDR 类别（`one`、`few`、`many` 等）。语法形式用 `plural()`，业务阈值用 `enu()`。参阅[复数内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)。
+
+</Question>
+
+<Question title="为什么我的 Intlayer enumeration 返回了错误的条目？">
+
+条目按对象 key 顺序依次判断，第一个匹配的胜出。请把窄范围放在宽范围之前，例如 `>19` 放在 `>5` 之前。另外，JavaScript 会把 `"0"` 或 `"2"` 这样的非负整数 key 排在所有其他 key 之前，无论你按什么顺序书写。所以在 `{ "<4": ..., "2": ... }` 中，值 2 匹配 `"2"`。
+
+</Question>
+
+<Question title="如何在 enumeration 消息中显示数字？">
+
+在各个分支中写 `{{count}}` 占位符，用 `insert()` 包裹，并用对象调用该节点：
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+`count` 值既用于选择分支，也用于填充占位符。
+
+</Question>
+
+<Question title="如何把 enumeration 翻译成多种语言？">
+
+在 `t()` 中为每种语言包一个 `enu()`，这样每个 locale 可以定义自己的范围和措辞：
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+组件仍调用 `numberOfCar(count)`，Intlayer 返回当前 locale 的文本。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

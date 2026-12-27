@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Variants: A/B Tests and Alternative Content"
 description: "Declare named content alternatives with Intlayer variants for A/B tests, seasonal banners, feature flags or user-specific copy."
@@ -836,3 +836,27 @@ See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/
 - Per-product marketing copy managed in a CMS
 - User-specific or account-specific content
 - Any content keyed by an opaque runtime ID
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I A/B test translated copy in React or Next.js?">
+
+Declare one content file per arm with the same `key` and a different `variant`, then pass the arm to `useIntlayer(key, { variant })` or to the provider. Variants only hold the content. To split visitors and count conversions, declare an experiment on a feature flag, as described in [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md).
+
+</Question>
+
+<Question title="Why does `useIntlayer` return `null` for my variant?">
+
+For a named variant, the key has no default entry: add a file without `variant`, or with `variant: "default"`, to serve as the fallback. For an object variant, the selector does not equal the declared object. Every field must be present with the same value, although their order does not matter.
+
+</Question>
+
+<Question title="Do variants increase my bundle size?">
+
+It depends on `importMode`. With `static`, the default, the variants of a key are bundled together, which is fine for a few short banners. With `dynamic`, each variant is a separate chunk per locale and only the selected one loads, which suits large or numerous entries. See [bundle optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

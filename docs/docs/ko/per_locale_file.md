@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "로케일별 콘텐츠 선언 파일"
 description: Intlayer에서 지역별로 콘텐츠를 선언하는 방법을 알아보세요. 다양한 형식과 사용 사례를 이해하기 위해 문서를 따라가세요.
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)로 원하는 서비스를 사용해 누락된 번역을 채웁니다.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 한 언어 파일에 번역이 누락되면 어떻게 되나요?">
+
+누락된 필드는 `defaultLocale`에서 읽습니다. `fr-CA` 같은 지역 locale은 먼저 `fr`를 시도합니다. fallback 대신 누락 값을 생성하려면 `npx intlayer fill`을 실행하세요. [fill 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)을 참조하세요.
+
+</Question>
+
+<Question title="두 콘텐츠 파일이 같은 키와 필드를 선언하면 어느 쪽이 적용되나요?">
+
+Intlayer는 같은 키를 공유하는 모든 dictionary를 병합하므로 서로 다른 필드는 합쳐집니다. 같은 필드라면 `priority`가 더 높은 dictionary가 우선하고, 직접 작성한 dictionary가 자동 생성된 것보다 우선합니다. 기본적으로 로컬 파일은 원격 콘텐츠보다도 우선합니다. [dictionary 병합](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)을 참조하세요.
+
+</Question>
+
+</FAQ>

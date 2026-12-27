@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Миграция на Intlayer с i18next, next-intl, react-intl, Lingui, vue-i18n и других"
 description: "Перенесите существующее приложение на Intlayer, не переписывая вызовы перевода. Compat adapters сохраняют API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n и ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Затем откройте руководство по миграции для вашей библиотеки выше, чтобы проверить результат.
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли отменить миграцию на Intlayer и вернуться к прежней i18n-библиотеке?">
+
+Да, пока код и файлы сообщений остаются в исходном виде. Адаптер подменяет импорты во время сборки, а content rules записывают сообщения в синтаксисе вашей библиотеки. Удалите плагин адаптера, верните библиотеку из `devDependencies` в `dependencies` и пересоберите проект. Переименованные вами импорты и контент, перенесённый в файлы `.content.ts`, придётся возвращать вручную.
+
+</Question>
+
+<Question title="Можно ли мигрировать на Intlayer, если переводы лежат в файлах TypeScript или JavaScript?">
+
+Да, с одним ограничением. Content rule читает файлы сообщений JSON и PO, но не `.ts` и `.js`. Чтобы их читать, используйте [плагин sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md). Он никогда в них не пишет, поэтому AI fill не может сохранить переводы обратно в исходные файлы. Если нужен двусторонний поток, конвертируйте их в JSON.
+
+</Question>
+
+<Question title="Как убедиться, что после миграции i18n не потерялся ни один перевод?">
+
+Выполните `npx intlayer test`. Команда сообщает о контенте, отсутствующем в любой из локалей, объявленных в `intlayer.config.ts`, поэтому перед запуском перечислите все локали, которые отдавала старая настройка. Она сравнивает локали между собой, поэтому откройте также основные страницы, чтобы поймать ключ, который запрашивает компонент, но не объявляет ни один файл. См. [команду `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Начинаете с нуля?
 

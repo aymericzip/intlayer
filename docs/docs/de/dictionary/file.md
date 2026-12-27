@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dateiinhalte: externe Dateien einbetten"
 description: "Betten Sie externe Dateien wie Markdown oder Text mit der file()-Funktion in Ihre Intlayer-Wörterbücher ein, synchron mit der Quelldatei."
@@ -277,6 +277,30 @@ Der Inhalt folgt der Sprache des Benutzers. Visual Editor und Studio erkennen, d
 - Zu erkennen, dass der Inhalt aus einer bestimmten Datei stammt.
 - Den Wörterbuchinhalt automatisch zu aktualisieren, wenn die verknüpfte Datei bearbeitet wird.
 - Sicherstellung der Synchronisation zwischen der Datei und dem Wörterbuch, um die Integrität des Inhalts zu bewahren.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Funktioniert die Funktion `file()` von Intlayer im Browser?">
+
+Ja, weil der Browser die Datei nie liest. `file()` läuft in Node.js, wenn Intlayer Ihre Dictionaries baut: Es liest die Datei als UTF-8-Text und speichert diesen Text im Dictionary. Ihre React-, Vue- oder Svelte-Komponente erhält einen String, ohne `fs`-Modul oder Bundler-Loader auf dem Client.
+
+</Question>
+
+<Question title="Was passiert, wenn die an `file()` übergebene Datei nicht existiert?">
+
+Die Content-Deklaration kann nicht geladen werden, im Build-Output erscheint ein `File not found`-Fehler, und ihr Dictionary wird aus dieser Datei nicht gebaut. Prüfen Sie die Schreibweise des Pfads: `./` und `../` werden relativ zur Content-Datei aufgelöst, ein Pfad ohne diese relativ zum Projekt-Root, und ein absoluter Pfad funktioniert nur auf Rechnern mit derselben Ordnerstruktur.
+
+</Question>
+
+<Question title="Vergrößern große, mit `file()` geladene Dateien meine Bundle-Größe?">
+
+Ja, der Text der Datei wird Teil des Dictionarys, ein langer Artikel wiegt also so viel, als hätten Sie ihn inline geschrieben, einmal pro Sprache. Setzen Sie bei langen Dokumenten `importMode: 'dynamic'` am Dictionary, um es bei Bedarf und nur für die aktuelle Locale zu laden. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: tự động dịch nội dung còn thiếu"
 description: "Dùng auto fill của Intlayer để tạo bản dịch còn thiếu từ locale nguồn và ghi vào đúng file nội dung."
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Intlayer có thể tự động dịch tệp JSON của next-intl hoặc i18next bằng AI không?">
+
+Có. Khai báo các tệp bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md), rồi chạy `npx intlayer fill`. Lệnh ghi các bản dịch còn thiếu theo đúng định dạng của thư viện và giữ nguyên các bản đã có.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="intlayer fill có ghi đè các bản dịch hiện có của tôi không?">
+
+Mặc định thì không. Chế độ `complete` chỉ điền những gì còn thiếu ở mỗi locale và bỏ qua các bản dịch đã có. Truyền `--mode review` khi bạn muốn AI duyệt lại toàn bộ nội dung của từng locale. Để bảo vệ hoàn toàn một tệp, hãy đặt `fill: false` trong khai báo nội dung của nó, hoặc đặt trong content rule bao phủ tệp đó.
+
+</Question>
+
+<Question title="Tại sao intlayer fill bỏ qua một tệp nội dung của tôi?">
+
+Kiểm tra ba điều. Tệp đó, hoặc content rule của nó, có thể đặt `fill: false`. Tệp được tạo ra từ lượt chạy trước mang `filled: true` trong metadata và Intlayer không dịch lại, nên hãy sửa tệp nguồn. Cuối cùng, lệnh chỉ đọc các tệp khai báo cục bộ: nội dung quản lý trong Studio có quy trình dịch riêng.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten jamak: aturan jamak CLDR"
 description: "Deklarasikan bentuk jamak sesuai locale di Intlayer dengan kategori CLDR (zero, one, two, few, many, other), di-resolve dari sebuah angka."
@@ -373,6 +373,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menampilkan pesan 'No items' ketika count bernilai nol dengan `plural()`?">
+
+Tambahkan key count persis, `'=0'`. Intlayer memeriksa count persis sebelum kategori CLDR, sehingga berfungsi di semua bahasa:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+Kategori `zero` berbeda: hanya berlaku di bahasa yang aturan CLDR-nya mendefinisikannya, seperti bahasa Arab. Dalam bahasa Inggris, 0 masuk ke `other`.
+
+</Question>
+
+<Question title="Apakah `plural()` Intlayer menangani ordinal seperti 1st, 2nd, dan 3rd?">
+
+Tidak. `plural()` memakai aturan cardinal, yang menjawab "berapa banyak". Untuk ordinal, ambil kategorinya dari `new Intl.PluralRules(locale, { type: "ordinal" })` milik JavaScript lalu teruskan ke [node `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md) dengan case `one`, `two`, `few`, dan `other`. Dalam bahasa Inggris, cara ini juga benar untuk 11th, 12th, dan 13th.
+
+</Question>
+
+<Question title="Apakah saya perlu mendeklarasikan semua kategori plural CLDR untuk setiap bahasa?">
+
+Tidak. Hanya `other` yang diwajibkan oleh type `plural()`. Tambahkan kategori yang dipakai tata bahasa setiap locale, misalnya `one` dan `other` dalam bahasa Inggris, atau `one`, `few`, `many`, dan `other` dalam bahasa Polandia. Kategori yang tidak ada memakai fallback `other`, jadi periksa bahasa dengan banyak bentuk: teks fallback bisa salah secara tata bahasa di sana.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

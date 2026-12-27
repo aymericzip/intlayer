@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung theo giới tính trong Intlayer"
 description: "Điều chỉnh thông điệp theo giới tính người đọc với node gender() của Intlayer: biến thể nam, nữ và mặc định khai báo cùng một chỗ."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để xử lý giới tính phi nhị phân hoặc không xác định trong Intlayer?">
+
+Node `gender()` biết `male`, `female` và `fallback`. Viết một câu trung tính về giới trong `fallback`, câu này được dùng khi giới tính bị thiếu hoặc không xác định. Nếu sản phẩm lưu nhiều giá trị hơn và mỗi giá trị cần văn bản riêng, hãy dùng [node `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md), node này chấp nhận mọi trường hợp chuỗi.
+
+</Question>
+
+<Question title="Làm thế nào để dịch message theo giới tính sang tiếng Pháp, tiếng Tây Ban Nha và các ngôn ngữ khác?">
+
+Đặt `t()` bên trong mỗi trường hợp giới tính. Ngôn ngữ không biến đổi câu theo giới thì lặp lại cùng văn bản:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Tôi có thể kết hợp giới tính với một biến như tên người dùng không?">
+
+Có. Khai báo mỗi trường hợp bằng [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), ví dụ `female: insert("{{name}} updated her profile")`. Trong component, chọn giới tính trước rồi truyền giá trị: `profileUpdate("female")({ name: "Alice" })`. Bạn cũng có thể bọc `t()` bên trong `insert()` để dịch từng trường hợp.
+
+</Question>
+
+</FAQ>
 
 ## Tài Nguyên Bổ Sung
 

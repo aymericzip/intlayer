@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Conditional Content in Intlayer"
 description: "Display different content based on a boolean condition with Intlayer's cond() node, declared once and resolved at render time."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I translate a conditional message, such as logged in or logged out, in React?">
+
+Use `t()` inside each branch of `cond()`, then pass the boolean from your component:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` returns the matching text in the current locale.
+
+</Question>
+
+<Question title="What is the difference between `cond()`, `enu()` and `select()` in Intlayer?">
+
+The difference is the value you pass. `cond()` takes a boolean, `enu()` takes a number and matches exact values or ranges, and `select()` takes a string such as a status or a role. For male and female variants there is also `gender()`. See [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/enumeration.md) and [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/select.md).
+
+</Question>
+
+<Question title="Can I pass an object or a user variable to `cond()`?">
+
+`cond()` expects a boolean, so convert the value first: `myCondition(Boolean(user))` or `myCondition(items.length > 0)`. This keeps the test in your application code and the two texts in the content file. When there are more than two states, such as loading, empty and ready, `select()` is a better fit than nested conditions.
+
+</Question>
+
+</FAQ>
 
 ## Additional Resources
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare da next-intl a Intlayer"
 description: "Migra un'app Next.js da next-intl a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/next-intl per non rompere nulla."
@@ -364,6 +364,43 @@ Aggiungi la directory generata da Intlayer al tuo `.gitignore`:
 # Ignora i file generati da Intlayer
 .intlayer
 ```
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="I miei URL cambieranno migrando da next-intl a Intlayer?">
+
+Possono cambiare. Il middleware e le API di navigazione dell'adattatore seguono `routing.mode` in `intlayer.config.ts`. Il default, `'prefix-no-default'`, corrisponde a `localePrefix: 'as-needed'`. next-intl usa di default `'always'`, quindi imposta `mode: 'prefix-all'` per mantenere `/en/about`. Usa `'no-prefix'` per `'never'`.
+
+</Question>
+
+<Question title="Perché i redirect di locale di next-intl hanno smesso di funzionare dopo intlayer init?">
+
+In una nuova configurazione per un'app che ha già una libreria i18n, `intlayer init` scrive `routing.enableProxy: false`. Il `createMiddleware` dell'adattatore usa il proxy di Intlayer, che allora lascia passare ogni richiesta. Rimuovi la riga, oppure impostala su `true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="Come migro i pathname localizzati da next-intl?">
+
+Spostali in `routing.rewrite`. L'adattatore accetta `pathnames` per compatibilità dell'API ma non lo applica. Dichiara ogni path tradotto con `nextjsRewrite` da `intlayer/routing`, usando il segmento `[locale]` nei pattern. Vedi [rewrite URL personalizzati](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="I visitatori mantengono la lingua salvata dopo una migrazione da next-intl?">
+
+Non di default. next-intl memorizza la scelta nel cookie `NEXT_LOCALE`, mentre Intlayer legge `INTLAYER_LOCALE`. Il middleware dell'adattatore scrive ancora `NEXT_LOCALE`, ma per leggere i cookie esistenti indicalo nella configurazione dello storage: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Esplora oltre
 

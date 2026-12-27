@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare da Svelte I18n a Intlayer"
 description: "Scopri come migrare la tua applicazione Svelte da svelte-i18n a Intlayer utilizzando l'adapter di compatibilità."
@@ -55,3 +55,36 @@ Sotto il cofano:
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
 
 Per una configurazione passo passo, leggi la [guida alla migrazione da svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_svelte-i18n_to_intlayer.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso mantenere i miei file JSON di svelte-i18n con Intlayer?">
+
+Sì. Dichiara una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) con `format: "icu"`, poiché svelte-i18n usa ICU MessageFormat. Intlayer legge i file in fase di build. Con un file per namespace, `$_('home.title')` legge `title` da `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`, `register` e `waitLocale` funzionano ancora con Intlayer?">
+
+Sì, per i messaggi che tieni fuori da Intlayer, come i cataloghi scaricati a runtime. `addMessages()` compila la loro sintassi ICU, `register()` li carica in modo asincrono e `waitLocale()` si risolve quando i loader hanno finito. I dizionari Intlayer non richiedono nessuna di queste chiamate, e `$isLoading` è sempre `false`.
+
+</Question>
+
+<Question title="Cosa mostra `$_` quando manca una traduzione?">
+
+Segue l'ordine di svelte-i18n: la locale richiesta, poi la `fallbackLocale` passata a `init()`, poi la tua callback `handleMissingMessage`, poi il valore `default` della chiamata e infine l'id stesso. Vedere `home.title` a schermo di solito significa che nessun dizionario `home` ha un campo `title`.
+
+</Question>
+
+</FAQ>

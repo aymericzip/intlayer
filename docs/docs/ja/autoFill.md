@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill：不足しているコンテンツを自動翻訳"
 description: "Intlayer の auto fill で、ソースロケールから不足している翻訳を生成し、適切なコンテンツファイルに書き込みます。"
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer は next-intl や i18next の JSON ファイルを AI で自動翻訳できますか？">
+
+はい。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) でファイルを宣言してから、`npx intlayer fill` を実行します。このコマンドは、不足している翻訳をそのライブラリの形式で書き込み、既存の翻訳は保持します。
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="intlayer fill は既存の翻訳を上書きしますか？">
+
+デフォルトでは上書きしません。`complete` モードは各ロケールで不足しているものだけを埋め、既存の翻訳はスキップします。各ロケールのすべてのコンテンツを AI に再確認させたい場合は、`--mode review` を指定してください。特定のファイルを完全に保護するには、そのコンテンツ宣言、またはそのファイルを対象とする content rule に `fill: false` を設定します。
+
+</Question>
+
+<Question title="intlayer fill が一部のコンテンツファイルをスキップするのはなぜですか？">
+
+3 つの点を確認してください。そのファイルまたは content rule に `fill: false` が設定されている可能性があります。以前の実行で生成されたファイルはメタデータに `filled: true` を持ち、Intlayer は再翻訳しないため、代わりにソースファイルを編集してください。最後に、このコマンドはローカルの宣言ファイルだけを読み込みます。Studio で管理されるコンテンツには専用の翻訳ワークフローがあります。
+
+</Question>
+
+</FAQ>

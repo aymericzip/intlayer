@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "أفضل حل i18n لـ TanStack Start: اختبار أداء 2027"
 description: قارن بين مكتبات تدويل TanStack Start مثل react-i18next و use-intl و Intlayer. تقرير مفصل للأداء حول حجم الحزمة، التسرب، والتفاعلية.
@@ -320,3 +320,35 @@ history:
 هذه الملاحظة شخصية ولا تؤثر على نتائج المقارنة. ومع ذلك، في عالم i18n، غالبًا ما ترى إجماعًا حول نمط مثل `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` للمحتوى المترجم.
 
 في تطبيقات React، يعد حقن دالة كـ `ReactNode` ، في نظري، نمطًا مضادًا. كما أنه يضيف تعقيدًا يمكن تجنبه وعبئًا على تنفيذ JavaScript (حتى لو كان غير ملحوظ تقريبًا).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="أي مكتبة i18n أستخدم مع TanStack Start؟">
+
+في تقرير ديسمبر 2026، مع تقسيم المحتوى حسب الصفحة واللغة، يبلغ حجم الصفحات 127.8 KB مع `react-intlayer`، و130.5 KB مع `use-intl`، و137.0 KB مع `react-i18next`، مقابل 117.3 KB بدون i18n. `react-i18next` و`use-intl` خياران ناضجان بمنظومتين كبيرتين، لكن تحسينهما يتطلب عملًا أكثر. و`react-intlayer` هي مكتبتي الخاصة، فخذ ذلك في الحسبان عند تقييم توصيتي.
+
+</Question>
+
+<Question title="ما الفرق بين react-i18next وuse-intl في TanStack Start؟">
+
+يستخدم `use-intl` صيغة ICU MessageFormat، بينما يستخدم `react-i18next` صيغة i18next، وهذا مهم إذا كنت ستنتقل بينهما. كما أن `use-intl` أخف: نحو 13.0 KB مقابل 20.0 KB للمكتبة. كلاهما يستخدم دالة `t()` ويحتاج إلى فضاءات أسماء وتحميل ديناميكي تتولى صيانتهما يدويًا، لإبقاء الصفحات واللغات الأخرى خارج حزمة المسار.
+
+</Question>
+
+<Question title="كيف أحمّل الترجمات بشكل كسول حسب اللغة في TanStack Start؟">
+
+مع Intlayer، اضبط `dictionary.importMode` على `'dynamic'` في `intlayer.config.ts`. عندها يُحمَّل كل قاموس للغة الحالية فقط. ومع مكتبة بنمط `t()`، قسّم الرسائل إلى ملف لكل لغة وفضاء أسماء، ثم استوردها ديناميكيًا لكل مسار.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

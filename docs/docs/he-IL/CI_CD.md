@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -180,3 +180,27 @@ bunx intlayer init ci
 > `--git-diff` בוחר רק תוכן שהשתנה מאז ענף היעד, המוגדר עם `--git-diff-base` (ברירת מחדל `origin/main`).
 
 - [תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="למה בדיקת ה-test של Intlayer עדיין אדומה אחרי ש-job ה-fill ביצע commit לתרגומים?">
+
+ב-GitHub Actions, ה-workflows של fill ו-test מתחילים יחד על ה-pull request, ולכן job ה-test בודק את ה-commit שהיה קיים לפני התרגומים. הודעת ה-commit של הבוט מכילה `[skip ci]`, כלומר לא מתחילה ריצה חדשה. הריצו מחדש את job ה-test לאחר ש-fill ביצע push, או בצעו push של commit נוסף ל-branch.
+
+</Question>
+
+<Question title="למה ה-workflow של Intlayer fill לא רץ על pull requests מ-forks?">
+
+ה-workflow שנוצר עבור GitHub מדלג על forks בכוונה: ל-pull request מ-fork אין גישה ל-secrets של המאגר והוא לא יכול לקבל push מה-job. ה-workflow של test לא צריך מפתח AI. כדי לתרגם את התוכן של התורם, הריצו בעצמכם `intlayer fill` על branch במאגר הראשי.
+
+</Question>
+
+<Question title="האם job ה-CI מתרגם את כל הפרויקט בכל pull request?">
+
+לא. הפקודה שנוצרת היא `intlayer fill --git-diff --mode complete`, בהשוואה ל-branch היעד. היא בוחרת את התוכן ששונה על ידי ה-pull request וממלאת את התרגומים החסרים בלי לשכתב תרגומים קיימים. ראו את [פקודת fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md) עבור המסננים האחרים.
+
+</Question>
+
+</FAQ>

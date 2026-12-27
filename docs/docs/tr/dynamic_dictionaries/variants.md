@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Varyantlar: A/B testleri ve alternatif içerik"
 description: "Intlayer varyantlarıyla adlandırılmış içerik alternatifleri tanımlayın; A/B testleri, sezonluk banner'lar, feature flag'ler veya kullanıcıya özel metinler için."
@@ -836,3 +836,27 @@ export default dictionary;
 - Studio'te yönetilen ürün başına pazarlama metni
 - Kullanıcıya veya hesaba özel içerik
 - Çalışma zamanında opak bir kimlikle anahtarlanan herhangi bir içerik
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="React veya Next.js'te çevrilmiş metinler nasıl A/B test edilir?">
+
+Her kol için aynı `key` ve farklı `variant` ile bir content dosyası bildirin, ardından kolu `useIntlayer(key, { variant })`'a veya provider'a verin. Variant'lar yalnızca içeriği tutar. Ziyaretçileri bölmek ve dönüşümleri saymak için [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) sayfasında anlatıldığı gibi bir feature flag üzerinde experiment bildirin.
+
+</Question>
+
+<Question title="`useIntlayer` variant'ım için neden `null` döndürüyor?">
+
+Adlandırılmış variant'ta key'in varsayılan kaydı yoktur: fallback olarak kullanılmak üzere `variant`'sız veya `variant: "default"` olan bir dosya ekleyin. Nesne variant'ında ise selector bildirilen nesneye eşit değildir. Her alan aynı değerle bulunmalıdır, sıraları önemli değildir.
+
+</Question>
+
+<Question title="Variant'lar bundle boyutumu artırır mı?">
+
+`importMode`'a bağlı. Varsayılan `static`'te bir key'in variant'ları birlikte bundle edilir; birkaç kısa banner için bu sorun değildir. `dynamic`'te her variant locale başına ayrı bir chunk'tır ve yalnızca seçilen yüklenir; bu büyük veya çok sayıda kayıt için uygundur. [Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bakın.
+
+</Question>
+
+</FAQ>

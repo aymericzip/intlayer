@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Biến thể: A/B test và nội dung thay thế"
 description: "Khai báo các lựa chọn nội dung có tên bằng biến thể Intlayer cho A/B test, banner theo mùa, feature flag hoặc văn bản theo người dùng."
@@ -836,3 +836,27 @@ Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/doc
 - Nội dung tiếp thị theo từng sản phẩm được quản lý trong Studio
 - Nội dung riêng theo người dùng hoặc tài khoản
 - Bất kỳ nội dung nào được khóa bằng một ID mờ trong thời gian chạy
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để A/B test văn bản đã dịch trong React hoặc Next.js?">
+
+Khai báo mỗi nhánh một tệp nội dung với cùng `key` và `variant` khác nhau, rồi truyền nhánh vào `useIntlayer(key, { variant })` hoặc vào provider. Variant chỉ chứa nội dung. Để chia khách truy cập và đếm chuyển đổi, hãy khai báo một thử nghiệm trên feature flag, như mô tả trong [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
+
+</Question>
+
+<Question title="Tại sao `useIntlayer` trả về `null` cho variant của tôi?">
+
+Với variant có tên, khóa không có mục mặc định: hãy thêm một tệp không có `variant`, hoặc với `variant: "default"`, để làm dự phòng. Với variant dạng object, selector không bằng object đã khai báo. Mọi trường phải có mặt với cùng giá trị, dù thứ tự không quan trọng.
+
+</Question>
+
+<Question title="Variant có làm tăng kích thước bundle không?">
+
+Tùy vào `importMode`. Với `static`, mặc định, các variant của một khóa được đóng gói chung, ổn với vài banner ngắn. Với `dynamic`, mỗi variant là một chunk riêng cho mỗi locale và chỉ variant được chọn được tải, phù hợp với các mục lớn hoặc nhiều. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -474,6 +474,30 @@ export default config;
 - **אותות**: כל יעד שנשלח עם `track()`, לפי יום, והניסויים שספרו אותו.
 
 <StudioView page="analytics" />
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="למה Intlayer Analytics לא מציג נתונים ב-localhost?">
+
+אירועים נרשמים רק כשהם מגיעים מהדומיין של `auth.applicationURL` או מאחד מתתי-הדומיינים שלו. Intlayer מתעלם מאירועים מ-`localhost`, מפריסות preview בדומיין אחר, ומבקשות ללא header של `Origin`. עבור דומיין staging, צרו environment ובצעו push לכתובת שלו עם `npx intlayer config push --env staging`. כדי לבדוק אתר ציבורי, השתמשו בבדיקת ההגדרה ב-Studio או בתוסף הדפדפן של Intlayer.
+
+</Question>
+
+<Question title="איך רואים באילו שפות משתמשים המבקרים באפליקציית React או Next.js שלי?">
+
+התקינו `@intlayer/analytics`, הגדירו `auth.clientId`, והשאירו את ה-`IntlayerProvider` שלכם mounted. כל צפייה בדף רושמת את ה-locale שהאפליקציה הגישה, בטעינה הראשונה, בשינוי route ובהחלפת שפה. פתחו את דף Analytics ב-Intlayer Studio, ואז את הלשונית **Locales** כדי לדרג את הקהל שלכם לפי שפה. **Location** היא לשונית נפרדת, כך שאפשר להשוות בין השפה שהוגשה לבין המדינה של המבקר.
+
+</Question>
+
+<Question title="האם אפשר לעקוב אחר התרגומים שמוצגים למשתמשים בלי להוסיף קוד אירועים?">
+
+כן. כש-`useIntlayer` מפענח תוכן לתצוגה, ה-interpreter שולח אירוע `content_exposure` עם מפתח המילון, נתיב המפתח וה-locale. הוא מוסיף את ה-variant כשהתוכן שייך לניסוי. כל node נספר פעם אחת בכל צפייה בדף, כך ש-re-renders לא מנפחים את המספרים. קריאות `track()` נדרשות רק עבור יעדים כמו הרשמה או רכישה.
+
+</Question>
+
+</FAQ>
 
 ## קישורים שימושיים
 

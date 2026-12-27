@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenu Markdown dans Intlayer"
 description: "Déclarez du Markdown traduit dans Intlayer avec md() ou des fichiers .content.md, et affichez-le avec vos propres composants dans tout framework."
@@ -1607,3 +1607,33 @@ Ces options peuvent être passées à `MarkdownProvider`, `MarkdownRenderer`, `u
 | `components`          | `Overrides` | `{}`    | Une carte des balises HTML vers des composants personnalisés (ex: `{ h1: MyHeading }`).             |
 | `wrapper`             | `Component` | `null`  | Un composant personnalisé pour envelopper le Markdown rendu.                                        |
 | `renderMarkdown`      | `Function`  | `null`  | Une fonction de rendu personnalisée pour remplacer complètement le compilateur Markdown par défaut. |
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Ai-je besoin de react-markdown ou remark pour afficher du Markdown avec Intlayer ?">
+
+Non. Intlayer embarque son propre parser et compiler Markdown, sans dépendances. Avec `react-intlayer` ou `next-intlayer`, un nœud `md()` lu via `useIntlayer` est rendu en JSX, et les strings brutes passent par `<MarkdownRenderer />` depuis le point d'entrée `/markdown`. Si vous préférez un autre parser, passez-le à l'option `renderMarkdown` de `MarkdownProvider` ou de son équivalent dans votre framework.
+
+</Question>
+
+<Question title="Pourquoi mon Markdown s'affiche-t-il en texte brut dans Intlayer ?">
+
+La string n'a pas été déclarée comme Markdown. Enveloppez-la dans `md()`, déplacez-la dans un fichier `.content.md`, ou définissez `contentAutoTransformation: true`, désactivé par défaut, qui détecte la syntaxe Markdown dans les strings simples. Dans Svelte, le nœud se résout en une string HTML, vous avez donc aussi besoin de `{@html}`. Avec Astro, utilisez `set:html`, et avec Angular, liez-la à `[innerHTML]`.
+
+</Question>
+
+<Question title="Comment afficher des composants traduits de style MDX en React ou Next.js ?">
+
+Utilisez la balise du composant dans votre Markdown, comme `<MyButton>`, et mappez ce nom dans la prop `components` de `MarkdownProvider`. Chaque langue conserve sa propre phrase autour de la balise, tandis que le composant reste dans votre code. Pour un nœud isolé, passez le même mapping à `.use()`, qui a la priorité sur le provider.
+
+</Question>
+
+<Question title="Peut-on afficher sans risque du Markdown saisi par les utilisateurs avec Intlayer ?">
+
+Assainissez-le d'abord. Le compiler supprime les URL `javascript:` et `vbscript:` dans les liens et les images, mais il accepte le HTML brut et n'est pas un sanitizer HTML complet. C'est adapté au contenu que votre équipe écrit dans la codebase. Pour des commentaires, des profils ou toute autre saisie utilisateur, passez un sanitizer dédié avant d'afficher ou de stocker le Markdown.
+
+</Question>
+
+</FAQ>

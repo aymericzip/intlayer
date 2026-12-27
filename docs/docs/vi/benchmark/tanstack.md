@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Giải pháp i18n tốt nhất cho TanStack Start: benchmark 2027"
 description: So sánh các thư viện quốc tế hóa cho TanStack Start như react-i18next, use-intl và Intlayer. Báo cáo hiệu năng chi tiết về kích thước bundle bundle, rò rỉ dữ liệu và tính phản ứng.
@@ -320,3 +320,35 @@ Tôi sẽ không đích thân đánh giá `react-intlayer` vì tính khách quan
 Ghi chú này mang tính cá nhân và không ảnh hưởng đến kết quả benchmark. Tuy nhiên, trong thế giới i18n, bạn thường thấy sự đồng thuận xung quanh một mẫu như `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` cho nội dung dịch.
 
 Trong các ứng dụng React, việc đưa một hàm vào dưới dạng một `ReactNode`, theo quan điểm của tôi, là một anti-pattern. Nó cũng thêm vào sự phức tạp có thể tránh được và chi phí thực thi JavaScript (ngay cả khi hầu như không nhận thấy).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Nên dùng thư viện i18n nào với TanStack Start?">
+
+Trong báo cáo tháng 12 năm 2026, với nội dung được chia theo trang và theo ngôn ngữ, trang nặng 127,8 KB với `react-intlayer`, 130,5 KB với `use-intl` và 137,0 KB với `react-i18next`, so với 117,3 KB khi không có i18n. `react-i18next` và `use-intl` là các lựa chọn trưởng thành với hệ sinh thái lớn, nhưng tốn công tối ưu hơn. `react-intlayer` là thư viện của chính tôi, nên hãy cân nhắc khuyến nghị của tôi cho phù hợp.
+
+</Question>
+
+<Question title="react-i18next và use-intl khác nhau thế nào trong TanStack Start?">
+
+`use-intl` dùng ICU MessageFormat, còn `react-i18next` dùng định dạng i18next, điều này quan trọng nếu bạn migrate giữa hai thư viện. `use-intl` cũng nhẹ hơn: khoảng 13,0 KB so với 20,0 KB cho thư viện. Cả hai đều dùng hàm `t()` và cần namespace cùng việc tải động, do bạn tự duy trì, để các trang và locale khác không lọt vào bundle của một route.
+
+</Question>
+
+<Question title="Làm thế nào để lazy load bản dịch theo locale trong TanStack Start?">
+
+Với Intlayer, đặt `dictionary.importMode` thành `'dynamic'` trong `intlayer.config.ts`. Khi đó mỗi từ điển chỉ được tải cho locale hiện tại. Với thư viện kiểu `t()`, hãy chia message thành một tệp cho mỗi locale và namespace, rồi import động cho từng route.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027年 Solid向けの最高のi18nソリューション - ベンチマークレポート
 description: solid-primitives、solid-i18next、Tolgee、IntlayerなどのSolid国際化（i18n）ライブラリを比較します。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
@@ -256,3 +256,27 @@ Solidにおけるページごとのきめ細かい分割メカニズムがない
 このメモは個人的なものであり、ベンチマーク結果には影響しません。それでも、i18nの世界では翻訳されたコンテンツに対して `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` のようなパターンが一般的です。
 
 Solidアプリにおいて、関数を `JSX.Element` として注入することは、私の考えではアンチパターンです。また、回避可能な複雑さとJavaScriptの実行オーバーヘッド（たとえほとんど目立たなくても）を追加することになります。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="SolidJS に最適な i18n ライブラリは何ですか？">
+
+2026 年 12 月のレポートでは、コンテンツをページと言語ごとに分割した場合、ページの重さは `solid-intlayer` が 30.4 KB、Tolgee が 38.1 KB、`solid-i18next` が 40.3 KB、Paraglide が 41.1 KB で、i18n なしは 21.2 KB です。`@solid-primitives/i18n` はコンテンツを分割しないため 80.8 KB のままです。`solid-intlayer` は私自身のライブラリです。
+
+</Question>
+
+<Question title="本番の SolidJS アプリには @solid-primitives/i18n で十分ですか？">
+
+非常に軽量なライブラリで翻訳の検索ができればよい小規模プロジェクトには十分です。大きなアプリでは、cookie 管理、proxy リダイレクト、フォーマッター、lazy loading、namespace のスコープが必要になることが多く、自分で実装する必要があります。2026 年 12 月のレポートでは、ページの重さは 80.8 KB、ページリークは 90% で、他のページのコンテンツはアプリとともに増えていきます。
+
+</Question>
+
+<Question title="SolidJS のページに他のページの翻訳が含まれるのはなぜですか？">
+
+共有のメッセージオブジェクトはすべてのキーをメモリに保持し、`t('a.b.c')` による検索では bundler が未使用のキーを削除しにくくなります。コンテンツをページまたはコンポーネントごとに分割し、現在のロケールだけを読み込んでください。`solid-intlayer` ではコンテンツをコンポーネントごとに宣言し、`dictionary.importMode: 'dynamic'` でロケールごとに読み込みます。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+
+</Question>
+
+</FAQ>

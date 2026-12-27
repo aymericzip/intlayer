@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatter: Zahlen, Datum und Währung nach Locale"
 description: "Formatieren Sie Zahlen, Prozente, Währungen, Datumsangaben, relative Zeit und Einheiten nach Locale mit den gecachten Intl-Helfern von Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Die Zahlen- und Datums-Helfer akzeptieren auch Strings, die intern in Zahlen oder Datumswerte umgewandelt werden.
 - Ohne die Option `locale` gilt die [Auflösungsreihenfolge](#welche-locale-wird-verwendet?); `defaultLocale` kommt zuletzt.
 - Diese Utilities sind schlanke Wrapper: Für erweiterte Formatierung übergeben Sie die Standardoptionen von `Intl`.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie formatiere ich mit Intlayer ein Datum in einer bestimmten Zeitzone?">
+
+Übergeben Sie `timeZone` zusammen mit den anderen Optionen von `Intl.DateTimeFormat`. Ein Preset-String wie `"short"` nimmt keine zusätzlichen Optionen an, verwenden Sie also ein Objekt:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Die Zeitzone explizit zu setzen, sorgt auch dafür, dass Server- und Browser-Ausgabe dieselbe Uhrzeit zeigen.
+
+</Question>
+
+<Question title="Wie zeige ich 'gestern' oder 'vor 3 Tagen' in der Sprache des Nutzers an?">
+
+Rufen Sie `relativeTime` mit dem jetzigen Zeitpunkt als erstem und dem Zieldatum als zweitem Argument sowie der gewünschten Einheit auf. Ergänzen Sie `numeric: "auto"` für Wörter wie "yesterday" statt "1 day ago". Die Einheit wird nicht automatisch gewählt und ist standardmäßig Sekunden.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Warum gibt percentage(1.5) 1,5 % statt 150 % zurück?">
+
+`percentage` behandelt jeden Wert größer als 1 als bereits in Prozent angegeben, `1.5` bedeutet also 1,5 %. Übergeben Sie `150`, um 150 % anzuzeigen. Werte bis einschließlich 1 werden als Verhältnis gelesen: `0.25` ergibt 25 % und `1` ergibt 100 %.
+
+</Question>
+
+<Question title="Rechnet der Währungs-Formatter von Intlayer zwischen Währungen um?">
+
+Nein. `currency` formatiert nur den übergebenen Betrag, mit Symbol, Trennzeichen und Platzierung der Locale. Die Option `currency` (standardmäßig `USD`) benennt den Betrag, sie ändert seinen Wert nicht. Rechnen Sie den Preis zuerst mit Ihren eigenen Wechselkursen um und übergeben Sie dann das Ergebnis mit dem passenden Währungscode.
+
+</Question>
+
+</FAQ>

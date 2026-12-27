@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: автоматический перевод недостающего контента"
 description: "Используйте auto fill в Intlayer, чтобы сгенерировать недостающие переводы из исходной локали и записать их в нужные файлы контента."
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Может ли Intlayer автоматически переводить JSON-файлы next-intl или i18next с помощью ИИ?">
+
+Да. Объявите файлы через [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), затем выполните `npx intlayer fill`. Команда записывает недостающие переводы в формате библиотеки и сохраняет существующие.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="Перезаписывает ли intlayer fill мои существующие переводы?">
+
+По умолчанию нет. Режим `complete` заполняет только то, чего не хватает в каждой локали, и пропускает существующие переводы. Передайте `--mode review`, если хотите, чтобы ИИ заново прошёл весь контент каждой локали. Чтобы полностью защитить один файл, задайте `fill: false` в его объявлении контента или в content rule, которое покрывает этот файл.
+
+</Question>
+
+<Question title="Почему intlayer fill пропускает один из моих файлов контента?">
+
+Проверьте три вещи. Для файла или его content rule может быть задано `fill: false`. Файл, сгенерированный предыдущим запуском, содержит в метаданных `filled: true`, и Intlayer не переводит его повторно, поэтому редактируйте исходный файл. Наконец, команда читает только локальные файлы объявлений: для контента, управляемого в Studio, есть отдельный процесс перевода.
+
+</Question>
+
+</FAQ>

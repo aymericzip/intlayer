@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Self-host Intlayer dengan Docker"
 description: "Jalankan Intlayer di infrastruktur Anda sendiri: aplikasi desktop, container Docker all-in-one, atau stack Docker Compose, tanpa akun cloud."
@@ -631,6 +631,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **Pengiriman email memerlukan mailer yang berfungsi.** Pengaturan pertama kali mewajibkan verifikasi email, jadi `RESEND_API_KEY` atau [relay SMTP](#mailer-global) (`MAIL_SMTP_*`) harus dikonfigurasi. Setelah admin pertama masuk, organisasi juga dapat mengonfigurasi mailer SMTP atau Resend mereka sendiri dari dasbor. Untuk uji coba, image all-in-one dapat menangkap email dengan [mail catcher bawaan](#mailer-global) sebagai gantinya.
 - **Aplikasi desktop memerlukan Node.js di mesin untuk memulai server yang disematkan.**
 - **Tidak ada asisten dokumentasi.** Asisten dokumentasi AI intlayer.org (`/api/ai/ask`, `/api/search/doc`) bergantung pada sekitar 130 MB embedding dokumentasi yang telah dihitung sebelumnya, yang tidak disertakan dalam image self-host; kedua rute tersebut tidak didaftarkan dalam mode self-hosted. Fitur AI milik dasbor itu sendiri (terjemahan, audit, pelengkapan otomatis, chat) tidak terpengaruh dan hanya memerlukan `OPENAI_API_KEY`.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Sebaiknya memakai Docker image all-in-one atau Docker Compose untuk self-host Intlayer?">
+
+Gunakan image all-in-one `intlayer/cms-all` untuk uji coba atau instalasi kecil di satu server: dashboard, API, MongoDB, Redis, dan MinIO berjalan dalam satu container dengan satu volume. Gunakan Docker Compose untuk production. Ia menjalankan satu container per service, memungkinkan Anda men-scale backend, dan mengganti datastore mana pun dengan layanan managed.
+
+</Question>
+
+<Question title="Bisakah saya memakai MongoDB Atlas dan AWS S3 dengan instance Intlayer self-hosted?">
+
+Bisa. Cluster `mongodb://` atau `mongodb+srv://` apa pun berfungsi lewat `MONGODB_URI`, dan storage kompatibel S3 apa pun lewat `S3_ENDPOINT` serta kredensial `S3_*`. Dengan Docker Compose, hapus service yang Anda ganti beserta entri `depends_on`-nya, lalu override variabel pada `backend`. Redis juga bisa eksternal, lewat `REDIS_URL`.
+
+</Question>
+
+<Question title="Mengapa dashboard Intlayer self-hosted saya gagal di custom domain?">
+
+Image dashboard yang dipublikasikan sudah mengompilasi `http://localhost:3000` dan `http://localhost:3100` di dalamnya. Custom domain memerlukan dua perubahan: atur `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` di env file, lalu build ulang image dashboard dengan build argument `VITE_*` yang sesuai. Installer menyiapkan keduanya ketika Anda menjawab pertanyaan domainnya. Kemudian tambahkan reverse proxy dengan TLS.
+
+</Question>
+
+<Question title="Mengapa saya mendapat error Email delivery not configured saat sign-up?">
+
+Verifikasi email bersifat wajib, dan instance Anda tidak punya mailer yang berfungsi. Atur `RESEND_API_KEY`, atau `MAIL_SMTP_HOST` beserta port dan kredensialnya, di env file, ditambah alamat `MAIL_FROM`. Untuk uji coba image all-in-one, atur `MAIL_CATCHER=true`, publish port `8025`, lalu buka link verifikasi dari inbox Mailpit bawaan.
+
+</Question>
+
+</FAQ>
 
 ## Tautan Berguna
 

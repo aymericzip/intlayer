@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Treść oparta na wyborze w Intlayer"
 description: "Wybieraj treść na podstawie dowolnej wartości tekstowej za pomocą węzła select w Intlayer, odpowiednika switch dla statusów, ról czy wariantów."
@@ -392,6 +392,31 @@ Przypadek (case) `other` z ICU jest zmieniany na `fallback`, co jest kanoniczną
 > Pamiętaj, że komunikaty ICU `select`, w których przypadkami są wartości płci (`male` / `female` / `other`), są importowane jako węzeł [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak przetłumaczyć status lub wartość enum z API w React?">
+
+Zadeklaruj po jednym przypadku `select()` na wartość, z `t()` w każdym, a potem wywołaj węzeł z otrzymaną wartością, jak w `publishStatus(post.status)`. Jeśli TypeScript typuje tę wartość jako zwykły `string`, dodaj przypadek `fallback`: węzeł przyjmuje wtedy dowolny string i pokazuje tekst zapasowy dla niezadeklarowanych wartości.
+
+</Question>
+
+<Question title="Czy mogę wybierać treść na podstawie dwóch wartości, np. roli i statusu?">
+
+Tak. Zagnieźdź jeden `select()` w przypadkach drugiego, a potem wywołaj wynik po jednym razie na wartość, zaczynając od zewnętrznej:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Każdy poziom ma własne przypadki i własny `fallback`.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe Zasoby
 

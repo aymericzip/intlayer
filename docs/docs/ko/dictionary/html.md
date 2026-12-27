@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "사용자 정의 컴포넌트를 사용한 HTML 콘텐츠"
 description: "Intlayer에서 HTML 콘텐츠를 선언하고 렌더링 시 태그를 직접 만든 컴포넌트로 바꿔, dangerouslySetInnerHTML 없이 번역된 리치 텍스트를 표시합니다."
@@ -823,3 +823,40 @@ HTML 노드에서 `.use()` 메서드를 사용할 때, 제공하는 컴포넌트
 | `renderHTML` | `Function`            | `null` | 기본 HTML 파서를 완전히 대체하기 위한 커스텀 렌더링 함수 (Vue, Svelte, Remix 및 Astro 제공자). |
 
 > 참고: React 및 Preact의 경우 표준 HTML 태그가 자동으로 제공됩니다. 태그를 재정의하거나 커스텀 컴포넌트를 추가하려는 경우에만 `components` prop을 전달하면 됩니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="React에서 번역 문장 안에 링크나 컴포넌트를 넣으려면 어떻게 하나요?">
+
+번역 문자열에 커스텀 태그를 작성하고 `.use()`로 매핑하세요. 번역가는 문장 전체를 유지하면서 해당 언어에 필요한 위치로 태그를 옮길 수 있습니다.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Intlayer에서 HTML 태그가 텍스트로 표시되는 이유는 무엇인가요?">
+
+두 가지를 확인하세요. 콘텐츠가 HTML 노드여야 합니다. `html()`로 선언하거나, 일반 문자열의 태그가 감지되도록 `contentAutoTransformation`을 활성화하세요. 프레임워크에서도 마크업을 렌더링해야 합니다. Svelte는 `{@html}`, Astro는 `set:html`, Remix는 `innerHTML` prop, Angular는 [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/angular-intlayer/useTrustedHTML.md)과 함께 `[innerHTML]`이 필요합니다.
+
+</Question>
+
+<Question title="Intlayer에서 `html()`과 `md()`의 차이점은 무엇인가요?">
+
+`html()`은 태그를 파싱하므로, 텍스트에 이미 마크업이 있거나 문장 안에 커스텀 컴포넌트가 필요할 때 사용하세요. `md()`는 [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/markdown.md)을 파싱하며, 글, 목록, 제목처럼 긴 텍스트를 작성하기에 더 쉽습니다. 둘 다 `.use()`로 커스텀 컴포넌트를 받으며, `t()`로 감싸 언어별 버전을 담을 수 있습니다.
+
+</Question>
+
+<Question title="`html()`은 신뢰할 수 없는 HTML을 sanitize하나요?">
+
+아니요, sanitizer가 아닌 renderer로 취급하세요. 코드베이스의 dictionary나 팀이 편집한 항목처럼 직접 관리하는 콘텐츠를 위한 것입니다. 문자열이 방문자나 신뢰할 수 없는 출처에서 온다면, `html()`, `<HTMLRenderer />`, `renderHTML()`에 전달하기 전에 전용 HTML sanitizer로 정리하세요.
+
+</Question>
+
+</FAQ>

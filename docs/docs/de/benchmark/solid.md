@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Beste i18n-Lösung für Solid im Jahr 2027 – Benchmark-Bericht
 description: Vergleichen Sie Solid-Internationalisierungsbibliotheken (i18n) wie solid-primitives, solid-i18next, Tolgee und Intlayer. Detaillierter Leistungsbericht zu Bundle-Größe, Leakage und Reaktivität.
@@ -256,3 +256,27 @@ Ich werde `solid-intlayer` aus Gründen der Objektivität nicht persönlich beur
 Diese Anmerkung ist persönlich und beeinflusst die Benchmark-Ergebnisse nicht. Dennoch sieht man in der i18n-Welt oft einen Konsens um ein Muster wie `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` für übersetzte Inhalte.
 
 In Solid-Apps ist das Injizieren einer Funktion als `JSX.Element` meiner Meinung nach ein Anti-Pattern. Es fügt außerdem vermeidbare Komplexität und JavaScript-Ausführungs-Overhead hinzu (auch wenn dieser kaum merklich ist).
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was ist die beste i18n-Bibliothek für SolidJS?">
+
+Im Report vom Dezember 2026 wiegen die Seiten bei nach Seite und Sprache aufgeteilten Inhalten 30,4 KB mit `solid-intlayer`, 38,1 KB mit Tolgee, 40,3 KB mit `solid-i18next` und 41,1 KB mit Paraglide, gegenüber 21,2 KB ohne i18n. `@solid-primitives/i18n` bleibt bei 80,8 KB, da es die Inhalte nicht aufteilt. `solid-intlayer` ist meine eigene Bibliothek.
+
+</Question>
+
+<Question title="Reicht @solid-primitives/i18n für eine SolidJS-App in Produktion?">
+
+Es reicht für ein kleines Projekt, das Translation-Lookups mit einer sehr leichten Bibliothek braucht. Größere Apps benötigen oft Cookie-Verwaltung, Proxy-Redirects, Formatter, Lazy Loading und Namespace-Scoping, die Sie selbst bauen müssen. Im Report vom Dezember 2026 wiegen seine Seiten 80,8 KB bei 90 % Page Leakage, die Inhalte anderer Seiten wachsen also mit Ihrer App mit.
+
+</Question>
+
+<Question title="Warum enthalten meine SolidJS-Seiten Übersetzungen anderer Seiten?">
+
+Ein gemeinsames Messages-Objekt hält jeden Key im Speicher, und Lookups wie `t('a.b.c')` erschweren es dem Bundler, ungenutzte zu entfernen. Teilen Sie die Inhalte nach Seite oder Komponente auf und laden Sie nur die aktuelle Locale. Mit `solid-intlayer` werden Inhalte pro Komponente deklariert, und `dictionary.importMode: 'dynamic'` lädt sie nach Locale. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

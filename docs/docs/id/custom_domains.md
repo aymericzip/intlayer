@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Domain kustom: satu domain per locale"
 description: Pelajari cara mengonfigurasi perutean lokal berbasis domain di Intlayer untuk menyajikan berbagai lokal dari nama host khusus.
@@ -293,3 +293,27 @@ Ini menghasilkan:
 | `getPrefix(locale, { domains })`                  | Mengembalikan awalan kosong untuk lokal domain eksklusif, awalan normal jika sebaliknya.              |
 | `getLocalizedPath(path, locale, { domains })`     | Mengembalikan path yang disajikan di domain locale, tanpa prefix, tidak pernah berisi origin.         |
 | `generateSitemap(entries, { domains })`           | Menghasilkan alternates `hreflang` yang menunjuk ke domain milik tiap locale.                         |
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya memakai subdomain seperti fr.example.com untuk setiap bahasa di Intlayer?">
+
+Bisa. Setiap nilai `routing.domains` adalah hostname, sehingga subdomain bekerja seperti domain terpisah. Dengan `{ en: "example.com", fr: "fr.example.com" }`, halaman berbahasa Prancis disajikan dari `fr.example.com` tanpa prefix `/fr`, karena hostname tersebut hanya milik satu locale. Arahkan setiap subdomain ke aplikasi yang sama, dan proxy Intlayer membaca locale dari hostname request.
+
+</Question>
+
+<Question title="Sebaiknya memakai domain terpisah, subdomain, atau subfolder untuk situs multibahasa?">
+
+Intlayer mendukung ketiganya. Subfolder (`/fr/about`) adalah default dan hanya butuh satu hostname. Subdomain (`fr.example.com`) dan domain negara (`example.fr`) dikelola lewat `routing.domains`, dan memerlukan pengaturan DNS serta hosting untuk setiap hostname. Mesin pencari menerima semua susunan tersebut jika halaman mendeklarasikan alternate `hreflang`. Anda juga bisa mencampurnya: beri satu locale domain sendiri dan biarkan yang lain memakai prefix. Lihat [konfigurasi routing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+
+</Question>
+
+<Question title="Apakah bahasa yang dipilih user terbawa antar domain locale?">
+
+Dengan prefix routing, domain yang dipetakan ke satu locale menentukan sendiri: `intlayer.zh/about` menyajikan bahasa Tionghoa apa pun locale yang tersimpan sebelumnya. Browser juga membatasi cookie dan `localStorage` pada host masing-masing, sehingga pilihan yang disimpan di `intlayer.org` tidak bisa dibaca di `intlayer.zh`. Gunakan locale switcher yang menautkan ke domain tujuan, yang dilakukan `useLocale` dari `next-intlayer` untuk Anda.
+
+</Question>
+
+</FAQ>

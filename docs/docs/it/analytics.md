@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: esposizione dei contenuti e test A/B"
 description: Scopri come @intlayer/analytics traccia le visualizzazioni di pagine/lingue e l'esposizione dei contenuti, e come usarlo per eseguire test A/B sui tuoi contenuti Intlayer.
@@ -474,6 +474,30 @@ Una volta che il tuo progetto ha raccolto eventi, la pagina **Analytics** nell[I
 - **Segnali**: ogni obiettivo inviato con `track()`, per giorno, e gli esperimenti che lo hanno conteggiato.
 
 <StudioView page="analytics" />
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Perché Intlayer Analytics non mostra dati su localhost?">
+
+Gli eventi vengono registrati solo quando arrivano dal dominio di `auth.applicationURL` o da un suo sottodominio. Intlayer ignora gli eventi da `localhost`, dai preview deployment su un altro dominio e le richieste senza header `Origin`. Per un dominio di staging, crea un environment e fai il push del suo URL con `npx intlayer config push --env staging`. Per controllare un sito pubblico, usa il test di setup in Studio o nell'estensione browser di Intlayer.
+
+</Question>
+
+<Question title="Come vedo quali lingue usano i visitatori della mia app React o Next.js?">
+
+Installa `@intlayer/analytics`, imposta `auth.clientId` e mantieni montato il tuo `IntlayerProvider`. Ogni page view registra la locale servita dalla tua app, al primo caricamento, al cambio di route e al cambio di locale. Apri la pagina Analytics in Intlayer Studio, poi la tab **Locales** per classificare il tuo pubblico per lingua. **Location** è una tab separata, così puoi confrontare la lingua servita con il paese del visitatore.
+
+</Question>
+
+<Question title="Posso tracciare quali traduzioni vengono mostrate agli utenti senza aggiungere codice per gli eventi?">
+
+Sì. Quando `useIntlayer` risolve il contenuto da mostrare, l'interprete invia un evento `content_exposure` con la chiave del dizionario, il key path e la locale. Aggiunge la variante quando il contenuto appartiene a un esperimento. Ogni nodo conta una volta per page view, quindi i re-render non gonfiano i numeri. Scrivi chiamate `track()` solo per obiettivi come un'iscrizione o un acquisto.
+
+</Question>
+
+</FAQ>
 
 ## Link utili
 

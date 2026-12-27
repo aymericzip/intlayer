@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: i18next 호환 어댑터"
 description: "i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -82,3 +82,36 @@ export default defineConfig({
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="`@intlayer/i18next`로 전환한 후 `t()`가 키를 그대로 반환하는 이유는 무엇인가요?">
+
+어댑터가 컴파일된 dictionary에서 일치하는 항목을 찾지 못한 것입니다. 각 i18next namespace는 dictionary 키이므로, 해당 이름의 dictionary가 존재하고 그 안에 키가 있는지 확인하세요. 기본 `translation` namespace의 경우 어댑터는 locale당 단일 파일로 만든 `index` dictionary로 fallback합니다. `resources` 옵션은 무시되므로 `init()`에 전달한 메시지는 읽지 않습니다.
+
+</Question>
+
+<Question title="i18next backend와 language detector 플러그인은 Intlayer에서 동작하나요?">
+
+어댑터는 이를 사용해 로드하거나 감지하지 않습니다. 메시지는 빌드 타임에 컴파일된 dictionary에서 가져오므로 `i18next-http-backend`는 가져올 것이 없어 제거해도 됩니다. language detector의 `detect()`는 호출되지 않습니다. `lng` 옵션이나 `i18next.changeLanguage()`로 언어를 설정하세요. `use()`로 등록한 logger 플러그인은 계속 적용됩니다.
+
+</Question>
+
+<Question title="Intlayer를 사용하면서 기존 i18next JSON 번역 파일을 유지할 수 있나요?">
+
+네. `format: "i18next"`를 지정한 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)로 해당 파일을 가리키면 `{{name}}` placeholder가 파싱됩니다. Intlayer는 빌드 타임에 파일을 읽고 개발 중에는 변경 사항을 감시합니다.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -474,6 +474,30 @@ Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics
 - **Tín hiệu**: mỗi mục tiêu gửi bằng `track()`, theo ngày, và các thử nghiệm đã tính nó.
 
 <StudioView page="analytics" />
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tại sao Intlayer Analytics không hiển thị dữ liệu trên localhost?">
+
+Sự kiện chỉ được ghi nhận khi đến từ domain của `auth.applicationURL` hoặc một subdomain của nó. Intlayer bỏ qua sự kiện từ `localhost`, từ các bản preview trên domain khác, và các request không có header `Origin`. Với domain staging, hãy tạo một environment và đẩy URL của nó bằng `npx intlayer config push --env staging`. Để kiểm tra một trang công khai, hãy dùng bài test thiết lập trong Studio hoặc trong tiện ích trình duyệt Intlayer.
+
+</Question>
+
+<Question title="Làm sao biết khách truy cập ứng dụng React hoặc Next.js của tôi dùng ngôn ngữ nào?">
+
+Cài `@intlayer/analytics`, đặt `auth.clientId` và giữ `IntlayerProvider` luôn được mount. Mỗi lượt xem trang ghi lại locale mà ứng dụng đã phục vụ, ở lần tải đầu, khi đổi route và khi chuyển locale. Mở trang Analytics trong Intlayer Studio, rồi vào tab **Locales** để xếp hạng người dùng theo ngôn ngữ. **Location** là một tab riêng, nên bạn có thể so sánh ngôn ngữ được phục vụ với quốc gia của khách truy cập.
+
+</Question>
+
+<Question title="Tôi có thể theo dõi bản dịch nào được hiển thị cho người dùng mà không cần thêm code sự kiện không?">
+
+Có. Khi `useIntlayer` phân giải nội dung để hiển thị, interpreter gửi sự kiện `content_exposure` kèm khóa từ điển, đường dẫn khóa và locale. Nó thêm variant khi nội dung thuộc một thử nghiệm. Mỗi node chỉ được tính một lần cho mỗi lượt xem trang, nên việc re-render không làm tăng số liệu. Bạn chỉ cần viết lệnh gọi `track()` cho các mục tiêu như đăng ký hoặc mua hàng.
+
+</Question>
+
+</FAQ>
 
 ## Các liên kết hữu ích
 

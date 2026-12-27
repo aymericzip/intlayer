@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Kamus dinamis: koleksi dan varian"
 description: Ikhtisar fitur kamus dinamis Intlayer, koleksi dan varian, untuk membangun konten i18n yang fleksibel dan digerakkan saat runtime.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 Jadi `{ variant: "promo" }` pada kunci variant × item mengembalikan semua item promo sebagai array, dan menambahkan `{ item: 2 }` mempersempitnya menjadi satu entri.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah beberapa content file berbagi dictionary key yang sama?">
+
+Bisa. File biasa dengan `key` yang sama digabung menjadi satu dictionary, dan `priority` menentukan nilai mana yang menang saat konflik. Menambahkan `item` atau `variant` justru menjaga file tetap terpisah: `item` membangun daftar yang Anda baca utuh atau satu entri pada satu waktu, dan `variant` menyediakan alternatif yang salah satunya dipilih.
+
+</Question>
+
+<Question title="Bagaimana cara memuat konten terjemahan berdasarkan database ID di React atau Next.js?">
+
+Kedua field bisa dipakai. Gunakan `item: "<record id>"` ketika record membentuk daftar, seperti produk atau post, dan baca satu dengan `useIntlayer("products", { item: id })`. Gunakan `variant` objek ketika beberapa field mengidentifikasi sebuah entri, seperti `{ id, userId }`. ID yang tidak dikenal mengembalikan `null`. Lihat [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/collections.md).
+
+</Question>
+
+</FAQ>

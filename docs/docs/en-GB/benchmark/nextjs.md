@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Best i18n solution for Next.js in 2027 - Benchmark Report
 description: Compare Next.js internationalisation (i18n) libraries like next-intl, next-i18next, and Intlayer. Detailed performance report on bundle size, leakage, and reactivity.
@@ -321,3 +321,27 @@ It is my own solution, so I will not review it.
 This note is personal and does not affect the benchmark results. Most i18n libraries agree on `const t = useTranslation('xx')` and `<>{t('xx.xx')}</>`.
 
 In React, injecting a function as a `ReactNode` is, in my view, an anti-pattern. It adds avoidable complexity and some JavaScript execution, even if barely noticeable.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What is the best i18n library for the Next.js App Router?">
+
+It depends on what you optimise for. In the December 2026 report, `next-intlayer` and `next-translate` produce the lightest pages, adding 1 to 2 KB to the same app without i18n. `next-translate` is a good pick for a `t()`-style API. `next-intl` and `next-i18next` are popular, but their libraries are about 2.6 and 4.1 times heavier than `next-intlayer`. Note that I am the author of Intlayer.
+
+</Question>
+
+<Question title="What is the difference between next-intl and next-i18next?">
+
+Both expose a `t()` function and rely on namespaces that you declare per page to limit unused content. The main differences are the message format and the weight: `next-intl` uses ICU MessageFormat, while `next-i18next` uses the i18next format. Their provider and hook weigh 13.2 KB for `next-intl` and 21.3 KB for `next-i18next` in this benchmark.
+
+</Question>
+
+<Question title="Why does my Next.js page load translations for every language?">
+
+Next.js does not treat `locale` as a build-time constant, even with `[locale]/page.tsx` and `generateStaticParams`, so Webpack or Turbopack can bundle every language into every page. Load the messages with a dynamic import of the current locale, at the cost of one extra request. With Intlayer, set `dictionary.importMode` to `'dynamic'` and install `@intlayer/swc`. See [bundle optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

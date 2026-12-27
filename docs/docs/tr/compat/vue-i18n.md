@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n için uyumluluk adaptörü"
 description: "vue-i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/vue-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -61,3 +61,36 @@ Uygulamanız eskisi gibi render edilir; içerik Intlayer sözlüklerinizden geli
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="vue-i18n JSON locale dosyalarımı Intlayer ile koruyabilir miyim?">
+
+Evet. `{name}` placeholder'larını ve pipe plural'larını parse eden `format: "vue-i18n"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. Intlayer dosyaları build zamanında okur ve geliştirme sırasında izler.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`createI18n()`'in `messages` seçeneğine ne olur?">
+
+Adapter onu hâlâ arama fallback'i olarak okur, böylece kısmen migrate edilmiş bir uygulama render etmeye devam eder. Bu JSON import'ları bundle'ınızda kalır, bu yüzden dictionary'leriniz aynı key'leri kapsadığında onları kaldırın. `setLocaleMessage()` ve `mergeLocaleMessage()` gibi runtime setter'ları yalnızca bir uyarı yazar, çünkü dictionary'ler build zamanında derlenir.
+
+</Question>
+
+<Question title="Legacy API (`$t`, `this.$i18n`) `@intlayer/vue-i18n` ile çalışır mı?">
+
+Evet. `app.use(i18n)`; `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` ve `$i18n`'i, ayrıca `<i18n-t>`, `<i18n-n>` ve `<i18n-d>` bileşenlerini ve `v-t` directive'ini uygulamaya kaydeder. `this.$i18n.locale` ayarlamak locale'i Intlayer client'ı üzerinden değiştirir, yani iki API tek bir aktif dili paylaşır.
+
+</Question>
+
+</FAQ>

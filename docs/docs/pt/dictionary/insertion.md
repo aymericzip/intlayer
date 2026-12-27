@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Inserção: variáveis no conteúdo traduzido"
 description: "Insira valores dinâmicos em textos traduzidos com o nó insert() do Intlayer e {{placeholders}}, tipados a partir da sua declaração de conteúdo."
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como adicionar uma variável a uma string traduzida no Intlayer?">
+
+Envolva `t()` com `insert()`. Cada idioma posiciona o placeholder onde sua gramática exigir:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+No componente, chame `greeting({ name: "Alice" })`. O TypeScript passa a saber quais nomes de placeholder o nó espera.
+
+</Question>
+
+<Question title="O que acontece se faltar o valor de um placeholder?">
+
+O Intlayer substitui o placeholder por uma string vazia, então as chaves não aparecem na tela, mas a frase pode ficar estranha. Com TypeScript, os tipos gerados listam os nomes de placeholder esperados e apontam uma chamada que omite algum. Valores vindos de uma API ainda podem ser `undefined` em tempo de execução, então defina um padrão antes de passá-los.
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionais
 

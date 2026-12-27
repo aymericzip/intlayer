@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync PO: file Gettext dengan Intlayer"
 description: Sinkronkan kamus Intlayer dengan file Gettext PO. Pertahankan i18n Anda yang sudah ada sambil menggunakan Intlayer untuk mengelola, menerjemahkan, dan menguji pesan Anda.
@@ -344,3 +344,21 @@ Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 - Kami dapat merekomendasikan solusi i18n yang sudah mapan dan memposisikan Intlayer sebagai tambahan.
 - Kami memanfaatkan SEO/kata kunci mereka dengan tutorial yang diakhiri dengan menyarankan Intlayer untuk mengelola PO.
 - Memperluas audiens yang dapat dituju dari "proyek baru" menjadi "tim mana pun yang sudah menggunakan i18n".
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah Intlayer mendukung bentuk plural dan msgctxt di file PO?">
+
+Pesan dengan `msgctxt` didukung: context menjadi bagian dari dictionary key, sehingga `msgid` yang sama bisa punya terjemahan berbeda. Pesan plural (`msgid_plural`) belum dipetakan ke dictionary. Pesan tersebut tetap berada di file PO dengan bentuk `msgstr[n]`-nya sendiri ketika Intlayer menulisnya kembali, jadi terus terjemahkan dengan tooling Gettext Anda.
+
+</Question>
+
+<Question title="Apa yang terjadi pada entri fuzzy di file PO yang disinkronkan dengan Intlayer?">
+
+Intlayer menganggap `msgstr` yang fuzzy atau kosong sebagai belum diterjemahkan, sama seperti Gettext. Di default locale, entri dibaca sebagai `msgid`-nya. Di locale lain, entri tidak dimasukkan ke dictionary, sehingga `intlayer fill` bisa menerjemahkannya ketika file disinkronkan dengan `syncPO`. Terjemahan baru menggantikan `msgstr` dan menghapus flag `fuzzy`.
+
+</Question>
+
+</FAQ>

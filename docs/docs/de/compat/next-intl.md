@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: Kompatibilitätsadapter für next-intl"
 description: "Behalten Sie Ihren next-intl-Code und liefern Sie ihn mit Intlayer aus: @intlayer/next-intl installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -62,3 +62,36 @@ Der Bundler-Wrapper leitet `next-intl`, `/server`, `/routing`, `/navigation` und
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Funktioniert die next-intl-Middleware mit Intlayer noch?">
+
+Ja. `createMiddleware` aus dem Adapter führt den Proxy von Intlayer aus und schreibt zusätzlich das Cookie `NEXT_LOCALE`. Das Argument `routing` wird akzeptiert, aber ignoriert: Locales, Default-Locale und URL-Modus kommen aus `intlayer.config.ts`, deklarieren Sie sie also dort. Wenn Sie ein eigenes `routing.storage` setzen, ersetzt es den `NEXT_LOCALE`-Standard des Plugins.
+
+</Question>
+
+<Question title="Kann ich meine `messages/en.json`-Dateien von next-intl behalten?">
+
+Ja. Deklarieren Sie eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "next-intl"`, das ICU-Platzhalter wie `{count, plural, one {# item} other {# items}}` parst. Bei einer Datei pro Locale ist jeder Key der obersten Ebene ein Namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Warum werden meine `useTranslations`-Keys nach der Migration von next-intl nicht typgeprüft?">
+
+Das Plugin setzt den Alias von `next-intl` auf `@intlayer/next-intl` nur zur Build-Zeit, und TypeScript folgt Bundler-Aliasen nicht. Eine Datei, die weiterhin aus `next-intl` importiert, behält die ursprünglichen Typen. Ändern Sie den Import zu `@intlayer/next-intl` (oder `@intlayer/next-intl/server`), um Namespaces und Keys gegen Ihre Intlayer-Dictionaries zu prüfen.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: adaptador de compatibilidade para next-intl"
 description: "Mantenha seu código next-intl e sirva-o com o Intlayer: instale @intlayer/next-intl, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -62,3 +62,36 @@ O wrapper do bundler redireciona `next-intl`, `/server`, `/routing`, `/navigatio
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O middleware do next-intl continua funcionando com o Intlayer?">
+
+Sim. O `createMiddleware` do adaptador executa o proxy do Intlayer e também grava o cookie `NEXT_LOCALE`. O argumento `routing` é aceito, mas ignorado: locales, locale padrão e modo de URL vêm de `intlayer.config.ts`, então declare-os lá. Se você definir seu próprio `routing.storage`, ele substitui o padrão `NEXT_LOCALE` do plugin.
+
+</Question>
+
+<Question title="Posso manter meus arquivos `messages/en.json` do next-intl?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "next-intl"`, que analisa placeholders ICU como `{count, plural, one {# item} other {# items}}`. Com um arquivo por locale, cada chave de nível superior é um namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Por que minhas chaves do `useTranslations` não têm verificação de tipos depois de migrar do next-intl?">
+
+O plugin cria o alias de `next-intl` para `@intlayer/next-intl` apenas no tempo de build, e o TypeScript não segue aliases do bundler. Um arquivo que ainda importa de `next-intl` mantém os tipos originais. Mude o import para `@intlayer/next-intl` (ou `@intlayer/next-intl/server`) para verificar namespaces e chaves contra os seus dicionários do Intlayer.
+
+</Question>
+
+</FAQ>

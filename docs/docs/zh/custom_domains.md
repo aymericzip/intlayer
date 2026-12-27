@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "自定义域名：每个语言一个域名"
 description: 了解如何在 Intlayer 中配置基于域名的语言路由，以便从专用主机名提供不同的语言版本。
@@ -286,3 +286,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | 为专用域名语言返回空前缀，否则返回普通前缀。                |
 | `getLocalizedPath(path, locale, { domains })`     | 返回在该语言域名上提供的路径，不带前缀，且从不包含 origin。 |
 | `generateSitemap(entries, { domains })`           | 生成指向各语言自身域名的 `hreflang` alternates。            |
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 Intlayer 中能为每种语言使用 fr.example.com 这样的子域名吗？">
+
+可以。`routing.domains` 的每个值都是一个 hostname，因此子域名和独立域名的工作方式一样。配置 `{ en: "example.com", fr: "fr.example.com" }` 时，法语页面由 `fr.example.com` 提供，不带 `/fr` 前缀，因为该 hostname 只属于一个 locale。把每个子域名指向同一个应用，Intlayer proxy 会从请求的 hostname 读取 locale。
+
+</Question>
+
+<Question title="多语言网站应该用独立域名、子域名还是子目录？">
+
+Intlayer 三种都支持。子目录（`/fr/about`）是默认方式，只需要一个 hostname。子域名（`fr.example.com`）和国家域名（`example.fr`）通过 `routing.domains` 配置，每个 hostname 都需要设置 DNS 和托管。只要页面声明了 `hreflang` alternates，搜索引擎接受任意一种布局。也可以混用：给某个 locale 单独的域名，其他的保留前缀。参阅[路由配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+
+</Question>
+
+<Question title="用户选择的语言能在不同语言域名之间保留吗？">
+
+使用前缀路由时，映射到单一 locale 的域名自行决定语言：无论之前存储的是什么 locale，`intlayer.zh/about` 都提供中文。浏览器还会把 cookie 和 `localStorage` 限定在各自的 host，因此在 `intlayer.org` 上保存的选择在 `intlayer.zh` 上读不到。请使用链接到目标域名的语言切换器，`next-intlayer` 的 `useLocale` 会替你完成。
+
+</Question>
+
+</FAQ>

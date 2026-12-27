@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adapter tương thích Intlayer cho các thư viện i18n"
 description: "Di chuyển giải pháp i18n hiện có của bạn sang Intlayer một cách dễ dàng bằng các bộ điều hợp tương thích."
@@ -55,3 +55,27 @@ Chọn thư viện hiện có của bạn bên dưới để xem cách di chuy�
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md)
 
 Các hướng dẫn từng bước được liệt kê trong [tổng quan về di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Các compat adapter của Intlayer có chỉ hoạt động với Vite không?">
+
+Không. `next-intl` và `next-i18next` đi kèm plugin Next.js, `@nuxtjs/i18n` được thay bằng module Nuxt, và `ngx-translate` có plugin esbuild cho Angular CLI bên cạnh plugin Vite. Ở các môi trường khác, bạn có thể đổi import sang package `@intlayer/*` và thêm plugin Intlayer cho bundler của mình, như mô tả trong [hướng dẫn migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration.md).
+
+</Question>
+
+<Question title="Compat adapter khác gì so với migrate hoàn toàn sang Intlayer?">
+
+Compat adapter giữ nguyên các lệnh gọi hiện tại, như `t()` hay `<FormattedMessage>`, và phục vụ chúng từ từ điển Intlayer. Migrate hoàn toàn thì thay các lệnh gọi đó bằng `useIntlayer` và chuyển nội dung vào các tệp `.content.ts` cạnh component. Bạn có thể bắt đầu với adapter và chuyển dần từng component.
+
+</Question>
+
+<Question title="Tôi có cần chuyển đổi các tệp JSON bản dịch để dùng compat adapter không?">
+
+Không. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ Intlayer đến các tệp message hiện có và khai báo `format` của chúng: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` hoặc `po`. Intlayer biên dịch chúng thành từ điển lúc build, nên người dịch vẫn làm việc trên cùng các tệp đó.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "خادم لغة Intlayer (LSP) لبيئة التطوير لديك"
 description: تعرّف على كيفية إتاحة خادم اللغة الخاص بـ Intlayer للانتقال إلى التعريف، والبحث عن المراجع، والمعاينة عند التحويم، والإكمال التلقائي للمفاتيح، والتشخيصات داخل محرّرك ووكيل الذكاء الاصطناعي لديك.
@@ -300,3 +300,27 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | لا تظهر معاينة القيم في Zed              | تلميحات inlay معطّلة افتراضيًا | اضبط `inlay_hints.enabled` على `true`                      |
 
 في VS Code، يسجّل الخادم مخرجاته في **عرض ← الإخراج ← «Intlayer LSP»**، وهو مفيد لتأكيد أي إعداد جرى تحليله وكم قاموسًا عُثر عليه.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يحل خادم لغة Intlayer محل خادم لغة TypeScript؟">
+
+لا. يعملان جنبًا إلى جنب على الملفات نفسها. يستمر TypeScript في التعامل مع الأنواع والأخطاء والاستيرادات، بينما يضيف `intlayer-lsp` ما يعتمد على قواميسك: الانتقال من مفتاح إلى ملف `.content` الخاص به، والعثور على المكونات التي تقرأ حقلًا ما، ومعاينة الترجمات، والتنبيه إلى المفاتيح غير المصرَّح بها.
+
+</Question>
+
+<Question title="هل يمكنني استخدام Intlayer LSP مع استدعاءات `react-i18next` أو `next-intl`؟">
+
+نعم، فهو يتعرف على استدعاءات مثل `useTranslation` و`useTranslations` و`getTranslations`. ويحلها مقابل قواميس Intlayer، لذا يحتاج مشروعك إلى إعدادات Intlayer ومحتوى مبني، عادةً عبر [محوّل توافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/react-i18next.md). ولا يفهرس وحده إعداد i18next أو next-intl المستقل.
+
+</Question>
+
+<Question title="ما الفرق بين Intlayer LSP وخادم MCP؟">
+
+يخدم الـ LSP التنقل في الكود: التعريفات والمراجع ومعلومات التمرير والإكمال والتشخيصات عند المؤشر. أما [خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md) فيمنح مساعد الذكاء الاصطناعي أدوات يستدعيها، مثل قراءة توثيق Intlayer أو تشغيل build وfill. يمكنك تثبيتهما معًا لأنهما يلبيان حاجات مختلفة.
+
+</Question>
+
+</FAQ>

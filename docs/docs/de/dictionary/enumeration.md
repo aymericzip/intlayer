@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumeration: Nachrichten nach Anzahl"
 description: "Zeigen Sie mit Intlayer-Enumerationen je nach Zahl oder Bereich andere Inhalte, mit dem enu()-Knoten und Bedingungen wie '<-1' oder '>5'."
@@ -510,6 +510,53 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was ist der Unterschied zwischen `enu()` und `plural()` in Intlayer?">
+
+`enu()` wählt Inhalte anhand von Zahlen und Bereichen, die Sie selbst schreiben, etwa `0` oder `>5`, und wendet in jeder Locale dieselben Regeln an. `plural()` wählt eine CLDR-Kategorie (`one`, `few`, `many`, ...) anhand der aktiven Locale. Verwenden Sie `plural()` für grammatische Formen und `enu()` für fachliche Schwellenwerte. Siehe [Plural-Inhalte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Warum gibt meine Intlayer-Enumeration den falschen Eintrag zurück?">
+
+Die Einträge werden in der Reihenfolge der Objekt-Keys geprüft, und der erste Treffer gewinnt. Setzen Sie enge Bereiche vor weite, etwa `>19` vor `>5`. JavaScript zieht außerdem nicht-negative Integer-Keys wie `"0"` oder `"2"` vor alle anderen Keys, egal in welcher Reihenfolge Sie sie geschrieben haben. In `{ "<4": ..., "2": ... }` matcht der Wert 2 also `"2"`.
+
+</Question>
+
+<Question title="Wie zeige ich die Zahl innerhalb einer Enumeration-Nachricht an?">
+
+Schreiben Sie in die Cases einen Platzhalter `{{count}}`, umschlossen mit `insert()`, und rufen Sie den Node mit einem Objekt auf:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+Der Wert `count` wählt den Case aus und füllt zugleich den Platzhalter.
+
+</Question>
+
+<Question title="Wie übersetze ich eine Enumeration in mehrere Sprachen?">
+
+Umschließen Sie ein `enu()` pro Sprache mit `t()`, damit jede Locale eigene Bereiche und Formulierungen definieren kann:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Ihre Komponente ruft weiterhin `numberOfCar(count)` auf, und Intlayer gibt den Text für die aktuelle Locale zurück.
+
+</Question>
+
+</FAQ>
+
 ## Zusätzliche Ressourcen
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)

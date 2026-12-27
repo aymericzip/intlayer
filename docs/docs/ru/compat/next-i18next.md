@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: адаптер совместимости для next-i18next"
 description: "Сохраните код на next-i18next и обслуживайте его через Intlayer: установите @intlayer/next-i18next, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > Чтобы понять, откуда взялись эти библиотеки, прочитайте историю i18n в JavaScript.
 
 - [История i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Нужны ли ещё `public/locales` и `next-i18next.config.js` при использовании Intlayer?">
+
+Можно оставить и то и другое. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) с `format: "i18next"` читает JSON-файлы из `public/locales` во время сборки. Плагин считывает `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` и `interpolation.escapeValue` из `next-i18next.config.js` и встраивает их, так что страницы сохраняют эти настройки.
+
+</Question>
+
+<Question title="Как сменить язык в App Router с `@intlayer/next-i18next`?">
+
+Как и раньше, используйте `useChangeLanguage` из `next-i18next/client`. Он записывает cookie языка (по умолчанию `i18next`), переключает язык на клиенте и вызывает `router.refresh()`, чтобы Server Components отрендерились заново. URL не меняется.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Работает ли адаптер `next-i18next` с Turbopack и webpack?">
+
+Да. `createNextI18nPlugin()` прописывает алиасы для `next-i18next`, `react-i18next` и `i18next` и в `turbopack.resolveAlias`, и в webpack `resolve.alias`, а также добавляет эти пакеты в `transpilePackages`. Последний шаг нужен Pages Router, иначе Node загрузил бы на сервере оригинальную библиотеку. Ваша функция `webpack` по-прежнему выполняется.
+
+</Question>
+
+</FAQ>

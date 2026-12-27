@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "콘텐츠 선언 파일 (.content.ts)"
 description: "컴포넌트 옆의 .content 파일에 다국어 콘텐츠를 선언하세요: 지원 형식, 파일 확장자, Intlayer가 파일을 찾는 방식."
@@ -1184,3 +1184,27 @@ export default {
    - 감시 대상 파일의 범위를 제한하기 위해 콘텐츠 구성을 조정하세요.
    - 실시간 업데이트가 필요한 경우에만 라이브 사전을 사용하세요(예: A/B 테스트 등).
    - 빌드 시 사전을 최적화하기 위해 빌드 변환 플러그인(`@intlayer/swc` 또는 `@intlayer/babel`)이 활성화되어 있는지 확인하세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="프로젝트에서 `.content` 파일은 어디에 두어야 하나요?">
+
+소스 어디에나 둘 수 있습니다. 기본적으로 Intlayer는 위에 나열된 확장자를 프로젝트에서 스캔하고 `node_modules`, `dist`, `.next` 같은 폴더는 건너뛰므로, 대부분의 팀은 `Home.tsx` 옆에 `home.content.ts`를 둡니다. 다른 폴더나 확장자를 읽으려면 설정에 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요.
+
+</Question>
+
+<Question title="번역에는 `.content.ts`와 `.content.json` 중 무엇을 사용해야 하나요?">
+
+import, 함수, `Dictionary<Content>` 인터페이스에 대한 타입 검사, JSX가 필요하면 TypeScript를 사용하세요. 번역 도구나 비개발 프로세스가 파일을 작성한다면, 순수 데이터인 JSON이나 YAML을 사용하세요. 둘 다 동일한 dictionary를 생성하며, `$t`, `$plural` 및 기타 `$` 키가 TypeScript 함수를 대신합니다. 한 프로젝트에서 섞어 쓸 수도 있습니다.
+
+</Question>
+
+<Question title="모든 언어를 한 파일에 두는 대신 언어별로 번역 파일 하나씩 만들 수 있나요?">
+
+네. dictionary에 `locale` 속성을 설정하고 `t()` 없이 일반 값을 작성하세요. 그런 다음 `welcome-page.en.content.ts`, `welcome-page.fr.content.ts`처럼 같은 `key`를 가진 파일을 언어별로 선언하면 Intlayer가 하나의 다국어 dictionary로 병합합니다. 두 구조의 비교는 [locale별 콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 참조하세요.
+
+</Question>
+
+</FAQ>

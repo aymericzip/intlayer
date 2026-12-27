@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "כללי תוכן: איפה Intlayer קורא וכותב את התרגומים שלכם"
 description: "הגדירו איפה נמצא התוכן באמצעות כללי תוכן: קבצי .content, קבצי ההודעות של next-intl, i18next, vue-i18n, react-intl או Lingui, יעדי חילוץ ויעדי AI fill."
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | ה-`location` של התוסף            | `name`                                        |
 
 תוספי ה-sync עדיין עובדים ב-v10, עם אזהרה, ויוסרו בגרסה עתידית. ראו את [הערות השחרור של v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם ה-compiler של Intlayer יכול לכתוב מחרוזות שחולצו לקובצי JSON של next-intl או i18next?">
+
+כן. הוסיפו content rule עם glob של `code` וה-`format` של הספרייה, כמו `content: { code: "src/**/*.tsx", format: "next-intl" }`. ה-compiler ו-`intlayer extract` כותבים אז את המחרוזות של הקומפוננטות האלה לקובצי ההודעות של אותה ספרייה, שעדיין יכולה לקרוא אותם בלי Intlayer. בלי glob של `code`, שום דבר לא מחולץ לתוכם.
+
+</Question>
+
+<Question title="איך מונעים מ-Intlayer לסרוק stories או תיקייה ישנה (legacy)?">
+
+רשמו אותם בשדה `exclude` של כלל. הגדרת `exclude` מחליפה את רשימת ברירת המחדל, לכן חזרו על ברירות המחדל שאתם עדיין צריכים, כמו `node_modules`, תיקיות build וקובצי בדיקה:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="למה קובצי ה-.content.ts שלי נעלמים מהסריקה אחרי שהוספתי content rule?">
+
+כלל שמכסה את כל הפרויקט ומציין סיומת אחרת, כמו `./${componentName}.i18n.ts` עם `code: "**/*"`, מחליף את התנהגות ברירת המחדל, ולכן קובצי `.content.*` כבר לא נקראים. שנו את שמם, או צמצמו את glob ה-`code` לתיקייה אחת. בדקו גם את ה-`exclude` של הכללים שלכם, והריצו `npx intlayer config explain <file>` כדי לראות איזה כלל חל.
+
+</Question>
+
+</FAQ>
 
 ## קשור
 

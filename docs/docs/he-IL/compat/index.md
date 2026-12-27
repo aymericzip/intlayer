@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "מתאמי תאימות של Intlayer עבור ספריות i18n קיימות"
 description: "הגרו את פתרון ה-i18n הקיים שלכם ל-Intlayer ללא חיכוך באמצעות מתאמי תאימות (compat adapters)."
@@ -55,3 +55,27 @@ Intlayer מספקת **מתאמי תאימות** לספריות ה-i18n הנפו�
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/lingui.md)
 
 המדריכים שלב אחר שלב מופיעים ב[סקירת המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם adapters התאימות של Intlayer עובדים רק עם Vite?">
+
+לא. `next-intl` ו-`next-i18next` כוללים תוסף ל-Next.js, `@nuxtjs/i18n` מוחלף במודול Nuxt, ול-`ngx-translate` יש תוסף esbuild עבור Angular CLI לצד תוסף ה-Vite. במקומות אחרים, אפשר לשנות את שמות ה-imports לחבילת `@intlayer/*` ולהוסיף את תוסף Intlayer של ה-bundler שלכם, כפי שמתואר ב[מדריכי המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md).
+
+</Question>
+
+<Question title="מה ההבדל בין adapter תאימות לבין מעבר מלא ל-Intlayer?">
+
+adapter תאימות שומר על הקריאות הקיימות שלכם, כמו `t()` או `<FormattedMessage>`, ומגיש אותן ממילוני Intlayer. מעבר מלא מחליף את הקריאות האלה ב-`useIntlayer` ומעביר את התוכן לקובצי `.content.ts` ליד הקומפוננטות. אפשר להתחיל עם ה-adapter ולהמיר קומפוננטה אחת בכל פעם.
+
+</Question>
+
+<Question title="האם צריך להמיר את קובצי ה-JSON של התרגומים כדי להשתמש ב-adapter תאימות?">
+
+לא. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) מפנה את Intlayer לקובצי ההודעות הקיימים שלכם ומצהיר על ה-`format` שלהם: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` או `po`. Intlayer מקמפל אותם למילונים בזמן ה-build, כך שהמתרגמים יכולים להמשיך לעבוד על אותם קבצים.
+
+</Question>
+
+</FAQ>

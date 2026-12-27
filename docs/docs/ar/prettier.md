@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: إضافة Prettier x Oxfmt | ترتيب ترجمات Intlayer وإصلاح .value
 description: "رتّب لغات t() وplural() وenu() وselect() في تعريفات المحتوى، وأضف .value حيث يُستخدم المحتوى كنص لتبقى الأنواع صالحة مع المحرر المرئي. تعمل مع Prettier وoxfmt."
@@ -357,3 +357,39 @@ const upper = content.name.value.toUpperCase();
 `babel` و `babel-flow` و `babel-ts` و `typescript` و `flow` و `acorn` و `espree` و `meriyah` و `json` و `json5` و `jsonc`. يتم أيضًا تنسيق كتل `<script>` في ملفات Vue و Svelte و Astro باستخدام هذه المحللات.
 
 > **قيد معروف.** يشغل Prettier ملحقًا واحدًا فقط لكل محلل. إذا استبدل ملحق آخر محللات JavaScript/TypeScript أيضًا (على سبيل المثال `prettier-plugin-tailwindcss`)، فسيتم تطبيق آخر ملحق مدرج فقط على تلك الملفات. حدد نطاق `prettier-plugin-intlayer` لملفات `*.content.*` باستخدام override لتجنب التعارض. مع oxfmt، تُرتَّب أصناف Tailwind عبر خياره المدمج `sortTailwindcss`، لذا لا ينطبق هذا التعارض. في هذه الحالة، اعتمد على [قاعدة ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md) لإضافة `.value` في المكوّنات.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="لماذا يقول TypeScript إن `IntlayerNode` لا يمكن إسناده إلى النوع `string`؟">
+
+عند تفعيل [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، يعيد `useIntlayer` عقدًا قابلة للتصيير. اقرأ السلسلة عبر `.value` عندما تمررها إلى سمة أصلية أو تستدعي دالة نصية:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+يضيفها `prettier-plugin-intlayer` عند التنسيق. في قوالب Vue وSvelte، استخدم قاعدة ESLint `no-node-as-string` بدلًا من ذلك.
+
+</Question>
+
+<Question title="هل يغيّر فرز مفاتيح الترجمة باستخدام Prettier ما يعرضه تطبيقي؟">
+
+لا ينبغي ذلك. ترتيب اللغات داخل `t()` وترتيب الحالات داخل `select()` لا يؤثر في القيمة التي يختارها Intlayer، ولا يُعاد ترتيب شروط `enu()` إلا عندما تظل كل كمية تُحل إلى المحتوى نفسه. لكن إعادة كتابة `.value` تعدّل كود المكونات، فراجع أول diff.
+
+</Question>
+
+<Question title="كيف أتحقق في CI من أن الترجمات مفروزة؟">
+
+مع Prettier وحده، شغّل `prettier --check` مع الـ plugin في إعداداتك. يفشل عندما يكون ملف ما بحاجة إلى إعادة كتابة، بما في ذلك اللغات غير المفروزة:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+مع oxfmt أو `bun fmt`، شغّل سكريبت `format` متبوعًا بـ `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

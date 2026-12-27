@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Content rules: where Intlayer reads and writes your translations"
 description: "Configure where your content lives with content rules: .content files, next-intl, i18next, vue-i18n, react-intl or Lingui message files, extraction targets and AI fill destinations."
@@ -366,6 +366,36 @@ If your packages are already on v10, `npx intlayer config migrate` migrates the 
 | `location` of a plugin           | `name`                                                 |
 
 The sync plugins still work in v10, with a warning, and will be removed in a future release. See the [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v10.md).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can the Intlayer compiler write extracted strings into next-intl or i18next JSON files?">
+
+Yes. Add a content rule with a `code` glob and the library `format`, such as `content: { code: "src/**/*.tsx", format: "next-intl" }`. The compiler and `intlayer extract` then write the strings of those components into the message files of that library, which can still read them without Intlayer. Without a `code` glob, nothing is extracted into them.
+
+</Question>
+
+<Question title="How do I stop Intlayer from scanning stories or a legacy folder?">
+
+List them in the `exclude` field of a rule. Setting `exclude` replaces the default list, so repeat the defaults you still need, such as `node_modules`, build folders and test files:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Why are my .content.ts files ignored after I added a content rule?">
+
+A rule that covers the whole project and names another extension, such as `./${componentName}.i18n.ts` with `code: "**/*"`, replaces the default behaviour, so `.content.*` files are no longer read. Rename them, or narrow the `code` glob to one folder. Also check the `exclude` of your rules, and run `npx intlayer config explain <file>` to see which rule applies.
+
+</Question>
+
+</FAQ>
 
 ## Related
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן Markdown ב-Intlayer"
 description: "הצהר על תוכן Markdown מתורגם ב-Intlayer באמצעות md() או קובצי .content.md, ורנדר אותו באמצעות רכיבים משלך בכל פריימוורק."
@@ -1603,3 +1603,33 @@ export class MyComponent {
 | `components`          | `Overrides` | `{}`       | מפה של תגיות HTML לרכיבים מותאמים אישית (למשל `{ h1: MyHeading }`).                 |
 | `wrapper`             | `Component` | `null`     | רכיב מותאם אישית לעטיפת ה-Markdown המרונדר.                                         |
 | `renderMarkdown`      | `Function`  | `null`     | פונקציית רינדור מותאמת אישית להחלפה מלאה של קומפיילר ה-Markdown המוגדר כברירת מחדל. |
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם צריך react-markdown או remark כדי לרנדר Markdown עם Intlayer?">
+
+לא. Intlayer כולל parser ו-compiler משלו ל-Markdown, בלי dependencies. עם `react-intlayer` או `next-intlayer`, node של `md()` שנקרא דרך `useIntlayer` מרונדר כ-JSX, ומחרוזות גולמיות עוברות דרך `<MarkdownRenderer />` מנקודת הכניסה `/markdown`. אם אתם מעדיפים parser אחר, העבירו אותו לאפשרות `renderMarkdown` של `MarkdownProvider` או המקבילה שלו ב-framework.
+
+</Question>
+
+<Question title="למה ה-Markdown שלי מוצג כטקסט רגיל ב-Intlayer?">
+
+המחרוזת לא הוצהרה כ-Markdown. עטפו אותה ב-`md()`, העבירו אותה לקובץ `.content.md`, או הגדירו `contentAutoTransformation: true`, שכבוי כברירת מחדל ומזהה תחביר Markdown במחרוזות פשוטות. ב-Svelte, ה-node נפתר למחרוזת HTML, ולכן צריך גם `{@html}`. ב-Astro השתמשו ב-`set:html`, וב-Angular קשרו אותו ל-`[innerHTML]`.
+
+</Question>
+
+<Question title="איך מרנדרים קומפוננטות מתורגמות בסגנון MDX ב-React או Next.js?">
+
+השתמשו בתגית הקומפוננטה בתוך ה-Markdown, כמו `<MyButton>`, ומפו את השם הזה ב-prop `components` של `MarkdownProvider`. כל שפה שומרת על המשפט שלה מסביב לתגית, והקומפוננטה נשארת בקוד שלכם. עבור node יחיד, העבירו את אותה מפה ל-`.use()`, שקודם ל-provider.
+
+</Question>
+
+<Question title="האם בטוח לרנדר Markdown שמשתמשים הגישו עם Intlayer?">
+
+קודם בצעו לו sanitize. ה-compiler מסיר כתובות `javascript:` ו-`vbscript:` בקישורים ובתמונות, אבל הוא מקבל HTML גולמי ואינו HTML sanitizer מלא. זה בסדר לתוכן שהצוות שלכם כותב בבסיס הקוד. עבור תגובות, פרופילים או קלט משתמש אחר, הריצו sanitizer ייעודי לפני שאתם מרנדרים או שומרים את ה-Markdown.
+
+</Question>
+
+</FAQ>

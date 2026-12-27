@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar do NGX-Translate para Intlayer"
 description: "Aprenda como migrar sua aplicação Angular do ngx-translate para Intlayer usando o adaptador de compatibilidade."
@@ -53,3 +53,37 @@ Por trás dos bastidores:
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
 
 Para uma configuração passo a passo, leia o [guia de migração do ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/migration_from_ngx-translate_to_intlayer.md).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso manter meus arquivos `i18n/*.json` do ngx-translate com o Intlayer?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "i18next"`, que corresponde aos placeholders `{{name}}` do ngx-translate. Com um arquivo aninhado por locale, adicione `splitKeys: true` para que cada chave de nível superior vire um dicionário.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` ainda troca o idioma?">
+
+Sim. `use('fr')` define o locale do Intlayer e emite `onLangChange`, então pipes, diretivas e conteúdo de `useIntlayer` compartilham um único idioma ativo. Serviços criados com `provideChildTranslateService()` delegam `use()` ao pai, o que se adequa a rotas com lazy loading.
+
+</Question>
+
+<Question title="Por que o pipe translate exibe a chave em vez do texto?">
+
+Nenhuma tradução foi encontrada no idioma atual nem nos idiomas de fallback. Com o Intlayer, o primeiro segmento de uma chave nomeia o dicionário, então `'home.title' | translate` precisa de um dicionário `home` com um campo `title`. Um `missingTranslationHandler` personalizado recebe essas chaves, o que ajuda a listar as lacunas durante a migração.
+
+</Question>
+
+</FAQ>

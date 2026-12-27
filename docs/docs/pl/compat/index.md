@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adaptery zgodności Intlayer dla bibliotek i18n"
 description: "Migruj istniejące rozwiązanie i18n do Intlayer bez tarcia za pomocą adapterów kompatybilności."
@@ -55,3 +55,27 @@ Wybierz istniejącą bibliotekę poniżej, aby zobaczyć jak bezproblemowo przep
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/lingui.md)
 
 Przewodniki krok po kroku znajdziesz w [przeglądzie migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy adaptery zgodności Intlayer działają tylko z Vite?">
+
+Nie. `next-intl` i `next-i18next` mają plugin Next.js, `@nuxtjs/i18n` zastępuje moduł Nuxt, a `ngx-translate` ma plugin esbuild dla Angular CLI obok pluginu Vite. W pozostałych przypadkach możesz zmienić importy na pakiet `@intlayer/*` i dodać plugin Intlayer dla swojego bundlera, jak opisują [przewodniki migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration.md).
+
+</Question>
+
+<Question title="Czym różni się adapter zgodności od pełnej migracji na Intlayer?">
+
+Adapter zgodności zachowuje obecne wywołania, takie jak `t()` czy `<FormattedMessage>`, i obsługuje je ze słowników Intlayer. Pełna migracja zastępuje je wywołaniami `useIntlayer` i przenosi treść do plików `.content.ts` obok komponentów. Możesz zacząć od adaptera i konwertować po jednym komponencie.
+
+</Question>
+
+<Question title="Czy muszę konwertować pliki tłumaczeń JSON, aby użyć adaptera zgodności?">
+
+Nie. [Reguła treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) wskazuje Intlayer na istniejące pliki komunikatów i deklaruje ich `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` lub `po`. Intlayer kompiluje je do słowników w czasie budowania, więc tłumacze mogą dalej pracować na tych samych plikach.
+
+</Question>
+
+</FAQ>

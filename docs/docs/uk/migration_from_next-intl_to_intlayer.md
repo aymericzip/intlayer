@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Міграція з next-intl на Intlayer"
 description: "Покроково перенесіть застосунок Next.js з next-intl на Intlayer, почавши з адаптера @intlayer/next-intl, щоб нічого не зламати."
@@ -362,6 +362,43 @@ Intlayer використовує module augmentation для забезпече�
 # Ігноруйте файли, створені Intlayer
 .intlayer
 ```
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи зміняться мої URL під час міграції з next-intl на Intlayer?">
+
+Можуть. Middleware та навігаційні API адаптера дотримуються `routing.mode` в `intlayer.config.ts`. Значення за замовчуванням, `'prefix-no-default'`, відповідає `localePrefix: 'as-needed'`. У next-intl за замовчуванням `'always'`, тому задайте `mode: 'prefix-all'`, щоб зберегти `/en/about`. Для `'never'` використовуйте `'no-prefix'`.
+
+</Question>
+
+<Question title="Чому перенаправлення локалей next-intl перестали працювати після запуску intlayer init?">
+
+У новій конфігурації застосунку, який уже має i18n бібліотеку, `intlayer init` записує `routing.enableProxy: false`. `createMiddleware` адаптера використовує proxy Intlayer, який тоді просто пропускає кожен запит. Приберіть цей рядок або задайте `true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="Як мігрувати локалізовані pathnames з next-intl?">
+
+Перенесіть їх у `routing.rewrite`. Адаптер приймає `pathnames` для сумісності API, але не застосовує їх. Оголосіть кожен перекладений шлях за допомогою `nextjsRewrite` з `intlayer/routing`, використовуючи сегмент `[locale]` у своїх шаблонах. Див. [власні перезаписи URL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="Чи зберігається обрана відвідувачем мова після міграції з next-intl?">
+
+За замовчуванням ні. next-intl зберігає вибір у cookie `NEXT_LOCALE`, а Intlayer читає `INTLAYER_LOCALE`. Middleware адаптера і далі записує `NEXT_LOCALE`, але щоб читати наявні cookies, назвіть її в конфігурації сховища: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Йти далі
 

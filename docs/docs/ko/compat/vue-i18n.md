@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n 호환 어댑터"
 description: "vue-i18n 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/vue-i18n를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -61,3 +61,36 @@ export default defineConfig({
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer를 사용하면서 vue-i18n JSON locale 파일을 유지할 수 있나요?">
+
+네. `{name}` placeholder와 pipe 복수형을 파싱하는 `format: "vue-i18n"`을 지정한 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요. Intlayer는 빌드 타임에 파일을 읽고 개발 중에는 변경을 감시합니다.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`createI18n()`의 `messages` 옵션은 어떻게 되나요?">
+
+어댑터는 조회 fallback으로 계속 읽으므로, 일부만 마이그레이션한 앱도 정상적으로 렌더링됩니다. 해당 JSON import는 번들에 남으므로 dictionary가 같은 키를 다루게 되면 제거하세요. `setLocaleMessage()`나 `mergeLocaleMessage()` 같은 런타임 setter는 dictionary가 빌드 타임에 컴파일되므로 경고만 출력합니다.
+
+</Question>
+
+<Question title="Legacy API(`$t`, `this.$i18n`)는 `@intlayer/vue-i18n`에서 동작하나요?">
+
+네. `app.use(i18n)`은 앱에 `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n`과 `<i18n-t>`, `<i18n-n>`, `<i18n-d>` 컴포넌트, `v-t` directive를 등록합니다. `this.$i18n.locale`을 설정하면 Intlayer 클라이언트를 통해 locale이 변경되므로 두 API가 하나의 활성 언어를 공유합니다.
+
+</Question>
+
+</FAQ>

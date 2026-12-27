@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Solusi i18n Terbaik untuk Vue di Tahun 2027 - Laporan Benchmark
 description: Bandingkan pustaka internasionalisasi (i18n) Vue seperti vue-i18n, fluent-vue, Tolgee, dan Intlayer. Laporan performa mendetail tentang ukuran bundle, kebocoran, dan reaktivitas.
@@ -225,3 +225,27 @@ Saya tidak akan menilai `vue-intlayer` secara pribadi demi objektivitas, karena 
 
 </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa library i18n terbaik untuk Vue 3?">
+
+`vue-i18n` adalah opsi yang paling banyak dipakai, dengan banyak fitur dan ekosistem besar, tetapi library-nya berukuran sekitar 27,3 KB dalam benchmark ini. `vue-intlayer` paling ringan, sekitar 5,3 KB, dengan konten per komponen dan dynamic loading bawaan. Tolgee, sekitar 13,7 KB, cocok untuk tim yang menginginkan platform terjemahan. Perlu dicatat bahwa saya adalah pembuat Intlayer.
+
+</Question>
+
+<Question title="Bagaimana cara mengurangi ukuran bundle vue-i18n?">
+
+Lazy load pesan per locale, sehingga pengunjung tidak mengunduh semua bahasa. `vue-i18n` tidak membatasi pesan per komponen, jadi memisahkannya per halaman menjadi tanggung jawab Anda, terutama di Nuxt, di mana pesan halaman bisa berakhir dalam satu file. Untuk mempertahankan API `vue-i18n` sambil beralih ke dictionary Intlayer, gunakan [adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Apakah lazy loading terjemahan di Vue menghapus semua konten yang tidak terpakai?">
+
+Tidak. Memuat satu locale pada satu waktu menghapus bahasa lain, tetapi file tersebut masih bisa menyimpan teks semua halaman. Dalam benchmark ini, dynamic loading Tolgee menghilangkan locale leakage dan menurunkan JavaScript halaman menjadi sekitar 60,8 KB, namun page leakage 90% masih tersisa. Menghilangkan keduanya memerlukan pemisahan konten per halaman atau komponen dan memuatnya per locale.
+
+</Question>
+
+</FAQ>

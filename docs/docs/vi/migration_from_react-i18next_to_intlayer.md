@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Chuyển từ react-i18next sang Intlayer"
 description: "Chuyển ứng dụng React hoặc Next.js từ react-i18next sang Intlayer từng bước, bắt đầu với các adapter tương thích để không làm hỏng gì."
@@ -381,6 +381,30 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 # Bỏ qua các tệp được tạo bởi Intlayer
 .intlayer
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để lazy load bản dịch sau khi migrate từ react-i18next?">
+
+Bạn không còn cần `i18next-http-backend`, và `loadNamespaces()` không làm gì trong adapter. Intlayer chia nội dung theo từ điển lúc build. Để tải từng locale theo nhu cầu, đặt `dictionary.importMode` thành `'dynamic'` trong `intlayer.config.ts`. Chế độ dynamic dựa vào Suspense, nên giữ một boundary `<Suspense>` quanh các component được dịch.
+
+</Question>
+
+<Question title="Tôi có thể dùng useIntlayer và useTranslation của react-i18next trong cùng ứng dụng không?">
+
+Có. Khi adapter đã được thiết lập, cả hai hook đều đọc từ điển Intlayer, nên bạn có thể migrate từng component một. Component hiện có giữ `useTranslation`, còn component mới khai báo tệp `.content.ts` và gọi `useIntlayer` từ `react-intlayer`. Khi chuyển một namespace, hãy xóa các mục JSON của nó để mỗi khóa chỉ được khai báo ở một nguồn.
+
+</Question>
+
+<Question title="Dịch bằng AI có ghi đè các tệp JSON react-i18next hiện có không?">
+
+`intlayer fill` mặc định chạy ở chế độ `complete`: nó thêm phần còn thiếu và giữ nguyên bản dịch đã có. Nó ghi vào tệp JSON của bạn và giữ thứ tự khóa, cách lồng và thụt lề. `--mode review` còn xem lại cả khóa hiện có. Xem [lệnh `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## Đi Xa Hơn
 

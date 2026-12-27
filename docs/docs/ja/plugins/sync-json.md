@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync JSON プラグイン：i18n の JSON ファイルを維持"
 description: "Intlayer の辞書を i18next、next-intl、react-intl、vue-i18n の JSON ファイルと同期し、Intlayer で管理・翻訳・テストします。"
@@ -465,3 +465,21 @@ See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja
 - 確立されたi18nソリューションを推奨し、Intlayerをアドオンとして位置付けることができます。
 - チュートリアルの最後にIntlayerでJSONを管理することを提案することで、彼らのSEO/キーワードを活用できます。
 - 対象ユーザーを「新規プロジェクト」から「すでにi18nを使用しているチーム全般」へと拡大します。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="v10 でも Intlayer の sync JSON プラグインは必要ですか？">
+
+ほとんどのプロジェクトでは不要です。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) は追加パッケージなしで同じ JSON ファイルを読み書きでき、`npx intlayer config migrate` は `syncJSON` と `loadJSON` の呼び出しを変換します。アプリ自体が JSON ファイルを読み込み、`.content` ファイルにのみ宣言されたキーをそこにコピーする必要がある場合や、メッセージが JS または TS ファイルにある場合は、プラグインを残してください。
+
+</Question>
+
+<Question title="JSON ファイルを同期した後、ICU や i18next のメッセージが変わったのはなぜですか？">
+
+`format` を設定すると、プラグインは入力時と出力時にメッセージを変換します。ICU の複数形などの複雑な構文では、この往復で元の文字列が完全には再現されない場合があります。アプリがこれらのメッセージの読み取りに Intlayer のランタイムを使っていないなら、`syncJSON` の `format` を未設定にしてください。文字列に ICU や i18next の変換が適用されなくなります。
+
+</Question>
+
+</FAQ>

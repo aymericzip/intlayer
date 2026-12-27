@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Biến component React hoặc Next.js thành đa ngôn ngữ"
 description: Tìm hiểu cách khai báo và lấy nội dung bản địa hóa để xây dựng một component React hoặc Next.js đa ngôn ngữ với Intlayer.
@@ -172,6 +172,43 @@ Mẹo: Để lấy metadata trang và SEO, bạn cũng có thể lấy nội dun
 - **DX & tooling**: Middleware tích hợp sẵn, trợ giúp SEO và tùy chọn Visual Editor/AI dịch thuật giúp đơn giản hóa công việc hàng ngày.
 
 Xem các so sánh và mẫu trong bài tổng hợp tập trung vào Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để dịch thuộc tính alt, placeholder hoặc aria-label trong React?">
+
+Đọc `.value` của trường nội dung, đó là chuỗi thuần mà thuộc tính HTML yêu cầu:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Khi render trường dưới dạng child, hãy dùng nó không kèm `.value` để visual editor vẫn nhắm được vào nó.
+
+</Question>
+
+<Question title="Làm thế nào để thêm biến vào chuỗi đã dịch trong React?">
+
+Viết placeholder `{{name}}` trong mỗi bản dịch và bọc chúng bằng `insert`, ví dụ `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Khi đó trường trở thành một hàm: gọi `content.greeting({ name: "Alice" })` trong component. Mỗi ngôn ngữ có thể đặt biến ở vị trí ngữ pháp của nó yêu cầu. Xem [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Làm thế nào để xử lý số nhiều trong component React hoặc Next.js đa ngôn ngữ?">
+
+Khai báo một node `plural` bên trong mỗi ngôn ngữ của `t`, với các category mà ngôn ngữ đó dùng (`one`, `few`, `many`, `other`). Trong component, gọi trường kèm số lượng, như `content.openings({ count: 3 })`. Intlayer chọn category theo quy tắc của locale hiện tại và thay `{{count}}`. Xem [số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Hướng dẫn và tài liệu liên quan
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: Kompatibilitätsadapter für next-i18next"
 description: "Behalten Sie Ihren next-i18next-Code und liefern Sie ihn mit Intlayer aus: @intlayer/next-i18next installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -65,3 +65,33 @@ Das `createNextI18nPlugin` kombiniert das native Verhalten von Next.js mit dem K
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Brauche ich `public/locales` und `next-i18next.config.js` mit Intlayer noch?">
+
+Sie können beides behalten. Eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "i18next"` liest die JSON-Dateien in `public/locales` zur Build-Zeit. Das Plugin liest `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` und `interpolation.escapeValue` aus `next-i18next.config.js` und bettet sie ein, sodass Ihre Seiten diese Einstellungen behalten.
+
+</Question>
+
+<Question title="Wie wechsle ich im App Router die Sprache mit `@intlayer/next-i18next`?">
+
+Verwenden Sie wie bisher `useChangeLanguage` aus `next-i18next/client`. Es schreibt das Sprach-Cookie (standardmäßig `i18next`), wechselt die Sprache im Client und ruft `router.refresh()` auf, damit die Server Components neu rendern. Die URL ändert sich nicht.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Funktioniert der `next-i18next`-Adapter mit Turbopack und webpack?">
+
+Ja. `createNextI18nPlugin()` schreibt die Aliase für `next-i18next`, `react-i18next` und `i18next` sowohl in `turbopack.resolveAlias` als auch in `resolve.alias` von webpack und fügt diese Packages zu `transpilePackages` hinzu. Der Pages Router braucht diesen letzten Schritt, sonst würde Node auf dem Server die Originalbibliothek laden. Ihre vorhandene `webpack`-Funktion läuft weiterhin.
+
+</Question>
+
+</FAQ>

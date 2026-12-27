@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Remix 3: определение локали в middleware роутера, переведённые обработчики маршрутов и представления, локализованные URL."
@@ -625,3 +625,37 @@ bun x intlayer fill
 ## Заключение
 
 Remix 3 и Intlayer дают лёгкий, полностью типизированный, переносимый между runtime стек на открытых веб-стандартах, от локализованных маркетинговых страниц до глобально распределённых сервисов с рендерингом на edge.
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как определить язык пользователя в Remix 3?">
+
+Зарегистрируйте `intlayer()` в `createRouter()` перед `render()`. В режиме маршрутизации по умолчанию сначала используется префикс URL. Если его нет, читается сохранённая локаль (cookie `INTLAYER_LOCALE` или заголовок `x-intlayer-locale`), затем `Accept-Language`, затем ваш `defaultLocale`. Результат читается через `useLocale()` в любом месте запроса или как `context.intlayer.locale` в обработчике.
+
+</Question>
+
+<Question title="Как добавить теги hreflang в приложение Remix 3?">
+
+Выведите по одному `<link rel="alternate">` на локаль в `<head>` компонента документа. `getMultilingualUrls` из `intlayer` возвращает локализованный URL пути для каждой объявленной локали:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Добавляйте к каждому URL origin вашего сайта, поскольку поисковики ожидают абсолютные ссылки `hreflang`.
+
+</Question>
+
+<Question title="Работает ли Intlayer с Remix 3 на Cloudflare Workers или Bun?">
+
+Да. `remix-intlayer` - это middleware для Fetch router, поэтому один и тот же router работает на Node.js, Bun, Deno и Cloudflare Workers. Локаль запроса хранится в `AsyncLocalStorage` из `node:async_hooks`. В Cloudflare Workers включите флаг совместимости `nodejs_compat` в конфигурации Wrangler, чтобы этот модуль был доступен.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Biçimlendiriciler: locale'e göre sayı, tarih ve para birimi"
 description: "Intlayer'ın önbellekli Intl yardımcılarıyla sayıları, yüzdeleri, para birimlerini, tarihleri, göreli zamanı ve birimleri locale'e göre biçimlendirin."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Sayı ve tarih yardımcıları string de kabul eder; bunlar içeride sayıya veya tarihe dönüştürülür.
 - `locale` seçeneği verilmezse [belirleme sırası](#hangi-locale-kullanılır?) uygulanır; `defaultLocale` en son gelir.
 - Bu araçlar ince wrapper'lardır: gelişmiş biçimlendirme için standart `Intl` seçeneklerini geçirin.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer ile bir tarih belirli bir saat diliminde nasıl biçimlendirilir?">
+
+`timeZone`'u diğer `Intl.DateTimeFormat` seçenekleriyle birlikte verin. `"short"` gibi bir preset string'i ek seçenek almaz, bu yüzden nesne kullanın:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Saat dilimini açıkça ayarlamak sunucu ve tarayıcı çıktısının aynı saati göstermesini de sağlar.
+
+</Question>
+
+<Question title="Kullanıcının dilinde 'dün' veya '3 gün önce' nasıl gösterilir?">
+
+`relativeTime`'ı ilk argüman şimdiki zaman, ikinci argüman hedef tarih ve istediğiniz birim ile çağırın. "1 gün önce" yerine "dün" gibi sözcükler için `numeric: "auto"` ekleyin. Birim otomatik seçilmez ve varsayılanı saniyedir.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="percentage(1.5) neden %150 yerine %1,5 döndürüyor?">
+
+`percentage`, 1'den büyük her değeri zaten yüzde olarak ifade edilmiş kabul eder, yani `1.5` %1,5 demektir. %150 göstermek için `150` verin. 1 ve altındaki değerler oran olarak okunur: `0.25` %25, `1` %100 verir.
+
+</Question>
+
+<Question title="Intlayer currency formatter'ı para birimleri arasında dönüştürme yapar mı?">
+
+Hayır. `currency` yalnızca verdiğiniz tutarı locale'in sembolü, ayraçları ve konumlandırmasıyla biçimlendirir. `currency` seçeneği (varsayılan `USD`) tutarı etiketler, değerini değiştirmez. Fiyatı önce kendi döviz kurlarınızla dönüştürün, sonra sonucu ve eşleşen para birimi kodunu verin.
+
+</Question>
+
+</FAQ>

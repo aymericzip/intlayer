@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Pliki deklaracji treści (.content.ts)"
 description: "Deklaruj wielojęzyczne treści w plikach .content obok komponentów: obsługiwane formaty, rozszerzenia plików i sposób, w jaki Intlayer je wykrywa."
@@ -1199,3 +1199,27 @@ export default {
    - Dostosuj konfigurację treści, aby ograniczyć zakres obserwowanych plików
    - Używaj słowników na żywo tylko wtedy, gdy są potrzebne aktualizacje w czasie rzeczywistym (np. testy A/B itp.)
    - Upewnij się, że wtyczka transformacji podczas budowania (build time) (`@intlayer/swc` lub `@intlayer/babel`) jest włączona, aby zoptymalizować słownik podczas kompilacji
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Gdzie w projekcie umieścić pliki `.content`?">
+
+Gdziekolwiek w źródłach. Domyślnie Intlayer skanuje projekt w poszukiwaniu wymienionych wyżej rozszerzeń i pomija foldery takie jak `node_modules`, `dist` i `.next`, więc większość zespołów umieszcza `home.content.ts` obok `Home.tsx`. Aby czytać inny folder lub rozszerzenie, zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) w konfiguracji.
+
+</Question>
+
+<Question title="Czy do tłumaczeń używać `.content.ts` czy `.content.json`?">
+
+Użyj TypeScript, gdy potrzebujesz importów, funkcji, sprawdzania typów względem interfejsu `Dictionary<Content>` lub JSX. Użyj JSON lub YAML, gdy pliki zapisuje narzędzie tłumaczeniowe lub proces bez udziału programistów, ponieważ to zwykłe dane. Oba formaty dają te same słowniki, gdzie `$t`, `$plural` i pozostałe klucze `$` zastępują funkcje TypeScript, i można je mieszać w jednym projekcie.
+
+</Question>
+
+<Question title="Czy można mieć jeden plik tłumaczeń na język zamiast wszystkich języków w jednym pliku?">
+
+Tak. Ustaw właściwość `locale` w słowniku i pisz zwykłe wartości bez `t()`. Następnie zadeklaruj po jednym pliku na język z tym samym `key`, na przykład `welcome-page.en.content.ts` i `welcome-page.fr.content.ts`, a Intlayer scali je w jeden wielojęzyczny słownik. Oba układy porównuje [deklaracja treści dla każdego locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/per_locale_file.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "React Intl에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 React 애플리케이션을 react-intl에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -61,3 +61,34 @@ export default defineConfig({
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
 
 단계별 설정은 [react-intl 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_react-intl_to_intlayer.md)를 참고하세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="react-intl의 `lang/en.json` 파일을 그대로 유지할 수 있나요?">
+
+네. `format: "react-intl"`을 지정하고 `./src/lang/${locale}.json` 같은 파일을 가리키는 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요. 각 id의 첫 번째 segment가 Intlayer dictionary가 되므로 `home.title`은 `home` dictionary에 속합니다. Intlayer가 번역을 다시 기록해도 파일은 flat한 구조를 유지합니다.
+
+</Question>
+
+<Question title="Intlayer에서 React 컴포넌트 밖에서도 `createIntl`이 동작하나요?">
+
+네. `@intlayer/react-intl`의 `createIntl`은 컴파일된 dictionary를 기반으로 하는 `IntlShape`을 반환하며, 서버 라우트나 유틸리티에서 사용할 수 있습니다. `messages`와 `cache` 인자는 받지만 사용하지 않습니다.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements`, `onError`는 여전히 적용되나요?">
+
+네. `timeZone`과 함께 `IntlProvider`나 `createIntl`에 계속 전달하세요. 모든 메시지와 formatter에 적용됩니다. `messages`와 `onWarn`은 API 호환성을 위해 받지만 아무 동작도 하지 않습니다. Intlayer는 자체 dictionary에서 메시지를 로드하기 때문입니다. `messages`에 전달하던 JSON import는 제거해 번들에 포함되지 않게 하세요.
+
+</Question>
+
+</FAQ>

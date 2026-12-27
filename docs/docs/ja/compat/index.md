@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "既存の i18n ライブラリ向け Intlayer 互換アダプター"
 description: "既存の i18n ソリューションを、compat アダプターを使用して、ゼロの摩擦で Intlayer に移行してください。"
@@ -55,3 +55,27 @@ compat アダプターを使用する場合、アプリケーションのイン�
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/lingui.md)
 
 ステップごとのガイドは [移行の概要](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration.md) に一覧があります。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer の互換アダプターは Vite でしか動作しないのですか？">
+
+いいえ。`next-intl` と `next-i18next` には Next.js プラグインがあり、`@nuxtjs/i18n` は Nuxt モジュールに置き換えられ、`ngx-translate` には Vite プラグインに加えて Angular CLI 向けの esbuild プラグインがあります。それ以外の環境では、import を `@intlayer/*` パッケージに書き換え、使用する bundler の Intlayer プラグインを追加してください。[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration.md)で説明しています。
+
+</Question>
+
+<Question title="互換アダプターと Intlayer への完全移行の違いは何ですか？">
+
+互換アダプターは `t()` や `<FormattedMessage>` などの現在の呼び出しを維持し、Intlayer の辞書から値を返します。完全移行では、これらの呼び出しを `useIntlayer` に置き換え、コンテンツをコンポーネントの隣の `.content.ts` ファイルに移します。アダプターから始めて、コンポーネントを 1 つずつ変換することもできます。
+
+</Question>
+
+<Question title="互換アダプターを使うには JSON 翻訳ファイルを変換する必要がありますか？">
+
+いいえ。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) で既存のメッセージファイルを指定し、`format` を宣言します。`i18next`、`icu`、`vue-i18n`、`next-intl`、`react-intl`、`lingui`、`po` が使えます。Intlayer はビルド時にそれらを辞書にコンパイルするので、翻訳者は同じファイルで作業を続けられます。
+
+</Question>
+
+</FAQ>

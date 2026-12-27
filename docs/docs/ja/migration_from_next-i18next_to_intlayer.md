@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-i18next から Intlayer への移行"
 description: "Next.js アプリを next-i18next から Intlayer へ段階的に移行。まず @intlayer/next-i18next アダプターで何も壊さずに始めます。"
@@ -350,6 +350,30 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 # Intlayer生成ファイルを無視
 .intlayer
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="App Router に移行せずに next-i18next から移行できますか？">
+
+はい。Pages Router、`getStaticProps`、`appWithTranslation` をそのまま維持し、`next.config.ts` を `createNextI18nPlugin()` で包みます。Next.js 組み込みの `i18n` ブロックが引き続きルーティングするため、ロケールの URL は変わりません。App Router への移行は別のプロジェクトとして後で計画できます。
+
+</Question>
+
+<Question title="next-i18next から移行した後も serverSideTranslations は必要ですか？">
+
+呼び出しはそのままで構いません。アダプター版は JSON ファイルを読み込まず、`appWithTranslation` が期待する形の props を返し、設定の上書きを渡した場合はそれを適用します。開発時には、Intlayer ではこの呼び出しが不要であることをログに出力します。新しいページは辞書の取得にこれを必要としません。
+
+</Question>
+
+<Question title="Intlayer に移行した後も next-i18next.config.js は機能しますか？">
+
+一部は機能します。プラグインはそこから `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator`、`interpolation.escapeValue` を読み取り、Pages Router は引き続き `i18n` ブロックを使います。メッセージの読み込みは `intlayer.config.ts` に移るため、そこで同じロケールを宣言し、content rule で `public/locales` を指定してください。
+
+</Question>
+
+</FAQ>
 
 ## さらに詳しく
 

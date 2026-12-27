@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "תוסף Sync JSON: שמירה על קובצי ה-JSON של ה-i18n שלכם"
 description: "סנכרנו מילוני Intlayer עם קובצי JSON של i18next, next-intl, react-intl או vue-i18n, ונהלו, תרגמו ובדקו אותם באמצעות Intlayer."
@@ -466,3 +466,21 @@ loadJSON({
 - אנו יכולים להמליץ על פתרונות i18n מבוססים ולמצב את Intlayer כתוסף ערך מוסף (add-on).
 - אנו מנצלים את ה-SEO ומילות המפתח שלהם באמצעות מדריכים המסתיימים בהמלצה על Intlayer לניהול JSON.
 - מרחיב את קהל היעד מ"פרויקטים חדשים" ל"כל צוות שכבר משתמש ב-i18n".
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם עדיין צריך את תוסף sync JSON של Intlayer ב-v10?">
+
+ברוב הפרויקטים, לא. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם קובצי JSON בלי חבילה נוספת, ו-`npx intlayer config migrate` ממיר את הקריאות ל-`syncJSON` ו-`loadJSON`. שמרו על התוסף אם האפליקציה קוראת את קובצי ה-JSON בעצמה וצריכה שהמפתחות שהוצהרו רק בקובצי `.content` יועתקו אליהם, או אם ההודעות שלכם חיות בקובצי JS או TS.
+
+</Question>
+
+<Question title="למה הודעות ICU או i18next שלי השתנו אחרי סנכרון קובצי JSON?">
+
+כש-`format` מוגדר, התוסף ממיר הודעות בקלט ובפלט. עבור תחביר מורכב כמו ריבוי ICU, ייתכן שהלוך-וחזור הזה לא יחזיר בדיוק את המחרוזת המקורית. אם האפליקציה לא משתמשת ב-runtime של Intlayer לקריאת ההודעות האלה, השאירו את `format` לא מוגדר ב-`syncJSON`, כך שלא תופעל המרת ICU או i18next על המחרוזות שלכם.
+
+</Question>
+
+</FAQ>

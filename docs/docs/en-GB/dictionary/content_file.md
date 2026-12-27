@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Content Declaration Files (.content.ts)"
 description: "Declare your multilingual content in .content files next to your components: supported formats, file extensions and how Intlayer discovers them."
@@ -1193,3 +1193,27 @@ export default {
    - Adjust the content configuration to limit the scope of watched files
    - Use `importMode: 'fetch'` only when you need real-time updates (e.g. A/B testing)
    - Ensure the build transformation plugin (`@intlayer/swc`, or `@intlayer/babel`) is enabled to optimise the dictionary at build time
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Where should I put `.content` files in my project?">
+
+Anywhere in your sources. By default Intlayer scans the project for the extensions listed above and skips folders such as `node_modules`, `dist` and `.next`, so most teams place `home.content.ts` next to `Home.tsx`. To read another folder or extension, declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) in your configuration.
+
+</Question>
+
+<Question title="Should I use `.content.ts` or `.content.json` for translations?">
+
+Use TypeScript when you want imports, functions, type checking against a `Dictionary<Content>` interface, or JSX. Use JSON or YAML when a translation tool or a non-developer process writes the files, since they are plain data. Both produce the same dictionaries, with `$t`, `$plural` and the other `$` keys standing for the TypeScript functions, and you can mix them in one project.
+
+</Question>
+
+<Question title="Can I have one translation file per language instead of all languages in one file?">
+
+Yes. Set the `locale` property on the dictionary and write plain values without `t()`. Then declare one file per language with the same `key`, such as `welcome-page.en.content.ts` and `welcome-page.fr.content.ts`, and Intlayer merges them into one multilingual dictionary. See [per-locale content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/per_locale_file.md) to compare both layouts.
+
+</Question>
+
+</FAQ>

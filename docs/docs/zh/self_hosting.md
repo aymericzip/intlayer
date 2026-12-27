@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "使用 Docker 自托管 Intlayer"
 description: "在自己的基础设施上运行 Intlayer：桌面应用、一体化 Docker 容器或 Docker Compose 部署，无需云端账号。"
@@ -631,6 +631,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **必须配置可用的邮件发送服务。** 系统的首次初始化要求必须通过邮件链接完成身份验证，因此在启动前必须配置好 `RESEND_API_KEY` 或 [SMTP 中继](#全局邮件服务)（`MAIL_SMTP_*`）。在首个超级管理员成功登录后，各个子组织可以在控制面板中单独配置属于自己的 SMTP 或 Resend 凭证。如果只是试用，多合一镜像可以改用[内置邮件捕获工具](#全局邮件服务)捕获邮件。
 - **桌面版应用需要在宿主机上安装 Node.js** 运行时以启动其内嵌的本地前端服务。
 - **没有文档助手。** intlayer.org 的 AI 文档助手（`/api/ai/ask`、`/api/search/doc`）依赖约 130 MB 预先计算的文档 embeddings，而自托管镜像并未包含这些数据；因此在自托管模式下不会注册这两个路由。控制面板自身的 AI 功能（翻译、审计、自动补全、聊天）不受影响，只需要 `OPENAI_API_KEY`。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="自托管 Intlayer 应该用 all-in-one Docker 镜像还是 Docker Compose？">
+
+试用或小型单服务器安装请用 all-in-one 镜像 `intlayer/cms-all`：dashboard、API、MongoDB、Redis 和 MinIO 运行在一个容器、一个 volume 中。生产环境用 Docker Compose。它每个服务一个容器，可以扩展后端，并能把任意数据存储换成托管服务。
+
+</Question>
+
+<Question title="自托管的 Intlayer 实例能使用 MongoDB Atlas 和 AWS S3 吗？">
+
+能。任何 `mongodb://` 或 `mongodb+srv://` 集群都可通过 `MONGODB_URI` 使用，任何兼容 S3 的存储可通过 `S3_ENDPOINT` 和 `S3_*` 凭据使用。使用 Docker Compose 时，删除被替换的服务及其 `depends_on` 条目，然后在 `backend` 上覆盖变量。Redis 也可以通过 `REDIS_URL` 使用外部实例。
+
+</Question>
+
+<Question title="为什么自托管的 Intlayer dashboard 在自定义域名上无法工作？">
+
+发布的 dashboard 镜像内编译了 `http://localhost:3000` 和 `http://localhost:3100`。自定义域名需要两处改动：在 env 文件中设置 `DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL`，并用匹配的 `VITE_*` build arguments 重新构建 dashboard 镜像。当你回答安装程序的域名问题时，它会准备好这两项。然后添加带 TLS 的反向代理。
+
+</Question>
+
+<Question title="为什么注册时出现 Email delivery not configured 错误？">
+
+邮箱验证是强制的，而你的实例没有可用的邮件发送服务。在 env 文件中设置 `RESEND_API_KEY`，或 `MAIL_SMTP_HOST` 及其端口和凭据，再加上 `MAIL_FROM` 地址。试用 all-in-one 镜像时，可设置 `MAIL_CATCHER=true`，发布端口 `8025`，然后在内置的 Mailpit 收件箱中打开验证链接。
+
+</Question>
+
+</FAQ>
 
 ## 相关参考链接
 

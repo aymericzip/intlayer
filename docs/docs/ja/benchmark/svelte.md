@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027年 Svelte向けの最高のi18nソリューション - ベンチマークレポート
 description: svelte-i18n、Paraglide、Tolgee、IntlayerなどのSvelte国際化（i18n）ライブラリを比較します。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
@@ -242,3 +242,27 @@ Svelteにおけるページごとのきめ細かい分割がないため、静�
 このメモは個人的なものであり、ベンチマーク結果には影響しません。それでも、i18nの世界では翻訳されたコンテンツに対して `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` のようなパターンが一般的です。
 
 Svelteアプリにおいて、関数を `Slot` として注入することは、私の考えではアンチパターンです。また、回避可能な複雑さとJavaScriptの実行オーバーヘッド（たとえほとんど目立たなくても）を追加することになります。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Svelte に最適な i18n ライブラリは何ですか？">
+
+2026 年 12 月のレポートでは、コンテンツをページと言語ごとに分割した場合、ページの重さは `svelte-intlayer` が 42.7 KB、Tolgee が 49.0 KB、`svelte-i18n` が 55.9 KB、Paraglide が 60.9 KB で、i18n なしは 31.5 KB です。`svelte-i18n` は定番の選択肢で、Tolgee はインコンテキスト編集を追加します。`svelte-intlayer` は私自身のライブラリです。
+
+</Question>
+
+<Question title="Paraglide は svelte-i18n より小さいですか？">
+
+コンテンツの読み込み方によります。Paraglide はプロジェクト内にコードを生成するため、ライブラリサイズはほぼゼロで、Vite と Svelte のアプリでは tree-shaking が機能します。静的読み込みでは、ページの重さは 60.9 KB で、`svelte-i18n` は 106.3 KB です。`svelte-i18n` のコンテンツを分割して動的に読み込むと、55.9 KB になります。
+
+</Question>
+
+<Question title="Svelte アプリで翻訳を lazy loading するとどれくらい削減できますか？">
+
+このベンチマークでは、コンテンツをページと言語ごとに分割すると、`svelte-intlayer` のページは静的読み込みの 62.2 KB から 42.7 KB に減ります。`svelte-i18n` は 106.3 KB から 55.9 KB に減ります。削減量はページ数とロケール数に応じて大きくなります。Intlayer では `dictionary.importMode: 'dynamic'` で有効にできます。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+
+</Question>
+
+</FAQ>

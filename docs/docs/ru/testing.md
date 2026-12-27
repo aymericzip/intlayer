@@ -226,3 +226,42 @@ bun x intlayer content test --verbose
 - Убедитесь, что ваша конфигурация Intlayer определяет `locales` и (опционально) `requiredLocales`.
 - Если ваше приложение использует динамические или удалённые словари, запускайте тесты в среде, где эти словари доступны.
 - Для смешанных монорепозиториев используйте `--base-dir`, чтобы указать CLI правильный корень приложения.
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Почему `intlayer content test` проходит, хотя некоторых переводов нет?">
+
+Команда падает только для локалей из `requiredLocales`. Отсутствующий перевод в необязательной локали не меняет код выхода. Если оставить `requiredLocales` незаданным, Intlayer требует все локали из `locales`. Добавляйте язык в `requiredLocales` в [конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md), когда он должен быть полным.
+
+</Question>
+
+<Question title="Как тестировать React-компонент на нескольких языках с Vitest или Jest?">
+
+Параметризуйте тест через `test.each` и передавайте каждую локаль в `IntlayerProvider` вместе с ожидаемым текстом:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Нужно ли собирать словари Intlayer перед запуском тестов в CI?">
+
+Да, для компонентных тестов: компоненты читают собранные словари, а в свежем checkout CI их может не быть. Выполните `npx intlayer build` перед test runner. Только для аудита `npx intlayer content test --build` сначала пересобирает словари и поэтому проверяет текущий контент. См. [команду build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/build.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-26
 priority: 8
 title: "컬렉션: 위치 또는 ID로 선택하는 현지화 목록"
 description: "Intlayer에서 항목마다 하나의 콘텐츠 파일로 현지화된 목록을 만드세요. FAQ, 블로그 글, 데이터베이스 레코드를 위치나 ID로 선택하고, 목록 페이지용 메타데이터도 함께 사용할 수 있습니다."
@@ -391,3 +391,27 @@ const promoItem = useIntlayer("banner", { variant: "promo", item: 2 });
 - 단계별 안내
 - 블로그 글
 - 데이터베이스나 CMS의 레코드(ID 기준)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="콘텐츠 파일에서 collection과 배열의 차이점은 무엇인가요?">
+
+배열은 한 파일에 존재하며 하나의 블록으로 편집합니다. collection은 `item`으로 식별되는 항목을 파일 하나씩에 나누므로, 다른 항목을 건드리지 않고 추가하거나 제거할 수 있고, 위치나 ID로 항목 하나를 읽고, 항목을 개별적으로 lazy load할 수 있습니다. 짧은 고정 목록에는 배열을 사용하세요.
+
+</Question>
+
+<Question title="Intlayer로 번역된 블로그 목록을 pagination하려면 어떻게 하나요?">
+
+`useIntlayer("blog", { metadataOnly: true })`로 metadata를 읽으세요. 일반 배열처럼 filter, sort, slice할 수 있는 배열을 반환합니다. 현재 slice의 제목을 렌더링하고 각 제목을 상세 페이지로 링크하면, 거기서 `{ item }`으로 해당 글을 읽습니다. `dynamic` 모드에서 목록은 글이 아닌 metadata index 하나만 로드합니다.
+
+</Question>
+
+<Question title="collection 항목마다 index 파일에 등록해야 하나요?">
+
+아니요. collection `key`와 새 `item`을 가진 콘텐츠 파일을 추가하면 충분합니다. Intlayer가 다음 빌드에서 찾아 목록에 포함하며, 먼저 숫자순, 다음으로 문자열 ID순으로 정렬합니다. 파일을 삭제하면 항목이 제거되고, 페이지가 이를 요청하면 `useIntlayer`는 `null`을 반환합니다.
+
+</Question>
+
+</FAQ>

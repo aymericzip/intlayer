@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
 description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menambahkan i18n ke proyek Next.js, Vite, atau Nuxt yang sudah ada?">
+
+Jalankan `npx intlayer init` dari root proyek. Command ini mendeteksi framework dan package manager, menginstal package, membuat `intlayer.config.ts`, memperbarui `tsconfig.json` dan `.gitignore`, serta menyambungkan bundler atau module. Lalu tambahkan bahasa Anda ke `internationalization.locales` dan deklarasikan konten Anda. Kode yang tidak bisa diubah dengan aman dibiarkan, dengan instruksi yang ditampilkan untuk Anda.
+
+</Question>
+
+<Question title="Apakah aman menjalankan intlayer init dua kali?">
+
+Aman. Command ini idempoten: run kedua melewati apa yang sudah disiapkan, dan tidak pernah menimpa file konfigurasi yang sudah ada. Command ini memang meng-upgrade package Intlayer yang sudah usang. Jika Anda ingin instalasi package tanpa perubahan pada file config, `tsconfig.json`, `.gitignore`, atau file framework, gunakan `--no-framework-setup`.
+
+</Question>
+
+<Question title="Mengapa intlayer init --interactive gagal di CI atau di AI agent?">
+
+Checklist `--interactive` membutuhkan terminal untuk membaca jawaban Anda, sedangkan job CI dan shell agent tidak punya. Jalankan `npx intlayer init` tanpa flag tersebut, lalu tambahkan langkah yang Anda inginkan dengan sub-command-nya, misalnya `intlayer init ci` atau `intlayer init mcp --platform Claude`. Nilai yang diberikan lewat flag tidak pernah ditanyakan lagi.
+
+</Question>
+
+</FAQ>
 
 ## Catatan
 

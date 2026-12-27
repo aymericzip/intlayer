@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync JSON: zachowaj swoje pliki JSON i18n"
 description: "Synchronizuj słowniki Intlayer z plikami JSON i18next, next-intl, react-intl lub vue-i18n i zarządzaj nimi, tłumacz je i testuj w Intlayer."
@@ -465,3 +465,21 @@ Zobacz [Dokumentację Intlayer CLI](https://github.com/aymericzip/intlayer/blob/
 - Możemy polecać sprawdzone rozwiązania i18n i pozycjonować Intlayer jako dodatek.
 - Wykorzystujemy ich SEO/słowa kluczowe z tutorialami, które kończą się sugestią użycia Intlayer do zarządzania JSON.
 - Rozszerza docelową grupę odbiorców z „nowych projektów” na „każdy zespół już korzystający z i18n”.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy w v10 nadal potrzebuję pluginu Intlayer sync JSON?">
+
+W większości projektów nie. [Reguła treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) czyta i zapisuje te same pliki JSON bez dodatkowego pakietu, a `npx intlayer config migrate` konwertuje wywołania `syncJSON` i `loadJSON`. Zostaw plugin, jeśli aplikacja sama czyta pliki JSON i potrzebuje skopiowanych do nich kluczy zadeklarowanych tylko w plikach `.content`, albo jeśli komunikaty są w plikach JS lub TS.
+
+</Question>
+
+<Question title="Dlaczego moje komunikaty ICU lub i18next zmieniły się po synchronizacji plików JSON?">
+
+Przy ustawionym `format` plugin konwertuje komunikaty na wejściu i na wyjściu. Przy złożonej składni, takiej jak liczby mnogie ICU, taka podróż w obie strony może nie zwrócić dokładnie pierwotnego stringa. Jeśli aplikacja nie czyta tych komunikatów przez runtime Intlayer, zostaw `format` nieustawiony w `syncJSON`, aby do stringów nie stosować konwersji ICU ani i18next.
+
+</Question>
+
+</FAQ>

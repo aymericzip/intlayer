@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n के लिए संगतता एडैप्टर"
 description: "अपना vue-i18n कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/vue-i18n इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -61,3 +61,36 @@ export default defineConfig({
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या मैं Intlayer के साथ अपनी vue-i18n JSON locale files रख सकता हूँ?">
+
+हाँ। `format: "vue-i18n"` के साथ एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें, जो `{name}` placeholders और pipe plurals parse करता है। Intlayer build time पर files पढ़ता है और development में उन पर नज़र रखता है।
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`createI18n()` के `messages` option का क्या होता है?">
+
+adapter इसे अब भी lookup fallback के रूप में पढ़ता है, इसलिए आंशिक रूप से migrate हुआ app render होता रहता है। वे JSON imports आपके bundle में बने रहते हैं, इसलिए आपकी dictionaries के उन्हीं keys को cover करने के बाद उन्हें हटा दें। `setLocaleMessage()` और `mergeLocaleMessage()` जैसे runtime setters सिर्फ़ warning log करते हैं, क्योंकि dictionaries build time पर compile होती हैं।
+
+</Question>
+
+<Question title="क्या Legacy API (`$t`, `this.$i18n`) `@intlayer/vue-i18n` के साथ काम करता है?">
+
+हाँ। `app.use(i18n)` app पर `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` और `$i18n` register करता है, साथ में `<i18n-t>`, `<i18n-n>` और `<i18n-d>` components और `v-t` directive भी। `this.$i18n.locale` set करने से Intlayer client के ज़रिए locale बदलता है, इसलिए दोनों APIs एक ही active language share करती हैं।
+
+</Question>
+
+</FAQ>

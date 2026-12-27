@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "从 vue-i18n 迁移到 Intlayer"
 description: "逐步将 Vue 或 Nuxt 应用从 vue-i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -356,6 +356,30 @@ Intlayer 使用 module augmentation 为您的 translation key 提供完整的 Ty
 # 忽略 Intlayer 生成的文件
 .intlayer
 ```
+
+## 常见问题
+
+<FAQ>
+
+<Question title="从 vue-i18n 迁移必须改用 Composition API 吗？">
+
+不必。adapter 的 `createI18n()` 接受 `legacy: true`，并为 Options API 组件注册 `$t`、`$tc`、`$te`、`$d`、`$n` 和 `$i18n`。迁移期间可以保持这种写法，等重构组件时再改用 `useI18n()` 或 `useIntlayer`。
+
+</Question>
+
+<Question title="能把 Vue 应用从 vue-i18n 逐个组件迁移到 useIntlayer 吗？">
+
+能。使用 adapter 时 `app.use(i18n)` 也会安装 Intlayer，因此使用 `$t` 的组件和调用 `vue-intlayer` 的 `useIntlayer` 的组件可以并行运行。每次把 JSON 的一个第一层 key 移到 `.content.ts` 文件，并从 JSON 中删除，让它只有一个声明来源。
+
+</Question>
+
+<Question title="迁移后为什么修改 createI18n 的 messages 选项没有效果？">
+
+配置好 adapter 后，`messages` 只是 fallback：内容来自由你的文件编译出的字典。请编辑 content rule 指向的消息文件，然后移除 `messages` 选项及其 JSON import，否则它们会留在 bundle 中。
+
+</Question>
+
+</FAQ>
 
 ## 更进一步
 

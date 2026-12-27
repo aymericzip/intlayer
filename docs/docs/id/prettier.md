@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin Prettier x Oxfmt | Urutkan terjemahan Intlayer dan perbaiki .value
 description: "Urutkan locale pada t(), plural(), enu(), dan select() di deklarasi konten Anda, dan tambahkan .value di tempat konten dipakai sebagai string agar tipe tetap valid dengan editor visual. Berfungsi dengan Prettier dan oxfmt."
@@ -357,3 +357,39 @@ Komentar berpindah bersama kunci tempat mereka berada.
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5`, dan `jsonc`. Blok `<script>` pada file Vue, Svelte, dan Astro diformat dengan parser ini.
 
 > **Batasan umum.** Prettier hanya menjalankan satu plugin per parser. Jika plugin lain juga menggantikan parser JavaScript/TypeScript (misalnya `prettier-plugin-tailwindcss`), hanya plugin terakhir yang tercantum yang akan diterapkan pada file tersebut. Batasi cakupan `prettier-plugin-intlayer` ke file `*.content.*` dengan override untuk menghindari konflik. Dengan oxfmt, kelas Tailwind diurutkan oleh opsi bawaan `sortTailwindcss`, sehingga konflik ini tidak terjadi. Dalam kasus itu, andalkan [aturan ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md) untuk `.value` di komponen.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Mengapa TypeScript mengatakan `IntlayerNode` tidak bisa di-assign ke type `string`?">
+
+Dengan [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) aktif, `useIntlayer` mengembalikan node yang bisa di-render. Baca string dengan `.value` ketika Anda meneruskannya ke atribut native atau memanggil method string:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` menambahkannya saat format. Di template Vue dan Svelte, gunakan rule ESLint `no-node-as-string`.
+
+</Question>
+
+<Question title="Apakah mengurutkan translation key dengan Prettier mengubah apa yang ditampilkan aplikasi saya?">
+
+Seharusnya tidak. Urutan locale di dalam `t()` dan case di dalam `select()` tidak memengaruhi nilai yang dipilih Intlayer, dan kondisi `enu()` hanya diurutkan ulang jika setiap kuantitas tetap menghasilkan konten yang sama. Penulisan ulang `.value` memang mengedit kode komponen, jadi review diff pertama.
+
+</Question>
+
+<Question title="Bagaimana cara memeriksa di CI bahwa terjemahan sudah diurutkan?">
+
+Dengan Prettier saja, jalankan `prettier --check` dengan plugin di konfigurasi Anda. Command ini gagal ketika sebuah file akan ditulis ulang, termasuk locale yang belum urut:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+Dengan oxfmt atau `bun fmt`, jalankan script `format` Anda diikuti `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

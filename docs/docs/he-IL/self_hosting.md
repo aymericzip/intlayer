@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -632,6 +632,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **דוא"ל דורש שרת דוא"ל פעיל.** ההגדרה הראשונית מחייבת אימות דוא"ל, ולכן חובה להגדיר `RESEND_API_KEY` או [שרת ממסר SMTP](#שרת-דוא%22ל-גלובלי-%28global-mailer%29) (`MAIL_SMTP_*`). לאחר כניסת המנהל הראשון, כל ארגון יכול להגדיר שרת SMTP או Resend ייעודי משלו ישירות מלוח הבקרה. לניסיון, תמונת הכל-באחד יכולה ללכוד את ההודעות באמצעות ה-[mail catcher המובנה](#שרת-דוא%22ל-גלובלי-%28global-mailer%29) במקום זאת.
 - **אפליקציית שולחן העבודה זקוקה ל-Node.js** במחשב כדי להפעיל את השרת המוטמע שלה.
 - **ללא עוזר תיעוד מבוסס AI.** עוזר התיעוד מבוסס ה-AI של intlayer.org (`/api/ai/ask`, `/api/search/doc`) נשען על כ-130 מגה-בייט של embeddings מוכנים מראש שאינם נכללים בתמונות האירוח העצמי. שני הנתיבים הללו אינם רשומים במצב אירוח עצמי. תכונות ה-AI המובנות של לוח הבקרה (תרגום, ביקורת, השלמה אוטומטית וצ'אט) אינן מושפעות ודורשות רק את `OPENAI_API_KEY`.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="כדאי להשתמש ב-Docker image all-in-one או ב-Docker Compose לאירוח עצמי של Intlayer?">
+
+השתמשו ב-image ה-all-in-one `intlayer/cms-all` לניסיון או להתקנה קטנה בשרת יחיד: ה-dashboard, ה-API, MongoDB, Redis ו-MinIO רצים ב-container אחד עם volume אחד. השתמשו ב-Docker Compose לפרודקשן. הוא מריץ container אחד לכל שירות, מאפשר להגדיל את ה-backend, ומאפשר להחליף כל datastore בשירות מנוהל.
+
+</Question>
+
+<Question title="האם אפשר להשתמש ב-MongoDB Atlas וב-AWS S3 עם מופע Intlayer באירוח עצמי?">
+
+כן. כל cluster של `mongodb://` או `mongodb+srv://` עובד דרך `MONGODB_URI`, וכל אחסון תואם S3 דרך `S3_ENDPOINT` ופרטי ה-`S3_*`. ב-Docker Compose, הסירו את השירות שאתם מחליפים ואת רשומת ה-`depends_on` שלו, ואז דרסו את המשתנה ב-`backend`. גם Redis יכול להיות חיצוני, דרך `REDIS_URL`.
+
+</Question>
+
+<Question title="למה ה-dashboard של Intlayer באירוח עצמי נכשל בדומיין מותאם אישית?">
+
+ב-images של ה-dashboard שפורסמו מקומפלות הכתובות `http://localhost:3000` ו-`http://localhost:3100`. דומיין מותאם אישית דורש שני שינויים: הגדירו `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` בקובץ ה-env, ובנו מחדש את ה-image של ה-dashboard עם build arguments מתאימים של `VITE_*`. המתקין מכין את שניהם כשאתם עונים על שאלת הדומיין שלו. לאחר מכן הוסיפו reverse proxy עם TLS.
+
+</Question>
+
+<Question title="למה אני מקבל שגיאה Email delivery not configured בהרשמה?">
+
+אימות אימייל הוא חובה, ולמופע שלכם אין mailer פעיל. הגדירו `RESEND_API_KEY`, או `MAIL_SMTP_HOST` עם הפורט ופרטי ההתחברות, בקובץ ה-env, יחד עם כתובת `MAIL_FROM`. לניסיון של image ה-all-in-one, הגדירו `MAIL_CATCHER=true`, פרסמו את פורט `8025`, ופתחו את קישור האימות מתיבת ה-Mailpit המובנית.
+
+</Question>
+
+</FAQ>
 
 ## קישורים שימושיים
 

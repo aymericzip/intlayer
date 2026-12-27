@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "File di dichiarazione dei contenuti (.content.ts)"
 description: "Dichiara i contenuti multilingue in file .content accanto ai componenti: formati supportati, estensioni e come Intlayer li individua."
@@ -1177,3 +1177,27 @@ export default {
    - Regola la configurazione dei contenuti per limitare l'ambito dei file monitorati
    - Usa dizionari live solo quando sono necessari aggiornamenti in tempo reale (ad esempio A/B testing, ecc.)
    - Assicurati che il plugin di trasformazione alla build (`@intlayer/swc` o `@intlayer/babel`) sia abilitato per ottimizzare il dizionario durante la build
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Dove devo mettere i file `.content` nel mio progetto?">
+
+Ovunque nei tuoi sorgenti. Di default Intlayer scansiona il progetto cercando le estensioni elencate sopra e salta cartelle come `node_modules`, `dist` e `.next`, quindi la maggior parte dei team mette `home.content.ts` accanto a `Home.tsx`. Per leggere un'altra cartella o estensione, dichiara una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) nella configurazione.
+
+</Question>
+
+<Question title="Meglio usare `.content.ts` o `.content.json` per le traduzioni?">
+
+Usa TypeScript quando vuoi import, funzioni, type checking rispetto a un'interfaccia `Dictionary<Content>` o JSX. Usa JSON o YAML quando i file sono scritti da un tool di traduzione o da un processo non gestito da sviluppatori, poiché sono dati semplici. Entrambi producono gli stessi dizionari, con `$t`, `$plural` e le altre chiavi `$` che corrispondono alle funzioni TypeScript, e puoi combinarli nello stesso progetto.
+
+</Question>
+
+<Question title="Posso avere un file di traduzione per lingua invece di tutte le lingue in un unico file?">
+
+Sì. Imposta la proprietà `locale` sul dizionario e scrivi valori semplici senza `t()`. Poi dichiara un file per lingua con la stessa `key`, come `welcome-page.en.content.ts` e `welcome-page.fr.content.ts`, e Intlayer li unisce in un unico dizionario multilingue. Vedi [dichiarazione del contenuto per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/per_locale_file.md) per confrontare i due layout.
+
+</Question>
+
+</FAQ>

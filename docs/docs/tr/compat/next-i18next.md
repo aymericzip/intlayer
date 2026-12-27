@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: next-i18next için uyumluluk adaptörü"
 description: "next-i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/next-i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer ile `public/locales` ve `next-i18next.config.js` hâlâ gerekli mi?">
+
+İkisini de koruyabilirsiniz. `format: "i18next"` içeren bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md), `public/locales` içindeki JSON dosyalarını build zamanında okur. Plugin; `next-i18next.config.js` dosyasından `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ve `interpolation.escapeValue` değerlerini okuyup inline eder, böylece sayfalarınız bu ayarları korur.
+
+</Question>
+
+<Question title="`@intlayer/next-i18next` ile App Router'da dil nasıl değiştirilir?">
+
+Eskisi gibi `next-i18next/client`'tan `useChangeLanguage` kullanın. Dil cookie'sini (varsayılan olarak `i18next`) yazar, client dilini değiştirir ve Server Components'in yeniden render edilmesi için `router.refresh()` çağırır. URL değişmez.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="`next-i18next` adapter'ı Turbopack ve webpack ile çalışır mı?">
+
+Evet. `createNextI18nPlugin()`, `next-i18next`, `react-i18next` ve `i18next` alias'larını hem `turbopack.resolveAlias`'a hem de webpack `resolve.alias`'ına yazar ve bu paketleri `transpilePackages`'e ekler. Pages Router bu son adıma ihtiyaç duyar, aksi halde Node sunucuda orijinal kütüphaneyi yükler. Mevcut `webpack` fonksiyonunuz çalışmaya devam eder.
+
+</Question>
+
+</FAQ>

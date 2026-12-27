@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "格式化工具：按语言格式化数字、日期和货币"
 description: "使用 Intlayer 带缓存的 Intl 辅助函数，按语言环境格式化数字、百分比、货币、日期、相对时间和单位。"
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - 数字和日期辅助函数也接受字符串，内部会转换为数字或日期。
 - 未传 `locale` 选项时按[解析顺序](#使用哪个语言环境？)处理，`defaultLocale` 排在最后。
 - 这些工具是轻量 wrapper：高级格式化请传入标准的 `Intl` 选项。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何用 Intlayer 按特定时区格式化日期？">
+
+将 `timeZone` 与其他 `Intl.DateTimeFormat` 选项一起传入。`"short"` 这类预设字符串不接受额外选项，因此请使用对象：
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+显式设置时区也能让服务端和浏览器输出相同的小时。
+
+</Question>
+
+<Question title="如何用用户的语言显示"昨天"或"3 天前"？">
+
+调用 `relativeTime`，第一个参数是当前时间，第二个是目标日期，再指定想要的单位。添加 `numeric: "auto"` 可得到"昨天"这样的词，而不是"1 天前"。单位不会自动选择，默认是秒。
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="为什么 percentage(1.5) 返回 1.5% 而不是 150%？">
+
+`percentage` 把大于 1 的值视为已经是百分数，因此 `1.5` 表示 1.5%。要显示 150% 请传 `150`。小于等于 1 的值按比率读取：`0.25` 得到 25%，`1` 得到 100%。
+
+</Question>
+
+<Question title="Intlayer 的货币 formatter 会做货币换算吗？">
+
+不会。`currency` 只按 locale 的符号、分隔符和位置格式化你给出的金额。`currency` 选项（默认 `USD`）只是标注金额，不改变其数值。请先用你自己的汇率换算价格，再传入结果和对应的货币代码。
+
+</Question>
+
+</FAQ>

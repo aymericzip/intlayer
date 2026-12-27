@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من i18next إلى Intlayer"
 description: "انقل تطبيق JavaScript أو TypeScript من i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/i18next حتى لا يتعطل شيء."
@@ -332,6 +332,36 @@ export default config;
 # تجاهل الملفات المُنتجة بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ما الذي يحل محل i18next-browser-languagedetector وi18next-http-backend بعد الترحيل؟">
+
+لا يلزم تحميل أي شيء عبر HTTP: يصرّف Intlayer قواميسك في وقت البناء. أما اكتشاف اللغة فمختلف. يبدأ مثيل `@intlayer/i18next` من `lng`، أو من `defaultLocale`، ولا يشغّل أي كاشف. اقرأ لغة الزائر بنفسك ومرّرها إلى `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="لماذا يتم تجاهل الـ resources الممرَّرة إلى i18next.init() بعد الترحيل؟">
+
+يقرأ المحوّل الرسائل من قواميس Intlayer المصرَّفة، لذا يتجاهل `resources` الممرَّرة إلى `init()` أو `createInstance()` ويطبع تحذيرًا. وجّه قاعدة محتوى إلى ملفات JSON التي كانت تغذي `resources`، ثم احذف الخيار. وأبقِ بقية استدعاء `init()`، مثل `defaultNS` أو `interpolation`.
+
+</Question>
+
+<Question title="كيف تقابل فضاءات أسماء i18next قواميس Intlayer؟">
+
+يصبح كل فضاء أسماء قاموسًا واحدًا، لذا يقرأ `t('common:title')` الحقل `title` من قاموس `common`. مع ملف لكل فضاء أسماء، استخدم مسارًا مثل `./src/locales/{{locale}}/{{key}}.json`. ومع كل فضاءات الأسماء كمفاتيح في المستوى الأول من ملف واحد لكل لغة، أبقِ `splitKeys: true`. راجع [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
+
+</Question>
+
+<Question title="هل يمكنني ترحيل backend بـ Node.js من i18next دون أداة حزم؟">
+
+نعم. لا توجد أداة حزم لعمل alias للاستيرادات، فأعد تسمية `from 'i18next'` إلى `from '@intlayer/i18next'` في ملفات الخادم، وشغّل `npx intlayer build` قبل تشغيل الخادم حتى تكون القواميس موجودة. في معالجات الطلبات، يحصر `i18next.getFixedT(locale)` اللغة في طلب واحد.
+
+</Question>
+
+</FAQ>
 
 ## اذهب أبعد
 

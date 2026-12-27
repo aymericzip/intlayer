@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "변형: A/B 테스트와 대체 콘텐츠"
 description: "Intlayer 변형으로 이름 있는 대체 콘텐츠를 선언합니다. A/B 테스트, 시즌 배너, 기능 플래그, 사용자별 문구에 활용하세요."
@@ -836,3 +836,27 @@ export default dictionary;
 - Studio에서 관리되는 제품별 마케팅 카피
 - 사용자별 또는 계정별 콘텐츠
 - 런타임에 불투명한 ID로 키가 지정된 모든 콘텐츠
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="React나 Next.js에서 번역 문구를 A/B 테스트하려면 어떻게 하나요?">
+
+같은 `key`와 서로 다른 `variant`를 가진 콘텐츠 파일을 arm마다 하나씩 선언한 다음, `useIntlayer(key, { variant })`나 provider에 arm을 전달하세요. variant는 콘텐츠만 담습니다. 방문자를 나누고 전환을 집계하려면 [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)에 설명된 대로 feature flag에 experiment를 선언하세요.
+
+</Question>
+
+<Question title="`useIntlayer`가 variant에 대해 `null`을 반환하는 이유는 무엇인가요?">
+
+named variant의 경우 해당 키에 기본 항목이 없는 것입니다. fallback으로 사용할 `variant`가 없는 파일이나 `variant: "default"` 파일을 추가하세요. 객체 variant의 경우 selector가 선언한 객체와 일치하지 않는 것입니다. 모든 필드가 같은 값으로 있어야 하며, 순서는 상관없습니다.
+
+</Question>
+
+<Question title="variant는 번들 크기를 늘리나요?">
+
+`importMode`에 따라 다릅니다. 기본값인 `static`에서는 키의 variant가 함께 번들링되며, 짧은 배너 몇 개라면 괜찮습니다. `dynamic`에서는 variant마다 locale별로 별도의 chunk가 되고 선택된 것만 로드되므로, 크거나 많은 항목에 적합합니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
+
+</Question>
+
+</FAQ>

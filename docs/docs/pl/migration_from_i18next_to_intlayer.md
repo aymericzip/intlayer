@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja z i18next do Intlayer"
 description: "Przenieś aplikację JavaScript lub TypeScript z i18next do Intlayer krok po kroku, zaczynając od adaptera @intlayer/i18next, aby niczego nie zepsuć."
@@ -332,6 +332,36 @@ Dodaj wygenerowany katalog Intlayer do `.gitignore`:
 # Ignoruj pliki wygenerowane przez Intlayer
 .intlayer
 ```
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Co po migracji zastępuje i18next-browser-languagedetector i i18next-http-backend?">
+
+Nic nie trzeba ładować przez HTTP: Intlayer kompiluje słowniki w czasie budowania. Z wykrywaniem języka jest inaczej. Instancja `@intlayer/i18next` startuje na `lng` lub na Twoim `defaultLocale` i nie uruchamia detektora. Odczytaj locale odwiedzającego samodzielnie i przekaż je do `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Dlaczego resources przekazane do i18next.init() są po migracji ignorowane?">
+
+Adapter czyta komunikaty ze skompilowanych słowników Intlayer, więc `resources` podane do `init()` lub `createInstance()` są ignorowane i wypisywane jest ostrzeżenie. Wskaż regułą treści pliki JSON, które zasilały `resources`, a potem usuń tę opcję. Resztę wywołania `init()`, np. `defaultNS` czy `interpolation`, zachowaj.
+
+</Question>
+
+<Question title="Jak przestrzenie nazw i18next odpowiadają słownikom Intlayer?">
+
+Jedna przestrzeń nazw staje się jednym słownikiem, więc `t('common:title')` czyta pole `title` słownika `common`. Przy jednym pliku na przestrzeń użyj ścieżki takiej jak `./src/locales/{{locale}}/{{key}}.json`. Gdy wszystkie przestrzenie są kluczami pierwszego poziomu w jednym pliku na locale, zostaw `splitKeys: true`. Zobacz [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
+
+</Question>
+
+<Question title="Czy mogę migrować backend Node.js z i18next bez bundlera?">
+
+Tak. Nie ma bundlera, który aliasowałby importy, więc w plikach serwera zmień `from 'i18next'` na `from '@intlayer/i18next'` i uruchom `npx intlayer build` przed startem serwera, aby słowniki istniały. W handlerach żądań `i18next.getFixedT(locale)` ogranicza język do jednego żądania.
+
+</Question>
+
+</FAQ>
 
 ## Idź dalej
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Make a React or Next.js Component Multilingual"
 description: Learn how to declare and retrieve localized content to build a multilingual React or Next.js component with Intlayer.
@@ -172,6 +172,43 @@ Tip: For page metadata and SEO, you can also fetch content using `getIntlayer` a
 - **DX & tooling**: Built-in middleware, SEO helpers, and optional Visual Editor/AI translations streamline everyday work.
 
 See the comparisons and patterns in the Next.js-focused roundup: https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I translate alt, placeholder or aria-label attributes in React?">
+
+Read the `.value` of the content field, which is the plain string that HTML attributes expect:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Use the field without `.value` when you render it as a child, so the visual editor can still target it.
+
+</Question>
+
+<Question title="How do I add a variable to a translated string in React?">
+
+Write a `{{name}}` placeholder in each translation and wrap them with `insert`, for example `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. The field then becomes a function: call `content.greeting({ name: "Alice" })` in your component. Each language can place the variable where its grammar needs it. See [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/insertion.md).
+
+</Question>
+
+<Question title="How do I handle plurals in a multilingual React or Next.js component?">
+
+Declare a `plural` node inside each language of `t`, with the categories that language uses (`one`, `few`, `many`, `other`). In the component, call the field with a count, such as `content.openings({ count: 3 })`. Intlayer picks the category with the rules of the current locale and replaces `{{count}}`. See [plurals](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Related guides and references
 

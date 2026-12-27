@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "फ़ाइल कंटेंट: बाहरी फ़ाइलें जोड़ें"
 description: "file() फ़ंक्शन से markdown या टेक्स्ट जैसी बाहरी फ़ाइलें Intlayer डिक्शनरी में जोड़ें, जो स्रोत फ़ाइल के साथ सिंक रहें।"
@@ -277,6 +277,30 @@ export default myMultilingualContent;
 - पहचानना कि सामग्री किसी विशिष्ट फ़ाइल से उत्पन्न होती है।
 - जब लिंक की गई फ़ाइल संपादित की जाती है तो स्वचालित रूप से शब्दकोश की सामग्री को अपडेट करना।
 - फ़ाइल और शब्दकोश के बीच समन्वय सुनिश्चित करें, जिससे सामग्री की अखंडता बनी रहे।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer का `file()` function browser में काम करता है?">
+
+हाँ, क्योंकि browser कभी file पढ़ता ही नहीं। `file()` तब Node.js में चलता है जब Intlayer आपकी dictionaries build करता है: यह file को UTF-8 text के रूप में पढ़ता है और उस text को dictionary में store करता है। आपके React, Vue या Svelte component को एक string मिलती है, client पर किसी `fs` module या bundler loader के बिना।
+
+</Question>
+
+<Question title="अगर `file()` को दी गई file मौजूद न हो तो क्या होता है?">
+
+content declaration build output में `File not found` error के साथ load होने में fail हो जाती है, और उसकी dictionary उस file से build नहीं होती। check करें कि path कैसे लिखा है: `./` और `../` content file से resolve होते हैं, इनके बिना वाला path project root से resolve होता है, और absolute path सिर्फ़ उन्हीं machines पर काम करता है जिनका folder layout एक जैसा हो।
+
+</Question>
+
+<Question title="क्या `file()` से load की गई बड़ी files bundle size बढ़ाती हैं?">
+
+हाँ, file का text dictionary का हिस्सा बन जाता है, इसलिए लंबा article उतना ही भारी होता है जितना उसे inline लिखने पर होता, हर भाषा के लिए एक बार। लंबे documents के लिए dictionary पर `importMode: 'dynamic'` set करें ताकि वह माँगने पर और सिर्फ़ current locale के लिए load हो। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

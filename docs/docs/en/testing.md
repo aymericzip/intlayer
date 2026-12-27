@@ -225,3 +225,42 @@ bun x intlayer content test --verbose
 - Ensure your Intlayer configuration defines `locales` and (optionally) `requiredLocales`.
 - If your app uses dynamic or remote dictionaries, run tests in an environment where the dictionaries are available.
 - For mixed monorepos, use `--base-dir` to point the CLI at the correct application root.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why does `intlayer content test` pass when some translations are missing?">
+
+The command only fails on locales listed in `requiredLocales`. A missing translation in an optional locale does not change the exit code. If you leave `requiredLocales` unset, Intlayer requires every locale in `locales`. Add a language to `requiredLocales` in your [configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md) once it must be complete.
+
+</Question>
+
+<Question title="How do I test a React component in several languages with Vitest or Jest?">
+
+Parametrize the test with `test.each` and pass each locale to `IntlayerProvider`, along with the text you expect:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Do I need to build Intlayer dictionaries before running tests in CI?">
+
+Yes, for component tests: your components read the built dictionaries, and a fresh CI checkout may not have them. Run `npx intlayer build` before the test runner. For the audit alone, `npx intlayer content test --build` rebuilds the dictionaries first, so it checks your current content. See the [build command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/build.md).
+
+</Question>
+
+</FAQ>

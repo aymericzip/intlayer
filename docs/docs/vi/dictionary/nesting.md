@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Lồng ghép: tái sử dụng nội dung giữa các từ điển"
 description: "Tham chiếu một từ điển từ từ điển khác với node nest() của Intlayer để tái sử dụng nội dung chung mà không lặp lại bản dịch."
@@ -308,6 +308,31 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để dùng lại cùng một bản dịch trong nhiều từ điển?">
+
+Khai báo nó một lần trong từ điển dùng chung, như `common`, rồi tham chiếu bằng `nest("common", "buttons.save")` ở bất cứ đâu cần. Bạn sửa một chuỗi và mọi từ điển lồng nó đều cập nhật theo. Tham chiếu này cũng dùng được trong tệp JSON và YAML qua `$nest`, nên không phụ thuộc vào import TypeScript.
+
+</Question>
+
+<Question title="Bản dịch lồng nhau có theo locale hiện tại không?">
+
+Có. Tham chiếu `nest()` được phân giải khi đọc từ điển cha, với cùng locale. Nếu `common.buttons.save` được khai báo bằng `t()`, đọc từ điển cha bằng tiếng Pháp sẽ trả về chuỗi tiếng Pháp, nên không cần bọc `nest()` trong một `t()` khác.
+
+</Question>
+
+<Question title="Điều gì xảy ra nếu đường dẫn truyền vào `nest()` không tồn tại?">
+
+Intlayer trả về toàn bộ nội dung của từ điển được tham chiếu thay cho giá trị thiếu, nên đường dẫn cũ không gây lỗi throw. Nếu bạn thấy một object, hoặc `[object Object]`, ở chỗ mong đợi một chuỗi, hãy đối chiếu tham số thứ hai với các khóa của từ điển đích, dùng dấu chấm giữa các cấp như `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
+
 ## Tài Nguyên Bổ Sung
 
 - [Tài liệu CLI của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)

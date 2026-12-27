@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localised content and manage your dictionaries efficiently.
@@ -201,3 +201,27 @@ When `intlayer.config` reads `process.env`, the extension loads the first env fi
 #### Selecting the active environment
 
 Open the Command Palette and run `Intlayer: Select Environment`, then choose the environment (e.g., `development`, `staging`, `production`). The default is `development`.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I find missing translations in VS Code?">
+
+Open the Intlayer icon in the Activity Bar. The badge counts the incomplete dictionaries, and **Missing Translations** lists each one with the locales it lacks. Locales listed in `requiredLocales` show as errors, the others as warnings. The wand on a row fills the gaps with AI.
+
+</Question>
+
+<Question title="How do I extract hardcoded strings into translation files in VS Code?">
+
+Open a React, Vue, Svelte or Angular component and use the `Extract · Ignore` hint at the end of a line to handle one text, or run the extract action to move all of them into a content file at once. To find the components still to do, unfold **Not Extracted** in the Intlayer tab.
+
+</Question>
+
+<Question title="Do I need to install the Intlayer LSP separately from the VS Code extension?">
+
+No. The [language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md) is bundled with the extension and starts on its own, so go to definition, hover previews and key completion work without extra configuration. Install `@intlayer/lsp` yourself only for other editors or agents, such as Neovim, Helix or Claude Code.
+
+</Question>
+
+</FAQ>

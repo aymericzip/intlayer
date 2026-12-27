@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Kompletny przewodnik po tłumaczeniu aplikacji"
 description: "Konfiguracja Intlayer w Remix 3: wykrywanie locale w middleware routera, przetłumaczone handlery tras i widoki, zlokalizowane URL."
@@ -610,3 +610,37 @@ Skonfiguruj `tsconfig.json`, aby wskazać środowisko wykonawcze `remix/componen
 ## Podsumowanie
 
 Remix 3 i Intlayer dają lekki, w pełni typowany stack, przenośny między środowiskami i oparty na otwartych standardach sieciowych, od zlokalizowanych stron marketingowych po globalnie rozproszone usługi renderowane na edge.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak wykryć język użytkownika w Remix 3?">
+
+Zarejestruj `intlayer()` w `createRouter()`, przed `render()`. W domyślnym trybie routingu najpierw używa prefiksu URL. Gdy go nie ma, czyta zapisane locale (ciasteczko `INTLAYER_LOCALE` lub nagłówek `x-intlayer-locale`), potem `Accept-Language`, a na końcu Twoje `defaultLocale`. Wynik odczytasz przez `useLocale()` w dowolnym miejscu żądania lub jako `context.intlayer.locale` w handlerze.
+
+</Question>
+
+<Question title="Jak dodać tagi hreflang do aplikacji Remix 3?">
+
+Wyrenderuj po jednym `<link rel="alternate">` na locale w `<head>` komponentu dokumentu. `getMultilingualUrls` z `intlayer` zwraca zlokalizowany URL ścieżki dla każdego zadeklarowanego locale:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Poprzedź każdy URL originem witryny, ponieważ wyszukiwarki oczekują bezwzględnych linków `hreflang`.
+
+</Question>
+
+<Question title="Czy Intlayer działa z Remix 3 na Cloudflare Workers lub Bun?">
+
+Tak. `remix-intlayer` to middleware routera Fetch, więc ten sam router działa w Node.js, Bun, Deno i Cloudflare Workers. Przechowuje locale żądania w `AsyncLocalStorage` z `node:async_hooks`. W Cloudflare Workers włącz flagę zgodności `nodejs_compat` w konfiguracji Wrangler, aby ten moduł był dostępny.
+
+</Question>
+
+</FAQ>

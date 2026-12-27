@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Як зробити компонент React або Next.js багатомовним"
 description: Дізнайтеся, як оголошувати та отримувати локалізований вміст для створення багатомовного компонента React або Next.js за допомогою Intlayer.
@@ -180,6 +180,43 @@ export function ClientComponent() {
 - **DX & tooling**: Вбудований middleware, SEO-хелпери та необов'язкові Visual Editor/AI-переклади спрощують щодену роботу.
 
 Дивіться порівняння та шаблони в огляді, орієнтованому на Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Як перекласти атрибути alt, placeholder або aria-label у React?">
+
+Читайте `.value` поля контенту, це звичайний рядок, якого очікують HTML-атрибути:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Коли рендерите поле як дочірній елемент, використовуйте його без `.value`, щоб візуальний редактор міг на нього вказати.
+
+</Question>
+
+<Question title="Як додати змінну в перекладений string у React?">
+
+Напишіть плейсхолдер `{{name}}` у кожному перекладі та обгорніть їх в `insert`, наприклад `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Тоді поле стає функцією: викличте `content.greeting({ name: "Alice" })` у компоненті. Кожна мова може розмістити змінну там, де цього вимагає її граматика. Див. [вставку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Як обробляти множину в багатомовному React або Next.js компоненті?">
+
+Оголосіть вузол `plural` всередині кожної мови в `t` з категоріями, які використовує ця мова (`one`, `few`, `many`, `other`). У компоненті викличте поле з кількістю, наприклад `content.openings({ count: 3 })`. Intlayer обирає категорію за правилами поточної локалі та замінює `{{count}}`. Див. [множину](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Пов'язані посібники та довідкові матеріали
 

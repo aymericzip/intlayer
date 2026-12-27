@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer의 선택 기반 콘텐츠"
 description: "Intlayer의 select 노드로 임의의 문자열 값에 따라 콘텐츠를 선택합니다. 상태, 역할, 변형을 위한 switch 같은 방식입니다."
@@ -392,6 +392,31 @@ ICU `other` 케이스는 모든 불일치 케이스에 대한 Intlayer의 정규
 > 참고로, 케이스가 성별 값(`male` / `female` / `other`)인 ICU `select`는 대신 [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md) 노드로 가져옵니다.
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="React에서 API의 상태나 enum 값을 어떻게 번역하나요?">
+
+값마다 `select()` case 하나를 선언하고 각 case 안에 `t()`를 넣은 다음, `publishStatus(post.status)`처럼 받은 값으로 노드를 호출하세요. TypeScript가 해당 값을 일반 `string`으로 타입 지정한다면 `fallback` case를 추가하세요. 그러면 노드가 모든 문자열을 받고, 선언하지 않은 값에는 fallback 텍스트를 표시합니다.
+
+</Question>
+
+<Question title="역할과 상태처럼 두 값으로 콘텐츠를 선택할 수 있나요?">
+
+네. 한 `select()`의 case 안에 다른 `select()`를 중첩한 다음, 바깥 값부터 값마다 한 번씩 결과를 호출하세요:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+각 단계에는 고유한 case와 `fallback`이 있습니다.
+
+</Question>
+
+</FAQ>
 
 ## 추가 리소스
 

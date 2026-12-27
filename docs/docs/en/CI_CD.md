@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer CI/CD Integration for Translations"
 description: Learn how to integrate Intlayer into your CI/CD pipeline for automated content management and deployment.
@@ -183,3 +183,27 @@ The job runs in a checkout of your code, so `intlayer fill` sends the source of 
 > `--git-diff` only selects the content changed since the target branch, set with `--git-diff-base` (default `origin/main`).
 
 - [CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why is the Intlayer test check still red after the fill job committed translations?">
+
+On GitHub Actions, the fill and test workflows start together on the pull request, so the test job checks the commit that existed before the translations. The bot commit message contains `[skip ci]`, which means no new run starts. Re-run the test job once fill has pushed, or push another commit to the branch.
+
+</Question>
+
+<Question title="Why does the Intlayer fill workflow not run on pull requests from forks?">
+
+The generated GitHub workflow skips forks on purpose: a pull request from a fork has no access to your repository secrets and cannot receive a push from the job. The test workflow needs no AI key. To translate the contributor's content, run `intlayer fill` yourself on a branch of the main repository.
+
+</Question>
+
+<Question title="Does the CI job translate the whole project on every pull request?">
+
+No. The generated command is `intlayer fill --git-diff --mode complete`, compared against the target branch. It selects the content changed by the pull request and fills the missing translations without rewriting existing ones. See the [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md) for the other filters.
+
+</Question>
+
+</FAQ>

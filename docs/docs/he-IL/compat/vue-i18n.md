@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: מתאם תאימות עבור vue-i18n"
 description: "שמרו על קוד ה-vue-i18n שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/vue-i18n, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -61,3 +61,36 @@ export default defineConfig({
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר לשמור את קובצי ה-locale בפורמט JSON של vue-i18n עם Intlayer?">
+
+כן. הצהירו על [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "vue-i18n"`, שמנתח placeholders מסוג `{name}` וריבוי באמצעות pipe. Intlayer קורא את הקבצים בזמן ה-build ועוקב אחריהם בזמן הפיתוח.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="מה קורה לאפשרות `messages` של `createI18n()`?">
+
+ה-adapter עדיין קורא אותה כ-fallback לחיפוש, כך שאפליקציה שעברה חלקית ממשיכה לרנדר. ה-imports האלה של ה-JSON נשארים ב-bundle, לכן הסירו אותם כשהמילונים שלכם מכסים את אותם מפתחות. setters בזמן ריצה כמו `setLocaleMessage()` ו-`mergeLocaleMessage()` רק מדפיסים אזהרה, כי המילונים מקומפלים בזמן ה-build.
+
+</Question>
+
+<Question title="האם ה-Legacy API (`$t`, `this.$i18n`) עובד עם `@intlayer/vue-i18n`?">
+
+כן. `app.use(i18n)` רושם את `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` ו-`$i18n` על ה-app, יחד עם הקומפוננטות `<i18n-t>`, `<i18n-n>` ו-`<i18n-d>` וה-directive `v-t`. הגדרת `this.$i18n.locale` משנה את ה-locale דרך ה-client של Intlayer, כך ששני ה-APIs חולקים שפה פעילה אחת.
+
+</Question>
+
+</FAQ>

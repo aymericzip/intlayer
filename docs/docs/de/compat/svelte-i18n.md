@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migration von Svelte I18n zu Intlayer"
 description: "Erfahren Sie, wie Sie Ihre Svelte-Anwendung von svelte-i18n zu Intlayer mithilfe des Compat-Adapters migrieren."
@@ -55,3 +55,36 @@ Im Hintergrund:
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
 
 Eine Schritt-für-Schritt-Einrichtung findest du im [svelte-i18n-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_svelte-i18n_to_intlayer.md).
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich meine JSON-Dateien von svelte-i18n mit Intlayer behalten?">
+
+Ja. Deklarieren Sie eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "icu"`, da svelte-i18n ICU MessageFormat verwendet. Intlayer liest die Dateien zur Build-Zeit. Bei einer Datei pro Namespace liest `$_('home.title')` das Feld `title` aus `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Funktionieren `addMessages`, `register` und `waitLocale` mit Intlayer noch?">
+
+Ja, für Nachrichten, die Sie außerhalb von Intlayer halten, etwa zur Laufzeit abgerufene Kataloge. `addMessages()` kompiliert deren ICU-Syntax, `register()` lädt sie asynchron, und `waitLocale()` wird aufgelöst, sobald die Loader fertig sind. Intlayer-Dictionaries brauchen keinen dieser Aufrufe, und `$isLoading` ist immer `false`.
+
+</Question>
+
+<Question title="Was zeigt `$_` an, wenn eine Übersetzung fehlt?">
+
+Es folgt der Reihenfolge von svelte-i18n: die angeforderte Locale, dann die an `init()` übergebene `fallbackLocale`, dann Ihr Callback `handleMissingMessage`, dann der Wert `default` des Aufrufs und schließlich die id selbst. Sehen Sie `home.title` auf dem Bildschirm, hat meist kein Dictionary `home` ein Feld `title`.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Storybook: многоязычные декораторы историй и смена локали с тем же типизированным контентом, что и в приложении."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как просматривать языки с письмом справа налево, например арабский, в Storybook?">
+
+Добавьте локаль в `intlayer.config.ts` и в `items` тулбара, а затем задайте направление текста в декораторе с помощью `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Почему переводы не отображаются в Storybook?">
+
+Проверьте, что плагин Intlayer добавлен в `viteFinal` или `webpackFinal`. Затем убедитесь, что файлы `*.content.*` соответствуют шаблону `content` в `intlayer.config.ts` (`/src/**` в этом руководстве) и что каждое значение тулбара объявлено как локаль. Stories также нужен декоратор `IntlayerProvider`.
+
+</Question>
+
+<Question title="Можно ли использовать общий переведённый контент в приложении и в Storybook дизайн-системы?">
+
+Да. Каждый компонент хранит контент в файле `.content.ts` рядом с собой, и Storybook читает его тем же хуком `useIntlayer`, что и приложение. Stories не нужна копия переводов: тулбар передаёт локаль в `IntlayerProvider`, и компонент перерисовывается с соответствующим текстом. В монорепозитории положите `intlayer.config.ts` в пакет дизайн-системы.
+
+</Question>
+
+</FAQ>
 
 ## Дополнительные ресурсы
 

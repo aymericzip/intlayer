@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "複数形コンテンツ：CLDR の複数形ルール"
 description: "Intlayer でロケールに応じた複数形を CLDR カテゴリー（zero、one、two、few、many、other）で宣言し、数値から解決します。"
@@ -371,6 +371,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="`plural()` で件数が 0 のときに「項目がありません」と表示するにはどうすればよいですか？">
+
+完全一致の件数キー `'=0'` を追加します。Intlayer は CLDR カテゴリより先に完全一致を確認するため、すべての言語で機能します：
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+`zero` カテゴリは異なり、アラビア語のように CLDR ルールで定義されている言語にのみ適用されます。英語では 0 は `other` になります。
+
+</Question>
+
+<Question title="Intlayer の `plural()` は 1st、2nd、3rd のような序数に対応していますか？">
+
+いいえ。`plural()` は「いくつあるか」を扱う基数のルールを使います。序数の場合は、JavaScript の `new Intl.PluralRules(locale, { type: "ordinal" })` でカテゴリを取得し、`one`、`two`、`few`、`other` のケースを持つ [`select()` ノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md)に渡してください。英語では 11th、12th、13th も正しく処理されます。
+
+</Question>
+
+<Question title="すべての言語で CLDR の複数形カテゴリをすべて宣言する必要がありますか？">
+
+いいえ。`plural()` の型で必須なのは `other` だけです。各ロケールの文法で使うカテゴリを追加してください。たとえば英語は `one` と `other`、ポーランド語は `one`、`few`、`many`、`other` です。不足しているカテゴリは `other` にフォールバックするため、複数の形を持つ言語は確認してください。そこではフォールバックの文が文法的に誤る可能性があります。
+
+</Question>
+
+</FAQ>
 
 ## その他のリソース
 

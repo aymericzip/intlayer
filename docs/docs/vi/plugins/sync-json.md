@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync JSON: giữ nguyên file JSON i18n của bạn"
 description: "Đồng bộ từ điển Intlayer với file JSON của i18next, next-intl, react-intl hoặc vue-i18n, rồi quản lý, dịch và kiểm thử chúng bằng Intlayer."
@@ -465,3 +465,21 @@ Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi
 - Chúng ta có thể đề xuất các giải pháp i18n đã được thiết lập và định vị Intlayer như một tiện ích bổ sung.
 - Chúng ta tận dụng SEO/từ khóa của họ với các hướng dẫn kết thúc bằng việc gợi ý sử dụng Intlayer để quản lý JSON.
 - Mở rộng đối tượng người dùng từ “dự án mới” sang “bất kỳ nhóm nào đã sử dụng i18n”.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có còn cần plugin sync JSON của Intlayer trong v10 không?">
+
+Với phần lớn dự án thì không. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các tệp JSON mà không cần package thêm, và `npx intlayer config migrate` chuyển đổi các lệnh `syncJSON` và `loadJSON` của bạn. Giữ plugin nếu ứng dụng tự đọc các tệp JSON và cần các khóa chỉ khai báo trong tệp `.content` được sao chép vào đó, hoặc nếu message nằm trong tệp JS hay TS.
+
+</Question>
+
+<Question title="Tại sao message ICU hoặc i18next bị thay đổi sau khi sync tệp JSON?">
+
+Khi đặt `format`, plugin chuyển đổi message cả khi đọc vào lẫn ghi ra. Với cú pháp phức tạp như số nhiều ICU, vòng chuyển đổi đó có thể không trả lại đúng chuỗi gốc. Nếu ứng dụng không dùng runtime Intlayer để đọc các message này, hãy để `format` không đặt trong `syncJSON`, để không có chuyển đổi ICU hay i18next nào áp dụng lên chuỗi của bạn.
+
+</Question>
+
+</FAQ>

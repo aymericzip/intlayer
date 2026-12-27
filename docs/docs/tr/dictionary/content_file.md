@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "İçerik bildirim dosyaları (.content.ts)"
 description: "Çok dilli içeriği bileşenlerinizin yanındaki .content dosyalarında tanımlayın: desteklenen formatlar, dosya uzantıları ve Intlayer'ın bunları nasıl bulduğu."
@@ -1179,3 +1179,27 @@ export default {
    - İzlenen dosyaların kapsamını sınırlamak için içerik yapılandırmasını ayarlayın
    - Gerçek zamanlı güncellemeler gerektiğinde (örneğin A/B testi vb.) yalnızca canlı sözlükleri kullanın
    - Sözlüğü build zamanında optimize etmek için derleme dönüşüm eklentisinin (`@intlayer/swc` veya `@intlayer/babel`) etkin olduğundan emin olun
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Projemde `.content` dosyalarını nereye koymalıyım?">
+
+Kaynaklarınızın herhangi bir yerine. Intlayer varsayılan olarak projeyi yukarıda listelenen uzantılar için tarar ve `node_modules`, `dist`, `.next` gibi klasörleri atlar; bu yüzden çoğu ekip `home.content.ts`'i `Home.tsx`'in yanına koyar. Başka bir klasör veya uzantı okutmak için yapılandırmanızda bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin.
+
+</Question>
+
+<Question title="Çeviriler için `.content.ts` mi yoksa `.content.json` mı kullanmalıyım?">
+
+Import'lar, fonksiyonlar, bir `Dictionary<Content>` arayüzüne karşı type check veya JSX istiyorsanız TypeScript kullanın. Dosyaları bir çeviri aracı veya geliştirici olmayan bir süreç yazıyorsa JSON veya YAML kullanın, çünkü düz veridirler. İkisi de aynı dictionary'leri üretir; `$t`, `$plural` ve diğer `$` key'leri TypeScript fonksiyonlarının karşılığıdır ve ikisini aynı projede karıştırabilirsiniz.
+
+</Question>
+
+<Question title="Tüm diller tek dosyada olmak yerine dil başına bir çeviri dosyam olabilir mi?">
+
+Evet. Dictionary'de `locale` özelliğini ayarlayın ve `t()` olmadan düz değerler yazın. Ardından aynı `key` ile dil başına bir dosya bildirin, örneğin `welcome-page.en.content.ts` ve `welcome-page.fr.content.ts`; Intlayer bunları tek bir çok dilli dictionary'de birleştirir. İki düzeni karşılaştırmak için [locale başına content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md) sayfasına bakın.
+
+</Question>
+
+</FAQ>

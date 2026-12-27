@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "사용자 정의 URL 재작성: 현지화된 경로"
 description: Intlayer에서 로케일별 경로를 정의하기 위해 맞춤형 URL 재작성(custom URL rewrites)을 구성하고 사용하는 방법을 알아봅니다.
@@ -383,3 +383,33 @@ canonical paths에서 pretty aliases로 리디렉션을 강제함으로써, Intl
 - `getLocalizedUrl(url, locale)`: 리라이트 규칙을 준수하여 로컬라이즈된 URL을 생성합니다.
 - `getCanonicalPath(path, locale)`: 로컬라이즈된 URL을 내부 canonical path로 되돌립니다.
 - `getRewritePath(pathname, locale)`: pathname이 더 보기 좋은 로컬라이즈된 alias로 수정되어야 하는지 감지합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Next.js에서 /about을 /a-propos처럼 URL slug를 번역하려면 어떻게 하나요?">
+
+`intlayer/routing`의 `nextjsRewrite`로 `routing.rewrite`에 쌍을 선언한 다음, middleware에 `next-intlayer/proxy`의 `intlayerProxy`를 추가하세요. 라우트 폴더는 canonical 이름(`app/[locale]/about`)을 유지합니다. 프록시가 이를 `/fr/a-propos`에서 제공하고, `getLocalizedUrl("/about", "fr")`는 해당 번역 링크를 생성합니다.
+
+</Question>
+
+<Question title="Intlayer URL rewrite는 CMS나 데이터베이스의 동적 slug도 번역하나요?">
+
+아니요. `/[locale]/products/[id]` 같은 규칙은 고정 segment(`products`를 `produits`로)를 번역하고 `[id]` 값은 그대로 복사합니다. 상품이나 글마다 언어별로 slug가 다르다면, slug를 데이터와 함께 저장하고 라우트에서 조회하세요. 고정 페이지가 몇 개뿐이라면 페이지마다 리터럴 규칙을 하나씩 선언할 수도 있습니다.
+
+</Question>
+
+<Question title="hreflang 태그와 sitemap은 번역된 URL을 사용하나요?">
+
+네. `getMultilingualUrls("/about")`는 모든 locale에 rewrite 규칙을 적용하므로 프랑스어 항목은 `/fr/a-propos`가 됩니다. `generateSitemap`은 같은 함수로 `hreflang` 대체 링크를 만듭니다. 두 helper에 canonical 경로(`/about`)를 전달하고 localized 경로는 Intlayer가 파생하게 하면, 경로를 한 곳에서만 선언할 수 있습니다.
+
+</Question>
+
+<Question title="번역된 URL은 Vite 프로덕션 환경에서도 동작하나요?">
+
+네, 서버에서 프록시를 실행한다면 동작합니다. `intlayer()` Vite 플러그인은 dev 및 preview 서버에서 rewrite를 처리하며, `nitro/vite`를 사용하는 빌드는 프록시를 서버 middleware로 포함합니다. 자체 Node.js 서버에서는 `vite-intlayer`의 [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayerProxy.md)를 마운트하세요. 순수 정적 호스팅은 middleware를 실행하지 않으므로, 호스팅에서 rewrite를 설정하거나 localized 경로를 prerender하세요.
+
+</Question>
+
+</FAQ>

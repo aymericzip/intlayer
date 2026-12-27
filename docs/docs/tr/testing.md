@@ -224,3 +224,42 @@ bun x intlayer content test --verbose
 - Intlayer yapılandırmanızın `locales` ve (isteğe bağlı olarak) `requiredLocales` tanımladığından emin olun.
 - Uygulamanız dinamik veya uzak sözlükler kullanıyorsa, testleri sözlüklerin mevcut olduğu bir ortamda çalıştırın.
 - Karma monorepo yapıları için, CLI'yi doğru uygulama köküne yönlendirmek amacıyla `--base-dir` kullanın.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Bazı çeviriler eksikken `intlayer content test` neden geçiyor?">
+
+Komut yalnızca `requiredLocales` içinde listelenen locale'lerde başarısız olur. İsteğe bağlı bir locale'deki eksik çeviri exit code'u değiştirmez. `requiredLocales`'i ayarlamazsanız Intlayer `locales` içindeki her locale'i zorunlu tutar. Bir dil tamamlanmış olmak zorunda olduğunda onu [yapılandırmanızdaki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) `requiredLocales`'e ekleyin.
+
+</Question>
+
+<Question title="Bir React bileşeni Vitest veya Jest ile birkaç dilde nasıl test edilir?">
+
+Testi `test.each` ile parametrelendirin ve her locale'i beklediğiniz metinle birlikte `IntlayerProvider`'a verin:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="CI'da testleri çalıştırmadan önce Intlayer dictionary'lerini build etmem gerekir mi?">
+
+Bileşen testleri için evet: bileşenleriniz build edilmiş dictionary'leri okur ve yeni bir CI checkout'unda bunlar olmayabilir. Test runner'dan önce `npx intlayer build` çalıştırın. Yalnızca denetim için `npx intlayer content test --build` önce dictionary'leri yeniden build eder, böylece güncel içeriğinizi kontrol eder. [build komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/build.md) bakın.
+
+</Question>
+
+</FAQ>

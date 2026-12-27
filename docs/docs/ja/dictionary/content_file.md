@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "コンテンツ宣言ファイル（.content.ts）"
 description: "コンポーネントの隣の .content ファイルで多言語コンテンツを宣言：対応フォーマット、拡張子、Intlayer による検出方法。"
@@ -1185,3 +1185,27 @@ export default {
    - 監視対象ファイルの範囲を制限するためにコンテンツ設定を調整する
    - リアルタイムの更新が必要な場合（例：A/Bテストなど）にのみライブ辞書を使用する
    - ビルド時に辞書を最適化するために、ビルド変換プラグイン（`@intlayer/swc` または `@intlayer/babel`）が有効になっていることを確認する
+
+## よくある質問
+
+<FAQ>
+
+<Question title="`.content` ファイルはプロジェクトのどこに置けばよいですか？">
+
+ソース内のどこでも構いません。デフォルトでは、Intlayer はプロジェクト内の上記の拡張子をスキャンし、`node_modules`、`dist`、`.next` などのフォルダはスキップします。そのため多くのチームは `Home.tsx` の隣に `home.content.ts` を置いています。別のフォルダや拡張子を読み込むには、設定で [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。
+
+</Question>
+
+<Question title="翻訳には `.content.ts` と `.content.json` のどちらを使うべきですか？">
+
+import、関数、`Dictionary<Content>` interface による型チェック、JSX が必要な場合は TypeScript を使います。翻訳ツールや開発者以外のプロセスがファイルを書き込む場合は、単なるデータである JSON か YAML を使います。どちらも同じ辞書を生成し、`$t`、`$plural` などの `$` キーが TypeScript の関数に相当します。1 つのプロジェクトで混在させることもできます。
+
+</Question>
+
+<Question title="すべての言語を 1 ファイルにまとめる代わりに、言語ごとに 1 つの翻訳ファイルにできますか？">
+
+はい。辞書に `locale` プロパティを設定し、`t()` を使わずにプレーンな値を書きます。そして `welcome-page.en.content.ts` と `welcome-page.fr.content.ts` のように、同じ `key` を持つファイルを言語ごとに宣言すると、Intlayer が 1 つの多言語辞書にマージします。2 つの構成の比較は[ロケール別のコンテンツ宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を参照してください。
+
+</Question>
+
+</FAQ>

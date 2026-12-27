@@ -222,3 +222,42 @@ bun x intlayer content test --verbose
 - 确保您的 Intlayer 配置定义了 `locales` 和（可选的）`requiredLocales`。
 - 如果您的应用使用动态或远程字典，请在字典可用的环境中运行测试。
 - 对于混合的 monorepos，使用 `--base-dir` 指定 CLI 指向正确的应用根目录。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="为什么有些翻译缺失，`intlayer content test` 仍然通过？">
+
+该命令只对 `requiredLocales` 中列出的 locale 报失败。可选 locale 缺少翻译不会改变退出码。如果不设置 `requiredLocales`，Intlayer 会要求 `locales` 中的所有 locale。当某个语言必须完整时，在[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)中把它加入 `requiredLocales`。
+
+</Question>
+
+<Question title="如何用 Vitest 或 Jest 以多种语言测试 React 组件？">
+
+用 `test.each` 参数化测试，把每个 locale 连同期望文本传给 `IntlayerProvider`：
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="在 CI 中运行测试前需要构建 Intlayer 字典吗？">
+
+组件测试需要：组件读取已构建的字典，而全新的 CI checkout 可能没有。在运行测试前执行 `npx intlayer build`。仅做审计时，`npx intlayer content test --build` 会先重新构建字典，因此检查的是当前内容。参阅 [build 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/build.md)。
+
+</Question>
+
+</FAQ>

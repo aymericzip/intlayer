@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dynamische Wörterbücher: Collections und Varianten"
 description: Überblick über die Funktionen für dynamische Wörterbücher von Intlayer, Sammlungen und Varianten, zum Erstellen flexibler, zur Laufzeit gesteuerter i18n-Inhalte.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 So gibt `{ variant: "promo" }` bei einem Variant-×-Item-Schlüssel alle Promo-Elemente als Array zurück, und das Hinzufügen von `{ item: 2 }` grenzt es auf einen einzelnen Eintrag ein.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Können mehrere Content-Dateien denselben Dictionary-Key verwenden?">
+
+Ja. Einfache Dateien mit demselben `key` werden zu einem Dictionary zusammengeführt, und `priority` entscheidet, welcher Wert bei einem Konflikt gewinnt. Das Hinzufügen von `item` oder `variant` hält die Dateien stattdessen getrennt: `item` baut eine Liste, die Sie ganz oder Eintrag für Eintrag lesen, und `variant` liefert Alternativen, von denen eine ausgewählt wird.
+
+</Question>
+
+<Question title="Wie lade ich in React oder Next.js übersetzte Inhalte per Datenbank-ID?">
+
+Beide Felder funktionieren. Verwenden Sie `item: "<record id>"`, wenn die Datensätze eine Liste bilden, etwa Produkte oder Posts, und lesen Sie einen mit `useIntlayer("products", { item: id })`. Verwenden Sie ein Objekt als `variant`, wenn mehrere Felder einen Eintrag identifizieren, etwa `{ id, userId }`. Eine unbekannte ID gibt `null` zurück. Siehe [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/collections.md).
+
+</Question>
+
+</FAQ>

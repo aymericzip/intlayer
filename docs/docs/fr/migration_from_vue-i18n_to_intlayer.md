@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de vue-i18n vers Intlayer"
 description: "Migrez une app Vue ou Nuxt de vue-i18n vers Intlayer pas à pas, en commençant par l'adaptateur @intlayer/vue-i18n pour ne rien casser."
@@ -356,6 +356,30 @@ Ajoutez le répertoire généré par Intlayer à votre `.gitignore` :
 # Ignorer les fichiers générés par Intlayer
 .intlayer
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Dois-je passer à la Composition API pour migrer depuis vue-i18n ?">
+
+Non. Le `createI18n()` de l'adaptateur accepte `legacy: true` et enregistre `$t`, `$tc`, `$te`, `$d`, `$n` et `$i18n` pour les composants en Options API. Vous pouvez garder ce style pendant la migration et passer les composants à `useI18n()` ou `useIntlayer` quand vous les retravaillez.
+
+</Question>
+
+<Question title="Puis-je migrer une application Vue de vue-i18n vers useIntlayer un composant à la fois ?">
+
+Oui. Avec l'adaptateur, `app.use(i18n)` installe aussi Intlayer, les composants qui utilisent `$t` et ceux qui appellent `useIntlayer` de `vue-intlayer` fonctionnent donc côte à côte. Déplacez une clé de premier niveau de votre JSON à la fois dans un fichier `.content.ts`, et supprimez-la du JSON pour qu'une seule source la déclare.
+
+</Question>
+
+<Question title="Pourquoi les modifications de l'option messages de createI18n sont-elles ignorées après la migration ?">
+
+`messages` n'est plus qu'un fallback une fois l'adaptateur en place : le contenu vient des dictionnaires compilés à partir de vos fichiers. Modifiez le fichier de messages vers lequel pointe votre règle de contenu, puis supprimez l'option `messages` et ses imports JSON, qui resteraient sinon dans votre bundle.
+
+</Question>
+
+</FAQ>
 
 ## Aller plus loin
 

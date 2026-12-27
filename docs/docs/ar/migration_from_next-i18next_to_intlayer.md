@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من next-i18next إلى Intlayer"
 description: "انقل تطبيق Next.js من next-i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/next-i18next حتى لا يتعطل شيء."
@@ -350,6 +350,30 @@ export default config;
 # تجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني الترحيل من next-i18next دون الانتقال إلى App Router؟">
+
+نعم. أبقِ Pages Router و`getStaticProps` و`appWithTranslation`، وغلّف `next.config.ts` بـ `createNextI18nPlugin()`. تبقى عناوين لغاتك كما هي لأن كتلة `i18n` المدمجة في Next.js ما زالت توجهها. أما الترحيل إلى App Router فمشروع منفصل يمكنك التخطيط له لاحقًا.
+
+</Question>
+
+<Question title="هل ما زلت بحاجة إلى serverSideTranslations بعد الترحيل من next-i18next؟">
+
+يمكنك ترك الاستدعاءات في مكانها. لم تعد نسخة المحوّل تحمّل ملفات JSON: فهي تعيد شكل الخصائص الذي يتوقعه `appWithTranslation`، وتطبق تجاوز الإعدادات إذا مررته. وفي التطوير تسجّل أن الاستدعاء لا فائدة منه مع Intlayer. ولا تحتاج الصفحات الجديدة إليه للحصول على قواميسها.
+
+</Question>
+
+<Question title="هل ما زال next-i18next.config.js يعمل بعد الترحيل إلى Intlayer؟">
+
+جزئيًا. يقرأ الـ plugin منه `defaultNS` و`fallbackNS` و`keySeparator` و`nsSeparator` و`interpolation.escapeValue`، وما زال Pages Router يستخدم كتلة `i18n` فيه. ينتقل تحميل الرسائل إلى `intlayer.config.ts`، فصرّح هناك باللغات نفسها ووجّه قاعدة محتوى إلى `public/locales`.
+
+</Question>
+
+</FAQ>
 
 ## اذهب إلى ما هو أبعد
 

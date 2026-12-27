@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "열거형: 수량에 따른 메시지"
 description: "Intlayer 열거형으로 숫자나 범위에 따라 다른 콘텐츠를 표시합니다. enu() 노드와 '<-1', '>5' 같은 조건을 사용합니다."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 `enu()`와 `plural()`의 차이점은 무엇인가요?">
+
+`enu()`는 `0`이나 `>5`처럼 직접 작성한 숫자와 범위로 콘텐츠를 선택하며, 모든 locale에 같은 규칙을 적용합니다. `plural()`은 현재 locale에 따라 CLDR category(`one`, `few`, `many` 등)를 선택합니다. 문법적 형태에는 `plural()`을, 비즈니스 임계값에는 `enu()`를 사용하세요. [복수형 콘텐츠](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)를 참조하세요.
+
+</Question>
+
+<Question title="Intlayer enumeration이 잘못된 항목을 반환하는 이유는 무엇인가요?">
+
+항목은 객체 키 순서대로 검사되며 첫 번째 일치 항목이 선택됩니다. `>5`보다 `>19`를 먼저 두는 것처럼, 좁은 범위를 넓은 범위 앞에 배치하세요. 또한 JavaScript는 작성한 순서와 관계없이 `"0"`이나 `"2"` 같은 음이 아닌 정수 키를 다른 모든 키보다 앞에 둡니다. 따라서 `{ "<4": ..., "2": ... }`에서 값 2는 `"2"`에 일치합니다.
+
+</Question>
+
+<Question title="enumeration 메시지 안에 숫자를 표시하려면 어떻게 하나요?">
+
+각 case에 `insert()`로 감싼 `{{count}}` placeholder를 작성하고, 객체를 전달해 노드를 호출하세요:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+`count` 값은 case를 선택하는 동시에 placeholder를 채웁니다.
+
+</Question>
+
+<Question title="enumeration을 여러 언어로 번역하려면 어떻게 하나요?">
+
+`t()` 안에 언어별 `enu()`를 하나씩 감싸면, locale마다 고유한 범위와 표현을 정의할 수 있습니다:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+컴포넌트는 계속 `numberOfCar(count)`를 호출하고, Intlayer가 현재 locale의 텍스트를 반환합니다.
+
+</Question>
+
+</FAQ>
 
 ## 추가 자료
 

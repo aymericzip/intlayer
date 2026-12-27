@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "הפיכת רכיב React או Next.js לרב-לשוני"
 description: למדו כיצד להצהיר ולשלוף תוכן מתורגם כדי לבנות רכיב React או Next.js רב-לשוני באמצעות Intlayer.
@@ -180,6 +180,43 @@ export function ClientComponent() {
 - **חוויית מפתח (DX) וכלים**: middleware מובנה, עזרי SEO, ועורך ויזואלי/תרגומי AI אופציונליים מייעלים את העבודה היומיומית.
 
 ראו את ההשוואות והדפוסים בסקירה הממוקדת ב-Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מתרגמים את ה-attributes של alt, placeholder או aria-label ב-React?">
+
+קראו את `.value` של שדה התוכן, שהוא המחרוזת הפשוטה ש-attributes של HTML מצפים לה:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+השתמשו בשדה בלי `.value` כשאתם מרנדרים אותו כ-child, כדי שהעורך החזותי עדיין יוכל לכוון אליו.
+
+</Question>
+
+<Question title="איך מוסיפים משתנה למחרוזת מתורגמת ב-React?">
+
+כתבו placeholder מסוג `{{name}}` בכל תרגום ועטפו אותם ב-`insert`, למשל `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. השדה הופך אז לפונקציה: קראו ל-`content.greeting({ name: "Alice" })` בקומפוננטה. כל שפה יכולה למקם את המשתנה היכן שהדקדוק שלה דורש. ראו [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md).
+
+</Question>
+
+<Question title="איך מטפלים בצורות רבים בקומפוננטת React או Next.js רב-לשונית?">
+
+הצהירו על node של `plural` בתוך כל שפה של `t`, עם הקטגוריות שהשפה הזו משתמשת בהן (`one`, `few`, `many`, `other`). בקומפוננטה, קראו לשדה עם count, כמו `content.openings({ count: 3 })`. Intlayer בוחר את הקטגוריה לפי הכללים של ה-locale הנוכחי ומחליף את `{{count}}`. ראו [plurals](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## מדריכים והפניות קשורים
 

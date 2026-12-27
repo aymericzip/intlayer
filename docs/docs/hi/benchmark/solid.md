@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 में Solid के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट
 description: solid-primitives, solid-i18next, Tolgee, और Intlayer जैसे Solid अंतर्राष्ट्रीयकरण (i18n) पुस्तकालयों की तुलना करें। बंडल आकार, लीकेज और प्रतिक्रियाशीलता पर विस्तृत प्रदर्शन रिपोर्ट।
@@ -256,3 +256,27 @@ Solid में प्रति-पेज विभाजन तंत्र क
 यह नोट व्यक्तिगत है और बेंचमार्क परिणामों को प्रभावित नहीं करता है। फिर भी, i18n दुनिया में आप अक्सर अनुवादित सामग्री के लिए `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` जैसे पैटर्न के आसपास आम सहमति देखते हैं।
 
 Solid ऐप्स में, एक फ़ंक्शन को `JSX.Element` के रूप में इंजेक्ट करना, मेरी नज़र में, एक एंटी-पैटर्न है। यह परिहार्य जटिलता और JavaScript निष्पादन ओवरहेड भी जोड़ता है (भले ही यह मुश्किल से ध्यान देने योग्य हो)।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="SolidJS के लिए सबसे अच्छी i18n library कौन सी है?">
+
+December 2026 की report में, content को हर page और हर भाषा के हिसाब से split करने पर, pages का वज़न `solid-intlayer` के साथ 30.4 KB, Tolgee के साथ 38.1 KB, `solid-i18next` के साथ 40.3 KB और Paraglide के साथ 41.1 KB होता है, जबकि i18n के बिना 21.2 KB। `@solid-primitives/i18n` 80.8 KB पर रहती है, क्योंकि वह content को split नहीं करती। `solid-intlayer` मेरी अपनी library है।
+
+</Question>
+
+<Question title="क्या production SolidJS app के लिए @solid-primitives/i18n काफ़ी है?">
+
+यह एक छोटे project के लिए काफ़ी है जिसे बहुत हल्की library के साथ translation lookup चाहिए। बड़े apps को अक्सर cookie management, proxy redirection, formatters, lazy loading और namespace scoping की ज़रूरत होती है, जिन्हें आपको खुद बनाना पड़ता है। December 2026 की report में इसके pages का वज़न 80.8 KB है और page leakage 90% है, इसलिए दूसरे pages का content आपके app के साथ बढ़ता जाता है।
+
+</Question>
+
+<Question title="मेरे SolidJS pages में दूसरे pages के translations क्यों शामिल होते हैं?">
+
+एक shared messages object हर key को memory में रखता है, और `t('a.b.c')` lookups के कारण bundler के लिए unused keys को हटाना मुश्किल हो जाता है। content को page या component के हिसाब से split करें और सिर्फ़ current locale load करें। `solid-intlayer` के साथ content हर component के लिए declare होता है, और `dictionary.importMode: 'dynamic'` उसे locale के हिसाब से load करता है। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+
+</Question>
+
+</FAQ>

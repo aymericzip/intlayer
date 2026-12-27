@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar para o Intlayer a partir de i18next, next-intl, react-intl, Lingui, vue-i18n e outros"
 description: "Migre uma aplicação existente para o Intlayer sem reescrever as chamadas de tradução. Os compat adapters mantêm a API de i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n e ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Depois, siga o guia de migração da sua biblioteca acima para revisar o resultado.
 
 - [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso desfazer uma migração para o Intlayer e voltar à minha biblioteca de i18n anterior?">
+
+Sim, desde que seu código e seus arquivos de mensagens continuem na forma original. O adaptador troca os imports no tempo de build, e as regras de conteúdo gravam as mensagens na sintaxe própria da sua biblioteca. Remova o plugin do adaptador, mova a biblioteca de `devDependencies` de volta para `dependencies` e faça o build novamente. Imports que você renomeou e conteúdo movido para arquivos `.content.ts` precisam ser revertidos manualmente.
+
+</Question>
+
+<Question title="Posso migrar para o Intlayer se minhas traduções estão em arquivos TypeScript ou JavaScript?">
+
+Sim, com um limite. Uma regra de conteúdo lê arquivos de mensagens JSON e PO, mas não `.ts` ou `.js`. Use o [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md) para lê-los. Ele nunca grava neles, então o AI fill não consegue salvar traduções de volta nos seus arquivos de origem. Converta-os para JSON se quiser um fluxo bidirecional.
+
+</Question>
+
+<Question title="Como verificar que nenhuma tradução se perdeu após uma migração de i18n?">
+
+Execute `npx intlayer test`. Ele informa o conteúdo ausente em qualquer um dos locales declarados em `intlayer.config.ts`, então liste todos os locales que sua configuração antiga entregava antes de executá-lo. Ele compara os locales entre si, então abra também suas principais páginas para pegar uma chave que um componente solicita mas nenhum arquivo declara. Consulte o [comando `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Começando do zero?
 

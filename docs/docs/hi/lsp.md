@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "आपके IDE के लिए Intlayer लैंग्वेज सर्वर (LSP)"
 description: जानें कि Intlayer लैंग्वेज सर्वर आपके IDE और AI एजेंट में परिभाषा पर जाना, संदर्भ खोजना, होवर पूर्वावलोकन, कुंजी ऑटोकम्प्लीशन और डायग्नोस्टिक्स कैसे लाता है।
@@ -300,3 +300,27 @@ LSP सक्षम कोई भी एडिटर `@intlayer/lsp` चला �
 | Zed में वैल्यू प्रीव्यू नहीं दिखता             | Inlay hints डिफ़ॉल्ट रूप से बंद हैं | `inlay_hints.enabled` को `true` पर सेट करें                         |
 
 VS Code में सर्वर **View → Output → "Intlayer LSP"** में लॉग लिखता है, यह पुष्टि करने में उपयोगी कि कौन-सा कॉन्फ़िगरेशन हल हुआ और कितनी डिक्शनरियाँ मिलीं।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer language server TypeScript language server की जगह लेता है?">
+
+नहीं। दोनों एक ही files पर साथ-साथ चलते हैं। TypeScript types, errors और imports संभालता रहता है, जबकि `intlayer-lsp` वह जोड़ता है जो आपकी dictionaries पर निर्भर है: किसी key से उसकी `.content` file पर जाना, किसी field को पढ़ने वाले components ढूँढना, translations preview करना और undeclared keys को flag करना।
+
+</Question>
+
+<Question title="क्या `react-i18next` या `next-intl` calls के साथ Intlayer LSP इस्तेमाल कर सकते हैं?">
+
+हाँ, यह `useTranslation`, `useTranslations` और `getTranslations` जैसे calls को पहचानता है। यह उन्हें Intlayer dictionaries के ख़िलाफ़ resolve करता है, इसलिए आपके project को Intlayer configuration और built content चाहिए, आमतौर पर किसी [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/react-i18next.md) के ज़रिए। यह अकेले किसी standalone i18next या next-intl setup को index नहीं करता।
+
+</Question>
+
+<Question title="Intlayer LSP और MCP server में क्या अंतर है?">
+
+LSP code navigation serve करता है: cursor पर definitions, references, hover, completion और diagnostics। [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md) AI assistant को call करने के लिए tools देता है, जैसे Intlayer docs पढ़ना या build और fill चलाना। आप दोनों install कर सकते हैं, क्योंकि ये अलग-अलग ज़रूरतें पूरी करते हैं।
+
+</Question>
+
+</FAQ>

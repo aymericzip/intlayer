@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Миграция с Lingui на Intlayer"
 description: "Узнайте, как перенести ваше приложение с Lingui на Intlayer, используя адаптер совместимости."
@@ -52,3 +52,36 @@ Lingui использует макросы (такие как `` t`Hello ${name}
 - [История i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md)
 
 Пошаговая настройка описана в [руководстве по миграции с Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_lingui_to_intlayer.md).
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли оставить каталоги Lingui `.po` при использовании Intlayer?">
+
+Да. Объявите [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) с `format: "lingui"`. Файл вроде `locales/en/messages.po` станет словарём `messages`, а JSON-каталоги из `@lingui/format-json` работают с тем же правилом.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Работает ли `i18n.load()` после перехода на `@intlayer/lingui`?">
+
+Да, как fallback. Сообщения, переданные в `i18n.load()` или `loadAndActivate()`, используются, когда id отсутствует в скомпилированных словарях, а словари имеют приоритет. Эти каталоги всё равно попадают в бандл, и адаптер выводит предупреждение в режиме разработки, поэтому уберите их импорты, когда content rule начнёт их покрывать.
+
+</Question>
+
+<Question title="Почему приложение показывает исходное сообщение вместо перевода?">
+
+Id не найден, поэтому адаптер возвращается к `message`, написанному в коде, а затем к самому id. Обычная причина - id, сгенерированный из исходного текста. Задайте каждому сообщению явный id, совпадающий с каталогом, например `t({ id: "hero.title", message: "Welcome" })` или `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

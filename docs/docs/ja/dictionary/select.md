@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer の選択ベースのコンテンツ"
 description: "Intlayer の select ノードで任意の文字列値からコンテンツを選択。ステータス、ロール、バリエーション向けの switch のような仕組みです。"
@@ -392,6 +392,31 @@ ICU の `other` ケースは、Intlayer において全てを捕捉する（catc
 > ちなみに、ケースが性別の値（`male` / `female` / `other`）である ICU `select` は、代わりに [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md) ノードとしてインポートされます。
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/gender.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="React で API のステータスや enum の値を翻訳するにはどうすればよいですか？">
+
+値ごとに `select()` のケースを 1 つ宣言し、それぞれに `t()` を入れます。そして `publishStatus(post.status)` のように、受け取った値でノードを呼び出します。TypeScript がその値をプレーンな `string` と型付けする場合は、`fallback` ケースを追加してください。ノードは任意の文字列を受け付け、宣言していない値にはフォールバックのテキストを表示します。
+
+</Question>
+
+<Question title="ロールとステータスのように 2 つの値でコンテンツを選択できますか？">
+
+はい。`select()` のケース内に別の `select()` をネストし、外側の値から順に値ごとに 1 回ずつ結果を呼び出します：
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+各階層は独自のケースと独自の `fallback` を持ちます。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

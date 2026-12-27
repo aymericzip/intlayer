@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Agent Skills Intlayer pour les agents de code IA"
 description: "Donnez à votre agent de code IA les skills Intlayer : des guides de mise en place pour le contenu, les métadonnées, les sitemaps et les server actions."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - Montre à l'agent comment déclarer des feature flags typés dans `intlayer.config.ts`, lire leur valeur avec `useFlag` ou `getFlag` dans chaque framework et la modifier depuis Studio via Live Content sans relancer le build.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Quels agents de code IA peuvent utiliser les Intlayer Agent Skills ?">
+
+`intlayer init skills` prend en charge Claude Code, Cursor, Windsurf, VS Code, GitHub Copilot, OpenCode, Cline, Continue, Roo Code, Kiro et d'autres. La commande détecte votre plateforme quand c'est possible. Sinon, indiquez-la vous-même :
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="Où les skills Intlayer sont-ils installés dans mon projet ?">
+
+Chaque skill est un dossier contenant un fichier `SKILL.md`, placé dans le répertoire de skills de votre agent : `.claude/skills` pour Claude Code, `.cursor/skills` pour Cursor, `.windsurf/skills` pour Windsurf, `.github/skills` pour GitHub Copilot. Commitez-les si vous voulez que les agents de votre équipe suivent les mêmes instructions.
+
+</Question>
+
+<Question title="Comment mettre à jour les Intlayer Agent Skills après une mise à niveau d'Intlayer ?">
+
+Lancez `npx intlayer upgrade`. En plus de la migration des packages et de la configuration, la commande rafraîchit les skills Intlayer déjà installés dans votre projet et ses workspaces. Vous pouvez aussi relancer `npx intlayer init skills` pour ajouter des skills que vous n'aviez pas choisis la première fois. Consultez la [commande upgrade](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/upgrade.md).
+
+</Question>
+
+</FAQ>

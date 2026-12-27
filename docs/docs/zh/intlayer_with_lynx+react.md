@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - 翻译你的应用的完整指南"
 description: "在 Lynx 和 React 移动应用中配置 Intlayer：按组件的类型化内容、设备语言检测和语言切换器。"
@@ -505,6 +505,38 @@ Intlayer 在一个隐藏文件夹中生成类型定义（默认是 `.intlayer`�
 有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="能在 ReactLynx 应用中使用 react-intlayer 的 hooks 吗？">
+
+能。安装 `intlayer`、`react-intlayer` 和 `lynx-intlayer`，把 `pluginIntlayerLynx()` 添加到 `lynx.config.ts`，并用 `IntlayerProvider` 包裹根组件。之后组件就像在 React web 应用中一样调用 `useIntlayer` 和 `useLocale`。在 `<text>` 元素内渲染值，对只接受字符串的 prop（如 `accessibility-label`）使用 `.value`。
+
+</Question>
+
+<Question title="Lynx 应用为什么需要 intlayerPolyfill()？">
+
+Lynx runtime 可能缺少 Intlayer 及其依赖期望浏览器提供的 API。`lynx-intlayer` 的 `intlayerPolyfill()` 在缺少 `structuredClone` 时添加它，并在 `window` 存在但缺少相关方法时添加 `window.addEventListener`、`removeEventListener` 和 `postMessage` 的空实现。在入口文件中于 `root.render()` 之前调用一次。
+
+</Question>
+
+<Question title="如何设置 Lynx 应用的默认语言？">
+
+在 `intlayer.config.ts` 中设置 `internationalization.defaultLocale`。若要在启动时选择（例如根据原生宿主传给应用的值），请把它传给 provider：
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+用户之后可以用 `useLocale` 的 `setLocale` 切换语言。
+
+</Question>
+
+</FAQ>
 
 ## 深入了解
 

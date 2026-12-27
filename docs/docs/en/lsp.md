@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Intlayer Language Server (LSP) for Your IDE"
 description: Learn how the Intlayer Language Server brings Go-to-Definition, Find References, hover previews, key autocompletion, and diagnostics to your IDE and AI agent.
@@ -300,3 +300,27 @@ On a request, the server parses the document (via [oxc](https://oxc.rs/)) and in
 | No value hints in Zed                   | Inlay hints are off by default | Set `inlay_hints.enabled` to `true`                                      |
 
 In VS Code, the server logs to **View → Output → "Intlayer LSP"**, useful to confirm which config was resolved and how many dictionaries were found.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Does the Intlayer language server replace the TypeScript language server?">
+
+No. Both run side by side on the same files. TypeScript keeps handling types, errors and imports, while `intlayer-lsp` adds what depends on your dictionaries: jumping from a key to its `.content` file, finding the components that read a field, previewing translations and flagging undeclared keys.
+
+</Question>
+
+<Question title="Can I use the Intlayer LSP with `react-i18next` or `next-intl` calls?">
+
+Yes, it recognizes calls such as `useTranslation`, `useTranslations` and `getTranslations`. It resolves them against Intlayer dictionaries, so your project needs an Intlayer configuration and built content, typically through a [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/react-i18next.md). It does not index a standalone i18next or next-intl setup on its own.
+
+</Question>
+
+<Question title="What is the difference between the Intlayer LSP and the MCP server?">
+
+The LSP serves code navigation: definitions, references, hover, completion and diagnostics at the cursor. The [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) gives an AI assistant tools to call, such as reading the Intlayer docs or running build and fill. You can install both, since they answer different needs.
+
+</Question>
+
+</FAQ>

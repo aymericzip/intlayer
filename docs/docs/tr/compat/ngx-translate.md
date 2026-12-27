@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "NGX-Translate'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak Angular uygulamanızı ngx-translate'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -53,3 +53,37 @@ Arka Planda:
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
 Adım adım kurulum için [ngx-translate geçiş rehberini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_ngx-translate_to_intlayer.md) okuyun.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="ngx-translate `i18n/*.json` dosyalarımı Intlayer ile koruyabilir miyim?">
+
+Evet. ngx-translate'in `{{name}}` placeholder'larıyla eşleşen `format: "i18next"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. Locale başına tek iç içe dosya kullanıyorsanız, her üst düzey key bir dictionary olsun diye `splitKeys: true` ekleyin.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` hâlâ dili değiştirir mi?">
+
+Evet. `use('fr')` Intlayer locale'ini ayarlar ve `onLangChange` emit eder, böylece pipe'lar, directive'ler ve `useIntlayer` içeriği tek bir aktif dili paylaşır. `provideChildTranslateService()` ile oluşturulan servisler `use()` çağrısını üst servise devreder; bu, lazy load edilen route'lar için uygundur.
+
+</Question>
+
+<Question title="Translate pipe metin yerine neden key'i yazdırıyor?">
+
+Geçerli dilde veya fallback dillerde çeviri bulunamadı. Intlayer'da key'in ilk segmenti dictionary'yi adlandırır, yani `'home.title' | translate` için `title` alanı olan bir `home` dictionary'si gerekir. Özel bir `missingTranslationHandler` bu key'leri alır; migration sırasında eksikleri listelemenize yardımcı olur.
+
+</Question>
+
+</FAQ>

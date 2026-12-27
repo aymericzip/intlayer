@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Übersetzungsinhalte: die t()-Funktion"
 description: "Deklarieren Sie Übersetzungen pro Locale mit der t()-Funktion von Intlayer, mit Typprüfung, die fehlende Locales beim Build meldet."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was passiert in Intlayer, wenn für eine Locale eine Übersetzung fehlt?">
+
+TypeScript meldet einen Fehler für jede fehlende erforderliche Locale. Standardmäßig ist jede Locale in `locales` erforderlich, und Sie können die Liste mit `requiredLocales` einschränken oder die Prüfung mit `strictMode` lockern. Zur Laufzeit fällt Intlayer auf die Default-Locale zurück, der Nutzer sieht also weiterhin Inhalte. Siehe die [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
+
+</Question>
+
+<Question title="Kann die Funktion `t()` von Intlayer Objekte und Arrays übersetzen, nicht nur Strings?">
+
+Ja. Jede Locale eines `t()`-Nodes kann einen String, ein Objekt, ein Array oder einen anderen Content-Node wie `plural()` oder `gender()` enthalten. Halten Sie in jeder Locale dieselbe Form ein, damit der in Ihrer Komponente gelesene Wert typisiert bleibt. Bei teilweise übersetzten Objekten ergänzt Intlayer die fehlenden Keys aus der Fallback-Locale.
+
+</Question>
+
+<Question title="Wie gehe ich in Intlayer mit regionalen Varianten wie `en-GB` oder `fr-CA` um?">
+
+Deklarieren Sie die regionale Locale in `locales` und fügen Sie dann ihren Key zu `t()` hinzu. Intlayer sucht zuerst die exakte Locale (`en-GB`), dann die Basissprache (`en`), dann die Default-Locale. Bei Objektinhalten kann ein regionaler Eintrag nur die abweichenden Keys aufführen, die übrigen kommen aus `en`. Ist die Variante eine erforderliche Locale, erwartet TypeScript weiterhin ihren Key.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next：next-i18next 互換アダプター"
 description: "next-i18next のコードはそのままで Intlayer から配信：@intlayer/next-i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer でも `public/locales` と `next-i18next.config.js` は必要ですか？">
+
+両方ともそのまま使えます。`format: "i18next"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) は、ビルド時に `public/locales` の JSON ファイルを読み込みます。プラグインは `next-i18next.config.js` から `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator`、`interpolation.escapeValue` を読み取ってインライン化するので、ページはこれらの設定を維持します。
+
+</Question>
+
+<Question title="`@intlayer/next-i18next` を使う App Router で言語を切り替えるにはどうすればよいですか？">
+
+これまでどおり `next-i18next/client` の `useChangeLanguage` を使用します。言語 cookie（デフォルトは `i18next`）を書き込み、クライアントの言語を切り替え、`router.refresh()` を呼び出して Server Components を再レンダリングします。URL は変わりません。
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="`next-i18next` アダプターは Turbopack と webpack で動作しますか？">
+
+はい。`createNextI18nPlugin()` は `next-i18next`、`react-i18next`、`i18next` の alias を `turbopack.resolveAlias` と webpack の `resolve.alias` の両方に書き込み、これらのパッケージを `transpilePackages` に追加します。Pages Router にはこの最後の手順が必要で、これがないと Node がサーバー上で元のライブラリを読み込んでしまいます。既存の `webpack` 関数も引き続き実行されます。
+
+</Question>
+
+</FAQ>

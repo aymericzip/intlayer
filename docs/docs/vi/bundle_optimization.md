@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Tối ưu hóa dung lượng Bundle & Hiệu suất i18n
 description: Giảm dung lượng bundle của ứng dụng bằng cách tối ưu hóa nội dung quốc tế hóa (i18n). Tìm hiểu cách tận dụng tree shaking và tải 지연 (lazy loading) cho các từ điển với Intlayer.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để tree-shake các tệp JSON bản dịch?">
+
+Bundler không thể loại bỏ khóa không dùng khỏi tệp JSON được đọc qua tra cứu bằng chuỗi. Thay vào đó, Intlayer hoạt động lúc build: nó thay mỗi lệnh gọi `useIntlayer('key')` bằng import của đúng từ điển đó, nên component bạn không import sẽ không mang theo nội dung. Đặt `build.purge: true` để loại cả các trường không dùng, và `dictionary.importMode: 'dynamic'` để tải từng locale một.
+
+</Question>
+
+<Question title="Tại sao các trường bản dịch không dùng vẫn còn trong bundle sau khi bật purge?">
+
+Hãy chắc chắn bạn đang xem bản build production và `build.optimize` không phải `false`. Trên Next.js, cài `@intlayer/swc` và dùng `withIntlayer`, không phải `withIntlayerSync`. Purge cũng giữ lại toàn bộ từ điển khi không parse được một tệp nguồn, hoặc khi kết quả `useIntlayer` được truyền đi theo cách mà phân tích tĩnh không theo dõi được, chẳng hạn spread vào một object.
+
+</Question>
+
+<Question title="Làm sao kiểm tra bundle có chứa bản dịch không cần thiết?">
+
+Build cho production, rồi mở một bundle analyzer: `rollup-plugin-visualizer` cho Vite, `next experimental-analyze` cho Turbopack, hoặc `@next/bundle-analyzer` và `webpack-bundle-analyzer` cho Webpack. Sau đó tìm trong các chunk mà một trang tải một câu của trang khác, và một bản dịch ở ngôn ngữ khác. Nếu tìm thấy một trong hai thì nội dung đang bị rò rỉ.
+
+</Question>
+
+</FAQ>

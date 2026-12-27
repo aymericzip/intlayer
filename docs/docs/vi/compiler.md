@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > Để biết thêm chi tiết, hãy tham khảo [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 
 - [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để tự động trích xuất chuỗi hardcode sang tệp bản dịch?">
+
+Chạy `npx intlayer extract` để chuyển văn bản trong component vào tệp nội dung một lần. Để làm ở mỗi lần build, đặt `compiler.enabled: true` trong `intlayer.config.ts`: trên Vite, plugin `intlayer()` sẽ đảm nhận việc trích xuất, còn trên Next.js là `withIntlayer`, sau khi đã cài `@intlayer/babel`. Mặc định, mỗi component có một tệp `.content.ts` bên cạnh.
+
+</Question>
+
+<Question title="Tại sao một số văn bản hardcode không được Intlayer Compiler trích xuất?">
+
+Việc trích xuất dựa trên phân tích tĩnh, nên không thể tìm thấy văn bản chỉ tồn tại lúc runtime, như message lỗi từ API. Thuộc tính tùy chỉnh cần `compiler.extractAttributes`, và đoạn văn truyền làm prop của component có thể cần `compiler.extractComponentProps`. Hãy kiểm tra cả `translate="no"` hoặc comment `intlayer-ignore`. Trên Next.js, loader không xử lý tệp `.ts`.
+
+</Question>
+
+<Question title="Intlayer Compiler có dịch nội dung của tôi không?">
+
+Trích xuất và dịch là hai bước. Compiler chuyển văn bản vào từ điển, bằng ngôn ngữ bạn đã viết. Để thêm các locale khác, chạy `npx intlayer test` để liệt kê bản dịch còn thiếu, rồi [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md) để dịch bằng AI. Hãy review bản dịch được tạo như mọi thay đổi code khác.
+
+</Question>
+
+<Question title="Intlayer Compiler có ghi được vào tệp JSON của next-intl hoặc i18next không?">
+
+Có. Một content rule có `format` sẽ gửi văn bản trích xuất vào tệp message của next-intl, i18next, vue-i18n, react-intl hoặc Lingui thay vì tệp `.content.ts`. Bạn khớp component bằng glob `code`, nên có thể giữ bố cục tệp hiện tại cho một phần ứng dụng. Xem [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
+
+</Question>
+
+</FAQ>

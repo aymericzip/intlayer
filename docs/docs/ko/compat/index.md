@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "기존 i18n 라이브러리를 위한 Intlayer 호환 어댑터"
 description: "compat adapter를 사용하여 기존 i18n 솔루션을 Intlayer로 마이그레이션하세요."
@@ -55,3 +55,27 @@ compat adapter를 사용할 때, 애플리케이션의 import를 다시 작성�
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/lingui.md)
 
 단계별 가이드는 [마이그레이션 개요](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration.md)에 정리되어 있습니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer compat 어댑터는 Vite에서만 동작하나요?">
+
+아니요. `next-intl`과 `next-i18next`는 Next.js 플러그인을 제공하고, `@nuxtjs/i18n`은 Nuxt 모듈로 대체되며, `ngx-translate`는 Vite 플러그인과 함께 Angular CLI용 esbuild 플러그인을 제공합니다. 그 외 환경에서는 [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration.md)에 설명된 대로 import를 `@intlayer/*` 패키지로 바꾸고 번들러의 Intlayer 플러그인을 추가하면 됩니다.
+
+</Question>
+
+<Question title="compat 어댑터와 Intlayer로의 전체 마이그레이션은 어떻게 다른가요?">
+
+compat 어댑터는 `t()`나 `<FormattedMessage>` 같은 기존 호출을 유지한 채 Intlayer dictionary에서 값을 제공합니다. 전체 마이그레이션은 이러한 호출을 `useIntlayer`로 바꾸고 콘텐츠를 컴포넌트 옆의 `.content.ts` 파일로 옮깁니다. 어댑터로 시작해 컴포넌트를 하나씩 전환할 수 있습니다.
+
+</Question>
+
+<Question title="compat 어댑터를 사용하려면 JSON 번역 파일을 변환해야 하나요?">
+
+아니요. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)은 Intlayer가 기존 메시지 파일을 가리키게 하고 그 `format`을 선언합니다. `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui`, `po`를 지원합니다. Intlayer는 빌드 타임에 이를 dictionary로 컴파일하므로, 번역가는 계속 같은 파일에서 작업할 수 있습니다.
+
+</Question>
+
+</FAQ>

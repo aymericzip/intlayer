@@ -226,3 +226,42 @@ bun x intlayer content test --verbose
 - ודאו שתצורת ה-Intlayer שלכם מגדירה את `locales` ובאופן אופציונלי את `requiredLocales`.
 - אם האפליקציה שלכם משתמשת במילונים דינמיים או מרוחקים, הריצו את הבדיקות בסביבה שבה המילונים זמינים.
 - עבור פרויקטי monorepo מעורבים, השתמשו ב-`--base-dir` כדי לכוון את ה-CLI אל תיקיית השורש הנכונה של האפליקציה.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="למה `intlayer content test` עובר כשחסרים חלק מהתרגומים?">
+
+הפקודה נכשלת רק על locales שמפורטים ב-`requiredLocales`. תרגום חסר ב-locale אופציונלי לא משנה את קוד היציאה. אם תשאירו את `requiredLocales` לא מוגדר, Intlayer דורש כל locale ב-`locales`. הוסיפו שפה ל-`requiredLocales` ב[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) שלכם ברגע שהיא חייבת להיות מלאה.
+
+</Question>
+
+<Question title="איך בודקים קומפוננטת React בכמה שפות עם Vitest או Jest?">
+
+בצעו פרמטריזציה לבדיקה עם `test.each` והעבירו כל locale ל-`IntlayerProvider`, יחד עם הטקסט שאתם מצפים לו:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="האם צריך לבנות את מילוני Intlayer לפני הרצת בדיקות ב-CI?">
+
+כן, עבור בדיקות קומפוננטות: הקומפוננטות שלכם קוראות את המילונים הבנויים, וייתכן שב-checkout חדש של CI הם לא קיימים. הריצו `npx intlayer build` לפני ה-test runner. עבור הביקורת בלבד, `npx intlayer content test --build` בונה מחדש את המילונים קודם, ולכן בודק את התוכן הנוכחי שלכם. ראו את [פקודת build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/build.md).
+
+</Question>
+
+</FAQ>

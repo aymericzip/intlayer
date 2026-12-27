@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Контент залежно від статі в Intlayer"
 description: "Адаптуйте повідомлення до статі читача за допомогою вузла gender() в Intlayer: чоловічий, жіночий і типовий варіанти в одному місці."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Як обробити небінарну або невідому стать в Intlayer?">
+
+Вузол `gender()` знає `male`, `female` та `fallback`. Напишіть у `fallback` гендерно нейтральне речення, і воно використовуватиметься, коли стать відсутня або невідома. Якщо ваш продукт зберігає більше значень і кожне потребує власного тексту, використовуйте [вузол `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/select.md), який приймає будь-який string як варіант.
+
+</Question>
+
+<Question title="Як перекладати повідомлення з урахуванням роду французькою, іспанською та іншими мовами?">
+
+Помістіть `t()` всередину кожного гендерного варіанта. Мови, у яких речення не змінюється за родом, повторюють той самий текст:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Чи можна поєднати стать і змінну, наприклад ім'я користувача?">
+
+Так. Оголосіть кожен варіант через [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/insertion.md), наприклад `female: insert("{{name}} updated her profile")`. У компоненті спершу оберіть стать, а потім передайте значення: `profileUpdate("female")({ name: "Alice" })`. Можна також обгорнути `t()` в `insert()`, щоб перекласти кожен варіант.
+
+</Question>
+
+</FAQ>
 
 ## Додаткові ресурси
 

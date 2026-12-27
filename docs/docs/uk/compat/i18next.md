@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: адаптер сумісності для i18next"
 description: "Збережіть код на i18next і обслуговуйте його через Intlayer: встановіть @intlayer/i18next, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -82,3 +82,36 @@ export default defineConfig({
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чому `t()` повертає ключ після переходу на `@intlayer/i18next`?">
+
+Адаптер не знайшов відповідного запису у ваших скомпільованих словниках. Кожен простір імен i18next це ключ словника, тож перевірте, що словник із такою назвою існує і містить цей ключ. Для простору імен `translation` за замовчуванням адаптер звертається до словника `index`, зібраного з одного файлу на локаль. Опція `resources` ігнорується, тому повідомлення, передані в `init()`, ніколи не читаються.
+
+</Question>
+
+<Question title="Чи працюють з Intlayer плагіни i18next для бекенду та визначення мови?">
+
+Адаптер не використовує їх для завантаження чи визначення чогось. Повідомлення беруться зі словників, скомпільованих під час збирання, тому `i18next-http-backend` нема чого завантажувати і його можна видалити. `detect()` детектора мови ніколи не викликається: задавайте мову опцією `lng` або через `i18next.changeLanguage()`. Плагіни логування, зареєстровані через `use()`, працюють як і раніше.
+
+</Question>
+
+<Question title="Чи можна залишити JSON-файли перекладів i18next з Intlayer?">
+
+Так. Вкажіть на них [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "i18next"`, щоб плейсхолдери `{{name}}` парсилися. Intlayer читає файли під час збирання і стежить за ними під час розробки.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

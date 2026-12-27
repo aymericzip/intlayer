@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "שרת Intlayer MCP עבור עוזרי AI"
 description: "חבר את שרת Intlayer MCP ל-Cursor, VS Code או Claude Desktop כדי שעוזר ה-AI שלך יוכל לקרוא את התיעוד ולעזור בהגדרת Intlayer."
@@ -385,3 +385,27 @@ npx @intlayer/mcp
 </Tabs>
 
 > הימנע מהדבקת ה-client secret בצ'אט: הוא יישמר בהיסטוריית השיחה.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם צריך חשבון Intlayer כדי להשתמש בשרת ה-MCP?">
+
+לא עבור הבסיס. בלי להתחבר, אפשר לחפש בתיעוד, והשרת המקומי מריץ גם כלי CLI כמו build ו-content test. כלי Studio ו-analytics דורשים `intlayer-login` או מפתח גישה. תרגום עם `intlayer-fill` דורש גישה ל-AI, מפתח API משלכם לספק או חשבון Intlayer.
+
+</Question>
+
+<Question title="האם עוזר ה-AI שלי יכול לתרגם את האפליקציה דרך שרת ה-MCP של Intlayer?">
+
+כן, בשרת המקומי. הכלי `intlayer-fill` מתרגם תוכן חסר, ואפשר להגביל אותו לפי מפתח מילון, קובץ, locale פלט או שינויי git. הוא כותב לקובצי התוכן שלכם, לכן בדקו את ה-diff אחר כך. בקשו מהעוזר להריץ `intlayer-content-test` כדי לראות מה עדיין חסר. ראו את [פקודת fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md).
+
+</Question>
+
+<Question title="מה ההבדל בין שרת ה-MCP של Intlayer לבין Agent Skills?">
+
+שרת ה-MCP הוא תהליך רץ שחושף כלים שהעוזר שלכם יכול להפעיל: חיפוש בתיעוד, פקודות CLI ופעולות Studio. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md) הם קובצי הוראות שמועתקים לפרויקט ומסבירים איך לכתוב קוד Intlayer עבור ה-framework שלכם. הם עובדים היטב יחד.
+
+</Question>
+
+</FAQ>

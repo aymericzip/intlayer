@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "קובצי הצהרת תוכן לפי שפה (Per-Locale Content Declaration Files)"
 description: "גלו כיצד להצהיר על תוכן לפי שפה ב-Intlayer. עקבו אחר התיעוד כדי להבין את הפורמטים השונים ותרחישי השימוש."
@@ -273,3 +273,21 @@ console.log(JSON.stringify(intlayerFr, null, 2));
 השתמשו ב-[intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) כדי להשלים תרגומים חסרים בשירות שתבחרו.
 
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מה קורה אם חסר תרגום באחד מקובצי השפה ב-Intlayer?">
+
+השדה החסר נקרא מה-`defaultLocale` שלכם. עבור locale אזורי כמו `fr-CA`, Intlayer מנסה קודם `fr`. כדי לייצר את הערכים החסרים במקום ליפול חזרה, הריצו `npx intlayer fill`. ראו את [פקודת fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md).
+
+</Question>
+
+<Question title="איזה קובץ מנצח כששני קובצי תוכן מצהירים על אותו key ושדה?">
+
+Intlayer ממזג את כל המילונים שחולקים key, כך ששדות שונים משולבים. עבור אותו שדה, המילון עם ה-`priority` הגבוה יותר מנצח, ומילונים שנכתבו ידנית דורסים מילונים שמולאו אוטומטית. כברירת מחדל, קבצים מקומיים גם דורסים תוכן מרוחק. ראו [מיזוג מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

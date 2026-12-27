@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: 콘텐츠 노출과 A/B 테스트"
 description: "@intlayer/analytics가 페이지/로케일 뷰와 콘텐츠 노출을 추적하는 방법, 그리고 이를 활용해 Intlayer 콘텐츠에서 A/B 테스트를 실행하는 방법을 알아보세요."
@@ -474,6 +474,30 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 - **신호**: `track()`으로 보낸 각 목표의 일별 수와 이를 집계한 실험.
 
 <StudioView page="analytics" />
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="localhost에서 Intlayer Analytics에 데이터가 표시되지 않는 이유는 무엇인가요?">
+
+이벤트는 `auth.applicationURL`의 도메인 또는 그 서브도메인에서 발생한 경우에만 기록됩니다. Intlayer는 `localhost`의 이벤트, 다른 도메인의 preview 배포에서 온 이벤트, `Origin` 헤더가 없는 요청을 무시합니다. staging 도메인을 사용하려면 environment를 만들고 `npx intlayer config push --env staging`으로 해당 URL을 push하세요. 공개 사이트를 확인하려면 Studio나 Intlayer 브라우저 확장 프로그램의 설정 테스트를 사용하세요.
+
+</Question>
+
+<Question title="React 또는 Next.js 앱 방문자가 어떤 언어를 사용하는지 어떻게 확인하나요?">
+
+`@intlayer/analytics`를 설치하고 `auth.clientId`를 설정한 뒤 `IntlayerProvider`를 마운트된 상태로 유지하세요. 각 페이지 뷰는 최초 로드, 라우트 변경, locale 전환 시점에 앱이 제공한 locale을 기록합니다. Intlayer Studio의 Analytics 페이지를 열고 **Locales** 탭에서 언어별 사용자 순위를 확인하세요. **Location**은 별도 탭이므로 제공된 언어와 방문자의 국가를 비교할 수 있습니다.
+
+</Question>
+
+<Question title="이벤트 코드를 추가하지 않고 사용자에게 어떤 번역이 표시되는지 추적할 수 있나요?">
+
+네. `useIntlayer`가 표시할 콘텐츠를 해석할 때, 인터프리터가 dictionary 키, 키 경로, locale을 담은 `content_exposure` 이벤트를 전송합니다. 콘텐츠가 experiment에 속하면 variant도 함께 담깁니다. 각 노드는 페이지 뷰당 한 번만 집계되므로 리렌더링으로 수치가 부풀려지지 않습니다. `track()` 호출은 회원가입이나 구매 같은 목표에만 작성하면 됩니다.
+
+</Question>
+
+</FAQ>
 
 ## 유용한 링크
 

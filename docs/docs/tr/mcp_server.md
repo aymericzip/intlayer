@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Yapay zeka asistanları için Intlayer MCP sunucusu"
 description: "Intlayer MCP sunucusunu Cursor, VS Code veya Claude Desktop'a bağlayın; yapay zeka asistanınız dokümanları okuyup Intlayer kurulumuna yardım etsin."
@@ -380,3 +380,27 @@ Kimlik bilgilerini header olarak gönderin:
 </Tabs>
 
 > Client secret'ınızı sohbete yapıştırmayın: sohbet geçmişinde saklanır.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="MCP server'ı kullanmak için Intlayer hesabı gerekir mi?">
+
+Temel kullanım için hayır. Giriş yapmadan dokümantasyonda arama yapabilirsiniz; yerel server build ve content test gibi CLI araçlarını da çalıştırır. Studio ve analytics araçları `intlayer-login` veya bir access key gerektirir. `intlayer-fill` ile çeviri AI erişimi ister: kendi sağlayıcı API anahtarınız veya bir Intlayer hesabı.
+
+</Question>
+
+<Question title="AI asistanım Intlayer MCP server üzerinden uygulamamı çevirebilir mi?">
+
+Evet, yerel server'da. `intlayer-fill` aracı eksik içeriği çevirir ve onu dictionary key'i, dosya, çıktı locale'i veya git değişiklikleriyle sınırlayabilirsiniz. Content dosyalarınıza yazar, bu yüzden sonrasında diff'i review edin. Neyin hâlâ eksik olduğunu görmek için asistandan `intlayer-content-test` çalıştırmasını isteyin. [fill komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) bakın.
+
+</Question>
+
+<Question title="Intlayer MCP server ile Agent Skills arasındaki fark nedir?">
+
+MCP server, asistanınızın çağırabileceği araçları sunan çalışan bir process'tir: dokümantasyon araması, CLI komutları ve Studio işlemleri. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) ise projenize kopyalanan ve framework'ünüz için Intlayer kodunun nasıl yazılacağını açıklayan talimat dosyalarıdır. Birlikte iyi çalışırlar.
+
+</Question>
+
+</FAQ>

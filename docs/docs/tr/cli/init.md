@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: projenize Intlayer kurun"
 description: "Mevcut bir projeye Intlayer eklemek için intlayer init çalıştırın: framework'ünüzü veya mevcut i18n kütüphanenizi algılar, paketleri yükler, yapılandırmayı yazar ve bundler'ınızı bağlar."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Mevcut bir Next.js, Vite veya Nuxt projesine i18n nasıl eklenir?">
+
+Proje kök dizininde `npx intlayer init` komutunu çalıştırın. Framework'ü ve paket yöneticisini algılar, paketleri kurar, `intlayer.config.ts` oluşturur, `tsconfig.json` ve `.gitignore` dosyalarını günceller ve bundler'ı veya modülü bağlar. Ardından dillerinizi `internationalization.locales` alanına ekleyin ve içeriğinizi bildirin. Güvenle değiştiremediği koda dokunmaz ve sizin için talimat yazdırır.
+
+</Question>
+
+<Question title="intlayer init komutunu iki kez çalıştırmak güvenli mi?">
+
+Evet. Komut idempotent'tir: ikinci run zaten kurulu olanları atlar ve mevcut bir yapılandırma dosyasının üzerine asla yazmaz. Eski Intlayer paketlerini ise yükseltir. Yapılandırma dosyalarınızda, `tsconfig.json`, `.gitignore` veya framework dosyalarında değişiklik olmadan yalnızca paket kurulumu istiyorsanız `--no-framework-setup` verin.
+
+</Question>
+
+<Question title="intlayer init --interactive CI'da veya bir AI agent'ında neden başarısız oluyor?">
+
+`--interactive` kontrol listesi yanıtlarınızı okumak için bir terminale ihtiyaç duyar; CI job'larında ve agent shell'lerinde terminal yoktur. `npx intlayer init` komutunu bu flag olmadan çalıştırın, ardından istediğiniz adımları `intlayer init ci` veya `intlayer init mcp --platform Claude` gibi alt komutlarla ekleyin. Flag olarak verilen değerler asla sorulmaz.
+
+</Question>
+
+</FAQ>
 
 ## Notlar
 

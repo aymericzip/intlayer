@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "动态字典：集合与变体"
 description: Intlayer 动态字典功能（集合与变体）的概览，用于构建灵活的、由运行时驱动的 i18n 内容。
@@ -56,3 +56,21 @@ variant → item
 ```
 
 因此，对 variant × item 键使用 `{ variant: "promo" }` 会以数组形式返回所有 promo 项目，而添加 `{ item: 2 }` 则将其缩小到单个条目。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="多个内容文件能共用同一个字典 key 吗？">
+
+能。`key` 相同的普通文件会合并为一个字典，冲突时由 `priority` 决定哪个值胜出。添加 `item` 或 `variant` 则让文件保持独立：`item` 构建一个可整体读取或逐条读取的列表，`variant` 提供多个备选，从中选择一个。
+
+</Question>
+
+<Question title="在 React 或 Next.js 中如何按数据库 ID 加载翻译内容？">
+
+两个字段都可以。当记录构成列表（如产品或文章）时，使用 `item: "<record id>"`，并用 `useIntlayer("products", { item: id })` 读取某一条。当多个字段共同标识一个条目（如 `{ id, userId }`）时，使用对象 `variant`。未知 ID 返回 `null`。参阅 [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/collections.md)。
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten berbasis pilihan di Intlayer"
 description: "Pilih konten dari nilai string apa pun dengan node select Intlayer, alternatif mirip switch untuk status, peran, atau varian."
@@ -392,6 +392,31 @@ Kasus `other` pada ICU dinamai ulang menjadi `fallback`, nama kanonikal di Intla
 > Sebagai catatan, pernyataan ICU `select` di mana kasusnya adalah nilai gender (`male` / `female` / `other`) akan diimpor sebagai node [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menerjemahkan nilai status atau enum dari API di React?">
+
+Deklarasikan satu case `select()` per nilai, dengan `t()` di dalamnya, lalu panggil node dengan nilai yang Anda terima, seperti `publishStatus(post.status)`. Jika TypeScript memberi type `string` biasa pada nilai tersebut, tambahkan case `fallback`: node kemudian menerima string apa pun dan menampilkan teks fallback untuk nilai yang belum Anda deklarasikan.
+
+</Question>
+
+<Question title="Bisakah saya memilih konten berdasarkan dua nilai, seperti role dan status?">
+
+Bisa. Nest satu `select()` di dalam case `select()` lain, lalu panggil hasilnya sekali per nilai, nilai terluar dulu:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Setiap level punya case dan `fallback` sendiri.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

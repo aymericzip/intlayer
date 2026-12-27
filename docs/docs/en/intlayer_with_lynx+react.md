@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Lynx and React mobile app: typed per-component content, device locale detection and a locale switcher."
@@ -497,6 +497,38 @@ This extension provides:
 For more details on how to use the extension, refer to the [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md).
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I use react-intlayer hooks in a ReactLynx app?">
+
+Yes. Install `intlayer`, `react-intlayer` and `lynx-intlayer`, add `pluginIntlayerLynx()` to `lynx.config.ts`, and wrap the root component in `IntlayerProvider`. Components then call `useIntlayer` and `useLocale` as in a React web app. Render the values inside `<text>` elements, and use `.value` for props that only accept a string, such as `accessibility-label`.
+
+</Question>
+
+<Question title="Why do I need intlayerPolyfill() in a Lynx app?">
+
+The Lynx runtime may lack APIs that Intlayer and its dependencies expect from a browser. `intlayerPolyfill()` from `lynx-intlayer` adds `structuredClone` when it is missing, and no-op versions of `window.addEventListener`, `removeEventListener` and `postMessage` when `window` exists without them. Call it once in your entry file, before `root.render()`.
+
+</Question>
+
+<Question title="How do I set the default language of a Lynx app?">
+
+Set `internationalization.defaultLocale` in `intlayer.config.ts`. To choose it at startup, for example from a value your native host passes to the app, give it to the provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Users can then change language with `setLocale` from `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Go Further
 

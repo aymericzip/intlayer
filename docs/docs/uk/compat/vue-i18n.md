@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: адаптер сумісності для vue-i18n"
 description: "Збережіть код на vue-i18n і обслуговуйте його через Intlayer: встановіть @intlayer/vue-i18n, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -61,3 +61,36 @@ export default defineConfig({
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи можна залишити JSON-файли локалей vue-i18n з Intlayer?">
+
+Так. Оголосіть [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "vue-i18n"`, яке парсить плейсхолдери `{name}` і множину з вертикальною рискою. Intlayer читає файли під час збирання і стежить за ними під час розробки.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Що відбувається з опцією `messages` у `createI18n()`?">
+
+Адаптер і далі читає її як fallback для пошуку, тож частково мігрований застосунок продовжує рендеритися. Ці JSON-імпорти залишаються у вашому бандлі, тому приберіть їх, щойно словники охоплять ті самі ключі. Runtime-сеттери, як-от `setLocaleMessage()` і `mergeLocaleMessage()`, лише виводять попередження, бо словники компілюються під час збирання.
+
+</Question>
+
+<Question title="Чи працює Legacy API (`$t`, `this.$i18n`) з `@intlayer/vue-i18n`?">
+
+Так. `app.use(i18n)` реєструє в застосунку `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` і `$i18n`, а також компоненти `<i18n-t>`, `<i18n-n>` та `<i18n-d>` і директиву `v-t`. Присвоєння `this.$i18n.locale` змінює локаль через клієнт Intlayer, тож обидва API мають одну активну мову.
+
+</Question>
+
+</FAQ>

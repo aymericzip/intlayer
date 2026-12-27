@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-react-i18next ל-Intlayer"
 description: "הגרו אפליקציית React או Next.js מ-react-i18next ל-Intlayer שלב אחר שלב, החל ממתאמי התאימות כך ששום דבר לא יישבר."
@@ -381,6 +381,30 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 # התעלמות מקבצים שנוצרו על ידי Intlayer
 .intlayer
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך טוענים תרגומים בטעינה עצלה אחרי המעבר מ-react-i18next?">
+
+כבר אין צורך ב-`i18next-http-backend`, ו-`loadNamespaces()` לא עושה דבר ב-adapter. Intlayer מפצל את התוכן לפי מילון בזמן ה-build. כדי לטעון כל locale לפי דרישה, הגדירו את `dictionary.importMode` ל-`'dynamic'` ב-`intlayer.config.ts`. המצב הדינמי נשען על Suspense, לכן השאירו גבול `<Suspense>` סביב קומפוננטות מתורגמות.
+
+</Question>
+
+<Question title="האם אפשר להשתמש ב-useIntlayer וב-useTranslation של react-i18next באותה אפליקציה?">
+
+כן. אחרי שה-adapter במקומו, שני ה-hooks קוראים מילוני Intlayer, כך שאפשר להעביר קומפוננטה אחת בכל פעם. קומפוננטות קיימות שומרות על `useTranslation`, וחדשות מצהירות על קובץ `.content.ts` וקוראות ל-`useIntlayer` מתוך `react-intlayer`. כשאתם מעבירים namespace, הסירו את רשומות ה-JSON שלו כדי שמקור אחד יצהיר על כל מפתח.
+
+</Question>
+
+<Question title="האם תרגום AI ידרוס את קובצי ה-JSON הקיימים של react-i18next?">
+
+`intlayer fill` רץ במצב `complete` כברירת מחדל: הוא מוסיף את מה שחסר ומשאיר תרגומים קיימים כפי שהם. הוא כותב לקובצי ה-JSON ושומר על סדר המפתחות, הקינון וההזחה. `--mode review` חוזר גם על מפתחות קיימים. ראו את [פקודת `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## להעמקה נוספת
 

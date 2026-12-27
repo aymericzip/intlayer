@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Chuyển từ next-i18next sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-i18next để không làm hỏng gì."
@@ -350,6 +350,30 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 # Bỏ qua các tệp được tạo bởi Intlayer
 .intlayer
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể migrate từ next-i18next mà không chuyển sang App Router không?">
+
+Có. Giữ Pages Router, `getStaticProps` và `appWithTranslation`, và bọc `next.config.ts` bằng `createNextI18nPlugin()`. URL theo locale giữ nguyên vì khối `i18n` tích hợp của Next.js vẫn định tuyến chúng. Migrate sang App Router là một dự án riêng mà bạn có thể lên kế hoạch sau.
+
+</Question>
+
+<Question title="Tôi có còn cần serverSideTranslations sau khi migrate từ next-i18next không?">
+
+Bạn có thể giữ các lệnh gọi. Phiên bản của adapter không còn tải tệp JSON: nó trả về cấu trúc props mà `appWithTranslation` mong đợi, và áp dụng config ghi đè nếu bạn truyền vào. Khi phát triển, nó ghi log rằng lệnh này không còn tác dụng với Intlayer. Trang mới không cần nó để lấy từ điển.
+
+</Question>
+
+<Question title="next-i18next.config.js có còn hoạt động sau khi migrate sang Intlayer không?">
+
+Một phần. Plugin đọc `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` và `interpolation.escapeValue` từ đó, và Pages Router vẫn dùng khối `i18n` của nó. Việc tải message chuyển sang `intlayer.config.ts`, nên hãy khai báo cùng các locale ở đó và trỏ một content rule vào `public/locales`.
+
+</Question>
+
+</FAQ>
 
 ## Đi Sâu Hơn
 

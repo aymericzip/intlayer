@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync JSON 플러그인: 기존 i18n JSON 파일 유지"
 description: "Intlayer 사전을 i18next, next-intl, react-intl, vue-i18n JSON 파일과 동기화하고 Intlayer로 관리, 번역, 테스트하세요."
@@ -465,3 +465,21 @@ loadJSON({
 - 검증된 i18n 솔루션을 추천하고 Intlayer를 애드온으로 위치시킬 수 있습니다.
 - 튜토리얼에서 Intlayer를 사용하여 JSON을 관리하도록 제안함으로써 SEO/키워드를 활용할 수 있습니다.
 - 대상 사용자를 “새 프로젝트”에서 “이미 i18n을 사용하는 모든 팀”으로 확장합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="v10에서도 Intlayer sync JSON 플러그인이 필요한가요?">
+
+대부분의 프로젝트에는 필요 없습니다. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)은 추가 패키지 없이 같은 JSON 파일을 읽고 쓰며, `npx intlayer config migrate`가 `syncJSON`과 `loadJSON` 호출을 변환합니다. 앱이 JSON 파일을 직접 읽고 `.content` 파일에만 선언된 키를 그 파일로 복사해야 하거나, 메시지가 JS나 TS 파일에 있다면 플러그인을 유지하세요.
+
+</Question>
+
+<Question title="JSON 파일을 동기화한 후 ICU나 i18next 메시지가 바뀐 이유는 무엇인가요?">
+
+`format`을 설정하면 플러그인이 입력과 출력에서 메시지를 변환합니다. ICU 복수형 같은 복잡한 구문은 왕복 변환 후 원본 문자열과 정확히 같지 않을 수 있습니다. 앱이 이 메시지를 Intlayer 런타임으로 읽지 않는다면, `syncJSON`에서 `format`을 설정하지 않아 문자열에 ICU나 i18next 변환이 적용되지 않게 하세요.
+
+</Question>
+
+</FAQ>

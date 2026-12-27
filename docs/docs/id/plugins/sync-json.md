@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Plugin Sync JSON: pertahankan file JSON i18n Anda"
 description: "Sinkronkan kamus Intlayer dengan file JSON i18next, next-intl, react-intl, atau vue-i18n, lalu kelola, terjemahkan, dan uji dengan Intlayer."
@@ -465,3 +465,21 @@ Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 - Kami dapat merekomendasikan solusi i18n yang sudah mapan dan memposisikan Intlayer sebagai tambahan.
 - Kami memanfaatkan SEO/kata kunci mereka dengan tutorial yang berakhir dengan menyarankan Intlayer untuk mengelola JSON.
 - Memperluas audiens yang dapat dijangkau dari “proyek baru” menjadi “tim mana pun yang sudah menggunakan i18n”.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah saya masih perlu plugin sync JSON Intlayer di v10?">
+
+Di sebagian besar proyek, tidak. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file JSON yang sama tanpa package tambahan, dan `npx intlayer config migrate` mengonversi pemanggilan `syncJSON` dan `loadJSON` Anda. Pertahankan plugin ini jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang hanya dideklarasikan di file `.content` disalin ke dalamnya, atau jika pesan Anda berada di file JS atau TS.
+
+</Question>
+
+<Question title="Mengapa pesan ICU atau i18next saya berubah setelah sinkronisasi file JSON?">
+
+Jika `format` diatur, plugin mengonversi pesan saat input dan saat output. Untuk sintaks kompleks seperti plural ICU, proses bolak-balik itu mungkin tidak menghasilkan string asli yang persis sama. Jika aplikasi Anda tidak memakai runtime Intlayer untuk membaca pesan ini, biarkan `format` tidak diatur di `syncJSON`, sehingga tidak ada konversi ICU atau i18next pada string Anda.
+
+</Question>
+
+</FAQ>

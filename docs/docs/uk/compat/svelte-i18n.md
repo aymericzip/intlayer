@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Міграція з Svelte I18n на Intlayer"
 description: "Дізнайтеся, як мігрувати вашу Svelte-програму з svelte-i18n на Intlayer за допомогою адаптера сумісності."
@@ -55,3 +55,36 @@ svelte-i18n побудований на stores (`$_`, `$t`, `$format` тощо) 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
 
 Покрокове налаштування описано в [посібнику з міграції з svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_svelte-i18n_to_intlayer.md).
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи можна залишити JSON-файли svelte-i18n з Intlayer?">
+
+Так. Оголосіть [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "icu"`, оскільки svelte-i18n використовує ICU MessageFormat. Intlayer читає файли під час збирання. Якщо на простір імен припадає один файл, `$_('home.title')` читає `title` з `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Чи працюють `addMessages`, `register` та `waitLocale` з Intlayer?">
+
+Так, для повідомлень, які ви тримаєте поза Intlayer, наприклад каталогів, що завантажуються під час виконання. `addMessages()` компілює їхній ICU-синтаксис, `register()` завантажує їх асинхронно, а `waitLocale()` резолвиться, коли завантажувачі завершать роботу. Словникам Intlayer жоден із цих викликів не потрібен, а `$isLoading` завжди `false`.
+
+</Question>
+
+<Question title="Що показує `$_`, коли переклад відсутній?">
+
+Порядок такий самий, як у svelte-i18n: запитана локаль, потім `fallbackLocale`, передана в `init()`, далі ваш callback `handleMissingMessage`, потім значення `default` із виклику і, нарешті, сам id. Якщо на екрані видно `home.title`, зазвичай це означає, що жоден словник `home` не має поля `title`.
+
+</Question>
+
+</FAQ>

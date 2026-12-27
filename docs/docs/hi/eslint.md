@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint प्लगइन | Intlayer के लिए लिंट नियम
 description: "eslint-plugin-intlayer से हार्डकोडेड टेक्स्ट, ऐसे डायनेमिक कॉल जिन्हें Intlayer कंपाइलर ऑप्टिमाइज़ नहीं कर सकता, और अप्रयुक्त कंटेंट पकड़ें, ESLint और oxlint के लिए।"
@@ -425,3 +425,43 @@ export default [
 केवल वही पार्सर स्थापित करें जिनकी आपके प्रोजेक्ट को आवश्यकता है।
 
 > **ज्ञात सीमा।** Vue और Angular टेम्प्लेट्स में, `{{ content[key] }}` जैसा एक्सप्रेशन `no-dynamic-field-access` द्वारा जाँचा नहीं जाता है। स्क्रिप्ट ब्लॉक में लिखे गए डायनामिक रीड सामान्य रूप से पकड़े जाते हैं।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="ESLint से React या Vue में hardcoded strings कैसे detect करें?">
+
+`eslint-plugin-intlayer` install करें और उसकी recommended flat config spread करें। तब `intlayer/no-raw-text` rule markup में सीधे और `placeholder` या `alt` जैसे attributes में लिखा text report करता है:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+`.vue` files के लिए, [Frameworks](#फ्रेमवर्क) में दिखाए अनुसार `vue-eslint-parser` भी set करें।
+
+</Question>
+
+<Question title="ESLint से unused translation keys कैसे ढूँढें?">
+
+`intlayer/no-unused-content` on करें, जिसे कोई preset enable नहीं करता:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+यह वे dictionaries और fields report करता है जिन्हें आपके project की कोई file नहीं पढ़ती। कुछ भी delete करने से पहले हर report check करें, ख़ासकर अगर आपका code keys build करता है या content को ऐसे तरीकों से पढ़ता है जिन्हें static scan follow नहीं कर सकता।
+
+</Question>
+
+<Question title="`intlayer/no-unused-content` कुछ report क्यों नहीं करता?">
+
+पहले अपना Node.js version check करें: इस rule को 20.19+ या 22.12+ चाहिए और पुराने versions पर यह चुप रहता है। यह उस dictionary को भी skip करता है जिसका usage वह follow नहीं कर सकता, जैसे जब आप पूरा content object किसी दूसरे function को pass करते हैं। duplicate keys आपके project को एक बार build करने के बाद ही दिखती हैं।
+
+</Question>
+
+</FAQ>

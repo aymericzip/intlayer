@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Viết lại URL tùy chỉnh: đường dẫn bản địa hóa"
 description: Tìm hiểu cách cấu hình và sử dụng viết lại URL tùy chỉnh trong Intlayer để định nghĩa các đường dẫn theo locale.
@@ -383,3 +383,33 @@ Bằng cách thực thi chuyển hướng từ các đường dẫn canonical sa
 - `getLocalizedUrl(url, locale)`: Tạo một URL đã được địa phương hóa tuân theo các quy tắc rewrite.
 - `getCanonicalPath(path, locale)`: Giải quyết một URL đã được địa phương hóa trở lại đường dẫn canonical nội bộ của nó.
 - `getRewritePath(pathname, locale)`: Phát hiện nếu một pathname cần được sửa thành bí danh địa phương hóa đẹp hơn.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để dịch slug URL trong Next.js, ví dụ /about thành /a-propos?">
+
+Khai báo các cặp trong `routing.rewrite` với `nextjsRewrite` từ `intlayer/routing`, rồi thêm `intlayerProxy` từ `next-intlayer/proxy` vào middleware. Thư mục route giữ tên chuẩn (`app/[locale]/about`). Proxy phục vụ nó tại `/fr/a-propos`, và `getLocalizedUrl("/about", "fr")` sinh ra link đã dịch đó.
+
+</Question>
+
+<Question title="Rewrite URL của Intlayer có dịch slug động lấy từ CMS hoặc database không?">
+
+Không. Một rule như `/[locale]/products/[id]` dịch các đoạn cố định (`products` thành `produits`) và sao chép nguyên giá trị `[id]`. Nếu mỗi sản phẩm hoặc bài viết có slug khác nhau theo ngôn ngữ, hãy lưu các slug đó cùng dữ liệu và tra cứu trong route. Với một số ít trang cố định, bạn cũng có thể khai báo một rule nguyên văn cho mỗi trang.
+
+</Question>
+
+<Question title="Thẻ hreflang và sitemap có dùng URL đã dịch không?">
+
+Có. `getMultilingualUrls("/about")` áp dụng các rule rewrite cho mọi locale, nên mục tiếng Pháp là `/fr/a-propos`. `generateSitemap` tạo các bản thay thế `hreflang` từ cùng hàm đó. Truyền đường dẫn chuẩn (`/about`) cho cả hai helper và để Intlayer suy ra các đường dẫn bản địa hóa, nhờ vậy đường dẫn chỉ khai báo ở một nơi.
+
+</Question>
+
+<Question title="URL đã dịch có hoạt động trên production với Vite không?">
+
+Có, nếu có server chạy proxy. Plugin Vite `intlayer()` xử lý rewrite trên server dev và preview, còn bản build dùng `nitro/vite` đưa proxy vào làm server middleware. Trên server Node.js riêng, hãy mount [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayerProxy.md) từ `vite-intlayer`. Host thuần tĩnh không chạy middleware, nên hãy cấu hình rewrite tại đó hoặc prerender các đường dẫn bản địa hóa.
+
+</Question>
+
+</FAQ>

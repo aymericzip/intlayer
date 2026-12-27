@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "复数内容：CLDR 复数规则"
 description: "在 Intlayer 中使用 CLDR 类别（zero、one、two、few、many、other）声明按语言环境变化的复数形式，根据数量解析。"
@@ -373,6 +373,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## 常见问题
+
+<FAQ>
+
+<Question title="用 `plural()` 时，如何在数量为零时显示 'No items'？">
+
+添加精确数量 key `'=0'`。Intlayer 在 CLDR 类别之前先检查精确数量，因此在所有语言中都有效：
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+`zero` 类别不同：它只在 CLDR 规则定义了它的语言（如阿拉伯语）中生效。在英语中，0 归入 `other`。
+
+</Question>
+
+<Question title="Intlayer 的 `plural()` 支持 1st、2nd、3rd 这样的序数吗？">
+
+不支持。`plural()` 使用基数规则，回答的是"多少个"。对于序数，用 JavaScript 的 `new Intl.PluralRules(locale, { type: "ordinal" })` 获取类别，并传给带 `one`、`two`、`few` 和 `other` 分支的 [`select()` 节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)。在英语中，这样 11th、12th 和 13th 也能正确处理。
+
+</Question>
+
+<Question title="需要为每种语言声明所有 CLDR 复数类别吗？">
+
+不需要。`plural()` 类型只要求 `other`。按各 locale 语法添加所用的类别，例如英语的 `one` 和 `other`，或波兰语的 `one`、`few`、`many` 和 `other`。缺失的类别回退到 `other`，因此请检查有多种形式的语言：那里的 fallback 文本可能语法不正确。
+
+</Question>
+
+</FAQ>
 
 ## 更多资源
 

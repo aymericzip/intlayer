@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: ekspozycja treści i testy A/B"
 description: Dowiedz się, w jaki sposób @intlayer/analytics śledzi wyświetlenia stron/języków i ekspozycję treści oraz jak z niego korzystać do przeprowadzania testów A/B zawartości Intlayer.
@@ -474,6 +474,30 @@ Gdy projekt zbierze zdarzenia, strona **Analytics** w [Intlayer Studio](https://
 - **Sygnały**: każdy cel wysłany przez `track()`, dziennie, oraz eksperymenty, które go policzyły.
 
 <StudioView page="analytics" />
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Dlaczego Intlayer Analytics nie pokazuje danych na localhost?">
+
+Zdarzenia są zapisywane tylko wtedy, gdy pochodzą z domeny `auth.applicationURL` lub jednej z jej subdomen. Intlayer ignoruje zdarzenia z `localhost`, z preview deploymentów na innej domenie oraz żądania bez nagłówka `Origin`. Dla domeny stagingowej utwórz środowisko i wyślij jego URL poleceniem `npx intlayer config push --env staging`. Aby sprawdzić publiczną stronę, użyj testu instalacji w Studio lub w rozszerzeniu przeglądarki Intlayer.
+
+</Question>
+
+<Question title="Jak sprawdzić, w jakich językach użytkownicy przeglądają moją aplikację React lub Next.js?">
+
+Zainstaluj `@intlayer/analytics`, ustaw `auth.clientId` i pozostaw zamontowany `IntlayerProvider`. Każde wyświetlenie strony zapisuje locale, w którym aplikacja ją serwowała: przy pierwszym załadowaniu, zmianie trasy i przełączeniu języka. Otwórz stronę Analytics w Intlayer Studio, a następnie zakładkę **Locales**, aby zobaczyć ranking odbiorców według języka. **Location** to osobna zakładka, więc możesz porównać serwowany język z krajem odwiedzającego.
+
+</Question>
+
+<Question title="Czy mogę śledzić, które tłumaczenia wyświetlają się użytkownikom, bez dodawania kodu zdarzeń?">
+
+Tak. Gdy `useIntlayer` rozwiązuje treść do wyświetlenia, interpreter wysyła zdarzenie `content_exposure` z kluczem słownika, ścieżką klucza i locale. Dodaje wariant, gdy treść należy do eksperymentu. Każdy węzeł liczy się raz na wyświetlenie strony, więc ponowne renderowanie nie zawyża liczb. Wywołania `track()` piszesz tylko dla celów takich jak rejestracja lub zakup.
+
+</Question>
+
+</FAQ>
 
 ## Przydatne linki
 

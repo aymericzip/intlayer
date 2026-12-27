@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - Ajana `intlayer.config.ts` içinde feature flag'leri tipleriyle birlikte tanımlamayı, her framework'te `useFlag` veya `getFlag` ile değerlerini okumayı ve yeniden build almadan bu değerleri Live Content aracılığıyla Studio üzerinden değiştirmeyi öğretir.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Hangi AI kodlama agent'ları Intlayer Agent Skills kullanabilir?">
+
+`intlayer init skills`; Claude Code, Cursor, Windsurf, VS Code, GitHub Copilot, OpenCode, Cline, Continue, Roo Code, Kiro ve diğerlerini destekler. Mümkün olduğunda platformunuzu algılar. Algılayamazsa adını kendiniz verin:
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="Intlayer skill'leri projemde nereye kurulur?">
+
+Her skill, `SKILL.md` dosyası içeren bir klasördür ve agent'ınızın skills dizinine yerleştirilir: Claude Code için `.claude/skills`, Cursor için `.cursor/skills`, Windsurf için `.windsurf/skills`, GitHub Copilot için `.github/skills`. Ekibinizin agent'larının aynı talimatları izlemesini istiyorsanız bu dosyaları commit edin.
+
+</Question>
+
+<Question title="Intlayer'ı yükselttikten sonra Intlayer Agent Skills nasıl güncellenir?">
+
+`npx intlayer upgrade` komutunu çalıştırın. Paket ve yapılandırma migration'ının yanı sıra, projenizde ve workspace'lerinde kurulu olan Intlayer skill'lerini de yeniler. İlk seferde seçmediğiniz skill'leri eklemek için `npx intlayer init skills` komutunu tekrar çalıştırabilirsiniz. [upgrade komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/upgrade.md) bakın.
+
+</Question>
+
+</FAQ>

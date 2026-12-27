@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin ESLint | Regole di lint per Intlayer
 description: "Individua testi fissi, chiamate dinamiche che il compilatore di Intlayer non può ottimizzare e contenuti inutilizzati con eslint-plugin-intlayer, per ESLint e oxlint."
@@ -425,3 +425,43 @@ export default [
 Installa solo i parser di cui il tuo progetto ha bisogno.
 
 > **Limitazione nota.** Nei template Vue e Angular, un'espressione come `{{ content[key] }}` non viene verificata da `no-dynamic-field-access`. Le letture dinamiche scritte nel blocco script vengono invece rilevate normalmente.
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come rilevo le stringhe hardcoded in React o Vue con ESLint?">
+
+Installa `eslint-plugin-intlayer` ed espandi la sua flat config consigliata. La regola `intlayer/no-raw-text` segnala allora il testo scritto direttamente nel markup e in attributi come `placeholder` o `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Per i file `.vue`, imposta anche `vue-eslint-parser` come mostrato in [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="Come trovo le chiavi di traduzione inutilizzate con ESLint?">
+
+Attiva `intlayer/no-unused-content`, che nessun preset abilita:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Segnala dizionari e campi che nessun file del progetto legge. Controlla ogni segnalazione prima di eliminare qualcosa, soprattutto se il tuo codice costruisce chiavi o legge il contenuto in modi che una scansione statica non riesce a seguire.
+
+</Question>
+
+<Question title="Perché `intlayer/no-unused-content` non segnala nulla?">
+
+Controlla prima la versione di Node.js: la regola richiede 20.19+ o 22.12+ e resta silenziosa nelle versioni precedenti. Inoltre salta un dizionario di cui non riesce a seguire l'utilizzo, per esempio quando passi l'intero oggetto di contenuto a un'altra funzione. Le chiavi duplicate compaiono solo dopo aver fatto la build del progetto almeno una volta.
+
+</Question>
+
+</FAQ>

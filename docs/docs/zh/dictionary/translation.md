@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "翻译内容：t() 函数"
 description: "使用 Intlayer 的 t() 函数按语言环境声明翻译，类型检查会在构建时提示缺失的语言。"
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer 中某个 locale 缺少翻译会怎样？">
+
+TypeScript 会对任何缺失的必需 locale 报错。默认情况下，`locales` 中的每个 locale 都是必需的，你可以用 `requiredLocales` 缩小列表，或用 `strictMode` 放宽检查。运行时 Intlayer 回退到默认 locale，因此用户仍能看到内容。参阅[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+
+</Question>
+
+<Question title="Intlayer 的 `t()` 函数能翻译对象和数组，而不只是字符串吗？">
+
+能。`t()` 节点的每个 locale 可以是字符串、对象、数组，或 `plural()`、`gender()` 等其他内容节点。请在各 locale 中保持相同结构，使组件中读取的值保持类型正确。对于部分翻译的对象，Intlayer 从 fallback locale 补齐缺失的 key。
+
+</Question>
+
+<Question title="在 Intlayer 中如何处理 `en-GB` 或 `fr-CA` 之类的地区变体？">
+
+在 `locales` 中声明地区 locale，然后把它的 key 添加到 `t()`。Intlayer 先查找精确 locale（`en-GB`），再查基础语言（`en`），最后是默认 locale。对于对象内容，地区条目可以只列出有差异的 key，其余来自 `en`。如果该变体是必需 locale，TypeScript 仍要求它的 key。
+
+</Question>
+
+</FAQ>

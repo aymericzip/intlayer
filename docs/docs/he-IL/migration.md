@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "מעבר ל-Intlayer מ-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n ועוד"
 description: "העבירו אפליקציה קיימת ל-Intlayer בלי לשכתב את קריאות התרגום. ה-compat adapters שומרים על ה-API של i18next, ‏react-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n, ‏svelte-i18n ו-ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 לאחר מכן עקבו אחרי מדריך המיגרציה של הספרייה שלכם למעלה כדי לבדוק את התוצאה.
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר לבטל מעבר ל-Intlayer ולחזור לספריית ה-i18n הקודמת?">
+
+כן, כל עוד הקוד וקובצי ההודעות שלכם עדיין בצורתם המקורית. ה-adapter מחליף imports בזמן ה-build, ו-content rules כותבים הודעות בתחביר של הספרייה שלכם. הסירו את תוסף ה-adapter, החזירו את הספרייה מ-`devDependencies` ל-`dependencies`, ובנו שוב. imports ששיניתם ותוכן שהעברתם לקובצי `.content.ts` צריך להחזיר ידנית.
+
+</Question>
+
+<Question title="האם אפשר לעבור ל-Intlayer אם התרגומים שלי בקובצי TypeScript או JavaScript?">
+
+כן, עם מגבלה אחת. content rule קורא קובצי הודעות מסוג JSON ו-PO, אבל לא `.ts` או `.js`. השתמשו ב-[תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) כדי לקרוא אותם. הוא לעולם לא כותב אליהם, ולכן AI fill לא יכול לשמור תרגומים בחזרה לקובצי המקור. המירו אותם ל-JSON אם אתם רוצים זרימה דו-כיוונית.
+
+</Question>
+
+<Question title="איך בודקים שאף תרגום לא אבד אחרי מעבר i18n?">
+
+הריצו `npx intlayer test`. הוא מדווח על תוכן שחסר באחד ה-locales שהוצהרו ב-`intlayer.config.ts`, לכן פרטו כל locale שההתקנה הישנה סיפקה לפני ההרצה. הוא משווה locales זה לזה, לכן פתחו גם את הדפים הראשיים כדי לתפוס מפתח שקומפוננטה מבקשת אבל אף קובץ לא מצהיר עליו. ראו את [פקודת `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## מתחילים מאפס?
 

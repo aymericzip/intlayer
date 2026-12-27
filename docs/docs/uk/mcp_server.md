@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "MCP-сервер Intlayer для ШІ-асистентів"
 description: "Підключіть MCP-сервер Intlayer до Cursor, VS Code або Claude Desktop, щоб ШІ-асистент читав документацію та допомагав налаштувати Intlayer."
@@ -380,3 +380,27 @@ npx @intlayer/mcp
 </Tabs>
 
 > Не вставляйте client secret у чат: він збережеться в історії розмови.
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи потрібен обліковий запис Intlayer, щоб користуватися MCP-сервером?">
+
+Для базових речей ні. Без входу можна шукати в документації, а локальний сервер також запускає інструменти CLI, як-от build і перевірку контенту. Інструменти Studio та аналітики потребують `intlayer-login` або access key. Для перекладу через `intlayer-fill` потрібен доступ до AI: власний API-ключ провайдера або обліковий запис Intlayer.
+
+</Question>
+
+<Question title="Чи може мій AI-асистент перекласти застосунок через MCP-сервер Intlayer?">
+
+Так, на локальному сервері. Інструмент `intlayer-fill` перекладає відсутній контент, і його можна обмежити ключем словника, файлом, цільовою локаллю або змінами git. Він записує у ваші файли контенту, тож після цього перегляньте diff. Попросіть асистента запустити `intlayer-content-test`, щоб побачити, чого ще бракує. Див. [команду fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/fill.md).
+
+</Question>
+
+<Question title="Яка різниця між MCP-сервером Intlayer та Agent Skills?">
+
+MCP-сервер це запущений процес, який надає інструменти для вашого асистента: пошук у документації, команди CLI та дії в Studio. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md) це файли інструкцій, скопійовані у ваш проєкт, які пояснюють, як писати код Intlayer для вашого фреймворку. Разом вони добре доповнюють одне одного.
+
+</Question>
+
+</FAQ>

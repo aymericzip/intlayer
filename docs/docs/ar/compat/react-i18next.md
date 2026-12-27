@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: محوّل توافق لـ react-i18next"
 description: "احتفظ بشيفرة react-i18next وقدّمها عبر Intlayer: ثبّت @intlayer/react-i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -61,3 +61,27 @@ export default defineConfig({
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني الاحتفاظ بـ `initReactI18next` و`I18nextProvider` مع Intlayer؟">
+
+نعم. لغة المثيل المسجَّل عبر `initReactI18next`، أو الممرَّر إلى `I18nextProvider`، هي التي تقود مكوناتك، و`i18n.changeLanguage()` يبدّل اللغة. ويبقى Intlayer provider متزامنًا معه. احذف خيار `resources` واستيرادات JSON الخاصة به: يتجاهلها المحوّل ويقرأ القواميس المصرَّفة.
+
+</Question>
+
+<Question title="لماذا لا تُجرى عملية HTML escaping على القيمة المترجمة مع `useTranslation`؟">
+
+يترك `useTranslation` و`<Trans>` القيم المُدرجة دون escaping لأن React يقوم أصلًا بذلك للنص الذي يصيّره، ولو تم الأمر مرتين لظهرت كيانات مثل `&amp;` على الشاشة. كما تُصيَّر القيم الممرَّرة إلى `<Trans>` عبر `values` كنص، لذا لا يتحول الترميز داخل قيمة أدخلها المستخدم إلى عنصر أبدًا.
+
+</Question>
+
+<Question title="هل أحتاج إلى alias مخصص في Vite لـ `react-i18next` و`i18next`؟">
+
+لا. يضيف `reactI18nextVitePlugin()` من `@intlayer/react-i18next/plugin` كلا الـ aliasين ويشغّل build الخاص بـ Intlayer، فتبقى استيراداتك كما هي. لا يتبع TypeScript الـ alias الخاص بأداة الحزم: استورد من `@intlayer/react-i18next` حيث تريد التحقق من المفاتيح مقابل قواميسك.
+
+</Question>
+
+</FAQ>

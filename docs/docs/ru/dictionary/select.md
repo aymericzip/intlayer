@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Контент по выбору в Intlayer"
 description: "Выбирайте контент по произвольному строковому значению с узлом select в Intlayer, аналог switch для статусов, ролей или вариантов."
@@ -392,6 +392,31 @@ select(
 > Обратите внимание: сообщения ICU `select`, в которых случаями являются значения пола (`male` / `female` / `other`), вместо этого импортируются как узел [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как перевести статус или enum-значение из API в React?">
+
+Объявите по варианту `select()` на каждое значение, с `t()` внутри, и вызывайте узел с полученным значением, например `publishStatus(post.status)`. Если TypeScript типизирует это значение как обычную `string`, добавьте вариант `fallback`: тогда узел принимает любую строку и показывает fallback-текст для необъявленных значений.
+
+</Question>
+
+<Question title="Можно ли выбирать контент по двум значениям, например роли и статусу?">
+
+Да. Вложите один `select()` в варианты другого и вызывайте результат по разу на каждое значение, сначала внешнее:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+У каждого уровня свои варианты и свой `fallback`.
+
+</Question>
+
+</FAQ>
 
 ## Дополнительные ресурсы
 

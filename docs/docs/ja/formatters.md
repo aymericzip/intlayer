@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "フォーマッター：ロケールに応じた数値・日付・通貨"
 description: "Intlayer のキャッシュ付き Intl ヘルパーで、数値、パーセント、通貨、日付、相対時間、単位をロケールに応じて整形します。"
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - 数値と日付のヘルパーは文字列も受け付け、内部で数値や日付に変換します。
 - `locale` オプションがない場合は[解決順序](#どのロケールが使われますか？)が適用され、`defaultLocale` が最後になります。
 - これらのユーティリティは薄い wrapper です。高度な整形には標準の `Intl` オプションを渡してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で特定のタイムゾーンの日付をフォーマットするにはどうすればよいですか？">
+
+他の `Intl.DateTimeFormat` オプションと一緒に `timeZone` を渡します。`"short"` のような preset 文字列は追加オプションを受け付けないため、オブジェクトを使ってください：
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+タイムゾーンを明示すると、サーバーとブラウザの出力が同じ時刻にもなります。
+
+</Question>
+
+<Question title="ユーザーの言語で「昨日」や「3 日前」を表示するにはどうすればよいですか？">
+
+最初に現在時刻、次に対象日付、続けて単位を指定して `relativeTime` を呼び出します。「1 日前」ではなく「昨日」のような表現にするには `numeric: "auto"` を追加します。単位は自動選択されず、デフォルトは秒です。
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="percentage(1.5) が 150% ではなく 1.5% を返すのはなぜですか？">
+
+`percentage` は 1 より大きい値をすでにパーセントとして扱うため、`1.5` は 1.5% を意味します。150% を表示するには `150` を渡してください。1 以下の値は比率として扱われ、`0.25` は 25%、`1` は 100% になります。
+
+</Question>
+
+<Question title="Intlayer の通貨フォーマッターは通貨を換算しますか？">
+
+いいえ。`currency` は渡された金額を、ロケールの記号、区切り文字、配置でフォーマットするだけです。`currency` オプション（デフォルトは `USD`）は金額の通貨を示すもので、値は変更しません。先に独自の為替レートで価格を換算し、その結果と対応する通貨コードを渡してください。
+
+</Question>
+
+</FAQ>

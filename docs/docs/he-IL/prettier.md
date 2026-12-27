@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: תוסף Prettier x Oxfmt | מיון תרגומי Intlayer ותיקון .value
 description: "מיינו את ה-locales של t(), plural(), enu() ו-select() בהצהרות התוכן, והוסיפו .value היכן שתוכן משמש כמחרוזת כדי שהטיפוסים יישארו תקינים עם העורך הוויזואלי. עובד עם Prettier ו-oxfmt."
@@ -357,3 +357,39 @@ const upper = content.name.value.toUpperCase();
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` ו-`jsonc`. בלוקי ה-`<script>` של קובצי Vue, Svelte ו-Astro מעוצבים באמצעות מנתחים אלו.
 
 > **מגבלה ידועה.** Prettier מפעיל תוסף יחיד לכל parser. אם תוסף אחר מחליף גם הוא את מנתחי ה-JavaScript/TypeScript (לדוגמה `prettier-plugin-tailwindcss`), רק התוסף האחרון ברשימה יוחל על קבצים אלו. הגדר את טווח `prettier-plugin-intlayer` לקובצי `*.content.*` באמצעות override כדי למנוע התנגשות. עם oxfmt, מחלקות Tailwind ממוינות באמצעות האפשרות המובנית `sortTailwindcss`, כך שההתנגשות הזו אינה רלוונטית. במקרה כזה, הסתמכו על [כלל ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md) עבור `.value` בקומפוננטות.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="למה TypeScript אומר ש-`IntlayerNode` לא ניתן להשמה ל-type `string`?">
+
+כש[העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מופעל, `useIntlayer` מחזיר nodes שניתנים לרינדור. קראו את המחרוזת עם `.value` כשאתם מעבירים אותה ל-attribute native או קוראים למתודה של מחרוזת:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` מוסיף אותו בזמן format. בתבניות Vue ו-Svelte, השתמשו במקום זאת בכלל ESLint `no-node-as-string`.
+
+</Question>
+
+<Question title="האם מיון מפתחות התרגום עם Prettier משנה את מה שהאפליקציה מציגה?">
+
+זה לא אמור לקרות. סדר ה-locales בתוך `t()` והמקרים בתוך `select()` לא משפיע על הערך ש-Intlayer בוחר, ותנאי `enu()` מסודרים מחדש רק כשכל כמות עדיין מפוענחת לאותו תוכן. השכתוב ל-`.value` כן עורך את קוד הקומפוננטה, לכן בדקו את ה-diff הראשון.
+
+</Question>
+
+<Question title="איך בודקים ב-CI שהתרגומים ממוינים?">
+
+עם Prettier בלבד, הריצו `prettier --check` עם התוסף בתצורה. הוא נכשל כשקובץ היה נכתב מחדש, כולל locales לא ממוינים:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+עם oxfmt או `bun fmt`, הריצו את סקריפט ה-`format` ואחריו `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

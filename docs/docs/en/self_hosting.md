@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Self-Host Intlayer with Docker"
 description: "Run Intlayer on your own infrastructure as a desktop app, an all-in-one Docker container or a Docker Compose stack, with no cloud account."
@@ -642,6 +642,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **Email requires a working mailer.** First-run setup enforces email verification, so configure `RESEND_API_KEY` or an [SMTP relay](#global-mailer) (`MAIL_SMTP_*`). After the first admin signs in, each organization can also configure its own SMTP or Resend mailer from the dashboard. For a trial, the all-in-one image can capture emails with its [built-in mail catcher](#global-mailer) instead.
 - **The desktop app needs Node.js** on the machine to start its embedded server.
 - **No documentation assistant.** The intlayer.org AI doc assistant (`/api/ai/ask`, `/api/search/doc`) needs ~130 MB of pre-computed documentation embeddings, which the self-host images don't ship, so self-hosted mode doesn't register those two routes. The dashboard's own AI features (translation, audit, autocomplete, chat) work and only need `OPENAI_API_KEY`.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Should I use the all-in-one Docker image or Docker Compose to self-host Intlayer?">
+
+Use the all-in-one image `intlayer/cms-all` for a trial or a small single-server install: the dashboard, API, MongoDB, Redis and MinIO run in one container with one volume. Use Docker Compose for production. It runs one container per service, lets you scale the backend, and lets you swap any datastore for a managed offering.
+
+</Question>
+
+<Question title="Can I use MongoDB Atlas and AWS S3 with a self-hosted Intlayer instance?">
+
+Yes. Any `mongodb://` or `mongodb+srv://` cluster works through `MONGODB_URI`, and any S3-compatible storage through `S3_ENDPOINT` and the `S3_*` credentials. With Docker Compose, remove the service you replace and its `depends_on` entry, then override the variable on `backend`. Redis can be external too, through `REDIS_URL`.
+
+</Question>
+
+<Question title="Why does my self-hosted Intlayer dashboard fail on a custom domain?">
+
+The published dashboard images have `http://localhost:3000` and `http://localhost:3100` compiled in. A custom domain needs two changes: set `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` in the env file, and rebuild the dashboard image with the matching `VITE_*` build arguments. The installer prepares both when you answer its domain question. Then add a reverse proxy with TLS.
+
+</Question>
+
+<Question title="Why do I get an Email delivery not configured error on sign-up?">
+
+Email verification is mandatory, and your instance has no working mailer. Set `RESEND_API_KEY`, or `MAIL_SMTP_HOST` with its port and credentials, in the env file, plus a `MAIL_FROM` address. For a trial of the all-in-one image, set `MAIL_CATCHER=true`, publish port `8025`, and open the verification link from the built-in Mailpit inbox.
+
+</Question>
+
+</FAQ>
 
 ## Useful links
 

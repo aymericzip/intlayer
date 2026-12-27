@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - 完整的应用多语言国际化翻译指南"
 description: "在 Remix 3 中配置 Intlayer：在路由中间件中检测语言，翻译路由处理器和视图，并生成本地化 URL。"
@@ -625,3 +625,37 @@ bun x intlayer fill
 ## 结论
 
 Remix 3 与 Intlayer 为你提供基于开放 Web 标准、精简、类型完备且可跨运行时移植的技术栈，从本地化营销页面到全球分布、边缘渲染的服务皆可胜任。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 Remix 3 中如何检测用户语言？">
+
+在 `createRouter()` 中于 `render()` 之前注册 `intlayer()`。默认路由模式下，它优先使用 URL 前缀。没有前缀时，读取存储的 locale（`INTLAYER_LOCALE` cookie 或 `x-intlayer-locale` header），然后是 `Accept-Language`，最后是你的 `defaultLocale`。在请求中任意位置用 `useLocale()` 读取结果，或在 handler 中通过 `context.intlayer.locale` 读取。
+
+</Question>
+
+<Question title="如何给 Remix 3 应用添加 hreflang 标签？">
+
+在文档组件的 `<head>` 中为每个 locale 渲染一个 `<link rel="alternate">`。`intlayer` 的 `getMultilingualUrls` 返回某路径在每个已声明 locale 下的本地化 URL：
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+搜索引擎要求绝对的 `hreflang` 链接，因此请给每个 URL 加上站点 origin 前缀。
+
+</Question>
+
+<Question title="Intlayer 能在 Cloudflare Workers 或 Bun 上配合 Remix 3 使用吗？">
+
+能。`remix-intlayer` 是一个 Fetch router middleware，因此同一个 router 可运行在 Node.js、Bun、Deno 和 Cloudflare Workers 上。它用 `node:async_hooks` 的 `AsyncLocalStorage` 保存请求的 locale。在 Cloudflare Workers 上，请在 Wrangler 配置中启用 `nodejs_compat` 兼容性标志，使该模块可用。
+
+</Question>
+
+</FAQ>

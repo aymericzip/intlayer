@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de Lingui a Intlayer"
 description: "Aprende cómo migrar tu aplicación desde Lingui a Intlayer usando el adaptador de compatibilidad."
@@ -52,3 +52,36 @@ Bajo el capó:
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
 
 Para una configuración paso a paso, lee la [guía de migración de Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_lingui_to_intlayer.md).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo conservar mis catálogos `.po` de Lingui con Intlayer?">
+
+Sí. Declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "lingui"`. Un archivo como `locales/en/messages.po` se convierte en el diccionario `messages`, y los catálogos JSON de `@lingui/format-json` funcionan con la misma regla.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="¿`i18n.load()` sigue funcionando después de cambiar a `@intlayer/lingui`?">
+
+Sí, como fallback. Los mensajes pasados a `i18n.load()` o `loadAndActivate()` se usan cuando un id no está en los diccionarios compilados, que tienen prioridad. Esos catálogos siguen incluyéndose en tu bundle y el adaptador muestra una advertencia en desarrollo, así que quita los imports cuando tu regla de contenido los cubra.
+
+</Question>
+
+<Question title="¿Por qué mi aplicación muestra el mensaje original en lugar de la traducción?">
+
+No se encontró el id, así que el adaptador recurre al `message` escrito en tu código y después al id. La causa habitual es un id generado a partir del texto original. Da a cada mensaje un id explícito que coincida con tu catálogo, como `t({ id: "hero.title", message: "Welcome" })` o `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

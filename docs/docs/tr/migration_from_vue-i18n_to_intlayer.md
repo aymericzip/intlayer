@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "vue-i18n'den Intlayer'a geçiş"
 description: "Bir Vue veya Nuxt uygulamasını adım adım vue-i18n'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/vue-i18n adaptörüyle başlayın."
@@ -357,6 +357,30 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 # Intlayer tarafından oluşturulan dosyaları yoksay
 .intlayer
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="vue-i18n'den geçmek için Composition API'ye geçmem gerekir mi?">
+
+Hayır. Adapter'ın `createI18n()`'i `legacy: true` kabul eder ve Options API bileşenleri için `$t`, `$tc`, `$te`, `$d`, `$n` ve `$i18n`'i kaydeder. Migration sırasında bu stili koruyabilir, bileşenleri yeniden çalışırken `useI18n()` veya `useIntlayer`'a taşıyabilirsiniz.
+
+</Question>
+
+<Question title="Vue uygulaması vue-i18n'den useIntlayer'a bileşen bileşen migrate edilebilir mi?">
+
+Evet. Adapter ile `app.use(i18n)` Intlayer'ı da kurar, yani `$t` kullanan bileşenler ve `vue-intlayer`'dan `useIntlayer` çağıran bileşenler yan yana çalışır. JSON'unuzun ilk seviye key'lerini her seferinde birer birer bir `.content.ts` dosyasına taşıyın ve tek bir kaynakta bildirilsin diye JSON'dan silin.
+
+</Question>
+
+<Question title="Migration'dan sonra createI18n messages seçeneğindeki değişiklikler neden yok sayılıyor?">
+
+Adapter kurulduğunda `messages` yalnızca bir fallback'tir: içerik dosyalarınızdan derlenen dictionary'lerden gelir. Content rule'unuzun gösterdiği mesaj dosyasını düzenleyin, ardından aksi halde bundle'ınızda kalacak olan `messages` seçeneğini ve JSON import'larını kaldırın.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazlasını Keşfedin
 

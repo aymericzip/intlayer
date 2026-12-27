@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: automatyczne tłumaczenie brakujących treści"
 description: "Użyj auto fill w Intlayer, aby wygenerować brakujące tłumaczenia z locale źródłowego i zapisać je w odpowiednich plikach treści."
@@ -331,3 +331,34 @@ To wygeneruje:
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy Intlayer może automatycznie tłumaczyć pliki JSON next-intl lub i18next za pomocą AI?">
+
+Tak. Zadeklaruj pliki za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md), a następnie uruchom `npx intlayer fill`. Polecenie zapisuje brakujące tłumaczenia w formacie biblioteki i zachowuje istniejące.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="Czy intlayer fill nadpisuje moje istniejące tłumaczenia?">
+
+Domyślnie nie. Tryb `complete` uzupełnia tylko to, czego brakuje w każdym locale, i pomija istniejące tłumaczenia. Przekaż `--mode review`, gdy chcesz, aby AI ponownie przeszło przez całą treść każdego locale. Aby całkowicie chronić jeden plik, ustaw `fill: false` w jego deklaracji treści albo w regule treści, która obejmuje ten plik.
+
+</Question>
+
+<Question title="Dlaczego intlayer fill pomija jeden z moich plików treści?">
+
+Sprawdź trzy rzeczy. Plik lub jego reguła treści może mieć `fill: false`. Plik wygenerowany przez poprzednie uruchomienie ma w metadanych `filled: true` i Intlayer nie tłumaczy go ponownie, więc edytuj plik źródłowy. Wreszcie polecenie czyta tylko lokalne pliki deklaracji: treść zarządzana w Studio ma własny proces tłumaczenia.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin ESLint | Quy tắc Lint cho Intlayer
 description: "Phát hiện văn bản cố định, lệnh gọi động mà trình biên dịch Intlayer không tối ưu được và nội dung không dùng bằng eslint-plugin-intlayer, cho ESLint và oxlint."
@@ -425,3 +425,43 @@ export default [
 Chỉ cài đặt các parser mà dự án của bạn cần.
 
 > **Hạn chế đã biết.** Trong template của Vue và Angular, một biểu thức như `{{ content[key] }}` sẽ không được kiểm tra bởi `no-dynamic-field-access`. Các truy cập động được viết trong khối script vẫn được phát hiện bình thường.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để phát hiện chuỗi hardcode trong React hoặc Vue bằng ESLint?">
+
+Cài `eslint-plugin-intlayer` và spread flat config được khuyến nghị của nó. Rule `intlayer/no-raw-text` khi đó báo văn bản viết trực tiếp trong markup và trong thuộc tính như `placeholder` hoặc `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Với tệp `.vue`, đặt thêm `vue-eslint-parser` như trong [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="Làm thế nào để tìm khóa bản dịch không dùng bằng ESLint?">
+
+Bật `intlayer/no-unused-content`, rule này không preset nào bật sẵn:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Nó báo các từ điển và trường mà không tệp nào trong dự án đọc. Kiểm tra từng báo cáo trước khi xóa, nhất là khi code của bạn ghép khóa hoặc đọc nội dung theo cách mà quét tĩnh không theo dõi được.
+
+</Question>
+
+<Question title="Tại sao `intlayer/no-unused-content` không báo gì?">
+
+Kiểm tra phiên bản Node.js trước: rule cần 20.19+ hoặc 22.12+ và im lặng trên bản cũ hơn. Nó cũng bỏ qua từ điển mà nó không theo dõi được cách sử dụng, ví dụ khi bạn truyền cả object nội dung vào hàm khác. Khóa trùng lặp chỉ xuất hiện sau khi bạn đã build dự án một lần.
+
+</Question>
+
+</FAQ>

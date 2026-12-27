@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "TanStack Start를 위한 최고의 i18n: 2027 벤치마크"
 description: react-i18next, use-intl, Intlayer와 같은 TanStack Start 국제화 라이브러리를 비교합니다. 번들 크기, 누수, 반응성에 관한 상세 성능 리포트.
@@ -320,3 +320,35 @@ TanStack Start에서는 Next.js 전용 함정(`setRequestLocale`, 정적 렌더�
 이 의견은 개인적인 것이며 벤치마크 결과에는 영향을 미치지 않습니다. 그럼에도 불구하고 i18n 세계에서는 번역된 콘텐츠를 위해 `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>`와 같은 패턴에 대한 합의가 자주 보입니다.
 
 React 앱에서 함수를 `ReactNode`로 주입하는 것은 내 견해로는 안티 패턴입니다. 또한 피할 수 있는 복잡성과 JavaScript 실행 오버헤드(거의 눈에 띄지 않더라도)를 추가합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="TanStack Start에서는 어떤 i18n 라이브러리를 사용해야 하나요?">
+
+2026년 12월 보고서에서 콘텐츠를 페이지별, 언어별로 분할한 경우 페이지 용량은 `react-intlayer` 127.8 KB, `use-intl` 130.5 KB, `react-i18next` 137.0 KB였고, i18n이 없는 경우는 117.3 KB였습니다. `react-i18next`와 `use-intl`은 생태계가 큰 성숙한 선택지이지만 최적화에 더 많은 작업이 필요합니다. `react-intlayer`는 제가 만든 라이브러리이므로 이 점을 감안해 추천을 참고하세요.
+
+</Question>
+
+<Question title="TanStack Start에서 react-i18next와 use-intl의 차이점은 무엇인가요?">
+
+`use-intl`은 ICU MessageFormat을 사용하고 `react-i18next`는 i18next 형식을 사용하므로, 둘 사이에서 마이그레이션할 때 중요합니다. `use-intl`은 더 가벼워 라이브러리 크기가 약 13.0 KB이고, 상대는 20.0 KB입니다. 둘 다 `t()` 함수를 사용하며, 다른 페이지와 locale이 라우트 번들에 포함되지 않게 하려면 namespace와 동적 로딩을 직접 관리해야 합니다.
+
+</Question>
+
+<Question title="TanStack Start에서 locale별로 번역을 lazy load하려면 어떻게 하나요?">
+
+Intlayer에서는 `intlayer.config.ts`에서 `dictionary.importMode`를 `'dynamic'`으로 설정합니다. 그러면 각 dictionary가 현재 locale만 로드합니다. `t()` 스타일 라이브러리에서는 메시지를 locale과 namespace별 파일로 나눈 다음 라우트마다 동적으로 import하세요.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+[번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
+
+</Question>
+
+</FAQ>

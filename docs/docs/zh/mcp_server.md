@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "面向 AI 助手的 Intlayer MCP 服务器"
 description: "将 Intlayer MCP 服务器连接到 Cursor、VS Code 或 Claude Desktop，让 AI 助手阅读文档并协助配置 Intlayer。"
@@ -380,3 +380,27 @@ npx @intlayer/mcp
 </Tabs>
 
 > 请勿在聊天中粘贴 client secret：它会被保存在对话历史中。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 MCP server 需要 Intlayer 账号吗？">
+
+基础功能不需要。不登录也可以搜索文档，本地服务器还能运行 build 和 content test 等 CLI 工具。Studio 和 analytics 工具需要 `intlayer-login` 或 access key。用 `intlayer-fill` 翻译需要 AI 访问权限，可以是你自己的 provider API key 或 Intlayer 账号。
+
+</Question>
+
+<Question title="AI 助手能通过 Intlayer MCP server 翻译我的应用吗？">
+
+能，在本地服务器上。`intlayer-fill` 工具翻译缺失的内容，你可以按字典 key、文件、输出 locale 或 git 改动限定范围。它会写入内容文件，因此事后请检查 diff。让助手运行 `intlayer-content-test` 查看还缺什么。参阅 [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。
+
+</Question>
+
+<Question title="Intlayer MCP server 和 Agent Skills 有什么区别？">
+
+MCP server 是一个运行中的进程，暴露助手可调用的工具：文档查询、CLI 命令和 Studio 操作。[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md) 是复制到项目中的指令文件，说明如何为你的框架编写 Intlayer 代码。两者配合很好。
+
+</Question>
+
+</FAQ>

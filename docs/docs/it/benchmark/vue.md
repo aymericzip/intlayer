@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Migliore soluzione i18n per Vue nel 2027 - Rapporto Benchmark
 description: Confronta le librerie di internazionalizzazione (i18n) per Vue come vue-i18n, fluent-vue, Tolgee e Intlayer. Rapporto dettagliato sulle prestazioni in termini di dimensioni del bundle, leak e reattività.
@@ -225,3 +225,27 @@ Non giudicherò personalmente `vue-intlayer` per motivi di obiettività, essendo
 
 </Tab>
 </Tabs>
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Qual è la migliore libreria i18n per Vue 3?">
+
+`vue-i18n` è l'opzione più usata, con molte funzionalità e un grande ecosistema, ma in questo benchmark la libreria pesa circa 27,3 KB. `vue-intlayer` è la più leggera, circa 5,3 KB, con contenuto per componente e caricamento dinamico integrati. Tolgee, circa 13,7 KB, è adatta ai team che vogliono una piattaforma di traduzione. Nota: sono l'autore di Intlayer.
+
+</Question>
+
+<Question title="Come riduco la dimensione del bundle di vue-i18n?">
+
+Fai il lazy loading dei messaggi per locale, così i visitatori non scaricano tutte le lingue. `vue-i18n` non limita i messaggi per componente, quindi suddividerli per pagina spetta a te, soprattutto in Nuxt dove i messaggi delle pagine possono finire in un unico file. Per mantenere l'API di `vue-i18n` passando ai dizionari Intlayer, usa l'[adattatore `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Il lazy loading delle traduzioni in Vue rimuove tutto il contenuto inutilizzato?">
+
+No. Caricare una locale alla volta rimuove le altre lingue, ma il file può comunque contenere il testo di tutte le pagine. In questo benchmark, il caricamento dinamico di Tolgee elimina il locale leakage e porta il JavaScript di pagina a circa 60,8 KB, ma resta il 90% di page leakage. Per rimuovere entrambi bisogna suddividere il contenuto per pagina o componente e caricarlo per locale.
+
+</Question>
+
+</FAQ>

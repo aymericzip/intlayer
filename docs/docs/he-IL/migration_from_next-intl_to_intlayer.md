@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-next-intl ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-intl ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-intl כך ששום דבר לא יישבר."
@@ -362,6 +362,43 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 # התעלמות מקבצים שנוצרו על ידי Intlayer
 .intlayer
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם כתובות ה-URL שלי ישתנו כשאעבור מ-next-intl ל-Intlayer?">
+
+ייתכן. ה-middleware ו-APIs הניווט של ה-adapter פועלים לפי `routing.mode` ב-`intlayer.config.ts`. ברירת המחדל שלו, `'prefix-no-default'`, תואמת ל-`localePrefix: 'as-needed'`. ב-next-intl ברירת המחדל היא `'always'`, לכן הגדירו `mode: 'prefix-all'` כדי לשמור על `/en/about`. השתמשו ב-`'no-prefix'` עבור `'never'`.
+
+</Question>
+
+<Question title="למה הפניות ה-locale של next-intl הפסיקו לעבוד אחרי הרצת intlayer init?">
+
+בתצורה חדשה לאפליקציה שכבר יש בה ספריית i18n, `intlayer init` כותב `routing.enableProxy: false`. ה-`createMiddleware` של ה-adapter משתמש ב-proxy של Intlayer, שמעביר אז כל בקשה הלאה. הסירו את השורה, או הגדירו אותה כ-`true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="איך מעבירים pathnames מתורגמים מ-next-intl?">
+
+העבירו אותם ל-`routing.rewrite`. ה-adapter מקבל `pathnames` לתאימות API אבל לא מחיל אותם. הצהירו על כל נתיב מתורגם עם `nextjsRewrite` מתוך `intlayer/routing`, תוך שימוש במקטע `[locale]` בדפוסים שלכם. ראו [שכתוב URL מותאם אישית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="האם המבקרים שומרים על השפה ששמרו אחרי מעבר מ-next-intl?">
+
+לא כברירת מחדל. next-intl שומר את הבחירה ב-cookie `NEXT_LOCALE`, ואילו Intlayer קורא את `INTLAYER_LOCALE`. ה-middleware של ה-adapter עדיין כותב את `NEXT_LOCALE`, אבל כדי לקרוא cookies קיימים, ציינו אותו בתצורת האחסון: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## להעמקה נוספת
 

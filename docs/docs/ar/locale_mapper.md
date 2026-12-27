@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap وlocaleFlatMap وlocaleRecord"
 description: "حوّل بيانات اللغات باستخدام localeMap وlocaleFlatMap وlocaleRecord لتوليد المسارات والمعاملات الثابتة والكائنات لكل لغة."
@@ -242,3 +242,48 @@ const translationModules = localeRecord(({ locale }) => ({
 - **اللغات**: يستخدم تلقائيًا `configuration.internationalization.locales`
 - **اللغة الافتراضية**: يستخدم `configuration.internationalization.defaultLocale`
 - **بادئة عنوان URL**: يحترم `configuration.routing.mode`
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أولّد static params لكل لغة في Next.js App Router؟">
+
+أعد تصدير الدالة الجاهزة من `next-intlayer` في layout أو page ضمن `[locale]`:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+تعيد كائن `{ locale }` لكل لغة مُعدّة. استخدم `localeMap(({ locale }) => ({ locale }))` من `intlayer` عندما تحتاج إلى تصفية القائمة أو دمجها مع معاملات مسار أخرى.
+
+</Question>
+
+<Question title="كيف أعرض جميع لغات تطبيقي بأسمائها الأصلية؟">
+
+اجمع `localeMap` مع `getLocaleName`، التي تعيد اسم اللغة مكتوبًا بتلك اللغة نفسها عندما تمرر معاملًا واحدًا:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="هل أستخدم localeFlatMap أم generateSitemap لخريطة موقع متعددة اللغات؟">
+
+استخدم `generateSitemap` من `intlayer` لخريطة موقع XML. تأخذ مساراتك الأساسية و`siteUrl`، ثم تكتب بدائل `hreflang` وإدخال `x-default` وفق وضع التوجيه وإعادة الكتابة والنطاقات لديك. أما `localeFlatMap` فيناسب البنى المخصصة، مثل جدول مسارات أو كائن خريطة موقع بصيغة إطار عملك. راجع [دليل Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md).
+
+</Question>
+
+<Question title="لماذا يكون urlPrefix فارغًا للغتي الافتراضية؟">
+
+يقدّم وضع التوجيه الافتراضي `prefix-no-default` اللغة الافتراضية دون بادئة، لذا يكون `urlPrefix` هو `''`. اضبط `routing.mode` على `prefix-all`، أو مرّره كمعامل رابع لدالة الـ mapper، للحصول على `/en`. في وضعي `no-prefix` و`search-params`، يكون `urlPrefix` فارغًا لكل اللغات.
+
+</Question>
+
+</FAQ>

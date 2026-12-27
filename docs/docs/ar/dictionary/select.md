@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "المحتوى القائم على الاختيار في Intlayer"
 description: "اختر المحتوى حسب أي قيمة نصية باستخدام العقدة select في Intlayer، بديل يشبه switch للحالات أو الأدوار أو المتغيرات."
@@ -392,6 +392,31 @@ select(
 > لاحظ أن الرسالة بـ `select` في ICU التي تكون حالاتها قيم جنس (`male` / `female` / `other`) ستُستورد بدلاً من ذلك كعقدة [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أترجم حالة أو قيمة enum من API الخاص بي في React؟">
+
+صرّح بحالة `select()` لكل قيمة، مع `t()` داخل كل منها، ثم استدعِ العقدة بالقيمة المستلمة، مثل `publishStatus(post.status)`. إذا كان TypeScript يصنّف تلك القيمة على أنها `string` عادية، فأضف حالة `fallback`: عندها تقبل العقدة أي سلسلة وتعرض النص الاحتياطي للقيم التي لم تصرّح بها.
+
+</Question>
+
+<Question title="هل يمكنني اختيار المحتوى بناءً على قيمتين، مثل الدور والحالة؟">
+
+نعم. ادمج `select()` داخل حالات `select()` آخر، ثم استدعِ النتيجة مرة لكل قيمة، بدءًا بالقيمة الخارجية:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+لكل مستوى حالاته الخاصة و`fallback` خاص به.
+
+</Question>
+
+</FAQ>
 
 ## الموارد الإضافية
 

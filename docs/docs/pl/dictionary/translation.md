@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Tłumaczenia: funkcja t()"
 description: "Deklaruj tłumaczenia dla każdego locale funkcją t() w Intlayer, z typowaniem, które wskazuje brakujące locale podczas budowania."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Co się stanie, gdy w Intlayer brakuje tłumaczenia dla locale?">
+
+TypeScript zgłasza błąd dla każdego brakującego wymaganego locale. Domyślnie wymagane jest każde locale z `locales`; listę można zawęzić przez `requiredLocales` lub poluzować sprawdzanie przez `strictMode`. W runtime Intlayer spada na domyślne locale, więc użytkownik nadal widzi treść. Zobacz [opis konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+
+</Question>
+
+<Question title="Czy funkcja `t()` w Intlayer tłumaczy obiekty i tablice, a nie tylko stringi?">
+
+Tak. Każde locale w węźle `t()` może zawierać string, obiekt, tablicę lub inny węzeł treści, taki jak `plural()` czy `gender()`. Zachowaj ten sam kształt w każdym locale, aby wartość czytana w komponencie pozostała otypowana. W częściowo przetłumaczonych obiektach Intlayer uzupełnia brakujące klucze z locale zapasowego.
+
+</Question>
+
+<Question title="Jak obsłużyć warianty regionalne, takie jak `en-GB` lub `fr-CA`, w Intlayer?">
+
+Zadeklaruj locale regionalne w `locales`, a potem dodaj jego klucz do `t()`. Intlayer szuka najpierw dokładnego locale (`en-GB`), potem języka bazowego (`en`), a potem locale domyślnego. W treści obiektowej wpis regionalny może wymieniać tylko różniące się klucze, a reszta pochodzi z `en`. Jeśli wariant jest wymaganym locale, TypeScript nadal oczekuje jego klucza.
+
+</Question>
+
+</FAQ>

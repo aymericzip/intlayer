@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin Prettier x Oxfmt | Sắp xếp bản dịch Intlayer và sửa .value
 description: "Sắp xếp các locale của t(), plural(), enu() và select() trong khai báo nội dung, và thêm .value ở nơi nội dung được dùng như chuỗi để kiểu luôn hợp lệ với trình chỉnh sửa trực quan. Hoạt động với Prettier và oxfmt."
@@ -357,3 +357,39 @@ Các nhận xét (comments) sẽ di chuyển cùng với khóa mà chúng thuộ
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` và `jsonc`. Các khối `<script>` trong tệp Vue, Svelte và Astro được định dạng bằng các parser này.
 
 > **Hạn chế đã biết.** Prettier chỉ chạy một plugin cho mỗi parser. Nếu một plugin khác cũng thay thế các parser JavaScript/TypeScript (chẳng hạn như `prettier-plugin-tailwindcss`), chỉ plugin cuối cùng được liệt kê mới áp dụng cho các tệp đó. Hãy giới hạn phạm vi của `prettier-plugin-intlayer` vào các tệp `*.content.*` bằng override để tránh xung đột. Với oxfmt, các lớp Tailwind được sắp xếp bởi tùy chọn tích hợp `sortTailwindcss`, vì vậy xung đột này không xảy ra. Khi đó, hãy dùng [quy tắc ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md) cho `.value` trong component.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tại sao TypeScript báo `IntlayerNode` không gán được cho kiểu `string`?">
+
+Khi bật [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), `useIntlayer` trả về các node render được. Đọc chuỗi bằng `.value` khi bạn truyền vào thuộc tính native hoặc gọi phương thức chuỗi:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` thêm nó khi format. Trong template Vue và Svelte, hãy dùng rule ESLint `no-node-as-string`.
+
+</Question>
+
+<Question title="Sắp xếp khóa bản dịch bằng Prettier có làm thay đổi nội dung ứng dụng hiển thị không?">
+
+Không nên có. Thứ tự locale trong `t()` và trường hợp trong `select()` không ảnh hưởng đến giá trị Intlayer chọn, còn điều kiện `enu()` chỉ được sắp lại khi mỗi số lượng vẫn phân giải ra cùng nội dung. Việc viết lại `.value` có sửa code component, nên hãy review diff đầu tiên.
+
+</Question>
+
+<Question title="Làm thế nào để kiểm tra trong CI rằng bản dịch đã được sắp xếp?">
+
+Chỉ với Prettier, chạy `prettier --check` với plugin trong cấu hình. Lệnh thất bại khi có tệp sẽ bị viết lại, kể cả locale chưa sắp xếp:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+Với oxfmt hoặc `bun fmt`, chạy script `format` rồi `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Custom URL Rewrites: Localised Paths"
 description: Learn how to configure and use custom URL rewrites in Intlayer to define locale-specific paths.
@@ -383,3 +383,33 @@ By enforcing redirects from canonical paths to prettier aliases, Intlayer preven
 - `getLocalizedUrl(url, locale)`: Generates a localised URL respecting rewrite rules.
 - `getCanonicalPath(path, locale)`: Resolves a localised URL back to its internal canonical path.
 - `getRewritePath(pathname, locale)`: Detects whether a pathname needs to be corrected to its prettier localised alias.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I translate URL slugs in Next.js, such as /about to /a-propos?">
+
+Declare the pairs in `routing.rewrite` with `nextjsRewrite` from `intlayer/routing`, then add `intlayerProxy` from `next-intlayer/proxy` to your middleware. Your route folder keeps the canonical name (`app/[locale]/about`). The proxy serves it under `/fr/a-propos`, and `getLocalizedUrl("/about", "fr")` generates that translated link.
+
+</Question>
+
+<Question title="Do Intlayer URL rewrites translate dynamic slugs from a CMS or database?">
+
+No. A rule such as `/[locale]/products/[id]` translates the fixed segments (`products` to `produits`) and copies the value of `[id]` unchanged. If each product or article has a different slug per language, store those slugs with your data and look them up in your route. For a handful of fixed pages, you can also declare one literal rule per page.
+
+</Question>
+
+<Question title="Do hreflang tags and sitemaps use the translated URLs?">
+
+Yes. `getMultilingualUrls("/about")` applies your rewrite rules to every locale, so the French entry is `/fr/a-propos`. `generateSitemap` builds its `hreflang` alternates from the same function. Pass the canonical path (`/about`) to both helpers and let Intlayer derive the localised ones, so the paths are declared in one place.
+
+</Question>
+
+<Question title="Do translated URLs work in production with Vite?">
+
+Yes, if a server runs the proxy. The `intlayer()` Vite plugin handles rewrites on the dev and preview servers, and a build using `nitro/vite` includes the proxy as a server middleware. On your own Node.js server, mount [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/vite-intlayer/intlayerProxy.md) from `vite-intlayer`. A purely static host runs no middleware, so configure the rewrites there or prerender the localised paths.
+
+</Question>
+
+</FAQ>

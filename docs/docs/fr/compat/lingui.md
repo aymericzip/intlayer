@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de Lingui vers Intlayer"
 description: "Apprenez à migrer votre application de Lingui vers Intlayer en utilisant l'adaptateur de compatibilité."
@@ -52,3 +52,36 @@ Sous le capot :
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
 
 Pour une mise en place pas à pas, consultez le [guide de migration Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_lingui_to_intlayer.md).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je garder mes catalogues `.po` Lingui avec Intlayer ?">
+
+Oui. Déclarez une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "lingui"`. Un fichier comme `locales/en/messages.po` devient le dictionnaire `messages`, et les catalogues JSON de `@lingui/format-json` fonctionnent avec la même règle.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`i18n.load()` fonctionne-t-il encore après le passage à `@intlayer/lingui` ?">
+
+Oui, comme fallback. Les messages passés à `i18n.load()` ou `loadAndActivate()` sont utilisés quand un id est absent des dictionnaires compilés, qui ont la priorité. Ces catalogues restent embarqués dans votre bundle et l'adaptateur affiche un warning en développement, supprimez donc ces imports une fois que votre règle de contenu les couvre.
+
+</Question>
+
+<Question title="Pourquoi mon application affiche-t-elle le message source au lieu de la traduction ?">
+
+L'id n'a pas été trouvé, l'adaptateur se rabat donc sur le `message` écrit dans votre code, puis sur l'id. La cause habituelle est un id généré à partir du texte source. Donnez à chaque message un id explicite qui correspond à votre catalogue, comme `t({ id: "hero.title", message: "Welcome" })` ou `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

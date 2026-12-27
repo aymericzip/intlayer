@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: محوّل توافق لـ vue-i18n"
 description: "احتفظ بشيفرة vue-i18n وقدّمها عبر Intlayer: ثبّت @intlayer/vue-i18n، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -61,3 +61,36 @@ export default defineConfig({
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني الاحتفاظ بملفات اللغة JSON الخاصة بـ vue-i18n مع Intlayer؟">
+
+نعم. صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "vue-i18n"`، التي تحلل العناصر النائبة `{name}` وصيغ الجمع المفصولة بالرمز `|`. يقرأ Intlayer الملفات في وقت البناء ويراقبها أثناء التطوير.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="ماذا يحدث لخيار `messages` في `createI18n()`؟">
+
+ما زال المحوّل يقرؤه كبديل احتياطي للبحث، لذا يستمر التطبيق المُرحَّل جزئيًا في العرض. تبقى استيرادات JSON هذه في حزمتك، فاحذفها بمجرد أن تغطي قواميسك المفاتيح نفسها. أما دوال الضبط أثناء التشغيل مثل `setLocaleMessage()` و`mergeLocaleMessage()` فتكتفي بتسجيل تحذير، لأن القواميس تُصرَّف في وقت البناء.
+
+</Question>
+
+<Question title="هل تعمل Legacy API (`$t`، `this.$i18n`) مع `@intlayer/vue-i18n`؟">
+
+نعم. يسجّل `app.use(i18n)` كلًا من `$t` و`$tc` و`$te` و`$tm` و`$rt` و`$d` و`$n` و`$i18n` على التطبيق، إضافة إلى المكونات `<i18n-t>` و`<i18n-n>` و`<i18n-d>` والتوجيه `v-t`. يؤدي ضبط `this.$i18n.locale` إلى تغيير اللغة عبر Intlayer client، لذا تتشارك الواجهتان لغة نشطة واحدة.
+
+</Question>
+
+</FAQ>

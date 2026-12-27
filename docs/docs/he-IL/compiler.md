@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -457,3 +457,33 @@ bun x intlayer extract --check
 > לפרטים נוספים, עיין ב[תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 
 - [תיעוד ה-CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מחלצים אוטומטית מחרוזות מקודדות לקובצי תרגום?">
+
+הריצו `npx intlayer extract` כדי להעביר את הטקסט של הקומפוננטות לקובצי תוכן פעם אחת. כדי לעשות זאת בכל build, הגדירו `compiler.enabled: true` ב-`intlayer.config.ts`: ב-Vite התוסף `intlayer()` מטפל אז בחילוץ, וב-Next.js עושה זאת `withIntlayer`, ברגע ש-`@intlayer/babel` מותקן. כברירת מחדל, כל קומפוננטה מקבלת קובץ `.content.ts` לידה.
+
+</Question>
+
+<Question title="למה חלק מהטקסט המקודד לא מחולץ על ידי ה-Intlayer Compiler?">
+
+החילוץ מסתמך על ניתוח סטטי, ולכן לא ניתן למצוא טקסט שקיים רק בזמן ריצה, כמו הודעת שגיאה של API. attribute מותאם אישית צריך `compiler.extractAttributes`, ופרוזה שמועברת כ-prop של קומפוננטה עשויה לדרוש `compiler.extractComponentProps`. בדקו גם אם יש `translate="no"` או הערת `intlayer-ignore`. ב-Next.js, ה-loader לא מעבד קובצי `.ts`.
+
+</Question>
+
+<Question title="האם ה-Intlayer Compiler מתרגם את התוכן שלי?">
+
+חילוץ ותרגום הם שני צעדים. ה-compiler מעביר את הטקסט שלכם למילונים, בשפה שבה כתבתם אותו. כדי להוסיף את ה-locales האחרים, הריצו `npx intlayer test` כדי לראות תרגומים חסרים, ואז [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md) כדי לתרגם אותם עם AI. בדקו את התרגומים שנוצרו כמו כל שינוי קוד אחר.
+
+</Question>
+
+<Question title="האם ה-Intlayer Compiler יכול לכתוב לקובצי JSON של next-intl או i18next?">
+
+כן. content rule עם `format` שולח את הטקסט שחולץ לקובצי ההודעות של next-intl, i18next, vue-i18n, react-intl או Lingui במקום לקובצי `.content.ts`. אתם מתאימים קומפוננטות באמצעות glob של `code`, כך שאפשר לשמור על מבנה הקבצים הנוכחי בחלק אחד של האפליקציה. ראו [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
+
+</Question>
+
+</FAQ>

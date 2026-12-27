@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Solusi i18n terbaik untuk TanStack Start: benchmark 2027"
 description: Bandingkan library internasionalisasi TanStack Start seperti react-i18next, use-intl, dan Intlayer. Laporan performa terperinci tentang ukuran bundle, kebocoran, dan reaktivitas.
@@ -320,3 +320,35 @@ Saya tidak akan secara pribadi menilai `react-intlayer` demi objektivitas, karen
 Catatan ini bersifat pribadi dan tidak memengaruhi hasil benchmark. Namun, di dunia i18n Anda sering melihat konsensus seputar pola seperti `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` untuk konten terjemahan.
 
 Dalam aplikasi React, menyuntikkan fungsi sebagai `ReactNode` adalah, dalam pandangan saya, sebuah anti-pattern. Ini juga menambah kompleksitas yang dapat dihindari dan overhead eksekusi JavaScript (meskipun hampir tidak terlihat).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Library i18n mana yang sebaiknya saya gunakan dengan TanStack Start?">
+
+Dalam laporan Desember 2026, dengan konten yang dipisah per halaman dan per bahasa, halaman berukuran 127,8 KB dengan `react-intlayer`, 130,5 KB dengan `use-intl`, dan 137,0 KB dengan `react-i18next`, dibandingkan 117,3 KB tanpa i18n. `react-i18next` dan `use-intl` adalah pilihan matang dengan ekosistem besar, tetapi butuh lebih banyak usaha untuk dioptimalkan. `react-intlayer` adalah library saya sendiri, jadi pertimbangkan rekomendasi saya sesuai dengan itu.
+
+</Question>
+
+<Question title="Apa perbedaan antara react-i18next dan use-intl di TanStack Start?">
+
+`use-intl` memakai ICU MessageFormat, sedangkan `react-i18next` memakai format i18next, dan ini penting jika Anda bermigrasi di antara keduanya. `use-intl` juga lebih ringan: sekitar 13,0 KB dibandingkan 20,0 KB untuk library-nya. Keduanya memakai fungsi `t()` dan membutuhkan namespace serta dynamic loading, yang dipelihara manual, agar halaman dan locale lain tidak masuk ke bundle sebuah route.
+
+</Question>
+
+<Question title="Bagaimana cara lazy load terjemahan per locale di TanStack Start?">
+
+Dengan Intlayer, atur `dictionary.importMode` ke `'dynamic'` di `intlayer.config.ts`. Setiap dictionary kemudian dimuat hanya untuk locale saat ini. Dengan library bergaya `t()`, pisahkan pesan menjadi satu file per locale dan namespace, lalu import secara dinamis untuk setiap route.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

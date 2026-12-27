@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formattery: liczby, daty i waluty według locale"
 description: "Formatuj liczby, procenty, waluty, daty, czas względny i jednostki według locale za pomocą cache'owanych helperów Intl w Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Funkcje liczbowe i dat przyjmują też stringi, konwertowane wewnętrznie na liczby lub daty.
 - Bez opcji `locale` obowiązuje [kolejność ustalania](#ktora-lokalizacja-jest-uzywana?); `defaultLocale` jest ostatnie.
 - Te narzędzia to cienkie wrappery: do zaawansowanego formatowania przekaż standardowe opcje `Intl`.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak sformatować datę w określonej strefie czasowej w Intlayer?">
+
+Przekaż `timeZone` razem z innymi opcjami `Intl.DateTimeFormat`. String presetu, taki jak `"short"`, nie przyjmuje dodatkowych opcji, więc użyj obiektu:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Jawne ustawienie strefy sprawia też, że serwer i przeglądarka pokazują tę samą godzinę.
+
+</Question>
+
+<Question title="Jak pokazać „wczoraj” lub „3 dni temu” w języku użytkownika?">
+
+Wywołaj `relativeTime` z teraźniejszością jako pierwszym argumentem, datą docelową jako drugim i wybraną jednostką. Dodaj `numeric: "auto"`, aby uzyskać słowa takie jak „wczoraj” zamiast „1 dzień temu”. Jednostka nie jest dobierana automatycznie i domyślnie to sekundy.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Dlaczego percentage(1.5) zwraca 1,5% zamiast 150%?">
+
+`percentage` traktuje każdą wartość większą od 1 jako już wyrażoną w procentach, więc `1.5` oznacza 1,5%. Przekaż `150`, aby wyświetlić 150%. Wartości równe 1 lub mniejsze są czytane jako ułamki: `0.25` daje 25%, a `1` daje 100%.
+
+</Question>
+
+<Question title="Czy formatter walut Intlayer przelicza między walutami?">
+
+Nie. `currency` tylko formatuje podaną kwotę, z symbolem, separatorami i ich położeniem właściwymi dla locale. Opcja `currency` (domyślnie `USD`) opisuje kwotę, nie zmienia jej wartości. Najpierw przelicz cenę po własnych kursach, a potem przekaż wynik i odpowiedni kod waluty.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من next-intl إلى Intlayer"
 description: "انقل تطبيق Next.js من next-intl إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/next-intl حتى لا يتعطل شيء."
@@ -362,6 +362,43 @@ export default config;
 # تجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل ستتغير عناوين URL عند الترحيل من next-intl إلى Intlayer؟">
+
+قد تتغير. تتبع middleware وواجهات التنقل الخاصة بالمحوّل قيمة `routing.mode` في `intlayer.config.ts`. قيمتها الافتراضية `'prefix-no-default'` تطابق `localePrefix: 'as-needed'`. أما الافتراضي في next-intl فهو `'always'`، فاضبط `mode: 'prefix-all'` للإبقاء على `/en/about`. واستخدم `'no-prefix'` مقابل `'never'`.
+
+</Question>
+
+<Question title="لماذا توقفت عمليات إعادة توجيه اللغة في next-intl بعد تشغيل intlayer init؟">
+
+في إعدادات جديدة لتطبيق يملك مكتبة i18n بالفعل، يكتب `intlayer init` القيمة `routing.enableProxy: false`. تستخدم `createMiddleware` في المحوّل proxy الخاص بـ Intlayer، الذي يمرر عندها كل الطلبات. احذف السطر، أو اضبطه على `true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="كيف أرحّل المسارات المترجمة (pathnames) من next-intl؟">
+
+انقلها إلى `routing.rewrite`. يقبل المحوّل `pathnames` للتوافق مع الواجهة لكنه لا يطبقها. صرّح بكل مسار مترجم باستخدام `nextjsRewrite` من `intlayer/routing`، مع استخدام الجزء `[locale]` في أنماطك. راجع [إعادة كتابة URL المخصصة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="هل يحتفظ الزوار بلغتهم المحفوظة بعد الترحيل من next-intl؟">
+
+ليس افتراضيًا. يخزّن next-intl الاختيار في ملف تعريف الارتباط `NEXT_LOCALE`، بينما يقرأ Intlayer `INTLAYER_LOCALE`. ما زالت middleware المحوّل تكتب `NEXT_LOCALE`، لكن لقراءة ملفات تعريف الارتباط الموجودة، سمّه في إعدادات التخزين: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## اذهب إلى ما هو أبعد
 

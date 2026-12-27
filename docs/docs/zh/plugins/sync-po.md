@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync PO 插件：在 Intlayer 中使用 Gettext 文件"
 description: 将 Intlayer 字典与 Gettext PO 文件同步。在使用 Intlayer 管理、翻译和测试消息的同时，保留现有的 i18n。
@@ -344,3 +344,21 @@ loadPO({
 - 我们可以推荐成熟的 i18n 解决方案，并将 Intlayer 定位为补充。
 - 我们通过教程利用他们的 SEO/关键词，教程最后建议使用 Intlayer 来管理 PO。
 - 将目标受众从“新项目”扩展到“任何已经在使用 i18n 的团队”。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer 支持 PO 文件中的复数形式和 msgctxt 吗？">
+
+支持带 `msgctxt` 的消息：context 是字典 key 的一部分，因此同一个 `msgid` 可以有不同翻译。复数消息（`msgid_plural`）目前还未映射到字典。当 Intlayer 回写时，它们连同各自的 `msgstr[n]` 形式保留在 PO 文件中，因此请继续用 Gettext 工具链翻译它们。
+
+</Question>
+
+<Question title="与 Intlayer 同步的 PO 文件中的 fuzzy 条目会怎样？">
+
+Intlayer 像 Gettext 一样把 fuzzy 或空的 `msgstr` 视为未翻译。在默认 locale 中，该条目读作其 `msgid`。在其他 locale 中，它不进入字典，因此当文件用 `syncPO` 同步时，`intlayer fill` 可以翻译它。新翻译会替换 `msgstr` 并清除 `fuzzy` 标记。
+
+</Question>
+
+</FAQ>

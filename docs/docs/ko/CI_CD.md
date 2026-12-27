@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -180,3 +180,27 @@ job은 코드의 checkout에서 실행되므로 `intlayer fill`은 로컬에서�
 > `--git-diff`는 대상 브랜치 이후 변경된 콘텐츠만 선택하며, 브랜치는 `--git-diff-base`로 지정합니다(기본값 `origin/main`).
 
 - [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="fill 작업이 번역을 커밋했는데도 Intlayer test 검사가 계속 실패하는 이유는 무엇인가요?">
+
+GitHub Actions에서는 pull request에서 fill 워크플로와 test 워크플로가 동시에 시작되므로, test 작업은 번역이 추가되기 전의 커밋을 검사합니다. 봇의 커밋 메시지에는 `[skip ci]`가 포함되어 있어 새 실행이 시작되지 않습니다. fill이 push를 마친 뒤 test 작업을 다시 실행하거나, 브랜치에 다른 커밋을 push하세요.
+
+</Question>
+
+<Question title="fork에서 올린 pull request에서는 왜 Intlayer fill 워크플로가 실행되지 않나요?">
+
+생성된 GitHub 워크플로는 의도적으로 fork를 건너뜁니다. fork에서 올린 pull request는 저장소의 secrets에 접근할 수 없고, 작업의 push를 받을 수도 없기 때문입니다. test 워크플로에는 AI 키가 필요하지 않습니다. 기여자의 콘텐츠를 번역하려면 메인 저장소의 브랜치에서 `intlayer fill`을 직접 실행하세요.
+
+</Question>
+
+<Question title="CI 작업은 pull request마다 프로젝트 전체를 번역하나요?">
+
+아니요. 생성되는 명령은 대상 브랜치와 비교하는 `intlayer fill --git-diff --mode complete`입니다. pull request에서 변경된 콘텐츠만 선택하고, 기존 번역은 다시 쓰지 않은 채 누락된 번역만 채웁니다. 다른 필터는 [fill 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)을 참조하세요.
+
+</Question>
+
+</FAQ>

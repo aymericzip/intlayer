@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "المحتوى الشرطي في Intlayer"
 description: "اعرض محتوى مختلفًا حسب شرط منطقي باستخدام العقدة cond() في Intlayer، يُعرَّف مرة واحدة ويُحسم عند العرض."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أترجم رسالة شرطية، مثل مسجّل الدخول أو مسجّل الخروج، في React؟">
+
+استخدم `t()` داخل كل فرع من `cond()`، ثم مرّر القيمة المنطقية من مكوّنك:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+يعيد `status(isLoggedIn)` النص المطابق باللغة الحالية.
+
+</Question>
+
+<Question title="ما الفرق بين `cond()` و`enu()` و`select()` في Intlayer؟">
+
+الفرق في القيمة التي تمررها. يأخذ `cond()` قيمة منطقية، ويأخذ `enu()` عددًا ويطابق قيمًا دقيقة أو نطاقات، ويأخذ `select()` سلسلة نصية مثل الحالة أو الدور. وللصيغ المذكرة والمؤنثة هناك أيضًا `gender()`. راجع [التعداد](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/enumeration.md) و[select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md).
+
+</Question>
+
+<Question title="هل يمكنني تمرير كائن أو متغير مستخدم إلى `cond()`؟">
+
+يتوقع `cond()` قيمة منطقية، لذا حوّل القيمة أولًا: `myCondition(Boolean(user))` أو `myCondition(items.length > 0)`. يبقي هذا الاختبار في كود التطبيق والنصّين في ملف المحتوى. وعندما توجد أكثر من حالتين، مثل التحميل والفراغ والجاهزية، يكون `select()` أنسب من الشروط المتداخلة.
+
+</Question>
+
+</FAQ>
 
 ## موارد إضافية
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrate from React Intl to Intlayer"
 description: "Learn how to migrate your React application from react-intl to Intlayer using the compat adapter."
@@ -61,3 +61,34 @@ You keep your `IntlProvider`, without its `messages` prop: the build extracts th
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
 
 For a step-by-step setup, read the [react-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration_from_react-intl_to_intlayer.md).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I keep my `lang/en.json` files from react-intl?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) with `format: "react-intl"`, pointing at files such as `./src/lang/${locale}.json`. The first segment of each id becomes an Intlayer dictionary, so `home.title` lives in the `home` dictionary. When Intlayer writes translations back, the file keeps its flat shape.
+
+</Question>
+
+<Question title="Does `createIntl` work outside React components with Intlayer?">
+
+Yes. `createIntl` from `@intlayer/react-intl` returns an `IntlShape` backed by the compiled dictionaries, which you can use in a server route or a utility. The `messages` and `cache` arguments are accepted but unused.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="Do `formats`, `defaultRichTextElements` and `onError` still apply?">
+
+Yes. Keep passing them to `IntlProvider` or `createIntl`, along with `timeZone`: they apply to every message and formatter. `messages` and `onWarn` are accepted for API compatibility and do nothing, since Intlayer loads messages from its own dictionaries. Remove the JSON imports you used to feed `messages`, so they stay out of the bundle.
+
+</Question>
+
+</FAQ>

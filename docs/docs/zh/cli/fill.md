@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill：用 AI 翻译字典"
 description: "通过 CLI 在本地或 CI 中补全缺失的翻译、审查已有翻译，并用 AI 翻译 Intlayer 字典。"
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 该命令将使用 Claude Haiku 5.5 模型，将 `src/home/` 目录下所有内容声明文件的内容从英语翻译为法语和西班牙语。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="用 intlayer fill 翻译需要 Intlayer 账号吗？">
+
+不需要。使用你自己的 AI provider key（`--api-key` 或配置中的 `ai.apiKey`）并安装 `@intlayer/ai` package 后，翻译在你的机器上运行，费用直接付给你的 provider。Ollama 不需要 key。没有本地 key 时，命令会通过 Intlayer backend 执行，这需要 Studio 凭据（`npx intlayer login`）。
+
+</Question>
+
+<Question title="intlayer fill 支持哪些 AI provider？">
+
+默认是 Anthropic。你也可以将 `ai.provider` 或 `--provider` 设为 OpenAI、Mistral、DeepSeek、Gemini、OpenRouter、Groq、Amazon Bedrock、Google Vertex、Together AI，或用 Ollama 运行的本地模型等。[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)列出了所有可接受的值。通过 `ai.model` 或 `--model` 选择模型。
+
+</Question>
+
+<Question title="如何只翻译某个 pull request 中改动的内容？">
+
+带 `--git-diff` 运行 `fill`。它会将范围限定为在基准引用与当前引用之间有改动的字典，默认是 `origin/main` 和 `HEAD`：
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+在 CI 中，需要拉取足够的 git 历史，确保基准分支可用。
+
+</Question>
+
+</FAQ>

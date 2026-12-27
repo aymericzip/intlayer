@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: настройка Intlayer в проекте"
 description: "Запустите intlayer init, чтобы добавить Intlayer в существующий проект: команда определяет ваш фреймворк или текущую i18n-библиотеку, устанавливает пакеты, пишет конфигурацию и подключает бандлер."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как добавить i18n в существующий проект на Next.js, Vite или Nuxt?">
+
+Выполните `npx intlayer init` из корня проекта. Команда определяет фреймворк и пакетный менеджер, устанавливает пакеты, создаёт `intlayer.config.ts`, обновляет `tsconfig.json` и `.gitignore` и подключает бандлер или модуль. Затем добавьте языки в `internationalization.locales` и объявите контент. Код, который нельзя изменить безопасно, остаётся нетронутым, а вам выводятся инструкции.
+
+</Question>
+
+<Question title="Безопасно ли запускать intlayer init дважды?">
+
+Да. Команда идемпотентна: повторный запуск пропускает то, что уже настроено, и никогда не перезаписывает существующий файл конфигурации. При этом устаревшие пакеты Intlayer обновляются. Если нужна установка пакетов без изменения конфигов, `tsconfig.json`, `.gitignore` и файлов фреймворка, передайте `--no-framework-setup`.
+
+</Question>
+
+<Question title="Почему intlayer init --interactive падает в CI или в ИИ-агенте?">
+
+Чек-листу `--interactive` нужен терминал, чтобы читать ваши ответы, а в CI jobs и shell агентов его нет. Запустите `npx intlayer init` без этого флага, а затем добавьте нужные шаги их подкомандами, например `intlayer init ci` или `intlayer init mcp --platform Claude`. Значения, переданные флагами, не запрашиваются.
+
+</Question>
+
+</FAQ>
 
 ## Примечания
 

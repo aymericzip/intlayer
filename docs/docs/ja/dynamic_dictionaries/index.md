@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "動的辞書：コレクションとバリアント"
 description: Intlayer の動的辞書機能（コレクションとバリアント）の概要。柔軟でランタイム駆動の i18n コンテンツを構築するために。
@@ -56,3 +56,21 @@ variant → item
 ```
 
 したがって、variant × item キーでの `{ variant: "promo" }` はすべての promo 項目を配列として返し、`{ item: 2 }` を追加すると単一のエントリに絞り込まれます。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="複数のコンテンツファイルで同じ辞書キーを共有できますか？">
+
+はい。同じ `key` を持つ通常のファイルは 1 つの辞書にマージされ、競合する場合は `priority` で優先する値が決まります。`item` や `variant` を追加すると、ファイルは別々に扱われます。`item` は全体または 1 件ずつ読み取る一覧を作り、`variant` はその中から 1 つが選ばれる代替案を提供します。
+
+</Question>
+
+<Question title="React や Next.js でデータベースの ID を指定して翻訳コンテンツを読み込むにはどうすればよいですか？">
+
+どちらのフィールドも使えます。商品や記事のようにレコードが一覧になる場合は `item: "<record id>"` を使い、`useIntlayer("products", { item: id })` で 1 件を読み取ります。`{ id, userId }` のように複数のフィールドでエントリを識別する場合は、オブジェクトの `variant` を使います。未知の ID は `null` を返します。[コレクション](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/collections.md)を参照してください。
+
+</Question>
+
+</FAQ>

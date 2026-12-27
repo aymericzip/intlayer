@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "AI アシスタント向け Intlayer MCP サーバー"
 description: "Intlayer MCP サーバーを Cursor、VS Code、Claude Desktop に接続し、AI アシスタントがドキュメントを読んで Intlayer のセットアップを手伝えるようにします。"
@@ -380,3 +380,27 @@ npx @intlayer/mcp
 </Tabs>
 
 > クライアントシークレットをチャットに貼り付けないでください。会話履歴に保存されます。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="MCP server を使うには Intlayer アカウントが必要ですか？">
+
+基本機能には不要です。サインインなしでドキュメントを検索でき、ローカルサーバーでは build や content test などの CLI ツールも実行できます。Studio と analytics のツールには `intlayer-login` またはアクセスキーが必要です。`intlayer-fill` による翻訳には、自分のプロバイダー API キーか Intlayer アカウントによる AI アクセスが必要です。
+
+</Question>
+
+<Question title="AI アシスタントは Intlayer MCP server を通じてアプリを翻訳できますか？">
+
+はい、ローカルサーバーで可能です。`intlayer-fill` ツールは不足しているコンテンツを翻訳し、辞書キー、ファイル、出力ロケール、git の変更で対象を絞れます。コンテンツファイルに書き込むため、実行後に diff をレビューしてください。まだ不足しているものを確認するには、アシスタントに `intlayer-content-test` の実行を依頼してください。[fill コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/fill.md)を参照してください。
+
+</Question>
+
+<Question title="Intlayer MCP server と Agent Skills の違いは何ですか？">
+
+MCP server は、ドキュメント検索、CLI コマンド、Studio の操作など、アシスタントが呼び出せるツールを公開する実行中のプロセスです。[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md) は、プロジェクトにコピーされる指示ファイルで、使用するフレームワークでの Intlayer コードの書き方を説明します。両者は併用すると効果的です。
+
+</Question>
+
+</FAQ>

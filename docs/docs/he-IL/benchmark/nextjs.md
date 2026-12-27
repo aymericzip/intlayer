@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "פתרון ה-i18n הטוב ביותר עבור Next.js בשנת 2027, דוח בנצ'מרק"
 description: "השוו בין ספריות בינאום (i18n) עבור Next.js כגון next-intl, next-i18next ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
@@ -321,3 +321,27 @@ Next.js מייצר אז קובץ JS אחד לכל שפה, והדפדפן מבי�
 הערה זו היא אישית ואינה משפיעה על תוצאות הבנצ'מרק. רוב ספריות ה-i18n מסכימות על `const t = useTranslation('xx')` ועל `<>{t('xx.xx')}</>`.
 
 ב-React, הזרקת פונקציה כ-`ReactNode` היא לדעתי anti-pattern. היא מוסיפה מורכבות שאפשר להימנע ממנה וקצת הרצת JavaScript, גם אם בקושי מורגשת.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מהי ספריית ה-i18n הטובה ביותר ל-Next.js App Router?">
+
+זה תלוי במה שאתם מבקשים לייעל. בדוח של דצמבר 2026, `next-intlayer` ו-`next-translate` מפיקות את הדפים הקלים ביותר, ומוסיפות 1 עד 2 KB לאותה אפליקציה ללא i18n. `next-translate` היא בחירה טובה ל-API בסגנון `t()`. `next-intl` ו-`next-i18next` פופולריות, אבל הספריות שלהן כבדות בערך פי 2.6 ופי 4.1 מ-`next-intlayer`. שימו לב שאני המחבר של Intlayer.
+
+</Question>
+
+<Question title="מה ההבדל בין next-intl ל-next-i18next?">
+
+שתיהן חושפות פונקציית `t()` ומסתמכות על namespaces שאתם מצהירים עליהם בכל דף כדי להגביל תוכן שאינו בשימוש. ההבדלים העיקריים הם פורמט ההודעות והמשקל: `next-intl` משתמשת ב-ICU MessageFormat, ואילו `next-i18next` משתמשת בפורמט של i18next. ה-provider וה-hook שלהן שוקלים 13.2 KB ב-`next-intl` ו-21.3 KB ב-`next-i18next` במדד הזה.
+
+</Question>
+
+<Question title="למה דף ה-Next.js שלי טוען תרגומים לכל השפות?">
+
+Next.js לא מתייחס ל-`locale` כקבוע בזמן build, גם עם `[locale]/page.tsx` ו-`generateStaticParams`, ולכן Webpack או Turbopack יכולים לארוז כל שפה בכל דף. טענו את ההודעות באמצעות dynamic import של ה-locale הנוכחי, במחיר של בקשה נוספת אחת. עם Intlayer, הגדירו את `dictionary.importMode` ל-`'dynamic'` והתקינו `@intlayer/swc`. ראו [אופטימיזציה של ה-bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

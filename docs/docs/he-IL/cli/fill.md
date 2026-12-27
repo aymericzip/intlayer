@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: תרגום מילונים באמצעות AI"
 description: "השלם תרגומים חסרים, בצע ביקורת על תרגומים קיימים ותרגם את מילוני ה-Intlayer שלך באמצעות AI משורת הפקודה, באופן מקומי או ב-CI."
@@ -201,3 +201,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 פקודה זו תתרגם תוכן מאנגלית לצרפתית וספרדית עבור כל קובצי הצהרת התוכן בתיקיית `src/home/` באמצעות מודל Claude Haiku 5.5.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם צריך חשבון Intlayer כדי לתרגם עם intlayer fill?">
+
+לא. עם מפתח API משלכם לספק AI (`--api-key` או `ai.apiKey` בתצורה) וכשהחבילה `@intlayer/ai` מותקנת, התרגום רץ במחשב שלכם ואתם משלמים לספק. Ollama לא צריך מפתח. ללא מפתח מקומי, הפקודה עוברת דרך ה-backend של Intlayer, שדורש פרטי התחברות של Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="באילו ספקי AI תומך intlayer fill?">
+
+Anthropic היא ברירת המחדל. אפשר גם להגדיר `ai.provider` או `--provider` ל-OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI או מודל מקומי עם Ollama, בין היתר. [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) מפרט את כל הערכים המתקבלים. בחרו את המודל עם `ai.model` או `--model`.
+
+</Question>
+
+<Question title="איך מתרגמים רק את התוכן ששונה ב-pull request?">
+
+הריצו `fill` עם `--git-diff`. הוא מגביל את הריצה למילונים עם שינויים בין reference בסיס לבין ה-reference הנוכחי, `origin/main` ו-`HEAD` כברירת מחדל:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+ב-CI, משכו מספיק היסטוריית git כדי שה-branch הבסיסי יהיה זמין.
+
+</Question>
+
+</FAQ>

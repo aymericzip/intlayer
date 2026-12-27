@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: react-i18next 호환 어댑터"
 description: "react-i18next 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/react-i18next를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -61,3 +61,27 @@ export default defineConfig({
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 `initReactI18next`와 `I18nextProvider`를 계속 사용할 수 있나요?">
+
+네. `initReactI18next`로 등록하거나 `I18nextProvider`에 전달한 인스턴스의 언어가 컴포넌트를 제어하며, `i18n.changeLanguage()`로 locale을 전환합니다. Intlayer provider는 이 인스턴스와 동기화됩니다. `resources` 옵션과 그 JSON import는 제거하세요. 어댑터는 이를 무시하고 컴파일된 dictionary를 읽습니다.
+
+</Question>
+
+<Question title="`useTranslation`에서 번역 값이 HTML-escape되지 않는 이유는 무엇인가요?">
+
+`useTranslation`과 `<Trans>`는 React가 렌더링하는 텍스트를 이미 escape하므로 보간된 값을 escape하지 않습니다. 두 번 escape하면 화면에 `&amp;` 같은 entity가 표시됩니다. `values`를 통해 `<Trans>`에 전달한 값도 텍스트로 렌더링되므로, 사용자가 입력한 값 안의 마크업은 element가 되지 않습니다.
+
+</Question>
+
+<Question title="`react-i18next`와 `i18next`용 커스텀 Vite alias가 필요한가요?">
+
+아니요. `@intlayer/react-i18next/plugin`의 `reactI18nextVitePlugin()`이 두 alias를 추가하고 Intlayer 빌드를 실행하므로 import는 그대로 둘 수 있습니다. TypeScript는 번들러 alias를 따라가지 않으므로, 키를 dictionary 기준으로 검사하려면 `@intlayer/react-i18next`에서 import하세요.
+
+</Question>
+
+</FAQ>

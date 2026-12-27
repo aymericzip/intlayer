@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app móvil Lynx y React: contenido tipado por componente, detección de la locale del dispositivo y selector de idioma."
@@ -496,6 +496,38 @@ Esta extensión ofrece:
 Para más detalles sobre cómo usar la extensión, consulta la [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
 
 - [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo usar los hooks de react-intlayer en una aplicación ReactLynx?">
+
+Sí. Instala `intlayer`, `react-intlayer` y `lynx-intlayer`, añade `pluginIntlayerLynx()` a `lynx.config.ts` y envuelve el componente raíz en `IntlayerProvider`. Los componentes llaman entonces a `useIntlayer` y `useLocale` como en una aplicación web de React. Renderiza los valores dentro de elementos `<text>` y usa `.value` en las props que solo aceptan un string, como `accessibility-label`.
+
+</Question>
+
+<Question title="¿Por qué necesito intlayerPolyfill() en una aplicación Lynx?">
+
+El runtime de Lynx puede carecer de APIs que Intlayer y sus dependencias esperan de un navegador. `intlayerPolyfill()` de `lynx-intlayer` añade `structuredClone` cuando falta, y versiones vacías de `window.addEventListener`, `removeEventListener` y `postMessage` cuando `window` existe sin ellas. Llámala una vez en tu archivo de entrada, antes de `root.render()`.
+
+</Question>
+
+<Question title="¿Cómo defino el idioma por defecto de una aplicación Lynx?">
+
+Define `internationalization.defaultLocale` en `intlayer.config.ts`. Para elegirlo al arrancar, por ejemplo a partir de un valor que tu host nativo pasa a la aplicación, dáselo al provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Después los usuarios pueden cambiar de idioma con `setLocale` de `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Para profundizar
 

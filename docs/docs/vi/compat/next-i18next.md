@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: bộ chuyển đổi tương thích cho next-i18next"
 description: "Giữ nguyên mã next-i18next và phục vụ bằng Intlayer: cài @intlayer/next-i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có còn cần `public/locales` và `next-i18next.config.js` khi dùng Intlayer không?">
+
+Bạn có thể giữ cả hai. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "i18next"` đọc các tệp JSON trong `public/locales` lúc build. Plugin đọc `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` và `interpolation.escapeValue` từ `next-i18next.config.js` rồi inline chúng, nên các trang vẫn giữ những thiết lập đó.
+
+</Question>
+
+<Question title="Làm thế nào để đổi ngôn ngữ trong App Router với `@intlayer/next-i18next`?">
+
+Dùng `useChangeLanguage` từ `next-i18next/client` như trước. Nó ghi cookie ngôn ngữ (mặc định là `i18next`), đổi ngôn ngữ phía client và gọi `router.refresh()` để Server Components render lại. URL không thay đổi.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Adapter `next-i18next` có hoạt động với Turbopack và webpack không?">
+
+Có. `createNextI18nPlugin()` ghi alias cho `next-i18next`, `react-i18next` và `i18next` vào cả `turbopack.resolveAlias` lẫn `resolve.alias` của webpack, và thêm các package này vào `transpilePackages`. Pages Router cần bước cuối đó, nếu không Node sẽ tải thư viện gốc trên server. Hàm `webpack` hiện có của bạn vẫn chạy.
+
+</Question>
+
+</FAQ>

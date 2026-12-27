@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatter: số, ngày và tiền tệ theo locale"
 description: "Định dạng số, phần trăm, tiền tệ, ngày, thời gian tương đối và đơn vị theo locale bằng các helper Intl có bộ nhớ đệm của Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Các helper số và ngày cũng nhận string, được chuyển nội bộ thành số hoặc ngày.
 - Khi không có tùy chọn `locale`, áp dụng [thứ tự xác định](#locale-nao-đuoc-su-dung?); `defaultLocale` đứng cuối.
 - Các tiện ích này là wrapper mỏng: để định dạng nâng cao, hãy truyền các tùy chọn `Intl` tiêu chuẩn.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để định dạng ngày theo múi giờ cụ thể với Intlayer?">
+
+Truyền `timeZone` cùng các tùy chọn khác của `Intl.DateTimeFormat`. Chuỗi preset như `"short"` không nhận tùy chọn thêm, nên hãy dùng object:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Đặt múi giờ tường minh cũng giúp output của server và trình duyệt cùng một giờ.
+
+</Question>
+
+<Question title="Làm thế nào để hiển thị 'hôm qua' hoặc '3 ngày trước' theo ngôn ngữ người dùng?">
+
+Gọi `relativeTime` với thời điểm hiện tại đầu tiên, ngày đích thứ hai và đơn vị bạn muốn. Thêm `numeric: "auto"` để có các từ như "yesterday" thay vì "1 day ago". Đơn vị không được chọn tự động và mặc định là giây.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Tại sao percentage(1.5) trả về 1.5% thay vì 150%?">
+
+`percentage` coi mọi giá trị lớn hơn 1 là đã ở dạng phần trăm, nên `1.5` nghĩa là 1,5%. Truyền `150` để hiển thị 150%. Giá trị từ 1 trở xuống được hiểu là tỷ lệ: `0.25` cho 25% và `1` cho 100%.
+
+</Question>
+
+<Question title="Formatter tiền tệ của Intlayer có chuyển đổi giữa các loại tiền không?">
+
+Không. `currency` chỉ định dạng số tiền bạn đưa vào, với ký hiệu, dấu phân cách và vị trí theo locale. Tùy chọn `currency` (mặc định `USD`) gắn nhãn cho số tiền, không đổi giá trị của nó. Hãy quy đổi giá bằng tỷ giá của bạn trước, rồi truyền kết quả cùng mã tiền tệ tương ứng.
+
+</Question>
+
+</FAQ>

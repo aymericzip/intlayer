@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "중첩: 사전 간 콘텐츠 재사용"
 description: "Intlayer의 nest() 노드로 한 사전에서 다른 사전을 참조하여 번역을 중복하지 않고 공통 콘텐츠를 재사용합니다."
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="여러 dictionary에서 같은 번역을 재사용하려면 어떻게 하나요?">
+
+`common` 같은 공유 dictionary에 한 번 선언한 다음, 필요한 곳에서 `nest("common", "buttons.save")`로 참조하세요. 문자열 하나만 수정하면 이를 nest하는 모든 dictionary에 반영됩니다. 이 참조는 JSON과 YAML 파일에서도 `$nest`로 동작하므로 TypeScript import에 의존하지 않습니다.
+
+</Question>
+
+<Question title="중첩된 번역은 현재 locale을 따르나요?">
+
+네. `nest()` 참조는 부모 dictionary를 읽을 때 같은 locale로 해석됩니다. `common.buttons.save`가 `t()`로 선언되어 있으면 부모를 프랑스어로 읽을 때 프랑스어 문자열이 반환되므로, `nest()` 호출을 또 다른 `t()`로 감쌀 필요가 없습니다.
+
+</Question>
+
+<Question title="`nest()`에 전달한 경로가 없으면 어떻게 되나요?">
+
+Intlayer는 누락된 값 대신 참조한 dictionary의 전체 콘텐츠를 반환하므로, 오래된 경로가 오류를 던지지는 않습니다. 문자열을 기대한 곳에 객체나 `[object Object]`가 보인다면, 두 번째 인자를 대상 dictionary의 키와 비교하세요. `subContent.contentNumber`처럼 단계 사이에 점을 사용합니다.
+
+</Question>
+
+</FAQ>
 
 ## 추가 자료
 

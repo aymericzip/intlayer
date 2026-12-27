@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: carregar conteúdo de funções"
 description: "Declare conteúdo do Intlayer a partir de funções síncronas ou assíncronas, por exemplo para buscar traduções de uma API no build."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como atualizar traduções buscadas de uma API?">
+
+Gere os dicionários novamente, por exemplo com `npx intlayer build`, ou faça um novo deploy. A função é executada durante o build e o resultado é um snapshot, então uma mudança na sua API não chega a um app em execução. Se editores precisam publicar alterações sem um deploy, use o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) com o Intlayer Studio.
+
+</Question>
+
+<Question title="Uma função de conteúdo pode receber o locale atual?">
+
+Não. O Intlayer a chama sem argumentos, uma vez por dicionário. Retorne um nó `t()` com todos os idiomas, e o componente que lê escolhe o correto.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Posso usar uma chave de API dentro de uma função de conteúdo?">
+
+Sim, leia-a de `process.env`. A função roda no Node.js, na máquina que gera os dicionários, e só o valor de retorno é armazenado, então a chave não chega ao bundle do cliente, a menos que você a retorne. Garanta que a variável também esteja definida no ambiente de build do seu CI ou da hospedagem.
+
+</Question>
+
+<Question title="O que acontece se a requisição à API falhar durante o build?">
+
+Se a função lançar um erro ou a promise for rejeitada, o Intlayer registra o erro e deixa esse dicionário de fora, inclusive os campos estáticos. Capture os erros dentro da função e retorne um texto de fallback quando o conteúdo precisar existir sempre. Verifique também o status HTTP, pois `fetch` não rejeita em um 404 ou 500.
+
+</Question>
+
+</FAQ>

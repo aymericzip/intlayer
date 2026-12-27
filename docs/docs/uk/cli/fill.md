@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: переклад словників за допомогою ШІ"
 description: "Заповнюйте відсутні переклади, перевіряйте наявні та перекладайте словники Intlayer за допомогою ШІ через CLI, локально або в CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Ця команда перекладе вміст з англійської на французьку та іспанську для всіх файлів декларацій вмісту в директорії `src/home/`, використовуючи модель Claude Haiku 5.5.
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи потрібен обліковий запис Intlayer, щоб перекладати через intlayer fill?">
+
+Ні. З власним ключем AI-провайдера (`--api-key` або `ai.apiKey` у конфігурації) та встановленим пакетом `@intlayer/ai` переклад виконується на вашій машині, а платите ви своєму провайдеру. Для Ollama ключ не потрібен. Без локального ключа команда працює через бекенд Intlayer, для чого потрібні облікові дані Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="Які AI-провайдери підтримує intlayer fill?">
+
+За замовчуванням це Anthropic. Також можна задати `ai.provider` або `--provider` як OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI чи локальну модель через Ollama та інші. [Довідник із конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md) перелічує всі допустимі значення. Модель обирається через `ai.model` або `--model`.
+
+</Question>
+
+<Question title="Як перекласти лише контент, змінений у pull request?">
+
+Запустіть `fill` із `--git-diff`. Тоді обробляються лише словники зі змінами між базовим і поточним посиланням, за замовчуванням це `origin/main` та `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+У CI завантажуйте достатньо історії git, щоб базова гілка була доступна.
+
+</Question>
+
+</FAQ>

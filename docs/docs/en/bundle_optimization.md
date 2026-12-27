@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Optimizing i18n Bundle Size & Performance
 description: Reduce application bundle size by optimizing internationalization (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I tree-shake translation JSON files?">
+
+A bundler cannot drop unused keys from a JSON file that is read through string lookups. Intlayer works at build time instead: it replaces each `useIntlayer('key')` call with an import of that dictionary only, so components you do not import bring no content. Set `build.purge: true` to also remove unused fields, and `dictionary.importMode: 'dynamic'` to load one locale at a time.
+
+</Question>
+
+<Question title="Why are unused translation fields still in my bundle after enabling purge?">
+
+Check that you are looking at a production build and that `build.optimize` is not `false`. On Next.js, install `@intlayer/swc` and use `withIntlayer`, not `withIntlayerSync`. Purge also keeps a whole dictionary when a source file cannot be parsed, or when the `useIntlayer` result is passed around in a way the static analysis cannot follow, such as being spread into an object.
+
+</Question>
+
+<Question title="How do I check whether my bundle ships translations it does not need?">
+
+Build for production, then open a bundle analyzer: `rollup-plugin-visualizer` for Vite, `next experimental-analyze` for Turbopack, or `@next/bundle-analyzer` and `webpack-bundle-analyzer` for Webpack. Then search the chunks loaded by one page for a sentence from another page, and for a translation in another language. Finding either one means content is leaking.
+
+</Question>
+
+</FAQ>

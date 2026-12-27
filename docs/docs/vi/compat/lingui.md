@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Di Chuyển Từ Lingui Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng của bạn từ Lingui sang Intlayer bằng bộ điều hợp tương thích."
@@ -52,3 +52,36 @@ Bên dưới:
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
 
 Để thiết lập từng bước, hãy đọc [hướng dẫn di chuyển từ Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_lingui_to_intlayer.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ các catalog `.po` của Lingui khi dùng Intlayer không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "lingui"`. Tệp như `locales/en/messages.po` trở thành từ điển `messages`, và các catalog JSON từ `@lingui/format-json` dùng được với cùng rule.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`i18n.load()` có còn hoạt động sau khi chuyển sang `@intlayer/lingui` không?">
+
+Có, ở vai trò dự phòng. Message truyền vào `i18n.load()` hoặc `loadAndActivate()` được dùng khi một id không có trong từ điển đã biên dịch, vốn được ưu tiên. Các catalog đó vẫn nằm trong bundle và adapter ghi cảnh báo khi phát triển, nên hãy bỏ các import khi content rule đã bao phủ chúng.
+
+</Question>
+
+<Question title="Tại sao ứng dụng hiển thị message gốc thay vì bản dịch?">
+
+Không tìm thấy id, nên adapter dùng `message` viết trong code, rồi đến id. Nguyên nhân thường gặp là id được sinh từ văn bản gốc. Hãy đặt cho mỗi message một id tường minh khớp với catalog, như `t({ id: "hero.title", message: "Welcome" })` hoặc `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

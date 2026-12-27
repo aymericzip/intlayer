@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Integrasi CI/CD Intlayer untuk terjemahan"
 description: Pelajari cara mengintegrasikan Intlayer ke dalam pipeline CI/CD Anda untuk manajemen konten dan deployment otomatis.
@@ -180,3 +180,27 @@ Job berjalan pada checkout kode Anda, sehingga `intlayer fill` mengirim source k
 > `--git-diff` hanya memilih konten yang berubah sejak branch target, diatur dengan `--git-diff-base` (default `origin/main`).
 
 - [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Mengapa test check Intlayer masih merah setelah job fill melakukan commit terjemahan?">
+
+Di GitHub Actions, workflow fill dan test dimulai bersamaan pada pull request, sehingga job test memeriksa commit yang ada sebelum terjemahan dibuat. Pesan commit dari bot berisi `[skip ci]`, artinya tidak ada run baru yang dimulai. Jalankan ulang job test setelah fill melakukan push, atau push commit lain ke branch tersebut.
+
+</Question>
+
+<Question title="Mengapa workflow Intlayer fill tidak berjalan pada pull request dari fork?">
+
+Workflow GitHub yang dihasilkan sengaja melewati fork: pull request dari fork tidak punya akses ke secret repository Anda dan tidak bisa menerima push dari job. Workflow test tidak memerlukan AI key. Untuk menerjemahkan konten kontributor, jalankan sendiri `intlayer fill` di branch repository utama.
+
+</Question>
+
+<Question title="Apakah job CI menerjemahkan seluruh proyek pada setiap pull request?">
+
+Tidak. Command yang dihasilkan adalah `intlayer fill --git-diff --mode complete`, dibandingkan dengan target branch. Command ini memilih konten yang diubah oleh pull request dan mengisi terjemahan yang belum ada tanpa menulis ulang yang sudah ada. Lihat [command fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md) untuk filter lainnya.
+
+</Question>
+
+</FAQ>

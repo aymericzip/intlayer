@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "שליפת תוכן באמצעות פונקציות: טעינת תוכן מפונקציות"
 description: "הגדר תוכן Intlayer מפונקציות סינכרוניות או אסינכרוניות, למשל כדי לשלוף תרגומים מ-API בזמן בנייה."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מרעננים תרגומים שמובאים מ-API?">
+
+בנו מחדש את המילונים, למשל עם `npx intlayer build`, או בצעו redeploy. הפונקציה רצה בזמן ה-build והתוצאה שלה היא snapshot, ולכן שינוי ב-API שלכם לא מגיע לאפליקציה שכבר רצה. אם עורכי תוכן צריכים לפרסם שינויים בלי deploy, השתמשו ב-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) עם Intlayer Studio.
+
+</Question>
+
+<Question title="האם פונקציית תוכן יכולה לקבל את ה-locale הנוכחי?">
+
+לא. Intlayer קורא לה בלי ארגומנטים, פעם אחת עבור המילון. החזירו node של `t()` שמחזיק את כל השפות, והקומפוננטה שקוראת אותו תבחר את הנכונה.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="האם אפשר להשתמש במפתח API בתוך פונקציית תוכן?">
+
+כן, קראו אותו מ-`process.env`. הפונקציה רצה ב-Node.js במחשב שבונה את המילונים, ורק ערך ההחזרה שלה נשמר, כך שהמפתח לא מגיע ל-bundle של ה-client אלא אם תחזירו אותו. ודאו שהמשתנה מוגדר גם בסביבת ה-build של ה-CI או האחסון.
+
+</Question>
+
+<Question title="מה קורה אם בקשת ה-API נכשלת בזמן ה-build?">
+
+אם הפונקציה זורקת שגיאה או שה-promise נדחה, Intlayer רושם את השגיאה ומשמיט את המילון הזה, כולל השדות הסטטיים שלו. תפסו שגיאות בתוך הפונקציה והחזירו טקסט fallback כשהתוכן חייב להתקיים תמיד. בדקו גם את סטטוס ה-HTTP, כי `fetch` לא נדחה על 404 או 500.
+
+</Question>
+
+</FAQ>

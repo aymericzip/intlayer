@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Geschlechtsabhängige Inhalte in Intlayer"
 description: "Passen Sie Nachrichten mit dem gender()-Knoten von Intlayer an das Geschlecht der Leser an: männliche, weibliche und Standardvariante an einem Ort."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie behandle ich in Intlayer ein nicht-binäres oder unbekanntes Geschlecht?">
+
+Der `gender()`-Node kennt `male`, `female` und `fallback`. Schreiben Sie in `fallback` einen geschlechtsneutralen Satz, er wird verwendet, wenn das Geschlecht fehlt oder unbekannt ist. Speichert Ihr Produkt mehr Werte, die jeweils eigenen Text brauchen, verwenden Sie einen [`select()`-Node](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/select.md), der beliebige String-Cases akzeptiert.
+
+</Question>
+
+<Question title="Wie übersetze ich geschlechtsabhängige Nachrichten ins Französische, Spanische und andere Sprachen?">
+
+Setzen Sie `t()` in jeden Gender-Case. Sprachen, die den Satz nicht flektieren, wiederholen denselben Text:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Kann ich Geschlecht und eine Variable wie den Namen des Nutzers kombinieren?">
+
+Ja. Deklarieren Sie jeden Case mit [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/insertion.md), zum Beispiel `female: insert("{{name}} updated her profile")`. Wählen Sie in Ihrer Komponente zuerst das Geschlecht und übergeben Sie dann die Werte: `profileUpdate("female")({ name: "Alice" })`. Sie können auch `t()` innerhalb von `insert()` verwenden, um jeden Case zu übersetzen.
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

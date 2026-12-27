@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
 description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أضيف i18n إلى مشروع Next.js أو Vite أو Nuxt موجود؟">
+
+شغّل `npx intlayer init` من جذر المشروع. يكتشف إطار العمل ومدير الحزم، ويثبّت الحزم، وينشئ `intlayer.config.ts`، ويحدّث `tsconfig.json` و`.gitignore`، ويربط أداة الحزم أو الوحدة. ثم أضف لغاتك إلى `internationalization.locales` وصرّح بمحتواك. أما الكود الذي لا يمكنه تغييره بأمان فيتركه كما هو ويطبع لك التعليمات.
+
+</Question>
+
+<Question title="هل من الآمن تشغيل intlayer init مرتين؟">
+
+نعم. الأمر متساوي القوى (idempotent): يتجاوز التشغيل الثاني ما سبق إعداده، ولا يستبدل أبدًا ملف إعدادات موجودًا. لكنه يرقّي حزم Intlayer القديمة. وإذا أردت تثبيت الحزم دون تغيير ملفات الإعدادات أو `tsconfig.json` أو `.gitignore` أو ملفات إطار العمل، فمرّر `--no-framework-setup`.
+
+</Question>
+
+<Question title="لماذا يفشل intlayer init --interactive في CI أو داخل وكيل ذكاء اصطناعي؟">
+
+تحتاج قائمة `--interactive` إلى terminal لقراءة إجاباتك، ولا تملك مهام CI وأصداف الوكلاء ذلك. شغّل `npx intlayer init` دون هذا الخيار، ثم أضف الخطوات التي تريدها بأوامرها الفرعية، مثل `intlayer init ci` أو `intlayer init mcp --platform Claude`. القيم الممرَّرة كخيارات لا يُطلب إدخالها أبدًا.
+
+</Question>
+
+</FAQ>
 
 ## ملاحظات
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן מבוסס מגדר ב-Intlayer"
 description: "התאם הודעות למגדר הקורא באמצעות צומת gender() של Intlayer: וריאציות עבור זכר, נקבה וברירת מחדל המוגדרות במקום אחד."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מטפלים במגדר לא בינארי או לא ידוע ב-Intlayer?">
+
+ה-node של `gender()` מכיר את `male`, `female` ו-`fallback`. כתבו משפט ניטרלי מגדרית ב-`fallback`, והוא ישמש כשהמגדר חסר או לא ידוע. אם המוצר שלכם שומר ערכים נוספים וכל אחד צריך טקסט משלו, השתמשו ב-[node של `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md), שמקבל כל מקרה מחרוזתי.
+
+</Question>
+
+<Question title="איך מתרגמים הודעות מגדריות לצרפתית, לספרדית ולשפות אחרות?">
+
+שימו `t()` בתוך כל מקרה מגדרי. שפות שאינן מטות את המשפט חוזרות על אותו טקסט:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="האם אפשר לשלב מגדר עם משתנה כמו שם המשתמש?">
+
+כן. הצהירו על כל מקרה עם [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/insertion.md), למשל `female: insert("{{name}} updated her profile")`. בקומפוננטה, בחרו קודם את המגדר ואז העבירו את הערכים: `profileUpdate("female")({ name: "Alice" })`. אפשר גם לעטוף `t()` בתוך `insert()` כדי לתרגם כל מקרה.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

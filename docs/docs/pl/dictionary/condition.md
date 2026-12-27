@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Treść warunkowa w Intlayer"
 description: "Wyświetlaj różne treści w zależności od warunku logicznego za pomocą węzła cond() w Intlayer, deklarowanego raz i rozwiązywanego przy renderowaniu."
@@ -280,6 +280,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak przetłumaczyć komunikat warunkowy, np. zalogowany lub wylogowany, w React?">
+
+Użyj `t()` wewnątrz każdej gałęzi `cond()`, a potem przekaż wartość logiczną z komponentu:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` zwraca pasujący tekst w bieżącym locale.
+
+</Question>
+
+<Question title="Jaka jest różnica między `cond()`, `enu()` i `select()` w Intlayer?">
+
+Różni się przekazywana wartość. `cond()` przyjmuje wartość logiczną, `enu()` liczbę i dopasowuje dokładne wartości lub zakresy, a `select()` string, taki jak status czy rola. Dla wariantów męskich i żeńskich istnieje też `gender()`. Zobacz [wyliczenia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/enumeration.md) i [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/select.md).
+
+</Question>
+
+<Question title="Czy mogę przekazać do `cond()` obiekt lub zmienną użytkownika?">
+
+`cond()` oczekuje wartości logicznej, więc najpierw ją skonwertuj: `myCondition(Boolean(user))` lub `myCondition(items.length > 0)`. Dzięki temu test zostaje w kodzie aplikacji, a oba teksty w pliku treści. Przy więcej niż dwóch stanach, takich jak ładowanie, pusto i gotowe, `select()` sprawdza się lepiej niż zagnieżdżone warunki.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

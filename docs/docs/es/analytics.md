@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: exposición de contenido y tests A/B"
 description: Descubre cómo @intlayer/analytics rastrea las vistas de páginas/configuraciones regionales y la exposición del contenido, y cómo usarlo para ejecutar pruebas A/B en tu contenido de Intlayer.
@@ -474,6 +474,30 @@ Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en 
 - **Señales**: cada objetivo enviado con `track()`, por día, y los experimentos que lo contaron.
 
 <StudioView page="analytics" />
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Por qué Intlayer Analytics no muestra datos en localhost?">
+
+Los eventos solo se registran cuando proceden del dominio de `auth.applicationURL` o de uno de sus subdominios. Intlayer ignora los eventos de `localhost`, los de despliegues de preview en otro dominio y las peticiones sin cabecera `Origin`. Para un dominio de staging, crea un entorno y envía su URL con `npx intlayer config push --env staging`. Para comprobar un sitio público, usa la prueba de configuración en Studio o en la extensión de navegador de Intlayer.
+
+</Question>
+
+<Question title="¿Cómo veo qué idiomas usan los visitantes de mi aplicación React o Next.js?">
+
+Instala `@intlayer/analytics`, define `auth.clientId` y mantén montado tu `IntlayerProvider`. Cada vista de página registra el idioma que sirvió tu aplicación, en la primera carga, al cambiar de ruta y al cambiar de idioma. Abre la página Analytics en Intlayer Studio y después la pestaña **Locales** para ordenar tu audiencia por idioma. **Location** es una pestaña aparte, así puedes comparar el idioma servido con el país del visitante.
+
+</Question>
+
+<Question title="¿Puedo saber qué traducciones se muestran a los usuarios sin añadir código de eventos?">
+
+Sí. Cuando `useIntlayer` resuelve contenido para mostrarlo, el intérprete envía un evento `content_exposure` con la clave del diccionario, la ruta de la clave y el idioma. Añade la variante cuando el contenido pertenece a un experimento. Cada nodo cuenta una vez por vista de página, así que los re-renders no inflan las cifras. Solo escribes llamadas a `track()` para objetivos como un registro o una compra.
+
+</Question>
+
+</FAQ>
 
 ## Enlaces útiles
 

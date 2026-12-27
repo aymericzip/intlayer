@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "变体：A/B 测试与替代内容"
 description: "使用 Intlayer 变体声明具名的替代内容，用于 A/B 测试、季节性横幅、功能开关或按用户定制的文案。"
@@ -836,3 +836,27 @@ export default dictionary;
 - 在 Studio 中管理的按产品营销文案
 - 用户特定或账户特定的内容
 - 在运行时以不透明 ID 作为键的任何内容
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何在 React 或 Next.js 中对翻译文案做 A/B 测试？">
+
+为每个分组声明一个内容文件，使用相同的 `key` 和不同的 `variant`，然后把分组传给 `useIntlayer(key, { variant })` 或 provider。variants 只保存内容。要分流访问者并统计转化，请在 feature flag 上声明实验，详见 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
+
+</Question>
+
+<Question title="为什么 `useIntlayer` 对我的 variant 返回 `null`？">
+
+对于命名 variant，该 key 没有默认条目：请添加一个不带 `variant` 或带 `variant: "default"` 的文件作为 fallback。对于对象 variant，选择器与声明的对象不相等。每个字段都必须存在且值相同，但顺序无关紧要。
+
+</Question>
+
+<Question title="variants 会增大 bundle 体积吗？">
+
+取决于 `importMode`。默认的 `static` 下，一个 key 的 variants 打包在一起，对几个短横幅没问题。`dynamic` 下，每个 variant 按 locale 成为独立 chunk，只加载被选中的那个，适合体积大或数量多的条目。参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>

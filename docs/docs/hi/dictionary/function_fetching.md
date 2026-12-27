@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: फ़ंक्शन से कंटेंट लोड करें"
 description: "सिंक या असिंक फ़ंक्शन से Intlayer कंटेंट घोषित करें, जैसे बिल्ड के समय API से अनुवाद लाना।"
@@ -135,3 +135,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="API से fetch किए गए translations को refresh कैसे करें?">
+
+dictionaries दोबारा build करें, जैसे `npx intlayer build` से, या redeploy करें। function build के दौरान चलता है और उसका result एक snapshot होता है, इसलिए आपके API का बदलाव चल रहे app तक नहीं पहुँचता। अगर editors को deploy के बिना बदलाव publish करने हों, तो Intlayer Studio के साथ [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) इस्तेमाल करें।
+
+</Question>
+
+<Question title="क्या content function को current locale मिल सकता है?">
+
+नहीं। Intlayer इसे dictionary के लिए एक बार, बिना arguments के call करता है। हर भाषा वाला एक `t()` node return करें, और पढ़ने वाला component सही भाषा चुन लेता है।
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="क्या content function के अंदर API key इस्तेमाल कर सकते हैं?">
+
+हाँ, इसे `process.env` से पढ़ें। function उस machine पर Node.js में चलता है जो dictionaries build करती है, और सिर्फ़ उसकी return value store होती है, इसलिए key client bundle तक नहीं पहुँचती जब तक आप उसे return न करें। पक्का करें कि variable आपके CI या hosting के build environment में भी define हो।
+
+</Question>
+
+<Question title="अगर build के दौरान API request fail हो जाए तो क्या होता है?">
+
+अगर function throw करता है या promise reject होता है, तो Intlayer error log करता है और उस dictionary को, उसके static fields समेत, छोड़ देता है। जब content हमेशा मौजूद रहना ज़रूरी हो, तो function के अंदर errors catch करें और fallback text return करें। HTTP status भी check करें, क्योंकि `fetch` 404 या 500 पर reject नहीं होता।
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "مهارات Intlayer لوكلاء البرمجة بالذكاء الاصطناعي"
 description: "امنح وكيل البرمجة بالذكاء الاصطناعي مهارات Intlayer: أدلة إعداد للمحتوى والبيانات الوصفية وخرائط الموقع وserver actions."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - يعلّم الوكيل كيفية تعريف أعلام الميزات وتحديد أنواعها في `intlayer.config.ts`، وقراءة قيمها باستخدام `useFlag` أو `getFlag` في أي إطار عمل، وتغييرها من نظام إدارة المحتوى عبر Live Content دون إعادة بناء التطبيق.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ما وكلاء البرمجة بالذكاء الاصطناعي الذين يمكنهم استخدام Intlayer Agent Skills؟">
+
+يدعم `intlayer init skills` كلًا من Claude Code وCursor وWindsurf وVS Code وGitHub Copilot وOpenCode وCline وContinue وRoo Code وKiro وغيرها. ويكتشف منصتك متى أمكنه ذلك. وإلا فحدّدها بنفسك:
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="أين تُثبَّت مهارات Intlayer في مشروعي؟">
+
+كل مهارة هي مجلد يحتوي على ملف `SKILL.md`، ويوضع في مجلد المهارات الخاص بوكيلك: `.claude/skills` لـ Claude Code، و`.cursor/skills` لـ Cursor، و`.windsurf/skills` لـ Windsurf، و`.github/skills` لـ GitHub Copilot. أضفها إلى المستودع عبر commit إذا أردت أن يتبع وكلاء فريقك التعليمات نفسها.
+
+</Question>
+
+<Question title="كيف أحدّث Intlayer Agent Skills بعد ترقية Intlayer؟">
+
+شغّل `npx intlayer upgrade`. فإلى جانب ترحيل الحزم والإعدادات، يحدّث مهارات Intlayer المثبتة مسبقًا في مشروعك ومساحات العمل التابعة له. يمكنك أيضًا تشغيل `npx intlayer init skills` مرة أخرى لإضافة مهارات لم تخترها في المرة الأولى. راجع [أمر upgrade](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/upgrade.md).
+
+</Question>
+
+</FAQ>

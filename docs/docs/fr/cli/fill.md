@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill : traduire les dictionnaires avec l'IA"
 description: "Complétez les traductions manquantes, auditez les existantes et traduisez vos dictionnaires Intlayer par IA depuis la CLI, en local ou en CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Cette commande traduira le contenu de l’anglais vers le français et l’espagnol pour tous les fichiers de déclaration de contenu dans le répertoire `src/home/` en utilisant le modèle Claude Haiku 5.5.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Faut-il un compte Intlayer pour traduire avec intlayer fill ?">
+
+Non. Avec la clé de votre propre fournisseur d'IA (`--api-key` ou `ai.apiKey` dans la configuration) et le package `@intlayer/ai` installé, la traduction s'exécute sur votre machine et vous payez votre fournisseur. Ollama ne demande aucune clé. Sans clé locale, la commande passe par le backend Intlayer, ce qui nécessite des identifiants Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="Quels fournisseurs d'IA intlayer fill prend-il en charge ?">
+
+Anthropic est le fournisseur par défaut. Vous pouvez aussi définir `ai.provider` ou `--provider` sur OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI ou un modèle local avec Ollama, entre autres. La [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md) liste toutes les valeurs acceptées. Choisissez le modèle avec `ai.model` ou `--model`.
+
+</Question>
+
+<Question title="Comment traduire uniquement le contenu modifié dans une pull request ?">
+
+Lancez `fill` avec `--git-diff`. L'exécution est limitée aux dictionnaires ayant des changements entre une référence de base et la référence courante, `origin/main` et `HEAD` par défaut :
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+En CI, récupérez assez d'historique git pour que la branche de base soit disponible.
+
+</Question>
+
+</FAQ>

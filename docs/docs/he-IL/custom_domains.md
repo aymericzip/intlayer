@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "דומיינים מותאמים אישית: דומיין אחד לכל שפה"
 description: "הגדירו ניתוב שפות מבוסס דומיין ב-Intlayer כדי להגיש שפות שונות משמות מארח ייעודיים."
@@ -281,3 +281,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | מחזיר קידומת ריקה עבור שפות בעלות דומיין בלעדי, וקידומת רגילה אחרת.               |
 | `getLocalizedPath(path, locale, { domains })`     | מחזיר את הנתיב המוגש בדומיין של השפה, ללא הקידומת שלו, לעולם לא origin.           |
 | `generateSitemap(entries, { domains })`           | פולט חלופות `hreflang` המצביעות על הדומיין הייעודי של כל שפה.                     |
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר להשתמש בתתי-דומיינים כמו fr.example.com לכל שפה ב-Intlayer?">
+
+כן. כל ערך של `routing.domains` הוא hostname, ולכן תת-דומיין עובד כמו דומיין נפרד. עם `{ en: "example.com", fr: "fr.example.com" }`, דפים בצרפתית מוגשים מ-`fr.example.com` בלי prefix של `/fr`, מפני שה-hostname הזה שייך ל-locale יחיד. הפנו כל תת-דומיין לאותה אפליקציה, וה-proxy של Intlayer יקרא את ה-locale מה-hostname של הבקשה.
+
+</Question>
+
+<Question title="כדאי להשתמש בדומיינים נפרדים, בתתי-דומיינים או בתיקיות משנה לאתר רב-לשוני?">
+
+Intlayer תומך בשלושתם. תיקיות משנה (`/fr/about`) הן ברירת המחדל ודורשות hostname אחד. תתי-דומיינים (`fr.example.com`) ודומיינים של מדינות (`example.fr`) עוברים דרך `routing.domains`, ודורשים הגדרת DNS ואחסון לכל hostname. מנועי חיפוש מקבלים כל אחד מהמבנים כשהדפים מצהירים על חלופות `hreflang`. אפשר גם לשלב: לתת ל-locale אחד דומיין משלו ולהשאיר את האחרים על prefixes. ראו [תצורת הניתוב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+
+</Question>
+
+<Question title="האם השפה שהמשתמש בחר עוברת בין דומיינים של שפות?">
+
+בניתוב עם prefix, דומיין שממופה ל-locale יחיד מחליט בעצמו: `intlayer.zh/about` מגיש סינית בלי קשר ל-locale ששמור מקודם. דפדפנים גם מגבילים cookies ו-`localStorage` ל-host שלהם, ולכן בחירה ששמורה ב-`intlayer.org` לא ניתנת לקריאה ב-`intlayer.zh`. השתמשו ב-locale switcher שמקשר לדומיין היעד, מה ש-`useLocale` מתוך `next-intlayer` עושה עבורכם.
+
+</Question>
+
+</FAQ>

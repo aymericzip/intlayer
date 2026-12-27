@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Storybook に Intlayer を導入：多言語のストーリーデコレーターとロケール切り替えを、アプリと同じ型付きコンテンツで。"
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Storybook でアラビア語などの右から左の言語をプレビューするにはどうすればよいですか？">
+
+`intlayer.config.ts` とツールバーの `items` にロケールを追加し、decorator で `getHTMLTextDir` を使ってテキストの方向を設定します：
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Storybook で翻訳が表示されないのはなぜですか？">
+
+Intlayer プラグインが `viteFinal` または `webpackFinal` に追加されていることを確認してください。次に、`*.content.*` ファイルが `intlayer.config.ts` の `content` パターン（このガイドでは `/src/**`）に一致し、ツールバーの各値が宣言されたロケールであることを確認します。story には `IntlayerProvider` の decorator も必要です。
+
+</Question>
+
+<Question title="アプリとデザインシステムの Storybook で翻訳コンテンツを共有できますか？">
+
+はい。各コンポーネントは隣の `.content.ts` ファイルにコンテンツを保持し、Storybook はアプリと同じ `useIntlayer` hook で読み取ります。story に翻訳をコピーする必要はありません。ツールバーがロケールを `IntlayerProvider` に渡すと、コンポーネントは対応するテキストで再レンダリングされます。モノレポでは、`intlayer.config.ts` をデザインシステムのパッケージに置いてください。
+
+</Question>
+
+</FAQ>
 
 ## その他のリソース
 

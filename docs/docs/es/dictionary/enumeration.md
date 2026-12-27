@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumeración: mensajes según una cantidad"
 description: "Usa las enumeraciones de Intlayer para mostrar contenido distinto según un número o rango, con el nodo enu() y condiciones como '<-1' o '>5'."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Qué diferencia hay entre `enu()` y `plural()` en Intlayer?">
+
+`enu()` elige el contenido a partir de números y rangos que escribes tú, como `0` o `>5`, y aplica las mismas reglas en todos los idiomas. `plural()` elige una categoría CLDR (`one`, `few`, `many`, ...) según el idioma activo. Usa `plural()` para las formas gramaticales y `enu()` para los umbrales de negocio. Consulta el [contenido plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md).
+
+</Question>
+
+<Question title="¿Por qué mi enumeración de Intlayer devuelve la entrada equivocada?">
+
+Las entradas se evalúan en el orden de las claves del objeto, y gana la primera coincidencia. Pon los rangos estrechos antes que los amplios, como `>19` antes de `>5`. JavaScript además adelanta las claves enteras no negativas como `"0"` o `"2"` a todas las demás, sea cual sea el orden en que las escribiste. Así, en `{ "<4": ..., "2": ... }`, el valor 2 coincide con `"2"`.
+
+</Question>
+
+<Question title="¿Cómo muestro el número dentro de un mensaje de enumeración?">
+
+Escribe un placeholder `{{count}}` en los casos, envueltos con `insert()`, y llama al nodo con un objeto:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+El valor `count` selecciona el caso y además rellena el placeholder.
+
+</Question>
+
+<Question title="¿Cómo traduzco una enumeración a varios idiomas?">
+
+Envuelve un `enu()` por idioma en `t()`, para que cada idioma pueda definir sus propios rangos y redacción:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Tu componente sigue llamando a `numberOfCar(count)`, e Intlayer devuelve el texto del idioma actual.
+
+</Question>
+
+</FAQ>
 
 ## Recursos adicionales
 

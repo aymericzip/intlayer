@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten Markdown di Intlayer"
 description: "Deklarasikan Markdown terjemahan di Intlayer dengan md() atau file .content.md, lalu render dengan komponen Anda di framework apa pun."
@@ -1608,3 +1608,33 @@ Opsi ini dapat diteruskan ke `MarkdownProvider`, `MarkdownRenderer`, `useMarkdow
 | `components`          | `Overrides` | `{}`    | Peta tag HTML ke komponen kustom (mis., `{ h1: MyHeading }`).                                        |
 | `wrapper`             | `Component` | `null`  | Komponen kustom untuk membungkus Markdown yang dirender.                                             |
 | `renderMarkdown`      | `Function`  | `null`  | Fungsi perenderan kustom untuk sepenuhnya menggantikan kompilator Markdown default.                  |
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah saya perlu react-markdown atau remark untuk me-render Markdown dengan Intlayer?">
+
+Tidak. Intlayer menyertakan parser dan compiler Markdown sendiri, tanpa dependency. Dengan `react-intlayer` atau `next-intlayer`, node `md()` yang dibaca lewat `useIntlayer` di-render sebagai JSX, dan string mentah diproses lewat `<MarkdownRenderer />` dari entry point `/markdown`. Jika Anda lebih suka parser lain, teruskan ke opsi `renderMarkdown` milik `MarkdownProvider` atau padanannya di framework Anda.
+
+</Question>
+
+<Question title="Mengapa Markdown saya tampil sebagai teks biasa di Intlayer?">
+
+String tersebut tidak dideklarasikan sebagai Markdown. Bungkus dengan `md()`, pindahkan ke file `.content.md`, atau atur `contentAutoTransformation: true`, yang secara default nonaktif dan mendeteksi sintaks Markdown di string biasa. Di Svelte, node menghasilkan string HTML, jadi Anda juga memerlukan `{@html}`. Di Astro gunakan `set:html`, dan di Angular bind ke `[innerHTML]`.
+
+</Question>
+
+<Question title="Bagaimana cara me-render komponen bergaya MDX yang diterjemahkan di React atau Next.js?">
+
+Gunakan tag komponen di dalam Markdown Anda, seperti `<MyButton>`, lalu petakan nama itu di prop `components` milik `MarkdownProvider`. Setiap bahasa menyimpan kalimatnya sendiri di sekitar tag, sementara komponennya tetap ada di kode Anda. Untuk satu node, teruskan map yang sama ke `.use()`, yang diprioritaskan di atas provider.
+
+</Question>
+
+<Question title="Apakah aman me-render Markdown dari user dengan Intlayer?">
+
+Sanitize dulu. Compiler membuang URL `javascript:` dan `vbscript:` pada link dan gambar, tetapi menerima HTML mentah dan bukan HTML sanitizer penuh. Itu tidak masalah untuk konten yang ditulis tim Anda di codebase. Untuk komentar, profil, atau input user lainnya, jalankan sanitizer khusus sebelum me-render atau menyimpan Markdown.
+
+</Question>
+
+</FAQ>

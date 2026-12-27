@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "从 NGX-Translate 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 Angular 应用程序从 ngx-translate 迁移到 Intlayer。"
@@ -53,3 +53,37 @@ npx intlayer init --interactive
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
 
 如需分步配置，请阅读 [ngx-translate 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_ngx-translate_to_intlayer.md)。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 Intlayer 能保留 ngx-translate 的 `i18n/*.json` 文件吗？">
+
+可以。声明一个带 `format: "i18next"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)，它匹配 ngx-translate 的 `{{name}}` 占位符。如果每个语言是一个嵌套文件，请添加 `splitKeys: true`，让每个顶层 key 成为一个字典。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` 还能切换语言吗？">
+
+能。`use('fr')` 会设置 Intlayer 的 locale 并触发 `onLangChange`，因此 pipes、directives 和 `useIntlayer` 内容共享同一个当前语言。用 `provideChildTranslateService()` 创建的服务会把 `use()` 委托给父级，适合懒加载路由。
+
+</Question>
+
+<Question title="为什么 translate pipe 输出的是 key 而不是文本？">
+
+当前语言和 fallback 语言中都没有找到翻译。在 Intlayer 中，key 的第一段是字典名称，因此 `'home.title' | translate` 需要一个带 `title` 字段的 `home` 字典。自定义的 `missingTranslationHandler` 会收到这些 key，帮助你在迁移期间列出缺口。
+
+</Question>
+
+</FAQ>

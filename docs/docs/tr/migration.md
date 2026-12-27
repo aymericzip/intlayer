@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n ve diğerlerinden Intlayer'a geçiş"
 description: "Mevcut bir uygulamayı çeviri çağrılarını yeniden yazmadan Intlayer'a taşıyın. Compat adapter'lar i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n ve ngx-translate API'sini korur."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Ardından sonucu kontrol etmek için yukarıdaki kütüphanenize ait geçiş rehberini izleyin.
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer migration'ını geri alıp önceki i18n kütüphaneme dönebilir miyim?">
+
+Evet, kodunuz ve mesaj dosyalarınız hâlâ orijinal biçimindeyse. Adapter import'ları build zamanında değiştirir ve content rules mesajları kütüphanenizin kendi söz dizimiyle yazar. Adapter plugin'ini kaldırın, kütüphaneyi `devDependencies`'ten `dependencies`'e geri taşıyın ve yeniden build alın. Yeniden adlandırdığınız import'ları ve `.content.ts` dosyalarına taşınan içeriği elle geri almanız gerekir.
+
+</Question>
+
+<Question title="Çevirilerim TypeScript veya JavaScript dosyalarındaysa Intlayer'a geçebilir miyim?">
+
+Evet, bir sınırlamayla. Content rule JSON ve PO mesaj dosyalarını okur, `.ts` veya `.js` dosyalarını okumaz. Onları okumak için [sync JSON plugin'ini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) kullanın. Bu dosyalara asla yazmaz, yani AI fill çevirileri kaynak dosyalarınıza geri kaydedemez. İki yönlü bir akış istiyorsanız onları JSON'a dönüştürün.
+
+</Question>
+
+<Question title="i18n migration'ından sonra hiçbir çevirinin kaybolmadığını nasıl kontrol ederim?">
+
+`npx intlayer test` çalıştırın. `intlayer.config.ts` içinde bildirilen locale'lerden herhangi birinde eksik olan içeriği bildirir, bu yüzden çalıştırmadan önce eski kurulumunuzun gönderdiği tüm locale'leri listeleyin. Locale'leri birbiriyle karşılaştırdığı için, bir bileşenin istediği ama hiçbir dosyanın bildirmediği bir key'i yakalamak için ana sayfalarınızı da açın. [`test` komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/test.md) bakın.
+
+</Question>
+
+</FAQ>
 
 ## Sıfırdan mı başlıyorsunuz?
 

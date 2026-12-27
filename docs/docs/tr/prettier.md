@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Prettier x Oxfmt Eklentisi | Intlayer çevirilerini sıralayın ve .value ekleyin
 description: "İçerik bildirimlerinizde t(), plural(), enu() ve select() locale'lerini sıralayın ve içeriğin string olarak kullanıldığı yerlere .value ekleyerek görsel editörle tiplerin geçerli kalmasını sağlayın. Prettier ve oxfmt ile çalışır."
@@ -357,3 +357,39 @@ Yorumlar ait oldukları anahtarla birlikte taşınır.
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` ve `jsonc`. Vue, Svelte ve Astro dosyalarının `<script>` blokları bu ayrıştırıcılarla biçimlendirilir.
 
 > **Bilinen kısıtlama.** Prettier her ayrıştırıcı için yalnızca tek bir eklenti çalıştırır. Başka bir eklenti de JavaScript/TypeScript ayrıştırıcılarının yerini alıyorsa (örneğin `prettier-plugin-tailwindcss`), bu dosyalar için yalnızca listede son yer alan eklenti geçerli olur. Çakışmayı önlemek için bir override ile `prettier-plugin-intlayer` kapsamını `*.content.*` dosyalarıyla sınırlandırın. oxfmt ile Tailwind sınıfları yerleşik `sortTailwindcss` seçeneğiyle sıralanır, bu nedenle bu çakışma oluşmaz. Bu durumda, bileşenlerdeki `.value` için [`no-node-as-string` ESLint kuralına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md) güvenin.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="TypeScript neden `IntlayerNode` tipinin `string` tipine atanamayacağını söylüyor?">
+
+[Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) etkinken `useIntlayer` render edilebilir node'lar döndürür. Native bir attribute'a verirken veya bir string metodu çağırırken string'i `.value` ile okuyun:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` bunu format sırasında ekler. Vue ve Svelte template'lerinde ise `no-node-as-string` ESLint kuralını kullanın.
+
+</Question>
+
+<Question title="Çeviri key'lerini Prettier ile sıralamak uygulamamın gösterdiğini değiştirir mi?">
+
+Değiştirmemesi gerekir. `t()` içindeki locale sırasının ve `select()` içindeki case sırasının Intlayer'ın hangi değeri seçeceğine etkisi yoktur, `enu()` koşulları ise yalnızca her miktar hâlâ aynı içeriğe çözüldüğünde yeniden sıralanır. `.value` yeniden yazımı bileşen kodunu düzenler, bu yüzden ilk diff'i review edin.
+
+</Question>
+
+<Question title="Çevirilerin sıralı olduğu CI'da nasıl kontrol edilir?">
+
+Yalnızca Prettier ile, config'inizde plugin varken `prettier --check` çalıştırın. Sırasız locale'ler dahil, bir dosya yeniden yazılacaksa başarısız olur:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+oxfmt veya `bun fmt` ile `format` script'inizi, ardından `git diff --exit-code` çalıştırın.
+
+</Question>
+
+</FAQ>

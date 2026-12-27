@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Penyisipan: variabel dalam konten terjemahan"
 description: "Sisipkan nilai dinamis ke teks terjemahan dengan node insert() Intlayer dan {{placeholder}}, bertipe dari deklarasi konten Anda."
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menambahkan variabel ke string terjemahan di Intlayer?">
+
+Bungkus `t()` dengan `insert()`. Setiap bahasa menempatkan placeholder sesuai kebutuhan tata bahasanya:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+Di komponen Anda, panggil `greeting({ name: "Alice" })`. TypeScript kemudian tahu nama placeholder apa yang diharapkan node tersebut.
+
+</Question>
+
+<Question title="Apa yang terjadi jika nilai placeholder tidak ada?">
+
+Intlayer mengganti placeholder dengan string kosong, sehingga kurung kurawal tidak muncul di layar, tetapi kalimatnya mungkin terbaca janggal. Dengan TypeScript, type yang dihasilkan mencantumkan nama placeholder yang diharapkan dan melaporkan pemanggilan yang melewatkan salah satunya. Nilai dari API tetap bisa `undefined` saat runtime, jadi beri nilai default sebelum meneruskannya.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

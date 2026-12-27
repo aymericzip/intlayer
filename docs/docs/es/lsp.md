@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Servidor de lenguaje de Intlayer (LSP) para tu IDE"
 description: Descubra cómo el servidor de lenguaje de Intlayer aporta Go-to-Definition, búsqueda de referencias, vistas previas al pasar el cursor, autocompletado de claves y diagnósticos a su IDE y a su agente de IA.
@@ -300,3 +300,27 @@ En cada petición, el servidor analiza el documento (mediante [oxc](https://oxc.
 | No hay vista previa de valores en Zed        | Los inlay hints están desactivados por defecto | Defina `inlay_hints.enabled` como `true`                                         |
 
 En VS Code, el servidor registra en **Ver → Salida → «Intlayer LSP»**, útil para confirmar qué configuración se resolvió y cuántos diccionarios se encontraron.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿El language server de Intlayer sustituye al language server de TypeScript?">
+
+No. Ambos funcionan en paralelo sobre los mismos archivos. TypeScript sigue encargándose de los tipos, los errores y los imports, mientras `intlayer-lsp` añade lo que depende de tus diccionarios: saltar de una clave a su archivo `.content`, encontrar los componentes que leen un campo, previsualizar traducciones y marcar claves no declaradas.
+
+</Question>
+
+<Question title="¿Puedo usar el Intlayer LSP con llamadas de `react-i18next` o `next-intl`?">
+
+Sí, reconoce llamadas como `useTranslation`, `useTranslations` y `getTranslations`. Las resuelve contra los diccionarios de Intlayer, así que tu proyecto necesita una configuración de Intlayer y contenido construido, normalmente mediante un [adaptador de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/react-i18next.md). Por sí solo no indexa una instalación independiente de i18next o next-intl.
+
+</Question>
+
+<Question title="¿Qué diferencia hay entre el Intlayer LSP y el servidor MCP?">
+
+El LSP sirve para navegar por el código: definiciones, referencias, hover, autocompletado y diagnósticos en la posición del cursor. El [servidor MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md) da a un asistente de IA herramientas que puede llamar, como leer la documentación de Intlayer o ejecutar build y fill. Puedes instalar ambos, ya que cubren necesidades distintas.
+
+</Question>
+
+</FAQ>

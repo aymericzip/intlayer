@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init：在项目中配置 Intlayer"
 description: "运行 intlayer init 将 Intlayer 添加到现有项目：它会检测你的框架或当前的 i18n 库，安装依赖包，写入配置并接入你的打包工具。"
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何给现有的 Next.js、Vite 或 Nuxt 项目添加 i18n？">
+
+在项目根目录运行 `npx intlayer init`。它会检测框架和 package manager，安装依赖，创建 `intlayer.config.ts`，更新 `tsconfig.json` 和 `.gitignore`，并接入 bundler 或 module。然后在 `internationalization.locales` 中添加语言并声明内容。无法安全修改的代码会保持原样，并打印出操作说明。
+
+</Question>
+
+<Question title="运行两次 intlayer init 安全吗？">
+
+安全。该命令是幂等的：第二次运行会跳过已配置的部分，且永远不会覆盖现有的配置文件。它会升级过时的 Intlayer package。如果只想安装 package，而不改动配置文件、`tsconfig.json`、`.gitignore` 或框架文件，请传入 `--no-framework-setup`。
+
+</Question>
+
+<Question title="为什么 intlayer init --interactive 在 CI 或 AI agent 中失败？">
+
+`--interactive` 清单需要终端来读取你的回答，而 CI job 和 agent shell 没有终端。请不带该 flag 运行 `npx intlayer init`，然后用子命令添加需要的步骤，例如 `intlayer init ci` 或 `intlayer init mcp --platform Claude`。通过 flag 传入的值不会再询问。
+
+</Question>
+
+</FAQ>
 
 ## 注意事项
 

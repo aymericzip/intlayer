@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "פתרון ה-i18n הטוב ביותר עבור Svelte בשנת 2027, דוח בנצ'מרק"
 description: "השוו בין ספריות בינאום עבור Svelte כגון svelte-i18n, Paraglide, Tolgee ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
@@ -242,3 +242,27 @@ style="border:none;"
 הערה זו היא אישית ואינה משפיעה על תוצאות הבנצ'מרק. ועדיין, בעולם ה-i18n רואים לעתים קרובות קונצנזוס סביב תבנית כמו `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` עבור תוכן מתורגם.
 
 באפליקציות Svelte, הזרקת פונקציה כ-`Slot` היא, לדעתי, anti-pattern. היא גם מוסיפה מורכבות מיותרת ותקורת ביצוע של JavaScript (גם אם היא בקושי מורגשת).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מהי ספריית ה-i18n הטובה ביותר ל-Svelte?">
+
+בדוח של דצמבר 2026, כשהתוכן מפוצל לפי דף ולפי שפה, הדפים שוקלים 42.7 KB עם `svelte-intlayer`, 49.0 KB עם Tolgee, 55.9 KB עם `svelte-i18n` ו-60.9 KB עם Paraglide, לעומת 31.5 KB ללא i18n. `svelte-i18n` היא הבחירה המבוססת ו-Tolgee מוסיף עריכה בתוך ההקשר. `svelte-intlayer` היא הספרייה שלי.
+
+</Question>
+
+<Question title="האם Paraglide קטנה יותר מ-svelte-i18n?">
+
+זה תלוי באופן טעינת התוכן. Paraglide מייצרת את הקוד שלה בתוך הפרויקט שלכם, ולכן גודל הספרייה שלה קרוב לאפס, וה-tree-shaking שלה עובד באפליקציית Vite ו-Svelte. בטעינה סטטית, הדפים שלה שוקלים 60.9 KB לעומת 106.3 KB עבור `svelte-i18n`. ברגע שהתוכן של `svelte-i18n` מפוצל ונטען דינמית, `svelte-i18n` מגיעה ל-55.9 KB.
+
+</Question>
+
+<Question title="כמה חוסכת טעינה עצלה של תרגומים באפליקציית Svelte?">
+
+במדד הזה, הדפים של `svelte-intlayer` יורדים מ-62.2 KB בטעינה סטטית ל-42.7 KB כשהתוכן מפוצל לפי דף ולפי שפה. `svelte-i18n` יורדת מ-106.3 KB ל-55.9 KB. החיסכון גדל עם מספר הדפים וה-locales. עם Intlayer, הפעילו זאת באמצעות `dictionary.importMode: 'dynamic'`, ראו [אופטימיזציה של ה-bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

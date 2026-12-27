@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Regole di contenuto: dove Intlayer legge e scrive le tue traduzioni"
 description: "Configura dove si trovano i tuoi contenuti con le regole di contenuto: file .content, file di messaggi next-intl, i18next, vue-i18n, react-intl o Lingui, destinazioni di estrazione e del fill IA."
@@ -366,6 +366,36 @@ Se i tuoi pacchetti sono già alla v10, `npx intlayer config migrate` migra solo
 | `location` di un plugin          | `name`                                                 |
 
 I plugin sync funzionano ancora nella v10, con un avviso, e saranno rimossi in una versione futura. Vedi le [note di rilascio della v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v10.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Il compiler di Intlayer può scrivere le stringhe estratte nei file JSON di next-intl o i18next?">
+
+Sì. Aggiungi una content rule con un glob `code` e il `format` della libreria, come `content: { code: "src/**/*.tsx", format: "next-intl" }`. Il compiler e `intlayer extract` scrivono allora le stringhe di quei componenti nei file di messaggi di quella libreria, che può ancora leggerli senza Intlayer. Senza un glob `code`, non vi viene estratto nulla.
+
+</Question>
+
+<Question title="Come impedisco a Intlayer di scansionare le stories o una cartella legacy?">
+
+Elencale nel campo `exclude` di una regola. Impostare `exclude` sostituisce la lista predefinita, quindi ripeti i default che ti servono ancora, come `node_modules`, le cartelle di build e i file di test:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Perché i miei file .content.ts vengono ignorati dopo aver aggiunto una content rule?">
+
+Una regola che copre tutto il progetto e indica un'altra estensione, come `./${componentName}.i18n.ts` con `code: "**/*"`, sostituisce il comportamento predefinito, quindi i file `.content.*` non vengono più letti. Rinominali, oppure restringi il glob `code` a una sola cartella. Controlla anche l'`exclude` delle tue regole ed esegui `npx intlayer config explain <file>` per vedere quale regola si applica.
+
+</Question>
+
+</FAQ>
 
 ## Correlati
 

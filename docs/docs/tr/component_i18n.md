@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Bir React veya Next.js bileşenini çok dilli yapmak"
 description: Intlayer ile çok dilli bir React veya Next.js bileşeni oluşturmak için yerelleştirilmiş içeriğin nasıl beyan edileceğini ve alınacağını öğrenin.
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **Geliştirici Deneyimi (DX) ve araçlar**: Dahili ara katman yazılımı, SEO yardımcıları ve isteğe bağlı Görsel Editör/Yapay Zeka çevirileri günlük işleri kolaylaştırır.
 
 Next.js odaklı karşılaştırmalar ve kalıplar için bakınız: https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="React'te alt, placeholder veya aria-label attribute'ları nasıl çevrilir?">
+
+İçerik alanının `.value` değerini okuyun; bu, HTML attribute'larının beklediği düz string'dir:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Alanı child olarak render ederken `.value` olmadan kullanın ki görsel editör onu hâlâ hedefleyebilsin.
+
+</Question>
+
+<Question title="React'te çevrilmiş bir string'e değişken nasıl eklenir?">
+
+Her çeviriye bir `{{name}}` placeholder'ı yazın ve `insert` ile sarın, örneğin `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Alan bu durumda bir fonksiyona dönüşür: bileşeninizde `content.greeting({ name: "Alice" })` çağırın. Her dil değişkeni dil bilgisinin gerektirdiği yere koyabilir. [Insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) sayfasına bakın.
+
+</Question>
+
+<Question title="Çok dilli bir React veya Next.js bileşeninde çoğullar nasıl yönetilir?">
+
+`t`'nin her dilinin içinde, o dilin kullandığı kategorilerle (`one`, `few`, `many`, `other`) bir `plural` node'u bildirin. Bileşende alanı bir sayı ile çağırın, örneğin `content.openings({ count: 3 })`. Intlayer kategoriyi geçerli locale'in kurallarına göre seçer ve `{{count}}` değerini yerleştirir. [Plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md) sayfasına bakın.
+
+</Question>
+
+</FAQ>
 
 ## İlgili rehberler ve referanslar
 

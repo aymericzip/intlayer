@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "שרת השפה של Intlayer (LSP) עבור סביבת הפיתוח שלך"
 description: למד כיצד שרת השפה של Intlayer מביא מעבר להגדרה (Go-to-Definition), חיפוש הפניות, תצוגות מקדימות בריחוף, השלמה אוטומטית של מפתחות ואבחון לסביבת הפיתוח (IDE) ולסוכן ה-AI שלך.
@@ -304,3 +304,27 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | אין תצוגה מקדימה של ערכים ב-Zed | Inlay hints כבויים כברירת מחדל | הגדר את `inlay_hints.enabled` ל-`true`                           |
 
 ב-VS Code, השרת רושם ליומן ב-**View → Output → "Intlayer LSP"**, דבר שימושי לאימות התצורה שפוענחה וכמות המילונים שנמצאו.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם שרת השפה של Intlayer מחליף את שרת השפה של TypeScript?">
+
+לא. שניהם רצים זה לצד זה על אותם קבצים. TypeScript ממשיך לטפל ב-types, בשגיאות וב-imports, ואילו `intlayer-lsp` מוסיף את מה שתלוי במילונים שלכם: קפיצה ממפתח לקובץ ה-`.content` שלו, מציאת הקומפוננטות שקוראות שדה, תצוגה מקדימה של תרגומים וסימון מפתחות שלא הוצהרו.
+
+</Question>
+
+<Question title="האם אפשר להשתמש ב-Intlayer LSP עם קריאות `react-i18next` או `next-intl`?">
+
+כן, הוא מזהה קריאות כמו `useTranslation`, `useTranslations` ו-`getTranslations`. הוא פותר אותן מול מילוני Intlayer, ולכן הפרויקט צריך תצורת Intlayer ותוכן בנוי, לרוב דרך [adapter תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/react-i18next.md). הוא לא מאנדקס בעצמו התקנה עצמאית של i18next או next-intl.
+
+</Question>
+
+<Question title="מה ההבדל בין Intlayer LSP לבין שרת ה-MCP?">
+
+ה-LSP משרת ניווט בקוד: הגדרות, הפניות, hover, השלמה ואבחונים במיקום הסמן. [שרת ה-MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) נותן לעוזר AI כלים להפעלה, כמו קריאת התיעוד של Intlayer או הרצת build ו-fill. אפשר להתקין את שניהם, כי הם עונים על צרכים שונים.
+
+</Question>
+
+</FAQ>

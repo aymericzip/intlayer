@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "NGX-Translateからのへの移行"
 description: "compat adapterを使用してあなたのAngularアプリケーションをngx-translateからIntlayerに移行する方法を学びます。"
@@ -53,3 +53,37 @@ npx intlayer init --interactive
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
 ステップごとのセットアップは [ngx-translate 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_ngx-translate_to_intlayer.md) を参照してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="ngx-translate の `i18n/*.json` ファイルを Intlayer でそのまま使えますか？">
+
+はい。`format: "i18next"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。ngx-translate の `{{name}}` プレースホルダーに対応します。ロケールごとに 1 つのネストしたファイルがある場合は、`splitKeys: true` を追加すると、各トップレベルキーが辞書になります。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` で引き続き言語を切り替えられますか？">
+
+はい。`use('fr')` は Intlayer のロケールを設定して `onLangChange` を発行するため、pipe、directive、`useIntlayer` のコンテンツは 1 つのアクティブな言語を共有します。`provideChildTranslateService()` で作成した service は `use()` を親に委譲するので、lazy load されるルートに適しています。
+
+</Question>
+
+<Question title="translate pipe がテキストではなくキーを表示するのはなぜですか？">
+
+現在の言語にもフォールバック言語にも翻訳が見つからなかったためです。Intlayer ではキーの最初のセグメントが辞書名になるので、`'home.title' | translate` には `title` フィールドを持つ `home` 辞書が必要です。独自の `missingTranslationHandler` はこれらのキーを受け取るため、移行中の抜けを一覧化するのに役立ちます。
+
+</Question>
+
+</FAQ>

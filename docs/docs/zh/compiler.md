@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -445,3 +445,33 @@ bun x intlayer extract --check
 > 有关更多详细信息，请参阅 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 
 - [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何自动把硬编码字符串提取到翻译文件中？">
+
+运行 `npx intlayer extract`，一次性把组件中的文本移到内容文件。如果希望每次构建时都执行，在 `intlayer.config.ts` 中设置 `compiler.enabled: true`：在 Vite 上由 `intlayer()` 插件处理提取，在 Next.js 上则在安装 `@intlayer/babel` 后由 `withIntlayer` 处理。默认情况下，每个组件旁边会生成一个 `.content.ts` 文件。
+
+</Question>
+
+<Question title="为什么有些硬编码文本没有被 Intlayer Compiler 提取？">
+
+提取依赖静态分析，因此只在运行时存在的文本（例如 API 错误消息）无法被发现。自定义属性需要 `compiler.extractAttributes`，作为组件 prop 传入的长文本可能需要 `compiler.extractComponentProps`。同时检查是否有 `translate="no"` 或 `intlayer-ignore` 注释。在 Next.js 上，loader 不处理 `.ts` 文件。
+
+</Question>
+
+<Question title="Intlayer Compiler 会翻译我的内容吗？">
+
+提取和翻译是两个步骤。compiler 把你的文本按你书写的语言移入字典。要添加其他语言，先运行 `npx intlayer test` 列出缺失的翻译，再用 [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md) 通过 AI 翻译。请像审查其他代码改动一样审查生成的翻译。
+
+</Question>
+
+<Question title="Intlayer Compiler 能写入 next-intl 或 i18next 的 JSON 文件吗？">
+
+可以。带 `format` 的 content rule 会把提取出的文本写入 next-intl、i18next、vue-i18n、react-intl 或 Lingui 的消息文件，而不是 `.content.ts` 文件。你用 `code` glob 匹配组件，因此应用的某一部分可以保留现有的文件布局。参阅 [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
+
+</Question>
+
+</FAQ>

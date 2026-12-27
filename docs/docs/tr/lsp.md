@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "IDE'niz için Intlayer dil sunucusu (LSP)"
 description: Intlayer dil sunucusunun IDE’nize ve yapay zekâ ajanınıza tanıma gitme, referans arama, imleçle önizleme, anahtar otomatik tamamlama ve tanılama özelliklerini nasıl kazandırdığını öğrenin.
@@ -300,3 +300,27 @@ Bir istek geldiğinde sunucu belgeyi ([oxc](https://oxc.rs/) ile) ayrıştırır
 | Zed’de değer önizlemesi yok                   | Inlay hint’ler varsayılan olarak kapalıdır | `inlay_hints.enabled` değerini `true` yapın                               |
 
 VS Code’da sunucu **Görünüm → Çıktı → “Intlayer LSP”** altına log yazar, hangi yapılandırmanın çözüldüğünü ve kaç sözlük bulunduğunu doğrulamak için kullanışlıdır.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer language server, TypeScript language server'ın yerini alır mı?">
+
+Hayır. İkisi aynı dosyalarda yan yana çalışır. TypeScript tipleri, hataları ve import'ları yönetmeye devam eder; `intlayer-lsp` ise dictionary'lerinize bağlı olanları ekler: bir key'den `.content` dosyasına atlama, bir alanı okuyan bileşenleri bulma, çevirileri önizleme ve bildirilmemiş key'leri işaretleme.
+
+</Question>
+
+<Question title="Intlayer LSP'yi `react-i18next` veya `next-intl` çağrılarıyla kullanabilir miyim?">
+
+Evet, `useTranslation`, `useTranslations` ve `getTranslations` gibi çağrıları tanır. Bunları Intlayer dictionary'lerine karşı çözer, yani projenizin bir Intlayer yapılandırmasına ve genellikle bir [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/react-i18next.md) üzerinden build edilmiş içeriğe ihtiyacı vardır. Tek başına bir i18next veya next-intl kurulumunu indexlemez.
+
+</Question>
+
+<Question title="Intlayer LSP ile MCP server arasındaki fark nedir?">
+
+LSP kod gezinmesine hizmet eder: imleçteki tanımlar, referanslar, hover, tamamlama ve diagnostics. [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) ise bir AI asistanına, Intlayer dokümanlarını okumak veya build ve fill çalıştırmak gibi çağırabileceği araçlar verir. Farklı ihtiyaçları karşıladıkları için ikisini de kurabilirsiniz.
+
+</Question>
+
+</FAQ>

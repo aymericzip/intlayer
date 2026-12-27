@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: next-intl 호환 어댑터"
 description: "next-intl 코드를 그대로 두고 Intlayer로 제공하세요. @intlayer/next-intl를 설치하고 import에 별칭을 지정한 뒤, 어댑터가 내부적으로 무엇을 바꾸는지 확인하세요."
@@ -62,3 +62,36 @@ bundler wrapper는 `next-intl`, `/server`, `/routing`, `/navigation`, `/middlewa
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
 
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="next-intl middleware는 Intlayer에서도 동작하나요?">
+
+네. 어댑터의 `createMiddleware`는 Intlayer의 프록시를 실행하고 `NEXT_LOCALE` 쿠키도 기록합니다. `routing` 인자는 받지만 무시됩니다. locale, 기본 locale, URL 모드는 `intlayer.config.ts`에서 가져오므로 그곳에 선언하세요. `routing.storage`를 직접 설정하면 플러그인의 `NEXT_LOCALE` 기본값을 대체합니다.
+
+</Question>
+
+<Question title="next-intl의 `messages/en.json` 파일을 그대로 사용할 수 있나요?">
+
+네. `format: "next-intl"`을 지정한 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요. `{count, plural, one {# item} other {# items}}` 같은 ICU placeholder를 파싱합니다. locale당 파일 하나를 사용하면 최상위 키가 각각 namespace가 됩니다.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="next-intl에서 마이그레이션한 후 `useTranslations` 키의 타입 검사가 되지 않는 이유는 무엇인가요?">
+
+플러그인은 빌드 타임에만 `next-intl`을 `@intlayer/next-intl`로 alias하며, TypeScript는 번들러 alias를 따라가지 않습니다. 여전히 `next-intl`에서 import하는 파일은 원본 타입을 유지합니다. namespace와 키를 Intlayer dictionary 기준으로 검사하려면 import를 `@intlayer/next-intl`(또는 `@intlayer/next-intl/server`)로 바꾸세요.
+
+</Question>
+
+</FAQ>

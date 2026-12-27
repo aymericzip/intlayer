@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: dịch từ điển bằng AI"
 description: "Bổ sung bản dịch còn thiếu, kiểm tra bản dịch hiện có và dịch từ điển Intlayer bằng AI từ CLI, cục bộ hoặc trong CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Lệnh này sẽ dịch nội dung từ tiếng Anh sang tiếng Pháp và tiếng Tây Ban Nha cho tất cả các file khai báo nội dung trong thư mục `src/home/` sử dụng mô hình Claude Haiku 5.5.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có cần tài khoản Intlayer để dịch bằng intlayer fill không?">
+
+Không. Với API key của nhà cung cấp AI riêng (`--api-key` hoặc `ai.apiKey` trong cấu hình) và package `@intlayer/ai` đã cài, việc dịch chạy trên máy của bạn và bạn trả phí cho nhà cung cấp. Ollama không cần key. Nếu không có key cục bộ, lệnh sẽ đi qua backend Intlayer, yêu cầu thông tin đăng nhập Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="intlayer fill hỗ trợ những nhà cung cấp AI nào?">
+
+Mặc định là Anthropic. Bạn cũng có thể đặt `ai.provider` hoặc `--provider` thành OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI hoặc một model cục bộ với Ollama, cùng nhiều lựa chọn khác. [Tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) liệt kê mọi giá trị được chấp nhận. Chọn model bằng `ai.model` hoặc `--model`.
+
+</Question>
+
+<Question title="Làm thế nào để chỉ dịch nội dung thay đổi trong một pull request?">
+
+Chạy `fill` với `--git-diff`. Tùy chọn này giới hạn lượt chạy ở các từ điển có thay đổi giữa ref gốc và ref hiện tại, mặc định là `origin/main` và `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+Trong CI, hãy fetch đủ lịch sử git để branch gốc có sẵn.
+
+</Question>
+
+</FAQ>

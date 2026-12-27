@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: adaptor kompatibilitas untuk react-i18next"
 description: "Pertahankan kode react-i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/react-i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -61,3 +61,27 @@ export default defineConfig({
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya mempertahankan `initReactI18next` dan `I18nextProvider` dengan Intlayer?">
+
+Bisa. Bahasa instance yang didaftarkan dengan `initReactI18next`, atau diteruskan ke `I18nextProvider`, mengendalikan komponen Anda, dan `i18n.changeLanguage()` mengganti locale. Provider Intlayer dijaga tetap sinkron dengannya. Hapus opsi `resources` beserta import JSON-nya: adapter mengabaikannya dan membaca dictionary yang sudah dikompilasi.
+
+</Question>
+
+<Question title="Mengapa nilai terjemahan saya tidak di-HTML-escape dengan `useTranslation`?">
+
+`useTranslation` dan `<Trans>` tidak meng-escape nilai interpolasi karena React sudah meng-escape teks yang di-render, sehingga escape dua kali akan menampilkan entity seperti `&amp;` di layar. Nilai yang diteruskan ke `<Trans>` lewat `values` juga di-render sebagai teks, sehingga markup di dalam nilai dari user tidak pernah menjadi elemen.
+
+</Question>
+
+<Question title="Apakah saya perlu alias Vite kustom untuk `react-i18next` dan `i18next`?">
+
+Tidak. `reactI18nextVitePlugin()` dari `@intlayer/react-i18next/plugin` menambahkan kedua alias dan menjalankan build Intlayer, sehingga import Anda tetap seperti semula. TypeScript tidak mengikuti alias bundler: import dari `@intlayer/react-i18next` di tempat Anda ingin key diperiksa terhadap dictionary.
+
+</Question>
+
+</FAQ>

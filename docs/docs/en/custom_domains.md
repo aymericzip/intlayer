@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Custom Domains: One Domain per Locale"
 description: Configure domain-based locale routing in Intlayer to serve different locales from dedicated hostnames.
@@ -288,3 +288,27 @@ This produces:
 | `getPrefix(locale, { domains })`                  | Returns an empty prefix for exclusive-domain locales, normal prefix otherwise.                    |
 | `getLocalizedPath(path, locale, { domains })`     | Returns the path served on the locale's domain, without its prefix - never an origin.             |
 | `generateSitemap(entries, { domains })`           | Emits `hreflang` alternates pointing at each locale's own domain.                                 |
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I use subdomains like fr.example.com for each language in Intlayer?">
+
+Yes. Each value of `routing.domains` is a hostname, so a subdomain works like a separate domain. With `{ en: "example.com", fr: "fr.example.com" }`, French pages are served from `fr.example.com` without a `/fr` prefix, because that hostname belongs to a single locale. Point each subdomain at the same application, and the Intlayer proxy reads the locale from the request hostname.
+
+</Question>
+
+<Question title="Should I use separate domains, subdomains or subfolders for a multilingual site?">
+
+Intlayer supports all three. Subfolders (`/fr/about`) are the default and need one hostname. Subdomains (`fr.example.com`) and country domains (`example.fr`) go through `routing.domains`, and need DNS and hosting setup for each hostname. Search engines accept each layout when pages declare `hreflang` alternates. You can also mix them: give one locale its own domain and keep the others on prefixes. See [routing configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+
+</Question>
+
+<Question title="Does the language a user picked carry over between locale domains?">
+
+With prefix routing, a domain mapped to a single locale decides on its own: `intlayer.zh/about` serves Chinese whatever locale was stored before. Browsers also scope cookies and `localStorage` to their host, so a choice saved on `intlayer.org` is not readable on `intlayer.zh`. Use a locale switcher that links to the target domain, which `useLocale` from `next-intlayer` does for you.
+
+</Question>
+
+</FAQ>

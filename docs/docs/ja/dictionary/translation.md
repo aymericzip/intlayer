@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "翻訳コンテンツ：t() 関数"
 description: "Intlayer の t() 関数でロケールごとの翻訳を宣言。型チェックによりビルド時に不足しているロケールを検出します。"
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer であるロケールの翻訳がない場合はどうなりますか？">
+
+必須ロケールが欠けていると、TypeScript がエラーを報告します。デフォルトでは `locales` のすべてのロケールが必須で、`requiredLocales` で対象を絞るか、`strictMode` でチェックを緩められます。実行時には Intlayer がデフォルトロケールにフォールバックするため、ユーザーには引き続きコンテンツが表示されます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+
+</Question>
+
+<Question title="Intlayer の `t()` 関数は文字列だけでなくオブジェクトや配列も翻訳できますか？">
+
+はい。`t()` ノードの各ロケールには、文字列、オブジェクト、配列、または `plural()` や `gender()` などの別のコンテンツノードを指定できます。コンポーネントで読み取る値の型を保つため、すべてのロケールで同じ形にしてください。一部だけ翻訳されたオブジェクトの場合、Intlayer は不足しているキーをフォールバックロケールから補います。
+
+</Question>
+
+<Question title="Intlayer で `en-GB` や `fr-CA` のような地域バリアントを扱うにはどうすればよいですか？">
+
+`locales` に地域ロケールを宣言し、そのキーを `t()` に追加します。Intlayer は完全一致のロケール（`en-GB`）、次に基本言語（`en`）、次にデフォルトロケールの順に検索します。オブジェクトのコンテンツでは、地域のエントリは異なるキーだけを指定でき、残りは `en` から取得されます。そのバリアントが必須ロケールの場合、TypeScript はキーの指定を引き続き求めます。
+
+</Question>
+
+</FAQ>

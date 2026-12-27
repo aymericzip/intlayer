@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Conteúdo traduzido: a função t()"
 description: "Declare traduções por locale com a função t() do Intlayer, com tipagem que aponta os locales ausentes no build."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O que acontece se faltar uma tradução para um locale no Intlayer?">
+
+O TypeScript aponta um erro para qualquer locale obrigatório ausente. Por padrão, todos os locales em `locales` são obrigatórios, e você pode reduzir a lista com `requiredLocales` ou afrouxar a verificação com `strictMode`. Em tempo de execução, o Intlayer recorre ao locale padrão, então o usuário continua vendo conteúdo. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+
+</Question>
+
+<Question title="A função `t()` do Intlayer consegue traduzir objetos e arrays, e não só strings?">
+
+Sim. Cada locale de um nó `t()` pode conter uma string, um objeto, um array ou outro nó de conteúdo como `plural()` ou `gender()`. Mantenha o mesmo formato em todos os locales para que o valor lido no componente continue tipado. Em objetos parcialmente traduzidos, o Intlayer preenche as chaves que faltam a partir do locale de fallback.
+
+</Question>
+
+<Question title="Como lidar com variantes regionais como `en-GB` ou `fr-CA` no Intlayer?">
+
+Declare o locale regional em `locales` e adicione a chave dele em `t()`. O Intlayer procura primeiro o locale exato (`en-GB`), depois o idioma base (`en`) e por fim o locale padrão. Com conteúdo em objeto, uma entrada regional pode listar apenas as chaves que diferem, e as demais vêm de `en`. Se a variante for um locale obrigatório, o TypeScript continua esperando a chave dela.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Guia completo para traduzir a sua aplicação"
 description: "Configure o Intlayer no Remix 3: detecção de locale no middleware do router, handlers e views traduzidos, e URLs localizadas."
@@ -625,3 +625,37 @@ Aponte o JSX para o runtime `remix/component` e certifique-se de que o seu `tsco
 ## Conclusão
 
 O Remix 3 e o Intlayer dão a você uma stack enxuta, totalmente tipada, portável entre runtimes e baseada em padrões web abertos, de páginas de marketing localizadas a serviços distribuídos globalmente e renderizados na edge.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como detectar o idioma do usuário no Remix 3?">
+
+Registre `intlayer()` em `createRouter()`, antes de `render()`. No modo de roteamento padrão, ele usa primeiro o prefixo da URL. Sem prefixo, lê o locale armazenado (o cookie `INTLAYER_LOCALE` ou o cabeçalho `x-intlayer-locale`), depois `Accept-Language` e por fim o seu `defaultLocale`. Leia o resultado com `useLocale()` em qualquer ponto da requisição, ou como `context.intlayer.locale` em um handler.
+
+</Question>
+
+<Question title="Como adicionar tags hreflang a um app Remix 3?">
+
+Renderize um `<link rel="alternate">` por locale no `<head>` do seu componente de documento. `getMultilingualUrls` de `intlayer` retorna a URL localizada de um caminho para cada locale declarado:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Prefixe cada URL com a origem do seu site, pois os mecanismos de busca esperam links `hreflang` absolutos.
+
+</Question>
+
+<Question title="O Intlayer funciona com Remix 3 no Cloudflare Workers ou no Bun?">
+
+Sim. `remix-intlayer` é um middleware de Fetch router, então o mesmo router roda no Node.js, Bun, Deno e Cloudflare Workers. Ele mantém o locale da requisição em `AsyncLocalStorage` de `node:async_hooks`. No Cloudflare Workers, ative a flag de compatibilidade `nodejs_compat` na configuração do Wrangler para que esse módulo esteja disponível.
+
+</Question>
+
+</FAQ>

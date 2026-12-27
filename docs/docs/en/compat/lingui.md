@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrate from Lingui to Intlayer"
 description: "Learn how to migrate your application from Lingui to Intlayer using the compat adapter."
@@ -48,6 +48,39 @@ Under the hood:
 - **ICU capabilities:** Intlayer's ICU parser handles plural, select and the other ICU variants, with the same rendered output.
 
 For a step-by-step setup, read the [Lingui migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_lingui_to_intlayer.md).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I keep my Lingui `.po` catalogs with Intlayer?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "lingui"`. A file such as `locales/en/messages.po` becomes the `messages` dictionary, and JSON catalogs from `@lingui/format-json` work with the same rule.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Does `i18n.load()` still work after switching to `@intlayer/lingui`?">
+
+Yes, as a fallback. Messages passed to `i18n.load()` or `loadAndActivate()` are used when an id is missing from the compiled dictionaries, which take precedence. Those catalogs still ship in your bundle and the adapter logs a warning in development, so drop the imports once your content rule covers them.
+
+</Question>
+
+<Question title="Why does my app show the source message instead of the translation?">
+
+The id was not found, so the adapter falls back to the `message` written in your code, then to the id. The usual cause is an id generated from the source text. Give each message an explicit id that matches your catalog, such as `t({ id: "hero.title", message: "Welcome" })` or `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

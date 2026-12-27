@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Chuyển từ @nuxtjs/i18n sang Intlayer"
 description: "Chuyển ứng dụng Nuxt từ @nuxtjs/i18n sang Intlayer từng bước, bắt đầu với adapter @intlayer/nuxtjs-i18n để không làm hỏng gì."
@@ -325,6 +325,30 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 # Bỏ qua các tệp được tạo bởi Intlayer
 .intlayer
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để chuyển tùy chọn strategy của @nuxtjs/i18n sang Intlayer?">
+
+Đặt `routing.mode` trong `intlayer.config.ts`: `prefix_except_default` thành `'prefix-no-default'` (mặc định), `prefix` thành `'prefix-all'` và `no_prefix` thành `'no-prefix'`. Không có tương đương cho `prefix_and_default`, nên hãy lên kế hoạch redirect nếu bạn phụ thuộc vào nó.
+
+</Question>
+
+<Question title="Khách truy cập có giữ được tùy chọn ngôn ngữ sau khi bỏ @nuxtjs/i18n không?">
+
+Mặc định thì không. `@nuxtjs/i18n` thường lưu trong cookie `i18n_redirected`, còn Intlayer đọc `INTLAYER_LOCALE`. Để tôn trọng cookie hiện có, khai báo tên cookie của bạn trong cấu hình: `routing: { storage: [{ type: 'cookie', name: 'i18n_redirected' }, 'header'] }`. Dùng tên của bạn nếu đã đổi `cookieKey`.
+
+</Question>
+
+<Question title="Tôi có phải đổi các import #i18n và vue-i18n trong Nuxt không?">
+
+Import `#i18n` vẫn hoạt động: module alias chúng và auto-import `useI18n()`, `useLocalePath()`, `useSwitchLocalePath()`. Module không alias `vue-i18n`, nên hãy đổi mọi import trực tiếp từ `vue-i18n` sang `@intlayer/vue-i18n`.
+
+</Question>
+
+</FAQ>
 
 ## Đi Xa Hơn
 

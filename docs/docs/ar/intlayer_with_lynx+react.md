@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "تدويل Lynx + React - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق جوّال بـ Lynx وReact: محتوى مُنمَّط لكل مكوّن، واكتشاف لغة الجهاز، ومبدّل لغة."
@@ -504,6 +504,38 @@ export const LocaleSwitcher: FC = () => {
 لمزيد من التفاصيل حول كيفية استخدام الإضافة، راجع [توثيق إضافة Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 
 - [توثيق إضافة Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني استخدام hooks الخاصة بـ react-intlayer في تطبيق ReactLynx؟">
+
+نعم. ثبّت `intlayer` و`react-intlayer` و`lynx-intlayer`، وأضف `pluginIntlayerLynx()` إلى `lynx.config.ts`، وغلّف المكوّن الجذر بـ `IntlayerProvider`. تستدعي المكونات بعدها `useIntlayer` و`useLocale` كما في تطبيق React للويب. اعرض القيم داخل عناصر `<text>`، واستخدم `.value` للخصائص التي لا تقبل إلا سلسلة، مثل `accessibility-label`.
+
+</Question>
+
+<Question title="لماذا أحتاج إلى intlayerPolyfill() في تطبيق Lynx؟">
+
+قد تفتقر بيئة تشغيل Lynx إلى واجهات يتوقعها Intlayer واعتمادياته من المتصفح. تضيف `intlayerPolyfill()` من `lynx-intlayer` الدالة `structuredClone` عند غيابها، ونسخًا لا تقوم بأي عملية من `window.addEventListener` و`removeEventListener` و`postMessage` عندما يوجد `window` دونها. استدعها مرة واحدة في ملف الدخول، قبل `root.render()`.
+
+</Question>
+
+<Question title="كيف أضبط اللغة الافتراضية لتطبيق Lynx؟">
+
+اضبط `internationalization.defaultLocale` في `intlayer.config.ts`. ولاختيارها عند بدء التشغيل، مثلًا من قيمة يمررها المضيف الأصلي إلى التطبيق، أعطها للـ provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+يمكن للمستخدمين بعدها تغيير اللغة عبر `setLocale` من `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## المزيد من الاستكشاف
 

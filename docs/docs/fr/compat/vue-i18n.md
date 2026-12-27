@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n : adaptateur de compatibilité pour vue-i18n"
 description: "Conservez votre code vue-i18n et servez-le avec Intlayer : installez @intlayer/vue-i18n, redirigez les imports et découvrez ce que l'adaptateur change en coulisses."
@@ -61,3 +61,36 @@ Votre application s'affiche comme avant, avec le contenu de vos dictionnaires In
 > Pour comprendre d'où viennent ces bibliothèques, lisez l'histoire de l'i18n en JavaScript.
 
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je garder mes fichiers de locale JSON vue-i18n avec Intlayer ?">
+
+Oui. Déclarez une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "vue-i18n"`, qui analyse les placeholders `{name}` et les pluriels à pipes. Intlayer lit les fichiers au build et les surveille en développement.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Que devient l'option `messages` de `createI18n()` ?">
+
+L'adaptateur la lit toujours comme fallback de recherche, une application partiellement migrée continue donc de s'afficher. Ces imports JSON restent dans votre bundle, supprimez-les une fois que vos dictionnaires couvrent les mêmes clés. Les setters runtime comme `setLocaleMessage()` et `mergeLocaleMessage()` se contentent d'afficher un warning, car les dictionnaires sont compilés au build.
+
+</Question>
+
+<Question title="La Legacy API (`$t`, `this.$i18n`) fonctionne-t-elle avec `@intlayer/vue-i18n` ?">
+
+Oui. `app.use(i18n)` enregistre `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` et `$i18n` sur l'application, ainsi que les composants `<i18n-t>`, `<i18n-n>` et `<i18n-d>` et la directive `v-t`. Définir `this.$i18n.locale` change la locale via le client Intlayer, les deux API partagent donc une seule langue active.
+
+</Question>
+
+</FAQ>

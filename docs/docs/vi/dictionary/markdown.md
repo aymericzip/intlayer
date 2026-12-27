@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung Markdown trong Intlayer"
 description: "Khai báo Markdown đã dịch trong Intlayer bằng md() hoặc file .content.md, rồi render bằng component của bạn trong mọi framework."
@@ -1608,3 +1608,33 @@ Các tùy chọn này có thể được truyền đến `MarkdownProvider`, `Ma
 | `components`          | `Overrides` | `{}`    | Bản đồ các thẻ HTML cho các thành phần tùy chỉnh (ví dụ: `{ h1: MyHeading }`).        |
 | `wrapper`             | `Component` | `null`  | Thành phần tùy chỉnh để bọc Markdown đã kết xuất.                                     |
 | `renderMarkdown`      | `Function`  | `null`  | Chức năng kết xuất tùy chỉnh để thay thế hoàn toàn trình biên dịch Markdown mặc định. |
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có cần react-markdown hay remark để render Markdown với Intlayer không?">
+
+Không. Intlayer đi kèm parser và compiler Markdown riêng, không có dependency. Với `react-intlayer` hoặc `next-intlayer`, node `md()` đọc qua `useIntlayer` được render thành JSX, còn chuỗi thô đi qua `<MarkdownRenderer />` từ entry point `/markdown`. Nếu bạn thích parser khác, hãy truyền nó vào tùy chọn `renderMarkdown` của `MarkdownProvider` hoặc thành phần tương đương của framework.
+
+</Question>
+
+<Question title="Tại sao Markdown hiển thị dưới dạng văn bản thuần trong Intlayer?">
+
+Chuỗi chưa được khai báo là Markdown. Bọc nó trong `md()`, chuyển vào tệp `.content.md`, hoặc đặt `contentAutoTransformation: true`, tùy chọn này mặc định tắt và phát hiện cú pháp Markdown trong chuỗi thuần. Trong Svelte, node phân giải thành chuỗi HTML, nên bạn cũng cần `{@html}`. Trong Astro dùng `set:html`, còn trong Angular bind vào `[innerHTML]`.
+
+</Question>
+
+<Question title="Làm thế nào để render component kiểu MDX đã dịch trong React hoặc Next.js?">
+
+Dùng thẻ component bên trong Markdown, như `<MyButton>`, và ánh xạ tên đó trong prop `components` của `MarkdownProvider`. Mỗi ngôn ngữ giữ câu riêng quanh thẻ, còn component nằm trong code. Với một node riêng lẻ, truyền cùng map đó vào `.use()`, nó được ưu tiên hơn provider.
+
+</Question>
+
+<Question title="Render Markdown do người dùng gửi bằng Intlayer có an toàn không?">
+
+Hãy sanitize trước. Compiler loại bỏ URL `javascript:` và `vbscript:` trong link và ảnh, nhưng vẫn chấp nhận HTML thô và không phải HTML sanitizer đầy đủ. Điều đó ổn với nội dung nhóm bạn viết trong codebase. Với bình luận, hồ sơ hoặc dữ liệu người dùng khác, hãy chạy một sanitizer chuyên dụng trước khi render hoặc lưu Markdown.
+
+</Question>
+
+</FAQ>

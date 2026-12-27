@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: terjemahkan konten yang hilang otomatis"
 description: "Gunakan auto fill Intlayer untuk membuat terjemahan yang hilang dari locale sumber dan menuliskannya ke file konten yang tepat."
@@ -331,3 +331,34 @@ Ini akan menghasilkan:
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah Intlayer menerjemahkan otomatis file JSON next-intl atau i18next dengan AI?">
+
+Bisa. Deklarasikan file tersebut dengan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md), lalu jalankan `npx intlayer fill`. Command ini menulis terjemahan yang belum ada dalam format library tersebut dan mempertahankan yang sudah ada.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="Apakah intlayer fill menimpa terjemahan saya yang sudah ada?">
+
+Secara default tidak. Mode `complete` hanya mengisi yang belum ada di setiap locale dan melewati terjemahan yang sudah ada. Gunakan `--mode review` jika Anda ingin AI memeriksa lagi seluruh konten setiap locale. Untuk melindungi satu file sepenuhnya, atur `fill: false` di content declaration-nya, atau atur di content rule yang mencakup file tersebut.
+
+</Question>
+
+<Question title="Mengapa intlayer fill melewati salah satu content file saya?">
+
+Periksa tiga hal. File tersebut, atau content rule-nya, mungkin mengatur `fill: false`. File yang dihasilkan oleh run sebelumnya memiliki `filled: true` di metadata-nya, dan Intlayer tidak menerjemahkannya lagi, jadi edit file sumbernya. Terakhir, command ini hanya membaca file deklarasi lokal: konten yang dikelola di Studio punya workflow terjemahan sendiri.
+
+</Question>
+
+</FAQ>

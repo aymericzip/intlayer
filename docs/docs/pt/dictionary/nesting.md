@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Aninhamento: reutilizar conteúdo entre dicionários"
 description: "Referencie um dicionário a partir de outro com o nó nest() do Intlayer para reutilizar conteúdo compartilhado sem duplicar traduções."
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como reutilizar a mesma tradução em vários dicionários?">
+
+Declare-a uma vez em um dicionário compartilhado, como `common`, e depois referencie-a com `nest("common", "buttons.save")` onde precisar. Você edita uma string e todos os dicionários que a aninham acompanham. A referência também funciona em arquivos JSON e YAML por meio de `$nest`, então não depende de um import TypeScript.
+
+</Question>
+
+<Question title="Uma tradução aninhada segue o locale atual?">
+
+Sim. Uma referência `nest()` é resolvida quando o dicionário pai é lido, com o mesmo locale. Se `common.buttons.save` é declarado com `t()`, ler o pai em francês retorna a string em francês, então você não envolve a chamada `nest()` em outro `t()`.
+
+</Question>
+
+<Question title="O que acontece se o caminho passado para `nest()` não existir?">
+
+O Intlayer retorna o conteúdo inteiro do dicionário referenciado no lugar do valor que falta, então um caminho desatualizado não lança erro. Se você vir um objeto, ou `[object Object]`, onde esperava uma string, confira o segundo argumento contra as chaves do dicionário de destino, usando pontos entre os níveis, como `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionais
 

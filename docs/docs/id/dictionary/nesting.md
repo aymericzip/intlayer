@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nesting: gunakan ulang konten antar kamus"
 description: "Rujuk satu kamus dari kamus lain dengan node nest() Intlayer untuk menggunakan ulang konten bersama tanpa menduplikasi terjemahan."
@@ -308,6 +308,31 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara memakai ulang terjemahan yang sama di beberapa dictionary?">
+
+Deklarasikan sekali di dictionary bersama, seperti `common`, lalu referensikan dengan `nest("common", "buttons.save")` di mana pun Anda membutuhkannya. Anda cukup mengedit satu string dan semua dictionary yang me-nest-nya ikut berubah. Referensi ini juga berfungsi di file JSON dan YAML lewat `$nest`, sehingga tidak bergantung pada import TypeScript.
+
+</Question>
+
+<Question title="Apakah terjemahan yang di-nest mengikuti locale saat ini?">
+
+Ya. Referensi `nest()` di-resolve ketika dictionary induk dibaca, dengan locale yang sama. Jika `common.buttons.save` dideklarasikan dengan `t()`, membaca induk dalam bahasa Prancis mengembalikan string Prancis, jadi Anda tidak perlu membungkus pemanggilan `nest()` dengan `t()` lagi.
+
+</Question>
+
+<Question title="Apa yang terjadi jika path yang diteruskan ke `nest()` tidak ada?">
+
+Intlayer mengembalikan seluruh konten dictionary yang direferensikan sebagai pengganti nilai yang tidak ada, sehingga path usang tidak melempar error. Jika Anda melihat objek, atau `[object Object]`, padahal mengharapkan string, cocokkan argumen kedua dengan key di dictionary tujuan, dengan titik antar level seperti `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
+
 ## Sumber Daya Tambahan
 
 - [Dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)

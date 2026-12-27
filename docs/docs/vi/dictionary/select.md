@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung theo lựa chọn trong Intlayer"
 description: "Chọn nội dung theo một giá trị chuỗi bất kỳ với node select của Intlayer, tương tự switch cho trạng thái, vai trò hoặc biến thể."
@@ -392,6 +392,31 @@ Trường hợp `other` của ICU được đổi tên thành `fallback`, tên c
 > Xin lưu ý, thông báo ICU `select` nơi các trường hợp là các giá trị giới tính (`male` / `female` / `other`) thay vào đó sẽ được nhập dưới dạng nút [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để dịch giá trị status hoặc enum từ API trong React?">
+
+Khai báo mỗi giá trị một trường hợp `select()`, bên trong dùng `t()`, rồi gọi node với giá trị nhận được, như `publishStatus(post.status)`. Nếu TypeScript gán cho giá trị đó kiểu `string` thuần, hãy thêm trường hợp `fallback`: khi đó node nhận mọi chuỗi và hiện văn bản dự phòng cho giá trị bạn chưa khai báo.
+
+</Question>
+
+<Question title="Tôi có thể chọn nội dung theo hai giá trị, như vai trò và trạng thái không?">
+
+Có. Lồng một `select()` vào các trường hợp của `select()` khác, rồi gọi kết quả một lần cho mỗi giá trị, giá trị ngoài trước:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Mỗi cấp có các trường hợp và `fallback` riêng.
+
+</Question>
+
+</FAQ>
 
 ## Tài nguyên Bổ sung
 

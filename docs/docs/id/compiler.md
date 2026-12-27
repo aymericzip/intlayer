@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer Compiler | Ekstraksi Konten Otomatis untuk i18n
 description: "Ekstrak konten dari komponen secara otomatis dengan compiler Intlayer untuk i18n yang lebih cepat di Vite, Next.js, dan lainnya."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > Untuk rincian lebih lanjut, silakan merujuk ke [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 
 - [dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara mengekstrak string hardcoded ke file terjemahan secara otomatis?">
+
+Jalankan `npx intlayer extract` untuk memindahkan teks komponen Anda ke content file sekali saja. Untuk melakukannya pada setiap build, atur `compiler.enabled: true` di `intlayer.config.ts`: di Vite, plugin `intlayer()` kemudian menangani ekstraksi, dan di Next.js `withIntlayer` yang melakukannya, setelah `@intlayer/babel` terinstal. Secara default, setiap komponen mendapat file `.content.ts` di sebelahnya.
+
+</Question>
+
+<Question title="Mengapa sebagian teks hardcoded tidak diekstrak oleh Intlayer Compiler?">
+
+Ekstraksi bergantung pada analisis statis, sehingga teks yang hanya ada saat runtime, seperti pesan error dari API, tidak bisa ditemukan. Atribut kustom memerlukan `compiler.extractAttributes`, dan teks yang diteruskan sebagai prop komponen mungkin memerlukan `compiler.extractComponentProps`. Periksa juga apakah ada `translate="no"` atau komentar `intlayer-ignore`. Di Next.js, loader tidak memproses file `.ts`.
+
+</Question>
+
+<Question title="Apakah Intlayer Compiler menerjemahkan konten saya?">
+
+Ekstraksi dan terjemahan adalah dua langkah. Compiler memindahkan teks Anda ke dictionary, dalam bahasa yang Anda tulis. Untuk menambahkan locale lain, jalankan `npx intlayer test` untuk mendaftar terjemahan yang belum ada, lalu [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md) untuk menerjemahkannya dengan AI. Review terjemahan yang dihasilkan seperti perubahan kode lainnya.
+
+</Question>
+
+<Question title="Bisakah Intlayer Compiler menulis ke file JSON next-intl atau i18next?">
+
+Bisa. Content rule dengan `format` mengirim teks yang diekstrak ke file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui, bukan ke file `.content.ts`. Anda mencocokkan komponen dengan glob `code`, sehingga Anda bisa mempertahankan susunan file saat ini untuk sebagian aplikasi. Lihat [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "الترحيل إلى Intlayer من i18next وnext-intl وreact-intl وLingui وvue-i18n وغيرها"
 description: "انقل تطبيقًا قائمًا إلى Intlayer دون إعادة كتابة استدعاءات الترجمة. تحافظ compat adapters على واجهة API الخاصة بـ i18next وreact-i18next وnext-intl وreact-intl وLingui وvue-i18n وsvelte-i18n وngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 ثم اتبع دليل الترحيل الخاص بمكتبتك أعلاه لمراجعة النتيجة.
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني التراجع عن الترحيل إلى Intlayer والعودة إلى مكتبة i18n السابقة؟">
+
+نعم، ما دام الكود وملفات الرسائل لا يزالان بشكلهما الأصلي. يبدّل المحوّل الاستيرادات في وقت البناء، وتكتب قواعد المحتوى الرسائل بصيغة مكتبتك نفسها. احذف plugin المحوّل، وأعد المكتبة من `devDependencies` إلى `dependencies`، ثم نفّذ build من جديد. أما الاستيرادات التي أعدت تسميتها والمحتوى المنقول إلى ملفات `.content.ts` فيجب إرجاعها يدويًا.
+
+</Question>
+
+<Question title="هل يمكنني الترحيل إلى Intlayer إذا كانت ترجماتي في ملفات TypeScript أو JavaScript؟">
+
+نعم، مع قيد واحد. تقرأ قاعدة المحتوى ملفات رسائل JSON وPO، لا ملفات `.ts` أو `.js`. استخدم [plugin مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) لقراءتها. وهو لا يكتب فيها أبدًا، لذا لا يستطيع AI fill حفظ الترجمات في ملفاتك المصدرية. حوّلها إلى JSON إذا أردت تدفقًا في الاتجاهين.
+
+</Question>
+
+<Question title="كيف أتحقق من عدم ضياع أي ترجمة بعد ترحيل i18n؟">
+
+شغّل `npx intlayer test`. يُبلّغ عن المحتوى المفقود في أي من اللغات المصرَّح بها في `intlayer.config.ts`، فأدرج كل لغة كان إعدادك القديم يشحنها قبل تشغيله. وهو يقارن اللغات ببعضها، لذا افتح أيضًا صفحاتك الرئيسية لرصد مفتاح يطلبه مكوّن ولا يصرّح به أي ملف. راجع [أمر `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## تبدأ من الصفر؟
 

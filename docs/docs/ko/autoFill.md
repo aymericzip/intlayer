@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: 누락된 콘텐츠를 자동 번역"
 description: "Intlayer의 auto fill로 소스 로케일에서 누락된 번역을 생성하고 올바른 콘텐츠 파일에 기록합니다."
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer로 next-intl이나 i18next JSON 파일을 AI로 자동 번역할 수 있나요?">
+
+네. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)로 파일을 선언한 다음 `npx intlayer fill`을 실행하세요. 이 명령은 누락된 번역을 해당 라이브러리의 형식으로 작성하고 기존 번역은 유지합니다.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="intlayer fill은 기존 번역을 덮어쓰나요?">
+
+기본적으로는 그렇지 않습니다. `complete` 모드는 각 locale에서 누락된 부분만 채우고 기존 번역은 건너뜁니다. AI가 각 locale의 모든 콘텐츠를 다시 검토하게 하려면 `--mode review`를 전달하세요. 파일 하나를 완전히 보호하려면 해당 콘텐츠 선언에 `fill: false`를 설정하거나, 그 파일을 포함하는 content rule에 설정하세요.
+
+</Question>
+
+<Question title="intlayer fill이 콘텐츠 파일 하나를 건너뛰는 이유는 무엇인가요?">
+
+세 가지를 확인하세요. 파일 또는 해당 content rule에 `fill: false`가 설정되어 있을 수 있습니다. 이전 실행에서 생성된 파일은 metadata에 `filled: true`가 있어 Intlayer가 다시 번역하지 않으므로, 원본 파일을 수정하세요. 마지막으로 이 명령은 로컬 선언 파일만 읽습니다. Studio에서 관리하는 콘텐츠에는 별도의 번역 워크플로가 있습니다.
+
+</Question>
+
+</FAQ>

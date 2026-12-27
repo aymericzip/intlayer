@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer באפליקציית מובייל של Lynx ו-React: תוכן מוגדר טיפוסית ברמת הרכיב, זיהוי שפת המכשיר ובורר שפות."
@@ -497,6 +497,38 @@ Intlayer מייצר הגדרות טיפוסים בתיקייה מוסתרת (כ�
 לפרטים נוספים על אופן השימוש בתוסף, עיינו ב[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר להשתמש ב-hooks של react-intlayer באפליקציית ReactLynx?">
+
+כן. התקינו `intlayer`, `react-intlayer` ו-`lynx-intlayer`, הוסיפו `pluginIntlayerLynx()` ל-`lynx.config.ts`, ועטפו את קומפוננטת השורש ב-`IntlayerProvider`. הקומפוננטות קוראות אז ל-`useIntlayer` ול-`useLocale` כמו באפליקציית web של React. רנדרו את הערכים בתוך אלמנטים של `<text>`, והשתמשו ב-`.value` עבור props שמקבלים רק מחרוזת, כמו `accessibility-label`.
+
+</Question>
+
+<Question title="למה צריך intlayerPolyfill() באפליקציית Lynx?">
+
+ייתכן ש-runtime של Lynx חסר APIs ש-Intlayer וה-dependencies שלו מצפים להם מדפדפן. `intlayerPolyfill()` מתוך `lynx-intlayer` מוסיף `structuredClone` כשהוא חסר, וגרסאות no-op של `window.addEventListener`, `removeEventListener` ו-`postMessage` כש-`window` קיים בלעדיהן. קראו לו פעם אחת בקובץ הכניסה, לפני `root.render()`.
+
+</Question>
+
+<Question title="איך מגדירים את שפת ברירת המחדל של אפליקציית Lynx?">
+
+הגדירו `internationalization.defaultLocale` ב-`intlayer.config.ts`. כדי לבחור אותה בעת ההפעלה, למשל מערך שה-host ה-native מעביר לאפליקציה, תנו אותו ל-provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+המשתמשים יכולים אז להחליף שפה עם `setLocale` מתוך `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## הרחבה נוספת
 

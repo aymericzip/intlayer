@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale başına içerik bildirim dosyaları"
 description: Intlayer'da yerel ayar başına içerik bildiriminin nasıl yapılacağını keşfedin. Farklı formatları ve kullanım durumlarını anlamak için dokümantasyonu takip edin.
@@ -266,3 +266,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Eksik çevirileri seçtiğiniz servisle doldurmak için [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) kullanın.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'da bir dil dosyasında çeviri eksikse ne olur?">
+
+Eksik alan `defaultLocale`'inizden okunur. `fr-CA` gibi bölgesel bir locale için Intlayer önce `fr`'yi dener. Fallback yerine eksik değerleri üretmek için `npx intlayer fill` çalıştırın. [fill komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) bakın.
+
+</Question>
+
+<Question title="İki content dosyası aynı key ve alanı bildirirse hangi dosya kazanır?">
+
+Intlayer aynı key'i paylaşan tüm dictionary'leri birleştirir, yani farklı alanlar bir araya gelir. Aynı alan için `priority`'si yüksek dictionary kazanır ve elle yazılan dictionary'ler otomatik doldurulanları geçersiz kılar. Varsayılan olarak yerel dosyalar remote içeriği de geçersiz kılar. [Dictionary birleştirme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) sayfasına bakın.
+
+</Question>
+
+</FAQ>

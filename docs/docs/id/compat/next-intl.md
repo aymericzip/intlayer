@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: adaptor kompatibilitas untuk next-intl"
 description: "Pertahankan kode next-intl Anda dan sajikan lewat Intlayer: pasang @intlayer/next-intl, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -62,3 +62,36 @@ Wrapper bundler mengalihkan `next-intl`, `/server`, `/routing`, `/navigation`, d
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah middleware next-intl masih berfungsi dengan Intlayer?">
+
+Ya. `createMiddleware` dari adapter menjalankan proxy Intlayer dan juga menulis cookie `NEXT_LOCALE`. Argumen `routing` diterima tetapi diabaikan: locale, default locale, dan mode URL berasal dari `intlayer.config.ts`, jadi deklarasikan di sana. Jika Anda mengatur `routing.storage` sendiri, nilainya menggantikan default `NEXT_LOCALE` dari plugin.
+
+</Question>
+
+<Question title="Bisakah saya mempertahankan file `messages/en.json` dari next-intl?">
+
+Bisa. Deklarasikan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "next-intl"`, yang mem-parse placeholder ICU seperti `{count, plural, one {# item} other {# items}}`. Dengan satu file per locale, setiap key tingkat atas adalah sebuah namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Mengapa key `useTranslations` saya tidak di-type check setelah migrasi dari next-intl?">
+
+Plugin hanya meng-alias `next-intl` ke `@intlayer/next-intl` saat build, dan TypeScript tidak mengikuti alias bundler. File yang masih meng-import dari `next-intl` mempertahankan type aslinya. Ubah import menjadi `@intlayer/next-intl` (atau `@intlayer/next-intl/server`) agar namespace dan key diperiksa terhadap dictionary Intlayer Anda.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "File deklarasi konten (.content.ts)"
 description: "Deklarasikan konten multibahasa dalam file .content di samping komponen: format yang didukung, ekstensi file, dan cara Intlayer menemukannya."
@@ -1174,3 +1174,27 @@ export default {
    - Sesuaikan konfigurasi konten untuk membatasi cakupan file yang dipantau
    - Gunakan kamus langsung hanya ketika pembaruan waktu nyata diperlukan, (misalnya A/B testing, dll.)
    - Pastikan plugin transformasi build (`@intlayer/swc`, atau `@intlayer/babel`) diaktifkan untuk mengoptimalkan kamus saat build time
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Di mana saya harus meletakkan file `.content` di proyek?">
+
+Di mana saja dalam source Anda. Secara default Intlayer memindai proyek untuk extension yang tercantum di atas dan melewati folder seperti `node_modules`, `dist`, dan `.next`, sehingga sebagian besar tim menempatkan `home.content.ts` di sebelah `Home.tsx`. Untuk membaca folder atau extension lain, deklarasikan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) di konfigurasi Anda.
+
+</Question>
+
+<Question title="Sebaiknya memakai `.content.ts` atau `.content.json` untuk terjemahan?">
+
+Gunakan TypeScript jika Anda membutuhkan import, fungsi, type checking terhadap interface `Dictionary<Content>`, atau JSX. Gunakan JSON atau YAML jika file ditulis oleh tool terjemahan atau proses non-developer, karena isinya data biasa. Keduanya menghasilkan dictionary yang sama, dengan `$t`, `$plural`, dan key `$` lainnya mewakili fungsi TypeScript, dan Anda bisa mencampurnya dalam satu proyek.
+
+</Question>
+
+<Question title="Bisakah saya punya satu file terjemahan per bahasa, bukan semua bahasa dalam satu file?">
+
+Bisa. Atur properti `locale` pada dictionary dan tulis nilai biasa tanpa `t()`. Lalu deklarasikan satu file per bahasa dengan `key` yang sama, seperti `welcome-page.en.content.ts` dan `welcome-page.fr.content.ts`, dan Intlayer menggabungkannya menjadi satu dictionary multibahasa. Lihat [deklarasi konten per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) untuk membandingkan kedua susunan.
+
+</Question>
+
+</FAQ>

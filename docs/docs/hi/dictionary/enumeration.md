@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "एन्यूमरेशन: संख्या के आधार पर संदेश"
 description: "Intlayer एन्यूमरेशन से किसी संख्या या रेंज के आधार पर अलग कंटेंट दिखाएँ, enu() नोड और '<-1' या '>5' जैसी शर्तों के साथ।"
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Intlayer में `enu()` और `plural()` में क्या अंतर है?">
+
+`enu()` उन numbers और ranges से content चुनता है जिन्हें आप खुद लिखते हैं, जैसे `0` या `>5`, और हर locale में एक ही rules लागू करता है। `plural()` active locale से एक CLDR category (`one`, `few`, `many`, ...) चुनता है। grammatical forms के लिए `plural()` और business thresholds के लिए `enu()` इस्तेमाल करें। [plural content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md) देखें।
+
+</Question>
+
+<Question title="मेरा Intlayer enumeration गलत entry क्यों return करता है?">
+
+Entries object key के क्रम में test होती हैं, और पहला match जीतता है। संकीर्ण ranges को चौड़ी ranges से पहले रखें, जैसे `>19` को `>5` से पहले। JavaScript `"0"` या `"2"` जैसी non-negative integer keys को बाकी सभी keys से पहले भी ले जाता है, चाहे आपने उन्हें किसी भी क्रम में लिखा हो। इसलिए `{ "<4": ..., "2": ... }` में value 2 `"2"` से match होती है।
+
+</Question>
+
+<Question title="Enumeration message के अंदर number कैसे दिखाएँ?">
+
+cases में `insert()` से wrapped `{{count}}` placeholder लिखें, और node को object के साथ call करें:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+`count` value case भी चुनती है और placeholder भी भरती है।
+
+</Question>
+
+<Question title="Enumeration को कई भाषाओं में कैसे translate करें?">
+
+`t()` में हर भाषा के लिए एक `enu()` wrap करें, ताकि हर locale अपनी ranges और wording तय कर सके:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+आपका component `numberOfCar(count)` call करता रहता है, और Intlayer current locale का text return करता है।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

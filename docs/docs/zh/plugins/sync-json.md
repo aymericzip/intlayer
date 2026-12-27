@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync JSON 插件：保留你的 i18n JSON 文件"
 description: "将 Intlayer 字典与 i18next、next-intl、react-intl 或 vue-i18n 的 JSON 文件同步，并用 Intlayer 管理、翻译和测试它们。"
@@ -465,3 +465,21 @@ loadJSON({
 - 我们可以推荐成熟的 i18n 解决方案，并将 Intlayer 定位为附加组件。
 - 通过教程利用它们的 SEO/关键词，教程最后建议使用 Intlayer 来管理 JSON。
 - 将可覆盖的用户群从“新项目”扩展到“任何已经使用 i18n 的团队”。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 v10 中还需要 Intlayer sync JSON 插件吗？">
+
+多数项目不需要。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 无需额外 package 即可读写同样的 JSON 文件，`npx intlayer config migrate` 会转换你的 `syncJSON` 和 `loadJSON` 调用。如果应用自己读取 JSON 文件、并需要把只在 `.content` 文件中声明的 key 复制进去，或消息位于 JS 或 TS 文件中，则保留该插件。
+
+</Question>
+
+<Question title="同步 JSON 文件后，为什么我的 ICU 或 i18next 消息发生了变化？">
+
+设置了 `format` 时，插件在输入和输出时都会转换消息。对于 ICU 复数等复杂语法，这种往返可能无法还原完全相同的原字符串。如果应用不使用 Intlayer runtime 读取这些消息，请不要在 `syncJSON` 中设置 `format`，这样字符串不会经过 ICU 或 i18next 转换。
+
+</Question>
+
+</FAQ>

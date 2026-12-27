@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Serwer językowy Intlayer (LSP) dla Twojego IDE"
 description: Dowiedz się, jak serwer języka Intlayer wnosi przejście do definicji, wyszukiwanie referencji, podglądy po najechaniu kursorem, autouzupełnianie kluczy i diagnostykę do Twojego IDE oraz agenta AI.
@@ -300,3 +300,27 @@ Przy żądaniu serwer parsuje dokument (przez [oxc](https://oxc.rs/)) i bada poz
 | Brak podglądu wartości w Zed                | Inlay hints są domyślnie wyłączone    | Ustaw `inlay_hints.enabled` na `true`                                              |
 
 W VS Code serwer zapisuje logi w **Widok → Dane wyjściowe → „Intlayer LSP”**, przydatne, by potwierdzić, która konfiguracja została rozwiązana i ile słowników znaleziono.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy serwer językowy Intlayer zastępuje serwer językowy TypeScript?">
+
+Nie. Oba działają obok siebie na tych samych plikach. TypeScript nadal obsługuje typy, błędy i importy, a `intlayer-lsp` dodaje to, co zależy od słowników: skok od klucza do jego pliku `.content`, znajdowanie komponentów czytających pole, podgląd tłumaczeń i oznaczanie niezadeklarowanych kluczy.
+
+</Question>
+
+<Question title="Czy mogę używać Intlayer LSP z wywołaniami `react-i18next` lub `next-intl`?">
+
+Tak, rozpoznaje wywołania takie jak `useTranslation`, `useTranslations` i `getTranslations`. Rozwiązuje je względem słowników Intlayer, więc projekt potrzebuje konfiguracji Intlayer i zbudowanej treści, zwykle przez [adapter zgodności](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/react-i18next.md). Sam z siebie nie indeksuje osobnej konfiguracji i18next ani next-intl.
+
+</Question>
+
+<Question title="Jaka jest różnica między Intlayer LSP a serwerem MCP?">
+
+LSP obsługuje nawigację po kodzie: definicje, referencje, hover, podpowiadanie i diagnostykę w miejscu kursora. [Serwer MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md) daje asystentowi AI narzędzia do wywołania, takie jak czytanie dokumentacji Intlayer czy uruchamianie build i fill. Możesz zainstalować oba, bo odpowiadają na różne potrzeby.
+
+</Question>
+
+</FAQ>

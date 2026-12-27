@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Intlayer MCP-Server für KI-Assistenten"
 description: "Verbinden Sie den Intlayer MCP-Server mit Cursor, VS Code oder Claude Desktop, damit Ihr KI-Assistent die Doku liest und bei der Einrichtung hilft."
@@ -379,3 +379,27 @@ Senden Sie die Zugangsdaten als Header:
 </Tabs>
 
 > Fügen Sie Ihr Client Secret nicht in den Chat ein: Es würde im Unterhaltungsverlauf gespeichert.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Brauche ich einen Intlayer-Account, um den MCP-Server zu nutzen?">
+
+Für die Grundfunktionen nicht. Ohne Anmeldung können Sie die Dokumentation durchsuchen, und der lokale Server führt auch CLI-Tools wie build und content test aus. Studio- und Analytics-Tools benötigen `intlayer-login` oder einen Access Key. Das Übersetzen mit `intlayer-fill` braucht AI-Zugriff, entweder Ihren eigenen Provider-API-Key oder einen Intlayer-Account.
+
+</Question>
+
+<Question title="Kann mein AI-Assistent meine App über den Intlayer-MCP-Server übersetzen?">
+
+Ja, auf dem lokalen Server. Das Tool `intlayer-fill` übersetzt fehlende Inhalte, und Sie können es nach Dictionary-Key, Datei, Ausgabe-Locale oder Git-Änderungen einschränken. Es schreibt in Ihre Content-Dateien, reviewen Sie also danach den Diff. Bitten Sie den Assistenten, `intlayer-content-test` auszuführen, um zu sehen, was noch fehlt. Siehe den [fill-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md).
+
+</Question>
+
+<Question title="Was ist der Unterschied zwischen dem Intlayer-MCP-Server und den Agent Skills?">
+
+Der MCP-Server ist ein laufender Prozess, der Tools bereitstellt, die Ihr Assistent aufrufen kann: Dokumentationssuche, CLI-Befehle und Studio-Aktionen. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md) sind in Ihr Projekt kopierte Anweisungsdateien, die erklären, wie man Intlayer-Code für Ihr Framework schreibt. Beides ergänzt sich gut.
+
+</Question>
+
+</FAQ>

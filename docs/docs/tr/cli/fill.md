@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: sözlükleri yapay zekayla çevirin"
 description: "CLI'dan, yerelde veya CI'da eksik çevirileri tamamlayın, mevcut olanları denetleyin ve Intlayer sözlüklerini yapay zekayla çevirin."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Bu komut, `src/home/` dizinindeki tüm içerik bildirim dosyaları için içeriği İngilizceden Fransızca ve İspanyolcaya Claude Haiku 5.5 modeli kullanarak çevirecektir.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="intlayer fill ile çeviri yapmak için Intlayer hesabı gerekir mi?">
+
+Hayır. Kendi AI sağlayıcı anahtarınız (`--api-key` veya yapılandırmada `ai.apiKey`) ve kurulu `@intlayer/ai` paketi ile çeviri makinenizde çalışır ve ödemeyi sağlayıcınıza yaparsınız. Ollama anahtar gerektirmez. Yerel anahtar yoksa komut Intlayer backend'i üzerinden çalışır ve bunun için Studio kimlik bilgileri gerekir (`npx intlayer login`).
+
+</Question>
+
+<Question title="intlayer fill hangi AI sağlayıcılarını destekliyor?">
+
+Varsayılan Anthropic'tir. `ai.provider` veya `--provider` değerini OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI veya Ollama ile yerel bir model gibi seçeneklere de ayarlayabilirsiniz. [Yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) kabul edilen tüm değerleri listeler. Modeli `ai.model` veya `--model` ile seçin.
+
+</Question>
+
+<Question title="Yalnızca bir pull request'te değişen içerik nasıl çevrilir?">
+
+`fill` komutunu `--git-diff` ile çalıştırın. Run'ı, temel referans ile geçerli referans (varsayılan olarak `origin/main` ve `HEAD`) arasında değişiklik olan dictionary'lerle sınırlar:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+CI'da base branch'in erişilebilir olması için yeterli git geçmişini fetch edin.
+
+</Question>
+
+</FAQ>

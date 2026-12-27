@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumeration: thông điệp theo số lượng"
 description: "Dùng enumeration của Intlayer để hiển thị nội dung khác nhau theo một số hoặc khoảng, với node enu() và điều kiện như '<-1' hoặc '>5'."
@@ -510,6 +510,53 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="`enu()` và `plural()` trong Intlayer khác nhau thế nào?">
+
+`enu()` chọn nội dung theo các số và khoảng do bạn tự viết, như `0` hoặc `>5`, và áp dụng cùng quy tắc ở mọi locale. `plural()` chọn category CLDR (`one`, `few`, `many`, ...) theo locale đang hoạt động. Dùng `plural()` cho các dạng ngữ pháp và `enu()` cho các ngưỡng nghiệp vụ. Xem [nội dung số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Tại sao enumeration của Intlayer trả về sai mục?">
+
+Các mục được kiểm tra theo thứ tự khóa của object, và mục khớp đầu tiên được chọn. Đặt khoảng hẹp trước khoảng rộng, như `>19` trước `>5`. JavaScript còn đưa các khóa số nguyên không âm như `"0"` hay `"2"` lên trước mọi khóa khác, bất kể bạn viết theo thứ tự nào. Vì vậy trong `{ "<4": ..., "2": ... }`, giá trị 2 khớp với `"2"`.
+
+</Question>
+
+<Question title="Làm thế nào để hiển thị số bên trong message enumeration?">
+
+Viết placeholder `{{count}}` trong các trường hợp, bọc bằng `insert()`, và gọi node với một object:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+Giá trị `count` vừa chọn trường hợp vừa điền vào placeholder.
+
+</Question>
+
+<Question title="Làm thế nào để dịch enumeration sang nhiều ngôn ngữ?">
+
+Bọc mỗi ngôn ngữ một `enu()` trong `t()`, để mỗi locale tự định nghĩa khoảng và cách diễn đạt riêng:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Component vẫn gọi `numberOfCar(count)`, và Intlayer trả về văn bản theo locale hiện tại.
+
+</Question>
+
+</FAQ>
+
 ## Tài nguyên bổ sung
 
 - [Intlayer CLI Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)

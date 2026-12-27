@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027'de Next.js için En İyi i18n Çözümü - Benchmark Raporu
 description: next-intl, next-i18next ve Intlayer gibi Next.js uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
@@ -321,3 +321,27 @@ Kendi çözümüm olduğu için onu değerlendirmeyeceğim.
 Bu not kişiseldir ve benchmark sonuçlarını etkilemez. i18n dünyasında, çevrilmiş içerik için genellikle `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` gibi bir desen etrafında fikir birliği görülür. Çoğu i18n kütüphanesi `const t = useTranslation('xx')` ve `<>{t('xx.xx')}</>` üzerinde birleşiyor.
 
 React'te bir fonksiyonu `ReactNode` olarak enjekte etmek bence bir anti-pattern. Zar zor fark edilse de önlenebilir bir karmaşıklık ve biraz JavaScript yürütmesi ekliyor.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Next.js App Router için en iyi i18n kütüphanesi hangisi?">
+
+Neyi optimize ettiğinize bağlı. Aralık 2026 raporunda `next-intlayer` ve `next-translate` en hafif sayfaları üretiyor; i18n'siz aynı uygulamaya 1-2 KB ekliyorlar. `t()` tarzı bir API istiyorsanız `next-translate` iyi bir seçim. `next-intl` ve `next-i18next` popüler, ancak kütüphaneleri `next-intlayer`'dan yaklaşık 2,6 ve 4,1 kat daha ağır. Intlayer'ın yazarı olduğumu belirteyim.
+
+</Question>
+
+<Question title="next-intl ile next-i18next arasındaki fark nedir?">
+
+İkisi de bir `t()` fonksiyonu sunar ve kullanılmayan içeriği sınırlamak için sayfa başına bildirdiğiniz namespace'lere dayanır. Temel farklar mesaj formatı ve ağırlıktır: `next-intl` ICU MessageFormat kullanır, `next-i18next` ise i18next formatını. Bu benchmark'ta provider ve hook'ları `next-intl` için 13,2 KB, `next-i18next` için 21,3 KB ağırlığındadır.
+
+</Question>
+
+<Question title="Next.js sayfam neden her dilin çevirilerini yüklüyor?">
+
+Next.js, `[locale]/page.tsx` ve `generateStaticParams` ile bile `locale`'i build-time sabiti olarak ele almaz, bu yüzden Webpack veya Turbopack her dili her sayfaya bundle edebilir. Mesajları geçerli locale'in dynamic import'u ile yükleyin; bunun bedeli fazladan bir istektir. Intlayer'da `dictionary.importMode` değerini `'dynamic'` yapın ve `@intlayer/swc` paketini kurun. [Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bakın.
+
+</Question>
+
+</FAQ>

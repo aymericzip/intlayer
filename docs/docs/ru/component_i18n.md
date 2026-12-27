@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Как сделать компонент React или Next.js многоязычным"
 description: Узнайте, как объявлять и получать локализованный контент для создания многоязычного компонента React или Next.js с помощью Intlayer.
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **DX и инструменты**: Встроенный middleware, помощники SEO и опциональные Визуальный редактор/AI-переводы упрощают повседневную работу.
 
 Смотрите сравнения и шаблоны в обзоре, ориентированном на Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как перевести атрибуты alt, placeholder или aria-label в React?">
+
+Читайте `.value` поля контента: это обычная строка, которую ожидают HTML-атрибуты:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Когда вы рендерите поле как дочерний элемент, используйте его без `.value`, чтобы визуальный редактор мог по-прежнему на него нацелиться.
+
+</Question>
+
+<Question title="Как добавить переменную в переведённую строку в React?">
+
+Напишите плейсхолдер `{{name}}` в каждом переводе и оберните их в `insert`, например `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Тогда поле становится функцией: вызовите `content.greeting({ name: "Alice" })` в компоненте. Каждый язык может поставить переменную там, где этого требует грамматика. См. [вставки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Как обрабатывать множественные числа в многоязычном компоненте React или Next.js?">
+
+Объявите узел `plural` внутри каждого языка в `t` с категориями, которые использует этот язык (`one`, `few`, `many`, `other`). В компоненте вызовите поле со значением count, например `content.openings({ count: 3 })`. Intlayer выбирает категорию по правилам текущей локали и подставляет `{{count}}`. См. [множественные числа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Связанные руководства и ссылки
 

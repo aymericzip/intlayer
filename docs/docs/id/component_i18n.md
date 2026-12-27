@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Membuat komponen React atau Next.js multibahasa"
 description: Pelajari cara mendeklarasikan dan mengambil konten yang dilokalkan untuk membangun komponen React atau Next.js multibahasa dengan Intlayer.
@@ -172,6 +172,43 @@ Tip: Untuk metadata halaman dan SEO, Anda juga dapat mengambil konten menggunaka
 - **DX & tooling**: Middleware bawaan, helper SEO, dan terjemahan Visual Editor/AI opsional mempermudah pekerjaan sehari-hari.
 
 Lihat perbandingan dan pola dalam rangkuman yang berfokus pada Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menerjemahkan atribut alt, placeholder, atau aria-label di React?">
+
+Baca `.value` dari field konten, yaitu string biasa yang diharapkan atribut HTML:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Gunakan field tanpa `.value` ketika Anda me-render-nya sebagai child, agar visual editor tetap bisa menargetkannya.
+
+</Question>
+
+<Question title="Bagaimana cara menambahkan variabel ke string terjemahan di React?">
+
+Tulis placeholder `{{name}}` di setiap terjemahan dan bungkus dengan `insert`, misalnya `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Field kemudian menjadi fungsi: panggil `content.greeting({ name: "Alice" })` di komponen Anda. Setiap bahasa bisa menempatkan variabel sesuai kebutuhan tata bahasanya. Lihat [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Bagaimana cara menangani plural di komponen React atau Next.js multibahasa?">
+
+Deklarasikan node `plural` di dalam setiap bahasa pada `t`, dengan kategori yang dipakai bahasa tersebut (`one`, `few`, `many`, `other`). Di komponen, panggil field dengan sebuah count, misalnya `content.openings({ count: 3 })`. Intlayer memilih kategori berdasarkan aturan locale saat ini dan mengganti `{{count}}`. Lihat [plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Panduan dan referensi terkait
 

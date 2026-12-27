@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "محتوى Markdown في Intlayer"
 description: "عرّف Markdown مترجمًا في Intlayer باستخدام md() أو ملفات .content.md، واعرضه بمكوّناتك في أي إطار عمل."
@@ -1608,3 +1608,33 @@ export class MyComponent {
 | `components`          | `Overrides` | `{}`             | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                        |
 | `wrapper`             | `Component` | `null`           | مكون مخصص لتغليف Markdown المعروض.                                                   |
 | `renderMarkdown`      | `Function`  | `null`           | وظيفة عرض مخصصة لاستبدال مترجم Markdown الافتراضي بالكامل.                             |
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل أحتاج إلى react-markdown أو remark لتصيير Markdown مع Intlayer؟">
+
+لا. يأتي Intlayer بمحلل ومصرّف Markdown خاصين به دون أي اعتماديات. مع `react-intlayer` أو `next-intlayer`، تُصيَّر عقدة `md()` المقروءة عبر `useIntlayer` كـ JSX، وتمر السلاسل الخام عبر `<MarkdownRenderer />` من نقطة الدخول `/markdown`. وإذا كنت تفضل محللًا آخر، فمرّره إلى خيار `renderMarkdown` في `MarkdownProvider` أو ما يعادله في إطار عملك.
+
+</Question>
+
+<Question title="لماذا يظهر Markdown كنص عادي في Intlayer؟">
+
+لم يُصرَّح بالسلسلة على أنها Markdown. غلّفها بـ `md()`، أو انقلها إلى ملف `.content.md`، أو اضبط `contentAutoTransformation: true`، وهو معطل افتراضيًا ويكتشف صيغة Markdown في السلاسل العادية. في Svelte، تتحول العقدة إلى سلسلة HTML، لذا تحتاج أيضًا إلى `{@html}`. في Astro استخدم `set:html`، وفي Angular اربطها بـ `[innerHTML]`.
+
+</Question>
+
+<Question title="كيف أصيّر مكونات مترجمة بأسلوب MDX في React أو Next.js؟">
+
+استخدم وسم المكوّن داخل Markdown، مثل `<MyButton>`، واربط ذلك الاسم في خاصية `components` الخاصة بـ `MarkdownProvider`. تحتفظ كل لغة بجملتها حول الوسم، بينما يبقى المكوّن في كودك. ولعقدة واحدة، مرّر الخريطة نفسها إلى `.use()`، التي لها الأولوية على الـ provider.
+
+</Question>
+
+<Question title="هل من الآمن تصيير Markdown يرسله المستخدمون مع Intlayer؟">
+
+نقّه أولًا. يحذف المصرّف عناوين `javascript:` و`vbscript:` في الروابط والصور، لكنه يقبل HTML الخام وليس أداة تنقية HTML كاملة. هذا مقبول للمحتوى الذي يكتبه فريقك في قاعدة الكود. أما للتعليقات والملفات الشخصية وغيرها من مدخلات المستخدمين، فشغّل أداة تنقية مخصصة قبل تصيير Markdown أو تخزينه.
+
+</Question>
+
+</FAQ>

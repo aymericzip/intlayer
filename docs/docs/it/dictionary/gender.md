@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenuti in base al genere in Intlayer"
 description: "Adatta i messaggi al genere del lettore con il nodo gender() di Intlayer: varianti maschile, femminile e predefinita in un unico punto."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come gestisco un genere non binario o sconosciuto in Intlayer?">
+
+Il nodo `gender()` conosce `male`, `female` e `fallback`. Scrivi in `fallback` una frase neutra rispetto al genere, che viene usata quando il genere manca o è sconosciuto. Se il tuo prodotto memorizza più valori e ognuno richiede il proprio testo, usa un [nodo `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/select.md), che accetta qualsiasi caso stringa.
+
+</Question>
+
+<Question title="Come traduco messaggi con il genere in francese, spagnolo e altre lingue?">
+
+Metti `t()` dentro ogni caso di genere. Le lingue che non flettono la frase ripetono lo stesso testo:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Posso combinare il genere e una variabile come il nome dell'utente?">
+
+Sì. Dichiara ogni caso con [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/insertion.md), per esempio `female: insert("{{name}} updated her profile")`. Nel componente, seleziona prima il genere, poi passa i valori: `profileUpdate("female")({ name: "Alice" })`. Puoi anche racchiudere `t()` dentro `insert()` per tradurre ogni caso.
+
+</Question>
+
+</FAQ>
 
 ## Risorse Aggiuntive
 

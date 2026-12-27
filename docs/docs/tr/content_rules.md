@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "İçerik kuralları: Intlayer çevirilerinizi nerede okur ve yazar"
 description: "İçeriğin nerede olduğunu içerik kurallarıyla yapılandırın: .content dosyaları, next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyaları, çıkarma hedefleri ve AI fill hedefleri."
@@ -366,6 +366,36 @@ Paketleriniz zaten v10'daysa `npx intlayer config migrate` yalnızca yapılandı
 | eklentinin `location` alanı      | `name`                                                  |
 
 Sync eklentileri v10'da bir uyarıyla hâlâ çalışır ve gelecekteki bir sürümde silinecek. [v10 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md) bakın.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer compiler çıkarılan string'leri next-intl veya i18next JSON dosyalarına yazabilir mi?">
+
+Evet. `content: { code: "src/**/*.tsx", format: "next-intl" }` gibi, `code` glob'u ve kütüphanenin `format`'ını içeren bir content rule ekleyin. Compiler ve `intlayer extract` bundan sonra bu bileşenlerin string'lerini o kütüphanenin mesaj dosyalarına yazar; kütüphane bunları Intlayer olmadan da okuyabilir. `code` glob'u olmadan bu dosyalara hiçbir şey çıkarılmaz.
+
+</Question>
+
+<Question title="Intlayer'ın story'leri veya legacy bir klasörü taraması nasıl engellenir?">
+
+Onları bir kuralın `exclude` alanında listeleyin. `exclude` ayarlamak varsayılan listenin yerini alır, bu yüzden `node_modules`, build klasörleri ve test dosyaları gibi hâlâ ihtiyaç duyduğunuz varsayılanları tekrar yazın:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Bir content rule ekledikten sonra .content.ts dosyalarım neden yok sayılıyor?">
+
+Tüm projeyi kapsayan ve `code: "**/*"` ile `./${componentName}.i18n.ts` gibi başka bir uzantı belirten bir kural varsayılan davranışın yerini alır, böylece `.content.*` dosyaları artık okunmaz. Onları yeniden adlandırın veya `code` glob'unu tek bir klasöre daraltın. Kurallarınızın `exclude` alanını da kontrol edin ve hangi kuralın uygulandığını görmek için `npx intlayer config explain <file>` çalıştırın.
+
+</Question>
+
+</FAQ>
 
 ## İlgili
 

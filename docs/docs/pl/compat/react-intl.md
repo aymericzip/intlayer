@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja z React Intl do Intlayer"
 description: "Dowiedz się, jak przeprowadzić migrację aplikacji React z react-intl do Intlayer za pomocą adaptera kompatybilności."
@@ -61,3 +61,34 @@ Zachowujesz `IntlProvider`, bez propa `messages`: build wyodrębnia klucze, a wi
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
 
 Konfigurację krok po kroku opisuje [przewodnik migracji z react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_react-intl_to_intlayer.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować pliki `lang/en.json` z react-intl?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "react-intl"`, wskazującą pliki takie jak `./src/lang/${locale}.json`. Pierwszy segment każdego id staje się słownikiem Intlayer, więc `home.title` znajduje się w słowniku `home`. Gdy Intlayer zapisuje tłumaczenia z powrotem, plik zachowuje płaską strukturę.
+
+</Question>
+
+<Question title="Czy `createIntl` działa poza komponentami React z Intlayer?">
+
+Tak. `createIntl` z `@intlayer/react-intl` zwraca `IntlShape` oparty na skompilowanych słownikach, którego można użyć w trasie serwerowej lub funkcji pomocniczej. Argumenty `messages` i `cache` są akceptowane, ale nieużywane.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="Czy `formats`, `defaultRichTextElements` i `onError` nadal działają?">
+
+Tak. Nadal przekazuj je do `IntlProvider` lub `createIntl`, razem z `timeZone`: obowiązują dla każdego komunikatu i formattera. `messages` i `onWarn` są akceptowane dla zgodności API i nic nie robią, ponieważ Intlayer ładuje komunikaty z własnych słowników. Usuń importy JSON, które zasilały `messages`, aby nie trafiały do bundle.
+
+</Question>
+
+</FAQ>

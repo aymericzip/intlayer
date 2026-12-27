@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Coleções: listas localizadas por posição ou ID"
 description: "Crie listas localizadas no Intlayer com um arquivo de conteúdo por item: FAQs, posts de blog ou registros de banco de dados, selecionados por posição ou ID, com metadados para páginas de listagem."
@@ -391,3 +391,27 @@ Um item sem declaração `promo` fica fora da lista `promo`.
 - Instruções passo a passo
 - Posts de blog
 - Registros de um banco de dados ou de um CMS, por ID
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Qual é a diferença entre uma coleção e um array em um arquivo de conteúdo?">
+
+Um array fica em um único arquivo e é editado como um bloco. Uma coleção espalha seus itens em um arquivo cada, identificado por `item`, então você pode adicionar ou remover uma entrada sem tocar nas outras, ler um item por posição ou ID e fazer lazy load dos itens separadamente. Use um array para uma lista curta e fixa.
+
+</Question>
+
+<Question title="Como paginar uma lista de blog traduzida com o Intlayer?">
+
+Leia os metadados com `useIntlayer("blog", { metadataOnly: true })`, que retorna um array que você pode filtrar, ordenar e fatiar como qualquer outro. Renderize os títulos da fatia atual e ligue cada um à sua página de detalhe, onde `{ item }` lê aquele post. No modo `dynamic`, a lista carrega um índice de metadados, e não os posts.
+
+</Question>
+
+<Question title="Preciso registrar cada item da coleção em um arquivo de índice?">
+
+Não. Basta adicionar um arquivo de conteúdo com a `key` da coleção e um novo `item`: o Intlayer o encontra no próximo build e o inclui na lista, ordenada primeiro por número e depois por ID em string. Excluir o arquivo remove o item, e `useIntlayer` retorna `null` quando uma página o solicita.
+
+</Question>
+
+</FAQ>

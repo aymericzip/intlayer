@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 互換アダプター"
 description: "react-i18next のコードはそのままで Intlayer から配信：@intlayer/react-i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -61,3 +61,27 @@ export default defineConfig({
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で `initReactI18next` と `I18nextProvider` を使い続けられますか？">
+
+はい。`initReactI18next` で登録した、または `I18nextProvider` に渡したインスタンスの言語がコンポーネントを制御し、`i18n.changeLanguage()` でロケールが切り替わります。Intlayer の provider はそれと同期されます。`resources` オプションとその JSON の import は削除してください。アダプターはこれらを無視し、コンパイル済みの辞書を読み込みます。
+
+</Question>
+
+<Question title="`useTranslation` で翻訳した値が HTML エスケープされないのはなぜですか？">
+
+React はレンダリングするテキストをすでにエスケープするため、`useTranslation` と `<Trans>` は補間した値をエスケープしません。二重にエスケープすると、画面に `&amp;` などのエンティティが表示されてしまいます。`values` で `<Trans>` に渡した値もテキストとしてレンダリングされるため、ユーザー入力の値に含まれるマークアップが要素になることはありません。
+
+</Question>
+
+<Question title="`react-i18next` と `i18next` に独自の Vite alias は必要ですか？">
+
+いいえ。`@intlayer/react-i18next/plugin` の `reactI18nextVitePlugin()` が両方の alias を追加して Intlayer のビルドを実行するので、import はそのままで構いません。TypeScript は bundler の alias を追跡しないため、キーを辞書に対してチェックしたい箇所では `@intlayer/react-i18next` から import してください。
+
+</Question>
+
+</FAQ>

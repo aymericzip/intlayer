@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare da NGX-Translate a Intlayer"
 description: "Scopri come migrare la tua applicazione Angular da ngx-translate a Intlayer utilizzando l'adattatore di compatibilità."
@@ -53,3 +53,37 @@ Sotto il cofano:
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
 
 Per una configurazione passo passo, leggi la [guida alla migrazione da ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_ngx-translate_to_intlayer.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso mantenere i miei file `i18n/*.json` di ngx-translate con Intlayer?">
+
+Sì. Dichiara una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) con `format: "i18next"`, che corrisponde ai placeholder `{{name}}` di ngx-translate. Con un file nidificato per locale, aggiungi `splitKeys: true` così ogni chiave di primo livello diventa un dizionario.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` cambia ancora la lingua?">
+
+Sì. `use('fr')` imposta la locale di Intlayer ed emette `onLangChange`, quindi pipe, direttive e contenuto di `useIntlayer` condividono un'unica lingua attiva. I servizi creati con `provideChildTranslateService()` delegano `use()` al genitore, il che è adatto alle route caricate in lazy.
+
+</Question>
+
+<Question title="Perché la pipe translate mostra la chiave invece del testo?">
+
+Non è stata trovata nessuna traduzione nella lingua corrente né nelle lingue di fallback. Con Intlayer, il primo segmento di una chiave nomina il dizionario, quindi `'home.title' | translate` richiede un dizionario `home` con un campo `title`. Un `missingTranslationHandler` personalizzato riceve queste chiavi, il che aiuta a elencare le lacune durante la migrazione.
+
+</Question>
+
+</FAQ>

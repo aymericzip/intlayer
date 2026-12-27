@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Integracja Intlayer z CI/CD dla tłumaczeń"
 description: Dowiedz się, jak zintegrować Intlayer z Twoim pipeline CI/CD do automatycznego zarządzania treścią i wdrażania.
@@ -180,3 +180,27 @@ Job działa na checkoucie Twojego kodu, więc `intlayer fill` wysyła do AI, tak
 > `--git-diff` wybiera tylko treść zmienioną względem gałęzi docelowej, ustawianej przez `--git-diff-base` (domyślnie `origin/main`).
 
 - [dokumentacją CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Dlaczego sprawdzenie Intlayer test jest nadal czerwone, mimo że zadanie fill scommitowało tłumaczenia?">
+
+W GitHub Actions workflow fill i test startują razem przy pull requeście, więc job testowy sprawdza commit, który istniał przed tłumaczeniami. Wiadomość commita od bota zawiera `[skip ci]`, co oznacza, że nie rusza żadne nowe uruchomienie. Uruchom ponownie job testowy, gdy fill zrobi push, albo wypchnij kolejny commit na gałąź.
+
+</Question>
+
+<Question title="Dlaczego workflow Intlayer fill nie uruchamia się dla pull requestów z forków?">
+
+Wygenerowany workflow GitHub celowo pomija forki: pull request z forka nie ma dostępu do sekretów repozytorium i nie może otrzymać pusha od joba. Workflow testowy nie potrzebuje klucza AI. Aby przetłumaczyć treść kontrybutora, uruchom samodzielnie `intlayer fill` na gałęzi głównego repozytorium.
+
+</Question>
+
+<Question title="Czy zadanie CI tłumaczy cały projekt przy każdym pull requeście?">
+
+Nie. Wygenerowane polecenie to `intlayer fill --git-diff --mode complete`, porównywane z gałęzią docelową. Wybiera treści zmienione przez pull request i uzupełnia brakujące tłumaczenia bez nadpisywania istniejących. Pozostałe filtry znajdziesz w opisie [polecenia fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/fill.md).
+
+</Question>
+
+</FAQ>

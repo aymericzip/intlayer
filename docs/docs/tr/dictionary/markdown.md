@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer'da Markdown içeriği"
 description: "Çevrilmiş Markdown'ı Intlayer'da md() veya .content.md dosyalarıyla tanımlayın ve her framework'te kendi bileşenlerinizle render edin."
@@ -1608,3 +1608,33 @@ Bu seçenekler `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` ve 
 | `components`          | `Overrides` | `{}`    | HTML etiketlerinden özel bileşenlere bir eşleme (örn. `{ h1: MyHeading }`).                            |
 | `wrapper`             | `Component` | `null`  | Oluşturulan Markdown'u sarmak için özel bir bileşen.                                                   |
 | `renderMarkdown`      | `Function`  | `null`  | Varsayılan Markdown derleyicisini tamamen değiştirmek için özel bir oluşturma işlevi.                  |
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer ile Markdown render etmek için react-markdown veya remark gerekir mi?">
+
+Hayır. Intlayer, bağımlılığı olmayan kendi Markdown parser ve compiler'ı ile gelir. `react-intlayer` veya `next-intlayer` ile `useIntlayer` üzerinden okunan bir `md()` node'u JSX olarak render edilir, ham string'ler ise `/markdown` entry point'inden `<MarkdownRenderer />` ile işlenir. Başka bir parser tercih ediyorsanız onu `MarkdownProvider`'ın veya framework karşılığının `renderMarkdown` seçeneğine verin.
+
+</Question>
+
+<Question title="Intlayer'da Markdown'ım neden düz metin olarak görünüyor?">
+
+String Markdown olarak bildirilmemiş. Onu `md()` ile sarın, bir `.content.md` dosyasına taşıyın veya `contentAutoTransformation: true` ayarlayın; bu varsayılan olarak kapalıdır ve düz string'lerdeki Markdown söz dizimini algılar. Svelte'te node bir HTML string'ine çözülür, bu yüzden `{@html}` de gerekir. Astro'da `set:html` kullanın, Angular'da ise `[innerHTML]`'e bağlayın.
+
+</Question>
+
+<Question title="React veya Next.js'te çevrilmiş MDX tarzı bileşenler nasıl render edilir?">
+
+Markdown'ınızın içinde `<MyButton>` gibi bileşen etiketini kullanın ve bu adı `MarkdownProvider`'ın `components` prop'unda eşleyin. Her dil etiketin etrafında kendi cümlesini korur, bileşen ise kodunuzda kalır. Tek bir node için aynı eşlemeyi `.use()`'a verin; bu provider'a göre önceliklidir.
+
+</Question>
+
+<Question title="Kullanıcıların gönderdiği Markdown'ı Intlayer ile render etmek güvenli mi?">
+
+Önce sanitize edin. Compiler, link ve görsellerdeki `javascript:` ve `vbscript:` URL'lerini atar, ancak ham HTML kabul eder ve tam bir HTML sanitizer değildir. Ekibinizin kod tabanında yazdığı içerik için bu sorun değildir. Yorumlar, profiller veya diğer kullanıcı girdileri için Markdown'ı render etmeden veya saklamadan önce özel bir sanitizer çalıştırın.
+
+</Question>
+
+</FAQ>

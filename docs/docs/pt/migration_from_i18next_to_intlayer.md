@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar do i18next para o Intlayer"
 description: "Migre um app JavaScript ou TypeScript do i18next para o Intlayer passo a passo, começando pelo adaptador @intlayer/i18next para não quebrar nada."
@@ -329,6 +329,36 @@ Adicione o diretório gerado pelo Intlayer ao seu `.gitignore`:
 # Ignora arquivos gerados pelo Intlayer
 .intlayer
 ```
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O que substitui o i18next-browser-languagedetector e o i18next-http-backend após a migração?">
+
+Nada precisa ser carregado por HTTP: o Intlayer compila seus dicionários no tempo de build. A detecção de idioma é diferente. A instância de `@intlayer/i18next` começa em `lng`, ou no seu `defaultLocale`, e não executa um detector. Leia o locale do visitante você mesmo e passe-o para `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Por que os resources passados para i18next.init() são ignorados após a migração?">
+
+O adaptador lê as mensagens dos dicionários compilados do Intlayer, então os `resources` passados para `init()` ou `createInstance()` são ignorados e um aviso é exibido. Aponte uma regra de conteúdo para os arquivos JSON que alimentavam `resources` e depois remova a opção. Mantenha o restante da chamada `init()`, como `defaultNS` ou `interpolation`.
+
+</Question>
+
+<Question title="Como os namespaces do i18next correspondem aos dicionários do Intlayer?">
+
+Um namespace vira um dicionário, então `t('common:title')` lê o campo `title` do dicionário `common`. Com um arquivo por namespace, use um caminho como `./src/locales/{{locale}}/{{key}}.json`. Com todos os namespaces como chaves de primeiro nível em um único arquivo por locale, mantenha `splitKeys: true`. Consulte [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
+
+</Question>
+
+<Question title="Posso migrar um backend Node.js do i18next sem um bundler?">
+
+Sim. Não há bundler para criar aliases dos imports, então renomeie `from 'i18next'` para `from '@intlayer/i18next'` nos arquivos do servidor e execute `npx intlayer build` antes de iniciar o servidor para que os dicionários existam. Nos handlers de requisição, `i18next.getFixedT(locale)` mantém o idioma restrito a uma requisição.
+
+</Question>
+
+</FAQ>
 
 ## Explore Além
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: adaptador de compatibilidad para next-intl"
 description: "Conserva tu código de next-intl y sírvelo con Intlayer: instala @intlayer/next-intl, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -62,3 +62,36 @@ El wrapper del plugin `@intlayer/next-intl` proporciona alias automáticos que r
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿El middleware de next-intl sigue funcionando con Intlayer?">
+
+Sí. El `createMiddleware` del adaptador ejecuta el proxy de Intlayer y además escribe la cookie `NEXT_LOCALE`. El argumento `routing` se acepta pero se ignora: los idiomas, el idioma por defecto y el modo de URL vienen de `intlayer.config.ts`, así que decláralos ahí. Si defines tu propio `routing.storage`, sustituye al valor `NEXT_LOCALE` por defecto del plugin.
+
+</Question>
+
+<Question title="¿Puedo conservar mis archivos `messages/en.json` de next-intl?">
+
+Sí. Declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "next-intl"`, que interpreta placeholders ICU como `{count, plural, one {# item} other {# items}}`. Con un archivo por idioma, cada clave de primer nivel es un namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="¿Por qué no se comprueban los tipos de mis claves de `useTranslations` después de migrar desde next-intl?">
+
+El plugin crea el alias de `next-intl` a `@intlayer/next-intl` solo en tiempo de build, y TypeScript no sigue los alias del bundler. Un archivo que sigue importando desde `next-intl` conserva los tipos originales. Cambia el import a `@intlayer/next-intl` (o `@intlayer/next-intl/server`) para comprobar los namespaces y las claves contra tus diccionarios de Intlayer.
+
+</Question>
+
+</FAQ>

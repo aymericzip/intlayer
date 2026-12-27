@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer Compiler | Автоматизированное извлечение контента для i18n
 description: "Автоматически извлекайте контент из компонентов с компилятором Intlayer для более быстрой i18n в Vite, Next.js и других."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > Для получения более подробной информации обратитесь к [документации CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
 
 - [документации CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Как автоматически извлечь захардкоженные строки в файлы переводов?">
+
+Выполните `npx intlayer extract`, чтобы один раз перенести текст компонентов в файлы контента. Чтобы делать это при каждой сборке, задайте `compiler.enabled: true` в `intlayer.config.ts`: в Vite извлечением тогда занимается плагин `intlayer()`, а в Next.js `withIntlayer`, если установлен `@intlayer/babel`. По умолчанию каждый компонент получает рядом файл `.content.ts`.
+
+</Question>
+
+<Question title="Почему часть захардкоженного текста не извлекается Intlayer Compiler?">
+
+Извлечение опирается на статический анализ, поэтому текст, существующий только в runtime, например сообщение об ошибке от API, найти нельзя. Для нестандартного атрибута нужен `compiler.extractAttributes`, а для текста, передаваемого как проп компонента, может понадобиться `compiler.extractComponentProps`. Проверьте также наличие `translate="no"` или комментария `intlayer-ignore`. В Next.js loader не обрабатывает файлы `.ts`.
+
+</Question>
+
+<Question title="Переводит ли Intlayer Compiler мой контент?">
+
+Извлечение и перевод - два разных шага. Компилятор переносит текст в словари на том языке, на котором вы его написали. Чтобы добавить остальные локали, выполните `npx intlayer test` для списка недостающих переводов, а затем [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/fill.md), чтобы перевести их с помощью ИИ. Проверяйте сгенерированные переводы как любое другое изменение кода.
+
+</Question>
+
+<Question title="Может ли Intlayer Compiler писать в JSON-файлы next-intl или i18next?">
+
+Да. Content rule с `format` отправляет извлечённый текст в файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui вместо файлов `.content.ts`. Компоненты отбираются glob-шаблоном `code`, так что для части приложения можно сохранить текущую структуру файлов. См. [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
+
+</Question>
+
+</FAQ>

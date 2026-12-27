@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Von react-i18next zu Intlayer migrieren"
 description: "Migrieren Sie eine React- oder Next.js-App Schritt für Schritt von react-i18next zu Intlayer, zuerst mit den Kompatibilitätsadaptern, damit nichts bricht."
@@ -381,6 +381,30 @@ Fügen Sie das von Intlayer generierte Verzeichnis zu Ihrer `.gitignore` hinzu:
 # Intlayer-generierte Dateien ignorieren
 .intlayer
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie lade ich Übersetzungen nach der Migration von react-i18next per Lazy Loading?">
+
+Sie brauchen `i18next-http-backend` nicht mehr, und `loadNamespaces()` tut im Adapter nichts. Intlayer teilt die Inhalte zur Build-Zeit nach Dictionary auf. Um jede Locale bei Bedarf zu laden, setzen Sie `dictionary.importMode` in `intlayer.config.ts` auf `'dynamic'`. Der Dynamic-Modus beruht auf Suspense, behalten Sie also eine `<Suspense>`-Boundary um übersetzte Komponenten.
+
+</Question>
+
+<Question title="Kann ich useIntlayer und useTranslation von react-i18next in derselben App verwenden?">
+
+Ja. Sobald der Adapter eingerichtet ist, lesen beide Hooks Intlayer-Dictionaries, Sie können also eine Komponente nach der anderen migrieren. Vorhandene Komponenten behalten `useTranslation`, neue deklarieren eine `.content.ts`-Datei und rufen `useIntlayer` aus `react-intlayer` auf. Wenn Sie einen Namespace verschieben, entfernen Sie seine JSON-Einträge, damit jeder Key nur an einer Stelle deklariert ist.
+
+</Question>
+
+<Question title="Überschreibt die AI-Übersetzung meine vorhandenen JSON-Dateien von react-i18next?">
+
+`intlayer fill` läuft standardmäßig im Modus `complete`: Es ergänzt, was fehlt, und lässt vorhandene Übersetzungen unverändert. Es schreibt in Ihre JSON-Dateien und behält Key-Reihenfolge, Verschachtelung und Einrückung bei. `--mode review` geht auch vorhandene Keys erneut durch. Siehe den [`fill`-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## Weiterführende Themen
 

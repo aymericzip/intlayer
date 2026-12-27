@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint プラグイン | Intlayer 用 Lint ルール
 description: "eslint-plugin-intlayer で、ハードコードされた文字列、Intlayer コンパイラが最適化できない動的呼び出し、未使用のコンテンツを検出。ESLint と oxlint に対応。"
@@ -425,3 +425,43 @@ export default [
 プロジェクトに必要なパーサーのみをインストールしてください。
 
 > **既知の制限事項。** Vue および Angular テンプレートでは、`{{ content[key] }}` のような式は `no-dynamic-field-access` によってチェックされません。スクリプトブロック内に書かれた動的アクセスは通常どおり検出されます。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="ESLint で React や Vue のハードコードされた文字列を検出するにはどうすればよいですか？">
+
+`eslint-plugin-intlayer` をインストールし、推奨の flat config を展開します。すると `intlayer/no-raw-text` ルールが、マークアップ内や `placeholder`、`alt` などの属性に直接書かれたテキストを報告します：
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+`.vue` ファイルでは、[フレームワーク](#フレームワーク) に示すように `vue-eslint-parser` も設定してください。
+
+</Question>
+
+<Question title="ESLint で未使用の翻訳キーを見つけるにはどうすればよいですか？">
+
+`intlayer/no-unused-content` を有効にします。このルールはどの preset でも有効になりません：
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+プロジェクト内のどのファイルも読み取らない辞書とフィールドを報告します。特にコードがキーを組み立てたり、静的スキャンで追跡できない方法でコンテンツを読み取る場合は、削除する前に各報告を確認してください。
+
+</Question>
+
+<Question title="`intlayer/no-unused-content` が何も報告しないのはなぜですか？">
+
+まず Node.js のバージョンを確認してください。このルールには 20.19 以上または 22.12 以上が必要で、古いバージョンでは何も表示しません。また、コンテンツオブジェクト全体を別の関数に渡すなど、使用状況を追跡できない辞書はスキップします。重複キーはプロジェクトを一度ビルドした後にのみ表示されます。
+
+</Question>
+
+</FAQ>

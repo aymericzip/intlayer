@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Inhaltsdeklarationsdateien pro Locale"
 description: Entdecken Sie, wie Inhalte pro Gebietsschema in Intlayer deklariert werden. Folgen Sie der Dokumentation, um die verschiedenen Formate und Anwendungsfälle zu verstehen.
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Füllen Sie fehlende Übersetzungen mit der [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md) und dem Dienst Ihrer Wahl.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was passiert in Intlayer, wenn in einer Sprachdatei eine Übersetzung fehlt?">
+
+Das fehlende Feld wird aus Ihrer `defaultLocale` gelesen. Bei einer regionalen Locale wie `fr-CA` versucht Intlayer zuerst `fr`. Um die fehlenden Werte zu generieren statt zurückzufallen, führen Sie `npx intlayer fill` aus. Siehe den [fill-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md).
+
+</Question>
+
+<Question title="Welche Datei gewinnt, wenn zwei Content-Dateien denselben Key und dasselbe Feld deklarieren?">
+
+Intlayer führt alle Dictionaries mit demselben Key zusammen, unterschiedliche Felder werden also kombiniert. Beim selben Feld gewinnt das Dictionary mit der höheren `priority`, und handgeschriebene Dictionaries überschreiben automatisch befüllte. Standardmäßig überschreiben lokale Dateien auch Remote-Inhalte. Siehe [Dictionary-Merging](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

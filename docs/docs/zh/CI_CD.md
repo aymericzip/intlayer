@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer 翻译的 CI/CD 集成"
 description: 了解如何将 Intlayer 集成到您的 CI/CD 流水线中，实现内容管理和部署的自动化。
@@ -180,3 +180,27 @@ GitLab 任务需要推送权限。可以在 Settings → CI/CD → Job token per
 > `--git-diff` 只选择自目标分支以来变更的内容，目标分支用 `--git-diff-base` 设置（默认 `origin/main`）。
 
 - [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="fill job 已经提交了翻译，为什么 Intlayer 测试检查还是失败？">
+
+在 GitHub Actions 上，fill 和 test 两个 workflow 会在 pull request 上同时启动，因此 test job 检查的是翻译提交之前的 commit。bot 的 commit message 包含 `[skip ci]`，所以不会触发新的运行。请在 fill 推送完成后重新运行 test job，或者向该分支再推送一个 commit。
+
+</Question>
+
+<Question title="为什么来自 fork 的 pull request 不会运行 Intlayer fill workflow？">
+
+生成的 GitHub workflow 会有意跳过 fork：来自 fork 的 pull request 无法访问你的仓库 secrets，job 也无法向它推送。test workflow 不需要 AI key。要翻译贡献者的内容，请在主仓库的某个分支上自行运行 `intlayer fill`。
+
+</Question>
+
+<Question title="CI job 会在每个 pull request 上翻译整个项目吗？">
+
+不会。生成的命令是 `intlayer fill --git-diff --mode complete`，与目标分支进行比较。它只选取该 pull request 改动过的内容并补全缺失的翻译，不会重写已有翻译。其他过滤条件请参阅 [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。
+
+</Question>
+
+</FAQ>

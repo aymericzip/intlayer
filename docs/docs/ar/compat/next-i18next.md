@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: محوّل توافق لـ next-i18next"
 description: "احتفظ بشيفرة next-i18next وقدّمها عبر Intlayer: ثبّت @intlayer/next-i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل ما زلت بحاجة إلى `public/locales` و`next-i18next.config.js` مع Intlayer؟">
+
+يمكنك الاحتفاظ بكليهما. تقرأ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "i18next"` ملفات JSON في `public/locales` في وقت البناء. ويقرأ الـ plugin القيم `defaultNS` و`fallbackNS` و`keySeparator` و`nsSeparator` و`interpolation.escapeValue` من `next-i18next.config.js` ويضمّنها، لذا تحتفظ صفحاتك بتلك الإعدادات.
+
+</Question>
+
+<Question title="كيف أغيّر اللغة في App Router مع `@intlayer/next-i18next`؟">
+
+استخدم `useChangeLanguage` من `next-i18next/client` كما في السابق. يكتب ملف تعريف الارتباط للغة (`i18next` افتراضيًا)، ويبدّل لغة العميل، ويستدعي `router.refresh()` حتى تُصيَّر Server Components من جديد. لا يتغير عنوان URL.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="هل يعمل محوّل `next-i18next` مع Turbopack وwebpack؟">
+
+نعم. تكتب `createNextI18nPlugin()` الـ aliases الخاصة بـ `next-i18next` و`react-i18next` و`i18next` في كل من `turbopack.resolveAlias` و`resolve.alias` في webpack، وتضيف هذه الحزم إلى `transpilePackages`. يحتاج Pages Router إلى الخطوة الأخيرة، وإلا سيحمّل Node المكتبة الأصلية على الخادم. وما زالت دالة `webpack` الحالية لديك تعمل.
+
+</Question>
+
+</FAQ>

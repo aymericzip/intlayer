@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: адаптер сумісності для react-i18next"
 description: "Збережіть код на react-i18next і обслуговуйте його через Intlayer: встановіть @intlayer/react-i18next, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -61,3 +61,27 @@ export default defineConfig({
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи можна залишити `initReactI18next` і `I18nextProvider` з Intlayer?">
+
+Так. Мова інстансу, зареєстрованого через `initReactI18next` або переданого в `I18nextProvider`, керує вашими компонентами, а `i18n.changeLanguage()` перемикає локаль. Provider Intlayer синхронізується з нею. Приберіть опцію `resources` та її JSON-імпорти: адаптер їх ігнорує й читає скомпільовані словники.
+
+</Question>
+
+<Question title="Чому перекладене значення не проходить HTML-екранування з `useTranslation`?">
+
+`useTranslation` і `<Trans>` не екранують інтерпольовані значення, бо React уже екранує текст, який рендерить, тож подвійне екранування показало б на екрані сутності на кшталт `&amp;`. Значення, передані в `<Trans>` через `values`, також рендеряться як текст, тому розмітка всередині значення від користувача ніколи не стає елементом.
+
+</Question>
+
+<Question title="Чи потрібен власний Vite alias для `react-i18next` та `i18next`?">
+
+Ні. `reactI18nextVitePlugin()` з `@intlayer/react-i18next/plugin` додає обидва aliases і запускає збирання Intlayer, тож ваші імпорти залишаються як є. TypeScript не враховує alias bundler: імпортуйте з `@intlayer/react-i18next` там, де потрібно, щоб ключі перевірялися за вашими словниками.
+
+</Question>
+
+</FAQ>

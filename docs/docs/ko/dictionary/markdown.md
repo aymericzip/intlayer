@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer의 마크다운 콘텐츠"
 description: "md() 또는 .content.md 파일로 번역된 마크다운을 선언하고 어떤 프레임워크에서든 직접 만든 컴포넌트로 렌더링합니다."
@@ -1608,3 +1608,33 @@ remark / rehype 같은 파서와 달리 Intlayer Markdown은 의존성이 없고
 | `components`          | `Overrides` | `{}`    | HTML 태그를 사용자 정의 구성 요소에 매핑(예: `{ h1: MyHeading }`).                |
 | `wrapper`             | `Component` | `null`  | 렌더링된 Markdown을 래핑하는 사용자 정의 구성 요소입니다.                         |
 | `renderMarkdown`      | `Function`  | `null`  | 기본 Markdown 컴파일러를 완전히 교체하는 사용자 정의 렌더링 기능입니다.           |
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer로 Markdown을 렌더링하려면 react-markdown이나 remark가 필요한가요?">
+
+아니요. Intlayer는 의존성 없는 자체 Markdown parser와 compiler를 제공합니다. `react-intlayer`나 `next-intlayer`에서는 `useIntlayer`로 읽은 `md()` 노드가 JSX로 렌더링되며, 원시 문자열은 `/markdown` entry point의 `<MarkdownRenderer />`를 거칩니다. 다른 parser를 선호한다면 `MarkdownProvider`나 해당 프레임워크의 대응 요소에 있는 `renderMarkdown` 옵션에 전달하세요.
+
+</Question>
+
+<Question title="Intlayer에서 Markdown이 일반 텍스트로 표시되는 이유는 무엇인가요?">
+
+문자열이 Markdown으로 선언되지 않았기 때문입니다. `md()`로 감싸거나, `.content.md` 파일로 옮기거나, `contentAutoTransformation: true`를 설정하세요. 이 옵션은 기본적으로 꺼져 있으며 일반 문자열의 Markdown 구문을 감지합니다. Svelte에서는 노드가 HTML 문자열로 해석되므로 `{@html}`도 필요합니다. Astro에서는 `set:html`을 사용하고, Angular에서는 `[innerHTML]`에 바인딩하세요.
+
+</Question>
+
+<Question title="React나 Next.js에서 번역된 MDX 스타일 컴포넌트는 어떻게 렌더링하나요?">
+
+Markdown 안에 `<MyButton>` 같은 컴포넌트 태그를 사용하고, `MarkdownProvider`의 `components` prop에서 해당 이름을 매핑하세요. 각 언어는 태그 주위의 문장을 각자 유지하고, 컴포넌트는 코드에 남습니다. 노드 하나에만 적용하려면 같은 map을 `.use()`에 전달하세요. provider보다 우선합니다.
+
+</Question>
+
+<Question title="사용자가 제출한 Markdown을 Intlayer로 렌더링해도 안전한가요?">
+
+먼저 sanitize하세요. compiler는 링크와 이미지의 `javascript:`, `vbscript:` URL을 제거하지만, 원시 HTML은 허용하며 완전한 HTML sanitizer가 아닙니다. 팀이 코드베이스에 작성하는 콘텐츠에는 문제가 없습니다. 댓글, 프로필 등 사용자 입력은 Markdown을 렌더링하거나 저장하기 전에 전용 sanitizer를 실행하세요.
+
+</Question>
+
+</FAQ>

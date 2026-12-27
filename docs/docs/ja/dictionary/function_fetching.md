@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching：関数からコンテンツを読み込む"
 description: "同期または非同期の関数から Intlayer のコンテンツを宣言します。たとえばビルド時に API から翻訳を取得できます。"
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="API から取得した翻訳を更新するにはどうすればよいですか？">
+
+`npx intlayer build` などで辞書を再ビルドするか、再デプロイしてください。関数はビルド中に実行され、その結果はスナップショットなので、API 側の変更は実行中のアプリには反映されません。編集者がデプロイなしで変更を公開する必要がある場合は、Intlayer Studio の [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md) を使用してください。
+
+</Question>
+
+<Question title="コンテンツ関数は現在のロケールを受け取れますか？">
+
+いいえ。Intlayer は引数なしで、辞書につき 1 回呼び出します。すべての言語を含む `t()` ノードを返せば、読み取る側のコンポーネントが適切なものを選びます。
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="コンテンツ関数内で API キーを使えますか？">
+
+はい、`process.env` から読み取ってください。関数は辞書をビルドするマシンの Node.js で実行され、戻り値だけが保存されるため、キーを返さない限りクライアントバンドルには含まれません。CI やホスティングのビルド環境にもその変数が定義されていることを確認してください。
+
+</Question>
+
+<Question title="ビルド中に API リクエストが失敗した場合はどうなりますか？">
+
+関数が例外を投げるか Promise が reject されると、Intlayer はエラーをログに記録し、静的フィールドも含めてその辞書を除外します。コンテンツが必ず必要な場合は、関数内でエラーを捕捉してフォールバックのテキストを返してください。`fetch` は 404 や 500 で reject しないため、HTTP ステータスも確認してください。
+
+</Question>
+
+</FAQ>

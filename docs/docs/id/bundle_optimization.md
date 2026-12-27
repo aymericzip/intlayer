@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara tree-shake file JSON terjemahan?">
+
+Bundler tidak bisa membuang key yang tidak terpakai dari file JSON yang dibaca lewat lookup string. Intlayer bekerja saat build: setiap pemanggilan `useIntlayer('key')` diganti dengan import dictionary itu saja, sehingga komponen yang tidak Anda import tidak membawa konten apa pun. Atur `build.purge: true` untuk juga menghapus field yang tidak terpakai, dan `dictionary.importMode: 'dynamic'` untuk memuat satu locale pada satu waktu.
+
+</Question>
+
+<Question title="Mengapa field terjemahan yang tidak terpakai masih ada di bundle setelah purge diaktifkan?">
+
+Pastikan Anda melihat production build dan `build.optimize` tidak bernilai `false`. Di Next.js, instal `@intlayer/swc` dan gunakan `withIntlayer`, bukan `withIntlayerSync`. Purge juga mempertahankan seluruh dictionary ketika sebuah source file tidak bisa di-parse, atau ketika hasil `useIntlayer` diteruskan dengan cara yang tidak bisa diikuti analisis statis, misalnya di-spread ke dalam objek.
+
+</Question>
+
+<Question title="Bagaimana cara memeriksa apakah bundle saya mengirim terjemahan yang tidak dibutuhkan?">
+
+Lakukan build untuk production, lalu buka bundle analyzer: `rollup-plugin-visualizer` untuk Vite, `next experimental-analyze` untuk Turbopack, atau `@next/bundle-analyzer` dan `webpack-bundle-analyzer` untuk Webpack. Kemudian cari di chunk yang dimuat satu halaman sebuah kalimat dari halaman lain, dan sebuah terjemahan dalam bahasa lain. Menemukan salah satunya berarti konten bocor.
+
+</Question>
+
+</FAQ>

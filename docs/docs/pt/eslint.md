@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin ESLint | Regras de lint para o Intlayer
 description: "Encontre textos fixos, chamadas dinâmicas que o compilador do Intlayer não consegue otimizar e conteúdo não usado com o eslint-plugin-intlayer, para ESLint e oxlint."
@@ -425,3 +425,43 @@ export default [
 Instale apenas os parsers de que seu projeto precisa.
 
 > **Limitação conhecida.** Em templates do Vue e Angular, uma expressão como `{{ content[key] }}` não é verificada pelo `no-dynamic-field-access`. Leituras dinâmicas escritas no bloco script são identificadas normalmente.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como detectar strings hardcoded em React ou Vue com o ESLint?">
+
+Instale `eslint-plugin-intlayer` e espalhe a flat config recomendada dele. A regra `intlayer/no-raw-text` passa a apontar textos escritos diretamente na marcação e em atributos como `placeholder` ou `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Para arquivos `.vue`, configure também o `vue-eslint-parser`, como mostrado em [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="Como encontrar chaves de tradução não utilizadas com o ESLint?">
+
+Ative `intlayer/no-unused-content`, que nenhum preset habilita:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Ela aponta dicionários e campos que nenhum arquivo do seu projeto lê. Verifique cada apontamento antes de excluir qualquer coisa, sobretudo se o seu código monta chaves ou lê conteúdo de formas que uma análise estática não consegue acompanhar.
+
+</Question>
+
+<Question title="Por que `intlayer/no-unused-content` não aponta nada?">
+
+Confira primeiro sua versão do Node.js: a regra precisa do 20.19+ ou 22.12+ e fica em silêncio nas mais antigas. Ela também ignora um dicionário cujo uso não consegue acompanhar, por exemplo quando você passa o objeto de conteúdo inteiro para outra função. Chaves duplicadas só aparecem depois que o projeto foi compilado uma vez.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Beste i18n-Lösung für Vue im Jahr 2027 – Benchmark-Bericht
 description: Vergleichen Sie Vue-Internationalisierungsbibliotheken (i18n) wie vue-i18n, fluent-vue, Tolgee und Intlayer. Detaillierter Leistungsbericht zu Bundle-Größe, Leakage und Reaktivität.
@@ -225,3 +225,27 @@ Ich werde `vue-intlayer` aus Gründen der Objektivität nicht persönlich beurte
 
 </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Was ist die beste i18n-Bibliothek für Vue 3?">
+
+`vue-i18n` ist die meistgenutzte Option, mit vielen Features und großem Ökosystem, seine Bibliothek wiegt in diesem Benchmark aber etwa 27,3 KB. `vue-intlayer` ist die leichteste mit etwa 5,3 KB, mit Inhalten pro Komponente und eingebautem dynamischem Laden. Tolgee mit etwa 13,7 KB eignet sich für Teams, die eine Übersetzungsplattform wollen. Hinweis: Ich bin der Autor von Intlayer.
+
+</Question>
+
+<Question title="Wie reduziere ich die Bundle-Größe von vue-i18n?">
+
+Laden Sie Nachrichten per Lazy Loading pro Locale, damit Besucher nicht jede Sprache herunterladen. `vue-i18n` ordnet Nachrichten nicht den Komponenten zu, die Aufteilung nach Seite liegt also bei Ihnen, besonders in Nuxt, wo Seitennachrichten in einer einzigen Datei landen können. Um die `vue-i18n`-API beizubehalten und auf Intlayer-Dictionaries umzusteigen, nutzen Sie den [Adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Entfernt Lazy Loading von Übersetzungen in Vue alle ungenutzten Inhalte?">
+
+Nein. Jeweils nur eine Locale zu laden entfernt die anderen Sprachen, die Datei kann aber weiterhin den Text jeder Seite enthalten. In diesem Benchmark beseitigt das dynamische Laden von Tolgee das Locale Leakage und senkt das JavaScript der Seite auf etwa 60,8 KB, dennoch bleiben 90 % Page Leakage. Um beides zu entfernen, müssen die Inhalte nach Seite oder Komponente aufgeteilt und nach Locale geladen werden.
+
+</Question>
+
+</FAQ>

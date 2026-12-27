@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "ネスト：辞書間でコンテンツを再利用"
 description: "Intlayer の nest() ノードで辞書から別の辞書を参照し、翻訳を重複させずに共通コンテンツを再利用します。"
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="同じ翻訳を複数の辞書で再利用するにはどうすればよいですか？">
+
+`common` などの共有辞書に一度だけ宣言し、必要な場所で `nest("common", "buttons.save")` で参照します。1 つの文字列を編集すれば、それをネストするすべての辞書に反映されます。JSON や YAML ファイルでも `$nest` で参照できるので、TypeScript の import に依存しません。
+
+</Question>
+
+<Question title="ネストした翻訳は現在のロケールに従いますか？">
+
+はい。`nest()` の参照は、親辞書を読み込むときに同じロケールで解決されます。`common.buttons.save` が `t()` で宣言されていれば、親をフランス語で読むとフランス語の文字列が返るので、`nest()` をさらに `t()` で包む必要はありません。
+
+</Question>
+
+<Question title="`nest()` に渡したパスが存在しない場合はどうなりますか？">
+
+Intlayer は欠けている値の代わりに、参照先辞書のコンテンツ全体を返すため、古いパスでも例外は発生しません。文字列を期待した場所にオブジェクトや `[object Object]` が表示される場合は、`subContent.contentNumber` のように階層をドットで区切った 2 番目の引数を、対象辞書のキーと照合してください。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

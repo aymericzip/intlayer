@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer em um app móvel Lynx e React: conteúdo tipado por componente, detecção do idioma do dispositivo e seletor de idioma."
@@ -504,6 +504,38 @@ Esta extensão oferece:
 Para mais detalhes sobre como usar a extensão, consulte a [documentação da Extensão Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md).
 
 - [documentação da Extensão Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso usar os hooks do react-intlayer em um app ReactLynx?">
+
+Sim. Instale `intlayer`, `react-intlayer` e `lynx-intlayer`, adicione `pluginIntlayerLynx()` em `lynx.config.ts` e envolva o componente raiz em `IntlayerProvider`. Os componentes passam a chamar `useIntlayer` e `useLocale` como em um app web React. Renderize os valores dentro de elementos `<text>` e use `.value` em props que só aceitam string, como `accessibility-label`.
+
+</Question>
+
+<Question title="Por que preciso de intlayerPolyfill() em um app Lynx?">
+
+O runtime do Lynx pode não ter APIs que o Intlayer e suas dependências esperam de um navegador. O `intlayerPolyfill()` de `lynx-intlayer` adiciona `structuredClone` quando ele falta, além de versões no-op de `window.addEventListener`, `removeEventListener` e `postMessage` quando `window` existe sem elas. Chame-o uma vez no seu arquivo de entrada, antes de `root.render()`.
+
+</Question>
+
+<Question title="Como definir o idioma padrão de um app Lynx?">
+
+Defina `internationalization.defaultLocale` em `intlayer.config.ts`. Para escolhê-lo na inicialização, por exemplo a partir de um valor que seu host nativo passa ao app, entregue-o ao provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Os usuários podem depois mudar o idioma com `setLocale` de `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Vá Além
 

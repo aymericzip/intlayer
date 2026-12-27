@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: bộ chuyển đổi tương thích cho next-intl"
 description: "Giữ nguyên mã next-intl và phục vụ bằng Intlayer: cài @intlayer/next-intl, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -62,3 +62,36 @@ Wrapper bundler chuyển hướng `next-intl`, `/server`, `/routing`, `/navigati
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Middleware của next-intl có còn hoạt động với Intlayer không?">
+
+Có. `createMiddleware` từ adapter chạy proxy của Intlayer và cũng ghi cookie `NEXT_LOCALE`. Tham số `routing` được chấp nhận nhưng bị bỏ qua: locale, locale mặc định và chế độ URL lấy từ `intlayer.config.ts`, nên hãy khai báo ở đó. Nếu bạn tự đặt `routing.storage`, nó sẽ thay thế giá trị mặc định `NEXT_LOCALE` của plugin.
+
+</Question>
+
+<Question title="Tôi có thể giữ các tệp `messages/en.json` của next-intl không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "next-intl"`, định dạng này parse các placeholder ICU như `{count, plural, one {# item} other {# items}}`. Khi mỗi locale là một tệp, mỗi khóa cấp cao nhất là một namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Tại sao khóa `useTranslations` không được kiểm tra kiểu sau khi migrate từ next-intl?">
+
+Plugin chỉ alias `next-intl` sang `@intlayer/next-intl` lúc build, và TypeScript không đi theo alias của bundler. Tệp vẫn import từ `next-intl` sẽ giữ kiểu gốc. Đổi import sang `@intlayer/next-intl` (hoặc `@intlayer/next-intl/server`) để kiểm tra namespace và khóa theo từ điển Intlayer.
+
+</Question>
+
+</FAQ>

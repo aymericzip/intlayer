@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: 官方 VS Code 扩展
 description: 学习如何在 VS Code 中使用 Intlayer 扩展以提升您的开发工作流程。快速在本地化内容之间导航并高效管理您的词典。
@@ -201,3 +201,27 @@ Cmd + Shift + P（macOS）/ Ctrl + Shift + P（Windows/Linux）
 #### 选择当前环境
 
 打开命令面板并运行 `Intlayer: Select Environment`，然后选择环境（例如 `development`、`staging`、`production`）。默认值为 `development`。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何在 VS Code 中查找缺失的翻译？">
+
+打开 Activity Bar 中的 Intlayer 图标。徽标显示不完整字典的数量，**Missing Translations** 逐个列出它们缺少的 locale。`requiredLocales` 中的 locale 显示为错误，其他显示为警告。某一行上的魔棒图标用 AI 补齐缺口。
+
+</Question>
+
+<Question title="如何在 VS Code 中把硬编码字符串提取到翻译文件？">
+
+打开 React、Vue、Svelte 或 Angular 组件，用行尾的 `Extract · Ignore` 提示处理单条文本，或运行 extract 操作一次性把全部文本移到内容文件。要查找尚未处理的组件，展开 Intlayer 标签页中的 **Not Extracted**。
+
+</Question>
+
+<Question title="除 VS Code 扩展外还需要单独安装 Intlayer LSP 吗？">
+
+不需要。[language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md) 随扩展打包并自行启动，因此跳转定义、悬停预览和 key 补全无需额外配置即可使用。只有其他编辑器或 agent（如 Neovim、Helix 或 Claude Code）才需要自己安装 `@intlayer/lsp`。
+
+</Question>
+
+</FAQ>

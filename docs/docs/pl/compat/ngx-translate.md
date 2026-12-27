@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja z NGX-Translate do Intlayer"
 description: "Dowiedz się, jak przeprowadzić migrację aplikacji Angular z ngx-translate do Intlayer za pomocą adaptera kompatybilności."
@@ -53,3 +53,37 @@ Za kulisami:
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
 
 Konfigurację krok po kroku opisuje [przewodnik migracji z ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_ngx-translate_to_intlayer.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować pliki `i18n/*.json` z ngx-translate w Intlayer?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "i18next"`, który odpowiada placeholderom `{{name}}` z ngx-translate. Przy jednym zagnieżdżonym pliku na locale dodaj `splitKeys: true`, aby każdy klucz najwyższego poziomu stał się słownikiem.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="Czy `TranslateService.use()` nadal zmienia język?">
+
+Tak. `use('fr')` ustawia locale Intlayer i emituje `onLangChange`, więc pipes, dyrektywy i treść z `useIntlayer` współdzielą jeden aktywny język. Serwisy utworzone przez `provideChildTranslateService()` delegują `use()` do rodzica, co sprawdza się w trasach ładowanych leniwie.
+
+</Question>
+
+<Question title="Dlaczego pipe translate wyświetla klucz zamiast tekstu?">
+
+Nie znaleziono tłumaczenia w bieżącym języku ani w językach fallback. W Intlayer pierwszy segment klucza nazywa słownik, więc `'home.title' | translate` wymaga słownika `home` z polem `title`. Własny `missingTranslationHandler` otrzymuje te klucze, co pomaga spisać braki podczas migracji.
+
+</Question>
+
+</FAQ>

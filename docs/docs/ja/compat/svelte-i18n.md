@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Svelte I18nからIntlayerへの移行"
 description: "compat アダプターを使用して、Svelte アプリケーションを svelte-i18n から Intlayer に移行する方法を学びます。"
@@ -55,3 +55,36 @@ svelte-i18n は stores（`$_`、`$t`、`$format` など）と ICU MessageFormat 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
 ステップごとのセットアップは [svelte-i18n 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_svelte-i18n_to_intlayer.md) を参照してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="svelte-i18n の JSON ファイルを Intlayer でそのまま使えますか？">
+
+はい。svelte-i18n は ICU MessageFormat を使うので、`format: "icu"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。Intlayer はビルド時にファイルを読み込みます。namespace ごとに 1 ファイルの場合、`$_('home.title')` は `home.json` の `title` を読み取ります。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`、`register`、`waitLocale` は Intlayer でも動作しますか？">
+
+はい、実行時に取得するカタログなど、Intlayer の外で管理するメッセージに対して動作します。`addMessages()` は ICU 構文をコンパイルし、`register()` は非同期で読み込み、`waitLocale()` はローダーの完了後に resolve します。Intlayer の辞書ではこれらの呼び出しは不要で、`$isLoading` は常に `false` です。
+
+</Question>
+
+<Question title="翻訳がない場合、`$_` は何を表示しますか？">
+
+svelte-i18n と同じ順序に従います。要求されたロケール、次に `init()` に渡した `fallbackLocale`、次に `handleMissingMessage` コールバック、次に呼び出しの `default` 値、最後に id そのものです。画面に `home.title` が表示される場合は、通常、`title` フィールドを持つ `home` 辞書がありません。
+
+</Question>
+
+</FAQ>

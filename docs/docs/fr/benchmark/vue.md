@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: La meilleure solution i18n pour Vue en 2027 - Rapport de Benchmark
 description: Comparez les bibliothèques d'internationalisation (i18n) pour Vue comme vue-i18n, fluent-vue, Tolgee et Intlayer. Rapport de performance détaillé sur la taille du bundle, les fuites et la réactivité.
@@ -225,3 +225,27 @@ Je ne jugerai pas personnellement `vue-intlayer` par souci d'objectivité, puisq
 
 </Tab>
 </Tabs>
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Quelle est la meilleure librairie i18n pour Vue 3 ?">
+
+`vue-i18n` est l'option la plus utilisée, avec de nombreuses fonctionnalités et un large écosystème, mais sa librairie pèse environ 27,3 Ko dans ce benchmark. `vue-intlayer` est la plus légère, à environ 5,3 Ko, avec un contenu par composant et un chargement dynamique intégrés. Tolgee, à environ 13,7 Ko, convient aux équipes qui veulent une plateforme de traduction. À noter : je suis l'auteur d'Intlayer.
+
+</Question>
+
+<Question title="Comment réduire la taille du bundle de vue-i18n ?">
+
+Chargez les messages en lazy loading par locale, pour que les visiteurs ne téléchargent pas toutes les langues. `vue-i18n` ne limite pas les messages par composant, leur découpage par page est donc à votre charge, en particulier avec Nuxt où les messages des pages peuvent finir dans un seul fichier. Pour garder l'API `vue-i18n` tout en passant aux dictionnaires Intlayer, utilisez l'[adaptateur `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Le lazy loading des traductions dans Vue supprime-t-il tout le contenu inutilisé ?">
+
+Non. Charger une locale à la fois supprime les autres langues, mais le fichier peut toujours contenir le texte de toutes les pages. Dans ce benchmark, le chargement dynamique de Tolgee élimine la fuite de locales et ramène le JavaScript d'une page à environ 60,8 Ko, mais il reste 90 % de fuite entre pages. Supprimer les deux demande de découper le contenu par page ou par composant et de le charger par locale.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "डायनेमिक डिक्शनरी: कलेक्शन और वेरिएंट"
 description: Intlayer की डायनेमिक डिक्शनरी सुविधाओं, कलेक्शन और वैरिएंट, का अवलोकन, लचीली, रनटाइम-संचालित i18n सामग्री बनाने के लिए।
@@ -56,3 +56,21 @@ variant → item
 ```
 
 इस प्रकार, किसी variant × item key पर `{ variant: "promo" }` सभी promo आइटम को एक array के रूप में लौटाता है, और `{ item: 2 }` जोड़ने से यह एक ही प्रविष्टि तक सीमित हो जाता है।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या कई content files एक ही dictionary key share कर सकती हैं?">
+
+हाँ। एक ही `key` वाली plain files एक dictionary में merge हो जाती हैं, और conflict होने पर `priority` तय करता है कि कौन सी value जीतेगी। `item` या `variant` जोड़ने पर files अलग रहती हैं: `item` एक list बनाता है जिसे आप पूरा या एक-एक entry करके पढ़ते हैं, और `variant` ऐसे alternatives देता है जिनमें से एक select होता है।
+
+</Question>
+
+<Question title="React या Next.js में database ID से translated content कैसे load करें?">
+
+दोनों fields काम करते हैं। जब records एक list बनाते हों, जैसे products या posts, तो `item: "<record id>"` इस्तेमाल करें और `useIntlayer("products", { item: id })` से एक पढ़ें। जब कई fields मिलकर किसी entry को पहचानें, जैसे `{ id, userId }`, तो object `variant` इस्तेमाल करें। unknown ID `null` return करती है। [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/collections.md) देखें।
+
+</Question>
+
+</FAQ>

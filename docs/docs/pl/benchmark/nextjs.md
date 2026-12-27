@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Najlepsze rozwiązanie i18n dla Next.js w 2027 r. - Raport Benchmark
 description: Porównaj biblioteki internacjonalizacji (i18n) dla Next.js, takie jak next-intl, next-i18next i Intlayer. Szczegółowy raport wydajności dotyczący rozmiaru pakietu, wycieków i reaktywności.
@@ -321,3 +321,27 @@ To moje własne rozwiązanie, więc go nie oceniam.
 Ta notatka jest osobista i nie wpływa na wyniki benchmarku. Większość bibliotek i18n opiera się na `const t = useTranslation('xx')` i `<>{t('xx.xx')}</>`.
 
 Wstrzykiwanie funkcji jako `ReactNode` w React to moim zdaniem antywzorzec. Dodaje zbędną złożoność i trochę wykonywania JavaScriptu, nawet jeśli ledwo zauważalnego.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jaka jest najlepsza biblioteka i18n dla Next.js App Router?">
+
+Zależy, pod co optymalizujesz. W raporcie z grudnia 2026 `next-intlayer` i `next-translate` dają najlżejsze strony: dodają od 1 do 2 KB do tej samej aplikacji bez i18n. `next-translate` to dobry wybór dla API w stylu `t()`. `next-intl` i `next-i18next` są popularne, ale ich biblioteki są około 2,6 i 4,1 razy cięższe niż `next-intlayer`. Zaznaczam, że jestem autorem Intlayer.
+
+</Question>
+
+<Question title="Jaka jest różnica między next-intl a next-i18next?">
+
+Obie udostępniają funkcję `t()` i opierają się na przestrzeniach nazw, które deklarujesz dla każdej strony, aby ograniczyć nieużywaną treść. Główne różnice to format komunikatów i waga: `next-intl` używa ICU MessageFormat, a `next-i18next` formatu i18next. Ich provider i hook ważą w tym benchmarku 13,2 KB dla `next-intl` i 21,3 KB dla `next-i18next`.
+
+</Question>
+
+<Question title="Dlaczego moja strona Next.js ładuje tłumaczenia dla wszystkich języków?">
+
+Next.js nie traktuje `locale` jako stałej znanej w czasie budowania, nawet z `[locale]/page.tsx` i `generateStaticParams`, więc Webpack lub Turbopack może dołączyć każdy język do każdej strony. Ładuj komunikaty dynamicznym importem bieżącego locale, kosztem jednego dodatkowego żądania. W Intlayer ustaw `dictionary.importMode` na `'dynamic'` i zainstaluj `@intlayer/swc`. Zobacz [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Prettier x Oxfmt プラグイン | Intlayer の翻訳を並べ替え、.value を補完
 description: "コンテンツ宣言内の t()、plural()、enu()、select() のロケールを並べ替え、コンテンツが文字列として使われる箇所に .value を追加して、ビジュアルエディターでも型を維持します。Prettier と oxfmt に対応。"
@@ -357,3 +357,39 @@ JSX の子要素からは `.value` を取り除きます。`<h1>{content.title.v
 `babel`、`babel-flow`、`babel-ts`、`typescript`、`flow`、`acorn`、`espree`、`meriyah`、`json`、`json5`、`jsonc`。Vue、Svelte、Astro ファイルの `<script>` ブロックもこれらのパーサーでフォーマットされます。
 
 > **既知の制限事項。** Prettier はパーサーごとに 1 つのプラグインのみを実行します。別のプラグインも JavaScript/TypeScript パーサーを置き換えている場合（例: `prettier-plugin-tailwindcss`）、最後に指定されたプラグインのみが適用されます。競合を回避するには、override を使用して `prettier-plugin-intlayer` の対象を `*.content.*` ファイルに限定してください。 oxfmt では Tailwind クラスは組み込みの `sortTailwindcss` オプションで並べ替えられるため、この競合は発生しません。 その場合、コンポーネントの `.value` には [ESLint ルール `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/eslint.md) を利用してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="TypeScript で `IntlayerNode` を型 `string` に代入できないと表示されるのはなぜですか？">
+
+[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)が有効な場合、`useIntlayer` はレンダリング可能なノードを返します。ネイティブ属性に渡したり文字列メソッドを呼び出したりするときは、`.value` で文字列を取得してください：
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` はフォーマット時にこれを追加します。Vue と Svelte のテンプレートでは、代わりに ESLint の `no-node-as-string` ルールを使ってください。
+
+</Question>
+
+<Question title="Prettier で翻訳キーをソートすると、アプリの表示は変わりますか？">
+
+変わらないはずです。`t()` 内のロケールの順序や `select()` 内のケースの順序は、Intlayer が選ぶ値に影響しません。`enu()` の条件は、各数量が同じコンテンツに解決される場合にのみ並べ替えられます。`.value` への書き換えはコンポーネントのコードを編集するので、最初の diff は確認してください。
+
+</Question>
+
+<Question title="CI で翻訳がソートされていることを確認するにはどうすればよいですか？">
+
+Prettier のみを使う場合は、設定にプラグインを追加して `prettier --check` を実行します。ソートされていないロケールを含め、ファイルが書き換わる場合は失敗します：
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+oxfmt や `bun fmt` の場合は、`format` スクリプトを実行してから `git diff --exit-code` を実行してください。
+
+</Question>
+
+</FAQ>

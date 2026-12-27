@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: प्रोजेक्ट में Intlayer सेट करें"
 description: "किसी मौजूदा प्रोजेक्ट में Intlayer जोड़ने के लिए intlayer init चलाएँ: यह आपका फ़्रेमवर्क या मौजूदा i18n लाइब्रेरी पहचानता है, पैकेज इंस्टॉल करता है, कॉन्फ़िगरेशन लिखता है और आपका बंडलर जोड़ता है।"
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="मौजूदा Next.js, Vite या Nuxt project में i18n कैसे जोड़ें?">
+
+project root से `npx intlayer init` चलाएँ। यह framework और package manager detect करता है, packages install करता है, `intlayer.config.ts` बनाता है, `tsconfig.json` और `.gitignore` update करता है, और bundler या module को wire करता है। फिर `internationalization.locales` में अपनी भाषाएँ जोड़ें और अपना content declare करें। जिस code को यह सुरक्षित रूप से नहीं बदल सकता, उसे वैसे ही छोड़ देता है और आपके लिए instructions print करता है।
+
+</Question>
+
+<Question title="क्या intlayer init को दो बार चलाना सुरक्षित है?">
+
+हाँ। यह command idempotent है: दूसरा run पहले से set up की गई चीज़ों को skip करता है, और किसी मौजूदा configuration file को कभी overwrite नहीं करता। यह outdated Intlayer packages को upgrade ज़रूर करता है। अगर आप अपनी config files, `tsconfig.json`, `.gitignore` या framework files में बदलाव किए बिना package installation चाहते हैं, तो `--no-framework-setup` pass करें।
+
+</Question>
+
+<Question title="CI या AI agent में intlayer init --interactive fail क्यों होता है?">
+
+`--interactive` checklist को आपके जवाब पढ़ने के लिए terminal चाहिए, और CI jobs और agent shells में कोई terminal नहीं होता। flag के बिना `npx intlayer init` चलाएँ, फिर अपने मनचाहे steps उनके sub-commands से जोड़ें, जैसे `intlayer init ci` या `intlayer init mcp --platform Claude`। flags के रूप में दी गई values के लिए कभी prompt नहीं किया जाता।
+
+</Question>
+
+</FAQ>
 
 ## नोट्स
 

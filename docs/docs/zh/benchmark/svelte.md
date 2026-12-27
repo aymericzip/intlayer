@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 年 Svelte 最佳 i18n 解决方案 - 基准报告
 description: 比较 Svelte 国际化（i18n）库，如 svelte-i18n、Paraglide、Tolgee 和 Intlayer。关于Bundle 大小、泄漏和反应性的详细性能报告。
@@ -242,3 +242,27 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 此笔记仅代表个人观点，不影响基准测试结果。尽管如此，在 i18n 领域，您经常会看到围绕 `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` 模式的翻译内容共识。
 
 在 Svelte 应用中，将函数作为 `Slot` 注入在我的观点中是一种反模式。它还增加了可避免的复杂性和 JavaScript 执行开销（即使几乎察觉不到）。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Svelte 最好的 i18n 库是哪个？">
+
+在 2026 年 12 月的报告中，内容按页面和语言拆分后，使用 `svelte-intlayer` 的页面为 42.7 KB，Tolgee 为 49.0 KB，`svelte-i18n` 为 55.9 KB，Paraglide 为 60.9 KB，而没有 i18n 时为 31.5 KB。`svelte-i18n` 是成熟的常见选择，Tolgee 则增加了 in-context 编辑。`svelte-intlayer` 是我自己开发的库。
+
+</Question>
+
+<Question title="Paraglide 比 svelte-i18n 更小吗？">
+
+取决于内容的加载方式。Paraglide 在你的项目中生成代码，因此其库体积接近零，并且它的 tree-shaking 在 Vite 加 Svelte 应用中有效。静态加载时，它的页面为 60.9 KB，`svelte-i18n` 为 106.3 KB。一旦 `svelte-i18n` 的内容经过拆分并动态加载，`svelte-i18n` 可降到 55.9 KB。
+
+</Question>
+
+<Question title="在 Svelte 应用中 lazy loading 翻译能节省多少体积？">
+
+在本次 benchmark 中，内容按页面和语言拆分后，`svelte-intlayer` 页面从静态加载的 62.2 KB 降到 42.7 KB，`svelte-i18n` 从 106.3 KB 降到 55.9 KB。页面和语言越多，节省越明显。使用 Intlayer 时，通过 `dictionary.importMode: 'dynamic'` 启用，参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>

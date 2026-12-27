@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Di Chuyển Từ React Intl Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng React của bạn từ react-intl sang Intlayer bằng bộ điều hợp tương thích."
@@ -61,3 +61,34 @@ Bạn giữ lại `IntlProvider`, bỏ prop `messages`: bản build trích xuấ
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
 
 Để thiết lập từng bước, hãy đọc [hướng dẫn di chuyển từ react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_react-intl_to_intlayer.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ các tệp `lang/en.json` của react-intl không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "react-intl"`, trỏ đến các tệp như `./src/lang/${locale}.json`. Đoạn đầu tiên của mỗi id trở thành một từ điển Intlayer, nên `home.title` nằm trong từ điển `home`. Khi Intlayer ghi bản dịch trở lại, tệp vẫn giữ cấu trúc phẳng.
+
+</Question>
+
+<Question title="`createIntl` có hoạt động ngoài component React khi dùng Intlayer không?">
+
+Có. `createIntl` từ `@intlayer/react-intl` trả về một `IntlShape` dựa trên các từ điển đã biên dịch, dùng được trong route phía server hoặc hàm tiện ích. Các tham số `messages` và `cache` được chấp nhận nhưng không dùng.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements` và `onError` có còn áp dụng không?">
+
+Có. Cứ tiếp tục truyền chúng vào `IntlProvider` hoặc `createIntl`, cùng với `timeZone`: chúng áp dụng cho mọi message và formatter. `messages` và `onWarn` được chấp nhận để tương thích API và không làm gì, vì Intlayer tải message từ từ điển của nó. Hãy bỏ các import JSON từng dùng để cấp `messages` để chúng không lọt vào bundle.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: Compat Adapter for next-i18next"
 description: "Keep your next-i18next code and serve it from Intlayer: install @intlayer/next-i18next, alias the imports, and see what the adapter changes under the hood."
@@ -65,3 +65,33 @@ The `createNextI18nPlugin` composes Next.js's native behaviour alongside the cor
 > To understand where these libraries come from, read the history of JavaScript i18n.
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Do I still need `public/locales` and `next-i18next.config.js` with Intlayer?">
+
+You can keep both. A [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) with `format: "i18next"` reads the JSON files in `public/locales` at build time. The plugin reads `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` and `interpolation.escapeValue` from `next-i18next.config.js` and inlines them, so your pages keep those settings.
+
+</Question>
+
+<Question title="How do I change the language in the App Router with `@intlayer/next-i18next`?">
+
+Use `useChangeLanguage` from `next-i18next/client`, as before. It writes the language cookie (`i18next` by default), switches the client language and calls `router.refresh()` so Server Components render again. The URL does not change.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Does the `next-i18next` adapter work with Turbopack and webpack?">
+
+Yes. `createNextI18nPlugin()` writes the aliases for `next-i18next`, `react-i18next` and `i18next` into both `turbopack.resolveAlias` and the webpack `resolve.alias`, and adds these packages to `transpilePackages`. The Pages Router needs that last step, or Node would load the original library on the server. Your existing `webpack` function still runs.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "vue-i18n から Intlayer への移行"
 description: "Vue や Nuxt のアプリを vue-i18n から Intlayer へ段階的に移行。まず @intlayer/vue-i18n アダプターで何も壊さずに始めます。"
@@ -356,6 +356,30 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 # Intlayer生成ファイルを無視
 .intlayer
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="vue-i18n から移行するには Composition API に切り替える必要がありますか？">
+
+いいえ。アダプターの `createI18n()` は `legacy: true` を受け付け、Options API のコンポーネント向けに `$t`、`$tc`、`$te`、`$d`、`$n`、`$i18n` を登録します。移行中はそのスタイルを維持し、コンポーネントを改修するタイミングで `useI18n()` や `useIntlayer` に移せます。
+
+</Question>
+
+<Question title="Vue アプリを vue-i18n から useIntlayer へコンポーネント 1 つずつ移行できますか？">
+
+はい。アダプターを使うと `app.use(i18n)` が Intlayer もインストールするため、`$t` を使うコンポーネントと `vue-intlayer` の `useIntlayer` を呼び出すコンポーネントが並行して動作します。JSON の第 1 階層のキーを 1 つずつ `.content.ts` ファイルに移し、1 つのソースだけで宣言されるように JSON から削除してください。
+
+</Question>
+
+<Question title="移行後に createI18n の messages オプションの変更が反映されないのはなぜですか？">
+
+アダプターを導入すると `messages` は単なるフォールバックになり、コンテンツはファイルからコンパイルされた辞書から取得されます。content rule が指すメッセージファイルを編集してから、`messages` オプションとその JSON の import を削除してください。そのままではバンドルに残ります。
+
+</Question>
+
+</FAQ>
 
 ## さらに詳しく
 

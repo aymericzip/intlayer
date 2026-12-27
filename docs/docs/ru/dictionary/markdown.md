@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Markdown-контент в Intlayer"
 description: "Объявляйте переведённый Markdown в Intlayer через md() или файлы .content.md и рендерьте его своими компонентами в любом фреймворке."
@@ -1615,3 +1615,33 @@ export class MyComponent {
 | `components`          | `Overrides` | `{}`    | Карта HTML-тегов в пользовательские компоненты (например, `{ h1: MyHeading }`).            |
 | `wrapper`             | `Component` | `null`  | Пользовательский компонент для обертывания отрендеренного Markdown.                        |
 | `renderMarkdown`      | `Function`  | `null`  | Пользовательская функция рендеринга для полной замены компилятора Markdown по умолчанию.   |
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Нужны ли react-markdown или remark, чтобы рендерить Markdown с Intlayer?">
+
+Нет. Intlayer поставляется с собственным парсером и компилятором Markdown без зависимостей. С `react-intlayer` или `next-intlayer` узел `md()`, прочитанный через `useIntlayer`, рендерится как JSX, а обычные строки проходят через `<MarkdownRenderer />` из точки входа `/markdown`. Если предпочитаете другой парсер, передайте его в опцию `renderMarkdown` у `MarkdownProvider` или его аналога в вашем фреймворке.
+
+</Question>
+
+<Question title="Почему Markdown в Intlayer отображается как обычный текст?">
+
+Строка не объявлена как Markdown. Оберните её в `md()`, перенесите в файл `.content.md` или задайте `contentAutoTransformation: true`: эта опция по умолчанию выключена и распознаёт синтаксис Markdown в обычных строках. В Svelte узел разрешается в HTML-строку, поэтому нужен ещё `{@html}`. В Astro используйте `set:html`, а в Angular привяжите к `[innerHTML]`.
+
+</Question>
+
+<Question title="Как рендерить переведённые компоненты в стиле MDX в React или Next.js?">
+
+Используйте тег компонента внутри Markdown, например `<MyButton>`, и сопоставьте это имя в пропе `components` у `MarkdownProvider`. Каждый язык сохраняет своё предложение вокруг тега, а компонент остаётся в коде. Для одного узла передайте ту же карту в `.use()`: она имеет приоритет над provider.
+
+</Question>
+
+<Question title="Безопасно ли рендерить Markdown от пользователей с Intlayer?">
+
+Сначала очистите его. Компилятор отбрасывает URL `javascript:` и `vbscript:` в ссылках и изображениях, но принимает сырой HTML и не является полноценным HTML-санитайзером. Для контента, который ваша команда пишет в кодовой базе, это нормально. Для комментариев, профилей и другого пользовательского ввода прогоняйте отдельный санитайзер перед рендером или сохранением Markdown.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן מבוסס Select ב-Intlayer"
 description: "בחר תוכן מתוך ערך מחרוזת שרירותי באמצעות צומת select של Intlayer, חלופה דמוית switch עבור סטטוסים, תפקידים או וריאציות."
@@ -391,6 +391,31 @@ select(
 > הודעת `select` של ICU שמקריה הם ערכי מגדר (`male` / `female` / `other`) מיובאת במקום זאת כצומת [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md).
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מתרגמים ערך סטטוס או enum מה-API שלי ב-React?">
+
+הצהירו על מקרה `select()` אחד לכל ערך, עם `t()` בתוך כל אחד, ואז קראו ל-node עם הערך שקיבלתם, כמו `publishStatus(post.status)`. אם TypeScript מגדיר את הערך כ-`string` פשוט, הוסיפו מקרה `fallback`: ה-node יקבל אז כל מחרוזת ויציג את טקסט ה-fallback עבור ערכים שלא הצהרתם עליהם.
+
+</Question>
+
+<Question title="האם אפשר לבחור תוכן לפי שני ערכים, כמו תפקיד וסטטוס?">
+
+כן. קננו `select()` אחד בתוך המקרים של אחר, ואז קראו לתוצאה פעם אחת לכל ערך, הערך החיצוני קודם:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+לכל רמה יש מקרים משלה ו-`fallback` משלה.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

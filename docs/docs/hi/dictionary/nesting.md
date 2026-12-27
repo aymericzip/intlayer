@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "नेस्टिंग: डिक्शनरी के बीच कंटेंट दोबारा उपयोग करें"
 description: "Intlayer के nest() नोड से एक डिक्शनरी से दूसरी को संदर्भित करें, ताकि अनुवाद दोहराए बिना साझा कंटेंट दोबारा इस्तेमाल हो।"
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="एक ही translation को कई dictionaries में कैसे reuse करें?">
+
+उसे एक बार `common` जैसी shared dictionary में declare करें, फिर जहाँ ज़रूरत हो वहाँ `nest("common", "buttons.save")` से reference करें। आप एक string edit करते हैं और उसे nest करने वाली हर dictionary follow करती है। यह reference `$nest` के ज़रिए JSON और YAML files में भी काम करता है, इसलिए यह TypeScript import पर निर्भर नहीं है।
+
+</Question>
+
+<Question title="क्या nested translation current locale follow करता है?">
+
+हाँ। `nest()` reference तब resolve होता है जब parent dictionary पढ़ी जाती है, उसी locale के साथ। अगर `common.buttons.save` `t()` से declare किया गया है, तो parent को French में पढ़ने पर French string मिलती है, इसलिए `nest()` call को एक और `t()` में wrap करने की ज़रूरत नहीं।
+
+</Question>
+
+<Question title="अगर `nest()` को दिया गया path मौजूद न हो तो क्या होता है?">
+
+Intlayer missing value की जगह referenced dictionary का पूरा content return करता है, इसलिए पुराना path error throw नहीं करता। अगर आपको string की जगह object या `[object Object]` दिखे, तो दूसरे argument को target dictionary की keys से मिलाकर check करें, levels के बीच dots के साथ, जैसे `subContent.contentNumber`।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

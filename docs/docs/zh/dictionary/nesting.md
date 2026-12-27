@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "嵌套：在字典之间复用内容"
 description: "使用 Intlayer 的 nest() 节点从一个字典引用另一个字典，复用共享内容而无需重复翻译。"
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何在多个字典中复用同一条翻译？">
+
+在 `common` 之类的共享字典中声明一次，然后在需要处用 `nest("common", "buttons.save")` 引用。修改一个字符串，所有嵌套它的字典都会同步。引用在 JSON 和 YAML 文件中也可通过 `$nest` 使用，因此不依赖 TypeScript import。
+
+</Question>
+
+<Question title="嵌套的翻译会跟随当前 locale 吗？">
+
+会。`nest()` 引用在读取父字典时用同一个 locale 解析。如果 `common.buttons.save` 是用 `t()` 声明的，以法语读取父字典会返回法语字符串，因此不需要再用 `t()` 包裹 `nest()` 调用。
+
+</Question>
+
+<Question title="如果传给 `nest()` 的路径不存在会怎样？">
+
+Intlayer 会用被引用字典的全部内容代替缺失的值，因此过期的路径不会抛错。如果在期望字符串的地方看到对象或 `[object Object]`，请把第二个参数与目标字典的 key 核对，层级之间用点号，例如 `subContent.contentNumber`。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

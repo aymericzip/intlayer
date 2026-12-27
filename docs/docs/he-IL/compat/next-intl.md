@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: מתאם תאימות עבור next-intl"
 description: "שמרו על קוד ה-next-intl שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/next-intl, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -62,3 +62,36 @@ export default withIntlayer(nextConfig);
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם ה-middleware של next-intl עדיין עובד עם Intlayer?">
+
+כן. `createMiddleware` מה-adapter מריץ את ה-proxy של Intlayer וגם כותב את cookie `NEXT_LOCALE`. הארגומנט `routing` מתקבל אבל מתעלמים ממנו: ה-locales, ה-locale ברירת המחדל ומצב ה-URL מגיעים מ-`intlayer.config.ts`, לכן הצהירו עליהם שם. אם תגדירו `routing.storage` משלכם, הוא מחליף את ברירת המחדל `NEXT_LOCALE` של התוסף.
+
+</Question>
+
+<Question title="האם אפשר לשמור את קובצי `messages/en.json` מ-next-intl?">
+
+כן. הצהירו על [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "next-intl"`, שמנתח placeholders של ICU כמו `{count, plural, one {# item} other {# items}}`. עם קובץ אחד לכל locale, כל מפתח ברמה העליונה הוא namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="למה מפתחות `useTranslations` לא עוברים בדיקת types אחרי המעבר מ-next-intl?">
+
+התוסף מגדיר alias מ-`next-intl` ל-`@intlayer/next-intl` רק בזמן ה-build, ו-TypeScript לא עוקב אחרי aliases של bundler. קובץ שעדיין מייבא מ-`next-intl` שומר על ה-types המקוריים. שנו את ה-import ל-`@intlayer/next-intl` (או `@intlayer/next-intl/server`) כדי לבדוק namespaces ומפתחות מול מילוני Intlayer שלכם.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "अनुवाद कंटेंट: t() फ़ंक्शन"
 description: "Intlayer के t() फ़ंक्शन से प्रति लोकेल अनुवाद घोषित करें, टाइप जाँच बिल्ड के समय छूटे लोकेल बताती है।"
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Intlayer में किसी locale का translation missing हो तो क्या होता है?">
+
+TypeScript किसी भी missing required locale के लिए error report करता है। Default रूप से `locales` का हर locale required है, और आप `requiredLocales` से list सीमित कर सकते हैं या `strictMode` से check ढीला कर सकते हैं। runtime पर Intlayer default locale पर fallback करता है, इसलिए user को फिर भी content दिखता है। [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+
+</Question>
+
+<Question title="क्या Intlayer का `t()` function सिर्फ़ strings ही नहीं, objects और arrays भी translate कर सकता है?">
+
+हाँ। `t()` node का हर locale string, object, array या `plural()` या `gender()` जैसा कोई और content node रख सकता है। हर locale में एक जैसा shape रखें ताकि component में पढ़ी जाने वाली value typed बनी रहे। आंशिक रूप से translate हुए objects के लिए Intlayer missing keys fallback locale से भरता है।
+
+</Question>
+
+<Question title="Intlayer में `en-GB` या `fr-CA` जैसे regional variants कैसे handle करें?">
+
+`locales` में regional locale declare करें, फिर उसकी key `t()` में जोड़ें। Intlayer पहले exact locale (`en-GB`) खोजता है, फिर base language (`en`), फिर default locale। object content में regional entry सिर्फ़ अलग होने वाली keys list कर सकती है, बाकी `en` से आती हैं। अगर variant required locale है, तो TypeScript फिर भी उसकी key की उम्मीद करता है।
+
+</Question>
+
+</FAQ>

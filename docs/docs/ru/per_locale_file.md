@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Файлы объявления контента по локалям"
 description: Узнайте, как объявлять контент по локалям в Intlayer. Следуйте документации, чтобы понять различные форматы и варианты использования.
@@ -268,3 +268,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Заполните недостающие переводы через [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md) с помощью выбранного сервиса.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Что будет в Intlayer, если в одном из языковых файлов нет перевода?">
+
+Отсутствующее поле читается из `defaultLocale`. Для региональной локали вроде `fr-CA` Intlayer сначала пробует `fr`. Чтобы сгенерировать недостающие значения вместо fallback, выполните `npx intlayer fill`. См. [команду fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/fill.md).
+
+</Question>
+
+<Question title="Какой файл победит, если два файла контента объявляют один ключ и поле?">
+
+Intlayer объединяет все словари с общим ключом, поэтому разные поля складываются. Для одного и того же поля побеждает словарь с большим `priority`, а написанные вручную словари имеют приоритет над автозаполненными. По умолчанию локальные файлы также перекрывают удалённый контент. См. [объединение словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

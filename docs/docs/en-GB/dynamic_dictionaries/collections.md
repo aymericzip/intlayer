@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Collections: Localised Lists by Position or ID"
 description: "Build localised lists in Intlayer from one content file per item: FAQs, blog posts or database records, selected by position or ID, with metadata for list pages."
@@ -391,3 +391,27 @@ An item with no `promo` declaration is left out of the `promo` list.
 - Step-by-step instructions
 - Blog posts
 - Records from a database or a CMS, by ID
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What is the difference between a collection and an array in a content file?">
+
+An array lives in one file and is edited as a single block. A collection spreads its items over one file each, identified by `item`, so you can add or remove an entry without touching the others, read one item by position or ID, and lazy load items separately. Use an array for a short fixed list.
+
+</Question>
+
+<Question title="How do I paginate a translated blog list with Intlayer?">
+
+Read the metadata with `useIntlayer("blog", { metadataOnly: true })`, which returns an array you can filter, sort and slice like any other. Render the titles from the current slice and link each one to its detail page, where `{ item }` reads that post. In `dynamic` mode the list loads one metadata index, not the posts.
+
+</Question>
+
+<Question title="Do I need to register each collection item in an index file?">
+
+No. Adding a content file with the collection `key` and a new `item` is enough: Intlayer finds it at the next build and includes it in the list, ordered by number first and then by string ID. Deleting the file removes the item, and `useIntlayer` returns `null` when a page asks for it.
+
+</Question>
+
+</FAQ>

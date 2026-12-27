@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans une app mobile Lynx et React : contenu typé par composant, détection de la locale de l'appareil et sélecteur de langue."
@@ -498,6 +498,38 @@ Cette extension offre :
 Pour plus de détails sur l'utilisation de l'extension, consultez la [documentation de l'extension Intlayer pour VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/vs_code_extension.md).
 
 - [documentation de l'extension Intlayer pour VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/vs_code_extension.md)
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je utiliser les hooks react-intlayer dans une application ReactLynx ?">
+
+Oui. Installez `intlayer`, `react-intlayer` et `lynx-intlayer`, ajoutez `pluginIntlayerLynx()` à `lynx.config.ts`, et enveloppez le composant racine dans `IntlayerProvider`. Les composants appellent ensuite `useIntlayer` et `useLocale` comme dans une application web React. Affichez les valeurs dans des éléments `<text>`, et utilisez `.value` pour les props qui n'acceptent qu'une string, comme `accessibility-label`.
+
+</Question>
+
+<Question title="Pourquoi ai-je besoin d'intlayerPolyfill() dans une application Lynx ?">
+
+Le runtime Lynx peut ne pas fournir des API qu'Intlayer et ses dépendances attendent d'un navigateur. `intlayerPolyfill()` de `lynx-intlayer` ajoute `structuredClone` quand il est absent, ainsi que des versions no-op de `window.addEventListener`, `removeEventListener` et `postMessage` quand `window` existe sans elles. Appelez-le une fois dans votre fichier d'entrée, avant `root.render()`.
+
+</Question>
+
+<Question title="Comment définir la langue par défaut d'une application Lynx ?">
+
+Définissez `internationalization.defaultLocale` dans `intlayer.config.ts`. Pour la choisir au démarrage, par exemple à partir d'une valeur que votre hôte natif transmet à l'application, passez-la au provider :
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Les utilisateurs peuvent ensuite changer de langue avec `setLocale` de `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Aller plus loin
 

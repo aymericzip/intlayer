@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: ładowanie treści z funkcji"
 description: "Deklaruj treści Intlayer z funkcji synchronicznych lub asynchronicznych, na przykład aby pobierać tłumaczenia z API podczas budowania."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak odświeżyć tłumaczenia pobrane z API?">
+
+Przebuduj słowniki, na przykład poleceniem `npx intlayer build`, lub zrób redeploy. Funkcja działa podczas builda, a jej wynik to migawka, więc zmiana w API nie dociera do działającej aplikacji. Jeśli redaktorzy mają publikować zmiany bez deploymentu, użyj [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) z Intlayer Studio.
+
+</Question>
+
+<Question title="Czy funkcja treści może otrzymać bieżące locale?">
+
+Nie. Intlayer wywołuje ją bez argumentów, raz dla słownika. Zwróć węzeł `t()` zawierający wszystkie języki, a komponent odczytujący wybierze właściwy.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Czy mogę użyć klucza API w funkcji treści?">
+
+Tak, odczytaj go z `process.env`. Funkcja działa w Node.js na maszynie budującej słowniki i zapisywana jest tylko jej wartość zwracana, więc klucz nie trafia do bundle klienta, chyba że go zwrócisz. Upewnij się, że zmienna jest też zdefiniowana w środowisku builda w CI lub na hostingu.
+
+</Question>
+
+<Question title="Co się stanie, jeśli żądanie API nie powiedzie się podczas builda?">
+
+Jeśli funkcja rzuci wyjątek lub promise zostanie odrzucony, Intlayer loguje błąd i pomija ten słownik, razem z polami statycznymi. Przechwytuj błędy wewnątrz funkcji i zwracaj tekst zapasowy, gdy treść musi zawsze istnieć. Sprawdzaj też status HTTP, bo `fetch` nie odrzuca promise przy 404 ani 500.
+
+</Question>
+
+</FAQ>

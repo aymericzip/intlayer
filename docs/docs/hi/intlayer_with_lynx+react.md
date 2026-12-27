@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Lynx और React मोबाइल ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, डिवाइस भाषा पहचान और भाषा स्विचर।"
@@ -513,6 +513,38 @@ VS Code के लिए Intlayer एक्सटेंशन इंस्टॉ
 एक्सटेंशन का उपयोग कैसे करें, इसके लिए देखें [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)।
 
 - [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या ReactLynx app में react-intlayer hooks इस्तेमाल कर सकते हैं?">
+
+हाँ। `intlayer`, `react-intlayer` और `lynx-intlayer` install करें, `lynx.config.ts` में `pluginIntlayerLynx()` जोड़ें, और root component को `IntlayerProvider` में wrap करें। तब components React web app की तरह `useIntlayer` और `useLocale` call करते हैं। values को `<text>` elements के अंदर render करें, और जो props सिर्फ़ string लेते हैं, जैसे `accessibility-label`, उनके लिए `.value` इस्तेमाल करें।
+
+</Question>
+
+<Question title="Lynx app में intlayerPolyfill() क्यों चाहिए?">
+
+Lynx runtime में वे APIs न हों जिनकी Intlayer और उसकी dependencies browser से उम्मीद करती हैं, ऐसा हो सकता है। `lynx-intlayer` का `intlayerPolyfill()` `structuredClone` न होने पर उसे जोड़ता है, और जब `window` इनके बिना मौजूद हो तो `window.addEventListener`, `removeEventListener` और `postMessage` के no-op versions भी। इसे अपनी entry file में `root.render()` से पहले एक बार call करें।
+
+</Question>
+
+<Question title="Lynx app की default language कैसे set करें?">
+
+`intlayer.config.ts` में `internationalization.defaultLocale` set करें। startup पर उसे चुनने के लिए, जैसे आपके native host से app को pass की गई value से, उसे provider को दें:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+फिर users `useLocale` के `setLocale` से भाषा बदल सकते हैं।
+
+</Question>
+
+</FAQ>
 
 ## आगे बढ़ें
 

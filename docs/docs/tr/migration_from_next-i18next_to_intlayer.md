@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-i18next'ten Intlayer'a geçiş"
 description: "Bir Next.js uygulamasını adım adım next-i18next'ten Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/next-i18next adaptörüyle başlayın."
@@ -351,6 +351,30 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 # Intlayer tarafından oluşturulan dosyaları yoksay
 .intlayer
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="App Router'a geçmeden next-i18next'ten migrate edebilir miyim?">
+
+Evet. Pages Router'ı, `getStaticProps`'unuzu ve `appWithTranslation`'ı koruyun ve `next.config.ts`'i `createNextI18nPlugin()` ile sarın. Next.js'in yerleşik `i18n` bloğu yönlendirmeye devam ettiği için locale URL'leriniz aynı kalır. App Router migration'ı sonradan planlayabileceğiniz ayrı bir projedir.
+
+</Question>
+
+<Question title="next-i18next'ten geçtikten sonra serverSideTranslations hâlâ gerekli mi?">
+
+Çağrıları yerinde bırakabilirsiniz. Adapter sürümü artık JSON dosyaları yüklemez: `appWithTranslation`'ın beklediği props yapısını döndürür ve verirseniz bir config override uygular. Geliştirme sırasında çağrının Intlayer'da bir işlevi olmadığını loglar. Yeni sayfaların dictionary'lerini almak için buna ihtiyacı yoktur.
+
+</Question>
+
+<Question title="Intlayer'a geçtikten sonra next-i18next.config.js hâlâ çalışır mı?">
+
+Kısmen. Plugin bu dosyadan `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ve `interpolation.escapeValue` değerlerini okur, Pages Router da `i18n` bloğunu kullanmaya devam eder. Mesaj yükleme `intlayer.config.ts`'e taşınır, bu yüzden aynı locale'leri orada bildirin ve bir content rule ile `public/locales`'i gösterin.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazlasını Keşfedin
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Extension officielle VS Code
 description: Apprenez à utiliser l'extension Intlayer dans VS Code pour améliorer votre flux de travail de développement. Naviguez rapidement entre les contenus localisés et gérez efficacement vos dictionnaires.
@@ -201,3 +201,27 @@ Lorsque `intlayer.config` lit `process.env`, l'extension charge le premier fichi
 #### Sélection de l'environnement actif
 
 Ouvrez la Palette de commandes et exécutez `Intlayer: Select Environment`, puis choisissez l'environnement (par exemple `development`, `staging`, `production`). La valeur par défaut est `development`.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment trouver les traductions manquantes dans VS Code ?">
+
+Ouvrez l'icône Intlayer dans l'Activity Bar. Le badge compte les dictionnaires incomplets, et **Missing Translations** liste chacun d'eux avec les locales qui lui manquent. Les locales listées dans `requiredLocales` s'affichent comme des erreurs, les autres comme des warnings. La baguette sur une ligne comble les manques avec l'IA.
+
+</Question>
+
+<Question title="Comment extraire les strings en dur vers des fichiers de traduction dans VS Code ?">
+
+Ouvrez un composant React, Vue, Svelte ou Angular et utilisez l'indice `Extract · Ignore` en fin de ligne pour traiter un texte, ou lancez l'action extract pour les déplacer tous d'un coup dans un fichier de contenu. Pour trouver les composants qui restent à traiter, dépliez **Not Extracted** dans l'onglet Intlayer.
+
+</Question>
+
+<Question title="Faut-il installer le LSP Intlayer séparément de l'extension VS Code ?">
+
+Non. Le [language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/lsp.md) est fourni avec l'extension et démarre tout seul, le go to definition, les aperçus au survol et la complétion des clés fonctionnent donc sans configuration supplémentaire. N'installez `@intlayer/lsp` vous-même que pour d'autres éditeurs ou agents, comme Neovim, Helix ou Claude Code.
+
+</Question>
+
+</FAQ>

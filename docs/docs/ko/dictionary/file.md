@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "파일 콘텐츠: 외부 파일 포함하기"
 description: "file() 함수로 마크다운이나 텍스트 같은 외부 파일을 Intlayer 사전에 포함하고 원본 파일과 동기화합니다."
@@ -277,6 +277,30 @@ export default myMultilingualContent;
 - 콘텐츠가 특정 파일에서 비롯되었음을 인식합니다.
 - 연결된 파일이 편집될 때 사전 콘텐츠를 자동으로 업데이트합니다.
 - 파일과 사전 간의 동기화를 보장하여 콘텐츠의 무결성을 유지합니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer의 `file()` 함수는 브라우저에서 동작하나요?">
+
+네, 브라우저는 파일을 직접 읽지 않기 때문입니다. `file()`은 Intlayer가 dictionary를 빌드할 때 Node.js에서 실행됩니다. 파일을 UTF-8 텍스트로 읽어 dictionary에 저장합니다. React, Vue, Svelte 컴포넌트는 문자열을 받으며, 클라이언트에는 `fs` 모듈이나 번들러 loader가 필요 없습니다.
+
+</Question>
+
+<Question title="`file()`에 전달한 파일이 없으면 어떻게 되나요?">
+
+콘텐츠 선언 로드가 실패하며 빌드 출력에 `File not found` 오류가 표시되고, 해당 파일에서는 dictionary가 빌드되지 않습니다. 경로 작성 방식을 확인하세요. `./`와 `../`는 콘텐츠 파일 기준, 접두사가 없는 경로는 프로젝트 루트 기준으로 해석되며, 절대 경로는 같은 폴더 구조를 가진 머신에서만 동작합니다.
+
+</Question>
+
+<Question title="`file()`로 로드한 큰 파일은 번들 크기를 늘리나요?">
+
+네, 파일의 텍스트가 dictionary의 일부가 되므로, 긴 글은 직접 인라인으로 작성한 것과 같은 용량을 언어마다 차지합니다. 긴 문서에는 dictionary에 `importMode: 'dynamic'`을 설정해 필요할 때 현재 locale만 로드하세요. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)를 참조하세요.
+
+</Question>
+
+</FAQ>
 
 ## 추가 자료
 

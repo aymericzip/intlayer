@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -474,6 +474,30 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 - **シグナル**: `track()` で送られた各ゴールの日別の数と、それを計上した実験。
 
 <StudioView page="analytics" />
+
+## よくある質問
+
+<FAQ>
+
+<Question title="localhost で Intlayer Analytics にデータが表示されないのはなぜですか？">
+
+イベントは、`auth.applicationURL` のドメインまたはそのサブドメインから送信された場合にのみ記録されます。Intlayer は、`localhost` からのイベント、別ドメインのプレビューデプロイからのイベント、`Origin` ヘッダーのないリクエストを無視します。ステージングドメインの場合は environment を作成し、`npx intlayer config push --env staging` でその URL を push してください。公開サイトを確認するには、Studio または Intlayer ブラウザ拡張機能のセットアップテストを使用します。
+
+</Question>
+
+<Question title="React や Next.js アプリの訪問者がどの言語を使っているかを確認するにはどうすればよいですか？">
+
+`@intlayer/analytics` をインストールし、`auth.clientId` を設定して、`IntlayerProvider` をマウントしたままにしてください。初回読み込み、ルート変更、ロケール切り替えのたびに、アプリが配信したロケールがページビューごとに記録されます。Intlayer Studio の Analytics ページを開き、**Locales** タブで言語別のオーディエンスの順位を確認してください。**Location** は別のタブなので、配信した言語と訪問者の国を比較できます。
+
+</Question>
+
+<Question title="イベントのコードを追加せずに、ユーザーに表示された翻訳を追跡できますか？">
+
+はい。`useIntlayer` が表示用のコンテンツを解決すると、interpreter が辞書キー、キーパス、ロケールを含む `content_exposure` イベントを送信します。コンテンツが実験に属する場合は variant も追加されます。各ノードはページビューごとに 1 回だけカウントされるため、再レンダリングで数値が水増しされることはありません。`track()` を書く必要があるのは、サインアップや購入などのゴールだけです。
+
+</Question>
+
+</FAQ>
 
 ## 便利なリンク
 

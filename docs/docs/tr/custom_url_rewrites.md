@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Özel URL yeniden yazma: yerelleştirilmiş yollar"
 description: Intlayer'da yerel-dil özgü yollar tanımlamak için özel URL yeniden yazımlarının nasıl yapılandırılacağını ve kullanılacağını öğrenin.
@@ -383,3 +383,33 @@ Kanonik yollardan daha okunaklı takma adlara yapılan yönlendirmeleri zorunlu 
 - `getLocalizedUrl(url, locale)`: Yeniden yazma kurallarına uyan yerelleştirilmiş bir URL üretir.
 - `getCanonicalPath(path, locale)`: Yerelleştirilmiş bir URL'yi dahili kanonik yoluna çözer.
 - `getRewritePath(pathname, locale)`: Bir yol adının daha okunaklı yerelleştirilmiş takma adına düzeltilmesi gerekip gerekmediğini tespit eder.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Next.js'te /about yerine /a-propos gibi URL slug'ları nasıl çevrilir?">
+
+Çiftleri `intlayer/routing`'den `nextjsRewrite` ile `routing.rewrite` içinde bildirin, ardından middleware'inize `next-intlayer/proxy`'den `intlayerProxy` ekleyin. Route klasörünüz kanonik adı korur (`app/[locale]/about`). Proxy onu `/fr/a-propos` altında sunar ve `getLocalizedUrl("/about", "fr")` bu çevrilmiş linki üretir.
+
+</Question>
+
+<Question title="Intlayer URL rewrite'ları CMS veya veritabanından gelen dinamik slug'ları çevirir mi?">
+
+Hayır. `/[locale]/products/[id]` gibi bir kural sabit segmentleri çevirir (`products` → `produits`) ve `[id]` değerini değiştirmeden kopyalar. Her ürün veya makalenin dile göre farklı bir slug'ı varsa bu slug'ları verinizle birlikte saklayın ve route'unuzda arayın. Az sayıda sabit sayfa için sayfa başına bir literal kural da bildirebilirsiniz.
+
+</Question>
+
+<Question title="hreflang etiketleri ve sitemap'ler çevrilmiş URL'leri kullanır mı?">
+
+Evet. `getMultilingualUrls("/about")` rewrite kurallarınızı her locale'e uygular, yani Fransızca kayıt `/fr/a-propos` olur. `generateSitemap` `hreflang` alternatiflerini aynı fonksiyondan oluşturur. Her iki helper'a da kanonik yolu (`/about`) verin ve yerelleştirilmiş olanları Intlayer türetsin, böylece yollar tek yerde bildirilir.
+
+</Question>
+
+<Question title="Çevrilmiş URL'ler Vite ile production'da çalışır mı?">
+
+Evet, proxy'yi çalıştıran bir sunucu varsa. `intlayer()` Vite plugin'i rewrite'ları dev ve preview sunucularında yönetir, `nitro/vite` kullanan bir build ise proxy'yi server middleware olarak içerir. Kendi Node.js sunucunuzda `vite-intlayer`'dan [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayerProxy.md) bağlayın. Tamamen static bir host middleware çalıştırmaz, bu yüzden rewrite'ları orada yapılandırın veya yerelleştirilmiş yolları prerender edin.
+
+</Question>
+
+</FAQ>

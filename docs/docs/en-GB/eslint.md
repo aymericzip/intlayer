@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint Plugin | Lint rules for Intlayer
 description: "Catch hardcoded strings, dynamic calls the Intlayer compiler cannot optimise and unused content with eslint-plugin-intlayer, for ESLint and oxlint."
@@ -425,3 +425,43 @@ export default [
 Install only the parsers your project needs.
 
 > **Known limitation.** In Vue and Angular templates, an expression such as `{{ content[key] }}` is not checked by `no-dynamic-field-access`. Dynamic reads written in the script block are caught normally.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I detect hardcoded strings in React or Vue with ESLint?">
+
+Install `eslint-plugin-intlayer` and spread its recommended flat config. The `intlayer/no-raw-text` rule then reports text written directly in markup and in attributes such as `placeholder` or `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+For `.vue` files, also set `vue-eslint-parser` as shown in [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="How do I find unused translation keys with ESLint?">
+
+Turn on `intlayer/no-unused-content`, which no preset enables:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+It reports dictionaries and fields that no file in your project reads. Check each report before deleting anything, above all if your code builds keys or reads content in ways a static scan cannot follow.
+
+</Question>
+
+<Question title="Why does `intlayer/no-unused-content` report nothing?">
+
+Check your Node.js version first: the rule needs 20.19+ or 22.12+ and stays silent on older ones. It also skips a dictionary whose usage it cannot follow, for example when you pass the whole content object to another function. Duplicate keys only appear after you have built the project once.
+
+</Question>
+
+</FAQ>

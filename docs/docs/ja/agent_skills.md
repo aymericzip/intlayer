@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "AI コーディングエージェント向け Intlayer Agent Skills"
 description: "AI コーディングエージェントに Intlayer のスキルを：コンテンツ、メタデータ、サイトマップ、Server Actions のセットアップガイド。"
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Content 経由で Studio から値を変更する方法をエージェントに教えます。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer Agent Skills はどの AI コーディングエージェントで使えますか？">
+
+`intlayer init skills` は Claude Code、Cursor、Windsurf、VS Code、GitHub Copilot、OpenCode、Cline、Continue、Roo Code、Kiro などに対応しています。可能な場合はプラットフォームを自動検出します。検出できない場合は自分で指定してください：
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="Intlayer のスキルはプロジェクトのどこにインストールされますか？">
+
+各スキルは `SKILL.md` ファイルを含むフォルダで、エージェントの skills ディレクトリに配置されます。Claude Code は `.claude/skills`、Cursor は `.cursor/skills`、Windsurf は `.windsurf/skills`、GitHub Copilot は `.github/skills` です。チームのエージェントに同じ指示に従わせたい場合は、これらをコミットしてください。
+
+</Question>
+
+<Question title="Intlayer をアップグレードした後、Agent Skills を更新するにはどうすればよいですか？">
+
+`npx intlayer upgrade` を実行してください。パッケージと設定の移行に加えて、プロジェクトとそのワークスペースにインストール済みの Intlayer スキルも更新されます。最初に選ばなかったスキルは、`npx intlayer init skills` を再実行して追加できます。[upgrade コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/upgrade.md)を参照してください。
+
+</Question>
+
+</FAQ>

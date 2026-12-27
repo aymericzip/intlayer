@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "מיפוי שפות (Locale Mapper): localeMap, localeFlatMap, localeRecord"
 description: "בצעו טרנספורמציה לנתוני שפה באמצעות localeMap, localeFlatMap ו-localeRecord כדי לבנות נתיבים, פרמטרים סטטיים ורשומות לפי שפה."
@@ -241,3 +241,48 @@ const translationModules = localeRecord(({ locale }) => ({
 - **Locales**: משתמש אוטומטית ב-`configuration.internationalization.locales`
 - **Default Locale**: משתמש ב-`configuration.internationalization.defaultLocale`
 - **URL Prefixing**: מכבד את `configuration.routing.mode`
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מייצרים static params לכל locale ב-Next.js App Router?">
+
+בצעו re-export לפונקציה המוכנה מתוך `next-intlayer` ב-layout או בדף של `[locale]`:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+היא מחזירה אובייקט `{ locale }` אחד לכל locale שהוגדר. השתמשו ב-`localeMap(({ locale }) => ({ locale }))` מתוך `intlayer` כשצריך לסנן את הרשימה או לשלב אותה עם פרמטרים אחרים של route.
+
+</Question>
+
+<Question title="איך מציגים את כל שפות האפליקציה עם השמות המקומיים שלהן?">
+
+שלבו את `localeMap` עם `getLocaleName`, שמחזיר שם של locale כתוב באותה שפה כשמעבירים ארגומנט אחד:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="כדאי להשתמש ב-localeFlatMap או ב-generateSitemap ל-sitemap רב-לשוני?">
+
+השתמשו ב-`generateSitemap` מתוך `intlayer` עבור sitemap בפורמט XML. הוא מקבל את הנתיבים הקנוניים שלכם ו-`siteUrl`, וכותב את חלופות ה-`hreflang` ואת רשומת `x-default`, לפי מצב הניתוב, השכתובים והדומיינים שלכם. `localeFlatMap` מתאים למבנים מותאמים, כמו טבלת routes או אובייקט sitemap בפורמט של ה-framework שלכם. ראו את [מדריך Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md).
+
+</Question>
+
+<Question title="למה urlPrefix ריק עבור ה-locale ברירת המחדל?">
+
+מצב הניתוב ברירת המחדל, `prefix-no-default`, מגיש את ה-locale ברירת המחדל בלי prefix, ולכן ה-`urlPrefix` שלו הוא `''`. הגדירו `routing.mode` ל-`prefix-all`, או העבירו אותו כארגומנט הרביעי של פונקציית ה-mapper, כדי לקבל `/en`. במצבים `no-prefix` ו-`search-params`, `urlPrefix` ריק עבור כל locale.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: muat konten dari fungsi"
 description: "Deklarasikan konten Intlayer dari fungsi sinkron atau asinkron, misalnya untuk mengambil terjemahan dari API saat build."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara memperbarui terjemahan yang di-fetch dari API?">
+
+Build ulang dictionary, misalnya dengan `npx intlayer build`, atau lakukan redeploy. Fungsi tersebut berjalan saat build dan hasilnya adalah snapshot, sehingga perubahan di API Anda tidak sampai ke aplikasi yang sedang berjalan. Jika editor perlu mempublikasikan perubahan tanpa deploy, gunakan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) dengan Intlayer Studio.
+
+</Question>
+
+<Question title="Bisakah content function menerima locale saat ini?">
+
+Tidak. Intlayer memanggilnya tanpa argumen, sekali untuk dictionary tersebut. Kembalikan node `t()` yang berisi semua bahasa, dan komponen pembaca akan memilih yang tepat.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Bisakah saya memakai API key di dalam content function?">
+
+Bisa, baca dari `process.env`. Fungsi berjalan di Node.js pada mesin yang mem-build dictionary, dan hanya nilai kembaliannya yang disimpan, sehingga key tidak sampai ke client bundle kecuali Anda mengembalikannya. Pastikan variabel tersebut juga didefinisikan di environment build CI atau hosting Anda.
+
+</Question>
+
+<Question title="Apa yang terjadi jika request API gagal saat build?">
+
+Jika fungsi melempar error atau promise di-reject, Intlayer mencatat error dan tidak menyertakan dictionary tersebut, termasuk field statisnya. Tangkap error di dalam fungsi dan kembalikan teks fallback jika konten harus selalu ada. Periksa juga status HTTP, karena `fetch` tidak me-reject pada 404 atau 500.
+
+</Question>
+
+</FAQ>

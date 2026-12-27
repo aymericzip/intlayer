@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Prettier x Oxfmt Plugin | Sort Intlayer translations and fix .value
 description: "Sort the locales of t(), plural(), enu() and select() in your content declarations, and add .value where content is used as a string so types hold with the visual editor. Works with Prettier and oxfmt."
@@ -357,3 +357,39 @@ Comments move with the key they belong to.
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` and `jsonc`. The `<script>` blocks of Vue, Svelte and Astro files are formatted with these parsers.
 
 > **Known limitation.** Prettier runs a single plugin per parser. If another plugin also replaces the JavaScript/TypeScript parsers (for example `prettier-plugin-tailwindcss`), only the last one listed applies to those files. Scope `prettier-plugin-intlayer` to `*.content.*` files with an override to avoid the conflict. With oxfmt, Tailwind classes are sorted by its built-in `sortTailwindcss` option, so this conflict does not apply. In that case, rely on the [`no-node-as-string` ESLint rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/eslint.md) for `.value` in components.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why does TypeScript say `IntlayerNode` is not assignable to type `string`?">
+
+With the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) enabled, `useIntlayer` returns renderable nodes. Read the string with `.value` when you pass it to a native attribute or call a string method:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` adds it on format. In Vue and Svelte templates, use the `no-node-as-string` ESLint rule instead.
+
+</Question>
+
+<Question title="Does sorting translation keys with Prettier change what my app displays?">
+
+It should not. The order of locales inside `t()` and of cases inside `select()` has no effect on which value Intlayer picks, and `enu()` conditions are reordered only when each quantity still resolves to the same content. The `.value` rewrite does edit component code, so review the first diff.
+
+</Question>
+
+<Question title="How do I check in CI that translations are sorted?">
+
+With Prettier alone, run `prettier --check` with the plugin in your config. It fails when a file would be rewritten, including unsorted locales:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+With oxfmt or `bun fmt`, run your `format` script followed by `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

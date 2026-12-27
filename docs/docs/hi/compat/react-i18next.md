@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: react-i18next के लिए संगतता एडैप्टर"
 description: "अपना react-i18next कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/react-i18next इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -61,3 +61,27 @@ export default defineConfig({
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या मैं Intlayer के साथ `initReactI18next` और `I18nextProvider` रख सकता हूँ?">
+
+हाँ। `initReactI18next` के साथ register किए गए, या `I18nextProvider` को pass किए गए instance की भाषा आपके components को चलाती है, और `i18n.changeLanguage()` locale बदलता है। Intlayer provider उसके साथ sync में रखा जाता है। `resources` option और उसके JSON imports हटा दें: adapter उन्हें ignore करता है और compiled dictionaries पढ़ता है।
+
+</Question>
+
+<Question title="`useTranslation` के साथ मेरी translated value HTML-escape क्यों नहीं होती?">
+
+`useTranslation` और `<Trans>` interpolated values को unescaped छोड़ते हैं क्योंकि React अपने render किए text को पहले से escape करता है, इसलिए दो बार escape करने पर screen पर `&amp;` जैसी entities दिखेंगी। `values` के ज़रिए `<Trans>` को pass की गई values भी text के रूप में render होती हैं, इसलिए user की दी हुई value के अंदर का markup कभी element नहीं बनता।
+
+</Question>
+
+<Question title="क्या `react-i18next` और `i18next` के लिए custom Vite alias चाहिए?">
+
+नहीं। `@intlayer/react-i18next/plugin` का `reactI18nextVitePlugin()` दोनों aliases जोड़ता है और Intlayer build चलाता है, इसलिए आपके imports वैसे ही रहते हैं। TypeScript bundler alias को follow नहीं करता: जहाँ आप keys को अपनी dictionaries के ख़िलाफ़ check कराना चाहें, वहाँ `@intlayer/react-i18next` से import करें।
+
+</Question>
+
+</FAQ>

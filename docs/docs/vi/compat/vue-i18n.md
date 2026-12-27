@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: bộ chuyển đổi tương thích cho vue-i18n"
 description: "Giữ nguyên mã vue-i18n và phục vụ bằng Intlayer: cài @intlayer/vue-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -61,3 +61,36 @@ export default defineConfig({
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ các tệp JSON locale của vue-i18n khi dùng Intlayer không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "vue-i18n"`, định dạng này parse placeholder `{name}` và số nhiều dạng pipe. Intlayer đọc các tệp lúc build và theo dõi chúng khi phát triển.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Tùy chọn `messages` của `createI18n()` sẽ ra sao?">
+
+Adapter vẫn đọc nó làm dự phòng khi tra cứu, nên ứng dụng mới migrate một phần vẫn render được. Các import JSON đó vẫn nằm trong bundle, nên hãy bỏ chúng khi từ điển đã bao phủ cùng các khóa. Các setter lúc runtime như `setLocaleMessage()` và `mergeLocaleMessage()` chỉ ghi cảnh báo, vì từ điển được biên dịch lúc build.
+
+</Question>
+
+<Question title="Legacy API (`$t`, `this.$i18n`) có hoạt động với `@intlayer/vue-i18n` không?">
+
+Có. `app.use(i18n)` đăng ký `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` và `$i18n` trên app, cùng các component `<i18n-t>`, `<i18n-n>`, `<i18n-d>` và directive `v-t`. Gán `this.$i18n.locale` sẽ đổi locale qua client Intlayer, nên cả hai API dùng chung một ngôn ngữ đang hoạt động.
+
+</Question>
+
+</FAQ>

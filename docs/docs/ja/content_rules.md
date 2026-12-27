@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "コンテンツルール：Intlayer が翻訳を読み書きする場所"
 description: "コンテンツルールでコンテンツの場所を設定します：.content ファイル、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイル、抽出先、AI fill の書き込み先。"
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | プラグインの `location`          | `name`                                                  |
 
 sync プラグインは v10 でも警告付きで動作し、今後のバージョンで削除されます。[v10 のリリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md)を参照してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer compiler は抽出した文字列を next-intl や i18next の JSON ファイルに書き込めますか？">
+
+はい。`content: { code: "src/**/*.tsx", format: "next-intl" }` のように、`code` glob とライブラリの `format` を指定した content rule を追加します。compiler と `intlayer extract` は、対象コンポーネントの文字列をそのライブラリのメッセージファイルに書き込みます。ライブラリは Intlayer なしでもそれを読み込めます。`code` glob がなければ、何も抽出されません。
+
+</Question>
+
+<Question title="Intlayer が stories やレガシーフォルダをスキャンしないようにするにはどうすればよいですか？">
+
+ルールの `exclude` フィールドに列挙してください。`exclude` を設定するとデフォルトのリストが置き換わるので、`node_modules`、ビルドフォルダ、テストファイルなど、引き続き必要なデフォルトは改めて指定します：
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="content rule を追加した後、.content.ts ファイルが無視されるのはなぜですか？">
+
+`code: "**/*"` を指定した `./${componentName}.i18n.ts` のように、プロジェクト全体を対象にして別の拡張子を指定するルールは、デフォルトの動作を置き換えるため、`.content.*` ファイルは読み込まれなくなります。ファイル名を変更するか、`code` glob を 1 つのフォルダに絞ってください。ルールの `exclude` も確認し、`npx intlayer config explain <file>` でどのルールが適用されるかを確認してください。
+
+</Question>
+
+</FAQ>
 
 ## 関連
 

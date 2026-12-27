@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Storybook: multilingual story decorators and locale switching, using the same typed content as your app."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I preview right to left languages such as Arabic in Storybook?">
+
+Add the locale to `intlayer.config.ts` and to the toolbar `items`, then set the text direction in your decorator with `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Why are my translations not showing in Storybook?">
+
+Check that the Intlayer plugin is added in `viteFinal` or `webpackFinal`. Then confirm your `*.content.*` files match the `content` pattern of `intlayer.config.ts` (`/src/**` in this guide), and that each toolbar value is a declared locale. Stories also need the `IntlayerProvider` decorator.
+
+</Question>
+
+<Question title="Can I share translated content between my app and my design system Storybook?">
+
+Yes. Each component keeps its content in a `.content.ts` file next to it, and Storybook reads it with the same `useIntlayer` hook as the app. Stories need no copy of the translations: the toolbar passes the locale to `IntlayerProvider`, and the component re-renders with the matching text. In a monorepo, put `intlayer.config.ts` in the design system package.
+
+</Question>
+
+</FAQ>
 
 ## Additional Resources
 

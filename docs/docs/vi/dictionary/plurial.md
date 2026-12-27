@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung số nhiều: quy tắc số nhiều CLDR"
 description: "Khai báo dạng số nhiều theo locale trong Intlayer với các nhóm CLDR (zero, one, two, few, many, other), được giải quyết từ một con số."
@@ -373,6 +373,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để hiển thị message 'No items' khi số lượng bằng 0 với `plural()`?">
+
+Thêm khóa số lượng chính xác `'=0'`. Intlayer kiểm tra số lượng chính xác trước category CLDR, nên cách này hoạt động ở mọi ngôn ngữ:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+Category `zero` thì khác: nó chỉ áp dụng cho ngôn ngữ mà quy tắc CLDR có định nghĩa, như tiếng Ả Rập. Trong tiếng Anh, 0 thuộc `other`.
+
+</Question>
+
+<Question title="`plural()` của Intlayer có xử lý số thứ tự như 1st, 2nd, 3rd không?">
+
+Không. `plural()` dùng quy tắc số đếm, trả lời cho câu hỏi "bao nhiêu". Với số thứ tự, lấy category từ `new Intl.PluralRules(locale, { type: "ordinal" })` của JavaScript rồi truyền vào [node `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md) với các trường hợp `one`, `two`, `few` và `other`. Trong tiếng Anh, cách này cũng cho đúng 11th, 12th và 13th.
+
+</Question>
+
+<Question title="Tôi có cần khai báo mọi category số nhiều CLDR cho mọi ngôn ngữ không?">
+
+Không. Kiểu `plural()` chỉ bắt buộc `other`. Thêm các category mà ngữ pháp của từng locale sử dụng, ví dụ `one` và `other` trong tiếng Anh, hoặc `one`, `few`, `many` và `other` trong tiếng Ba Lan. Category thiếu sẽ dùng `other`, nên hãy kiểm tra các ngôn ngữ có nhiều dạng: văn bản dự phòng có thể sai ngữ pháp ở đó.
+
+</Question>
+
+</FAQ>
 
 ## Tài nguyên bổ sung
 

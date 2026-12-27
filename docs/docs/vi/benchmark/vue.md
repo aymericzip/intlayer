@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Giải pháp i18n tốt nhất cho Vue năm 2027 - Báo cáo Benchmark
 description: So sánh các thư viện quốc tế hóa (i18n) Vue như vue-i18n, fluent-vue, Tolgee và Intlayer. Báo cáo hiệu suất chi tiết về kích thước bundle, rò rỉ và tính phản ứng.
@@ -225,3 +225,27 @@ Tôi sẽ không đích thân đánh giá `vue-intlayer` vì tính khách quan, 
 
 </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Thư viện i18n nào tốt nhất cho Vue 3?">
+
+`vue-i18n` là lựa chọn được dùng nhiều nhất, có nhiều tính năng và hệ sinh thái lớn, nhưng thư viện nặng khoảng 27,3 KB trong benchmark này. `vue-intlayer` nhẹ nhất, khoảng 5,3 KB, tích hợp sẵn nội dung theo từng component và tải động. Tolgee, khoảng 13,7 KB, phù hợp với các nhóm muốn có một nền tảng dịch thuật. Lưu ý rằng tôi là tác giả của Intlayer.
+
+</Question>
+
+<Question title="Làm thế nào để giảm kích thước bundle của vue-i18n?">
+
+Hãy lazy load message theo locale để khách truy cập không phải tải mọi ngôn ngữ. `vue-i18n` không phân vùng message theo component, nên việc chia theo trang là do bạn, đặc biệt trong Nuxt, nơi message của các trang có thể dồn vào một tệp duy nhất. Để giữ API `vue-i18n` trong khi chuyển sang từ điển Intlayer, hãy dùng [adapter `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="Lazy loading bản dịch trong Vue có loại bỏ hết nội dung không dùng không?">
+
+Không. Tải từng locale một sẽ loại bỏ các ngôn ngữ khác, nhưng tệp vẫn có thể chứa văn bản của mọi trang. Trong benchmark này, tải động của Tolgee loại bỏ rò rỉ locale và đưa JavaScript của trang xuống khoảng 60,8 KB, nhưng 90% rò rỉ trang vẫn còn. Muốn loại bỏ cả hai cần chia nội dung theo trang hoặc component và tải theo locale.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "محتوى الجمع: قواعد الجمع في CLDR"
 description: "عرّف صيغ الجمع حسب اللغة في Intlayer باستخدام فئات CLDR (zero وone وtwo وfew وmany وother) التي تُحسم من رقم."
@@ -385,6 +385,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أعرض رسالة «لا توجد عناصر» عندما يكون العدد صفرًا مع `plural()`؟">
+
+أضف مفتاح العدد الدقيق `'=0'`. يتحقق Intlayer من الأعداد الدقيقة قبل فئة CLDR، لذا يعمل ذلك في كل اللغات:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+أما فئة `zero` فمختلفة: لا تنطبق إلا في اللغات التي تعرّفها قواعد CLDR، مثل العربية. في الإنجليزية، يقع 0 ضمن `other`.
+
+</Question>
+
+<Question title="هل يتعامل `plural()` في Intlayer مع الأعداد الترتيبية مثل 1st و2nd و3rd؟">
+
+لا. يستخدم `plural()` قواعد الأعداد الأصلية، التي تجيب عن سؤال "كم". للأعداد الترتيبية، احصل على الفئة من `new Intl.PluralRules(locale, { type: "ordinal" })` في JavaScript ومرّرها إلى [عقدة `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md) بالحالات `one` و`two` و`few` و`other`. في الإنجليزية، يعالج هذا أيضًا 11th و12th و13th بشكل صحيح.
+
+</Question>
+
+<Question title="هل يجب أن أصرّح بكل فئات الجمع في CLDR لكل لغة؟">
+
+لا. نوع `plural()` لا يشترط إلا `other`. أضف الفئات التي تستخدمها قواعد كل لغة، مثل `one` و`other` في الإنجليزية، أو `one` و`few` و`many` و`other` في البولندية. تعود الفئة المفقودة إلى `other`، لذا تحقق من اللغات ذات الصيغ المتعددة: فقد يكون النص الاحتياطي خاطئًا نحويًا فيها.
+
+</Question>
+
+</FAQ>
 
 ## موارد إضافية
 

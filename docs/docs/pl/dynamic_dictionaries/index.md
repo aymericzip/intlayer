@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Dynamiczne słowniki: kolekcje i warianty"
 description: Przegląd funkcji słowników dynamicznych Intlayer, kolekcji i wariantów, do tworzenia elastycznej, sterowanej w czasie wykonywania treści i18n.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 Zatem `{ variant: "promo" }` dla klucza variant × item zwraca wszystkie elementy promo jako tablicę, a dodanie `{ item: 2 }` zawęża wynik do pojedynczego wpisu.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy kilka plików treści może mieć ten sam klucz słownika?">
+
+Tak. Zwykłe pliki z tym samym `key` są scalane w jeden słownik, a `priority` rozstrzyga, która wartość wygrywa w razie konfliktu. Dodanie `item` lub `variant` zamiast tego trzyma pliki osobno: `item` buduje listę czytaną w całości lub po jednym wpisie, a `variant` daje alternatywy, z których wybierana jest jedna.
+
+</Question>
+
+<Question title="Jak załadować przetłumaczoną treść po ID z bazy danych w React lub Next.js?">
+
+Działają oba pola. Użyj `item: "<record id>"`, gdy rekordy tworzą listę, np. produkty lub wpisy, i odczytaj jeden przez `useIntlayer("products", { item: id })`. Użyj obiektowego `variant`, gdy wpis identyfikuje kilka pól, np. `{ id, userId }`. Nieznane ID zwraca `null`. Zobacz [kolekcje](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/collections.md).
+
+</Question>
+
+</FAQ>

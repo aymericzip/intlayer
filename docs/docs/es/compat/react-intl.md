@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de React Intl a Intlayer"
 description: "Aprende cómo migrar tu aplicación React desde react-intl a Intlayer usando el adaptador de compatibilidad."
@@ -61,3 +61,34 @@ Conservas tu `IntlProvider`, sin su prop `messages`: el build extrae las claves 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
 
 Para una configuración paso a paso, lee la [guía de migración de react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_react-intl_to_intlayer.md).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo conservar mis archivos `lang/en.json` de react-intl?">
+
+Sí. Declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "react-intl"`, apuntando a archivos como `./src/lang/${locale}.json`. El primer segmento de cada id se convierte en un diccionario de Intlayer, así que `home.title` vive en el diccionario `home`. Cuando Intlayer vuelve a escribir las traducciones, el archivo conserva su estructura plana.
+
+</Question>
+
+<Question title="¿`createIntl` funciona fuera de los componentes de React con Intlayer?">
+
+Sí. `createIntl` de `@intlayer/react-intl` devuelve un `IntlShape` respaldado por los diccionarios compilados, que puedes usar en una ruta de servidor o en una utilidad. Los argumentos `messages` y `cache` se aceptan pero no se usan.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="¿Siguen aplicándose `formats`, `defaultRichTextElements` y `onError`?">
+
+Sí. Sigue pasándolos a `IntlProvider` o `createIntl`, junto con `timeZone`: se aplican a todos los mensajes y formateadores. `messages` y `onWarn` se aceptan por compatibilidad de la API y no hacen nada, ya que Intlayer carga los mensajes desde sus propios diccionarios. Quita los imports de JSON que usabas para alimentar `messages`, para que queden fuera del bundle.
+
+</Question>
+
+</FAQ>

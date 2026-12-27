@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Conteúdo HTML com componentes personalizados"
 description: "Declare conteúdo HTML no Intlayer e substitua tags pelos seus componentes na renderização, para texto rico traduzido sem dangerouslySetInnerHTML."
@@ -825,3 +825,40 @@ Essas opções podem ser passadas para `HTMLProvider`, `HTMLRenderer`, `useHTMLR
 | `renderHTML` | `Function`            | `null` | Uma função de renderização personalizada para substituir completamente o parser HTML padrão (providers Vue, Svelte, Remix e Astro). |
 
 > Nota: Para React e Preact, as tags HTML padrão são fornecidas automaticamente. Você só precisa passar a prop `components` se quiser sobrescrevê-las ou adicionar componentes personalizados.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como colocar um link ou um componente dentro de uma frase traduzida no React?">
+
+Escreva uma tag personalizada na string traduzida e mapeie-a com `.use()`. Os tradutores mantêm a frase inteira e podem mover a tag para onde o idioma precisar.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Por que minhas tags HTML são exibidas como texto no Intlayer?">
+
+Verifique duas coisas. O conteúdo precisa ser um nó HTML: declare-o com `html()` ou ative `contentAutoTransformation` para que tags em strings simples sejam detectadas. O framework também precisa renderizar a marcação: o Svelte precisa de `{@html}`, o Astro de `set:html`, o Remix da prop `innerHTML` e o Angular de `[innerHTML]` com [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="Qual é a diferença entre `html()` e `md()` no Intlayer?">
+
+`html()` analisa tags, então use-o quando o texto já contém marcação ou precisa de componentes personalizados dentro de uma frase. `md()` analisa [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/markdown.md), que é mais fácil de escrever para textos longos como artigos, listas e títulos. Ambos aceitam componentes personalizados via `.use()`, e ambos podem ser envolvidos em `t()` para ter uma versão por idioma.
+
+</Question>
+
+<Question title="O `html()` sanitiza HTML não confiável?">
+
+Não, trate-o como um renderizador e não como um sanitizador. Ele é destinado a conteúdo que você controla, como dicionários no seu codebase ou entradas editadas pela sua equipe. Se uma string vem dos seus visitantes, ou de uma fonte em que você não confia, limpe-a com um sanitizador de HTML dedicado antes de passá-la para `html()`, `<HTMLRenderer />` ou `renderHTML()`.
+
+</Question>
+
+</FAQ>

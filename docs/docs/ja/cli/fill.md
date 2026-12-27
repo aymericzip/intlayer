@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill：AI で辞書を翻訳する"
 description: "CLI から、ローカルでも CI でも、不足している翻訳の補完、既存翻訳の監査、Intlayer 辞書の AI 翻訳を行います。"
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 このコマンドは、`src/home/` ディレクトリ内のすべてのコンテンツ宣言ファイルに対して、Claude Haiku 5.5モデルを使用して英語からフランス語およびスペイン語にコンテンツを翻訳します。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="intlayer fill で翻訳するには Intlayer アカウントが必要ですか？">
+
+いいえ。自分の AI プロバイダーキー（`--api-key` または設定の `ai.apiKey`）と `@intlayer/ai` パッケージがあれば、翻訳は自分のマシンで実行され、料金はプロバイダーに支払います。Ollama はキー不要です。ローカルのキーがない場合、コマンドは Intlayer のバックエンドを経由するため、Studio の認証情報（`npx intlayer login`）が必要です。
+
+</Question>
+
+<Question title="intlayer fill はどの AI プロバイダーに対応していますか？">
+
+デフォルトは Anthropic です。`ai.provider` または `--provider` で、OpenAI、Mistral、DeepSeek、Gemini、OpenRouter、Groq、Amazon Bedrock、Google Vertex、Together AI、Ollama によるローカルモデルなども指定できます。指定できるすべての値は[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)に記載されています。モデルは `ai.model` または `--model` で選択します。
+
+</Question>
+
+<Question title="プルリクエストで変更されたコンテンツだけを翻訳するにはどうすればよいですか？">
+
+`fill` に `--git-diff` を付けて実行します。基準の ref と現在の ref（デフォルトは `origin/main` と `HEAD`）の間で変更があった辞書に限定されます：
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+CI では、ベースブランチを参照できるだけの git 履歴を取得してください。
+
+</Question>
+
+</FAQ>

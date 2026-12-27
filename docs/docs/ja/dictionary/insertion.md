@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "挿入：翻訳コンテンツ内の変数"
 description: "Intlayer の insert() ノードと {{プレースホルダー}} で翻訳済みの文字列に動的な値を挿入。コンテンツ宣言から型付けされます。"
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で翻訳した文字列に変数を追加するにはどうすればよいですか？">
+
+`t()` を `insert()` で包みます。各言語は文法に合わせてプレースホルダーを配置できます：
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+コンポーネントでは `greeting({ name: "Alice" })` を呼び出します。TypeScript はノードが期待するプレースホルダー名を認識します。
+
+</Question>
+
+<Question title="プレースホルダーの値がない場合はどうなりますか？">
+
+Intlayer はプレースホルダーを空文字列に置き換えるため、画面に波括弧は表示されませんが、文が不自然になることがあります。TypeScript を使う場合、生成される型は期待されるプレースホルダー名を列挙し、指定漏れのある呼び出しを報告します。API から来る値は実行時に `undefined` になる可能性があるので、渡す前にデフォルト値を設定してください。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

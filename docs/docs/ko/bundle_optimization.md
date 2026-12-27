@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: i18n 번들 크기 및 성능 최적화
 description: 국제화(i18n) 콘텐츠를 최적화하여 애플리케이션 번들 크기를 줄이세요. Intlayer를 통해 사전(dictionary)의 트리 쉐이킹(tree shaking)과 지연 로딩(lazy loading)을 활용하는 방법을 알아봅니다.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="번역 JSON 파일을 tree-shaking하려면 어떻게 해야 하나요?">
+
+번들러는 문자열 조회로 읽는 JSON 파일에서 사용하지 않는 키를 제거할 수 없습니다. Intlayer는 대신 빌드 타임에 동작합니다. 각 `useIntlayer('key')` 호출을 해당 dictionary만 가져오는 import로 대체하므로, import하지 않은 컴포넌트의 콘텐츠는 포함되지 않습니다. 사용하지 않는 필드까지 제거하려면 `build.purge: true`를 설정하고, 한 번에 locale 하나만 로드하려면 `dictionary.importMode: 'dynamic'`을 설정하세요.
+
+</Question>
+
+<Question title="purge를 활성화했는데도 사용하지 않는 번역 필드가 번들에 남아 있는 이유는 무엇인가요?">
+
+프로덕션 빌드를 확인하고 있는지, `build.optimize`가 `false`가 아닌지 확인하세요. Next.js에서는 `@intlayer/swc`를 설치하고 `withIntlayerSync`가 아닌 `withIntlayer`를 사용하세요. 또한 purge는 소스 파일을 파싱할 수 없거나, 객체에 spread하는 것처럼 정적 분석이 추적할 수 없는 방식으로 `useIntlayer` 결과가 전달되면 dictionary 전체를 유지합니다.
+
+</Question>
+
+<Question title="번들에 필요 없는 번역이 포함되는지 어떻게 확인하나요?">
+
+프로덕션 빌드를 한 다음 번들 분석기를 여세요. Vite는 `rollup-plugin-visualizer`, Turbopack은 `next experimental-analyze`, Webpack은 `@next/bundle-analyzer`와 `webpack-bundle-analyzer`를 사용합니다. 그런 다음 한 페이지가 로드하는 chunk에서 다른 페이지의 문장과 다른 언어의 번역을 검색하세요. 어느 하나라도 발견되면 콘텐츠가 leak되고 있는 것입니다.
+
+</Question>
+
+</FAQ>

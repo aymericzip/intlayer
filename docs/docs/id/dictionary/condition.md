@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten kondisional di Intlayer"
 description: "Tampilkan konten berbeda berdasarkan kondisi boolean dengan node cond() Intlayer, dideklarasikan sekali dan di-resolve saat render."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menerjemahkan pesan kondisional, seperti sudah login atau belum, di React?">
+
+Gunakan `t()` di dalam setiap cabang `cond()`, lalu teruskan boolean dari komponen Anda:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` mengembalikan teks yang sesuai dalam locale saat ini.
+
+</Question>
+
+<Question title="Apa perbedaan antara `cond()`, `enu()`, dan `select()` di Intlayer?">
+
+Perbedaannya ada pada nilai yang Anda teruskan. `cond()` menerima boolean, `enu()` menerima angka dan mencocokkan nilai persis atau rentang, dan `select()` menerima string seperti status atau role. Untuk varian laki-laki dan perempuan ada juga `gender()`. Lihat [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/enumeration.md) dan [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md).
+
+</Question>
+
+<Question title="Bisakah saya meneruskan objek atau variabel user ke `cond()`?">
+
+`cond()` mengharapkan boolean, jadi konversi dulu nilainya: `myCondition(Boolean(user))` atau `myCondition(items.length > 0)`. Dengan begitu pengujian tetap berada di kode aplikasi dan kedua teks di content file. Jika ada lebih dari dua state, seperti loading, kosong, dan siap, `select()` lebih cocok daripada kondisi bertingkat.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

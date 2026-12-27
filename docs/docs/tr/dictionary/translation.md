@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Çeviri içeriği: t() fonksiyonu"
 description: "Intlayer'ın t() fonksiyonuyla locale başına çevirileri tanımlayın; tip denetimi derleme sırasında eksik locale'leri bildirir."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'da bir locale için çeviri eksikse ne olur?">
+
+TypeScript, eksik her zorunlu locale için hata bildirir. Varsayılan olarak `locales` içindeki her locale zorunludur; listeyi `requiredLocales` ile daraltabilir veya kontrolü `strictMode` ile gevşetebilirsiniz. Runtime'da Intlayer varsayılan locale'e geri döner, böylece kullanıcı yine içerik görür. [Yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+
+</Question>
+
+<Question title="Intlayer'ın `t()` fonksiyonu yalnızca string değil, nesne ve dizi de çevirebilir mi?">
+
+Evet. Bir `t()` node'unun her locale'i bir string, nesne, dizi veya `plural()`, `gender()` gibi başka bir content node tutabilir. Bileşeninizde okuduğunuz değer tipli kalsın diye her locale'de aynı yapıyı koruyun. Kısmen çevrilmiş nesnelerde Intlayer eksik key'leri fallback locale'den doldurur.
+
+</Question>
+
+<Question title="Intlayer'da `en-GB` veya `fr-CA` gibi bölgesel varyantlar nasıl yönetilir?">
+
+Bölgesel locale'i `locales` içinde bildirin, sonra key'ini `t()`'ye ekleyin. Intlayer önce tam locale'i (`en-GB`), sonra temel dili (`en`), sonra varsayılan locale'i arar. Nesne içeriğinde bölgesel kayıt yalnızca farklı olan key'leri listeleyebilir, diğerleri `en`'den gelir. Varyant zorunlu bir locale ise TypeScript yine key'ini bekler.
+
+</Question>
+
+</FAQ>

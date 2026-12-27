@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Biến đổi dữ liệu locale bằng localeMap, localeFlatMap và localeRecord để tạo route, tham số tĩnh và đối tượng theo locale."
@@ -240,3 +240,48 @@ Locale Mapper đọc cấu hình Intlayer của bạn:
 - **Locales**: Tự động sử dụng `configuration.internationalization.locales`
 - **Ngôn ngữ Mặc định**: Sử dụng `configuration.internationalization.defaultLocale`
 - **Tiền tố URL**: Tuân thủ `configuration.routing.mode`
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để sinh static params cho mọi locale trong Next.js App Router?">
+
+Re-export hàm có sẵn từ `next-intlayer` trong layout hoặc page `[locale]`:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+Nó trả về một object `{ locale }` cho mỗi locale đã cấu hình. Dùng `localeMap(({ locale }) => ({ locale }))` từ `intlayer` khi bạn cần lọc danh sách hoặc kết hợp với tham số route khác.
+
+</Question>
+
+<Question title="Làm thế nào để liệt kê mọi ngôn ngữ của ứng dụng bằng tên bản địa?">
+
+Kết hợp `localeMap` với `getLocaleName`, hàm này trả về tên locale viết bằng chính ngôn ngữ đó khi bạn truyền một tham số:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="Nên dùng localeFlatMap hay generateSitemap cho sitemap đa ngôn ngữ?">
+
+Dùng `generateSitemap` từ `intlayer` cho sitemap XML. Nó nhận các đường dẫn chuẩn và `siteUrl`, rồi ghi các bản thay thế `hreflang` và mục `x-default` theo chế độ routing, rewrite và domain của bạn. `localeFlatMap` phù hợp với cấu trúc tùy chỉnh, như bảng route hoặc object sitemap theo định dạng riêng của framework. Xem [hướng dẫn Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md).
+
+</Question>
+
+<Question title="Tại sao urlPrefix rỗng với locale mặc định?">
+
+Chế độ routing mặc định, `prefix-no-default`, phục vụ locale mặc định không có tiền tố, nên `urlPrefix` của nó là `''`. Đặt `routing.mode` thành `prefix-all`, hoặc truyền nó làm tham số thứ tư của hàm mapper, để có `/en`. Ở chế độ `no-prefix` và `search-params`, `urlPrefix` rỗng với mọi locale.
+
+</Question>
+
+</FAQ>

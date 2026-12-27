@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "从 i18next、next-intl、react-intl、Lingui、vue-i18n 等迁移到 Intlayer"
 description: "无需重写翻译调用即可将现有应用迁移到 Intlayer。compat adapter 保留 i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n 和 ngx-translate 的 API。"
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 然后按照上面对应库的迁移指南检查结果。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="能撤销迁移到 Intlayer，回到原来的 i18n 库吗？">
+
+能，只要代码和消息文件仍保持原始形式。adapter 在构建时替换 import，content rules 以你所用库的语法写消息。移除 adapter 插件，把库从 `devDependencies` 移回 `dependencies`，然后重新构建。你改过的 import 和移到 `.content.ts` 文件中的内容需要手动还原。
+
+</Question>
+
+<Question title="翻译放在 TypeScript 或 JavaScript 文件里，能迁移到 Intlayer 吗？">
+
+能，但有一个限制。content rule 可读取 JSON 和 PO 消息文件，但不能读取 `.ts` 或 `.js`。用 [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)读取它们。该插件从不写入这些文件，因此 AI fill 无法把翻译存回源文件。如果需要双向流程，请转换为 JSON。
+
+</Question>
+
+<Question title="i18n 迁移后如何检查有没有丢失翻译？">
+
+运行 `npx intlayer test`。它报告 `intlayer.config.ts` 中声明的任一 locale 缺失的内容，因此运行前请列出旧方案发布过的所有 locale。它在 locale 之间互相比较，所以还要打开主要页面，发现组件请求但没有任何文件声明的 key。参阅 [`test` 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/test.md)。
+
+</Question>
+
+</FAQ>
 
 ## 从零开始？
 

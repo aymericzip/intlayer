@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "ملفات تعريف المحتوى لكل لغة"
 description: اكتشف كيفية إعلان المحتوى لكل لغة في Intlayer. اتبع الوثائق لفهم التنسيقات المختلفة وحالات الاستخدام.
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 استخدم [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لملء الترجمات المفقودة بالخدمة التي تختارها.
 
 - [واجهة سطر الأوامر Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ماذا يحدث إذا كانت ترجمة مفقودة من أحد ملفات اللغة في Intlayer؟">
+
+يُقرأ الحقل المفقود من `defaultLocale`. للغة إقليمية مثل `fr-CA`، يجرب Intlayer اللغة `fr` أولًا. ولتوليد القيم المفقودة بدلًا من الرجوع إلى البديل، شغّل `npx intlayer fill`. راجع [أمر fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md).
+
+</Question>
+
+<Question title="أي ملف يفوز عندما يصرّح ملفا محتوى بالمفتاح والحقل نفسيهما؟">
+
+يدمج Intlayer كل القواميس التي تتشارك المفتاح، فتُجمع الحقول المختلفة. أما للحقل نفسه، فيفوز القاموس صاحب `priority` الأعلى، وتتغلب القواميس المكتوبة يدويًا على المملوءة تلقائيًا. افتراضيًا، تتغلب الملفات المحلية أيضًا على المحتوى البعيد. راجع [دمج القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

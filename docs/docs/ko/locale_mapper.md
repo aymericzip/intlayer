@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "localeMap, localeFlatMap, localeRecord로 로케일 데이터를 변환해 라우트, 정적 파라미터, 로케일별 객체를 생성합니다."
@@ -240,3 +240,48 @@ Locale Mapper는 Intlayer 구성을 읽습니다:
 - **Locales**: `configuration.internationalization.locales`를 자동으로 사용합니다
 - **기본 로케일**: `configuration.internationalization.defaultLocale`를 사용합니다
 - **URL 접두사**: `configuration.routing.mode`를 준수합니다
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Next.js App Router에서 모든 locale의 static params는 어떻게 생성하나요?">
+
+`[locale]` layout이나 page에서 `next-intlayer`의 기본 제공 함수를 re-export하세요:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+설정된 locale마다 `{ locale }` 객체 하나를 반환합니다. 목록을 필터링하거나 다른 라우트 파라미터와 결합해야 한다면 `intlayer`의 `localeMap(({ locale }) => ({ locale }))`을 사용하세요.
+
+</Question>
+
+<Question title="앱의 모든 언어를 원어 이름과 함께 나열하려면 어떻게 하나요?">
+
+`localeMap`과 `getLocaleName`을 함께 사용하세요. 인자를 하나만 전달하면 `getLocaleName`은 해당 언어로 작성된 locale 이름을 반환합니다:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="다국어 sitemap에는 localeFlatMap과 generateSitemap 중 무엇을 사용해야 하나요?">
+
+XML sitemap에는 `intlayer`의 `generateSitemap`을 사용하세요. canonical 경로와 `siteUrl`을 받아 라우팅 모드, rewrite, 도메인에 따라 `hreflang` 대체 링크와 `x-default` 항목을 작성합니다. `localeFlatMap`은 라우트 테이블이나 프레임워크 고유 형식의 sitemap 객체처럼 커스텀 구조에 적합합니다. [Next.js 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)를 참조하세요.
+
+</Question>
+
+<Question title="기본 locale의 urlPrefix가 비어 있는 이유는 무엇인가요?">
+
+기본 라우팅 모드인 `prefix-no-default`는 기본 locale을 prefix 없이 제공하므로 `urlPrefix`가 `''`입니다. `/en`을 얻으려면 `routing.mode`를 `prefix-all`로 설정하거나 mapper 함수의 네 번째 인자로 전달하세요. `no-prefix`와 `search-params` 모드에서는 모든 locale의 `urlPrefix`가 비어 있습니다.
+
+</Question>
+
+</FAQ>

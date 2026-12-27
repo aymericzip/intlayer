@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n：vue-i18n 互換アダプター"
 description: "vue-i18n のコードはそのままで Intlayer から配信：@intlayer/vue-i18n をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -61,3 +61,36 @@ export default defineConfig({
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="vue-i18n の JSON ロケールファイルを Intlayer でそのまま使えますか？">
+
+はい。`format: "vue-i18n"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。`{name}` プレースホルダーとパイプ形式の複数形が解析されます。Intlayer はビルド時にファイルを読み込み、開発中は監視します。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`createI18n()` の `messages` オプションはどうなりますか？">
+
+アダプターは引き続き検索のフォールバックとして読み込むため、一部だけ移行したアプリも表示され続けます。これらの JSON の import はバンドルに残るので、辞書が同じキーをカバーしたら削除してください。`setLocaleMessage()` や `mergeLocaleMessage()` などの実行時の setter は、辞書がビルド時にコンパイルされるため、警告を出すだけです。
+
+</Question>
+
+<Question title="Legacy API（`$t`、`this.$i18n`）は `@intlayer/vue-i18n` で動作しますか？">
+
+はい。`app.use(i18n)` は `$t`、`$tc`、`$te`、`$tm`、`$rt`、`$d`、`$n`、`$i18n` をアプリに登録し、`<i18n-t>`、`<i18n-n>`、`<i18n-d>` コンポーネントと `v-t` directive も追加します。`this.$i18n.locale` を設定すると Intlayer クライアント経由でロケールが切り替わるため、両方の API が 1 つのアクティブな言語を共有します。
+
+</Question>
+
+</FAQ>

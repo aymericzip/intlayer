@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من @nuxtjs/i18n إلى Intlayer"
 description: "انقل تطبيق Nuxt من @nuxtjs/i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/nuxtjs-i18n حتى لا يتعطل شيء."
@@ -325,6 +325,30 @@ export default config;
 # تجاهل الملفات المُنتجة بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أحوّل خيار strategy في @nuxtjs/i18n إلى Intlayer؟">
+
+اضبط `routing.mode` في `intlayer.config.ts`: تصبح `prefix_except_default` هي `'prefix-no-default'` (الافتراضية)، وتصبح `prefix` هي `'prefix-all'`، وتصبح `no_prefix` هي `'no-prefix'`. لا يوجد مكافئ لـ `prefix_and_default`، فخطط لعمليات إعادة توجيه إذا كنت تعتمد عليها.
+
+</Question>
+
+<Question title="هل يحتفظ الزوار بتفضيل لغتهم بعد ترك @nuxtjs/i18n؟">
+
+ليس افتراضيًا. يخزّنه `@nuxtjs/i18n` عادةً في ملف تعريف الارتباط `i18n_redirected`، ويقرأ Intlayer `INTLAYER_LOCALE`. لاحترام ملفات تعريف الارتباط الموجودة، سمّ ملفك في الإعدادات: `routing: { storage: [{ type: 'cookie', name: 'i18n_redirected' }, 'header'] }`. استخدم اسمك الخاص إذا كنت قد غيّرت `cookieKey`.
+
+</Question>
+
+<Question title="هل يجب أن أغيّر استيرادات #i18n وvue-i18n في Nuxt؟">
+
+تستمر استيرادات `#i18n` في العمل: تنشئ الوحدة alias لها، وتستورد تلقائيًا `useI18n()` و`useLocalePath()` و`useSwitchLocalePath()`. لكنها لا تنشئ alias لـ `vue-i18n`، فأعد تسمية أي استيراد مباشر من `vue-i18n` إلى `@intlayer/vue-i18n`.
+
+</Question>
+
+</FAQ>
 
 ## اذهب أبعد
 

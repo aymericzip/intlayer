@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Intlayer-Kompatibilitätsadapter für i18n-Bibliotheken"
 description: "Migrieren Sie Ihre bestehende i18n-Lösung mit null Reibung zu Intlayer mithilfe von Compat-Adaptern."
@@ -55,3 +55,27 @@ Wählen Sie Ihre bestehende Bibliothek unten aus, um zu sehen, wie Sie nahtlos m
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/lingui.md)
 
 Die Schritt-für-Schritt-Leitfäden sind in der [Migrationsübersicht](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration.md) aufgeführt.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Funktionieren die Compat-Adapter von Intlayer nur mit Vite?">
+
+Nein. `next-intl` und `next-i18next` bringen ein Next.js-Plugin mit, `@nuxtjs/i18n` wird durch ein Nuxt-Modul ersetzt, und `ngx-translate` hat neben dem Vite-Plugin ein esbuild-Plugin für die Angular CLI. Andernorts können Sie die Imports auf das Package `@intlayer/*` umbenennen und das Intlayer-Plugin Ihres Bundlers hinzufügen, wie in den [Migrationsleitfäden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration.md) beschrieben.
+
+</Question>
+
+<Question title="Was ist der Unterschied zwischen einem Compat-Adapter und einer vollständigen Migration zu Intlayer?">
+
+Ein Compat-Adapter behält Ihre aktuellen Aufrufe wie `t()` oder `<FormattedMessage>` bei und bedient sie aus Intlayer-Dictionaries. Eine vollständige Migration ersetzt diese Aufrufe durch `useIntlayer` und verschiebt die Inhalte in `.content.ts`-Dateien neben Ihren Komponenten. Sie können mit dem Adapter beginnen und eine Komponente nach der anderen umstellen.
+
+</Question>
+
+<Question title="Muss ich meine JSON-Übersetzungsdateien konvertieren, um einen Compat-Adapter zu nutzen?">
+
+Nein. Eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) richtet Intlayer auf Ihre vorhandenen Nachrichtendateien und deklariert deren `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` oder `po`. Intlayer kompiliert sie zur Build-Zeit in Dictionaries, sodass Ihre Übersetzer weiter in denselben Dateien arbeiten können.
+
+</Question>
+
+</FAQ>

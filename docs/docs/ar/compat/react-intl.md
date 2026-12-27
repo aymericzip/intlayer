@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: الترحيل من React Intl إلى Intlayer
 description: تعرّف على كيفية ترحيل تطبيق React الخاص بك من react-intl إلى Intlayer باستخدام محول التوافق.
@@ -61,3 +61,34 @@ export default defineConfig({
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
 
 للإعداد خطوة بخطوة، اقرأ [دليل الترحيل من react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_react-intl_to_intlayer.md).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يمكنني الاحتفاظ بملفات `lang/en.json` الخاصة بـ react-intl؟">
+
+نعم. صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "react-intl"` تشير إلى ملفات مثل `./src/lang/${locale}.json`. يصبح الجزء الأول من كل معرّف قاموسًا في Intlayer، لذا يقع `home.title` في قاموس `home`. وعندما يعيد Intlayer كتابة الترجمات، يحتفظ الملف ببنيته المسطحة.
+
+</Question>
+
+<Question title="هل يعمل `createIntl` خارج مكونات React مع Intlayer؟">
+
+نعم. يعيد `createIntl` من `@intlayer/react-intl` كائن `IntlShape` مدعومًا بالقواميس المصرَّفة، ويمكنك استخدامه في مسار على الخادم أو في أداة مساعدة. تُقبل المعاملات `messages` و`cache` لكنها لا تُستخدم.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="هل ما زالت `formats` و`defaultRichTextElements` و`onError` تعمل؟">
+
+نعم. استمر في تمريرها إلى `IntlProvider` أو `createIntl`، مع `timeZone`: فهي تنطبق على كل رسالة ومنسّق. أما `messages` و`onWarn` فتُقبلان للتوافق مع الواجهة ولا تفعلان شيئًا، لأن Intlayer يحمّل الرسائل من قواميسه الخاصة. احذف استيرادات JSON التي كنت تغذي بها `messages`، حتى تبقى خارج الحزمة.
+
+</Question>
+
+</FAQ>

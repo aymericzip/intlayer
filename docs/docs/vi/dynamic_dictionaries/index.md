@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Từ điển động: collection và biến thể"
 description: Tổng quan về các tính năng từ điển động của Intlayer, bộ sưu tập và biến thể, để xây dựng nội dung i18n linh hoạt, được điều khiển trong thời gian chạy.
@@ -56,3 +56,21 @@ variant → item
 ```
 
 Vì vậy, `{ variant: "promo" }` trên khóa variant × item trả về mọi mục promo dưới dạng mảng, và thêm `{ item: 2 }` thu hẹp lại còn một mục duy nhất.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Nhiều tệp nội dung có thể dùng chung một khóa từ điển không?">
+
+Có. Các tệp thường có cùng `key` được gộp thành một từ điển, và `priority` quyết định giá trị nào thắng khi xung đột. Thêm `item` hoặc `variant` thì các tệp được giữ riêng: `item` tạo một danh sách để đọc toàn bộ hoặc từng mục, còn `variant` cung cấp các phương án thay thế để chọn một.
+
+</Question>
+
+<Question title="Làm thế nào để tải nội dung đã dịch theo ID database trong React hoặc Next.js?">
+
+Cả hai trường đều dùng được. Dùng `item: "<record id>"` khi các bản ghi tạo thành danh sách, như sản phẩm hoặc bài viết, và đọc một bản ghi bằng `useIntlayer("products", { item: id })`. Dùng `variant` dạng object khi cần nhiều trường để định danh một mục, như `{ id, userId }`. ID không xác định trả về `null`. Xem [collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/collections.md).
+
+</Question>
+
+</FAQ>

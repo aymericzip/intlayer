@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de next-intl vers Intlayer"
 description: "Migrez une app Next.js de next-intl vers Intlayer pas à pas, en commençant par l'adaptateur @intlayer/next-intl pour ne rien casser."
@@ -362,6 +362,43 @@ Ajoutez le répertoire généré par Intlayer à votre `.gitignore` :
 # Ignorer les fichiers générés par Intlayer
 .intlayer
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Mes URL vont-elles changer en migrant de next-intl vers Intlayer ?">
+
+C'est possible. Le middleware et les API de navigation de l'adaptateur suivent `routing.mode` dans `intlayer.config.ts`. Sa valeur par défaut, `'prefix-no-default'`, correspond à `localePrefix: 'as-needed'`. next-intl utilise `'always'` par défaut, définissez donc `mode: 'prefix-all'` pour conserver `/en/about`. Utilisez `'no-prefix'` pour `'never'`.
+
+</Question>
+
+<Question title="Pourquoi les redirections de locale de next-intl ont-elles cessé de fonctionner après intlayer init ?">
+
+Dans une nouvelle config pour une application qui a déjà une librairie i18n, `intlayer init` écrit `routing.enableProxy: false`. Le `createMiddleware` de l'adaptateur utilise le proxy Intlayer, qui laisse alors passer toutes les requêtes. Supprimez la ligne, ou mettez-la à `true` :
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="Comment migrer les pathnames localisés de next-intl ?">
+
+Déplacez-les dans `routing.rewrite`. L'adaptateur accepte `pathnames` pour la compatibilité d'API mais ne l'applique pas. Déclarez chaque chemin traduit avec `nextjsRewrite` de `intlayer/routing`, en utilisant le segment `[locale]` dans vos motifs. Consultez les [réécritures d'URL personnalisées](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="Les visiteurs conservent-ils leur langue enregistrée après une migration depuis next-intl ?">
+
+Pas par défaut. next-intl stocke le choix dans le cookie `NEXT_LOCALE`, alors qu'Intlayer lit `INTLAYER_LOCALE`. Le middleware de l'adaptateur écrit toujours `NEXT_LOCALE`, mais pour lire les cookies existants, nommez-le dans la config de stockage : `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Aller plus loin
 

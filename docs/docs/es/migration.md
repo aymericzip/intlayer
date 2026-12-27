@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar a Intlayer desde i18next, next-intl, react-intl, Lingui, vue-i18n y más"
 description: "Migra una aplicación existente a Intlayer sin reescribir las llamadas de traducción. Los compat adapters mantienen la API de i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n y ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Después sigue la guía de migración de tu librería indicada arriba para revisar el resultado.
 
 - [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo deshacer una migración a Intlayer y volver a mi biblioteca de i18n anterior?">
+
+Sí, siempre que tu código y tus archivos de mensajes sigan en su forma original. El adaptador cambia los imports en tiempo de build, y las reglas de contenido escriben los mensajes en la sintaxis de tu biblioteca. Quita el plugin del adaptador, devuelve la biblioteca de `devDependencies` a `dependencies` y vuelve a hacer el build. Los imports que hayas renombrado y el contenido movido a archivos `.content.ts` hay que revertirlos a mano.
+
+</Question>
+
+<Question title="¿Puedo migrar a Intlayer si mis traducciones están en archivos TypeScript o JavaScript?">
+
+Sí, con una limitación. Una regla de contenido lee archivos de mensajes JSON y PO, pero no `.ts` ni `.js`. Usa el [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) para leerlos. Nunca escribe en ellos, así que AI fill no puede guardar las traducciones en tus archivos fuente. Conviértelos a JSON si quieres un flujo en ambas direcciones.
+
+</Question>
+
+<Question title="¿Cómo compruebo que no se ha perdido ninguna traducción tras una migración de i18n?">
+
+Ejecuta `npx intlayer test`. Informa del contenido que falta en cualquiera de los idiomas declarados en `intlayer.config.ts`, así que enumera antes todos los idiomas que incluía tu configuración anterior. Compara los idiomas entre sí, así que abre también tus páginas principales para detectar una clave que un componente pide pero ningún archivo declara. Consulta el [comando `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## ¿Empiezas desde cero?
 

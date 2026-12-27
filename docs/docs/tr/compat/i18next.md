@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: i18next için uyumluluk adaptörü"
 description: "i18next kodunuzu koruyun ve Intlayer ile sunun: @intlayer/i18next paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -82,3 +82,36 @@ export default defineConfig({
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="`@intlayer/i18next`'e geçtikten sonra `t()` neden key'i döndürüyor?">
+
+Adapter derlenmiş dictionary'lerinizde eşleşen bir kayıt bulamadı. Her i18next namespace'i bir dictionary key'idir; bu adda bir dictionary olduğundan ve key'i içerdiğinden emin olun. Varsayılan `translation` namespace'i için adapter, locale başına tek dosyadan oluşturulan `index` dictionary'sine geri döner. `resources` seçeneği yok sayılır, bu yüzden `init()`'e verilen mesajlar asla okunmaz.
+
+</Question>
+
+<Question title="i18next backend ve dil algılama plugin'leri Intlayer ile çalışır mı?">
+
+Adapter bunları yükleme veya algılama için kullanmaz. Mesajlar build zamanında derlenen dictionary'lerden gelir, yani `i18next-http-backend`'in fetch edeceği bir şey yoktur ve kaldırabilirsiniz. Bir dil algılayıcının `detect()` metodu asla çağrılmaz: dili `lng` seçeneği veya `i18next.changeLanguage()` ile ayarlayın. `use()` ile kaydedilen logger plugin'leri yine uygulanır.
+
+</Question>
+
+<Question title="i18next JSON çeviri dosyalarımı Intlayer ile koruyabilir miyim?">
+
+Evet. `{{name}}` placeholder'larının parse edilmesi için bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)'u `format: "i18next"` ile bu dosyalara yönlendirin. Intlayer dosyaları build zamanında okur ve geliştirme sırasında izler.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

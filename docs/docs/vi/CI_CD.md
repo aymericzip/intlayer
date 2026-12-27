@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Tích hợp CI/CD của Intlayer cho bản dịch"
 description: Tìm hiểu cách tích hợp Intlayer vào pipeline CI/CD của bạn để quản lý và triển khai nội dung tự động.
@@ -180,3 +180,27 @@ Job chạy trên bản checkout mã của bạn, nên `intlayer fill` gửi cho 
 > `--git-diff` chỉ chọn nội dung thay đổi so với branch đích, đặt bằng `--git-diff-base` (mặc định `origin/main`).
 
 - [tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tại sao kiểm tra test của Intlayer vẫn đỏ sau khi job fill đã commit bản dịch?">
+
+Trên GitHub Actions, workflow fill và workflow test khởi chạy cùng lúc trên pull request, nên job test kiểm tra commit tồn tại trước khi có bản dịch. Message của commit do bot tạo có chứa `[skip ci]`, nghĩa là không có lượt chạy mới nào được bắt đầu. Hãy chạy lại job test sau khi fill đã push, hoặc push thêm một commit lên branch.
+
+</Question>
+
+<Question title="Tại sao workflow Intlayer fill không chạy trên pull request từ fork?">
+
+Workflow GitHub được tạo ra cố ý bỏ qua fork: pull request từ fork không có quyền truy cập secrets của repository và không thể nhận push từ job. Workflow test không cần AI key. Để dịch nội dung của người đóng góp, hãy tự chạy `intlayer fill` trên một branch của repository chính.
+
+</Question>
+
+<Question title="Job CI có dịch toàn bộ dự án ở mỗi pull request không?">
+
+Không. Lệnh được tạo ra là `intlayer fill --git-diff --mode complete`, so sánh với branch đích. Nó chọn nội dung bị pull request thay đổi và điền các bản dịch còn thiếu mà không viết lại những bản đã có. Xem [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md) để biết các bộ lọc khác.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de Svelte I18n vers Intlayer"
 description: "Apprenez comment migrer votre application Svelte de svelte-i18n vers Intlayer en utilisant l'adaptateur de compatibilité."
@@ -55,3 +55,36 @@ Sous le capot :
 - [L'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md)
 
 Pour une mise en place pas à pas, consultez le [guide de migration svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_svelte-i18n_to_intlayer.md).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Puis-je garder mes fichiers JSON svelte-i18n avec Intlayer ?">
+
+Oui. Déclarez une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "icu"`, puisque svelte-i18n utilise ICU MessageFormat. Intlayer lit les fichiers au build. Avec un fichier par namespace, `$_('home.title')` lit `title` dans `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`, `register` et `waitLocale` fonctionnent-ils encore avec Intlayer ?">
+
+Oui, pour les messages que vous gardez en dehors d'Intlayer, comme des catalogues récupérés au runtime. `addMessages()` compile leur syntaxe ICU, `register()` les charge de manière asynchrone et `waitLocale()` se résout une fois les loaders terminés. Les dictionnaires Intlayer n'ont besoin d'aucun de ces appels, et `$isLoading` vaut toujours `false`.
+
+</Question>
+
+<Question title="Qu'affiche `$_` quand une traduction est manquante ?">
+
+L'ordre de svelte-i18n est respecté : la locale demandée, puis le `fallbackLocale` passé à `init()`, puis votre callback `handleMissingMessage`, puis la valeur `default` de l'appel, et enfin l'id lui-même. Voir `home.title` à l'écran signifie en général qu'aucun dictionnaire `home` n'a de champ `title`.
+
+</Question>
+
+</FAQ>

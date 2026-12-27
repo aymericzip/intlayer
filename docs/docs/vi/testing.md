@@ -225,3 +225,42 @@ bun x intlayer content test --verbose
 - Đảm bảo cấu hình Intlayer của bạn định nghĩa `locales` và (tùy chọn) `requiredLocales`.
 - Nếu ứng dụng của bạn sử dụng từ điển động hoặc từ điển từ xa, hãy chạy các bài kiểm tra trong môi trường mà các từ điển đó có sẵn.
 - Đối với các monorepo hỗn hợp, sử dụng `--base-dir` để chỉ CLI đến đúng thư mục gốc của ứng dụng.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tại sao `intlayer content test` vẫn pass khi còn thiếu bản dịch?">
+
+Lệnh chỉ thất bại với các locale liệt kê trong `requiredLocales`. Bản dịch thiếu ở locale tùy chọn không đổi exit code. Nếu bạn không đặt `requiredLocales`, Intlayer yêu cầu mọi locale trong `locales`. Thêm một ngôn ngữ vào `requiredLocales` trong [cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) khi nó bắt buộc phải đầy đủ.
+
+</Question>
+
+<Question title="Làm thế nào để test component React ở nhiều ngôn ngữ bằng Vitest hoặc Jest?">
+
+Tham số hóa test bằng `test.each` và truyền từng locale vào `IntlayerProvider`, cùng văn bản mong đợi:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="Có cần build từ điển Intlayer trước khi chạy test trong CI không?">
+
+Có, với component test: component đọc các từ điển đã build, và bản checkout mới trong CI có thể chưa có. Chạy `npx intlayer build` trước test runner. Chỉ riêng việc kiểm tra thì `npx intlayer content test --build` build lại từ điển trước, nên nó kiểm tra nội dung hiện tại. Xem [lệnh build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/build.md).
+
+</Question>
+
+</FAQ>

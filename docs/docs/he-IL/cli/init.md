@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init: הגדרת Intlayer בפרויקט שלך"
 description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק או את ספריית ה-i18n הנוכחית שלך, מתקינה את החבילות, כותבת את התצורה ומחברת את הבאנדלר."
@@ -256,6 +256,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מוסיפים i18n לפרויקט Next.js, Vite או Nuxt קיים?">
+
+הריצו `npx intlayer init` משורש הפרויקט. הפקודה מזהה את ה-framework ואת מנהל החבילות, מתקינה את החבילות, יוצרת את `intlayer.config.ts`, מעדכנת את `tsconfig.json` ו-`.gitignore`, ומחברת את ה-bundler או את המודול. לאחר מכן הוסיפו את השפות שלכם ל-`internationalization.locales` והצהירו על התוכן. קוד שהיא לא יכולה לשנות בבטחה נשאר כפי שהוא, ומודפסות עבורכם הוראות.
+
+</Question>
+
+<Question title="האם בטוח להריץ את intlayer init פעמיים?">
+
+כן. הפקודה אידמפוטנטית: ריצה שנייה מדלגת על מה שכבר הוגדר, ולעולם לא דורסת קובץ תצורה קיים. היא כן משדרגת חבילות Intlayer מיושנות. אם אתם רוצים את התקנת החבילות בלי שינויים בקובצי התצורה, ב-`tsconfig.json`, ב-`.gitignore` או בקובצי ה-framework, העבירו `--no-framework-setup`.
+
+</Question>
+
+<Question title="למה intlayer init --interactive נכשל ב-CI או בסוכן AI?">
+
+רשימת הבחירה של `--interactive` צריכה terminal כדי לקרוא את התשובות שלכם, ול-jobs של CI ול-shells של סוכנים אין כזה. הריצו `npx intlayer init` ללא ה-flag, ואז הוסיפו את השלבים שאתם רוצים עם תתי-הפקודות שלהם, כמו `intlayer init ci` או `intlayer init mcp --platform Claude`. על ערכים שמועברים כ-flags אף פעם לא תישאלו.
+
+</Question>
+
+</FAQ>
 
 ## הערות
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Storybook: wielojęzyczne dekoratory historii i zmiana locale z tą samą typowaną treścią co w aplikacji."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak podejrzeć w Storybook języki pisane od prawej do lewej, np. arabski?">
+
+Dodaj locale do `intlayer.config.ts` i do `items` paska narzędzi, a potem ustaw kierunek tekstu w dekoratorze przez `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Dlaczego tłumaczenia nie wyświetlają się w Storybook?">
+
+Sprawdź, czy plugin Intlayer jest dodany w `viteFinal` lub `webpackFinal`. Potem upewnij się, że pliki `*.content.*` pasują do wzorca `content` w `intlayer.config.ts` (`/src/**` w tym przewodniku) i że każda wartość paska narzędzi to zadeklarowane locale. Stories potrzebują też dekoratora `IntlayerProvider`.
+
+</Question>
+
+<Question title="Czy mogę współdzielić przetłumaczoną treść między aplikacją a Storybook systemu projektowego?">
+
+Tak. Każdy komponent trzyma treść w pliku `.content.ts` obok siebie, a Storybook czyta ją tym samym hookiem `useIntlayer` co aplikacja. Stories nie potrzebują kopii tłumaczeń: pasek narzędzi przekazuje locale do `IntlayerProvider`, a komponent renderuje się ponownie z pasującym tekstem. W monorepo umieść `intlayer.config.ts` w pakiecie systemu projektowego.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

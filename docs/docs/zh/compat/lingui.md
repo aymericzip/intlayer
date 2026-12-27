@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的应用程序从 Lingui 迁移到 Intlayer。"
@@ -52,3 +52,36 @@ Lingui 利用宏（如 `` t`Hello ${name}` `` 和 `<Trans>`），这些宏被编
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
 
 如需分步配置，请阅读 [Lingui 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_lingui_to_intlayer.md)。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 Intlayer 能保留 Lingui 的 `.po` catalog 吗？">
+
+可以。声明一个带 `format: "lingui"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。`locales/en/messages.po` 这样的文件会成为 `messages` 字典，来自 `@lingui/format-json` 的 JSON catalog 也适用同一条规则。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="切换到 `@intlayer/lingui` 后 `i18n.load()` 还能用吗？">
+
+能，作为 fallback。当某个 id 在编译后的字典中缺失时，会使用传给 `i18n.load()` 或 `loadAndActivate()` 的消息，字典优先。这些 catalog 仍会打进 bundle，adapter 在开发时会输出警告，因此一旦 content rule 覆盖了它们，就删除这些 import。
+
+</Question>
+
+<Question title="为什么应用显示的是源消息而不是翻译？">
+
+没有找到该 id，因此 adapter 回退到代码中写的 `message`，再回退到 id。常见原因是 id 由源文本生成。请给每条消息指定与 catalog 匹配的显式 id，例如 `t({ id: "hero.title", message: "Welcome" })` 或 `<Trans id="hero.title">`。
+
+</Question>
+
+</FAQ>

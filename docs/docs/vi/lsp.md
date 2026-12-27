@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Language server Intlayer (LSP) cho IDE của bạn"
 description: Tìm hiểu cách máy chủ ngôn ngữ Intlayer mang đến khả năng đi tới định nghĩa, tìm tham chiếu, xem trước khi rê chuột, tự động hoàn thành khóa và chẩn đoán cho IDE và tác nhân AI của bạn.
@@ -300,3 +300,27 @@ Khi có yêu cầu, máy chủ phân tích tài liệu (qua [oxc](https://oxc.rs
 | Không có xem trước giá trị trong Zed                               | Inlay hints bị tắt theo mặc định | Đặt `inlay_hints.enabled` thành `true`                                        |
 
 Trong VS Code, máy chủ ghi log vào **Xem → Output → “Intlayer LSP”**, hữu ích để xác nhận cấu hình nào đã được phân giải và tìm thấy bao nhiêu từ điển.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Language server của Intlayer có thay thế language server của TypeScript không?">
+
+Không. Cả hai chạy song song trên cùng các tệp. TypeScript vẫn xử lý kiểu, lỗi và import, còn `intlayer-lsp` bổ sung những gì phụ thuộc vào từ điển: nhảy từ khóa đến tệp `.content`, tìm component đọc một trường, xem trước bản dịch và đánh dấu khóa chưa khai báo.
+
+</Question>
+
+<Question title="Tôi có thể dùng Intlayer LSP với các lệnh gọi `react-i18next` hoặc `next-intl` không?">
+
+Có, nó nhận diện các lệnh gọi như `useTranslation`, `useTranslations` và `getTranslations`. Nó phân giải chúng theo từ điển Intlayer, nên dự án cần cấu hình Intlayer và nội dung đã build, thường qua một [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/react-i18next.md). Nó không tự lập chỉ mục cho thiết lập i18next hoặc next-intl độc lập.
+
+</Question>
+
+<Question title="Intlayer LSP và MCP server khác nhau thế nào?">
+
+LSP phục vụ điều hướng code: definition, reference, hover, completion và diagnostic tại con trỏ. [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) cung cấp cho trợ lý AI các tool để gọi, như đọc tài liệu Intlayer hoặc chạy build và fill. Bạn có thể cài cả hai vì chúng đáp ứng nhu cầu khác nhau.
+
+</Question>
+
+</FAQ>

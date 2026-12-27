@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "تدويل Storybook - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Storybook: مزخرفات قصص متعددة اللغات وتبديل اللغة، بالمحتوى المُنمَّط نفسه الموجود في تطبيقك."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أعاين اللغات التي تُكتب من اليمين إلى اليسار مثل العربية في Storybook؟">
+
+أضف اللغة إلى `intlayer.config.ts` وإلى `items` في شريط الأدوات، ثم اضبط اتجاه النص في الـ decorator عبر `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="لماذا لا تظهر ترجماتي في Storybook؟">
+
+تأكد من إضافة plugin الخاص بـ Intlayer في `viteFinal` أو `webpackFinal`. ثم تأكد من أن ملفات `*.content.*` تطابق نمط `content` في `intlayer.config.ts` (`/src/**` في هذا الدليل)، وأن كل قيمة في شريط الأدوات لغة مصرَّح بها. تحتاج القصص أيضًا إلى decorator الخاص بـ `IntlayerProvider`.
+
+</Question>
+
+<Question title="هل يمكنني مشاركة المحتوى المترجم بين تطبيقي وStorybook الخاص بنظام التصميم؟">
+
+نعم. يحتفظ كل مكوّن بمحتواه في ملف `.content.ts` بجواره، ويقرؤه Storybook بالـ hook نفسه `useIntlayer` المستخدم في التطبيق. لا تحتاج القصص إلى نسخة من الترجمات: يمرر شريط الأدوات اللغة إلى `IntlayerProvider`، ويعيد المكوّن تصيير النص المطابق. في monorepo، ضع `intlayer.config.ts` في حزمة نظام التصميم.
+
+</Question>
+
+</FAQ>
 
 ## موارد إضافية
 

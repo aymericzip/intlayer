@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: i18n बंडल साइज़ और परफॉरमेंस ऑप्टिमाइज़ेशन
 description: अंतर्राष्ट्रीयकरण (i18n) कंटेंट को ऑप्टिमाइज़ करके अपने एप्लिकेशन के बंडल साइज़ को कम करें। जानें कि Intlayer के साथ डिक्शनरी के लिए ट्री शेकिंग (tree shaking) और लेज़ी लोडिंग (lazy loading) का उपयोग कैसे करें।
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Translation JSON files को tree-shake कैसे करें?">
+
+String lookups से पढ़ी जाने वाली JSON file से bundler unused keys नहीं हटा सकता। Intlayer इसकी जगह build time पर काम करता है: यह हर `useIntlayer('key')` call को सिर्फ़ उस dictionary के import से बदल देता है, इसलिए जिन components को आप import नहीं करते वे कोई content साथ नहीं लाते। unused fields भी हटाने के लिए `build.purge: true` set करें, और एक बार में एक locale load करने के लिए `dictionary.importMode: 'dynamic'`।
+
+</Question>
+
+<Question title="purge enable करने के बाद भी unused translation fields मेरे bundle में क्यों हैं?">
+
+check करें कि आप production build देख रहे हैं और `build.optimize` `false` नहीं है। Next.js पर `@intlayer/swc` install करें और `withIntlayerSync` के बजाय `withIntlayer` इस्तेमाल करें। जब कोई source file parse नहीं हो पाती, या `useIntlayer` का result ऐसे तरीके से pass किया जाता है जिसे static analysis follow नहीं कर सकता, जैसे किसी object में spread करना, तब भी purge पूरी dictionary रखता है।
+
+</Question>
+
+<Question title="कैसे check करें कि मेरा bundle ऐसे translations तो नहीं भेज रहा जिनकी उसे ज़रूरत नहीं है?">
+
+Production के लिए build करें, फिर एक bundle analyzer खोलें: Vite के लिए `rollup-plugin-visualizer`, Turbopack के लिए `next experimental-analyze`, या Webpack के लिए `@next/bundle-analyzer` और `webpack-bundle-analyzer`। फिर किसी एक page के load किए गए chunks में किसी दूसरे page का कोई वाक्य, और किसी दूसरी भाषा का translation search करें। दोनों में से कोई भी मिलने का मतलब है कि content leak हो रहा है।
+
+</Question>
+
+</FAQ>

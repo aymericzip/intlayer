@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Serveur MCP Intlayer pour assistants IA"
 description: "Connectez le serveur MCP Intlayer à Cursor, VS Code ou Claude Desktop pour que votre assistant IA lise la documentation et aide à configurer Intlayer."
@@ -380,3 +380,27 @@ Envoyez les identifiants dans les en-têtes :
 </Tabs>
 
 > Évitez de coller votre client secret dans le chat : il serait conservé dans l'historique de la conversation.
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Faut-il un compte Intlayer pour utiliser le serveur MCP ?">
+
+Pas pour les fonctions de base. Sans vous connecter, vous pouvez chercher dans la documentation, et le serveur local exécute aussi des outils CLI comme build et content test. Les outils Studio et analytics nécessitent `intlayer-login` ou une clé d'accès. Traduire avec `intlayer-fill` demande un accès à l'IA, soit la clé API de votre propre fournisseur, soit un compte Intlayer.
+
+</Question>
+
+<Question title="Mon assistant IA peut-il traduire mon application via le serveur MCP Intlayer ?">
+
+Oui, avec le serveur local. L'outil `intlayer-fill` traduit le contenu manquant, et vous pouvez le restreindre par clé de dictionnaire, fichier, locale de sortie ou changements git. Il écrit dans vos fichiers de contenu, relisez donc le diff ensuite. Demandez à l'assistant de lancer `intlayer-content-test` pour voir ce qui manque encore. Consultez la [commande fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/fill.md).
+
+</Question>
+
+<Question title="Quelle est la différence entre le serveur MCP Intlayer et les Agent Skills ?">
+
+Le serveur MCP est un processus en cours d'exécution qui expose des outils que votre assistant peut appeler : recherche dans la documentation, commandes CLI et actions Studio. Les [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/agent_skills.md) sont des fichiers d'instructions copiés dans votre projet qui expliquent comment écrire du code Intlayer pour votre framework. Les deux se complètent bien.
+
+</Question>
+
+</FAQ>

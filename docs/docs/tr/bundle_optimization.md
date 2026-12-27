@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: i18n Paket Boyutu ve Performans Optimizasyonu
 description: Uluslararasılaştırma (i18n) içeriğini optimize ederek uygulama paket boyutunuzu küçültün. Intlayer ile sözlükler için tree shaking ve lazy loading'i nasıl kullanacağınızı öğrenin.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Çeviri JSON dosyaları nasıl tree-shake edilir?">
+
+Bir bundler, string aramalarıyla okunan bir JSON dosyasındaki kullanılmayan key'leri atamaz. Intlayer bunun yerine build zamanında çalışır: her `useIntlayer('key')` çağrısını yalnızca o dictionary'nin import'u ile değiştirir, böylece import etmediğiniz bileşenler içerik getirmez. Kullanılmayan alanları da kaldırmak için `build.purge: true`, her seferinde tek locale yüklemek için `dictionary.importMode: 'dynamic'` ayarlayın.
+
+</Question>
+
+<Question title="Purge'ü etkinleştirdikten sonra kullanılmayan çeviri alanları neden hâlâ bundle'ımda?">
+
+Bir production build'ine baktığınızdan ve `build.optimize` değerinin `false` olmadığından emin olun. Next.js'te `@intlayer/swc` paketini kurun ve `withIntlayerSync` değil, `withIntlayer` kullanın. Purge ayrıca bir kaynak dosya parse edilemediğinde veya `useIntlayer` sonucu static analizin izleyemeyeceği şekilde aktarıldığında (örneğin bir nesneye spread edildiğinde) dictionary'nin tamamını korur.
+
+</Question>
+
+<Question title="Bundle'ımın ihtiyaç duymadığı çevirileri gönderip göndermediğini nasıl kontrol ederim?">
+
+Production için build alın, ardından bir bundle analyzer açın: Vite için `rollup-plugin-visualizer`, Turbopack için `next experimental-analyze`, Webpack için `@next/bundle-analyzer` ve `webpack-bundle-analyzer`. Sonra bir sayfanın yüklediği chunk'larda başka bir sayfadan bir cümleyi ve başka bir dildeki bir çeviriyi arayın. Birini bulmanız içeriğin sızdığı anlamına gelir.
+
+</Question>
+
+</FAQ>

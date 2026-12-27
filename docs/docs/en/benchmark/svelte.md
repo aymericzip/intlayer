@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Best i18n solution for Svelte in 2027 - Benchmark Report
 description: Compare Svelte internationalization libraries like svelte-i18n, Paraglide, Tolgee, and Intlayer. Detailed performance report on bundle size, leakage, and reactivity.
@@ -242,3 +242,27 @@ I will not personally judge `svelte-intlayer` for objectivity’s sake, since it
 This note is personal and does not affect the benchmark results. Still, in the i18n world you often see consensus around a pattern like `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` for translated content.
 
 In Svelte apps, injecting a function as a `Slot` is, in my view, an anti-pattern. It also adds avoidable complexity and JavaScript execution overhead (even if it is barely noticeable).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What is the best i18n library for Svelte?">
+
+In the December 2026 report, with content split per page and per language, pages weigh 42.7 KB with `svelte-intlayer`, 49.0 KB with Tolgee, 55.9 KB with `svelte-i18n` and 60.9 KB with Paraglide, against 31.5 KB without i18n. `svelte-i18n` is the established choice and Tolgee adds in-context editing. `svelte-intlayer` is my own library.
+
+</Question>
+
+<Question title="Is Paraglide smaller than svelte-i18n?">
+
+It depends on how you load content. Paraglide generates its code in your project, so its library size is close to zero, and its tree-shaking works in a Vite and Svelte app. With static loading, its pages weigh 60.9 KB against 106.3 KB for `svelte-i18n`. Once `svelte-i18n` content is split and loaded dynamically, `svelte-i18n` reaches 55.9 KB.
+
+</Question>
+
+<Question title="How much does lazy loading translations save in a Svelte app?">
+
+In this benchmark, `svelte-intlayer` pages drop from 62.2 KB with static loading to 42.7 KB when content is split per page and per language. `svelte-i18n` drops from 106.3 KB to 55.9 KB. The saving grows with the number of pages and locales. With Intlayer, enable it with `dictionary.importMode: 'dynamic'`, see [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

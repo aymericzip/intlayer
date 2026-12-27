@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "カスタムドメイン：ロケールごとにドメインを分ける"
 description: Intlayerでのドメインベースのロケールルーティングを設定し、専用のホスト名から異なるロケールを提供する方法を学びます。
@@ -291,3 +291,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | 排他的ドメインのロケールには空のプレフィックスを返し、それ以外の場合は通常のプレフィックスを返します。 |
 | `getLocalizedPath(path, locale, { domains })`     | ロケールのドメインで配信されるパスをプレフィックスなしで返します。origin は含みません。                |
 | `generateSitemap(entries, { domains })`           | 各ロケール自身のドメインを指す `hreflang` alternates を出力します。                                    |
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で言語ごとに fr.example.com のようなサブドメインを使えますか？">
+
+はい。`routing.domains` の各値はホスト名なので、サブドメインは別ドメインと同じように扱えます。`{ en: "example.com", fr: "fr.example.com" }` の場合、そのホスト名は 1 つのロケールに対応するため、フランス語ページは `/fr` プレフィックスなしで `fr.example.com` から配信されます。各サブドメインを同じアプリケーションに向ければ、Intlayer の proxy がリクエストのホスト名からロケールを読み取ります。
+
+</Question>
+
+<Question title="多言語サイトには別ドメイン、サブドメイン、サブフォルダのどれを使うべきですか？">
+
+Intlayer は 3 つすべてに対応しています。サブフォルダ（`/fr/about`）はデフォルトで、ホスト名は 1 つで済みます。サブドメイン（`fr.example.com`）と国別ドメイン（`example.fr`）は `routing.domains` で設定し、ホスト名ごとに DNS とホスティングの設定が必要です。ページが `hreflang` の代替リンクを宣言していれば、検索エンジンはどの構成も受け付けます。組み合わせることもでき、1 つのロケールに専用ドメインを割り当て、他はプレフィックスのままにできます。[ルーティング設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+
+</Question>
+
+<Question title="ユーザーが選んだ言語はロケールドメイン間で引き継がれますか？">
+
+プレフィックスルーティングでは、単一ロケールに対応付けたドメインはそれだけで言語を決定します。`intlayer.zh/about` は、以前に保存されたロケールに関係なく中国語を配信します。また、ブラウザは cookie と `localStorage` をホストごとに分離するため、`intlayer.org` で保存した選択は `intlayer.zh` では読み取れません。対象ドメインへリンクするロケール切り替え UI を使ってください。`next-intlayer` の `useLocale` がこれを自動で行います。
+
+</Question>
+
+</FAQ>

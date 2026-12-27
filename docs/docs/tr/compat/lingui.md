@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Lingui'den Intlayer'a Geçiş Yapın"
 description: "Uyumluluk adaptörünü kullanarak uygulamanızı Lingui'den Intlayer'a nasıl geçireceğinizi öğrenin."
@@ -52,3 +52,36 @@ Arka Planda:
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
 Adım adım kurulum için [Lingui geçiş rehberini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_lingui_to_intlayer.md) okuyun.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Lingui `.po` kataloglarımı Intlayer ile koruyabilir miyim?">
+
+Evet. `format: "lingui"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. `locales/en/messages.po` gibi bir dosya `messages` dictionary'si olur ve `@lingui/format-json` JSON katalogları da aynı kuralla çalışır.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`@intlayer/lingui`'ye geçtikten sonra `i18n.load()` hâlâ çalışır mı?">
+
+Evet, fallback olarak. `i18n.load()` veya `loadAndActivate()`'e verilen mesajlar, derlenmiş dictionary'lerde bir id bulunmadığında kullanılır; dictionary'ler önceliklidir. Bu kataloglar bundle'ınızda gönderilmeye devam eder ve adapter geliştirme sırasında uyarı yazar; content rule'unuz bunları kapsadığında import'ları kaldırın.
+
+</Question>
+
+<Question title="Uygulamam neden çeviri yerine kaynak mesajı gösteriyor?">
+
+Id bulunamadı, bu yüzden adapter önce kodunuzda yazılı `message`'a, sonra id'ye geri döner. Olağan neden, kaynak metinden üretilen bir id'dir. Her mesaja kataloğunuzla eşleşen açık bir id verin, örneğin `t({ id: "hero.title", message: "Welcome" })` veya `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

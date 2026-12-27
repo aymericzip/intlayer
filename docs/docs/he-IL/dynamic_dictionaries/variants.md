@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Variants: מבחני A/B ותוכן חלופי"
 description: "הצהר על חלופות תוכן בעלות שם באמצעות וריאציות (variants) של Intlayer עבור מבחני A/B, באנרים עונתיים, feature flags או ניסוח מותאם אישית למשתמש."
@@ -863,3 +863,27 @@ export default dictionary;
 - ניסוח שיווקי לכל מוצר המנוהל ב-Studio
 - תוכן ספציפי למשתמש או לחשבון
 - כל תוכן הממופתח באמצעות מזהה אטום בזמן ריצה
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך עושים A/B testing לטקסט מתורגם ב-React או Next.js?">
+
+הצהירו על קובץ תוכן אחד לכל זרוע עם אותו `key` ו-`variant` שונה, ואז העבירו את הזרוע ל-`useIntlayer(key, { variant })` או ל-provider. variants מחזיקים רק את התוכן. כדי לפצל מבקרים ולספור המרות, הצהירו על ניסוי על feature flag, כפי שמתואר ב-[A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
+
+</Question>
+
+<Question title="למה `useIntlayer` מחזיר `null` עבור ה-variant שלי?">
+
+עבור variant בעל שם, אין למפתח רשומת ברירת מחדל: הוסיפו קובץ בלי `variant`, או עם `variant: "default"`, שישמש כ-fallback. עבור variant מסוג אובייקט, ה-selector לא שווה לאובייקט המוצהר. כל שדה חייב להופיע עם אותו ערך, אם כי הסדר שלהם לא משנה.
+
+</Question>
+
+<Question title="האם variants מגדילים את גודל ה-bundle?">
+
+זה תלוי ב-`importMode`. עם `static`, ברירת המחדל, ה-variants של מפתח נארזים יחד, וזה בסדר עבור כמה באנרים קצרים. עם `dynamic`, כל variant הוא chunk נפרד לכל locale ורק זה שנבחר נטען, וזה מתאים לרשומות גדולות או רבות. ראו [אופטימיזציה של ה-bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

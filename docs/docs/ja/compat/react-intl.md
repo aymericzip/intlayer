@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "React Intl から Intlayer への移行"
 description: "compat アダプターを使用して、React アプリケーションを react-intl から Intlayer に移行する方法を学びます。"
@@ -61,3 +61,34 @@ export default defineConfig({
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
 ステップごとのセットアップは [react-intl 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_react-intl_to_intlayer.md) を参照してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="react-intl の `lang/en.json` ファイルをそのまま使えますか？">
+
+はい。`./src/lang/${locale}.json` のようなファイルを指し、`format: "react-intl"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。各 id の最初のセグメントが Intlayer の辞書になるので、`home.title` は `home` 辞書に入ります。Intlayer が翻訳を書き戻すとき、ファイルはフラットな形を維持します。
+
+</Question>
+
+<Question title="Intlayer では `createIntl` を React コンポーネントの外で使えますか？">
+
+はい。`@intlayer/react-intl` の `createIntl` は、コンパイル済み辞書に基づく `IntlShape` を返すため、サーバールートやユーティリティで利用できます。`messages` と `cache` 引数は受け付けられますが使用されません。
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`、`defaultRichTextElements`、`onError` は引き続き適用されますか？">
+
+はい。`timeZone` と合わせて、これまでどおり `IntlProvider` や `createIntl` に渡してください。すべてのメッセージとフォーマッターに適用されます。`messages` と `onWarn` は API 互換のために受け付けますが何もしません。Intlayer は独自の辞書からメッセージを読み込むためです。バンドルに含まれないように、`messages` に使っていた JSON の import は削除してください。
+
+</Question>
+
+</FAQ>

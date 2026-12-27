@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenuti plurali: regole di plurale CLDR"
 description: "Dichiara plurali adatti a ogni locale in Intlayer con le categorie CLDR (zero, one, two, few, many, other), risolte a partire da un numero."
@@ -376,6 +376,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come mostro un messaggio 'No items' quando il conteggio è zero con `plural()`?">
+
+Aggiungi una chiave di conteggio esatto, `'=0'`. Intlayer controlla i conteggi esatti prima della categoria CLDR, quindi funziona in ogni lingua:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+La categoria `zero` è diversa: si applica solo nelle lingue le cui regole CLDR la definiscono, come l'arabo. In inglese, 0 ricade in `other`.
+
+</Question>
+
+<Question title="Il `plural()` di Intlayer gestisce gli ordinali come 1st, 2nd e 3rd?">
+
+No. `plural()` usa le regole cardinali, che rispondono a "quanti". Per gli ordinali, ottieni la categoria con `new Intl.PluralRules(locale, { type: "ordinal" })` di JavaScript e passala a un [nodo `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/select.md) con i casi `one`, `two`, `few` e `other`. In inglese, questo gestisce correttamente anche 11th, 12th e 13th.
+
+</Question>
+
+<Question title="Devo dichiarare tutte le categorie plurali CLDR per ogni lingua?">
+
+No. Il tipo di `plural()` richiede solo `other`. Aggiungi le categorie usate dalla grammatica di ogni locale, per esempio `one` e `other` in inglese, oppure `one`, `few`, `many` e `other` in polacco. Una categoria mancante ripiega su `other`, quindi controlla le lingue con più forme: lì il testo di fallback potrebbe essere grammaticalmente sbagliato.
+
+</Question>
+
+</FAQ>
 
 ## Risorse aggiuntive
 

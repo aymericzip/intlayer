@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin de ESLint | Reglas de lint para Intlayer
 description: "Detecta textos fijos, llamadas dinámicas que el compilador de Intlayer no puede optimizar y contenido sin usar con eslint-plugin-intlayer, para ESLint y oxlint."
@@ -425,3 +425,43 @@ export default [
 Instala solo los parsers que tu proyecto necesite.
 
 > **Limitación conocida.** En plantillas de Vue y Angular, una expresión como `{{ content[key] }}` no se verifica con `no-dynamic-field-access`. Las lecturas dinámicas escritas en el bloque script se detectan normalmente.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo detecto strings hardcodeados en React o Vue con ESLint?">
+
+Instala `eslint-plugin-intlayer` y expande su flat config recomendada. La regla `intlayer/no-raw-text` informa entonces del texto escrito directamente en el marcado y en atributos como `placeholder` o `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Para los archivos `.vue`, configura además `vue-eslint-parser` como se muestra en [Frameworks](#frameworks).
+
+</Question>
+
+<Question title="¿Cómo encuentro claves de traducción sin usar con ESLint?">
+
+Activa `intlayer/no-unused-content`, que ningún preset habilita:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Informa de los diccionarios y campos que ningún archivo de tu proyecto lee. Revisa cada aviso antes de borrar nada, sobre todo si tu código construye claves o lee el contenido de formas que un escaneo estático no puede seguir.
+
+</Question>
+
+<Question title="¿Por qué `intlayer/no-unused-content` no informa de nada?">
+
+Comprueba primero tu versión de Node.js: la regla necesita 20.19+ o 22.12+ y no dice nada en versiones anteriores. También omite un diccionario cuyo uso no puede seguir, por ejemplo cuando pasas todo el objeto de contenido a otra función. Las claves duplicadas solo aparecen después de haber construido el proyecto una vez.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Solusi i18n Terbaik untuk Solid di Tahun 2027 - Laporan Benchmark
 description: Bandingkan pustaka internasionalisasi (i18n) Solid seperti solid-primitives, solid-i18next, Tolgee, dan Intlayer. Laporan performa mendetail tentang ukuran bundle, kebocoran, dan reaktivitas.
@@ -256,3 +256,27 @@ Saya tidak akan menilai `solid-intlayer` secara pribadi demi objektivitas, karen
 Catatan ini bersifat pribadi dan tidak memengaruhi hasil benchmark. Namun, di dunia i18n Anda sering melihat konsensus seputar pola seperti `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` untuk konten terjemahan.
 
 Dalam aplikasi Solid, menginjeksi fungsi sebagai `JSX.Element` menurut pandangan saya adalah sebuah anti-pattern. Hal ini juga menambah kompleksitas yang dapat dihindari dan overhead eksekusi JavaScript (meskipun hampir tidak terlihat).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa library i18n terbaik untuk SolidJS?">
+
+Dalam laporan Desember 2026, dengan konten yang dipisah per halaman dan per bahasa, halaman berukuran 30,4 KB dengan `solid-intlayer`, 38,1 KB dengan Tolgee, 40,3 KB dengan `solid-i18next`, dan 41,1 KB dengan Paraglide, dibandingkan 21,2 KB tanpa i18n. `@solid-primitives/i18n` tetap di 80,8 KB karena tidak memisahkan konten. `solid-intlayer` adalah library saya sendiri.
+
+</Question>
+
+<Question title="Apakah @solid-primitives/i18n cukup untuk aplikasi SolidJS di production?">
+
+Cukup untuk proyek kecil yang hanya butuh lookup terjemahan dengan library yang sangat ringan. Aplikasi yang lebih besar sering membutuhkan pengelolaan cookie, redirect lewat proxy, formatter, lazy loading, dan pembagian namespace, yang harus Anda bangun sendiri. Dalam laporan Desember 2026, halamannya berukuran 80,8 KB dengan page leakage 90%, sehingga konten dari halaman lain ikut membesar seiring aplikasi Anda.
+
+</Question>
+
+<Question title="Mengapa halaman SolidJS saya menyertakan terjemahan dari halaman lain?">
+
+Objek messages yang dibagi bersama menyimpan semua key di memori, dan lookup `t('a.b.c')` menyulitkan bundler untuk membuang yang tidak terpakai. Pisahkan konten per halaman atau komponen dan muat hanya locale saat ini. Dengan `solid-intlayer`, konten dideklarasikan per komponen, dan `dictionary.importMode: 'dynamic'` memuatnya per locale. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

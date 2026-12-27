@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl：next-intl 兼容适配器"
 description: "保留 next-intl 代码，改由 Intlayer 提供内容：安装 @intlayer/next-intl，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -62,3 +62,36 @@ bundler 包装器将 `next-intl`、`/server`, `/routing`, `/navigation` 和 `/mi
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="next-intl 的 middleware 在 Intlayer 下还能用吗？">
+
+能。adapter 的 `createMiddleware` 运行 Intlayer 的 proxy，同时写入 `NEXT_LOCALE` cookie。`routing` 参数会被接受但忽略：locales、默认 locale 和 URL 模式来自 `intlayer.config.ts`，请在那里声明。如果你设置了自己的 `routing.storage`，它会替换插件默认的 `NEXT_LOCALE`。
+
+</Question>
+
+<Question title="能保留 next-intl 的 `messages/en.json` 文件吗？">
+
+可以。声明一个带 `format: "next-intl"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)，它会解析 ICU 占位符，例如 `{count, plural, one {# item} other {# items}}`。每个语言一个文件时，每个顶层 key 就是一个 namespace。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="从 next-intl 迁移后，为什么 `useTranslations` 的 key 没有类型检查？">
+
+插件只在构建时把 `next-intl` 别名到 `@intlayer/next-intl`，而 TypeScript 不会跟随 bundler 别名。仍从 `next-intl` 导入的文件会保留原始类型。把 import 改为 `@intlayer/next-intl`（或 `@intlayer/next-intl/server`），即可根据你的 Intlayer 字典检查 namespace 和 key。
+
+</Question>
+
+</FAQ>

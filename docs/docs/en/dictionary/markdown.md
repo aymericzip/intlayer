@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Markdown Content in Intlayer"
 description: "Declare translated Markdown in Intlayer with md() or .content.md files, and render it with your own components in any framework."
@@ -1609,3 +1609,33 @@ These options can be passed to `MarkdownProvider`, `MarkdownRenderer`, `useMarkd
 | `components`          | `Overrides` | `{}`    | A map of HTML tags to custom components (e.g., `{ h1: MyHeading }`).                  |
 | `wrapper`             | `Component` | `null`  | A custom component to wrap the rendered Markdown.                                     |
 | `renderMarkdown`      | `Function`  | `null`  | A custom rendering function to completely replace the default Markdown compiler.      |
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Do I need react-markdown or remark to render Markdown with Intlayer?">
+
+No. Intlayer ships its own Markdown parser and compiler, with no dependencies. With `react-intlayer` or `next-intlayer`, an `md()` node read through `useIntlayer` renders as JSX, and raw strings go through `<MarkdownRenderer />` from the `/markdown` entry point. If you prefer another parser, pass it to the `renderMarkdown` option of `MarkdownProvider` or its framework equivalent.
+
+</Question>
+
+<Question title="Why does my Markdown show up as plain text in Intlayer?">
+
+The string was not declared as Markdown. Wrap it in `md()`, move it to a `.content.md` file, or set `contentAutoTransformation: true`, which is off by default and detects Markdown syntax in plain strings. In Svelte, the node resolves to an HTML string, so you also need `{@html}`. In Astro use `set:html`, and in Angular bind it to `[innerHTML]`.
+
+</Question>
+
+<Question title="How do I render translated MDX-style components in React or Next.js?">
+
+Use the component tag inside your Markdown, such as `<MyButton>`, and map that name in the `components` prop of `MarkdownProvider`. Each language keeps its own sentence around the tag, while the component stays in your code. For a single node, pass the same map to `.use()`, which takes priority over the provider.
+
+</Question>
+
+<Question title="Is it safe to render user-submitted Markdown with Intlayer?">
+
+Sanitize it first. The compiler drops `javascript:` and `vbscript:` URLs in links and images, but it accepts raw HTML and is not a full HTML sanitizer. That is fine for content your team writes in the codebase. For comments, profiles or other user input, run a dedicated sanitizer before you render or store the Markdown.
+
+</Question>
+
+</FAQ>

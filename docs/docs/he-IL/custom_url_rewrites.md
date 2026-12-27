@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "שכתוב כתובות מותאם אישית: נתיבים מקומיים (Custom URL Rewrites)"
 description: "למדו כיצד להגדיר ולהשתמש בשכתוב כתובות URL מותאם אישית ב-Intlayer כדי להגדיר נתיבים ספציפיים לשפה."
@@ -382,3 +382,33 @@ Intlayer מנרמל פנימית את כל תחבירי התבניות (למשל
 - `getLocalizedUrl(url, locale)`: מייצר כתובת URL מותאמת לשפה תוך התחשבות בכללי השכתוב.
 - `getCanonicalPath(path, locale)`: מפענח כתובת URL מקומית בחזרה לנתיב הקנוני הפנימי שלה.
 - `getRewritePath(pathname, locale)`: מזהה אם יש צורך לתקן pathname לכינוי המקומי המעוצב שלו.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מתרגמים slugs של URL ב-Next.js, למשל /about ל-/a-propos?">
+
+הצהירו על הזוגות ב-`routing.rewrite` עם `nextjsRewrite` מתוך `intlayer/routing`, ואז הוסיפו את `intlayerProxy` מתוך `next-intlayer/proxy` ל-middleware שלכם. תיקיית ה-route שומרת על השם הקנוני (`app/[locale]/about`). ה-proxy מגיש אותה תחת `/fr/a-propos`, ו-`getLocalizedUrl("/about", "fr")` מייצר את הקישור המתורגם הזה.
+
+</Question>
+
+<Question title="האם שכתוב URL של Intlayer מתרגם slugs דינמיים מ-CMS או ממסד נתונים?">
+
+לא. כלל כמו `/[locale]/products/[id]` מתרגם את המקטעים הקבועים (`products` ל-`produits`) ומעתיק את הערך של `[id]` ללא שינוי. אם לכל מוצר או מאמר יש slug שונה בכל שפה, שמרו את ה-slugs האלה עם הנתונים שלכם וחפשו אותם ב-route. עבור קומץ דפים קבועים, אפשר גם להצהיר על כלל מפורש אחד לכל דף.
+
+</Question>
+
+<Question title="האם תגיות hreflang ו-sitemaps משתמשים בכתובות המתורגמות?">
+
+כן. `getMultilingualUrls("/about")` מחיל את כללי השכתוב על כל locale, כך שהרשומה בצרפתית היא `/fr/a-propos`. `generateSitemap` בונה את חלופות ה-`hreflang` שלו מאותה פונקציה. העבירו את הנתיב הקנוני (`/about`) לשתי פונקציות העזר ותנו ל-Intlayer לגזור את המתורגמים, כך שהנתיבים מוצהרים במקום אחד.
+
+</Question>
+
+<Question title="האם כתובות URL מתורגמות עובדות בפרודקשן עם Vite?">
+
+כן, אם שרת מריץ את ה-proxy. תוסף ה-Vite `intlayer()` מטפל בשכתובים בשרתי ה-dev וה-preview, ו-build שמשתמש ב-`nitro/vite` כולל את ה-proxy כ-server middleware. בשרת Node.js משלכם, הרכיבו את [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md) מתוך `vite-intlayer`. host סטטי לחלוטין לא מריץ middleware, לכן הגדירו שם את השכתובים או בצעו prerender לנתיבים המתורגמים.
+
+</Question>
+
+</FAQ>

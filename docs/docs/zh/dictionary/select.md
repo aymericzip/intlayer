@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer 中基于选择的内容"
 description: "使用 Intlayer 的 select 节点根据任意字符串值选择内容，类似 switch，适用于状态、角色或变体。"
@@ -393,6 +393,31 @@ ICU 中的 `other` 情况被重命名为 `fallback`，这是 Intlayer 用于所�
 > 如果 ICU `select` 的情况是性别值（`male` / `female` / `other`），它将作为 [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md) 节点导入。
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="React 中如何翻译来自 API 的状态或 enum 值？">
+
+为每个值声明一个 `select()` 分支，分支内用 `t()`，然后用收到的值调用节点，例如 `publishStatus(post.status)`。如果 TypeScript 把该值类型定为普通 `string`，请添加 `fallback` 分支：节点随即接受任意字符串，并对未声明的值显示 fallback 文本。
+
+</Question>
+
+<Question title="能根据两个值选择内容吗，例如角色和状态？">
+
+能。在另一个 `select()` 的分支里嵌套一个 `select()`，然后按值依次调用结果，外层值在前：
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+每一层都有自己的分支和自己的 `fallback`。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

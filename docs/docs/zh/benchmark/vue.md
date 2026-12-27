@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 年 Vue 最佳 i18n 解决方案 - 基准报告
 description: 比较 Vue 国际化（i18n）库，如 vue-i18n、fluent-vue, Tolgee 和 Intlayer。关于Bundle 大小、泄漏和反应性的详细性能报告。
@@ -225,3 +225,27 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 
 </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Vue 3 最好的 i18n 库是哪个？">
+
+`vue-i18n` 是使用最多的选择，功能丰富、生态庞大，但在本次 benchmark 中其库体积约 27.3 KB。`vue-intlayer` 最轻，约 5.3 KB，内置按组件组织内容和动态加载。Tolgee 约 13.7 KB，适合需要翻译平台的团队。请注意，我是 Intlayer 的作者。
+
+</Question>
+
+<Question title="如何减小 vue-i18n 的 bundle 体积？">
+
+按 locale 懒加载消息，让访问者不必下载所有语言。`vue-i18n` 不按组件划分消息作用域，所以按页面拆分要靠你自己，尤其在 Nuxt 中，各页面的消息可能最终合并在一个文件里。如果想保留 `vue-i18n` API 同时迁移到 Intlayer 字典，请使用 [`@intlayer/vue-i18n` adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/vue-i18n.md)。
+
+</Question>
+
+<Question title="在 Vue 中懒加载翻译能去除所有未使用的内容吗？">
+
+不能。一次只加载一个 locale 可以去掉其他语言，但该文件仍可能包含所有页面的文本。在本次 benchmark 中，Tolgee 的动态加载消除了语言泄漏，使页面 JavaScript 降到约 60.8 KB，但页面泄漏仍有 90%。要同时消除两者，需要按页面或组件拆分内容，并按 locale 加载。
+
+</Question>
+
+</FAQ>

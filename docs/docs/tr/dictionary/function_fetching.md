@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: fonksiyonlardan içerik yükleyin"
 description: "Intlayer içeriğini senkron veya asenkron fonksiyonlardan tanımlayın; örneğin derleme sırasında bir API'den çeviri çekin."
@@ -135,3 +135,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Bir API'den fetch edilen çeviriler nasıl yenilenir?">
+
+Dictionary'leri yeniden build edin, örneğin `npx intlayer build` ile, veya yeniden deploy edin. Fonksiyon build sırasında çalışır ve sonucu bir snapshot'tır, yani API'nizdeki bir değişiklik çalışan uygulamaya ulaşmaz. Editörlerin deploy olmadan değişiklik yayınlaması gerekiyorsa Intlayer Studio ile [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) kullanın.
+
+</Question>
+
+<Question title="Bir content fonksiyonu geçerli locale'i alabilir mi?">
+
+Hayır. Intlayer onu dictionary için bir kez, argümansız çağırır. Her dili içeren bir `t()` node'u döndürün; okuyan bileşen doğru olanı seçer.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Content fonksiyonu içinde API anahtarı kullanabilir miyim?">
+
+Evet, onu `process.env`'den okuyun. Fonksiyon dictionary'leri build eden makinede Node.js'te çalışır ve yalnızca dönüş değeri saklanır, yani döndürmediğiniz sürece anahtar client bundle'ına ulaşmaz. Değişkenin CI veya hosting build ortamınızda da tanımlı olduğundan emin olun.
+
+</Question>
+
+<Question title="Build sırasında API isteği başarısız olursa ne olur?">
+
+Fonksiyon hata fırlatırsa veya promise reject olursa Intlayer hatayı loglar ve static alanları dahil o dictionary'yi dışarıda bırakır. İçeriğin her zaman var olması gerekiyorsa hataları fonksiyon içinde yakalayıp fallback metin döndürün. `fetch` 404 veya 500'de reject etmediği için HTTP durumunu da kontrol edin.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten file: sematkan file eksternal"
 description: "Sematkan file eksternal seperti markdown atau teks ke kamus Intlayer dengan fungsi file(), tetap sinkron dengan file sumber."
@@ -277,6 +277,30 @@ Konten mengikuti bahasa pengguna. Visual Editor dan Studio mengenali bahwa konte
 - Mengenali bahwa konten berasal dari file tertentu.
 - Secara otomatis memperbarui konten dictionary ketika file yang terhubung diedit.
 - Memastikan sinkronisasi antara file dan kamus, menjaga integritas konten.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah fungsi `file()` Intlayer berfungsi di browser?">
+
+Ya, karena browser tidak pernah membaca file tersebut. `file()` berjalan di Node.js saat Intlayer mem-build dictionary: ia membaca file sebagai teks UTF-8 dan menyimpan teks itu di dictionary. Komponen React, Vue, atau Svelte Anda menerima string, tanpa module `fs` atau loader bundler di client.
+
+</Question>
+
+<Question title="Apa yang terjadi jika file yang diteruskan ke `file()` tidak ada?">
+
+Content declaration gagal dimuat dengan error `File not found` di output build, dan dictionary-nya tidak dibangun dari file tersebut. Periksa cara penulisan path: `./` dan `../` di-resolve dari content file, path tanpa keduanya di-resolve dari root proyek, dan path absolut hanya berfungsi di mesin dengan susunan folder yang sama.
+
+</Question>
+
+<Question title="Apakah file besar yang dimuat dengan `file()` memperbesar ukuran bundle?">
+
+Ya, teks file menjadi bagian dari dictionary, sehingga artikel panjang beratnya sama seperti jika Anda menulisnya inline, sekali per bahasa. Untuk dokumen panjang, atur `importMode: 'dynamic'` pada dictionary agar dimuat sesuai permintaan dan hanya untuk locale saat ini. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

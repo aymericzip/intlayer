@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "प्रति लोकेल कंटेंट डिक्लेरेशन फ़ाइलें"
 description: Intlayer में प्रति-स्थान सामग्री कैसे घोषित करें यह जानें। विभिन्न प्रारूपों और उपयोग मामलों को समझने के लिए दस्तावेज़ का पालन करें।
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 अपनी पसंद की सेवा से छूटे अनुवाद भरने के लिए [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) का उपयोग करें।
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Intlayer में किसी एक language file से translation missing हो तो क्या होता है?">
+
+missing field आपके `defaultLocale` से पढ़ी जाती है। `fr-CA` जैसे regional locale के लिए Intlayer पहले `fr` आज़माता है। fallback के बजाय missing values generate करने के लिए `npx intlayer fill` चलाएँ। [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/fill.md) देखें।
+
+</Question>
+
+<Question title="जब दो content files एक ही key और field declare करें तो कौन सी file जीतती है?">
+
+Intlayer एक key share करने वाली सभी dictionaries को merge करता है, इसलिए अलग-अलग fields combine हो जाते हैं। एक ही field के लिए ज़्यादा `priority` वाली dictionary जीतती है, और हाथ से लिखी dictionaries auto-filled वालों को override करती हैं। Default रूप से local files remote content को भी override करती हैं। [dictionary merging](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
+
+</Question>
+
+</FAQ>

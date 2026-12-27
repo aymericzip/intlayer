@@ -223,3 +223,42 @@ bun x intlayer content test --verbose
 - تأكد من أن تكوين Intlayer الخاص بك يحدد `locales` و (اختياريًا) `requiredLocales`.
 - إذا كان تطبيقك يستخدم قواميس ديناميكية أو عن بُعد، فقم بتشغيل الاختبارات في بيئة تتوفر فيها القواميس.
 - بالنسبة للمستودعات المختلطة (monorepos)، استخدم `--base-dir` لتوجيه CLI إلى جذر التطبيق الصحيح.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="لماذا ينجح `intlayer content test` رغم أن بعض الترجمات مفقودة؟">
+
+لا يفشل الأمر إلا على اللغات المدرجة في `requiredLocales`. لا تغير الترجمة المفقودة في لغة اختيارية رمز الخروج. وإذا تركت `requiredLocales` غير مضبوطة، يشترط Intlayer كل لغة في `locales`. أضف لغة إلى `requiredLocales` في [إعداداتك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) بمجرد أن يصبح اكتمالها واجبًا.
+
+</Question>
+
+<Question title="كيف أختبر مكوّن React بعدة لغات باستخدام Vitest أو Jest؟">
+
+اجعل الاختبار معلمًا عبر `test.each` ومرّر كل لغة إلى `IntlayerProvider`، مع النص المتوقع:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="هل يجب أن أبني قواميس Intlayer قبل تشغيل الاختبارات في CI؟">
+
+نعم، لاختبارات المكونات: تقرأ مكوناتك القواميس المبنية، وقد لا تكون موجودة في checkout جديد على CI. شغّل `npx intlayer build` قبل مشغّل الاختبارات. وللتدقيق وحده، يعيد `npx intlayer content test --build` بناء القواميس أولًا، فيتحقق من محتواك الحالي. راجع [أمر build](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/build.md).
+
+</Question>
+
+</FAQ>

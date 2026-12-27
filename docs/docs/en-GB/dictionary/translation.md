@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Translation Content: The t() Function"
 description: "Declare translations per locale with Intlayer's t() function, with type checking that flags missing locales at build time."
@@ -264,3 +264,27 @@ document.getElementById("welcome-message")!.textContent = String(
 
   </Tab>
 </Tabs>
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What happens if a translation is missing for a locale in Intlayer?">
+
+TypeScript reports an error for any missing required locale. By default, every locale in `locales` is required, and you can narrow the list with `requiredLocales` or relax the check with `strictMode`. At runtime, Intlayer falls back to the default locale, so the user still sees content. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+
+</Question>
+
+<Question title="Can Intlayer's `t()` function translate objects and arrays, not only strings?">
+
+Yes. Each locale of a `t()` node can hold a string, an object, an array or another content node such as `plural()` or `gender()`. Keep the same shape in every locale so the value you read in your component stays typed. For partially translated objects, Intlayer fills the missing keys from the fallback locale.
+
+</Question>
+
+<Question title="How do I handle regional variants such as `en-GB` or `fr-CA` in Intlayer?">
+
+Declare the regional locale in `locales`, then add its key to `t()`. Intlayer looks for the exact locale first (`en-GB`), then the base language (`en`), then the default locale. With object content, a regional entry can list only the keys that differ, and the others come from `en`. If the variant is a required locale, TypeScript still expects its key.
+
+</Question>
+
+</FAQ>

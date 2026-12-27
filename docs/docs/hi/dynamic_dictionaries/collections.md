@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "कलेक्शन: स्थिति या ID के आधार पर स्थानीयकृत सूचियाँ"
 description: "Intlayer में हर आइटम के लिए एक कंटेंट फ़ाइल से स्थानीयकृत सूचियाँ बनाएँ: FAQ, ब्लॉग पोस्ट या डेटाबेस रिकॉर्ड, जिन्हें स्थिति या ID से चुना जाता है, और सूची पेजों के लिए मेटाडेटा के साथ।"
@@ -391,3 +391,27 @@ const promoItem = useIntlayer("banner", { variant: "promo", item: 2 });
 - चरण-दर-चरण निर्देश
 - ब्लॉग पोस्ट
 - डेटाबेस या CMS से रिकॉर्ड, ID के आधार पर
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="content file में collection और array में क्या अंतर है?">
+
+array एक file में रहता है और एक block के रूप में edit होता है। collection अपने items को हर एक की अलग file में फैलाता है, जिन्हें `item` से पहचाना जाता है, इसलिए आप बाकी को छुए बिना कोई entry जोड़ या हटा सकते हैं, position या ID से एक item पढ़ सकते हैं, और items को अलग-अलग lazy load कर सकते हैं। छोटी fixed list के लिए array इस्तेमाल करें।
+
+</Question>
+
+<Question title="Intlayer से translated blog list को paginate कैसे करें?">
+
+`useIntlayer("blog", { metadataOnly: true })` से metadata पढ़ें, जो एक array return करता है जिसे आप किसी भी array की तरह filter, sort और slice कर सकते हैं। current slice से titles render करें और हर एक को उसके detail page से link करें, जहाँ `{ item }` वह post पढ़ता है। `dynamic` mode में list posts नहीं, बल्कि एक metadata index load करती है।
+
+</Question>
+
+<Question title="क्या हर collection item को index file में register करना पड़ता है?">
+
+नहीं। collection की `key` और नए `item` वाली content file जोड़ना काफ़ी है: Intlayer अगले build पर उसे ढूँढकर list में शामिल करता है, पहले number और फिर string ID के क्रम में। file delete करने से item हट जाता है, और जब कोई page उसे माँगता है तो `useIntlayer` `null` return करता है।
+
+</Question>
+
+</FAQ>

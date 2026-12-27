@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer'ı Docker ile kendiniz barındırın"
 description: "Intlayer'ı kendi altyapınızda çalıştırın: masaüstü uygulaması, hepsi bir arada Docker konteyneri veya Docker Compose, bulut hesabı gerekmez."
@@ -632,6 +632,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **E-posta gönderimi çalışan bir gönderici gerektirir.** İlk çalıştırma kurulumunda e-posta doğrulaması zorunlu olduğundan `RESEND_API_KEY` veya bir [SMTP geçişi](#genel-e-posta-gondericisi-%28mailer%29) (`MAIL_SMTP_*`) yapılandırılmalıdır. İlk yönetici oturum açtıktan sonra kuruluşlar kontrol panelinden kendi SMTP veya Resend göndericilerini de yapılandırabilir. Deneme için hepsi-bir-arada imajı, e-postaları bunun yerine [yerleşik mail catcher](#genel-e-posta-gondericisi-%28mailer%29) ile yakalayabilir.
 - **Masaüstü uygulaması yerleşik sunucuyu başlatmak için makinede Node.js gerektirir.**
 - **Dokümantasyon asistanı yok.** intlayer.org'un yapay zeka dokümantasyon asistanı (`/api/ai/ask`, `/api/search/doc`), kendi kendine barındırma imajlarında bulunmayan yaklaşık 130 MB önceden hesaplanmış dokümantasyon embedding'lerine dayanır; bu iki rota kendi kendine barındırılan modda kaydedilmez. Kontrol panelinin kendi yapay zeka özellikleri (çeviri, denetim, otomatik tamamlama, sohbet) etkilenmez ve yalnızca `OPENAI_API_KEY` gerektirir.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'ı self-host etmek için all-in-one Docker imajını mı yoksa Docker Compose'u mu kullanmalıyım?">
+
+Deneme veya tek sunuculu küçük bir kurulum için all-in-one imajı `intlayer/cms-all`'u kullanın: dashboard, API, MongoDB, Redis ve MinIO tek volume'lu tek bir container'da çalışır. Production için Docker Compose kullanın. Her servis için bir container çalıştırır, backend'i ölçeklemenize ve herhangi bir veri deposunu managed bir hizmetle değiştirmenize olanak tanır.
+
+</Question>
+
+<Question title="Self-host edilen Intlayer ile MongoDB Atlas ve AWS S3 kullanabilir miyim?">
+
+Evet. `MONGODB_URI` ile herhangi bir `mongodb://` veya `mongodb+srv://` cluster'ı, `S3_ENDPOINT` ve `S3_*` kimlik bilgileriyle de herhangi bir S3 uyumlu depolama çalışır. Docker Compose'da değiştirdiğiniz servisi ve `depends_on` kaydını kaldırın, sonra `backend` üzerinde değişkeni override edin. `REDIS_URL` ile Redis de harici olabilir.
+
+</Question>
+
+<Question title="Self-host edilen Intlayer dashboard'um özel domain'de neden çalışmıyor?">
+
+Yayımlanan dashboard imajlarında `http://localhost:3000` ve `http://localhost:3100` derlenmiş olarak bulunur. Özel domain iki değişiklik gerektirir: env dosyasında `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL`'i ayarlayın ve dashboard imajını eşleşen `VITE_*` build argümanlarıyla yeniden build edin. Installer, domain sorusunu yanıtladığınızda ikisini de hazırlar. Ardından TLS'li bir reverse proxy ekleyin.
+
+</Question>
+
+<Question title="Kayıt olurken neden Email delivery not configured hatası alıyorum?">
+
+E-posta doğrulaması zorunludur ve instance'ınızda çalışan bir mailer yoktur. Env dosyasında `RESEND_API_KEY` veya port ve kimlik bilgileriyle `MAIL_SMTP_HOST`, ayrıca bir `MAIL_FROM` adresi ayarlayın. All-in-one imajını denemek için `MAIL_CATCHER=true` ayarlayın, `8025` portunu publish edin ve doğrulama linkini yerleşik Mailpit gelen kutusundan açın.
+
+</Question>
+
+</FAQ>
 
 ## Faydalı Bağlantılar
 

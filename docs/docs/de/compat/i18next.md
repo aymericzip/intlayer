@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: Kompatibilitätsadapter für i18next"
 description: "Behalten Sie Ihren i18next-Code und liefern Sie ihn mit Intlayer aus: @intlayer/i18next installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -82,3 +82,36 @@ Das `i18nextVitePlugin` aliasiert `i18next`-Imports zu `@intlayer/i18next` und v
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Warum gibt `t()` nach dem Wechsel zu `@intlayer/i18next` den Key zurück?">
+
+Der Adapter hat keinen passenden Eintrag in Ihren kompilierten Dictionaries gefunden. Jeder i18next-Namespace ist ein Dictionary-Key, prüfen Sie also, ob ein Dictionary mit diesem Namen existiert und den Key enthält. Für den Standard-Namespace `translation` fällt der Adapter auf das Dictionary `index` zurück, das aus einer einzigen Datei pro Locale gebaut wird. Die Option `resources` wird ignoriert, an `init()` übergebene Nachrichten werden also nie gelesen.
+
+</Question>
+
+<Question title="Funktionieren i18next-Backend- und Language-Detector-Plugins mit Intlayer?">
+
+Der Adapter nutzt sie weder zum Laden noch zum Erkennen. Nachrichten kommen aus zur Build-Zeit kompilierten Dictionaries, `i18next-http-backend` hat also nichts zu holen und kann entfernt werden. Das `detect()` eines Language Detectors wird nie aufgerufen: Setzen Sie die Sprache mit der Option `lng` oder `i18next.changeLanguage()`. Mit `use()` registrierte Logger-Plugins greifen weiterhin.
+
+</Question>
+
+<Question title="Kann ich meine JSON-Übersetzungsdateien von i18next mit Intlayer behalten?">
+
+Ja. Richten Sie eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "i18next"` darauf, damit Platzhalter wie `{{name}}` geparst werden. Intlayer liest die Dateien zur Build-Zeit und überwacht sie in der Entwicklung.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrer de react-i18next vers Intlayer"
 description: "Migrez une app React ou Next.js de react-i18next vers Intlayer pas à pas, en commençant par les adaptateurs de compatibilité pour ne rien casser."
@@ -381,6 +381,30 @@ Ajoutez le répertoire généré par Intlayer à votre `.gitignore` :
 # Ignorer les fichiers générés par Intlayer
 .intlayer
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment faire du lazy loading des traductions après la migration depuis react-i18next ?">
+
+Vous n'avez plus besoin de `i18next-http-backend`, et `loadNamespaces()` ne fait rien dans l'adaptateur. Intlayer découpe le contenu par dictionnaire au build. Pour charger chaque locale à la demande, définissez `dictionary.importMode` sur `'dynamic'` dans `intlayer.config.ts`. Le mode dynamic s'appuie sur Suspense, gardez donc une limite `<Suspense>` autour des composants traduits.
+
+</Question>
+
+<Question title="Puis-je utiliser useIntlayer et le useTranslation de react-i18next dans la même application ?">
+
+Oui. Une fois l'adaptateur en place, les deux hooks lisent les dictionnaires Intlayer, vous pouvez donc migrer un composant à la fois. Les composants existants gardent `useTranslation`, tandis que les nouveaux déclarent un fichier `.content.ts` et appellent `useIntlayer` de `react-intlayer`. Quand vous déplacez un namespace, supprimez ses entrées JSON pour qu'une seule source déclare chaque clé.
+
+</Question>
+
+<Question title="La traduction par IA va-t-elle écraser mes fichiers JSON react-i18next existants ?">
+
+`intlayer fill` s'exécute en mode `complete` par défaut : il ajoute ce qui manque et laisse les traductions existantes telles quelles. Il écrit dans vos fichiers JSON et conserve l'ordre des clés, l'imbrication et l'indentation. `--mode review` repasse aussi sur les clés existantes. Consultez la [commande `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## Aller plus loin
 

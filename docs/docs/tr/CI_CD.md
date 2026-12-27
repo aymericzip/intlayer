@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Çeviriler için Intlayer CI/CD entegrasyonu"
 description: Otomatik içerik yönetimi ve dağıtım için Intlayer'ı CI/CD hattınıza nasıl entegre edeceğinizi öğrenin.
@@ -180,3 +180,27 @@ Job kodunuzun bir checkout'unda çalışır; bu yüzden `intlayer fill`, yerelde
 > `--git-diff` yalnızca hedef branch'ten bu yana değişen içeriği seçer; branch `--git-diff-base` ile ayarlanır (varsayılan `origin/main`).
 
 - [CLI dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Fill job çevirileri commit ettiği halde Intlayer test check'i neden hâlâ kırmızı?">
+
+GitHub Actions'ta fill ve test workflow'ları pull request üzerinde aynı anda başlar, bu yüzden test job'u çevirilerden önceki commit'i kontrol eder. Bot'un commit mesajı `[skip ci]` içerir, yani yeni bir run başlamaz. Fill push ettikten sonra test job'unu yeniden çalıştırın veya branch'e başka bir commit push edin.
+
+</Question>
+
+<Question title="Intlayer fill workflow'u fork'lardan gelen pull request'lerde neden çalışmıyor?">
+
+Üretilen GitHub workflow'u fork'ları bilerek atlar: fork'tan gelen bir pull request repository secrets'larınıza erişemez ve job'dan push alamaz. Test workflow'u AI anahtarı gerektirmez. Katkıcının içeriğini çevirmek için ana repository'deki bir branch üzerinde `intlayer fill` komutunu kendiniz çalıştırın.
+
+</Question>
+
+<Question title="CI job'u her pull request'te tüm projeyi mi çevirir?">
+
+Hayır. Üretilen komut, hedef branch ile karşılaştırılan `intlayer fill --git-diff --mode complete` komutudur. Pull request'in değiştirdiği içeriği seçer ve mevcut çevirileri yeniden yazmadan eksik olanları doldurur. Diğer filtreler için [fill komutuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) bakın.
+
+</Question>
+
+</FAQ>

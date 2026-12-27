@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adaptadores de compatibilidad de Intlayer para bibliotecas i18n"
 description: "Migra tu solución i18n existente a Intlayer sin fricciones usando adaptadores de compatibilidad."
@@ -55,3 +55,27 @@ Elige tu biblioteca existente a continuación para ver cómo migrar sin problema
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/lingui.md)
 
 Las guías paso a paso están listadas en la [visión general de la migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration.md).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Los adaptadores de compatibilidad de Intlayer solo funcionan con Vite?">
+
+No. `next-intl` y `next-i18next` incluyen un plugin de Next.js, `@nuxtjs/i18n` se sustituye por un módulo de Nuxt, y `ngx-translate` tiene un plugin de esbuild para la Angular CLI además del de Vite. En otros entornos, puedes renombrar los imports al paquete `@intlayer/*` y añadir el plugin de Intlayer de tu bundler, como se describe en las [guías de migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration.md).
+
+</Question>
+
+<Question title="¿Qué diferencia hay entre un adaptador de compatibilidad y una migración completa a Intlayer?">
+
+Un adaptador de compatibilidad mantiene tus llamadas actuales, como `t()` o `<FormattedMessage>`, y las sirve desde diccionarios de Intlayer. Una migración completa reemplaza esas llamadas por `useIntlayer` y mueve el contenido a archivos `.content.ts` junto a tus componentes. Puedes empezar con el adaptador y convertir un componente cada vez.
+
+</Question>
+
+<Question title="¿Tengo que convertir mis archivos JSON de traducción para usar un adaptador de compatibilidad?">
+
+No. Una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) apunta Intlayer a tus archivos de mensajes existentes y declara su `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` o `po`. Intlayer los compila en diccionarios en tiempo de build, así que tus traductores pueden seguir trabajando en los mismos archivos.
+
+</Question>
+
+</FAQ>

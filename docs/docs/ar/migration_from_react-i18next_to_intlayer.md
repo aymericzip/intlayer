@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من react-i18next إلى Intlayer"
 description: "انقل تطبيق React أو Next.js من react-i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّلات التوافق حتى لا يتعطل شيء."
@@ -381,6 +381,30 @@ export default config;
 # تجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أحمّل الترجمات بشكل كسول بعد الترحيل من react-i18next؟">
+
+لم تعد بحاجة إلى `i18next-http-backend`، و`loadNamespaces()` لا تفعل شيئًا في المحوّل. يقسّم Intlayer المحتوى حسب القاموس في وقت البناء. لتحميل كل لغة عند الطلب، اضبط `dictionary.importMode` على `'dynamic'` في `intlayer.config.ts`. يعتمد الوضع الديناميكي على Suspense، فأبقِ حدًا من `<Suspense>` حول المكونات المترجمة.
+
+</Question>
+
+<Question title="هل يمكنني استخدام useIntlayer وuseTranslation الخاص بـ react-i18next في التطبيق نفسه؟">
+
+نعم. بعد تركيب المحوّل، يقرأ كلا الـ hookين من قواميس Intlayer، لذا يمكنك الترحيل مكوّنًا تلو الآخر. تحتفظ المكونات الحالية بـ `useTranslation`، بينما تصرّح المكونات الجديدة بملف `.content.ts` وتستدعي `useIntlayer` من `react-intlayer`. عندما تنقل فضاء أسماء، احذف إدخالاته من JSON حتى يصرّح بكل مفتاح مصدر واحد.
+
+</Question>
+
+<Question title="هل ستستبدل الترجمة بالذكاء الاصطناعي ملفات JSON الحالية الخاصة بـ react-i18next؟">
+
+يعمل `intlayer fill` في وضع `complete` افتراضيًا: يضيف ما ينقص ويترك الترجمات الموجودة كما هي. يكتب في ملفات JSON لديك ويحافظ على ترتيب المفاتيح والتداخل والمسافات البادئة. أما `--mode review` فيعيد مراجعة المفاتيح الموجودة أيضًا. راجع [أمر `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md).
+
+</Question>
+
+</FAQ>
 
 ## اذهب إلى ما هو أبعد
 

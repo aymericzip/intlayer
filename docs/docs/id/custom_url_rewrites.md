@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Penulisan ulang URL: path terlokalisasi"
 description: Pelajari cara mengonfigurasi dan menggunakan penulisan ulang URL kustom di Intlayer untuk menentukan jalur spesifik per locale.
@@ -383,3 +383,33 @@ Dengan menegakkan pengalihan dari jalur kanonik ke alias yang lebih rapi (pretty
 - `getLocalizedUrl(url, locale)`: Menghasilkan URL terlokalisasi yang mematuhi aturan penulisan ulang.
 - `getCanonicalPath(path, locale)`: Menyelesaikan URL terlokalisasi kembali ke jalur kanonik internalnya.
 - `getRewritePath(pathname, locale)`: Mendeteksi apakah sebuah pathname perlu dikoreksi ke alias terlokalisasi yang lebih rapi.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menerjemahkan URL slug di Next.js, misalnya /about menjadi /a-propos?">
+
+Deklarasikan pasangannya di `routing.rewrite` dengan `nextjsRewrite` dari `intlayer/routing`, lalu tambahkan `intlayerProxy` dari `next-intlayer/proxy` ke middleware Anda. Folder route tetap memakai nama kanonik (`app/[locale]/about`). Proxy menyajikannya di `/fr/a-propos`, dan `getLocalizedUrl("/about", "fr")` menghasilkan link terjemahan tersebut.
+
+</Question>
+
+<Question title="Apakah URL rewrite Intlayer menerjemahkan slug dinamis dari CMS atau database?">
+
+Tidak. Rule seperti `/[locale]/products/[id]` menerjemahkan segmen tetap (`products` menjadi `produits`) dan menyalin nilai `[id]` tanpa perubahan. Jika setiap produk atau artikel punya slug berbeda per bahasa, simpan slug tersebut bersama data Anda dan cari di route Anda. Untuk segelintir halaman tetap, Anda juga bisa mendeklarasikan satu rule literal per halaman.
+
+</Question>
+
+<Question title="Apakah tag hreflang dan sitemap memakai URL yang diterjemahkan?">
+
+Ya. `getMultilingualUrls("/about")` menerapkan rewrite rule Anda ke setiap locale, sehingga entri bahasa Prancisnya adalah `/fr/a-propos`. `generateSitemap` membangun alternate `hreflang` dari fungsi yang sama. Berikan path kanonik (`/about`) ke kedua helper dan biarkan Intlayer menurunkan yang dilokalkan, sehingga path dideklarasikan di satu tempat.
+
+</Question>
+
+<Question title="Apakah URL terjemahan berfungsi di production dengan Vite?">
+
+Ya, jika ada server yang menjalankan proxy. Plugin Vite `intlayer()` menangani rewrite di dev server dan preview server, dan build yang memakai `nitro/vite` menyertakan proxy sebagai server middleware. Di server Node.js Anda sendiri, pasang [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayerProxy.md) dari `vite-intlayer`. Host yang sepenuhnya statis tidak menjalankan middleware, jadi konfigurasikan rewrite di sana atau prerender path yang dilokalkan.
+
+</Question>
+
+</FAQ>

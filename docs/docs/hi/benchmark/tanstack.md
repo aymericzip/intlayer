@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "TanStack Start के लिए सबसे अच्छा i18n: 2027 बेंचमार्क"
 description: react-i18next, use-intl और Intlayer जैसे TanStack Start अंतर्राष्ट्रीयकरण लाइब्रेरीज़ की तुलना करें। बंडल आकार, लीकेज और रिएक्टिविटी पर विस्तृत परफॉरमेंस रिपोर्ट।
@@ -320,3 +320,35 @@ TanStack Start पर आप Next.js-विशिष्ट जाल ( `setReque
 यह राय व्यक्तिगत है और बेंचमार्क परिणामों को प्रभावित नहीं करती है। फिर भी, i18n की दुनिया में, अक्सर अनुवादित सामग्री के लिए `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` जैसे पैटर्न के आसपास सहमति दिखती है।
 
 React ऐप्स में, किसी फ़ंक्शन को `ReactNode` के रूप में इंजेक्ट करना, मेरी राय में, एक एंटी-पैटर्न है। यह टाली जा सकने वाली जटिलता और जावास्क्रिप्ट निष्पादन ओवरहेड (भले ही वह मुश्किल से ध्यान देने योग्य हो) को भी जोड़ता है।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="TanStack Start के साथ कौन सी i18n library इस्तेमाल करनी चाहिए?">
+
+December 2026 की report में, content को हर page और हर भाषा के हिसाब से split करने पर, pages का वज़न `react-intlayer` के साथ 127.8 KB, `use-intl` के साथ 130.5 KB और `react-i18next` के साथ 137.0 KB होता है, जबकि i18n के बिना 117.3 KB। `react-i18next` और `use-intl` बड़े ecosystems वाले mature विकल्प हैं, लेकिन उन्हें optimize करने में ज़्यादा मेहनत लगती है। `react-intlayer` मेरी अपनी library है, इसलिए मेरी सलाह को उसी हिसाब से तौलें।
+
+</Question>
+
+<Question title="TanStack Start में react-i18next और use-intl में क्या अंतर है?">
+
+`use-intl` ICU MessageFormat का इस्तेमाल करता है, जबकि `react-i18next` i18next format का, जो तब मायने रखता है जब आप एक से दूसरे पर migrate करते हैं। `use-intl` हल्का भी है: library के लिए लगभग 13.0 KB, जबकि दूसरे के लिए 20.0 KB। दोनों एक `t()` function इस्तेमाल करते हैं और दूसरे pages और locales को किसी route के bundle से बाहर रखने के लिए namespaces और dynamic loading की ज़रूरत होती है, जिन्हें हाथ से maintain करना पड़ता है।
+
+</Question>
+
+<Question title="TanStack Start में translations को locale के हिसाब से lazy load कैसे करें?">
+
+Intlayer के साथ, `intlayer.config.ts` में `dictionary.importMode` को `'dynamic'` set करें। तब हर dictionary सिर्फ़ current locale के लिए load होती है। `t()`-style library के साथ, messages को हर locale और namespace की अलग file में split करें, फिर हर route के लिए उन्हें dynamically import करें।
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+[bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+
+</Question>
+
+</FAQ>

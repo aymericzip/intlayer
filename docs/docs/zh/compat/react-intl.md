@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "从 React Intl 迁移到 Intlayer"
 description: "了解如何使用兼容适配器将您的 React 应用程序从 react-intl 迁移到 Intlayer。"
@@ -61,3 +61,34 @@ export default defineConfig({
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
 
 如需分步配置，请阅读 [react-intl 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-intl_to_intlayer.md)。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="能保留 react-intl 的 `lang/en.json` 文件吗？">
+
+可以。声明一个带 `format: "react-intl"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)，指向 `./src/lang/${locale}.json` 这样的文件。每个 id 的第一段成为一个 Intlayer 字典，因此 `home.title` 位于 `home` 字典中。当 Intlayer 回写翻译时，文件保持扁平结构。
+
+</Question>
+
+<Question title="`createIntl` 能在 React 组件之外使用吗？">
+
+能。`@intlayer/react-intl` 的 `createIntl` 返回一个基于编译字典的 `IntlShape`，可以在服务端路由或工具函数中使用。`messages` 和 `cache` 参数会被接受但不使用。
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`、`defaultRichTextElements` 和 `onError` 仍然生效吗？">
+
+生效。继续把它们连同 `timeZone` 传给 `IntlProvider` 或 `createIntl`：它们适用于每条消息和 formatter。`messages` 和 `onWarn` 仅为 API 兼容而接受，不做任何事，因为 Intlayer 从自己的字典加载消息。请移除原来用于提供 `messages` 的 JSON import，避免它们进入 bundle。
+
+</Question>
+
+</FAQ>

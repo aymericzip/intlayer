@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > Daha fazla ayrıntı için [CLI belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) bakın.
 
 - [CLI belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Hardcoded string'ler çeviri dosyalarına otomatik olarak nasıl çıkarılır?">
+
+Bileşenlerinizin metnini bir kereliğine content dosyalarına taşımak için `npx intlayer extract` çalıştırın. Bunu her build'de yapmak için `intlayer.config.ts` içinde `compiler.enabled: true` ayarlayın: Vite'ta extraction'ı `intlayer()` plugin'i, Next.js'te ise `@intlayer/babel` kurulduktan sonra `withIntlayer` yapar. Varsayılan olarak her bileşenin yanında bir `.content.ts` dosyası oluşur.
+
+</Question>
+
+<Question title="Bazı hardcoded metinler Intlayer Compiler tarafından neden çıkarılmıyor?">
+
+Extraction static analize dayanır, bu yüzden yalnızca runtime'da var olan metin (örneğin bir API hata mesajı) bulunamaz. Özel bir attribute için `compiler.extractAttributes` gerekir; bileşen prop'u olarak verilen düz metin için `compiler.extractComponentProps` gerekebilir. Ayrıca `translate="no"` veya bir `intlayer-ignore` yorumu olup olmadığını kontrol edin. Next.js'te loader `.ts` dosyalarını işlemez.
+
+</Question>
+
+<Question title="Intlayer Compiler içeriğimi çevirir mi?">
+
+Extraction ve çeviri iki ayrı adımdır. Compiler metninizi yazdığınız dilde dictionary'lere taşır. Diğer locale'leri eklemek için eksik çevirileri listelemek üzere `npx intlayer test`, ardından onları AI ile çevirmek üzere [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) çalıştırın. Üretilen çevirileri diğer kod değişiklikleri gibi review edin.
+
+</Question>
+
+<Question title="Intlayer Compiler next-intl veya i18next JSON dosyalarına yazabilir mi?">
+
+Evet. `format` içeren bir content rule, çıkarılan metni `.content.ts` dosyaları yerine next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyalarına gönderir. Bileşenleri bir `code` glob'u ile eşlersiniz, böylece uygulamanın bir bölümünde mevcut dosya düzeninizi koruyabilirsiniz. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) sayfasına bakın.
+
+</Question>
+
+</FAQ>

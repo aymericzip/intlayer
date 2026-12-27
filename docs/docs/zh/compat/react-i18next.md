@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next：react-i18next 兼容适配器"
 description: "保留 react-i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/react-i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -61,3 +61,27 @@ export default defineConfig({
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 Intlayer 能保留 `initReactI18next` 和 `I18nextProvider` 吗？">
+
+可以。通过 `initReactI18next` 注册或传给 `I18nextProvider` 的实例语言驱动你的组件，`i18n.changeLanguage()` 会切换 locale。Intlayer provider 与它保持同步。请移除 `resources` 选项及其 JSON import：adapter 会忽略它们，读取编译后的字典。
+
+</Question>
+
+<Question title="为什么 `useTranslation` 翻译出的值没有做 HTML 转义？">
+
+`useTranslation` 和 `<Trans>` 不转义插值内容，因为 React 渲染文本时已经会转义，重复转义会在屏幕上显示 `&amp;` 之类的实体。通过 `values` 传给 `<Trans>` 的值也按文本渲染，因此用户提供的值中的标记永远不会变成元素。
+
+</Question>
+
+<Question title="需要为 `react-i18next` 和 `i18next` 自定义 Vite 别名吗？">
+
+不需要。`@intlayer/react-i18next/plugin` 的 `reactI18nextVitePlugin()` 会添加这两个别名并运行 Intlayer 构建，因此 import 保持原样。TypeScript 不会跟随 bundler 别名：如果希望根据字典检查 key，请从 `@intlayer/react-i18next` 导入。
+
+</Question>
+
+</FAQ>

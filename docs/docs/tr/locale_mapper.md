@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "localeMap, localeFlatMap ve localeRecord ile locale verilerini dönüştürün; rotalar, statik parametreler ve locale başına nesneler oluşturun."
@@ -240,3 +240,48 @@ Yerel Ayar Eşleyici Intlayer yapılandırmanızı okur:
 - **Yerel Ayarlar**: Otomatik olarak `configuration.internationalization.locales` kullanır
 - **Varsayılan Yerel Ayar**: `configuration.internationalization.defaultLocale` kullanır
 - **URL Önekleme**: `configuration.routing.mode` değerini dikkate alır
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Next.js App Router'da her locale için static params nasıl üretilir?">
+
+`[locale]` layout'unuzda veya sayfanızda `next-intlayer`'ın hazır fonksiyonunu yeniden export edin:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+Yapılandırılmış her locale için bir `{ locale }` nesnesi döndürür. Listeyi filtrelemeniz veya diğer route parametreleriyle birleştirmeniz gerektiğinde `intlayer`'dan `localeMap(({ locale }) => ({ locale }))` kullanın.
+
+</Question>
+
+<Question title="Uygulamamın tüm dilleri kendi adlarıyla nasıl listelenir?">
+
+`localeMap`'i `getLocaleName` ile birleştirin; tek argüman verdiğinizde locale adını o dilin kendisinde yazılmış olarak döndürür:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="Çok dilli sitemap için localeFlatMap mi yoksa generateSitemap mi kullanmalıyım?">
+
+XML sitemap için `intlayer`'dan `generateSitemap` kullanın. Kanonik yollarınızı ve bir `siteUrl` alır, ardından routing modunuza, rewrite'larınıza ve domain'lerinize uyarak `hreflang` alternatiflerini ve `x-default` kaydını yazar. `localeFlatMap`, route tablosu veya framework'ünüzün kendi formatındaki bir sitemap nesnesi gibi özel yapılara uyar. [Next.js rehberine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md) bakın.
+
+</Question>
+
+<Question title="Varsayılan locale'imde urlPrefix neden boş?">
+
+Varsayılan routing modu `prefix-no-default`, varsayılan locale'i öneksiz sunar, bu yüzden `urlPrefix`'i `''` olur. `/en` elde etmek için `routing.mode`'u `prefix-all` yapın veya onu mapper fonksiyonunun dördüncü argümanı olarak verin. `no-prefix` ve `search-params` modlarında `urlPrefix` her locale için boştur.
+
+</Question>
+
+</FAQ>

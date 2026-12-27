@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Zagnieżdżanie: ponowne użycie treści między słownikami"
 description: "Odwołuj się z jednego słownika do innego za pomocą węzła nest() w Intlayer, aby używać wspólnych treści bez duplikowania tłumaczeń."
@@ -306,6 +306,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak użyć tego samego tłumaczenia w kilku słownikach?">
+
+Zadeklaruj je raz we wspólnym słowniku, na przykład `common`, a potem odwołuj się przez `nest("common", "buttons.save")` tam, gdzie potrzebujesz. Edytujesz jeden string, a każdy słownik, który go zagnieżdża, podąża za zmianą. Odwołanie działa też w plikach JSON i YAML przez `$nest`, więc nie zależy od importu TypeScript.
+
+</Question>
+
+<Question title="Czy zagnieżdżone tłumaczenie podąża za bieżącym locale?">
+
+Tak. Odwołanie `nest()` jest rozwiązywane przy odczycie słownika nadrzędnego, z tym samym locale. Jeśli `common.buttons.save` jest zadeklarowane przez `t()`, odczyt rodzica po francusku zwraca francuski string, więc nie opakowujesz wywołania `nest()` w kolejne `t()`.
+
+</Question>
+
+<Question title="Co się stanie, gdy ścieżka przekazana do `nest()` nie istnieje?">
+
+Intlayer zwraca w miejsce brakującej wartości całą treść wskazanego słownika, więc nieaktualna ścieżka nie rzuca błędu. Jeśli widzisz obiekt lub `[object Object]` tam, gdzie oczekiwałeś stringa, porównaj drugi argument z kluczami słownika docelowego, z kropkami między poziomami, np. `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

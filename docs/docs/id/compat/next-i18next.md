@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: adaptor kompatibilitas untuk next-i18next"
 description: "Pertahankan kode next-i18next Anda dan sajikan lewat Intlayer: pasang @intlayer/next-i18next, buat alias untuk import, dan lihat apa yang diubah adaptor di balik layar."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah saya masih perlu `public/locales` dan `next-i18next.config.js` dengan Intlayer?">
+
+Anda bisa mempertahankan keduanya. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "i18next"` membaca file JSON di `public/locales` saat build. Plugin membaca `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, dan `interpolation.escapeValue` dari `next-i18next.config.js` lalu meng-inline-kannya, sehingga halaman Anda tetap memakai pengaturan tersebut.
+
+</Question>
+
+<Question title="Bagaimana cara mengganti bahasa di App Router dengan `@intlayer/next-i18next`?">
+
+Gunakan `useChangeLanguage` dari `next-i18next/client`, seperti sebelumnya. Hook ini menulis cookie bahasa (`i18next` secara default), mengganti bahasa client, dan memanggil `router.refresh()` agar Server Components di-render ulang. URL tidak berubah.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Apakah adapter `next-i18next` berfungsi dengan Turbopack dan webpack?">
+
+Ya. `createNextI18nPlugin()` menulis alias untuk `next-i18next`, `react-i18next`, dan `i18next` ke `turbopack.resolveAlias` maupun `resolve.alias` webpack, serta menambahkan package ini ke `transpilePackages`. Pages Router memerlukan langkah terakhir itu, jika tidak Node akan memuat library asli di server. Fungsi `webpack` Anda yang sudah ada tetap dijalankan.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Giải pháp i18n tốt nhất cho Solid năm 2027 - Báo cáo Benchmark
 description: So sánh các thư viện quốc tế hóa (i18n) Solid như solid-primitives, solid-i18next, Tolgee và Intlayer. Báo cáo hiệu suất chi tiết về kích thước bundle, rò rỉ và tính phản ứng.
@@ -256,3 +256,27 @@ Tôi sẽ không đích thân đánh giá `solid-intlayer` vì tính khách quan
 Ghi chú này mang tính cá nhân và không ảnh hưởng đến kết quả benchmark. Tuy nhiên, trong thế giới i18n, bạn thường thấy sự đồng thuận xung quanh một mẫu như `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` cho nội dung được dịch.
 
 Trong các ứng dụng Solid, việc đưa một hàm vào như một `JSX.Element` theo quan điểm của tôi là một anti-pattern. Nó cũng thêm vào sự phức tạp có thể tránh được và overhead thực thi JavaScript (ngay cả khi nó khó nhận thấy).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Thư viện i18n nào tốt nhất cho SolidJS?">
+
+Trong báo cáo tháng 12 năm 2026, với nội dung được chia theo trang và theo ngôn ngữ, trang nặng 30,4 KB với `solid-intlayer`, 38,1 KB với Tolgee, 40,3 KB với `solid-i18next` và 41,1 KB với Paraglide, so với 21,2 KB khi không có i18n. `@solid-primitives/i18n` vẫn ở mức 80,8 KB vì không chia nội dung. `solid-intlayer` là thư viện của chính tôi.
+
+</Question>
+
+<Question title="@solid-primitives/i18n có đủ cho ứng dụng SolidJS chạy production không?">
+
+Đủ cho một dự án nhỏ cần tra cứu bản dịch với một thư viện rất nhẹ. Ứng dụng lớn hơn thường cần quản lý cookie, chuyển hướng qua proxy, formatter, lazy loading và phân vùng namespace, những thứ bạn phải tự xây dựng. Trong báo cáo tháng 12 năm 2026, trang của nó nặng 80,8 KB với tỷ lệ rò rỉ trang 90%, nên nội dung từ các trang khác phình ra theo ứng dụng.
+
+</Question>
+
+<Question title="Tại sao trang SolidJS của tôi chứa cả bản dịch của các trang khác?">
+
+Một object message dùng chung giữ mọi khóa trong bộ nhớ, và các lệnh tra cứu `t('a.b.c')` khiến bundler khó loại bỏ khóa không dùng. Hãy chia nội dung theo trang hoặc component và chỉ tải locale hiện tại. Với `solid-intlayer`, nội dung được khai báo theo từng component, và `dictionary.importMode: 'dynamic'` tải theo locale. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

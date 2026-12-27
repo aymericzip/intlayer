@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "适用于 IDE 的 Intlayer 语言服务器（LSP）"
 description: 了解 Intlayer 语言服务器如何为你的 IDE 和 AI 智能体带来转到定义、查找引用、悬停预览、键名自动补全与诊断能力。
@@ -300,3 +300,27 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | Zed 中没有值预览                        | Inlay hints 默认关闭 | 将 `inlay_hints.enabled` 设为 `true`                   |
 
 在 VS Code 中，服务器会将日志输出到 **查看 → 输出 → “Intlayer LSP”**，便于确认解析到的是哪份配置以及找到了多少字典。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer language server 会取代 TypeScript language server 吗？">
+
+不会。两者在同一批文件上并行运行。TypeScript 继续处理类型、错误和 import，`intlayer-lsp` 则补充依赖字典的功能：从 key 跳转到其 `.content` 文件、查找读取某字段的组件、预览翻译以及标记未声明的 key。
+
+</Question>
+
+<Question title="Intlayer LSP 能用于 `react-i18next` 或 `next-intl` 的调用吗？">
+
+能，它识别 `useTranslation`、`useTranslations` 和 `getTranslations` 等调用。它根据 Intlayer 字典解析它们，因此项目需要 Intlayer 配置和已构建的内容，通常通过 [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/react-i18next.md)。它本身不会为独立的 i18next 或 next-intl 项目建立索引。
+
+</Question>
+
+<Question title="Intlayer LSP 和 MCP server 有什么区别？">
+
+LSP 服务于代码导航：定义、引用、悬停、补全和光标处的诊断。[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md) 给 AI 助手提供可调用的工具，例如读取 Intlayer 文档或运行 build 和 fill。两者满足不同需求，可以同时安装。
+
+</Question>
+
+</FAQ>

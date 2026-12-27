@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenuti condizionali in Intlayer"
 description: "Mostra contenuti diversi in base a una condizione booleana con il nodo cond() di Intlayer, dichiarato una volta e risolto al rendering."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come traduco un messaggio condizionale, come connesso o disconnesso, in React?">
+
+Usa `t()` dentro ogni ramo di `cond()`, poi passa il booleano dal tuo componente:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` restituisce il testo corrispondente nella locale corrente.
+
+</Question>
+
+<Question title="Qual è la differenza tra `cond()`, `enu()` e `select()` in Intlayer?">
+
+La differenza è il valore che passi. `cond()` accetta un booleano, `enu()` accetta un numero e confronta valori esatti o intervalli, e `select()` accetta una stringa, come uno stato o un ruolo. Per le varianti maschile e femminile esiste anche `gender()`. Vedi [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/enumeration.md) e [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/select.md).
+
+</Question>
+
+<Question title="Posso passare un oggetto o una variabile utente a `cond()`?">
+
+`cond()` si aspetta un booleano, quindi converti prima il valore: `myCondition(Boolean(user))` oppure `myCondition(items.length > 0)`. Così il test resta nel codice dell'applicazione e i due testi nel file di contenuto. Quando gli stati sono più di due, come caricamento, vuoto e pronto, `select()` è più adatto di condizioni nidificate.
+
+</Question>
+
+</FAQ>
 
 ## Risorse Aggiuntive
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "HTML-Inhalte mit eigenen Komponenten"
 description: "Deklarieren Sie HTML-Inhalte in Intlayer und ersetzen Sie Tags beim Rendern durch eigene Komponenten, für übersetzten Rich Text ohne dangerouslySetInnerHTML."
@@ -822,3 +822,40 @@ Diese Optionen können an `HTMLProvider`, `HTMLRenderer`, `useHTMLRenderer` und 
 | `renderHTML` | `Function`            | `null`   | Eine benutzerdefinierte Rendering-Funktion, um den Standard-HTML-Parser vollständig zu ersetzen (Vue, Svelte, Remix und Astro Provider). |
 
 > Hinweis: Für React und Preact werden Standard-HTML-Tags automatisch bereitgestellt. Sie müssen das `components`-Prop nur übergeben, wenn Sie sie überschreiben oder benutzerdefinierte Komponenten hinzufügen möchten.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie setze ich in React einen Link oder eine Komponente in einen übersetzten Satz?">
+
+Schreiben Sie ein eigenes Tag in den übersetzten String und mappen Sie es mit `.use()`. Übersetzer behalten den ganzen Satz und können das Tag dorthin verschieben, wo ihre Sprache es braucht.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Warum werden meine HTML-Tags in Intlayer als Text angezeigt?">
+
+Prüfen Sie zwei Dinge. Der Inhalt muss ein HTML-Node sein: Deklarieren Sie ihn mit `html()` oder aktivieren Sie `contentAutoTransformation`, damit Tags in reinen Strings erkannt werden. Das Framework muss außerdem Markup rendern: Svelte braucht `{@html}`, Astro `set:html`, Remix die Prop `innerHTML` und Angular `[innerHTML]` mit [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="Was ist der Unterschied zwischen `html()` und `md()` in Intlayer?">
+
+`html()` parst Tags, verwenden Sie es also, wenn der Text bereits Markup enthält oder eigene Komponenten innerhalb eines Satzes braucht. `md()` parst [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/markdown.md), was bei langen Texten wie Artikeln, Listen und Überschriften einfacher zu schreiben ist. Beide akzeptieren eigene Komponenten über `.use()`, und beide können mit `t()` umschlossen werden, um eine Version pro Sprache zu halten.
+
+</Question>
+
+<Question title="Bereinigt `html()` nicht vertrauenswürdiges HTML?">
+
+Nein, behandeln Sie es als Renderer und nicht als Sanitizer. Es ist für Inhalte gedacht, die Sie kontrollieren, etwa Dictionaries in Ihrer Codebase oder von Ihrem Team bearbeitete Einträge. Stammt ein String von Ihren Besuchern oder aus einer Quelle, der Sie nicht vertrauen, bereinigen Sie ihn mit einem dedizierten HTML-Sanitizer, bevor Sie ihn an `html()`, `<HTMLRenderer />` oder `renderHTML()` übergeben.
+
+</Question>
+
+</FAQ>

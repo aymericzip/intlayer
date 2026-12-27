@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן HTML עם רכיבים מותאמים אישית"
 description: "הגדר תוכן HTML ב-Intlayer והחלף תגיות ברכיבים משלך בזמן רינדור, עבור טקסט מתורגם עשיר ללא dangerouslySetInnerHTML."
@@ -823,3 +823,40 @@ const myContent = html(
 | `renderHTML` | `Function`            | `null`     | פונקציית רינדור מותאמת אישית להחלפה מלאה של מנתח ה-HTML המוגדר כברירת מחדל (עבור ספקי Vue, Svelte, Remix ו-Astro). |
 
 > הערה: עבור React ו-Preact, תגיות HTML סטנדרטיות מסופקות אוטומטית. עליך להעביר את ה-prop‏ `components` רק אם ברצונך לדרוס אותן או להוסיף רכיבים מותאמים אישית.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך משלבים קישור או קומפוננטה בתוך משפט מתורגם ב-React?">
+
+כתבו תגית מותאמת אישית במחרוזת המתורגמת ומפו אותה באמצעות `.use()`. המתרגמים שומרים על המשפט השלם ויכולים להזיז את התגית למקום שהשפה שלהם דורשת.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="למה תגיות ה-HTML שלי מוצגות כטקסט ב-Intlayer?">
+
+בדקו שני דברים. התוכן חייב להיות node של HTML: הצהירו עליו עם `html()`, או הפעילו `contentAutoTransformation` כדי שתגיות במחרוזות פשוטות יזוהו. גם ה-framework צריך לרנדר markup: Svelte צריך `{@html}`, Astro `set:html`, Remix את ה-prop `innerHTML`, ו-Angular `[innerHTML]` עם [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="מה ההבדל בין `html()` ל-`md()` ב-Intlayer?">
+
+`html()` מנתח תגיות, לכן השתמשו בו כשהטקסט כבר מכיל markup או צריך קומפוננטות מותאמות בתוך משפט. `md()` מנתח [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md), שקל יותר לכתוב עבור טקסט ארוך כמו מאמרים, רשימות וכותרות. שניהם מקבלים קומפוננטות מותאמות דרך `.use()`, ואת שניהם אפשר לעטוף ב-`t()` כדי להחזיק גרסה אחת לכל שפה.
+
+</Question>
+
+<Question title="האם `html()` מנקה (sanitize) HTML לא מהימן?">
+
+לא, התייחסו אליו כ-renderer ולא כ-sanitizer. הוא מיועד לתוכן שבשליטתכם, כמו מילונים בבסיס הקוד או רשומות שהצוות שלכם עורך. אם מחרוזת מגיעה מהמבקרים, או ממקור שאינכם סומכים עליו, נקו אותה עם HTML sanitizer ייעודי לפני שתעבירו אותה ל-`html()`, ל-`<HTMLRenderer />` או ל-`renderHTML()`.
+
+</Question>
+
+</FAQ>

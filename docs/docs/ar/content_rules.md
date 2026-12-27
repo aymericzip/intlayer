@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "قواعد المحتوى: أين يقرأ Intlayer ترجماتك ويكتبها"
 description: "اضبط مكان المحتوى عبر قواعد المحتوى: ملفات .content، وملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui، وأهداف الاستخراج، وأهداف AI fill."
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | `location` الإضافة                | `name`                                          |
 
 لا تزال إضافات sync تعمل في v10، مع تحذير، وستُزال في إصدار لاحق. راجع [ملاحظات إصدار v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يستطيع Intlayer compiler كتابة السلاسل المستخرجة في ملفات JSON الخاصة بـ next-intl أو i18next؟">
+
+نعم. أضف قاعدة محتوى بنمط glob في `code` مع `format` الخاص بالمكتبة، مثل `content: { code: "src/**/*.tsx", format: "next-intl" }`. عندها يكتب المترجم و`intlayer extract` سلاسل تلك المكونات في ملفات رسائل تلك المكتبة، التي تظل قادرة على قراءتها دون Intlayer. ودون نمط `code` لا يُستخرج إليها أي شيء.
+
+</Question>
+
+<Question title="كيف أمنع Intlayer من فحص ملفات stories أو مجلد قديم (legacy)؟">
+
+أدرجها في حقل `exclude` لإحدى القواعد. ضبط `exclude` يستبدل القائمة الافتراضية، لذا كرّر القيم الافتراضية التي ما زلت تحتاجها، مثل `node_modules` ومجلدات البناء وملفات الاختبار:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="لماذا يتم تجاهل ملفات .content.ts بعد أن أضفت قاعدة محتوى؟">
+
+القاعدة التي تشمل المشروع كله وتسمي امتدادًا آخر، مثل `./${componentName}.i18n.ts` مع `code: "**/*"`، تستبدل السلوك الافتراضي، فلا تعود ملفات `.content.*` تُقرأ. أعد تسميتها، أو ضيّق نمط `code` ليشمل مجلدًا واحدًا. تحقق أيضًا من `exclude` في قواعدك، وشغّل `npx intlayer config explain <file>` لمعرفة القاعدة المطبقة.
+
+</Question>
+
+</FAQ>
 
 ## ذو صلة
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 年 Solid 最佳 i18n 解决方案 - 基准报告
 description: 比较 Solid 国际化（i18n）库，如 solid-primitives、solid-i18next、Tolgee 和 Intlayer。关于Bundle 大小、泄漏和反应性的详细性能报告。
@@ -255,3 +255,27 @@ Solid primitive 非常轻量且高效，我推荐将其用于轻量级项目，�
 此笔记仅代表个人观点，不影响基准测试结果。尽管如此，在 i18n 领域，您经常会看到围绕 `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` 模式的翻译内容共识。
 
 在 Solid 应用中，将函数作为 `JSX.Element` 注入在我的观点中是一种反模式。它还增加了可避免的复杂性和 JavaScript 执行开销（即使几乎察觉不到）。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="SolidJS 最好的 i18n 库是哪个？">
+
+在 2026 年 12 月的报告中，内容按页面和语言拆分后，使用 `solid-intlayer` 的页面为 30.4 KB，Tolgee 为 38.1 KB，`solid-i18next` 为 40.3 KB，Paraglide 为 41.1 KB，而没有 i18n 时为 21.2 KB。`@solid-primitives/i18n` 仍为 80.8 KB，因为它不拆分内容。`solid-intlayer` 是我自己开发的库。
+
+</Question>
+
+<Question title="@solid-primitives/i18n 足够用于生产环境的 SolidJS 应用吗？">
+
+对于只需要用极轻量的库做翻译查找的小项目来说足够了。较大的应用通常还需要 cookie 管理、proxy 重定向、formatters、lazy loading 和 namespace 作用域，这些都得自己实现。在 2026 年 12 月的报告中，其页面为 80.8 KB，页面泄漏率为 90%，因此其他页面的内容会随应用一起增长。
+
+</Question>
+
+<Question title="为什么我的 SolidJS 页面包含了其他页面的翻译？">
+
+共享的 messages 对象会把所有 key 保留在内存中，而 `t('a.b.c')` 查找让 bundler 很难丢弃未使用的 key。请按页面或组件拆分内容，并只加载当前 locale。使用 `solid-intlayer` 时，内容按组件声明，`dictionary.importMode: 'dynamic'` 则按 locale 加载。参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>

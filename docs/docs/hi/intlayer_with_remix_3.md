@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - अपने ऐप का अनुवाद करने के लिए संपूर्ण गाइड"
 description: "Remix 3 में Intlayer सेट करें: राउटर मिडलवेयर में लोकेल पहचान, अनुवादित रूट हैंडलर और व्यू, और स्थानीयकृत URL।"
@@ -610,3 +610,37 @@ JSX को `remix/component` रनटाइम पर इंगित करे
 ## निष्कर्ष
 
 Remix 3 और Intlayer आपको खुले वेब मानकों पर बना हल्का, पूरी तरह टाइप्ड और रनटाइम-पोर्टेबल स्टैक देते हैं, स्थानीयकृत मार्केटिंग पेजों से लेकर वैश्विक रूप से वितरित, एज पर रेंडर होने वाली सेवाओं तक।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Remix 3 में user की भाषा कैसे detect करें?">
+
+`createRouter()` में `render()` से पहले `intlayer()` register करें। default routing mode में यह पहले URL prefix इस्तेमाल करता है। उसके न होने पर, यह stored locale (`INTLAYER_LOCALE` cookie या `x-intlayer-locale` header), फिर `Accept-Language`, फिर आपका `defaultLocale` पढ़ता है। result को request में कहीं भी `useLocale()` से, या handler में `context.intlayer.locale` के रूप में पढ़ें।
+
+</Question>
+
+<Question title="Remix 3 app में hreflang tags कैसे जोड़ें?">
+
+अपने document component के `<head>` में हर locale के लिए एक `<link rel="alternate">` render करें। `intlayer` का `getMultilingualUrls` हर declared locale के लिए किसी path का localized URL return करता है:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+हर URL के आगे अपनी site का origin लगाएँ, क्योंकि search engines absolute `hreflang` links की उम्मीद करते हैं।
+
+</Question>
+
+<Question title="क्या Intlayer Cloudflare Workers या Bun पर Remix 3 के साथ काम करता है?">
+
+हाँ। `remix-intlayer` एक Fetch router middleware है, इसलिए वही router Node.js, Bun, Deno और Cloudflare Workers पर चलता है। यह `node:async_hooks` के `AsyncLocalStorage` में request locale रखता है। Cloudflare Workers पर, यह module उपलब्ध हो इसके लिए अपनी Wrangler configuration में `nodejs_compat` compatibility flag enable करें।
+
+</Question>
+
+</FAQ>

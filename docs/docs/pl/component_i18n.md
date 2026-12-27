@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Jak uczynić komponent React lub Next.js wielojęzycznym"
 description: Dowiedz się, jak zadeklarować i pobrać zlokalizowaną treść, aby zbudować wielojęzyczny komponent React lub Next.js z Intlayer.
@@ -172,6 +172,43 @@ Wskazówka: Dla metadanych strony i SEO możesz również pobierać zawartość 
 - **DX i narzędzia**: Wbudowane middleware, pomocniki SEO oraz opcjonalny Visual Editor/tłumaczenia AI usprawniają codzienną pracę.
 
 Zobacz porównania i wzorce w przeglądzie skupionym na Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak przetłumaczyć atrybuty alt, placeholder lub aria-label w React?">
+
+Odczytaj `.value` pola treści, czyli zwykły string, jakiego oczekują atrybuty HTML:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Gdy renderujesz pole jako element potomny, użyj go bez `.value`, aby edytor wizualny nadal mógł je wskazać.
+
+</Question>
+
+<Question title="Jak dodać zmienną do przetłumaczonego stringa w React?">
+
+W każdym tłumaczeniu wpisz placeholder `{{name}}` i opakuj je w `insert`, na przykład `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Pole staje się wtedy funkcją: wywołaj w komponencie `content.greeting({ name: "Alice" })`. Każdy język może umieścić zmienną tam, gdzie wymaga tego gramatyka. Zobacz [wstawianie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Jak obsłużyć liczbę mnogą w wielojęzycznym komponencie React lub Next.js?">
+
+Zadeklaruj węzeł `plural` wewnątrz każdego języka w `t`, z kategoriami używanymi w tym języku (`one`, `few`, `many`, `other`). W komponencie wywołaj pole z liczbą, na przykład `content.openings({ count: 3 })`. Intlayer wybiera kategorię według reguł bieżącego locale i podstawia `{{count}}`. Zobacz [liczbę mnogą](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Powiązane przewodniki i odniesienia
 

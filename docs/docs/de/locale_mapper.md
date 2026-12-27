@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Transformieren Sie Locale-Daten mit localeMap, localeFlatMap und localeRecord, um Routen, statische Parameter und Objekte pro Locale zu erzeugen."
@@ -240,3 +240,48 @@ Der Locale Mapper liest Ihre Intlayer-Konfiguration:
 - **Locales**: Verwendet automatisch `configuration.internationalization.locales`
 - **Standard-Sprache**: Verwendet `configuration.internationalization.defaultLocale`
 - **URL-Präfixierung**: Berücksichtigt `configuration.routing.mode`
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie generiere ich im Next.js App Router statische Params für jede Locale?">
+
+Re-exportieren Sie in Ihrem `[locale]`-Layout oder Ihrer Seite die fertige Funktion aus `next-intlayer`:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+Sie gibt pro konfigurierter Locale ein Objekt `{ locale }` zurück. Verwenden Sie `localeMap(({ locale }) => ({ locale }))` aus `intlayer`, wenn Sie die Liste filtern oder mit anderen Routen-Parametern kombinieren müssen.
+
+</Question>
+
+<Question title="Wie liste ich alle Sprachen meiner App mit ihren Eigennamen auf?">
+
+Kombinieren Sie `localeMap` mit `getLocaleName`, das bei einem Argument den Namen einer Locale in derselben Sprache zurückgibt:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="Sollte ich für eine mehrsprachige Sitemap localeFlatMap oder generateSitemap verwenden?">
+
+Verwenden Sie `generateSitemap` aus `intlayer` für eine XML-Sitemap. Es nimmt Ihre kanonischen Pfade und eine `siteUrl` und schreibt dann die `hreflang`-Alternates und den Eintrag `x-default`, gemäß Ihrem Routing-Modus, Ihren Rewrites und Domains. `localeFlatMap` passt zu eigenen Strukturen, etwa einer Routentabelle oder einem Sitemap-Objekt im Format Ihres Frameworks. Siehe den [Next.js-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md).
+
+</Question>
+
+<Question title="Warum ist urlPrefix für meine Default-Locale leer?">
+
+Der Standard-Routing-Modus `prefix-no-default` liefert die Default-Locale ohne Präfix aus, ihr `urlPrefix` ist also `''`. Setzen Sie `routing.mode` auf `prefix-all` oder übergeben Sie ihn als viertes Argument der Mapper-Funktion, um `/en` zu erhalten. In den Modi `no-prefix` und `search-params` ist `urlPrefix` für jede Locale leer.
+
+</Question>
+
+</FAQ>

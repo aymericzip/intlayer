@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: מתאם תאימות עבור i18next"
 description: "שמרו על קוד ה-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -82,3 +82,36 @@ export default defineConfig({
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="למה `t()` מחזיר את המפתח אחרי המעבר ל-`@intlayer/i18next`?">
+
+ה-adapter לא מצא רשומה תואמת במילונים המקומפלים שלכם. כל namespace של i18next הוא מפתח מילון, לכן בדקו שקיים מילון בשם הזה ושהוא מכיל את המפתח. עבור ה-namespace ברירת המחדל `translation`, ה-adapter נופל חזרה למילון `index`, שנבנה מקובץ אחד לכל locale. מתעלמים מהאפשרות `resources`, כך שהודעות שמועברות ל-`init()` אף פעם לא נקראות.
+
+</Question>
+
+<Question title="האם תוספי backend וזיהוי שפה של i18next עובדים עם Intlayer?">
+
+ה-adapter לא משתמש בהם כדי לטעון או לזהות משהו. ההודעות מגיעות ממילונים שעברו קומפילציה בזמן ה-build, כך של-`i18next-http-backend` אין מה להביא ואפשר להסיר אותו. `detect()` של מזהה שפה אף פעם לא נקרא: הגדירו את השפה עם האפשרות `lng` או `i18next.changeLanguage()`. תוספי logger שנרשמו עם `use()` עדיין פועלים.
+
+</Question>
+
+<Question title="האם אפשר לשמור את קובצי ה-JSON של i18next עם Intlayer?">
+
+כן. הפנו אליהם [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "i18next"`, כדי ש-placeholders מסוג `{{name}}` ינותחו. Intlayer קורא את הקבצים בזמן ה-build ועוקב אחריהם בזמן הפיתוח.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

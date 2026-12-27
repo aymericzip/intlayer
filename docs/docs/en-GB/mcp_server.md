@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -380,3 +380,27 @@ Send the credentials as headers:
 </Tabs>
 
 > Avoid pasting your client secret in the chat: it would be stored in the conversation history.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Do I need an Intlayer account to use the MCP server?">
+
+No for the basics. Without signing in, you can search the documentation, and the local server also runs CLI tools such as build and content test. Studio and analytics tools need `intlayer-login` or an access key. Translating with `intlayer-fill` needs AI access, either your own provider API key or an Intlayer account.
+
+</Question>
+
+<Question title="Can my AI assistant translate my app through the Intlayer MCP server?">
+
+Yes, on the local server. The `intlayer-fill` tool translates missing content, and you can restrict it by dictionary key, file, output locale or git changes. It writes to your content files, so review the diff afterwards. Ask the assistant to run `intlayer-content-test` to see what is still missing. See the [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/fill.md).
+
+</Question>
+
+<Question title="What is the difference between the Intlayer MCP server and Agent Skills?">
+
+The MCP server is a running process that exposes tools your assistant can call: documentation lookup, CLI commands and Studio actions. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/agent_skills.md) are instruction files copied into your project that explain how to write Intlayer code for your framework. They work well together.
+
+</Question>
+
+</FAQ>

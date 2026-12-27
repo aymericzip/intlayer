@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "इंसर्शन: अनुवादित कंटेंट में वेरिएबल"
 description: "Intlayer के insert() नोड और {{placeholder}} से अनुवादित टेक्स्ट में डायनेमिक मान डालें, जिनके टाइप कंटेंट डिक्लेरेशन से आते हैं।"
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Intlayer में translated string में variable कैसे जोड़ें?">
+
+`t()` को `insert()` से wrap करें। हर भाषा placeholder को वहाँ रखती है जहाँ उसके grammar को ज़रूरत हो:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+अपने component में `greeting({ name: "Alice" })` call करें। तब TypeScript जानता है कि node को किन placeholder names की उम्मीद है।
+
+</Question>
+
+<Question title="अगर कोई placeholder value missing हो तो क्या होता है?">
+
+Intlayer placeholder को empty string से बदल देता है, इसलिए braces screen पर नहीं दिखते, लेकिन वाक्य अजीब पढ़ा जा सकता है। TypeScript के साथ, generated types अपेक्षित placeholder names की list देते हैं और किसी को छोड़ने वाली call report करते हैं। API से आने वाली values runtime पर फिर भी `undefined` हो सकती हैं, इसलिए उन्हें pass करने से पहले एक default दें।
+
+</Question>
+
+</FAQ>
 
 ## अतिरिक्त संसाधन
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "File deklarasi konten per locale"
 description: Temukan cara mendeklarasikan konten per locale di Intlayer. Ikuti dokumentasi untuk memahami berbagai format dan kasus penggunaan.
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Gunakan [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi terjemahan yang hilang dengan layanan pilihan Anda.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa yang terjadi jika terjemahan hilang dari salah satu file bahasa di Intlayer?">
+
+Field yang hilang dibaca dari `defaultLocale` Anda. Untuk locale regional seperti `fr-CA`, Intlayer mencoba `fr` dulu. Untuk menghasilkan nilai yang kurang alih-alih memakai fallback, jalankan `npx intlayer fill`. Lihat [command fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md).
+
+</Question>
+
+<Question title="File mana yang menang ketika dua content file mendeklarasikan key dan field yang sama?">
+
+Intlayer menggabungkan semua dictionary yang berbagi key, sehingga field yang berbeda dikombinasikan. Untuk field yang sama, dictionary dengan `priority` lebih tinggi yang menang, dan dictionary yang ditulis tangan menimpa yang diisi otomatis. Secara default, file lokal juga menimpa konten remote. Lihat [penggabungan dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

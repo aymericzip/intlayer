@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: adaptador de compatibilidad para i18next"
 description: "Conserva tu código de i18next y sírvelo con Intlayer: instala @intlayer/i18next, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -82,3 +82,36 @@ El `i18nextVitePlugin` asigna importaciones de `i18next` a `@intlayer/i18next`, 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Por qué `t()` devuelve la clave después de cambiar a `@intlayer/i18next`?">
+
+El adaptador no encontró ninguna entrada que coincida en tus diccionarios compilados. Cada namespace de i18next es una clave de diccionario, así que comprueba que existe un diccionario con ese nombre y que contiene la clave. Para el namespace predeterminado `translation`, el adaptador recurre al diccionario `index`, construido a partir de un único archivo por idioma. La opción `resources` se ignora, así que los mensajes pasados a `init()` nunca se leen.
+
+</Question>
+
+<Question title="¿Funcionan con Intlayer los plugins de backend y de detección de idioma de i18next?">
+
+El adaptador no los usa para cargar ni detectar nada. Los mensajes provienen de diccionarios compilados en tiempo de build, así que `i18next-http-backend` no tiene nada que descargar y puedes quitarlo. El `detect()` de un detector de idioma nunca se llama: define el idioma con la opción `lng` o con `i18next.changeLanguage()`. Los plugins de logger registrados con `use()` siguen aplicándose.
+
+</Question>
+
+<Question title="¿Puedo conservar mis archivos JSON de traducción de i18next con Intlayer?">
+
+Sí. Apunta una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) hacia ellos con `format: "i18next"`, para que se interpreten los placeholders `{{name}}`. Intlayer lee los archivos en tiempo de build y los vigila en desarrollo.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

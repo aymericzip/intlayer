@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Özel alan adları: her locale için bir alan adı"
 description: Farklı yerel ayarları özel ana makine adlarından sunmak için Intlayer'da alan adı tabanlı yerel ayar yönlendirmesini nasıl yapılandıracağınızı öğrenin.
@@ -287,3 +287,27 @@ Bu şunları oluşturur:
 | `getPrefix(locale, { domains })`                  | Özel alan adı yerel ayarları için boş bir önek, aksi takdirde normal önek döndürür.                          |
 | `getLocalizedPath(path, locale, { domains })`     | Yerel ayarın alan adında sunulan yolu öneksiz döndürür; asla origin içermez.                                 |
 | `generateSitemap(entries, { domains })`           | Her yerel ayarın kendi alan adını gösteren `hreflang` alternatifleri üretir.                                 |
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'da her dil için fr.example.com gibi subdomain'ler kullanabilir miyim?">
+
+Evet. `routing.domains`'in her değeri bir hostname'dir, yani subdomain ayrı bir domain gibi çalışır. `{ en: "example.com", fr: "fr.example.com" }` ile Fransızca sayfalar `/fr` öneki olmadan `fr.example.com`'dan sunulur, çünkü o hostname tek bir locale'e aittir. Her subdomain'i aynı uygulamaya yönlendirin; Intlayer proxy locale'i istek hostname'inden okur.
+
+</Question>
+
+<Question title="Çok dilli bir site için ayrı domain, subdomain veya alt klasör mü kullanmalıyım?">
+
+Intlayer üçünü de destekler. Alt klasörler (`/fr/about`) varsayılandır ve tek hostname gerektirir. Subdomain'ler (`fr.example.com`) ve ülke domain'leri (`example.fr`) `routing.domains` üzerinden yapılır ve her hostname için DNS ve hosting kurulumu gerektirir. Sayfalar `hreflang` alternatiflerini bildirdiğinde arama motorları her düzeni kabul eder. Karıştırabilirsiniz de: bir locale'e kendi domain'ini verin, diğerlerini öneklerde tutun. [Routing yapılandırmasına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+
+</Question>
+
+<Question title="Kullanıcının seçtiği dil locale domain'leri arasında taşınır mı?">
+
+Önekli routing'de tek bir locale'e eşlenen domain kendi başına karar verir: daha önce hangi locale saklanmış olursa olsun `intlayer.zh/about` Çince sunar. Tarayıcılar cookie ve `localStorage`'ı kendi host'una da bağlar, bu yüzden `intlayer.org`'da kaydedilen seçim `intlayer.zh`'de okunamaz. Hedef domain'e link veren bir dil değiştirici kullanın; `next-intlayer`'ın `useLocale`'i bunu sizin için yapar.
+
+</Question>
+
+</FAQ>

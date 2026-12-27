@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja z Lingui do Intlayer"
 description: "Dowiedz się, jak przeprowadzić migrację aplikacji z Lingui do Intlayer za pomocą adaptera kompatybilności."
@@ -52,3 +52,36 @@ Za kulisami:
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
 
 Konfigurację krok po kroku opisuje [przewodnik migracji z Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_lingui_to_intlayer.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować katalogi `.po` z Lingui w Intlayer?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "lingui"`. Plik taki jak `locales/en/messages.po` staje się słownikiem `messages`, a katalogi JSON z `@lingui/format-json` działają z tą samą regułą.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Czy `i18n.load()` nadal działa po przejściu na `@intlayer/lingui`?">
+
+Tak, jako fallback. Komunikaty przekazane do `i18n.load()` lub `loadAndActivate()` są używane, gdy id brakuje w skompilowanych słownikach, które mają pierwszeństwo. Te katalogi nadal trafiają do bundle, a adapter loguje ostrzeżenie w trybie developerskim, więc usuń importy, gdy reguła treści je obejmie.
+
+</Question>
+
+<Question title="Dlaczego aplikacja pokazuje komunikat źródłowy zamiast tłumaczenia?">
+
+Nie znaleziono id, więc adapter sięga po `message` zapisane w kodzie, a potem po id. Zwykle przyczyną jest id wygenerowane z tekstu źródłowego. Nadaj każdemu komunikatowi jawne id zgodne z katalogiem, na przykład `t({ id: "hero.title", message: "Welcome" })` lub `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

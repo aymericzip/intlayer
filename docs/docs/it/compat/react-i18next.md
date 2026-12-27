@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: adattatore di compatibilità per react-i18next"
 description: "Mantieni il tuo codice react-i18next e servilo con Intlayer: installa @intlayer/react-i18next, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -61,3 +61,27 @@ Il `reactI18nextVitePlugin` avvolge il plugin core `vite-intlayer` e inietta ali
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso mantenere `initReactI18next` e `I18nextProvider` con Intlayer?">
+
+Sì. La lingua dell'istanza registrata con `initReactI18next`, o passata a `I18nextProvider`, guida i tuoi componenti, e `i18n.changeLanguage()` cambia la locale. Il provider di Intlayer viene tenuto sincronizzato con essa. Rimuovi l'opzione `resources` e i relativi import JSON: l'adattatore li ignora e legge i dizionari compilati.
+
+</Question>
+
+<Question title="Perché il mio valore tradotto non ha l'escape HTML con `useTranslation`?">
+
+`useTranslation` e `<Trans>` lasciano senza escape i valori interpolati perché React fa già l'escape del testo che renderizza, quindi un doppio escape mostrerebbe a schermo entità come `&amp;`. Anche i valori passati a `<Trans>` tramite `values` vengono renderizzati come testo, quindi il markup dentro un valore fornito dall'utente non diventa mai un elemento.
+
+</Question>
+
+<Question title="Mi serve un alias Vite personalizzato per `react-i18next` e `i18next`?">
+
+No. `reactI18nextVitePlugin()` da `@intlayer/react-i18next/plugin` aggiunge entrambi gli alias ed esegue la build di Intlayer, quindi i tuoi import restano come sono. TypeScript non segue un alias del bundler: importa da `@intlayer/react-i18next` dove vuoi che le chiavi siano controllate rispetto ai tuoi dizionari.
+
+</Question>
+
+</FAQ>

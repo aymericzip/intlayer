@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "React या Next.js कंपोनेंट को बहुभाषी बनाएँ"
 description: Intlayer के साथ एक बहुभाषी React या Next.js कंपोनेंट बनाने के लिए स्थानीयकृत सामग्री को घोषित और पुनः प्राप्त करना सीखें।
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **डीएक्स और टूलिंग**: बिल्ट-इन मिडलवेयर, SEO हेल्पर्स, और वैकल्पिक विजुअल एडिटर/एआई अनुवाद रोज़मर्रा के काम को सरल बनाते हैं।
 
 Next.js-केंद्रित राउंडअप में तुलना और पैटर्न देखें: https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/next-i18next_vs_next-intl_vs_intlayer.md
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="React में alt, placeholder या aria-label attributes को कैसे translate करें?">
+
+content field का `.value` पढ़ें, जो वह plain string है जिसकी HTML attributes को ज़रूरत होती है:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+जब आप field को child के रूप में render करें तो `.value` के बिना इस्तेमाल करें, ताकि visual editor उसे अब भी target कर सके।
+
+</Question>
+
+<Question title="React में translated string में variable कैसे जोड़ें?">
+
+हर translation में `{{name}}` placeholder लिखें और उन्हें `insert` से wrap करें, जैसे `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`। तब field एक function बन जाती है: अपने component में `content.greeting({ name: "Alice" })` call करें। हर भाषा variable को वहाँ रख सकती है जहाँ उसके grammar को ज़रूरत हो। [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md) देखें।
+
+</Question>
+
+<Question title="Multilingual React या Next.js component में plurals कैसे handle करें?">
+
+`t` की हर भाषा के अंदर एक `plural` node declare करें, उन categories के साथ जिन्हें वह भाषा इस्तेमाल करती है (`one`, `few`, `many`, `other`)। component में field को count के साथ call करें, जैसे `content.openings({ count: 3 })`। Intlayer current locale के rules से category चुनता है और `{{count}}` को replace करता है। [plurals](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md) देखें।
+
+</Question>
+
+</FAQ>
 
 ## संबंधित गाइड और संदर्भ
 

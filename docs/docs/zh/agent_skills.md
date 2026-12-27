@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "面向 AI 编程代理的 Intlayer Agent Skills"
 description: "为你的 AI 编程代理提供 Intlayer 技能：内容、元数据、站点地图和 Server Actions 的配置指南。"
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Content 在 Studio 中修改这些值，无需重新构建。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="哪些 AI 编程 agent 可以使用 Intlayer Agent Skills？">
+
+`intlayer init skills` 支持 Claude Code、Cursor、Windsurf、VS Code、GitHub Copilot、OpenCode、Cline、Continue、Roo Code、Kiro 等。它会尽可能自动检测你的平台，否则请手动指定：
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="Intlayer skills 安装在项目的什么位置？">
+
+每个 skill 是一个包含 `SKILL.md` 文件的文件夹，放在你的 agent 的 skills 目录中：Claude Code 为 `.claude/skills`，Cursor 为 `.cursor/skills`，Windsurf 为 `.windsurf/skills`，GitHub Copilot 为 `.github/skills`。如果希望团队中的 agent 遵循相同的指令，请将它们提交到仓库。
+
+</Question>
+
+<Question title="升级 Intlayer 之后如何更新 Intlayer Agent Skills？">
+
+运行 `npx intlayer upgrade`。除了迁移 package 和配置外，它还会刷新项目及其 workspaces 中已安装的 Intlayer skills。你也可以再次运行 `npx intlayer init skills`，添加第一次没有选择的 skills。参阅 [upgrade 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/upgrade.md)。
+
+</Question>
+
+</FAQ>

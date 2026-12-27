@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: Compat Adapter for next-intl"
 description: "Keep your next-intl code and serve it from Intlayer: install @intlayer/next-intl, alias the imports, and see what the adapter changes under the hood."
@@ -58,6 +58,39 @@ The bundler wrapper aliases `next-intl`, `/server`, `/routing`, `/navigation` an
 - **`useTranslations()` & `getTranslations()`:** Without a namespace, the first key segment names the dictionary. A nested namespace (`about.counter`) splits into a dictionary and a key prefix.
 - **Rich formatting:** `t.rich()` returns React nodes and `t.markup()` a string, both from `<tag>chunks</tag>` markup.
 - **`useFormatter`:** `relativeTime`, `list`, `dateTimeRange` and the other formatters use native `Intl`. Named formats are read from the `formats` passed to `createFormatter`, not from your next-intl configuration.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Does the next-intl middleware still work with Intlayer?">
+
+Yes. `createMiddleware` from the adapter runs Intlayer's proxy and also writes the `NEXT_LOCALE` cookie. The `routing` argument is accepted but ignored: locales, default locale and URL mode come from `intlayer.config.ts`, so declare them there. If you set your own `routing.storage`, it replaces the `NEXT_LOCALE` default of the plugin.
+
+</Question>
+
+<Question title="Can I keep my `messages/en.json` files from next-intl?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "next-intl"`, which parses ICU placeholders such as `{count, plural, one {# item} other {# items}}`. With one file per locale, each top level key is a namespace.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Why are my `useTranslations` keys not type checked after migrating from next-intl?">
+
+The plugin aliases `next-intl` to `@intlayer/next-intl` at build time only, and TypeScript does not follow bundler aliases. A file that still imports from `next-intl` keeps the original types. Change the import to `@intlayer/next-intl` (or `@intlayer/next-intl/server`) to check namespaces and keys against your Intlayer dictionaries.
+
+</Question>
+
+</FAQ>
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

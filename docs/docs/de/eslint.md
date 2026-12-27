@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint Plugin | Linting-Regeln für Intlayer
 description: "Finden Sie fest codierte Texte, dynamische Aufrufe, die der Intlayer-Compiler nicht optimieren kann, und ungenutzte Inhalte mit eslint-plugin-intlayer, für ESLint und oxlint."
@@ -425,3 +425,43 @@ export default [
 Installieren Sie nur die Parser, die Ihr Projekt benötigt.
 
 > **Bekannte Einschränkung.** In Vue- und Angular-Templates wird ein Ausdruck wie `{{ content[key] }}` nicht von `no-dynamic-field-access` geprüft. Dynamische Zugriffe im Script-Block werden normal erkannt.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie erkenne ich mit ESLint hartcodierte Strings in React oder Vue?">
+
+Installieren Sie `eslint-plugin-intlayer` und spreaden Sie seine empfohlene Flat Config. Die Regel `intlayer/no-raw-text` meldet dann Text, der direkt im Markup und in Attributen wie `placeholder` oder `alt` steht:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Setzen Sie für `.vue`-Dateien zusätzlich `vue-eslint-parser`, wie unter [Frameworks](#frameworks) gezeigt.
+
+</Question>
+
+<Question title="Wie finde ich mit ESLint ungenutzte Übersetzungs-Keys?">
+
+Aktivieren Sie `intlayer/no-unused-content`, das in keinem Preset aktiviert ist:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Die Regel meldet Dictionaries und Felder, die keine Datei Ihres Projekts liest. Prüfen Sie jede Meldung, bevor Sie etwas löschen, vor allem wenn Ihr Code Keys zusammenbaut oder Inhalte so liest, dass ein statischer Scan nicht folgen kann.
+
+</Question>
+
+<Question title="Warum meldet `intlayer/no-unused-content` nichts?">
+
+Prüfen Sie zuerst Ihre Node.js-Version: Die Regel braucht 20.19+ oder 22.12+ und bleibt bei älteren stumm. Sie überspringt außerdem ein Dictionary, dessen Nutzung sie nicht verfolgen kann, zum Beispiel wenn Sie das gesamte Content-Objekt an eine andere Funktion übergeben. Doppelte Keys erscheinen erst, nachdem Sie das Projekt einmal gebaut haben.
+
+</Question>
+
+</FAQ>

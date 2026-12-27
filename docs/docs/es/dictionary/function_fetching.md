@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: cargar contenido desde funciones"
 description: "Declara contenido de Intlayer desde funciones síncronas o asíncronas, por ejemplo para obtener traducciones de una API durante el build."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo actualizo las traducciones obtenidas de una API?">
+
+Vuelve a construir los diccionarios, por ejemplo con `npx intlayer build`, o vuelve a desplegar. La función se ejecuta durante el build y su resultado es una instantánea, así que un cambio en tu API no llega a una aplicación en ejecución. Si los editores necesitan publicar cambios sin desplegar, usa [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) con Intlayer Studio.
+
+</Question>
+
+<Question title="¿Puede una función de contenido recibir el idioma actual?">
+
+No. Intlayer la llama sin argumentos, una vez para el diccionario. Devuelve un nodo `t()` con todos los idiomas y el componente que lo lee elige el correcto.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="¿Puedo usar una clave de API dentro de una función de contenido?">
+
+Sí, léela desde `process.env`. La función se ejecuta en Node.js en la máquina que construye los diccionarios y solo se guarda su valor de retorno, así que la clave no llega al bundle del cliente salvo que la devuelvas. Asegúrate de que la variable también esté definida en el entorno de build de tu CI o de tu alojamiento.
+
+</Question>
+
+<Question title="¿Qué ocurre si la petición a la API falla durante el build?">
+
+Si la función lanza una excepción o la promesa se rechaza, Intlayer registra el error y deja fuera ese diccionario, incluidos sus campos estáticos. Captura los errores dentro de la función y devuelve un texto de fallback cuando el contenido deba existir siempre. Comprueba también el estado HTTP, ya que `fetch` no rechaza ante un 404 o un 500.
+
+</Question>
+
+</FAQ>

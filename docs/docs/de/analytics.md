@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: Content-Exposition und A/B-Tests"
 description: Erfahren Sie, wie @intlayer/analytics Seiten-/Gebietsschema-Aufrufe und die Anzeige von Inhalten nachverfolgt und wie Sie damit A/B-Tests für Ihre Intlayer-Inhalte durchführen können.
@@ -474,6 +474,30 @@ Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [I
 - **Signale**: jedes mit `track()` gesendete Ziel, pro Tag, und die Experimente, die es gezählt haben.
 
 <StudioView page="analytics" />
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Warum zeigt Intlayer Analytics auf localhost keine Daten an?">
+
+Events werden nur erfasst, wenn sie von der Domain aus `auth.applicationURL` oder einer ihrer Subdomains stammen. Intlayer ignoriert Events von `localhost`, von Preview-Deployments auf einer anderen Domain und Requests ohne `Origin`-Header. Legen Sie für eine Staging-Domain ein Environment an und pushen Sie dessen URL mit `npx intlayer config push --env staging`. Um eine öffentliche Website zu prüfen, nutzen Sie den Setup-Test im Studio oder in der Intlayer-Browser-Extension.
+
+</Question>
+
+<Question title="Wie sehe ich, welche Sprachen die Besucher meiner React- oder Next.js-App verwenden?">
+
+Installieren Sie `@intlayer/analytics`, setzen Sie `auth.clientId` und lassen Sie Ihren `IntlayerProvider` gemountet. Jeder Page View erfasst die Locale, die Ihre App ausgeliefert hat, beim ersten Laden, bei Routenwechseln und beim Sprachwechsel. Öffnen Sie die Analytics-Seite im Intlayer Studio und dann den Tab **Locales**, um Ihr Publikum nach Sprache zu ordnen. **Location** ist ein eigener Tab, so können Sie die ausgelieferte Sprache mit dem Land des Besuchers vergleichen.
+
+</Question>
+
+<Question title="Kann ich tracken, welche Übersetzungen Nutzern angezeigt werden, ohne Event-Code hinzuzufügen?">
+
+Ja. Wenn `useIntlayer` Inhalte für die Anzeige auflöst, sendet der Interpreter ein `content_exposure`-Event mit dem Dictionary-Key, dem Key-Pfad und der Locale. Gehört der Inhalt zu einem Experiment, kommt die Variante hinzu. Jeder Node zählt einmal pro Page View, Re-Renders blähen die Zahlen also nicht auf. `track()`-Aufrufe schreiben Sie nur für Ziele wie eine Registrierung oder einen Kauf.
+
+</Question>
+
+</FAQ>
 
 ## Nützliche Links
 

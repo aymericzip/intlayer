@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Melhor solução i18n para Next.js em 2027 - Relatório de Benchmark
 description: Compare bibliotecas de internacionalização (i18n) para Next.js como next-intl, next-i18next e Intlayer. Relatório detalhado de desempenho sobre tamanho do bundle, vazamento e reatividade.
@@ -321,3 +321,27 @@ Minha principal recomendação se você gosta de uma API no estilo `t()`, e uma 
 Esta nota é pessoal e não afeta os resultados do benchmark. A maioria das bibliotecas i18n converge em `const t = useTranslation('xx')` e `<>{t('xx.xx')}</>`.
 
 No React, injetar uma função como `ReactNode` é, na minha opinião, um antipadrão. Isso adiciona uma complexidade evitável e um pouco de execução de JavaScript, mesmo que quase imperceptível.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Qual é a melhor biblioteca de i18n para o Next.js App Router?">
+
+Depende do que você quer otimizar. No relatório de dezembro de 2026, `next-intlayer` e `next-translate` produzem as páginas mais leves, adicionando de 1 a 2 KB ao mesmo app sem i18n. `next-translate` é uma boa escolha para uma API no estilo `t()`. `next-intl` e `next-i18next` são populares, mas suas bibliotecas são cerca de 2,6 e 4,1 vezes mais pesadas que `next-intlayer`. Vale notar que sou o autor do Intlayer.
+
+</Question>
+
+<Question title="Qual é a diferença entre next-intl e next-i18next?">
+
+Ambas expõem uma função `t()` e dependem de namespaces que você declara por página para limitar o conteúdo não utilizado. As principais diferenças são o formato das mensagens e o peso: `next-intl` usa ICU MessageFormat, enquanto `next-i18next` usa o formato do i18next. O provider e o hook pesam 13,2 KB no `next-intl` e 21,3 KB no `next-i18next` neste benchmark.
+
+</Question>
+
+<Question title="Por que minha página Next.js carrega traduções de todos os idiomas?">
+
+O Next.js não trata `locale` como uma constante de tempo de build, mesmo com `[locale]/page.tsx` e `generateStaticParams`, então o Webpack ou o Turbopack podem empacotar todos os idiomas em cada página. Carregue as mensagens com um import dinâmico do locale atual, ao custo de uma requisição extra. Com o Intlayer, defina `dictionary.importMode` como `'dynamic'` e instale `@intlayer/swc`. Consulte [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

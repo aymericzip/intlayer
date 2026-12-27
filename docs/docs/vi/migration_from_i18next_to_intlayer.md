@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Chuyển từ i18next sang Intlayer"
 description: "Chuyển ứng dụng JavaScript hoặc TypeScript từ i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/i18next để không làm hỏng gì."
@@ -332,6 +332,36 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 # Bỏ qua các tệp được tạo bởi Intlayer
 .intlayer
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Cái gì thay thế i18next-browser-languagedetector và i18next-http-backend sau khi migrate?">
+
+Không có gì phải tải qua HTTP: Intlayer biên dịch từ điển lúc build. Phát hiện ngôn ngữ thì khác. Instance `@intlayer/i18next` khởi động bằng `lng`, hoặc `defaultLocale` của bạn, và không chạy detector. Hãy tự đọc locale của khách truy cập và truyền vào `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Tại sao resources truyền vào i18next.init() bị bỏ qua sau khi migrate?">
+
+Adapter đọc message từ từ điển Intlayer đã biên dịch, nên `resources` truyền cho `init()` hoặc `createInstance()` bị bỏ qua và có cảnh báo được in ra. Trỏ một content rule vào các tệp JSON từng cấp `resources`, rồi xóa tùy chọn này. Giữ nguyên phần còn lại của lệnh `init()`, như `defaultNS` hoặc `interpolation`.
+
+</Question>
+
+<Question title="Namespace i18next tương ứng với từ điển Intlayer thế nào?">
+
+Một namespace trở thành một từ điển, nên `t('common:title')` đọc trường `title` của từ điển `common`. Khi mỗi namespace là một tệp, dùng đường dẫn như `./src/locales/{{locale}}/{{key}}.json`. Khi mọi namespace là khóa cấp đầu của một tệp duy nhất cho mỗi locale, giữ `splitKeys: true`. Xem [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
+
+</Question>
+
+<Question title="Tôi có thể migrate backend Node.js từ i18next mà không cần bundler không?">
+
+Có. Không có bundler để alias import, nên hãy đổi `from 'i18next'` thành `from '@intlayer/i18next'` trong các tệp server, và chạy `npx intlayer build` trước khi khởi động server để từ điển tồn tại. Trong request handler, `i18next.getFixedT(locale)` giữ ngôn ngữ trong phạm vi một request.
+
+</Question>
+
+</FAQ>
 
 ## Đi Xa Hơn
 

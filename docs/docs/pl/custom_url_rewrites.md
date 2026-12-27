@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Przepisywanie URL: zlokalizowane ścieżki"
 description: Dowiedz się, jak skonfigurować i używać niestandardowego przepisywania adresów URL w Intlayer, aby definiować ścieżki specyficzne dla lokalizacji.
@@ -383,3 +383,33 @@ Wymuszając przekierowania ze ścieżek kanonicznych do przyjaznych aliasów, In
 - `getLocalizedUrl(url, locale)`: Generuje zlokalizowany URL z uwzględnieniem rewrite rules.
 - `getCanonicalPath(path, locale)`: Rozwiązuje zlokalizowany URL z powrotem do wewnętrznej ścieżki kanonicznej.
 - `getRewritePath(pathname, locale)`: Wykrywa, czy `pathname` wymaga poprawy do bardziej przyjaznego zlokalizowanego aliasu.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak przetłumaczyć slugi URL w Next.js, na przykład /about na /a-propos?">
+
+Zadeklaruj pary w `routing.rewrite` za pomocą `nextjsRewrite` z `intlayer/routing`, a następnie dodaj `intlayerProxy` z `next-intlayer/proxy` do middleware. Folder trasy zachowuje nazwę kanoniczną (`app/[locale]/about`). Proxy serwuje go pod `/fr/a-propos`, a `getLocalizedUrl("/about", "fr")` generuje ten przetłumaczony link.
+
+</Question>
+
+<Question title="Czy przepisania URL Intlayer tłumaczą dynamiczne slugi z CMS lub bazy danych?">
+
+Nie. Reguła taka jak `/[locale]/products/[id]` tłumaczy stałe segmenty (`products` na `produits`) i kopiuje wartość `[id]` bez zmian. Jeśli każdy produkt lub artykuł ma inny slug w każdym języku, przechowuj te slugi razem z danymi i wyszukuj je w trasie. Dla kilku stałych stron możesz też zadeklarować po jednej dosłownej regule na stronę.
+
+</Question>
+
+<Question title="Czy tagi hreflang i sitemapy używają przetłumaczonych adresów URL?">
+
+Tak. `getMultilingualUrls("/about")` stosuje reguły przepisywania do każdego locale, więc wpis francuski to `/fr/a-propos`. `generateSitemap` buduje alternatywy `hreflang` z tej samej funkcji. Przekaż obu helperom ścieżkę kanoniczną (`/about`), a Intlayer wyliczy zlokalizowane, więc ścieżki są zadeklarowane w jednym miejscu.
+
+</Question>
+
+<Question title="Czy przetłumaczone adresy URL działają na produkcji z Vite?">
+
+Tak, jeśli serwer uruchamia proxy. Plugin Vite `intlayer()` obsługuje przepisania na serwerach dev i preview, a build z `nitro/vite` zawiera proxy jako middleware serwera. Na własnym serwerze Node.js zamontuj [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/vite-intlayer/intlayerProxy.md) z `vite-intlayer`. Czysto statyczny hosting nie uruchamia middleware, więc skonfiguruj tam przepisania lub prerenderuj zlokalizowane ścieżki.
+
+</Question>
+
+</FAQ>

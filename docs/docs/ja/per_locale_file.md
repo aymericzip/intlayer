@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "ロケールごとのコンテンツ宣言ファイル"
 description: Intlayerでロケール別にコンテンツを宣言する方法を解説します。異なるフォーマットやユースケースを理解するためのドキュメントに従ってください。
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) を使うと、好みのサービスで不足している翻訳を補完できます。
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer で言語ファイルの 1 つに翻訳がない場合はどうなりますか？">
+
+不足しているフィールドは `defaultLocale` から読み取られます。`fr-CA` のような地域ロケールでは、Intlayer はまず `fr` を試します。フォールバックせずに不足している値を生成するには、`npx intlayer fill` を実行してください。[fill コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/fill.md)を参照してください。
+
+</Question>
+
+<Question title="2 つのコンテンツファイルが同じキーとフィールドを宣言した場合、どちらが優先されますか？">
+
+Intlayer はキーを共有するすべての辞書をマージするため、異なるフィールドは結合されます。同じフィールドでは、`priority` が高い辞書が優先され、手書きの辞書は自動生成された辞書より優先されます。デフォルトでは、ローカルファイルはリモートコンテンツより優先されます。[辞書のマージ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
+
+</Question>
+
+</FAQ>

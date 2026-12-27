@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Règles de contenu : où Intlayer lit et écrit vos traductions"
 description: "Configurez où se trouve votre contenu avec les règles de contenu : fichiers .content, fichiers de messages next-intl, i18next, vue-i18n, react-intl ou Lingui, cibles d'extraction et destinations du fill IA."
@@ -366,6 +366,36 @@ Si vos packages sont déjà en v10, `npx intlayer config migrate` migre uniqueme
 | `location` d'un plugin           | `name`                                                                |
 
 Les plugins sync fonctionnent encore en v10, avec un avertissement, et seront supprimés dans une prochaine version. Consultez les [notes de version v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/releases/v10.md).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Le compiler Intlayer peut-il écrire les strings extraites dans des fichiers JSON next-intl ou i18next ?">
+
+Oui. Ajoutez une règle de contenu avec un glob `code` et le `format` de la bibliothèque, comme `content: { code: "src/**/*.tsx", format: "next-intl" }`. Le compiler et `intlayer extract` écrivent alors les strings de ces composants dans les fichiers de messages de cette bibliothèque, qui peut toujours les lire sans Intlayer. Sans glob `code`, rien n'y est extrait.
+
+</Question>
+
+<Question title="Comment empêcher Intlayer de scanner les stories ou un dossier legacy ?">
+
+Listez-les dans le champ `exclude` d'une règle. Définir `exclude` remplace la liste par défaut, répétez donc les valeurs par défaut dont vous avez encore besoin, comme `node_modules`, les dossiers de build et les fichiers de test :
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Pourquoi mes fichiers .content.ts sont-ils ignorés depuis que j'ai ajouté une règle de contenu ?">
+
+Une règle qui couvre tout le projet et nomme une autre extension, comme `./${componentName}.i18n.ts` avec `code: "**/*"`, remplace le comportement par défaut, les fichiers `.content.*` ne sont donc plus lus. Renommez-les, ou restreignez le glob `code` à un dossier. Vérifiez aussi le `exclude` de vos règles, et lancez `npx intlayer config explain <file>` pour voir quelle règle s'applique.
+
+</Question>
+
+</FAQ>
 
 ## Voir aussi
 

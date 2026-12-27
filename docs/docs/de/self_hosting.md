@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer mit Docker selbst hosten"
 description: "Betreiben Sie Intlayer auf eigener Infrastruktur: als Desktop-App, All-in-one-Docker-Container oder Docker-Compose-Stack, ohne Cloud-Konto."
@@ -631,6 +631,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **E-Mail erfordert einen funktionierenden Mailer.** Die Ersteinrichtung erzwingt die E-Mail-Verifizierung, daher muss entweder `RESEND_API_KEY` oder ein [SMTP-Relay](#globaler-mailer) (`MAIL_SMTP_*`) konfiguriert werden. Nachdem sich der erste Admin angemeldet hat, kann jede Organisation auch ihren eigenen SMTP- oder Resend-Mailer im Dashboard konfigurieren. Zum Ausprobieren kann das All-in-One-Image E-Mails stattdessen mit seinem [integrierten Mail-Catcher](#globaler-mailer) abfangen.
 - **Die Desktop-App benötigt Node.js** auf dem Computer, um ihren eingebetteten Server zu starten.
 - **Kein Dokumentationsassistent.** Der KI-Dokumentationsassistent von intlayer.org (`/api/ai/ask`, `/api/search/doc`) basiert auf ca. 130 MB vorberechneter Dokumentations-Embeddings, die die Self-Host-Images nicht mitliefern; diese beiden Routen werden im selbst gehosteten Modus nicht registriert. Die eigenen KI-Funktionen des Dashboards (Übersetzung, Audit, Autovervollständigung, Chat) sind nicht betroffen und benötigen nur `OPENAI_API_KEY`.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Sollte ich für das Self-Hosting von Intlayer das All-in-one-Docker-Image oder Docker Compose verwenden?">
+
+Verwenden Sie das All-in-one-Image `intlayer/cms-all` zum Testen oder für eine kleine Installation auf einem Server: Dashboard, API, MongoDB, Redis und MinIO laufen in einem Container mit einem Volume. Verwenden Sie für die Produktion Docker Compose. Es führt pro Service einen Container aus, erlaubt das Skalieren des Backends und den Austausch jedes Datastores gegen ein Managed-Angebot.
+
+</Question>
+
+<Question title="Kann ich MongoDB Atlas und AWS S3 mit einer selbst gehosteten Intlayer-Instanz verwenden?">
+
+Ja. Jeder `mongodb://`- oder `mongodb+srv://`-Cluster funktioniert über `MONGODB_URI`, und jeder S3-kompatible Storage über `S3_ENDPOINT` und die `S3_*`-Zugangsdaten. Entfernen Sie bei Docker Compose den ersetzten Service und seinen `depends_on`-Eintrag und überschreiben Sie dann die Variable bei `backend`. Auch Redis kann über `REDIS_URL` extern sein.
+
+</Question>
+
+<Question title="Warum funktioniert mein selbst gehostetes Intlayer-Dashboard auf einer eigenen Domain nicht?">
+
+In die veröffentlichten Dashboard-Images sind `http://localhost:3000` und `http://localhost:3100` einkompiliert. Eine eigene Domain erfordert zwei Änderungen: Setzen Sie `DOMAIN`, `STUDIO_URL` und `BACKEND_URL` in der Env-Datei und bauen Sie das Dashboard-Image mit den passenden `VITE_*`-Build-Argumenten neu. Der Installer bereitet beides vor, wenn Sie seine Domain-Frage beantworten. Fügen Sie dann einen Reverse Proxy mit TLS hinzu.
+
+</Question>
+
+<Question title="Warum erhalte ich bei der Registrierung den Fehler Email delivery not configured?">
+
+Die E-Mail-Verifizierung ist verpflichtend, und Ihre Instanz hat keinen funktionierenden Mailer. Setzen Sie in der Env-Datei `RESEND_API_KEY` oder `MAIL_SMTP_HOST` mit Port und Zugangsdaten sowie eine Adresse `MAIL_FROM`. Zum Testen des All-in-one-Images setzen Sie `MAIL_CATCHER=true`, veröffentlichen Port `8025` und öffnen den Verifizierungslink aus dem eingebauten Mailpit-Postfach.
+
+</Question>
+
+</FAQ>
 
 ## Nützliche Links
 

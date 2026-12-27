@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenido Markdown en Intlayer"
 description: "Declara Markdown traducido en Intlayer con md() o archivos .content.md, y renderízalo con tus propios componentes en cualquier framework."
@@ -1608,3 +1608,33 @@ Estas opciones se pueden pasar a `MarkdownProvider`, `MarkdownRenderer`, `useMar
 | `components`          | `Overrides` | `{}`    | Un mapa de etiquetas HTML a componentes personalizados (ej. `{ h1: MyHeading }`).                                |
 | `wrapper`             | `Component` | `null`  | Un componente personalizado para envolver el Markdown renderizado.                                               |
 | `renderMarkdown`      | `Function`  | `null`  | Una función de renderizado personalizada para reemplazar completamente el compilador de Markdown predeterminado. |
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Necesito react-markdown o remark para renderizar Markdown con Intlayer?">
+
+No. Intlayer incluye su propio parser y compilador de Markdown, sin dependencias. Con `react-intlayer` o `next-intlayer`, un nodo `md()` leído con `useIntlayer` se renderiza como JSX, y los strings sin procesar pasan por `<MarkdownRenderer />` del punto de entrada `/markdown`. Si prefieres otro parser, pásalo a la opción `renderMarkdown` de `MarkdownProvider` o de su equivalente en tu framework.
+
+</Question>
+
+<Question title="¿Por qué mi Markdown aparece como texto plano en Intlayer?">
+
+El string no se declaró como Markdown. Envuélvelo en `md()`, muévelo a un archivo `.content.md`, o define `contentAutoTransformation: true`, que está desactivado por defecto y detecta la sintaxis Markdown en strings planos. En Svelte, el nodo se resuelve como un string HTML, así que además necesitas `{@html}`. En Astro usa `set:html`, y en Angular enlázalo a `[innerHTML]`.
+
+</Question>
+
+<Question title="¿Cómo renderizo componentes de estilo MDX traducidos en React o Next.js?">
+
+Usa la etiqueta del componente dentro de tu Markdown, como `<MyButton>`, y asigna ese nombre en la prop `components` de `MarkdownProvider`. Cada idioma conserva su propia frase alrededor de la etiqueta, mientras el componente permanece en tu código. Para un solo nodo, pasa el mismo mapa a `.use()`, que tiene prioridad sobre el provider.
+
+</Question>
+
+<Question title="¿Es seguro renderizar Markdown enviado por usuarios con Intlayer?">
+
+Sanéalo primero. El compilador elimina las URL `javascript:` y `vbscript:` de enlaces e imágenes, pero acepta HTML sin procesar y no es un saneador de HTML completo. Eso está bien para el contenido que tu equipo escribe en la codebase. Para comentarios, perfiles u otras entradas de usuario, ejecuta un saneador específico antes de renderizar o guardar el Markdown.
+
+</Question>
+
+</FAQ>

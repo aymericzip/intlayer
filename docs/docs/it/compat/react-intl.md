@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare da React Intl a Intlayer"
 description: "Scopri come migrare la tua applicazione React da react-intl a Intlayer utilizzando l'adapter di compatibilità."
@@ -61,3 +61,34 @@ Mantieni il tuo `IntlProvider`, senza la prop `messages`: la build estrae le chi
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
 
 Per una configurazione passo passo, leggi la [guida alla migrazione da react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_react-intl_to_intlayer.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso mantenere i miei file `lang/en.json` di react-intl?">
+
+Sì. Dichiara una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) con `format: "react-intl"`, che punta a file come `./src/lang/${locale}.json`. Il primo segmento di ogni id diventa un dizionario Intlayer, quindi `home.title` vive nel dizionario `home`. Quando Intlayer riscrive le traduzioni, il file mantiene la sua forma piatta.
+
+</Question>
+
+<Question title="`createIntl` funziona fuori dai componenti React con Intlayer?">
+
+Sì. `createIntl` da `@intlayer/react-intl` restituisce un `IntlShape` basato sui dizionari compilati, che puoi usare in una server route o in una utility. Gli argomenti `messages` e `cache` sono accettati ma inutilizzati.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements` e `onError` si applicano ancora?">
+
+Sì. Continua a passarli a `IntlProvider` o `createIntl`, insieme a `timeZone`: si applicano a ogni messaggio e formatter. `messages` e `onWarn` sono accettati per compatibilità dell'API e non fanno nulla, poiché Intlayer carica i messaggi dai propri dizionari. Rimuovi gli import JSON con cui alimentavi `messages`, così restano fuori dal bundle.
+
+</Question>
+
+</FAQ>

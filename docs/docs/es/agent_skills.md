@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Agent Skills de Intlayer para agentes de código IA"
 description: "Dale a tu agente de código IA las skills de Intlayer: guías de configuración para contenido, metadatos, sitemaps y server actions."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - Enseña al agente a declarar feature flags tipados en `intlayer.config.ts`, leer sus valores con `useFlag` o `getFlag` en cualquier framework y cambiarlos desde Studio mediante Live Content sin volver a compilar la aplicación.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Qué agentes de IA para programar pueden usar las Agent Skills de Intlayer?">
+
+`intlayer init skills` es compatible con Claude Code, Cursor, Windsurf, VS Code, GitHub Copilot, OpenCode, Cline, Continue, Roo Code, Kiro y otros. Detecta tu plataforma cuando puede. Si no, indícala tú:
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="¿Dónde se instalan las skills de Intlayer en mi proyecto?">
+
+Cada skill es una carpeta con un archivo `SKILL.md`, colocada en el directorio de skills de tu agente: `.claude/skills` para Claude Code, `.cursor/skills` para Cursor, `.windsurf/skills` para Windsurf, `.github/skills` para GitHub Copilot. Haz commit de ellas si quieres que los agentes de tu equipo sigan las mismas instrucciones.
+
+</Question>
+
+<Question title="¿Cómo actualizo las Agent Skills de Intlayer después de actualizar Intlayer?">
+
+Ejecuta `npx intlayer upgrade`. Además de migrar los paquetes y la configuración, actualiza las skills de Intlayer ya instaladas en tu proyecto y sus workspaces. También puedes volver a ejecutar `npx intlayer init skills` para añadir las skills que no elegiste la primera vez. Consulta el [comando upgrade](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/upgrade.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Адаптери сумісності Intlayer для i18n-бібліотек"
 description: "Мігруйте своє існуюче рішення i18n на Intlayer без зусиль, використовуючи адаптери сумісності."
@@ -55,3 +55,27 @@ Intlayer надає **compat-адаптери** для найпопулярні�
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/lingui.md)
 
 Покрокові посібники наведено в [огляді міграції](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration.md).
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи працюють compat-адаптери Intlayer лише з Vite?">
+
+Ні. `next-intl` і `next-i18next` мають плагін для Next.js, `@nuxtjs/i18n` замінюється модулем Nuxt, а `ngx-translate` має esbuild-плагін для Angular CLI поряд із Vite-плагіном. В інших випадках можна перейменувати імпорти на пакет `@intlayer/*` і додати плагін Intlayer для вашого bundler, як описано в [посібниках з міграції](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration.md).
+
+</Question>
+
+<Question title="Яка різниця між compat-адаптером і повною міграцією на Intlayer?">
+
+Compat-адаптер зберігає ваші поточні виклики, як-от `t()` або `<FormattedMessage>`, і обслуговує їх зі словників Intlayer. Повна міграція замінює ці виклики на `useIntlayer` і переносить контент у файли `.content.ts` поруч із компонентами. Можна почати з адаптера і конвертувати по одному компоненту.
+
+</Question>
+
+<Question title="Чи потрібно конвертувати JSON-файли перекладів, щоб використовувати compat-адаптер?">
+
+Ні. [Правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) вказує Intlayer на ваші наявні файли повідомлень і оголошує їхній `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` або `po`. Intlayer компілює їх у словники під час збирання, тож ваші перекладачі можуть працювати з тими самими файлами.
+
+</Question>
+
+</FAQ>

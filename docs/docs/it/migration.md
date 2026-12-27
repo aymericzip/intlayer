@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare a Intlayer da i18next, next-intl, react-intl, Lingui, vue-i18n e altri"
 description: "Migra un'app esistente a Intlayer senza riscrivere le chiamate di traduzione. I compat adapter mantengono l'API di i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n e ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Poi segui la guida di migrazione della tua libreria qui sopra per controllare il risultato.
 
 - [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso annullare una migrazione a Intlayer e tornare alla mia precedente libreria i18n?">
+
+Sì, finché il codice e i file di messaggi sono ancora nella forma originale. L'adattatore sostituisce gli import in fase di build, e le content rules scrivono i messaggi nella sintassi della tua libreria. Rimuovi il plugin dell'adattatore, riporta la libreria da `devDependencies` a `dependencies` e rifai la build. Gli import che hai rinominato e il contenuto spostato in file `.content.ts` vanno ripristinati a mano.
+
+</Question>
+
+<Question title="Posso migrare a Intlayer se le mie traduzioni sono in file TypeScript o JavaScript?">
+
+Sì, con un limite. Una content rule legge file di messaggi JSON e PO, ma non `.ts` o `.js`. Per leggerli usa il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md). Non vi scrive mai, quindi il fill con AI non può salvare le traduzioni nei tuoi file sorgente. Convertili in JSON se vuoi un flusso bidirezionale.
+
+</Question>
+
+<Question title="Come verifico che nessuna traduzione sia andata persa dopo una migrazione i18n?">
+
+Esegui `npx intlayer test`. Segnala il contenuto mancante in una qualsiasi delle locale dichiarate in `intlayer.config.ts`, quindi prima di eseguirlo elenca tutte le locale che il vecchio setup distribuiva. Confronta le locale tra loro, quindi apri anche le pagine principali per intercettare una chiave richiesta da un componente ma non dichiarata da nessun file. Vedi il [comando `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Parti da zero?
 

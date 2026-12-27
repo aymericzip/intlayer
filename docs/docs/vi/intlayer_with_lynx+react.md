@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng di động Lynx và React: nội dung có kiểu theo component, nhận diện ngôn ngữ thiết bị và bộ chuyển ngôn ngữ."
@@ -497,6 +497,38 @@ Tiện ích mở rộng này cung cấp:
 Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, tham khảo [Tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 
 - [Tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể dùng các hook react-intlayer trong ứng dụng ReactLynx không?">
+
+Có. Cài `intlayer`, `react-intlayer` và `lynx-intlayer`, thêm `pluginIntlayerLynx()` vào `lynx.config.ts`, và bọc component gốc trong `IntlayerProvider`. Các component khi đó gọi `useIntlayer` và `useLocale` như trong ứng dụng web React. Render giá trị bên trong element `<text>`, và dùng `.value` cho prop chỉ nhận chuỗi, như `accessibility-label`.
+
+</Question>
+
+<Question title="Tại sao cần intlayerPolyfill() trong ứng dụng Lynx?">
+
+Runtime Lynx có thể thiếu các API mà Intlayer và các dependency của nó mong đợi từ trình duyệt. `intlayerPolyfill()` từ `lynx-intlayer` thêm `structuredClone` khi thiếu, và các bản no-op của `window.addEventListener`, `removeEventListener`, `postMessage` khi có `window` nhưng không có chúng. Gọi nó một lần trong tệp entry, trước `root.render()`.
+
+</Question>
+
+<Question title="Làm thế nào để đặt ngôn ngữ mặc định cho ứng dụng Lynx?">
+
+Đặt `internationalization.defaultLocale` trong `intlayer.config.ts`. Để chọn lúc khởi động, ví dụ từ giá trị mà host native truyền vào ứng dụng, hãy đưa nó cho provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Người dùng sau đó đổi ngôn ngữ bằng `setLocale` từ `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Đi xa hơn
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Adattatori di compatibilità Intlayer per librerie i18n"
 description: "Migra la tua soluzione i18n esistente a Intlayer senza attriti utilizzando compat adapters."
@@ -55,3 +55,27 @@ Scegli la tua libreria esistente di seguito per vedere come eseguire la migrazio
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/lingui.md)
 
 Le guide passo passo sono elencate nella [panoramica della migrazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Gli adattatori di compatibilità di Intlayer funzionano solo con Vite?">
+
+No. `next-intl` e `next-i18next` includono un plugin Next.js, `@nuxtjs/i18n` è sostituito da un modulo Nuxt e `ngx-translate` ha un plugin esbuild per Angular CLI, oltre a quello per Vite. Altrove, puoi rinominare gli import verso il package `@intlayer/*` e aggiungere il plugin Intlayer del tuo bundler, come descritto nelle [guide alla migrazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration.md).
+
+</Question>
+
+<Question title="Qual è la differenza tra un adattatore di compatibilità e una migrazione completa a Intlayer?">
+
+Un adattatore di compatibilità mantiene le tue chiamate attuali, come `t()` o `<FormattedMessage>`, e le serve dai dizionari Intlayer. Una migrazione completa sostituisce quelle chiamate con `useIntlayer` e sposta il contenuto in file `.content.ts` accanto ai componenti. Puoi iniziare con l'adattatore e convertire un componente alla volta.
+
+</Question>
+
+<Question title="Devo convertire i miei file JSON di traduzione per usare un adattatore di compatibilità?">
+
+No. Una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) punta Intlayer sui tuoi file di messaggi esistenti e ne dichiara il `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` o `po`. Intlayer li compila in dizionari in fase di build, così i tuoi traduttori possono continuare a lavorare sugli stessi file.
+
+</Question>
+
+</FAQ>

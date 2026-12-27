@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill：自动翻译缺失的内容"
 description: "使用 Intlayer 的 auto fill 从源语言生成缺失的翻译，并写入正确的内容文件。"
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer 能用 AI 自动翻译 next-intl 或 i18next 的 JSON 文件吗？">
+
+可以。通过 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 声明这些文件，然后运行 `npx intlayer fill`。该命令会以对应库的格式写入缺失的翻译，并保留已有翻译。
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="intlayer fill 会覆盖我已有的翻译吗？">
+
+默认不会。`complete` 模式只补全每个 locale 中缺失的部分，跳过已有翻译。如果希望 AI 重新检查每个 locale 的全部内容，请传入 `--mode review`。要完全保护某个文件，请在其内容声明中设置 `fill: false`，或在覆盖该文件的 content rule 上设置。
+
+</Question>
+
+<Question title="为什么 intlayer fill 跳过了我的某个内容文件？">
+
+检查三点。该文件或其 content rule 可能设置了 `fill: false`。之前运行生成的文件在 metadata 中带有 `filled: true`，Intlayer 不会再次翻译它，请改为编辑源文件。最后，该命令只读取本地声明文件：在 Studio 中管理的内容有自己的翻译流程。
+
+</Question>
+
+</FAQ>

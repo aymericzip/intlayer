@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: adaptador de compatibilidade para next-i18next"
 description: "Mantenha seu código next-i18next e sirva-o com o Intlayer: instale @intlayer/next-i18next, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -65,3 +65,33 @@ O `createNextI18nPlugin` compõe o comportamento nativo do Next.js junto com o p
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Ainda preciso de `public/locales` e `next-i18next.config.js` com o Intlayer?">
+
+Você pode manter os dois. Uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "i18next"` lê os arquivos JSON de `public/locales` no tempo de build. O plugin lê `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` e `interpolation.escapeValue` de `next-i18next.config.js` e os embute, então suas páginas mantêm essas configurações.
+
+</Question>
+
+<Question title="Como mudar o idioma no App Router com `@intlayer/next-i18next`?">
+
+Use `useChangeLanguage` de `next-i18next/client`, como antes. Ele grava o cookie de idioma (`i18next` por padrão), troca o idioma do cliente e chama `router.refresh()` para que os Server Components renderizem novamente. A URL não muda.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="O adaptador `next-i18next` funciona com Turbopack e webpack?">
+
+Sim. `createNextI18nPlugin()` grava os aliases de `next-i18next`, `react-i18next` e `i18next` tanto em `turbopack.resolveAlias` quanto no `resolve.alias` do webpack, e adiciona esses pacotes em `transpilePackages`. O Pages Router precisa desse último passo, senão o Node carregaria a biblioteca original no servidor. Sua função `webpack` existente continua sendo executada.
+
+</Question>
+
+</FAQ>

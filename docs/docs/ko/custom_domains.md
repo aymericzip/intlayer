@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "사용자 정의 도메인: 로케일별 도메인"
 description: 전용 호스트 이름에서 서로 다른 로케일을 제공하기 위해 Intlayer에서 도메인 기반 로케ール 라우팅을 구성하는 방법을 알아봅니다.
@@ -293,3 +293,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | 독점 도메인 로케일에는 빈 접두사를 반환하고, 그렇지 않으면 일반 접두사를 반환합니다. |
 | `getLocalizedPath(path, locale, { domains })`     | 로케일 도메인에서 제공되는 경로를 접두사 없이 반환하며, origin은 포함하지 않습니다.  |
 | `generateSitemap(entries, { domains })`           | 각 로케일의 도메인을 가리키는 `hreflang` alternates를 생성합니다.                    |
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 언어별로 fr.example.com 같은 서브도메인을 사용할 수 있나요?">
+
+네. `routing.domains`의 각 값은 hostname이므로 서브도메인도 별도 도메인처럼 동작합니다. `{ en: "example.com", fr: "fr.example.com" }`으로 설정하면 해당 hostname이 단일 locale에 속하므로 프랑스어 페이지는 `/fr` prefix 없이 `fr.example.com`에서 제공됩니다. 각 서브도메인을 같은 애플리케이션으로 연결하면 Intlayer 프록시가 요청 hostname에서 locale을 읽습니다.
+
+</Question>
+
+<Question title="다국어 사이트에는 별도 도메인, 서브도메인, 하위 폴더 중 무엇을 사용해야 하나요?">
+
+Intlayer는 세 가지를 모두 지원합니다. 하위 폴더(`/fr/about`)가 기본값이며 hostname 하나면 됩니다. 서브도메인(`fr.example.com`)과 국가 도메인(`example.fr`)은 `routing.domains`로 설정하며, hostname마다 DNS와 호스팅 설정이 필요합니다. 페이지에 `hreflang` 대체 링크를 선언하면 검색 엔진은 모든 구조를 허용합니다. 혼합해서 한 locale에만 자체 도메인을 주고 나머지는 prefix를 유지할 수도 있습니다. [라우팅 설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)을 참조하세요.
+
+</Question>
+
+<Question title="사용자가 선택한 언어는 locale 도메인 간에 유지되나요?">
+
+prefix 라우팅에서는 단일 locale에 매핑된 도메인이 스스로 결정합니다. `intlayer.zh/about`은 이전에 저장된 locale과 관계없이 중국어를 제공합니다. 또한 브라우저는 쿠키와 `localStorage`를 host 단위로 범위 지정하므로, `intlayer.org`에 저장한 선택은 `intlayer.zh`에서 읽을 수 없습니다. 대상 도메인으로 연결되는 locale switcher를 사용하세요. `next-intlayer`의 `useLocale`이 이를 처리합니다.
+
+</Question>
+
+</FAQ>

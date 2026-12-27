@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Wtyczka ESLint | Reguły lintera dla Intlayer
 description: "Wykrywaj zakodowane teksty, dynamiczne wywołania, których kompilator Intlayer nie może zoptymalizować, i nieużywaną treść za pomocą eslint-plugin-intlayer dla ESLint i oxlint."
@@ -425,3 +425,43 @@ export default [
 Instaluj tylko te parsery, których wymaga Twój projekt.
 
 > **Znane ograniczenie.** W szablonach Vue i Angular wyrażenie takie jak `{{ content[key] }}` nie jest sprawdzane przez `no-dynamic-field-access`. Odczyty dynamiczne zapisane w bloku script są wykrywane w normalny sposób.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak wykrywać zahardkodowane stringi w React lub Vue za pomocą ESLint?">
+
+Zainstaluj `eslint-plugin-intlayer` i rozwiń jego rekomendowaną flat config. Reguła `intlayer/no-raw-text` zgłasza wtedy tekst wpisany bezpośrednio w markupie i w atrybutach takich jak `placeholder` lub `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Dla plików `.vue` ustaw też `vue-eslint-parser`, jak pokazano w sekcji [Frameworki](#frameworki).
+
+</Question>
+
+<Question title="Jak znaleźć nieużywane klucze tłumaczeń za pomocą ESLint?">
+
+Włącz `intlayer/no-unused-content`, którego nie włącza żaden preset:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Reguła zgłasza słowniki i pola, których nie czyta żaden plik w projekcie. Sprawdź każde zgłoszenie przed usunięciem czegokolwiek, zwłaszcza jeśli kod buduje klucze lub czyta treść w sposób, którego statyczny skan nie potrafi śledzić.
+
+</Question>
+
+<Question title="Dlaczego `intlayer/no-unused-content` niczego nie zgłasza?">
+
+Najpierw sprawdź wersję Node.js: reguła wymaga 20.19+ lub 22.12+ i na starszych milczy. Pomija też słownik, którego użycia nie potrafi śledzić, na przykład gdy przekazujesz cały obiekt treści do innej funkcji. Zduplikowane klucze pojawiają się dopiero po jednokrotnym zbudowaniu projektu.
+
+</Question>
+
+</FAQ>

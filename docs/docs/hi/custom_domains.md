@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "कस्टम डोमेन: हर लोकेल के लिए एक डोमेन"
 description: समर्पित होस्टनेम से विभिन्न लोकेल (locales) की सेवा के लिए Intlayer में डोमेन-आधारित लोकेल रूटिंग कॉन्फ़िगर करना सीखें।
@@ -292,3 +292,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | विशेष-डोमेन लोकेल के लिए एक खाली उपसर्ग लौटाता है, अन्यथा सामान्य उपसर्ग।                       |
 | `getLocalizedPath(path, locale, { domains })`     | लोकेल के डोमेन पर परोसा जाने वाला पथ बिना प्रीफिक्स के लौटाता है, origin कभी नहीं।              |
 | `generateSitemap(entries, { domains })`           | हर लोकेल के अपने डोमेन की ओर इशारा करने वाले `hreflang` alternates बनाता है।                  |
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer में हर भाषा के लिए fr.example.com जैसे subdomains इस्तेमाल कर सकते हैं?">
+
+हाँ। `routing.domains` की हर value एक hostname है, इसलिए subdomain अलग domain की तरह काम करता है। `{ en: "example.com", fr: "fr.example.com" }` के साथ French pages `/fr` prefix के बिना `fr.example.com` से serve होते हैं, क्योंकि वह hostname एक ही locale का है। हर subdomain को उसी application की ओर point करें, और Intlayer proxy request hostname से locale पढ़ लेता है।
+
+</Question>
+
+<Question title="Multilingual site के लिए अलग domains, subdomains या subfolders में से क्या इस्तेमाल करें?">
+
+Intlayer तीनों को support करता है। Subfolders (`/fr/about`) default हैं और इन्हें एक hostname चाहिए। Subdomains (`fr.example.com`) और country domains (`example.fr`) `routing.domains` से होकर जाते हैं, और हर hostname के लिए DNS और hosting setup चाहिए। जब pages `hreflang` alternates declare करते हैं तो search engines हर layout स्वीकार करते हैं। आप इन्हें mix भी कर सकते हैं: किसी एक locale को अपना domain दें और बाकी को prefixes पर रखें। [routing configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+
+</Question>
+
+<Question title="क्या user की चुनी हुई भाषा एक locale domain से दूसरे पर carry over होती है?">
+
+prefix routing में, एक ही locale से mapped domain खुद तय करता है: `intlayer.zh/about` Chinese serve करता है, चाहे पहले कोई भी locale store की गई हो। browsers cookies और `localStorage` को उनके host तक सीमित रखते हैं, इसलिए `intlayer.org` पर save की गई choice `intlayer.zh` पर पढ़ी नहीं जा सकती। ऐसा locale switcher इस्तेमाल करें जो target domain से link करे, जो `next-intlayer` का `useLocale` आपके लिए करता है।
+
+</Question>
+
+</FAQ>

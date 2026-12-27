@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "react-i18next에서 Intlayer로 마이그레이션"
 description: "React 또는 Next.js 앱을 react-i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 호환 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -381,6 +381,30 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 # Intlayer에서 생성된 파일 무시
 .intlayer
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="react-i18next에서 마이그레이션한 후 번역을 lazy load하려면 어떻게 하나요?">
+
+`i18next-http-backend`는 더 이상 필요 없으며, 어댑터에서 `loadNamespaces()`는 아무 동작도 하지 않습니다. Intlayer는 빌드 타임에 dictionary 단위로 콘텐츠를 분할합니다. locale을 필요할 때 로드하려면 `intlayer.config.ts`에서 `dictionary.importMode`를 `'dynamic'`으로 설정하세요. dynamic 모드는 Suspense를 사용하므로, 번역 컴포넌트를 `<Suspense>` boundary로 감싸세요.
+
+</Question>
+
+<Question title="같은 앱에서 useIntlayer와 react-i18next의 useTranslation을 함께 사용할 수 있나요?">
+
+네. 어댑터를 적용하면 두 hook 모두 Intlayer dictionary를 읽으므로 컴포넌트를 하나씩 마이그레이션할 수 있습니다. 기존 컴포넌트는 `useTranslation`을 유지하고, 새 컴포넌트는 `.content.ts` 파일을 선언해 `react-intlayer`의 `useIntlayer`를 호출합니다. namespace를 옮길 때는 각 키를 한 곳에서만 선언하도록 JSON 항목을 제거하세요.
+
+</Question>
+
+<Question title="AI 번역이 기존 react-i18next JSON 파일을 덮어쓰나요?">
+
+`intlayer fill`은 기본적으로 `complete` 모드로 실행되며, 누락된 항목만 추가하고 기존 번역은 그대로 둡니다. JSON 파일에 기록할 때 키 순서, 중첩 구조, 들여쓰기를 유지합니다. `--mode review`는 기존 키도 다시 검토합니다. [`fill` 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)을 참조하세요.
+
+</Question>
+
+</FAQ>
 
 ## 더 알아보기
 

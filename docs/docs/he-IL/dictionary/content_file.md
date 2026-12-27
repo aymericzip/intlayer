@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "קובצי הגדרת תוכן (.content.ts)"
 description: "הגדר את התוכן הרב-לשוני שלך בקובצי .content לצד הרכיבים שלך: פורמטים נתמכים, סיומות קבצים וכיצד Intlayer מגלה אותם."
@@ -1194,3 +1194,27 @@ export default {
    - התאם את תצורת התוכן כדי להגביל את היקף הקבצים שבמעקב
    - השתמש במילונים חיים (live dictionaries) רק כאשר עדכונים בזמן אמת נחוצים (למשל, מבחני A/B וכו')
    - ודא שתוסף טרנספורמציית הבנייה (`@intlayer/swc` או `@intlayer/babel`) מופעל כדי לייעל את המילון בזמן הבנייה
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="היכן כדאי לשים קובצי `.content` בפרויקט שלי?">
+
+בכל מקום בקוד המקור. כברירת מחדל Intlayer סורק את הפרויקט לפי הסיומות שמפורטות למעלה ומדלג על תיקיות כמו `node_modules`, `dist` ו-`.next`, ולכן רוב הצוותים ממקמים את `home.content.ts` ליד `Home.tsx`. כדי לקרוא תיקייה או סיומת אחרת, הצהירו על [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) בתצורה.
+
+</Question>
+
+<Question title="כדאי להשתמש ב-`.content.ts` או ב-`.content.json` לתרגומים?">
+
+השתמשו ב-TypeScript כשאתם רוצים imports, פונקציות, בדיקת types מול ממשק `Dictionary<Content>` או JSX. השתמשו ב-JSON או YAML כשכלי תרגום או תהליך שאינו של מפתחים כותב את הקבצים, כי אלה נתונים פשוטים. שניהם מפיקים את אותם מילונים, כש-`$t`, `$plural` ושאר מפתחות ה-`$` מייצגים את פונקציות ה-TypeScript, ואפשר לשלב ביניהם בפרויקט אחד.
+
+</Question>
+
+<Question title="האם אפשר קובץ תרגום אחד לכל שפה במקום כל השפות בקובץ אחד?">
+
+כן. הגדירו את המאפיין `locale` על המילון וכתבו ערכים פשוטים בלי `t()`. לאחר מכן הצהירו על קובץ אחד לכל שפה עם אותו `key`, כמו `welcome-page.en.content.ts` ו-`welcome-page.fr.content.ts`, ו-Intlayer ימזג אותם למילון רב-לשוני אחד. ראו [הצהרת תוכן לפי locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) כדי להשוות בין שני המבנים.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Arquivos de declaração de conteúdo por locale"
 description: Descubra como declarar conteúdo por localidade no Intlayer. Siga a documentação para entender os diferentes formatos e casos de uso.
@@ -267,3 +267,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Use a [CLI do intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md) para preencher traduções em falta com o serviço que preferir.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O que acontece se faltar uma tradução em um arquivo de idioma no Intlayer?">
+
+O campo ausente é lido do seu `defaultLocale`. Para um locale regional como `fr-CA`, o Intlayer tenta `fr` primeiro. Para gerar os valores que faltam em vez de usar o fallback, execute `npx intlayer fill`. Consulte o [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/fill.md).
+
+</Question>
+
+<Question title="Qual arquivo vence quando dois arquivos de conteúdo declaram a mesma chave e o mesmo campo?">
+
+O Intlayer mescla todos os dicionários que compartilham uma chave, então campos diferentes são combinados. Para o mesmo campo, vence o dicionário com `priority` maior, e dicionários escritos à mão sobrescrevem os preenchidos automaticamente. Por padrão, os arquivos locais também sobrescrevem o conteúdo remoto. Consulte [mesclagem de dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migration von NGX-Translate zu Intlayer"
 description: "Erfahren Sie, wie Sie Ihre Angular-Anwendung von ngx-translate zu Intlayer mithilfe des Compat-Adapters migrieren."
@@ -53,3 +53,37 @@ Im Hintergrund:
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
 
 Eine Schritt-für-Schritt-Einrichtung findest du im [ngx-translate-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_ngx-translate_to_intlayer.md).
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich meine `i18n/*.json`-Dateien von ngx-translate mit Intlayer behalten?">
+
+Ja. Deklarieren Sie eine [Content Rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) mit `format: "i18next"`, was zu den Platzhaltern `{{name}}` von ngx-translate passt. Fügen Sie bei einer verschachtelten Datei pro Locale `splitKeys: true` hinzu, damit jeder Key der obersten Ebene zu einem Dictionary wird.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="Wechselt `TranslateService.use()` noch die Sprache?">
+
+Ja. `use('fr')` setzt die Intlayer-Locale und löst `onLangChange` aus, sodass Pipes, Directives und `useIntlayer`-Inhalte eine gemeinsame aktive Sprache haben. Mit `provideChildTranslateService()` erstellte Services delegieren `use()` an ihren Parent, was zu lazy geladenen Routen passt.
+
+</Question>
+
+<Question title="Warum gibt die translate-Pipe den Key statt des Textes aus?">
+
+Weder in der aktuellen Sprache noch in den Fallback-Sprachen wurde eine Übersetzung gefunden. Mit Intlayer benennt das erste Segment eines Keys das Dictionary, `'home.title' | translate` braucht also ein Dictionary `home` mit einem Feld `title`. Ein eigener `missingTranslationHandler` erhält diese Keys, was Ihnen hilft, die Lücken während der Migration aufzulisten.
+
+</Question>
+
+</FAQ>

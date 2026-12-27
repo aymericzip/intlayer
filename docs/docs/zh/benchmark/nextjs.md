@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027 年 Next.js 最佳 i18n 解决方案 - 基准测试报告
 description: 对比 next-intl、next-i18next 和 Intlayer 等 Next.js 国际化 (i18n) 库。关于打包体积、泄漏和响应性的详细性能报告。
@@ -321,3 +321,27 @@ AI 助手进一步放大了这一点：它们默认推荐 `next-intl` 或 `i18ne
 此见解纯属个人观点，不影响基准测试结果。大多数 i18n 库都采用 `const t = useTranslation('xx')` 和 `<>{t('xx.xx')}</>`。
 
 在 React 中，把函数作为 `ReactNode` 注入，在我看来是一种反模式。它增加了可以避免的复杂性，以及一些 JavaScript 执行开销，尽管几乎察觉不到。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Next.js App Router 最好的 i18n 库是哪个？">
+
+取决于你要优化什么。在 2026 年 12 月的报告中，`next-intlayer` 和 `next-translate` 生成的页面最轻，相比没有 i18n 的同一应用只增加 1 到 2 KB。如果喜欢 `t()` 风格的 API，`next-translate` 是不错的选择。`next-intl` 和 `next-i18next` 很流行，但它们的库体积分别约为 `next-intlayer` 的 2.6 倍和 4.1 倍。请注意，我是 Intlayer 的作者。
+
+</Question>
+
+<Question title="next-intl 和 next-i18next 有什么区别？">
+
+两者都提供 `t()` 函数，并依赖按页面声明的 namespaces 来限制未使用的内容。主要区别在于消息格式和体积：`next-intl` 使用 ICU MessageFormat，而 `next-i18next` 使用 i18next 格式。在本次 benchmark 中，`next-intl` 的 provider 和 hook 为 13.2 KB，`next-i18next` 为 21.3 KB。
+
+</Question>
+
+<Question title="为什么我的 Next.js 页面加载了所有语言的翻译？">
+
+即使使用了 `[locale]/page.tsx` 和 `generateStaticParams`，Next.js 也不会把 `locale` 当作构建时常量，因此 Webpack 或 Turbopack 可能把所有语言打包进每个页面。可以用当前 locale 的动态 import 加载消息，代价是多一个请求。使用 Intlayer 时，将 `dictionary.importMode` 设为 `'dynamic'` 并安装 `@intlayer/swc`。参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>

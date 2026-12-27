@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: أفضل حل i18n لـ Svelte في عام 2027 - تقرير قياسي
 description: قارن بين مكتبات تدويل Svelte (i18n) مثل svelte-i18n وParaglide وTolgee وIntlayer. تقرير أداء مفصل حول حجم الحزمة والتسرب والتفاعل.
@@ -242,3 +242,27 @@ style="border:none;"
 هذه الملاحظة شخصية ولا تؤثر على نتائج التقييم القياسي. ومع ذلك، في عالم i18n غالبًا ما ترى إجماعًا حول نمط مثل `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` للمحتوى المترجم.
 
 في تطبيقات Svelte، يعد حقن وظيفة كـ `Slot` في نظري نمطًا مضادًا (anti-pattern). كما أنه يضيف تعقيدًا يمكن تجنبه وعبئًا في تنفيذ JavaScript (حتى لو كان بالكاد يلاحظ).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="ما أفضل مكتبة i18n لـ Svelte؟">
+
+في تقرير ديسمبر 2026، مع تقسيم المحتوى حسب الصفحة واللغة، يبلغ حجم الصفحات 42.7 KB مع `svelte-intlayer`، و49.0 KB مع Tolgee، و55.9 KB مع `svelte-i18n`، و60.9 KB مع Paraglide، مقابل 31.5 KB بدون i18n. يُعد `svelte-i18n` الخيار الراسخ، ويضيف Tolgee التحرير في السياق. و`svelte-intlayer` هي مكتبتي الخاصة.
+
+</Question>
+
+<Question title="هل Paraglide أصغر من svelte-i18n؟">
+
+يعتمد ذلك على طريقة تحميلك للمحتوى. يولّد Paraglide كوده داخل مشروعك، لذا يقترب حجم مكتبته من الصفر، ويعمل tree-shaking الخاص به في تطبيق Vite وSvelte. مع التحميل الثابت، تزن صفحاته 60.9 KB مقابل 106.3 KB لـ `svelte-i18n`. وعندما يُقسَّم محتوى `svelte-i18n` ويُحمَّل ديناميكيًا، يصل `svelte-i18n` إلى 55.9 KB.
+
+</Question>
+
+<Question title="كم يوفر التحميل الكسول للترجمات في تطبيق Svelte؟">
+
+في هذا القياس، ينخفض حجم صفحات `svelte-intlayer` من 62.2 KB مع التحميل الثابت إلى 42.7 KB عند تقسيم المحتوى حسب الصفحة واللغة. وينخفض `svelte-i18n` من 106.3 KB إلى 55.9 KB. يزداد التوفير مع زيادة عدد الصفحات واللغات. مع Intlayer، فعّله عبر `dictionary.importMode: 'dynamic'`، وراجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

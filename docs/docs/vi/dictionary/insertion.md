@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Chèn: biến trong nội dung đã dịch"
 description: "Chèn giá trị động vào chuỗi đã dịch với node insert() của Intlayer và {{placeholder}}, được định kiểu từ khai báo nội dung."
@@ -134,6 +134,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để thêm biến vào chuỗi đã dịch trong Intlayer?">
+
+Bọc `t()` bằng `insert()`. Mỗi ngôn ngữ đặt placeholder ở vị trí ngữ pháp của nó yêu cầu:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+Trong component, gọi `greeting({ name: "Alice" })`. TypeScript khi đó biết node cần những tên placeholder nào.
+
+</Question>
+
+<Question title="Điều gì xảy ra nếu thiếu giá trị cho placeholder?">
+
+Intlayer thay placeholder bằng chuỗi rỗng, nên dấu ngoặc nhọn không hiện trên màn hình nhưng câu có thể đọc kỳ lạ. Với TypeScript, kiểu được sinh ra liệt kê tên các placeholder cần có và báo lỗi khi lệnh gọi bỏ sót. Giá trị từ API vẫn có thể là `undefined` lúc runtime, nên hãy gán giá trị mặc định trước khi truyền vào.
+
+</Question>
+
+</FAQ>
 
 ## Tài Nguyên Bổ Sung
 

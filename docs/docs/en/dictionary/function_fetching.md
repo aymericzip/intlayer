@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function Fetching: Load Content from Functions"
 description: "Declare Intlayer content from synchronous or asynchronous functions, for example to fetch translations from an API at build time."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I refresh translations fetched from an API?">
+
+Rebuild the dictionaries, for example with `npx intlayer build`, or redeploy. The function runs during the build and its result is a snapshot, so a change in your API does not reach a running app. If editors need to publish changes without a deploy, use [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) with Intlayer Studio.
+
+</Question>
+
+<Question title="Can a content function receive the current locale?">
+
+No. Intlayer calls it without arguments, once for the dictionary. Return a `t()` node holding every language, and the reading component picks the right one.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Can I use an API key inside a content function?">
+
+Yes, read it from `process.env`. The function runs in Node.js on the machine that builds the dictionaries, and only its return value is stored, so the key does not reach the client bundle unless you return it. Make sure the variable is also defined in your CI or hosting build environment.
+
+</Question>
+
+<Question title="What happens if the API request fails during the build?">
+
+If the function throws or the promise rejects, Intlayer logs the error and leaves that dictionary out, including its static fields. Catch errors inside the function and return fallback text when the content must always exist. Also check the HTTP status, since `fetch` does not reject on a 404 or a 500.
+
+</Question>
+
+</FAQ>

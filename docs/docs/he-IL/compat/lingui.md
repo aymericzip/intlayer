@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-Lingui ל-Intlayer"
 description: "למדו כיצד להגר את האפליקציה שלכם מ-Lingui ל-Intlayer באמצעות מתאם התאימות (compat adapter)."
@@ -52,3 +52,36 @@ Lingui משתמשת במאקרואים (כגון `` t`Hello ${name}` `` ו-`<Tra
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
 
 להגדרה שלב אחר שלב, קראו את [מדריך המעבר מ-Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_lingui_to_intlayer.md).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר לשמור את קטלוגי ה-`.po` של Lingui עם Intlayer?">
+
+כן. הצהירו על [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "lingui"`. קובץ כמו `locales/en/messages.po` הופך למילון `messages`, וקטלוגי JSON מ-`@lingui/format-json` עובדים עם אותו כלל.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="האם `i18n.load()` עדיין עובד אחרי המעבר ל-`@intlayer/lingui`?">
+
+כן, כ-fallback. הודעות שמועברות ל-`i18n.load()` או `loadAndActivate()` משמשות כשמזהה חסר במילונים המקומפלים, שלהם יש עדיפות. הקטלוגים האלה עדיין נכללים ב-bundle וה-adapter מדפיס אזהרה בזמן הפיתוח, לכן הסירו את ה-imports ברגע שה-content rule שלכם מכסה אותם.
+
+</Question>
+
+<Question title="למה האפליקציה שלי מציגה את הודעת המקור במקום התרגום?">
+
+המזהה לא נמצא, ולכן ה-adapter נופל חזרה ל-`message` שכתוב בקוד שלכם, ואז למזהה. הסיבה הנפוצה היא מזהה שנוצר מטקסט המקור. תנו לכל הודעה מזהה מפורש שתואם לקטלוג שלכם, כמו `t({ id: "hero.title", message: "Welcome" })` או `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

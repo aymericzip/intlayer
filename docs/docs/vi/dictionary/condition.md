@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung có điều kiện trong Intlayer"
 description: "Hiển thị nội dung khác nhau theo điều kiện boolean với node cond() của Intlayer, khai báo một lần và giải quyết khi render."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để dịch message theo điều kiện, như đã đăng nhập hay đã đăng xuất, trong React?">
+
+Dùng `t()` trong mỗi nhánh của `cond()`, rồi truyền boolean từ component:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` trả về văn bản tương ứng theo locale hiện tại.
+
+</Question>
+
+<Question title="`cond()`, `enu()` và `select()` trong Intlayer khác nhau thế nào?">
+
+Khác nhau ở giá trị bạn truyền vào. `cond()` nhận boolean, `enu()` nhận số và khớp giá trị chính xác hoặc khoảng, còn `select()` nhận chuỗi như trạng thái hoặc vai trò. Với biến thể nam và nữ còn có `gender()`. Xem [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/enumeration.md) và [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md).
+
+</Question>
+
+<Question title="Tôi có thể truyền object hoặc biến người dùng vào `cond()` không?">
+
+`cond()` yêu cầu boolean, nên hãy chuyển đổi giá trị trước: `myCondition(Boolean(user))` hoặc `myCondition(items.length > 0)`. Cách này giữ phép kiểm tra trong code ứng dụng và hai đoạn văn bản trong tệp nội dung. Khi có hơn hai trạng thái, như đang tải, rỗng và sẵn sàng, `select()` phù hợp hơn các điều kiện lồng nhau.
+
+</Question>
+
+</FAQ>
 
 ## Tài Nguyên Bổ Sung
 

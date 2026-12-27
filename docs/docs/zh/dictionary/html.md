@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "使用自定义组件的 HTML 内容"
 description: "在 Intlayer 中声明 HTML 内容，并在渲染时将标签替换为你的组件，无需 dangerouslySetInnerHTML 即可显示翻译后的富文本。"
@@ -821,3 +821,40 @@ const myContent = html(
 | `renderHTML` | `Function`            | `null` | 完全替换默认 HTML 解析器的自定义渲染函数（Vue、Svelte、Remix 和 Astro 提供者）。 |
 
 > 注意：对于 React 和 Preact，标准 HTML 标签会自动提供。只有当你想覆盖它们或添加自定义组件时，才需要传入 `components` prop。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="React 中如何在翻译句子里放链接或组件？">
+
+在翻译字符串中写一个自定义标签，再用 `.use()` 映射它。翻译人员保留完整的句子，并可以按语言需要移动标签。
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="为什么 Intlayer 中我的 HTML 标签显示为文本？">
+
+检查两点。内容必须是 HTML 节点：用 `html()` 声明，或启用 `contentAutoTransformation` 以便检测纯字符串中的标签。框架还必须渲染标记：Svelte 需要 `{@html}`，Astro 需要 `set:html`，Remix 需要 `innerHTML` prop，Angular 需要 `[innerHTML]` 配合 [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md)。
+
+</Question>
+
+<Question title="Intlayer 中 `html()` 和 `md()` 有什么区别？">
+
+`html()` 解析标签，因此当文本已含标记，或需要在句子内使用自定义组件时使用它。`md()` 解析 [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/markdown.md)，对于文章、列表和标题等长文本更易书写。两者都支持通过 `.use()` 使用自定义组件，也都可以包在 `t()` 中为每种语言保存一个版本。
+
+</Question>
+
+<Question title="`html()` 会清理不受信任的 HTML 吗？">
+
+不会，请把它当作渲染器而不是 sanitizer。它适用于你控制的内容，例如代码库中的字典或团队编辑的条目。如果字符串来自访问者或你不信任的来源，在传给 `html()`、`<HTMLRenderer />` 或 `renderHTML()` 之前，请用专门的 HTML sanitizer 清理。
+
+</Question>
+
+</FAQ>

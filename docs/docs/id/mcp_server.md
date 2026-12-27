@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Server MCP Intlayer untuk asisten AI"
 description: "Hubungkan server MCP Intlayer ke Cursor, VS Code, atau Claude Desktop agar asisten AI Anda membaca dokumentasi dan membantu menyiapkan Intlayer."
@@ -380,3 +380,27 @@ Kirim kredensial sebagai header:
 </Tabs>
 
 > Hindari menempelkan client secret Anda di chat: secret akan tersimpan di riwayat percakapan.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah saya perlu akun Intlayer untuk memakai MCP server?">
+
+Untuk fitur dasar tidak. Tanpa sign in, Anda bisa mencari di dokumentasi, dan server lokal juga menjalankan tool CLI seperti build dan content test. Tool Studio dan analytics memerlukan `intlayer-login` atau access key. Menerjemahkan dengan `intlayer-fill` memerlukan akses AI, baik API key provider Anda sendiri maupun akun Intlayer.
+
+</Question>
+
+<Question title="Bisakah AI assistant saya menerjemahkan aplikasi lewat Intlayer MCP server?">
+
+Bisa, di server lokal. Tool `intlayer-fill` menerjemahkan konten yang belum ada, dan Anda bisa membatasinya berdasarkan dictionary key, file, output locale, atau perubahan git. Tool ini menulis ke content file Anda, jadi review diff-nya setelah itu. Minta assistant menjalankan `intlayer-content-test` untuk melihat apa yang masih kurang. Lihat [command fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md).
+
+</Question>
+
+<Question title="Apa perbedaan antara Intlayer MCP server dan Agent Skills?">
+
+MCP server adalah proses yang berjalan dan menyediakan tool yang bisa dipanggil assistant Anda: pencarian dokumentasi, command CLI, dan aksi Studio. [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md) adalah file instruksi yang disalin ke proyek Anda, menjelaskan cara menulis kode Intlayer untuk framework Anda. Keduanya saling melengkapi.
+
+</Question>
+
+</FAQ>

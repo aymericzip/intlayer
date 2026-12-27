@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "vue-i18n에서 Intlayer로 마이그레이션"
 description: "Vue 또는 Nuxt 앱을 vue-i18n에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/vue-i18n 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -356,6 +356,30 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 # Intlayer에서 생성된 파일 무시
 .intlayer
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="vue-i18n에서 마이그레이션하려면 Composition API로 전환해야 하나요?">
+
+아니요. 어댑터의 `createI18n()`은 `legacy: true`를 받아 Options API 컴포넌트에 `$t`, `$tc`, `$te`, `$d`, `$n`, `$i18n`을 등록합니다. 마이그레이션 중에는 이 스타일을 유지하고, 컴포넌트를 다시 작업할 때 `useI18n()`이나 `useIntlayer`로 옮기면 됩니다.
+
+</Question>
+
+<Question title="Vue 앱을 vue-i18n에서 useIntlayer로 컴포넌트 하나씩 마이그레이션할 수 있나요?">
+
+네. 어댑터를 사용하면 `app.use(i18n)`이 Intlayer도 설치하므로, `$t`를 쓰는 컴포넌트와 `vue-intlayer`의 `useIntlayer`를 호출하는 컴포넌트가 함께 동작합니다. JSON의 최상위 키를 하나씩 `.content.ts` 파일로 옮기고, 한 곳에서만 선언되도록 JSON에서 삭제하세요.
+
+</Question>
+
+<Question title="마이그레이션 후 createI18n의 messages 옵션을 변경해도 반영되지 않는 이유는 무엇인가요?">
+
+어댑터를 적용하면 `messages`는 fallback일 뿐이며, 콘텐츠는 파일에서 컴파일한 dictionary에서 옵니다. content rule이 가리키는 메시지 파일을 수정한 다음, `messages` 옵션과 그 JSON import를 제거하세요. 그대로 두면 번들에 남습니다.
+
+</Question>
+
+</FAQ>
 
 ## 더 알아보기
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "react-i18next から Intlayer への移行"
 description: "React や Next.js のアプリを react-i18next から Intlayer へ段階的に移行。まず互換アダプターで何も壊さずに始めます。"
@@ -381,6 +381,30 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 # Intlayer生成ファイルを無視
 .intlayer
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="react-i18next から移行した後、翻訳を lazy load するにはどうすればよいですか？">
+
+`i18next-http-backend` はもう不要で、アダプターでは `loadNamespaces()` は何もしません。Intlayer はビルド時にコンテンツを辞書ごとに分割します。各ロケールを必要なときに読み込むには、`intlayer.config.ts` で `dictionary.importMode` を `'dynamic'` に設定してください。dynamic モードは Suspense に依存するため、翻訳を使うコンポーネントを `<Suspense>` 境界で囲んでください。
+
+</Question>
+
+<Question title="同じアプリで useIntlayer と react-i18next の useTranslation を併用できますか？">
+
+はい。アダプターを導入すると両方の hook が Intlayer の辞書を読み取るため、コンポーネントを 1 つずつ移行できます。既存のコンポーネントは `useTranslation` を使い続け、新しいコンポーネントは `.content.ts` ファイルを宣言して `react-intlayer` の `useIntlayer` を呼び出します。namespace を移す場合は、各キーが 1 つのソースだけで宣言されるように、JSON のエントリを削除してください。
+
+</Question>
+
+<Question title="AI 翻訳は既存の react-i18next の JSON ファイルを上書きしますか？">
+
+`intlayer fill` はデフォルトで `complete` モードで実行され、不足分を追加して既存の翻訳はそのまま残します。JSON ファイルに書き込み、キーの順序、ネスト、インデントを維持します。`--mode review` は既存のキーも見直します。[`fill` コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/fill.md)を参照してください。
+
+</Question>
+
+</FAQ>
 
 ## さらに詳しく
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: Compat Adapter for @nuxtjs/i18n"
 description: "Keep your @nuxtjs/i18n code and serve it from Intlayer: install @intlayer/nuxtjs-i18n, alias the imports, and see what the adapter changes under the hood."
@@ -47,3 +47,35 @@ This creates `intlayer.config.ts`. Then replace `@nuxtjs/i18n` with `@intlayer/n
 > To understand where these libraries come from, read the history of JavaScript i18n.
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do `@nuxtjs/i18n` strategies map to Intlayer routing modes?">
+
+Set `routing.mode` in `intlayer.config.ts` in place of `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+Intlayer also offers a `search-params` mode, which the adapter reports as `no_prefix`.
+
+</Question>
+
+<Question title="Does `defineI18nRoute` still work for localised page paths?">
+
+The call compiles but does nothing, so existing pages do not break. Declare localised paths in the `routing.rewrite` setting of `intlayer.config.ts`, described in [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/custom_url_rewrites.md). `useSetI18nParams()` is also a no-op, and message catalogues defined through `i18n.config.ts` are never loaded.
+
+</Question>
+
+<Question title="Can I keep my `locales/*.json` files in Nuxt with Intlayer?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) with `format: "vue-i18n"` and a path such as `./locales/${locale}.json`. Intlayer compiles the files into dictionaries at build time and watches them in development. Lazy loading entries in the `i18n` key of `nuxt.config.ts` are no longer read, so the rule replaces them.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Remix 3: locale detection in router middleware, translated route handlers and views, and localized URLs."
@@ -643,3 +643,37 @@ Point JSX at the `remix/component` runtime and ensure that your `tsconfig.json` 
 ## Conclusion
 
 Remix 3 and Intlayer give you a lean, fully typed, runtime-portable stack built on open web standards, from localized marketing pages to globally distributed, edge-rendered services.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I detect the user's language in Remix 3?">
+
+Register `intlayer()` in `createRouter()`, before `render()`. In the default routing mode, it uses the URL prefix first. Without one, it reads the stored locale (the `INTLAYER_LOCALE` cookie or `x-intlayer-locale` header), then `Accept-Language`, then your `defaultLocale`. Read the result with `useLocale()` anywhere in the request, or as `context.intlayer.locale` in a handler.
+
+</Question>
+
+<Question title="How do I add hreflang tags to a Remix 3 app?">
+
+Render one `<link rel="alternate">` per locale in the `<head>` of your document component. `getMultilingualUrls` from `intlayer` returns the localized URL of a path for every declared locale:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Prefix each URL with your site origin, since search engines expect absolute `hreflang` links.
+
+</Question>
+
+<Question title="Does Intlayer work with Remix 3 on Cloudflare Workers or Bun?">
+
+Yes. `remix-intlayer` is a Fetch router middleware, so the same router runs on Node.js, Bun, Deno and Cloudflare Workers. It keeps the request locale in `AsyncLocalStorage` from `node:async_hooks`. On Cloudflare Workers, enable the `nodejs_compat` compatibility flag in your Wrangler configuration so that this module is available.
+
+</Question>
+
+</FAQ>

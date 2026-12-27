@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: next-i18next के लिए संगतता एडैप्टर"
 description: "अपना next-i18next कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/next-i18next इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer के साथ भी `public/locales` और `next-i18next.config.js` की ज़रूरत है?">
+
+आप दोनों रख सकते हैं। `format: "i18next"` वाला एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) build time पर `public/locales` की JSON files पढ़ता है। plugin `next-i18next.config.js` से `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` और `interpolation.escapeValue` पढ़कर उन्हें inline करता है, इसलिए आपके pages में ये settings बनी रहती हैं।
+
+</Question>
+
+<Question title="App Router में `@intlayer/next-i18next` के साथ भाषा कैसे बदलें?">
+
+पहले की तरह `next-i18next/client` का `useChangeLanguage` इस्तेमाल करें। यह language cookie लिखता है (default रूप से `i18next`), client की भाषा बदलता है और `router.refresh()` call करता है ताकि Server Components दोबारा render हों। URL नहीं बदलता।
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="क्या `next-i18next` adapter Turbopack और webpack के साथ काम करता है?">
+
+हाँ। `createNextI18nPlugin()` `next-i18next`, `react-i18next` और `i18next` के aliases को `turbopack.resolveAlias` और webpack के `resolve.alias` दोनों में लिखता है, और इन packages को `transpilePackages` में जोड़ता है। Pages Router को इस आख़िरी step की ज़रूरत होती है, वरना Node server पर original library load करेगा। आपका मौजूदा `webpack` function फिर भी चलता है।
+
+</Question>
+
+</FAQ>

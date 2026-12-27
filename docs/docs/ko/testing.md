@@ -224,3 +224,42 @@ bun x intlayer content test --verbose
 - Intlayer 구성에 `locales` 및 (선택적으로) `requiredLocales`가 정의되어 있는지 확인하세요.
 - 앱이 동적 또는 원격 사전을 사용하는 경우, 사전이 사용 가능한 환경에서 테스트를 실행하세요.
 - 혼합 모노레포의 경우, CLI가 올바른 애플리케이션 루트를 가리키도록 `--base-dir`을 사용하세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="일부 번역이 누락되었는데 `intlayer content test`가 통과하는 이유는 무엇인가요?">
+
+이 명령은 `requiredLocales`에 나열된 locale에서만 실패합니다. 선택 locale의 누락 번역은 exit code를 바꾸지 않습니다. `requiredLocales`를 설정하지 않으면 Intlayer는 `locales`의 모든 locale을 필수로 봅니다. 완전해야 하는 언어는 [설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)의 `requiredLocales`에 추가하세요.
+
+</Question>
+
+<Question title="Vitest나 Jest로 여러 언어의 React 컴포넌트를 테스트하려면 어떻게 하나요?">
+
+`test.each`로 테스트를 파라미터화하고, 기대하는 텍스트와 함께 각 locale을 `IntlayerProvider`에 전달하세요:
+
+```tsx
+test.each([
+  ["en", "Welcome"],
+  ["fr", "Bienvenue"],
+])("renders the title in %s", (locale, title) => {
+  render(
+    <IntlayerProvider locale={locale}>
+      <MyComponent />
+    </IntlayerProvider>
+  );
+
+  expect(screen.getByText(title)).toBeInTheDocument();
+});
+```
+
+</Question>
+
+<Question title="CI에서 테스트를 실행하기 전에 Intlayer dictionary를 빌드해야 하나요?">
+
+컴포넌트 테스트라면 필요합니다. 컴포넌트는 빌드된 dictionary를 읽는데, 새로 checkout한 CI에는 없을 수 있습니다. test runner 전에 `npx intlayer build`를 실행하세요. 검사만 한다면 `npx intlayer content test --build`가 먼저 dictionary를 다시 빌드하므로 현재 콘텐츠를 검사합니다. [build 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/build.md)을 참조하세요.
+
+</Question>
+
+</FAQ>

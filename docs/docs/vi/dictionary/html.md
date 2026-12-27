@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung HTML với component tùy chỉnh"
 description: "Khai báo nội dung HTML trong Intlayer và thay thẻ bằng component của bạn khi render, để hiển thị văn bản giàu định dạng đã dịch mà không cần dangerouslySetInnerHTML."
@@ -822,3 +822,40 @@ Các tùy chọn này có thể được truyền cho `HTMLProvider`, `HTMLRende
 | `renderHTML` | `Function`            | `null`   | Hàm hiển thị tùy chỉnh để thay thế hoàn toàn trình phân tích cú pháp HTML mặc định (nhà cung cấp Vue, Svelte, Remix và Astro). |
 
 > Lưu ý: Đối với React và Preact, các thẻ HTML chuẩn được cung cấp tự động. Bạn chỉ cần truyền prop `components` nếu bạn muốn ghi đè chúng hoặc thêm các component tùy chỉnh.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Làm thế nào để đặt link hoặc component bên trong câu đã dịch trong React?">
+
+Viết một tag tùy chỉnh trong chuỗi đã dịch và ánh xạ nó bằng `.use()`. Người dịch giữ được cả câu và có thể di chuyển tag đến vị trí ngôn ngữ của họ cần.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Tại sao các thẻ HTML hiển thị dưới dạng văn bản trong Intlayer?">
+
+Kiểm tra hai điều. Nội dung phải là node HTML: khai báo bằng `html()`, hoặc bật `contentAutoTransformation` để phát hiện thẻ trong chuỗi thuần. Framework cũng phải render markup: Svelte cần `{@html}`, Astro `set:html`, Remix prop `innerHTML`, và Angular `[innerHTML]` cùng [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="`html()` và `md()` trong Intlayer khác nhau thế nào?">
+
+`html()` parse các thẻ, nên dùng khi văn bản đã chứa markup hoặc cần component tùy chỉnh bên trong câu. `md()` parse [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md), dễ viết hơn cho văn bản dài như bài viết, danh sách và tiêu đề. Cả hai đều nhận component tùy chỉnh qua `.use()`, và đều có thể bọc trong `t()` để giữ mỗi ngôn ngữ một phiên bản.
+
+</Question>
+
+<Question title="`html()` có sanitize HTML không đáng tin cậy không?">
+
+Không, hãy coi nó là trình render chứ không phải sanitizer. Nó dành cho nội dung bạn kiểm soát, như từ điển trong codebase hoặc mục do nhóm bạn chỉnh sửa. Nếu chuỗi đến từ khách truy cập, hoặc từ nguồn bạn không tin tưởng, hãy làm sạch bằng một HTML sanitizer chuyên dụng trước khi truyền vào `html()`, `<HTMLRenderer />` hoặc `renderHTML()`.
+
+</Question>
+
+</FAQ>

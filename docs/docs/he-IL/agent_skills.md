@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "כישורי סוכן Intlayer עבור סוכני קידוד AI (Agent Skills)"
 description: "העניקו לסוכן הקידוד שלכם מבוסס AI כישורי Intlayer: מדריכי הגדרה לתוכן, מטא-דאטה, מפות אתר ו-server actions שהוא יכול לבצע בפרויקט שלכם."
@@ -163,3 +163,31 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-feature-flags**
 
 - מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־Studio דרך Live Content בלי להריץ שוב את ה־build.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="אילו סוכני AI לכתיבת קוד יכולים להשתמש ב-Intlayer Agent Skills?">
+
+`intlayer init skills` תומך ב-Claude Code, Cursor, Windsurf, VS Code, GitHub Copilot, OpenCode, Cline, Continue, Roo Code, Kiro ועוד. הוא מזהה את הפלטפורמה שלכם כשאפשר. אחרת, ציינו אותה בעצמכם:
+
+```bash
+npx intlayer init skills --platform Claude
+```
+
+</Question>
+
+<Question title="היכן מותקנים ה-skills של Intlayer בפרויקט שלי?">
+
+כל skill הוא תיקייה עם קובץ `SKILL.md`, שממוקמת בתיקיית ה-skills של הסוכן שלכם: `.claude/skills` עבור Claude Code, `.cursor/skills` עבור Cursor, `.windsurf/skills` עבור Windsurf, `.github/skills` עבור GitHub Copilot. בצעו להם commit אם אתם רוצים שהסוכנים של הצוות יפעלו לפי אותן הוראות.
+
+</Question>
+
+<Question title="איך מעדכנים את Intlayer Agent Skills אחרי שדרוג Intlayer?">
+
+הריצו `npx intlayer upgrade`. לצד הגירת החבילות והתצורה, הפקודה מרעננת את ה-skills של Intlayer שכבר מותקנים בפרויקט שלכם וב-workspaces שלו. אפשר גם להריץ שוב `npx intlayer init skills` כדי להוסיף skills שלא בחרתם בפעם הראשונה. ראו את [פקודת upgrade](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/upgrade.md).
+
+</Question>
+
+</FAQ>

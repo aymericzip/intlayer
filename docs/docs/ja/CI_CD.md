@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "翻訳のための Intlayer CI/CD 連携"
 description: Intlayer を CI/CD パイプラインに統合して、自動化されたコンテンツ管理とデプロイメントを実現する方法を学びます。
@@ -180,3 +180,27 @@ GitLab ジョブには push 権限が必要です。Settings → CI/CD → Job t
 > `--git-diff` はターゲットブランチ以降に変更されたコンテンツだけを選びます。ブランチは `--git-diff-base` で指定します（デフォルトは `origin/main`）。
 
 - [CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="fill ジョブが翻訳をコミットしたのに、Intlayer のテストチェックが失敗したままなのはなぜですか？">
+
+GitHub Actions では、fill と test のワークフローがプルリクエストで同時に開始されるため、test ジョブは翻訳が追加される前のコミットをチェックします。ボットのコミットメッセージには `[skip ci]` が含まれているので、新しい実行は開始されません。fill の push 後に test ジョブを再実行するか、ブランチにもう一度コミットを push してください。
+
+</Question>
+
+<Question title="フォークからのプルリクエストで Intlayer の fill ワークフローが実行されないのはなぜですか？">
+
+生成される GitHub ワークフローは、意図的にフォークをスキップします。フォークからのプルリクエストはリポジトリのシークレットにアクセスできず、ジョブからの push も受け付けられません。test ワークフローには AI キーは不要です。コントリビューターのコンテンツを翻訳するには、メインリポジトリのブランチで自分で `intlayer fill` を実行してください。
+
+</Question>
+
+<Question title="CI ジョブはプルリクエストのたびにプロジェクト全体を翻訳しますか？">
+
+いいえ。生成されるコマンドは `intlayer fill --git-diff --mode complete` で、ターゲットブランチと比較します。プルリクエストで変更されたコンテンツを対象にし、既存の翻訳は書き換えずに不足している翻訳だけを追加します。その他のフィルターについては [fill コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/fill.md)を参照してください。
+
+</Question>
+
+</FAQ>

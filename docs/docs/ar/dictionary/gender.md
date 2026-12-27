@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "المحتوى حسب الجنس في Intlayer"
 description: "كيّف الرسائل حسب جنس القارئ باستخدام العقدة gender() في Intlayer: صيغ المذكر والمؤنث والافتراضي في مكان واحد."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أتعامل مع جنس غير ثنائي أو غير معروف في Intlayer؟">
+
+تعرف عقدة `gender()` القيم `male` و`female` و`fallback`. اكتب جملة محايدة جنسيًا في `fallback`، وتُستخدم عندما يكون الجنس مفقودًا أو غير معروف. وإذا كان منتجك يخزن قيمًا أكثر وتحتاج كل منها إلى نص خاص، فاستخدم [عقدة `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md)، التي تقبل أي حالة نصية.
+
+</Question>
+
+<Question title="كيف أترجم الرسائل المرتبطة بالجنس إلى الفرنسية والإسبانية ولغات أخرى؟">
+
+ضع `t()` داخل كل حالة جنس. اللغات التي لا تغيّر الجملة تكرر النص نفسه:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="هل يمكنني الجمع بين الجنس ومتغير مثل اسم المستخدم؟">
+
+نعم. صرّح بكل حالة باستخدام [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، مثل `female: insert("{{name}} updated her profile")`. في مكوّنك، اختر الجنس أولًا ثم مرّر القيم: `profileUpdate("female")({ name: "Alice" })`. يمكنك أيضًا تغليف `t()` داخل `insert()` لترجمة كل حالة.
+
+</Question>
+
+</FAQ>
 
 ## موارد إضافية
 

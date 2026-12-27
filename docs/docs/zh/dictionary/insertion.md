@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "插值：翻译内容中的变量"
 description: "使用 Intlayer 的 insert() 节点和 {{占位符}} 向翻译文本中插入动态值，类型来自内容声明。"
@@ -154,6 +154,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## 常见问题
+
+<FAQ>
+
+<Question title="在 Intlayer 中如何向翻译字符串添加变量？">
+
+用 `insert()` 包裹 `t()`。每种语言按语法需要放置占位符：
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+在组件中调用 `greeting({ name: "Alice" })`。TypeScript 由此知道该节点需要哪些占位符名称。
+
+</Question>
+
+<Question title="如果缺少占位符的值会怎样？">
+
+Intlayer 会用空字符串替换占位符，因此屏幕上不会出现花括号，但句子可能读起来别扭。使用 TypeScript 时，生成的类型会列出所需的占位符名称，并对遗漏的调用报错。来自 API 的值在运行时仍可能是 `undefined`，请在传入前给它们设默认值。
+
+</Question>
+
+</FAQ>
 
 ## 附加资源
 

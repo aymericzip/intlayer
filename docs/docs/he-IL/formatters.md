@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "מעצבים (Formatters): מספרים, תאריכים ומטבעות לפי שפה"
 description: "עצבו מספרים, אחוזים, מטבעות, תאריכים, זמן יחסי ויחידות מידה לפי שפה באמצעות עזרי ה-Intl השמורים במטמון של Intlayer."
@@ -673,3 +673,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - פונקציות המספרים והתאריכים מקבלות גם סטרינגים, שמומרים פנימית למספרים או לתאריכים.
 - ללא האפשרות `locale` חל [סדר הקביעה](#באיזה-locale-משתמשים?); `defaultLocale` אחרון.
 - כלי העזר האלה הם wrappers דקים: לעיצוב מתקדם העבירו את אפשרויות `Intl` הרגילות.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מעצבים תאריך באזור זמן מסוים עם Intlayer?">
+
+העבירו `timeZone` יחד עם שאר האפשרויות של `Intl.DateTimeFormat`. מחרוזת preset כמו `"short"` לא מקבלת אפשרויות נוספות, לכן השתמשו באובייקט:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+הגדרה מפורשת של האזור גם שומרת על אותה שעה בפלט של השרת ושל הדפדפן.
+
+</Question>
+
+<Question title="איך מציגים 'אתמול' או 'לפני 3 ימים' בשפה של המשתמש?">
+
+קראו ל-`relativeTime` עם now ראשון, תאריך היעד שני, והיחידה הרצויה. הוסיפו `numeric: "auto"` למילים כמו "yesterday" במקום "1 day ago". היחידה לא נבחרת אוטומטית וברירת המחדל שלה היא שניות.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="למה percentage(1.5) מחזיר 1.5% ולא 150%?">
+
+`percentage` מתייחס לכל ערך גדול מ-1 כאילו כבר מבוטא באחוזים, ולכן `1.5` פירושו 1.5%. העבירו `150` כדי להציג 150%. ערכים של 1 או פחות נקראים כיחסים: `0.25` נותן 25% ו-`1` נותן 100%.
+
+</Question>
+
+<Question title="האם formatter המטבע של Intlayer ממיר בין מטבעות?">
+
+לא. `currency` רק מעצב את הסכום שאתם נותנים לו, עם הסמל, המפרידים והמיקום של ה-locale. האפשרות `currency` (ברירת מחדל `USD`) מסמנת את הסכום, היא לא משנה את ערכו. המירו קודם את המחיר לפי שערי החליפין שלכם, ואז העבירו את התוצאה ואת קוד המטבע המתאים.
+
+</Question>
+
+</FAQ>

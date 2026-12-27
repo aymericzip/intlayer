@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Zawartość wyliczeniowa: komunikaty zależne od ilości i liczb"
 description: "Używaj enumeracji w Intlayer, aby wyświetlać różne treści w zależności od liczby lub zakresu, z węzłem enu() i warunkami takimi jak '<-1' czy '>5'."
@@ -530,6 +530,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jaka jest różnica między `enu()` a `plural()` w Intlayer?">
+
+`enu()` wybiera treść na podstawie liczb i zakresów, które sam zapisujesz, takich jak `0` czy `>5`, i stosuje te same reguły w każdym locale. `plural()` wybiera kategorię CLDR (`one`, `few`, `many`, ...) z aktywnego locale. Używaj `plural()` do form gramatycznych, a `enu()` do progów biznesowych. Zobacz [treść w liczbie mnogiej](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Dlaczego wyliczenie Intlayer zwraca zły wpis?">
+
+Wpisy są sprawdzane w kolejności kluczy obiektu i wygrywa pierwsze dopasowanie. Umieszczaj wąskie zakresy przed szerokimi, na przykład `>19` przed `>5`. JavaScript przesuwa też nieujemne klucze całkowite, takie jak `"0"` czy `"2"`, przed wszystkie pozostałe, niezależnie od kolejności zapisu. Dlatego w `{ "<4": ..., "2": ... }` wartość 2 pasuje do `"2"`.
+
+</Question>
+
+<Question title="Jak wyświetlić liczbę w komunikacie wyliczenia?">
+
+Wpisz w przypadkach placeholder `{{count}}`, opakuj je w `insert()` i wywołaj węzeł z obiektem:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+Wartość `count` jednocześnie wybiera przypadek i wypełnia placeholder.
+
+</Question>
+
+<Question title="Jak przetłumaczyć wyliczenie na kilka języków?">
+
+Opakuj po jednym `enu()` na język w `t()`, aby każde locale mogło określić własne zakresy i sformułowania:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Komponent nadal wywołuje `numberOfCar(count)`, a Intlayer zwraca tekst dla bieżącego locale.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

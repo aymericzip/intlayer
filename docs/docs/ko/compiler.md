@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -443,3 +443,33 @@ bun x intlayer extract --check
 > 를 참조하세요.
 
 - [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="하드코딩된 문자열을 번역 파일로 자동 추출하려면 어떻게 하나요?">
+
+`npx intlayer extract`를 실행하면 컴포넌트의 텍스트를 콘텐츠 파일로 한 번 옮깁니다. 빌드마다 수행하려면 `intlayer.config.ts`에서 `compiler.enabled: true`를 설정하세요. Vite에서는 `intlayer()` 플러그인이, Next.js에서는 `@intlayer/babel`을 설치한 경우 `withIntlayer`가 추출을 처리합니다. 기본적으로 각 컴포넌트 옆에 `.content.ts` 파일이 생성됩니다.
+
+</Question>
+
+<Question title="Intlayer Compiler가 일부 하드코딩된 텍스트를 추출하지 않는 이유는 무엇인가요?">
+
+추출은 정적 분석에 의존하므로 API 오류 메시지처럼 런타임에만 존재하는 텍스트는 찾을 수 없습니다. 커스텀 속성에는 `compiler.extractAttributes`가 필요하고, 컴포넌트 prop으로 전달하는 문장에는 `compiler.extractComponentProps`가 필요할 수 있습니다. `translate="no"`나 `intlayer-ignore` 주석도 확인하세요. Next.js에서 loader는 `.ts` 파일을 처리하지 않습니다.
+
+</Question>
+
+<Question title="Intlayer Compiler는 콘텐츠를 번역해 주나요?">
+
+추출과 번역은 별개의 두 단계입니다. 컴파일러는 작성한 언어 그대로 텍스트를 dictionary로 옮깁니다. 다른 locale을 추가하려면 `npx intlayer test`로 누락된 번역을 확인한 다음 [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)로 AI 번역을 실행하세요. 생성된 번역은 다른 코드 변경처럼 검토하세요.
+
+</Question>
+
+<Question title="Intlayer Compiler가 next-intl이나 i18next JSON 파일에 기록할 수 있나요?">
+
+네. `format`이 있는 content rule은 추출한 텍스트를 `.content.ts` 파일 대신 next-intl, i18next, vue-i18n, react-intl, Lingui의 메시지 파일로 보냅니다. `code` glob으로 컴포넌트를 지정하므로, 앱의 일부에서는 현재 파일 구조를 유지할 수 있습니다. [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)를 참조하세요.
+
+</Question>
+
+</FAQ>

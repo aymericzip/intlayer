@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-intl から Intlayer への移行"
 description: "Next.js アプリを next-intl から Intlayer へ段階的に移行。まず @intlayer/next-intl アダプターで何も壊さずに始めます。"
@@ -362,6 +362,43 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 # Intlayer生成ファイルを無視
 .intlayer
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="next-intl から Intlayer に移行すると URL は変わりますか？">
+
+変わる可能性があります。アダプターの middleware とナビゲーション API は `intlayer.config.ts` の `routing.mode` に従います。デフォルトの `'prefix-no-default'` は `localePrefix: 'as-needed'` に相当します。next-intl のデフォルトは `'always'` なので、`/en/about` を維持するには `mode: 'prefix-all'` を設定してください。`'never'` には `'no-prefix'` を使います。
+
+</Question>
+
+<Question title="intlayer init の実行後に next-intl のロケールリダイレクトが動かなくなったのはなぜですか？">
+
+すでに i18n ライブラリを持つアプリで新しい設定を作成する場合、`intlayer init` は `routing.enableProxy: false` を書き込みます。アダプターの `createMiddleware` は Intlayer の proxy を使うため、すべてのリクエストがそのまま通過します。この行を削除するか、`true` に設定してください：
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="next-intl のローカライズされたパス名を移行するにはどうすればよいですか？">
+
+`routing.rewrite` に移してください。アダプターは API 互換のために `pathnames` を受け付けますが適用しません。パターンに `[locale]` セグメントを使い、`intlayer/routing` の `nextjsRewrite` で翻訳後の各パスを宣言します。[カスタム URL rewrite](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/custom_url_rewrites.md)を参照してください。
+
+</Question>
+
+<Question title="next-intl から移行した後、訪問者が保存した言語は維持されますか？">
+
+デフォルトでは維持されません。next-intl は選択を `NEXT_LOCALE` cookie に保存しますが、Intlayer は `INTLAYER_LOCALE` を読み取ります。アダプターの middleware は引き続き `NEXT_LOCALE` を書き込みますが、既存の cookie を読み取るには storage 設定で指定してください：`routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`。
+
+</Question>
+
+</FAQ>
 
 ## さらに詳しく
 

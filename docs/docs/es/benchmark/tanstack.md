@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Mejor solución i18n para TanStack Start: benchmark 2027"
 description: Compara librerías de internacionalización para TanStack Start como react-i18next, use-intl e Intlayer. Informe detallado de rendimiento sobre tamaño del bundle, fugas y reactividad.
@@ -320,3 +320,35 @@ No seré yo quien juzgue personalmente a `react-intlayer` por objetividad, ya qu
 Esta nota es personal y no afecta los resultados del benchmark. Aun así, en el mundo del i18n, a menudo se ve un consenso en torno a un patrón como `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` para el contenido traducido.
 
 En las aplicaciones React, inyectar una función como un `ReactNode` es, en mi opinión, un antipatrón. También añade una complejidad evitable y una sobrecarga de ejecución de JavaScript (aunque sea apenas perceptible).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Qué biblioteca de i18n debo usar con TanStack Start?">
+
+En el informe de diciembre de 2026, con el contenido dividido por página y por idioma, las páginas pesan 127,8 KB con `react-intlayer`, 130,5 KB con `use-intl` y 137,0 KB con `react-i18next`, frente a 117,3 KB sin i18n. `react-i18next` y `use-intl` son opciones maduras con grandes ecosistemas, pero cuesta más optimizarlas. `react-intlayer` es mi propia biblioteca, así que valora mi recomendación teniéndolo en cuenta.
+
+</Question>
+
+<Question title="¿Qué diferencia hay entre react-i18next y use-intl en TanStack Start?">
+
+`use-intl` usa ICU MessageFormat, mientras que `react-i18next` usa el formato de i18next, algo que importa si migras de una a otra. `use-intl` también es más ligera: unos 13,0 KB frente a 20,0 KB de biblioteca. Ambas usan una función `t()` y necesitan namespaces y carga dinámica, mantenidos a mano, para dejar otras páginas e idiomas fuera del bundle de una ruta.
+
+</Question>
+
+<Question title="¿Cómo cargo las traducciones por idioma con lazy loading en TanStack Start?">
+
+Con Intlayer, pon `dictionary.importMode` en `'dynamic'` en `intlayer.config.ts`. Así cada diccionario se carga solo para el idioma actual. Con una biblioteca al estilo `t()`, divide los mensajes en un archivo por idioma y namespace, e impórtalos dinámicamente en cada ruta.
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

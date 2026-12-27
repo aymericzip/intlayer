@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n：vue-i18n 兼容适配器"
 description: "保留 vue-i18n 代码，改由 Intlayer 提供内容：安装 @intlayer/vue-i18n，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -61,3 +61,36 @@ export default defineConfig({
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
+
+## 常见问题
+
+<FAQ>
+
+<Question title="使用 Intlayer 能保留 vue-i18n 的 JSON 语言文件吗？">
+
+可以。声明一个带 `format: "vue-i18n"` 的 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)，它会解析 `{name}` 占位符和管道复数。Intlayer 在构建时读取这些文件，并在开发时监听它们。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`createI18n()` 的 `messages` 选项会怎样处理？">
+
+adapter 仍将其作为查找 fallback 读取，因此部分迁移的应用仍能正常渲染。这些 JSON import 会留在 bundle 中，所以一旦字典覆盖了相同的 key，就移除它们。`setLocaleMessage()` 和 `mergeLocaleMessage()` 等运行时 setter 只会输出警告，因为字典是在构建时编译的。
+
+</Question>
+
+<Question title="Legacy API（`$t`、`this.$i18n`）能与 `@intlayer/vue-i18n` 配合使用吗？">
+
+能。`app.use(i18n)` 在应用上注册 `$t`、`$tc`、`$te`、`$tm`、`$rt`、`$d`、`$n` 和 `$i18n`，以及 `<i18n-t>`、`<i18n-n>`、`<i18n-d>` 组件和 `v-t` 指令。设置 `this.$i18n.locale` 会通过 Intlayer client 切换 locale，因此两套 API 共享同一个当前语言。
+
+</Question>
+
+</FAQ>

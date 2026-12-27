@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: адаптер сумісності для next-i18next"
 description: "Збережіть код на next-i18next і обслуговуйте його через Intlayer: встановіть @intlayer/next-i18next, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -65,3 +65,33 @@ export default withIntlayer(nextConfig);
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи потрібні ще `public/locales` і `next-i18next.config.js` з Intlayer?">
+
+Можна залишити обидва. [Правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "i18next"` читає JSON-файли з `public/locales` під час збирання. Плагін зчитує `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` та `interpolation.escapeValue` з `next-i18next.config.js` і вбудовує їх, тож ваші сторінки зберігають ці налаштування.
+
+</Question>
+
+<Question title="Як змінити мову в App Router з `@intlayer/next-i18next`?">
+
+Використовуйте `useChangeLanguage` з `next-i18next/client`, як і раніше. Він записує мовну cookie (`i18next` за замовчуванням), перемикає мову на клієнті та викликає `router.refresh()`, щоб Server Components відрендерилися заново. URL не змінюється.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="Чи працює адаптер `next-i18next` з Turbopack і webpack?">
+
+Так. `createNextI18nPlugin()` записує aliases для `next-i18next`, `react-i18next` та `i18next` і в `turbopack.resolveAlias`, і у webpack `resolve.alias`, а також додає ці пакети в `transpilePackages`. Pages Router потребує цього останнього кроку, інакше Node завантажив би на сервері оригінальну бібліотеку. Ваша наявна функція `webpack` і далі виконується.
+
+</Question>
+
+</FAQ>

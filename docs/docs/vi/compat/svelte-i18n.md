@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Di Chuyển Từ Svelte I18n Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Svelte của bạn từ svelte-i18n sang Intlayer bằng bộ điều hợp tương thích."
@@ -55,3 +55,36 @@ Bên dưới:
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
 
 Để thiết lập từng bước, hãy đọc [hướng dẫn di chuyển từ svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_svelte-i18n_to_intlayer.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ các tệp JSON của svelte-i18n khi dùng Intlayer không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "icu"`, vì svelte-i18n dùng ICU MessageFormat. Intlayer đọc các tệp lúc build. Khi mỗi namespace là một tệp, `$_('home.title')` đọc `title` từ `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`addMessages`, `register` và `waitLocale` có còn hoạt động với Intlayer không?">
+
+Có, cho các message bạn giữ ngoài Intlayer, như catalog được fetch lúc runtime. `addMessages()` biên dịch cú pháp ICU của chúng, `register()` tải bất đồng bộ và `waitLocale()` resolve khi các loader hoàn tất. Từ điển Intlayer không cần lệnh nào trong số này, và `$isLoading` luôn là `false`.
+
+</Question>
+
+<Question title="`$_` hiển thị gì khi thiếu bản dịch?">
+
+Nó theo thứ tự của svelte-i18n: locale được yêu cầu, rồi `fallbackLocale` truyền vào `init()`, rồi callback `handleMissingMessage` của bạn, rồi giá trị `default` của lệnh gọi, và cuối cùng là chính id. Thấy `home.title` trên màn hình thường nghĩa là không có từ điển `home` nào có trường `title`.
+
+</Question>
+
+</FAQ>

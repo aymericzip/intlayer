@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Integrazione CI/CD di Intlayer per le traduzioni"
 description: Scopri come integrare Intlayer nella tua pipeline CI/CD per la gestione e il deployment automatizzato dei contenuti.
@@ -180,3 +180,27 @@ Il job gira in un checkout del tuo codice, quindi `intlayer fill` invia all'IA, 
 > `--git-diff` seleziona solo il contenuto modificato rispetto al branch di destinazione, impostato con `--git-diff-base` (predefinito `origin/main`).
 
 - [documentazione CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md)
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Perché il check dei test di Intlayer è ancora rosso dopo che il job fill ha fatto il commit delle traduzioni?">
+
+Su GitHub Actions, i workflow fill e test partono insieme sulla pull request, quindi il job di test controlla il commit precedente alle traduzioni. Il messaggio di commit del bot contiene `[skip ci]`, il che significa che non parte nessuna nuova run. Rilancia il job di test una volta che fill ha fatto il push, oppure fai il push di un altro commit sul branch.
+
+</Question>
+
+<Question title="Perché il workflow fill di Intlayer non viene eseguito sulle pull request dai fork?">
+
+Il workflow GitHub generato salta i fork di proposito: una pull request da un fork non ha accesso ai secret del tuo repository e non può ricevere un push dal job. Il workflow di test non richiede nessuna chiave AI. Per tradurre il contenuto del contributor, esegui tu `intlayer fill` su un branch del repository principale.
+
+</Question>
+
+<Question title="Il job CI traduce l'intero progetto a ogni pull request?">
+
+No. Il comando generato è `intlayer fill --git-diff --mode complete`, confrontato con il branch di destinazione. Seleziona il contenuto modificato dalla pull request e compila le traduzioni mancanti senza riscrivere quelle esistenti. Vedi il [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/fill.md) per gli altri filtri.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "HTML-контент із власними компонентами"
 description: "Оголошуйте HTML-контент в Intlayer і замінюйте теги власними компонентами під час рендерингу, для перекладеного форматованого тексту без dangerouslySetInnerHTML."
@@ -823,3 +823,40 @@ const myContent = html(
 | `renderHTML` | `Function`            | `null` | Користувацька функція відтворення для повної заміни стандартного HTML-парсера (провайдери Vue, Svelte, Remix та Astro). |
 
 > Примітка: Для React та Preact стандартні HTML-теги надаються автоматично. Вам потрібно передавати проп `components`, лише якщо ви хочете перевизначити їх або додати власні компоненти.
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Як вставити посилання або компонент усередину перекладеного речення в React?">
+
+Напишіть власний тег у перекладеному string і зіставте його через `.use()`. Перекладачі бачать ціле речення і можуть перемістити тег туди, де цього вимагає їхня мова.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Чому мої HTML-теги відображаються як текст в Intlayer?">
+
+Перевірте дві речі. Контент має бути HTML-вузлом: оголосіть його через `html()` або ввімкніть `contentAutoTransformation`, щоб теги у звичайних strings визначалися. Фреймворк також має рендерити розмітку: у Svelte потрібен `{@html}`, в Astro `set:html`, у Remix prop `innerHTML`, а в Angular `[innerHTML]` з [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/angular-intlayer/useTrustedHTML.md).
+
+</Question>
+
+<Question title="Яка різниця між `html()` та `md()` в Intlayer?">
+
+`html()` парсить теги, тож використовуйте його, коли текст уже містить розмітку або потребує власних компонентів усередині речення. `md()` парсить [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/markdown.md), яким простіше писати довгий текст: статті, списки й заголовки. Обидва приймають власні компоненти через `.use()`, і обидва можна обгорнути в `t()`, щоб мати по версії на кожну мову.
+
+</Question>
+
+<Question title="Чи санітизує `html()` ненадійний HTML?">
+
+Ні, вважайте це рендерером, а не санітайзером. Він призначений для контенту, який ви контролюєте, як-от словники у вашій codebase або записи, відредаговані вашою командою. Якщо string надходить від відвідувачів або з джерела, якому ви не довіряєте, очистьте його окремим HTML-санітайзером перед передачею в `html()`, `<HTMLRenderer />` або `renderHTML()`.
+
+</Question>
+
+</FAQ>

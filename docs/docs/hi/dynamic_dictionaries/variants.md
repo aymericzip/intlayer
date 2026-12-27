@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "वेरिएंट: A/B टेस्ट और वैकल्पिक कंटेंट"
 description: "Intlayer वेरिएंट से नामित वैकल्पिक कंटेंट घोषित करें, A/B टेस्ट, मौसमी बैनर, फ़ीचर फ़्लैग या उपयोगकर्ता-विशिष्ट टेक्स्ट के लिए।"
@@ -836,3 +836,27 @@ export default dictionary;
 - Studio में प्रबंधित प्रति-उत्पाद मार्केटिंग टेक्स्ट
 - उपयोगकर्ता-विशिष्ट या खाता-विशिष्ट सामग्री
 - रनटाइम पर अपारदर्शी ID द्वारा कुंजीबद्ध कोई भी सामग्री
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="React या Next.js में translated copy का A/B test कैसे करें?">
+
+हर arm के लिए एक ही `key` और अलग `variant` वाली एक content file declare करें, फिर arm को `useIntlayer(key, { variant })` या provider को pass करें। variants सिर्फ़ content रखते हैं। visitors को split करने और conversions गिनने के लिए किसी feature flag पर experiment declare करें, जैसा [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) में बताया गया है।
+
+</Question>
+
+<Question title="मेरे variant के लिए `useIntlayer` `null` क्यों return करता है?">
+
+named variant के लिए, key की कोई default entry नहीं है: fallback के रूप में काम करने के लिए `variant` के बिना, या `variant: "default"` के साथ, एक file जोड़ें। object variant के लिए, selector declared object के बराबर नहीं है। हर field उसी value के साथ मौजूद होना चाहिए, हालाँकि उनका क्रम मायने नहीं रखता।
+
+</Question>
+
+<Question title="क्या variants bundle size बढ़ाते हैं?">
+
+यह `importMode` पर निर्भर करता है। default `static` के साथ, किसी key के variants एक साथ bundle होते हैं, जो कुछ छोटे banners के लिए ठीक है। `dynamic` के साथ, हर variant हर locale के लिए एक अलग chunk होता है और सिर्फ़ चुना हुआ load होता है, जो बड़ी या बहुत सारी entries के लिए सही है। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+
+</Question>
+
+</FAQ>

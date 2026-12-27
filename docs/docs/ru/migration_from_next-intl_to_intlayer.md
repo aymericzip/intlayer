@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Миграция с next-intl на Intlayer"
 description: "Пошагово перенесите приложение Next.js с next-intl на Intlayer, начав с адаптера @intlayer/next-intl, чтобы ничего не сломать."
@@ -362,6 +362,43 @@ Intlayer использует расширение модулей (module augmen
 # Игнорировать файлы, сгенерированные Intlayer
 .intlayer
 ```
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Изменятся ли URL при миграции с next-intl на Intlayer?">
+
+Могут. Middleware и API навигации адаптера следуют `routing.mode` в `intlayer.config.ts`. Его значение по умолчанию, `'prefix-no-default'`, соответствует `localePrefix: 'as-needed'`. У next-intl по умолчанию `'always'`, поэтому задайте `mode: 'prefix-all'`, чтобы сохранить `/en/about`. Для `'never'` используйте `'no-prefix'`.
+
+</Question>
+
+<Question title="Почему редиректы локалей next-intl перестали работать после intlayer init?">
+
+В новом конфиге приложения, где уже есть i18n-библиотека, `intlayer init` записывает `routing.enableProxy: false`. `createMiddleware` из адаптера использует proxy Intlayer, который в этом случае пропускает все запросы. Удалите строку или задайте `true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="Как перенести локализованные pathnames из next-intl?">
+
+Перенесите их в `routing.rewrite`. Адаптер принимает `pathnames` ради совместимости API, но не применяет его. Объявите каждый переведённый путь через `nextjsRewrite` из `intlayer/routing`, используя в шаблонах сегмент `[locale]`. См. [пользовательские переписывания URL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="Сохранится ли выбранный посетителями язык после миграции с next-intl?">
+
+По умолчанию нет. next-intl хранит выбор в cookie `NEXT_LOCALE`, а Intlayer читает `INTLAYER_LOCALE`. Middleware адаптера по-прежнему пишет `NEXT_LOCALE`, но чтобы читать существующие cookie, укажите его в настройке storage: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Узнать больше
 

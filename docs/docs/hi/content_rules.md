@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Content rules: Intlayer आपके अनुवाद कहाँ पढ़ता और लिखता है"
 description: "Content rules से तय करें कि content कहाँ है: .content फ़ाइलें, next-intl, i18next, vue-i18n, react-intl या Lingui message फ़ाइलें, extraction targets और AI fill targets।"
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | Plugin का `location`             | `name`                                          |
 
 Sync plugins v10 में अब भी काम करते हैं, एक warning के साथ, और भविष्य के किसी संस्करण में हटा दिए जाएँगे। [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md) देखें।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer compiler extract की गई strings को next-intl या i18next JSON files में लिख सकता है?">
+
+हाँ। `code` glob और library के `format` के साथ एक content rule जोड़ें, जैसे `content: { code: "src/**/*.tsx", format: "next-intl" }`। तब compiler और `intlayer extract` उन components की strings उस library की message files में लिखते हैं, जिन्हें वह Intlayer के बिना भी पढ़ सकती है। `code` glob के बिना उनमें कुछ extract नहीं होता।
+
+</Question>
+
+<Question title="Intlayer को stories या legacy folder scan करने से कैसे रोकें?">
+
+उन्हें rule के `exclude` field में list करें। `exclude` set करने से default list replace हो जाती है, इसलिए जिन defaults की अब भी ज़रूरत है उन्हें दोबारा लिखें, जैसे `node_modules`, build folders और test files:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="content rule जोड़ने के बाद मेरी .content.ts files ignore क्यों हो रही हैं?">
+
+जो rule पूरे project को cover करता है और कोई दूसरा extension बताता है, जैसे `code: "**/*"` के साथ `./${componentName}.i18n.ts`, वह default behavior को replace कर देता है, इसलिए `.content.*` files अब पढ़ी नहीं जातीं। उनका नाम बदलें, या `code` glob को एक folder तक सीमित करें। अपने rules का `exclude` भी check करें, और `npx intlayer config explain <file>` चलाकर देखें कि कौन सा rule लागू होता है।
+
+</Question>
+
+</FAQ>
 
 ## संबंधित
 

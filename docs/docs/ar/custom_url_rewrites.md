@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "إعادة كتابة عناوين URL: مسارات مترجمة"
 description: تعرّف على كيفية تكوين واستخدام إعادة كتابة روابط URL المخصصة في Intlayer لتحديد مسارات خاصة بكل لغة.
@@ -383,3 +383,33 @@ export default defineConfig({
 - `getLocalizedUrl(url, locale)`: ينشئ عنوان URL مخصّصًا للّغة مع مراعاة قواعد إعادة الكتابة.
 - `getCanonicalPath(path, locale)`: يُرجع المسار الداخلي canonical المقابل لعنوان URL المخصّص للّغة.
 - `getRewritePath(pathname, locale)`: يكشف ما إذا كان اسم المسار بحاجة إلى تصحيح ليطابق اسمه المحلي الأكثر جاذبية (prettier localized alias).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أترجم slugs الخاصة بعناوين URL في Next.js، مثل /about إلى /a-propos؟">
+
+صرّح بالأزواج في `routing.rewrite` باستخدام `nextjsRewrite` من `intlayer/routing`، ثم أضف `intlayerProxy` من `next-intlayer/proxy` إلى middleware. يحتفظ مجلد المسار بالاسم الأساسي (`app/[locale]/about`). يقدّمه الـ proxy تحت `/fr/a-propos`، ويولّد `getLocalizedUrl("/about", "fr")` هذا الرابط المترجم.
+
+</Question>
+
+<Question title="هل تترجم إعادة كتابة URL في Intlayer الـ slugs الديناميكية القادمة من CMS أو قاعدة بيانات؟">
+
+لا. تترجم قاعدة مثل `/[locale]/products/[id]` الأجزاء الثابتة (`products` إلى `produits`) وتنسخ قيمة `[id]` دون تغيير. إذا كان لكل منتج أو مقال slug مختلف لكل لغة، فخزّن هذه الـ slugs مع بياناتك وابحث عنها في مسارك. ولعدد قليل من الصفحات الثابتة، يمكنك أيضًا التصريح بقاعدة حرفية لكل صفحة.
+
+</Question>
+
+<Question title="هل تستخدم وسوم hreflang وخرائط الموقع العناوين المترجمة؟">
+
+نعم. يطبّق `getMultilingualUrls("/about")` قواعد إعادة الكتابة على كل اللغات، لذا يكون الإدخال الفرنسي `/fr/a-propos`. ويبني `generateSitemap` بدائل `hreflang` من الدالة نفسها. مرّر المسار الأساسي (`/about`) إلى الدالتين ودع Intlayer يشتق المسارات المترجمة، فتُصرَّح المسارات في مكان واحد.
+
+</Question>
+
+<Question title="هل تعمل العناوين المترجمة في الإنتاج مع Vite؟">
+
+نعم، إذا كان هناك خادم يشغّل الـ proxy. يتولى plugin `intlayer()` في Vite إعادة الكتابة على خادمي التطوير والمعاينة، ويتضمن build الذي يستخدم `nitro/vite` الـ proxy كـ middleware على الخادم. وعلى خادم Node.js الخاص بك، ركّب [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayerProxy.md) من `vite-intlayer`. أما المضيف الساكن تمامًا فلا يشغّل أي middleware، فاضبط إعادة الكتابة هناك أو صيّر المسارات المترجمة مسبقًا (prerender).
+
+</Question>
+
+</FAQ>

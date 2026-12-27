@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-26
 priority: 8
 title: "集合：按位置或 ID 选择的本地化列表"
 description: "在 Intlayer 中用每个条目一个内容文件来构建本地化列表：FAQ、博客文章或数据库记录，按位置或 ID 选择，并为列表页提供元数据。"
@@ -391,3 +391,27 @@ const promoItem = useIntlayer("banner", { variant: "promo", item: 2 });
 - 分步说明
 - 博客文章
 - 来自数据库或 CMS 的记录（按 ID）
+
+## 常见问题
+
+<FAQ>
+
+<Question title="内容文件中的 collection 和数组有什么区别？">
+
+数组位于一个文件中，作为整体编辑。collection 把条目分散到各自的文件中，用 `item` 标识，因此你可以添加或删除一个条目而不动其他条目，按位置或 ID 读取单个条目，并单独懒加载。短而固定的列表用数组。
+
+</Question>
+
+<Question title="如何用 Intlayer 给翻译过的博客列表分页？">
+
+用 `useIntlayer("blog", { metadataOnly: true })` 读取 metadata，它返回一个数组，可以像普通数组一样过滤、排序和切片。渲染当前切片的标题，并把每个标题链接到详情页，在详情页用 `{ item }` 读取该文章。在 `dynamic` 模式下，列表只加载一个 metadata 索引，而不是所有文章。
+
+</Question>
+
+<Question title="需要在索引文件中注册每个 collection 条目吗？">
+
+不需要。添加一个带 collection `key` 和新 `item` 的内容文件就够了：Intlayer 在下次构建时找到它并纳入列表，先按数字、再按字符串 ID 排序。删除文件即移除该条目，页面请求它时 `useIntlayer` 返回 `null`。
+
+</Question>
+
+</FAQ>

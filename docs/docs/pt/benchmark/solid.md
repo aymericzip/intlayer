@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Melhor solução i18n para Solid em 2027 - Relatório de Benchmark
 description: Compare bibliotecas de internacionalização (i18n) para Solid como solid-primitives, solid-i18next, Tolgee e Intlayer. Relatório de desempenho detalhado sobre tamanho do bundle, vazamento e reatividade.
@@ -256,3 +256,27 @@ Eu não julgarei pessoalmente o `solid-intlayer` por uma questão de objetividad
 Esta nota é pessoal e não afeta os resultados do benchmark. Ainda assim, no mundo do i18n, você costuma ver consenso em torno de um padrão como `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` para o conteúdo traduzido.
 
 Em apps Solid, injetar uma função como um `JSX.Element` é, na minha opinião, um antipadrão. Também adiciona complexidade evitável e overhead de execução de JavaScript (mesmo que seja quase imperceptível).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Qual é a melhor biblioteca de i18n para SolidJS?">
+
+No relatório de dezembro de 2026, com o conteúdo dividido por página e por idioma, as páginas pesam 30,4 KB com `solid-intlayer`, 38,1 KB com Tolgee, 40,3 KB com `solid-i18next` e 41,1 KB com Paraglide, contra 21,2 KB sem i18n. `@solid-primitives/i18n` fica em 80,8 KB, pois não divide o conteúdo. `solid-intlayer` é a minha própria biblioteca.
+
+</Question>
+
+<Question title="@solid-primitives/i18n é suficiente para um app SolidJS em produção?">
+
+É suficiente para um projeto pequeno que precisa de busca de traduções com uma biblioteca muito leve. Apps maiores costumam precisar de gerenciamento de cookies, redirecionamento por proxy, formatadores, lazy loading e escopo por namespace, que você mesmo precisa construir. No relatório de dezembro de 2026, suas páginas pesam 80,8 KB com 90% de vazamento de páginas, então o conteúdo de outras páginas cresce junto com o seu app.
+
+</Question>
+
+<Question title="Por que minhas páginas SolidJS incluem traduções de outras páginas?">
+
+Um objeto de mensagens compartilhado mantém todas as chaves na memória, e as buscas `t('a.b.c')` dificultam que o bundler descarte as não utilizadas. Divida o conteúdo por página ou componente e carregue apenas o locale atual. Com `solid-intlayer`, o conteúdo é declarado por componente, e `dictionary.importMode: 'dynamic'` o carrega por locale. Consulte [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

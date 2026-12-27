@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Lingui से Intlayer में माइग्रेट करें"
 description: "Lingui से Intlayer में अपने एप्लिकेशन को माइग्रेट करना सीखें compat adapter का उपयोग करके।"
@@ -52,3 +52,36 @@ Lingui macros (जैसे `` t`Hello ${name}` `` और `<Trans>`) का उ�
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
 
 चरण-दर-चरण सेटअप के लिए [Lingui माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_lingui_to_intlayer.md) पढ़ें।
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या मैं Intlayer के साथ अपने Lingui `.po` catalogs रख सकता हूँ?">
+
+हाँ। `format: "lingui"` के साथ एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें। `locales/en/messages.po` जैसी file `messages` dictionary बन जाती है, और `@lingui/format-json` के JSON catalogs भी उसी rule के साथ काम करते हैं।
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="क्या `@intlayer/lingui` पर switch करने के बाद भी `i18n.load()` काम करता है?">
+
+हाँ, fallback के रूप में। `i18n.load()` या `loadAndActivate()` को pass किए गए messages तब इस्तेमाल होते हैं जब कोई id compiled dictionaries में न मिले, जिन्हें प्राथमिकता मिलती है। वे catalogs फिर भी आपके bundle में जाते हैं और adapter development में warning log करता है, इसलिए content rule के उन्हें cover करने के बाद imports हटा दें।
+
+</Question>
+
+<Question title="मेरा app translation की जगह source message क्यों दिखाता है?">
+
+id नहीं मिली, इसलिए adapter आपके code में लिखे `message` पर, और फिर id पर fallback करता है। आम वजह source text से generate हुई id होती है। हर message को अपने catalog से मेल खाती एक explicit id दें, जैसे `t({ id: "hero.title", message: "Welcome" })` या `<Trans id="hero.title">`।
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מבצעים tree-shaking לקובצי JSON של תרגומים?">
+
+bundler לא יכול להשמיט מפתחות שאינם בשימוש מקובץ JSON שנקרא באמצעות חיפוש מחרוזות. Intlayer פועל במקום זאת בזמן ה-build: הוא מחליף כל קריאה ל-`useIntlayer('key')` ב-import של אותו מילון בלבד, כך שקומפוננטות שאתם לא מייבאים לא מביאות תוכן. הגדירו `build.purge: true` כדי להסיר גם שדות שאינם בשימוש, ו-`dictionary.importMode: 'dynamic'` כדי לטעון locale אחד בכל פעם.
+
+</Question>
+
+<Question title="למה שדות תרגום שאינם בשימוש עדיין נמצאים ב-bundle שלי אחרי הפעלת purge?">
+
+ודאו שאתם בוחנים build של פרודקשן ושהערך של `build.optimize` אינו `false`. ב-Next.js, התקינו `@intlayer/swc` והשתמשו ב-`withIntlayer`, לא ב-`withIntlayerSync`. purge גם משאיר מילון שלם כשלא ניתן לנתח קובץ מקור, או כשהתוצאה של `useIntlayer` מועברת בדרך שהניתוח הסטטי לא יכול לעקוב אחריה, למשל פריסה (spread) לתוך אובייקט.
+
+</Question>
+
+<Question title="איך בודקים אם ה-bundle שלי כולל תרגומים שהוא לא צריך?">
+
+בצעו build לפרודקשן, ואז פתחו bundle analyzer: `rollup-plugin-visualizer` עבור Vite, `next experimental-analyze` עבור Turbopack, או `@next/bundle-analyzer` ו-`webpack-bundle-analyzer` עבור Webpack. לאחר מכן חפשו ב-chunks שנטענים בדף אחד משפט מדף אחר, ותרגום בשפה אחרת. אם מצאתם אחד מהם, תוכן דולף.
+
+</Question>
+
+</FAQ>

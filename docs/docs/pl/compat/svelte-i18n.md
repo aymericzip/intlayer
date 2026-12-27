@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja z Svelte I18n do Intlayer"
 description: "Dowiedz się, jak przeprowadzić migrację aplikacji Svelte z svelte-i18n do Intlayer za pomocą adaptera kompatybilności."
@@ -55,3 +55,36 @@ Za kulisami:
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
 
 Konfigurację krok po kroku opisuje [przewodnik migracji z svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_svelte-i18n_to_intlayer.md).
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę zachować pliki JSON z svelte-i18n w Intlayer?">
+
+Tak. Zadeklaruj [regułę treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) z `format: "icu"`, ponieważ svelte-i18n używa ICU MessageFormat. Intlayer czyta pliki w czasie budowania. Przy jednym pliku na przestrzeń nazw `$_('home.title')` odczytuje `title` z `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Czy `addMessages`, `register` i `waitLocale` nadal działają z Intlayer?">
+
+Tak, dla komunikatów trzymanych poza Intlayer, na przykład katalogów pobieranych w runtime. `addMessages()` kompiluje ich składnię ICU, `register()` ładuje je asynchronicznie, a `waitLocale()` rozwiązuje się po zakończeniu loaderów. Słowniki Intlayer nie wymagają żadnego z tych wywołań, a `$isLoading` to zawsze `false`.
+
+</Question>
+
+<Question title="Co pokazuje `$_`, gdy brakuje tłumaczenia?">
+
+Stosuje kolejność svelte-i18n: żądane locale, potem `fallbackLocale` przekazane do `init()`, potem Twój callback `handleMissingMessage`, potem wartość `default` z wywołania, a na końcu samo id. Widok `home.title` na ekranie zwykle oznacza, że żaden słownik `home` nie ma pola `title`.
+
+</Question>
+
+</FAQ>

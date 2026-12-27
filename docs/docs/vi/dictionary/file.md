@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Nội dung file: nhúng file bên ngoài"
 description: "Nhúng file bên ngoài như markdown hoặc văn bản vào từ điển Intlayer bằng hàm file(), luôn đồng bộ với file nguồn."
@@ -277,6 +277,30 @@ Nội dung đi theo ngôn ngữ của người dùng. Visual Editor và Studio n
 - Nhận biết rằng nội dung xuất phát từ một tệp cụ thể.
 - Tự động cập nhật nội dung từ điển khi tệp liên kết được chỉnh sửa.
 - Đảm bảo đồng bộ giữa tệp và từ điển, giữ nguyên tính toàn vẹn của nội dung.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Hàm `file()` của Intlayer có hoạt động trên trình duyệt không?">
+
+Có, vì trình duyệt không bao giờ đọc tệp. `file()` chạy trong Node.js khi Intlayer build từ điển: nó đọc tệp dưới dạng văn bản UTF-8 và lưu văn bản đó vào từ điển. Component React, Vue hoặc Svelte nhận một chuỗi, không cần module `fs` hay loader của bundler ở client.
+
+</Question>
+
+<Question title="Điều gì xảy ra nếu tệp truyền vào `file()` không tồn tại?">
+
+Khai báo nội dung không tải được, output của build báo lỗi `File not found`, và từ điển của nó không được build từ tệp đó. Kiểm tra cách viết đường dẫn: `./` và `../` được phân giải từ tệp nội dung, đường dẫn không có chúng được phân giải từ thư mục gốc dự án, còn đường dẫn tuyệt đối chỉ chạy được trên máy có cùng cấu trúc thư mục.
+
+</Question>
+
+<Question title="Tệp lớn tải bằng `file()` có làm tăng kích thước bundle không?">
+
+Có, văn bản của tệp trở thành một phần của từ điển, nên một bài viết dài nặng như khi bạn viết trực tiếp, nhân với số ngôn ngữ. Với tài liệu dài, đặt `importMode: 'dynamic'` trên từ điển để tải theo nhu cầu và chỉ cho locale hiện tại. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Tài Nguyên Bổ Sung
 

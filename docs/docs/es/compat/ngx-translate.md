@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de NGX-Translate a Intlayer"
 description: "Aprende cómo migrar tu aplicación Angular desde ngx-translate a Intlayer usando el adaptador de compatibilidad."
@@ -53,3 +53,37 @@ Bajo el capó:
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
 
 Para una configuración paso a paso, lee la [guía de migración de ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_ngx-translate_to_intlayer.md).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo conservar mis archivos `i18n/*.json` de ngx-translate con Intlayer?">
+
+Sí. Declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "i18next"`, que coincide con los placeholders `{{name}}` de ngx-translate. Con un archivo anidado por idioma, añade `splitKeys: true` para que cada clave de primer nivel se convierta en un diccionario.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="¿`TranslateService.use()` sigue cambiando el idioma?">
+
+Sí. `use('fr')` establece el idioma de Intlayer y emite `onLangChange`, así que las pipes, las directivas y el contenido de `useIntlayer` comparten un único idioma activo. Los servicios creados con `provideChildTranslateService()` delegan `use()` en su padre, lo que encaja con las rutas con lazy loading.
+
+</Question>
+
+<Question title="¿Por qué la pipe translate muestra la clave en lugar del texto?">
+
+No se encontró ninguna traducción en el idioma actual ni en los idiomas de fallback. Con Intlayer, el primer segmento de una clave nombra el diccionario, así que `'home.title' | translate` necesita un diccionario `home` con un campo `title`. Un `missingTranslationHandler` personalizado recibe estas claves, lo que te ayuda a listar los huecos durante la migración.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: bộ chuyển đổi tương thích cho react-i18next"
 description: "Giữ nguyên mã react-i18next và phục vụ bằng Intlayer: cài @intlayer/react-i18next, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -61,3 +61,27 @@ export default defineConfig({
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ `initReactI18next` và `I18nextProvider` khi dùng Intlayer không?">
+
+Có. Ngôn ngữ của instance đăng ký với `initReactI18next`, hoặc truyền vào `I18nextProvider`, điều khiển các component, và `i18n.changeLanguage()` chuyển locale. Provider của Intlayer được giữ đồng bộ với nó. Hãy bỏ tùy chọn `resources` và các import JSON đi kèm: adapter bỏ qua chúng và đọc từ điển đã biên dịch.
+
+</Question>
+
+<Question title="Tại sao giá trị dịch không được escape HTML với `useTranslation`?">
+
+`useTranslation` và `<Trans>` không escape các giá trị nội suy vì React đã escape văn bản nó render, nên escape hai lần sẽ hiện các entity như `&amp;` trên màn hình. Giá trị truyền vào `<Trans>` qua `values` cũng được render dưới dạng văn bản, nên markup trong giá trị do người dùng cung cấp không bao giờ trở thành element.
+
+</Question>
+
+<Question title="Tôi có cần tự cấu hình alias Vite cho `react-i18next` và `i18next` không?">
+
+Không. `reactI18nextVitePlugin()` từ `@intlayer/react-i18next/plugin` thêm cả hai alias và chạy build của Intlayer, nên các import giữ nguyên. TypeScript không đi theo alias của bundler: hãy import từ `@intlayer/react-i18next` ở những nơi bạn muốn khóa được kiểm tra theo từ điển.
+
+</Question>
+
+</FAQ>

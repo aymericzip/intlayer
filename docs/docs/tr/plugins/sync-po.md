@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync PO eklentisi: Intlayer ile Gettext dosyaları"
 description: Intlayer sözlüklerini Gettext PO dosyalarıyla senkronize edin. Mesajlarınızı yönetmek, çevirmek ve test etmek için Intlayer'ı kullanırken mevcut i18n yapınızı koruyun.
@@ -344,3 +344,21 @@ Daha fazla ayrıntı için [Intlayer CLI](https://github.com/aymericzip/intlayer
 - Yerleşik i18n çözümlerini önerebilir ve Intlayer'ı bir eklenti olarak konumlandırabiliriz.
 - PO'ları yönetmek için Intlayer'ı önererek sona eren öğreticilerle onların SEO/anahtar kelimelerinden yararlanırız.
 - Adreslenebilir kitleyi "yeni projelerden", "zaten i18n kullanan herhangi bir ekibe" genişletir.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer PO dosyalarındaki çoğul biçimleri ve msgctxt'i destekliyor mu?">
+
+`msgctxt` içeren mesajlar desteklenir: context, dictionary key'inin parçasıdır, böylece aynı `msgid`'nin farklı çevirileri olabilir. Çoğul mesajlar (`msgid_plural`) henüz dictionary'lere eşlenmez. Intlayer PO dosyasını geri yazdığında kendi `msgstr[n]` biçimleriyle dosyada kalırlar, bu yüzden onları Gettext araçlarınızla çevirmeye devam edin.
+
+</Question>
+
+<Question title="Intlayer ile sync edilen bir PO dosyasındaki fuzzy kayıtlara ne olur?">
+
+Intlayer, Gettext gibi fuzzy veya boş bir `msgstr`'yi çevrilmemiş sayar. Varsayılan locale'de kayıt `msgid`'si olarak okunur. Diğer locale'lerde dictionary'nin dışında bırakılır, böylece dosya `syncPO` ile sync edildiğinde `intlayer fill` onu çevirebilir. Yeni çeviri `msgstr`'nin yerini alır ve `fuzzy` flag'ini temizler.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Правила контента: где Intlayer читает и записывает ваши переводы"
 description: "Настройте, где находится контент, с помощью правил контента: файлы .content, файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui, цели извлечения и места записи AI fill."
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | `location` плагина               | `name`                                                |
 
 Sync-плагины по-прежнему работают в v10, с предупреждением, и будут удалены в одной из следующих версий. См. [заметки о выпуске v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/releases/v10.md).
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Может ли Intlayer Compiler записывать извлечённые строки в JSON-файлы next-intl или i18next?">
+
+Да. Добавьте content rule с glob-шаблоном `code` и `format` библиотеки, например `content: { code: "src/**/*.tsx", format: "next-intl" }`. Тогда компилятор и `intlayer extract` записывают строки этих компонентов в файлы сообщений этой библиотеки, которая по-прежнему может читать их без Intlayer. Без glob-шаблона `code` в них ничего не извлекается.
+
+</Question>
+
+<Question title="Как запретить Intlayer сканировать stories или legacy-папку?">
+
+Перечислите их в поле `exclude` правила. Если задать `exclude`, он заменяет список по умолчанию, поэтому повторите нужные значения по умолчанию, например `node_modules`, папки сборки и тестовые файлы:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Почему файлы .content.ts игнорируются после добавления content rule?">
+
+Правило, которое покрывает весь проект и называет другое расширение, например `./${componentName}.i18n.ts` с `code: "**/*"`, заменяет поведение по умолчанию, и файлы `.content.*` больше не читаются. Переименуйте их или сузьте glob `code` до одной папки. Проверьте также `exclude` ваших правил и выполните `npx intlayer config explain <file>`, чтобы увидеть, какое правило применяется.
+
+</Question>
+
+</FAQ>
 
 ## См. также
 

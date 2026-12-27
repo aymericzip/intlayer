@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027'de Svelte için En İyi i18n Çözümü - Benchmark Raporu
 description: svelte-i18n, Paraglide, Tolgee ve Intlayer gibi Svelte uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
@@ -242,3 +242,27 @@ Kendi çözümüm olduğu için tarafsızlık adına `svelte-intlayer`'ı kişis
 Bu not kişiseldir ve benchmark sonuçlarını etkilemez. Yine de, i18n dünyasında çevrilmiş içerik için genellikle `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` gibi bir desen etrafında fikir birliği görürsünüz.
 
 Svelte uygulamalarında, bir fonksiyonu `Slot` olarak enjekte etmek benim görüşüme göre bir anti-desendir. Ayrıca kaçınılabilir bir karmaşıklık ve JavaScript yürütme yükü ekler (zar zor fark edilse bile).
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Svelte için en iyi i18n kütüphanesi hangisi?">
+
+Aralık 2026 raporunda, içerik sayfa ve dil bazında bölündüğünde sayfalar `svelte-intlayer` ile 42,7 KB, Tolgee ile 49,0 KB, `svelte-i18n` ile 55,9 KB ve Paraglide ile 60,9 KB; i18n'siz ise 31,5 KB. `svelte-i18n` yerleşik seçimdir, Tolgee ise in-context düzenleme ekler. `svelte-intlayer` benim kendi kütüphanem.
+
+</Question>
+
+<Question title="Paraglide, svelte-i18n'den daha mı küçük?">
+
+İçeriği nasıl yüklediğinize bağlı. Paraglide kodunu projenizin içinde üretir, bu yüzden kütüphane boyutu sıfıra yakındır ve tree-shaking'i Vite + Svelte uygulamasında çalışır. Static yüklemede sayfaları 60,9 KB iken `svelte-i18n` için 106,3 KB'tır. `svelte-i18n` içeriği bölünüp dynamic yüklendiğinde ise `svelte-i18n` 55,9 KB'a iner.
+
+</Question>
+
+<Question title="Svelte uygulamasında çevirileri lazy load etmek ne kadar tasarruf sağlar?">
+
+Bu benchmark'ta `svelte-intlayer` sayfaları, içerik sayfa ve dil bazında bölündüğünde static yüklemedeki 62,2 KB'tan 42,7 KB'a düşüyor. `svelte-i18n` 106,3 KB'tan 55,9 KB'a iniyor. Tasarruf, sayfa ve locale sayısıyla birlikte büyür. Intlayer'da bunu `dictionary.importMode: 'dynamic'` ile etkinleştirin, bkz. [bundle optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

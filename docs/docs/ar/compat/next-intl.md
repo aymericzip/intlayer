@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: محوّل توافق لـ next-intl"
 description: "احتفظ بشيفرة next-intl وقدّمها عبر Intlayer: ثبّت @intlayer/next-intl، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -62,3 +62,36 @@ export default withIntlayer(nextConfig);
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل ما زالت middleware الخاصة بـ next-intl تعمل مع Intlayer؟">
+
+نعم. تشغّل `createMiddleware` من المحوّل proxy الخاص بـ Intlayer وتكتب أيضًا ملف تعريف الارتباط `NEXT_LOCALE`. يُقبل معامل `routing` لكن يُتجاهل: تأتي اللغات واللغة الافتراضية ووضع URL من `intlayer.config.ts`، فصرّح بها هناك. وإذا ضبطت `routing.storage` خاصًا بك، فإنه يحل محل القيمة الافتراضية `NEXT_LOCALE` في الـ plugin.
+
+</Question>
+
+<Question title="هل يمكنني الاحتفاظ بملفات `messages/en.json` من next-intl؟">
+
+نعم. صرّح بـ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "next-intl"`، التي تحلل العناصر النائبة بصيغة ICU مثل `{count, plural, one {# item} other {# items}}`. مع ملف واحد لكل لغة، يصبح كل مفتاح في المستوى الأعلى فضاء أسماء.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="لماذا لا تُفحص أنواع مفاتيح `useTranslations` بعد الترحيل من next-intl؟">
+
+ينشئ الـ plugin alias من `next-intl` إلى `@intlayer/next-intl` في وقت البناء فقط، ولا يتبع TypeScript الـ aliases الخاصة بأداة الحزم. يحتفظ الملف الذي ما زال يستورد من `next-intl` بالأنواع الأصلية. غيّر الاستيراد إلى `@intlayer/next-intl` (أو `@intlayer/next-intl/server`) للتحقق من فضاءات الأسماء والمفاتيح مقابل قواميس Intlayer.
+
+</Question>
+
+</FAQ>

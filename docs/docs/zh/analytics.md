@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -474,6 +474,30 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 - **信号**：通过 `track()` 发送的每个目标的每日数量，以及计入它的实验。
 
 <StudioView page="analytics" />
+
+## 常见问题
+
+<FAQ>
+
+<Question title="为什么 Intlayer Analytics 在 localhost 上没有任何数据？">
+
+只有来自 `auth.applicationURL` 域名或其子域名的事件才会被记录。Intlayer 会忽略来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` header 的请求。对于 staging 域名，请创建一个环境，并通过 `npx intlayer config push --env staging` 推送其 URL。要检查公开网站，请使用 Studio 或 Intlayer 浏览器扩展中的设置测试。
+
+</Question>
+
+<Question title="如何查看我的 React 或 Next.js 应用的访问者使用哪些语言？">
+
+安装 `@intlayer/analytics`，设置 `auth.clientId`，并保持 `IntlayerProvider` 处于挂载状态。首次加载、路由切换和语言切换时，每次页面浏览都会记录应用实际提供的 locale。在 Intlayer Studio 中打开 Analytics 页面，再进入 **Locales** 标签页，即可按语言对受众排名。**Location** 是独立的标签页，你可以对比提供的语言与访问者所在国家。
+
+</Question>
+
+<Question title="能否在不编写事件代码的情况下追踪哪些翻译展示给了用户？">
+
+可以。当 `useIntlayer` 解析内容用于展示时，interpreter 会发送一个 `content_exposure` 事件，包含字典 key、key 路径和 locale。如果内容属于某个实验，还会附带 variant。每个节点在每次页面浏览中只计一次，因此重新渲染不会使数字虚高。只有注册或购买这类目标才需要编写 `track()` 调用。
+
+</Question>
+
+</FAQ>
 
 ## 有用的链接
 

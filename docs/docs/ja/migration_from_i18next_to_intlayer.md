@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next から Intlayer への移行"
 description: "JavaScript や TypeScript のアプリを i18next から Intlayer へ段階的に移行。まず @intlayer/i18next アダプターで何も壊さずに始めます。"
@@ -329,6 +329,36 @@ Intlayerによって生成されたディレクトリを`.gitignore`に追加し
 # Intlayer生成ファイルを無視
 .intlayer
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="移行後、i18next-browser-languagedetector と i18next-http-backend の代わりになるものは何ですか？">
+
+HTTP で読み込むものはありません。Intlayer はビルド時に辞書をコンパイルします。言語の検出は別です。`@intlayer/i18next` のインスタンスは `lng` または `defaultLocale` で開始し、detector は実行しません。訪問者のロケールは自分で読み取り、`i18next.changeLanguage()` に渡してください。
+
+</Question>
+
+<Question title="移行後に i18next.init() に渡した resources が無視されるのはなぜですか？">
+
+アダプターはコンパイル済みの Intlayer 辞書からメッセージを読み込むため、`init()` や `createInstance()` に渡した `resources` は無視され、警告が表示されます。`resources` に使っていた JSON ファイルを content rule で指定してから、このオプションを削除してください。`defaultNS` や `interpolation` など、`init()` の残りの呼び出しはそのままにします。
+
+</Question>
+
+<Question title="i18next の namespace は Intlayer の辞書とどう対応しますか？">
+
+1 つの namespace が 1 つの辞書になるので、`t('common:title')` は `common` 辞書の `title` フィールドを読み取ります。namespace ごとに 1 ファイルの場合は `./src/locales/{{locale}}/{{key}}.json` のようなパスを使います。ロケールごとの 1 ファイルで、すべての namespace が第 1 階層のキーになっている場合は `splitKeys: true` を維持してください。[content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を参照してください。
+
+</Question>
+
+<Question title="bundler なしで Node.js バックエンドを i18next から移行できますか？">
+
+はい。import を alias する bundler がないため、サーバーのファイルで `from 'i18next'` を `from '@intlayer/i18next'` に書き換え、辞書が存在するようにサーバー起動前に `npx intlayer build` を実行してください。リクエストハンドラーでは、`i18next.getFixedT(locale)` で言語を 1 つのリクエストに限定できます。
+
+</Question>
+
+</FAQ>
 
 ## さらに詳しく
 

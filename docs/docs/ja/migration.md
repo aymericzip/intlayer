@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next、next-intl、react-intl、Lingui、vue-i18n などから Intlayer への移行"
 description: "翻訳呼び出しを書き直さずに、既存のアプリを Intlayer に移行できます。compat adapter は i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n、ngx-translate の API をそのまま維持します。"
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 その後、上記の各ライブラリの移行ガイドに沿って結果を確認してください。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer への移行を取り消して、以前の i18n ライブラリに戻せますか？">
+
+はい、コードとメッセージファイルが元の形のままであれば可能です。アダプターはビルド時に import を差し替え、content rule はライブラリ独自の構文でメッセージを書き込みます。アダプターのプラグインを削除し、ライブラリを `devDependencies` から `dependencies` に戻して、再ビルドしてください。名前を変更した import や `.content.ts` ファイルに移したコンテンツは、手作業で元に戻す必要があります。
+
+</Question>
+
+<Question title="翻訳が TypeScript や JavaScript ファイルにある場合でも Intlayer に移行できますか？">
+
+はい、ただし制限が 1 つあります。content rule は JSON と PO のメッセージファイルを読み込みますが、`.ts` や `.js` ファイルは読み込みません。それらを読むには [sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を使います。このプラグインはそれらに書き込まないため、AI fill は翻訳をソースファイルに保存できません。双方向の流れが必要な場合は JSON に変換してください。
+
+</Question>
+
+<Question title="i18n の移行後に翻訳が失われていないかを確認するにはどうすればよいですか？">
+
+`npx intlayer test` を実行してください。`intlayer.config.ts` で宣言したロケールのいずれかで不足しているコンテンツを報告するので、実行前に以前の構成で配信していたすべてのロケールを列挙してください。このコマンドはロケール同士を比較するため、コンポーネントが要求しているのにどのファイルにも宣言されていないキーを見つけるには、主要なページも開いて確認してください。[`test` コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/test.md)を参照してください。
+
+</Question>
+
+</FAQ>
 
 ## ゼロから始める場合
 

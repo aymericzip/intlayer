@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 2027'de Solid için En İyi i18n Çözümü - Benchmark Raporu
 description: solid-primitives, solid-i18next, Tolgee ve Intlayer gibi Solid uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
@@ -256,3 +256,27 @@ Kendi çözümüm olduğu için tarafsızlık adına `solid-intlayer`'ı kişise
 Bu not kişiseldir ve benchmark sonuçlarını etkilemez. Yine de, i18n dünyasında çevrilmiş içerik için genellikle `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` gibi bir desen etrafında fikir birliği görürsünüz.
 
 Solid uygulamalarında, bir fonksiyonu `JSX.Element` olarak enjekte etmek benim görüşüme göre bir anti-desendir. Ayrıca kaçınılabilir bir karmaşıklık ve JavaScript yürütme yükü ekler (zar zor fark edilse bile).
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="SolidJS için en iyi i18n kütüphanesi hangisi?">
+
+Aralık 2026 raporunda, içerik sayfa ve dil bazında bölündüğünde sayfalar `solid-intlayer` ile 30,4 KB, Tolgee ile 38,1 KB, `solid-i18next` ile 40,3 KB ve Paraglide ile 41,1 KB; i18n'siz ise 21,2 KB. `@solid-primitives/i18n` içeriği bölmediği için 80,8 KB'ta kalıyor. `solid-intlayer` benim kendi kütüphanem.
+
+</Question>
+
+<Question title="Production SolidJS uygulaması için @solid-primitives/i18n yeterli mi?">
+
+Çok hafif bir kütüphaneyle çeviri araması isteyen küçük bir proje için yeterlidir. Daha büyük uygulamalar çoğu zaman cookie yönetimine, proxy yönlendirmesine, formatter'lara, lazy loading'e ve namespace kapsamlamaya ihtiyaç duyar; bunları kendiniz kurmanız gerekir. Aralık 2026 raporunda sayfaları %90 sayfa sızıntısıyla 80,8 KB ağırlığında, yani diğer sayfaların içeriği uygulamanızla birlikte büyür.
+
+</Question>
+
+<Question title="SolidJS sayfalarım neden diğer sayfaların çevirilerini içeriyor?">
+
+Ortak bir messages nesnesi her key'i bellekte tutar ve `t('a.b.c')` aramaları bundler'ın kullanılmayanları atmasını zorlaştırır. İçeriği sayfaya veya bileşene göre bölün ve yalnızca geçerli locale'i yükleyin. `solid-intlayer` ile içerik bileşen başına bildirilir ve `dictionary.importMode: 'dynamic'` onu locale'e göre yükler. [Bundle optimizasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) bakın.
+
+</Question>
+
+</FAQ>

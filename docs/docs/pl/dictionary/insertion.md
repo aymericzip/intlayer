@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Wstawianie: zmienne w przetłumaczonej treści"
 description: "Wstawiaj dynamiczne wartości do przetłumaczonych tekstów za pomocą węzła insert() w Intlayer i {{placeholderów}}, typowanych z deklaracji treści."
@@ -134,6 +134,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak dodać zmienną do przetłumaczonego stringa w Intlayer?">
+
+Opakuj `t()` w `insert()`. Każdy język umieszcza placeholder tam, gdzie wymaga tego gramatyka:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+W komponencie wywołaj `greeting({ name: "Alice" })`. TypeScript wie wtedy, jakich nazw placeholderów oczekuje węzeł.
+
+</Question>
+
+<Question title="Co się stanie, gdy brakuje wartości placeholdera?">
+
+Intlayer zastępuje placeholder pustym stringiem, więc nawiasy klamrowe nie pojawiają się na ekranie, ale zdanie może brzmieć dziwnie. W TypeScript wygenerowane typy wymieniają oczekiwane nazwy placeholderów i zgłaszają wywołanie, które którąś pomija. Wartości z API mogą w runtime nadal być `undefined`, więc przed przekazaniem nadaj im wartość domyślną.
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

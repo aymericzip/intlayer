@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Gender-Based Content in Intlayer"
 description: "Adapt messages to the reader's gender with Intlayer's gender() node: male, female and fallback variants declared in one place."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I handle a non-binary or unknown gender in Intlayer?">
+
+The `gender()` node knows `male`, `female` and `fallback`. Write a gender-neutral sentence in `fallback`, and it is used when the gender is missing or unknown. If your product stores more values and each needs its own text, use a [`select()` node](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md), which accepts any string case.
+
+</Question>
+
+<Question title="How do I translate gendered messages into French, Spanish and other languages?">
+
+Put `t()` inside each gender case. Languages that do not inflect the sentence repeat the same text:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Can I combine gender and a variable such as the user's name?">
+
+Yes. Declare each case with [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/insertion.md), for example `female: insert("{{name}} updated her profile")`. In your component, select the gender first, then pass the values: `profileUpdate("female")({ name: "Alice" })`. You can also wrap `t()` inside `insert()` to translate each case.
+
+</Question>
+
+</FAQ>
 
 ## Additional Resources
 

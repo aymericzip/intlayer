@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: تحسين حجم وأداء حزمة i18n
 description: قم بتقليل حجم حزمة تطبيقك عن طريق تحسين محتوى التدويل (i18n). تعلم كيفية الاستفادة من "tree shaking" والتحميل الكسول (lazy loading) للقواميس مع Intlayer.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أطبّق tree-shaking على ملفات JSON للترجمة؟">
+
+لا تستطيع أداة الحزم حذف المفاتيح غير المستخدمة من ملف JSON يُقرأ عبر البحث بالسلاسل النصية. يعمل Intlayer في وقت البناء بدلًا من ذلك: يستبدل كل استدعاء `useIntlayer('key')` باستيراد ذلك القاموس فقط، فلا تجلب المكونات التي لا تستوردها أي محتوى. اضبط `build.purge: true` لإزالة الحقول غير المستخدمة أيضًا، و`dictionary.importMode: 'dynamic'` لتحميل لغة واحدة في كل مرة.
+
+</Question>
+
+<Question title="لماذا تبقى حقول ترجمة غير مستخدمة في الحزمة بعد تفعيل purge؟">
+
+تأكد من أنك تنظر إلى build الإنتاج وأن `build.optimize` ليس `false`. على Next.js، ثبّت `@intlayer/swc` واستخدم `withIntlayer` وليس `withIntlayerSync`. كما يحتفظ purge بالقاموس كاملًا عندما يتعذر تحليل ملف مصدر، أو عندما تُمرَّر نتيجة `useIntlayer` بطريقة لا يستطيع التحليل الساكن تتبعها، مثل نشرها (spread) داخل كائن.
+
+</Question>
+
+<Question title="كيف أتحقق مما إذا كانت حزمتي تتضمن ترجمات لا تحتاجها؟">
+
+ابنِ للإنتاج، ثم افتح محلل حزم: `rollup-plugin-visualizer` لـ Vite، و`next experimental-analyze` لـ Turbopack، أو `@next/bundle-analyzer` و`webpack-bundle-analyzer` لـ Webpack. بعدها ابحث في الأجزاء (chunks) المحمَّلة لصفحة واحدة عن جملة من صفحة أخرى، وعن ترجمة بلغة أخرى. العثور على أي منهما يعني أن المحتوى يتسرب.
+
+</Question>
+
+</FAQ>

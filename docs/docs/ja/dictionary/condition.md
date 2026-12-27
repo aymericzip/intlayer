@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer の条件付きコンテンツ"
 description: "Intlayer の cond() ノードで真偽値に応じて異なるコンテンツを表示。一度宣言し、レンダリング時に解決されます。"
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="React でログイン中・ログアウト中のような条件付きメッセージを翻訳するにはどうすればよいですか？">
+
+`cond()` の各分岐内で `t()` を使い、コンポーネントから boolean を渡します：
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` は現在のロケールの対応するテキストを返します。
+
+</Question>
+
+<Question title="Intlayer の `cond()`、`enu()`、`select()` の違いは何ですか？">
+
+渡す値が異なります。`cond()` は boolean、`enu()` は数値を受け取って完全一致や範囲で判定し、`select()` はステータスやロールなどの文字列を受け取ります。男性・女性のバリエーションには `gender()` もあります。[enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/enumeration.md) と [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md) を参照してください。
+
+</Question>
+
+<Question title="`cond()` にオブジェクトやユーザー変数を渡せますか？">
+
+`cond()` は boolean を想定するため、先に値を変換してください：`myCondition(Boolean(user))` や `myCondition(items.length > 0)`。こうすることで判定はアプリケーションコードに、2 つのテキストはコンテンツファイルに保たれます。loading、empty、ready のように状態が 3 つ以上ある場合は、条件をネストするより `select()` が適しています。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

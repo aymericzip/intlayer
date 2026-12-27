@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Domínios personalizados: um domínio por locale"
 description: Aprenda como configurar o roteamento de locale baseado em domínio no Intlayer para servir diferentes locales a partir de hostnames dedicados.
@@ -288,3 +288,27 @@ Isso produz:
 | `getPrefix(locale, { domains })`                  | Retorna um prefixo vazio para locales de domínio exclusivo, caso contrário, o prefixo normal.         |
 | `getLocalizedPath(path, locale, { domains })`     | Retorna o caminho servido no domínio do locale, sem o prefixo, nunca uma origem.                      |
 | `generateSitemap(entries, { domains })`           | Emite alternates `hreflang` apontando para o domínio próprio de cada locale.                          |
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso usar subdomínios como fr.example.com para cada idioma no Intlayer?">
+
+Sim. Cada valor de `routing.domains` é um hostname, então um subdomínio funciona como um domínio separado. Com `{ en: "example.com", fr: "fr.example.com" }`, as páginas em francês são servidas em `fr.example.com` sem o prefixo `/fr`, porque esse hostname pertence a um único locale. Aponte cada subdomínio para a mesma aplicação, e o proxy do Intlayer lê o locale a partir do hostname da requisição.
+
+</Question>
+
+<Question title="Devo usar domínios separados, subdomínios ou subpastas para um site multilíngue?">
+
+O Intlayer suporta os três. Subpastas (`/fr/about`) são o padrão e precisam de um único hostname. Subdomínios (`fr.example.com`) e domínios de país (`example.fr`) passam por `routing.domains` e exigem configuração de DNS e hospedagem para cada hostname. Os mecanismos de busca aceitam qualquer layout quando as páginas declaram alternativas `hreflang`. Você também pode combiná-los: dê a um locale seu próprio domínio e mantenha os outros com prefixos. Consulte [configuração de roteamento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+
+</Question>
+
+<Question title="O idioma escolhido pelo usuário é mantido entre domínios de locale?">
+
+Com roteamento por prefixo, um domínio mapeado para um único locale decide por si só: `intlayer.zh/about` serve chinês, seja qual for o locale armazenado antes. Os navegadores também limitam cookies e `localStorage` ao host, então uma escolha salva em `intlayer.org` não pode ser lida em `intlayer.zh`. Use um seletor de idioma que aponte para o domínio de destino, o que o `useLocale` de `next-intlayer` faz por você.
+
+</Question>
+
+</FAQ>

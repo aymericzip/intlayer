@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Servidor MCP do Intlayer para assistentes de IA"
 description: "Conecte o servidor MCP do Intlayer ao Cursor, VS Code ou Claude Desktop para que seu assistente de IA leia a documentação e ajude a configurar o Intlayer."
@@ -380,3 +380,27 @@ Envie as credenciais como headers:
 </Tabs>
 
 > Evite colar seu client secret no chat: ele ficaria armazenado no histórico da conversa.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Preciso de uma conta Intlayer para usar o servidor MCP?">
+
+Não para o básico. Sem fazer login, você pode pesquisar a documentação, e o servidor local também executa ferramentas da CLI como build e teste de conteúdo. As ferramentas do Studio e de analytics precisam de `intlayer-login` ou de uma chave de acesso. Traduzir com `intlayer-fill` requer acesso a IA, seja sua própria chave de API do provedor ou uma conta Intlayer.
+
+</Question>
+
+<Question title="Meu assistente de IA pode traduzir meu app pelo servidor MCP do Intlayer?">
+
+Sim, no servidor local. A ferramenta `intlayer-fill` traduz o conteúdo que falta, e você pode restringi-la por chave de dicionário, arquivo, locale de saída ou mudanças do git. Ela grava nos seus arquivos de conteúdo, então revise o diff depois. Peça ao assistente para executar `intlayer-content-test` para ver o que ainda falta. Consulte o [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/fill.md).
+
+</Question>
+
+<Question title="Qual é a diferença entre o servidor MCP do Intlayer e os Agent Skills?">
+
+O servidor MCP é um processo em execução que expõe ferramentas que seu assistente pode chamar: consulta à documentação, comandos da CLI e ações do Studio. Os [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/agent_skills.md) são arquivos de instruções copiados para o seu projeto que explicam como escrever código Intlayer para o seu framework. Eles funcionam bem juntos.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -474,6 +474,30 @@ Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studi
 - **Sinyal**: setiap tujuan yang dikirim dengan `track()`, per hari, dan eksperimen yang menghitungnya.
 
 <StudioView page="analytics" />
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Mengapa Intlayer Analytics tidak menampilkan data di localhost?">
+
+Event hanya direkam jika berasal dari domain `auth.applicationURL` atau salah satu subdomainnya. Intlayer mengabaikan event dari `localhost`, dari preview deployment di domain lain, serta request tanpa header `Origin`. Untuk domain staging, buat environment lalu push URL-nya dengan `npx intlayer config push --env staging`. Untuk memeriksa situs publik, gunakan setup test di Studio atau di browser extension Intlayer.
+
+</Question>
+
+<Question title="Bagaimana cara melihat bahasa yang digunakan pengunjung aplikasi React atau Next.js saya?">
+
+Instal `@intlayer/analytics`, atur `auth.clientId`, dan biarkan `IntlayerProvider` tetap ter-mount. Setiap page view merekam locale yang disajikan aplikasi Anda, saat load pertama, perubahan route, dan pergantian locale. Buka halaman Analytics di Intlayer Studio, lalu tab **Locales** untuk mengurutkan audiens menurut bahasa. **Location** adalah tab terpisah, sehingga Anda bisa membandingkan bahasa yang disajikan dengan negara pengunjung.
+
+</Question>
+
+<Question title="Bisakah saya melacak terjemahan mana yang ditampilkan ke user tanpa menambahkan kode event?">
+
+Bisa. Ketika `useIntlayer` me-resolve konten untuk ditampilkan, interpreter mengirim event `content_exposure` berisi dictionary key, key path, dan locale. Varian ditambahkan jika konten tersebut bagian dari eksperimen. Setiap node dihitung sekali per page view, sehingga re-render tidak membengkakkan angka. Anda hanya perlu menulis pemanggilan `track()` untuk goal seperti pendaftaran atau pembelian.
+
+</Question>
+
+</FAQ>
 
 ## Tautan Berguna (Useful links)
 

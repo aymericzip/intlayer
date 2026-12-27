@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в мобильном приложении Lynx и React: типизированный контент по компонентам, определение языка устройства и переключатель языка."
@@ -505,6 +505,38 @@ Intlayer генерирует определения типов в скрыто�
 Для получения более подробной информации о том, как использовать расширение, обратитесь к [документации Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
 
 - [документации Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли использовать хуки react-intlayer в приложении ReactLynx?">
+
+Да. Установите `intlayer`, `react-intlayer` и `lynx-intlayer`, добавьте `pluginIntlayerLynx()` в `lynx.config.ts` и оберните корневой компонент в `IntlayerProvider`. После этого компоненты вызывают `useIntlayer` и `useLocale`, как в веб-приложении на React. Выводите значения внутри элементов `<text>` и используйте `.value` для пропов, принимающих только строку, например `accessibility-label`.
+
+</Question>
+
+<Question title="Зачем нужен intlayerPolyfill() в приложении Lynx?">
+
+В runtime Lynx могут отсутствовать API, которых Intlayer и его зависимости ждут от браузера. `intlayerPolyfill()` из `lynx-intlayer` добавляет `structuredClone`, если его нет, и пустые реализации `window.addEventListener`, `removeEventListener` и `postMessage`, когда `window` существует без них. Вызовите его один раз во входном файле до `root.render()`.
+
+</Question>
+
+<Question title="Как задать язык по умолчанию в приложении Lynx?">
+
+Задайте `internationalization.defaultLocale` в `intlayer.config.ts`. Чтобы выбрать язык при запуске, например по значению, которое нативный хост передаёт приложению, передайте его в provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Затем пользователи могут менять язык через `setLocale` из `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Узнайте больше
 

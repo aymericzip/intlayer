@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - アプリを多言語化するための完全ガイド"
 description: "Remix 3 に Intlayer を導入：ルーターミドルウェアでのロケール検出、翻訳済みのルートハンドラーとビュー、ローカライズされた URL。"
@@ -625,3 +625,37 @@ JSX を `remix/component` ランタイムに向け、`tsconfig.json` に生成�
 ## 結論
 
 Remix 3 と Intlayer により、オープンな Web 標準に基づく、軽量で完全に型付けされ、ランタイム間で移植できるスタックが手に入ります。ローカライズしたマーケティングページから、グローバルに分散しエッジでレンダリングするサービスまで対応します。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Remix 3 でユーザーの言語を検出するにはどうすればよいですか？">
+
+`createRouter()` で `render()` より前に `intlayer()` を登録します。デフォルトのルーティングモードでは、まず URL プレフィックスを使います。プレフィックスがない場合は、保存されたロケール（`INTLAYER_LOCALE` cookie または `x-intlayer-locale` ヘッダー）、次に `Accept-Language`、最後に `defaultLocale` を参照します。結果はリクエスト内のどこでも `useLocale()` で、handler では `context.intlayer.locale` で読み取れます。
+
+</Question>
+
+<Question title="Remix 3 アプリに hreflang タグを追加するにはどうすればよいですか？">
+
+document コンポーネントの `<head>` で、ロケールごとに `<link rel="alternate">` を 1 つレンダリングします。`intlayer` の `getMultilingualUrls` は、宣言されたすべてのロケールについてパスのローカライズ URL を返します：
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+検索エンジンは絶対 URL の `hreflang` リンクを期待するため、各 URL の前にサイトの origin を付けてください。
+
+</Question>
+
+<Question title="Intlayer は Cloudflare Workers や Bun 上の Remix 3 で動作しますか？">
+
+はい。`remix-intlayer` は Fetch router の middleware なので、同じ router が Node.js、Bun、Deno、Cloudflare Workers で動作します。リクエストのロケールは `node:async_hooks` の `AsyncLocalStorage` に保持します。Cloudflare Workers では、このモジュールを使えるように Wrangler 設定で `nodejs_compat` 互換フラグを有効にしてください。
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "מילוי אוטומטי (Auto Fill): תרגום תוכן חסר באופן אוטומטי"
 description: "השתמשו במילוי אוטומטי של Intlayer כדי לייצר תרגומים חסרים מתוך שפת המקור שלכם ולכתוב אותם לקובצי התוכן המתאימים."
@@ -332,3 +332,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם Intlayer יכול לתרגם אוטומטית עם AI קובצי JSON של next-intl או i18next?">
+
+כן. הצהירו על הקבצים באמצעות [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md), ואז הריצו `npx intlayer fill`. הפקודה כותבת את התרגומים החסרים בפורמט של הספרייה ושומרת את הקיימים.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="האם intlayer fill דורס את התרגומים הקיימים שלי?">
+
+לא כברירת מחדל. מצב `complete` ממלא רק את מה שחסר בכל locale ומדלג על תרגומים קיימים. העבירו `--mode review` כשאתם רוצים שה-AI יעבור שוב על כל התוכן של כל locale. כדי להגן על קובץ שלם, הגדירו `fill: false` בהצהרת התוכן שלו, או ב-content rule שמכסה את הקובץ.
+
+</Question>
+
+<Question title="למה intlayer fill מדלג על אחד מקובצי התוכן שלי?">
+
+בדקו שלושה דברים. ייתכן שהקובץ, או ה-content rule שלו, מגדיר `fill: false`. קובץ שנוצר בריצה קודמת נושא `filled: true` ב-metadata שלו, ו-Intlayer לא מתרגם אותו שוב, לכן ערכו את קובץ המקור במקום. לבסוף, הפקודה קוראת רק קובצי הצהרה מקומיים: לתוכן שמנוהל ב-Studio יש workflow תרגום משלו.
+
+</Question>
+
+</FAQ>

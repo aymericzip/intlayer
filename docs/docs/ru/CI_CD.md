@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Интеграция Intlayer с CI/CD для переводов"
 description: Узнайте, как интегрировать Intlayer в ваш CI/CD конвейер для автоматизированного управления контентом и развертывания.
@@ -180,3 +180,27 @@ bunx intlayer init ci
 > `--git-diff` выбирает только контент, изменённый относительно целевой ветки, заданной через `--git-diff-base` (по умолчанию `origin/main`).
 
 - [документации CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Почему проверка Intlayer test всё ещё красная после того, как fill закоммитил переводы?">
+
+В GitHub Actions воркфлоу fill и test запускаются на pull request одновременно, поэтому job test проверяет коммит, который существовал до переводов. Сообщение коммита бота содержит `[skip ci]`, так что новый запуск не стартует. Перезапустите job test после того, как fill сделает push, или запушьте в ветку ещё один коммит.
+
+</Question>
+
+<Question title="Почему воркфлоу Intlayer fill не запускается на pull request из форков?">
+
+Сгенерированный воркфлоу GitHub намеренно пропускает форки: pull request из форка не имеет доступа к секретам репозитория и не может получить push от job. Воркфлоу test не требует ключа ИИ. Чтобы перевести контент контрибьютора, выполните `intlayer fill` самостоятельно в ветке основного репозитория.
+
+</Question>
+
+<Question title="Переводит ли CI job весь проект на каждом pull request?">
+
+Нет. Сгенерированная команда - `intlayer fill --git-diff --mode complete`, сравнение идёт с целевой веткой. Она выбирает контент, изменённый в pull request, и заполняет недостающие переводы, не переписывая существующие. Остальные фильтры описаны в [команде fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/fill.md).
+
+</Question>
+
+</FAQ>

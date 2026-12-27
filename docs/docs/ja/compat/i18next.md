@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next：i18next 互換アダプター"
 description: "i18next のコードはそのままで Intlayer から配信：@intlayer/i18next をインストールし、インポートにエイリアスを設定して、アダプターが内部で何を変えるかを確認します。"
@@ -82,3 +82,36 @@ export default defineConfig({
 > これらのライブラリがどのように生まれたのかを知るには、JavaScript i18n の歴史をご覧ください。
 
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
+
+## よくある質問
+
+<FAQ>
+
+<Question title="`@intlayer/i18next` に切り替えた後、`t()` がキーを返すのはなぜですか？">
+
+コンパイル済みの辞書に一致するエントリが見つからなかったためです。i18next の各 namespace は辞書キーになるので、その名前の辞書が存在し、キーが含まれていることを確認してください。デフォルトの `translation` namespace の場合、アダプターはロケールごとに 1 つのファイルから作られる `index` 辞書にフォールバックします。`resources` オプションは無視されるため、`init()` に渡したメッセージは読み込まれません。
+
+</Question>
+
+<Question title="i18next の backend や language detector プラグインは Intlayer で動作しますか？">
+
+アダプターはこれらを読み込みや検出には使いません。メッセージはビルド時にコンパイルされた辞書から取得されるため、`i18next-http-backend` が取得するものはなく、削除できます。language detector の `detect()` は呼び出されないので、言語は `lng` オプションまたは `i18next.changeLanguage()` で設定してください。`use()` で登録した logger プラグインは引き続き適用されます。
+
+</Question>
+
+<Question title="i18next の JSON 翻訳ファイルを Intlayer でそのまま使えますか？">
+
+はい。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) に `format: "i18next"` を指定してファイルを参照させると、`{{name}}` プレースホルダーが解析されます。Intlayer はビルド時にファイルを読み込み、開発中は監視します。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "React や Next.js のコンポーネントを多言語化する"
 description: Intlayer を使って多言語対応の React または Next.js コンポーネントを作成するために、ローカライズされたコンテンツの宣言と取得方法を学びます。
@@ -172,6 +172,43 @@ export function ClientComponent() {
 - **DX（開発者体験）＆ツール**: 組み込みのミドルウェア、SEOヘルパー、オプションのビジュアルエディター／AI翻訳が日々の作業を効率化します。
 
 Next.jsに特化した比較とパターンのまとめはこちらをご覧ください: https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md
+
+## よくある質問
+
+<FAQ>
+
+<Question title="React で alt、placeholder、aria-label 属性を翻訳するにはどうすればよいですか？">
+
+コンテンツフィールドの `.value` を読み取ってください。HTML 属性が必要とするプレーンな文字列です：
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+子要素としてレンダリングする場合は、ビジュアルエディタが対象にできるように `.value` を付けずに使用してください。
+
+</Question>
+
+<Question title="React で翻訳した文字列に変数を追加するにはどうすればよいですか？">
+
+各翻訳に `{{name}}` プレースホルダーを書き、`insert` で包みます。例：`insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`。するとフィールドは関数になるので、コンポーネントで `content.greeting({ name: "Alice" })` を呼び出します。各言語は文法に合わせて変数の位置を決められます。[insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/insertion.md)を参照してください。
+
+</Question>
+
+<Question title="多言語の React や Next.js コンポーネントで複数形を扱うにはどうすればよいですか？">
+
+`t` の各言語の中に `plural` ノードを宣言し、その言語で使うカテゴリ（`one`、`few`、`many`、`other`）を指定します。コンポーネントでは `content.openings({ count: 3 })` のように count を渡してフィールドを呼び出します。Intlayer は現在のロケールのルールでカテゴリを選び、`{{count}}` を置き換えます。[複数形](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)を参照してください。
+
+</Question>
+
+</FAQ>
 
 ## 関連ガイドと参考資料
 

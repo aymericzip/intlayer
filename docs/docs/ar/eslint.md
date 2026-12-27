@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: إضافة ESLint | قواعد الفحص (Lint) لـ Intlayer
 description: "اكتشف النصوص الثابتة، والاستدعاءات الديناميكية التي لا يستطيع مترجم Intlayer تحسينها، والمحتوى غير المستخدم باستخدام eslint-plugin-intlayer لـ ESLint وoxlint."
@@ -425,3 +425,43 @@ export default [
 قم بتثبيت المحللات التي يحتاجها مشروعك فقط.
 
 > **قيد معروف.** في قوالب Vue و Angular، التعبير مثل `{{ content[key] }}` لا يتم فحصه بواسطة `no-dynamic-field-access`. يتم التقاط القراءات الديناميكية المكتوبة داخل كتلة البرمجة النصية كالمعتاد.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أكتشف النصوص المكتوبة مباشرة في React أو Vue باستخدام ESLint؟">
+
+ثبّت `eslint-plugin-intlayer` وانشر إعداده المسطح الموصى به. تُبلّغ عندها قاعدة `intlayer/no-raw-text` عن النصوص المكتوبة مباشرة في الترميز وفي سمات مثل `placeholder` أو `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+بالنسبة لملفات `.vue`، اضبط أيضًا `vue-eslint-parser` كما هو موضح في [أطر العمل](<#أطر-العمل-(frameworks)>).
+
+</Question>
+
+<Question title="كيف أعثر على مفاتيح الترجمة غير المستخدمة باستخدام ESLint؟">
+
+فعّل `intlayer/no-unused-content`، التي لا يفعّلها أي إعداد مسبق:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+تُبلّغ عن القواميس والحقول التي لا يقرؤها أي ملف في مشروعك. تحقق من كل بلاغ قبل حذف أي شيء، خصوصًا إذا كان كودك يبني المفاتيح أو يقرأ المحتوى بطرق لا يستطيع الفحص الساكن تتبعها.
+
+</Question>
+
+<Question title="لماذا لا تُبلّغ `intlayer/no-unused-content` عن أي شيء؟">
+
+تحقق من إصدار Node.js أولًا: تحتاج القاعدة إلى 20.19+ أو 22.12+ وتبقى صامتة على الإصدارات الأقدم. كما تتجاوز القاموس الذي لا تستطيع تتبع استخدامه، مثلًا عندما تمرر كائن المحتوى كاملًا إلى دالة أخرى. ولا تظهر المفاتيح المكررة إلا بعد بناء المشروع مرة واحدة.
+
+</Question>
+
+</FAQ>

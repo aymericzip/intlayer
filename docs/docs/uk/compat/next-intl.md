@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: адаптер сумісності для next-intl"
 description: "Збережіть код на next-intl і обслуговуйте його через Intlayer: встановіть @intlayer/next-intl, налаштуйте аліаси імпортів і дізнайтеся, що адаптер змінює під капотом."
@@ -62,3 +62,36 @@ export default withIntlayer(nextConfig);
 > Щоб зрозуміти, звідки взялися ці бібліотеки, прочитайте історію i18n у JavaScript.
 
 - [Історія i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи працює middleware next-intl з Intlayer?">
+
+Так. `createMiddleware` з адаптера запускає proxy Intlayer і також записує cookie `NEXT_LOCALE`. Аргумент `routing` приймається, але ігнорується: локалі, локаль за замовчуванням і режим URL беруться з `intlayer.config.ts`, тому оголошуйте їх там. Якщо ви задаєте власний `routing.storage`, він замінює значення `NEXT_LOCALE` за замовчуванням із плагіна.
+
+</Question>
+
+<Question title="Чи можна залишити файли `messages/en.json` від next-intl?">
+
+Так. Оголосіть [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) з `format: "next-intl"`, яке парсить ICU-плейсхолдери, як-от `{count, plural, one {# item} other {# items}}`. Коли на локаль припадає один файл, кожен ключ верхнього рівня це простір імен.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Чому після міграції з next-intl мої ключі `useTranslations` не перевіряються за типами?">
+
+Плагін робить alias `next-intl` на `@intlayer/next-intl` лише під час збирання, а TypeScript не враховує aliases bundler. Файл, який досі імпортує з `next-intl`, зберігає оригінальні типи. Змініть імпорт на `@intlayer/next-intl` (або `@intlayer/next-intl/server`), щоб простори імен і ключі перевірялися за вашими словниками Intlayer.
+
+</Question>
+
+</FAQ>

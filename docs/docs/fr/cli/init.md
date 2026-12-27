@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init : installer Intlayer dans votre projet"
 description: "Lancez intlayer init pour ajouter Intlayer à un projet existant : la commande détecte votre framework ou votre bibliothèque i18n actuelle, installe les packages, écrit la configuration et branche votre bundler."
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment ajouter l'i18n à un projet Next.js, Vite ou Nuxt existant ?">
+
+Lancez `npx intlayer init` à la racine du projet. La commande détecte le framework et le gestionnaire de packages, installe les packages, crée `intlayer.config.ts`, met à jour `tsconfig.json` et `.gitignore`, et branche le bundler ou le module. Ajoutez ensuite vos langues à `internationalization.locales` et déclarez votre contenu. Le code qu'elle ne peut pas modifier sans risque reste intact, avec des instructions affichées pour vous.
+
+</Question>
+
+<Question title="Peut-on lancer intlayer init deux fois sans risque ?">
+
+Oui. La commande est idempotente : une seconde exécution saute ce qui est déjà en place et n'écrase jamais un fichier de configuration existant. Elle met en revanche à niveau les packages Intlayer obsolètes. Si vous voulez installer les packages sans modifier vos fichiers de config, `tsconfig.json`, `.gitignore` ou les fichiers du framework, passez `--no-framework-setup`.
+
+</Question>
+
+<Question title="Pourquoi intlayer init --interactive échoue-t-il en CI ou dans un agent IA ?">
+
+La checklist `--interactive` a besoin d'un terminal pour lire vos réponses, et les jobs CI comme les shells d'agents n'en ont pas. Lancez `npx intlayer init` sans le flag, puis ajoutez les étapes voulues avec leurs sous-commandes, comme `intlayer init ci` ou `intlayer init mcp --platform Claude`. Les valeurs passées en flags ne sont jamais demandées.
+
+</Question>
+
+</FAQ>
 
 ## Remarques
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: ملحق VS Code الرسمي
 description: تعلّم كيفية استخدام ملحق Intlayer في VS Code لتعزيز سير عمل التطوير الخاص بك. تنقل بسرعة بين المحتوى المحلي وأدر قواميسك بكفاءة.
@@ -201,3 +201,27 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 #### اختيار البيئة النشطة
 
 افتح لوحة الأوامر وشغّل `Intlayer: Select Environment`، ثم اختر البيئة (مثل `development` أو `staging` أو `production`). القيمة الافتراضية هي `development`.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="كيف أعثر على الترجمات المفقودة في VS Code؟">
+
+افتح أيقونة Intlayer في Activity Bar. تعدّ الشارة القواميس غير المكتملة، ويسرد **Missing Translations** كلًا منها مع اللغات التي تنقصها. تظهر اللغات المدرجة في `requiredLocales` كأخطاء، والأخرى كتحذيرات. ويملأ رمز العصا في أي سطر النواقص بالذكاء الاصطناعي.
+
+</Question>
+
+<Question title="كيف أستخرج النصوص المكتوبة مباشرة إلى ملفات ترجمة في VS Code؟">
+
+افتح مكوّن React أو Vue أو Svelte أو Angular واستخدم تلميح `Extract · Ignore` في نهاية السطر للتعامل مع نص واحد، أو شغّل إجراء الاستخراج لنقلها كلها إلى ملف محتوى دفعة واحدة. للعثور على المكونات المتبقية، وسّع **Not Extracted** في علامة تبويب Intlayer.
+
+</Question>
+
+<Question title="هل أحتاج إلى تثبيت Intlayer LSP بشكل منفصل عن إضافة VS Code؟">
+
+لا. [خادم اللغة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md) مضمَّن مع الإضافة ويبدأ من تلقاء نفسه، لذا يعمل الانتقال إلى التعريف والمعاينة عند التمرير وإكمال المفاتيح دون أي إعداد إضافي. ثبّت `@intlayer/lsp` بنفسك فقط للمحررات أو الوكلاء الآخرين، مثل Neovim أو Helix أو Claude Code.
+
+</Question>
+
+</FAQ>

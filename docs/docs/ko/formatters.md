@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "포매터: 로케일별 숫자, 날짜, 통화"
 description: "Intlayer의 캐시된 Intl 헬퍼로 숫자, 백분율, 통화, 날짜, 상대 시간, 단위를 로케일에 맞게 포맷합니다."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - 숫자 및 날짜 헬퍼는 문자열도 받으며, 내부에서 숫자나 날짜로 변환합니다.
 - `locale` 옵션이 없으면 [결정 순서](#어떤-로케일이-사용되나요?)가 적용되며, `defaultLocale`이 마지막입니다.
 - 이 유틸리티는 얇은 wrapper입니다. 고급 포맷에는 표준 `Intl` 옵션을 전달하세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 특정 시간대의 날짜는 어떻게 형식화하나요?">
+
+다른 `Intl.DateTimeFormat` 옵션과 함께 `timeZone`을 전달하세요. `"short"` 같은 preset 문자열은 추가 옵션을 받지 않으므로 객체를 사용합니다:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+시간대를 명시하면 서버와 브라우저 출력의 시각도 일치합니다.
+
+</Question>
+
+<Question title="사용자의 언어로 '어제'나 '3일 전'을 표시하려면 어떻게 하나요?">
+
+`relativeTime`에 현재 시각, 대상 날짜, 원하는 단위 순으로 전달하세요. "1일 전" 대신 "어제" 같은 표현을 원하면 `numeric: "auto"`를 추가하세요. 단위는 자동으로 선택되지 않으며 기본값은 초입니다.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="percentage(1.5)가 150%가 아닌 1.5%를 반환하는 이유는 무엇인가요?">
+
+`percentage`는 1보다 큰 값을 이미 퍼센트로 표현된 값으로 취급하므로 `1.5`는 1.5%를 의미합니다. 150%를 표시하려면 `150`을 전달하세요. 1 이하의 값은 비율로 읽습니다. `0.25`는 25%, `1`은 100%입니다.
+
+</Question>
+
+<Question title="Intlayer의 currency formatter는 통화를 환산하나요?">
+
+아니요. `currency`는 전달한 금액을 locale의 기호, 구분자, 위치에 맞게 형식화할 뿐입니다. `currency` 옵션(기본값 `USD`)은 금액의 통화를 표시할 뿐 값을 바꾸지 않습니다. 먼저 자체 환율로 가격을 환산한 다음 결과와 해당 통화 코드를 전달하세요.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer 中的 Markdown 内容"
 description: "使用 md() 或 .content.md 文件在 Intlayer 中声明翻译后的 Markdown，并在任意框架中用自己的组件渲染。"
@@ -1607,3 +1607,33 @@ export class MyComponent {
 | `components`          | `Overrides` | `{}`    | HTML标签到自定义组件的映射（例如`{ h1: MyHeading }`）。    |
 | `wrapper`             | `Component` | `null`  | 用于包装渲染Markdown的自定义组件。                         |
 | `renderMarkdown`      | `Function`  | `null`  | 自定义渲染函数，用于完全替换默认的Markdown编译器。         |
+
+## 常见问题
+
+<FAQ>
+
+<Question title="用 Intlayer 渲染 Markdown 需要 react-markdown 或 remark 吗？">
+
+不需要。Intlayer 自带无依赖的 Markdown parser 和 compiler。在 `react-intlayer` 或 `next-intlayer` 中，通过 `useIntlayer` 读取的 `md()` 节点渲染为 JSX，原始字符串则通过 `/markdown` 入口的 `<MarkdownRenderer />` 渲染。如果想用其他 parser，把它传给 `MarkdownProvider`（或对应框架版本）的 `renderMarkdown` 选项。
+
+</Question>
+
+<Question title="为什么我的 Markdown 在 Intlayer 中显示为纯文本？">
+
+该字符串没有声明为 Markdown。用 `md()` 包裹它，移到 `.content.md` 文件中，或设置 `contentAutoTransformation: true`（默认关闭，用于检测纯字符串中的 Markdown 语法）。在 Svelte 中节点解析为 HTML 字符串，因此还需要 `{@html}`。在 Astro 中使用 `set:html`，在 Angular 中绑定到 `[innerHTML]`。
+
+</Question>
+
+<Question title="如何在 React 或 Next.js 中渲染翻译过的 MDX 风格组件？">
+
+在 Markdown 中使用组件标签，例如 `<MyButton>`，并在 `MarkdownProvider` 的 `components` prop 中映射该名称。每种语言保留标签周围自己的句子，组件仍留在代码中。对单个节点，把同样的映射传给 `.use()`，它优先于 provider。
+
+</Question>
+
+<Question title="用 Intlayer 渲染用户提交的 Markdown 安全吗？">
+
+请先清理。compiler 会移除链接和图片中的 `javascript:` 和 `vbscript:` URL，但它接受原始 HTML，并不是完整的 HTML sanitizer。对团队在代码库中编写的内容没有问题。对于评论、个人资料或其他用户输入，请在渲染或存储 Markdown 之前运行专门的 sanitizer。
+
+</Question>
+
+</FAQ>

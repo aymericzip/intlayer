@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching: 함수에서 콘텐츠 로드"
 description: "동기 또는 비동기 함수에서 Intlayer 콘텐츠를 선언합니다. 예를 들어 빌드 시 API에서 번역을 가져올 수 있습니다."
@@ -135,3 +135,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="API에서 가져온 번역은 어떻게 갱신하나요?">
+
+`npx intlayer build` 등으로 dictionary를 다시 빌드하거나 재배포하세요. 함수는 빌드 중에 실행되며 결과는 스냅샷이므로, API가 바뀌어도 실행 중인 앱에는 반영되지 않습니다. 배포 없이 편집자가 변경 사항을 게시해야 한다면 Intlayer Studio의 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 사용하세요.
+
+</Question>
+
+<Question title="콘텐츠 함수가 현재 locale을 받을 수 있나요?">
+
+아니요. Intlayer는 dictionary당 한 번, 인자 없이 호출합니다. 모든 언어를 담은 `t()` 노드를 반환하면, 읽는 컴포넌트가 알맞은 언어를 선택합니다.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="콘텐츠 함수 안에서 API 키를 사용할 수 있나요?">
+
+네, `process.env`에서 읽으세요. 함수는 dictionary를 빌드하는 머신의 Node.js에서 실행되고 반환값만 저장되므로, 키를 반환하지 않는 한 클라이언트 번들에 포함되지 않습니다. CI나 호스팅의 빌드 환경에도 변수가 정의되어 있는지 확인하세요.
+
+</Question>
+
+<Question title="빌드 중에 API 요청이 실패하면 어떻게 되나요?">
+
+함수가 오류를 던지거나 promise가 reject되면 Intlayer는 오류를 기록하고 정적 필드를 포함해 해당 dictionary를 제외합니다. 콘텐츠가 항상 있어야 한다면 함수 안에서 오류를 catch해 fallback 텍스트를 반환하세요. `fetch`는 404나 500에서 reject되지 않으므로 HTTP status도 확인하세요.
+
+</Question>
+
+</FAQ>

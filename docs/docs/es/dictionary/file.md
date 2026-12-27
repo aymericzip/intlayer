@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Contenido de archivo: incrustar archivos externos"
 description: "Incrusta archivos externos como markdown o texto en tus diccionarios de Intlayer con la función file(), sincronizados con el archivo de origen."
@@ -277,6 +277,30 @@ El contenido sigue el idioma del usuario. El Editor Visual y Studio reconocen qu
 - Reconocer que el contenido se origina de un archivo específico.
 - Actualizar automáticamente el contenido del diccionario cuando se edita el archivo vinculado.
 - Asegurar la sincronización entre el archivo y el diccionario, preservando la integridad del contenido.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿La función `file()` de Intlayer funciona en el navegador?">
+
+Sí, porque el navegador nunca lee el archivo. `file()` se ejecuta en Node.js cuando Intlayer construye tus diccionarios: lee el archivo como texto UTF-8 y guarda ese texto en el diccionario. Tu componente de React, Vue o Svelte recibe un string, sin módulo `fs` ni loader del bundler en el cliente.
+
+</Question>
+
+<Question title="¿Qué pasa si el archivo pasado a `file()` no existe?">
+
+La declaración de contenido no se carga, aparece un error `File not found` en la salida del build y su diccionario no se construye a partir de ese archivo. Comprueba cómo está escrita la ruta: `./` y `../` se resuelven desde el archivo de contenido, una ruta sin ellos se resuelve desde la raíz del proyecto, y una ruta absoluta solo funciona en máquinas con la misma estructura de carpetas.
+
+</Question>
+
+<Question title="¿Los archivos grandes cargados con `file()` aumentan el tamaño de mi bundle?">
+
+Sí, el texto del archivo pasa a formar parte del diccionario, así que un artículo largo pesa tanto como si lo hubieras escrito en línea, una vez por idioma. Para documentos largos, define `importMode: 'dynamic'` en el diccionario para cargarlo bajo demanda y solo en el idioma actual. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionales
 

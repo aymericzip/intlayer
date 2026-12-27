@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-intl से Intlayer पर माइग्रेट करें"
 description: "Next.js ऐप को चरण-दर-चरण next-intl से Intlayer पर ले जाएँ, @intlayer/next-intl एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -362,6 +362,43 @@ Intlayer के generated directory को अपने `.gitignore` में �
 # Intlayer द्वारा जनरेट की गई फाइलों को अनदेखा करें
 .intlayer
 ```
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या next-intl से Intlayer पर migrate करने पर मेरे URLs बदल जाएँगे?">
+
+बदल सकते हैं। adapter के middleware और navigation APIs `intlayer.config.ts` के `routing.mode` को follow करते हैं। इसका default, `'prefix-no-default'`, `localePrefix: 'as-needed'` से मेल खाता है। next-intl का default `'always'` है, इसलिए `/en/about` बनाए रखने के लिए `mode: 'prefix-all'` set करें। `'never'` के लिए `'no-prefix'` इस्तेमाल करें।
+
+</Question>
+
+<Question title="intlayer init चलाने के बाद next-intl के locale redirects काम करना बंद क्यों हो गए?">
+
+जिस app में पहले से i18n library है, उसकी नई config में `intlayer init` `routing.enableProxy: false` लिखता है। adapter का `createMiddleware` Intlayer proxy इस्तेमाल करता है, जो तब हर request को वैसे ही आगे जाने देता है। यह line हटा दें, या इसे `true` set करें:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="next-intl के localized pathnames को कैसे migrate करें?">
+
+उन्हें `routing.rewrite` में ले जाएँ। adapter API compatibility के लिए `pathnames` accept करता है, पर उसे लागू नहीं करता। अपने patterns में `[locale]` segment के साथ हर translated path को `intlayer/routing` के `nextjsRewrite` से declare करें। [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/custom_url_rewrites.md) देखें।
+
+</Question>
+
+<Question title="क्या next-intl migration के बाद visitors की saved भाषा बनी रहती है?">
+
+Default रूप से नहीं। next-intl choice को `NEXT_LOCALE` cookie में store करता है, जबकि Intlayer `INTLAYER_LOCALE` पढ़ता है। adapter का middleware अब भी `NEXT_LOCALE` लिखता है, लेकिन मौजूदा cookies पढ़ने के लिए storage config में उसका नाम दें: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`।
+
+</Question>
+
+</FAQ>
 
 ## आगे बढ़ें
 

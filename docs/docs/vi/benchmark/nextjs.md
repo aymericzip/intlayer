@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Giải pháp i18n tốt nhất cho Next.js năm 2027 - Báo cáo Benchmark
 description: So sánh các thư viện quốc tế hóa (i18n) cho Next.js như next-intl, next-i18next và Intlayer. Báo cáo hiệu năng chi tiết về kích thước bundle bundle, rò rỉ dữ liệu và tính phản ứng.
@@ -321,3 +321,27 @@ Khuyến nghị chính của tôi nếu bạn thích API kiểu `t()`, và là m
 Ghi chú này mang tính cá nhân và không ảnh hưởng đến kết quả benchmark. Hầu hết thư viện i18n đều theo mẫu `const t = useTranslation('xx')` và `<>{t('xx.xx')}</>`.
 
 Trong React, chèn một hàm làm `ReactNode`, theo tôi, là một anti-pattern. Nó thêm độ phức tạp có thể tránh được và một chút thực thi JavaScript, dù hầu như không nhận ra.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Thư viện i18n nào tốt nhất cho Next.js App Router?">
+
+Tùy vào tiêu chí bạn muốn tối ưu. Trong báo cáo tháng 12 năm 2026, `next-intlayer` và `next-translate` tạo ra các trang nhẹ nhất, chỉ thêm 1 đến 2 KB so với cùng ứng dụng không có i18n. `next-translate` là lựa chọn tốt nếu bạn muốn API kiểu `t()`. `next-intl` và `next-i18next` phổ biến, nhưng thư viện của chúng nặng gấp khoảng 2,6 và 4,1 lần `next-intlayer`. Lưu ý rằng tôi là tác giả của Intlayer.
+
+</Question>
+
+<Question title="next-intl và next-i18next khác nhau thế nào?">
+
+Cả hai đều cung cấp hàm `t()` và dựa trên các namespace mà bạn khai báo cho từng trang để hạn chế nội dung không dùng. Khác biệt chính là định dạng message và dung lượng: `next-intl` dùng ICU MessageFormat, còn `next-i18next` dùng định dạng i18next. Provider và hook của chúng nặng 13,2 KB với `next-intl` và 21,3 KB với `next-i18next` trong benchmark này.
+
+</Question>
+
+<Question title="Tại sao trang Next.js của tôi tải bản dịch của mọi ngôn ngữ?">
+
+Next.js không coi `locale` là hằng số lúc build, kể cả với `[locale]/page.tsx` và `generateStaticParams`, nên Webpack hoặc Turbopack có thể đóng gói mọi ngôn ngữ vào mọi trang. Hãy tải message bằng dynamic import của locale hiện tại, đổi lại là thêm một request. Với Intlayer, đặt `dictionary.importMode` thành `'dynamic'` và cài `@intlayer/swc`. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

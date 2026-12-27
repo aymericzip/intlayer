@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Remix 3'te Intlayer kurulumu: router middleware'inde locale algılama, çevrilmiş rota işleyicileri ve görünümler, yerelleştirilmiş URL'ler."
@@ -625,3 +625,37 @@ JSX'i `remix/component` çalışma zamanına yönlendirmek ve oluşturulan `.int
 ## Sonuç
 
 Remix 3 ve Intlayer, yerelleştirilmiş pazarlama sayfalarından küresel dağıtılmış, edge'de oluşturulan servislere kadar açık web standartlarına dayalı, yalın, tamamen tipli ve çalışma zamanları arasında taşınabilir bir stack sunar.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Remix 3'te kullanıcının dili nasıl algılanır?">
+
+`intlayer()`'ı `createRouter()` içinde `render()`'dan önce kaydedin. Varsayılan routing modunda önce URL önekini kullanır. Önek yoksa saklanan locale'i (`INTLAYER_LOCALE` cookie'si veya `x-intlayer-locale` header'ı), sonra `Accept-Language`'i, sonra `defaultLocale`'inizi okur. Sonucu istek içinde herhangi bir yerde `useLocale()` ile veya bir handler'da `context.intlayer.locale` olarak okuyun.
+
+</Question>
+
+<Question title="Remix 3 uygulamasına hreflang etiketleri nasıl eklenir?">
+
+Document bileşeninizin `<head>` kısmında locale başına bir `<link rel="alternate">` render edin. `intlayer`'dan `getMultilingualUrls`, bir yolun bildirilen her locale için yerelleştirilmiş URL'sini döndürür:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Arama motorları mutlak `hreflang` linkleri beklediği için her URL'nin başına site origin'inizi ekleyin.
+
+</Question>
+
+<Question title="Intlayer, Cloudflare Workers veya Bun üzerinde Remix 3 ile çalışır mı?">
+
+Evet. `remix-intlayer` bir Fetch router middleware'idir, bu yüzden aynı router Node.js, Bun, Deno ve Cloudflare Workers'ta çalışır. İstek locale'ini `node:async_hooks`'tan `AsyncLocalStorage` içinde tutar. Cloudflare Workers'ta bu modülün kullanılabilmesi için Wrangler yapılandırmanızda `nodejs_compat` compatibility flag'ini etkinleştirin.
+
+</Question>
+
+</FAQ>

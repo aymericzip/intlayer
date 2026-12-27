@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: ESLint 插件 | Intlayer 的 Lint 规则
 description: "使用 eslint-plugin-intlayer 发现硬编码文本、Intlayer 编译器无法优化的动态调用以及未使用的内容，支持 ESLint 和 oxlint。"
@@ -425,3 +425,43 @@ export default [
 请仅安装项目所需的解析器。
 
 > **已知局限性。** 在 Vue 和 Angular 模板中，类似于 `{{ content[key] }}` 的表达式不会被 `no-dynamic-field-access` 检查。写在 script 块中的动态读取仍会被正常捕获。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何用 ESLint 检测 React 或 Vue 中的硬编码字符串？">
+
+安装 `eslint-plugin-intlayer` 并展开其推荐的 flat config。之后 `intlayer/no-raw-text` 规则会报告直接写在标记以及 `placeholder`、`alt` 等属性中的文本：
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+对于 `.vue` 文件，还需要按[框架支持](#框架支持)所示设置 `vue-eslint-parser`。
+
+</Question>
+
+<Question title="如何用 ESLint 查找未使用的翻译 key？">
+
+开启 `intlayer/no-unused-content`，任何 preset 都没有启用它：
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+它会报告项目中没有任何文件读取的字典和字段。删除任何内容前请逐条核对报告，尤其当代码以静态扫描无法追踪的方式拼接 key 或读取内容时。
+
+</Question>
+
+<Question title="为什么 `intlayer/no-unused-content` 什么都不报告？">
+
+先检查 Node.js 版本：该规则需要 20.19+ 或 22.12+，在更早版本上保持静默。它还会跳过无法追踪使用情况的字典，例如你把整个 content 对象传给另一个函数时。重复的 key 只有在项目至少构建过一次后才会出现。
+
+</Question>
+
+</FAQ>

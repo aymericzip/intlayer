@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -632,6 +632,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **Gửi thư yêu cầu một mailer hoạt động.** Thiết lập lần đầu bắt buộc phải xác minh email, vì vậy phải định cấu hình `RESEND_API_KEY` hoặc một [relay SMTP](#trinh-gui-thu-toan-cuc-%28mailer%29) (`MAIL_SMTP_*`). Sau khi quản trị viên đầu tiên đăng nhập, các tổ chức cũng có thể cấu hình mailer SMTP hoặc Resend riêng của họ từ bảng điều khiển. Khi dùng thử, image all-in-one có thể bắt email bằng [mail catcher tích hợp](#trinh-gui-thu-toan-cuc-%28mailer%29) thay vào đó.
 - **Ứng dụng desktop yêu cầu Node.js trên máy để khởi động máy chủ nhúng.**
 - **Không có trợ lý tài liệu.** Trợ lý tài liệu AI của intlayer.org (`/api/ai/ask`, `/api/search/doc`) dựa trên khoảng 130 MB embedding tài liệu được tính toán trước mà các hình ảnh tự lưu trữ không đi kèm; hai route này không được đăng ký ở chế độ tự lưu trữ. Các tính năng AI riêng của bảng điều khiển (dịch, kiểm tra, tự động hoàn thành, chat) không bị ảnh hưởng và chỉ cần `OPENAI_API_KEY`.
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Nên dùng image Docker all-in-one hay Docker Compose để self-host Intlayer?">
+
+Dùng image all-in-one `intlayer/cms-all` để dùng thử hoặc cài đặt nhỏ trên một server: dashboard, API, MongoDB, Redis và MinIO chạy trong một container với một volume. Dùng Docker Compose cho production. Nó chạy mỗi service một container, cho phép scale backend và thay bất kỳ datastore nào bằng dịch vụ managed.
+
+</Question>
+
+<Question title="Tôi có thể dùng MongoDB Atlas và AWS S3 với instance Intlayer self-host không?">
+
+Có. Mọi cluster `mongodb://` hoặc `mongodb+srv://` đều dùng được qua `MONGODB_URI`, và mọi storage tương thích S3 qua `S3_ENDPOINT` cùng thông tin đăng nhập `S3_*`. Với Docker Compose, xóa service bạn thay thế và mục `depends_on` của nó, rồi ghi đè biến trên `backend`. Redis cũng có thể đặt bên ngoài qua `REDIS_URL`.
+
+</Question>
+
+<Question title="Tại sao dashboard Intlayer self-host bị lỗi trên domain tùy chỉnh?">
+
+Các image dashboard được phát hành đã biên dịch sẵn `http://localhost:3000` và `http://localhost:3100`. Domain tùy chỉnh cần hai thay đổi: đặt `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` trong tệp env, và build lại image dashboard với các build argument `VITE_*` tương ứng. Trình cài đặt chuẩn bị cả hai khi bạn trả lời câu hỏi về domain. Sau đó thêm reverse proxy có TLS.
+
+</Question>
+
+<Question title="Tại sao khi đăng ký tôi gặp lỗi Email delivery not configured?">
+
+Xác minh email là bắt buộc, và instance của bạn chưa có mailer hoạt động. Đặt `RESEND_API_KEY`, hoặc `MAIL_SMTP_HOST` cùng cổng và thông tin đăng nhập, trong tệp env, kèm địa chỉ `MAIL_FROM`. Để dùng thử image all-in-one, đặt `MAIL_CATCHER=true`, publish cổng `8025` và mở link xác minh từ hộp thư Mailpit tích hợp.
+
+</Question>
+
+</FAQ>
 
 ## Liên kết hữu ích
 

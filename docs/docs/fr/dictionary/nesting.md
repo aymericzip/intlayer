@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Imbrication : réutiliser du contenu entre dictionnaires"
 description: "Référencez un dictionnaire depuis un autre avec le nœud nest() d'Intlayer pour réutiliser du contenu partagé sans dupliquer les traductions."
@@ -308,6 +308,31 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment réutiliser la même traduction dans plusieurs dictionnaires ?">
+
+Déclarez-la une fois dans un dictionnaire partagé, comme `common`, puis référencez-la avec `nest("common", "buttons.save")` partout où vous en avez besoin. Vous modifiez une seule string et tous les dictionnaires qui l'imbriquent suivent. La référence fonctionne aussi dans les fichiers JSON et YAML via `$nest`, elle ne dépend donc pas d'un import TypeScript.
+
+</Question>
+
+<Question title="Une traduction imbriquée suit-elle la locale courante ?">
+
+Oui. Une référence `nest()` est résolue quand le dictionnaire parent est lu, avec la même locale. Si `common.buttons.save` est déclaré avec `t()`, lire le parent en français renvoie la string française, vous n'avez donc pas à envelopper l'appel `nest()` dans un autre `t()`.
+
+</Question>
+
+<Question title="Que se passe-t-il si le chemin passé à `nest()` n'existe pas ?">
+
+Intlayer renvoie tout le contenu du dictionnaire référencé à la place de la valeur manquante, un chemin obsolète ne lève donc pas d'erreur. Si vous voyez un objet, ou `[object Object]`, là où vous attendiez une string, vérifiez le second argument par rapport aux clés du dictionnaire cible, avec des points entre les niveaux comme `subContent.contentNumber`.
+
+</Question>
+
+</FAQ>
+
 ## Ressources supplémentaires
 
 - [Documentation CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)

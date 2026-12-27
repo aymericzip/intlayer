@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Self-hosting di Intlayer con Docker"
 description: "Esegui Intlayer sulla tua infrastruttura: app desktop, container Docker all-in-one o stack Docker Compose, senza account cloud."
@@ -631,6 +631,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **La posta richiede un mailer funzionante.** La configurazione iniziale impone la verifica dell'email, pertanto è necessario configurare `RESEND_API_KEY` oppure un [relay SMTP](#mailer-globale) (`MAIL_SMTP_*`). Dopo l'accesso del primo amministratore, ciascuna organizzazione può configurare il proprio mailer SMTP o Resend dalla dashboard. Per una prova, l'immagine all-in-one può invece catturare le email con il suo [mail catcher integrato](#mailer-globale).
 - **L'applicazione desktop richiede Node.js** sulla macchina per avviare il relativo server incorporato.
 - **Nessun assistente per la documentazione.** L'assistente IA per la documentazione di intlayer.org (`/api/ai/ask`, `/api/search/doc`) si basa su circa 130 MB di embedding della documentazione precalcolati che le immagini self-hosted non includono; queste due route non vengono registrate in modalità self-hosted. Le funzionalità di IA proprie della dashboard (traduzione, audit, completamento automatico, chat) non sono interessate e richiedono solo `OPENAI_API_KEY`.
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Per il self-hosting di Intlayer è meglio l'immagine Docker all-in-one o Docker Compose?">
+
+Usa l'immagine all-in-one `intlayer/cms-all` per una prova o una piccola installazione su un solo server: dashboard, API, MongoDB, Redis e MinIO girano in un unico container con un unico volume. Usa Docker Compose in produzione. Esegue un container per servizio, permette di scalare il backend e di sostituire qualsiasi datastore con un servizio gestito.
+
+</Question>
+
+<Question title="Posso usare MongoDB Atlas e AWS S3 con un'istanza self-hosted di Intlayer?">
+
+Sì. Qualsiasi cluster `mongodb://` o `mongodb+srv://` funziona tramite `MONGODB_URI`, e qualsiasi storage compatibile con S3 tramite `S3_ENDPOINT` e le credenziali `S3_*`. Con Docker Compose, rimuovi il servizio che sostituisci e la sua voce `depends_on`, poi sovrascrivi la variabile su `backend`. Anche Redis può essere esterno, tramite `REDIS_URL`.
+
+</Question>
+
+<Question title="Perché la mia dashboard Intlayer self-hosted non funziona su un dominio personalizzato?">
+
+Le immagini pubblicate della dashboard hanno `http://localhost:3000` e `http://localhost:3100` compilati al loro interno. Un dominio personalizzato richiede due modifiche: imposta `DOMAIN`, `STUDIO_URL` e `BACKEND_URL` nel file env e ricostruisci l'immagine della dashboard con i corrispondenti build argument `VITE_*`. L'installer prepara entrambi quando rispondi alla domanda sul dominio. Poi aggiungi un reverse proxy con TLS.
+
+</Question>
+
+<Question title="Perché alla registrazione ricevo l'errore Email delivery not configured?">
+
+La verifica dell'email è obbligatoria e la tua istanza non ha un mailer funzionante. Imposta `RESEND_API_KEY`, oppure `MAIL_SMTP_HOST` con la relativa porta e credenziali, nel file env, più un indirizzo `MAIL_FROM`. Per provare l'immagine all-in-one, imposta `MAIL_CATCHER=true`, pubblica la porta `8025` e apri il link di verifica dalla casella Mailpit integrata.
+
+</Question>
+
+</FAQ>
 
 ## Link utili
 

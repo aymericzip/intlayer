@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Storybook einrichten: mehrsprachige Story-Decorators und Sprachwechsel, mit denselben typisierten Inhalten wie Ihre App."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie zeige ich in Storybook eine Vorschau für Rechts-nach-links-Sprachen wie Arabisch an?">
+
+Fügen Sie die Locale zu `intlayer.config.ts` und zu den `items` der Toolbar hinzu und setzen Sie dann in Ihrem Decorator die Textrichtung mit `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Warum werden meine Übersetzungen in Storybook nicht angezeigt?">
+
+Prüfen Sie, dass das Intlayer-Plugin in `viteFinal` oder `webpackFinal` hinzugefügt ist. Stellen Sie dann sicher, dass Ihre `*.content.*`-Dateien zum Muster `content` von `intlayer.config.ts` passen (`/src/**` in diesem Leitfaden) und jeder Wert der Toolbar eine deklarierte Locale ist. Stories brauchen außerdem den Decorator mit `IntlayerProvider`.
+
+</Question>
+
+<Question title="Kann ich übersetzte Inhalte zwischen meiner App und dem Storybook meines Design-Systems teilen?">
+
+Ja. Jede Komponente hält ihre Inhalte in einer `.content.ts`-Datei daneben, und Storybook liest sie mit demselben Hook `useIntlayer` wie die App. Stories brauchen keine Kopie der Übersetzungen: Die Toolbar übergibt die Locale an `IntlayerProvider`, und die Komponente rendert mit dem passenden Text neu. Legen Sie in einem Monorepo `intlayer.config.ts` in das Package des Design-Systems.
+
+</Question>
+
+</FAQ>
 
 ## Zusätzliche Ressourcen
 

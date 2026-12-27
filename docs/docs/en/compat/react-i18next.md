@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: Compat Adapter for react-i18next"
 description: "Keep your react-i18next code and serve it from Intlayer: install @intlayer/react-i18next, alias the imports, and see what the adapter changes under the hood."
@@ -63,6 +63,30 @@ The `reactI18nextVitePlugin` wraps the core `vite-intlayer` plugin and injects r
 - **Plurals & Context:** Handles i18next's suffix-based pluralization (`key_one`, `key_other`) using native `Intl.PluralRules` and context suffixes (`key_male`).
 - **`<Trans>` Component:** Re-implemented to support the `components` prop, object and array forms, and numbered tags `<1>...</1>` directly mapping to your React nodes, nested tags included (`<1>a <1>b</1></1>`). Without `defaults`, the children serve as the default message, and as the key when there is no `i18nKey`. Values passed in `values` render as text: markup in a value never becomes an element, as with react-i18next.
 - **`i18n` instance:** Resolves keys directly from Intlayer without fetching large JSON files, resulting in significantly lower bundle sizes. The language of the instance registered with `initReactI18next` or passed to `I18nextProvider` drives the components: `init({ lng })` and `i18n.changeLanguage()` switch the locale, and the Intlayer provider's locale (routing, storage) is kept in sync with it.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I keep `initReactI18next` and `I18nextProvider` with Intlayer?">
+
+Yes. The language of the instance registered with `initReactI18next`, or passed to `I18nextProvider`, drives your components, and `i18n.changeLanguage()` switches the locale. The Intlayer provider is kept in sync with it. Remove the `resources` option and its JSON imports: the adapter ignores them and reads the compiled dictionaries.
+
+</Question>
+
+<Question title="Why is my translated value not HTML-escaped with `useTranslation`?">
+
+`useTranslation` and `<Trans>` leave interpolated values unescaped because React already escapes the text it renders, so escaping twice would show entities such as `&amp;` on screen. Values passed to `<Trans>` through `values` also render as text, so markup inside a user supplied value never becomes an element.
+
+</Question>
+
+<Question title="Do I need a custom Vite alias for `react-i18next` and `i18next`?">
+
+No. `reactI18nextVitePlugin()` from `@intlayer/react-i18next/plugin` adds both aliases and runs the Intlayer build, so your imports stay as they are. TypeScript does not follow a bundler alias: import from `@intlayer/react-i18next` where you want keys checked against your dictionaries.
+
+</Question>
+
+</FAQ>
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

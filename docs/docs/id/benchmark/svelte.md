@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Solusi i18n Terbaik untuk Svelte di Tahun 2027 - Laporan Benchmark
 description: Bandingkan pustaka internasionalisasi (i18n) Svelte seperti svelte-i18n, Paraglide, Tolgee, dan Intlayer. Laporan performa mendetail tentang ukuran bundle, kebocoran, dan reaktivitas.
@@ -242,3 +242,27 @@ Saya tidak akan menilai `svelte-intlayer` secara pribadi demi objektivitas, kare
 Catatan ini bersifat pribadi dan tidak memengaruhi hasil benchmark. Namun, di dunia i18n Anda sering melihat konsensus seputar pola seperti `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` untuk konten terjemahan.
 
 Dalam aplikasi Svelte, menginjeksi fungsi sebagai `Slot` menurut pandangan saya adalah sebuah anti-pattern. Hal ini juga menambah kompleksitas yang dapat dihindari dan overhead eksekusi JavaScript (meskipun hampir tidak terlihat).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa library i18n terbaik untuk Svelte?">
+
+Dalam laporan Desember 2026, dengan konten yang dipisah per halaman dan per bahasa, halaman berukuran 42,7 KB dengan `svelte-intlayer`, 49,0 KB dengan Tolgee, 55,9 KB dengan `svelte-i18n`, dan 60,9 KB dengan Paraglide, dibandingkan 31,5 KB tanpa i18n. `svelte-i18n` adalah pilihan yang sudah mapan dan Tolgee menambahkan in-context editing. `svelte-intlayer` adalah library saya sendiri.
+
+</Question>
+
+<Question title="Apakah Paraglide lebih kecil daripada svelte-i18n?">
+
+Tergantung cara Anda memuat konten. Paraglide menghasilkan kodenya di proyek Anda, sehingga ukuran library-nya mendekati nol, dan tree-shaking-nya berjalan di aplikasi Vite dan Svelte. Dengan static loading, halamannya berukuran 60,9 KB dibandingkan 106,3 KB untuk `svelte-i18n`. Begitu konten `svelte-i18n` dipisah dan dimuat secara dinamis, `svelte-i18n` mencapai 55,9 KB.
+
+</Question>
+
+<Question title="Berapa banyak yang dihemat lazy loading terjemahan di aplikasi Svelte?">
+
+Dalam benchmark ini, halaman `svelte-intlayer` turun dari 62,2 KB dengan static loading menjadi 42,7 KB ketika konten dipisah per halaman dan per bahasa. `svelte-i18n` turun dari 106,3 KB menjadi 55,9 KB. Penghematannya bertambah seiring jumlah halaman dan locale. Dengan Intlayer, aktifkan lewat `dictionary.importMode: 'dynamic'`, lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

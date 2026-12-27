@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer의 성별 기반 콘텐츠"
 description: "Intlayer의 gender() 노드로 독자의 성별에 맞게 메시지를 조정합니다. 남성, 여성, 기본 변형을 한곳에서 선언합니다."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 논바이너리 또는 알 수 없는 성별은 어떻게 처리하나요?">
+
+`gender()` 노드는 `male`, `female`, `fallback`을 지원합니다. `fallback`에 성 중립 문장을 작성하면 성별이 없거나 알 수 없을 때 사용됩니다. 제품이 더 많은 값을 저장하고 각각 별도 텍스트가 필요하다면, 어떤 문자열 case든 받는 [`select()` 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)를 사용하세요.
+
+</Question>
+
+<Question title="성별에 따른 메시지를 프랑스어, 스페인어 등 다른 언어로 번역하려면 어떻게 하나요?">
+
+각 gender case 안에 `t()`를 넣으세요. 문장이 성별에 따라 변하지 않는 언어는 같은 텍스트를 반복합니다:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="성별과 사용자 이름 같은 변수를 함께 사용할 수 있나요?">
+
+네. `female: insert("{{name}} updated her profile")`처럼 각 case를 [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/insertion.md)로 선언하세요. 컴포넌트에서는 먼저 성별을 선택한 다음 값을 전달합니다: `profileUpdate("female")({ name: "Alice" })`. `insert()` 안에 `t()`를 감싸 각 case를 번역할 수도 있습니다.
+
+</Question>
+
+</FAQ>
 
 ## 추가 자료
 

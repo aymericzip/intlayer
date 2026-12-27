@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Tên miền tùy chỉnh: mỗi locale một tên miền"
 description: Tìm hiểu cách cấu hình điều hướng ngôn ngữ dựa trên tên miền trong Intlayer để phục vụ các ngôn ngữ khác nhau từ các tên miền riêng biệt.
@@ -292,3 +292,27 @@ export const generateMetadata = (): Metadata => {
 | `getPrefix(locale, { domains })`                  | Trả về một tiền tố trống cho các ngôn ngữ thuộc tên miền độc quyền, tiền tố bình thường nếu ngược lại.            |
 | `getLocalizedPath(path, locale, { domains })`     | Trả về đường dẫn được phục vụ trên tên miền của locale, không có tiền tố, không bao giờ kèm origin.               |
 | `generateSitemap(entries, { domains })`           | Tạo các alternates `hreflang` trỏ đến tên miền riêng của từng locale.                                             |
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể dùng subdomain như fr.example.com cho mỗi ngôn ngữ trong Intlayer không?">
+
+Có. Mỗi giá trị của `routing.domains` là một hostname, nên subdomain hoạt động như một domain riêng. Với `{ en: "example.com", fr: "fr.example.com" }`, trang tiếng Pháp được phục vụ từ `fr.example.com` mà không cần tiền tố `/fr`, vì hostname đó thuộc về một locale duy nhất. Trỏ mọi subdomain về cùng một ứng dụng, và proxy Intlayer đọc locale từ hostname của request.
+
+</Question>
+
+<Question title="Nên dùng domain riêng, subdomain hay thư mục con cho website đa ngôn ngữ?">
+
+Intlayer hỗ trợ cả ba. Thư mục con (`/fr/about`) là mặc định và chỉ cần một hostname. Subdomain (`fr.example.com`) và domain quốc gia (`example.fr`) đi qua `routing.domains`, và cần thiết lập DNS cùng hosting cho từng hostname. Công cụ tìm kiếm chấp nhận mọi cách bố trí khi trang khai báo các bản thay thế `hreflang`. Bạn cũng có thể kết hợp: cấp cho một locale domain riêng và giữ các locale còn lại dùng tiền tố. Xem [cấu hình routing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+
+</Question>
+
+<Question title="Ngôn ngữ người dùng đã chọn có được giữ khi chuyển giữa các domain theo locale không?">
+
+Với routing theo tiền tố, domain gắn với một locale duy nhất tự quyết định: `intlayer.zh/about` phục vụ tiếng Trung bất kể locale nào đã lưu trước đó. Trình duyệt cũng giới hạn cookie và `localStorage` theo host, nên lựa chọn lưu trên `intlayer.org` không đọc được trên `intlayer.zh`. Hãy dùng bộ chuyển locale liên kết đến domain đích, `useLocale` từ `next-intlayer` làm việc này cho bạn.
+
+</Question>
+
+</FAQ>

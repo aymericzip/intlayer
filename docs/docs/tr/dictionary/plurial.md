@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Çoğul içerik: CLDR çoğul kuralları"
 description: "Intlayer'da CLDR kategorileriyle (zero, one, two, few, many, other) locale'e uygun çoğul biçimleri tanımlayın, bir sayıdan çözümlensin."
@@ -376,6 +376,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="`plural()` ile sayı sıfır olduğunda 'Öğe yok' mesajı nasıl gösterilir?">
+
+Tam sayı key'i `'=0'` ekleyin. Intlayer tam sayıları CLDR kategorisinden önce kontrol eder, yani her dilde çalışır:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+`zero` kategorisi farklıdır: yalnızca Arapça gibi CLDR kurallarında tanımlı olan dillerde uygulanır. İngilizcede 0, `other`'a düşer.
+
+</Question>
+
+<Question title="Intlayer'ın `plural()`'ı 1st, 2nd, 3rd gibi sıra sayılarını destekler mi?">
+
+Hayır. `plural()`, "kaç tane" sorusunu yanıtlayan asıl sayı kurallarını kullanır. Sıra sayıları için kategoriyi JavaScript'in `new Intl.PluralRules(locale, { type: "ordinal" })` ifadesinden alın ve `one`, `two`, `few`, `other` case'leri olan bir [`select()` node'una](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md) verin. İngilizcede bu 11th, 12th ve 13th'ü de doğru verir.
+
+</Question>
+
+<Question title="Her dil için her CLDR plural kategorisini bildirmem gerekir mi?">
+
+Hayır. `plural()` tipi yalnızca `other`'ı zorunlu tutar. Her locale'in dil bilgisinin kullandığı kategorileri ekleyin, örneğin İngilizcede `one` ve `other`, Lehçede `one`, `few`, `many` ve `other`. Eksik kategori `other`'a geri döner; bu yüzden birden fazla biçimi olan dilleri kontrol edin: fallback metni orada dil bilgisi açısından yanlış olabilir.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

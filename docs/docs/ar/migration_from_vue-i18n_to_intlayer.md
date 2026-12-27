@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "الانتقال من vue-i18n إلى Intlayer"
 description: "انقل تطبيق Vue أو Nuxt من vue-i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/vue-i18n حتى لا يتعطل شيء."
@@ -356,6 +356,30 @@ export default config;
 # تجاهل الملفات المُنتجة بواسطة Intlayer
 .intlayer
 ```
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل يجب أن أنتقل إلى Composition API للترحيل من vue-i18n؟">
+
+لا. تقبل `createI18n()` في المحوّل `legacy: true` وتسجّل `$t` و`$tc` و`$te` و`$d` و`$n` و`$i18n` لمكونات Options API. يمكنك الاحتفاظ بهذا الأسلوب أثناء الترحيل ونقل المكونات إلى `useI18n()` أو `useIntlayer` عند إعادة العمل عليها.
+
+</Question>
+
+<Question title="هل يمكنني ترحيل تطبيق Vue من vue-i18n إلى useIntlayer مكوّنًا تلو الآخر؟">
+
+نعم. مع المحوّل، يثبّت `app.use(i18n)` أيضًا Intlayer، لذا تعمل المكونات التي تستخدم `$t` والمكونات التي تستدعي `useIntlayer` من `vue-intlayer` جنبًا إلى جنب. انقل مفتاحًا واحدًا من المستوى الأول في JSON إلى ملف `.content.ts` في كل مرة، واحذفه من JSON حتى يصرّح به مصدر واحد.
+
+</Question>
+
+<Question title="لماذا يتم تجاهل التغييرات على خيار messages في createI18n بعد الترحيل؟">
+
+بعد تركيب المحوّل، لا يكون `messages` إلا بديلًا احتياطيًا: يأتي المحتوى من القواميس المصرَّفة من ملفاتك. عدّل ملف الرسائل الذي تشير إليه قاعدة المحتوى، ثم احذف خيار `messages` واستيرادات JSON الخاصة به، وإلا بقيت في حزمتك.
+
+</Question>
+
+</FAQ>
 
 ## اذهب أبعد
 

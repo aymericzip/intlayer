@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: La mejor solución i18n para Vue en 2027 - Informe de Benchmark
 description: Compara bibliotecas de internacionalización (i18n) para Vue como vue-i18n, fluent-vue, Tolgee e Intlayer. Informe de rendimiento detallado sobre el tamaño del bundle, fugas y reactividad.
@@ -225,3 +225,27 @@ No juzgaré personalmente `vue-intlayer` por objetividad, ya que es mi propia so
 
 </Tab>
 </Tabs>
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cuál es la mejor biblioteca de i18n para Vue 3?">
+
+`vue-i18n` es la opción más usada, con muchas funciones y un gran ecosistema, pero su biblioteca pesa unos 27,3 KB en este benchmark. `vue-intlayer` es la más ligera, con unos 5,3 KB, con contenido por componente y carga dinámica integrados. Tolgee, con unos 13,7 KB, encaja en equipos que quieren una plataforma de traducción. Ten en cuenta que soy el autor de Intlayer.
+
+</Question>
+
+<Question title="¿Cómo reduzco el tamaño del bundle de vue-i18n?">
+
+Carga los mensajes por idioma con lazy loading, para que los visitantes no descarguen todos los idiomas. `vue-i18n` no delimita los mensajes por componente, así que dividirlos por página depende de ti, sobre todo en Nuxt, donde los mensajes de las páginas pueden acabar en un solo archivo. Para conservar la API de `vue-i18n` mientras pasas a diccionarios de Intlayer, usa el [adaptador `@intlayer/vue-i18n`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/vue-i18n.md).
+
+</Question>
+
+<Question title="¿El lazy loading de traducciones en Vue elimina todo el contenido sin usar?">
+
+No. Cargar un idioma cada vez elimina los demás idiomas, pero el archivo puede seguir conteniendo el texto de todas las páginas. En este benchmark, la carga dinámica de Tolgee elimina la fuga de idiomas y reduce el JavaScript de la página a unos 60,8 KB, pero queda un 90 % de fuga de páginas. Para eliminar ambas hay que dividir el contenido por página o componente y cargarlo por idioma.
+
+</Question>
+
+</FAQ>

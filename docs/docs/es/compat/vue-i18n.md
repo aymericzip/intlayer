@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: adaptador de compatibilidad para vue-i18n"
 description: "Conserva tu código de vue-i18n y sírvelo con Intlayer: instala @intlayer/vue-i18n, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -61,3 +61,36 @@ Tu aplicación se renderiza como antes, con el contenido de tus diccionarios de 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Puedo conservar mis archivos JSON de idioma de vue-i18n con Intlayer?">
+
+Sí. Declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "vue-i18n"`, que interpreta los placeholders `{name}` y los plurales con pipe. Intlayer lee los archivos en tiempo de build y los vigila en desarrollo.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="¿Qué pasa con la opción `messages` de `createI18n()`?">
+
+El adaptador todavía la lee como fallback de búsqueda, así que una aplicación migrada a medias sigue renderizando. Esos imports de JSON permanecen en tu bundle, así que quítalos cuando tus diccionarios cubran las mismas claves. Los setters en tiempo de ejecución como `setLocaleMessage()` y `mergeLocaleMessage()` solo muestran una advertencia, porque los diccionarios se compilan en tiempo de build.
+
+</Question>
+
+<Question title="¿La Legacy API (`$t`, `this.$i18n`) funciona con `@intlayer/vue-i18n`?">
+
+Sí. `app.use(i18n)` registra `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` y `$i18n` en la aplicación, además de los componentes `<i18n-t>`, `<i18n-n>` e `<i18n-d>` y la directiva `v-t`. Al asignar `this.$i18n.locale` se cambia el idioma a través del cliente de Intlayer, así que ambas API comparten un único idioma activo.
+
+</Question>
+
+</FAQ>

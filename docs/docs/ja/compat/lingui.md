@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Linguiからintlayerへの移行"
 description: "compat adapterを使用してLinguiアプリケーションからIntlayerへ移行する方法を学びます。"
@@ -52,3 +52,36 @@ Linguiは、マクロ（`` t`Hello ${name}` ``および`<Trans>`など）を使�
 - [JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)
 
 ステップごとのセットアップは [Lingui 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_lingui_to_intlayer.md) を参照してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Lingui の `.po` カタログを Intlayer でそのまま使えますか？">
+
+はい。`format: "lingui"` を指定した [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) を宣言してください。`locales/en/messages.po` のようなファイルは `messages` 辞書になり、`@lingui/format-json` の JSON カタログも同じルールで扱えます。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`@intlayer/lingui` に切り替えても `i18n.load()` は動作しますか？">
+
+はい、フォールバックとして動作します。`i18n.load()` や `loadAndActivate()` に渡したメッセージは、コンパイル済みの辞書に id がない場合に使われ、辞書が優先されます。これらのカタログはバンドルに含まれたままになり、開発時にはアダプターが警告を出すため、content rule でカバーできたら import を削除してください。
+
+</Question>
+
+<Question title="アプリで翻訳ではなく元のメッセージが表示されるのはなぜですか？">
+
+id が見つからないため、アダプターはコードに書かれた `message`、次に id にフォールバックします。よくある原因は、元のテキストから生成された id です。`t({ id: "hero.title", message: "Welcome" })` や `<Trans id="hero.title">` のように、各メッセージにカタログと一致する明示的な id を指定してください。
+
+</Question>
+
+</FAQ>

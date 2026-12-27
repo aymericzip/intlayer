@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in un'app mobile Lynx e React: contenuti tipizzati per componente, rilevamento della lingua del dispositivo e selettore di lingua."
@@ -505,6 +505,38 @@ Questa estensione fornisce:
 Per maggiori dettagli su come utilizzare l'estensione, consulta la [documentazione dell'estensione Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md).
 
 - [documentazione dell'estensione Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md)
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso usare gli hook di react-intlayer in un'app ReactLynx?">
+
+Sì. Installa `intlayer`, `react-intlayer` e `lynx-intlayer`, aggiungi `pluginIntlayerLynx()` a `lynx.config.ts` e racchiudi il componente root in `IntlayerProvider`. I componenti chiamano poi `useIntlayer` e `useLocale` come in un'app web React. Renderizza i valori dentro elementi `<text>` e usa `.value` per le prop che accettano solo una stringa, come `accessibility-label`.
+
+</Question>
+
+<Question title="Perché serve intlayerPolyfill() in un'app Lynx?">
+
+Il runtime di Lynx può non avere API che Intlayer e le sue dipendenze si aspettano da un browser. `intlayerPolyfill()` da `lynx-intlayer` aggiunge `structuredClone` quando manca, e versioni no-op di `window.addEventListener`, `removeEventListener` e `postMessage` quando `window` esiste senza di esse. Chiamala una volta nel file di entry, prima di `root.render()`.
+
+</Question>
+
+<Question title="Come imposto la lingua predefinita di un'app Lynx?">
+
+Imposta `internationalization.defaultLocale` in `intlayer.config.ts`. Per sceglierla all'avvio, per esempio da un valore che il tuo host nativo passa all'app, forniscila al provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Gli utenti possono poi cambiare lingua con `setLocale` da `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Approfondisci
 

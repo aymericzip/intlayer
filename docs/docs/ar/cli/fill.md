@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: ترجمة القواميس بالذكاء الاصطناعي"
 description: "أكمل الترجمات الناقصة، وراجع الموجودة، وترجم قواميس Intlayer بالذكاء الاصطناعي من سطر الأوامر، محليًا أو في CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 يقوم هذا الأمر بترجمة المحتوى من الإنجليزية إلى الفرنسية والإسبانية لجميع ملفات إعلان المحتوى في دليل `src/home/` باستخدام نموذج Claude Haiku 5.5.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل أحتاج إلى حساب Intlayer للترجمة باستخدام intlayer fill؟">
+
+لا. مع مفتاح مزود الذكاء الاصطناعي الخاص بك (`--api-key` أو `ai.apiKey` في الإعدادات) وتثبيت حزمة `@intlayer/ai`، تعمل الترجمة على جهازك وتدفع لمزودك. ولا يحتاج Ollama إلى مفتاح. بدون مفتاح محلي، يمر الأمر عبر backend الخاص بـ Intlayer، الذي يتطلب بيانات اعتماد Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="ما مزودو الذكاء الاصطناعي الذين يدعمهم intlayer fill؟">
+
+Anthropic هو الافتراضي. يمكنك أيضًا ضبط `ai.provider` أو `--provider` على OpenAI أو Mistral أو DeepSeek أو Gemini أو OpenRouter أو Groq أو Amazon Bedrock أو Google Vertex أو Together AI أو نموذج محلي مع Ollama، وغيرها. يسرد [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) كل القيم المقبولة. اختر النموذج عبر `ai.model` أو `--model`.
+
+</Question>
+
+<Question title="كيف أترجم المحتوى المتغيّر فقط في pull request؟">
+
+شغّل `fill` مع `--git-diff`. يقصر ذلك التشغيل على القواميس التي تغيّرت بين المرجع الأساسي والمرجع الحالي، وهما `origin/main` و`HEAD` افتراضيًا:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+في CI، اجلب من سجل git ما يكفي ليكون الفرع الأساسي متاحًا.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: Wörterbücher mit KI übersetzen"
 description: "Fehlende Übersetzungen ergänzen, bestehende prüfen und Ihre Intlayer-Wörterbücher per KI über die CLI übersetzen, lokal oder in CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Dieser Befehl übersetzt Inhalte von Englisch nach Französisch und Spanisch für alle Inhaltsdeklarationsdateien im Verzeichnis `src/home/` unter Verwendung des Claude Haiku 5.5 Modells.
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Brauche ich einen Intlayer-Account, um mit intlayer fill zu übersetzen?">
+
+Nein. Mit Ihrem eigenen AI-Provider-Key (`--api-key` oder `ai.apiKey` in der Konfiguration) und dem installierten Package `@intlayer/ai` läuft die Übersetzung auf Ihrem Rechner, und Sie bezahlen Ihren Provider. Ollama braucht keinen Key. Ohne lokalen Key läuft der Befehl über das Intlayer-Backend, was Studio-Zugangsdaten erfordert (`npx intlayer login`).
+
+</Question>
+
+<Question title="Welche AI-Provider unterstützt intlayer fill?">
+
+Anthropic ist der Standard. Sie können `ai.provider` oder `--provider` auch auf OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI oder unter anderem ein lokales Modell mit Ollama setzen. Die [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md) listet alle akzeptierten Werte auf. Das Modell wählen Sie mit `ai.model` oder `--model`.
+
+</Question>
+
+<Question title="Wie übersetze ich nur die in einem Pull Request geänderten Inhalte?">
+
+Führen Sie `fill` mit `--git-diff` aus. Das beschränkt den Lauf auf Dictionaries mit Änderungen zwischen einer Basis-Referenz und der aktuellen, standardmäßig `origin/main` und `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+Holen Sie in der CI genügend Git-Historie, damit der Basis-Branch verfügbar ist.
+
+</Question>
+
+</FAQ>

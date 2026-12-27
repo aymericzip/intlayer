@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -474,6 +474,30 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 - **सिग्नल**: `track()` से भेजा गया हर लक्ष्य, प्रति दिन, और वे प्रयोग जिन्होंने उसे गिना।
 
 <StudioView page="analytics" />
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="localhost पर Intlayer Analytics कोई data क्यों नहीं दिखाता?">
+
+Events तभी record होते हैं जब वे `auth.applicationURL` के domain या उसके किसी subdomain से आते हैं। Intlayer `localhost` से, किसी दूसरे domain पर मौजूद preview deployments से, और बिना `Origin` header वाली requests के events को ignore करता है। staging domain के लिए, एक environment बनाएँ और `npx intlayer config push --env staging` से उसका URL push करें। किसी public site को check करने के लिए, Studio या Intlayer browser extension में setup test का इस्तेमाल करें।
+
+</Question>
+
+<Question title="मेरे React या Next.js app के visitors कौन सी भाषाएँ इस्तेमाल करते हैं, यह कैसे देखें?">
+
+`@intlayer/analytics` install करें, `auth.clientId` set करें, और अपना `IntlayerProvider` mounted रखें। हर page view में वह locale record होता है जो आपके app ने serve किया था, first load, route change और locale switch पर। Intlayer Studio में Analytics page खोलें, फिर अपने audience को भाषा के हिसाब से rank करने के लिए **Locales** tab खोलें। **Location** एक अलग tab है, इसलिए आप serve की गई भाषा की तुलना visitor के देश से कर सकते हैं।
+
+</Question>
+
+<Question title="क्या event code जोड़े बिना track किया जा सकता है कि users को कौन से translations दिखाए गए?">
+
+हाँ। जब `useIntlayer` display के लिए content resolve करता है, तो interpreter dictionary key, key path और locale के साथ एक `content_exposure` event भेजता है। content किसी experiment का हिस्सा होने पर यह variant भी जोड़ता है। हर node प्रति page view एक बार गिना जाता है, इसलिए re-renders से संख्याएँ बढ़ती नहीं हैं। आपको `track()` calls सिर्फ़ sign-up या purchase जैसे goals के लिए लिखनी होती हैं।
+
+</Question>
+
+</FAQ>
 
 ## उपयोगी कड़ियाँ (Useful links)
 

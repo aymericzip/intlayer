@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Remix 3: detección de la locale en el middleware del router, handlers y vistas traducidos, y URL localizadas."
@@ -607,3 +607,37 @@ Apunta JSX al runtime `remix/component` y asegúrate de que tu `tsconfig.json` i
 ## Conclusión
 
 Remix 3 e Intlayer te dan una stack ligera, totalmente tipada, portable entre runtimes y basada en estándares web abiertos, desde páginas de marketing localizadas hasta servicios distribuidos globalmente y renderizados en el edge.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo detecto el idioma del usuario en Remix 3?">
+
+Registra `intlayer()` en `createRouter()`, antes de `render()`. En el modo de enrutamiento por defecto, usa primero el prefijo de la URL. Sin él, lee el idioma guardado (la cookie `INTLAYER_LOCALE` o la cabecera `x-intlayer-locale`), después `Accept-Language` y después tu `defaultLocale`. Lee el resultado con `useLocale()` en cualquier punto de la petición, o como `context.intlayer.locale` en un handler.
+
+</Question>
+
+<Question title="¿Cómo añado etiquetas hreflang a una aplicación Remix 3?">
+
+Renderiza un `<link rel="alternate">` por idioma en el `<head>` de tu componente de documento. `getMultilingualUrls` de `intlayer` devuelve la URL localizada de una ruta para cada idioma declarado:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Antepón a cada URL el origen de tu sitio, ya que los buscadores esperan enlaces `hreflang` absolutos.
+
+</Question>
+
+<Question title="¿Intlayer funciona con Remix 3 en Cloudflare Workers o Bun?">
+
+Sí. `remix-intlayer` es un middleware de router Fetch, así que el mismo router se ejecuta en Node.js, Bun, Deno y Cloudflare Workers. Mantiene el idioma de la petición en `AsyncLocalStorage` de `node:async_hooks`. En Cloudflare Workers, activa el compatibility flag `nodejs_compat` en tu configuración de Wrangler para que este módulo esté disponible.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-i18next: adaptador de compatibilidad para next-i18next"
 description: "Conserva tu código de next-i18next y sírvelo con Intlayer: instala @intlayer/next-i18next, redirige los imports y descubre qué cambia el adaptador internamente."
@@ -65,3 +65,33 @@ El `createNextI18nPlugin` compone el comportamiento nativo de Next.js junto con 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.
 
 - [La historia del i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/history_of_i18n.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Sigo necesitando `public/locales` y `next-i18next.config.js` con Intlayer?">
+
+Puedes conservar ambos. Una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "i18next"` lee los archivos JSON de `public/locales` en tiempo de build. El plugin lee `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` e `interpolation.escapeValue` de `next-i18next.config.js` y los inserta, así que tus páginas conservan esos ajustes.
+
+</Question>
+
+<Question title="¿Cómo cambio el idioma en el App Router con `@intlayer/next-i18next`?">
+
+Usa `useChangeLanguage` de `next-i18next/client`, como antes. Escribe la cookie de idioma (`i18next` por defecto), cambia el idioma del cliente y llama a `router.refresh()` para que los Server Components se vuelvan a renderizar. La URL no cambia.
+
+```tsx
+const changeLanguage = useChangeLanguage();
+
+<button onClick={() => changeLanguage("de")}>Deutsch</button>;
+```
+
+</Question>
+
+<Question title="¿El adaptador de `next-i18next` funciona con Turbopack y webpack?">
+
+Sí. `createNextI18nPlugin()` escribe los alias de `next-i18next`, `react-i18next` e `i18next` tanto en `turbopack.resolveAlias` como en el `resolve.alias` de webpack, y añade estos paquetes a `transpilePackages`. El Pages Router necesita este último paso, o Node cargaría la biblioteca original en el servidor. Tu función `webpack` existente sigue ejecutándose.
+
+</Question>
+
+</FAQ>

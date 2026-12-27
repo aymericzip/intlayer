@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: bộ chuyển đổi tương thích cho @nuxtjs/i18n"
 description: "Giữ nguyên mã @nuxtjs/i18n và phục vụ bằng Intlayer: cài @intlayer/nuxtjs-i18n, đặt alias cho các import và xem bộ chuyển đổi thay đổi gì bên dưới."
@@ -47,3 +47,35 @@ Lệnh này tạo `intlayer.config.ts`. Sau đó thay `@nuxtjs/i18n` bằng `@in
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Các strategy của `@nuxtjs/i18n` tương ứng với chế độ routing nào của Intlayer?">
+
+Đặt `routing.mode` trong `intlayer.config.ts` thay cho `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+Intlayer còn có chế độ `search-params`, adapter báo chế độ này là `no_prefix`.
+
+</Question>
+
+<Question title="`defineI18nRoute` có còn hoạt động cho đường dẫn trang được bản địa hóa không?">
+
+Lệnh gọi vẫn biên dịch nhưng không làm gì, nên các trang hiện có không bị hỏng. Khai báo đường dẫn bản địa hóa trong thiết lập `routing.rewrite` của `intlayer.config.ts`, mô tả ở [viết lại URL tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md). `useSetI18nParams()` cũng không làm gì, và catalog message định nghĩa qua `i18n.config.ts` không bao giờ được tải.
+
+</Question>
+
+<Question title="Tôi có thể giữ các tệp `locales/*.json` trong Nuxt khi dùng Intlayer không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "vue-i18n"` và đường dẫn như `./locales/${locale}.json`. Intlayer biên dịch các tệp thành từ điển lúc build và theo dõi chúng khi phát triển. Các mục lazy loading trong khóa `i18n` của `nuxt.config.ts` không còn được đọc, nên rule này thay thế chúng.
+
+</Question>
+
+</FAQ>

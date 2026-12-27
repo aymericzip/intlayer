@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Docker로 Intlayer 셀프 호스팅"
 description: "데스크톱 앱, 올인원 Docker 컨테이너, Docker Compose 스택으로 클라우드 계정 없이 자체 인프라에서 Intlayer를 운영하세요."
@@ -631,6 +631,36 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 - **이메일 전송을 위해 작동하는 메일러가 필요합니다.** 초기 설정에서는 이메일 인증이 강제되므로 `RESEND_API_KEY` 또는 [SMTP 릴레이](#글로벌-메일러)(`MAIL_SMTP_*`)를 구성해야 합니다. 첫 번째 관리자가 로그인한 후 각 조직은 대시보드에서 자체 SMTP 또는 Resend 메일러를 구성할 수도 있습니다. 체험용이라면 올인원 이미지가 [내장 메일 캐처](#글로벌-메일러)로 대신 이메일을 캡처할 수 있습니다.
 - **데스크톱 앱은 임베디드 서버를 시작하기 위해 머신에 Node.js가 필요합니다.**
 - **문서 어시스턴트 없음.** intlayer.org의 AI 문서 어시스턴트(`/api/ai/ask`, `/api/search/doc`)는 자체 호스팅 이미지에 포함되지 않는 약 130MB의 사전 계산된 문서 임베딩에 의존하므로, 자체 호스팅 모드에서는 이 두 경로가 등록되지 않습니다. 대시보드 자체의 AI 기능(번역, 감사, 자동 완성, 채팅)은 영향을 받지 않으며 `OPENAI_API_KEY`만 있으면 됩니다.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer를 self-host할 때 all-in-one Docker 이미지와 Docker Compose 중 무엇을 사용해야 하나요?">
+
+체험이나 소규모 단일 서버 설치에는 all-in-one 이미지 `intlayer/cms-all`을 사용하세요. 대시보드, API, MongoDB, Redis, MinIO가 볼륨 하나를 가진 컨테이너 하나에서 실행됩니다. 프로덕션에는 Docker Compose를 사용하세요. 서비스마다 컨테이너 하나를 실행하고, 백엔드를 확장할 수 있으며, 데이터 저장소를 관리형 서비스로 교체할 수 있습니다.
+
+</Question>
+
+<Question title="self-hosted Intlayer 인스턴스에서 MongoDB Atlas와 AWS S3를 사용할 수 있나요?">
+
+네. `mongodb://` 또는 `mongodb+srv://` 클러스터는 `MONGODB_URI`로, S3 호환 storage는 `S3_ENDPOINT`와 `S3_*` 인증 정보로 동작합니다. Docker Compose에서는 교체하는 서비스와 그 `depends_on` 항목을 제거한 다음 `backend`의 변수를 override하세요. Redis도 `REDIS_URL`로 외부 서비스를 사용할 수 있습니다.
+
+</Question>
+
+<Question title="self-hosted Intlayer 대시보드가 커스텀 도메인에서 동작하지 않는 이유는 무엇인가요?">
+
+배포된 대시보드 이미지에는 `http://localhost:3000`과 `http://localhost:3100`이 컴파일되어 있습니다. 커스텀 도메인에는 두 가지 변경이 필요합니다. env 파일에 `DOMAIN`, `STUDIO_URL`, `BACKEND_URL`을 설정하고, 해당하는 `VITE_*` build argument로 대시보드 이미지를 다시 빌드하세요. 설치 프로그램의 도메인 질문에 답하면 둘 다 준비해 줍니다. 그런 다음 TLS가 적용된 reverse proxy를 추가하세요.
+
+</Question>
+
+<Question title="회원가입 시 Email delivery not configured 오류가 발생하는 이유는 무엇인가요?">
+
+이메일 인증은 필수인데 인스턴스에 동작하는 mailer가 없기 때문입니다. env 파일에 `RESEND_API_KEY`, 또는 포트와 인증 정보를 포함한 `MAIL_SMTP_HOST`를 설정하고 `MAIL_FROM` 주소도 지정하세요. all-in-one 이미지를 체험할 때는 `MAIL_CATCHER=true`를 설정하고 `8025` 포트를 publish한 뒤, 내장 Mailpit 받은편지함에서 인증 링크를 여세요.
+
+</Question>
+
+</FAQ>
 
 ## 유용한 링크
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Aturan konten: di mana Intlayer membaca dan menulis terjemahan Anda"
 description: "Atur lokasi konten dengan aturan konten: file .content, file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui, target ekstraksi, dan target AI fill."
@@ -366,6 +366,36 @@ Jika paket Anda sudah di v10, `npx intlayer config migrate` hanya memigrasikan k
 | `location` plugin                | `name`                                                    |
 
 Plugin sync masih berfungsi di v10, dengan peringatan, dan akan dihapus di versi mendatang. Lihat [catatan rilis v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah Intlayer compiler menulis string yang diekstrak ke file JSON next-intl atau i18next?">
+
+Bisa. Tambahkan content rule dengan glob `code` dan `format` library, misalnya `content: { code: "src/**/*.tsx", format: "next-intl" }`. Compiler dan `intlayer extract` kemudian menulis string komponen tersebut ke file pesan library itu, yang tetap bisa membacanya tanpa Intlayer. Tanpa glob `code`, tidak ada yang diekstrak ke file tersebut.
+
+</Question>
+
+<Question title="Bagaimana cara menghentikan Intlayer memindai stories atau folder legacy?">
+
+Cantumkan di field `exclude` sebuah rule. Mengatur `exclude` menggantikan daftar default, jadi ulangi default yang masih Anda butuhkan, seperti `node_modules`, folder build, dan file test:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Mengapa file .content.ts saya diabaikan setelah saya menambahkan content rule?">
+
+Rule yang mencakup seluruh proyek dan menamai extension lain, seperti `./${componentName}.i18n.ts` dengan `code: "**/*"`, menggantikan perilaku default, sehingga file `.content.*` tidak lagi dibaca. Ganti namanya, atau persempit glob `code` ke satu folder. Periksa juga `exclude` pada rule Anda, dan jalankan `npx intlayer config explain <file>` untuk melihat rule mana yang berlaku.
+
+</Question>
+
+</FAQ>
 
 ## Terkait
 

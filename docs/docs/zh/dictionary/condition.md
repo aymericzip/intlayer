@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer 中的条件内容"
 description: "使用 Intlayer 的 cond() 节点，根据布尔条件显示不同内容，只需声明一次，渲染时解析。"
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="React 中如何翻译条件消息，例如已登录和已登出？">
+
+在 `cond()` 的每个分支中使用 `t()`，然后从组件传入布尔值：
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` 返回当前 locale 中对应的文本。
+
+</Question>
+
+<Question title="Intlayer 中 `cond()`、`enu()` 和 `select()` 有什么区别？">
+
+区别在于传入的值。`cond()` 接收布尔值，`enu()` 接收数字并匹配精确值或范围，`select()` 接收状态或角色之类的字符串。男性和女性变体还有 `gender()`。参阅 [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/enumeration.md) 和 [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md)。
+
+</Question>
+
+<Question title="能把对象或用户变量传给 `cond()` 吗？">
+
+`cond()` 期望布尔值，因此先转换：`myCondition(Boolean(user))` 或 `myCondition(items.length > 0)`。这样判断逻辑留在应用代码中，两段文本留在内容文件中。当状态超过两个时（例如加载中、空、就绪），`select()` 比嵌套条件更合适。
+
+</Question>
+
+</FAQ>
 
 ## 其他资源
 

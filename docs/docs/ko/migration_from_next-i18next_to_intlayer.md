@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "next-i18next에서 Intlayer로 마이그레이션"
 description: "Next.js 앱을 next-i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/next-i18next 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -350,6 +350,30 @@ Intlayer가 생성한 디렉토리를 `.gitignore`에 추가하세요:
 # Intlayer에서 생성된 파일 무시
 .intlayer
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="App Router로 옮기지 않고 next-i18next에서 마이그레이션할 수 있나요?">
+
+네. Pages Router, `getStaticProps`, `appWithTranslation`을 그대로 두고 `next.config.ts`를 `createNextI18nPlugin()`으로 감싸세요. Next.js의 내장 `i18n` 블록이 계속 라우팅하므로 locale URL은 동일하게 유지됩니다. App Router 마이그레이션은 나중에 별도 프로젝트로 계획할 수 있습니다.
+
+</Question>
+
+<Question title="next-i18next에서 마이그레이션한 후에도 serverSideTranslations가 필요한가요?">
+
+호출은 그대로 두어도 됩니다. 어댑터 버전은 더 이상 JSON 파일을 로드하지 않습니다. `appWithTranslation`이 기대하는 props 구조를 반환하고, config override를 전달하면 적용합니다. 개발 환경에서는 Intlayer에서 해당 호출이 필요 없다는 로그를 남깁니다. 새 페이지는 dictionary를 얻기 위해 이 호출이 필요하지 않습니다.
+
+</Question>
+
+<Question title="Intlayer로 마이그레이션한 후에도 next-i18next.config.js가 동작하나요?">
+
+일부만 동작합니다. 플러그인이 여기서 `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, `interpolation.escapeValue`를 읽고, Pages Router는 계속 `i18n` 블록을 사용합니다. 메시지 로딩은 `intlayer.config.ts`로 옮겨지므로, 같은 locale을 선언하고 content rule이 `public/locales`를 가리키게 하세요.
+
+</Question>
+
+</FAQ>
 
 ## 더 알아보기
 

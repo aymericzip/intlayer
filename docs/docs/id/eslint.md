@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin ESLint | Aturan Lint untuk Intlayer
 description: "Temukan teks hardcoded, panggilan dinamis yang tidak bisa dioptimalkan compiler Intlayer, dan konten tak terpakai dengan eslint-plugin-intlayer, untuk ESLint dan oxlint."
@@ -425,3 +425,43 @@ export default [
 Instal hanya parser yang dibutuhkan proyek Anda.
 
 > **Keterbatasan yang diketahui.** Dalam template Vue dan Angular, ekspresi seperti `{{ content[key] }}` tidak diperiksa oleh `no-dynamic-field-access`. Pembacaan dinamis yang ditulis dalam blok skrip tertangkap secara normal.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara mendeteksi string hardcoded di React atau Vue dengan ESLint?">
+
+Instal `eslint-plugin-intlayer` dan spread flat config yang direkomendasikan. Rule `intlayer/no-raw-text` kemudian melaporkan teks yang ditulis langsung di markup dan di atribut seperti `placeholder` atau `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+Untuk file `.vue`, atur juga `vue-eslint-parser` seperti ditunjukkan di [Framework](#framework).
+
+</Question>
+
+<Question title="Bagaimana cara menemukan translation key yang tidak terpakai dengan ESLint?">
+
+Aktifkan `intlayer/no-unused-content`, yang tidak diaktifkan oleh preset mana pun:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+Rule ini melaporkan dictionary dan field yang tidak dibaca file mana pun di proyek Anda. Periksa setiap laporan sebelum menghapus apa pun, terutama jika kode Anda menyusun key atau membaca konten dengan cara yang tidak bisa diikuti pemindaian statis.
+
+</Question>
+
+<Question title="Mengapa `intlayer/no-unused-content` tidak melaporkan apa pun?">
+
+Periksa versi Node.js Anda dulu: rule ini membutuhkan 20.19+ atau 22.12+ dan diam saja di versi yang lebih lama. Rule ini juga melewati dictionary yang pemakaiannya tidak bisa diikuti, misalnya ketika Anda meneruskan seluruh objek konten ke fungsi lain. Key duplikat baru muncul setelah Anda mem-build proyek sekali.
+
+</Question>
+
+</FAQ>

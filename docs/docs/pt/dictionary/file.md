@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Conteúdo de arquivo: incorporar arquivos externos"
 description: "Incorpore arquivos externos como markdown ou texto nos dicionários do Intlayer com a função file(), sincronizados com o arquivo de origem."
@@ -278,6 +278,30 @@ O conteúdo segue o idioma do usuário. O Editor Visual e o Studio reconhecem qu
 - Reconheça que o conteúdo se origina de um arquivo específico.
 - Atualize automaticamente o conteúdo do dicionário quando o arquivo vinculado for editado.
 - Garantir a sincronização entre o arquivo e o dicionário, preservando a integridade do conteúdo.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="A função `file()` do Intlayer funciona no navegador?">
+
+Sim, porque o navegador nunca lê o arquivo. `file()` é executada no Node.js quando o Intlayer gera seus dicionários: ela lê o arquivo como texto UTF-8 e armazena esse texto no dicionário. Seu componente React, Vue ou Svelte recebe uma string, sem módulo `fs` nem loader de bundler no cliente.
+
+</Question>
+
+<Question title="O que acontece se o arquivo passado para `file()` não existir?">
+
+A declaração de conteúdo falha ao carregar com um erro `File not found` na saída do build, e o dicionário dela não é gerado a partir desse arquivo. Verifique como o caminho está escrito: `./` e `../` são resolvidos a partir do arquivo de conteúdo, um caminho sem eles é resolvido a partir da raiz do projeto, e um caminho absoluto só funciona em máquinas com a mesma estrutura de pastas.
+
+</Question>
+
+<Question title="Arquivos grandes carregados com `file()` aumentam o tamanho do meu bundle?">
+
+Sim, o texto do arquivo passa a fazer parte do dicionário, então um artigo longo pesa o mesmo que se você o tivesse escrito inline, uma vez por idioma. Para documentos longos, defina `importMode: 'dynamic'` no dicionário para carregá-lo sob demanda e apenas para o locale atual. Consulte [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Recursos Adicionais
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Variantes: tests A/B y contenido alternativo"
 description: "Declara alternativas de contenido con nombre con las variantes de Intlayer para tests A/B, banners de temporada, feature flags o textos por usuario."
@@ -836,3 +836,27 @@ Consulte [optimización del bundle](https://github.com/aymericzip/intlayer/blob/
 - Copia de marketing por producto gestionada en un Studio
 - Contenido específico de usuario o de cuenta
 - Cualquier contenido indexado por un ID opaco en tiempo de ejecución
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo hago un test A/B de textos traducidos en React o Next.js?">
+
+Declara un archivo de contenido por rama con la misma `key` y un `variant` distinto, y pasa la rama a `useIntlayer(key, { variant })` o al provider. Las variantes solo contienen el contenido. Para repartir visitantes y contar conversiones, declara un experimento sobre un feature flag, como se describe en [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/ab_testing.md).
+
+</Question>
+
+<Question title="¿Por qué `useIntlayer` devuelve `null` para mi variante?">
+
+En una variante con nombre, la clave no tiene entrada por defecto: añade un archivo sin `variant`, o con `variant: "default"`, que sirva de fallback. En una variante de tipo objeto, el selector no es igual al objeto declarado. Todos los campos deben estar presentes con el mismo valor, aunque su orden no importa.
+
+</Question>
+
+<Question title="¿Las variantes aumentan el tamaño de mi bundle?">
+
+Depende de `importMode`. Con `static`, el valor por defecto, las variantes de una clave se empaquetan juntas, lo que está bien para unos pocos banners cortos. Con `dynamic`, cada variante es un chunk aparte por idioma y solo se carga la seleccionada, lo que conviene para entradas grandes o numerosas. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

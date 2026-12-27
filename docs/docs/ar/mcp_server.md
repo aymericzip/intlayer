@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "خادم MCP من Intlayer لمساعدي الذكاء الاصطناعي"
 description: "اربط خادم MCP من Intlayer بـ Cursor أو VS Code أو Claude Desktop ليقرأ مساعد الذكاء الاصطناعي التوثيق ويساعد في إعداد Intlayer."
@@ -380,3 +380,27 @@ npx @intlayer/mcp
 </Tabs>
 
 > تجنّب لصق client secret في الدردشة: سيُحفظ في سجل المحادثة.
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل أحتاج إلى حساب Intlayer لاستخدام خادم MCP؟">
+
+ليس للأساسيات. دون تسجيل الدخول، يمكنك البحث في التوثيق، ويشغّل الخادم المحلي أيضًا أدوات CLI مثل build واختبار المحتوى. تحتاج أدوات Studio والتحليلات إلى `intlayer-login` أو مفتاح وصول. وتحتاج الترجمة بـ `intlayer-fill` إلى وصول إلى الذكاء الاصطناعي، إما مفتاح API الخاص بمزودك أو حساب Intlayer.
+
+</Question>
+
+<Question title="هل يستطيع مساعد الذكاء الاصطناعي ترجمة تطبيقي عبر خادم Intlayer MCP؟">
+
+نعم، على الخادم المحلي. تترجم أداة `intlayer-fill` المحتوى المفقود، ويمكنك تقييدها بمفتاح القاموس أو الملف أو لغة الإخراج أو تغييرات git. وهي تكتب في ملفات المحتوى لديك، فراجع الـ diff بعدها. اطلب من المساعد تشغيل `intlayer-content-test` لمعرفة ما لا يزال مفقودًا. راجع [أمر fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md).
+
+</Question>
+
+<Question title="ما الفرق بين خادم Intlayer MCP وAgent Skills؟">
+
+خادم MCP عملية قيد التشغيل تعرض أدوات يمكن لمساعدك استدعاؤها: البحث في التوثيق وأوامر CLI وإجراءات Studio. أما [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md) فهي ملفات تعليمات تُنسخ إلى مشروعك وتشرح كيفية كتابة كود Intlayer لإطار عملك. وهما يعملان معًا بشكل جيد.
+
+</Question>
+
+</FAQ>

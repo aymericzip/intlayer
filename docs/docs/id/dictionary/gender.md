@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Konten berbasis gender di Intlayer"
 description: "Sesuaikan pesan dengan gender pembaca menggunakan node gender() Intlayer: varian laki-laki, perempuan, dan default di satu tempat."
@@ -290,6 +290,38 @@ document.getElementById("gender-female")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menangani gender non-biner atau tidak diketahui di Intlayer?">
+
+Node `gender()` mengenal `male`, `female`, dan `fallback`. Tulis kalimat netral gender di `fallback`, yang dipakai ketika gender tidak ada atau tidak diketahui. Jika produk Anda menyimpan lebih banyak nilai dan masing-masing perlu teks sendiri, gunakan [node `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md), yang menerima case string apa pun.
+
+</Question>
+
+<Question title="Bagaimana cara menerjemahkan pesan bergender ke bahasa Prancis, Spanyol, dan bahasa lain?">
+
+Masukkan `t()` di dalam setiap case gender. Bahasa yang tidak mengubah kalimat berdasarkan gender mengulang teks yang sama:
+
+```ts
+welcome: gender({
+  male: t({ en: "Welcome", fr: "Bienvenu" }),
+  female: t({ en: "Welcome", fr: "Bienvenue" }),
+  fallback: t({ en: "Welcome", fr: "Bienvenue à vous" }),
+});
+```
+
+</Question>
+
+<Question title="Bisakah saya menggabungkan gender dengan variabel seperti nama user?">
+
+Bisa. Deklarasikan setiap case dengan [`insert()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), misalnya `female: insert("{{name}} updated her profile")`. Di komponen Anda, pilih gender dulu, lalu teruskan nilainya: `profileUpdate("female")({ name: "Alice" })`. Anda juga bisa membungkus `t()` di dalam `insert()` untuk menerjemahkan setiap case.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

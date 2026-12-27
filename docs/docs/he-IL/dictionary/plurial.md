@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "תוכן רבים: כללי ריבוי של CLDR"
 description: "הצהר על צורות רבים מותאמות שפה ב-Intlayer עם קטגוריות CLDR (zero, one, two, few, many, other) המפוענחות מספירה בזמן ריצה."
@@ -388,6 +388,40 @@ totalOpenings: plural({
   }),
 }),
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מציגים הודעה 'אין פריטים' כשהמספר הוא אפס עם `plural()`?">
+
+הוסיפו מפתח של ספירה מדויקת, `'=0'`. Intlayer בודק ספירות מדויקות לפני קטגוריית ה-CLDR, כך שזה עובד בכל שפה:
+
+```ts
+plural({
+  "=0": "No items",
+  one: "{{count}} item",
+  other: "{{count}} items",
+});
+```
+
+הקטגוריה `zero` שונה: היא חלה רק בשפות שכללי ה-CLDR שלהן מגדירים אותה, כמו ערבית. באנגלית, 0 נכנס ל-`other`.
+
+</Question>
+
+<Question title="האם `plural()` של Intlayer מטפל במספרים סודרים כמו 1st, 2nd ו-3rd?">
+
+לא. `plural()` משתמש בכללי מספרים מונים, שעונים על השאלה "כמה". עבור מספרים סודרים, קבלו את הקטגוריה מ-`new Intl.PluralRules(locale, { type: "ordinal" })` של JavaScript והעבירו אותה ל-[node של `select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md) עם המקרים `one`, `two`, `few` ו-`other`. באנגלית, כך גם 11th, 12th ו-13th יוצאים נכון.
+
+</Question>
+
+<Question title="האם צריך להצהיר על כל קטגוריות הריבוי של CLDR לכל שפה?">
+
+לא. ה-type של `plural()` דורש רק את `other`. הוסיפו את הקטגוריות שהדקדוק של כל locale משתמש בהן, למשל `one` ו-`other` באנגלית, או `one`, `few`, `many` ו-`other` בפולנית. קטגוריה חסרה נופלת חזרה ל-`other`, לכן בדקו שפות עם כמה צורות: טקסט ה-fallback עלול להיות שגוי דקדוקית שם.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "compat adapter를 사용하여 애플리케이션을 Lingui에서 Intlayer로 마이그레이션하는 방법을 알아보세요."
@@ -52,3 +52,36 @@ Lingui는 macros (`` t`Hello ${name}` ``과 `<Trans>` 같은)를 사용하며, �
 - [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
 
 단계별 설정은 [Lingui 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_lingui_to_intlayer.md)를 참고하세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer를 사용하면서 Lingui `.po` 카탈로그를 유지할 수 있나요?">
+
+네. `format: "lingui"`를 지정한 [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 선언하세요. `locales/en/messages.po` 같은 파일은 `messages` dictionary가 되며, `@lingui/format-json`의 JSON 카탈로그도 같은 규칙으로 동작합니다.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`@intlayer/lingui`로 전환한 후에도 `i18n.load()`가 동작하나요?">
+
+네, fallback으로 동작합니다. `i18n.load()`나 `loadAndActivate()`에 전달한 메시지는 컴파일된 dictionary에 id가 없을 때 사용되며, dictionary가 우선합니다. 이 카탈로그는 여전히 번들에 포함되고 어댑터는 개발 환경에서 경고를 출력하므로, content rule이 해당 메시지를 다루게 되면 import를 제거하세요.
+
+</Question>
+
+<Question title="앱에 번역 대신 원본 메시지가 표시되는 이유는 무엇인가요?">
+
+id를 찾지 못해 어댑터가 코드에 작성된 `message`로, 그다음 id로 fallback한 것입니다. 흔한 원인은 원본 텍스트에서 생성된 id입니다. `t({ id: "hero.title", message: "Welcome" })`이나 `<Trans id="hero.title">`처럼 각 메시지에 카탈로그와 일치하는 명시적 id를 지정하세요.
+
+</Question>
+
+</FAQ>

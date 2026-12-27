@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## 常见问题
+
+<FAQ>
+
+<Question title="如何对翻译 JSON 文件做 tree-shaking？">
+
+对于通过字符串查找读取的 JSON 文件，bundler 无法丢弃未使用的 key。Intlayer 改在构建时处理：它把每个 `useIntlayer('key')` 调用替换为仅对该字典的 import，因此你没有 import 的组件不会带来任何内容。设置 `build.purge: true` 还可移除未使用的字段，设置 `dictionary.importMode: 'dynamic'` 则一次只加载一个 locale。
+
+</Question>
+
+<Question title="启用 purge 后，为什么未使用的翻译字段仍在 bundle 中？">
+
+先确认你查看的是生产构建，且 `build.optimize` 不是 `false`。在 Next.js 上，请安装 `@intlayer/swc` 并使用 `withIntlayer`，而不是 `withIntlayerSync`。当某个源文件无法解析，或 `useIntlayer` 的结果以静态分析无法追踪的方式传递（例如被展开到某个对象中）时，purge 也会保留整个字典。
+
+</Question>
+
+<Question title="如何检查 bundle 是否带上了不需要的翻译？">
+
+做一次生产构建，然后打开 bundle analyzer：Vite 用 `rollup-plugin-visualizer`，Turbopack 用 `next experimental-analyze`，Webpack 用 `@next/bundle-analyzer` 和 `webpack-bundle-analyzer`。然后在某个页面加载的 chunk 中搜索另一个页面上的句子，以及另一种语言的翻译。只要能搜到其中任何一个，就说明内容发生了泄漏。
+
+</Question>
+
+</FAQ>

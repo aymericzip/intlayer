@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: @nuxtjs/i18n için uyumluluk adaptörü"
 description: "@nuxtjs/i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/nuxtjs-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -47,3 +47,35 @@ Bu, `intlayer.config.ts` dosyasını oluşturur. Ardından `nuxt.config.ts` içi
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="`@nuxtjs/i18n` stratejileri Intlayer routing modlarına nasıl karşılık gelir?">
+
+`intlayer.config.ts` içinde `strategy` yerine `routing.mode` ayarlayın:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+Intlayer ayrıca bir `search-params` modu sunar; adapter bunu `no_prefix` olarak bildirir.
+
+</Question>
+
+<Question title="Yerelleştirilmiş sayfa yolları için `defineI18nRoute` hâlâ çalışır mı?">
+
+Çağrı derlenir ama hiçbir şey yapmaz, böylece mevcut sayfalar bozulmaz. Yerelleştirilmiş yolları `intlayer.config.ts`'in [özel URL rewrite'ları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/custom_url_rewrites.md) sayfasında anlatılan `routing.rewrite` ayarında bildirin. `useSetI18nParams()` de no-op'tur ve `i18n.config.ts` ile tanımlanan mesaj katalogları asla yüklenmez.
+
+</Question>
+
+<Question title="Nuxt'ta `locales/*.json` dosyalarımı Intlayer ile koruyabilir miyim?">
+
+Evet. `format: "vue-i18n"` ve `./locales/${locale}.json` gibi bir yol ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin. Intlayer dosyaları build zamanında dictionary'lere derler ve geliştirme sırasında izler. `nuxt.config.ts`'teki `i18n` key'inde bulunan lazy loading kayıtları artık okunmaz, yani kural onların yerini alır.
+
+</Question>
+
+</FAQ>

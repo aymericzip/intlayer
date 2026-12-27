@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Reescritura de URL: rutas localizadas"
 description: Aprende cómo configurar y usar reescrituras de URL personalizadas en Intlayer para definir rutas específicas por locale.
@@ -383,3 +383,33 @@ Al aplicar redirecciones desde rutas canónicas hacia alias más claros, Intlaye
 - `getLocalizedUrl(url, locale)`: Genera una URL localizada respetando las reglas de reescritura.
 - `getCanonicalPath(path, locale)`: Resuelve una URL localizada de vuelta a su ruta canónica interna.
 - `getRewritePath(pathname, locale)`: Detecta si un pathname necesita ser corregido a su alias localizado más legible.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo traduzco los slugs de las URL en Next.js, por ejemplo /about a /a-propos?">
+
+Declara los pares en `routing.rewrite` con `nextjsRewrite` de `intlayer/routing` y añade `intlayerProxy` de `next-intlayer/proxy` a tu middleware. Tu carpeta de ruta conserva el nombre canónico (`app/[locale]/about`). El proxy la sirve en `/fr/a-propos`, y `getLocalizedUrl("/about", "fr")` genera ese enlace traducido.
+
+</Question>
+
+<Question title="¿Las reescrituras de URL de Intlayer traducen slugs dinámicos de un CMS o una base de datos?">
+
+No. Una regla como `/[locale]/products/[id]` traduce los segmentos fijos (`products` a `produits`) y copia sin cambios el valor de `[id]`. Si cada producto o artículo tiene un slug distinto por idioma, guarda esos slugs con tus datos y búscalos en tu ruta. Para unas pocas páginas fijas, también puedes declarar una regla literal por página.
+
+</Question>
+
+<Question title="¿Las etiquetas hreflang y los sitemaps usan las URL traducidas?">
+
+Sí. `getMultilingualUrls("/about")` aplica tus reglas de reescritura a cada idioma, así que la entrada en francés es `/fr/a-propos`. `generateSitemap` construye sus alternativas `hreflang` con la misma función. Pasa la ruta canónica (`/about`) a ambas utilidades y deja que Intlayer derive las localizadas, así las rutas se declaran en un solo sitio.
+
+</Question>
+
+<Question title="¿Las URL traducidas funcionan en producción con Vite?">
+
+Sí, si un servidor ejecuta el proxy. El plugin de Vite `intlayer()` gestiona las reescrituras en los servidores de desarrollo y preview, y un build con `nitro/vite` incluye el proxy como middleware de servidor. En tu propio servidor Node.js, monta [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/intlayerProxy.md) de `vite-intlayer`. Un host puramente estático no ejecuta ningún middleware, así que configura allí las reescrituras o prerenderiza las rutas localizadas.
+
+</Question>
+
+</FAQ>

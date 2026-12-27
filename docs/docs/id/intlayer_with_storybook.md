@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Storybook i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Storybook: decorator story multibahasa dan pergantian locale, dengan konten bertipe yang sama seperti aplikasi Anda."
@@ -515,6 +515,40 @@ export const AccessibleLabel: Story = {
   },
 };
 ```
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara mempratinjau bahasa kanan ke kiri seperti bahasa Arab di Storybook?">
+
+Tambahkan locale tersebut ke `intlayer.config.ts` dan ke `items` toolbar, lalu atur arah teks di decorator Anda dengan `getHTMLTextDir`:
+
+```tsx fileName=".storybook/preview.tsx"
+import { getHTMLTextDir } from "intlayer";
+
+<IntlayerProvider locale={locale}>
+  <div dir={getHTMLTextDir(locale)}>
+    <Story />
+  </div>
+</IntlayerProvider>;
+```
+
+</Question>
+
+<Question title="Mengapa terjemahan saya tidak muncul di Storybook?">
+
+Periksa apakah plugin Intlayer sudah ditambahkan di `viteFinal` atau `webpackFinal`. Lalu pastikan file `*.content.*` Anda cocok dengan pattern `content` di `intlayer.config.ts` (`/src/**` dalam panduan ini), dan setiap nilai toolbar adalah locale yang dideklarasikan. Story juga memerlukan decorator `IntlayerProvider`.
+
+</Question>
+
+<Question title="Bisakah saya berbagi konten terjemahan antara aplikasi dan Storybook design system?">
+
+Bisa. Setiap komponen menyimpan kontennya di file `.content.ts` di sebelahnya, dan Storybook membacanya dengan hook `useIntlayer` yang sama dengan aplikasi. Story tidak memerlukan salinan terjemahan: toolbar meneruskan locale ke `IntlayerProvider`, dan komponen di-render ulang dengan teks yang sesuai. Di monorepo, letakkan `intlayer.config.ts` di package design system.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "בינאום (i18n) ב-Remix 3 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Remix 3: זיהוי שפה ב-router middleware, טיפול בנתיבים ותצוגות מתורגמות, וכתובות URL מותאמות לשפה."
@@ -610,3 +610,37 @@ bun x intlayer fill
 ## סיכום
 
 Remix 3 ו-Intlayer נותנות לכם stack רזה, מוקלד במלואו, נייד בין runtimes ובנוי על תקני web פתוחים, מדפי שיווק מתורגמים ועד שירותים מבוזרים גלובלית המרונדרים ב-edge.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מזהים את שפת המשתמש ב-Remix 3?">
+
+רשמו `intlayer()` ב-`createRouter()`, לפני `render()`. במצב הניתוב ברירת המחדל, הוא משתמש קודם ב-prefix של ה-URL. בלעדיו, הוא קורא את ה-locale השמור (cookie `INTLAYER_LOCALE` או header `x-intlayer-locale`), אז `Accept-Language`, ואז את ה-`defaultLocale` שלכם. קראו את התוצאה עם `useLocale()` בכל מקום בבקשה, או כ-`context.intlayer.locale` ב-handler.
+
+</Question>
+
+<Question title="איך מוסיפים תגיות hreflang לאפליקציית Remix 3?">
+
+רנדרו `<link rel="alternate">` אחד לכל locale ב-`<head>` של קומפוננטת המסמך. `getMultilingualUrls` מתוך `intlayer` מחזיר את ה-URL המתורגם של נתיב עבור כל locale מוצהר:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+הוסיפו לכל URL את ה-origin של האתר, כי מנועי חיפוש מצפים לקישורי `hreflang` מוחלטים.
+
+</Question>
+
+<Question title="האם Intlayer עובד עם Remix 3 ב-Cloudflare Workers או ב-Bun?">
+
+כן. `remix-intlayer` הוא middleware של Fetch router, כך שאותו router רץ על Node.js, Bun, Deno ו-Cloudflare Workers. הוא שומר את ה-locale של הבקשה ב-`AsyncLocalStorage` מתוך `node:async_hooks`. ב-Cloudflare Workers, הפעילו את דגל התאימות `nodejs_compat` בתצורת Wrangler כדי שהמודול יהיה זמין.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Языковой сервер Intlayer (LSP) для вашей IDE"
 description: Узнайте, как языковой сервер Intlayer добавляет переход к определению, поиск ссылок, всплывающие подсказки, автодополнение ключей и диагностику в вашу IDE и вашего ИИ-агента.
@@ -300,3 +300,27 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 | Нет предпросмотра значений в Zed             | Inlay hints по умолчанию отключены | Задайте `inlay_hints.enabled` равным `true`                                  |
 
 В VS Code сервер пишет логи в **Вид → Вывод → «Intlayer LSP»** это помогает убедиться, какая конфигурация была разрешена и сколько словарей найдено.
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Заменяет ли языковой сервер Intlayer языковой сервер TypeScript?">
+
+Нет. Оба работают параллельно над одними и теми же файлами. TypeScript по-прежнему отвечает за типы, ошибки и импорты, а `intlayer-lsp` добавляет то, что зависит от ваших словарей: переход от ключа к его файлу `.content`, поиск компонентов, читающих поле, предпросмотр переводов и пометку необъявленных ключей.
+
+</Question>
+
+<Question title="Можно ли использовать Intlayer LSP с вызовами `react-i18next` или `next-intl`?">
+
+Да, он распознаёт вызовы вроде `useTranslation`, `useTranslations` и `getTranslations`. Они разрешаются по словарям Intlayer, поэтому проекту нужны конфигурация Intlayer и собранный контент, обычно через [compat-адаптер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/react-i18next.md). Самостоятельную установку i18next или next-intl он не индексирует.
+
+</Question>
+
+<Question title="Чем Intlayer LSP отличается от MCP-сервера?">
+
+LSP отвечает за навигацию по коду: определения, ссылки, hover, автодополнение и диагностику под курсором. [MCP-сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md) даёт ИИ-ассистенту инструменты для вызова, например чтение документации Intlayer или запуск build и fill. Можно установить оба, они решают разные задачи.
+
+</Question>
+
+</FAQ>

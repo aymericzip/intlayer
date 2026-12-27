@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "File Content: Embed External Files"
 description: "Embed external files such as markdown or text into your Intlayer dictionaries with the file() function, kept in sync with the source file."
@@ -275,6 +275,30 @@ The content follows the user's language. The Visual Editor and Studio recognize 
 - Recognize that the content originates from a specific file.
 - Automatically update the dictionary content when the linked file is edited.
 - Ensure synchronization between the file and the dictionary, preserving the integrity of the content.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Does the Intlayer `file()` function work in the browser?">
+
+Yes, because the browser never reads the file. `file()` runs in Node.js when Intlayer builds your dictionaries: it reads the file as UTF-8 text and stores that text in the dictionary. Your React, Vue or Svelte component receives a string, with no `fs` module or bundler loader on the client.
+
+</Question>
+
+<Question title="What happens if the file passed to `file()` does not exist?">
+
+The content declaration fails to load with a `File not found` error in the build output, and its dictionary is not built from that file. Check how the path is written: `./` and `../` resolve from the content file, a path without them resolves from the project root, and an absolute path only works on machines with the same folder layout.
+
+</Question>
+
+<Question title="Do large files loaded with `file()` increase my bundle size?">
+
+Yes, the text of the file becomes part of the dictionary, so a long article weighs as much as if you had written it inline, once per language. For long documents, set `importMode: 'dynamic'` on the dictionary to load it on demand and only for the current locale. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Additional Resources
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: terjemahkan kamus dengan AI"
 description: "Lengkapi terjemahan yang hilang, audit yang sudah ada, dan terjemahkan kamus Intlayer dengan AI dari CLI, secara lokal atau di CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Perintah ini akan menerjemahkan konten dari bahasa Inggris ke bahasa Prancis dan Spanyol untuk semua file deklarasi konten di direktori `src/home/` menggunakan model Claude Haiku 5.5.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah saya perlu akun Intlayer untuk menerjemahkan dengan intlayer fill?">
+
+Tidak. Dengan key AI provider Anda sendiri (`--api-key` atau `ai.apiKey` di konfigurasi) dan package `@intlayer/ai` terinstal, terjemahan berjalan di mesin Anda dan Anda membayar provider Anda. Ollama tidak memerlukan key. Tanpa key lokal, command ini berjalan lewat backend Intlayer, yang memerlukan kredensial Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="AI provider apa saja yang didukung intlayer fill?">
+
+Anthropic adalah default. Anda juga bisa mengatur `ai.provider` atau `--provider` ke OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI, atau model lokal dengan Ollama, dan lainnya. [Referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) mencantumkan semua nilai yang diterima. Pilih model dengan `ai.model` atau `--model`.
+
+</Question>
+
+<Question title="Bagaimana cara menerjemahkan hanya konten yang berubah di pull request?">
+
+Jalankan `fill` dengan `--git-diff`. Opsi ini membatasi run pada dictionary yang berubah antara base reference dan reference saat ini, secara default `origin/main` dan `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+Di CI, ambil git history yang cukup agar base branch tersedia.
+
+</Question>
+
+</FAQ>

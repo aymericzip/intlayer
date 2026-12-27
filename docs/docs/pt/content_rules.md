@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Regras de conteúdo: onde o Intlayer lê e escreve suas traduções"
 description: "Configure onde fica seu conteúdo com regras de conteúdo: arquivos .content, arquivos de mensagens do next-intl, i18next, vue-i18n, react-intl ou Lingui, destinos de extração e destinos do fill por IA."
@@ -366,6 +366,36 @@ Se seus pacotes já estão na v10, `npx intlayer config migrate` migra apenas a 
 | `location` de um plugin          | `name`                                                |
 
 Os plugins sync ainda funcionam na v10, com um aviso, e serão removidos em uma versão futura. Veja as [notas de versão da v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v10.md).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O compilador do Intlayer pode gravar strings extraídas em arquivos JSON do next-intl ou i18next?">
+
+Sim. Adicione uma regra de conteúdo com um glob `code` e o `format` da biblioteca, como `content: { code: "src/**/*.tsx", format: "next-intl" }`. O compilador e o `intlayer extract` passam a gravar as strings desses componentes nos arquivos de mensagens daquela biblioteca, que continua podendo lê-los sem o Intlayer. Sem um glob `code`, nada é extraído para eles.
+
+</Question>
+
+<Question title="Como impedir que o Intlayer escaneie stories ou uma pasta legada?">
+
+Liste-os no campo `exclude` de uma regra. Definir `exclude` substitui a lista padrão, então repita os padrões de que ainda precisa, como `node_modules`, pastas de build e arquivos de teste:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Por que meus arquivos .content.ts são ignorados depois que adicionei uma regra de conteúdo?">
+
+Uma regra que cobre o projeto inteiro e nomeia outra extensão, como `./${componentName}.i18n.ts` com `code: "**/*"`, substitui o comportamento padrão, então os arquivos `.content.*` deixam de ser lidos. Renomeie-os ou restrinja o glob `code` a uma pasta. Verifique também o `exclude` das suas regras e execute `npx intlayer config explain <file>` para ver qual regra se aplica.
+
+</Question>
+
+</FAQ>
 
 ## Relacionados
 

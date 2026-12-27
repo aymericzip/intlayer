@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Collection: danh sách đã bản địa hóa theo vị trí hoặc ID"
 description: "Xây dựng danh sách đã bản địa hóa trong Intlayer với một tệp nội dung cho mỗi mục: FAQ, bài viết blog hoặc bản ghi cơ sở dữ liệu, chọn theo vị trí hoặc ID, kèm metadata cho trang danh sách."
@@ -391,3 +391,27 @@ Mục không có khai báo `promo` sẽ bị loại khỏi danh sách `promo`.
 - Hướng dẫn từng bước
 - Bài viết blog
 - Bản ghi từ cơ sở dữ liệu hoặc CMS, theo ID
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Collection khác gì so với array trong tệp nội dung?">
+
+Array nằm trong một tệp và được chỉnh sửa như một khối duy nhất. Collection trải các phần tử ra mỗi phần tử một tệp, định danh bằng `item`, nên bạn có thể thêm hoặc xóa một mục mà không đụng đến mục khác, đọc một mục theo vị trí hoặc ID, và lazy load từng mục riêng. Dùng array cho danh sách ngắn cố định.
+
+</Question>
+
+<Question title="Làm thế nào để phân trang danh sách blog đã dịch với Intlayer?">
+
+Đọc metadata bằng `useIntlayer("blog", { metadataOnly: true })`, lệnh này trả về array mà bạn có thể lọc, sắp xếp và cắt như mọi array khác. Render tiêu đề từ lát cắt hiện tại và liên kết mỗi tiêu đề đến trang chi tiết, nơi `{ item }` đọc bài viết đó. Ở chế độ `dynamic`, danh sách tải một chỉ mục metadata, không tải các bài viết.
+
+</Question>
+
+<Question title="Tôi có cần đăng ký từng phần tử collection trong tệp index không?">
+
+Không. Thêm một tệp nội dung với `key` của collection và `item` mới là đủ: Intlayer tìm thấy nó ở lần build tiếp theo và đưa vào danh sách, sắp theo số trước rồi đến ID dạng chuỗi. Xóa tệp sẽ xóa phần tử, và `useIntlayer` trả về `null` khi một trang yêu cầu nó.
+
+</Question>
+
+</FAQ>

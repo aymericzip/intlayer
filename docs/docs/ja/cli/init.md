@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -255,6 +255,30 @@ Installing missing Intlayer dependencies...
 Next → Follow the instructions in the documentation to complete the setup:
 https://intlayer.org/doc/environment/vite-and-react
 ```
+
+## よくある質問
+
+<FAQ>
+
+<Question title="既存の Next.js、Vite、Nuxt プロジェクトに i18n を追加するにはどうすればよいですか？">
+
+プロジェクトのルートで `npx intlayer init` を実行します。フレームワークとパッケージマネージャーを検出し、パッケージをインストールし、`intlayer.config.ts` を作成し、`tsconfig.json` と `.gitignore` を更新して、bundler やモジュールを組み込みます。その後、`internationalization.locales` に言語を追加し、コンテンツを宣言してください。安全に変更できないコードはそのまま残し、手順を表示します。
+
+</Question>
+
+<Question title="intlayer init を 2 回実行しても安全ですか？">
+
+はい。このコマンドは冪等です。2 回目の実行では設定済みの項目をスキップし、既存の設定ファイルは決して上書きしません。古い Intlayer パッケージはアップグレードします。設定ファイル、`tsconfig.json`、`.gitignore`、フレームワークのファイルを変更せずにパッケージのインストールだけを行うには、`--no-framework-setup` を指定してください。
+
+</Question>
+
+<Question title="CI や AI エージェントで intlayer init --interactive が失敗するのはなぜですか？">
+
+`--interactive` のチェックリストは回答を読み取るためのターミナルが必要で、CI ジョブやエージェントのシェルにはターミナルがありません。フラグなしで `npx intlayer init` を実行してから、`intlayer init ci` や `intlayer init mcp --platform Claude` などのサブコマンドで必要な手順を追加してください。フラグで渡した値は入力を求められません。
+
+</Question>
+
+</FAQ>
 
 ## 注意事項
 

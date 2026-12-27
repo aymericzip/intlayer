@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "カスタムコンポーネントを使った HTML コンテンツ"
 description: "Intlayer で HTML コンテンツを宣言し、レンダリング時にタグを独自コンポーネントに置き換え。dangerouslySetInnerHTML なしで翻訳済みリッチテキストを表示。"
@@ -823,3 +823,40 @@ HTML ノードで `.use()` メソッドを使用する場合、提供された�
 | `renderHTML` | `Function`            | `null`     | デフォルトのHTMLパーサーを完全に置き換えるカスタムレンダリング関数（Vue、Svelte、Remix、Astroプロバイダー）。 |
 
 > 注: ReactおよびPreactでは、標準のHTMLタグが自動的に提供されます。これらを上書きしたりカスタムコンポーネントを追加したい場合にのみ、`components`プロップを渡してください。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="React で翻訳した文の中にリンクやコンポーネントを入れるにはどうすればよいですか？">
+
+翻訳する文字列にカスタムタグを書き、`.use()` で対応付けます。翻訳者は文全体を保持でき、言語に応じてタグの位置を移動できます。
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Intlayer で HTML タグがテキストとして表示されるのはなぜですか？">
+
+2 つの点を確認してください。コンテンツは HTML ノードである必要があります。`html()` で宣言するか、`contentAutoTransformation` を有効にしてプレーンな文字列内のタグを検出させてください。また、フレームワーク側でマークアップをレンダリングする必要があります。Svelte は `{@html}`、Astro は `set:html`、Remix は `innerHTML` prop、Angular は [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) と `[innerHTML]` が必要です。
+
+</Question>
+
+<Question title="Intlayer の `html()` と `md()` の違いは何ですか？">
+
+`html()` はタグを解析するので、テキストにすでにマークアップがある場合や、文中にカスタムコンポーネントが必要な場合に使います。`md()` は [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/markdown.md) を解析し、記事、リスト、見出しなどの長いテキストを書くのに適しています。どちらも `.use()` でカスタムコンポーネントを受け付け、`t()` で包んで言語ごとのバージョンを持てます。
+
+</Question>
+
+<Question title="`html()` は信頼できない HTML をサニタイズしますか？">
+
+いいえ。サニタイザーではなくレンダラーとして扱ってください。コードベース内の辞書やチームが編集したエントリなど、自分で管理するコンテンツを対象としています。文字列が訪問者や信頼できないソースから来る場合は、`html()`、`<HTMLRenderer />`、`renderHTML()` に渡す前に専用の HTML サニタイザーで処理してください。
+
+</Question>
+
+</FAQ>

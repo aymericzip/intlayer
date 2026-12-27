@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Numaralandırma: miktara göre mesajlar"
 description: "Intlayer numaralandırmalarıyla bir sayıya veya aralığa göre farklı içerik gösterin; enu() düğümü ve '<-1' ya da '>5' gibi koşullarla."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Intlayer'da `enu()` ile `plural()` arasındaki fark nedir?">
+
+`enu()` içeriği `0` veya `>5` gibi sizin yazdığınız sayı ve aralıklardan seçer ve her locale'de aynı kuralları uygular. `plural()` ise aktif locale'den bir CLDR kategorisi (`one`, `few`, `many`, ...) seçer. Dil bilgisi biçimleri için `plural()`, iş eşikleri için `enu()` kullanın. [Plural içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md) sayfasına bakın.
+
+</Question>
+
+<Question title="Intlayer enumeration'ım neden yanlış kaydı döndürüyor?">
+
+Kayıtlar nesne key sırasına göre test edilir ve ilk eşleşen kazanır. `>19`'u `>5`'ten önce koymak gibi, dar aralıkları geniş olanlardan önce yazın. JavaScript ayrıca `"0"` veya `"2"` gibi negatif olmayan tamsayı key'leri, hangi sırayla yazmış olursanız olun, diğer tüm key'lerin önüne taşır. Yani `{ "<4": ..., "2": ... }` içinde 2 değeri `"2"` ile eşleşir.
+
+</Question>
+
+<Question title="Enumeration mesajının içinde sayı nasıl gösterilir?">
+
+Case'lerde `insert()` ile sarılmış bir `{{count}}` placeholder'ı yazın ve node'u bir nesneyle çağırın:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+`count` değeri hem case'i seçer hem de placeholder'ı doldurur.
+
+</Question>
+
+<Question title="Bir enumeration birkaç dile nasıl çevrilir?">
+
+Her dil için bir `enu()`'yu `t()` içine sarın, böylece her locale kendi aralıklarını ve ifadelerini tanımlayabilir:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Bileşeniniz `numberOfCar(count)` çağırmaya devam eder, Intlayer de geçerli locale'in metnini döndürür.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

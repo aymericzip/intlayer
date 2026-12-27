@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Інтеграція Intlayer з CI/CD для перекладів"
 description: "Дізнайтеся, як інтегрувати Intlayer у ваш CI/CD конвеєр для автоматизованого керування контентом та розгортання."
@@ -180,3 +180,27 @@ bunx intlayer init ci
 > `--git-diff` вибирає лише контент, змінений відносно цільової гілки, заданої через `--git-diff-base` (за замовчуванням `origin/main`).
 
 - [документації CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чому перевірка Intlayer test досі червона після того, як fill job закомітив переклади?">
+
+У GitHub Actions workflow fill і test запускаються на pull request одночасно, тому test job перевіряє коміт, який існував ще до перекладів. Повідомлення коміту від бота містить `[skip ci]`, тож новий запуск не стартує. Перезапустіть test job після того, як fill зробить push, або відправте в гілку ще один коміт.
+
+</Question>
+
+<Question title="Чому Intlayer fill workflow не запускається на pull request з форків?">
+
+Згенерований GitHub workflow навмисно пропускає форки: pull request з форка не має доступу до секретів вашого репозиторію і не може отримати push від job. Test workflow не потребує AI-ключа. Щоб перекласти контент контриб'ютора, запустіть `intlayer fill` самостійно на гілці основного репозиторію.
+
+</Question>
+
+<Question title="Чи перекладає CI job увесь проєкт на кожен pull request?">
+
+Ні. Згенерована команда це `intlayer fill --git-diff --mode complete` з порівнянням із цільовою гілкою. Вона вибирає контент, змінений у pull request, і заповнює відсутні переклади, не переписуючи наявні. Інші фільтри описані в [команді fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/fill.md).
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "localeMap, localeFlatMap और localeRecord से लोकेल डेटा बदलें, ताकि रूट, स्टैटिक पैरामीटर और प्रति लोकेल ऑब्जेक्ट बनें।"
@@ -240,3 +240,48 @@ Locale Mapper आपका Intlayer कॉन्फ़िगरेशन पढ�
 - **लोकल**: स्वचालित रूप से `configuration.internationalization.locales` का उपयोग करता है
 - **डिफ़ॉल्ट लोकल**: `configuration.internationalization.defaultLocale` का उपयोग करता है
 - **URL प्रीफिक्सिंग**: `configuration.routing.mode` का सम्मान करता है
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="Next.js App Router में हर locale के लिए static params कैसे generate करें?">
+
+अपने `[locale]` layout या page में `next-intlayer` का ready-made function re-export करें:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+यह हर configured locale के लिए एक `{ locale }` object return करता है। जब list filter करनी हो या उसे दूसरे route parameters के साथ combine करना हो, तो `intlayer` का `localeMap(({ locale }) => ({ locale }))` इस्तेमाल करें।
+
+</Question>
+
+<Question title="अपने app की सारी भाषाओं को उनके native नामों के साथ list कैसे करें?">
+
+`localeMap` को `getLocaleName` के साथ combine करें, जो एक argument pass करने पर locale का नाम उसी भाषा में लिखकर return करता है:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="Multilingual sitemap के लिए localeFlatMap इस्तेमाल करें या generateSitemap?">
+
+XML sitemap के लिए `intlayer` का `generateSitemap` इस्तेमाल करें। यह आपके canonical paths और `siteUrl` लेता है, फिर आपके routing mode, rewrites और domains के अनुसार `hreflang` alternates और `x-default` entry लिखता है। `localeFlatMap` custom structures के लिए सही है, जैसे route table या आपके framework के अपने format का sitemap object। [Next.js guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md) देखें।
+
+</Question>
+
+<Question title="मेरे default locale के लिए urlPrefix खाली क्यों है?">
+
+default routing mode, `prefix-no-default`, default locale को बिना prefix के serve करता है, इसलिए उसका `urlPrefix` `''` होता है। `/en` पाने के लिए `routing.mode` को `prefix-all` set करें, या उसे mapper function के चौथे argument के रूप में pass करें। `no-prefix` और `search-params` modes में हर locale के लिए `urlPrefix` खाली होता है।
+
+</Question>
+
+</FAQ>

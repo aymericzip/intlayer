@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Per-Locale Content Declaration Files"
 description: Discover how to declare content per locale in Intlayer. Follow the documentation to understand the different formats and use cases.
@@ -266,3 +266,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Use the [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md) to fill missing translations with the service of your choice.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="What happens if a translation is missing from one language file in Intlayer?">
+
+The missing field is read from your `defaultLocale`. For a regional locale such as `fr-CA`, Intlayer tries `fr` first. To generate the missing values instead of falling back, run `npx intlayer fill`. See the [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/fill.md).
+
+</Question>
+
+<Question title="Which file wins when two content files declare the same key and field?">
+
+Intlayer merges all dictionaries that share a key, so different fields are combined. For the same field, the dictionary with the higher `priority` wins, and hand written dictionaries override auto-filled ones. By default, local files also override remote content. See [dictionary merging](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

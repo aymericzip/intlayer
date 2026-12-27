@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Plugin Prettier x Oxfmt | Ordinare le traduzioni Intlayer e correggere .value
 description: "Ordina i locale di t(), plural(), enu() e select() nelle tue dichiarazioni di contenuto e aggiungi .value dove il contenuto è usato come stringa, per mantenere i tipi con l'editor visuale. Funziona con Prettier e oxfmt."
@@ -357,3 +357,39 @@ I commenti si spostano insieme alla chiave a cui appartengono.
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5` e `jsonc`. I blocchi `<script>` dei file Vue, Svelte e Astro vengono formattati con questi parser.
 
 > **Limitazione nota.** Prettier esegue un solo plugin per parser. Se un altro plugin sostituisce a sua volta i parser JavaScript/TypeScript (ad esempio `prettier-plugin-tailwindcss`), solo l'ultimo dell'elenco verrà applicato a tali file. Limita l'ambito di `prettier-plugin-intlayer` ai file `*.content.*` tramite un override per prevenire conflitti. Con oxfmt, le classi Tailwind sono ordinate dalla sua opzione integrata `sortTailwindcss`, quindi questo conflitto non si presenta. In questo caso, affidati alla [regola ESLint `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/eslint.md) per `.value` nei componenti.
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Perché TypeScript dice che `IntlayerNode` non è assegnabile al tipo `string`?">
+
+Con il [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) attivo, `useIntlayer` restituisce nodi renderizzabili. Leggi la stringa con `.value` quando la passi a un attributo nativo o chiami un metodo delle stringhe:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` lo aggiunge durante la formattazione. Nei template Vue e Svelte, usa invece la regola ESLint `no-node-as-string`.
+
+</Question>
+
+<Question title="Ordinare le chiavi di traduzione con Prettier cambia ciò che la mia app mostra?">
+
+Non dovrebbe. L'ordine delle locale dentro `t()` e dei casi dentro `select()` non influisce sul valore scelto da Intlayer, e le condizioni di `enu()` vengono riordinate solo quando ogni quantità si risolve comunque nello stesso contenuto. La riscrittura con `.value` modifica invece il codice dei componenti, quindi fai la review del primo diff.
+
+</Question>
+
+<Question title="Come verifico in CI che le traduzioni siano ordinate?">
+
+Con il solo Prettier, esegui `prettier --check` con il plugin nella tua configurazione. Fallisce quando un file verrebbe riscritto, comprese le locale non ordinate:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+Con oxfmt o `bun fmt`, esegui il tuo script `format` seguito da `git diff --exit-code`.
+
+</Question>
+
+</FAQ>

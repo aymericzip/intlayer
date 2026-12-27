@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 6
 title: "Sync PO プラグイン：Intlayer で Gettext ファイルを扱う"
 description: Intlayer 辞書を Gettext PO ファイルと同期します。Intlayer を使用してメッセージの管理、翻訳、テストを行いながら、既存の i18n を維持します。
@@ -344,3 +344,21 @@ loadPO({
 - 確立された i18n ソリューションを推奨し、Intlayer をアドオンとして位置付けることができます。
 - Intlayer を使用して PO を管理することを提案して終わるチュートリアルで、彼らの SEO/キーワードを活用します。
 - 対応可能なオーディエンスを「新しいプロジェクト」から「すでに i18n を使用しているチーム」へと拡大します。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer は PO ファイルの複数形と msgctxt に対応していますか？">
+
+`msgctxt` を持つメッセージに対応しています。コンテキストは辞書キーの一部になるため、同じ `msgid` に異なる翻訳を指定できます。複数形のメッセージ（`msgid_plural`）はまだ辞書にマッピングされません。Intlayer が PO ファイルを書き戻すとき、独自の `msgstr[n]` 形式のまま残るので、引き続き Gettext のツールで翻訳してください。
+
+</Question>
+
+<Question title="Intlayer と同期した PO ファイルの fuzzy エントリはどうなりますか？">
+
+Intlayer は Gettext と同様に、fuzzy または空の `msgstr` を未翻訳として扱います。デフォルトロケールでは、エントリは `msgid` として読み込まれます。他のロケールでは辞書から除外されるため、ファイルを `syncPO` で同期していれば `intlayer fill` で翻訳できます。新しい翻訳は `msgstr` を置き換え、`fuzzy` フラグを解除します。
+
+</Question>
+
+</FAQ>

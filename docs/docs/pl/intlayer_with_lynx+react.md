@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w aplikacji mobilnej Lynx i React: typowana treść per komponent, wykrywanie języka urządzenia i przełącznik języka."
@@ -497,6 +497,38 @@ To rozszerzenie oferuje:
 Aby uzyskać więcej informacji na temat korzystania z rozszerzenia, zapoznaj się z [dokumentacją rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md).
 
 - [dokumentacją rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę używać hooków react-intlayer w aplikacji ReactLynx?">
+
+Tak. Zainstaluj `intlayer`, `react-intlayer` i `lynx-intlayer`, dodaj `pluginIntlayerLynx()` do `lynx.config.ts` i opakuj komponent główny w `IntlayerProvider`. Komponenty wywołują wtedy `useIntlayer` i `useLocale` jak w webowej aplikacji React. Renderuj wartości wewnątrz elementów `<text>`, a dla propów przyjmujących tylko string, takich jak `accessibility-label`, używaj `.value`.
+
+</Question>
+
+<Question title="Po co intlayerPolyfill() w aplikacji Lynx?">
+
+W runtime Lynx może brakować API, których Intlayer i jego zależności oczekują od przeglądarki. `intlayerPolyfill()` z `lynx-intlayer` dodaje `structuredClone`, gdy go brakuje, oraz puste wersje `window.addEventListener`, `removeEventListener` i `postMessage`, gdy `window` istnieje bez nich. Wywołaj go raz w pliku wejściowym, przed `root.render()`.
+
+</Question>
+
+<Question title="Jak ustawić domyślny język aplikacji Lynx?">
+
+Ustaw `internationalization.defaultLocale` w `intlayer.config.ts`. Aby wybrać go przy starcie, na przykład na podstawie wartości przekazanej aplikacji przez natywny host, podaj go providerowi:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Użytkownicy mogą potem zmienić język przez `setLocale` z `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Idź dalej
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Prettier x Oxfmt 插件 | 排序 Intlayer 翻译并补充 .value
 description: "对内容声明中 t()、plural()、enu() 和 select() 的语言环境进行排序，并在内容被当作字符串使用的地方补充 .value，使类型在可视化编辑器下保持有效。支持 Prettier 和 oxfmt。"
@@ -357,3 +357,39 @@ const upper = content.name.value.toUpperCase();
 `babel`、`babel-flow`、`babel-ts`、`typescript`、`flow`、`acorn`、`espree`、`meriyah`、`json`、`json5` 以及 `jsonc`。Vue、Svelte 和 Astro 文件的 `<script>` 块均使用这些解析器进行格式化。
 
 > **已知限制。** Prettier 每个解析器仅运行一个插件。如果其他插件也替换了 JavaScript/TypeScript 解析器（例如 `prettier-plugin-tailwindcss`），则仅列表中最后一个插件生效。建议使用 override 将 `prettier-plugin-intlayer` 限制在 `*.content.*` 文件中以避免冲突。 使用 oxfmt 时，Tailwind 类名由其内置的 `sortTailwindcss` 选项排序，因此不存在这个冲突。 这种情况下，组件中的 `.value` 请交给 [ESLint 规则 `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md) 处理。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="为什么 TypeScript 提示 `IntlayerNode` 不能赋给类型 `string`？">
+
+启用[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)时，`useIntlayer` 返回可渲染节点。当传给原生属性或调用字符串方法时，用 `.value` 读取字符串：
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer` 会在格式化时添加它。在 Vue 和 Svelte 模板中，请改用 `no-node-as-string` ESLint 规则。
+
+</Question>
+
+<Question title="用 Prettier 排序翻译 key 会改变应用显示的内容吗？">
+
+不应该。`t()` 内 locale 的顺序和 `select()` 内分支的顺序不影响 Intlayer 选取哪个值，`enu()` 的条件只在每个数量仍解析到相同内容时才重排。`.value` 改写确实会修改组件代码，因此请检查第一次的 diff。
+
+</Question>
+
+<Question title="如何在 CI 中检查翻译是否已排序？">
+
+单独使用 Prettier 时，在配置中启用插件后运行 `prettier --check`。当某个文件会被改写（包括 locale 未排序）时它会失败：
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+使用 oxfmt 或 `bun fmt` 时，运行你的 `format` 脚本，再执行 `git diff --exit-code`。
+
+</Question>
+
+</FAQ>

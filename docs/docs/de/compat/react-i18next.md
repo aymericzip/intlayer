@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: Kompatibilitätsadapter für react-i18next"
 description: "Behalten Sie Ihren react-i18next-Code und liefern Sie ihn mit Intlayer aus: @intlayer/react-i18next installieren, Imports umleiten und sehen, was der Adapter intern ändert."
@@ -61,3 +61,27 @@ Das `reactI18nextVitePlugin` umhüllt das Kern-`vite-intlayer`-Plugin und injizi
 > Um zu verstehen, woher diese Bibliotheken kommen, lesen Sie die Geschichte von i18n in JavaScript.
 
 - [Die Geschichte von i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich `initReactI18next` und `I18nextProvider` mit Intlayer behalten?">
+
+Ja. Die Sprache der mit `initReactI18next` registrierten oder an `I18nextProvider` übergebenen Instanz steuert Ihre Komponenten, und `i18n.changeLanguage()` wechselt die Locale. Der Intlayer-Provider wird damit synchron gehalten. Entfernen Sie die Option `resources` und ihre JSON-Imports: Der Adapter ignoriert sie und liest die kompilierten Dictionaries.
+
+</Question>
+
+<Question title="Warum wird mein übersetzter Wert mit `useTranslation` nicht HTML-escaped?">
+
+`useTranslation` und `<Trans>` lassen interpolierte Werte unescaped, weil React den gerenderten Text bereits escaped. Doppeltes Escaping würde also Entities wie `&amp;` auf dem Bildschirm anzeigen. Über `values` an `<Trans>` übergebene Werte werden ebenfalls als Text gerendert, sodass Markup in einem vom Nutzer gelieferten Wert nie zu einem Element wird.
+
+</Question>
+
+<Question title="Brauche ich einen eigenen Vite-Alias für `react-i18next` und `i18next`?">
+
+Nein. `reactI18nextVitePlugin()` aus `@intlayer/react-i18next/plugin` fügt beide Aliase hinzu und führt den Intlayer-Build aus, Ihre Imports bleiben also unverändert. TypeScript folgt einem Bundler-Alias nicht: Importieren Sie aus `@intlayer/react-i18next`, wo Keys gegen Ihre Dictionaries geprüft werden sollen.
+
+</Question>
+
+</FAQ>

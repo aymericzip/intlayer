@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "自定义 URL 重写：本地化路径"
 description: 了解如何在 Intlayer 中配置并使用自定义 URL 重写，以定义特定于 locale 的路径。
@@ -383,3 +383,33 @@ Intlayer 在内部规范化所有模式语法（例如，将 [param] 转换为 :
 - `getLocalizedUrl(url, locale)`: 根据重写规则生成本地化 URL。
 - `getCanonicalPath(path, locale)`: 将本地化的 URL 解析回其内部规范路径。
 - `getRewritePath(pathname, locale)`: 检测给定路径名是否需要被纠正为更友好的本地化别名。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Next.js 中如何翻译 URL slug，例如把 /about 变成 /a-propos？">
+
+使用 `intlayer/routing` 的 `nextjsRewrite` 在 `routing.rewrite` 中声明配对，然后把 `next-intlayer/proxy` 的 `intlayerProxy` 添加到 middleware。路由文件夹保留规范名称（`app/[locale]/about`）。proxy 在 `/fr/a-propos` 下提供它，`getLocalizedUrl("/about", "fr")` 则生成这个翻译后的链接。
+
+</Question>
+
+<Question title="Intlayer 的 URL 重写会翻译来自 CMS 或数据库的动态 slug 吗？">
+
+不会。`/[locale]/products/[id]` 这样的规则只翻译固定片段（`products` 变为 `produits`），并原样复制 `[id]` 的值。如果每个产品或文章在各语言中有不同的 slug，请把这些 slug 与数据一起存储，并在路由中查找。对于少数固定页面，也可以为每个页面声明一条字面量规则。
+
+</Question>
+
+<Question title="hreflang 标签和 sitemap 会使用翻译后的 URL 吗？">
+
+会。`getMultilingualUrls("/about")` 把重写规则应用到每个 locale，因此法语条目是 `/fr/a-propos`。`generateSitemap` 用同一个函数构建 `hreflang` alternates。向这两个 helper 传入规范路径（`/about`），让 Intlayer 推导本地化路径，这样路径只需声明一处。
+
+</Question>
+
+<Question title="翻译后的 URL 在 Vite 生产环境中能用吗？">
+
+能，前提是有服务器运行 proxy。`intlayer()` Vite 插件在 dev 和 preview 服务器上处理重写，使用 `nitro/vite` 的构建会把 proxy 作为服务端 middleware 包含进去。在你自己的 Node.js 服务器上，挂载 `vite-intlayer` 的 [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayerProxy.md)。纯静态托管不运行 middleware，因此请在那里配置重写，或预渲染本地化路径。
+
+</Question>
+
+</FAQ>

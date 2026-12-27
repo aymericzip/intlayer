@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "İç içe yerleştirme: sözlükler arası içerik paylaşımı"
 description: "Intlayer'ın nest() düğümüyle bir sözlükten diğerine başvurun; çevirileri çoğaltmadan ortak içeriği yeniden kullanın."
@@ -308,6 +308,30 @@ document.getElementById("nested")!.textContent = content.partialNestedContent;
 
   </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Aynı çeviri birkaç dictionary'de nasıl yeniden kullanılır?">
+
+Onu `common` gibi ortak bir dictionary'de bir kez bildirin, sonra ihtiyaç duyduğunuz her yerde `nest("common", "buttons.save")` ile referans verin. Tek string'i düzenlersiniz, onu nest eden her dictionary takip eder. Referans JSON ve YAML dosyalarında da `$nest` ile çalışır, yani bir TypeScript import'una bağlı değildir.
+
+</Question>
+
+<Question title="Nest edilmiş bir çeviri geçerli locale'i takip eder mi?">
+
+Evet. `nest()` referansı, üst dictionary okunduğunda aynı locale ile çözülür. `common.buttons.save` `t()` ile bildirildiyse, üst dictionary'yi Fransızca okumak Fransızca string'i döndürür, yani `nest()` çağrısını ayrıca `t()` ile sarmazsınız.
+
+</Question>
+
+<Question title="`nest()`'e verilen yol yoksa ne olur?">
+
+Intlayer eksik değerin yerine referans verilen dictionary'nin tüm içeriğini döndürür, yani eski bir yol hata fırlatmaz. String beklediğiniz yerde bir nesne veya `[object Object]` görürseniz, ikinci argümanı hedef dictionary'nin key'leriyle karşılaştırın; seviyeler arasında `subContent.contentNumber` gibi nokta kullanın.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

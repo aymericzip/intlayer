@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: адаптер совместимости для vue-i18n"
 description: "Сохраните код на vue-i18n и обслуживайте его через Intlayer: установите @intlayer/vue-i18n, настройте алиасы импортов и узнайте, что адаптер меняет под капотом."
@@ -61,3 +61,36 @@ export default defineConfig({
 > Чтобы понять, откуда взялись эти библиотеки, прочитайте историю i18n в JavaScript.
 
 - [История i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md)
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли оставить JSON-файлы локалей vue-i18n при использовании Intlayer?">
+
+Да. Объявите [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) с `format: "vue-i18n"`, которое разбирает плейсхолдеры `{name}` и множественные формы через вертикальную черту. Intlayer читает файлы во время сборки и следит за ними в режиме разработки.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Что происходит с опцией `messages` в `createI18n()`?">
+
+Адаптер по-прежнему читает её как fallback при поиске, поэтому частично мигрированное приложение продолжает рендериться. Эти JSON-импорты остаются в бандле, так что удалите их, когда словари покроют те же ключи. Runtime-сеттеры вроде `setLocaleMessage()` и `mergeLocaleMessage()` только выводят предупреждение, потому что словари компилируются во время сборки.
+
+</Question>
+
+<Question title="Работает ли Legacy API (`$t`, `this.$i18n`) с `@intlayer/vue-i18n`?">
+
+Да. `app.use(i18n)` регистрирует в приложении `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` и `$i18n`, а также компоненты `<i18n-t>`, `<i18n-n>` и `<i18n-d>` и директиву `v-t`. Присвоение `this.$i18n.locale` меняет локаль через клиент Intlayer, так что оба API используют один активный язык.
+
+</Question>
+
+</FAQ>

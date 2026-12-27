@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "محوّلات التوافق من Intlayer لمكتبات i18n"
 description: ارحل حل i18n الحالي الخاص بك إلى Intlayer دون احتكاك باستخدام محولات التوافق.
@@ -55,3 +55,27 @@ author: aymericzip
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)
 
 الأدلة خطوة بخطوة مدرجة في [نظرة عامة على الترحيل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md).
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="هل تعمل محوّلات التوافق في Intlayer مع Vite فقط؟">
+
+لا. يأتي `next-intl` و`next-i18next` مع plugin لـ Next.js، ويُستبدل `@nuxtjs/i18n` بوحدة Nuxt، ويملك `ngx-translate` plugin لـ esbuild لـ Angular CLI إلى جانب plugin الخاص بـ Vite. وفي غير ذلك، يمكنك إعادة تسمية الاستيرادات إلى حزمة `@intlayer/*` وإضافة plugin الخاص بـ Intlayer لأداة الحزم لديك، كما هو موضح في [أدلة الترحيل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration.md).
+
+</Question>
+
+<Question title="ما الفرق بين محوّل التوافق والترحيل الكامل إلى Intlayer؟">
+
+يحافظ محوّل التوافق على استدعاءاتك الحالية، مثل `t()` أو `<FormattedMessage>`، ويخدمها من قواميس Intlayer. أما الترحيل الكامل فيستبدل تلك الاستدعاءات بـ `useIntlayer` وينقل المحتوى إلى ملفات `.content.ts` بجوار مكوناتك. يمكنك البدء بالمحوّل وتحويل مكوّن تلو الآخر.
+
+</Question>
+
+<Question title="هل أحتاج إلى تحويل ملفات ترجمة JSON لاستخدام محوّل التوافق؟">
+
+لا. توجّه [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) Intlayer إلى ملفات رسائلك الحالية وتصرّح بـ `format` الخاص بها: `i18next` أو `icu` أو `vue-i18n` أو `next-intl` أو `react-intl` أو `lingui` أو `po`. يصرّفها Intlayer إلى قواميس في وقت البناء، فيستمر مترجموك في العمل على الملفات نفسها.
+
+</Question>
+
+</FAQ>

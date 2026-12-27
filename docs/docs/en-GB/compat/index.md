@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Intlayer Compat Adapters for Existing i18n Libraries"
 description: "Migrate your existing i18n solution to Intlayer with zero friction using compat adapters."
@@ -55,3 +55,27 @@ Choose your existing library below to see how to migrate seamlessly:
 - [Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/lingui.md)
 
 Step-by-step guides are listed in the [migration overview](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration.md).
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Do the Intlayer compat adapters only work with Vite?">
+
+No. `next-intl` and `next-i18next` ship a Next.js plugin, `@nuxtjs/i18n` is replaced by a Nuxt module, and `ngx-translate` has an esbuild plugin for the Angular CLI next to its Vite one. Elsewhere, you can rename the imports to the `@intlayer/*` package and add the Intlayer plugin of your bundler, as described in the [migration guides](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration.md).
+
+</Question>
+
+<Question title="What is the difference between a compat adapter and a full migration to Intlayer?">
+
+A compat adapter keeps your current calls, such as `t()` or `<FormattedMessage>`, and serves them from Intlayer dictionaries. A full migration replaces those calls with `useIntlayer` and moves content into `.content.ts` files next to your components. You can start with the adapter and convert one component at a time.
+
+</Question>
+
+<Question title="Do I need to convert my JSON translation files to use a compat adapter?">
+
+No. A [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) points Intlayer at your existing message files and declares their `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` or `po`. Intlayer compiles them into dictionaries at build time, so your translators can keep working in the same files.
+
+</Question>
+
+</FAQ>

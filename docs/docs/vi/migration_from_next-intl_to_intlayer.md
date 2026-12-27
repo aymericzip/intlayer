@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Chuyển từ next-intl sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-intl sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-intl để không làm hỏng gì."
@@ -362,6 +362,43 @@ Thêm thư mục được tạo bởi Intlayer vào `.gitignore` của bạn:
 # Bỏ qua các tệp được tạo bởi Intlayer
 .intlayer
 ```
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="URL của tôi có thay đổi khi migrate từ next-intl sang Intlayer không?">
+
+Có thể. Middleware và API điều hướng của adapter theo `routing.mode` trong `intlayer.config.ts`. Giá trị mặc định, `'prefix-no-default'`, tương ứng với `localePrefix: 'as-needed'`. next-intl mặc định là `'always'`, nên đặt `mode: 'prefix-all'` để giữ `/en/about`. Dùng `'no-prefix'` cho `'never'`.
+
+</Question>
+
+<Question title="Tại sao chuyển hướng locale của next-intl ngừng hoạt động sau khi chạy intlayer init?">
+
+Trong cấu hình mới cho ứng dụng đã có thư viện i18n, `intlayer init` ghi `routing.enableProxy: false`. `createMiddleware` của adapter dùng proxy Intlayer, khi đó proxy cho mọi request đi qua. Xóa dòng đó, hoặc đặt thành `true`:
+
+```typescript fileName="intlayer.config.ts"
+routing: {
+  mode: "prefix-all",
+  enableProxy: true,
+},
+```
+
+</Question>
+
+<Question title="Làm thế nào để migrate pathname bản địa hóa từ next-intl?">
+
+Chuyển chúng sang `routing.rewrite`. Adapter chấp nhận `pathnames` để tương thích API nhưng không áp dụng. Khai báo mỗi đường dẫn đã dịch bằng `nextjsRewrite` từ `intlayer/routing`, dùng đoạn `[locale]` trong pattern. Xem [viết lại URL tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/custom_url_rewrites.md).
+
+</Question>
+
+<Question title="Khách truy cập có giữ được ngôn ngữ đã lưu sau khi migrate từ next-intl không?">
+
+Mặc định thì không. next-intl lưu lựa chọn trong cookie `NEXT_LOCALE`, còn Intlayer đọc `INTLAYER_LOCALE`. Middleware của adapter vẫn ghi `NEXT_LOCALE`, nhưng để đọc cookie hiện có, hãy khai báo tên nó trong cấu hình storage: `routing: { storage: [{ type: 'cookie', name: 'NEXT_LOCALE' }, 'header'] }`.
+
+</Question>
+
+</FAQ>
 
 ## Đi Xa Hơn
 

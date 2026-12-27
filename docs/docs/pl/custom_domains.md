@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Własne domeny: osobna domena dla każdego locale"
 description: Dowiedz się, jak skonfigurować routing lokalizacji oparty na domenach w Intlayer, aby obsługiwać różne lokalizacje z dedykowanych nazw hostów.
@@ -290,3 +290,27 @@ To generuje:
 | `getPrefix(locale, { domains })`                  | Zwraca pusty prefiks dla lokalizacji z domeną wyłączną, w przeciwnym razie normalny prefiks.                              |
 | `getLocalizedPath(path, locale, { domains })`     | Zwraca ścieżkę serwowaną w domenie locale, bez prefiksu i nigdy z origin.                                                 |
 | `generateSitemap(entries, { domains })`           | Generuje alternatywy `hreflang` wskazujące własną domenę każdego locale.                                                  |
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę używać subdomen takich jak fr.example.com dla każdego języka w Intlayer?">
+
+Tak. Każda wartość `routing.domains` to nazwa hosta, więc subdomena działa jak osobna domena. Przy `{ en: "example.com", fr: "fr.example.com" }` francuskie strony są serwowane z `fr.example.com` bez prefiksu `/fr`, ponieważ ta nazwa hosta należy do jednego locale. Skieruj każdą subdomenę do tej samej aplikacji, a proxy Intlayer odczyta locale z nazwy hosta w żądaniu.
+
+</Question>
+
+<Question title="Czy w wielojęzycznej witrynie lepiej użyć osobnych domen, subdomen czy podkatalogów?">
+
+Intlayer obsługuje wszystkie trzy. Podkatalogi (`/fr/about`) są domyślne i wymagają jednej nazwy hosta. Subdomeny (`fr.example.com`) i domeny krajowe (`example.fr`) konfiguruje się przez `routing.domains` i wymagają ustawienia DNS oraz hostingu dla każdej nazwy. Wyszukiwarki akceptują każdy układ, gdy strony deklarują alternatywy `hreflang`. Można je też łączyć: dać jednemu locale własną domenę, a pozostałe zostawić na prefiksach. Zobacz [konfigurację routingu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+
+</Question>
+
+<Question title="Czy wybrany przez użytkownika język przenosi się między domenami locale?">
+
+Przy routingu z prefiksami domena przypisana do jednego locale decyduje sama: `intlayer.zh/about` serwuje chiński bez względu na wcześniej zapisane locale. Przeglądarki ograniczają też cookies i `localStorage` do hosta, więc wybór zapisany na `intlayer.org` nie jest czytelny na `intlayer.zh`. Użyj przełącznika języków linkującego do domeny docelowej, co `useLocale` z `next-intlayer` robi za Ciebie.
+
+</Question>
+
+</FAQ>

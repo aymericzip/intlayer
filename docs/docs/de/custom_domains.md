@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-02
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Eigene Domains: eine Domain pro Locale"
 description: Erfahren Sie, wie Sie das domänenbasierte Locale-Routing in Intlayer konfigurieren, um verschiedene Locales über dedizierte Hostnamen bereitzustellen.
@@ -293,3 +293,27 @@ Dies erzeugt:
 | `getPrefix(locale, { domains })`                  | Gibt ein leeres Präfix für Locales mit exklusiver Domain zurück, ansonsten das normale Präfix.                      |
 | `getLocalizedPath(path, locale, { domains })`     | Gibt den auf der Domain der Locale ausgelieferten Pfad ohne Präfix zurück, nie einen Origin.                        |
 | `generateSitemap(entries, { domains })`           | Erzeugt `hreflang`-Alternates, die auf die eigene Domain jeder Locale zeigen.                                       |
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich in Intlayer Subdomains wie fr.example.com für jede Sprache verwenden?">
+
+Ja. Jeder Wert von `routing.domains` ist ein Hostname, eine Subdomain funktioniert also wie eine eigene Domain. Mit `{ en: "example.com", fr: "fr.example.com" }` werden französische Seiten von `fr.example.com` ohne Präfix `/fr` ausgeliefert, weil dieser Hostname zu einer einzigen Locale gehört. Richten Sie jede Subdomain auf dieselbe Anwendung, und der Intlayer-Proxy liest die Locale aus dem Hostname der Anfrage.
+
+</Question>
+
+<Question title="Sollte ich für eine mehrsprachige Website eigene Domains, Subdomains oder Unterverzeichnisse verwenden?">
+
+Intlayer unterstützt alle drei. Unterverzeichnisse (`/fr/about`) sind der Standard und brauchen einen Hostname. Subdomains (`fr.example.com`) und Länderdomains (`example.fr`) laufen über `routing.domains` und benötigen DNS- und Hosting-Setup für jeden Hostname. Suchmaschinen akzeptieren jede Struktur, wenn die Seiten `hreflang`-Alternates deklarieren. Sie können sie auch mischen: Geben Sie einer Locale eine eigene Domain und lassen Sie die anderen bei Präfixen. Siehe [Routing-Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
+
+</Question>
+
+<Question title="Wird die vom Nutzer gewählte Sprache zwischen Locale-Domains übernommen?">
+
+Beim Präfix-Routing entscheidet eine Domain, die nur einer Locale zugeordnet ist, selbst: `intlayer.zh/about` liefert Chinesisch, egal welche Locale vorher gespeichert war. Browser beschränken Cookies und `localStorage` außerdem auf ihren Host, eine auf `intlayer.org` gespeicherte Auswahl ist also auf `intlayer.zh` nicht lesbar. Verwenden Sie einen Locale Switcher, der auf die Zieldomain verlinkt, was `useLocale` aus `next-intlayer` für Sie erledigt.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Collezioni: liste localizzate per posizione o ID"
 description: "Crea liste localizzate in Intlayer con un file di contenuto per elemento: FAQ, articoli del blog o record di database, selezionati per posizione o ID, con metadati per le pagine elenco."
@@ -391,3 +391,27 @@ Un elemento senza dichiarazione `promo` è escluso dalla lista `promo`.
 - Istruzioni passo dopo passo
 - Articoli del blog
 - Record di un database o di un CMS, per ID
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Qual è la differenza tra una collection e un array in un file di contenuto?">
+
+Un array vive in un solo file e si modifica come un unico blocco. Una collection distribuisce i suoi elementi su un file ciascuno, identificati da `item`, così puoi aggiungere o rimuovere una voce senza toccare le altre, leggere un elemento per posizione o ID e caricare gli elementi in lazy separatamente. Usa un array per una lista breve e fissa.
+
+</Question>
+
+<Question title="Come impagino una lista di articoli del blog tradotta con Intlayer?">
+
+Leggi i metadata con `useIntlayer("blog", { metadataOnly: true })`, che restituisce un array che puoi filtrare, ordinare e tagliare come qualsiasi altro. Renderizza i titoli della porzione corrente e collega ciascuno alla sua pagina di dettaglio, dove `{ item }` legge quel post. In modalità `dynamic` la lista carica un indice dei metadata, non i post.
+
+</Question>
+
+<Question title="Devo registrare ogni elemento della collection in un file indice?">
+
+No. Basta aggiungere un file di contenuto con la `key` della collection e un nuovo `item`: Intlayer lo trova alla build successiva e lo include nella lista, ordinata prima per numero e poi per ID stringa. Eliminando il file si rimuove l'elemento, e `useIntlayer` restituisce `null` quando una pagina lo richiede.
+
+</Question>
+
+</FAQ>

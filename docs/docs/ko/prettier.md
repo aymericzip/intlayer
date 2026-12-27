@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Prettier x Oxfmt 플러그인 | Intlayer 번역 정렬 및 .value 보정
 description: "콘텐츠 선언에서 t(), plural(), enu(), select()의 로케일을 정렬하고, 콘텐츠가 문자열로 사용되는 곳에 .value를 추가해 비주얼 에디터에서도 타입을 유지합니다. Prettier와 oxfmt에서 동작합니다."
@@ -357,3 +357,39 @@ JSX 자식에서는 `.value`를 제거합니다. `<h1>{content.title.value}</h1>
 `babel`, `babel-flow`, `babel-ts`, `typescript`, `flow`, `acorn`, `espree`, `meriyah`, `json`, `json5`, `jsonc`. Vue, Svelte, Astro 파일의 `<script>` 블록도 이 파서들을 통해 포맷됩니다.
 
 > **알려진 제한 사항.** Prettier는 파서당 단 하나의 플러그인만 실행합니다. 다른 플러그인도 JavaScript/TypeScript 파서를 대체하는 경우(예: `prettier-plugin-tailwindcss`), 마지막에 나열된 플러그인만 해당 파일에 적용됩니다. 충돌을 피하려면 override를 사용하여 `prettier-plugin-intlayer`의 범위를 `*.content.*` 파일로 한정하세요. oxfmt에서는 Tailwind 클래스가 내장 `sortTailwindcss` 옵션으로 정렬되므로 이 충돌이 발생하지 않습니다. 이 경우 컴포넌트의 `.value`는 [ESLint 규칙 `no-node-as-string`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/eslint.md)에 맡기세요.
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="TypeScript가 `IntlayerNode`를 `string` 타입에 할당할 수 없다고 하는 이유는 무엇인가요?">
+
+[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)가 활성화되면 `useIntlayer`는 렌더링 가능한 노드를 반환합니다. 네이티브 속성에 전달하거나 문자열 메서드를 호출할 때는 `.value`로 문자열을 읽으세요:
+
+```tsx
+<img alt={content.alt.value} />
+```
+
+`prettier-plugin-intlayer`는 포맷 시 이를 추가합니다. Vue와 Svelte 템플릿에서는 `no-node-as-string` ESLint 규칙을 대신 사용하세요.
+
+</Question>
+
+<Question title="Prettier로 번역 키를 정렬하면 앱에 표시되는 내용이 바뀌나요?">
+
+바뀌지 않아야 합니다. `t()` 안의 locale 순서와 `select()` 안의 case 순서는 Intlayer가 선택하는 값에 영향을 주지 않으며, `enu()` 조건은 각 수량이 여전히 같은 콘텐츠로 해석되는 경우에만 재정렬됩니다. `.value` rewrite는 컴포넌트 코드를 수정하므로 첫 diff를 검토하세요.
+
+</Question>
+
+<Question title="CI에서 번역이 정렬되어 있는지 어떻게 확인하나요?">
+
+Prettier만 사용한다면 설정에 플러그인을 추가하고 `prettier --check`를 실행하세요. 정렬되지 않은 locale을 포함해, 파일이 다시 작성되어야 하면 실패합니다:
+
+```bash
+npx prettier --check "**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}"
+```
+
+oxfmt나 `bun fmt`를 사용한다면 `format` 스크립트를 실행한 뒤 `git diff --exit-code`를 실행하세요.
+
+</Question>
+
+</FAQ>

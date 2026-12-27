@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Özel bileşenlerle HTML içeriği"
 description: "Intlayer'da HTML içerik tanımlayın ve render sırasında etiketleri kendi bileşenlerinizle değiştirin; dangerouslySetInnerHTML olmadan çevrilmiş zengin metin."
@@ -825,3 +825,40 @@ Bu seçenekler `HTMLProvider`, `HTMLRenderer`, `useHTMLRenderer` ve `renderHTML`
 | `renderHTML` | `Function`            | `null`     | Varsayılan HTML ayrıştırıcısını tamamen değiştirmek için özel bir render fonksiyonu (Vue, Svelte, Remix ve Astro sağlayıcıları). |
 
 > Not: React ve Preact için standart HTML etiketleri otomatik olarak sağlanır. Bunları geçersiz kılmak veya özel bileşenler eklemek istiyorsanız yalnızca `components` prop'unu geçirmeniz yeterlidir.
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="React'te çevrilmiş bir cümlenin içine link veya bileşen nasıl konur?">
+
+Çevrilmiş string'e özel bir etiket yazın ve onu `.use()` ile eşleyin. Çevirmenler cümlenin tamamını korur ve etiketi dillerinin gerektirdiği yere taşıyabilir.
+
+```tsx
+// content: html("Read our <TermsLink>terms</TermsLink> first.")
+myHtmlContent.use({
+  TermsLink: ({ children }) => <a href="/terms">{children}</a>,
+});
+```
+
+</Question>
+
+<Question title="Intlayer'da HTML etiketlerim neden metin olarak görünüyor?">
+
+İki şeyi kontrol edin. İçerik bir HTML node'u olmalıdır: `html()` ile bildirin veya düz string'lerdeki etiketlerin algılanması için `contentAutoTransformation`'ı etkinleştirin. Framework'ün de markup'ı render etmesi gerekir: Svelte `{@html}`, Astro `set:html`, Remix `innerHTML` prop'u ve Angular [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md) ile `[innerHTML]` ister.
+
+</Question>
+
+<Question title="Intlayer'da `html()` ile `md()` arasındaki fark nedir?">
+
+`html()` etiketleri parse eder; metin zaten markup içeriyorsa veya cümle içinde özel bileşen gerekiyorsa onu kullanın. `md()` ise [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md) parse eder; makale, liste ve başlık gibi uzun metinler için yazması daha kolaydır. İkisi de `.use()` ile özel bileşen kabul eder ve dil başına bir sürüm tutmak için `t()` içine sarılabilir.
+
+</Question>
+
+<Question title="`html()` güvenilmeyen HTML'i sanitize eder mi?">
+
+Hayır, onu bir sanitizer değil, renderer olarak görün. Kod tabanınızdaki dictionary'ler veya ekibinizin düzenlediği kayıtlar gibi kontrol ettiğiniz içerik içindir. Bir string ziyaretçilerinizden veya güvenmediğiniz bir kaynaktan geliyorsa, `html()`, `<HTMLRenderer />` veya `renderHTML()`'e vermeden önce özel bir HTML sanitizer ile temizleyin.
+
+</Question>
+
+</FAQ>

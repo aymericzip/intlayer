@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi dari Svelte I18n ke Intlayer"
 description: "Pelajari cara migrasi aplikasi Svelte Anda dari svelte-i18n ke Intlayer menggunakan adapter kompatibilitas."
@@ -55,3 +55,36 @@ Di balik layar:
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
 
 Untuk penyiapan langkah demi langkah, baca [panduan migrasi svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_svelte-i18n_to_intlayer.md).
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya mempertahankan file JSON svelte-i18n dengan Intlayer?">
+
+Bisa. Deklarasikan [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "icu"`, karena svelte-i18n memakai ICU MessageFormat. Intlayer membaca file saat build. Dengan satu file per namespace, `$_('home.title')` membaca `title` dari `home.json`.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "icu",
+    content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="Apakah `addMessages`, `register`, dan `waitLocale` masih berfungsi dengan Intlayer?">
+
+Ya, untuk pesan yang Anda simpan di luar Intlayer, misalnya katalog yang di-fetch saat runtime. `addMessages()` mengompilasi sintaks ICU-nya, `register()` memuatnya secara asinkron, dan `waitLocale()` resolve setelah loader selesai. Dictionary Intlayer tidak memerlukan pemanggilan ini, dan `$isLoading` selalu `false`.
+
+</Question>
+
+<Question title="Apa yang ditampilkan `$_` ketika terjemahan tidak ada?">
+
+Urutannya mengikuti svelte-i18n: locale yang diminta, lalu `fallbackLocale` yang diteruskan ke `init()`, lalu callback `handleMissingMessage` Anda, lalu nilai `default` dari pemanggilan, dan terakhir id itu sendiri. Melihat `home.title` di layar biasanya berarti tidak ada dictionary `home` yang punya field `title`.
+
+</Question>
+
+</FAQ>

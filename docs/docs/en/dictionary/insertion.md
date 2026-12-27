@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Insertion: Variables in Translated Content"
 description: "Insert dynamic values into translated strings with Intlayer's insert() node and {{placeholders}}, typed from your content declaration."
@@ -137,6 +137,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="How do I add a variable to a translated string in Intlayer?">
+
+Wrap `t()` with `insert()`. Each language places the placeholder where its grammar needs it:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+In your component, call `greeting({ name: "Alice" })`. TypeScript then knows which placeholder names the node expects.
+
+</Question>
+
+<Question title="What happens if a placeholder value is missing?">
+
+Intlayer replaces the placeholder with an empty string, so the braces do not appear on screen but the sentence may read oddly. With TypeScript, the generated types list the expected placeholder names and report a call that omits one. Values coming from an API can still be `undefined` at runtime, so give them a default before passing them.
+
+</Question>
+
+</FAQ>
 
 ## Additional Resources
 

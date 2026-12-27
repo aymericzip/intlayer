@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Intlayer Compiler | Zautomatyzowane wydobywanie treści dla i18n
 description: "Automatycznie wyodrębniaj treść z komponentów za pomocą kompilatora Intlayer, aby szybciej wdrażać i18n w Vite, Next.js i innych."
@@ -442,3 +442,33 @@ bun x intlayer extract --check
 > Więcej szczegółów znajdziesz w [dokumentacji CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 
 - [dokumentacji CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak automatycznie wyciągnąć zahardkodowane stringi do plików tłumaczeń?">
+
+Uruchom `npx intlayer extract`, aby jednorazowo przenieść tekst komponentów do plików treści. Aby robić to przy każdym buildzie, ustaw `compiler.enabled: true` w `intlayer.config.ts`: w Vite ekstrakcję obsługuje wtedy plugin `intlayer()`, a w Next.js `withIntlayer`, po zainstalowaniu `@intlayer/babel`. Domyślnie każdy komponent dostaje obok siebie plik `.content.ts`.
+
+</Question>
+
+<Question title="Dlaczego Intlayer Compiler nie wyciąga części zahardkodowanego tekstu?">
+
+Ekstrakcja opiera się na analizie statycznej, więc tekstu istniejącego tylko w runtime, na przykład komunikatu błędu z API, nie da się znaleźć. Niestandardowy atrybut wymaga `compiler.extractAttributes`, a tekst przekazywany jako prop komponentu może wymagać `compiler.extractComponentProps`. Sprawdź też `translate="no"` lub komentarz `intlayer-ignore`. W Next.js loader nie przetwarza plików `.ts`.
+
+</Question>
+
+<Question title="Czy Intlayer Compiler tłumaczy moją treść?">
+
+Ekstrakcja i tłumaczenie to dwa kroki. Compiler przenosi tekst do słowników w języku, w którym go napisałeś. Aby dodać pozostałe locales, uruchom `npx intlayer test`, by wyświetlić brakujące tłumaczenia, a potem [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/fill.md), by przetłumaczyć je przez AI. Wygenerowane tłumaczenia sprawdzaj jak każdą inną zmianę w kodzie.
+
+</Question>
+
+<Question title="Czy Intlayer Compiler może zapisywać do plików JSON next-intl lub i18next?">
+
+Tak. Reguła treści z `format` kieruje wyciągnięty tekst do plików komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui zamiast do plików `.content.ts`. Komponenty dopasowujesz globem `code`, więc w części aplikacji możesz zachować obecny układ plików. Zobacz [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
+
+</Question>
+
+</FAQ>

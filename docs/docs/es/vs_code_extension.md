@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: Extensión Oficial para VS Code
 description: Aprende a usar la extensión Intlayer en VS Code para mejorar tu flujo de trabajo de desarrollo. Navega rápidamente entre contenido localizado y gestiona tus diccionarios de manera eficiente.
@@ -201,3 +201,27 @@ Cuando `intlayer.config` lee `process.env`, la extensión carga el primer archiv
 #### Selección del entorno activo
 
 Abre la Paleta de Comandos y ejecuta `Intlayer: Select Environment`, luego elige el entorno (por ejemplo, `development`, `staging`, `production`). El valor por defecto es `development`.
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cómo encuentro las traducciones que faltan en VS Code?">
+
+Abre el icono de Intlayer en la Activity Bar. La insignia cuenta los diccionarios incompletos, y **Missing Translations** lista cada uno con los idiomas que le faltan. Los idiomas listados en `requiredLocales` aparecen como errores y los demás como advertencias. La varita de una fila completa los huecos con IA.
+
+</Question>
+
+<Question title="¿Cómo extraigo strings hardcodeados a archivos de traducción en VS Code?">
+
+Abre un componente de React, Vue, Svelte o Angular y usa la indicación `Extract · Ignore` al final de una línea para tratar un texto, o ejecuta la acción extract para moverlos todos a un archivo de contenido a la vez. Para encontrar los componentes que aún faltan, despliega **Not Extracted** en la pestaña de Intlayer.
+
+</Question>
+
+<Question title="¿Tengo que instalar el Intlayer LSP aparte de la extensión de VS Code?">
+
+No. El [language server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md) viene incluido en la extensión y arranca solo, así que ir a la definición, las vistas previas al pasar el cursor y el autocompletado de claves funcionan sin configuración adicional. Instala `@intlayer/lsp` tú mismo solo para otros editores o agentes, como Neovim, Helix o Claude Code.
+
+</Question>
+
+</FAQ>

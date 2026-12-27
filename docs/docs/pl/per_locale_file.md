@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Pliki deklaracji treści dla każdego locale"
 description: Dowiedz się, jak deklarować zawartość per locale w Intlayer. Postępuj zgodnie z dokumentacją, aby zrozumieć różne formaty i przypadki użycia.
@@ -266,3 +266,21 @@ console.log(JSON.stringify(frenchContent, null, 2));
 Użyj [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md), aby uzupełnić brakujące tłumaczenia wybraną usługą.
 
 - [intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Co się stanie, gdy w Intlayer brakuje tłumaczenia w jednym pliku językowym?">
+
+Brakujące pole jest czytane z Twojego `defaultLocale`. Dla locale regionalnego, takiego jak `fr-CA`, Intlayer najpierw próbuje `fr`. Aby wygenerować brakujące wartości zamiast fallbacku, uruchom `npx intlayer fill`. Zobacz [polecenie fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/fill.md).
+
+</Question>
+
+<Question title="Który plik wygrywa, gdy dwa pliki treści deklarują ten sam klucz i pole?">
+
+Intlayer scala wszystkie słowniki o wspólnym kluczu, więc różne pola się łączą. Dla tego samego pola wygrywa słownik o wyższym `priority`, a słowniki pisane ręcznie nadpisują auto-wypełnione. Domyślnie lokalne pliki nadpisują też treść zdalną. Zobacz [scalanie słowników](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md).
+
+</Question>
+
+</FAQ>

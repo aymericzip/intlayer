@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: traduza automaticamente o conteúdo que falta"
 description: "Use o auto fill do Intlayer para gerar as traduções que faltam a partir do seu locale de origem e gravá-las nos arquivos de conteúdo certos."
@@ -331,3 +331,34 @@ Isso irá gerar:
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="O Intlayer consegue traduzir automaticamente arquivos JSON do next-intl ou i18next com IA?">
+
+Sim. Declare os arquivos com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) e depois execute `npx intlayer fill`. O comando escreve as traduções que faltam no formato da biblioteca e mantém as existentes.
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="O intlayer fill sobrescreve minhas traduções existentes?">
+
+Não por padrão. O modo `complete` só preenche o que falta em cada locale e ignora as traduções existentes. Passe `--mode review` quando quiser que a IA revise todo o conteúdo de cada locale novamente. Para proteger um arquivo por completo, defina `fill: false` na declaração de conteúdo dele, ou na regra de conteúdo que cobre o arquivo.
+
+</Question>
+
+<Question title="Por que o intlayer fill ignora um dos meus arquivos de conteúdo?">
+
+Verifique três coisas. O arquivo, ou a sua regra de conteúdo, pode definir `fill: false`. Um arquivo gerado por uma execução anterior tem `filled: true` nos metadados, e o Intlayer não o traduz novamente, então edite o arquivo de origem. Por fim, o comando lê apenas arquivos de declaração locais: o conteúdo gerenciado no Studio tem seu próprio fluxo de tradução.
+
+</Question>
+
+</FAQ>

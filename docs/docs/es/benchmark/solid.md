@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: La mejor solución i18n para Solid en 2027 - Informe de Benchmark
 description: Compara bibliotecas de internacionalización (i18n) para Solid como solid-primitives, solid-i18next, Tolgee e Intlayer. Informe de rendimiento detallado sobre el tamaño del bundle, fugas y reactividad.
@@ -256,3 +256,27 @@ No juzgaré personalmente `solid-intlayer` por objetividad, ya que es mi propia 
 Esta nota es personal y no afecta los resultados del benchmark. Aun así, en el mundo del i18n a menudo se ve consenso en torno a un patrón como `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` para el contenido traducido.
 
 En las aplicaciones Solid, inyectar una función como un `JSX.Element` es, en mi opinión, un antipatrón. También añade complejidad evitable y sobrecarga de ejecución de JavaScript (aunque sea apenas perceptible).
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Cuál es la mejor biblioteca de i18n para SolidJS?">
+
+En el informe de diciembre de 2026, con el contenido dividido por página y por idioma, las páginas pesan 30,4 KB con `solid-intlayer`, 38,1 KB con Tolgee, 40,3 KB con `solid-i18next` y 41,1 KB con Paraglide, frente a 21,2 KB sin i18n. `@solid-primitives/i18n` se queda en 80,8 KB, ya que no divide el contenido. `solid-intlayer` es mi propia biblioteca.
+
+</Question>
+
+<Question title="¿Basta @solid-primitives/i18n para una aplicación SolidJS en producción?">
+
+Basta para un proyecto pequeño que necesita búsqueda de traducciones con una biblioteca muy ligera. Las aplicaciones más grandes suelen necesitar gestión de cookies, redirección mediante proxy, formateadores, lazy loading y separación por namespaces, que tienes que construir tú. En el informe de diciembre de 2026, sus páginas pesan 80,8 KB con un 90 % de fuga de páginas, así que el contenido de otras páginas crece con tu aplicación.
+
+</Question>
+
+<Question title="¿Por qué mis páginas de SolidJS incluyen traducciones de otras páginas?">
+
+Un objeto de mensajes compartido mantiene todas las claves en memoria, y las búsquedas del tipo `t('a.b.c')` dificultan que el bundler descarte las que no se usan. Divide el contenido por página o componente y carga solo el idioma actual. Con `solid-intlayer`, el contenido se declara por componente y `dictionary.importMode: 'dynamic'` lo carga por idioma. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

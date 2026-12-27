@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - 앱을 번역하는 완전 가이드"
 description: "Lynx와 React 모바일 앱에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 기기 로케일 감지, 언어 전환기."
@@ -505,6 +505,38 @@ VS Code용 Intlayer 확장 프로그램을 설치하세요:
 확장 프로그램 사용법에 대한 자세한 내용은 [Intlayer VS Code 확장 프로그램 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참조하세요.
 
 - [Intlayer VS Code 확장 프로그램 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="ReactLynx 앱에서 react-intlayer hooks를 사용할 수 있나요?">
+
+네. `intlayer`, `react-intlayer`, `lynx-intlayer`를 설치하고 `lynx.config.ts`에 `pluginIntlayerLynx()`를 추가한 다음 루트 컴포넌트를 `IntlayerProvider`로 감싸세요. 그러면 컴포넌트에서 React 웹 앱처럼 `useIntlayer`와 `useLocale`을 호출합니다. 값은 `<text>` element 안에 렌더링하고, `accessibility-label`처럼 문자열만 받는 prop에는 `.value`를 사용하세요.
+
+</Question>
+
+<Question title="Lynx 앱에 intlayerPolyfill()이 필요한 이유는 무엇인가요?">
+
+Lynx 런타임에는 Intlayer와 그 의존성이 브라우저에서 기대하는 API가 없을 수 있습니다. `lynx-intlayer`의 `intlayerPolyfill()`은 `structuredClone`이 없으면 추가하고, `window`는 있지만 `window.addEventListener`, `removeEventListener`, `postMessage`가 없으면 no-op 버전을 추가합니다. entry 파일에서 `root.render()` 전에 한 번 호출하세요.
+
+</Question>
+
+<Question title="Lynx 앱의 기본 언어는 어떻게 설정하나요?">
+
+`intlayer.config.ts`에서 `internationalization.defaultLocale`을 설정하세요. 네이티브 호스트가 앱에 전달한 값처럼 시작 시점에 선택하려면 provider에 전달하세요:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+이후 사용자는 `useLocale`의 `setLocale`로 언어를 변경할 수 있습니다.
+
+</Question>
+
+</FAQ>
 
 ## 더 알아보기
 

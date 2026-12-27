@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper: localeMap, localeFlatMap, localeRecord"
 description: "Ubah data locale dengan localeMap, localeFlatMap, dan localeRecord untuk membuat rute, parameter statis, dan objek per locale."
@@ -240,3 +240,48 @@ Locale Mapper membaca konfigurasi Intlayer Anda:
 - **Locales**: Secara otomatis menggunakan `configuration.internationalization.locales`
 - **Default Locale**: Menggunakan `configuration.internationalization.defaultLocale`
 - **URL Prefixing**: Menghormati `configuration.routing.mode`
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara menghasilkan static params untuk setiap locale di Next.js App Router?">
+
+Re-export fungsi siap pakai dari `next-intlayer` di layout atau page `[locale]` Anda:
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+Fungsi ini mengembalikan satu objek `{ locale }` per locale yang dikonfigurasi. Gunakan `localeMap(({ locale }) => ({ locale }))` dari `intlayer` ketika Anda perlu memfilter daftar atau menggabungkannya dengan parameter route lain.
+
+</Question>
+
+<Question title="Bagaimana cara menampilkan semua bahasa aplikasi saya dengan nama aslinya?">
+
+Gabungkan `localeMap` dengan `getLocaleName`, yang mengembalikan nama locale dalam bahasa itu sendiri ketika Anda memberi satu argumen:
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="Sebaiknya memakai localeFlatMap atau generateSitemap untuk sitemap multibahasa?">
+
+Gunakan `generateSitemap` dari `intlayer` untuk sitemap XML. Fungsi ini menerima path kanonik dan `siteUrl`, lalu menulis alternate `hreflang` dan entri `x-default`, mengikuti routing mode, rewrite, dan domain Anda. `localeFlatMap` cocok untuk struktur kustom, seperti tabel route atau objek sitemap dalam format framework Anda sendiri. Lihat [panduan Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md).
+
+</Question>
+
+<Question title="Mengapa urlPrefix kosong untuk default locale saya?">
+
+Routing mode default, `prefix-no-default`, menyajikan default locale tanpa prefix, sehingga `urlPrefix`-nya `''`. Atur `routing.mode` ke `prefix-all`, atau teruskan sebagai argumen keempat fungsi mapper, untuk mendapatkan `/en`. Dalam mode `no-prefix` dan `search-params`, `urlPrefix` kosong untuk semua locale.
+
+</Question>
+
+</FAQ>

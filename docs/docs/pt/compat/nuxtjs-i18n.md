@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/nuxtjs-i18n: adaptador de compatibilidade para @nuxtjs/i18n"
 description: "Mantenha seu código @nuxtjs/i18n e sirva-o com o Intlayer: instale @intlayer/nuxtjs-i18n, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -47,3 +47,35 @@ Isto cria o `intlayer.config.ts`. Depois, substitua `@nuxtjs/i18n` por `@intlaye
 > Para entender de onde vêm essas bibliotecas, leia a história do i18n em JavaScript.
 
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como as strategies do `@nuxtjs/i18n` correspondem aos modos de roteamento do Intlayer?">
+
+Defina `routing.mode` em `intlayer.config.ts` no lugar de `strategy`:
+
+| `strategy`              | `routing.mode`      |
+| ----------------------- | ------------------- |
+| `prefix`                | `prefix-all`        |
+| `prefix_except_default` | `prefix-no-default` |
+| `no_prefix`             | `no-prefix`         |
+
+O Intlayer também oferece um modo `search-params`, que o adaptador informa como `no_prefix`.
+
+</Question>
+
+<Question title="O `defineI18nRoute` ainda funciona para caminhos de página localizados?">
+
+A chamada compila, mas não faz nada, então as páginas existentes não quebram. Declare os caminhos localizados na opção `routing.rewrite` de `intlayer.config.ts`, descrita em [reescritas de URL personalizadas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/custom_url_rewrites.md). `useSetI18nParams()` também não faz nada, e catálogos de mensagens definidos em `i18n.config.ts` nunca são carregados.
+
+</Question>
+
+<Question title="Posso manter meus arquivos `locales/*.json` no Nuxt com o Intlayer?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "vue-i18n"` e um caminho como `./locales/${locale}.json`. O Intlayer compila os arquivos em dicionários no tempo de build e os observa em desenvolvimento. As entradas de lazy loading na chave `i18n` de `nuxt.config.ts` deixam de ser lidas, então a regra as substitui.
+
+</Question>
+
+</FAQ>

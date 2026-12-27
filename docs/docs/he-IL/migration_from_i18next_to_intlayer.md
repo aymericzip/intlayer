@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "הגירה מ-i18next ל-Intlayer"
 description: "הגרו אפליקציית JavaScript או TypeScript מ-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/i18next כך ששום דבר לא יישבר."
@@ -329,6 +329,36 @@ Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטו
 # התעלמות מקבצים שנוצרו על ידי Intlayer
 .intlayer
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מה מחליף את i18next-browser-languagedetector ואת i18next-http-backend אחרי המעבר?">
+
+אין צורך לטעון שום דבר דרך HTTP: Intlayer מקמפל את המילונים בזמן ה-build. זיהוי שפה שונה. ה-instance של `@intlayer/i18next` מתחיל עם `lng`, או עם ה-`defaultLocale` שלכם, ואינו מריץ detector. קראו את ה-locale של המבקר בעצמכם והעבירו אותו ל-`i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="למה ה-resources שמועברים ל-i18next.init() מתעלמים מהם אחרי המעבר?">
+
+ה-adapter קורא הודעות מהמילונים המקומפלים של Intlayer, ולכן `resources` שניתנים ל-`init()` או ל-`createInstance()` מתעלמים מהם ומודפסת אזהרה. הפנו content rule לקובצי ה-JSON שהזינו את `resources`, ואז הסירו את האפשרות. שמרו את שאר הקריאה ל-`init()`, כמו `defaultNS` או `interpolation`.
+
+</Question>
+
+<Question title="איך namespaces של i18next ממופים למילוני Intlayer?">
+
+namespace אחד הופך למילון אחד, כך ש-`t('common:title')` קורא את השדה `title` של המילון `common`. עם קובץ אחד לכל namespace, השתמשו בנתיב כמו `./src/locales/{{locale}}/{{key}}.json`. כשכל ה-namespaces הם מפתחות ברמה הראשונה של קובץ אחד לכל locale, השאירו `splitKeys: true`. ראו [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
+
+</Question>
+
+<Question title="האם אפשר להעביר backend של Node.js מ-i18next בלי bundler?">
+
+כן. אין bundler שייצר aliases ל-imports, לכן שנו `from 'i18next'` ל-`from '@intlayer/i18next'` בקובצי השרת, והריצו `npx intlayer build` לפני הפעלת השרת כדי שהמילונים יתקיימו. ב-request handlers, `i18next.getFixedT(locale)` מגביל את השפה לבקשה אחת.
+
+</Question>
+
+</FAQ>
 
 ## להעמקה נוספת
 

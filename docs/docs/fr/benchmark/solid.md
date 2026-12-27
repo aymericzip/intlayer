@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: La meilleure solution i18n pour Solid en 2027 - Rapport de Benchmark
 description: Comparez les bibliothèques d'internationalisation (i18n) pour Solid comme solid-primitives, solid-i18next, Tolgee et Intlayer. Rapport de performance détaillé sur la taille du bundle, les fuites et la réactivité.
@@ -256,3 +256,27 @@ Je ne jugerai pas personnellement `solid-intlayer` par souci d'objectivité, pui
 Cette note est personnelle et n'affecte pas les résultats du benchmark. Pourtant, dans le monde de l'i18n, on voit souvent un consensus autour d'un pattern comme `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` pour le contenu traduit.
 
 Dans les applications Solid, injecter une fonction en tant que `JSX.Element` est, à mon avis, un anti-pattern. Cela ajoute également une complexité évitable et un surcoût d'exécution JavaScript (même s'il est à peine perceptible).
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Quelle est la meilleure librairie i18n pour SolidJS ?">
+
+Dans le rapport de décembre 2026, avec un contenu découpé par page et par langue, les pages pèsent 30,4 Ko avec `solid-intlayer`, 38,1 Ko avec Tolgee, 40,3 Ko avec `solid-i18next` et 41,1 Ko avec Paraglide, contre 21,2 Ko sans i18n. `@solid-primitives/i18n` reste à 80,8 Ko, car il ne découpe pas le contenu. `solid-intlayer` est ma propre librairie.
+
+</Question>
+
+<Question title="@solid-primitives/i18n suffit-il pour une application SolidJS en production ?">
+
+Cela suffit pour un petit projet qui a besoin de chercher des traductions avec une librairie très légère. Les applications plus grandes ont souvent besoin de gestion des cookies, de redirection par proxy, de formatters, de lazy loading et de découpage en namespaces, que vous devez construire vous-même. Dans le rapport de décembre 2026, ses pages pèsent 80,8 Ko avec 90 % de fuite entre pages, le contenu des autres pages grossit donc avec votre application.
+
+</Question>
+
+<Question title="Pourquoi mes pages SolidJS incluent-elles les traductions d'autres pages ?">
+
+Un objet de messages partagé garde toutes les clés en mémoire, et les lookups `t('a.b.c')` empêchent le bundler d'éliminer facilement celles qui sont inutilisées. Découpez le contenu par page ou par composant et ne chargez que la locale courante. Avec `solid-intlayer`, le contenu est déclaré par composant, et `dictionary.importMode: 'dynamic'` le charge par locale. Consultez l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

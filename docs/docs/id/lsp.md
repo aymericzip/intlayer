@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: "Language server Intlayer (LSP) untuk IDE Anda"
 description: Pelajari bagaimana language server Intlayer menghadirkan Go-to-Definition, pencarian referensi, pratinjau saat hover, autocomplete kunci, dan diagnostik ke IDE dan agen AI Anda.
@@ -300,3 +300,27 @@ Pada setiap permintaan, server mem-parsing dokumen (via [oxc](https://oxc.rs/)) 
 | Tidak ada pratinjau nilai di Zed            | Inlay hints nonaktif secara default | Atur `inlay_hints.enabled` ke `true`                                                   |
 
 Di VS Code, server menulis log ke **View → Output → "Intlayer LSP"**, berguna untuk memastikan konfigurasi mana yang terselesaikan dan berapa kamus yang ditemukan.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apakah language server Intlayer menggantikan language server TypeScript?">
+
+Tidak. Keduanya berjalan berdampingan pada file yang sama. TypeScript tetap menangani type, error, dan import, sedangkan `intlayer-lsp` menambahkan hal yang bergantung pada dictionary Anda: lompat dari key ke file `.content`-nya, menemukan komponen yang membaca sebuah field, mempratinjau terjemahan, dan menandai key yang tidak dideklarasikan.
+
+</Question>
+
+<Question title="Bisakah saya memakai Intlayer LSP dengan pemanggilan `react-i18next` atau `next-intl`?">
+
+Bisa, LSP mengenali pemanggilan seperti `useTranslation`, `useTranslations`, dan `getTranslations`. Pemanggilan tersebut di-resolve terhadap dictionary Intlayer, sehingga proyek Anda memerlukan konfigurasi Intlayer dan konten yang sudah di-build, biasanya lewat [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-i18next.md). LSP tidak mengindeks setup i18next atau next-intl yang berdiri sendiri.
+
+</Question>
+
+<Question title="Apa perbedaan antara Intlayer LSP dan MCP server?">
+
+LSP melayani navigasi kode: definition, reference, hover, completion, dan diagnostic di posisi kursor. [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) memberi AI assistant tool untuk dipanggil, seperti membaca dokumentasi Intlayer atau menjalankan build dan fill. Anda bisa menginstal keduanya, karena menjawab kebutuhan yang berbeda.
+
+</Question>
+
+</FAQ>

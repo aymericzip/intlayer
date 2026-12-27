@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/i18next: محوّل توافق لـ i18next"
 description: "احتفظ بشيفرة i18next وقدّمها عبر Intlayer: ثبّت @intlayer/i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -82,3 +82,36 @@ export default defineConfig({
 > لفهم أصل هذه المكتبات، اقرأ تاريخ i18n في JavaScript.
 
 - [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md)
+
+## الأسئلة الشائعة
+
+<FAQ>
+
+<Question title="لماذا تعيد `t()` المفتاح بعد الانتقال إلى `@intlayer/i18next`؟">
+
+لم يعثر المحوّل على إدخال مطابق في قواميسك المصرَّفة. كل فضاء أسماء في i18next هو مفتاح قاموس، فتأكد من وجود قاموس بهذا الاسم يحتوي على المفتاح. بالنسبة لفضاء الأسماء الافتراضي `translation`، يعود المحوّل إلى قاموس `index`، المبني من ملف واحد لكل لغة. يتم تجاهل خيار `resources`، لذا لا تُقرأ الرسائل الممرَّرة إلى `init()` أبدًا.
+
+</Question>
+
+<Question title="هل تعمل إضافات backend وكاشف اللغة في i18next مع Intlayer؟">
+
+لا يستخدمها المحوّل لتحميل أو اكتشاف أي شيء. تأتي الرسائل من القواميس المصرَّفة في وقت البناء، لذا ليس لدى `i18next-http-backend` ما يجلبه ويمكنك حذفه. لا تُستدعى `detect()` في كاشف اللغة أبدًا: اضبط اللغة عبر خيار `lng` أو `i18next.changeLanguage()`. أما إضافات logger المسجَّلة عبر `use()` فما زالت تعمل.
+
+</Question>
+
+<Question title="هل يمكنني الاحتفاظ بملفات ترجمة JSON الخاصة بـ i18next مع Intlayer؟">
+
+نعم. وجّه [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) إليها مع `format: "i18next"`، حتى تُحلَّل العناصر النائبة `{{name}}`. يقرأ Intlayer الملفات في وقت البناء ويراقبها أثناء التطوير.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale, key }) => `./locales/${locale}/${key}.json`,
+  },
+],
+```
+
+</Question>
+
+</FAQ>

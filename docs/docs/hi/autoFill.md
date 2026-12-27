@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Auto Fill: छूटा हुआ कंटेंट अपने आप अनुवाद करें"
 description: "Intlayer auto fill से अपने स्रोत लोकेल से छूटे अनुवाद बनाएँ और उन्हें सही कंटेंट फ़ाइलों में लिखें।"
@@ -331,3 +331,34 @@ const exampleContent = {
 
 - `./index.fr.content.json`
 - `./index.es.content.json`
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer AI से next-intl या i18next JSON files को auto translate कर सकता है?">
+
+हाँ। files को एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से declare करें, फिर `npx intlayer fill` चलाएँ। यह command library के format में missing translations लिखती है और मौजूदा translations को बनाए रखती है।
+
+```ts fileName="intlayer.config.ts"
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+```
+
+</Question>
+
+<Question title="क्या intlayer fill मेरे मौजूदा translations को overwrite करता है?">
+
+Default रूप से नहीं। `complete` mode हर locale में सिर्फ़ वही भरता है जो missing है और मौजूदा translations को skip करता है। अगर आप चाहते हैं कि AI हर locale का पूरा content दोबारा देखे, तो `--mode review` pass करें। किसी एक file को पूरी तरह बचाने के लिए, उसके content declaration में `fill: false` set करें, या उस content rule पर set करें जो उस file को cover करता है।
+
+</Question>
+
+<Question title="intlayer fill मेरी किसी content file को skip क्यों करता है?">
+
+तीन चीज़ें check करें। file, या उसका content rule, `fill: false` set कर सकता है। पिछले run से generate हुई file के metadata में `filled: true` होता है, और Intlayer उसे दोबारा translate नहीं करता, इसलिए इसकी जगह source file edit करें। आख़िर में, यह command सिर्फ़ local declaration files पढ़ती है: Studio में manage किए गए content का अपना translation workflow होता है।
+
+</Question>
+
+</FAQ>

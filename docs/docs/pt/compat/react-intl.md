@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrar de React Intl para Intlayer"
 description: "Aprenda como migrar sua aplicação React de react-intl para Intlayer usando o adaptador de compatibilidade."
@@ -61,3 +61,34 @@ Mantém o seu `IntlProvider`, sem a prop `messages`: o build extrai as chaves e 
 - [A história do i18n em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/history_of_i18n.md)
 
 Para uma configuração passo a passo, leia o [guia de migração do react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/migration_from_react-intl_to_intlayer.md).
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Posso manter meus arquivos `lang/en.json` do react-intl?">
+
+Sim. Declare uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) com `format: "react-intl"`, apontando para arquivos como `./src/lang/${locale}.json`. O primeiro segmento de cada id vira um dicionário do Intlayer, então `home.title` fica no dicionário `home`. Quando o Intlayer grava as traduções de volta, o arquivo mantém seu formato plano.
+
+</Question>
+
+<Question title="O `createIntl` funciona fora de componentes React com o Intlayer?">
+
+Sim. O `createIntl` de `@intlayer/react-intl` retorna um `IntlShape` baseado nos dicionários compilados, que você pode usar em uma rota de servidor ou em um utilitário. Os argumentos `messages` e `cache` são aceitos, mas não usados.
+
+```ts
+import { createIntl } from "@intlayer/react-intl";
+
+const intl = createIntl({ locale: "fr" });
+intl.formatMessage({ id: "home.title" });
+```
+
+</Question>
+
+<Question title="`formats`, `defaultRichTextElements` e `onError` continuam valendo?">
+
+Sim. Continue passando-os para `IntlProvider` ou `createIntl`, junto com `timeZone`: eles se aplicam a todas as mensagens e formatadores. `messages` e `onWarn` são aceitos por compatibilidade de API e não fazem nada, já que o Intlayer carrega as mensagens dos seus próprios dicionários. Remova os imports de JSON que você usava para alimentar `messages`, para que fiquem fora do bundle.
+
+</Question>
+
+</FAQ>

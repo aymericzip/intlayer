@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у мобільному застосунку Lynx і React: типізований контент за компонентами, визначення мови пристрою та перемикач мови."
@@ -506,6 +506,38 @@ Intlayer генерує визначення типів у прихованій 
 Для детальнішої інформації про використання розширення див. документацію [Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md).
 
 - [Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чи можна використовувати hooks react-intlayer у застосунку ReactLynx?">
+
+Так. Встановіть `intlayer`, `react-intlayer` та `lynx-intlayer`, додайте `pluginIntlayerLynx()` у `lynx.config.ts` і обгорніть кореневий компонент в `IntlayerProvider`. Тоді компоненти викликають `useIntlayer` і `useLocale`, як у вебзастосунку на React. Рендерте значення всередині елементів `<text>`, а для props, які приймають лише string, як-от `accessibility-label`, використовуйте `.value`.
+
+</Question>
+
+<Question title="Навіщо потрібен intlayerPolyfill() у застосунку Lynx?">
+
+Runtime Lynx може не мати API, яких Intlayer та його залежності очікують від браузера. `intlayerPolyfill()` з `lynx-intlayer` додає `structuredClone`, коли його немає, а також порожні версії `window.addEventListener`, `removeEventListener` та `postMessage`, коли `window` існує без них. Викличте його один раз у вхідному файлі перед `root.render()`.
+
+</Question>
+
+<Question title="Як задати мову за замовчуванням у застосунку Lynx?">
+
+Задайте `internationalization.defaultLocale` в `intlayer.config.ts`. Щоб обрати її під час запуску, наприклад зі значення, яке передає застосунку нативний host, передайте його в provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Потім користувачі можуть змінювати мову через `setLocale` з `useLocale`.
+
+</Question>
+
+</FAQ>
 
 ## Додаткові можливості
 

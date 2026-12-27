@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/vue-i18n: Compat Adapter for vue-i18n"
 description: "Keep your vue-i18n code and serve it from Intlayer: install @intlayer/vue-i18n, alias the imports, and see what the adapter changes under the hood."
@@ -61,3 +61,36 @@ Your app renders as before, with content from your Intlayer dictionaries, better
 > To understand where these libraries come from, read the history of JavaScript i18n.
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/history_of_i18n.md)
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Can I keep my vue-i18n JSON locale files with Intlayer?">
+
+Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) with `format: "vue-i18n"`, which parses `{name}` placeholders and pipe plurals. Intlayer reads the files at build time and watches them in development.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "vue-i18n",
+    content: ({ locale }) => `./src/locales/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="What happens to the `messages` option of `createI18n()`?">
+
+The adapter still reads it as a lookup fallback, so a partly migrated app keeps rendering. Those JSON imports stay in your bundle, so remove them once your dictionaries cover the same keys. Runtime setters such as `setLocaleMessage()` and `mergeLocaleMessage()` only log a warning, because dictionaries are compiled at build time.
+
+</Question>
+
+<Question title="Does the Legacy API (`$t`, `this.$i18n`) work with `@intlayer/vue-i18n`?">
+
+Yes. `app.use(i18n)` registers `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n` and `$i18n` on the app, plus the `<i18n-t>`, `<i18n-n>` and `<i18n-d>` components and the `v-t` directive. Setting `this.$i18n.locale` changes the locale through the Intlayer client, so both APIs share one active language.
+
+</Question>
+
+</FAQ>

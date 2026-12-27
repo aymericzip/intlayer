@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: next-intl için uyumluluk adaptörü"
 description: "next-intl kodunuzu koruyun ve Intlayer ile sunun: @intlayer/next-intl paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -62,3 +62,36 @@ Bundler wrapper `next-intl`, `/server`, `/routing`, `/navigation` ve `/middlewar
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="next-intl middleware'i Intlayer ile hâlâ çalışır mı?">
+
+Evet. Adapter'daki `createMiddleware`, Intlayer'ın proxy'sini çalıştırır ve `NEXT_LOCALE` cookie'sini de yazar. `routing` argümanı kabul edilir ama yok sayılır: locale'ler, varsayılan locale ve URL modu `intlayer.config.ts`'ten gelir, bunları orada bildirin. Kendi `routing.storage` değerinizi ayarlarsanız plugin'in `NEXT_LOCALE` varsayılanının yerini alır.
+
+</Question>
+
+<Question title="next-intl'den gelen `messages/en.json` dosyalarımı koruyabilir miyim?">
+
+Evet. `format: "next-intl"` ile bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bildirin; bu format `{count, plural, one {# item} other {# items}}` gibi ICU placeholder'larını parse eder. Locale başına tek dosyada her üst düzey key bir namespace'tir.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="next-intl'den geçtikten sonra `useTranslations` key'lerim neden type check edilmiyor?">
+
+Plugin, `next-intl`'i `@intlayer/next-intl`'e yalnızca build zamanında alias'lar ve TypeScript bundler alias'larını takip etmez. Hâlâ `next-intl`'den import eden bir dosya orijinal tipleri korur. Namespace'leri ve key'leri Intlayer dictionary'lerinize karşı kontrol ettirmek için import'u `@intlayer/next-intl` (veya `@intlayer/next-intl/server`) olarak değiştirin.
+
+</Question>
+
+</FAQ>

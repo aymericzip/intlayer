@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: перевод словарей с помощью ИИ"
 description: "Заполняйте недостающие переводы, проверяйте существующие и переводите словари Intlayer с ИИ через CLI, локально или в CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Эта команда переведет контент с английского на французский и испанский для всех файлов декларации контента в директории `src/home/` с использованием модели Claude Haiku 5.5.
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Нужен ли аккаунт Intlayer, чтобы переводить через intlayer fill?">
+
+Нет. С собственным ключом ИИ-провайдера (`--api-key` или `ai.apiKey` в конфигурации) и установленным пакетом `@intlayer/ai` перевод выполняется на вашей машине, а платите вы своему провайдеру. Ollama ключ не нужен. Без локального ключа команда идёт через backend Intlayer, для чего нужны учётные данные Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="Какие ИИ-провайдеры поддерживает intlayer fill?">
+
+По умолчанию используется Anthropic. Через `ai.provider` или `--provider` можно также выбрать OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI, локальную модель через Ollama и другие. Все допустимые значения перечислены в [справочнике по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md). Модель выбирается через `ai.model` или `--model`.
+
+</Question>
+
+<Question title="Как перевести только контент, изменённый в pull request?">
+
+Запустите `fill` с `--git-diff`. Это ограничит запуск словарями с изменениями между базовой и текущей ревизией, по умолчанию `origin/main` и `HEAD`:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+В CI загрузите достаточно истории git, чтобы базовая ветка была доступна.
+
+</Question>
+
+</FAQ>

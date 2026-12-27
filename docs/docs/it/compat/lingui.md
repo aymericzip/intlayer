@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrare da Lingui a Intlayer"
 description: "Scopri come migrare la tua applicazione da Lingui a Intlayer utilizzando l'adattatore di compatibilità."
@@ -52,3 +52,36 @@ Sotto il cofano:
 - [La storia dell'i18n in JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/history_of_i18n.md)
 
 Per una configurazione passo passo, leggi la [guida alla migrazione da Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_lingui_to_intlayer.md).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Posso mantenere i miei cataloghi `.po` di Lingui con Intlayer?">
+
+Sì. Dichiara una [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) con `format: "lingui"`. Un file come `locales/en/messages.po` diventa il dizionario `messages`, e i cataloghi JSON di `@lingui/format-json` funzionano con la stessa regola.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "lingui",
+    content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+  },
+],
+```
+
+</Question>
+
+<Question title="`i18n.load()` funziona ancora dopo il passaggio a `@intlayer/lingui`?">
+
+Sì, come fallback. I messaggi passati a `i18n.load()` o `loadAndActivate()` vengono usati quando un id manca nei dizionari compilati, che hanno la precedenza. Quei cataloghi finiscono comunque nel tuo bundle e l'adattatore registra un avviso in sviluppo, quindi rimuovi gli import quando la tua content rule li copre.
+
+</Question>
+
+<Question title="Perché la mia app mostra il messaggio sorgente invece della traduzione?">
+
+L'id non è stato trovato, quindi l'adattatore ripiega sul `message` scritto nel codice e poi sull'id. La causa più comune è un id generato dal testo sorgente. Assegna a ogni messaggio un id esplicito che corrisponda al tuo catalogo, come `t({ id: "hero.title", message: "Welcome" })` o `<Trans id="hero.title">`.
+
+</Question>
+
+</FAQ>

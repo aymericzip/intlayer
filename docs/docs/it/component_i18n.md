@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Rendere multilingue un componente React o Next.js"
 description: Impara come dichiarare e recuperare contenuti localizzati per costruire un componente React o Next.js multilingue con Intlayer.
@@ -172,6 +172,43 @@ Suggerimento: Per i metadata della pagina e la SEO, puoi anche recuperare conten
 - **DX e strumenti**: Middleware integrati, helper SEO e traduzioni opzionali con Visual Editor/AI semplificano il lavoro quotidiano.
 
 Consulta i confronti e i modelli nel riepilogo focalizzato su Next.js: https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/next-i18next_vs_next-intl_vs_intlayer.md
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Come traduco gli attributi alt, placeholder o aria-label in React?">
+
+Leggi il `.value` del campo di contenuto, che è la stringa semplice che gli attributi HTML si aspettano:
+
+```tsx
+const content = useIntlayer("component-example");
+
+return (
+  <input
+    placeholder={content.title.value}
+    aria-label={content.description.value}
+  />
+);
+```
+
+Usa il campo senza `.value` quando lo renderizzi come figlio, così il visual editor può ancora individuarlo.
+
+</Question>
+
+<Question title="Come aggiungo una variabile a una stringa tradotta in React?">
+
+Scrivi un placeholder `{{name}}` in ogni traduzione e racchiudile in `insert`, per esempio `insert(t({ en: "Hello {{name}}", fr: "Bonjour {{name}}" }))`. Il campo diventa quindi una funzione: chiama `content.greeting({ name: "Alice" })` nel tuo componente. Ogni lingua può mettere la variabile dove la sua grammatica lo richiede. Vedi [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/insertion.md).
+
+</Question>
+
+<Question title="Come gestisco i plurali in un componente React o Next.js multilingue?">
+
+Dichiara un nodo `plural` dentro ogni lingua di `t`, con le categorie usate da quella lingua (`one`, `few`, `many`, `other`). Nel componente, chiama il campo con un conteggio, come `content.openings({ count: 3 })`. Intlayer sceglie la categoria con le regole della locale corrente e sostituisce `{{count}}`. Vedi [plurali](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/plurial.md).
+
+</Question>
+
+</FAQ>
 
 ## Guide e riferimenti correlati
 

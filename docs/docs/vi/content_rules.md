@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Content rules: nơi Intlayer đọc và ghi bản dịch của bạn"
 description: "Cấu hình nơi chứa nội dung bằng content rules: file .content, file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui, đích trích xuất và đích AI fill."
@@ -366,6 +366,36 @@ Nếu các package của bạn đã ở v10, `npx intlayer config migrate` chỉ
 | `location` của plugin            | `name`                                             |
 
 Các plugin sync vẫn hoạt động trong v10, kèm cảnh báo, và sẽ bị xóa trong một phiên bản sau. Xem [ghi chú phát hành v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Intlayer compiler có ghi được chuỗi trích xuất vào tệp JSON của next-intl hoặc i18next không?">
+
+Có. Thêm một content rule với glob `code` và `format` của thư viện, như `content: { code: "src/**/*.tsx", format: "next-intl" }`. Compiler và `intlayer extract` khi đó ghi chuỗi của các component này vào tệp message của thư viện, thư viện vẫn đọc được chúng mà không cần Intlayer. Nếu không có glob `code`, sẽ không có gì được trích xuất vào đó.
+
+</Question>
+
+<Question title="Làm thế nào để Intlayer không quét stories hoặc thư mục legacy?">
+
+Liệt kê chúng trong trường `exclude` của một rule. Đặt `exclude` sẽ thay thế danh sách mặc định, nên hãy lặp lại những mặc định bạn vẫn cần, như `node_modules`, các thư mục build và tệp test:
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="Tại sao các tệp .content.ts bị bỏ qua sau khi tôi thêm content rule?">
+
+Một rule bao phủ toàn dự án và dùng phần mở rộng khác, như `./${componentName}.i18n.ts` với `code: "**/*"`, sẽ thay thế hành vi mặc định, nên các tệp `.content.*` không còn được đọc. Hãy đổi tên chúng, hoặc thu hẹp glob `code` vào một thư mục. Kiểm tra cả `exclude` trong các rule, và chạy `npx intlayer config explain <file>` để xem rule nào áp dụng.
+
+</Question>
+
+</FAQ>
 
 ## Liên quan
 

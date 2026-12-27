@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Optymalizacja Rozmiaru Paczki i Wydajności i18n
 description: Zmniejsz rozmiar paczki swojej aplikacji, optymalizując treści umiędzynarodowienia (i18n). Dowiedz się, jak wykorzystać tree shaking i leniwe ładowanie (lazy loading) dla słowników dzięki Intlayer.
@@ -687,3 +687,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Jak zrobić tree-shaking plików JSON z tłumaczeniami?">
+
+Bundler nie może usunąć nieużywanych kluczy z pliku JSON odczytywanego przez wyszukiwanie po stringach. Intlayer działa w czasie budowania: zastępuje każde wywołanie `useIntlayer('key')` importem tylko tego słownika, więc komponenty, których nie importujesz, nie wnoszą żadnej treści. Ustaw `build.purge: true`, aby usunąć także nieużywane pola, i `dictionary.importMode: 'dynamic'`, aby ładować jedno locale naraz.
+
+</Question>
+
+<Question title="Dlaczego nieużywane pola tłumaczeń nadal są w bundle po włączeniu purge?">
+
+Sprawdź, czy patrzysz na build produkcyjny i czy `build.optimize` nie ma wartości `false`. W Next.js zainstaluj `@intlayer/swc` i użyj `withIntlayer`, a nie `withIntlayerSync`. Purge zachowuje też cały słownik, gdy pliku źródłowego nie da się sparsować albo gdy wynik `useIntlayer` jest przekazywany w sposób, którego analiza statyczna nie potrafi śledzić, na przykład rozsmarowywany do obiektu.
+
+</Question>
+
+<Question title="Jak sprawdzić, czy bundle zawiera niepotrzebne tłumaczenia?">
+
+Zbuduj wersję produkcyjną, a potem otwórz analyzer bundle: `rollup-plugin-visualizer` dla Vite, `next experimental-analyze` dla Turbopack albo `@next/bundle-analyzer` i `webpack-bundle-analyzer` dla Webpack. Następnie wyszukaj w chunkach ładowanych przez jedną stronę zdanie z innej strony oraz tłumaczenie w innym języku. Znalezienie któregokolwiek oznacza, że treść wycieka.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Archivos de declaración de contenido (.content.ts)"
 description: "Declara tu contenido multilingüe en archivos .content junto a tus componentes: formatos soportados, extensiones y cómo los descubre Intlayer."
@@ -1172,3 +1172,27 @@ export default {
    - Ajusta la configuración del contenido para limitar el alcance de los archivos observados
    - Usa diccionarios en vivo solo cuando sean necesarias actualizaciones en tiempo real (por ejemplo, pruebas A/B, etc.)
    - Asegúrate de que el plugin de transformación de compilación (`@intlayer/swc` o `@intlayer/babel`) esté habilitado para optimizar el diccionario en tiempo de compilación (build time)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Dónde debo poner los archivos `.content` en mi proyecto?">
+
+En cualquier parte de tu código fuente. Por defecto, Intlayer escanea el proyecto buscando las extensiones indicadas arriba y omite carpetas como `node_modules`, `dist` y `.next`, así que la mayoría de equipos coloca `home.content.ts` junto a `Home.tsx`. Para leer otra carpeta o extensión, declara una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) en tu configuración.
+
+</Question>
+
+<Question title="¿Debo usar `.content.ts` o `.content.json` para las traducciones?">
+
+Usa TypeScript cuando quieras imports, funciones, comprobación de tipos contra una interfaz `Dictionary<Content>` o JSX. Usa JSON o YAML cuando los archivos los escriba una herramienta de traducción o un proceso ajeno al desarrollo, ya que son datos planos. Ambos producen los mismos diccionarios, con `$t`, `$plural` y las demás claves `$` en el lugar de las funciones de TypeScript, y puedes mezclarlos en un mismo proyecto.
+
+</Question>
+
+<Question title="¿Puedo tener un archivo de traducción por idioma en lugar de todos los idiomas en un solo archivo?">
+
+Sí. Define la propiedad `locale` en el diccionario y escribe valores planos sin `t()`. Después declara un archivo por idioma con la misma `key`, como `welcome-page.en.content.ts` y `welcome-page.fr.content.ts`, e Intlayer los fusiona en un diccionario multilingüe. Consulta la [declaración de contenido por idioma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md) para comparar ambas estructuras.
+
+</Question>
+
+</FAQ>

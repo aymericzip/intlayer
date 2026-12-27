@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 3
 title: "Lynx + React i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in einer Lynx- und React-Mobile-App einrichten: typisierte Inhalte pro Komponente, Erkennung der Gerätesprache und Sprachumschalter."
@@ -504,6 +504,38 @@ Diese Extension bietet:
 Weitere Details zur Verwendung der Extension finden Sie in der [Intlayer VS Code Extension Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md).
 
 - [Intlayer VS Code Extension Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md)
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Kann ich die Hooks von react-intlayer in einer ReactLynx-App verwenden?">
+
+Ja. Installieren Sie `intlayer`, `react-intlayer` und `lynx-intlayer`, fügen Sie `pluginIntlayerLynx()` zu `lynx.config.ts` hinzu und umschließen Sie die Root-Komponente mit `IntlayerProvider`. Komponenten rufen dann `useIntlayer` und `useLocale` wie in einer React-Web-App auf. Rendern Sie die Werte innerhalb von `<text>`-Elementen und verwenden Sie `.value` für Props, die nur einen String akzeptieren, etwa `accessibility-label`.
+
+</Question>
+
+<Question title="Warum brauche ich intlayerPolyfill() in einer Lynx-App?">
+
+Der Lynx-Runtime fehlen möglicherweise APIs, die Intlayer und seine Abhängigkeiten von einem Browser erwarten. `intlayerPolyfill()` aus `lynx-intlayer` ergänzt `structuredClone`, wenn es fehlt, sowie No-op-Versionen von `window.addEventListener`, `removeEventListener` und `postMessage`, wenn `window` ohne diese existiert. Rufen Sie es einmal in Ihrer Entry-Datei vor `root.render()` auf.
+
+</Question>
+
+<Question title="Wie lege ich die Standardsprache einer Lynx-App fest?">
+
+Setzen Sie `internationalization.defaultLocale` in `intlayer.config.ts`. Um sie beim Start zu wählen, zum Beispiel anhand eines Werts, den Ihr nativer Host an die App übergibt, geben Sie ihn an den Provider:
+
+```tsx fileName="src/index.tsx"
+<IntlayerProvider defaultLocale="fr">
+  <App />
+</IntlayerProvider>
+```
+
+Nutzer können die Sprache dann mit `setLocale` aus `useLocale` ändern.
+
+</Question>
+
+</FAQ>
 
 ## Weiterführende Schritte
 

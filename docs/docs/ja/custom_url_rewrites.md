@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "カスタム URL リライト：ローカライズされたパス"
 description: Intlayerでロケール固有のパスを定義するためのカスタムURLリライトの設定と使用方法を学びます。
@@ -383,3 +383,33 @@ Intlayer は内部ですべてのパターン構文（例: `[param]` を `:param
 - `getLocalizedUrl(url, locale)`: リライトルールを尊重してローカライズされた URL を生成します。
 - `getCanonicalPath(path, locale)`: ローカライズされた URL を内部の正規パスに解決します。
 - `getRewritePath(pathname, locale)`: パス名がより見やすいローカライズ済みエイリアスに修正される必要があるかどうかを検出します。
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Next.js で /about を /a-propos のように URL slug を翻訳するにはどうすればよいですか？">
+
+`intlayer/routing` の `nextjsRewrite` を使って `routing.rewrite` に対応関係を宣言し、次に `next-intlayer/proxy` の `intlayerProxy` を middleware に追加します。ルートフォルダは正規の名前（`app/[locale]/about`）のままです。proxy はこれを `/fr/a-propos` で配信し、`getLocalizedUrl("/about", "fr")` は翻訳されたリンクを生成します。
+
+</Question>
+
+<Question title="Intlayer の URL rewrite は CMS やデータベースの動的 slug も翻訳しますか？">
+
+いいえ。`/[locale]/products/[id]` のようなルールは固定セグメント（`products` を `produits`）を翻訳し、`[id]` の値はそのままコピーします。商品や記事ごとに言語別の slug がある場合は、それらをデータと一緒に保存し、ルート内で検索してください。固定ページが数個だけなら、ページごとにリテラルのルールを宣言することもできます。
+
+</Question>
+
+<Question title="hreflang タグと sitemap には翻訳後の URL が使われますか？">
+
+はい。`getMultilingualUrls("/about")` は rewrite ルールをすべてのロケールに適用するため、フランス語のエントリは `/fr/a-propos` になります。`generateSitemap` は同じ関数から `hreflang` の代替リンクを作成します。両方の helper には正規のパス（`/about`）を渡し、ローカライズ版は Intlayer に生成させてください。こうすればパスの宣言は 1 か所で済みます。
+
+</Question>
+
+<Question title="翻訳した URL は Vite の本番環境でも動作しますか？">
+
+はい、サーバーが proxy を実行していれば動作します。`intlayer()` Vite プラグインは開発サーバーと preview サーバーで rewrite を処理し、`nitro/vite` を使うビルドでは proxy がサーバー middleware として含まれます。独自の Node.js サーバーでは、`vite-intlayer` の [`createIntlayerProxyHandler`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayerProxy.md) をマウントしてください。完全な静的ホスティングは middleware を実行しないため、そちらで rewrite を設定するか、ローカライズされたパスを prerender してください。
+
+</Question>
+
+</FAQ>

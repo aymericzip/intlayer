@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/react-i18next: מתאם תאימות עבור react-i18next"
 description: "שמרו על קוד ה-react-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/react-i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -61,3 +61,27 @@ export default defineConfig({
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 
 - [ההיסטוריה של JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="האם אפשר לשמור את `initReactI18next` ואת `I18nextProvider` עם Intlayer?">
+
+כן. השפה של ה-instance שנרשם עם `initReactI18next`, או שמועבר ל-`I18nextProvider`, מניעה את הקומפוננטות שלכם, ו-`i18n.changeLanguage()` מחליף את ה-locale. ה-provider של Intlayer נשאר מסונכרן איתו. הסירו את האפשרות `resources` ואת ה-imports של ה-JSON: ה-adapter מתעלם מהם וקורא את המילונים המקומפלים.
+
+</Question>
+
+<Question title="למה הערך המתורגם שלי לא עובר HTML escaping עם `useTranslation`?">
+
+`useTranslation` ו-`<Trans>` משאירים ערכים משובצים ללא escaping מפני ש-React כבר מבצעת escaping לטקסט שהיא מרנדרת, כך ש-escaping כפול היה מציג ישויות כמו `&amp;` על המסך. ערכים שמועברים ל-`<Trans>` דרך `values` מרונדרים גם הם כטקסט, כך ש-markup בתוך ערך שסיפק המשתמש אף פעם לא הופך לאלמנט.
+
+</Question>
+
+<Question title="האם צריך alias מותאם אישית ב-Vite עבור `react-i18next` ו-`i18next`?">
+
+לא. `reactI18nextVitePlugin()` מתוך `@intlayer/react-i18next/plugin` מוסיף את שני ה-aliases ומריץ את ה-build של Intlayer, כך שה-imports שלכם נשארים כפי שהם. TypeScript לא עוקב אחרי alias של bundler: ייבאו מ-`@intlayer/react-i18next` היכן שאתם רוצים שהמפתחות ייבדקו מול המילונים שלכם.
+
+</Question>
+
+</FAQ>

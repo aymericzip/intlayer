@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 5
 title: "intlayer fill: traduzir dicionários com IA"
 description: "Complete as traduções que faltam, audite as existentes e traduza seus dicionários do Intlayer com IA pela CLI, localmente ou em CI."
@@ -197,3 +197,33 @@ bun x intlayer fill --file src/home/*.content.ts --source-locale en --output-loc
 ```
 
 Este comando irá traduzir o conteúdo do inglês para francês e espanhol para todos os arquivos de declaração de conteúdo no diretório `src/home/` usando o modelo Claude Haiku 5.5.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Preciso de uma conta Intlayer para traduzir com intlayer fill?">
+
+Não. Com sua própria chave de provedor de IA (`--api-key` ou `ai.apiKey` na configuração) e o pacote `@intlayer/ai` instalado, a tradução roda na sua máquina e você paga o seu provedor. O Ollama não precisa de chave. Sem uma chave local, o comando passa pelo backend do Intlayer, que exige credenciais do Studio (`npx intlayer login`).
+
+</Question>
+
+<Question title="Quais provedores de IA o intlayer fill suporta?">
+
+A Anthropic é o padrão. Você também pode definir `ai.provider` ou `--provider` como OpenAI, Mistral, DeepSeek, Gemini, OpenRouter, Groq, Amazon Bedrock, Google Vertex, Together AI ou um modelo local com Ollama, entre outros. A [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) lista todos os valores aceitos. Escolha o modelo com `ai.model` ou `--model`.
+
+</Question>
+
+<Question title="Como traduzir apenas o conteúdo alterado em um pull request?">
+
+Execute `fill` com `--git-diff`. Ele limita a execução aos dicionários com alterações entre uma referência base e a atual, `origin/main` e `HEAD` por padrão:
+
+```bash
+npx intlayer fill --git-diff --git-diff-base origin/main
+```
+
+No CI, busque histórico git suficiente para que a branch base esteja disponível.
+
+</Question>
+
+</FAQ>

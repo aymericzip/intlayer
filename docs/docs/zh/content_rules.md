@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "内容规则：Intlayer 在哪里读写你的翻译"
 description: "用内容规则配置内容所在位置：.content 文件，next-intl、i18next、vue-i18n、react-intl 或 Lingui 消息文件，提取目标以及 AI fill 的写入位置。"
@@ -366,6 +366,36 @@ npx intlayer@latest upgrade
 | 插件的 `location`                | `name`                                            |
 
 sync 插件在 v10 中仍可使用（会显示警告），并将在未来版本中移除。参见 [v10 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md)。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Intlayer compiler 能把提取的字符串写入 next-intl 或 i18next 的 JSON 文件吗？">
+
+可以。添加一个带 `code` glob 和库 `format` 的 content rule，例如 `content: { code: "src/**/*.tsx", format: "next-intl" }`。之后 compiler 和 `intlayer extract` 会把这些组件的字符串写入该库的消息文件，该库不借助 Intlayer 也能读取它们。没有 `code` glob 时，不会向其中提取任何内容。
+
+</Question>
+
+<Question title="如何阻止 Intlayer 扫描 stories 或遗留文件夹？">
+
+把它们列在规则的 `exclude` 字段中。设置 `exclude` 会替换默认列表，因此需要重复你仍要保留的默认项，例如 `node_modules`、构建目录和测试文件：
+
+```ts
+content: [
+  { exclude: ["**/node_modules/**", "**/dist/**", "**/*.stories.*", "src/legacy/**"] },
+],
+```
+
+</Question>
+
+<Question title="添加 content rule 后，为什么我的 .content.ts 文件被忽略了？">
+
+一个覆盖整个项目并指定其他扩展名的规则（例如带 `code: "**/*"` 的 `./${componentName}.i18n.ts`）会替换默认行为，因此 `.content.*` 文件不再被读取。请重命名它们，或把 `code` glob 缩小到某个文件夹。同时检查规则的 `exclude`，并运行 `npx intlayer config explain <file>` 查看适用哪条规则。
+
+</Question>
+
+</FAQ>
 
 ## 相关文档
 

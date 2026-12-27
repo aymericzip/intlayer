@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 6
 title: "תוסף ESLint | כללי Lint עבור Intlayer"
 description: "תפוס מחרוזות מקודדות (hardcoded), קריאות דינמיות שהמהדר של Intlayer אינו יכול לבצע להן אופטימיזציה ותוכן שאינו בשימוש באמצעות eslint-plugin-intlayer, עבור ESLint ו-oxlint."
@@ -425,3 +425,43 @@ export default [
 התקן רק את המפענחים שהפרויקט שלך זקוק להם.
 
 > **מגבלה ידועה.** בתבניות Vue ו-Angular, ביטוי כמו `{{ content[key] }}` אינו נבדק על ידי `no-dynamic-field-access`. קריאות דינמיות שנכתבות בתוך בלוק הסקריפט נתפסות כרגיל.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מזהים מחרוזות מקודדות ב-React או Vue עם ESLint?">
+
+התקינו `eslint-plugin-intlayer` ופרסו את ה-flat config המומלץ שלו. הכלל `intlayer/no-raw-text` מדווח אז על טקסט שנכתב ישירות ב-markup וב-attributes כמו `placeholder` או `alt`:
+
+```javascript fileName="eslint.config.mjs"
+import intlayer from "eslint-plugin-intlayer";
+
+export default [...intlayer.configs.recommended];
+```
+
+עבור קובצי `.vue`, הגדירו גם `vue-eslint-parser` כפי שמוצג ב-[פריימוורקים](#פריימוורקים).
+
+</Question>
+
+<Question title="איך מוצאים מפתחות תרגום שאינם בשימוש עם ESLint?">
+
+הפעילו את `intlayer/no-unused-content`, שאף preset לא מפעיל:
+
+```javascript fileName="eslint.config.mjs"
+{
+  rules: { "intlayer/no-unused-content": "warn" },
+}
+```
+
+הוא מדווח על מילונים ושדות שאף קובץ בפרויקט לא קורא. בדקו כל דיווח לפני שאתם מוחקים משהו, בעיקר אם הקוד שלכם בונה מפתחות או קורא תוכן בדרכים שסריקה סטטית לא יכולה לעקוב אחריהן.
+
+</Question>
+
+<Question title="למה `intlayer/no-unused-content` לא מדווח על כלום?">
+
+בדקו קודם את גרסת Node.js: הכלל דורש 20.19+ או 22.12+ ושותק בגרסאות ישנות יותר. הוא גם מדלג על מילון שלא ניתן לעקוב אחר השימוש בו, למשל כשאתם מעבירים את כל אובייקט התוכן לפונקציה אחרת. מפתחות כפולים מופיעים רק אחרי שבניתם את הפרויקט פעם אחת.
+
+</Question>
+
+</FAQ>

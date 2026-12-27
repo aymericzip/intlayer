@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Enumerasi: pesan berdasarkan jumlah"
 description: "Gunakan enumerasi Intlayer untuk menampilkan konten berbeda berdasarkan angka atau rentang, dengan node enu() dan kondisi seperti '<-1' atau '>5'."
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Apa perbedaan antara `enu()` dan `plural()` di Intlayer?">
+
+`enu()` memilih konten dari angka dan rentang yang Anda tulis sendiri, seperti `0` atau `>5`, dan menerapkan aturan yang sama di setiap locale. `plural()` memilih kategori CLDR (`one`, `few`, `many`, ...) dari locale aktif. Gunakan `plural()` untuk bentuk gramatikal dan `enu()` untuk ambang bisnis. Lihat [konten plural](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md).
+
+</Question>
+
+<Question title="Mengapa enumeration Intlayer saya mengembalikan entri yang salah?">
+
+Entri diuji sesuai urutan key objek, dan kecocokan pertama yang menang. Letakkan rentang sempit sebelum yang lebar, misalnya `>19` sebelum `>5`. JavaScript juga memindahkan key bilangan bulat non-negatif seperti `"0"` atau `"2"` ke depan semua key lain, apa pun urutan penulisannya. Jadi dalam `{ "<4": ..., "2": ... }`, nilai 2 cocok dengan `"2"`.
+
+</Question>
+
+<Question title="Bagaimana cara menampilkan angka di dalam pesan enumeration?">
+
+Tulis placeholder `{{count}}` di setiap case, dibungkus dengan `insert()`, dan panggil node dengan objek:
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+Nilai `count` memilih case sekaligus mengisi placeholder.
+
+</Question>
+
+<Question title="Bagaimana cara menerjemahkan enumeration ke beberapa bahasa?">
+
+Bungkus satu `enu()` per bahasa di dalam `t()`, sehingga setiap locale bisa menentukan rentang dan kata-katanya sendiri:
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+Komponen Anda tetap memanggil `numberOfCar(count)`, dan Intlayer mengembalikan teks untuk locale saat ini.
+
+</Question>
+
+</FAQ>
 
 ## Sumber Daya Tambahan
 

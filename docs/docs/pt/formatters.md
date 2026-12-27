@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatters: números, datas e moedas por locale"
 description: "Formate números, porcentagens, moedas, datas, tempo relativo e unidades conforme o locale com os helpers Intl em cache do Intlayer."
@@ -672,3 +672,52 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 - Os helpers numéricos e de data também aceitam strings, convertidas internamente em números ou datas.
 - Sem a opção `locale`, aplica-se a [ordem de resolução](#qual-locale-e-usada?); `defaultLocale` vem por último.
 - Esses utilitários são wrappers leves: para formatação avançada, passe as opções padrão do `Intl`.
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Como formatar uma data em um fuso horário específico com o Intlayer?">
+
+Passe `timeZone` junto com as outras opções de `Intl.DateTimeFormat`. Uma string de preset como `"short"` não aceita opções extras, então use um objeto:
+
+```ts
+import { date } from "intlayer/format";
+
+date("2025-08-02T14:30:00Z", {
+  timeZone: "Asia/Tokyo",
+  hour: "numeric",
+  minute: "2-digit",
+});
+```
+
+Definir o fuso explicitamente também mantém a saída do servidor e do navegador no mesmo horário.
+
+</Question>
+
+<Question title="Como mostrar 'ontem' ou 'há 3 dias' no idioma do usuário?">
+
+Chame `relativeTime` com o momento atual primeiro, a data de destino em segundo e a unidade que quiser. Adicione `numeric: "auto"` para palavras como "ontem" em vez de "há 1 dia". A unidade não é escolhida automaticamente e o padrão é segundos.
+
+```ts
+const now = new Date();
+const yesterday = new Date(now.getTime() - 864e5);
+
+relativeTime(now, yesterday, { unit: "day", numeric: "auto" }); // "yesterday"
+```
+
+</Question>
+
+<Question title="Por que percentage(1.5) retorna 1,5% em vez de 150%?">
+
+`percentage` trata qualquer valor maior que 1 como já expresso em porcentagem, então `1.5` significa 1,5%. Passe `150` para exibir 150%. Valores iguais ou menores que 1 são lidos como proporções: `0.25` resulta em 25% e `1` em 100%.
+
+</Question>
+
+<Question title="O formatador de moeda do Intlayer converte entre moedas?">
+
+Não. `currency` apenas formata o valor que você passa, com o símbolo, os separadores e a posição do locale. A opção `currency` (`USD` por padrão) rotula o valor, não o altera. Converta o preço com suas próprias taxas de câmbio antes e depois passe o resultado com o código de moeda correspondente.
+
+</Question>
+
+</FAQ>

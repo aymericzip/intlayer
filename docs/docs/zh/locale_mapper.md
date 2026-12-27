@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper：localeMap、localeFlatMap、localeRecord"
 description: "使用 localeMap、localeFlatMap 和 localeRecord 转换语言数据，生成路由、静态参数和按语言组织的对象。"
@@ -240,3 +240,48 @@ Locale Mapper 读取您的 Intlayer 配置：
 - **Locales（语言环境）**：自动使用 `configuration.internationalization.locales`
 - **默认语言环境**：使用 `configuration.internationalization.defaultLocale`
 - **URL 前缀**：遵循 `configuration.routing.mode`
+
+## 常见问题
+
+<FAQ>
+
+<Question title="Next.js App Router 中如何为每个 locale 生成 static params？">
+
+在你的 `[locale]` layout 或 page 中重新导出 `next-intlayer` 现成的函数：
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+它为每个已配置的 locale 返回一个 `{ locale }` 对象。当需要过滤列表或与其他路由参数组合时，使用 `intlayer` 的 `localeMap(({ locale }) => ({ locale }))`。
+
+</Question>
+
+<Question title="如何列出应用的所有语言及其本地名称？">
+
+将 `localeMap` 与 `getLocaleName` 结合使用，只传一个参数时，`getLocaleName` 返回用该语言自身书写的语言名称：
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="多语言 sitemap 应该用 localeFlatMap 还是 generateSitemap？">
+
+XML sitemap 请用 `intlayer` 的 `generateSitemap`。它接收规范路径和 `siteUrl`，然后按你的路由模式、重写和域名写出 `hreflang` alternates 和 `x-default` 条目。`localeFlatMap` 适合自定义结构，例如路由表或框架自有格式的 sitemap 对象。参阅 [Next.js 指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)。
+
+</Question>
+
+<Question title="为什么我的默认 locale 的 urlPrefix 是空的？">
+
+默认路由模式 `prefix-no-default` 提供默认 locale 时不带前缀，因此它的 `urlPrefix` 为 `''`。将 `routing.mode` 设为 `prefix-all`，或把它作为 mapper 函数的第四个参数传入，即可得到 `/en`。在 `no-prefix` 和 `search-params` 模式下，所有 locale 的 `urlPrefix` 都为空。
+
+</Question>
+
+</FAQ>

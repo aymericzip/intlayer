@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 6
 title: הרחבה רשמית ל-VS Code
 description: למד כיצד להשתמש בהרחבת Intlayer ב-VS Code כדי לשפר את תהליך הפיתוח שלך. נווט במהירות בין תוכן מתורגם ונהל את המילונים שלך ביעילות.
@@ -204,3 +204,27 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 #### בחירת הסביבה הפעילה
 
 פתחו את לוח הפקודות והריצו `Intlayer: Select Environment`, ואז בחרו את הסביבה (למשל `development`, `staging`, `production`). ברירת המחדל היא `development`.
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מוצאים תרגומים חסרים ב-VS Code?">
+
+פתחו את אייקון Intlayer ב-Activity Bar. התג סופר את המילונים הלא שלמים, ו-**Missing Translations** מפרט כל אחד עם ה-locales שחסרים לו. locales שמפורטים ב-`requiredLocales` מוצגים כשגיאות, והאחרים כאזהרות. ה-wand בשורה ממלא את הפערים עם AI.
+
+</Question>
+
+<Question title="איך מחלצים מחרוזות מקודדות לקובצי תרגום ב-VS Code?">
+
+פתחו קומפוננטת React, Vue, Svelte או Angular והשתמשו ברמז `Extract · Ignore` בסוף שורה כדי לטפל בטקסט אחד, או הריצו את פעולת ה-extract כדי להעביר את כולם לקובץ תוכן בבת אחת. כדי למצוא את הקומפוננטות שנותרו, פתחו את **Not Extracted** בלשונית Intlayer.
+
+</Question>
+
+<Question title="האם צריך להתקין את Intlayer LSP בנפרד מתוסף VS Code?">
+
+לא. [שרת השפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) מגיע עם התוסף ומתחיל מעצמו, כך ש-go to definition, תצוגות hover והשלמת מפתחות עובדים בלי תצורה נוספת. התקינו `@intlayer/lsp` בעצמכם רק עבור עורכים או סוכנים אחרים, כמו Neovim, Helix או Claude Code.
+
+</Question>
+
+</FAQ>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "列挙：数量に応じたメッセージ"
 description: "Intlayer の列挙で数値や範囲に応じて異なるコンテンツを表示。enu() ノードと '<-1' や '>5' のような条件を使います。"
@@ -502,6 +502,52 @@ document.getElementById("ranking")!.textContent = content.ordinal(lastDigit)({
 
   </Tab>
 </Tabs>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Intlayer の `enu()` と `plural()` の違いは何ですか？">
+
+`enu()` は `0` や `>5` のように自分で書いた数値や範囲からコンテンツを選び、すべてのロケールで同じルールを適用します。`plural()` はアクティブなロケールから CLDR カテゴリ（`one`、`few`、`many` など）を選びます。文法上の形には `plural()` を、業務上のしきい値には `enu()` を使ってください。[複数形コンテンツ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)を参照してください。
+
+</Question>
+
+<Question title="Intlayer の enumeration が誤ったエントリを返すのはなぜですか？">
+
+エントリはオブジェクトキーの順に評価され、最初に一致したものが採用されます。`>5` より前に `>19` を置くように、狭い範囲を広い範囲より先に書いてください。また JavaScript は、`"0"` や `"2"` のような非負整数のキーを、書いた順序に関係なく他のすべてのキーより前に移動します。そのため `{ "<4": ..., "2": ... }` では、値 2 は `"2"` に一致します。
+
+</Question>
+
+<Question title="enumeration のメッセージ内に数値を表示するにはどうすればよいですか？">
+
+各ケースに `{{count}}` プレースホルダーを書いて `insert()` で包み、オブジェクトを渡してノードを呼び出します：
+
+```ts
+// content: enu({ "1": insert("{{count}} car"), ">1": insert("{{count}} cars") })
+numberOfCar({ count: 6 }); // "6 cars"
+```
+
+`count` の値はケースの選択とプレースホルダーの置換の両方に使われます。
+
+</Question>
+
+<Question title="enumeration を複数の言語に翻訳するにはどうすればよいですか？">
+
+言語ごとに `enu()` を `t()` で包むと、各ロケールが独自の範囲と文言を定義できます：
+
+```ts
+numberOfCar: t({
+  en: enu({ "0": "No cars", ">0": "Some cars" }),
+  fr: enu({ "0": "Aucune voiture", ">0": "Des voitures" }),
+});
+```
+
+コンポーネントは引き続き `numberOfCar(count)` を呼び出し、Intlayer が現在のロケールのテキストを返します。
+
+</Question>
+
+</FAQ>
 
 ## 追加リソース
 

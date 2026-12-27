@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Optimierung der i18n-Bundle-Größe & Leistung
 description: Reduzieren Sie die Bundle-Größe Ihrer Anwendung, indem Sie den Inhalt der Internationalisierung (i18n) optimieren. Erfahren Sie, wie Sie Tree Shaking und Lazy Loading für Wörterbücher mit Intlayer nutzen.
@@ -688,3 +688,27 @@ export default {
 
  </Tab>
 </Tabs>
+
+## Häufig gestellte Fragen
+
+<FAQ>
+
+<Question title="Wie wende ich Tree-Shaking auf JSON-Übersetzungsdateien an?">
+
+Ein Bundler kann ungenutzte Keys nicht aus einer JSON-Datei entfernen, die über String-Lookups gelesen wird. Intlayer arbeitet stattdessen zur Build-Zeit: Jeder Aufruf von `useIntlayer('key')` wird durch einen Import nur dieses Dictionarys ersetzt, sodass Komponenten, die Sie nicht importieren, keine Inhalte mitbringen. Setzen Sie `build.purge: true`, um auch ungenutzte Felder zu entfernen, und `dictionary.importMode: 'dynamic'`, um jeweils nur eine Locale zu laden.
+
+</Question>
+
+<Question title="Warum sind nach dem Aktivieren von purge noch ungenutzte Übersetzungsfelder in meinem Bundle?">
+
+Prüfen Sie, dass Sie einen Production-Build ansehen und `build.optimize` nicht `false` ist. Installieren Sie bei Next.js `@intlayer/swc` und verwenden Sie `withIntlayer`, nicht `withIntlayerSync`. Purge behält außerdem ein ganzes Dictionary, wenn eine Quelldatei nicht geparst werden kann oder das Ergebnis von `useIntlayer` so weitergereicht wird, dass die statische Analyse ihm nicht folgen kann, etwa per Spread in ein Objekt.
+
+</Question>
+
+<Question title="Wie prüfe ich, ob mein Bundle Übersetzungen ausliefert, die es nicht braucht?">
+
+Bauen Sie für Production und öffnen Sie dann einen Bundle Analyzer: `rollup-plugin-visualizer` für Vite, `next experimental-analyze` für Turbopack oder `@next/bundle-analyzer` und `webpack-bundle-analyzer` für Webpack. Durchsuchen Sie dann die von einer Seite geladenen Chunks nach einem Satz einer anderen Seite und nach einer Übersetzung in einer anderen Sprache. Finden Sie eines von beiden, liegt ein Content Leak vor.
+
+</Question>
+
+</FAQ>

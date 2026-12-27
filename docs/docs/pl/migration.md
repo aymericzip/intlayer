@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migracja do Intlayer z i18next, next-intl, react-intl, Lingui, vue-i18n i innych"
 description: "Przenieś istniejącą aplikację do Intlayer bez przepisywania wywołań tłumaczeń. Compat adaptery zachowują API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n i ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Następnie przejdź do przewodnika migracji dla swojej biblioteki powyżej, aby sprawdzić wynik.
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy mogę cofnąć migrację na Intlayer i wrócić do poprzedniej biblioteki i18n?">
+
+Tak, o ile kod i pliki komunikatów są nadal w oryginalnej formie. Adapter podmienia importy w czasie budowania, a reguły treści zapisują komunikaty we własnej składni Twojej biblioteki. Usuń plugin adaptera, przenieś bibliotekę z `devDependencies` z powrotem do `dependencies` i zbuduj ponownie. Zmienione importy i treść przeniesioną do plików `.content.ts` trzeba cofnąć ręcznie.
+
+</Question>
+
+<Question title="Czy mogę migrować na Intlayer, jeśli tłumaczenia są w plikach TypeScript lub JavaScript?">
+
+Tak, z jednym ograniczeniem. Reguła treści czyta pliki komunikatów JSON i PO, ale nie `.ts` ani `.js`. Do ich odczytu użyj [pluginu sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md). Nigdy do nich nie zapisuje, więc AI fill nie może zapisać tłumaczeń z powrotem do plików źródłowych. Jeśli chcesz przepływu w obie strony, przekonwertuj je na JSON.
+
+</Question>
+
+<Question title="Jak sprawdzić, czy po migracji i18n nie zginęło żadne tłumaczenie?">
+
+Uruchom `npx intlayer test`. Raportuje treść brakującą w którymkolwiek locale zadeklarowanym w `intlayer.config.ts`, więc przed uruchomieniem wymień wszystkie locales obsługiwane przez starą konfigurację. Porównuje locales między sobą, więc otwórz też główne strony, aby wychwycić klucz, którego żąda komponent, a żaden plik go nie deklaruje. Zobacz [polecenie `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Zaczynasz od zera?
 

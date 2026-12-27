@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "Migrasi ke Intlayer dari i18next, next-intl, react-intl, Lingui, vue-i18n, dan lainnya"
 description: "Pindahkan aplikasi yang sudah ada ke Intlayer tanpa menulis ulang pemanggilan terjemahan. Compat adapter mempertahankan API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, dan ngx-translate."
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 Lalu ikuti panduan migrasi untuk library Anda di atas untuk memeriksa hasilnya.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bisakah saya membatalkan migrasi ke Intlayer dan kembali ke library i18n sebelumnya?">
+
+Bisa, selama kode dan file pesan Anda masih dalam bentuk asli. Adapter menukar import saat build, dan content rule menulis pesan dalam sintaks library Anda sendiri. Hapus plugin adapter, pindahkan library kembali dari `devDependencies` ke `dependencies`, lalu build lagi. Import yang Anda ganti namanya dan konten yang dipindahkan ke file `.content.ts` harus dikembalikan secara manual.
+
+</Question>
+
+<Question title="Bisakah saya migrasi ke Intlayer jika terjemahan saya ada di file TypeScript atau JavaScript?">
+
+Bisa, dengan satu batasan. Content rule membaca file pesan JSON dan PO, tetapi tidak `.ts` atau `.js`. Gunakan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) untuk membacanya. Plugin ini tidak pernah menulis ke file tersebut, sehingga AI fill tidak bisa menyimpan terjemahan kembali ke source file Anda. Konversikan ke JSON jika Anda ingin alur dua arah.
+
+</Question>
+
+<Question title="Bagaimana cara memastikan tidak ada terjemahan yang hilang setelah migrasi i18n?">
+
+Jalankan `npx intlayer test`. Command ini melaporkan konten yang hilang di locale mana pun yang dideklarasikan di `intlayer.config.ts`, jadi cantumkan semua locale yang dikirim setup lama Anda sebelum menjalankannya. Command ini membandingkan locale satu sama lain, jadi buka juga halaman utama Anda untuk menangkap key yang diminta komponen tetapi tidak dideklarasikan file mana pun. Lihat [command `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/test.md).
+
+</Question>
+
+</FAQ>
 
 ## Mulai dari nol?
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "הטמעה (Insertion): משתנים בתוכן מתורגם"
 description: "הכנס ערכים דינמיים למחרוזות מתורגמות באמצעות צומת insert() של Intlayer ו-{{placeholders}}, עם בדיקת טיפוסים מהצהרת התוכן שלך."
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="איך מוסיפים משתנה למחרוזת מתורגמת ב-Intlayer?">
+
+עטפו `t()` ב-`insert()`. כל שפה ממקמת את ה-placeholder היכן שהדקדוק שלה דורש:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+בקומפוננטה, קראו ל-`greeting({ name: "Alice" })`. TypeScript יודע אז לאילו שמות placeholders ה-node מצפה.
+
+</Question>
+
+<Question title="מה קורה אם חסר ערך של placeholder?">
+
+Intlayer מחליף את ה-placeholder במחרוזת ריקה, כך שהסוגריים המסולסלים לא מופיעים על המסך, אבל המשפט עלול להיקרא בצורה משונה. עם TypeScript, ה-types שנוצרים מפרטים את שמות ה-placeholders הצפויים ומדווחים על קריאה שמשמיטה אחד. ערכים שמגיעים מ-API עדיין יכולים להיות `undefined` בזמן ריצה, לכן תנו להם ערך ברירת מחדל לפני שתעבירו אותם.
+
+</Question>
+
+</FAQ>
 
 ## משאבים נוספים
 

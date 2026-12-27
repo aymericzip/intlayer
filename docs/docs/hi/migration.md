@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n और अन्य से Intlayer पर माइग्रेट करें"
 description: "ट्रांसलेशन कॉल्स को दोबारा लिखे बिना किसी मौजूदा ऐप को Intlayer पर ले जाएँ। compat adapters i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n और ngx-translate का API बनाए रखते हैं।"
@@ -82,6 +82,30 @@ bunx intlayer init --interactive
 फिर नतीजा जाँचने के लिए ऊपर दी गई अपनी लाइब्रेरी की माइग्रेशन गाइड देखें।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या Intlayer पर migration undo करके पिछली i18n library पर वापस जा सकते हैं?">
+
+हाँ, जब तक आपका code और message files अपने मूल रूप में हैं। adapter build time पर imports बदलता है, और content rules messages को आपकी library के अपने syntax में लिखते हैं। adapter plugin हटाएँ, library को `devDependencies` से वापस `dependencies` में ले जाएँ, और दोबारा build करें। आपके rename किए imports और `.content.ts` files में ले जाया गया content हाथ से revert करना पड़ता है।
+
+</Question>
+
+<Question title="अगर मेरे translations TypeScript या JavaScript files में हों, तो क्या Intlayer पर migrate कर सकते हैं?">
+
+हाँ, एक सीमा के साथ। content rule JSON और PO message files पढ़ता है, लेकिन `.ts` या `.js` नहीं। उन्हें पढ़ने के लिए [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) इस्तेमाल करें। यह उनमें कभी नहीं लिखता, इसलिए AI fill translations को आपकी source files में वापस save नहीं कर सकता। अगर two-way flow चाहिए तो उन्हें JSON में convert करें।
+
+</Question>
+
+<Question title="i18n migration के बाद कैसे check करें कि कोई translation खोया नहीं?">
+
+`npx intlayer test` चलाएँ। यह `intlayer.config.ts` में declare किए गए किसी भी locale में missing content report करता है, इसलिए इसे चलाने से पहले वे सभी locales list करें जो आपका पुराना setup ship करता था। यह locales की आपस में तुलना करता है, इसलिए अपने मुख्य pages भी खोलकर ऐसी key पकड़ें जिसे कोई component माँगता है पर कोई file declare नहीं करती। [`test` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/test.md) देखें।
+
+</Question>
+
+</FAQ>
 
 ## शुरुआत से शुरू कर रहे हैं?
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "פתרון ה-i18n הטוב ביותר עבור Solid בשנת 2027, דוח בנצ'מרק"
 description: "השוו בין ספריות בינאום עבור Solid כגון solid-primitives, solid-i18next, Tolgee ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
@@ -256,3 +256,27 @@ style="border:none;"
 הערה זו היא אישית ואינה משפיעה על תוצאות הבנצ'מרק. ועדיין, בעולם ה-i18n רואים לעתים קרובות קונצנזוס סביב תבנית כמו `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` עבור תוכן מתורגם.
 
 באפליקציות Solid, הזרקת פונקציה כ-`JSX.Element` היא, לדעתי, anti-pattern. היא גם מוסיפה מורכבות מיותרת ותקורת ביצוע של JavaScript (גם אם היא בקושי מורגשת).
+
+## שאלות נפוצות
+
+<FAQ>
+
+<Question title="מהי ספריית ה-i18n הטובה ביותר ל-SolidJS?">
+
+בדוח של דצמבר 2026, כשהתוכן מפוצל לפי דף ולפי שפה, הדפים שוקלים 30.4 KB עם `solid-intlayer`, 38.1 KB עם Tolgee, 40.3 KB עם `solid-i18next` ו-41.1 KB עם Paraglide, לעומת 21.2 KB ללא i18n. `@solid-primitives/i18n` נשאר על 80.8 KB, כי הוא לא מפצל תוכן. `solid-intlayer` היא הספרייה שלי.
+
+</Question>
+
+<Question title="האם @solid-primitives/i18n מספיק לאפליקציית SolidJS בפרודקשן?">
+
+הוא מספיק לפרויקט קטן שצריך חיפוש תרגומים עם ספרייה קלה מאוד. אפליקציות גדולות יותר צריכות לרוב ניהול cookies, הפניית proxy, formatters, טעינה עצלה ותיחום לפי namespaces, ואת כל אלה תצטרכו לבנות בעצמכם. בדוח של דצמבר 2026, הדפים שלו שוקלים 80.8 KB עם 90% דליפת דפים, כך שתוכן מדפים אחרים גדל יחד עם האפליקציה.
+
+</Question>
+
+<Question title="למה דפי ה-SolidJS שלי כוללים תרגומים מדפים אחרים?">
+
+אובייקט הודעות משותף שומר את כל המפתחות בזיכרון, וחיפושי `t('a.b.c')` מקשים על ה-bundler להשמיט מפתחות שאינם בשימוש. פצלו את התוכן לפי דף או קומפוננטה וטענו רק את ה-locale הנוכחי. עם `solid-intlayer`, התוכן מוצהר לכל קומפוננטה, ו-`dictionary.importMode: 'dynamic'` טוען אותו לפי locale. ראו [אופטימיזציה של ה-bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

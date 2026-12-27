@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Миграция с NGX-Translate на Intlayer"
 description: "Узнайте, как перенести ваше приложение Angular с ngx-translate на Intlayer, используя адаптер совместимости."
@@ -53,3 +53,37 @@ npx intlayer init --interactive
 - [История i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md)
 
 Пошаговая настройка описана в [руководстве по миграции с ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_ngx-translate_to_intlayer.md).
+
+## Часто задаваемые вопросы
+
+<FAQ>
+
+<Question title="Можно ли оставить файлы ngx-translate `i18n/*.json` при использовании Intlayer?">
+
+Да. Объявите [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) с `format: "i18next"`, который соответствует плейсхолдерам `{{name}}` из ngx-translate. При одном вложенном файле на локаль добавьте `splitKeys: true`, чтобы каждый ключ верхнего уровня стал отдельным словарём.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="Меняет ли `TranslateService.use()` по-прежнему язык?">
+
+Да. `use('fr')` устанавливает локаль Intlayer и эмитит `onLangChange`, поэтому pipes, директивы и контент `useIntlayer` используют один активный язык. Сервисы, созданные через `provideChildTranslateService()`, делегируют `use()` родителю, что удобно для лениво загружаемых маршрутов.
+
+</Question>
+
+<Question title="Почему pipe translate выводит ключ вместо текста?">
+
+Перевод не найден ни в текущем языке, ни в fallback-языках. В Intlayer первый сегмент ключа - это имя словаря, так что `'home.title' | translate` требует словарь `home` с полем `title`. Пользовательский `missingTranslationHandler` получает такие ключи, что помогает составить список пробелов во время миграции.
+
+</Question>
+
+</FAQ>

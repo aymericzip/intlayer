@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer'da koşullu içerik"
 description: "Intlayer'ın cond() düğümüyle bir boolean koşula göre farklı içerik gösterin; bir kez tanımlanır, render sırasında çözümlenir."
@@ -279,6 +279,39 @@ document.getElementById("false-content")!.textContent =
 
   </Tab>
 </Tabs>
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="React'te giriş yapıldı veya yapılmadı gibi koşullu bir mesaj nasıl çevrilir?">
+
+`cond()`'un her dalında `t()` kullanın, ardından boolean'ı bileşeninizden verin:
+
+```ts
+status: cond({
+  true: t({ en: "Signed in", fr: "Connecté" }),
+  false: t({ en: "Signed out", fr: "Déconnecté" }),
+});
+```
+
+`status(isLoggedIn)` geçerli locale'deki eşleşen metni döndürür.
+
+</Question>
+
+<Question title="Intlayer'da `cond()`, `enu()` ve `select()` arasındaki fark nedir?">
+
+Fark, verdiğiniz değerdedir. `cond()` boolean alır, `enu()` sayı alır ve tam değerlerle veya aralıklarla eşleşir, `select()` ise durum veya rol gibi bir string alır. Erkek ve kadın varyantları için `gender()` de vardır. [Enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/enumeration.md) ve [select](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md) sayfalarına bakın.
+
+</Question>
+
+<Question title="`cond()`'a bir nesne veya kullanıcı değişkeni verebilir miyim?">
+
+`cond()` boolean bekler, bu yüzden önce değeri dönüştürün: `myCondition(Boolean(user))` veya `myCondition(items.length > 0)`. Böylece test uygulama kodunuzda, iki metin ise content dosyasında kalır. Yükleniyor, boş ve hazır gibi ikiden fazla durum olduğunda `select()` iç içe koşullardan daha uygundur.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

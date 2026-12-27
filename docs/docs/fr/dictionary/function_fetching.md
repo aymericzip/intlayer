@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Function fetching : charger du contenu via des fonctions"
 description: "Déclarez du contenu Intlayer à partir de fonctions synchrones ou asynchrones, par exemple pour récupérer des traductions depuis une API au build."
@@ -137,3 +137,40 @@ const MyComponent: FC = () => {
 
 export default MyComponent;
 ```
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment rafraîchir des traductions récupérées depuis une API ?">
+
+Reconstruisez les dictionnaires, par exemple avec `npx intlayer build`, ou redéployez. La fonction s'exécute pendant le build et son résultat est un instantané, un changement dans votre API n'atteint donc pas une application en cours d'exécution. Si des éditeurs doivent publier des modifications sans déploiement, utilisez le [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) avec Intlayer Studio.
+
+</Question>
+
+<Question title="Une fonction de contenu peut-elle recevoir la locale courante ?">
+
+Non. Intlayer l'appelle sans argument, une seule fois pour le dictionnaire. Retournez un nœud `t()` contenant toutes les langues, et le composant qui le lit choisit la bonne.
+
+```typescript
+title: async () => {
+  const [en, fr] = await Promise.all([getTitle("en"), getTitle("fr")]);
+  return t({ en, fr });
+},
+```
+
+</Question>
+
+<Question title="Puis-je utiliser une clé API dans une fonction de contenu ?">
+
+Oui, lisez-la depuis `process.env`. La fonction s'exécute dans Node.js sur la machine qui construit les dictionnaires, et seule sa valeur de retour est stockée, la clé n'atteint donc pas le bundle client sauf si vous la retournez. Vérifiez que la variable est aussi définie dans l'environnement de build de votre CI ou de votre hébergeur.
+
+</Question>
+
+<Question title="Que se passe-t-il si la requête API échoue pendant le build ?">
+
+Si la fonction lève une erreur ou si la promesse est rejetée, Intlayer journalise l'erreur et écarte ce dictionnaire, champs statiques compris. Interceptez les erreurs dans la fonction et retournez un texte de fallback quand le contenu doit toujours exister. Vérifiez aussi le statut HTTP, car `fetch` n'est pas rejeté sur un 404 ou un 500.
+
+</Question>
+
+</FAQ>

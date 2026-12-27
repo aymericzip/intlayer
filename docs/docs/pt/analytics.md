@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer Analytics: exposição de conteúdo e testes A/B"
 description: Descubra como o @intlayer/analytics rastreia visualizações de página/idioma e exposição de conteúdo, e como usá-lo para executar testes A/B em seu conteúdo do Intlayer.
@@ -474,6 +474,30 @@ Depois que seu projeto coletar eventos, a página **Analytics** no [Intlayer Stu
 - **Sinais**: cada objetivo enviado com `track()`, por dia, e os experimentos que o contaram.
 
 <StudioView page="analytics" />
+
+## Perguntas Frequentes
+
+<FAQ>
+
+<Question title="Por que o Intlayer Analytics não mostra dados no localhost?">
+
+Os eventos só são registrados quando vêm do domínio de `auth.applicationURL` ou de um dos seus subdomínios. O Intlayer ignora eventos de `localhost`, de deploys de preview em outro domínio e requisições sem o cabeçalho `Origin`. Para um domínio de staging, crie um ambiente e envie a URL dele com `npx intlayer config push --env staging`. Para verificar um site público, use o teste de configuração no Studio ou na extensão de navegador do Intlayer.
+
+</Question>
+
+<Question title="Como saber quais idiomas os visitantes do meu app React ou Next.js usam?">
+
+Instale `@intlayer/analytics`, defina `auth.clientId` e mantenha seu `IntlayerProvider` montado. Cada visualização de página registra o locale que seu app exibiu, no primeiro carregamento, na mudança de rota e na troca de locale. Abra a página Analytics no Intlayer Studio e depois a aba **Locales** para classificar sua audiência por idioma. **Location** é uma aba separada, então você pode comparar o idioma exibido com o país do visitante.
+
+</Question>
+
+<Question title="Posso rastrear quais traduções são exibidas aos usuários sem adicionar código de eventos?">
+
+Sim. Quando `useIntlayer` resolve um conteúdo para exibição, o interpretador envia um evento `content_exposure` com a chave do dicionário, o caminho da chave e o locale. Ele adiciona a variante quando o conteúdo pertence a um experimento. Cada nó conta uma vez por visualização de página, então as novas renderizações não inflam os números. Você só escreve chamadas `track()` para metas como um cadastro ou uma compra.
+
+</Question>
+
+</FAQ>
 
 ## Links úteis
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Di Chuyển Từ NGX-Translate Sang Intlayer"
 description: "Tìm hiểu cách di chuyển ứng dụng Angular của bạn từ ngx-translate sang Intlayer bằng bộ điều hợp tương thích."
@@ -53,3 +53,37 @@ Bên dưới:
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
 
 Để thiết lập từng bước, hãy đọc [hướng dẫn di chuyển từ ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_ngx-translate_to_intlayer.md).
+
+## Các Câu Hỏi Thường Gặp
+
+<FAQ>
+
+<Question title="Tôi có thể giữ các tệp `i18n/*.json` của ngx-translate khi dùng Intlayer không?">
+
+Có. Khai báo một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "i18next"`, khớp với placeholder `{{name}}` của ngx-translate. Khi mỗi locale là một tệp lồng nhau, thêm `splitKeys: true` để mỗi khóa cấp cao nhất trở thành một từ điển.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "i18next",
+    content: ({ locale }) => `./src/assets/i18n/${locale}.json`,
+    splitKeys: true,
+  },
+],
+```
+
+</Question>
+
+<Question title="`TranslateService.use()` có còn đổi được ngôn ngữ không?">
+
+Có. `use('fr')` đặt locale Intlayer và phát `onLangChange`, nên pipe, directive và nội dung `useIntlayer` dùng chung một ngôn ngữ đang hoạt động. Các service tạo bằng `provideChildTranslateService()` ủy quyền `use()` cho service cha, phù hợp với route được lazy load.
+
+</Question>
+
+<Question title="Tại sao pipe translate in ra khóa thay vì văn bản?">
+
+Không tìm thấy bản dịch trong ngôn ngữ hiện tại hay các ngôn ngữ dự phòng. Với Intlayer, đoạn đầu tiên của khóa là tên từ điển, nên `'home.title' | translate` cần một từ điển `home` có trường `title`. `missingTranslationHandler` tùy chỉnh sẽ nhận các khóa này, giúp bạn liệt kê những chỗ còn thiếu khi migrate.
+
+</Question>
+
+</FAQ>

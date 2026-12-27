@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Remix 3 i18n - Panduan Lengkap Menerjemahkan Aplikasi Anda"
 description: "Siapkan Intlayer di Remix 3: deteksi locale di middleware router, handler rute dan view terjemahan, serta URL terlokalisasi."
@@ -625,3 +625,37 @@ Konfigurasikan `tsconfig.json` untuk mengarahkan JSX ke runtime `remix/component
 ## Kesimpulan
 
 Remix 3 dan Intlayer memberi Anda stack yang ramping, bertipe penuh, portabel antar runtime, dan dibangun di atas standar web terbuka, dari halaman pemasaran terlokalisasi hingga layanan terdistribusi global yang dirender di edge.
+
+## Pertanyaan yang Sering Diajukan
+
+<FAQ>
+
+<Question title="Bagaimana cara mendeteksi bahasa user di Remix 3?">
+
+Daftarkan `intlayer()` di `createRouter()`, sebelum `render()`. Dalam routing mode default, prefix URL dipakai lebih dulu. Tanpa prefix, locale dibaca dari yang tersimpan (cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale`), lalu `Accept-Language`, lalu `defaultLocale` Anda. Baca hasilnya dengan `useLocale()` di mana saja dalam request, atau sebagai `context.intlayer.locale` di handler.
+
+</Question>
+
+<Question title="Bagaimana cara menambahkan tag hreflang ke aplikasi Remix 3?">
+
+Render satu `<link rel="alternate">` per locale di `<head>` komponen document Anda. `getMultilingualUrls` dari `intlayer` mengembalikan URL yang dilokalkan dari sebuah path untuk setiap locale yang dideklarasikan:
+
+```tsx
+{
+  Object.entries(getMultilingualUrls(pathWithoutLocale)).map(([lang, url]) => (
+    <link rel="alternate" hreflang={lang} href={url} />
+  ));
+}
+```
+
+Tambahkan origin situs Anda di depan setiap URL, karena mesin pencari mengharapkan link `hreflang` absolut.
+
+</Question>
+
+<Question title="Apakah Intlayer berfungsi dengan Remix 3 di Cloudflare Workers atau Bun?">
+
+Ya. `remix-intlayer` adalah middleware Fetch router, sehingga router yang sama berjalan di Node.js, Bun, Deno, dan Cloudflare Workers. Locale request disimpan di `AsyncLocalStorage` dari `node:async_hooks`. Di Cloudflare Workers, aktifkan compatibility flag `nodejs_compat` di konfigurasi Wrangler agar module ini tersedia.
+
+</Question>
+
+</FAQ>

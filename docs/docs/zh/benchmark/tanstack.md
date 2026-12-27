@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "TanStack Start 最佳 i18n 方案：2027 基准测试"
 description: 对比 react-i18next、use-intl 和 Intlayer 等 TanStack Start 国际化库。关于打包体积、泄漏和响应性的详细性能报告。
@@ -320,3 +320,35 @@ AI 助手放大了这种效应。`next-intl`、`i18next` 和 `vue-i18n` 在它�
 此见解纯属个人观点，不影响基准测试结果。尽管如此，在 i18n 领域，常能看到关于 `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` 模式的共识。
 
 在 React 应用中，我个人认为将函数作为 `ReactNode` 注入是一种反模式。它还会增加可避免的复杂性和 JavaScript 执行开销（即使几乎察觉不到）。
+
+## 常见问题
+
+<FAQ>
+
+<Question title="TanStack Start 应该使用哪个 i18n 库？">
+
+在 2026 年 12 月的报告中，内容按页面和语言拆分后，使用 `react-intlayer` 的页面为 127.8 KB，`use-intl` 为 130.5 KB，`react-i18next` 为 137.0 KB，而没有 i18n 时为 117.3 KB。`react-i18next` 和 `use-intl` 是生态庞大的成熟选择，但优化起来工作量更大。`react-intlayer` 是我自己开发的库，请据此权衡我的推荐。
+
+</Question>
+
+<Question title="在 TanStack Start 中 react-i18next 和 use-intl 有什么区别？">
+
+`use-intl` 使用 ICU MessageFormat，而 `react-i18next` 使用 i18next 格式，如果要在两者之间迁移，这一点很重要。`use-intl` 也更轻：库体积约 13.0 KB，对比 20.0 KB。两者都使用 `t()` 函数，并且需要手动维护 namespaces 和动态加载，才能避免其他页面和语言进入某个路由的 bundle。
+
+</Question>
+
+<Question title="如何在 TanStack Start 中按 locale 懒加载翻译？">
+
+使用 Intlayer 时，在 `intlayer.config.ts` 中将 `dictionary.importMode` 设为 `'dynamic'`，每个字典就只会加载当前 locale。使用 `t()` 风格的库时，请按语言和 namespace 拆分消息文件，然后为每个路由动态 import。
+
+```ts
+dictionary: {
+  importMode: "dynamic";
+}
+```
+
+参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)。
+
+</Question>
+
+</FAQ>

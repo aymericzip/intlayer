@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "삽입: 번역 콘텐츠의 변수"
 description: "Intlayer의 insert() 노드와 {{플레이스홀더}}로 번역된 문자열에 동적 값을 삽입합니다. 콘텐츠 선언에서 타입이 지정됩니다."
@@ -136,6 +136,30 @@ const InsertionComponent: FC = () => {
 
 export default InsertionComponent;
 ```
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="Intlayer에서 번역 문자열에 변수를 넣으려면 어떻게 하나요?">
+
+`t()`를 `insert()`로 감싸세요. 각 언어는 문법에 맞는 위치에 placeholder를 둡니다:
+
+```ts
+greeting: insert(t({ en: "Hello {{name}}", ja: "{{name}}さん、こんにちは" }));
+```
+
+컴포넌트에서 `greeting({ name: "Alice" })`를 호출하세요. 그러면 TypeScript가 노드에 필요한 placeholder 이름을 알 수 있습니다.
+
+</Question>
+
+<Question title="placeholder 값이 누락되면 어떻게 되나요?">
+
+Intlayer는 placeholder를 빈 문자열로 치환하므로 화면에 중괄호는 나타나지 않지만 문장이 어색해질 수 있습니다. TypeScript를 사용하면 생성된 타입에 필요한 placeholder 이름이 나열되며, 하나라도 빠뜨린 호출을 알려줍니다. API에서 온 값은 런타임에 여전히 `undefined`일 수 있으므로, 전달하기 전에 기본값을 지정하세요.
+
+</Question>
+
+</FAQ>
 
 ## 추가 자료
 

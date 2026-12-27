@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "i18next'ten Intlayer'a geçiş"
 description: "Bir JavaScript veya TypeScript uygulamasını adım adım i18next'ten Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/i18next adaptörüyle başlayın."
@@ -330,6 +330,36 @@ Intlayer tarafından oluşturulan dizini `.gitignore` dosyanıza ekleyin:
 # Intlayer tarafından oluşturulan dosyaları yoksay
 .intlayer
 ```
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="Migration'dan sonra i18next-browser-languagedetector ve i18next-http-backend'in yerini ne alır?">
+
+HTTP üzerinden hiçbir şey yüklenmesi gerekmez: Intlayer dictionary'lerinizi build zamanında derler. Dil algılama farklıdır. `@intlayer/i18next` instance'ı `lng` ile veya `defaultLocale`'inizle başlar ve bir algılayıcı çalıştırmaz. Ziyaretçinin locale'ini kendiniz okuyup `i18next.changeLanguage()`'e verin.
+
+</Question>
+
+<Question title="Migration'dan sonra i18next.init()'e verilen resources neden yok sayılıyor?">
+
+Adapter mesajları derlenmiş Intlayer dictionary'lerinden okur, bu yüzden `init()` veya `createInstance()`'a verilen `resources` yok sayılır ve bir uyarı yazdırılır. `resources`'ı besleyen JSON dosyalarını bir content rule ile gösterin, sonra seçeneği kaldırın. `init()` çağrısının `defaultNS` veya `interpolation` gibi geri kalanını koruyun.
+
+</Question>
+
+<Question title="i18next namespace'leri Intlayer dictionary'lerine nasıl karşılık gelir?">
+
+Bir namespace bir dictionary olur, yani `t('common:title')`, `common` dictionary'sinin `title` alanını okur. Namespace başına tek dosyada `./src/locales/{{locale}}/{{key}}.json` gibi bir yol kullanın. Tüm namespace'ler locale başına tek bir dosyanın ilk seviye key'leriyse `splitKeys: true`'yu koruyun. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) sayfasına bakın.
+
+</Question>
+
+<Question title="Node.js backend'ini bundler olmadan i18next'ten migrate edebilir miyim?">
+
+Evet. Import'ları alias'layacak bir bundler yoktur, bu yüzden server dosyalarınızda `from 'i18next'`'i `from '@intlayer/i18next'` olarak yeniden adlandırın ve dictionary'ler var olsun diye sunucuyu başlatmadan önce `npx intlayer build` çalıştırın. İstek handler'larında `i18next.getFixedT(locale)` dili tek bir isteğe sınırlı tutar.
+
+</Question>
+
+</FAQ>
 
 ## Daha Fazlasını Keşfedin
 

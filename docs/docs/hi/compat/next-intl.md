@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "@intlayer/next-intl: next-intl के लिए संगतता एडैप्टर"
 description: "अपना next-intl कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/next-intl इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -62,3 +62,36 @@ export default withIntlayer(nextConfig);
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए JavaScript i18n का इतिहास पढ़ें।
 
 - [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md)
+
+## अक्सर पूछे जाने वाले प्रश्न
+
+<FAQ>
+
+<Question title="क्या next-intl middleware Intlayer के साथ भी काम करता है?">
+
+हाँ। adapter का `createMiddleware` Intlayer का proxy चलाता है और `NEXT_LOCALE` cookie भी लिखता है। `routing` argument accept होता है पर ignore कर दिया जाता है: locales, default locale और URL mode `intlayer.config.ts` से आते हैं, इसलिए उन्हें वहीं declare करें। अगर आप अपना `routing.storage` set करते हैं, तो वह plugin के `NEXT_LOCALE` default को बदल देता है।
+
+</Question>
+
+<Question title="क्या मैं next-intl की अपनी `messages/en.json` files रख सकता हूँ?">
+
+हाँ। `format: "next-intl"` के साथ एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) declare करें, जो `{count, plural, one {# item} other {# items}}` जैसे ICU placeholders parse करता है। हर locale की एक file होने पर, हर top level key एक namespace है।
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.json`,
+  },
+],
+```
+
+</Question>
+
+<Question title="next-intl से migrate करने के बाद मेरी `useTranslations` keys type check क्यों नहीं होतीं?">
+
+plugin `next-intl` को `@intlayer/next-intl` पर सिर्फ़ build time पर alias करता है, और TypeScript bundler aliases को follow नहीं करता। जो file अब भी `next-intl` से import करती है, उसमें original types बने रहते हैं। namespaces और keys को अपनी Intlayer dictionaries के ख़िलाफ़ check करने के लिए import को `@intlayer/next-intl` (या `@intlayer/next-intl/server`) में बदलें।
+
+</Question>
+
+</FAQ>

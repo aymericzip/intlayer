@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer'da seçime dayalı içerik"
 description: "Intlayer'ın select düğümüyle rastgele bir metin değerine göre içerik seçin; durumlar, roller veya varyantlar için switch benzeri bir yapı."
@@ -392,6 +392,31 @@ ICU `other` durumu, Intlayer'da her şeyi yakalayan durumların (catch-all cases
 > Lütfen dikkat edin; durumların cinsiyet değerleri (`male` / `female` / `other`) olduğu ICU `select` mesajları bunun yerine bir [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md) düğümü olarak içe aktarılır.
 
 - [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)
+
+## Sıkça Sorulan Sorular
+
+<FAQ>
+
+<Question title="React'te API'den gelen bir durum veya enum değeri nasıl çevrilir?">
+
+Her değer için içinde `t()` olan bir `select()` case'i bildirin, ardından node'u aldığınız değerle çağırın: `publishStatus(post.status)` gibi. TypeScript bu değeri düz `string` olarak tipliyorsa bir `fallback` case'i ekleyin: node herhangi bir string kabul eder ve bildirmediğiniz değerler için fallback metnini gösterir.
+
+</Question>
+
+<Question title="Rol ve durum gibi iki değere göre içerik seçebilir miyim?">
+
+Evet. Bir `select()`'i diğerinin case'lerinin içine yerleştirin, sonra sonucu her değer için bir kez, önce dıştaki değerle çağırın:
+
+```ts
+// content: select({ admin: select({ draft: "Publish" }), fallback: select({ draft: "Wait for review" }) })
+action(role)(status);
+```
+
+Her seviyenin kendi case'leri ve kendi `fallback`'i vardır.
+
+</Question>
+
+</FAQ>
 
 ## Ek Kaynaklar
 

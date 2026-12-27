@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 7
 title: "Міграція з i18next на Intlayer"
 description: "Покроково перенесіть застосунок на JavaScript чи TypeScript з i18next на Intlayer, почавши з адаптера @intlayer/i18next, щоб нічого не зламати."
@@ -332,6 +332,36 @@ Intlayer використовує module augmentation для забезпече�
 # Ігнорувати файли, згенеровані Intlayer
 .intlayer
 ```
+
+## Поширені запитання
+
+<FAQ>
+
+<Question title="Чим замінити i18next-browser-languagedetector та i18next-http-backend після міграції?">
+
+Нічого не потрібно завантажувати через HTTP: Intlayer компілює словники під час збирання. З визначенням мови інакше. Інстанс `@intlayer/i18next` стартує з `lng` або вашого `defaultLocale` і не запускає детектор. Зчитайте локаль відвідувача самостійно та передайте її в `i18next.changeLanguage()`.
+
+</Question>
+
+<Question title="Чому resources, передані в i18next.init(), ігноруються після міграції?">
+
+Адаптер читає повідомлення зі скомпільованих словників Intlayer, тому `resources`, передані в `init()` чи `createInstance()`, ігноруються, а в консоль виводиться попередження. Вкажіть правилом контенту на JSON-файли, з яких формувалися `resources`, а потім приберіть цю опцію. Решту виклику `init()`, як-от `defaultNS` чи `interpolation`, залиште.
+
+</Question>
+
+<Question title="Як простори імен i18next відповідають словникам Intlayer?">
+
+Один простір імен стає одним словником, тож `t('common:title')` читає поле `title` словника `common`. Якщо на простір імен припадає один файл, використовуйте шлях на кшталт `./src/locales/{{locale}}/{{key}}.json`. Якщо всі простори імен є ключами першого рівня одного файлу на локаль, залиште `splitKeys: true`. Див. [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
+
+</Question>
+
+<Question title="Чи можна мігрувати з i18next backend на Node.js без bundler?">
+
+Так. Немає bundler, який міг би робити alias імпортів, тому перейменуйте `from 'i18next'` на `from '@intlayer/i18next'` у серверних файлах і виконайте `npx intlayer build` перед запуском сервера, щоб словники існували. В обробниках запитів `i18next.getFixedT(locale)` обмежує мову одним запитом.
+
+</Question>
+
+</FAQ>
 
 ## Йдіть далі
 

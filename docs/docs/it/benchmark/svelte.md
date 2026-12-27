@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Migliore soluzione i18n per Svelte nel 2027 - Rapporto Benchmark
 description: Confronta le librerie di internazionalizzazione (i18n) per Svelte come svelte-i18n, Paraglide, Tolgee e Intlayer. Rapporto dettagliato sulle prestazioni in termini di dimensioni del bundle, leak e reattività.
@@ -242,3 +242,27 @@ Non giudicherò personalmente `svelte-intlayer` per motivi di obiettività, esse
 Questa nota è personale e non influisce sui risultati del benchmark. Tuttavia, nel mondo i18n si vede spesso un consenso attorno a un pattern come `const t = useTranslation('xx')` + `<>{t('xx.xx')}</>` per i contenuti tradotti.
 
 Nelle app Svelte, iniettare una funzione come `Slot` è, a mio avviso, un anti-pattern. Aggiunge inoltre una complessità evitabile e un overhead di esecuzione JavaScript (anche se appena percettibile).
+
+## Domande frequenti
+
+<FAQ>
+
+<Question title="Qual è la migliore libreria i18n per Svelte?">
+
+Nel report di dicembre 2026, con il contenuto suddiviso per pagina e per lingua, le pagine pesano 42,7 KB con `svelte-intlayer`, 49,0 KB con Tolgee, 55,9 KB con `svelte-i18n` e 60,9 KB con Paraglide, contro 31,5 KB senza i18n. `svelte-i18n` è la scelta consolidata e Tolgee aggiunge l'editing in-context. `svelte-intlayer` è la mia libreria.
+
+</Question>
+
+<Question title="Paraglide è più leggero di svelte-i18n?">
+
+Dipende da come carichi il contenuto. Paraglide genera il suo codice nel tuo progetto, quindi la dimensione della libreria è quasi zero, e il suo tree-shaking funziona in un'app Vite e Svelte. Con il caricamento statico, le sue pagine pesano 60,9 KB contro 106,3 KB di `svelte-i18n`. Una volta che il contenuto di `svelte-i18n` è suddiviso e caricato dinamicamente, `svelte-i18n` scende a 55,9 KB.
+
+</Question>
+
+<Question title="Quanto si risparmia con il lazy loading delle traduzioni in un'app Svelte?">
+
+In questo benchmark, le pagine di `svelte-intlayer` passano da 62,2 KB con il caricamento statico a 42,7 KB quando il contenuto è suddiviso per pagina e per lingua. `svelte-i18n` passa da 106,3 KB a 55,9 KB. Il risparmio cresce con il numero di pagine e di locale. Con Intlayer, attivalo con `dictionary.importMode: 'dynamic'`, vedi [ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

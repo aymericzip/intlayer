@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Variantes : tests A/B et contenus alternatifs"
 description: "Déclarez des alternatives de contenu nommées avec les variantes Intlayer pour tests A/B, bannières saisonnières, feature flags ou textes par utilisateur."
@@ -836,3 +836,27 @@ Voir [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/d
 - Texte marketing par produit géré dans un Studio
 - Contenu propre à un utilisateur ou à un compte
 - Tout contenu indexé par un identifiant opaque à l'exécution
+
+## Questions fréquentes
+
+<FAQ>
+
+<Question title="Comment faire de l'A/B testing sur des textes traduits en React ou Next.js ?">
+
+Déclarez un fichier de contenu par branche avec la même `key` et un `variant` différent, puis passez la branche à `useIntlayer(key, { variant })` ou au provider. Les variantes ne font que porter le contenu. Pour répartir les visiteurs et compter les conversions, déclarez une expérimentation sur un feature flag, comme décrit dans [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md).
+
+</Question>
+
+<Question title="Pourquoi `useIntlayer` renvoie-t-il `null` pour ma variante ?">
+
+Pour une variante nommée, la clé n'a pas d'entrée par défaut : ajoutez un fichier sans `variant`, ou avec `variant: "default"`, pour servir de fallback. Pour une variante objet, le sélecteur n'est pas égal à l'objet déclaré. Chaque champ doit être présent avec la même valeur, l'ordre n'ayant pas d'importance.
+
+</Question>
+
+<Question title="Les variantes augmentent-elles la taille de mon bundle ?">
+
+Cela dépend de `importMode`. Avec `static`, la valeur par défaut, les variantes d'une clé sont bundlées ensemble, ce qui convient à quelques courtes bannières. Avec `dynamic`, chaque variante est un chunk séparé par locale et seul celui sélectionné est chargé, ce qui convient aux entrées volumineuses ou nombreuses. Consultez l'[optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/bundle_optimization.md).
+
+</Question>
+
+</FAQ>

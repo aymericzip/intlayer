@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Treść z pliku: osadzanie plików zewnętrznych"
 description: "Osadzaj zewnętrzne pliki, jak markdown czy tekst, w słownikach Intlayer za pomocą funkcji file(), zsynchronizowane z plikiem źródłowym."
@@ -277,6 +277,30 @@ Treść zależy od języka użytkownika. Edytor wizualny i Studio rozpoznają, �
 - Rozpoznać, że treść pochodzi z konkretnego pliku.
 - Automatycznie aktualizować zawartość słownika po edycji powiązanego pliku.
 - Zapewnić synchronizację między plikiem a słownikiem, zachowując spójność treści.
+
+## Często Zadawane Pytania
+
+<FAQ>
+
+<Question title="Czy funkcja `file()` z Intlayer działa w przeglądarce?">
+
+Tak, ponieważ przeglądarka nigdy nie czyta pliku. `file()` działa w Node.js, gdy Intlayer buduje słowniki: czyta plik jako tekst UTF-8 i zapisuje go w słowniku. Komponent React, Vue lub Svelte dostaje string, bez modułu `fs` i loadera bundlera po stronie klienta.
+
+</Question>
+
+<Question title="Co się stanie, jeśli plik przekazany do `file()` nie istnieje?">
+
+Deklaracja treści nie ładuje się, w wyniku builda pojawia się błąd `File not found`, a słownik z tego pliku nie jest budowany. Sprawdź zapis ścieżki: `./` i `../` są rozwiązywane względem pliku treści, ścieżka bez nich względem katalogu głównego projektu, a ścieżka bezwzględna działa tylko na maszynach z tym samym układem folderów.
+
+</Question>
+
+<Question title="Czy duże pliki ładowane przez `file()` zwiększają rozmiar bundle?">
+
+Tak, tekst pliku staje się częścią słownika, więc długi artykuł waży tyle, co wpisany inline, raz na każdy język. Dla długich dokumentów ustaw `importMode: 'dynamic'` w słowniku, aby ładować go na żądanie i tylko dla bieżącego locale. Zobacz [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md).
+
+</Question>
+
+</FAQ>
 
 ## Dodatkowe zasoby
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 8
 title: "Locale Mapper：localeMap、localeFlatMap、localeRecord"
 description: "localeMap、localeFlatMap、localeRecord でロケールデータを変換し、ルート、静的パラメーター、ロケールごとのオブジェクトを生成します。"
@@ -240,3 +240,48 @@ Locale MapperはIntlayerの設定を読み込みます：
 - **ロケール**: `configuration.internationalization.locales` を自動的に使用します
 - **デフォルトロケール**: `configuration.internationalization.defaultLocale` を使用します
 - **URLプレフィックス**: `configuration.routing.mode` を尊重します
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Next.js App Router ですべてのロケールの static params を生成するにはどうすればよいですか？">
+
+`[locale]` の layout または page で、`next-intlayer` の用意された関数を re-export します：
+
+```ts
+export { generateStaticParams } from "next-intlayer";
+```
+
+設定されたロケールごとに `{ locale }` オブジェクトを 1 つ返します。一覧をフィルターしたり、他のルートパラメータと組み合わせる必要がある場合は、`intlayer` の `localeMap(({ locale }) => ({ locale }))` を使ってください。
+
+</Question>
+
+<Question title="アプリのすべての言語をネイティブ名で一覧表示するにはどうすればよいですか？">
+
+`localeMap` と `getLocaleName` を組み合わせます。引数を 1 つだけ渡すと、`getLocaleName` はその言語自身で表記したロケール名を返します：
+
+```ts
+import { getLocaleName, localeMap } from "intlayer";
+
+const languages = localeMap(({ locale }) => ({
+  locale,
+  label: getLocaleName(locale), // "English", "Français", "Español"
+}));
+```
+
+</Question>
+
+<Question title="多言語 sitemap には localeFlatMap と generateSitemap のどちらを使うべきですか？">
+
+XML sitemap には `intlayer` の `generateSitemap` を使います。正規のパスと `siteUrl` を受け取り、ルーティングモード、rewrite、ドメインに従って `hreflang` の代替リンクと `x-default` エントリを書き出します。`localeFlatMap` は、ルートテーブルやフレームワーク独自形式の sitemap オブジェクトなど、独自の構造に適しています。[Next.js ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_16.md)を参照してください。
+
+</Question>
+
+<Question title="デフォルトロケールで urlPrefix が空になるのはなぜですか？">
+
+デフォルトのルーティングモード `prefix-no-default` は、デフォルトロケールをプレフィックスなしで配信するため、その `urlPrefix` は `''` です。`/en` を得るには、`routing.mode` を `prefix-all` に設定するか、mapper 関数の第 4 引数として渡してください。`no-prefix` と `search-params` モードでは、すべてのロケールで `urlPrefix` が空になります。
+
+</Question>
+
+</FAQ>
