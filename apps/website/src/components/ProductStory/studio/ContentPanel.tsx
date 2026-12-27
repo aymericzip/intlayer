@@ -68,7 +68,7 @@ export const ContentPanel: FC<ContentPanelProps> = ({
                 <Icon className="size-3.5" />
               </button>
               {isSelected && (
-                <span className="mt-3 flex rounded-lg bg-background px-3 py-2.5 ring-2 ring-text/40 max-md:text-base [&_input]:-my-2 [&_input]:py-2">
+                <span className="mt-3 flex rounded-sm bg-background px-3 py-2.5 ring-2 ring-text/40 max-md:text-base [&_input]:-my-2 [&_input]:py-2">
                   <EditableValue
                     label={label}
                     value={getCell(key, progress.previewLocale, progress).text}

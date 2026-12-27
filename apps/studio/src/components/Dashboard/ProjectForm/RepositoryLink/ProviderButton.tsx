@@ -37,7 +37,7 @@ export const ProviderButton: FC<ProviderButtonProps> = ({
       variant: isSelected ? 'default' : 'fade',
       color: 'text',
       size: 'custom',
-      roundedSize: 'xl',
+      roundedSize: 'sm',
       className: 'w-full min-w-0 flex-col gap-2.5 px-3 pt-5 pb-4',
     })}
   >

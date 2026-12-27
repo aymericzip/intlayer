@@ -463,7 +463,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
 
           {isConflict && (
             <Container
-              roundedSize="xl"
+              roundedSize="2xl"
               border
               borderColor="warning"
               padding="md"

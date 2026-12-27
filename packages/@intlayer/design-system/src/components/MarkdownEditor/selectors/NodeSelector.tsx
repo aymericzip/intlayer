@@ -182,7 +182,7 @@ export const NodeSelector: FC = () => {
               className="flex w-full cursor-pointer items-center justify-between rounded-sm px-2 py-1 text-sm hover:bg-accent"
             >
               <div className="flex items-center space-x-2">
-                <div className="rounded-sm border p-1">
+                <div className="rounded-xs border p-1">
                   <item.icon className="size-3" />
                 </div>
                 <span>{getItemName(item.name)}</span>

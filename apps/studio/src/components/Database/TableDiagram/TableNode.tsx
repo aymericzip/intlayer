@@ -230,6 +230,7 @@ const TableNodeComponent: FC<TableNodeProps> = ({
             variant="hoverable"
             color="text"
             size="icon-sm"
+            roundedSize="sm"
             Icon={ArrowRight}
             label={content.openTable.value}
             onClick={() => onOpen(name)}

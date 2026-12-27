@@ -125,7 +125,7 @@ export const BulkActions: FC<BulkActionsProps> = ({
     <div
       role="toolbar"
       aria-label={bulkActions.label.value}
-      className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral/10 px-3 py-2"
+      className="flex flex-wrap items-center gap-2 rounded-2xl bg-neutral/10 px-3 py-2 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl"
     >
       <span className="me-2 text-sm">{bulkActions.selected({ count })}</span>
       <PermissionButton

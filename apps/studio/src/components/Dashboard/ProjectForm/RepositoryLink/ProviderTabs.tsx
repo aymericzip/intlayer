@@ -45,7 +45,7 @@ export const ProviderTabs: FC<ProviderTabsProps> = ({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="overflow-hidden rounded-2xl border border-neutral/20 bg-card/30">
+      <div className="overflow-hidden rounded-2xl border border-neutral/20 bg-card/30 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl">
         <div className="grid grid-cols-3 gap-2 p-4">
           {providers.map((provider) => (
             <ProviderButton

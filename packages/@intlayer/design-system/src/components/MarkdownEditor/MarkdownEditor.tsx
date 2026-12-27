@@ -181,7 +181,7 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({
           onUpdate={handleUpdate}
           slotAfter={<ImageResizer />}
         >
-          <EditorCommand className="z-50 h-auto max-h-[330px] overflow-y-auto rounded-lg border bg-card px-1 py-2 text-foreground shadow-xl transition-all">
+          <EditorCommand className="z-50 h-auto max-h-[330px] overflow-y-auto rounded-xl border bg-card p-1 text-foreground shadow-xl transition-all">
             <EditorCommandEmpty className="px-2 text-muted-foreground">
               {content.noResults.value}
             </EditorCommandEmpty>
@@ -193,7 +193,7 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({
                   className="flex w-full items-center space-x-2 rounded-md px-2 py-1 text-start text-sm hover:bg-accent aria-selected:bg-accent"
                   key={item.title}
                 >
-                  <div className="flex size-10 items-center justify-center rounded-md border border-card bg-background">
+                  <div className="flex size-10 items-center justify-center rounded-sm border border-card bg-background">
                     {item.icon}
                   </div>
                   <div>

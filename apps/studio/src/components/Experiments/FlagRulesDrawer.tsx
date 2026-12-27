@@ -147,7 +147,7 @@ export const FlagRulesDrawer: FC<FlagRulesDrawerProps> = ({
             // Rules have no stable id while they are edited
             // oxlint-disable-next-line react/no-array-index-key -- rows are edited in place
             key={index}
-            roundedSize="xl"
+            roundedSize="2xl"
             border
             borderColor="neutral"
             padding="md"

@@ -152,7 +152,7 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
             border
             borderColor="neutral"
             separator="y"
-            roundedSize="xl"
+            roundedSize="2xl"
             transparency="xs"
           >
             <div className="flex shrink-0 items-center py-1 ps-3.5 pe-1.5">

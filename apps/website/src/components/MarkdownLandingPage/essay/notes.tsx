@@ -65,7 +65,7 @@ export const Note: FC<NoteProps> = ({ tone, caption, children }) => (
       {caption}
     </p>
     <Container
-      roundedSize="xl"
+      roundedSize="lg"
       transparency="none"
       className="min-h-52 bg-background p-5 md:p-6"
     >

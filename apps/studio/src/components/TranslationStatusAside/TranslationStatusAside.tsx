@@ -867,7 +867,7 @@ export const TranslationStatusAside: FC = () => {
                       background="none"
                       border
                       borderColor="card"
-                      roundedSize="xl"
+                      roundedSize="lg"
                       padding="md"
                       className="flex max-h-40 flex-col gap-2 overflow-y-auto"
                     >

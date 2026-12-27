@@ -666,7 +666,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           background="none"
           border
           borderColor="neutral"
-          roundedSize="xl"
+          roundedSize="2xl"
           padding="md"
           className="gap-3"
         >

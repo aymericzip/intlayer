@@ -305,7 +305,7 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
     return (
       <div
         className={cn(
-          'rounded-xl border border-text text-foreground transition-colors',
+          'rounded-xl border border-text text-foreground transition-colors [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
           className
         )}
       >
@@ -315,7 +315,6 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
             label={content.contextLabel.value}
             color="text"
             variant="hoverable"
-            roundedSize="xl"
           >
             <span className="flex w-full items-center justify-between gap-2">
               <span className="truncate font-mono text-xs" dir="ltr">

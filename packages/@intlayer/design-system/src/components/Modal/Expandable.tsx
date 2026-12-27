@@ -139,7 +139,7 @@ export const Expandable: FC<ExpandableProps> = ({
           className={
             isExpanded
               ? cn(
-                  'flex max-h-full w-full max-w-7xl flex-col overflow-hidden rounded-2xl border bg-background text-start shadow-sm outline-none',
+                  'flex max-h-full w-full max-w-7xl flex-col overflow-hidden rounded-2xl border bg-background text-start shadow-sm outline-none [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl',
                   panelClassName
                 )
               : 'contents'

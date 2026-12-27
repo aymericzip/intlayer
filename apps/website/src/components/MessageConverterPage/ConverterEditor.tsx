@@ -550,7 +550,7 @@ export const ConverterEditor: FC = () => {
               {Object.entries(testVariables).map(([variableName, val]) => (
                 <div
                   key={variableName}
-                  className="flex flex-col gap-1 rounded-lg border border-border/60 bg-background/60 p-2.5 backdrop-blur-sm"
+                  className="flex flex-col gap-1 rounded-xl border border-border/60 bg-background/60 p-2.5 backdrop-blur-sm [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl"
                 >
                   <label
                     htmlFor={`var-${variableName}`}
@@ -568,7 +568,7 @@ export const ConverterEditor: FC = () => {
                       }))
                     }
                     placeholder={content.variableValuePlaceholder.value}
-                    className="h-8 font-mono text-xs"
+                    className="h-8 rounded-md font-mono text-xs supports-[corner-shape:squircle]:rounded-lg"
                   />
                 </div>
               ))}

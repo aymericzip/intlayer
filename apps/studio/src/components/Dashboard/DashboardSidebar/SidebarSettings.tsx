@@ -83,7 +83,7 @@ export const SidebarSettings = () => {
                 key={section}
                 name={`${identifier}-${section}`}
                 label={labels[section]}
-                labelClassName="rounded-lg p-2 hover:bg-text/5"
+                labelClassName="rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl p-2 hover:bg-text/5"
                 size="md"
                 checked={sections[section]}
                 onChange={(event) => setSection(section, event.target.checked)}

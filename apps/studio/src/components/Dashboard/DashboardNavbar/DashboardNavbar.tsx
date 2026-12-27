@@ -198,7 +198,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
                 <div className="absolute inset-s-0 top-[calc(100%+0.5rem)] z-50 min-w-max">
                   <Container
                     className="flex min-h-20 min-w-20 flex-col gap-2 p-2"
-                    roundedSize="lg"
+                    roundedSize="xl"
                     transparency="sm"
                   >
                     {organization && <OrganizationDropdown />}

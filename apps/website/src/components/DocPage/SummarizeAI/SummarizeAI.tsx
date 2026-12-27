@@ -110,6 +110,7 @@ export const SummarizeAI: FC<SummarizeAIProps> = ({ url, xAlign = 'end' }) => {
               label={summarizeLabel({ provider: provider.name }).value}
               variant="hoverable"
               color="text"
+              roundedSize="sm"
               className="flex flex-row items-center gap-3 px-2.5 py-2"
               onClick={() => setSelectedProviderName(provider.name)}
             >

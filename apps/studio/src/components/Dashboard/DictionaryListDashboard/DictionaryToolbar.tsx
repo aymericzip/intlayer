@@ -180,7 +180,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
               xAlign="end"
               identifier="merge-duplicates-toolbar"
             >
-              <Container className="p-3">
+              <Container className="p-3" roundedSize="xl">
                 <p>{content.mergeDuplicatesButton.popover}</p>
               </Container>
             </PopoverStatic.Detail>
@@ -210,7 +210,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             xAlign="end"
             identifier="create-dictionary-toolbar"
           >
-            <Container className="p-3">
+            <Container className="p-3" roundedSize="xl">
               <p>{content.createDictionaryButton.popover}</p>
             </Container>
           </PopoverStatic.Detail>

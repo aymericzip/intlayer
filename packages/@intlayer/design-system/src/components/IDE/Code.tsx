@@ -223,7 +223,7 @@ export const Code: FC<CodeCompProps> = ({
       >
         {showHeader && (
           <>
-            <div className="grid w-full grid-cols-[1fr_auto] items-center justify-between rounded-t-xl border-b bg-card/50 py-1.5 ps-4 pe-12 text-xs text-muted-foreground">
+            <div className="grid w-full grid-cols-[1fr_auto] items-center justify-between rounded-t-lg border-b bg-card/50 py-1.5 ps-4 pe-12 text-xs text-muted-foreground [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-t-xl">
               <span className="truncate">{displayedFileName ?? language}</span>
               <div className="flex items-center gap-2">
                 {packageManager && <PackageManagerSelector />}

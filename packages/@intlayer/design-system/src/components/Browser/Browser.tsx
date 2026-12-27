@@ -370,14 +370,14 @@ export const Browser = ({
   return (
     <section
       className={cn(
-        'flex w-full flex-col overflow-hidden rounded-xl bg-background shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_1px_rgba(0,0,0,0.2)]',
+        'flex w-full flex-col overflow-hidden rounded-2xl bg-background shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_1px_rgba(0,0,0,0.2)] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl',
         className
       )}
       style={style}
       aria-label={ariaLabel ?? content.ariaLabel.value}
     >
       {/* Top bar */}
-      <div className="relative z-10 flex shrink-0 items-center gap-3 rounded-t-xl border-b bg-card px-4 py-2">
+      <div className="relative z-10 flex shrink-0 items-center gap-3 border-b bg-card px-4 py-2">
         {/* Navigation Controls */}
         <div className="flex items-center gap-1">
           <Button
@@ -483,7 +483,7 @@ export const Browser = ({
               isOverable
             >
               <Container
-                className="w-80 max-w-[calc(100cqw-2rem)] rounded-md!"
+                className="w-80 max-w-[calc(100cqw-2rem)]"
                 roundedSize="2xl"
                 border
                 borderColor="neutral"
@@ -500,7 +500,7 @@ export const Browser = ({
                   />
                 </div>
                 <ul
-                  className="max-h-64 divide-y divide-dotted divide-neutral/30 overflow-y-auto p-1 text-center"
+                  className="max-h-64 divide-y divide-dotted divide-neutral/30 overflow-y-auto p-2 text-center"
                   aria-label={content.sitemapButtonLabel.value}
                 >
                   {sitemapLoading ? (
@@ -558,7 +558,7 @@ export const Browser = ({
       </div>
 
       {/* Iframe */}
-      <div className="relative z-0 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-xl bg-background">
+      <div className="relative z-0 flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
         <iframe
           ref={internalIframeRef}
           // Later URLs are loaded by `navigateFrame`

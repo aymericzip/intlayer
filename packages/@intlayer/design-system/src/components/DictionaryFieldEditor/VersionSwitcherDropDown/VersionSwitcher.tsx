@@ -26,7 +26,7 @@ export const VersionSwitcher: FC<VersionSwitcherProps> = ({ panelProps }) => {
 
   return (
     <div
-      className="rounded-xl border border-text text-foreground transition-colors"
+      className="rounded-xl border border-text text-foreground transition-colors [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl"
       aria-label={versionListLabel.value}
     >
       <DropDown identifier={DROPDOWN_IDENTIFIER}>

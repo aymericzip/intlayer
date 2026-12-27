@@ -213,7 +213,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
       >
         <Container
           className="max-h-72 min-w-56 border border-text/10"
-          roundedSize="xl"
+          roundedSize="2xl"
           transparency="xs"
           separator="y"
         >
@@ -228,7 +228,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
             />
           </div>
 
-          <ul className="separator-y separator-text/10 overflow-y-auto p-1">
+          <ul className="separator-y separator-text/10 overflow-y-auto p-2">
             {results.length === 0 ? (
               <li className="px-3 py-2 text-sm text-neutral/50">{noResults}</li>
             ) : (
@@ -236,7 +236,7 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
                 <li key={code}>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-start text-sm transition-colors hover:bg-text/5 focus-visible:ring-1 focus-visible:ring-text/20 focus-visible:outline-none"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-1.5 text-start text-sm transition-colors [corner-shape:squircle] hover:bg-text/5 focus-visible:ring-1 focus-visible:ring-text/20 focus-visible:outline-none supports-[corner-shape:squircle]:rounded-2xl"
                     onClick={() => handleSelect(code)}
                   >
                     <div className="flex w-full items-center gap-6 p-1">

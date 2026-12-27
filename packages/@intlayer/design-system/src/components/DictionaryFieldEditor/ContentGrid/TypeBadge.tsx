@@ -163,7 +163,7 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
         ref={pickerRef}
         identifier="type-picker"
         onOpenChange={handleOpenChange}
-        roundedSize="xl"
+        roundedSize="2xl"
         className="min-w-74 p-2"
       >
         {isOpen && pendingType && (
@@ -230,7 +230,7 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
                         type="button"
                         onClick={() => selectType(nodeType)}
                         aria-current={nodeType === currentType}
-                        className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-start text-sm hover:bg-text/10 aria-current:bg-text/10 aria-current:font-semibold"
+                        className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-start text-sm hover:bg-text/10 aria-current:bg-text/10 aria-current:font-semibold"
                       >
                         <span>{getTypeLabel(nodeType)}</span>
                         <span

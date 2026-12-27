@@ -75,6 +75,15 @@ Tailwind CSS v4. Use `cn()` from `@intlayer/design-system/utils`. Shared config:
 - `cva` needs `order: [...]` (every variant) as soon as it has two variants, otherwise its result is typed `string`.
 - Classes of a component: `VariantClassName<typeof buttonVariants, { variant: 'outline'; size: 'sm' }>`.
 
+## Nested radii
+
+A rounded element close to the corner of a rounded parent follows `inner radius = outer radius - gap` (gap = padding between them), so both curves stay concentric.
+
+- With squircle support, `Container` renders 12 (`lg`), 16 (`xl`), 24 (`2xl`), 32 (`3xl`) px; `Button`, `Link` and `Input` render 12 (`sm`), 16 (`md`) px.
+- Panel or card holding default controls: `roundedSize="2xl"` with `p-2` or `p-3`. `Container` `xl` with `p-1` or `p-1.5` takes `sm` controls.
+- Gap of 0: same radius as the parent, or `overflow-hidden` on the parent. Beyond 16px the radii are independent, but the inner one is never the larger.
+- A `rounded-*` class on a squircle component also needs its `supports-[corner-shape:squircle]:rounded-*` pair, otherwise the squircle size of the component wins. Prefer `roundedSize`.
+
 ## RTL support
 
 Components render in RTL locales (e.g. `ar`), where `<html dir="rtl">` is set.

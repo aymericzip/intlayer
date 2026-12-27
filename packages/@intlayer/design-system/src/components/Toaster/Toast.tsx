@@ -481,7 +481,7 @@ export const ToastClose: FC<ComponentProps<'button'>> = ({
       type="button"
       aria-label="Close"
       className={cn(
-        'absolute inset-e-1 top-1 cursor-pointer rounded-md p-1 text-foreground/50 opacity-0 transition-opacity group-hover:opacity-100 group-[.error]:text-red-300 hover:text-foreground/80 group-[.error]:hover:text-red-50 focus:opacity-100 focus:ring-1 focus:outline-hidden group-[.error]:focus:ring-red-400 group-[.error]:focus:ring-offset-red-600',
+        'absolute inset-e-1 top-1 cursor-pointer rounded-lg p-1 text-foreground/50 opacity-0 transition-opacity [corner-shape:squircle] group-hover:opacity-100 group-[.error]:text-red-300 hover:text-foreground/80 group-[.error]:hover:text-red-50 focus:opacity-100 focus:ring-1 focus:outline-hidden group-[.error]:focus:ring-red-400 group-[.error]:focus:ring-offset-red-600 supports-[corner-shape:squircle]:rounded-2xl',
         className
       )}
       onClick={(event) => {

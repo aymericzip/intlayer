@@ -234,7 +234,7 @@ export const ChatBot: FC<ChatBotProps> = ({
             className="mx-auto mt-3 flex max-w-md flex-col gap-4 text-center text-sm"
             borderColor="neutral"
             border
-            roundedSize="xl"
+            roundedSize="2xl"
             padding="md"
           >
             <span>{rateLimitExceededMessage}</span>

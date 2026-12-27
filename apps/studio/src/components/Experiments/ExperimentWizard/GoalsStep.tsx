@@ -98,7 +98,7 @@ export const GoalsStep: FC<GoalsStepProps> = ({ draft, onChange }) => {
           // Goals have no stable id before they are saved
           // oxlint-disable-next-line react/no-array-index-key -- draft rows are edited in place
           key={index}
-          roundedSize="xl"
+          roundedSize="2xl"
           border
           borderColor="neutral"
           padding="md"

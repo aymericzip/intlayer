@@ -100,7 +100,7 @@ export const TargetStep: FC<TargetStepProps> = ({ draft, flags, onChange }) => {
 
       {selectedFlag && (
         <Container
-          roundedSize="xl"
+          roundedSize="2xl"
           border
           borderColor="neutral"
           padding="md"

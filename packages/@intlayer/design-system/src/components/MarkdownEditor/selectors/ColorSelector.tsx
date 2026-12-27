@@ -127,7 +127,7 @@ export const ColorSelector: FC = () => {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className="rounded-sm border px-1.5 font-medium"
+                  className="rounded-xs border px-1.5 font-medium"
                   style={{ color }}
                 >
                   A
@@ -159,7 +159,7 @@ export const ColorSelector: FC = () => {
             >
               <div className="flex items-center gap-2">
                 <span
-                  className="rounded-sm border px-1.5 font-medium"
+                  className="rounded-xs border px-1.5 font-medium"
                   style={{ backgroundColor: color }}
                 >
                   A

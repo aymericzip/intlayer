@@ -259,7 +259,7 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
         return (
           <div
             key={projectIdStr}
-            className="flex items-center justify-between rounded-lg border border-text/10 px-4 py-3"
+            className="flex items-center justify-between rounded-2xl border border-text/10 px-4 py-3 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl"
           >
             <Modal
               isOpen={activeProjectId === projectIdStr}

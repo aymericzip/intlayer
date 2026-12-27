@@ -80,7 +80,7 @@ export const LocalePicker: FC<LocalePickerProps> = ({
             />
           </div>
           <ul
-            className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1"
+            className="divide-y divide-dashed divide-text/20 overflow-y-auto p-2"
             aria-label={content.localeList.value}
           >
             {searchResults.map(
@@ -88,7 +88,7 @@ export const LocalePicker: FC<LocalePickerProps> = ({
                 <li key={locale} className="py-0.5">
                   <button
                     type="button"
-                    className="w-full rounded-lg px-3 py-1.5 text-start transition-colors hover:bg-text/5 focus:bg-text/5 focus:outline-none"
+                    className="w-full rounded-xl px-3 py-1.5 text-start transition-colors [corner-shape:squircle] hover:bg-text/5 focus:bg-text/5 focus:outline-none supports-[corner-shape:squircle]:rounded-2xl"
                     onClick={(e) => {
                       onChange(locale);
                       (e.currentTarget as HTMLButtonElement).blur();

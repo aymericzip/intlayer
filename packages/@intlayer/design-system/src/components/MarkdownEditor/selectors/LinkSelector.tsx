@@ -63,7 +63,7 @@ export const LinkSelector: FC = () => {
         <div className="absolute inset-s-0 top-[calc(100%+0.5rem)] z-50">
           <form
             key={currentHref ?? 'no-link'}
-            className="flex w-60 gap-1 rounded-md border bg-popover p-1 shadow-md"
+            className="flex w-60 gap-1 rounded-xl border bg-popover p-1 shadow-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl"
             onSubmit={(event) => {
               event.preventDefault();
               const input = event.currentTarget[0] as HTMLInputElement;
@@ -86,6 +86,7 @@ export const LinkSelector: FC = () => {
                 label={content.removeLink.value}
                 type="button"
                 size="icon-sm"
+                roundedSize="sm"
                 variant="outline"
                 color="error"
                 Icon={Trash}
@@ -100,6 +101,7 @@ export const LinkSelector: FC = () => {
                 label={content.applyLink.value}
                 type="submit"
                 size="icon-sm"
+                roundedSize="sm"
                 color="text"
                 Icon={Check}
               />

@@ -60,6 +60,7 @@ export const AssetCard: FC<AssetItemProps> = ({
             variant="hoverable"
             color="custom"
             size="icon-md"
+            roundedSize="sm"
             Icon={Maximize2}
             label={previewLabel.value}
             // Fixed colors, as the image behind does not follow the theme.

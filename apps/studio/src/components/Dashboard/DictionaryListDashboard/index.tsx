@@ -308,7 +308,7 @@ export const DictionaryListDashboardContent: FC<
               xAlign="end"
               identifier={`delete-${row.original.id}`}
             >
-              <Container className="p-3">
+              <Container className="p-3" roundedSize="xl">
                 <p>{content.deleteButton.popover}</p>
               </Container>
             </PopoverStatic.Detail>
@@ -334,7 +334,7 @@ export const DictionaryListDashboardContent: FC<
               xAlign="end"
               identifier={`edit-${row.original.id}`}
             >
-              <Container className="p-3">
+              <Container className="p-3" roundedSize="xl">
                 <p>{content.editButton.popover}</p>
               </Container>
             </PopoverStatic.Detail>
@@ -368,7 +368,7 @@ export const DictionaryListDashboardContent: FC<
               xAlign="end"
               identifier={`view-${row.original.id}`}
             >
-              <Container className="p-3">
+              <Container className="p-3" roundedSize="xl">
                 <p>{content.viewButton?.popover}</p>
               </Container>
             </PopoverStatic.Detail>

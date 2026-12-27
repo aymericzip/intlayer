@@ -117,6 +117,7 @@ export const AppDownloadButton = () => {
               <Button
                 variant="outline"
                 size="sm"
+                roundedSize="sm"
                 color="text"
                 className="w-full"
                 label={String(allReleases)}
@@ -128,6 +129,7 @@ export const AppDownloadButton = () => {
               <a href={downloadUrl} target="_blank" rel="noreferrer">
                 <Button
                   size="sm"
+                  roundedSize="sm"
                   className="w-full"
                   color="text"
                   label={String(downloadLabel)}

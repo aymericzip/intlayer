@@ -112,7 +112,7 @@ export const HeroSection: FC = () => {
               variant="hoverable"
               color="neutral"
               size="icon-lg"
-              roundedSize="xl"
+              roundedSize="sm"
               onClick={copy}
               Icon={isCopied ? Check : Copy}
               label={copyButton.value}

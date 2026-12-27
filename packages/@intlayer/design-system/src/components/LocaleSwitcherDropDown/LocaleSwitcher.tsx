@@ -72,7 +72,7 @@ export const LocaleSwitcher: FC<LocaleSwitcherProps> = ({
   size = 'md',
   border,
   borderColor,
-  roundedSize,
+  roundedSize = '2xl',
   variant,
   color,
   className,
@@ -164,7 +164,7 @@ export const LocaleSwitcher: FC<LocaleSwitcherProps> = ({
             roundedSize={roundedSize}
             aria-label={languageListLabel.value}
           >
-            <div className="p-3">
+            <div className="p-2">
               <Input
                 type="search"
                 aria-label={searchInput.ariaLabel.value}

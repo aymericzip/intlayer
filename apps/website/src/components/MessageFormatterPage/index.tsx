@@ -131,7 +131,7 @@ export const MessageFormatterPage: FC<{ dialect: FormatterDialect }> = ({
           </p>
 
           {/* Format Switcher Navigation Pills */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/40 p-1.5 shadow-xs backdrop-blur-md">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/40 p-1.5 shadow-xs backdrop-blur-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl">
             {switcherLinks.map((tab) => {
               const isActive = tab.id === dialect;
               const TabIcon = tab.icon;

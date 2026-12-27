@@ -112,7 +112,7 @@ export const CompilerSection: FC = () => {
   const tabs = frameworkTabs[framework];
 
   return (
-    <div className="flex size-full min-h-90 flex-1 flex-row rounded-3xl bg-neutral-200 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-4xl dark:bg-neutral-950">
+    <div className="flex size-full min-h-90 flex-1 flex-row rounded-lg bg-neutral-200 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl dark:bg-neutral-950">
       <IDE
         pages={tabs}
         className="border-e-none! mx-auto flex-1 rounded-e-none! text-xs"

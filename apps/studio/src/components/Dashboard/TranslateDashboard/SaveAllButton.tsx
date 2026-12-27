@@ -41,7 +41,7 @@ const ModifiedDictionaryRow: FC<ModifiedDictionaryRowProps> = memo(
 
     return (
       <div className="pb-2" style={{ height: DICTIONARY_ROW_HEIGHT }}>
-        <div className="flex h-full items-center justify-between gap-6 rounded-lg bg-white/5 px-3 transition-colors hover:bg-white/10">
+        <div className="flex h-full items-center justify-between gap-6 rounded-xl bg-white/5 px-3 transition-colors [corner-shape:squircle] hover:bg-white/10 supports-[corner-shape:squircle]:rounded-2xl">
           <span className="text-text-strong truncate font-medium">
             {modifiedDictionary.dictionaryToSave.key}
           </span>

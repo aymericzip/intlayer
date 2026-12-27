@@ -163,7 +163,7 @@ export const PushUnmergedDictionariesButton: FC<
         // Stays open while pushing, to follow the progress
         isHidden={isPushing ? false : undefined}
       >
-        <Container className="min-w-64 p-3">
+        <Container className="min-w-64 p-3" roundedSize="xl">
           {isProgressVisible && progress ? (
             <PushDictionariesProgress progress={progress} />
           ) : (

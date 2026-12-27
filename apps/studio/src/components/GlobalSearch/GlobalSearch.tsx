@@ -337,7 +337,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
               role="dialog"
               aria-modal="true"
               aria-label={content.triggerLabel.value}
-              className="flex h-[65vh] max-h-176 w-full max-w-208 flex-col overflow-hidden rounded-2xl border border-neutral/20 bg-background text-text shadow-2xl"
+              className="flex h-[65vh] max-h-176 w-full max-w-208 flex-col overflow-hidden rounded-2xl border border-neutral/20 bg-background text-text shadow-2xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl"
             >
               <CommandRoot className="flex min-h-0 flex-1 flex-col gap-0 rounded-none px-0 py-0">
                 <div className="relative shrink-0">

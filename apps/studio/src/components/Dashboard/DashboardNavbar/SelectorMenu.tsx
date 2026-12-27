@@ -136,6 +136,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleSearchKeyDown}
             shortcutEnabled={false}
+            className="rounded-lg supports-[corner-shape:squircle]:rounded-xl"
           />
         </div>
       ) : (

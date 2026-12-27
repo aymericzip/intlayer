@@ -82,6 +82,7 @@ const TranslateMissingButton: FC<TranslateMissingButtonProps> = ({
           isOverable={false}
           displayArrow={false}
           xAlign="end"
+          roundedSize="2xl"
           className="w-72 p-3 delay-0"
         >
           <div className="flex flex-col gap-3 text-sm">

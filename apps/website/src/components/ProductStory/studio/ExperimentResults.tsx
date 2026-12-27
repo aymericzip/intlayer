@@ -255,7 +255,7 @@ export const ExperimentResults: FC<ExperimentResultsProps> = ({
       )}
 
       {detail === 'promotion' && (
-        <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 rounded-xl border border-neutral/20 bg-card p-4 duration-500 motion-reduce:animate-none">
+        <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 rounded-2xl border border-neutral/20 bg-card p-4 duration-500 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl motion-reduce:animate-none">
           <span className="font-medium">{promoteTitle}</span>
           <span className="flex items-center justify-between gap-4">
             <span className="text-xs text-muted-foreground md:text-sm">

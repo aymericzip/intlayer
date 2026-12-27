@@ -669,7 +669,8 @@ const SelectPopup: FC<SelectPopupProps> = ({
       className={cn(
         // Base styles
         'fixed z-50 flex min-w-32 flex-col overflow-hidden',
-        'rounded-xl shadow-md',
+        'rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
+        'shadow-md',
 
         // Background and text
         'bg-white dark:bg-neutral-950',
@@ -702,6 +703,7 @@ const SelectPopup: FC<SelectPopupProps> = ({
           <Input
             ref={searchInputRef}
             size="sm"
+            className="rounded-lg supports-[corner-shape:squircle]:rounded-xl"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.currentTarget.value)}
             placeholder={searchPlaceholder}
@@ -856,7 +858,7 @@ const SelectItem: FC<SelectItemProps> = ({
       // Hidden rather than unmounted, to keep its label registered
       data-filtered={isFiltered ? '' : undefined}
       className={cn(
-        'relative flex w-full cursor-pointer items-center rounded-lg py-1.5 ps-2 pe-8 text-sm outline-hidden select-none focus:bg-neutral/10 data-disabled:pointer-events-none data-disabled:opacity-50 data-filtered:hidden',
+        'relative flex w-full cursor-pointer items-center rounded-lg py-1.5 ps-2 pe-8 text-sm outline-hidden select-none [corner-shape:squircle] focus:bg-neutral/10 data-disabled:pointer-events-none data-disabled:opacity-50 data-filtered:hidden supports-[corner-shape:squircle]:rounded-xl',
         className
       )}
       onClick={(event) => {

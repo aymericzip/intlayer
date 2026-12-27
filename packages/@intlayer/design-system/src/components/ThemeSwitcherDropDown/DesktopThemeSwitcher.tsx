@@ -10,10 +10,11 @@ import type { Modes } from './types';
 const ButtonItem: FC<ButtonProps> = ({ Icon, children, ...props }) => (
   <div className="relative w-full p-0.5">
     <Button
-      className="w-full cursor-pointer rounded-lg p-1 text-start hover:bg-text/10 focus:bg-text-opposite/20 focus:outline-hidden disabled:text-white/25"
+      className="w-full cursor-pointer p-1 text-start hover:bg-text/10 focus:bg-text-opposite/20 focus:outline-hidden disabled:text-white/25"
       Icon={Icon}
       role="option"
       variant="none"
+      roundedSize="sm"
       {...props}
     >
       {children}
@@ -46,7 +47,11 @@ export const DesktopThemeSwitcher: FC<DesktopThemeSwitcherProps> = ({
       </DropDown.Trigger>
 
       <DropDown.Panel identifier={panelIdentifier} isFocusable isOverable>
-        <Container className="min-w-25 items-start p-1" separator="y">
+        <Container
+          className="min-w-25 items-start p-1"
+          separator="y"
+          roundedSize="xl"
+        >
           <ButtonItem
             Icon={CircleDashed}
             onClick={() => setTheme('system')}

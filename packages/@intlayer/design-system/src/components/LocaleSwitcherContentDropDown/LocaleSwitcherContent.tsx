@@ -242,7 +242,7 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
             )}
 
             {!(isMultilingual && seeAllLocales) && (
-              <div className="p-3">
+              <div className="p-2">
                 <Input
                   type="search"
                   aria-label={searchInput.ariaLabel.value}

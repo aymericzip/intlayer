@@ -49,7 +49,7 @@ export const JobProgress: FC<JobProgressProps> = ({ job: initialJob }) => {
 
   return (
     <Container
-      roundedSize="xl"
+      roundedSize="2xl"
       border
       borderColor="neutral"
       padding="md"

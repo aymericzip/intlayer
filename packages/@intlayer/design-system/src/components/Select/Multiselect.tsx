@@ -518,7 +518,8 @@ const MultiSelectList: typeof Command.List = ({ className, children }) => (
     className={cn(
       // Base layout (mirrors Select.Content)
       'absolute top-1 z-10 flex w-full flex-col',
-      'rounded-xl p-1 shadow-md',
+      'rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
+      'p-1 shadow-md',
       'scrollbar-none [&::-webkit-scrollbar]:hidden',
 
       // Background and text
@@ -564,7 +565,7 @@ const MultiSelectItem: FC<
       }}
       className={cn(
         // Base layout (mirrors Select.Item)
-        'w-full cursor-pointer rounded-lg py-1.5 ps-2 pe-8 text-foreground',
+        'w-full cursor-pointer rounded-lg py-1.5 ps-2 pe-8 text-foreground [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl',
 
         // Highlight
         'transition-colors hover:bg-neutral/10',

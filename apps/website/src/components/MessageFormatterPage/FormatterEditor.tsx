@@ -333,7 +333,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
         {/* ========================================================= */}
         {/* LEFT COLUMN: TEMPLATES EXPLORER PANEL                     */}
         {/* ========================================================= */}
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/60 shadow-lg backdrop-blur-md lg:h-180">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/60 shadow-lg backdrop-blur-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl lg:h-180">
           {/* Header & Search */}
           <div className="flex flex-col gap-3 border-b border-border/60 bg-muted/20 p-4">
             <div className="flex items-center justify-between">
@@ -381,7 +381,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                       type="button"
                       onClick={() => setActiveCategory(cat.id)}
                       className={cn(
-                        'flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium transition-all',
+                        'flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-all [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
                         isSelected
                           ? 'border border-border/80 bg-muted/90 text-foreground shadow-xs'
                           : 'border border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -419,7 +419,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                       type="button"
                       variant="none"
                       color="text"
-                      roundedSize="md"
+                      roundedSize="sm"
                       label={template.title}
                       onClick={() => handleSelectTemplate(template)}
                       textAlign="left"
@@ -435,7 +435,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                         <div className="mb-1.5 flex items-start gap-2.5">
                           <div
                             className={cn(
-                              'mt-0.5 shrink-0 rounded-lg p-1.5',
+                              'mt-0.5 shrink-0 rounded-md p-1.5',
                               isSelected
                                 ? 'bg-muted text-foreground'
                                 : 'bg-muted/50 text-muted-foreground'
@@ -563,7 +563,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                             key={snip.id}
                             type="button"
                             onClick={() => handleInsertSnippet(snip)}
-                            className="flex w-full cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-start text-xs transition-colors hover:bg-muted/60"
+                            className="flex w-full cursor-pointer items-start gap-2 rounded-sm px-2 py-1.5 text-start text-xs transition-colors hover:bg-muted/60"
                           >
                             <Code2 className="mt-0.5 size-3.5 shrink-0 text-foreground" />
                             <div className="min-w-0 flex-1">
@@ -699,7 +699,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                     return (
                       <div
                         key={varName}
-                        className="flex flex-col gap-1 rounded-xl border border-border/60 bg-background/60 p-2.5"
+                        className="flex flex-col gap-1 rounded-xl border border-border/60 bg-background/60 p-2.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl"
                       >
                         <div className="flex items-center justify-between">
                           <label
@@ -750,7 +750,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                               [varName]: e.target.value,
                             }))
                           }
-                          className="h-7 font-mono text-xs"
+                          className="h-7 rounded-md font-mono text-xs supports-[corner-shape:squircle]:rounded-lg"
                         />
                       </div>
                     );

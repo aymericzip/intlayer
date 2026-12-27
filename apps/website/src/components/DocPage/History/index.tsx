@@ -64,6 +64,7 @@ export const History: FC<HistoryProps> = ({
       />
       <Popover.Detail
         identifier="outdated-translation"
+        roundedSize="2xl"
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"
         xAlign={xAlign}
       >

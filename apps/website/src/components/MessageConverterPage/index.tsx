@@ -55,7 +55,7 @@ export const MessageConverterPage: FC = () => {
           </p>
 
           {/* Dedicated Format Editors Links */}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/40 p-1.5 shadow-xs backdrop-blur-md">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/40 p-1.5 shadow-xs backdrop-blur-md [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl">
             <Link
               to={Website_MessageConverter_Path}
               label="All Formats Converter"

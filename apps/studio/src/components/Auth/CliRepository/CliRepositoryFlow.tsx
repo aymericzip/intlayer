@@ -117,7 +117,7 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
                   className="z-10 me-auto w-fit flex-row items-center gap-2 p-2"
                   border
                   borderColor="text"
-                  roundedSize="2xl"
+                  roundedSize="xl"
                 >
                   {session?.organization && <OrganizationDropdown />}
                   {session?.project && (
