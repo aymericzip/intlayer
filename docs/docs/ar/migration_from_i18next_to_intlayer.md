@@ -198,13 +198,13 @@ export default config;
 
 **لـ Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 > `i18next()` يغلف مكوّن `intlayer()` من `vite-intlayer` ويضيف
@@ -265,29 +265,29 @@ bun x intlayer fill
 
 أضف تكوين AI إلى `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > انظر [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لجميع الخيارات المتاحة.
@@ -314,14 +314,14 @@ export default config;
 
 يستخدم Intlayer module augmentation لتوفير intellisense TypeScript الكامل لمفاتيح الترجمة الخاصة بك. تأكد من أن `tsconfig.json` الخاص بك يتضمن الأنواع المُنتجة تلقائياً:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... تكوينات TypeScript الموجودة لديك
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... تكوينات TypeScript الموجودة لديك
-    ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
-  ],
-}
+    "include": [
+      // ... تكوينات TypeScript الموجودة لديك
++     ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
+    ],
+  }
 ```
 
 ## تكوين Git

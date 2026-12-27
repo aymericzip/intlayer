@@ -200,17 +200,18 @@ export default config;
 
 Wrap your existing `next.config.ts` (or `.js`) with `createNextI18n` from `@intlayer/next-i18next/plugin`. This wrapper composes `withIntlayer` **and** injects the `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` aliases, so your existing `import { useTranslation } from 'next-i18next'` calls are transparently redirected at build time. No source file changes are needed.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: keep the built-in i18n block that routes the locales
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: keep the built-in i18n block that routes the locales
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **Keep `next-i18next.config.js` while `next.config.ts` imports its `i18n` block**: the Pages Router routes locales with it, and the plugin reads `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` and `interpolation.escapeValue` from the file. Dictionary loading needs no config: Intlayer compiles all dictionaries at **build time**.
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 Add the AI configuration to `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > See [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) for all available options.
@@ -332,14 +333,14 @@ Going further, Intlayer **discovers every `.content.ts` and `.content.json` file
 
 Intlayer uses module augmentation to provide full TypeScript intellisense for your translation keys. Make sure your `tsconfig.json` includes the auto-generated types:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Your existing TypeScript configurations
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Your existing TypeScript configurations
-    ".intlayer/**/*.ts", // Include the auto-generated types
-  ],
-}
+    "include": [
+      // ... Your existing TypeScript configurations
++     ".intlayer/**/*.ts", // Include the auto-generated types
+    ],
+  }
 ```
 
 ## Git Configuration

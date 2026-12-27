@@ -198,13 +198,13 @@ export default config;
 
 **Для Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 > `i18next()` обгортає плагін `intlayer()` від `vite-intlayer` та додає
@@ -265,29 +265,29 @@ bun x intlayer fill
 
 Додайте конфігурацію AI до `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Див. [документацію Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md) для всіх доступних опцій.
@@ -314,14 +314,14 @@ export default config;
 
 Intlayer використовує module augmentation для забезпечення повної TypeScript intellisense для ваших ключів перекладу. Переконайтеся, що ваш `tsconfig.json` включає автоматично згенеровані типи:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ваші існуючі конфігурації TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ваші існуючі конфігурації TypeScript
-    ".intlayer/**/*.ts", // Включіть автоматично згенеровані типи
-  ],
-}
+    "include": [
+      // ... Ваші існуючі конфігурації TypeScript
++     ".intlayer/**/*.ts", // Включіть автоматично згенеровані типи
+    ],
+  }
 ```
 
 ## Git Configuration

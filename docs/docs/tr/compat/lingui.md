@@ -40,38 +40,42 @@ npx intlayer init --interactive
 
 Bu `intlayer.config.ts` oluşturur. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`'i build'inizde, Intlayer compiler'ından _önce_ çalışacak şekilde tutun. Ardından Vite yapılandırmanıza `@intlayer/lingui/plugin`'den `lingui()` ekleyin: `@lingui/core` ve `@lingui/react`'i `@intlayer/lingui`'ye alias'lar.
 
-```ts fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 ### Astro
 
 Astro ile `astro-intlayer/compat` içindeki entegrasyonu kullanın. `intlayer()` ve Vite eklentisinin yerini alır, `@lingui/*` importlarınız olduğu gibi kalır:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import babel from "@rolldown/plugin-babel";
-import { lingui } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
+  import babel from "@rolldown/plugin-babel";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), lingui()],
-  vite: {
-    // Compiles the Lingui macros
-    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
-  },
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), lingui()],
+    vite: {
+      // Compiles the Lingui macros
+-     plugins: [lingui(), babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
++     plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+    },
+  });
 ```
 
 ## Arka Planda Neler Olur

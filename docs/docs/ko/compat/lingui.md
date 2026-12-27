@@ -40,38 +40,42 @@ npx intlayer init --interactive
 
 `intlayer.config.ts`가 생성됩니다. `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin`은 build에 유지하여 Intlayer compiler _이전에_ 실행되도록 하세요. 그런 다음 `@intlayer/lingui/plugin`의 `lingui()`를 Vite 설정에 추가하세요. `@lingui/core`와 `@lingui/react`를 `@intlayer/lingui`로 alias합니다.
 
-```ts fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 ### Astro
 
 Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `@lingui/*` import는 그대로 유지됩니다:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import babel from "@rolldown/plugin-babel";
-import { lingui } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
+  import babel from "@rolldown/plugin-babel";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), lingui()],
-  vite: {
-    // Compiles the Lingui macros
-    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
-  },
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), lingui()],
+    vite: {
+      // Compiles the Lingui macros
+-     plugins: [lingui(), babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
++     plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+    },
+  });
 ```
 
 ## 내부적으로 어떻게 작동하는지

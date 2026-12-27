@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` מריץ את ה-build של Intlayer ויוצר alias מ-`react-intl` אל `@intlayer/react-intl`, בלי שינוי בקובצי המקור.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > משתמשים ב-bundler אחר? שנו את שם ה-imports ל-`@intlayer/react-intl` (ראו שלב 6) והשתמשו בתוסף Intlayer של ה-bundler שלכם, למשל `withIntlayer` מתוך `next-intlayer/server` עבור Next.js.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` ממשיך לעבוד, אבל ההודעות נטענות כעת על ידי Intlayer. הסירו את ה-prop ‏`messages` ואת ה-import של הקטלוג:
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > אם `messages` עדיין מועבר, המערכת מתעלמת ממנו ומוצגת אזהרה בסביבת הפיתוח.
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 כללו את הטיפוסים שנוצרו ב-`tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## הגדרת Git

@@ -40,38 +40,42 @@ npx intlayer init --interactive
 
 Dies erstellt Ihre `intlayer.config.ts`. Behalten Sie `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` in Ihrem Build, ausgeführt _vor_ dem Intlayer-Compiler. Fügen Sie dann `lingui()` aus `@intlayer/lingui/plugin` zu Ihrer Vite-Konfiguration hinzu: Es leitet `@lingui/core` und `@lingui/react` per Alias auf `@intlayer/lingui` um.
 
-```ts fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 ### Astro
 
 Verwenden Sie mit Astro die Integration aus `astro-intlayer/compat`. Sie ersetzt `intlayer()` und das Vite-Plugin, und Ihre `@lingui/*`-Imports bleiben unverändert:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import babel from "@rolldown/plugin-babel";
-import { lingui } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
+  import babel from "@rolldown/plugin-babel";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), lingui()],
-  vite: {
-    // Compiles the Lingui macros
-    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
-  },
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), lingui()],
+    vite: {
+      // Compiles the Lingui macros
+-     plugins: [lingui(), babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
++     plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+    },
+  });
 ```
 
 ## Was im Hintergrund geschieht

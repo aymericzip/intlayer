@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 使用 Vite 时添加 `reactIntl()`：它在构建时将 `react-intl` 别名到 `@intlayer/react-intl`。使用其他打包器（例如 Next.js）时，请自行修改导入，并添加对应打包器的 Intlayer 插件（`next-intlayer/server` 的 `withIntlayer`）。
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 ### Astro
 
 在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`react-intl` 的导入保持不变：
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactIntl } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactIntl } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactIntl()],
+  });
 ```
 
 ## 底层原理

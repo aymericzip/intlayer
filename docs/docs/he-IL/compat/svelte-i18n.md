@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 פעולה זו מייצרת את `intlayer.config.ts`. לאחר מכן הוסיפו את `svelteI18n()` מ-`@intlayer/svelte-i18n/plugin` לתוספי SvelteKit / Vite: הוא יוצר alias מ-`svelte-i18n` אל `@intlayer/svelte-i18n`. בכלל התוכן הגדירו `format: "icu"`: `init` כותבת כרגע `i18next`, שמדפיס את `{name}` כטקסט רגיל.
 
-```ts fileName="vite.config.ts"
-import { sveltekit } from "@sveltejs/kit/vite";
-import { defineConfig } from "vite";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { sveltekit } from "@sveltejs/kit/vite";
+  import { defineConfig } from "vite";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [sveltekit(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [sveltekit()],
++   plugins: [sveltekit(), svelteI18n()],
+  });
 ```
 
 ### Astro
 
 עם Astro, השתמשו באינטגרציה מתוך `astro-intlayer/compat`. היא מחליפה את `intlayer()` ואת תוסף ה-Vite, וייבואי `svelte-i18n` שלכם נשארים כפי שהם:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import svelte from "@astrojs/svelte";
-import { svelteI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import svelte from "@astrojs/svelte";
++ import { svelteI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   integrations: [svelte()],
++   integrations: [svelte(), svelteI18n()],
+  });
 ```
 
 ## מה קורה מתחת למכסה המנוע

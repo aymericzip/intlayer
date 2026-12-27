@@ -202,14 +202,15 @@ export default config;
 
 **Vite के लिए:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactI18next } from "@intlayer/react-i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactI18next } from "@intlayer/react-i18next/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactI18next()],
+  });
 ```
 
 > `reactI18next()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और `react-i18next` / `i18next` एलिएस को जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 5 देखें)।
@@ -224,15 +225,16 @@ npm install @intlayer/next-i18next next-intlayer
 
 फिर compat प्लग-इन को अपने `next.config.ts` में जोड़ें (यह `next-i18next` / `react-i18next` / `i18next` एलिएस को इंजेक्ट करता है):
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = {/* आपके विकल्प */};
 
-const nextConfig: NextConfig = {/* आपके विकल्प */};
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **आपको अब `i18next.init()` या manual provider bootstrapping की आवश्यकता नहीं है।** Intlayer सभी dictionaries को **build समय पर** compile करता है, इसलिए कोई runtime loading चरण नहीं है। एलिएस किए गए provider initialization को आपके लिए हैंडल करता है।
@@ -314,29 +316,29 @@ bun x intlayer fill
 
 `intlayer.config.ts` में AI कॉन्फ़िगरेशन जोड़ें:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > सभी उपलब्ध विकल्पों के लिए [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
@@ -363,14 +365,14 @@ export default config;
 
 Intlayer module augmentation का उपयोग करता है आपके अनुवाद कुंजियों के लिए पूर्ण TypeScript intellisense प्रदान करने के लिए। सुनिश्चित करें कि आपका `tsconfig.json` auto-generated प्रकारों को शामिल करता है:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... आपकी मौजूदा TypeScript कॉन्फ़िगरेशन
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... आपकी मौजूदा TypeScript कॉन्फ़िगरेशन
-    ".intlayer/**/*.ts", // auto-generated प्रकारों को शामिल करें
-  ],
-}
+    "include": [
+      // ... आपकी मौजूदा TypeScript कॉन्फ़िगरेशन
++     ".intlayer/**/*.ts", // auto-generated प्रकारों को शामिल करें
+    ],
+  }
 ```
 
 ## Git कॉन्फ़िगरेशन

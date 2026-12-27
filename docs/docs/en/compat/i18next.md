@@ -47,26 +47,26 @@ npx intlayer init --interactive
 
 If you are using Vite, include the Intlayer plugin to route imports to `@intlayer/i18next`:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 ### Astro
 
 With Astro, use the integration from `astro-intlayer/compat`. It replaces `intlayer()` and the Vite plugin, and your `i18next` imports stay as they are:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import { i18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
++ import { i18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [i18next()],
-});
+  export default defineConfig({
++   integrations: [i18next()],
+  });
 ```
 
 ## What it does under the hood

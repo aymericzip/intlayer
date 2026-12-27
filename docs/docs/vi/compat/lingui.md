@@ -40,38 +40,42 @@ npx intlayer init --interactive
 
 Lệnh này tạo `intlayer.config.ts` của bạn. Giữ `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` trong bước build, chạy _trước_ trình biên dịch Intlayer. Sau đó thêm `lingui()` từ `@intlayer/lingui/plugin` vào cấu hình Vite: nó đặt bí danh `@lingui/core` và `@lingui/react` sang `@intlayer/lingui`.
 
-```ts fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 ### Astro
 
 Với Astro, hãy dùng integration từ `astro-intlayer/compat`. Nó thay thế `intlayer()` và plugin Vite, còn các import `@lingui/*` của bạn giữ nguyên:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import babel from "@rolldown/plugin-babel";
-import { lingui } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
+  import babel from "@rolldown/plugin-babel";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), lingui()],
-  vite: {
-    // Compiles the Lingui macros
-    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
-  },
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), lingui()],
+    vite: {
+      // Compiles the Lingui macros
+-     plugins: [lingui(), babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
++     plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+    },
+  });
 ```
 
 ## Những gì diễn ra bên dưới

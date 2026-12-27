@@ -200,14 +200,15 @@ export default config;
 
 **Viteの場合：**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 > `vueI18n()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`vue-i18n`エイリアスを追加します。素の`intlayer()`プラグインは辞書をコンパイルしますが、エイリアスは追加**しません**。その場合はインポートを自分で書き換えてください（ステップ5）。
@@ -220,11 +221,11 @@ export default defineConfig({
 npm install @intlayer/nuxtjs-i18n
 ```
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-  // "@nuxtjs/i18n"の代わりになります
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **読み込むロケールメッセージはありません。** Intlayerはすべての辞書を**ビルド時**にコンパイルします。Vueアプリでは`createI18n()`と`app.use(i18n)`を残してください。`$t`、`<i18n-t>`、`v-t`を登録します。
@@ -290,28 +291,28 @@ bun x intlayer fill
 
 AI設定を`intlayer.config.ts`に追加します：
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > 利用可能なすべてのオプションについては、[Intlayer CLIドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)を確認してください。
@@ -338,14 +339,14 @@ export default config;
 
 Intlayerはモジュール拡張を使用して、翻訳キーに対する完全なTypeScriptのIntelliSense（自動補完）を提供します。`tsconfig.json`に自動生成された型が含まれていることを確認してください：
 
-```json5 fileName="tsconfig.json"
-{
-  // ... 既存のTypeScript設定
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... 既存のTypeScript設定
-    ".intlayer/**/*.ts", // 自動生成された型を含める
-  ],
-}
+    "include": [
+      // ... 既存のTypeScript設定
++     ".intlayer/**/*.ts", // 自動生成された型を含める
+    ],
+  }
 ```
 
 ## Git設定

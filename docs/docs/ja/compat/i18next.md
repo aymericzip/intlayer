@@ -47,26 +47,26 @@ npx intlayer init --interactive
 
 Vite を使用している場合、Intlayer プラグインを含めて `@intlayer/i18next` へのインポートをルーティングしてください：
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 ### Astro
 
 Astro では `astro-intlayer/compat` のインテグレーションを使用します。`intlayer()` と Vite プラグインの代わりになり、`i18next` のインポートはそのまま使えます:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import { i18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
++ import { i18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [i18next()],
-});
+  export default defineConfig({
++   integrations: [i18next()],
+  });
 ```
 
 ## 内部動作

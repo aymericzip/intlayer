@@ -202,14 +202,15 @@ export default config;
 
 **Для Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactI18next } from "@intlayer/react-i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactI18next } from "@intlayer/react-i18next/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactI18next()],
+  });
 ```
 
 > `reactI18next()` оборачивает плагин `intlayer()` из `vite-intlayer` и автоматически добавляет алиасы для `react-i18next` / `i18next`. Использование обычного плагина `intlayer()` из `vite-intlayer` скомпилирует словари, но **не** добавит алиасы, в таком случае вам придется вручную переименовать импорты в `@intlayer/*` (см. шаг 5).
@@ -224,15 +225,16 @@ npm install @intlayer/next-i18next next-intlayer
 
 Затем добавьте плагин совместимости в ваш `next.config.ts` (он внедрит алиасы для `next-i18next` / `react-i18next` / `i18next`):
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = {/* ваши опции конфигурации */};
 
-const nextConfig: NextConfig = {/* ваши опции конфигурации */};
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **Вызов `i18next.init()` или ручная загрузка провайдеров больше не требуются.** Intlayer компилирует все словари на этапе **сборки** (build-time), удаляя шаг загрузки "на лету" (runtime). Подмененный Provider заботится об инициализации.
@@ -314,29 +316,29 @@ bun x intlayer fill
 
 Добавьте конфигурацию ИИ в ваш `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Ознакомьтесь с [Документацией по Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md), чтобы изучить все доступные возможности.
@@ -363,14 +365,14 @@ export default config;
 
 Intlayer использует расширение модулей (module augmentation), чтобы предоставить полноценный IntelliSense в TypeScript для ключей перевода. Убедитесь, что ваш `tsconfig.json` включает автоматически сгенерированные типы:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ваша текущая конфигурация TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ваша текущая конфигурация TypeScript
-    ".intlayer/**/*.ts", // Включает автосгенерированные типы
-  ],
-}
+    "include": [
+      // ... Ваша текущая конфигурация TypeScript
++     ".intlayer/**/*.ts", // Включает автосгенерированные типы
+    ],
+  }
 ```
 
 ## Настройка Git

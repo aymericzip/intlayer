@@ -200,15 +200,18 @@ export default config;
 
 Bao bọc cấu hình Next.js hiện tại của bạn với `createNextIntl` từ `@intlayer/next-intl/plugin`. Wrapper này soạn `withIntlayer` **và** đăng ký các alias `next-intl` → `@intlayer/next-intl` cho bạn:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* các tùy chọn cấu hình hiện tại của bạn */};
+  const nextConfig: NextConfig = {/* các tùy chọn cấu hình hiện tại của bạn */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()` bọc `withIntlayer`: nó phát hiện **Webpack** hoặc **Turbopack**, theo dõi nội dung, biên dịch từ điển và **chèn alias** để khi build chuyển các `import … from 'next-intl'` của bạn, gồm cả `/server`, `/routing`, `/navigation` và `/middleware`, sang `@intlayer/next-intl`. Không cần sửa mã nguồn.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 Thêm `OPENAI_API_KEY` (hoặc khóa nhà cung cấp ưu tiên của bạn) vào tệp `.env` của bạn, sau đó mở rộng `intlayer.config.ts` của bạn:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Xem [tài liệu CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để biết tất cả các tùy chọn có sẵn.
@@ -344,14 +347,14 @@ Xa hơn, Intlayer **tự tìm mọi file `.content.ts` và `.content.json`** tro
 
 Intlayer sử dụng module augmentation để cung cấp đầy đủ intellisense TypeScript cho các khóa dịch của bạn. Đảm bảo rằng `tsconfig.json` của bạn bao gồm các kiểu được tạo tự động:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Các cấu hình TypeScript hiện có của bạn
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Các cấu hình TypeScript hiện có của bạn
-    ".intlayer/**/*.ts", // Bao gồm các kiểu được tạo tự động
-  ],
-}
+    "include": [
+      // ... Các cấu hình TypeScript hiện có của bạn
++     ".intlayer/**/*.ts", // Bao gồm các kiểu được tạo tự động
+    ],
+  }
 ```
 
 ## Cấu hình Git

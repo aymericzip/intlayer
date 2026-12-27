@@ -201,15 +201,18 @@ export default config;
 
 Mevcut Next.js konfigürasyonunuzu `@intlayer/next-intl/plugin` paketindeki `createNextIntl` fonksiyonu ile sarmalayın. Bu eklenti `withIntlayer` kuralını uygular **ve eşzamanlı olarak** `next-intl` → `@intlayer/next-intl` takma ad (alias) enjeksiyonunu otomatik olarak kaydeder:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* Mevcut Next.js seçenekleriniz */};
+  const nextConfig: NextConfig = {/* Mevcut Next.js seçenekleriniz */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()`, `withIntlayer`'ı sarmalar: **Webpack** veya **Turbopack**'i algılar, içeriği izler, sözlükleri derler ve `/server`, `/routing`, `/navigation` ile `/middleware` dahil `import … from 'next-intl'` çağrılarınızı build sırasında `@intlayer/next-intl`'a yönlendiren **alias'lar ekler**. Kaynak kodda değişiklik gerekmez.
@@ -297,28 +300,28 @@ bun x intlayer fill
 
 `OPENAI_API_KEY` (veya desteklenen başka bir anahtar) değişkeninizi yerel `.env` dosyanıza ekleyin ve sonrasında `intlayer.config.ts` dosyanızı güncelleyin:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Mevcut tüm seçenekleri incelemek için [Intlayer CLI Dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) göz atın.
@@ -345,14 +348,14 @@ Ayrıca Intlayer, codebase'inizdeki **tüm `.content.ts` ve `.content.json` dosy
 
 Intlayer, çeviri anahtarlarınız için kapsamlı TypeScript IntelliSense'i (otomatik tamamlama) sağlamak için modül genişletme (module augmentation) özelliğini kullanır. `tsconfig.json` dosyanızın otomatik oluşturulan türleri içerdiğinden emin olun:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Mevcut TypeScript yapılandırmalarınız
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Mevcut TypeScript yapılandırmalarınız
-    ".intlayer/**/*.ts", // Otomatik oluşturulan türleri içeriğe dahil edin
-  ],
-}
+    "include": [
+      // ... Mevcut TypeScript yapılandırmalarınız
++     ".intlayer/**/*.ts", // Otomatik oluşturulan türleri içeriğe dahil edin
+    ],
+  }
 ```
 
 ## Git Yapılandırması

@@ -200,17 +200,18 @@ export default config;
 
 使用来自 `@intlayer/next-i18next/plugin` 的 `createNextI18n` 包装现有的 `next.config.ts`(或 `.js`)。此包装器组合 `withIntlayer` **并且** 注入 `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` 别名,因此您现有的 `import { useTranslation } from 'next-i18next'` 调用在构建时透明地重定向。不需要更改源文件。
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router：保留负责语言路由的内置 i18n 配置块
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router：保留负责语言路由的内置 i18n 配置块
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **只要 `next.config.ts` 还导入其中的 `i18n` 配置块，就保留 `next-i18next.config.js`**：Pages Router 用它做语言路由，插件也会从该文件读取 `defaultNS`、`fallbackNS`、`keySeparator`、`nsSeparator` 和 `interpolation.escapeValue`。字典加载无需配置：Intlayer 在**构建时**编译所有字典。
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 将 AI 配置添加到 `intlayer.config.ts`：
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > 详见 [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)了解所有可用选项。
@@ -332,14 +333,14 @@ export default config;
 
 Intlayer 使用模块扩充来为你的翻译键提供完整的 TypeScript intellisense。确保你的 `tsconfig.json` 包含自动生成的类型：
 
-```json5 fileName="tsconfig.json"
-{
-  // ... 你现有的 TypeScript 配置
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... 你现有的 TypeScript 配置
-    ".intlayer/**/*.ts", // 包含自动生成的类型
-  ],
-}
+    "include": [
+      // ... 你现有的 TypeScript 配置
++     ".intlayer/**/*.ts", // 包含自动生成的类型
+    ],
+  }
 ```
 
 ## Git 配置

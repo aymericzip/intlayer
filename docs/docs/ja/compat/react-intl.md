@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 Viteでは`reactIntl()`を追加します。ビルド時に`react-intl`を`@intlayer/react-intl`へエイリアスします。Next.jsなど別のバンドラーでは、インポートを自分で書き換え、そのバンドラー向けのIntlayerプラグイン（`next-intlayer/server`の`withIntlayer`）を追加してください。
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 ### Astro
 
 Astro では `astro-intlayer/compat` のインテグレーションを使用します。`intlayer()` と Vite プラグインの代わりになり、`react-intl` のインポートはそのまま使えます:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactIntl } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactIntl } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactIntl()],
+  });
 ```
 
 ## 内部的な動作

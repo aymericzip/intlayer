@@ -200,17 +200,18 @@ export default config;
 
 Bọc `next.config.ts` (hoặc `.js`) hiện tại của bạn với `createNextI18n` từ `@intlayer/next-i18next/plugin`. Wrapper này soạn `withIntlayer` **và** tiêm các alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, vì vậy các cuộc gọi `import { useTranslation } from 'next-i18next'` hiện tại của bạn được chuyển hướng một cách trong suốt tại thời gian xây dựng. Không cần thay đổi tệp nguồn.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: giữ block i18n tích hợp để định tuyến các locale
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: giữ block i18n tích hợp để định tuyến các locale
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **Giữ `next-i18next.config.js` khi `next.config.ts` còn import block `i18n` từ đó**: Pages Router dùng block này để định tuyến locale, và plugin đọc `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` và `interpolation.escapeValue` từ file. Việc tải từ điển không cần cấu hình: Intlayer biên dịch tất cả từ điển tại **thời gian xây dựng**.
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 Thêm cấu hình AI vào `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Xem [tài liệu Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để biết tất cả các tuỳ chọn có sẵn.
@@ -332,14 +333,14 @@ Xa hơn, Intlayer **tự tìm mọi file `.content.ts` và `.content.json`** tro
 
 Intlayer sử dụng module augmentation để cung cấp đầy đủ TypeScript intellisense cho các khóa dịch của bạn. Hãy đảm bảo rằng `tsconfig.json` của bạn bao gồm các loại được tự động tạo:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Các cấu hình TypeScript hiện có của bạn
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Các cấu hình TypeScript hiện có của bạn
-    ".intlayer/**/*.ts", // Bao gồm các loại được tự động tạo
-  ],
-}
+    "include": [
+      // ... Các cấu hình TypeScript hiện có của bạn
++     ".intlayer/**/*.ts", // Bao gồm các loại được tự động tạo
+    ],
+  }
 ```
 
 ## Cấu hình Git

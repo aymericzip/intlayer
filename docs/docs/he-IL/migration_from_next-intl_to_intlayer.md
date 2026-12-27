@@ -200,15 +200,18 @@ export default config;
 
 עטפו את תצורת ה-Next.js הקיימת שלכם ב-`createNextIntl` מתוך `@intlayer/next-intl/plugin`. עוטף זה משלב את `withIntlayer` **ורושם** את הכינויים `next-intl` → `@intlayer/next-intl` עבורכם:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* אפשרויות התצורה הקיימות שלכם */};
+  const nextConfig: NextConfig = {/* אפשרויות התצורה הקיימות שלכם */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()` עוטף את `withIntlayer`: הוא מזהה **Webpack** או **Turbopack**, עוקב אחר התוכן, מקמפל מילונים ו**מזריק aliases** שמפנים בזמן ה-build את קריאות `import … from 'next-intl'`, כולל `/server`, `/routing`, `/navigation` ו-`/middleware`, אל `@intlayer/next-intl`. אין צורך בשינויי קוד.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 הוסיפו `OPENAI_API_KEY` (או את מפתח הספק המועדף עליכם) לקובץ ה-`.env` שלכם, ולאחר מכן הרחיבו את `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > עיינו ב[תיעוד ה-CLI של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) עבור כל האפשרויות הזמינות.
@@ -344,14 +347,14 @@ export default config;
 
 Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטומטית (intellisense) מלאה ב-TypeScript עבור מפתחות התרגום שלכם. ודאו שקובץ `tsconfig.json` שלכם כולל את הטיפוסים שנוצרו אוטומטית:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... תצורות ה-TypeScript הקיימות שלכם
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... תצורות ה-TypeScript הקיימות שלכם
-    ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
-  ],
-}
+    "include": [
+      // ... תצורות ה-TypeScript הקיימות שלכם
++     ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
+    ],
+  }
 ```
 
 ## הגדרת Git

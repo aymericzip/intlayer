@@ -200,17 +200,18 @@ export default config;
 
 Bungkus `next.config.ts` (atau `.js`) yang sudah ada dengan `createNextI18n` dari `@intlayer/next-i18next/plugin`. Wrapper ini membuat `withIntlayer` **dan** menyuntikkan alias `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, sehingga panggilan `import { useTranslation } from 'next-i18next'` yang sudah ada dialihkan secara transparan saat build. Tidak ada perubahan file sumber yang diperlukan.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: pertahankan blok i18n bawaan yang mengatur routing locale
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: pertahankan blok i18n bawaan yang mengatur routing locale
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **Pertahankan `next-i18next.config.js` selama `next.config.ts` mengimpor blok `i18n` darinya**: Pages Router melakukan routing locale dengannya, dan plugin membaca `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator`, dan `interpolation.escapeValue` dari file tersebut. Pemuatan kamus tidak memerlukan konfigurasi: Intlayer mengkompilasi semua kamus pada **waktu build**.
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 Tambahkan konfigurasi AI ke `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Lihat [dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk semua opsi yang tersedia.
@@ -332,14 +333,14 @@ Lebih jauh, Intlayer **menemukan semua file `.content.ts` dan `.content.json`** 
 
 Intlayer menggunakan module augmentation untuk memberikan intellisense TypeScript lengkap untuk kunci terjemahan Anda. Pastikan `tsconfig.json` Anda menyertakan tipe yang dibuat secara otomatis:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Konfigurasi TypeScript yang sudah ada
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Konfigurasi TypeScript yang sudah ada
-    ".intlayer/**/*.ts", // Sertakan tipe yang dibuat secara otomatis
-  ],
-}
+    "include": [
+      // ... Konfigurasi TypeScript yang sudah ada
++     ".intlayer/**/*.ts", // Sertakan tipe yang dibuat secara otomatis
+    ],
+  }
 ```
 
 ## Konfigurasi Git

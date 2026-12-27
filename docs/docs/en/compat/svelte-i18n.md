@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 This generates `intlayer.config.ts`. Then add `svelteI18n()` from `@intlayer/svelte-i18n/plugin` to your SvelteKit / Vite plugins: it aliases `svelte-i18n` to `@intlayer/svelte-i18n`. In the content rule, set `format: "icu"`: `init` currently writes `i18next`, which prints `{name}` as plain text.
 
-```ts fileName="vite.config.ts"
-import { sveltekit } from "@sveltejs/kit/vite";
-import { defineConfig } from "vite";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { sveltekit } from "@sveltejs/kit/vite";
+  import { defineConfig } from "vite";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [sveltekit(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [sveltekit()],
++   plugins: [sveltekit(), svelteI18n()],
+  });
 ```
 
 ### Astro
 
 With Astro, use the integration from `astro-intlayer/compat`. It replaces `intlayer()` and the Vite plugin, and your `svelte-i18n` imports stay as they are:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import svelte from "@astrojs/svelte";
-import { svelteI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import svelte from "@astrojs/svelte";
++ import { svelteI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   integrations: [svelte()],
++   integrations: [svelte(), svelteI18n()],
+  });
 ```
 
 ## What it does under the hood

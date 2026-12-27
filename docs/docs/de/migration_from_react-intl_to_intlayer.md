@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` führt den Intlayer-Build aus und setzt einen Alias von `react-intl` auf `@intlayer/react-intl`, ohne Änderungen an deinen Quelldateien.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > Du nutzt einen anderen Bundler? Benenne die Imports in `@intlayer/react-intl` um (siehe Schritt 6) und verwende das Intlayer-Plugin für deinen Bundler, zum Beispiel `withIntlayer` aus `next-intlayer/server` für Next.js.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` funktioniert weiter, aber die Nachrichten werden jetzt von Intlayer geladen. Entferne die Prop `messages` und den Katalog-Import:
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > Wird `messages` weiterhin übergeben, wird es ignoriert und im Development eine Warnung ausgegeben.
@@ -313,13 +316,13 @@ Ergänzte Übersetzungen werden in deine JSON-Dateien zurückgeschrieben. Siehe 
 
 Nimm die generierten Typen in deine `tsconfig.json` auf:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git-Konfiguration

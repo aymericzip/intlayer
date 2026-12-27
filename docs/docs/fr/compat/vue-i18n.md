@@ -38,28 +38,30 @@ npx intlayer init --interactive
 
 Cela crée `intlayer.config.ts`. Ajoutez ensuite le plugin Intlayer à votre configuration Vite pour rediriger les imports `vue-i18n`, et conservez `createI18n()` et `app.use(i18n)` : ils enregistrent `$t`, `<i18n-t>` et `v-t`.
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 ### Astro
 
 Avec Astro, utilisez l'intégration de `astro-intlayer/compat`. Elle remplace `intlayer()` et le plugin Vite, et vos imports `vue-i18n` restent tels quels :
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
-import { vueI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import vue from "@astrojs/vue";
++ import { vueI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   integrations: [vue()],
++   integrations: [vue(), vueI18n()],
+  });
 ```
 
 ## Ce qu'il fait sous le capot

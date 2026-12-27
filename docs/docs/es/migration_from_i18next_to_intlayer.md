@@ -198,13 +198,13 @@ Si estás usando un empaquetador (Vite, Webpack, esbuild), puedes inyectar un al
 
 **Para Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 > `i18next()` envuelve el plugin `intlayer()` de `vite-intlayer` y añade el alias `i18next` → `@intlayer/i18next` por ti. Usar el plugin simple `intlayer()` de `vite-intlayer` compila los diccionarios pero **no** añade el alias, entonces tendrías que renombrar las importaciones a `@intlayer/i18next` manualmente (ver el siguiente paso).
@@ -262,29 +262,29 @@ bun x intlayer fill
 
 Añade la configuración de IA a `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Consulta la [documentación de CLI de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md) para ver todas las opciones disponibles.
@@ -311,14 +311,14 @@ Además, Intlayer **descubre todos los archivos `.content.ts` y `.content.json`*
 
 Intlayer usa el aumento de módulos para ofrecer autocompletado completo de TypeScript para tus claves de traducción. Asegúrate de que tu `tsconfig.json` incluya los tipos generados automáticamente:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Tus configuraciones de TypeScript existentes
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Tus configuraciones de TypeScript existentes
-    ".intlayer/**/*.ts", // Incluir los tipos generados automáticamente
-  ],
-}
+    "include": [
+      // ... Tus configuraciones de TypeScript existentes
++     ".intlayer/**/*.ts", // Incluir los tipos generados automáticamente
+    ],
+  }
 ```
 
 ## Configuración de Git

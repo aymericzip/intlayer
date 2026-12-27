@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 Dengan Vite, tambahkan `reactIntl()`: plugin ini mengalihkan `react-intl` ke `@intlayer/react-intl` saat build. Dengan bundler lain, misalnya dengan Next.js, ubah sendiri impornya dan tambahkan plugin Intlayer untuk bundler Anda (`withIntlayer` dari `next-intlayer/server`).
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 ### Astro
 
 Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `react-intl` Anda tetap sama:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactIntl } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactIntl } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactIntl()],
+  });
 ```
 
 ## Yang terjadi di balik layar

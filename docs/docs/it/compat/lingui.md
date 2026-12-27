@@ -40,38 +40,42 @@ npx intlayer init --interactive
 
 Questo crea il tuo `intlayer.config.ts`. Mantieni `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` nel tuo build, eseguito _prima_ del compilatore Intlayer. Quindi aggiungi `lingui()` da `@intlayer/lingui/plugin` alla configurazione di Vite: crea gli alias di `@lingui/core` e `@lingui/react` verso `@intlayer/lingui`.
 
-```ts fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 ### Astro
 
 Con Astro, usa l'integrazione di `astro-intlayer/compat`. Sostituisce `intlayer()` e il plugin Vite, e i tuoi import di `@lingui/*` restano invariati:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import babel from "@rolldown/plugin-babel";
-import { lingui } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
+  import babel from "@rolldown/plugin-babel";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), lingui()],
-  vite: {
-    // Compiles the Lingui macros
-    plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
-  },
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), lingui()],
+    vite: {
+      // Compiles the Lingui macros
+-     plugins: [lingui(), babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
++     plugins: [babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] })],
+    },
+  });
 ```
 
 ## Cosa fa sotto il cofano

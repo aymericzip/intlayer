@@ -178,24 +178,27 @@ export default config;
 
 В `angular.json` перемкніть цілі `build`, `serve` і `test` на збирачі Intlayer і підключіть плагін ngx-translate через опцію `plugins`:
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "angular-intlayer:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["@intlayer/ngx-translate/esbuild"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 </Tab>
@@ -212,24 +215,27 @@ export default [ngxTranslateEsbuildPlugin()];
 
 Потім вкажіть цей файл у цілі `build` в `angular.json`:
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["./esbuild.plugins.ts"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "@angular-builders/custom-esbuild:application",
+        "options": {
++         "plugins": ["./esbuild.plugins.ts"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "@angular-builders/custom-esbuild:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 Збирач `angular-intlayer:unit-test` читає плагіни цілі `build`, а `ng test --watch=false` завершується після виконання тестів.
@@ -240,14 +246,15 @@ export default [ngxTranslateEsbuildPlugin()];
 
 Додайте плагін Vite поруч з `analog()` у `vite.config.ts`:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import analog from "@analogjs/platform";
-import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
-export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslate()],
-}));
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
 ```
 
 Він приймає ті самі опції, що й плагін `intlayer()` з `vite-intlayer`.
@@ -261,18 +268,20 @@ export default defineConfig(() => ({
 
 Залиште `provideTranslateService()`, але приберіть опцію `loader`: повідомлення беруться зі словників Intlayer.
 
-```typescript fileName="src/app/app.config.ts"
-import type { ApplicationConfig } from "@angular/core";
-import { provideTranslateService } from "@ngx-translate/core";
+```diff fileName="src/app/app.config.ts"
+  import type { ApplicationConfig } from "@angular/core";
+  import { provideTranslateService } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTranslateService({
-      lang: "en",
-      fallbackLang: "en",
-    }),
-  ],
-};
+  export const appConfig: ApplicationConfig = {
+    providers: [
+      provideTranslateService({
+        lang: "en",
+        fallbackLang: "en",
+-       loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+      }),
+    ],
+  };
 ```
 
 > `TranslateHttpLoader` і `@ngx-translate/http-loader` можна видалити.
@@ -397,13 +406,13 @@ bun x intlayer fill
 
 Додайте згенеровані типи до `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Налаштування Git

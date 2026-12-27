@@ -42,15 +42,18 @@ npx intlayer init --interactive
 
 Dadurch wird eine `intlayer.config.ts` erstellt. Verwenden Sie in Ihrer `next.config.ts` den Plugin-Wrapper, um die `next-intl`-Aliase nahtlos zu `@intlayer/next-intl` weiterzuleiten.
 
-```typescript fileName="next.config.ts"
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {};
+  const nextConfig: NextConfig = {};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 ## Was im Hintergrund geschieht

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Migrasikan aplikasi React dari Lingui ke Intlayer langkah demi langkah. Macro Lingui, useLingui, dan <Trans> tetap berfungsi dengan compat adapter @intlayer/lingui."
@@ -183,38 +183,40 @@ content: {
 
 Ganti `@lingui/vite-plugin` dengan `@intlayer/lingui/plugin`. Binding-nya tetap `lingui()`: plugin ini menjalankan build Intlayer dan membuat alias `@lingui/core` serta `@lingui/react` ke `@intlayer/lingui`, tanpa perubahan pada file sumber.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > Biarkan plugin macro di plugin React (Babel atau `@lingui/swc-plugin`), agar macro dikompilasi menjadi pemanggilan `i18n._()` sebelum Intlayer meresolvenya.
 
 `@vitejs/plugin-react` 6 (Vite 8) tidak memiliki opsi `babel`. Jalankan plugin macro melalui `@rolldown/plugin-babel` sebagai gantinya:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > Plugin macro membaca `lingui.config.js` dan gagal tanpanya: pertahankan file tersebut, meskipun `lingui compile` tidak lagi diperlukan.
@@ -331,13 +333,13 @@ Terjemahan yang diisi ditulis kembali ke katalog Lingui Anda. Lihat [dokumentasi
 
 Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Konfigurasi Git
@@ -367,12 +369,13 @@ Pertahankan `lingui extract`: command ini tetap mengumpulkan id pesan baru ke ka
 
 Versi 6 dari `@vitejs/plugin-react` menghapus opsi `babel`, jadi jalankan plugin macro Lingui lewat `@rolldown/plugin-babel` dan tambahkan `lingui()` dari `@intlayer/lingui/plugin` setelahnya:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

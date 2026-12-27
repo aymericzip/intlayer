@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 Vite ile `reactIntl()` ekleyin: build sırasında `react-intl`'i `@intlayer/react-intl`'e yönlendirir. Başka bir bundler'da, örneğin Next.js ile, import'ları kendiniz değiştirin ve bundler'ınızın Intlayer eklentisini ekleyin (`next-intlayer/server`'dan `withIntlayer`).
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 ### Astro
 
 Astro ile `astro-intlayer/compat` içindeki entegrasyonu kullanın. `intlayer()` ve Vite eklentisinin yerini alır, `react-intl` importlarınız olduğu gibi kalır:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactIntl } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactIntl } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactIntl()],
+  });
 ```
 
 ## Arka Planda Neler Olur

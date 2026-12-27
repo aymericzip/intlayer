@@ -200,14 +200,15 @@ export default config;
 
 **لـ Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 > يغلّف `vueI18n()` إضافة `intlayer()` من `vite-intlayer` ويضيف الاسم المستعار `vue-i18n`. إضافة `intlayer()` العادية تجمّع القواميس لكنها **لا** تضيف الاسم المستعار: أعد تسمية الاستيرادات بنفسك (الخطوة 5).
@@ -220,11 +221,11 @@ export default defineConfig({
 npm install @intlayer/nuxtjs-i18n
 ```
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-  // يحل محل "@nuxtjs/i18n"
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **لا توجد رسائل لغات لتحميلها.** يجمّع Intlayer كل القواميس **وقت البناء**. في تطبيق Vue، أبقِ `createI18n()` و `app.use(i18n)`: فهما يسجلان `$t` و `<i18n-t>` و `v-t`.
@@ -290,28 +291,28 @@ bun x intlayer fill
 
 أضف تكوين AI إلى `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > انظر [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لجميع الخيارات المتاحة.
@@ -338,14 +339,14 @@ export default config;
 
 يستخدم Intlayer module augmentation لتوفير intellisense TypeScript الكامل لمفاتيح الترجمة الخاصة بك. تأكد من أن `tsconfig.json` الخاص بك يتضمن الأنواع المُنتجة تلقائياً:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... تكوينات TypeScript الموجودة لديك
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... تكوينات TypeScript الموجودة لديك
-    ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
-  ],
-}
+    "include": [
+      // ... تكوينات TypeScript الموجودة لديك
++     ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
+    ],
+  }
 ```
 
 ## تكوين Git

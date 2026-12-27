@@ -200,14 +200,15 @@ export default config;
 
 **Vite의 경우:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 > `vueI18n()`은 `vite-intlayer`의 `intlayer()` 플러그인을 감싸고 `vue-i18n` 별칭을 추가합니다. 기본 `intlayer()` 플러그인은 딕셔너리를 컴파일하지만 별칭은 추가하지 **않습니다**. 이 경우 가져오기를 직접 바꾸세요(5단계).
@@ -220,11 +221,11 @@ export default defineConfig({
 npm install @intlayer/nuxtjs-i18n
 ```
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-  // "@nuxtjs/i18n"을 대체합니다
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **불러올 로캘 메시지가 없습니다.** Intlayer는 모든 딕셔너리를 **빌드 시** 컴파일합니다. Vue 앱에서는 `createI18n()`과 `app.use(i18n)`을 유지하세요. `$t`, `<i18n-t>`, `v-t`를 등록합니다.
@@ -290,28 +291,28 @@ bun x intlayer fill
 
 AI 구성을 `intlayer.config.ts`에 추가하세요:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > 사용할 수 있는 모든 옵션은 [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)에서 확인하세요.
@@ -338,14 +339,14 @@ export default config;
 
 Intlayer는 번역 키에 대해 전체 TypeScript IntelliSense(자동 완성)를 제공하기 위해 모듈 확장을 사용합니다. `tsconfig.json` 파일에 자동으로 생성된 타입이 포함되어 있는지 확인하세요:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... 기존 TypeScript 설정
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... 기존 TypeScript 설정
-    ".intlayer/**/*.ts", // 자동으로 생성된 타입 포함
-  ],
-}
+    "include": [
+      // ... 기존 TypeScript 설정
++     ".intlayer/**/*.ts", // 자동으로 생성된 타입 포함
+    ],
+  }
 ```
 
 ## Git 설정

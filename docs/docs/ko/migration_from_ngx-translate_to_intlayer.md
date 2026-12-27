@@ -175,24 +175,27 @@ export default config;
 
 `angular.json`에서 `build`, `serve`, `test` 타깃이 Intlayer 빌더를 사용하도록 변경하고, `plugins` 옵션으로 ngx-translate 플러그인을 불러오세요.
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "angular-intlayer:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["@intlayer/ngx-translate/esbuild"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 </Tab>
@@ -209,24 +212,27 @@ export default [ngxTranslateEsbuildPlugin()];
 
 그런 다음 `angular.json`의 `build` 타깃에 이 파일을 지정하세요:
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["./esbuild.plugins.ts"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "@angular-builders/custom-esbuild:application",
+        "options": {
++         "plugins": ["./esbuild.plugins.ts"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "@angular-builders/custom-esbuild:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 `angular-intlayer:unit-test` 빌더는 `build` 타깃의 플러그인을 읽으며, `ng test --watch=false`는 테스트가 끝나면 종료됩니다.
@@ -237,14 +243,15 @@ export default [ngxTranslateEsbuildPlugin()];
 
 `vite.config.ts`에서 `analog()` 옆에 Vite 플러그인을 추가하세요:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import analog from "@analogjs/platform";
-import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
-export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslate()],
-}));
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
 ```
 
 `vite-intlayer`의 `intlayer()` 플러그인과 같은 옵션을 받습니다.
@@ -258,18 +265,20 @@ export default defineConfig(() => ({
 
 `provideTranslateService()`는 유지하되 `loader` 옵션은 제거하세요. 메시지는 Intlayer 사전에서 제공됩니다.
 
-```typescript fileName="src/app/app.config.ts"
-import type { ApplicationConfig } from "@angular/core";
-import { provideTranslateService } from "@ngx-translate/core";
+```diff fileName="src/app/app.config.ts"
+  import type { ApplicationConfig } from "@angular/core";
+  import { provideTranslateService } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTranslateService({
-      lang: "en",
-      fallbackLang: "en",
-    }),
-  ],
-};
+  export const appConfig: ApplicationConfig = {
+    providers: [
+      provideTranslateService({
+        lang: "en",
+        fallbackLang: "en",
+-       loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+      }),
+    ],
+  };
 ```
 
 > `TranslateHttpLoader`와 `@ngx-translate/http-loader`는 제거해도 됩니다.
@@ -394,13 +403,13 @@ bun x intlayer fill
 
 생성된 타입을 `tsconfig.json`에 포함하세요.
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git 설정

@@ -74,13 +74,15 @@ export default defineConfig({
 
 Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `i18next` import는 그대로 유지됩니다:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import { i18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+- import { intlayer } from "astro-intlayer";
++ import { i18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [i18next()],
-});
+  export default defineConfig({
+-   integrations: [intlayer()],
++   integrations: [i18next()],
+  });
 ```
 
 `astro-intlayer/compat`는 `reactI18next`, `reactIntl`, `useIntl`, `lingui`, `vueI18n`, `svelteI18n`도 내보냅니다. 아일랜드마다 다른 라이브러리를 사용한다면 여러 개를 함께 나열하세요.

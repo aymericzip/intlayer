@@ -175,24 +175,27 @@ Le plugin lance le build Intlayer et résout `@ngx-translate/core` vers `@intlay
 
 Dans `angular.json`, faites pointer les cibles `build`, `serve` et `test` vers les builders Intlayer, et chargez le plugin ngx-translate via l'option `plugins` :
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "angular-intlayer:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["@intlayer/ngx-translate/esbuild"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 </Tab>
@@ -209,24 +212,27 @@ export default [ngxTranslateEsbuildPlugin()];
 
 Puis listez ce fichier dans la cible `build` de `angular.json` :
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["./esbuild.plugins.ts"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "@angular-builders/custom-esbuild:application",
+        "options": {
++         "plugins": ["./esbuild.plugins.ts"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "@angular-builders/custom-esbuild:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 Le builder `angular-intlayer:unit-test` lit les plugins de la cible `build`, et `ng test --watch=false` s'arrête une fois les tests terminés.
@@ -237,14 +243,15 @@ Le builder `angular-intlayer:unit-test` lit les plugins de la cible `build`, et 
 
 Ajoutez le plugin Vite à côté de `analog()` dans `vite.config.ts` :
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import analog from "@analogjs/platform";
-import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
-export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslate()],
-}));
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
 ```
 
 Il accepte les mêmes options que le plugin `intlayer()` de `vite-intlayer`.
@@ -258,18 +265,20 @@ Il accepte les mêmes options que le plugin `intlayer()` de `vite-intlayer`.
 
 Gardez `provideTranslateService()`, mais retirez l'option `loader` : les messages proviennent des dictionnaires Intlayer.
 
-```typescript fileName="src/app/app.config.ts"
-import type { ApplicationConfig } from "@angular/core";
-import { provideTranslateService } from "@ngx-translate/core";
+```diff fileName="src/app/app.config.ts"
+  import type { ApplicationConfig } from "@angular/core";
+  import { provideTranslateService } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTranslateService({
-      lang: "en",
-      fallbackLang: "en",
-    }),
-  ],
-};
+  export const appConfig: ApplicationConfig = {
+    providers: [
+      provideTranslateService({
+        lang: "en",
+        fallbackLang: "en",
+-       loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+      }),
+    ],
+  };
 ```
 
 > `TranslateHttpLoader` et `@ngx-translate/http-loader` peuvent être supprimés.
@@ -394,13 +403,13 @@ Les traductions complétées sont réécrites dans vos fichiers JSON. Consultez 
 
 Incluez les types générés dans votre `tsconfig.json` :
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Configuration Git

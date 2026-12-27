@@ -42,28 +42,30 @@ npx intlayer init --interactive
 
 शुरुआत के दौरान, Intlayer `@intlayer/react-i18next` को इंस्टॉल करेगा और `intlayer.config.ts` बनाएगा। आपके bundler (जैसे Vite) में, Intlayer plugin लागू करें:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactI18next } from "@intlayer/react-i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactI18next } from "@intlayer/react-i18next/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactI18next()],
+  });
 ```
 
 ### Astro
 
 Astro के साथ `astro-intlayer/compat` का इंटीग्रेशन इस्तेमाल करें। यह `intlayer()` और Vite प्लगइन की जगह लेता है, और आपके `react-i18next` इम्पोर्ट वैसे ही रहते हैं:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactI18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactI18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactI18next()],
+  });
 ```
 
 ## यह हुड के अंदर क्या करता है

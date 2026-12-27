@@ -41,28 +41,30 @@ npx intlayer init --interactive
 
 Ini menghasilkan `intlayer.config.ts`. Lalu tambahkan `svelteI18n()` dari `@intlayer/svelte-i18n/plugin` ke plugin SvelteKit / Vite: ia membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`. Pada aturan konten, atur `format: "icu"`: `init` saat ini menulis `i18next`, yang mencetak `{name}` sebagai teks biasa.
 
-```ts fileName="vite.config.ts"
-import { sveltekit } from "@sveltejs/kit/vite";
-import { defineConfig } from "vite";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { sveltekit } from "@sveltejs/kit/vite";
+  import { defineConfig } from "vite";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [sveltekit(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [sveltekit()],
++   plugins: [sveltekit(), svelteI18n()],
+  });
 ```
 
 ### Astro
 
 Dengan Astro, gunakan integrasi dari `astro-intlayer/compat`. Integrasi ini menggantikan `intlayer()` dan plugin Vite, dan import `svelte-i18n` Anda tetap sama:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import svelte from "@astrojs/svelte";
-import { svelteI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import svelte from "@astrojs/svelte";
++ import { svelteI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   integrations: [svelte()],
++   integrations: [svelte(), svelteI18n()],
+  });
 ```
 
 ## Yang terjadi di balik layar

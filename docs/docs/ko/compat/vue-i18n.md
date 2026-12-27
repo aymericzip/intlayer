@@ -38,28 +38,30 @@ npx intlayer init --interactive
 
 그러면 `intlayer.config.ts`가 생성됩니다. 그다음 Vite 설정에 Intlayer 플러그인을 추가해 `vue-i18n` import를 alias하고, `createI18n()`과 `app.use(i18n)`은 유지하세요. 이 둘이 `$t`, `<i18n-t>`, `v-t`를 등록합니다.
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 ### Astro
 
 Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `vue-i18n` import는 그대로 유지됩니다:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
-import { vueI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import vue from "@astrojs/vue";
++ import { vueI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   integrations: [vue()],
++   integrations: [vue(), vueI18n()],
+  });
 ```
 
 ## 내부적으로 어떻게 작동하는지

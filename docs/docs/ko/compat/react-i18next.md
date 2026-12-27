@@ -42,28 +42,30 @@ npx intlayer init --interactive
 
 초기화 중에 Intlayer는 `@intlayer/react-i18next`를 설치하고 `intlayer.config.ts`를 생성합니다. bundler(예: Vite)에서 Intlayer plugin을 적용하세요:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactI18next } from "@intlayer/react-i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactI18next } from "@intlayer/react-i18next/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactI18next()],
+  });
 ```
 
 ### Astro
 
 Astro에서는 `astro-intlayer/compat`의 통합을 사용하세요. `intlayer()`와 Vite 플러그인을 대체하며, `react-i18next` import는 그대로 유지됩니다:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
-import { reactI18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import react from "@astrojs/react";
++ import { reactI18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [react(), reactI18next()],
-});
+  export default defineConfig({
+-   integrations: [react()],
++   integrations: [react(), reactI18next()],
+  });
 ```
 
 ## 내부 동작 원리

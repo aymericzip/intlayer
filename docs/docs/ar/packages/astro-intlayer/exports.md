@@ -74,13 +74,15 @@ export default defineConfig({
 
 مع Astro، استخدم التكامل من `astro-intlayer/compat`. فهو يحل محل `intlayer()` وإضافة Vite، وتبقى استيرادات `i18next` كما هي:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import { i18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+- import { intlayer } from "astro-intlayer";
++ import { i18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [i18next()],
-});
+  export default defineConfig({
+-   integrations: [intlayer()],
++   integrations: [i18next()],
+  });
 ```
 
 يصدّر `astro-intlayer/compat` أيضًا `reactI18next` و`reactIntl` و`useIntl` و`lingui` و`vueI18n` و`svelteI18n`. أدرِج أكثر من واحد إذا كانت islands لديك تستخدم مكتبات مختلفة.

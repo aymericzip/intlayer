@@ -38,28 +38,30 @@ npx intlayer init --interactive
 
 इससे `intlayer.config.ts` बनता है। फिर `vue-i18n` imports को alias करने के लिए अपनी Vite config में Intlayer plugin जोड़ें, और `createI18n()` तथा `app.use(i18n)` को बनाए रखें: यही `$t`, `<i18n-t>` और `v-t` register करते हैं।
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 ### Astro
 
 Astro के साथ `astro-intlayer/compat` का इंटीग्रेशन इस्तेमाल करें। यह `intlayer()` और Vite प्लगइन की जगह लेता है, और आपके `vue-i18n` इम्पोर्ट वैसे ही रहते हैं:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
-import { vueI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import vue from "@astrojs/vue";
++ import { vueI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   integrations: [vue()],
++   integrations: [vue(), vueI18n()],
+  });
 ```
 
 ## यह हुड के नीचे क्या करता है

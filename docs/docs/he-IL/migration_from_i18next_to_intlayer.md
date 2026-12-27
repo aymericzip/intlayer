@@ -198,13 +198,13 @@ export default config;
 
 **עבור Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { i18next } from "@intlayer/i18next/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
++ import { i18next } from "@intlayer/i18next/plugin";
 
-export default defineConfig({
-  plugins: [i18next()],
-});
+  export default defineConfig({
++   plugins: [i18next()],
+  });
 ```
 
 > `i18next()` עוטף את התוסף `intlayer()` של `vite-intlayer` ומוסיף את הכינוי `i18next` → `@intlayer/i18next` עבורכם. שימוש בתוסף הרגיל `intlayer()` מ-`vite-intlayer` מהדר מילונים אך **אינו** מוסיף את הכינוי הזה. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/i18next` ידנית (ראו את השלב הבא).
@@ -262,29 +262,29 @@ bun x intlayer fill
 
 הוסיפו את תצורת ה-AI לקובץ `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
-      splitKeys: true,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+        splitKeys: true,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > עיינו ב[תיעוד ה-CLI של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) עבור כל האפשרויות הזמינות.
@@ -311,14 +311,14 @@ export default config;
 
 Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטומטית (intellisense) מלאה ב-TypeScript עבור מפתחות התרגום שלכם. ודאו שקובץ `tsconfig.json` שלכם כולל את הטיפוסים שנוצרו אוטומטית:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... תצורות ה-TypeScript הקיימות שלכם
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... תצורות ה-TypeScript הקיימות שלכם
-    ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
-  ],
-}
+    "include": [
+      // ... תצורות ה-TypeScript הקיימות שלכם
++     ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
+    ],
+  }
 ```
 
 ## הגדרת Git

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Von Lingui zu Intlayer migrieren"
 description: "Migriere eine React-App Schritt für Schritt von Lingui zu Intlayer. Deine Lingui-Makros, useLingui und <Trans> funktionieren mit dem Compat Adapter @intlayer/lingui weiter."
@@ -183,38 +183,40 @@ content: {
 
 Ersetze `@lingui/vite-plugin` durch `@intlayer/lingui/plugin`. Das Binding bleibt `lingui()`: Es führt den Intlayer-Build aus und setzt Aliase von `@lingui/core` und `@lingui/react` auf `@intlayer/lingui`, ohne Änderungen an deinen Quelldateien.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > Lass das Makro-Plugin im React-Plugin (Babel oder `@lingui/swc-plugin`), damit Makros zu `i18n._()`-Aufrufen kompiliert werden, bevor Intlayer sie auflöst.
 
 `@vitejs/plugin-react` 6 (Vite 8) hat keine `babel`-Option. Führen Sie das Makro-Plugin stattdessen über `@rolldown/plugin-babel` aus:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > Das Makro-Plugin liest `lingui.config.js` und schlägt ohne diese Datei fehl: Behalten Sie sie, auch wenn `lingui compile` nicht mehr benötigt wird.
@@ -331,13 +333,13 @@ Ergänzte Übersetzungen werden in deine Lingui-Kataloge zurückgeschrieben. Sie
 
 Nimm die generierten Typen in deine `tsconfig.json` auf:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git-Konfiguration
@@ -367,12 +369,13 @@ Behalten Sie `lingui extract`: Es sammelt weiterhin neue Message-ids in Ihren Ka
 
 Version 6 von `@vitejs/plugin-react` hat die Option `babel` entfernt. Führen Sie das Lingui-Macro-Plugin also über `@rolldown/plugin-babel` aus und fügen Sie danach `lingui()` aus `@intlayer/lingui/plugin` hinzu:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

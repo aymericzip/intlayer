@@ -200,15 +200,18 @@ export default config;
 
 Envolva a sua configuração existente do Next.js com `createNextIntl` proveniente de `@intlayer/next-intl/plugin`. Este pacote aplica o `withIntlayer` **e simultaneamente** registra o alias de `next-intl` → `@intlayer/next-intl`:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* Suas opções de configuração existentes */};
+  const nextConfig: NextConfig = {/* Suas opções de configuração existentes */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()` envolve o `withIntlayer`: detecta **Webpack** ou **Turbopack**, observa o conteúdo, compila os dicionários e **injeta aliases** que redirecionam no build os seus `import … from 'next-intl'`, incluindo `/server`, `/routing`, `/navigation` e `/middleware`, para `@intlayer/next-intl`. Nenhuma mudança no código-fonte.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 Acrescente o `OPENAI_API_KEY` (ou de quem você preferir) em seu registro `.env` local e prolongue/estenda também a base do seu arquivo `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Dê uma lida atenta nos conteúdos incluídos na [Documentação da CLI do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md) no propósito de verificar o leque inteiro em torno destas aberturas em seu dispor.
@@ -344,14 +347,14 @@ Além disso, o Intlayer **descobre todos os arquivos `.content.ts` e `.content.j
 
 O Intlayer usa aumento de módulo (module augmentation) para fornecer IntelliSense completo no TypeScript (autocompletar) para as chaves de tradução. Certifique-se de que o seu arquivo `tsconfig.json` inclua os tipos gerados automaticamente:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Suas configurações existentes de TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Suas configurações existentes de TypeScript
-    ".intlayer/**/*.ts", // Inclui os tipos gerados automaticamente
-  ],
-}
+    "include": [
+      // ... Suas configurações existentes de TypeScript
++     ".intlayer/**/*.ts", // Inclui os tipos gerados automaticamente
+    ],
+  }
 ```
 
 ## Configuração do Git

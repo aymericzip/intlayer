@@ -169,14 +169,15 @@ export default config;
 
 `svelteI18n()` runs the Intlayer build and aliases `svelte-i18n` to `@intlayer/svelte-i18n`, so no source file changes are needed.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import { svelte } from "@sveltejs/vite-plugin-svelte";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [svelte()],
++   plugins: [svelte(), svelteI18n()],
+  });
 ```
 
 > For SvelteKit, add `svelteI18n()` after `sveltekit()` in the same `plugins` array.
@@ -186,13 +187,17 @@ export default defineConfig({
 
 Keep `init()`, but remove `register()` and `addMessages()`: messages come from Intlayer dictionaries.
 
-```typescript fileName="src/lib/i18n.ts"
-import { getLocaleFromNavigator, init } from "svelte-i18n";
+```diff fileName="src/lib/i18n.ts"
+- import { getLocaleFromNavigator, init, register } from "svelte-i18n";
++ import { getLocaleFromNavigator, init } from "svelte-i18n";
+-
+- register("en", () => import("../locales/en.json"));
+- register("fr", () => import("../locales/fr.json"));
 
-init({
-  fallbackLocale: "en",
-  initialLocale: getLocaleFromNavigator(),
-});
+  init({
+    fallbackLocale: "en",
+    initialLocale: getLocaleFromNavigator(),
+  });
 ```
 
 </Step>
@@ -297,13 +302,13 @@ Filled translations are written back to your JSON files. See the [CLI documentat
 
 Include the generated types in your `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git Configuration

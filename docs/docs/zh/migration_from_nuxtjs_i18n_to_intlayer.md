@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 @nuxtjs/i18n 迁移到 Intlayer"
 description: "逐步将 Nuxt 应用从 @nuxtjs/i18n 迁移到 Intlayer，先使用 @intlayer/nuxtjs-i18n 适配器，确保不破坏现有代码。"
@@ -197,11 +197,11 @@ export default config;
 
 在 `nuxt.config.ts` 中用 `@intlayer/nuxtjs-i18n` 替换 `@nuxtjs/i18n` 模块。它会安装 `nuxt-intlayer`，提供 `$t` 和 `<NuxtLinkLocale>`，自动导入 `useI18n()`、`useLocalePath()` 及其他 composables，并设置 `#i18n` 别名。
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  // 替代 "@nuxtjs/i18n"
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **无需再维护 i18n 配置。** 字典在**构建时**编译。语言环境、默认语言环境和路由来自 `intlayer.config.ts`（`routing.mode` 取代 `strategy`）；遗留的 `i18n` 键会被忽略。
@@ -257,28 +257,28 @@ bun x intlayer fill
 
 将 AI 配置添加到 `intlayer.config.ts`：
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > 查看 [Intlayer CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) 了解所有可用选项。
@@ -305,14 +305,14 @@ export default config;
 
 Intlayer 使用模块增强来为你的翻译键提供完整的 TypeScript 智能感知。确保你的 `tsconfig.json` 包含自动生成的类型：
 
-```json5 fileName="tsconfig.json"
-{
-  // ... 你现有的 TypeScript 配置
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... 你现有的 TypeScript 配置
-    ".intlayer/**/*.ts", // 包含自动生成的类型
-  ],
-}
+    "include": [
+      // ... 你现有的 TypeScript 配置
++     ".intlayer/**/*.ts", // 包含自动生成的类型
+    ],
+  }
 ```
 
 Nuxt 模块已将它们添加到 Nuxt 生成的 tsconfig 中。

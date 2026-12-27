@@ -200,14 +200,15 @@ export default config;
 
 **Для Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 > `vueI18n()` обгортає плагін `intlayer()` з `vite-intlayer` і додає аліас `vue-i18n`. Звичайний плагін `intlayer()` компілює словники, але аліас **не** додає: тоді перейменуйте імпорти самі (крок 5).
@@ -220,11 +221,11 @@ export default defineConfig({
 npm install @intlayer/nuxtjs-i18n
 ```
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-  // Замінює "@nuxtjs/i18n"
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **Завантажувати повідомлення локалей не потрібно.** Intlayer компілює всі словники **під час збірки**. У застосунку Vue залиште `createI18n()` і `app.use(i18n)`: вони реєструють `$t`, `<i18n-t>` і `v-t`.
@@ -290,28 +291,28 @@ bun x intlayer fill
 
 Додайте конфігурацію AI до `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Перегляньте [документацію Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md) для всіх доступних опцій.
@@ -338,14 +339,14 @@ export default config;
 
 Intlayer використовує module augmentation для надання повної TypeScript intellisense для ваших ключів перекладу. Переконайтеся, що ваш `tsconfig.json` включає автоматично генеровані типи:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ваші існуючі конфігурації TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ваші існуючі конфігурації TypeScript
-    ".intlayer/**/*.ts", // Включіть автоматично генеровані типи
-  ],
-}
+    "include": [
+      // ... Ваші існуючі конфігурації TypeScript
++     ".intlayer/**/*.ts", // Включіть автоматично генеровані типи
+    ],
+  }
 ```
 
 ## Git конфігурація

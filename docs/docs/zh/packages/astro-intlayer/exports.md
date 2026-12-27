@@ -74,13 +74,15 @@ export default defineConfig({
 
 在 Astro 中，请使用 `astro-intlayer/compat` 提供的集成。它取代 `intlayer()` 和 Vite 插件，`i18next` 的导入保持不变：
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import { i18next } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+- import { intlayer } from "astro-intlayer";
++ import { i18next } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [i18next()],
-});
+  export default defineConfig({
+-   integrations: [intlayer()],
++   integrations: [i18next()],
+  });
 ```
 
 `astro-intlayer/compat` 还导出 `reactI18next`、`reactIntl`、`useIntl`、`lingui`、`vueI18n` 和 `svelteI18n`。如果各个 island 使用不同的库，可以同时列出多个。

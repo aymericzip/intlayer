@@ -200,15 +200,18 @@ export default config;
 
 Bungkus konfigurasi Next.js yang ada dengan `createNextIntl` dari `@intlayer/next-intl/plugin`. Wrapper ini mengomposisi `withIntlayer` **dan** mendaftarkan alias `next-intl` → `@intlayer/next-intl` untuk Anda:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* opsi konfigurasi yang sudah ada */};
+  const nextConfig: NextConfig = {/* opsi konfigurasi yang sudah ada */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()` membungkus `withIntlayer`: mendeteksi **Webpack** atau **Turbopack**, memantau konten, mengompilasi dictionary, dan **menyuntikkan alias** yang saat build mengarahkan `import … from 'next-intl'` Anda, termasuk `/server`, `/routing`, `/navigation`, dan `/middleware`, ke `@intlayer/next-intl`. Tidak perlu mengubah source code.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 Tambahkan `OPENAI_API_KEY` (atau kunci provider pilihan Anda) ke file `.env` Anda, kemudian perluas `intlayer.config.ts` Anda:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Lihat [dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk semua opsi yang tersedia.
@@ -344,14 +347,14 @@ Lebih jauh, Intlayer **menemukan semua file `.content.ts` dan `.content.json`** 
 
 Intlayer menggunakan module augmentation untuk memberikan full TypeScript intellisense untuk translation keys Anda. Pastikan `tsconfig.json` Anda mencakup jenis yang di-generate secara otomatis:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Konfigurasi TypeScript yang sudah ada
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Konfigurasi TypeScript yang sudah ada
-    ".intlayer/**/*.ts", // Sertakan jenis yang di-generate secara otomatis
-  ],
-}
+    "include": [
+      // ... Konfigurasi TypeScript yang sudah ada
++     ".intlayer/**/*.ts", // Sertakan jenis yang di-generate secara otomatis
+    ],
+  }
 ```
 
 ## Konfigurasi Git

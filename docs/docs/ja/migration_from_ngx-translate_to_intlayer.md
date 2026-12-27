@@ -175,24 +175,27 @@ export default config;
 
 `angular.json` で、`build`、`serve`、`test` ターゲットを Intlayer ビルダーに切り替え、`plugins` オプションで ngx-translate プラグインを読み込みます。
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "angular-intlayer:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["@intlayer/ngx-translate/esbuild"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 </Tab>
@@ -209,24 +212,27 @@ export default [ngxTranslateEsbuildPlugin()];
 
 次に、`angular.json` の `build` ターゲットにこのファイルを指定します：
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["./esbuild.plugins.ts"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "@angular-builders/custom-esbuild:application",
+        "options": {
++         "plugins": ["./esbuild.plugins.ts"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "@angular-builders/custom-esbuild:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 `angular-intlayer:unit-test` ビルダーは `build` ターゲットのプラグインを読み込み、`ng test --watch=false` はテストが終わると終了します。
@@ -237,14 +243,15 @@ export default [ngxTranslateEsbuildPlugin()];
 
 `vite.config.ts` で `analog()` の隣に Vite プラグインを追加します：
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import analog from "@analogjs/platform";
-import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
-export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslate()],
-}));
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
 ```
 
 `vite-intlayer` の `intlayer()` プラグインと同じオプションを受け付けます。
@@ -258,18 +265,20 @@ export default defineConfig(() => ({
 
 `provideTranslateService()` は残し、`loader` オプションを外します。メッセージは Intlayer の辞書から提供されます。
 
-```typescript fileName="src/app/app.config.ts"
-import type { ApplicationConfig } from "@angular/core";
-import { provideTranslateService } from "@ngx-translate/core";
+```diff fileName="src/app/app.config.ts"
+  import type { ApplicationConfig } from "@angular/core";
+  import { provideTranslateService } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTranslateService({
-      lang: "en",
-      fallbackLang: "en",
-    }),
-  ],
-};
+  export const appConfig: ApplicationConfig = {
+    providers: [
+      provideTranslateService({
+        lang: "en",
+        fallbackLang: "en",
+-       loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+      }),
+    ],
+  };
 ```
 
 > `TranslateHttpLoader` と `@ngx-translate/http-loader` は削除できます。
@@ -394,13 +403,13 @@ bun x intlayer fill
 
 生成された型を `tsconfig.json` に含めます。
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git の設定

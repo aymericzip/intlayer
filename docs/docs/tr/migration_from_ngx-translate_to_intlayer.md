@@ -175,24 +175,27 @@ Plugin, Intlayer build'ini çalıştırır ve `@ngx-translate/core`'u `@intlayer
 
 `angular.json` içinde `build`, `serve` ve `test` hedeflerini Intlayer builder'larına yönlendirin ve ngx-translate plugin'ini `plugins` seçeneğiyle yükleyin:
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "angular-intlayer:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["@intlayer/ngx-translate/esbuild"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "angular-intlayer:application",
+        "options": {
++         "plugins": ["@intlayer/ngx-translate/esbuild"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "angular-intlayer:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 </Tab>
@@ -209,24 +212,27 @@ export default [ngxTranslateEsbuildPlugin()];
 
 Ardından bu dosyayı `angular.json` içindeki `build` hedefinde listeleyin:
 
-```json5 fileName="angular.json"
-{
-  "architect": {
-    "build": {
-      "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
-      "options": {
-        "plugins": ["./esbuild.plugins.ts"],
-        // ... your existing options
+```diff fileName="angular.json"
+  {
+    "architect": {
+      "build": {
+-       "builder": "@angular/build:application",
++       "builder": "@angular-builders/custom-esbuild:application",
+        "options": {
++         "plugins": ["./esbuild.plugins.ts"],
+          // ... your existing options
+        },
+      },
+      "serve": {
+-       "builder": "@angular/build:dev-server",
++       "builder": "@angular-builders/custom-esbuild:dev-server",
+      },
+      "test": {
+-       "builder": "@angular/build:unit-test",
++       "builder": "angular-intlayer:unit-test",
       },
     },
-    "serve": {
-      "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-    },
-    "test": {
-      "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
-    },
-  },
-}
+  }
 ```
 
 `angular-intlayer:unit-test` builder'ı `build` hedefinin eklentilerini okur ve `ng test --watch=false` testler bittiğinde sonlanır.
@@ -237,14 +243,15 @@ Ardından bu dosyayı `angular.json` içindeki `build` hedefinde listeleyin:
 
 `vite.config.ts` içinde Vite eklentisini `analog()` yanına ekleyin:
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import analog from "@analogjs/platform";
-import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import analog from "@analogjs/platform";
++ import { ngxTranslate } from "@intlayer/ngx-translate/plugin";
 
-export default defineConfig(() => ({
-  plugins: [analog(), ngxTranslate()],
-}));
+  export default defineConfig(() => ({
+-   plugins: [analog()],
++   plugins: [analog(), ngxTranslate()],
+  }));
 ```
 
 `vite-intlayer` paketindeki `intlayer()` eklentisiyle aynı seçenekleri kabul eder.
@@ -258,18 +265,20 @@ export default defineConfig(() => ({
 
 `provideTranslateService()` kalsın, ancak `loader` seçeneğini kaldırın: mesajlar Intlayer sözlüklerinden gelir.
 
-```typescript fileName="src/app/app.config.ts"
-import type { ApplicationConfig } from "@angular/core";
-import { provideTranslateService } from "@ngx-translate/core";
+```diff fileName="src/app/app.config.ts"
+  import type { ApplicationConfig } from "@angular/core";
+  import { provideTranslateService } from "@ngx-translate/core";
+- import { provideTranslateHttpLoader } from "@ngx-translate/http-loader";
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideTranslateService({
-      lang: "en",
-      fallbackLang: "en",
-    }),
-  ],
-};
+  export const appConfig: ApplicationConfig = {
+    providers: [
+      provideTranslateService({
+        lang: "en",
+        fallbackLang: "en",
+-       loader: provideTranslateHttpLoader({ prefix: "/i18n/" }),
+      }),
+    ],
+  };
 ```
 
 > `TranslateHttpLoader` ve `@ngx-translate/http-loader` kaldırılabilir.
@@ -394,13 +403,13 @@ Doldurulan çeviriler JSON dosyalarınıza geri yazılır. Yapay zeka yapıland�
 
 Üretilen tipleri `tsconfig.json` dosyanıza ekleyin:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git yapılandırması

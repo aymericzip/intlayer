@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` 会运行 Intlayer 构建，并将 `react-intl` 别名到 `@intlayer/react-intl`，无需修改源文件。
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > 使用其他打包工具？将 import 重命名为 `@intlayer/react-intl`（见第 6 步），并为你的打包工具使用 Intlayer 插件，例如 Next.js 使用 `next-intlayer/server` 中的 `withIntlayer`。
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` 仍可正常工作，但消息现在由 Intlayer 加载。请移除 `messages` prop 和目录的 import：
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > 如果仍传入 `messages`，它会被忽略，并在开发环境中输出警告。
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 在 `tsconfig.json` 中包含生成的类型：
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git 配置

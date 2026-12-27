@@ -169,14 +169,15 @@ export default config;
 
 `svelteI18n()` menjalankan build Intlayer dan membuat alias `svelte-i18n` ke `@intlayer/svelte-i18n`, tanpa perubahan pada file sumber.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import { svelte } from "@sveltejs/vite-plugin-svelte";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [svelte()],
++   plugins: [svelte(), svelteI18n()],
+  });
 ```
 
 > Untuk SvelteKit, tambahkan `svelteI18n()` setelah `sveltekit()` di array `plugins` yang sama.
@@ -186,13 +187,17 @@ export default defineConfig({
 
 Pertahankan `init()`, tetapi hapus `register()` dan `addMessages()`: pesan berasal dari kamus Intlayer.
 
-```typescript fileName="src/lib/i18n.ts"
-import { getLocaleFromNavigator, init } from "svelte-i18n";
+```diff fileName="src/lib/i18n.ts"
+- import { getLocaleFromNavigator, init, register } from "svelte-i18n";
++ import { getLocaleFromNavigator, init } from "svelte-i18n";
+-
+- register("en", () => import("../locales/en.json"));
+- register("fr", () => import("../locales/fr.json"));
 
-init({
-  fallbackLocale: "en",
-  initialLocale: getLocaleFromNavigator(),
-});
+  init({
+    fallbackLocale: "en",
+    initialLocale: getLocaleFromNavigator(),
+  });
 ```
 
 </Step>
@@ -297,13 +302,13 @@ Terjemahan yang diisi ditulis kembali ke file JSON Anda. Lihat [dokumentasi CLI]
 
 Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Konfigurasi Git

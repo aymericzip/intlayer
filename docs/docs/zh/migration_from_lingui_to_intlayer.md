@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "分步将 React 应用从 Lingui 迁移到 Intlayer。借助 compat adapter @intlayer/lingui，Lingui 宏、useLingui 和 <Trans> 照常工作。"
@@ -183,38 +183,40 @@ content: {
 
 将 `@lingui/vite-plugin` 替换为 `@intlayer/lingui/plugin`。绑定名仍为 `lingui()`：它会运行 Intlayer 构建，并将 `@lingui/core` 和 `@lingui/react` 别名到 `@intlayer/lingui`，无需修改源文件。
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > 将宏插件保留在 React 插件中（Babel 或 `@lingui/swc-plugin`），以便宏在 Intlayer 解析之前被编译为 `i18n._()` 调用。
 
 `@vitejs/plugin-react` 6（Vite 8）没有 `babel` 选项。请改为通过 `@rolldown/plugin-babel` 运行宏插件：
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > 宏插件会读取 `lingui.config.js`，缺少该文件就会失败：即使不再需要 `lingui compile`，也请保留这个文件。
@@ -331,13 +333,13 @@ bun x intlayer fill
 
 在 `tsconfig.json` 中包含生成的类型：
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git 配置
@@ -367,12 +369,13 @@ bun x intlayer fill
 
 `@vitejs/plugin-react` 第 6 版移除了 `babel` 选项，因此请通过 `@rolldown/plugin-babel` 运行 Lingui macro 插件，并在其后添加 `@intlayer/lingui/plugin` 的 `lingui()`：
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

@@ -38,28 +38,30 @@ npx intlayer init --interactive
 
 ينشئ هذا `intlayer.config.ts`. ثم أضف إضافة Intlayer إلى إعدادات Vite لتوجيه عمليات استيراد `vue-i18n`، وأبقِ على `createI18n()` و`app.use(i18n)`: فهما يسجّلان `$t` و`<i18n-t>` و`v-t`.
 
-```typescript fileName="vite.config.ts"
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 ### Astro
 
 مع Astro، استخدم التكامل من `astro-intlayer/compat`. فهو يحل محل `intlayer()` وإضافة Vite، وتبقى استيرادات `vue-i18n` كما هي:
 
-```ts fileName="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
-import { vueI18n } from "astro-intlayer/compat";
+```diff fileName="astro.config.mjs"
+  import { defineConfig } from "astro/config";
+  import vue from "@astrojs/vue";
++ import { vueI18n } from "astro-intlayer/compat";
 
-export default defineConfig({
-  integrations: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   integrations: [vue()],
++   integrations: [vue(), vueI18n()],
+  });
 ```
 
 ## كيف يعمل تحت الغطاء

@@ -177,14 +177,15 @@ export default config;
 
 تشغّل `reactIntl()` بناء Intlayer وتنشئ اسمًا مستعارًا من `react-intl` إلى `@intlayer/react-intl`، دون أي تغيير في ملفات المصدر.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > تستخدم bundler آخر؟ أعد تسمية الـ imports إلى `@intlayer/react-intl` (انظر الخطوة 6) واستخدم إضافة Intlayer الخاصة بالـ bundler، مثل `withIntlayer` من `next-intlayer/server` لـ Next.js.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 يستمر `IntlProvider` في العمل، لكن Intlayer هو من يحمّل الرسائل الآن. أزل الخاصية `messages` واستيراد الكتالوج:
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > إذا استمر تمرير `messages` فسيتم تجاهله وسيُعرض تحذير في وضع التطوير.
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 أدرج الأنواع المولّدة في `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## إعداد Git

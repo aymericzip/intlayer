@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` menjalankan build Intlayer dan membuat alias `react-intl` ke `@intlayer/react-intl`, tanpa perubahan pada file sumber.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > Menggunakan bundler lain? Ganti nama import menjadi `@intlayer/react-intl` (lihat langkah 6) dan gunakan plugin Intlayer untuk bundler Anda, misalnya `withIntlayer` dari `next-intlayer/server` untuk Next.js.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` tetap berfungsi, tetapi pesan kini dimuat oleh Intlayer. Hapus prop `messages` dan import katalog:
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > Jika `messages` masih diberikan, prop tersebut diabaikan dan peringatan ditampilkan di mode development.
@@ -313,13 +316,13 @@ Terjemahan yang diisi ditulis kembali ke file JSON Anda. Lihat [dokumentasi CLI]
 
 Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Konfigurasi Git

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Von @nuxtjs/i18n zu Intlayer migrieren"
 description: "Migrieren Sie eine Nuxt-App Schritt für Schritt von @nuxtjs/i18n zu Intlayer, zuerst mit dem @intlayer/nuxtjs-i18n-Adapter, damit nichts bricht."
@@ -197,11 +197,11 @@ export default config;
 
 Ersetzen Sie in Ihrer `nuxt.config.ts` das Modul `@nuxtjs/i18n` durch `@intlayer/nuxtjs-i18n`. Es installiert `nuxt-intlayer`, stellt `$t` und `<NuxtLinkLocale>` bereit, importiert `useI18n()`, `useLocalePath()` und die übrigen Composables automatisch und legt den Alias `#i18n` an.
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  // Ersetzt "@nuxtjs/i18n"
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **Keine i18n-Konfiguration mehr zu pflegen.** Die Wörterbücher werden zur **Build-Zeit** kompiliert. Locales, Standard-Locale und Routing kommen aus `intlayer.config.ts` (`routing.mode` ersetzt `strategy`); ein verbliebener `i18n`-Schlüssel wird ignoriert.
@@ -257,28 +257,28 @@ bun x intlayer fill
 
 Fügen Sie die KI-Konfiguration zu `intlayer.config.ts` hinzu:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Sehen Sie sich die [Intlayer CLI-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md) an, um alle verfügbaren Optionen zu erkunden.
@@ -305,14 +305,14 @@ Darüber hinaus **findet Intlayer jede `.content.ts`- und `.content.json`-Datei*
 
 Intlayer nutzt Modul-Erweiterungen, um volles TypeScript-Intellisense für Ihre Übersetzungsschlüssel bereitzustellen. Stellen Sie sicher, dass Ihre `tsconfig.json` die automatisch generierten Typen enthält:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ihre bestehenden TypeScript-Konfigurationen
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ihre bestehenden TypeScript-Konfigurationen
-    ".intlayer/**/*.ts", // Fügen Sie die automatisch generierten Typen hinzu
-  ],
-}
+    "include": [
+      // ... Ihre bestehenden TypeScript-Konfigurationen
++     ".intlayer/**/*.ts", // Fügen Sie die automatisch generierten Typen hinzu
+    ],
+  }
 ```
 
 Das Nuxt-Modul fügt sie der von Nuxt generierten tsconfig bereits hinzu.

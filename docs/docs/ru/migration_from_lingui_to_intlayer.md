@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Миграция с Lingui на Intlayer"
 description: "Пошагово перенесите React-приложение с Lingui на Intlayer. Макросы Lingui, useLingui и <Trans> продолжают работать с compat adapter @intlayer/lingui."
@@ -183,38 +183,40 @@ content: {
 
 Замените `@lingui/vite-plugin` на `@intlayer/lingui/plugin`. Имя остаётся `lingui()`: плагин запускает сборку Intlayer и создаёт алиасы `@lingui/core` и `@lingui/react` на `@intlayer/lingui`, без изменений в исходных файлах.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > Оставьте плагин макросов в React-плагине (Babel или `@lingui/swc-plugin`), чтобы макросы компилировались в вызовы `i18n._()` до того, как Intlayer их обработает.
 
 У `@vitejs/plugin-react` 6 (Vite 8) нет опции `babel`. Вместо этого запускайте плагин макросов через `@rolldown/plugin-babel`:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > Плагин макросов читает `lingui.config.js` и без него завершается ошибкой: сохраните этот файл, даже если `lingui compile` больше не нужен.
@@ -331,13 +333,13 @@ bun x intlayer fill
 
 Добавьте сгенерированные типы в `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Настройка Git
@@ -367,12 +369,13 @@ bun x intlayer fill
 
 В версии 6 `@vitejs/plugin-react` убрали опцию `babel`, поэтому запускайте плагин макросов Lingui через `@rolldown/plugin-babel`, а после него добавьте `lingui()` из `@intlayer/lingui/plugin`:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

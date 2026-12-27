@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` は Intlayer のビルドを実行し、`react-intl` を `@intlayer/react-intl` にエイリアスするため、ソースファイルの変更は不要です。
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > 別のバンドラーを使っていますか？ import を `@intlayer/react-intl` にリネームし（ステップ 6 を参照）、バンドラー用の Intlayer プラグインを使ってください。たとえば Next.js なら `next-intlayer/server` の `withIntlayer` です。
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` は引き続き動作しますが、メッセージは Intlayer が読み込むようになりました。`messages` prop とカタログの import を削除してください。
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > `messages` を渡したままにすると無視され、開発時に警告が表示されます。
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 生成された型を `tsconfig.json` に含めます。
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git の設定

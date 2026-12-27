@@ -200,14 +200,15 @@ Envolva a configuração do seu bundler com o plugin de compatibilidade. Ele com
 
 **Para Vite:**
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import vueI18n from "@intlayer/vue-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import vue from "@vitejs/plugin-vue";
++ import vueI18n from "@intlayer/vue-i18n/plugin";
 
-export default defineConfig({
-  plugins: [vue(), vueI18n()],
-});
+  export default defineConfig({
+-   plugins: [vue()],
++   plugins: [vue(), vueI18n()],
+  });
 ```
 
 > O `vueI18n()` envolve o plugin `intlayer()` do `vite-intlayer` e adiciona o alias `vue-i18n`. O plugin `intlayer()` simples compila os dicionários, mas **não** adiciona o alias: nesse caso, renomeie os imports você mesmo (passo 5).
@@ -220,11 +221,11 @@ Se você usa `@nuxtjs/i18n`, substitua-o por [`@intlayer/nuxtjs-i18n`](https://g
 npm install @intlayer/nuxtjs-i18n
 ```
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-  // Substitui o "@nuxtjs/i18n"
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **Nenhuma mensagem de locale para carregar.** O Intlayer compila todos os dicionários no **build**. Em um app Vue, mantenha `createI18n()` e `app.use(i18n)`: eles registram `$t`, `<i18n-t>` e `v-t`.
@@ -290,28 +291,28 @@ bun x intlayer fill
 
 Adicione a configuração de IA ao seu `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./src/locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./src/locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Verifique a [Documentação da CLI do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md) para explorar todas as opções disponíveis.
@@ -338,14 +339,14 @@ Além disso, o Intlayer **descobre todos os arquivos `.content.ts` e `.content.j
 
 O Intlayer usa aumento de módulo (module augmentation) para fornecer IntelliSense completo no TypeScript (autocompletar) para as chaves de tradução. Certifique-se de que o seu arquivo `tsconfig.json` inclua os tipos gerados automaticamente:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Suas configurações existentes de TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Suas configurações existentes de TypeScript
-    ".intlayer/**/*.ts", // Inclui os tipos gerados automaticamente
-  ],
-}
+    "include": [
+      // ... Suas configurações existentes de TypeScript
++     ".intlayer/**/*.ts", // Inclui os tipos gerados automaticamente
+    ],
+  }
 ```
 
 ## Configuração do Git

@@ -169,14 +169,15 @@ export default config;
 
 `svelteI18n()` uruchamia build Intlayer i tworzy alias `svelte-i18n` na `@intlayer/svelte-i18n`, bez zmian w plikach źródłowych.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import { svelte } from "@sveltejs/vite-plugin-svelte";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [svelte()],
++   plugins: [svelte(), svelteI18n()],
+  });
 ```
 
 > W SvelteKit dodaj `svelteI18n()` po `sveltekit()` w tej samej tablicy `plugins`.
@@ -186,13 +187,17 @@ export default defineConfig({
 
 Zachowaj `init()`, ale usuń `register()` i `addMessages()`: komunikaty pochodzą ze słowników Intlayer.
 
-```typescript fileName="src/lib/i18n.ts"
-import { getLocaleFromNavigator, init } from "svelte-i18n";
+```diff fileName="src/lib/i18n.ts"
+- import { getLocaleFromNavigator, init, register } from "svelte-i18n";
++ import { getLocaleFromNavigator, init } from "svelte-i18n";
+-
+- register("en", () => import("../locales/en.json"));
+- register("fr", () => import("../locales/fr.json"));
 
-init({
-  fallbackLocale: "en",
-  initialLocale: getLocaleFromNavigator(),
-});
+  init({
+    fallbackLocale: "en",
+    initialLocale: getLocaleFromNavigator(),
+  });
 ```
 
 </Step>
@@ -297,13 +302,13 @@ Uzupełnione tłumaczenia są zapisywane z powrotem w Twoich plikach JSON. Konfi
 
 Dodaj wygenerowane typy do `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Konfiguracja Git

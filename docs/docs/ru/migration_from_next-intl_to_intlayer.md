@@ -200,15 +200,18 @@ export default config;
 
 Оберните вашу текущую конфигурацию Next.js функцией `createNextIntl` из `@intlayer/next-intl/plugin`. Это применяет `withIntlayer` **и одновременно** настраивает подмену алиаса `next-intl` → `@intlayer/next-intl`:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* Ваша текущая конфигурация Next.js */};
+  const nextConfig: NextConfig = {/* Ваша текущая конфигурация Next.js */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > `createNextIntl()` оборачивает `withIntlayer`: определяет **Webpack** или **Turbopack**, следит за контентом, компилирует словари и **добавляет алиасы**, которые при сборке направляют ваши `import … from 'next-intl'`, включая `/server`, `/routing`, `/navigation` и `/middleware`, в `@intlayer/next-intl`. Менять исходный код не нужно.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 Добавьте ваш `OPENAI_API_KEY` (или ключ от другой LLM) в локальный `.env` файл и добавьте секцию `ai` в `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Ознакомьтесь с [Документацией по Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md), чтобы изучить все доступные возможности.
@@ -344,14 +347,14 @@ export default config;
 
 Intlayer использует расширение модулей (module augmentation), чтобы предоставить полноценный IntelliSense в TypeScript для ключей перевода. Убедитесь, что ваш `tsconfig.json` включает автоматически сгенерированные типы:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ваша текущая конфигурация TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ваша текущая конфигурация TypeScript
-    ".intlayer/**/*.ts", // Включает автосгенерированные типы
-  ],
-}
+    "include": [
+      // ... Ваша текущая конфигурация TypeScript
++     ".intlayer/**/*.ts", // Включает автосгенерированные типы
+    ],
+  }
 ```
 
 ## Настройка Git

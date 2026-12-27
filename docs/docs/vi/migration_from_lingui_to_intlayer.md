@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Di chuyển từ Lingui sang Intlayer"
 description: "Di chuyển ứng dụng React từ Lingui sang Intlayer từng bước. Giữ cho macro Lingui, useLingui và <Trans> tiếp tục hoạt động với compat adapter @intlayer/lingui."
@@ -183,38 +183,40 @@ content: {
 
 Thay `@lingui/vite-plugin` bằng `@intlayer/lingui/plugin`. Binding vẫn là `lingui()`: plugin chạy build Intlayer và tạo alias `@lingui/core` và `@lingui/react` sang `@intlayer/lingui`, không cần thay đổi file nguồn.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > Giữ plugin macro trong plugin React (Babel hoặc `@lingui/swc-plugin`), để macro được biên dịch thành lời gọi `i18n._()` trước khi Intlayer xử lý.
 
 `@vitejs/plugin-react` 6 (Vite 8) không có tùy chọn `babel`. Thay vào đó hãy chạy plugin macro qua `@rolldown/plugin-babel`:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > Plugin macro đọc `lingui.config.js` và thất bại nếu thiếu file này: hãy giữ file đó, dù `lingui compile` không còn cần thiết.
@@ -331,13 +333,13 @@ Các bản dịch được điền sẽ ghi ngược lại vào catalog Lingui c
 
 Thêm các kiểu được sinh ra vào `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Cấu hình Git
@@ -367,12 +369,13 @@ Giữ `lingui extract`: nó vẫn thu thập id message mới vào catalog. Bỏ
 
 Phiên bản 6 của `@vitejs/plugin-react` đã bỏ tùy chọn `babel`, nên hãy chạy plugin macro của Lingui qua `@rolldown/plugin-babel` và thêm `lingui()` từ `@intlayer/lingui/plugin` sau nó:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

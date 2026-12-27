@@ -36,10 +36,11 @@ npx intlayer init --interactive
 
 这会创建 `intlayer.config.ts`。然后在 `nuxt.config.ts` 的 `modules` 数组中将 `@nuxtjs/i18n` 替换为 `@intlayer/nuxtjs-i18n`。
 
-```ts fileName="nuxt.config.ts"
-export default defineNuxtConfig({
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 ## 底层原理

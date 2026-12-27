@@ -169,14 +169,15 @@ export default config;
 
 `svelteI18n()` Intlayer build'ini çalıştırır ve `svelte-i18n` için `@intlayer/svelte-i18n`'e alias oluşturur; kaynak dosyalarınızda değişiklik gerekmez.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import { svelte } from "@sveltejs/vite-plugin-svelte";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [svelte()],
++   plugins: [svelte(), svelteI18n()],
+  });
 ```
 
 > SvelteKit için `svelteI18n()` öğesini aynı `plugins` dizisinde `sveltekit()` öğesinden sonra ekleyin.
@@ -186,13 +187,17 @@ export default defineConfig({
 
 `init()` kalsın, ancak `register()` ve `addMessages()` çağrılarını kaldırın: mesajlar Intlayer sözlüklerinden gelir.
 
-```typescript fileName="src/lib/i18n.ts"
-import { getLocaleFromNavigator, init } from "svelte-i18n";
+```diff fileName="src/lib/i18n.ts"
+- import { getLocaleFromNavigator, init, register } from "svelte-i18n";
++ import { getLocaleFromNavigator, init } from "svelte-i18n";
+-
+- register("en", () => import("../locales/en.json"));
+- register("fr", () => import("../locales/fr.json"));
 
-init({
-  fallbackLocale: "en",
-  initialLocale: getLocaleFromNavigator(),
-});
+  init({
+    fallbackLocale: "en",
+    initialLocale: getLocaleFromNavigator(),
+  });
 ```
 
 </Step>
@@ -297,13 +302,13 @@ Doldurulan çeviriler JSON dosyalarınıza geri yazılır. Yapay zeka yapıland�
 
 Üretilen tipleri `tsconfig.json` dosyanıza ekleyin:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git yapılandırması

@@ -169,14 +169,15 @@ export default config;
 
 `svelteI18n()` Intlayer build चलाता है और `svelte-i18n` को `@intlayer/svelte-i18n` पर alias करता है, सोर्स फ़ाइलों में कोई बदलाव नहीं चाहिए।
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import { svelte } from "@sveltejs/vite-plugin-svelte";
++ import { svelteI18n } from "@intlayer/svelte-i18n/plugin";
 
-export default defineConfig({
-  plugins: [svelte(), svelteI18n()],
-});
+  export default defineConfig({
+-   plugins: [svelte()],
++   plugins: [svelte(), svelteI18n()],
+  });
 ```
 
 > SvelteKit के लिए, उसी `plugins` array में `sveltekit()` के बाद `svelteI18n()` जोड़ें।
@@ -186,13 +187,17 @@ export default defineConfig({
 
 `init()` रखें, लेकिन `register()` और `addMessages()` हटा दें: मैसेज Intlayer डिक्शनरी से आते हैं।
 
-```typescript fileName="src/lib/i18n.ts"
-import { getLocaleFromNavigator, init } from "svelte-i18n";
+```diff fileName="src/lib/i18n.ts"
+- import { getLocaleFromNavigator, init, register } from "svelte-i18n";
++ import { getLocaleFromNavigator, init } from "svelte-i18n";
+-
+- register("en", () => import("../locales/en.json"));
+- register("fr", () => import("../locales/fr.json"));
 
-init({
-  fallbackLocale: "en",
-  initialLocale: getLocaleFromNavigator(),
-});
+  init({
+    fallbackLocale: "en",
+    initialLocale: getLocaleFromNavigator(),
+  });
 ```
 
 </Step>
@@ -297,13 +302,13 @@ bun x intlayer fill
 
 जनरेट किए गए टाइप्स को अपनी `tsconfig.json` में शामिल करें:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git कॉन्फ़िगरेशन

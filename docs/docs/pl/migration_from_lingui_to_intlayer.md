@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migracja z Lingui do Intlayer"
 description: "Przenieś aplikację React z Lingui do Intlayer krok po kroku. Makra Lingui, useLingui i <Trans> działają dalej dzięki compat adapterowi @intlayer/lingui."
@@ -183,38 +183,40 @@ content: {
 
 Zamień `@lingui/vite-plugin` na `@intlayer/lingui/plugin`. Nazwa pozostaje `lingui()`: plugin uruchamia build Intlayer i tworzy aliasy `@lingui/core` i `@lingui/react` na `@intlayer/lingui`, bez zmian w plikach źródłowych.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > Zostaw plugin makr w pluginie React (Babel lub `@lingui/swc-plugin`), aby makra były kompilowane do wywołań `i18n._()`, zanim Intlayer je rozwiąże.
 
 `@vitejs/plugin-react` 6 (Vite 8) nie ma opcji `babel`. Zamiast tego uruchom plugin makr przez `@rolldown/plugin-babel`:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > Plugin makr odczytuje `lingui.config.js` i bez niego kończy się błędem: zachowaj ten plik, nawet jeśli `lingui compile` nie jest już potrzebne.
@@ -331,13 +333,13 @@ Uzupełnione tłumaczenia są zapisywane z powrotem w Twoich katalogach Lingui. 
 
 Dodaj wygenerowane typy do `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Konfiguracja Git
@@ -367,12 +369,13 @@ Zostaw `lingui extract`: nadal zbiera nowe id komunikatów do katalogów. Usuń 
 
 Wersja 6 `@vitejs/plugin-react` usunęła opcję `babel`, więc uruchom plugin makr Lingui przez `@rolldown/plugin-babel` i dodaj po nim `lingui()` z `@intlayer/lingui/plugin`:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

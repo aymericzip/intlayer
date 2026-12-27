@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Lingui から Intlayer への移行"
 description: "React アプリを Lingui から Intlayer へ段階的に移行します。compat adapter @intlayer/lingui により、Lingui のマクロ、useLingui、<Trans> はそのまま動作します。"
@@ -183,38 +183,40 @@ content: {
 
 `@lingui/vite-plugin` を `@intlayer/lingui/plugin` に置き換えます。バインディングは `lingui()` のままです。Intlayer のビルドを実行し、`@lingui/core` と `@lingui/react` を `@intlayer/lingui` にエイリアスするため、ソースファイルの変更は不要です。
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > マクロプラグインは React プラグイン（Babel または `@lingui/swc-plugin`）に残してください。これにより、Intlayer が解決する前にマクロが `i18n._()` 呼び出しにコンパイルされます。
 
 `@vitejs/plugin-react` 6（Vite 8）には `babel` オプションがありません。代わりにマクロプラグインを `@rolldown/plugin-babel` 経由で実行します：
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > マクロプラグインは `lingui.config.js` を読み込み、このファイルがないと失敗します：`lingui compile` が不要になっても、このファイルは残してください。
@@ -331,13 +333,13 @@ bun x intlayer fill
 
 生成された型を `tsconfig.json` に含めます。
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git の設定
@@ -367,12 +369,13 @@ bun x intlayer fill
 
 `@vitejs/plugin-react` のバージョン 6 では `babel` オプションが削除されたため、`@rolldown/plugin-babel` を使って Lingui のマクロプラグインを実行し、その後に `@intlayer/lingui/plugin` の `lingui()` を追加します：
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

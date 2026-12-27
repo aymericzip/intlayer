@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "الانتقال من @nuxtjs/i18n إلى Intlayer"
 description: "انقل تطبيق Nuxt من @nuxtjs/i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/nuxtjs-i18n حتى لا يتعطل شيء."
@@ -197,11 +197,11 @@ export default config;
 
 استبدل المكوّن `@nuxtjs/i18n` بالمكوّن `@intlayer/nuxtjs-i18n` في `nuxt.config.ts`. يقوم بتثبيت `nuxt-intlayer`، ويوفّر `$t` و`<NuxtLinkLocale>`، ويستورد تلقائيًا `useI18n()` و`useLocalePath()` وبقية الـ composables، وينشئ الاسم المستعار `#i18n`.
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  // يحل محل "@nuxtjs/i18n"
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **لا توجد إعدادات i18n لصيانتها.** تُترجَم القواميس في **وقت البناء**. تأتي اللغات واللغة الافتراضية والتوجيه من `intlayer.config.ts` (يحل `routing.mode` محل `strategy`)؛ ويُتجاهل أي مفتاح `i18n` متبقٍّ.
@@ -257,28 +257,28 @@ bun x intlayer fill
 
 أضف تكوين AI إلى `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > انظر [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لجميع الخيارات المتاحة.
@@ -305,14 +305,14 @@ export default config;
 
 يستخدم Intlayer module augmentation لتوفير intellisense TypeScript الكامل لمفاتيح الترجمة الخاصة بك. تأكد من أن `tsconfig.json` الخاص بك يتضمن الأنواع المُنتجة تلقائياً:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... تكوينات TypeScript الموجودة لديك
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... تكوينات TypeScript الموجودة لديك
-    ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
-  ],
-}
+    "include": [
+      // ... تكوينات TypeScript الموجودة لديك
++     ".intlayer/**/*.ts", // تضمين الأنواع المُنتجة تلقائياً
+    ],
+  }
 ```
 
 يضيفها مكوّن Nuxt بالفعل إلى tsconfig الذي يولّده Nuxt.

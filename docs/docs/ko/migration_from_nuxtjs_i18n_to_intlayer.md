@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "@nuxtjs/i18n에서 Intlayer로 마이그레이션"
 description: "Nuxt 앱을 @nuxtjs/i18n에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/nuxtjs-i18n 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -197,11 +197,11 @@ export default config;
 
 `nuxt.config.ts`에서 `@nuxtjs/i18n` 모듈을 `@intlayer/nuxtjs-i18n`으로 교체합니다. 이 모듈은 `nuxt-intlayer`를 설치하고, `$t`와 `<NuxtLinkLocale>`을 제공하며, `useI18n()`, `useLocalePath()` 등의 composable을 자동 import하고, `#i18n` 별칭을 설정합니다.
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  // "@nuxtjs/i18n"을 대체합니다
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **유지할 i18n 설정이 없습니다.** 사전은 **빌드 타임**에 컴파일됩니다. 로케일, 기본 로케일, 라우팅은 `intlayer.config.ts`에서 가져옵니다(`strategy` 대신 `routing.mode`). 남아 있는 `i18n` 키는 무시됩니다.
@@ -257,28 +257,28 @@ bun x intlayer fill
 
 AI 구성을 `intlayer.config.ts`에 추가하세요:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > 사용할 수 있는 모든 옵션은 [Intlayer CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)에서 확인하세요.
@@ -305,14 +305,14 @@ export default config;
 
 Intlayer는 번역 키에 대해 전체 TypeScript IntelliSense(자동 완성)를 제공하기 위해 모듈 확장을 사용합니다. `tsconfig.json` 파일에 자동으로 생성된 타입이 포함되어 있는지 확인하세요:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... 기존 TypeScript 설정
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... 기존 TypeScript 설정
-    ".intlayer/**/*.ts", // 자동으로 생성된 타입 포함
-  ],
-}
+    "include": [
+      // ... 기존 TypeScript 설정
++     ".intlayer/**/*.ts", // 자동으로 생성된 타입 포함
+    ],
+  }
 ```
 
 Nuxt 모듈이 이미 Nuxt가 생성하는 tsconfig에 추가합니다.

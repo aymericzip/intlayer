@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "Migrasi dari @nuxtjs/i18n ke Intlayer"
 description: "Migrasikan aplikasi Nuxt dari @nuxtjs/i18n ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/nuxtjs-i18n agar tidak ada yang rusak."
@@ -197,11 +197,11 @@ export default config;
 
 Ganti modul `@nuxtjs/i18n` dengan `@intlayer/nuxtjs-i18n` di `nuxt.config.ts`. Modul ini memasang `nuxt-intlayer`, menyediakan `$t` dan `<NuxtLinkLocale>`, mengimpor otomatis `useI18n()`, `useLocalePath()`, dan composable lainnya, serta membuat alias `#i18n`.
 
-```typescript fileName="nuxt.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-export default defineNuxtConfig({
-  // Menggantikan "@nuxtjs/i18n"
-  modules: ["@intlayer/nuxtjs-i18n"],
-});
+```diff fileName="nuxt.config.ts"
+  export default defineNuxtConfig({
+-   modules: ["@nuxtjs/i18n"],
++   modules: ["@intlayer/nuxtjs-i18n"],
+  });
 ```
 
 > **Tidak ada konfigurasi i18n yang perlu dipelihara.** Kamus dikompilasi saat **build time**. Locale, locale default, dan routing berasal dari `intlayer.config.ts` (`routing.mode` menggantikan `strategy`); key `i18n` yang tersisa diabaikan.
@@ -257,28 +257,28 @@ bun x intlayer fill
 
 Tambahkan konfigurasi AI ke `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "vue-i18n",
-      content: ({ locale }) => `./locales/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "vue-i18n",
+        content: ({ locale }) => `./locales/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Lihat [dokumentasi Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk semua opsi yang tersedia.
@@ -305,14 +305,14 @@ Lebih jauh, Intlayer **menemukan semua file `.content.ts` dan `.content.json`** 
 
 Intlayer menggunakan module augmentation untuk memberikan intellisense TypeScript lengkap untuk kunci terjemahan Anda. Pastikan `tsconfig.json` Anda menyertakan tipe yang di-generate otomatis:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Konfigurasi TypeScript yang sudah ada
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Konfigurasi TypeScript yang sudah ada
-    ".intlayer/**/*.ts", // Sertakan tipe yang di-generate otomatis
-  ],
-}
+    "include": [
+      // ... Konfigurasi TypeScript yang sudah ada
++     ".intlayer/**/*.ts", // Sertakan tipe yang di-generate otomatis
+    ],
+  }
 ```
 
 Modul Nuxt sudah menambahkannya ke tsconfig yang dibuat Nuxt.

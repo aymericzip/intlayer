@@ -201,17 +201,18 @@ export default config;
 
 Mevcut `next.config.ts` (veya `.js`) dosyanızı `@intlayer/next-i18next/plugin` tarafından sağlanan `createNextI18n` fonksiyonuyla sarın. Bu sarmalayıcı (wrapper) fonksiyon, `withIntlayer`ı uygular **ve eşzamanlı olarak** `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*` takma adlarını (alias) enjekte eder; böylece `import { useTranslation } from 'next-i18next'` şeklindeki çağrılarınız yapı (build) aşamasında şeffaf bir şekilde yeniden yönlendirilir. Kod tabanınızda hiçbir değişiklik yapmanız gerekmez.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: dilleri yönlendiren yerleşik i18n bloğunu koruyun
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: dilleri yönlendiren yerleşik i18n bloğunu koruyun
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **`next.config.ts`, `i18n` bloğunu içe aktardığı sürece `next-i18next.config.js` dosyasını tutun**: Pages Router dilleri onunla yönlendirir, plugin de dosyadan `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ve `interpolation.escapeValue` değerlerini okur. Sözlük yüklemesi için yapılandırma gerekmez: Intlayer tüm sözlükleri **derleme (build)** zamanında derler.
@@ -285,28 +286,28 @@ bun x intlayer fill
 
 AI yapılandırmanızı `intlayer.config.ts` dosyasına ekleyin:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Mevcut tüm seçenekleri incelemek için [Intlayer CLI Dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) göz atın.
@@ -333,14 +334,14 @@ Ayrıca Intlayer, codebase'inizdeki **tüm `.content.ts` ve `.content.json` dosy
 
 Intlayer, çeviri anahtarlarınız için kapsamlı TypeScript IntelliSense'i (otomatik tamamlama) sağlamak için modül genişletme (module augmentation) özelliğini kullanır. `tsconfig.json` dosyanızın otomatik oluşturulan türleri içerdiğinden emin olun:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Mevcut TypeScript yapılandırmalarınız
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Mevcut TypeScript yapılandırmalarınız
-    ".intlayer/**/*.ts", // Otomatik oluşturulan türleri içeriğe dahil edin
-  ],
-}
+    "include": [
+      // ... Mevcut TypeScript yapılandırmalarınız
++     ".intlayer/**/*.ts", // Otomatik oluşturulan türleri içeriğe dahil edin
+    ],
+  }
 ```
 
 ## Git Yapılandırması

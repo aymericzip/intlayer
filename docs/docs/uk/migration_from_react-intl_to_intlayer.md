@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()` запускає збірку Intlayer і створює аліас `react-intl` на `@intlayer/react-intl`, без змін у вихідних файлах.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > Використовуєте інший бандлер? Перейменуйте імпорти на `@intlayer/react-intl` (див. крок 6) і використовуйте плагін Intlayer для вашого бандлера, наприклад `withIntlayer` з `next-intlayer/server` для Next.js.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider` продовжує працювати, але повідомлення тепер завантажує Intlayer. Видаліть prop `messages` та імпорт каталогу:
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > Якщо `messages` усе ще передається, його буде проігноровано, а в режимі розробки з'явиться попередження.
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 Додайте згенеровані типи до `tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Налаштування Git

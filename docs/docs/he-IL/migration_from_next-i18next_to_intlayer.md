@@ -200,17 +200,18 @@ export default config;
 
 עטפו את קובץ `next.config.ts` (או `.js`) הקיים שלכם ב-`createNextI18n` מתוך `@intlayer/next-i18next/plugin`. עוטף זה משלב את `withIntlayer` **ומזריק** את הכינויים `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, כך שקריאות ה-`import { useTranslation } from 'next-i18next'` הקיימות שלכם מנותבות מחדש באופן שקוף בזמן ה-build. אין צורך בשינויי קובצי מקור.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: השאירו את בלוק ה-i18n המובנה שמנתב את השפות
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: השאירו את בלוק ה-i18n המובנה שמנתב את השפות
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **השאירו את `next-i18next.config.js` כל עוד `next.config.ts` מייבא ממנו את בלוק `i18n`**: ה-Pages Router מנתב איתו את השפות, והפלאגין קורא מהקובץ את `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` ו-`interpolation.escapeValue`. טעינת המילונים לא דורשת הגדרה: Intlayer מהדרת את כל המילונים ב**זמן build**.
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 הוסיפו את תצורת ה-AI לקובץ `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > עיינו ב[תיעוד ה-CLI של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) עבור כל האפשרויות הזמינות.
@@ -332,14 +333,14 @@ export default config;
 
 Intlayer משתמשת ב-module augmentation כדי לספק השלמה אוטומטית (intellisense) מלאה ב-TypeScript עבור מפתחות התרגום שלכם. ודאו שקובץ `tsconfig.json` שלכם כולל את הטיפוסים שנוצרו אוטומטית:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... תצורות ה-TypeScript הקיימות שלכם
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... תצורות ה-TypeScript הקיימות שלכם
-    ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
-  ],
-}
+    "include": [
+      // ... תצורות ה-TypeScript הקיימות שלכם
++     ".intlayer/**/*.ts", // הכללת הטיפוסים שנוצרו אוטומטית
+    ],
+  }
 ```
 
 ## הגדרת Git

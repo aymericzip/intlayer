@@ -200,17 +200,18 @@ export default config;
 
 Обгорніть ваш існуючий `next.config.ts` (або `.js`) за допомогою `createNextI18n` з `@intlayer/next-i18next/plugin`. Цей обгортач складає `withIntlayer` **та** впроваджує псевдоніми `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, тому ваші існуючі виклики `import { useTranslation } from 'next-i18next'` прозоро перенаправляються під час компіляції. Жодних змін вихідного кода не потрібно.
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextI18n } from "@intlayer/next-i18next/plugin";
-// Pages Router: залиште вбудований блок i18n, він маршрутизує локалі
-import { i18n } from "./next-i18next.config";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
++ import { createNextI18n } from "@intlayer/next-i18next/plugin";
+  // Pages Router: залиште вбудований блок i18n, він маршрутизує локалі
+  import { i18n } from "./next-i18next.config";
 
-const withIntlayer = createNextI18n();
++ const withIntlayer = createNextI18n();
++
+  const nextConfig: NextConfig = { i18n };
 
-const nextConfig: NextConfig = { i18n };
-
-export default withIntlayer(nextConfig);
+- export default nextConfig;
++ export default withIntlayer(nextConfig);
 ```
 
 > **Зберігайте `next-i18next.config.js`, поки `next.config.ts` імпортує з нього блок `i18n`**: Pages Router маршрутизує за ним локалі, а плагін читає з файлу `defaultNS`, `fallbackNS`, `keySeparator`, `nsSeparator` та `interpolation.escapeValue`. Завантаження словників не потребує налаштування: Intlayer компілює всі словники під час **компіляції**.
@@ -284,28 +285,28 @@ bun x intlayer fill
 
 Додайте конфігурацію AI до `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "i18next",
-      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "i18next",
+        content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > Див. [документацію Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md) для всіх доступних опцій.
@@ -332,14 +333,14 @@ export default config;
 
 Intlayer використовує module augmentation для забезпечення повної TypeScript intellisense для ваших ключів перекладу. Переконайтесь, що ваш файл `tsconfig.json` включає автоматично згенеровані типи:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... Ваші існуючі конфігурації TypeScript
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... Ваші існуючі конфігурації TypeScript
-    ".intlayer/**/*.ts", // Включити автоматично згенеровані типи
-  ],
-}
+    "include": [
+      // ... Ваші існуючі конфігурації TypeScript
++     ".intlayer/**/*.ts", // Включити автоматично згенеровані типи
+    ],
+  }
 ```
 
 ## Git Configuration

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 7
 title: "מעבר מ-Lingui ל-Intlayer"
 description: "העבירו אפליקציית React מ-Lingui ל-Intlayer שלב אחר שלב. המאקרואים של Lingui, ‏useLingui ו-<Trans> ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/lingui."
@@ -183,38 +183,40 @@ content: {
 
 החליפו את `@lingui/vite-plugin` ב-`@intlayer/lingui/plugin`. השם נשאר `lingui()`: התוסף מריץ את ה-build של Intlayer ויוצר aliases מ-`@lingui/core` ו-`@lingui/react` אל `@intlayer/lingui`, בלי שינוי בקובצי המקור.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { lingui } from "@intlayer/lingui/plugin"; // was "@lingui/vite-plugin"
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react({
-      babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
-    }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react({
+        babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] },
+      }),
+      lingui(),
+    ],
+  });
 ```
 
 > השאירו את תוסף המאקרו בתוך תוסף React (Babel או `@lingui/swc-plugin`), כך שהמאקרואים יתקמפלו לקריאות `i18n._()` לפני ש-Intlayer מפענחת אותם.
 
 ל-`@vitejs/plugin-react` 6 (Vite 8) אין אפשרות `babel`. במקום זאת, הריצו את תוסף המאקרו דרך `@rolldown/plugin-babel`:
 
-```typescript fileName="vite.config.ts"
-import babel from "@rolldown/plugin-babel";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { lingui } from "@intlayer/lingui/plugin";
+```diff fileName="vite.config.ts"
+  import babel from "@rolldown/plugin-babel";
+  import react from "@vitejs/plugin-react";
+  import { defineConfig } from "vite";
+- import { lingui } from "@lingui/vite-plugin";
++ import { lingui } from "@intlayer/lingui/plugin";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-    lingui(),
-  ],
-});
+  export default defineConfig({
+    plugins: [
+      react(),
+      babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+      lingui(),
+    ],
+  });
 ```
 
 > תוסף המאקרו קורא את `lingui.config.js` ונכשל בלעדיו: השאירו את הקובץ, גם אם `lingui compile` כבר לא נחוץ.
@@ -331,13 +333,13 @@ bun x intlayer fill
 
 כללו את הטיפוסים שנוצרו ב-`tsconfig.json`:
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## הגדרת Git
@@ -367,12 +369,13 @@ bun x intlayer fill
 
 גרסה 6 של `@vitejs/plugin-react` הסירה את האפשרות `babel`, לכן הריצו את תוסף ה-macro של Lingui דרך `@rolldown/plugin-babel` והוסיפו אחריו את `lingui()` מתוך `@intlayer/lingui/plugin`:
 
-```ts fileName="vite.config.ts"
-plugins: [
-  react(),
-  babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
-  lingui(),
-],
+```diff fileName="vite.config.ts"
+  plugins: [
+-   react({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
++   react(),
++   babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
++   lingui(),
+  ],
 ```
 
 </Question>

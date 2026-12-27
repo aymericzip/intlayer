@@ -177,14 +177,15 @@ export default config;
 
 `reactIntl()`은 Intlayer 빌드를 실행하고 `react-intl`을 `@intlayer/react-intl`로 alias하므로 소스 파일을 수정할 필요가 없습니다.
 
-```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { reactIntl } from "@intlayer/react-intl/plugin";
+```diff fileName="vite.config.ts"
+  import { defineConfig } from "vite";
+  import react from "@vitejs/plugin-react";
++ import { reactIntl } from "@intlayer/react-intl/plugin";
 
-export default defineConfig({
-  plugins: [react(), reactIntl()],
-});
+  export default defineConfig({
+-   plugins: [react()],
++   plugins: [react(), reactIntl()],
+  });
 ```
 
 > 다른 번들러를 사용하나요? import를 `@intlayer/react-intl`로 변경하고(6단계 참고) 사용하는 번들러용 Intlayer 플러그인을 쓰세요. 예를 들어 Next.js라면 `next-intlayer/server`의 `withIntlayer`입니다.
@@ -194,14 +195,16 @@ export default defineConfig({
 
 `IntlProvider`는 계속 동작하지만 이제 메시지는 Intlayer가 로드합니다. `messages` prop과 카탈로그 import를 제거하세요.
 
-```tsx fileName="src/main.tsx"
-import { IntlProvider } from "react-intl";
+```diff fileName="src/main.tsx"
+  import { IntlProvider } from "react-intl";
+- import { messages } from "./lang";
 
-export const App = ({ locale }: { locale: string }) => (
-  <IntlProvider locale={locale} defaultLocale="en">
-    <Home />
-  </IntlProvider>
-);
+  export const App = ({ locale }: { locale: string }) => (
+-   <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="en">
++   <IntlProvider locale={locale} defaultLocale="en">
+      <Home />
+    </IntlProvider>
+  );
 ```
 
 > `messages`를 계속 전달하면 무시되며 개발 환경에서 경고가 출력됩니다.
@@ -313,13 +316,13 @@ bun x intlayer fill
 
 생성된 타입을 `tsconfig.json`에 포함하세요.
 
-```json5 fileName="tsconfig.json"
-{
-  "include": [
-    // ... your existing paths
-    ".intlayer/**/*.ts",
-  ],
-}
+```diff fileName="tsconfig.json"
+  {
+    "include": [
+      // ... your existing paths
++     ".intlayer/**/*.ts",
+    ],
+  }
 ```
 
 ## Git 설정

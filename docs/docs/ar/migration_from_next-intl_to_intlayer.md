@@ -200,15 +200,18 @@ export default config;
 
 لف إعداد Next.js الموجود لديك مع `createNextIntl` من `@intlayer/next-intl/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** تسجيل بدائل `next-intl` → `@intlayer/next-intl` لك:
 
-```typescript fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { NextConfig } from "next";
-import { createNextIntl } from "@intlayer/next-intl/plugin";
+```diff fileName="next.config.ts"
+  import type { NextConfig } from "next";
+- import createNextIntlPlugin from "next-intl/plugin";
++ import { createNextIntl } from "@intlayer/next-intl/plugin";
 
-const withIntlayer = createNextIntl();
+- const withNextIntl = createNextIntlPlugin();
++ const withIntlayer = createNextIntl();
 
-const nextConfig: NextConfig = {/* خيارات التكوين الموجودة */};
+  const nextConfig: NextConfig = {/* خيارات التكوين الموجودة */};
 
-export default withIntlayer(nextConfig);
+- export default withNextIntl(nextConfig);
++ export default withIntlayer(nextConfig);
 ```
 
 > يغلّف `createNextIntl()` الدالة `withIntlayer`: يكتشف **Webpack** أو **Turbopack**، ويراقب المحتوى، ويجمّع القواميس، و**يحقن أسماء مستعارة** توجّه أثناء البناء استدعاءات `import … from 'next-intl'`، بما فيها `/server` و `/routing` و `/navigation` و `/middleware`، إلى `@intlayer/next-intl`. لا حاجة لتغيير الشيفرة المصدرية.
@@ -296,28 +299,28 @@ bun x intlayer fill
 
 أضف `OPENAI_API_KEY` (أو مفتاح موفر مفضل) إلى ملف `.env` الخاص بك، ثم قم بتوسيع `intlayer.config.ts`:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from "intlayer";
+```diff fileName="intlayer.config.ts"
+  import { Locales, type IntlayerConfig } from "intlayer";
 
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-  ai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    provider: "openai",
-    model: "gpt-5.6-terra",
-  },
-  content: [
-    {
-      format: "next-intl",
-      content: ({ locale }) => `./messages/${locale}.json`,
+  const config: IntlayerConfig = {
+    internationalization: {
+      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+      defaultLocale: Locales.ENGLISH,
     },
-  ],
-};
++   ai: {
++     apiKey: process.env.OPENAI_API_KEY,
++     provider: "openai",
++     model: "gpt-5.6-terra",
++   },
+    content: [
+      {
+        format: "next-intl",
+        content: ({ locale }) => `./messages/${locale}.json`,
+      },
+    ],
+  };
 
-export default config;
+  export default config;
 ```
 
 > راجع [وثائق Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لجميع الخيارات المتاحة.
@@ -344,14 +347,14 @@ export default config;
 
 يستخدم Intlayer تعديل module لتوفير intellisense TypeScript الكامل لمفاتيح الترجمة. تأكد من أن `tsconfig.json` يتضمن الأنواع التي يتم إنشاؤها تلقائياً:
 
-```json5 fileName="tsconfig.json"
-{
-  // ... تكويناتك TypeScript الموجودة
-  "include": [
+```diff fileName="tsconfig.json"
+  {
     // ... تكويناتك TypeScript الموجودة
-    ".intlayer/**/*.ts", // قم بتضمين الأنواع التي تم إنشاؤها تلقائياً
-  ],
-}
+    "include": [
+      // ... تكويناتك TypeScript الموجودة
++     ".intlayer/**/*.ts", // قم بتضمين الأنواع التي تم إنشاؤها تلقائياً
+    ],
+  }
 ```
 
 ## تكوين Git
