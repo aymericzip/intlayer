@@ -69,6 +69,7 @@ export const addNewAccessKey = async (
     grantsEnforced: true,
     allowedEnvironmentIds: accessKeyData.allowedEnvironmentIds ?? null,
     allowedLocales: accessKeyData.allowedLocales ?? null,
+    allowedIpAddresses: accessKeyData.allowedIpAddresses ?? null,
   };
 
   const result = await ProjectModel.updateOne(

@@ -59,8 +59,14 @@ export const addNewAccessKey = async (
     allowedEnvironmentIds: sessionEnvironmentIds,
     allowedLocales: sessionLocales,
   } = request.session || {};
-  const { grants, name, expiresAt, allowedEnvironmentIds, allowedLocales } =
-    request.body;
+  const {
+    grants,
+    name,
+    expiresAt,
+    allowedEnvironmentIds,
+    allowedLocales,
+    allowedIpAddresses,
+  } = request.body;
 
   if (!project) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -95,6 +101,9 @@ export const addNewAccessKey = async (
       allowedLocales,
       accessKeyId ? sessionLocales : null
     );
+    const sessionAccessKey = accessKeyId
+      ? project.oAuth2Access?.find(({ clientId }) => clientId === accessKeyId)
+      : undefined;
     const newAccessKey = await projectAccessKeyService.addNewAccessKey(
       {
         name,
@@ -105,6 +114,10 @@ export const addNewAccessKey = async (
           accessKeyId ? sessionEnvironmentIds : null
         ),
         allowedLocales: newKeyLocales,
+        allowedIpAddresses: getNewKeyLimits(
+          allowedIpAddresses,
+          sessionAccessKey?.allowedIpAddresses
+        ),
       },
       project.id,
       user

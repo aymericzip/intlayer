@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const content = {
   key: 'access-key-creation-form-schema',
   content: {
+    invalidIpAddressesError: t({
+      en: 'Enter valid IP addresses or CIDR ranges, 100 at most',
+      ar: 'أدخل عناوين IP أو نطاقات CIDR صالحة، 100 كحد أقصى',
+      de: 'Geben Sie gültige IP-Adressen oder CIDR-Bereiche ein, höchstens 100',
+      'en-GB': 'Enter valid IP addresses or CIDR ranges, 100 at most',
+      es: 'Introduzca direcciones IP o rangos CIDR válidos, 100 como máximo',
+      fr: 'Saisissez des adresses IP ou des plages CIDR valides, 100 au maximum',
+      'he-IL': 'הזינו כתובות IP או טווחי CIDR תקינים, 100 לכל היותר',
+      hi: 'मान्य IP पते या CIDR रेंज दर्ज करें, अधिकतम 100',
+      id: 'Masukkan alamat IP atau rentang CIDR yang valid, maksimal 100',
+      it: 'Inserisci indirizzi IP o intervalli CIDR validi, al massimo 100',
+      ja: '有効な IP アドレスまたは CIDR 範囲を 100 件以内で入力してください',
+      ko: '유효한 IP 주소 또는 CIDR 범위를 최대 100개까지 입력하세요',
+      pl: 'Wprowadź prawidłowe adresy IP lub zakresy CIDR, maksymalnie 100',
+      pt: 'Insira endereços IP ou intervalos CIDR válidos, no máximo 100',
+      ru: 'Введите корректные IP-адреса или диапазоны CIDR, не более 100',
+      tr: 'Geçerli IP adresleri veya CIDR aralıkları girin, en fazla 100',
+      uk: 'Введіть коректні IP-адреси або діапазони CIDR, не більше 100',
+      vi: 'Nhập địa chỉ IP hoặc dải CIDR hợp lệ, tối đa 100',
+      zh: '请输入有效的 IP 地址或 CIDR 范围，最多 100 个',
+    }),
     invalidDateErrorName: t({
       en: 'Please enter a valid date for your access key expiration date',
       ar: 'الرجاء إدخال تاريخ صالح لتاريخ انتهاء صلاحية مفتاح الوصول الخاص بك',

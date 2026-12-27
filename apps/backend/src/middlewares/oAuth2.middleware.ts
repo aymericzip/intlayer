@@ -17,6 +17,7 @@ import {
   verifyPublicBrowserToken,
 } from '@utils/crypto/publicBrowserToken';
 import { type AppError, ErrorHandler } from '@utils/errors';
+import { getTrustedClientIp } from '@utils/ipAccess';
 import {
   ACCESS_TOKEN_EXPIRES_IN,
   authenticateOptions,
@@ -120,7 +121,10 @@ export const oAuth2Middleware = async (
       oAuthToken.accessToken
     );
 
-    const result = await getOAuth2AccessTokenContext(validatedToken);
+    const result = await getOAuth2AccessTokenContext(
+      validatedToken,
+      getTrustedClientIp(request)
+    );
 
     const formattedSession = formatSession(result);
     request.session = {

@@ -2,6 +2,7 @@ import type { AddNewAccessKeyResponse } from '@intlayer/backend-contract/project
 import { useAddNewAccessKey, useSession } from '@intlayer/design-system/api';
 import {
   Form,
+  FormAutoSizedTextArea,
   FormButton,
   FormInput,
   FormLabel,
@@ -16,6 +17,7 @@ import { useIntlayer } from 'react-intlayer';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
 import { getGrantablePermissions } from './accessKeyPermissions';
 import { AccessKeyPermissionTable } from './AccessKeyPermissionTable';
+import { parseIpRanges } from './allowedIpAddresses';
 import {
   type AccessKeyFormCreationData,
   useAccessKeyCreationSchema,
@@ -107,6 +109,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
     allLocales,
     restrictToSpecificLocales,
     localeRestrictionNote,
+    allowedIpAddressesInput,
   } = useIntlayer('access-key-creation-form');
 
   const EXPIRATION_PRESETS = [
@@ -168,6 +171,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           granted && grantablePermissions.includes(permission)
       )
       .map(([permission]) => permission);
+    const allowedIpAddresses = parseIpRanges(data.allowedIpAddresses);
 
     addNewAccessKey(
       {
@@ -176,6 +180,8 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         grants: selectedGrants,
         allowedEnvironmentIds: restrictEnvironments ? selectedEnvIds : null,
         allowedLocales: restrictLocales ? selectedLocales : null,
+        allowedIpAddresses:
+          allowedIpAddresses.length > 0 ? allowedIpAddresses : null,
       },
       { onSuccess: (response: any) => onAccessKeyCreated(response) }
     );
@@ -316,6 +322,18 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           )}
         </div>
       )}
+      <FormAutoSizedTextArea
+        name="allowedIpAddresses"
+        toolParamDescription="IP addresses and CIDR ranges the access key works from, one per line. Empty allows every address."
+        id="access-key-allowed-ip-addresses-input"
+        label={allowedIpAddressesInput.label.value}
+        description={allowedIpAddressesInput.description}
+        placeholder={'203.0.113.7\n198.51.100.0/24'}
+        dir="ltr"
+        rows={2}
+        maxRows={6}
+        spellCheck={false}
+      />
       <ModalActions>
         <FormButton
           type="submit"

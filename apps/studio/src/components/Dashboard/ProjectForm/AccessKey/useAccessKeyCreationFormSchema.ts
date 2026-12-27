@@ -1,9 +1,14 @@
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { areIpRangesValid, parseIpRanges } from './allowedIpAddresses';
 
 export const useAccessKeyCreationSchema = (permissions: string[] = []) => {
-  const { requiredErrorName, invalidTypeErrorName, invalidDateErrorName } =
-    useIntlayer('access-key-creation-form-schema');
+  const {
+    requiredErrorName,
+    invalidTypeErrorName,
+    invalidDateErrorName,
+    invalidIpAddressesError,
+  } = useIntlayer('access-key-creation-form-schema');
 
   return z.object({
     name: z._default(
@@ -27,6 +32,16 @@ export const useAccessKeyCreationSchema = (permissions: string[] = []) => {
                 ? new Date(value).toISOString() > new Date().toISOString()
                 : true,
             invalidDateErrorName.value
+          )
+        )
+    ),
+    allowedIpAddresses: z.optional(
+      z
+        .string()
+        .check(
+          z.refine(
+            (value) => areIpRangesValid(parseIpRanges(value)),
+            invalidIpAddressesError.value
           )
         )
     ),

@@ -3,8 +3,13 @@ import {
   Request as OAuthRequest,
   Response as OAuthResponse,
 } from '@node-oauth/oauth2-server';
-import { extendOAuth2AccessToken } from '@services/oAuth2.service';
+import {
+  assertAccessKeyIpAllowed,
+  extendOAuth2AccessToken,
+  getClientAndProjectByClientId,
+} from '@services/oAuth2.service';
 import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
+import { getTrustedClientIp } from '@utils/ipAccess';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { OAuth2Token } from '@/types/oAuth2.types';
@@ -33,6 +38,18 @@ export const getOAuth2AccessToken = async (
     const token: OAuth2Token = (await (
       request as unknown as RequestWithOAuth2Information
     ).oauth.token(oauthRequest, oauthResponse)) as OAuth2Token;
+
+    // After the secret is verified, to tell strangers nothing about the key
+    const accessKeyResult = await getClientAndProjectByClientId(
+      token.client.id
+    );
+
+    if (!accessKeyResult) throw new GenericError('INVALID_ACCESS_TOKEN');
+
+    assertAccessKeyIpAllowed(
+      accessKeyResult.oAuth2Access,
+      getTrustedClientIp(request)
+    );
 
     const responseData = formatResponse<OAuth2Token>({
       data: token,

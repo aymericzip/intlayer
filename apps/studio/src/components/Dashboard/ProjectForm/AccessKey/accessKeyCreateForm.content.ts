@@ -47,6 +47,53 @@ const accessKeyFormContent = {
       zh: '所有语言',
     }),
 
+    allowedIpAddressesInput: {
+      label: t({
+        en: 'Allowed IP addresses',
+        ar: 'عناوين IP المسموح بها',
+        de: 'Zugelassene IP-Adressen',
+        'en-GB': 'Allowed IP addresses',
+        es: 'Direcciones IP permitidas',
+        fr: 'Adresses IP autorisées',
+        'he-IL': 'כתובות IP מורשות',
+        hi: 'अनुमत IP पते',
+        id: 'Alamat IP yang diizinkan',
+        it: 'Indirizzi IP consentiti',
+        ja: '許可する IP アドレス',
+        ko: '허용된 IP 주소',
+        pl: 'Dozwolone adresy IP',
+        pt: 'Endereços IP permitidos',
+        ru: 'Разрешённые IP-адреса',
+        tr: 'İzin verilen IP adresleri',
+        uk: 'Дозволені IP-адреси',
+        vi: 'Địa chỉ IP được phép',
+        zh: '允许的 IP 地址',
+      }),
+      description: t({
+        en: 'One IPv4 or IPv6 address or CIDR range per line. Leave empty to allow every address.',
+        ar: 'عنوان IPv4 أو IPv6 أو نطاق CIDR واحد في كل سطر. اتركه فارغًا للسماح بكل العناوين.',
+        de: 'Eine IPv4- oder IPv6-Adresse oder ein CIDR-Bereich pro Zeile. Leer lassen, um alle Adressen zuzulassen.',
+        'en-GB':
+          'One IPv4 or IPv6 address or CIDR range per line. Leave empty to allow every address.',
+        es: 'Una dirección IPv4 o IPv6 o un rango CIDR por línea. Déjelo vacío para permitir todas las direcciones.',
+        fr: 'Une adresse IPv4 ou IPv6 ou une plage CIDR par ligne. Laissez vide pour autoriser toutes les adresses.',
+        'he-IL':
+          'כתובת IPv4 או IPv6 או טווח CIDR אחד בכל שורה. השאירו ריק כדי לאשר כל כתובת.',
+        hi: 'प्रति पंक्ति एक IPv4 या IPv6 पता या CIDR रेंज। सभी पतों की अनुमति देने के लिए खाली छोड़ें।',
+        id: 'Satu alamat IPv4 atau IPv6 atau rentang CIDR per baris. Kosongkan untuk mengizinkan semua alamat.',
+        it: 'Un indirizzo IPv4 o IPv6 o un intervallo CIDR per riga. Lascia vuoto per consentire tutti gli indirizzi.',
+        ja: '1 行に 1 つの IPv4 / IPv6 アドレスまたは CIDR 範囲を入力します。空欄の場合はすべてのアドレスを許可します。',
+        ko: '한 줄에 IPv4 또는 IPv6 주소나 CIDR 범위를 하나씩 입력하세요. 비워 두면 모든 주소가 허용됩니다.',
+        pl: 'Jeden adres IPv4 lub IPv6 albo zakres CIDR w wierszu. Pozostaw puste, aby zezwolić na wszystkie adresy.',
+        pt: 'Um endereço IPv4 ou IPv6 ou um intervalo CIDR por linha. Deixe vazio para permitir todos os endereços.',
+        ru: 'По одному адресу IPv4 или IPv6 либо диапазону CIDR в строке. Оставьте пустым, чтобы разрешить все адреса.',
+        tr: 'Her satıra bir IPv4 veya IPv6 adresi ya da CIDR aralığı yazın. Tüm adreslere izin vermek için boş bırakın.',
+        uk: 'По одній адресі IPv4 або IPv6 чи діапазону CIDR у рядку. Залиште порожнім, щоб дозволити всі адреси.',
+        vi: 'Mỗi dòng một địa chỉ IPv4 hoặc IPv6 hoặc dải CIDR. Để trống để cho phép mọi địa chỉ.',
+        zh: '每行一个 IPv4 或 IPv6 地址或 CIDR 范围。留空则允许所有地址。',
+      }),
+    },
+
     createAccessKeyButton: {
       label: t({
         en: 'Click to create access key',

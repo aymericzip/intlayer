@@ -147,6 +147,13 @@ const AccessKeyItem: FC<{
           <SettingsDetail label={rights.title}>
             <AccessKeyGrants grants={accessKey.grants} />
           </SettingsDetail>
+          {accessKey.allowedIpAddresses && (
+            <SettingsDetail label={labels.allowedIpAddresses}>
+              <bdi dir="ltr" className="wrap-anywhere">
+                {accessKey.allowedIpAddresses.join(', ')}
+              </bdi>
+            </SettingsDetail>
+          )}
           <SettingsDetail label={labels.addedOn}>
             {formatDate(accessKey.createdAt)}
           </SettingsDetail>

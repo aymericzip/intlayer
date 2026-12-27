@@ -165,6 +165,8 @@ export type AccessKeyData = {
   allowedEnvironmentIds?: (string | null)[] | null;
   /** null = unrestricted (all locales). */
   allowedLocales?: Locale[] | null;
+  /** Addresses and CIDR ranges the key works from. null = unrestricted. */
+  allowedIpAddresses?: string[] | null;
 };
 
 export type OAuth2AccessData = AccessKeyData & {

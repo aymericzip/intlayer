@@ -142,6 +142,17 @@ const allowedEnvironmentIdsSchema = z.nullable(z.array(z.nullable(z.string())));
 /** null = unrestricted, [] = no access, array = allowed locales. */
 const allowedLocalesSchema = z.nullable(z.array(localeSchema));
 
+/** IPv4 or IPv6 address, or range in CIDR notation (`203.0.113.0/24`). */
+export const ipRangeSchema = z.union([
+  z.ipv4(),
+  z.ipv6(),
+  z.cidrv4(),
+  z.cidrv6(),
+]);
+
+/** Most addresses and ranges an access key can be limited to. */
+export const MAX_ALLOWED_IP_ADDRESSES = 100;
+
 /** Project environment (production is injected when none is the default). */
 export const environmentSchema = z.looseObject({
   id: z.string(),
@@ -182,6 +193,8 @@ export const accessKeySchema = z.looseObject({
   expiresAt: z.optional(z.nullable(dateTimeSchema)),
   allowedEnvironmentIds: z.optional(allowedEnvironmentIdsSchema),
   allowedLocales: z.optional(allowedLocalesSchema),
+  /** Addresses and ranges the key works from, null = unrestricted. */
+  allowedIpAddresses: z.optional(z.nullable(z.array(z.string()))),
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema,
 });
@@ -447,6 +460,14 @@ export const projectContract = defineRouteGroup({
           ),
           allowedEnvironmentIds: z.optional(allowedEnvironmentIdsSchema),
           allowedLocales: z.optional(allowedLocalesSchema),
+          /** Addresses and ranges the key works from, null = unrestricted. */
+          allowedIpAddresses: z.optional(
+            z.nullable(
+              z
+                .array(ipRangeSchema)
+                .check(z.minLength(1), z.maxLength(MAX_ALLOWED_IP_ADDRESSES))
+            )
+          ),
         }),
         response: { 200: responseDataSchema(accessKeySchema) },
       },

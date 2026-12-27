@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  assertAccessKeyIpAllowed,
   getAccessKeyEnforcedPermissions,
   isAccessKeyExpired,
 } from './oAuth2.service';
@@ -22,6 +23,20 @@ describe('isAccessKeyExpired', () => {
     expect(
       isAccessKeyExpired({ expiresAt: new Date('2026-11-11T00:00:00Z') }, now)
     ).toBe(false);
+  });
+});
+
+describe('assertAccessKeyIpAllowed', () => {
+  it('refuses only a client outside the addresses of the key', () => {
+    const accessKey = { allowedIpAddresses: ['203.0.113.0/24'] };
+
+    expect(() =>
+      assertAccessKeyIpAllowed(accessKey, '203.0.113.7')
+    ).not.toThrow();
+    expect(() => assertAccessKeyIpAllowed(accessKey, '198.51.100.1')).toThrow(
+      'cannot be used from your IP address'
+    );
+    expect(() => assertAccessKeyIpAllowed({}, '198.51.100.1')).not.toThrow();
   });
 });
 

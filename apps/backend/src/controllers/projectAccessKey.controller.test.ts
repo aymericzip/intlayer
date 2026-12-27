@@ -99,12 +99,33 @@ describe('addNewAccessKey from an access key', () => {
     );
   });
 
+  it('never escapes the IP addresses of the key', async () => {
+    const session = {
+      ...accessKeySession,
+      project: {
+        id: 'project',
+        oAuth2Access: [
+          { clientId: 'own-key', allowedIpAddresses: ['203.0.113.7'] },
+        ],
+      },
+    };
+
+    await callAddKey(session, {});
+    expect(addKey.mock.calls[0]?.[0].allowedIpAddresses).toEqual([
+      '203.0.113.7',
+    ]);
+
+    await callAddKey(session, { allowedIpAddresses: ['0.0.0.0/0'] });
+    expect(addKey).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves a browser session unlimited', async () => {
     await callAddKey({}, {});
 
     expect(addKey.mock.calls[0]?.[0]).toMatchObject({
       allowedEnvironmentIds: null,
       allowedLocales: null,
+      allowedIpAddresses: null,
     });
   });
 });

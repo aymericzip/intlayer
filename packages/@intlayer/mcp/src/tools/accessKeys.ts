@@ -33,7 +33,7 @@ export const DEFAULT_ACCESS_KEY_GRANTS: string[] = [
   'flag:write',
 ];
 
-const { name, allowedEnvironmentIds, allowedLocales } =
+const { name, allowedEnvironmentIds, allowedLocales, allowedIpAddresses } =
   routes.addNewAccessKey.schemas.body.shape;
 
 const accessKeyFields = {
@@ -46,6 +46,12 @@ const accessKeyFields = {
   }),
   allowedEnvironmentIds,
   allowedLocales,
+  allowedIpAddresses: z
+    .optional(allowedIpAddresses)
+    .register(z.globalRegistry, {
+      description:
+        'IPv4 or IPv6 addresses and CIDR ranges the key works from, ex: ["203.0.113.7", "198.51.100.0/24"]. Omit it to allow every address. Only for clients with a fixed address, which most CI runners do not have.',
+    }),
 };
 
 /** Where a local server stores the credentials. */
@@ -122,6 +128,7 @@ export const loadAccessKeyTools = (
           expiresAt: accessKey.expiresAt ?? null,
           allowedEnvironmentIds: accessKey.allowedEnvironmentIds ?? null,
           allowedLocales: accessKey.allowedLocales ?? null,
+          allowedIpAddresses: accessKey.allowedIpAddresses ?? null,
         })),
       };
     }

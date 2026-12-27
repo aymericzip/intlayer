@@ -4,6 +4,7 @@ import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { GenericError } from '@utils/errors';
+import { isIpAllowed } from '@utils/ipAccess';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
@@ -59,6 +60,22 @@ export const isAccessKeyExpired = (
 ): boolean =>
   Boolean(accessKey.expiresAt) &&
   new Date(accessKey.expiresAt as Date).getTime() <= now.getTime();
+
+/**
+ * Refuses a client outside the addresses an access key is limited to.
+ *
+ * @param accessKey - The access key.
+ * @param clientIp - Address of the client, from `getTrustedClientIp`.
+ * @throws GenericError `ACCESS_KEY_IP_NOT_ALLOWED`.
+ */
+export const assertAccessKeyIpAllowed = (
+  accessKey: Pick<OAuth2Access, 'allowedIpAddresses'>,
+  clientIp: string
+): void => {
+  if (!isIpAllowed(clientIp, accessKey.allowedIpAddresses)) {
+    throw new GenericError('ACCESS_KEY_IP_NOT_ALLOWED');
+  }
+};
 
 /**
  * Permissions an access key restricts its sessions to. A legacy key (grants
@@ -427,10 +444,16 @@ export const validateOAuth2AccessToken = async (
 };
 
 /**
- * Validate OAuth2 access token and return user context
+ * Reads the session context of a validated access token.
+ *
+ * @param token - The validated token.
+ * @param clientIp - Address of the client, checked on every request: a token
+ * outlives the request that issued it.
+ * @throws GenericError `ACCESS_KEY_IP_NOT_ALLOWED` outside the key's addresses.
  */
 export const getOAuth2AccessTokenContext = async (
-  token: Token
+  token: Token,
+  clientIp: string
 ): Promise<OAuth2AccessContext> => {
   const { userId, clientId } = token;
 
@@ -443,6 +466,8 @@ export const getOAuth2AccessTokenContext = async (
   }
 
   const { project, grants, oAuth2Access } = result;
+
+  assertAccessKeyIpAllowed(oAuth2Access, clientIp);
 
   const organization = await getOrganizationById(project.organizationId);
 
