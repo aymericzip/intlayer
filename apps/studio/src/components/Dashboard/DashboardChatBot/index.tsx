@@ -9,10 +9,12 @@ import { type FC, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
 import { FormSection } from '#components/ChatBot/FormSection';
+import { isUnauthenticatedRateLimitError } from '#components/ChatBot/isUnauthenticatedRateLimitError';
 import {
   type ChatCompletionRequestMessage,
   MessagesList,
 } from '#components/ChatBot/MessagesList';
+import { RateLimitNotice } from '#components/ChatBot/RateLimitNotice';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
@@ -52,6 +54,7 @@ export const DashboardChatBot: FC = () => {
   const isOpen = checkIsOpen(DRAWER_ID);
   const portalTarget = useDashboardRightPanelContainer();
 
+  const [hasReachedRateLimit, setHasReachedRateLimit] = useState(false);
   const [currentResponse, setCurrentResponse] = useState('');
   const [pendingApproval, setPendingApproval] = useState<ChangeApproval | null>(
     null
@@ -154,9 +157,11 @@ export const DashboardChatBot: FC = () => {
         },
       },
       {
-        onError: () => {
+        onSuccess: () => setHasReachedRateLimit(false),
+        onError: (error: unknown) => {
           setCurrentResponse('');
           setPendingApproval(null);
+          setHasReachedRateLimit(isUnauthenticatedRateLimitError(error));
         },
       }
     );
@@ -243,6 +248,7 @@ export const DashboardChatBot: FC = () => {
               </div>
             </div>
             <div className="w-full flex-1">
+              {hasReachedRateLimit && <RateLimitNotice />}
               <FormSection
                 askNewQuestion={(question) => handleAskNewQuestion(question)}
                 clear={handleClear}

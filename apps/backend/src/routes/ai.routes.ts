@@ -21,7 +21,10 @@ import { sanitizeClientAIOptions } from '@utils/AI/sanitizeClientAIOptions';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import { ErrorHandler } from '@utils/errors';
 import { isSelfHosted } from '@utils/isSelfHosted';
-import { unauthenticatedChatBotLimiter } from '@utils/rateLimiter';
+import {
+  aiWritingLimiter,
+  unauthenticatedChatBotLimiter,
+} from '@utils/rateLimiter';
 import { getRateLimitRedisClient } from '@utils/redis/connectRedis';
 import type { FastifyInstance } from 'fastify';
 
@@ -46,14 +49,25 @@ export const aiRouter = async (fastify: FastifyInstance) => {
     body.aiOptions = aiOptions;
   });
 
+  const writingOptions = { config: { rateLimit: aiWritingLimiter } };
+
   registerContractRoutes(fastify, aiContract, {
-    customQuery,
-    translateJSON,
-    auditContentDeclaration,
-    auditContentDeclarationField,
-    auditContentDeclarationMetadata,
-    auditTag,
-    autocomplete,
+    customQuery: { handler: customQuery, options: writingOptions },
+    translateJSON: { handler: translateJSON, options: writingOptions },
+    auditContentDeclaration: {
+      handler: auditContentDeclaration,
+      options: writingOptions,
+    },
+    auditContentDeclarationField: {
+      handler: auditContentDeclarationField,
+      options: writingOptions,
+    },
+    auditContentDeclarationMetadata: {
+      handler: auditContentDeclarationMetadata,
+      options: writingOptions,
+    },
+    auditTag: { handler: auditTag, options: writingOptions },
+    autocomplete: { handler: autocomplete, options: writingOptions },
     getDiscussions,
     getAIStats,
     // Self-hosted has no credits but still reports its own-key usage
@@ -67,7 +81,7 @@ export const aiRouter = async (fastify: FastifyInstance) => {
   });
 
   /**
-   * This route number of requests is limited for unauthenticated users.
+   * This route number of requests is limited for signed-out and demo visitors.
    * Counters live in Redis when available so the daily quota survives
    * restarts and is shared between instances.
    */

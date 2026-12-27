@@ -48,6 +48,7 @@ import type {
 } from '@/types/session.types';
 import type { UserAPI } from '@/types/user.types';
 import { grantDemoProjectAdmin } from './demoProjectAccess';
+import { isDemoSessionUsable } from './demoSession';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
 import { isDemoUserEmail } from './isDemoUser';
 import { assertMailerConfiguredForAuthPath } from './mailerGuard';
@@ -278,7 +279,17 @@ export const getAuth = (dbClient: MongoClient): Auth => {
       multiSession(),
       // Codeberg / Gitee: no built-in better-auth provider
       genericOAuth({ config: getForgeOAuthProviders() }),
-      customSession(async ({ session }) => {
+      customSession(async ({ session, user }, context) => {
+        if (
+          isDemoUserEmail(user.email) &&
+          !isDemoSessionUsable({
+            createdAt: session.createdAt,
+            origin: context.headers?.get('origin'),
+          })
+        ) {
+          return null;
+        }
+
         const typedSession = session as unknown as SessionDataApi;
 
         const storedOrganizationId = normalizeSessionId(

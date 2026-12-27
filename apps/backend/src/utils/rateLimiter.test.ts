@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import fastifyRateLimit from '@fastify/rate-limit';
 import { logger } from '@logger';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { ipLimiter, sessionReadLimiter } from './rateLimiter';
+import type { Session } from '@/types/session.types';
+import {
+  aiWritingLimiter,
+  ipLimiter,
+  sessionReadLimiter,
+  unauthenticatedChatBotLimiter,
+} from './rateLimiter';
 
 const CLIENT_HEADERS = {
   'cf-connecting-ip': '198.51.100.4',
@@ -84,5 +90,77 @@ describe('rate limiters', () => {
     } finally {
       logError.mockRestore();
     }
+  });
+});
+
+describe('AI limiters', () => {
+  /** Statuses of six AI requests in a row, sent with the session. */
+  const sendAIRequests = async (
+    session: Partial<Session> | null
+  ): Promise<{ chat: number[]; writing: number[] }> => {
+    const logError = spyOn(logger, 'error').mockImplementation(() => logger);
+
+    try {
+      app = Fastify();
+      app.decorateRequest('session', null);
+      app.addHook('onRequest', async (request) => {
+        request.session = session as Session | null;
+      });
+      await app.register(fastifyRateLimit, ipLimiter);
+      app.post(
+        '/autocomplete',
+        { config: { rateLimit: aiWritingLimiter } },
+        async () => ({ ok: true })
+      );
+      await app.register(async (scope) => {
+        await scope.register(fastifyRateLimit, unauthenticatedChatBotLimiter);
+        scope.post('/chat', async () => ({ ok: true }));
+      });
+
+      const statuses: { chat: number[]; writing: number[] } = {
+        chat: [],
+        writing: [],
+      };
+
+      for (let index = 0; index < 6; index += 1) {
+        for (const [kind, url] of [
+          ['chat', '/chat'],
+          ['writing', '/autocomplete'],
+        ] as const) {
+          const response = await app.inject({
+            method: 'POST',
+            url,
+            headers: CLIENT_HEADERS,
+          });
+          statuses[kind].push(response.statusCode);
+        }
+      }
+
+      return statuses;
+    } finally {
+      logError.mockRestore();
+    }
+  };
+
+  const user = { id: 'user-1' } as unknown as Session['user'];
+  const UNLIMITED = Array.from({ length: 6 }, () => 200);
+  const LIMITED = [200, 200, 200, 200, 200, 429];
+
+  it('gives the demo account the quota of a signed-out visitor', async () => {
+    expect(await sendAIRequests({ user, isDemo: true })).toEqual({
+      chat: LIMITED,
+      writing: LIMITED,
+    });
+  });
+
+  it('leaves personal accounts unlimited', async () => {
+    expect(await sendAIRequests({ user })).toEqual({
+      chat: UNLIMITED,
+      writing: UNLIMITED,
+    });
+  });
+
+  it('limits the chat of signed-out visitors', async () => {
+    expect((await sendAIRequests(null)).chat).toEqual(LIMITED);
   });
 });

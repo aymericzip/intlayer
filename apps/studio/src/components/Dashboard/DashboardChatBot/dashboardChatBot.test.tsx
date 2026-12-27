@@ -122,6 +122,10 @@ vi.mock('#components/ChatBot/FormSection', () => ({
   ),
 }));
 
+vi.mock('#components/ChatBot/RateLimitNotice', () => ({
+  RateLimitNotice: () => <p>Sign in to ask more</p>,
+}));
+
 const approval = {
   tool: 'update_dictionary',
   input: { key: 'cta' },
@@ -205,6 +209,20 @@ it('keeps the discussion of each account apart', () => {
   userId = 'linus';
   renderChat();
   expect(screen.getByTestId('messages').textContent).toBe('Hello');
+});
+
+it('invites a demo visitor out of questions to sign in', () => {
+  renderChat();
+  click('Ask');
+  expect(screen.queryByText('Sign in to ask more')).toBeNull();
+
+  flushSync(() =>
+    sendChat.mock.lastCall![1].onError(
+      new Error('{"code":"RATE_LIMIT_EXCEEDED_UNAUTHENTICATED"}')
+    )
+  );
+
+  expect(screen.getByText('Sign in to ask more')).toBeTruthy();
 });
 
 it('greets the user by first name', () => {

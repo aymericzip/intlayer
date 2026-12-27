@@ -46,16 +46,22 @@ const createErrorResponseBuilder =
 // that the hit counters are shared across every incoming request.
 // -------------------------------------------------------------
 
+const IP_REQUESTS_PER_MINUTE = 500;
+
+const ONE_MINUTE_MS = 60 * 1000;
+
+const ipErrorBuilder = createErrorResponseBuilder(
+  'RATE_LIMIT_EXCEEDED',
+  'minute'
+);
+
 export const ipLimiter: RateLimitOptions = {
-  max: 500, // 500 requests
-  timeWindow: 60 * 1000, // 1-minute window
+  max: IP_REQUESTS_PER_MINUTE,
+  timeWindow: ONE_MINUTE_MS,
   enableDraftSpec: true,
   // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
   keyGenerator: getRequestRateLimitKey,
-  errorResponseBuilder: createErrorResponseBuilder(
-    'RATE_LIMIT_EXCEEDED',
-    'minute'
-  ),
+  errorResponseBuilder: ipErrorBuilder,
 };
 
 /**
@@ -68,29 +74,59 @@ export const sessionReadLimiter: RateLimitOptions = {
   max: 3000, // 3000 requests
 };
 
+/** Whether a request comes from someone with an account of their own. */
+const hasPersonalAccount = (request: FastifyRequest): boolean =>
+  Boolean(request.session?.user) && !request.session?.isDemo;
+
+/** AI requests per day of a client address without a personal account. */
+const VISITOR_AI_REQUESTS_PER_DAY = 5;
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+const visitorQuotaErrorBuilder = createErrorResponseBuilder(
+  'RATE_LIMIT_EXCEEDED_UNAUTHENTICATED',
+  'day'
+);
+
 /**
- * Doc chatbot quota for signed-out visitors: 5 questions per client address
- * per day. Keyed on the address rather than on anything the browser holds,
- * so a new private window does not reset it.
+ * Chatbot quota for signed-out and demo visitors: 5 questions per client
+ * address per day. Keyed on the address rather than on anything the browser
+ * holds, so a new private window does not reset it.
  */
 export const unauthenticatedChatBotLimiter: RateLimitPluginOptions = {
-  max: 5, // 5 requests
-  timeWindow: 24 * 60 * 60 * 1000, // 1-day window
+  max: VISITOR_AI_REQUESTS_PER_DAY,
+  timeWindow: ONE_DAY_MS,
   enableDraftSpec: true,
   // Distinct prefix: counters may live in the Redis shared with other limiters
   nameSpace: 'rate-limit-chatbot-unauthenticated-',
   // A store outage (Redis down) must not take the chatbot down with it
   skipOnError: true,
-  // Skip rate limiting if user is authenticated (allowList returns true to skip)
-  allowList: (request: FastifyRequest) => {
-    return Boolean(request.session?.user);
-  },
+  // Skip rate limiting for personal accounts (allowList returns true to skip)
+  allowList: hasPersonalAccount,
   // CDN connecting IP (not the spoofable X-Forwarded-For), IPv6 grouped by /64
   keyGenerator: getRequestRateLimitKey,
-  errorResponseBuilder: createErrorResponseBuilder(
-    'RATE_LIMIT_EXCEEDED_UNAUTHENTICATED',
-    'day'
-  ),
+  errorResponseBuilder: visitorQuotaErrorBuilder,
+};
+
+/**
+ * Limiter of the AI writing routes: the usual limit, and the daily quota of a
+ * visitor for the demo account, whose AI calls draw from no credits.
+ */
+export const aiWritingLimiter: RateLimitOptions = {
+  ...ipLimiter,
+  max: (request) =>
+    request.session?.isDemo
+      ? VISITOR_AI_REQUESTS_PER_DAY
+      : IP_REQUESTS_PER_MINUTE,
+  timeWindow: (request) =>
+    request.session?.isDemo ? ONE_DAY_MS : ONE_MINUTE_MS,
+  // Counted apart: both kinds of clients may share an address
+  keyGenerator: (request) =>
+    `${request.session?.isDemo ? 'demo-' : ''}${getRequestRateLimitKey(request)}`,
+  errorResponseBuilder: (request, context) =>
+    request.session?.isDemo
+      ? visitorQuotaErrorBuilder(request, context)
+      : ipErrorBuilder(request, context),
 };
 
 /**
