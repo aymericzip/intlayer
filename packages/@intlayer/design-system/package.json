@@ -422,6 +422,11 @@
       "import": "./dist/esm/components/Select/index.mjs",
       "default": "./dist/esm/components/Select/index.mjs"
     },
+    "./slide-transition": {
+      "types": "./dist/types/components/SlideTransition/index.d.ts",
+      "import": "./dist/esm/components/SlideTransition/index.mjs",
+      "default": "./dist/esm/components/SlideTransition/index.mjs"
+    },
     "./social-networks": {
       "types": "./dist/types/components/SocialNetworks/index.d.ts",
       "import": "./dist/esm/components/SocialNetworks/index.mjs",

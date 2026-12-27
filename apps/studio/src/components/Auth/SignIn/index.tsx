@@ -5,6 +5,7 @@ import {
   App_Auth_AskResetPassword_Path,
   App_Auth_SignUp_Path,
 } from '@intlayer/design-system/routes';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, type ReactNode, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAuthNavigation } from '#hooks/useAuthNavigation';
@@ -92,82 +93,97 @@ export const SignInForm: FC<SignInFormProps> = ({ callbackUrl, title }) => {
     </Button>
   );
 
-  if (view === 'magicLink') {
-    return (
-      <MagicLinkPanel
-        email={email}
-        callbackUrl={targetUrl}
-        footer={backButton}
-      />
-    );
-  }
+  const renderPanel = () => {
+    if (view === 'magicLink') {
+      return (
+        <MagicLinkPanel
+          email={email}
+          callbackUrl={targetUrl}
+          footer={backButton}
+        />
+      );
+    }
 
-  if (view === 'sso') {
-    return (
-      <SSOPanel
-        domain={email?.split('@')[1]}
-        callbackUrl={targetUrl}
-        footer={backButton}
-      />
-    );
-  }
+    if (view === 'sso') {
+      return (
+        <SSOPanel
+          domain={email?.split('@')[1]}
+          callbackUrl={targetUrl}
+          footer={backButton}
+        />
+      );
+    }
 
-  if (view === 'verifyEmail') {
+    if (view === 'verifyEmail') {
+      return (
+        <VerifyEmail
+          email={email}
+          onVerified={(isSignedIn) =>
+            isSignedIn ? completeSignIn() : setView('credentials')
+          }
+          footer={backButton}
+        />
+      );
+    }
+
     return (
-      <VerifyEmail
-        email={email}
-        onVerified={(isSignedIn) =>
-          isSignedIn ? completeSignIn() : setView('credentials')
+      <AuthPanel
+        glyph="key"
+        title={title ?? page.title}
+        footer={
+          <>
+            {signUpLink.message}
+            <Button
+              variant="link"
+              label={signUpLink.ariaLabel.value}
+              color="text"
+              onClick={() =>
+                goToAuthPage(App_Auth_SignUp_Path, form.getValues('email'))
+              }
+            >
+              {signUpLink.text}
+            </Button>
+          </>
         }
-        footer={backButton}
-      />
+      >
+        <div className="grid grid-cols-2 gap-3">
+          {!IS_SELF_HOSTED && (
+            <ExternalsLoginButtons
+              providers={MAIN_PROVIDERS}
+              callbackUrl={targetUrl}
+            />
+          )}
+          <div className="col-span-2">
+            <PasskeyButton callbackUrl={targetUrl} />
+          </div>
+        </div>
+        <Separator />
+        <SignInFormUI
+          form={form}
+          onSubmitSuccess={handleSubmit}
+          onClickForgotPassword={() =>
+            goToAuthPage(
+              App_Auth_AskResetPassword_Path,
+              form.getValues('email')
+            )
+          }
+        />
+        <AlternativeLoginMethods
+          callbackUrl={targetUrl}
+          onSelectSSO={() => setView('sso')}
+          onSelectMagicLink={() => setView('magicLink')}
+        />
+      </AuthPanel>
     );
-  }
+  };
 
   return (
-    <AuthPanel
-      glyph="key"
-      title={title ?? page.title}
-      footer={
-        <>
-          {signUpLink.message}
-          <Button
-            variant="link"
-            label={signUpLink.ariaLabel.value}
-            color="text"
-            onClick={() =>
-              goToAuthPage(App_Auth_SignUp_Path, form.getValues('email'))
-            }
-          >
-            {signUpLink.text}
-          </Button>
-        </>
-      }
+    <SlideTransition
+      stepKey={view}
+      stepIndex={view === 'credentials' ? 0 : 1}
+      className="flex flex-col items-center"
     >
-      <div className="grid grid-cols-2 gap-3">
-        {!IS_SELF_HOSTED && (
-          <ExternalsLoginButtons
-            providers={MAIN_PROVIDERS}
-            callbackUrl={targetUrl}
-          />
-        )}
-        <div className="col-span-2">
-          <PasskeyButton callbackUrl={targetUrl} />
-        </div>
-      </div>
-      <Separator />
-      <SignInFormUI
-        form={form}
-        onSubmitSuccess={handleSubmit}
-        onClickForgotPassword={() =>
-          goToAuthPage(App_Auth_AskResetPassword_Path, form.getValues('email'))
-        }
-      />
-      <AlternativeLoginMethods
-        callbackUrl={targetUrl}
-        onSelectSSO={() => setView('sso')}
-        onSelectMagicLink={() => setView('magicLink')}
-      />
-    </AuthPanel>
+      {renderPanel()}
+    </SlideTransition>
   );
 };

@@ -14,6 +14,7 @@ import {
   useFormState,
 } from '@intlayer/design-system/form';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -30,7 +31,9 @@ type TwoFactorData = {
   backupCodes: string[];
 };
 
-type ModalType = 'enable' | 'qrcode' | 'backupCodes' | null;
+const MODAL_STEPS = ['enable', 'qrcode', 'backupCodes'] as const;
+
+type ModalType = (typeof MODAL_STEPS)[number] | null;
 
 export const EnableTwoFactor: FC = () => {
   const { enableButton, modal, qrCode, backupCodes } =
@@ -169,7 +172,14 @@ export const EnableTwoFactor: FC = () => {
         hasCloseButton={modalType !== 'backupCodes'}
         padding="md"
       >
-        {renderModalContent()}
+        {modalType && (
+          <SlideTransition
+            stepKey={modalType}
+            stepIndex={MODAL_STEPS.indexOf(modalType)}
+          >
+            {renderModalContent()}
+          </SlideTransition>
+        )}
       </Modal>
     </>
   );

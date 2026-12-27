@@ -57,6 +57,7 @@ export * from './RightDrawer';
 export * from './ScanReport';
 export * from './ScrollFade';
 export * from './Select';
+export * from './SlideTransition';
 export * from './SocialNetworks';
 export * from './SquareGlyph';
 export * from './Steps';

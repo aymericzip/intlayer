@@ -5,6 +5,7 @@ import {
   App_Auth_SignIn_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAuthNavigation } from '#hooks/useAuthNavigation';
@@ -48,54 +49,66 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({ token }) => {
     }
   };
 
-  if (status === 'expired') {
-    return (
-      <AuthPanel
-        glyph="clock"
-        title={expiredTitle}
-        description={expiredDescription}
-        isTitleFocused
-      >
-        <MagneticButton
-          color="text"
-          isFullWidth
-          label={requestNewLink.value}
-          onClick={() => goToAuthPage(App_Auth_AskResetPassword_Path)}
+  const renderPanel = () => {
+    if (status === 'expired') {
+      return (
+        <AuthPanel
+          glyph="clock"
+          title={expiredTitle}
+          description={expiredDescription}
+          isTitleFocused
         >
-          {requestNewLink}
-        </MagneticButton>
+          <MagneticButton
+            color="text"
+            isFullWidth
+            label={requestNewLink.value}
+            onClick={() => goToAuthPage(App_Auth_AskResetPassword_Path)}
+          >
+            {requestNewLink}
+          </MagneticButton>
+        </AuthPanel>
+      );
+    }
+
+    if (status === 'done') {
+      // Already signed in when the link was asked for from the profile
+      const action = session?.user ? goToLoginButton : loginButton;
+
+      return (
+        <AuthPanel
+          glyph="check"
+          title={doneTitle}
+          description={doneDescription}
+          isTitleFocused
+        >
+          <MagneticButton
+            label={action.ariaLabel.value}
+            color="text"
+            isFullWidth
+            onClick={() =>
+              goToAuthPage(session?.user ? App_Home_Path : App_Auth_SignIn_Path)
+            }
+          >
+            {action.text}
+          </MagneticButton>
+        </AuthPanel>
+      );
+    }
+
+    return (
+      <AuthPanel glyph="lock" title={title} description={description}>
+        <DefinePasswordFormUI onSubmitSuccess={handleSubmit} />
       </AuthPanel>
     );
-  }
-
-  if (status === 'done') {
-    // Already signed in when the link was asked for from the profile
-    const action = session?.user ? goToLoginButton : loginButton;
-
-    return (
-      <AuthPanel
-        glyph="check"
-        title={doneTitle}
-        description={doneDescription}
-        isTitleFocused
-      >
-        <MagneticButton
-          label={action.ariaLabel.value}
-          color="text"
-          isFullWidth
-          onClick={() =>
-            goToAuthPage(session?.user ? App_Home_Path : App_Auth_SignIn_Path)
-          }
-        >
-          {action.text}
-        </MagneticButton>
-      </AuthPanel>
-    );
-  }
+  };
 
   return (
-    <AuthPanel glyph="lock" title={title} description={description}>
-      <DefinePasswordFormUI onSubmitSuccess={handleSubmit} />
-    </AuthPanel>
+    <SlideTransition
+      stepKey={status}
+      stepIndex={status === 'editing' ? 0 : 1}
+      className="flex flex-col items-center"
+    >
+      {renderPanel()}
+    </SlideTransition>
   );
 };

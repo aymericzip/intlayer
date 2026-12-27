@@ -5,6 +5,7 @@ import {
   FormInput,
   useForm,
 } from '@intlayer/design-system/form';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { getAuthCallbackUrl } from '#utils/getAuthCallbackUrl';
@@ -42,52 +43,64 @@ export const MagicLinkPanel: FC<MagicLinkPanelProps> = ({
     if (!result.error) setSentToEmail(email);
   };
 
-  if (sentToEmail) {
+  const renderPanel = () => {
+    if (sentToEmail) {
+      return (
+        <CheckInbox
+          email={sentToEmail}
+          purpose="signIn"
+          onResend={() => sendLink({ email: sentToEmail })}
+          isResending={isPending}
+          footer={footer}
+        />
+      );
+    }
+
     return (
-      <CheckInbox
-        email={sentToEmail}
-        purpose="signIn"
-        onResend={() => sendLink({ email: sentToEmail })}
-        isResending={isPending}
+      <AuthPanel
+        glyph="envelope"
+        title={content.title}
+        description={content.description}
         footer={footer}
-      />
+      >
+        <Form
+          isSubmittedOnEnter
+          toolName="submitMagicLinkRequest"
+          toolDescription="Fill the magic link form with an account email. Once the user submits it, Intlayer emails them a sign-in link."
+          onSubmitSuccess={sendLink}
+          form={form}
+        >
+          <FormInput
+            name="email"
+            layoutClassName="px-0"
+            toolParamDescription="Email address that receives the sign-in link."
+            type="email"
+            autoComplete="email"
+            label={emailInput.label}
+            placeholder={emailInput.placeholder.value}
+            isRequired
+            autoFocus
+          />
+          <FormButton
+            type="submit"
+            color="text"
+            isFullWidth
+            label={content.sendButton.value}
+          >
+            {content.sendButton}
+          </FormButton>
+        </Form>
+      </AuthPanel>
     );
-  }
+  };
 
   return (
-    <AuthPanel
-      glyph="envelope"
-      title={content.title}
-      description={content.description}
-      footer={footer}
+    <SlideTransition
+      stepKey={sentToEmail ? 'sent' : 'form'}
+      stepIndex={sentToEmail ? 1 : 0}
+      className="flex flex-col items-center"
     >
-      <Form
-        isSubmittedOnEnter
-        toolName="submitMagicLinkRequest"
-        toolDescription="Fill the magic link form with an account email. Once the user submits it, Intlayer emails them a sign-in link."
-        onSubmitSuccess={sendLink}
-        form={form}
-      >
-        <FormInput
-          name="email"
-          layoutClassName="px-0"
-          toolParamDescription="Email address that receives the sign-in link."
-          type="email"
-          autoComplete="email"
-          label={emailInput.label}
-          placeholder={emailInput.placeholder.value}
-          isRequired
-          autoFocus
-        />
-        <FormButton
-          type="submit"
-          color="text"
-          isFullWidth
-          label={content.sendButton.value}
-        >
-          {content.sendButton}
-        </FormButton>
-      </Form>
-    </AuthPanel>
+      {renderPanel()}
+    </SlideTransition>
   );
 };

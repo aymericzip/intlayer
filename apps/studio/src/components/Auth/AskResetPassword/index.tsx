@@ -4,6 +4,7 @@ import {
   App_Auth_ResetPassword_Path,
   App_Auth_SignIn_Path,
 } from '@intlayer/design-system/routes';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAuthNavigation } from '#hooks/useAuthNavigation';
@@ -45,26 +46,41 @@ export const AskResetPasswordForm: FC = () => {
     </Button>
   );
 
-  if (sentToEmail) {
+  const renderPanel = () => {
+    if (sentToEmail) {
+      return (
+        <CheckInbox
+          email={sentToEmail}
+          purpose="resetPassword"
+          onResend={() => sendLink({ email: sentToEmail })}
+          isResending={isPending}
+          footer={backButton}
+        />
+      );
+    }
+
     return (
-      <CheckInbox
-        email={sentToEmail}
-        purpose="resetPassword"
-        onResend={() => sendLink({ email: sentToEmail })}
-        isResending={isPending}
+      <AuthPanel
+        glyph="lock"
+        title={title}
+        description={description}
         footer={backButton}
-      />
+      >
+        <AskResetPasswordFormUI
+          email={defaultEmail}
+          onSubmitSuccess={sendLink}
+        />
+      </AuthPanel>
     );
-  }
+  };
 
   return (
-    <AuthPanel
-      glyph="lock"
-      title={title}
-      description={description}
-      footer={backButton}
+    <SlideTransition
+      stepKey={sentToEmail ? 'sent' : 'form'}
+      stepIndex={sentToEmail ? 1 : 0}
+      className="flex flex-col items-center"
     >
-      <AskResetPasswordFormUI email={defaultEmail} onSubmitSuccess={sendLink} />
-    </AuthPanel>
+      {renderPanel()}
+    </SlideTransition>
   );
 };

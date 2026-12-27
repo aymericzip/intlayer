@@ -2,6 +2,7 @@ import { useRegister } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useForm } from '@intlayer/design-system/form';
 import { App_Auth_SignIn_Path } from '@intlayer/design-system/routes';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useAuthNavigation } from '#hooks/useAuthNavigation';
@@ -71,64 +72,76 @@ export const SignUpForm: FC<SignUpFormProps> = ({
     setPendingAccount({ id: String(result.data.user.id), email, password });
   };
 
-  if (pendingAccount) {
+  const renderPanel = () => {
+    if (pendingAccount) {
+      return (
+        <VerifyEmail
+          email={pendingAccount.email}
+          userId={pendingAccount.id}
+          password={pendingAccount.password}
+          onVerified={(isSignedIn) =>
+            isSignedIn
+              ? completeSignIn()
+              : goToAuthPage(App_Auth_SignIn_Path, pendingAccount.email)
+          }
+          footer={
+            <Button
+              variant="link"
+              color="text"
+              label={changeEmail.value}
+              onClick={() => setPendingAccount(null)}
+            >
+              {changeEmail}
+            </Button>
+          }
+        />
+      );
+    }
+
     return (
-      <VerifyEmail
-        email={pendingAccount.email}
-        userId={pendingAccount.id}
-        password={pendingAccount.password}
-        onVerified={(isSignedIn) =>
-          isSignedIn
-            ? completeSignIn()
-            : goToAuthPage(App_Auth_SignIn_Path, pendingAccount.email)
-        }
+      <AuthPanel
+        glyph="user"
+        title={title ?? page.title}
+        description={description}
         footer={
-          <Button
-            variant="link"
-            color="text"
-            label={changeEmail.value}
-            onClick={() => setPendingAccount(null)}
-          >
-            {changeEmail}
-          </Button>
+          <>
+            {loginLink.message}
+            <Button
+              variant="link"
+              label={loginLink.ariaLabel.value}
+              color="text"
+              onClick={() =>
+                goToAuthPage(App_Auth_SignIn_Path, form.getValues('email'))
+              }
+            >
+              {loginLink.text}
+            </Button>
+          </>
         }
-      />
+      >
+        {!IS_SELF_HOSTED && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <ExternalsLoginButtons
+                providers={MAIN_PROVIDERS}
+                callbackUrl={targetUrl}
+              />
+            </div>
+            <Separator />
+          </>
+        )}
+        <SignUpFormUI form={form} onSubmitSuccess={handleRegistration} />
+      </AuthPanel>
     );
-  }
+  };
 
   return (
-    <AuthPanel
-      glyph="user"
-      title={title ?? page.title}
-      description={description}
-      footer={
-        <>
-          {loginLink.message}
-          <Button
-            variant="link"
-            label={loginLink.ariaLabel.value}
-            color="text"
-            onClick={() =>
-              goToAuthPage(App_Auth_SignIn_Path, form.getValues('email'))
-            }
-          >
-            {loginLink.text}
-          </Button>
-        </>
-      }
+    <SlideTransition
+      stepKey={pendingAccount ? 'verifyEmail' : 'form'}
+      stepIndex={pendingAccount ? 1 : 0}
+      className="flex flex-col items-center"
     >
-      {!IS_SELF_HOSTED && (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <ExternalsLoginButtons
-              providers={MAIN_PROVIDERS}
-              callbackUrl={targetUrl}
-            />
-          </div>
-          <Separator />
-        </>
-      )}
-      <SignUpFormUI form={form} onSubmitSuccess={handleRegistration} />
-    </AuthPanel>
+      {renderPanel()}
+    </SlideTransition>
   );
 };

@@ -3,6 +3,7 @@ import { MagneticButton } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Home_Path } from '@intlayer/design-system/routes';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
@@ -36,26 +37,6 @@ export const ChangePasswordForm: FC = () => {
     );
   }
 
-  if (isDone) {
-    return (
-      <AuthPanel
-        glyph="check"
-        title={doneTitle}
-        description={doneDescription}
-        isTitleFocused
-      >
-        <MagneticButton
-          label={goToLoginButton.ariaLabel.value}
-          color="text"
-          isFullWidth
-          onClick={() => navigate({ to: App_Home_Path })}
-        >
-          {goToLoginButton.text}
-        </MagneticButton>
-      </AuthPanel>
-    );
-  }
-
   const handleSubmit = async (data: ChangePassword) => {
     // better-auth resolves on failure, with `error` set
     const result = await changePassword(data);
@@ -63,10 +44,42 @@ export const ChangePasswordForm: FC = () => {
     if (!result.error) setIsDone(true);
   };
 
+  const renderPanel = () => {
+    if (isDone) {
+      return (
+        <AuthPanel
+          glyph="check"
+          title={doneTitle}
+          description={doneDescription}
+          isTitleFocused
+        >
+          <MagneticButton
+            label={goToLoginButton.ariaLabel.value}
+            color="text"
+            isFullWidth
+            onClick={() => navigate({ to: App_Home_Path })}
+          >
+            {goToLoginButton.text}
+          </MagneticButton>
+        </AuthPanel>
+      );
+    }
+
+    return (
+      <AuthPanel glyph="lock" title={title}>
+        <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />
+      </AuthPanel>
+    );
+  };
+
   return (
-    <AuthPanel glyph="lock" title={title}>
-      <ChangePasswordFormUI onSubmitSuccess={handleSubmit} />
-    </AuthPanel>
+    <SlideTransition
+      stepKey={isDone ? 'done' : 'form'}
+      stepIndex={isDone ? 1 : 0}
+      className="flex flex-col items-center"
+    >
+      {renderPanel()}
+    </SlideTransition>
   );
 };
 

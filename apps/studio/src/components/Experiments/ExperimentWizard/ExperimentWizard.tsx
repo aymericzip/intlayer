@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import { ModalActions } from '@intlayer/design-system/modal';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { SlideTransition } from '@intlayer/design-system/slide-transition';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { PageError } from '#components/PageStates/PageStates';
@@ -163,32 +164,38 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
           onSelect={openStep}
         />
 
-        <p
-          ref={descriptionRef}
-          tabIndex={-1}
-          className="scroll-mt-20 text-sm text-neutral outline-none"
+        <SlideTransition
+          stepKey={step}
+          stepIndex={stepIndex}
+          className="flex flex-col gap-6"
         >
-          {stepDescriptions[step]}
-        </p>
+          <p
+            ref={descriptionRef}
+            tabIndex={-1}
+            className="scroll-mt-20 text-sm text-neutral outline-none"
+          >
+            {stepDescriptions[step]}
+          </p>
 
-        {step === 'target' && (
-          <TargetStep draft={draft} flags={flags} onChange={setDraft} />
-        )}
-        {step === 'arms' && (
-          <ArmsStep draft={draft} flag={selectedFlag} onChange={setDraft} />
-        )}
-        {step === 'audience' && (
-          <AudienceStep draft={draft} onChange={setDraft} />
-        )}
-        {step === 'goals' && <GoalsStep draft={draft} onChange={setDraft} />}
-        {step === 'review' && (
-          <ReviewStep
-            draft={draft}
-            preflight={preflight}
-            hasPreflightFailed={preflightExperiment.isError}
-            onRetryPreflight={runPreflight}
-          />
-        )}
+          {step === 'target' && (
+            <TargetStep draft={draft} flags={flags} onChange={setDraft} />
+          )}
+          {step === 'arms' && (
+            <ArmsStep draft={draft} flag={selectedFlag} onChange={setDraft} />
+          )}
+          {step === 'audience' && (
+            <AudienceStep draft={draft} onChange={setDraft} />
+          )}
+          {step === 'goals' && <GoalsStep draft={draft} onChange={setDraft} />}
+          {step === 'review' && (
+            <ReviewStep
+              draft={draft}
+              preflight={preflight}
+              hasPreflightFailed={preflightExperiment.isError}
+              onRetryPreflight={runPreflight}
+            />
+          )}
+        </SlideTransition>
       </ScrollFade>
 
       <ModalActions
