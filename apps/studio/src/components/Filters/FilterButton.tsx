@@ -18,7 +18,7 @@ export const FilterButton: FC<FilterButtonProps> = ({
   const { title } = useIntlayer('filters');
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <Button
         variant="hoverable"
         color="text"

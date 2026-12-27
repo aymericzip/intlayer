@@ -72,7 +72,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <FilterButton
             appliedCount={appliedFilterCount}
             onClick={() => state.setIsFiltersModalOpen(true)}

@@ -19,7 +19,7 @@ export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
   title,
   children,
 }) => (
-  <PopoverStatic identifier={identifier}>
+  <PopoverStatic identifier={identifier} className="shrink-0">
     <Button
       variant="hoverable"
       color="text"
