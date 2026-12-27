@@ -10,6 +10,7 @@ Sub-AGENTS.md per workspace:
 - `apps/marketplace/AGENTS.md` — TanStack Start marketplace app - marketplace.intlayer.org
 - `packages/@intlayer/chrome-extension/AGENTS.md` — i18n inspector Chrome extension
 - `packages/@intlayer/design-system/AGENTS.md` — shared UI + TanStack Query hooks
+- `packages/@intlayer/design-system/src/components/Icons/AGENTS.md` — icon set and its motions
 - `packages/@intlayer/api/AGENTS.md` — typed fetch client
 - `packages/@intlayer/core/AGENTS.md` — dictionary interpreter & transpiler
 - `packages/intlayer/AGENTS.md` — main user package + CLI
