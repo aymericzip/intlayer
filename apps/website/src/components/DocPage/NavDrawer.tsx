@@ -9,7 +9,7 @@ import {
 import { ArrowLeftToLine } from '@intlayer/design-system/icons';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { cn } from '@intlayer/design-system/utils';
+import { cn, playSound } from '@intlayer/design-system/utils';
 import { type FC, type ReactNode, useEffect } from 'react';
 import { SearchTrigger } from '~/components/DocPage/Search/SearchTrigger';
 import { FrameworkFilter } from './FrameworkFilter';
@@ -54,6 +54,11 @@ export const NavDrawer: FC<NavDrawerProps> = ({
     }
   }, [checkFocusParam, setIsHidden]);
 
+  const togglePanel = (nextIsHidden: boolean) => {
+    setIsHidden(nextIsHidden);
+    playSound(nextIsHidden ? 'close' : 'open');
+  };
+
   const contentId = `${identifier}-content`;
   const expandIdentifier = `${identifier}-expand`;
   const collapseIdentifier = `${identifier}-collapse`;
@@ -79,7 +84,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
               aria-expanded={false}
               aria-controls={contentId}
               className="rotate-180"
-              onClick={() => setIsHidden(false)}
+              onClick={() => togglePanel(false)}
             />
             <PopoverStatic.Detail
               identifier={expandIdentifier}
@@ -87,7 +92,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
             >
               <KeyboardShortcut
                 shortcut="Alt + ArrowLeft"
-                onTriggered={() => setIsHidden(false)}
+                onTriggered={() => togglePanel(false)}
                 disabled={isHidden === undefined}
                 size="sm"
               />
@@ -107,8 +112,8 @@ export const NavDrawer: FC<NavDrawerProps> = ({
             : 'max-md:pointer-events-none max-md:-translate-x-full max-md:rtl:translate-x-full'
         )}
         onClickOutSide={() => {
-          if (isMobile) {
-            setIsHidden(true);
+          if (isMobile && isHidden === false) {
+            togglePanel(true);
           }
         }}
       >
@@ -161,7 +166,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
                         label={collapseLabel}
                         aria-expanded={!isHidden}
                         aria-controls={contentId}
-                        onClick={() => setIsHidden(true)}
+                        onClick={() => togglePanel(true)}
                       />
                       <PopoverStatic.Detail
                         identifier={collapseIdentifier}
@@ -169,7 +174,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
                       >
                         <KeyboardShortcut
                           shortcut="Alt + ArrowLeft"
-                          onTriggered={() => setIsHidden(true)}
+                          onTriggered={() => togglePanel(true)}
                           disabled={Boolean(isHidden)}
                           size="sm"
                         />

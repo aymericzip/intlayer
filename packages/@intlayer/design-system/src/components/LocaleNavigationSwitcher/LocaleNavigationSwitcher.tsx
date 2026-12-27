@@ -7,6 +7,7 @@ import {
   getPathWithoutLocale,
 } from '@intlayer/core/localization';
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import { type ComponentType, type FC, useId, useRef } from 'react';
 import { setLocaleInStorage, useIntlayer, useLocale } from 'react-intlayer';
 import { useLocaleSearch } from '../../hooks/useLocaleSearch';
@@ -247,6 +248,7 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
                           </span>
                         </div>
                       </Link>
+                      playSound('locale');
                     </li>
                   )
                 )}

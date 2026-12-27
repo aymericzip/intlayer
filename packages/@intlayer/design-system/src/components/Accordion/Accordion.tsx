@@ -2,6 +2,7 @@
 
 import { ChevronDown } from '@components/Icons';
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import {
   type FC,
   type KeyboardEvent,
@@ -118,6 +119,7 @@ export const Accordion: FC<AccordionProps> = ({
     // Call external handlers
     onToggle?.(newIsOpen);
     onClick?.(e);
+    playSound(newIsOpen ? 'expand' : 'collapse');
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {

@@ -3,6 +3,7 @@
 import { Check, ChevronsUpDown } from '@components/Icons';
 import { inputVariants } from '@components/Input/Input';
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import {
   type ComponentProps,
   createContext,
@@ -264,6 +265,7 @@ const MultiSelectRoot: FC<MultiSelectProps> = ({
         setValue(newValue);
         onValueChange?.(newValue);
       }
+      playSound('select');
     },
 
     [value]

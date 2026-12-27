@@ -4,6 +4,7 @@ import {
   type ItemSelectorOrientation,
   useItemSelector,
 } from '@hooks/useItemSelector';
+import { playSound } from '@utils/playSound';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { squashIndicator } from './squashIndicator';
 import type { SwitchSelectorBaseProps } from './SwitchSelector';
@@ -63,6 +64,9 @@ export const useSwitchSelector = <T>(
 
     setValue(newValue);
     onChange?.(newValue);
+
+    // After `onChange`, which may play a more specific sound
+    if (newValue !== valueState) playSound('select');
   };
 
   /** Arrow keys select the choice beside the focused one, as in a tab list. */

@@ -1,3 +1,4 @@
+import { playSound } from '@intlayer/design-system/utils';
 import { useCallback, useSyncExternalStore } from 'react';
 
 type DashboardSidebarState = {
@@ -51,6 +52,9 @@ export const useDashboardSidebar = () => {
 
   const toggle = useCallback(() => {
     dashboardSidebarStore.toggle();
+    playSound(
+      dashboardSidebarStore.getSnapshot().isCollapsed ? 'close' : 'open'
+    );
   }, []);
 
   return { isCollapsed, toggle };

@@ -7,6 +7,7 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { playSound } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -253,6 +254,7 @@ const AffiliateInvitationPending: FC<AffiliateInvitationPendingProps> = ({
   const handleCopy = useCallback(async () => {
     if (!referralLink) return;
     await navigator.clipboard.writeText(referralLink);
+    playSound('copy');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }, [referralLink]);

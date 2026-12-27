@@ -2,6 +2,7 @@
 
 import { useHorizontalSwipe } from '@hooks/useHorizontalSwipe';
 import { cn, cva, type VariantProps } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import {
   Children,
   createContext,
@@ -271,7 +272,12 @@ const TabComponent = ({
                   )}
                   data-active={isActive}
                   disabled={disabled}
-                  onClick={() => !disabled && handleSetActiveTab(value)}
+                  onClick={() => {
+                    if (disabled) return;
+
+                    handleSetActiveTab(value);
+                    if (!isActive) playSound('select');
+                  }}
                   role="tab"
                   aria-selected={isActive}
                   aria-controls={`tabpanel-${idFragment}`}

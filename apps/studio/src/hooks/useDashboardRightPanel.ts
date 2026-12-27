@@ -1,4 +1,5 @@
 import { useDevice, usePersistedStore } from '@intlayer/design-system/hooks';
+import { playSound } from '@intlayer/design-system/utils';
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 
 /** Identifiers of the panels rendered in the dashboard right sidebar. */
@@ -204,21 +205,22 @@ export const useDashboardRightPanel = () => {
   );
 
   const open = useCallback(
-    (panelId: DashboardRightPanelId) =>
+    (panelId: DashboardRightPanelId) => {
       setSelection((previousSelection) =>
         selectPanel(previousSelection, panelId)
-      ),
+      );
+      playSound('open');
+    },
     [setSelection]
   );
 
-  const close = useCallback(
-    () =>
-      setSelection((previousSelection) => ({
-        history: previousSelection?.history ?? [],
-        isClosed: true,
-      })),
-    [setSelection]
-  );
+  const close = useCallback(() => {
+    setSelection((previousSelection) => ({
+      history: previousSelection?.history ?? [],
+      isClosed: true,
+    }));
+    playSound('close');
+  }, [setSelection]);
 
   const toggle = useCallback(
     (panelId: DashboardRightPanelId) =>

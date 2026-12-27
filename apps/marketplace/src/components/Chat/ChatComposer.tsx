@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { ArrowUp } from '@intlayer/design-system/icons';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
+import { playSound } from '@intlayer/design-system/utils';
 import type { FC, KeyboardEvent } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
@@ -20,6 +21,11 @@ export const ChatComposer: FC<ChatComposerProps> = ({
 }) => {
   const { writeAMessage, sendMessage } = useIntlayer('contact-chat');
 
+  const handleSend = () => {
+    onSend();
+    if (value.trim()) playSound('send');
+  };
+
   const handleKeyDown = (event: KeyboardEvent) => {
     // The Enter that validates a word of an input method does not send
     if (
@@ -31,7 +37,7 @@ export const ChatComposer: FC<ChatComposerProps> = ({
     }
 
     event.preventDefault();
-    if (!isSending) onSend();
+    if (!isSending) handleSend();
   };
 
   return (
@@ -51,7 +57,7 @@ export const ChatComposer: FC<ChatComposerProps> = ({
         color="text"
         roundedSize="full"
         Icon={ArrowUp}
-        onClick={onSend}
+        onClick={handleSend}
         isLoading={isSending}
         disabled={!value.trim()}
         label={sendMessage.value}

@@ -7,6 +7,7 @@ import {
   useFormState,
 } from '@intlayer/design-system/form';
 import { ArrowUp, Eraser } from '@intlayer/design-system/icons';
+import { playSound } from '@intlayer/design-system/utils';
 import {
   type FC,
   type KeyboardEvent,
@@ -58,6 +59,7 @@ export const FormSection: FC<FormSectionProps> = ({
     form.reset({ question: '' });
     historyIndexRef.current = -1;
     draftRef.current = '';
+    playSound('send');
   };
 
   const handleClear = () => {

@@ -2,6 +2,7 @@
 
 import { CopyCheck, Copy as CopyIcon } from '@components/Icons';
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import {
   type FC,
   type KeyboardEvent,
@@ -100,6 +101,7 @@ export const useCopyToClipboard = (
       }
 
       setIsCopied(true);
+      playSound('copy');
       setTimeout(() => setIsCopied(false), feedbackDuration);
       onCopySuccess?.();
     } catch (error) {

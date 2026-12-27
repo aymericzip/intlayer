@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type { AuthAPI } from '../../libs/auth';
+import { playSound } from '../../utils/playSound';
 import { useIntlayerAuth } from '../useIntlayerAPI';
 
 /**
@@ -34,6 +35,8 @@ export const useLogin = () => {
       // better-auth resolves (never throws) on a failed sign-in, with
       // `data: null` and `error` set; the global mutation cache toasts it.
       if (!data.data?.user) return;
+
+      playSound('signIn');
 
       const session = queryClient.getQueryData<SessionAPI>(['session']);
 
@@ -131,6 +134,7 @@ export const useLogout = () => {
     // triggering a re-fetch. A re-fetch (resetQueries) can race with the
     // signOut response and resurrect a session from better-auth's
     // short-lived cookie cache, causing an infinite redirect loop between
+    onMutate: () => playSound('signOut'),
     // the dashboard and the login page.
     onSettled: () => {
       LOGOUT_QUERY_KEYS.forEach((queryKey) => {
@@ -261,6 +265,10 @@ export const useDeletePasskey = () => {
     mutationKey: ['deletePasskey'],
     mutationFn: (args: Parameters<AuthAPI['deletePasskey']>[0]) =>
       intlayerAuth.deletePasskey(args),
+    onSuccess: (result) => {
+      // better-auth resolves on failure, as for a cancelled prompt
+      if (!result?.error) playSound('signIn');
+    },
   });
 };
 

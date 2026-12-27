@@ -1,4 +1,5 @@
 import { getQueryClient } from '@intlayer/design-system/providers';
+import { playSound } from '@intlayer/design-system/utils';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 import { NotFoundComponent } from '#components/NotFoundComponent';
@@ -44,6 +45,11 @@ export function getRouter() {
     // `ReactQueryProvider` in `__root.tsx` already provides this same client,
     // along with the toast and invalidation wiring the integration lacks.
     wrapQueryClient: false,
+  });
+
+  // Not on the first load, nor when only the search params or the hash change
+  router.subscribe('onBeforeNavigate', ({ fromLocation, pathChanged }) => {
+    if (fromLocation && pathChanged) playSound('navigate');
   });
 
   return router;

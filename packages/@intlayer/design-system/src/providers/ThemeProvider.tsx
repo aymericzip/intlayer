@@ -1,5 +1,6 @@
 'use client';
 
+import { playSound } from '@utils/playSound';
 import {
   createContext,
   type FC,
@@ -250,6 +251,7 @@ const Theme: FC<PropsWithChildren<ThemeProviderProps>> = ({
   const setTheme = useCallback(
     (nextTheme: Theme) => {
       setThemeState(nextTheme);
+      playSound(nextTheme === 'dark' ? 'themeDark' : 'themeLight');
 
       try {
         localStorage.setItem(storageKey, nextTheme);

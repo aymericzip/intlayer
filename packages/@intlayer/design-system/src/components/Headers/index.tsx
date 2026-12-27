@@ -1,6 +1,7 @@
 import { Check, Link as LinkIcon } from '@components/Icons';
 import { cn } from '@utils/cn';
 import { getNodeText } from '@utils/getNodeText';
+import { playSound } from '@utils/playSound';
 import {
   type FC,
   type HTMLAttributes,
@@ -143,6 +144,7 @@ const copySectionLink = async (id: string): Promise<boolean> => {
 
   try {
     await navigator.clipboard.writeText(url.href);
+    playSound('copy');
     return true;
   } catch {
     // The section can still be reached if the browser denies clipboard access.

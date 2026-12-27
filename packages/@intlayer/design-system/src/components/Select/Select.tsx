@@ -12,6 +12,7 @@ import { usePresence } from '@hooks/usePresence';
 import { cn } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
 import { getTypeaheadMatch } from '@utils/getTypeaheadMatch';
+import { playSound } from '@utils/playSound';
 import { scheduleFrameTask } from '@utils/scheduleFrameTask';
 import {
   type ComponentProps,
@@ -179,6 +180,7 @@ const SelectRoot = <TValue extends string = string>({
     onChange: (nextValue) => {
       // Item values are the `TValue` options the consumer rendered.
       if (nextValue !== undefined) onValueChange?.(nextValue as TValue);
+      playSound('select');
     },
   });
   const [open, setOpen] = useControllableState({

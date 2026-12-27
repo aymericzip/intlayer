@@ -2,6 +2,7 @@
 
 import { X } from '@components/Icons';
 import { useGetElementOrWindow, useScrollBlockage } from '@hooks/index';
+import { useOpenCloseSound } from '@hooks/useOpenCloseSound';
 import { usePresence } from '@hooks/usePresence';
 import { cn, cva } from '@utils/cn';
 import {
@@ -244,6 +245,8 @@ export const Modal: FC<ModalProps> = ({
     key: `modal-${titleId}`,
     disableScroll: isOpen && disableScroll,
   });
+
+  useOpenCloseSound(isOpen);
 
   useModalKeyboard({
     dialogRef,

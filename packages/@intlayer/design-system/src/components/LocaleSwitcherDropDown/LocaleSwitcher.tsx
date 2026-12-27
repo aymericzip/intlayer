@@ -5,6 +5,7 @@ import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import { ENGLISH } from '@intlayer/types/locales';
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import { searchItems } from '@utils/searchItems';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -178,7 +179,10 @@ export const LocaleSwitcher: FC<LocaleSwitcherProps> = ({
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (
                   <li className="px-1.5 py-1" key={localeItem}>
                     <Button
-                      onClick={() => setLocale(localeItem)}
+                      onClick={() => {
+                        setLocale(localeItem);
+                        playSound('locale');
+                      }}
                       label={`${switchTo} ${currentLocaleName}`}
                       disabled={
                         !(availableLocales ?? localeList).includes(localeItem)

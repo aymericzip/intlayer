@@ -1,7 +1,7 @@
 'use client';
 
 import { MoveDiagonal, X } from '@components/Icons';
-import { useScrollBlockage } from '@hooks/index';
+import { useOpenCloseSound, useScrollBlockage } from '@hooks/index';
 import { cn } from '@utils/cn';
 import {
   type FC,
@@ -82,6 +82,8 @@ export const Expandable: FC<ExpandableProps> = ({
       overlay.removeAttribute('popover');
     };
   }, [isExpanded]);
+
+  useOpenCloseSound(isExpanded);
 
   useModalKeyboard({
     dialogRef: panelRef,

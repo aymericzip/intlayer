@@ -18,6 +18,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
+import { playSound } from '@intlayer/design-system/utils';
 import { useLocation, useRouter } from '@tanstack/react-router';
 import type { FC, MouseEvent } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -99,12 +100,14 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
     const response = await fetch('/logo.svg');
     const text = await response.text();
     await navigator.clipboard.writeText(text);
+    playSound('copy');
   };
 
   const copyImage = async () => {
     const response = await fetch('/android-chrome-512x512.png');
     const blob = await response.blob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    playSound('copy');
   };
 
   return (

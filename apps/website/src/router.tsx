@@ -1,4 +1,5 @@
 import { getQueryClient } from '@intlayer/design-system/providers';
+import { playSound } from '@intlayer/design-system/utils';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { ErrorComponent } from '~/components/ErrorComponent';
 import { NotFoundComponent } from '~/components/NotFoundComponent';
@@ -19,6 +20,11 @@ export function getRouter() {
     ssr: {
       nonce: import.meta.env.VITE_CSP_NONCE,
     },
+  });
+
+  // Not on the first load, nor when only the search params or the hash change
+  router.subscribe('onBeforeNavigate', ({ fromLocation, pathChanged }) => {
+    if (fromLocation && pathChanged) playSound('navigate');
   });
 
   return router;

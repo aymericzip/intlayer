@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@utils/cn';
+import { playSound } from '@utils/playSound';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { ScrollFade } from '../ScrollFade';
 import { TabSelector } from './TabSelector';
@@ -74,7 +75,10 @@ export const ChoiceTabs = <Value extends string>({
         selectedChoice={selected ?? ''}
         onTabClick={(key) => {
           const choice = choices.find(({ value }) => value === key);
-          if (choice && !isDisabled) onSelect(choice.value);
+          if (!choice || isDisabled) return;
+
+          onSelect(choice.value);
+          if (choice.value !== selected) playSound('select');
         }}
         className={cn(
           isFullWidth

@@ -286,7 +286,7 @@ const toast = ({ ...props }: Toast) => {
       type: ActionTypes.UPDATE_TOAST,
       toast: { ...props, id },
     });
-    void playToastSound(props.variant);
+    playToastSound(props.variant);
   };
   const dismiss = () =>
     dispatch({ type: ActionTypes.DISMISS_TOAST, toastId: id });
@@ -302,7 +302,7 @@ const toast = ({ ...props }: Toast) => {
       },
     },
   });
-  void playToastSound(props.variant);
+  playToastSound(props.variant);
 
   return {
     id: id,

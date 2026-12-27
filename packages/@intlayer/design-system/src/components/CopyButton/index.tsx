@@ -4,6 +4,7 @@ import {
   CopyCheck as CopyCheckIcon,
   Copy as CopyIcon,
 } from '@components/Icons';
+import { playSound } from '@utils/playSound';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button, type ButtonProps } from '../Button';
@@ -116,6 +117,7 @@ export const CopyButton: FC<CopyButtonProps> = ({
       const text = typeof content === 'function' ? await content() : content;
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      playSound('copy');
     } catch (error) {
       console.error('Failed to copy text: ', error);
       setError(true);
