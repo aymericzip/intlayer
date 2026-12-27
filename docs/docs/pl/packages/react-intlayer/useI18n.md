@@ -38,15 +38,15 @@ Hook `useI18n` można importować i integrować z aplikacjami React w zależnoś
 - **Komponenty klienckie:**
 
   ```typescript codeFormat="typescript"
-  import { useI18n } from "react-intlayer"; // Użycie w komponentach React po stronie klienta
+  import { useI18n } from "react-intlayer"; // Use in client-side React components
   ```
 
   ```javascript codeFormat="esm"
-  import { useI18n } from "react-intlayer"; // Użycie w komponentach React po stronie klienta
+  import { useI18n } from "react-intlayer"; // Use in client-side React components
   ```
 
   ```javascript codeFormat="commonjs"
-  const { useI18n } = require("react-intlayer"); // Użycie w komponentach React po stronie klienta
+  const { useI18n } = require("react-intlayer"); // Use in client-side React components
   ```
 
 - **Komponenty serwerowe:**
@@ -91,6 +91,8 @@ import { useI18n, IntlayerServerProvider } from "react-intlayer/server";
 import { Locales } from "intlayer";
 
 const App: FC<{ locale: Locales }> = ({ locale }) => {
+  setLocale(locale);
+
   const t = useI18n("home-page", locale);
 
   return (
@@ -170,5 +172,3 @@ Podczas lokalizacji atrybutów, odpowiednio uzyskuj wartości tłumaczeń:
 ## Dodatkowe Zasoby
 
 - **Intlayer Visual Editor**: Dla bardziej intuicyjnego zarządzania treścią, zapoznaj się z dokumentacją edytora wizualnego [tutaj](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
-
-Ta sekcja dotyczy integracji hooka `useI18n` w aplikacjach React, upraszczając proces lokalizacji i zapewniając spójność treści w różnych lokalizacjach.

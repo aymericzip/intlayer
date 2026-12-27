@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite yang meminifikasi file JSON kamus Intlayer yang dikompilasi dan secara opsional mengaburkan nama bidang konten untuk mengurangi ukuran bundel.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` bernilai `true` (atau `undefined`, yang secara default bernilai `true` untuk build).
 3. `build.minify` bernilai `true` dalam konfigurasi Intlayer Anda.
 
-Ketika `editor.enabled` bernilai `true`, plugin tetap berjalan tetapi **melewati penggantian nama field**: penggantian nama menulis ulang kunci konten yang dilalui interpreter, sehingga `keyPath` yang diterima Visual editor tidak lagi cocok dengan kamus yang belum digabung yang sedang diedit. Pemadatan whitespace dan penghapusan metadata tingkat atas tetap aktif.
+Ketika `editor.enabled` atau `liveContent.enabled` bernilai `true`, plugin tetap berjalan tetapi **melewati penggantian nama field**: penggantian nama menulis ulang kunci konten yang dilalui interpreter, sehingga `keyPath` yang diterima Visual editor tidak lagi cocok dengan kamus yang belum digabung yang sedang diedit. Pemadatan whitespace dan penghapusan metadata tingkat atas tetap aktif.
 
 ## Apa yang diminifikasi
 

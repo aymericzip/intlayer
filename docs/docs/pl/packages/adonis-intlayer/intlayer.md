@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja oprogramowania pośredniczącego intlayer dla AdonisJS | adonis-intlayer
 description: "Middleware intlayer dla AdonisJS wykrywa locale użytkownika i udostępnia funkcje tłumaczenia przez kontekst żądania."
@@ -52,4 +52,4 @@ Middleware wykonuje następujące zadania:
 1. **Wykrywanie ustawień regionalnych**: Analizuje żądanie (nagłówki, ciasteczka itp.) w celu określenia preferowanych ustawień regionalnych użytkownika.
 2. **Konfiguracja kontekstu**: Wypełnia kontekst żądania informacjami o ustawieniach regionalnych.
 
-> Uwaga: Aby używać ciasteczek do wykrywania ustawień regionalnych, upewnij się, że `@adonisjs/cookie` jest skonfigurowane i używane w Twojej aplikacji.
+> Uwaga: Middleware odczytuje ciasteczka przez `ctx.request.cookie()` i `ctx.request.plainCookie()`, więc nie potrzeba dodatkowego pakietu.

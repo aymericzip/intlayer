@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة angular-intlayer
 description: تكامل مخصص لـ Angular مع Intlayer، يوفر providers و services لتطبيقات Angular.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | نفس عمل `useDictionary`، لكنه يتعامل مع القواميس الديناميكية (dynamic).                               | -                                                                                                                     |
 | `useLocale`            | إرجاع اللغة الحالية ووظيفة لتعيينها.                                                                  | -                                                                                                                     |
 | `usePathname`          | يُرجع المسار الحالي كـ `Signal<string>` مع إزالة جزء اللغة. يتفاعل مع `popstate` عبر `DestroyRef`.     | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | إرجاع كائن Intl للغة الحالية.                                                                         | -                                                                                                                     |
+| `useIntl`              | إرجاع كائن Intl للغة الحالية (`angular-intlayer/format`).                                             | -                                                                                                                     |
 | `useLoadDynamic`       | Hook لتحميل القواميس الديناميكية.                                                                     | -                                                                                                                     |
 
 ### HTML وMarkdown
@@ -79,6 +79,6 @@ import {
 
 ### المكوّنات
 
-| المكوّن                      | الوصف                                  |
-| --------------------------- | -------------------------------------- |
-| `IntlayerMarkdownComponent` | مكوّن Angular يقوم بعرض محتوى Markdown. |
+| المكوّن                                      | الوصف                                                    |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | يعرض عقدة محتوى؛ تُعرض عقد `html()` و`md()` على شكل HTML. |

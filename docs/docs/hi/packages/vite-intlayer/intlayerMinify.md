@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Vite प्लगइन दस्तावेज़ | vite-intlayer
 description: Vite प्लगइन जो संकलित Intlayer शब्दकोश JSON फ़ाइलों को छोटा (minify) करता है और बंडल आकार को कम करने के लिए वैकल्पिक रूप से सामग्री फ़ील्ड नामों को विकृत (mangle) करता है।
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` `true` है (या `undefined` है, जो बिल्ड के लिए डिफ़ॉल्ट रूप से `true` होता है)।
 3. आपके Intlayer कॉन्फ़िगरेशन में `build.minify` `true` है।
 
-जब `editor.enabled` `true` होता है, तो प्लगइन चलता तो रहता है लेकिन **फ़ील्ड का नाम बदलना छोड़ देता है**: नाम बदलने की प्रक्रिया उन कंटेंट कीज़ को फिर से लिखती है जिनसे इंटरप्रेटर गुज़रता है, जिससे विज़ुअल एडिटर को मिलने वाला `keyPath` उन बिना-मर्ज किए डिक्शनरी से मेल नहीं खाएगा जिन्हें वह संपादित करता है। व्हाइटस्पेस कंपैक्शन और टॉप-लेवल मेटाडेटा हटाना सक्रिय बना रहता है।
+जब `editor.enabled` या `liveContent.enabled` `true` होता है, तो प्लगइन चलता तो रहता है लेकिन **फ़ील्ड का नाम बदलना छोड़ देता है**: नाम बदलने की प्रक्रिया उन कंटेंट कीज़ को फिर से लिखती है जिनसे इंटरप्रेटर गुज़रता है, जिससे विज़ुअल एडिटर को मिलने वाला `keyPath` उन बिना-मर्ज किए डिक्शनरी से मेल नहीं खाएगा जिन्हें वह संपादित करता है। व्हाइटस्पेस कंपैक्शन और टॉप-लेवल मेटाडेटा हटाना सक्रिय बना रहता है।
 
 ## क्या छोटा किया जाता है
 

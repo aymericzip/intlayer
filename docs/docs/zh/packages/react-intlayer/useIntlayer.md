@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer Hook 文档 | react-intlayer
 description: "在 React 中使用 useIntlayer 按键读取字典的本地化内容，类型来自你的内容声明文件。"
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# React 集成：`useIntlayer` Hook文档
+# useIntlayer Hook 文档
 
-本节提供了在 React 应用中使用 `useIntlayer` Hook的详细指导，帮助实现高效的内容本地化。
+`useIntlayer` Hook 通过 key 从字典中获取本地化内容。它基于 `useDictionary`，但会从生成的声明中自动注入优化后的字典版本。
 
-## React 中的示例用法
+## 用法
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## 额外资源
+## 说明
 
-- **Intlayer 可视化编辑器**：如需更直观的内容管理体验，请参阅可视化编辑器文档 [这里](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)。
+该 Hook 执行以下任务：
 
-本节专门针对在 React 应用中集成 `useIntlayer` Hook，简化本地化流程，确保不同语言环境下内容的一致性。
+1. **语言检测**：使用 `IntlayerProvider` 上下文中的当前语言。
+2. **字典注入**：使用 Intlayer 编译器生成的优化声明，自动注入所提供 key 对应字典的内容。
+3. **翻译处理**：根据检测到的语言解析内容，处理字典中的 `t()`、`enu()` 等定义。

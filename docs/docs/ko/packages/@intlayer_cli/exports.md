@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/cli 패키지 문서"
 description: Intlayer용 CLI 도구로, 딕셔너리 빌드 및 감사 명령을 제공합니다.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | 함수                      | 설명                                                |
 | ------------------------- | --------------------------------------------------- |
 | `build`                   | Intlayer 사전을 빌드합니다.                         |
-| `liveContent`             | 사전을 실시간으로 동기화합니다.                     |
+| `liveSync`                | 사전을 실시간으로 동기화합니다.                     |
 | `pull`                    | 원격 소스에서 사전을 가져옵니다.                    |
 | `push`                    | 사전을 원격 소스로 푸시합니다.                      |
 | `testMissingTranslations` | 사전에 대한 테스트를 실행합니다.                    |

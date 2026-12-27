@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: How to retrieve the locale from the cookies / headers?
 description: "Read the current locale from cookies or request headers with Intlayer, on the server or in middleware, to render the right language."
@@ -65,8 +65,8 @@ You can declare a custom cookie name as
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // default is 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // default is 'INTLAYER_LOCALE'
   },
 };
 
@@ -81,7 +81,7 @@ the retrieve it as
 // Using the default cookie name
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Using custom cookie name
@@ -97,10 +97,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Using the default cookie name
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Using custom cookie name
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### If locale not set yet
@@ -123,7 +123,7 @@ You can detect the user's preferred locale from the request headers. Here's an e
  * - fr is the third choice (q=0.8)
  * - es is the fourth choice (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Example of negotiator headers that browsers typically send

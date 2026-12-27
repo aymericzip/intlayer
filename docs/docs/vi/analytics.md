@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Cấp độ Node (`useIntlayer` / plugin trình biên dịch) | Khóa từ điển (dictionary key) / đường dẫn khóa nào thực sự được giải quyết và hiển thị, và nếu là một phần của thử nghiệm, thì đó là **biến thể (variant)** nào. |
 | `conversion`       | Bất cứ nơi nào bạn gọi `track()`                     | Một mục tiêu đạt được (đăng ký, nhấp, mua hàng…), cũng được tính cho nhánh của mỗi thử nghiệm đang chạy.                                                         |
 
-Các sự kiện được thu thập trong bộ nhớ và được gửi dưới dạng một **yêu cầu batch duy nhất khoảng 20 giây một lần**, không bao giờ gửi trên mỗi lần gõ phím hoặc mỗi lần render, do đó, analytics không bao giờ ảnh hưởng đến thời gian render đầu tiên hoặc thêm một yêu cầu cho mỗi tương tác. Ngoại lệ là mục tiêu `track()`: nó được gửi ngay.
+Các sự kiện được thu thập trong bộ nhớ và được gửi dưới dạng một **yêu cầu batch duy nhất khoảng 20 giây một lần**, không bao giờ gửi trên mỗi lần gõ phím hoặc mỗi lần render, do đó, analytics không bao giờ ảnh hưởng đến thời gian render đầu tiên. Ngoại lệ là mục tiêu `track()`: nó được gửi ngay.
 
 ## Cách nó hỗ trợ thử nghiệm A/B trên nội dung
 
@@ -446,6 +446,21 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 Khi chưa cài `@intlayer/analytics`, khi `analytics.enabled: false`, hoặc khi không có `auth.clientId`, phần tích hợp bị loại khỏi bundle lúc build: không thêm code, không request, không lỗi.
 
 Các phiên trong trình chỉnh sửa trực quan Intlayer không bao giờ được tính.
+
+## Kiểm tra hoạt động
+
+Sự kiện mới cần một lúc để xuất hiện trong Studio. Để kiểm tra thiết lập mà không phải chờ, hãy dùng một trong các cách sau:
+
+- **Từ Studio**: khi trang **Analytics** chưa có dữ liệu, trang sẽ hiển thị một nút để kiểm tra thiết lập.
+- **Từ trang của bạn**: mở [tiện ích Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/chrome_extension.md#kiem-tra-tinh-nang-intlayer-cua-trang), nhấp **Kiểm tra tính năng Intlayer**, đăng nhập, rồi nhấp **Kiểm tra phân tích**.
+
+Cả hai cách đều không cần route trong ứng dụng của bạn. Máy chủ Intlayer truy cập `auth.applicationURL` của bạn như một khách truy cập và xem SDK gửi gì. Máy chủ kiểm tra rằng:
+
+1. SDK có trong trang: `@intlayer/analytics` đã được cài đặt và `auth.clientId` đã được đặt lúc build.
+2. Access key tồn tại và thuộc về dự án của bạn.
+3. Trang nằm trên một tên miền của `auth.applicationURL`.
+
+Lượt truy cập này không được tính vào thống kê. Trang phải công khai: không thể kiểm tra `localhost`.
 
 ## Dashboard: Trang Analytics
 

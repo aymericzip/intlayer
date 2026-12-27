@@ -121,7 +121,7 @@ import "intlayer";
 
 | 関数                   | 型         | 説明                                                         | 関連ドキュメント                                                                                                                |
 | ---------------------- | ---------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | 文字列またはパスからロケールを検出します。                   | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Function` | リクエストのロケールを検出します（Cookie またはヘッダー）。  | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function` | ロケールの言語部分を取得します。                             | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function` | ロケールの表示名を取得します。                               | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function` | カノニカルなパスをローカライズされたパスに解決します。       | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function` | ローカライズされたURLを生成します。                          | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | サポートされているすべてのロケールのURLを生成します。        | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function` | パスからロケールプレフィックスを削除します。                 | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | パスからロケールプレフィックスを取得します。                 | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function` | ロケールの URL プレフィックスを取得します。                  | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | ロケールを無視して 2 つのパスを比較します。                  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function` | パスをロケールに依存しないパスに正規化します。               | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function` | テキストの方向（LTR/RTL）を取得します。                      | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getHTMLTextDir.md)             |

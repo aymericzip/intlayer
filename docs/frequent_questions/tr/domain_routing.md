@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Alan adına göre yönlendirme nasıl yapılır?
 description: "Intlayer'ın alan adı tabanlı yönlendirmesiyle her locale'i kendi alan adından sunun; intlayer.config.ts'te yapılandırılır, yönlendirmeler otomatik yapılır."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ app.mount("#app");
 ## Dil değiştirici güncelleyin
 
 Alan adına göre yönlendirme kullanırken, dil değiştirmek başka bir domaine gitmek anlamına gelir:
+
+`routing.domains` ile her locale'i kendi domain'ine de eşleyebilirsiniz; böylece `getLocalizedUrl` doğru domain'deki URL'yi döndürür.
 
 ```ts
 const { locale } = useLocale();

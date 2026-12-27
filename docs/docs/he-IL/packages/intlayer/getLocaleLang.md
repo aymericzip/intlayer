@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getLocaleLang | intlayer"
 description: "השתמש ב-getLocaleLang כדי לחלץ את קוד השפה מתוך מחרוזת שפה (locale) כגון en-US, עם או בלי קוד מדינה."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // פלט: "fr"
   - הפונקציה מחזירה מחרוזת ריקה כאשר `locale` הוא `undefined`.
 
 - **מחרוזות שפה שאינן תקינות:**
-  - אם ה-`locale` אינו עוקב אחר הפורמט `language-country` (למשל, `Locales.ENGLISH-US`), הפונקציה מחזירה בבטחה את החלק שלפני ה-`'-'` או את המחרוזת כולה אם אין מקף `'-'`.
+  - אם ה-`locale` אינו עוקב אחר הפורמט `language-country` (למשל, `'en_US'`), הפונקציה מחזירה בבטחה את החלק שלפני ה-`'-'` או את המחרוזת כולה אם אין מקף `'-'`.

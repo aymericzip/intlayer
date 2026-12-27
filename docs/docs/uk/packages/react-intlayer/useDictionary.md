@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Хук useDictionary, документація React Intlayer
 description: "Використовуйте useDictionary у React, щоб обробити оголошений вами об'єкт словника з перекладами, переліченнями тощо."
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# Документація Hook useDictionary
+# Документація хука useDictionary
 
-Hook `useDictionary` дозволяє обробляти об'єкт, який виглядає як словник (містить ключі та вміст) та обробляти переклади, перелічення тощо всередині нього. На відміну від `useIntlayer`, який призначений для роботи з генерованими деклараціями словників, `useDictionary` є більш гнучким і може використовуватися з будь-яким об'єктом, що відповідає структурі словника.
+Хук `useDictionary` обробляє об’єкт, схожий на словник (з ключем і вмістом), та працює з перекладами, переліченнями тощо всередині нього. На відміну від `useIntlayer`, розрахованого на згенеровані оголошення словників, `useDictionary` гнучкіший і підходить для будь-якого об’єкта зі структурою словника.
 
-## Інтеграція на сервері
+## Використання
 
-```tsx fileName="./ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
-import { useDictionary } from "react-intlayer/server";
-import clientComponentExampleContent from "./component.content";
+```tsx
+import { useDictionary } from "react-intlayer";
+import { t } from "intlayer";
 
-const ServerComponentExample: FC<{ locale: string }> = ({ locale }) => {
-  const { content } = useDictionary(clientComponentExampleContent, locale);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## Додаткові поради
+## Опис
 
-- **Type Safety**: Завжди використовуйте `Dictionary` для визначення ваших словників, щоб забезпечити Type Safety.
-- **Localization Updates**: Під час оновлення контенту переконайтеся, що всі локалі узгоджені, щоб уникнути відсутніх перекладів.
+Хук виконує такі завдання:
 
-Ця документація зосереджена на інтеграції хука `useDictionary`, надаючи оптимізований підхід до керування локалізованим контентом без покладання на функціональність візуальних редакторів.
+1. **Визначення локалі**: Використовує поточну локаль із контексту `IntlayerProvider`.
+2. **Обробка перекладів**: Розв’язує вміст за визначеною локаллю, обробляючи визначення `t()`, `enu()` тощо в об’єкті.
+3. **Гнучкий вміст**: Працює безпосередньо з переданим об’єктом, тому підходить для об’єктів поза заздалегідь зібраними словниками. Результат мемоізується за `key` словника та локаллю, тож зміна лише `content` не спричиняє переобчислення.

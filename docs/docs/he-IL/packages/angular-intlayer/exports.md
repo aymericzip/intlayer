@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד חבילת angular-intlayer"
 description: "אינטגרציה ייעודית ל-Angular עבור Intlayer, המספקת providers ושירותים עבור אפליקציות Angular."
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | זהה ל-`useDictionary`, אך מטפל במילונים דינמיים.                                                             | -                                                                                                                        |
 | `useLocale`            | מחזיר את השפה הנוכחית ופונקציה להגדרתה.                                                                      | -                                                                                                                        |
 | `usePathname`          | מחזיר את שם הנתיב הנוכחי כ-`Signal<string>` כאשר מקטע השפה הוסר. ריאקטיבי ל-`popstate` באמצעות `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית.                                                                   | -                                                                                                                        |
+| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית (`angular-intlayer/format`).                                       | -                                                                                                                        |
 | `useLoadDynamic`       | Hook לטעינת מילונים דינמיים.                                                                                 | -                                                                                                                        |
 
 ### HTML ו-Markdown
@@ -79,6 +79,6 @@ import {
 
 ### רכיבים (Components)
 
-| רכיב                        | תיאור                              |
-| --------------------------- | ---------------------------------- |
-| `IntlayerMarkdownComponent` | רכיב Angular המרנדר תוכן Markdown. |
+| רכיב                                        | תיאור                                                    |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | מרנדר צומת תוכן; צמתי `html()` ו-`md()` מרונדרים כ-HTML. |

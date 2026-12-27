@@ -34,7 +34,7 @@ author: aymericzip
 
 # Tích hợp Next.js: Tài liệu Hook `useLocale` cho `next-intlayer`
 
-Phần này cung cấp tài liệu chi tiết về hook `useLocale` được thiết kế riêng cho các ứng dụng Next.js trong thư viện `next-intlayer`. Hook này được tạo ra để xử lý thay đổi ngôn ngữ và điều hướng một cách hiệu quả.
+Phần này cung cấp tài liệu chi tiết về hook `useLocale` được thiết kế riêng cho các ứng dụng Next.js trong thư viện `next-intlayer`.
 
 ## Nhập `useLocale` trong Next.js
 
@@ -97,7 +97,7 @@ Hook `useLocale` chấp nhận các tham số sau:
   >   -> Nút "quay lại" sẽ dẫn đến `/fr/home`
   > - `({ locale, path }) => void`: Đặt cookie và kích hoạt một hàm tùy chỉnh sẽ được gọi khi ngôn ngữ thay đổi.
   >
-  >   Tùy chọn `undefined` là hành vi mặc định vì chúng tôi khuyến nghị sử dụng component `Link` để điều hướng đến ngôn ngữ mới.
+  >   Chúng tôi khuyên dùng component `Link` để điều hướng đến locale mới.
   >   Ví dụ:
   >
   >   ```tsx
@@ -113,7 +113,7 @@ Khi bạn gọi hook `useLocale`, nó trả về một đối tượng chứa c�
 - **`locale`**: Ngôn ngữ hiện tại được thiết lập trong React context.
 - **`defaultLocale`**: Ngôn ngữ chính được định nghĩa trong cấu hình.
 - **`availableLocales`**: Danh sách tất cả các ngôn ngữ có sẵn theo cấu hình.
-- **`setLocale`**: Một hàm để thay đổi ngôn ngữ của ứng dụng và cập nhật URL tương ứng. Hàm này xử lý các quy tắc tiền tố, quyết định có thêm ngôn ngữ vào đường dẫn hay không dựa trên cấu hình. Sử dụng `useRouter` từ `next/navigation` cho các chức năng điều hướng như `push` và `refresh`.
+- **`setLocale`**: Một hàm để thay đổi ngôn ngữ của ứng dụng và cập nhật URL tương ứng. Hàm này xử lý các quy tắc tiền tố, quyết định có thêm ngôn ngữ vào đường dẫn hay không dựa trên cấu hình. Sử dụng `useRouter` từ `next/navigation` cho các chức năng điều hướng như `push` và `replace`.
 - **`pathWithoutLocale`**: Một thuộc tính được tính toán trả về đường dẫn không có ngôn ngữ. Thuộc tính này hữu ích để so sánh các URL. Ví dụ, nếu ngôn ngữ hiện tại là `fr`, và URL là `fr/my_path`, thì đường dẫn không có ngôn ngữ là `/my_path`. Sử dụng `usePathname` từ `next/navigation` để lấy đường dẫn hiện tại.
 
 ## Kết luận

@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL 훅 문서 | next-intlayer"
@@ -49,7 +49,7 @@ const MyClientComponent = () => {
 
 ## 왜 Next.js에서 사용해야 하나요?
 
-`intlayerMiddleware`가 서버 측 리라이트와 초기 리디렉션을 처리하는 반면, `useRewriteURL` 훅은 클라이언트 사이드 전환 이후에도 브라우저의 URL이 선호하는 SEO 구조와 일치하도록 보장합니다.
+`intlayerMiddleware`는 서버 측 rewrite와 최초 리디렉션을 처리합니다. `useRewriteURL`은 클라이언트에서 로케일을 바꾼 뒤에도 주소창을 로컬라이즈된 URL 구조로 유지합니다.
 
 - **깔끔한 URL**: `/fr/tests` 대신 `/fr/essais` 같은 지역화된 세그먼트 사용을 강제합니다.
 - **성능**: 전체 라우터 사이클이나 데이터 재요청을 유발하지 않고 주소 표시줄만 업데이트합니다.

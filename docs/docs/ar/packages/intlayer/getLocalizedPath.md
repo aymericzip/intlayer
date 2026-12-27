@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق الدالة getLocalizedPath | intlayer
 description: "استخدم getLocalizedPath لتحويل مسار داخلي إلى صيغته المترجمة، مع تطبيق قواعد إعادة الكتابة وبادئة اللغة."
@@ -32,7 +32,7 @@ author: aymericzip
 
 تقوم دالة `getLocalizedPath` بتحويل المسار القانوني (المسار الداخلي للتطبيق) إلى نظيره المحلي بناءً على الـ locale وقواعد إعادة الكتابة (rewrite rules) المقدمة. تكون هذه الدالة مفيدة بشكل خاص عند إنشاء عناوين URL صديقة لمحركات البحث تختلف بحسب اللغة.
 
-إنه نظير نسبي لـ [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)، بالنسبة للمدخل النسبي يعيد كلاهما نفس القيمة. على عكس `getLocalizedUrl`، لا يعيد أبداً عنوان URL مطلق: يتم تجاهل إعداد `domains`، لذا فإن اللغة المقدمة من نطاقها الخاص لا تزال تسفر عن مسار. يتم قبول المدخل المطلق، لكن يتم حذف أصله، يتم الاحتفاظ فقط بمساره وسلسلة الاستعلام والـ hash.
+إنها المقابل النسبي لـ [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md): بالنسبة لمدخل نسبي على نطاق واحد، تعيد الدالتان القيمة نفسها. على عكس `getLocalizedUrl`، لا تعيد أبدًا عنوان URL مطلقًا: اللغة المقدَّمة من نطاقها الخاص تعطي مسارًا بدون بادئة. يُقبل المدخل المطلق، لكن يُحذف أصله (origin)، ولا يُحتفظ إلا بالمسار وسلسلة الاستعلام والـ hash.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ author: aymericzip
 
 - يدعم معلمات المسارات الديناميكية باستخدام صيغة `[param]`.
 - يحوّل المسارات وفقًا لقواعد إعادة الكتابة المخصصة (rewrite rules) المعرفة في تكوين المشروع.
+- تطبّق بادئة اللغة الخاصة بوضع التوجيه المُعدّ (`prefix-no-default`، `prefix-all`، …).
 - يتعامل تلقائيًا مع الرجوع إلى المسار القانوني إذا لم يتم العثور على قاعدة إعادة كتابة للـ locale المحدد.
+- تُضيّق نوع القيمة المُعادة: المسار الحرفي يُحلّ وقت الترجمة البرمجية إلى نص حرفي مترجم.
 
 ## Function Signature
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // مطلوب
-  locale: Locales,               // مطلوب
-  rewriteRules?: RoutingConfig['rewrite'] // اختياري
+  canonicalPath: string,     // مطلوب
+  locale?: Locales,          // اختياري
+  options?: {                // اختياري
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -69,13 +76,13 @@ getLocalizedPath(
   - **Default**: اللغة الافتراضية لإعدادات مشروعك.
 
 - `options?: object`
-  - **Description**: تجاوزات التوجيه. كل إدخال يستخدم افتراضيات من إعدادات مشروعك.
+  - **Description**: تجاوزات التوجيه. كل قيمة تأخذ افتراضيًا إعدادات مشروعك.
   - **Type**: `object`
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **الوصف**: كائن يعرّف قواعد إعادة الكتابة المخصصة. إذا لم يتم توفيره، فسيكون الافتراضي هو الخاصية `routing.rewrite` من تكوين مشروعك.
-  - **النوع**: `RoutingConfig['rewrite']`
-  - **الافتراضي**: `configuration.routing.rewrite`
+  - `options.locales?: Locales[]`: اللغات المدعومة. **Default**: `configuration.internationalization.locales`
+  - `options.defaultLocale?: Locales`: اللغة الافتراضية. **Default**: `configuration.internationalization.defaultLocale`
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: كيفية ظهور اللغة في المسار. **Default**: `configuration.routing.mode`
+  - `options.rewrite?: RoutingConfig['rewrite']`: قواعد إعادة الكتابة المخصصة. **Default**: `configuration.routing.rewrite`
 
 ## القيمة المرجعة
 
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Output: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// المخرج: "/fr/contactez-nous"
 ```
 
 ### حذف الإعدادات الإقليمية
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## الدوال ذات الصلة
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer Paketdokumentation
 description: Angular-spezifische Integration für Intlayer, stellt Provider und Services für Angular-Anwendungen bereit.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Wie `useDictionary`, behandelt jedoch dynamische Dictionaries.                                                               | -                                                                                                                     |
 | `useLocale`            | Gibt die aktuelle Locale und eine Funktion zurück, um diese zu setzen.                                                       | -                                                                                                                     |
 | `usePathname`          | Gibt den aktuellen Pfad als `Signal<string>` ohne das Gebietsschema-Segment zurück. Reaktiv auf `popstate` via `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Gibt das Intl-Objekt für die aktuelle Locale zurück.                                                                         | -                                                                                                                     |
+| `useIntl`              | Gibt das Intl-Objekt für die aktuelle Locale zurück (`angular-intlayer/format`).                                             | -                                                                                                                     |
 | `useLoadDynamic`       | Hook zum Laden dynamischer Dictionaries.                                                                                     | -                                                                                                                     |
 
 ### HTML und Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Komponenten
 
-| Komponente                  | Beschreibung                                      |
-| --------------------------- | ------------------------------------------------- |
-| `IntlayerMarkdownComponent` | Angular-Komponente, die Markdown-Inhalte rendert. |
+| Komponente                                  | Beschreibung                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Rendert einen Content-Knoten; `html()`- und `md()`-Knoten werden als HTML gerendert. |

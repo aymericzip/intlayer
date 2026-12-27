@@ -27,7 +27,7 @@ author: aymericzip
 
 # 文档：`react-intlayer` 中的 `t` 函数
 
-`react-intlayer` 包中的 `t` 函数是您 React 应用程序中用于内联国际化的基础工具。它允许您直接在组件中定义翻译，使得根据当前语言环境显示本地化内容变得简单。
+`react-intlayer` 包中的 `t` 函数是您 React 应用程序中用于内联国际化的基础工具。
 
 ## 概述
 
@@ -52,6 +52,7 @@ t<Content = string>(
 ### 参数
 
 - `translations`：一个对象，键为语言环境代码（例如 `en`、`fr`、`es`），值为对应的翻译字符串。
+- `locale`（可选）：用于替代当前语言的语言。
 
 ### 返回值
 
@@ -171,7 +172,7 @@ const text = t<string>({
 
 ## 结论
 
-`react-intlayer` 中的 `t` 函数是一个强大且方便的工具，用于管理 React 应用中的内联翻译。通过有效集成它，您可以增强应用的国际化能力，为全球用户提供更好的体验。
+`react-intlayer` 中的 `t` 函数是一个强大且方便的工具，用于管理 React 应用中的内联翻译。
 
 有关更详细的用法和高级功能，请参阅 [react-intlayer 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/exports.md)。
 

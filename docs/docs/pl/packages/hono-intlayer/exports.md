@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-29
-updatedAt: 2026-01-29
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja Pakietu hono-intlayer
 description: Middleware Hono dla Intlayer, dostarczający funkcje tłumaczenia i wykrywanie języka.
@@ -42,9 +42,9 @@ Import:
 import { intlayer } from "hono-intlayer";
 ```
 
-| Funkcja    | Opis                                                                                                                                                                                                                                                                                | Powiązana Dok.                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `intlayer` | Middleware Hono integrujące Intlayer z Twoją aplikacją Hono. Obsługuje wykrywanie języka z pamięci masowej (pliki cookie, nagłówki), uzupełnia kontekst o `t`, `getIntlayer` i `getDictionary` oraz konfiguruje przestrzeń nazw CLS dla dostępu programowego w cyklu życia żądania. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/hono-intlayer/intlayer.md) |
+| Funkcja    | Opis                                                                                                                                                                                                                                                                                                | Powiązana Dok.                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `intlayer` | Middleware Hono integrujące Intlayer z Twoją aplikacją Hono. Obsługuje wykrywanie języka z pamięci masowej (pliki cookie, nagłówki), uzupełnia kontekst o `t`, `getIntlayer` i `getDictionary` oraz konfiguruje przestrzeń nazw `AsyncLocalStorage` dla dostępu programowego w cyklu życia żądania. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/hono-intlayer/intlayer.md) |
 
 ### Funkcje
 
@@ -54,8 +54,8 @@ Import:
 import { t, getIntlayer, getDictionary } from "hono-intlayer";
 ```
 
-| Funkcja         | Opis                                                                                                                                                                                                                                  | Powiązana Dok.                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `t`             | Globalna funkcja tłumaczenia pobierająca treść dla aktualnego języka w Hono. Wykorzystuje CLS (Async Local Storage) i musi być używana w kontekście żądania zarządzanym przez middleware `intlayer`. Dostępna również przez kontekst. | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/translation.md) |
-| `getIntlayer`   | Pobiera słownik według klucza z wygenerowanej deklaracji i zwraca jego treść dla określonego języka. Zoptymalizowana wersja `getDictionary`. Używa CLS do dostępu do kontekstu żądania. Dostępna również przez kontekst.              | -                                                                                                      |
-| `getDictionary` | Przetwarza obiekty słownika i zwraca treść dla określonego języka. Przetwarza tłumaczenia `t()`, wyliczenia, markdown, HTML itp. Używa CLS do dostępu do kontekstu żądania. Dostępna również przez kontekst.                          | -                                                                                                      |
+| Funkcja         | Opis                                                                                                                                                                                                                                     | Powiązana Dok.                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `t`             | Globalna funkcja tłumaczenia pobierająca treść dla aktualnego języka w Hono. Wykorzystuje `AsyncLocalStorage` i musi być używana w kontekście żądania zarządzanym przez middleware `intlayer`. Dostępna również przez kontekst.          | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/translation.md) |
+| `getIntlayer`   | Pobiera słownik według klucza z wygenerowanej deklaracji i zwraca jego treść dla określonego języka. Zoptymalizowana wersja `getDictionary`. Używa `AsyncLocalStorage` do dostępu do kontekstu żądania. Dostępna również przez kontekst. | -                                                                                                      |
+| `getDictionary` | Przetwarza obiekty słownika i zwraca treść dla określonego języka. Przetwarza tłumaczenia `t()`, wyliczenia, markdown, HTML itp. Używa `AsyncLocalStorage` do dostępu do kontekstu żądania. Dostępna również przez kontekst.             | -                                                                                                      |

@@ -31,7 +31,7 @@ author: aymericzip
 
 # React Integration: `useDictionary` Hook Documentation
 
-This section provides detailed guidance on using the `useDictionary` hook within React applications, enabling efficient handling of localized content without a visual editor.
+`useDictionary` reads localized content from a dictionary object, in client and server components.
 
 ## Importing `useDictionary` in React
 
@@ -125,7 +125,7 @@ const ClientComponentExample: FC = () => {
 
 ## Example Usage in React Server Component
 
-If you're using the `useDictionary` hook outside the `IntlayerProvider` (or `IntlayerServerProvider` for Intlayer < 9.4), the locale must be explicitly provided as a parameter when rendering the component:
+Outside `IntlayerProvider` (or `IntlayerServerProvider` for Intlayer < 9.4), the server hook uses the locale of the request. Pass `locale` as the second argument to force one:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -146,15 +146,13 @@ const ServerComponentExample: FC = () => {
 
 ## Notes on Attributes
 
-Unlike integrations using visual editors, attributes like `buttonTitle.value` do not apply here. Instead, directly access the localized strings as declared in your content.
+As with `useIntlayer`, add `.value` when an attribute needs a plain string:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Additional Tips
 
 - **Type Safety**: Always use `Dictionary` to define your dictionaries to ensure type safety.
 - **Localization Updates**: When updating content, ensure all locales are consistent to avoid missing translations.
-
-This documentation focuses on the integration of the `useDictionary` hook, providing a streamlined approach to managing localized content without relying on visual editor functionalities.

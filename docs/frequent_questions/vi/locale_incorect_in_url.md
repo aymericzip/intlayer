@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Lấy Sai Locale Từ URL
 description: 'Sửa lỗi Next.js đọc sai locale từ URL, như "about" thay vì "en", bằng cấu trúc thư mục [locale] mà Intlayer yêu cầu.'
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 Vấn đề thường xảy ra khi middleware không tồn tại hoặc không được kích hoạt. File middleware nên được đặt tại:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Middleware này chịu trách nhiệm viết lại các route khi `prefixDefault` được đặt là `false`. Ví dụ, nó sẽ viết lại `/en/about` thành `/about`.
+Ở chế độ mặc định `prefix-no-default`, middleware này viết lại các route không có tiền tố. Ví dụ, nó viết lại nội bộ `/about` thành `/en/about`.
 
 ### 3. Mẫu URL Dựa Trên Cấu Hình
 
-#### Cấu Hình Mặc Định (`prefixDefault: false`, `noPrefix: false`)
+#### Cấu Hình Mặc Định (`routing.mode: 'prefix-no-default'`)
 
 - Tiếng Anh: `/about`
 - Tiếng Pháp: `/fr/about`
 - Tiếng Tây Ban Nha: `/es/about`
 
-#### Với `prefixDefault: true`
+#### Với `routing.mode: 'prefix-all'`
 
 - Tiếng Anh: `/en/about`
 - Tiếng Pháp: `/fr/about`
 - Tiếng Tây Ban Nha: `/es/about`
 
-#### Với `noPrefix: true`
+#### Với `routing.mode: 'no-prefix'`
 
 - Tiếng Anh: `/about`
 - Tiếng Pháp: `/about`

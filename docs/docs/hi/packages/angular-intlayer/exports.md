@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer पैकेज दस्तावेज़
 description: Intlayer के लिए Angular-विशिष्ट एकीकरण, जो Angular एप्लिकेशनों के लिए providers और services प्रदान करता है।
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | `useDictionary` के समान, लेकिन dynamic dictionaries को हैंडल करता है।                                                                                       | -                                                                                                                     |
 | `useLocale`            | वर्तमान स्थान (locale) और इसे सेट करने के लिए एक फ़ंक्शन लौटाता है।                                                                                              | -                                                                                                                     |
 | `usePathname`          | वर्तमान पाथनेम को `Signal<string>` के रूप में लौटाता है जिसमें से स्थान (locale) खंड हटा दिया गया होता है। `DestroyRef` के माध्यम से `popstate` के प्रति प्रतिक्रियाशील है। | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | वर्तमान स्थान (locale) के लिए Intl ऑब्जेक्ट लौटाता है।                                                                                                        | -                                                                                                                     |
+| `useIntl`              | वर्तमान स्थान (locale) के लिए Intl ऑब्जेक्ट लौटाता है (`angular-intlayer/format`)।                                                                            | -                                                                                                                     |
 | `useLoadDynamic`       | डायनामिक शब्दकोश लोड करने के लिए हुक।                                                                                                                      | -                                                                                                                     |
 
 ### HTML और Markdown
@@ -79,6 +79,6 @@ import {
 
 ### कम्पोनेंट्स
 
-| कम्पोनेंट                      | विवरण                                            |
-| --------------------------- | ------------------------------------------------ |
-| `IntlayerMarkdownComponent` | Angular कम्पोनेंट जो Markdown सामग्री को रेंडर करता है। |
+| कम्पोनेंट                                      | विवरण                                                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | एक content node रेंडर करता है; `html()` और `md()` nodes HTML के रूप में रेंडर होते हैं। |

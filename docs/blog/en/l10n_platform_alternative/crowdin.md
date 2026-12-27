@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Open-Source Crowdin Alternative for JavaScript Apps"
 description: "Looking for a cheaper Crowdin alternative? Intlayer is open source, self-hosts for free and translates with your own AI keys. Pricing, limits, migration."
@@ -25,9 +25,9 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 
 # An open-source Crowdin alternative for JavaScript apps
 
-Crowdin is a mature translation management system (TMS). It reads almost any file format, hosts a large translator community, and is free for public open-source projects. If you localize a mobile app, a PHP backend and a help center in one place, it is hard to replace.
+Crowdin is a mature translation management system (TMS). It reads almost any file format, has a large translator community, and is free for public open-source projects. If you localize a mobile app, a PHP backend and a help center in one place, it is hard to replace.
 
-This page covers a narrower case: a JavaScript or TypeScript app where an AI model now produces most translations and developers review them. There, a hosted TMS adds a sync step, a per-word bill and a second copy of your content next to the code.
+This page covers a narrower case: a JavaScript or TypeScript app where AI now does most translations and developers review them. There, a hosted TMS adds a sync step, a per-word bill and a second copy of your content.
 
 ## Table of Contents
 
@@ -70,7 +70,7 @@ Crowdin funds a good part of the JavaScript i18n ecosystem:
 - Lingui's README carries a Crowdin partner logo, and its second most active committer is an engineering lead at Crowdin;
 - Crowdin sponsors the maintainer of `vue-i18n` on GitHub.
 
-Crowdin did not buy these projects, and they stay MIT-licensed. The funding keeps them maintained, and it also shapes their roadmap. Crowdin earns on words stored and processed on its platform, so a library that translated your app for free, inside your repo, with your own model, would compete with its core product.
+Crowdin did not buy these projects, and they stay MIT-licensed. The funding keeps them maintained, and it also shapes their roadmap. Crowdin earns on words stored and processed on its platform, so a library that translated your app for free, in your repo, with your own model, would compete with its core product.
 
 Intlayer has no per-word business. The `fill` command calls the model with your own key, and the self-hosted CMS is the same code as the cloud version, without limits.
 
@@ -125,7 +125,7 @@ Run `crowdin download` so your repo holds the latest version of every locale.
 </Step>
 <Step number={2} title="Keep your current library">
 
-Install the compat adapter for your library, or the JSON or PO sync plugin. Components and message files stay as they are.
+Install the compat adapter for your library, or declare your JSON or PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md). Components and message files stay as they are. The sync plugins below still work but are deprecated since v10.
 
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md)
 - [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md)
@@ -133,7 +133,7 @@ Install the compat adapter for your library, or the JSON or PO sync plugin. Comp
 </Step>
 <Step number={3} title="Translate from your machine, then from CI">
 
-Add an AI provider to `intlayer.config.ts`, run `npx intlayer fill`, and review the diff. Then run the same command in CI on every pull request.
+Add an AI provider to `intlayer.config.ts`, run `npx intlayer fill` and review the diff. Then run the same command in CI on every pull request.
 
 - [CI/CD guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md)
 

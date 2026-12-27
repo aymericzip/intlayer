@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 설정은 서버에서 props로 전달되므로 브라우저는 설정 파일을 읽지 않습니다. `remix-intlayer`는 asset server로 제공하세요(`allowPackages`).
 
+### 비주얼 에디터 (remix-intlayer/editor)
+
+`@intlayer/editor`를 설치한 다음, 서버에서 읽은 props로 문서에 client entry를 렌더링합니다:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | 설명                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `IntlayerEditor` | 페이지를 비주얼 에디터 및 Intlayer Studio에 연결하는 client entry입니다. 페이지가 frame 안에 있지 않으면 아무것도 로드하지 않습니다. |
+
+`getEditorProps`는 `remix-intlayer`에서 가져옵니다. `remix-intlayer`는 asset server로 제공하세요(`allowPackages`).
+
 ### 타입
 
 가져오기:

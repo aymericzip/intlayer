@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-26
 priority: 8
 title: "اختبار ترجماتك باستخدام Intlayer"
 description: "اختبر محتوى Intlayer: اكتشف الترجمات الناقصة، وتحقّق من القواميس في CI، واعرض المكوّنات لكل لغة في اختبارات الوحدة."
@@ -17,6 +17,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "توضيح أن content test ينتهي برمز غير صفري عند غياب اللغات المطلوبة"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "جعل الاختبار غير متزامن وإضافة خيار البناء"
   - version: 6.0.0
     date: 2025-09-20
     changes: "تقديم الاختبارات"
@@ -60,6 +63,7 @@ bun x intlayer content test
 - `--base-dir [path]`: تعيين الدليل الأساسي للتطبيق لحل المسارات.
 - `--verbose`: عرض سجلات مفصلة.
 - `--prefix [label]`: إضافة بادئة لأسطر السجل.
+- `--build [build]`: بناء القواميس قبل الاختبار لضمان تحديث المحتوى. `true` يفرض البناء، و`false` يتخطاه، وعند عدم تحديده يعاد استخدام ذاكرة البناء المؤقتة.
 
 ينتهي الأمر بالرمز `1` عندما تكون أي لغة مطلوبة مفقودة (انظر `requiredLocales` في إعداداتك)، وبالرمز `0` خلاف ذلك. يمكنك استخدامه مباشرة لإفشال مهام CI أو خطافات الالتزام. الاختبار البرمجي أدناه بديل اختياري.
 
@@ -116,7 +120,7 @@ test("لا توجد لغات مطلوبة مفقودة", () => {
 مثال React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -219,5 +223,3 @@ bun x intlayer content test --verbose
 - تأكد من أن تكوين Intlayer الخاص بك يحدد `locales` و (اختياريًا) `requiredLocales`.
 - إذا كان تطبيقك يستخدم قواميس ديناميكية أو عن بُعد، فقم بتشغيل الاختبارات في بيئة تتوفر فيها القواميس.
 - بالنسبة للمستودعات المختلطة (monorepos)، استخدم `--base-dir` لتوجيه CLI إلى جذر التطبيق الصحيح.
-
----

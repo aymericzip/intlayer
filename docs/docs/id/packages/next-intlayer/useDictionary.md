@@ -28,7 +28,7 @@ author: aymericzip
 
 # Integrasi React: Dokumentasi Hook `useDictionary`
 
-Bagian ini memberikan panduan rinci tentang penggunaan hook `useDictionary` dalam aplikasi React, memungkinkan penanganan konten yang dilokalisasi secara efisien tanpa editor visual.
+`useDictionary` membaca content terlokalisasi dari objek dictionary, di komponen client maupun server.
 
 ## Mengimpor `useDictionary` di React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Contoh Penggunaan di React Server Component
 
-Jika Anda menggunakan hook `useDictionary` di luar `IntlayerServerProvider`, locale harus secara eksplisit diberikan sebagai parameter saat merender komponen:
+Di luar `IntlayerProvider` (atau `IntlayerServerProvider` untuk Intlayer < 9.4), hook server menggunakan locale dari request. Berikan `locale` sebagai argumen kedua untuk memaksakan locale tertentu:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Catatan tentang Atribut
 
-Berbeda dengan integrasi yang menggunakan editor visual, atribut seperti `buttonTitle.value` tidak berlaku di sini. Sebagai gantinya, akses langsung string yang sudah dilokalisasi seperti yang dideklarasikan dalam konten Anda.
+Seperti pada `useIntlayer`, tambahkan `.value` saat atribut memerlukan string biasa:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Tips Tambahan
 
 - **Keamanan Tipe**: Selalu gunakan `Dictionary` untuk mendefinisikan kamus Anda agar memastikan keamanan tipe.
 - **Pembaruan Lokalisasi**: Saat memperbarui konten, pastikan semua locale konsisten untuk menghindari terjemahan yang hilang.
-
-Dokumentasi ini berfokus pada integrasi hook `useDictionary`, menyediakan pendekatan yang efisien untuk mengelola konten yang dilokalisasi tanpa bergantung pada fungsi editor visual.

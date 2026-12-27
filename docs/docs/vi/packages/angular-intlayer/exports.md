@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói angular-intlayer
 description: Tích hợp dành cho Angular của Intlayer, cung cấp providers và services cho các ứng dụng Angular.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Giống `useDictionary`, nhưng xử lý các từ điển động.                                                                                  | -                                                                                                                     |
 | `useLocale`            | Trả về locale hiện tại và một hàm để đặt (set) nó.                                                                                    | -                                                                                                                     |
 | `usePathname`          | Trả về đường dẫn hiện tại dưới dạng `Signal<string>` với phần ngôn ngữ đã bị loại bỏ. Phản hồi với `popstate` thông qua `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                                            | -                                                                                                                     |
+| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại (`angular-intlayer/format`).                                                                | -                                                                                                                     |
 | `useLoadDynamic`       | Hook để tải các từ điển động.                                                                                                         | -                                                                                                                     |
 
 ### HTML và Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Thành phần
 
-| Thành phần                  | Mô tả                                               |
-| --------------------------- | --------------------------------------------------- |
-| `IntlayerMarkdownComponent` | Angular component dùng để render nội dung Markdown. |
+| Thành phần                                  | Mô tả                                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Render một node nội dung; các node `html()` và `md()` được render dưới dạng HTML. |

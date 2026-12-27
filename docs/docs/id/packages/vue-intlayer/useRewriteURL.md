@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Composable useRewriteURL | vue-intlayer"
@@ -50,9 +50,5 @@ useRewriteURL();
 ## Mengapa menggunakannya?
 
 - **Optimisasi SEO**: Memastikan mesin pencari mengindeks versi lokal URL Anda yang bersifat otoritatif.
-  /// **Peningkatan UX**: Memperbaiki URL yang dimasukkan secara manual agar mencerminkan penamaan yang Anda inginkan (misalnya, `/fr/a-propos` alih-alih `/fr/about`).
-  /// **Overhead Rendah**: Memperbarui URL secara diam-diam tanpa memicu ulang lifecycle komponen atau navigation guards.
-  ///
-  ///
-
----
+- **Peningkatan UX**: Memperbaiki URL yang dimasukkan secara manual agar mencerminkan penamaan yang Anda inginkan (misalnya, `/fr/a-propos` alih-alih `/fr/about`).
+- **Overhead Rendah**: Memperbarui URL secara diam-diam tanpa memicu ulang lifecycle komponen atau navigation guards.

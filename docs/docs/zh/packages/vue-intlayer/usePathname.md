@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname 函数文档 | vue-intlayer
 description: "在 Vue 中使用 usePathname，以 computed ref 的形式获取去掉语言段的当前路径，用于支持语言的导航。"
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## 行为
 
 - **Locale 剥离 (Locale stripping)**：移除路径开头的 locale 片段（例如：`/zh/dashboard` → `/dashboard`）。
-- **响应式 (Reactive)**：在每次 `popstate` 事件（浏览器后退 / 前进导航）时更新值。
+- **响应式 (Reactive)**：在每次 `popstate` 事件（浏览器后退 / 前进导航）时更新值。使用 Vue Router 时，改为跟随当前路由。
 - **SSR 安全 (SSR-safe)**：当 `window` 不可用时返回 `""`。
-- **清理 (Cleanup)**：`popstate` 监听器在初始化时全局添加，由于 Vue 对生命周期的管理，通常不需要在每个组件中手动进行清理。
+- **清理 (Cleanup)**：组件卸载时会自动移除 `popstate` 监听器（`onUnmounted`）。
 
 ## 示例
 

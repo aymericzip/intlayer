@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js Integration: `useIntlayer` Hook Documentation
 
-The `useIntlayer` hook is tailored for Next.js applications to fetch and manage localised content efficiently. This documentation will focus on how to utilise the hook within Next.js projects, ensuring proper localisation practices.
+The `useIntlayer` hook is tailored for Next.js applications to fetch and manage localised content efficiently.
 
 ## Importing `useIntlayer` in Next.js
 
@@ -85,7 +85,7 @@ Here's how you can implement the `useIntlayer` hook within a Next.js page to dyn
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -184,5 +184,3 @@ To localise attributes such as `alt`, `title`, `href`, `aria-label`, etc., ensur
 ## Further Information
 
 - **Intlayer Visual Editor**: Learn how to use the visual editor for easier content management [here](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md).
-
-This documentation outlines the use of the `useIntlayer` hook specifically within Next.js environments, providing a robust solution for managing localisation across your Next.js applications.

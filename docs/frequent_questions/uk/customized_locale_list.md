@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Як налаштувати список локалей?
 description: "Налаштуйте список локалей, які підтримує Intlayer, у intlayer.config.ts, зокрема регіональні варіанти та локаль за замовчуванням."
@@ -23,44 +23,46 @@ author: aymericzip
 
 # Чи можна заблокувати певну мову, наприклад англійську? Я додаю англійську у свої словники, але поки не хочу, щоб англійська була доступна на сайті
 
-Так, ви можете заблокувати певну мову, наприклад англійську, використавши опцію `availableLocales` у конфігурації Intlayer.
+Так. Не додавайте англійську до `internationalization.locales`: на сайті доступні лише перелічені локалі. Зі значенням `strictMode` за замовчуванням (`inclusive`) переклади `en` можна залишити у файлах контенту.
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 або
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-Ця конфігурація змінить типи вашої функції `t()` так, щоб вони включали лише доступні локалі.
+Коли англійська версія буде готова, поверніть `Locales.ENGLISH` до `locales`.
 
-Опція availableLocales є необов'язковою, якщо ви її не вкажете, будуть доступні всі локалі.
-
-Увага: усі локалі, включені в опцію `availableLocales`, повинні бути також включені в опцію `locales`.
-
-Зауважте, що якщо ви використовуєте хук `useLocale`, опція `availableLocales` буде використана для встановлення доступу до списку локалей.
+Хук `useLocale` повертає ці налаштовані локалі як `availableLocales`:
 
 ```ts
 import { useLocale } from "react-intlayer";
 
 const { availableLocales } = useLocale();
 
-console.log(availableLocales); // Виведе: [Locales.FRENCH, Locales.SPANISH]
+console.log(availableLocales); // [Locales.FRENCH, Locales.SPANISH]
 ```

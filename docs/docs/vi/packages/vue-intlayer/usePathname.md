@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm usePathname | vue-intlayer
 description: "Dùng usePathname trong Vue để đọc đường dẫn hiện tại không có phân đoạn locale, dưới dạng computed ref cho điều hướng theo locale."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## Hành vi
 
 - **Loại bỏ Locale**: Cắt bỏ phân đoạn locale ở đầu URL (ví dụ: `/vi/dashboard` → `/dashboard`).
-- **Phản ứng (Reactive)**: Cập nhật giá trị vào mỗi sự kiện `popstate` (trình duyệt điều hướng quay lại / tiến lên).
+- **Phản ứng (Reactive)**: Cập nhật giá trị vào mỗi sự kiện `popstate` (trình duyệt điều hướng quay lại / tiến lên). Khi có Vue Router, nó theo route hiện tại.
 - **An toàn cho SSR**: Trả về `""` khi không có `window`.
-- **Dọn dẹp (Cleanup)**: Trình lắng nghe `popstate` được thêm vào ở phạm vi toàn cục (globally) khi khởi tạo và thường không yêu cầu dọn dẹp thủ công trên mỗi component, nhờ vào cách Vue quản lý vòng đời component.
+- **Dọn dẹp (Cleanup)**: Trình lắng nghe `popstate` được tự động gỡ khi component unmount (`onUnmounted`).
 
 ## Ví dụ
 

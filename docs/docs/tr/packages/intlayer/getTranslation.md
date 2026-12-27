@@ -3,7 +3,7 @@ createdAt: 2025-09-07
 updatedAt: 2026-12-25
 priority: 5
 title: getTranslation Fonksiyonu Dokümantasyonu | intlayer
-description: "getTranslation (takma adı t) ile bir çeviri haritasından belirli bir locale'in içeriğini seçin, bulunamazsa varsayılan locale'e dönün."
+description: "getTranslation ile bir çeviri haritasından belirli bir locale'in içeriğini, isteğe bağlı bir fallback locale ile seçin."
 keywords:
   - getTranslation
   - çeviri
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Açıklama
 
-`getTranslation` fonksiyonu, özelleştirilebilir dil içeriğinin bir kümesinden belirli bir yerel ayara karşılık gelen içeriği alır. Belirtilen yerel ayar bulunamazsa, projede yapılandırılan varsayılan yerel ayar için içeriği döndürür.
+`getTranslation` fonksiyonu (`t`'nin çalışma zamanı karşılığı), özelleştirilebilir dil içeriği kümesinden belirli bir yerel ayarın içeriğini alır. Yerel ayar bulunamazsa `fallback` yerel ayarının içeriğini, o da verilmemişse `undefined` döndürür.
 
 Çevirileri nasıl bildireceğiniz hakkında daha fazla ayrıntı için bkz. [Çeviri belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ author: aymericzip
   - **Açıklama**: İçeriğin alınacağı yerel ayar.
   - **Tür**: `Locales`
 
+- `fallback?: Locales`
+  - **Açıklama**: `locale` için içerik olmadığında kullanılacak yerel ayar.
+  - **Tür**: `Locales`
+
 ## Döndürür
 
 - **Tür**: `Content`
-- **Açıklama**: Belirtilen yerel ayara karşılık gelen içerik. Yerel ayar bulunamazsa, varsayılan yerel ayar için içerik döndürülür.
+- **Açıklama**: Belirtilen yerel ayarın içeriği, yoksa `fallback` yerel ayarınınki.
 
 ## Kullanım Örneği
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Çıktı: "Hello" (varsayılan yerel ayar içeriği)
+console.log(content); // Çıktı: "Hello" (fallback locale içeriği)
 ```
 
 ### Özel İçerik Türlerini Kullanma:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Çıktı: "Bonjour"
 ## Kenar Durumları
 
 - **Yerel Ayar Bulunamadı:**
-  - `locale` `languageContent`'te bulunamadığında, fonksiyon varsayılan yerel ayar için içeriği döndürür.
+  - `locale` (ve temel dili, `fr-CA` için `fr`) `languageContent` içinde yoksa fonksiyon `fallback` yerel ayarının içeriğini döndürür.
 - **Eksik Dil İçeriği:**
-  - Bir yerel ayar kısmen tanımlanmışsa, fonksiyon içerikleri birleştirmez. Kesinlikle belirtilen yerel ayarın değerini alır veya varsayılana geri döner.
+  - Kısmi nesneler, temel dil ve `fallback` yerel ayarı ile derinlemesine birleştirilir (deep merge).
 - **TypeScript Zorlaması:**
   - `languageContent`'teki yerel ayarlar proje yapılandırmasıyla eşleşmezse, TypeScript tüm gerekli yerel ayarların tanımlanmasını zorunlu kılar, böylece içerik tam ve tür açısından güvenli olur.

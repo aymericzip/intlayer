@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integrasi Next.js: Dokumentasi Hook `useIntlayer`
 
-Hook `useIntlayer` dirancang khusus untuk aplikasi Next.js guna mengambil dan mengelola konten yang dilokalisasi secara efisien. Dokumentasi ini akan fokus pada cara menggunakan hook ini dalam proyek Next.js, memastikan praktik lokalisasi yang tepat.
+Hook `useIntlayer` dirancang khusus untuk aplikasi Next.js guna mengambil dan mengelola konten yang dilokalisasi secara efisien.
 
 ## Mengimpor `useIntlayer` di Next.js
 
@@ -85,7 +85,7 @@ Berikut cara mengimplementasikan hook `useIntlayer` dalam halaman Next.js untuk 
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -185,5 +185,3 @@ Untuk melokalisasi atribut seperti `alt`, `title`, `href`, `aria-label`, dll., p
 ## Informasi Lebih Lanjut
 
 - **Intlayer Visual Editor**: Pelajari cara menggunakan editor visual untuk manajemen konten yang lebih mudah [di sini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
-
-Dokumentasi ini menguraikan penggunaan hook `useIntlayer` secara khusus dalam lingkungan Next.js, menyediakan solusi yang kuat untuk mengelola lokalisasi di seluruh aplikasi Next.js Anda.

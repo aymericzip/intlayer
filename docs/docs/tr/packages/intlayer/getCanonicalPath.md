@@ -60,7 +60,7 @@ getCanonicalPath(
 - `locale: Locales`
   - **Açıklama**: Çözülmekte olan yol için kullanılan yerel ayar.
   - **Tür**: `Locales`
-  - **Gerekli**: Evet
+  - **Gerekli**: Hayır
 
 ### Opsiyonel Parametreler
 

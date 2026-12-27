@@ -28,7 +28,7 @@ author: aymericzip
 
 # التوثيق: دالة `t` في `next-intlayer`
 
-تُعد دالة `t` في حزمة `next-intlayer` أداة أساسية للتدويل المضمن داخل تطبيق Next.js الخاص بك. تتيح لك تعريف الترجمات مباشرة داخل مكوناتك، مما يجعل من السهل عرض المحتوى المحلي بناءً على اللغة الحالية.
+تُعد دالة `t` في حزمة `next-intlayer` أداة أساسية للتدويل المضمن داخل تطبيق Next.js الخاص بك.
 
 ## نظرة عامة
 
@@ -53,6 +53,7 @@ t<Content = string>(
 ### المعاملات
 
 - `translations`: كائن تكون مفاتيحه رموز اللغات (مثل `en`، `fr`، `es`) وقيمه هي النصوص المترجمة المقابلة.
+- `locale` (اختياري): اللغة المستخدمة بدلاً من اللغة الحالية.
 
 ### القيمة المرجعة
 
@@ -75,7 +76,7 @@ export const ClientComponentExample: FC = () => (
     {t({
       en: "This is the content of a client component example",
       fr: "Ceci est le contenu d'un exemple de composant client",
-      es: "Este es el contenido d un ejemplo de componente cliente",
+      es: "Este es el contenido de un ejemplo de componente cliente",
     })}
   </p>
 );
@@ -215,7 +216,7 @@ const text = t<string>({
 
 ## الخاتمة
 
-دالة `t` في `next-intlayer` هي أداة قوية ومريحة لإدارة الترجمات داخل السطر في تطبيقات Next.js الخاصة بك. من خلال دمجها بشكل فعال، تعزز قدرات التدويل في تطبيقك، مما يوفر تجربة أفضل للمستخدمين حول العالم.
+دالة `t` في `next-intlayer` هي أداة قوية ومريحة لإدارة الترجمات داخل السطر في تطبيقات Next.js الخاصة بك.
 
 لمزيد من الاستخدام التفصيلي والميزات المتقدمة، يرجى الرجوع إلى [توثيق next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md).
 

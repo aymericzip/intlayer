@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du Hook useIntlayer | react-intlayer
 description: "Utilisez useIntlayer dans React pour lire le contenu localisé d'un dictionnaire par sa clé, typé depuis vos fichiers de déclaration de contenu."
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# Intégration React : Documentation du Hook `useIntlayer`
+# Documentation du Hook useIntlayer
 
-Cette section fournit des instructions détaillées sur l'utilisation du hook `useIntlayer` dans les applications React, permettant une localisation efficace du contenu.
+Le hook `useIntlayer` récupère le contenu localisé d’un dictionnaire à partir de sa clé. Il repose sur `useDictionary` mais injecte automatiquement une version optimisée du dictionnaire issue des déclarations générées.
 
-## Exemple d'utilisation dans React
+## Utilisation
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Ressources supplémentaires
+## Description
 
-- **Éditeur visuel Intlayer** : Pour une expérience de gestion de contenu plus intuitive, consultez la documentation de l'éditeur visuel [ici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md).
+Le hook effectue les tâches suivantes :
 
-Cette section cible spécifiquement l'intégration du hook `useIntlayer` dans les applications React, simplifiant le processus de localisation et garantissant la cohérence du contenu à travers différentes locales.
+1. **Détection de la locale** : Il utilise la locale actuelle du contexte `IntlayerProvider`.
+2. **Injection du dictionnaire** : Il injecte automatiquement le contenu du dictionnaire correspondant à la clé fournie, à partir des déclarations optimisées générées par le compilateur Intlayer.
+3. **Traitement de la traduction** : Il résout le contenu selon la locale détectée, en traitant les définitions `t()`, `enu()`, etc. du dictionnaire.

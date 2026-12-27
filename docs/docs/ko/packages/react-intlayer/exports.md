@@ -137,15 +137,15 @@ Import:
 import "react-intlayer/server";
 ```
 
-| Export                   | Type                                                  | Description                                    |
-| ------------------------ | ----------------------------------------------------- | ---------------------------------------------- |
-| `IntlayerServerProvider` | `Component`                                           | 서버 측 렌더링을 위한 Provider.                |
-| `IntlayerServer`         | `Component`                                           | Intlayer 콘텐츠의 서버 측 래퍼.                |
-| `t`                      | `Function`                                            | 번역 함수의 서버 측 버전.                      |
-| `useLocale`              | `Hook`                                                | 서버 측에서 로케일에 접근하기 위한 Hook.       |
-| `useHTMLRenderer`        | 사전 구성된 HTML 렌더러 함수를 가져오는 훅입니다.     | -                                              |
-| `useMarkdownRenderer`    | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다. | -                                              |
-| `useIntlayer`            | `Hook`                                                | 서버 측 버전의 `useIntlayer`.                  |
-| `useDictionary`          | `Hook`                                                | 서버 측 버전의 `useDictionary`.                |
-| `useI18n`                | `Hook`                                                | 서버 측 버전의 `useI18n`.                      |
-| `locale`                 | `Function`                                            | 서버 측에서 로케일을 가져오거나 설정하는 함수. |
+| Export                   | Type                                                  | Description                                                                    |
+| ------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `IntlayerServerProvider` | `Component`                                           | 서버 측 렌더링을 위한 Provider.                                                |
+| `IntlayerServer`         | `Component`                                           | Intlayer 콘텐츠의 서버 측 래퍼.                                                |
+| `t`                      | `Function`                                            | 번역 함수의 서버 측 버전.                                                      |
+| `useLocale`              | `Hook`                                                | 서버 측에서 로케일에 접근하기 위한 Hook.                                       |
+| `useHTMLRenderer`        | 사전 구성된 HTML 렌더러 함수를 가져오는 훅입니다.     | -                                                                              |
+| `useMarkdownRenderer`    | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다. | -                                                                              |
+| `useIntlayer`            | `Hook`                                                | 서버 측 버전의 `useIntlayer`.                                                  |
+| `useDictionary`          | `Hook`                                                | 서버 측 버전의 `useDictionary`.                                                |
+| `useI18n`                | `Hook`                                                | 서버 측 버전의 `useI18n`.                                                      |
+| `locale`                 | `Value`                                               | 서버 컨텍스트의 로케일로, 모듈이 로드될 때 읽힙니다. `setLocale`로 설정하세요. |

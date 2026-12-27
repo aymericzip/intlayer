@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: كيفية استرجاع اللغة من الكوكيز / الرؤوس؟
 description: "اقرأ اللغة الحالية من ملفات تعريف الارتباط أو ترويسات الطلب باستخدام Intlayer، على الخادم أو في وسيط، لعرض اللغة الصحيحة."
@@ -64,8 +64,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // الافتراضي هو 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // الافتراضي هو 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ export default config;
 // استخدام اسم الكوكيز الافتراضي
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // استخدام اسم كوكيز مخصص
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // استخدام اسم الكوكيز الافتراضي
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // استخدام اسم كوكيز مخصص
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### إذا لم يتم تعيين اللغة بعد
@@ -122,7 +122,7 @@ const locale = cookies().get("myCustomLocaleCookie")?.value;
  * - fr هو الخيار الثالث (q=0.8)
  * - es هو الخيار الرابع (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * مثال على رؤوس المفاوضة التي ترسلها المتصفحات عادةً

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getEnumeration Fonksiyonu Dokümantasyonu | intlayer
 description: "getEnumeration (takma adı enu) ile bir numaralandırma nesnesinden, koşullarına göre bir miktara karşılık gelen içeriği seçin."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Dörtten azınız var",
-    "2": "İkiniz var",
+    "=2": "İkiniz var",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // Çıktı: "Dörtten azınız var"
 ## Kenar Durumları
 
 - **Eşleşen Koşul Yok:**
-  - Sağlanan miktarla eşleşen koşul yoksa, fonksiyon `undefined` döndürür veya varsayılan/yedek senaryoyu açıkça işler.
+  - Hiçbir koşul eşleşmezse fonksiyon `fallback` anahtarının içeriğini, yoksa `undefined` döndürür.
 
 - **Belirsiz Koşullar:**
-  - Koşullar çakışırsa, ilk eşleşen koşul (nesne sırasına göre) öncelik kazanır.
+  - Koşullar çakışırsa, ilk eşleşen koşul (nesne sırasına göre) öncelik kazanır. `"2"` gibi tam sayı anahtarlar önce değerlendirilir (JavaScript anahtar sırası): sıranızı korumak için `"=2"` yazın.
 
 - **Geçersiz Anahtarlar:**
   - Fonksiyon, `enumerationContent`'teki tüm anahtarların geçerli ve koşullar olarak ayrıştırılabilir olduğunu varsayar. Geçersiz veya yanlış biçimlendirilmiş anahtarlar beklenmedik davranışlara yol açabilir.

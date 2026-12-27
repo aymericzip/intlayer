@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2027)"
 description: "ngx-translate, @angular/localize, Transloco or Intlayer? Compare Angular i18n libraries on runtime switching, type safety, lazy loading, plurals and SSR."
@@ -23,9 +23,9 @@ author: aymericzip
 
 ![ngx-translate VS Angular i18n VS Transloco VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.svg?raw=true)
 
-Angular is the only major framework that ships its own i18n, and it takes the opposite approach from the libraries the community built around it. `@angular/localize` translates at build time and produces one app per language. `ngx-translate` and Transloco translate at runtime from JSON files. Intlayer compiles content at build time but keeps a single app that switches language at runtime.
+Angular is the only major framework with its own i18n, and it works the opposite way from community libraries. `@angular/localize` translates at build time and produces one app per language. `ngx-translate` and Transloco translate at runtime from JSON files. Intlayer compiles content at build time but keeps one app that switches language at runtime.
 
-This post compares the four on what decides the choice in practice: how the locale switches, where the content lives, what the compiler catches, and what loads in the browser.
+The four compared on what decides the choice: how the locale switches, where content lives, what the compiler catches, and what loads in the browser.
 
 ## Table of Contents
 
@@ -33,24 +33,24 @@ This post compares the four on what decides the choice in practice: how the loca
 
 ## The short version
 
-- **`@angular/localize`** (Angular i18n): zero runtime cost and native ICU, but one build and one deployment per locale, and switching language reloads the app.
+- **`@angular/localize`** (Angular i18n): zero runtime cost and native ICU, but one build and deployment per locale, and switching language reloads the app.
 - **`ngx-translate`**: the oldest and simplest runtime option. One JSON file per locale loaded over HTTP, untyped keys, plurals through a plugin.
-- **Transloco**: the runtime option built for larger apps. Scopes load translations per feature, and a plugin ecosystem covers ICU, locale formatting and key extraction.
-- **Intlayer**: content declared next to each component, typed at build time, split per component and per locale, with runtime switching. Builds through its own Angular CLI builders.
+- **Transloco**: the runtime option for larger apps. Scopes load translations per feature, and plugins cover ICU, locale formatting and key extraction.
+- **Intlayer**: content declared next to each component, typed at build time, split per component and locale, switched at runtime. Builds through its own Angular CLI builders.
 
-> To see where each library comes from, read the [history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md).
+> Where each library comes from: the [history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md).
 
 - [history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
 ## Build-time or runtime: the decision that splits the field
 
-**`@angular/localize`** inlines translations into the compiled templates. `ng build --localize` outputs `dist/app/en`, `dist/app/fr` and so on, each one containing only its own language. Nothing is fetched and nothing is interpreted at runtime, which makes it the fastest option once loaded. The cost is operational: N builds to test, N folders to deploy, a server or CDN rule to route `/fr/` to the right one, and a full page load when the user changes language. `ng serve` also runs a single locale at a time.
+**`@angular/localize`** inlines translations into the compiled templates. `ng build --localize` outputs `dist/app/en`, `dist/app/fr` and so on, each with only its own language. Nothing is fetched or interpreted at runtime, so it is the fastest option once loaded. The cost is operational: N builds to test, N folders to deploy, a server or CDN rule to route `/fr/` to the right one, and a full page load on language change. `ng serve` also runs one locale at a time.
 
-**`ngx-translate` and Transloco** keep one build. A service fetches `fr.json` when the locale changes and every pipe or directive re-renders. Switching is instant, but the first render waits for the HTTP request, keys are plain strings, and with SSR the loader must work on the server too (absolute URLs or a file-system loader, plus `TransferState` to avoid fetching twice).
+**`ngx-translate` and Transloco** keep one build. A service fetches `fr.json` when the locale changes and every pipe or directive re-renders. Switching is instant, but the first render waits for the HTTP request, keys are plain strings, and with SSR the loader must also work on the server (absolute URLs or a file-system loader, plus `TransferState` to avoid fetching twice).
 
-**Intlayer** also keeps one build, but content is compiled into the bundle rather than fetched as a raw JSON file. `useIntlayer()` returns a Signal, so a locale change updates the components that read it, without reload.
+**Intlayer** also keeps one build, but compiles content into the bundle instead of fetching raw JSON. `useIntlayer()` returns a Signal, so a locale change updates the components that read it, without reload.
 
-One Angular detail is easy to miss with runtime libraries: `DatePipe`, `CurrencyPipe` and `DecimalPipe` read `LOCALE_ID`, which is fixed at bootstrap. Switching language with `ngx-translate` does not change how dates and prices are formatted. Transloco solves it with `@jsverse/transloco-locale`, Intlayer with `useDate`, `useNumber` and `useCurrency` that follow the active locale. `@angular/localize` does not have the problem, since each build has its own `LOCALE_ID`. The [date, time and number formatting guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/date_time_number_formatting_locales.md) covers the `Intl` side.
+One detail is easy to miss with runtime libraries: `DatePipe`, `CurrencyPipe` and `DecimalPipe` read `LOCALE_ID`, fixed at bootstrap. Switching language with `ngx-translate` does not change how dates and prices are formatted. Transloco solves it with `@jsverse/transloco-locale`, Intlayer with `useDate`, `useNumber` and `useCurrency`, which follow the active locale. `@angular/localize` is not affected, since each build has its own `LOCALE_ID`. The [date, time and number formatting guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/date_time_number_formatting_locales.md) covers the `Intl` side.
 
 - [date, time and number formatting guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/date_time_number_formatting_locales.md)
 
@@ -72,15 +72,15 @@ One Angular detail is easy to miss with runtime libraries: `DatePipe`, `Currency
 
 A few rows need context.
 
-**Message IDs in `@angular/localize`.** Without a custom ID (`i18n="@@cartTitle"`), each message's ID is a hash of its source text. Fix a typo in the English copy and every translation of that message is orphaned until the translators redo it. Set custom IDs from day one.
+**Message IDs in `@angular/localize`.** Without a custom ID (`i18n="@@cartTitle"`), a message's ID is a hash of its source text. Fix a typo in the English copy and every translation of that message is orphaned until redone. Set custom IDs from day one.
 
-**Splitting with `ngx-translate`.** The default loader downloads the full `fr.json`, so every page carries the strings of every other page. You can split by feature with a custom loader or several `TranslateService` instances, but nothing enforces it. The [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) post covers the trade-off.
+**Splitting with `ngx-translate`.** The default loader downloads the full `fr.json`, so every page carries every other page's strings. A custom loader or several `TranslateService` instances can split by feature, but nothing enforces it. See [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) for the trade-off.
 
 - [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)
 
-**Scopes in Transloco.** A scope is a folder of JSON files (`i18n/cart/en.json`) loaded when a route or component provides it. It is the closest runtime libraries get to per-component content, and it works well as long as shared components do not reach into another feature's scope.
+**Scopes in Transloco.** A scope is a folder of JSON files (`i18n/cart/en.json`) loaded when a route or component provides it. It is the closest runtime libraries get to per-component content, and works well as long as shared components do not reach into another feature's scope.
 
-**Intlayer's builder.** Angular CLI does not expose esbuild plugins, so `angular-intlayer` ships its own builders, which run Angular's with the Intlayer plugin. `intlayer init` points `angular.json` to them, and other esbuild plugins go in their `plugins` option. The [Angular setup guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_angular_21.md) shows the full configuration.
+**Intlayer's builder.** Angular CLI does not expose esbuild plugins, so `angular-intlayer` ships builders that run Angular's with the Intlayer plugin. `intlayer init` points `angular.json` to them, and other esbuild plugins go in their `plugins` option. The [Angular setup guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_angular_21.md) shows the full configuration.
 
 - [Angular setup guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_angular_21.md)
 
@@ -112,9 +112,9 @@ In `angular.json`, point the `build`, `serve` and `test` targets to the Intlayer
 }
 ```
 
-These builders run the Angular ones with the Intlayer plugin: your content declarations are built with the app, rebuilt while `ng serve` runs, and available to `ng test`. The other `angular.json` options and `ng` flags stay the same.
+These builders run the Angular ones with the Intlayer plugin: content declarations are built with the app, rebuilt during `ng serve`, and available to `ng test`. Other `angular.json` options and `ng` flags are unchanged.
 
-To add other esbuild plugins, list them in the `plugins` option of the `build` target, as files or packages. Each one default-exports a plugin, an array of plugins, or a function returning them:
+List other esbuild plugins in the `plugins` option of the `build` target, as files or packages. Each default-exports a plugin, an array of plugins, or a function returning them:
 
 ```json5 fileName="angular.json"
 "build": {
@@ -187,11 +187,11 @@ Nx loads plugin files without compiling TypeScript: name the file `esbuild.plugi
 
 <NpmDownloads packages="@angular/localize,@ngx-translate/core,@jsverse/transloco,angular-intlayer" period="last-6-months" />
 
-Downloads measure history more than current choices: `ngx-translate` is still installed by every app started before Transloco existed, and AI assistants keep suggesting it because it dominates the code they were trained on. Transloco moved from `@ngneat/transloco` to `@jsverse/transloco` in 2024, and the old scope is still downloaded.
+Downloads reflect history more than current choices: every app started before Transloco existed still installs `ngx-translate`, and AI assistants keep suggesting it because it dominates their training code. Transloco moved from `@ngneat/transloco` to `@jsverse/transloco` in 2024, and the old scope is still downloaded.
 
 ## The same component with each library
 
-A cart summary with a title and a plural. The template barely changes, what changes is where the strings live and what the compiler knows about them.
+A cart summary with a title and a plural. The template barely changes. What changes is where the strings live and what the compiler knows about them.
 
 <Tabs defaultTab="angular-localize">
   <Tab label="@angular/localize" value="angular-localize">
@@ -381,24 +381,24 @@ All locales sit in one file beside the component. Types are generated at build, 
 <AccordionGroup>
 <Accordion header="Public site, few interactions, SEO first">
 
-`@angular/localize`. Each locale is a separate build with its own URL, prerendered pages ship already translated, and there is no i18n runtime to load. The one-build-per-locale cost is low when the app is mostly content and language changes are rare. Pair it with correct `hreflang` tags, see the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
+`@angular/localize`. Each locale is a separate build with its own URL, prerendered pages ship translated, and there is no i18n runtime to load. One build per locale costs little when the app is mostly content and language changes are rare. Pair it with correct `hreflang` tags, see the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
 
 - [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md)
 
 </Accordion>
 <Accordion header="Dashboard or SaaS where users switch language in-app">
 
-A runtime option. Reloading into another build loses in-memory state, and a language menu that reloads the app feels broken. `ngx-translate` is enough for a small app with two or three locales. Transloco is the safer runtime pick past a dozen features, thanks to scopes.
+A runtime option. Reloading into another build loses in-memory state, and a language menu that reloads the app feels broken. `ngx-translate` is enough for a small app with two or three locales. Past a dozen features, Transloco is safer thanks to scopes.
 
 </Accordion>
 <Accordion header="Translations come from a TMS or an agency">
 
-`@angular/localize` exports XLIFF, which every TMS reads, and the source text in the template gives translators real context. `ngx-translate` and Transloco JSON is also widely supported. Check that your vendor handles ICU plurals before choosing a runtime library, since both need a plugin for them.
+`@angular/localize` exports XLIFF, which every TMS reads, and the source text in the template gives translators context. `ngx-translate` and Transloco JSON is also widely supported. Before picking a runtime library, check that your vendor handles ICU plurals, since both need a plugin for them.
 
 </Accordion>
 <Accordion header="Large app, many lazy routes, bundle budget">
 
-Transloco scopes or Intlayer. Both avoid shipping every feature's strings to every route. The difference is enforcement: a Transloco scope is a convention, an Intlayer dictionary is bundled only where `useIntlayer()` imports it. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md).
+Transloco scopes or Intlayer. Both avoid shipping every feature's strings to every route. A Transloco scope is a convention, while an Intlayer dictionary is bundled only where `useIntlayer()` imports it. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md).
 
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md)
@@ -406,14 +406,14 @@ Transloco scopes or Intlayer. Both avoid shipping every feature's strings to eve
 </Accordion>
 <Accordion header="Type safety is a requirement">
 
-Only Intlayer types keys out of the box. With `ngx-translate` and Transloco, a typo in a key compiles and shows up in production as a raw key. Transloco Keys Manager can catch it in CI, which is better than nothing but not the same as a compile error. The [detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md) post compares the approaches.
+Only Intlayer types keys out of the box. With `ngx-translate` and Transloco, a key typo compiles and shows up in production as a raw key. Transloco Keys Manager can catch it in CI, which is not the same as a compile error. [Detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md) compares the approaches.
 
 - [detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md)
 
 </Accordion>
 <Accordion header="Translations will be produced by AI">
 
-Colocated content plus a CLI that fills missing locales is the shortest path. Intlayer's [`fill` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md) runs with your own API key and only re-translates what changed. With XLIFF or JSON catalogs, you will script the same loop yourself.
+Colocated content plus a CLI that fills missing locales is the shortest path. Intlayer's [`fill` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md) runs with your own API key and only re-translates what changed. With XLIFF or JSON catalogs, you script that loop yourself.
 
 - [`fill` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md)
 
@@ -422,9 +422,9 @@ Colocated content plus a CLI that fills missing locales is the shortest path. In
 
 ## Where each one falls short
 
-- **`@angular/localize`**: one build and one deployment per locale, reload on language change, hashed IDs that orphan translations when source text changes, and no way to load translations from a CMS after build without bootstrapping tricks.
+- **`@angular/localize`**: one build and deployment per locale, reload on language change, hashed IDs that orphan translations when source text changes, and no way to load translations from a CMS after build without bootstrapping tricks.
 - **`ngx-translate`**: untyped keys, plurals and ICU through a plugin, the full locale file on every page, an impure pipe that re-evaluates on every change detection, and no `LOCALE_ID` handling for dates and numbers.
-- **Transloco**: untyped keys, ICU through a plugin, and scopes that are a convention rather than a guarantee. Several plugins to assemble for what `@angular/localize` gives natively.
+- **Transloco**: untyped keys, ICU through a plugin, and scopes that are a convention, not a guarantee. You assemble several plugins for what `@angular/localize` gives natively.
 - **Intlayer**: its own builders in `angular.json`, a smaller Angular community than the other three, partial ICU support, and content spread across the codebase by design, so exporting one file for a translator needs the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) or the CLI.
 
 - [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
@@ -443,25 +443,25 @@ The [`@intlayer/ngx-translate` compat adapter](https://github.com/aymericzip/int
 
 <Question title="Is ngx-translate still maintained?">
 
-Yes. After years of low activity, the project got a new maintainer in 2024 and has since shipped standalone APIs such as `provideTranslateService`. Its design has not changed: runtime JSON, string keys, plurals through a plugin.
+Yes. After years of low activity, a new maintainer took over in 2024 and has since shipped standalone APIs such as `provideTranslateService`. The design is unchanged: runtime JSON, string keys, plurals through a plugin.
 
 </Question>
 
 <Question title="ngx-translate or Transloco for a new Angular app?">
 
-Transloco, unless the app is small. It covers what `ngx-translate` does and adds scopes, signal helpers, SSR guidance and tooling for keys. The two APIs are close enough that switching later is mostly mechanical, but there is no reason to start with the simpler one if the app will grow.
+Transloco, unless the app is small. It does what `ngx-translate` does and adds scopes, signal helpers, SSR guidance and key tooling. The APIs are close enough that switching later is mostly mechanical, but a growing app has no reason to start with the simpler one.
 
 </Question>
 
 <Question title="Can @angular/localize switch language without a reload?">
 
-Not as designed. Translations are inlined at build time, so another language means another build. You can call `loadTranslations()` before bootstrap to load translations at runtime, but switching still requires restarting the app.
+Not as designed. Translations are inlined at build time, so another language means another build. `loadTranslations()` can load them at runtime before bootstrap, but switching still requires restarting the app.
 
 </Question>
 
 <Question title="Which option is best for Angular SEO?">
 
-The library matters less than the routing: one URL per locale, `hreflang` tags, `<html lang>` and translated server-rendered HTML. `@angular/localize` gets those almost for free since each locale is a separate build. Runtime libraries need SSR and localized routes to match it. See [internationalization and SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/internationalization_and_SEO.md).
+Routing matters more than the library: one URL per locale, `hreflang` tags, `<html lang>` and translated server-rendered HTML. `@angular/localize` gets those almost for free, since each locale is a separate build. Runtime libraries need SSR and localized routes to match. See [internationalization and SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/internationalization_and_SEO.md).
 
 - [internationalization and SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/internationalization_and_SEO.md)
 

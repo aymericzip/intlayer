@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL フックのドキュメント | next-intlayer"
@@ -49,7 +49,7 @@ const MyClientComponent = () => {
 
 ## Next.jsで使用する理由
 
-intlayerMiddleware がサーバー側のリライトや初期リダイレクトを処理する一方で、`useRewriteURL` フックはクライアント側の遷移後でもブラウザの URL が好みの SEO 構造と一致するように保ちます。
+`intlayerMiddleware` はサーバー側のリライトと初回リダイレクトを担当します。`useRewriteURL` は、クライアントでロケールを変更した後もアドレスバーをローカライズされた URL 構造に保ちます。
 
 - **クリーンな URL**: `/fr/tests` の代わりに `/fr/essais` のようなローカライズされたセグメントの使用を強制します。
 - **パフォーマンス**: フルのルーターサイクルやデータの再取得を発生させずにアドレスバーを更新します。

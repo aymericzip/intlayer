@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js एकीकरण: `useIntlayer` हुक दस्तावेज़
 
-`useIntlayer` हुक Next.js अनुप्रयोगों के लिए अनुकूलित है ताकि स्थानीयकृत सामग्री को कुशलतापूर्वक प्राप्त और प्रबंधित किया जा सके। यह दस्तावेज़ Next.js परियोजनाओं के भीतर हुक का उपयोग कैसे करें इस पर केंद्रित होगा, जिससे उचित स्थानीयकरण प्रथाओं को सुनिश्चित किया जा सके।
+`useIntlayer` हुक Next.js अनुप्रयोगों के लिए अनुकूलित है ताकि स्थानीयकृत सामग्री को कुशलतापूर्वक प्राप्त और प्रबंधित किया जा सके।
 
 ## Next.js में `useIntlayer` आयात करना
 
@@ -85,7 +85,7 @@ author: aymericzip
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -111,7 +111,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -188,5 +188,3 @@ const ServerComponentExample: FC = () => {
 ## आगे की जानकारी
 
 - **Intlayer विज़ुअल एडिटर**: आसान सामग्री प्रबंधन के लिए विज़ुअल एडिटर का उपयोग कैसे करें, [यहाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) जानें।
-
-यह दस्तावेज़ विशेष रूप से Next.js वातावरण में `useIntlayer` हुक के उपयोग को रेखांकित करता है, जो आपके Next.js अनुप्रयोगों में स्थानीयकरण प्रबंधन के लिए एक मजबूत समाधान प्रदान करता है।

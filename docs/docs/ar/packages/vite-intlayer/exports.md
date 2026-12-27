@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة vite-intlayer
 description: ملحق Vite لـ Intlayer، يوفر aliases للقواميس وwatchers.

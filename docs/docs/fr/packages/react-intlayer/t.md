@@ -27,7 +27,7 @@ author: aymericzip
 
 # Documentation : Fonction `t` dans `react-intlayer`
 
-La fonction `t` dans le package `react-intlayer` est un outil fondamental pour l'internationalisation en ligne dans votre application React. Elle vous permet de définir des traductions directement dans vos composants, facilitant ainsi l'affichage de contenu localisé en fonction de la locale actuelle.
+La fonction `t` dans le package `react-intlayer` est un outil fondamental pour l'internationalisation en ligne dans votre application React.
 
 ## Vue d'ensemble
 
@@ -52,6 +52,7 @@ t<Content = string>(
 ### Paramètres
 
 - `translations` : Un objet où les clés sont des codes de locale (par exemple, `en`, `fr`, `es`) et les valeurs sont les chaînes traduites correspondantes.
+- `locale` (facultatif) : La locale à utiliser à la place de la locale courante.
 
 ### Retourne
 
@@ -173,7 +174,7 @@ const text = t<string>({
 
 ## Conclusion
 
-La fonction `t` dans `react-intlayer` est un outil puissant et pratique pour gérer les traductions en ligne dans vos applications React. En l'intégrant efficacement, vous améliorez les capacités d'internationalisation de votre application, offrant une meilleure expérience aux utilisateurs du monde entier.
+La fonction `t` dans `react-intlayer` est un outil puissant et pratique pour gérer les traductions en ligne dans vos applications React.
 
 Pour une utilisation plus détaillée et des fonctionnalités avancées, référez-vous à la [documentation react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/react-intlayer/exports.md).
 

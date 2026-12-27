@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix 関数ドキュメント | intlayer
-description: "getPrefix でルーティングモードに応じたロケールの URL プレフィックスを取得。リンクやルートにそのまま使える 3 つの形式を返します。"
+description: "getPrefix でルーティングモードに応じたロケールの URL プレフィックスを取得。リンクやルートにそのまま使える 2 つの形式を返します。"
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## 説明
 
-`getPrefix` 関数は、ルーティングモードの設定に基づいて指定されたロケールのURLプレフィックスを決定します。ロケールとデフォルトロケールを比較し、柔軟なURL構築のために3つの異なるプレフィックス形式を含むオブジェクトを返します。
+`getPrefix` 関数は、ルーティングモードの設定に基づいて指定されたロケールのURLプレフィックスを決定します。ロケールとデフォルトロケールを比較し、柔軟なURL構築のために2つの異なるプレフィックス形式を含むオブジェクトを返します。
 
 **主な特徴：**
 
@@ -74,19 +74,20 @@ type GetPrefixResult = {
     - **型**: `Locales`
     - **デフォルト**: [`プロジェクト設定`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#middleware)
 
-- **説明**: ロケール処理のためのURLルーティングモード。指定しない場合は、プロジェクト設定で構成されたモードが使用されます。
-- **型**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
-- **デフォルト**: [`プロジェクト設定`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#middleware)
-- **モード**:
-  - `prefix-no-default`: ロケールがデフォルトロケールと一致する場合、空文字列を返します
-  - `prefix-all`: デフォルトを含むすべてのロケールに対してプレフィックスを返します
-  - `no-prefix`: 空文字列を返します（URLにプレフィックスなし）
-  - `search-params`: 空文字列を返します（クエリパラメータにロケールを含む）
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **説明**: ロケール処理のためのURLルーティングモード。指定しない場合は、プロジェクト設定で構成されたモードが使用されます。
+    - **型**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **デフォルト**: [`プロジェクト設定`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#middleware)
+    - **モード**:
+      - `prefix-no-default`: ロケールがデフォルトロケールと一致する場合、空文字列を返します
+      - `prefix-all`: デフォルトを含むすべてのロケールに対してプレフィックスを返します
+      - `no-prefix`: 空文字列を返します（URLにプレフィックスなし）
+      - `search-params`: 空文字列を返します（クエリパラメータにロケールを含む）
 
 ### 戻り値
 
 - **型**: `GetPrefixResult`
-- **説明**: 3つの異なるプレフィックス形式を含むオブジェクト:
+- **説明**: 2つの異なるプレフィックス形式を含むオブジェクト:
   - `prefix`: 後続のスラッシュを含むパスのプレフィックス（例: `'fr/'`, `''`）
   - `localePrefix`: スラッシュなしのロケール識別子（例: `'fr'`, `undefined`）
 
@@ -131,7 +132,6 @@ getPrefix(Locales.ENGLISH, {
 });
 // 戻り値: { prefix: '', localePrefix: undefined }
 
-javascript;
 // prefix-no-default: ロケールがデフォルトと異なる場合にプレフィックスを返す
 getPrefix(Locales.FRENCH, {
   mode: "prefix-no-default",

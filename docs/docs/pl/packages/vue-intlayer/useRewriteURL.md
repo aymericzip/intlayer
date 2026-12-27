@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Dokumentacja composable useRewriteURL | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **Optymalizacja SEO**: Zapewnia, że wyszukiwarki indeksują autorytatywną, zlokalizowaną wersję Twoich adresów URL.
 - **Ulepszone UX**: Poprawia ręcznie wpisane adresy URL, aby odzwierciedlały preferowane nazewnictwo (np. `/fr/a-propos` zamiast `/fr/about`).
 - **Niskie narzuty**: Aktualizuje adres URL w tle bez ponownego uruchamiania cykli życia komponentów ani strażników nawigacji.
-
----

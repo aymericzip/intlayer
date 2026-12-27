@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer Paketi Dokümantasyonu
 description: Intlayer için Angular'a özgü entegrasyon; Angular uygulamaları için sağlayıcılar ve servisler sağlar.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | `useDictionary` ile aynı, ancak dinamik sözlükleri işler.                                                                                           | -                                                                                                                     |
 | `useLocale`            | Geçerli locale'i ve bunu ayarlamak için bir fonksiyon döndürür.                                                                                     | -                                                                                                                     |
 | `usePathname`          | Geçerli yol adını yerel ayar segmenti kaldırılmış olarak bir `Signal<string>` şeklinde döndürür. `DestroyRef` aracılığıyla `popstate`'e duyarlıdır. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Geçerli locale için Intl nesnesini döndürür.                                                                                                        | -                                                                                                                     |
+| `useIntl`              | Geçerli locale için Intl nesnesini döndürür (`angular-intlayer/format`).                                                                            | -                                                                                                                     |
 | `useLoadDynamic`       | Dinamik sözlükleri yüklemek için hook.                                                                                                              | -                                                                                                                     |
 
 ### HTML ve Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Bileşenler
 
-| Bileşen                     | Açıklama                                         |
-| --------------------------- | ------------------------------------------------ |
-| `IntlayerMarkdownComponent` | Markdown içeriğini render eden Angular bileşeni. |
+| Bileşen                                     | Açıklama                                                                                 |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Bir içerik düğümünü render eder; `html()` ve `md()` düğümleri HTML olarak render edilir. |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Kiểm thử bản dịch với Intlayer"
 description: "Kiểm thử nội dung Intlayer: phát hiện bản dịch còn thiếu, xác thực từ điển trong CI và render component theo locale trong unit test."
@@ -78,8 +78,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // Hữu ích khi test thất bại cục bộ hoặc trong CI
@@ -96,8 +96,8 @@ Tương đương với Jest:
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("không có locale bắt buộc nào bị thiếu", async () => {
-  const result = await listMissingTranslations();
+test("không có locale bắt buộc nào bị thiếu", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // Hữu ích khi test thất bại ở local hoặc trong CI
@@ -122,7 +122,7 @@ Render các component dưới một Intlayer provider và kiểm tra nội dung 
 Ví dụ React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -225,5 +225,3 @@ bun x intlayer content test --verbose
 - Đảm bảo cấu hình Intlayer của bạn định nghĩa `locales` và (tùy chọn) `requiredLocales`.
 - Nếu ứng dụng của bạn sử dụng từ điển động hoặc từ điển từ xa, hãy chạy các bài kiểm tra trong môi trường mà các từ điển đó có sẵn.
 - Đối với các monorepo hỗn hợp, sử dụng `--base-dir` để chỉ CLI đến đúng thư mục gốc của ứng dụng.
-
----

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Übersetzungen mit Intlayer testen"
 description: "Testen Sie Ihre Intlayer-Inhalte: fehlende Übersetzungen erkennen, Wörterbücher in CI validieren und Komponenten pro Locale in Unit-Tests rendern."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Klarstellung, dass content test bei fehlenden erforderlichen Sprachversionen mit einem von Null verschiedenen Code endet"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Test asynchron gemacht und Build-Option hinzugefügt"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Einführung von Tests"
@@ -61,6 +64,7 @@ Nützliche Optionen:
 - `--base-dir [Pfad]`: legt das Basisverzeichnis der App für die Auflösung fest.
 - `--verbose`: zeigt ausführliche Protokolle an.
 - `--prefix [Label]`: fügt den Protokollzeilen ein Präfix hinzu.
+- `--build [build]`: baut die Wörterbücher vor dem Test, damit der Inhalt aktuell ist. `true` erzwingt den Build, `false` überspringt ihn, ohne Angabe wird der Build-Cache verwendet.
 
 Der Befehl endet mit dem Code `1`, wenn eine erforderliche Sprachversion fehlt (siehe `requiredLocales` in Ihrer Konfiguration), andernfalls mit `0`. Sie können ihn direkt verwenden, um CI-Jobs oder Commit-Hooks fehlschlagen zu lassen. Der programmatische Test unten ist eine optionale Alternative.
 
@@ -117,7 +121,7 @@ Rendern Sie Komponenten unter einem Intlayer-Provider und prüfen Sie den sichtb
 React-Beispiel (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Stellen Sie sicher, dass Ihre Intlayer-Konfiguration `locales` und (optional) `requiredLocales` definiert.
 - Wenn Ihre Anwendung dynamische oder entfernte Wörterbücher verwendet, führen Sie die Tests in einer Umgebung aus, in der die Wörterbücher verfügbar sind.
 - Für gemischte Monorepos verwenden Sie `--base-dir`, um die CLI auf das richtige Anwendungs-Stammverzeichnis zu verweisen.
-
----

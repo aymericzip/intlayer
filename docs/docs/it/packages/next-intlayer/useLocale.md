@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integrazione Next.js: Documentazione dell'hook `useLocale` per `next-intlayer`
 
-Questa sezione offre una documentazione dettagliata sull'hook `useLocale` pensato per applicazioni Next.js all'interno della libreria `next-intlayer`. È progettato per gestire in modo efficiente i cambiamenti di locale e il routing.
+Questa sezione offre una documentazione dettagliata sull'hook `useLocale` pensato per applicazioni Next.js all'interno della libreria `next-intlayer`.
 
 ## Importare `useLocale` in Next.js
 
@@ -94,7 +94,7 @@ L'hook `useLocale` accetta i seguenti parametri:
   >   -> Il pulsante "indietro" andrà su `/fr/home`
   > - `({ locale, path }) => void`: Imposta il cookie e attiva una funzione personalizzata che verrà chiamata quando cambia la locale.
   >
-  >   L'opzione `undefined` è il comportamento predefinito poiché consigliamo di utilizzare il componente `Link` per navigare verso la nuova locale.
+  >   Consigliamo di usare il componente `Link` per navigare verso la nuova locale.
   >   Esempio:
   >
   >   ```tsx
@@ -110,7 +110,7 @@ Quando invochi l'hook `useLocale`, restituisce un oggetto contenente le seguenti
 - **`locale`**: La locale corrente come impostata nel contesto React.
 - **`defaultLocale`**: La locale primaria definita nella configurazione.
 - **`availableLocales`**: Una lista di tutte le localizzazioni disponibili come definite nella configurazione.
-- **`setLocale`**: Una funzione per cambiare la locale dell'applicazione e aggiornare di conseguenza l'URL. Gestisce le regole del prefisso, decidendo se aggiungere o meno la locale al percorso in base alla configurazione. Utilizza `useRouter` da `next/navigation` per le funzioni di navigazione come `push` e `refresh`.
+- **`setLocale`**: Una funzione per cambiare la locale dell'applicazione e aggiornare di conseguenza l'URL. Gestisce le regole del prefisso, decidendo se aggiungere o meno la locale al percorso in base alla configurazione. Utilizza `useRouter` da `next/navigation` per le funzioni di navigazione come `push` e `replace`.
 - **`pathWithoutLocale`**: Una proprietà calcolata che restituisce il percorso senza la locale. È utile per confrontare gli URL. Ad esempio, se la locale corrente è `fr` e l'URL è `fr/my_path`, il percorso senza locale è `/my_path`. Utilizza `usePathname` da `next/navigation` per ottenere il percorso corrente.
 
 ## Conclusione

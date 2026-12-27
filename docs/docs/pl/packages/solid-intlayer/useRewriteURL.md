@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Dokumentacja hooka useRewriteURL | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **Autorytatywne adresy URL**: Wymusza pojedynczy adres URL dla każdej zlokalizowanej wersji twoich treści, co ma kluczowe znaczenie dla SEO.
 - **Wygoda dewelopera**: Pozwala zachować wewnętrzne definicje tras jako kanoniczne, jednocześnie udostępniając na zewnątrz przyjazne dla użytkownika, zlokalizowane ścieżki.
 - **Spójność**: Koryguje adresy URL, gdy użytkownicy ręcznie wpiszą ścieżkę niezgodną z preferowanymi zasadami lokalizacji.
-
----

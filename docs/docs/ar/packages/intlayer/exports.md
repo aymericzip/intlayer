@@ -119,21 +119,21 @@ import "intlayer";
 import "intlayer";
 ```
 
-| الدالة                 | النوع      | الوصف                                      | الوثيقة ذات الصلة                                                                                                               |
-| ---------------------- | ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | يكتشف الـ locale من سلسلة نصية أو من مسار. | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocale.md)                       |
-| `getLocaleLang`        | `Function` | يحصل على جزء اللغة من الـ locale.          | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocaleLang.md)               |
-| `getLocaleName`        | `Function` | يحصل على اسم العرض للـ locale.             | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocaleName.md)               |
-| `getLocalizedPath`     | `Function` | يحوّل مسارًا قياسيًا إلى مسار محلي.           | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedPath.md)         |
-| `getCanonicalPath`     | `Function` | يحوّل مسارًا محليًا إلى المسار الكانوني.      | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getCanonicalPath.md)         |
-| `getLocalizedUrl`      | `Function` | ينشئ URL محلي.                             | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)           |
-| `getMultilingualUrls`  | `Function` | ينشئ URLs لجميع اللغات المدعومة.           | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getMultilingualUrls.md)   |
-| `getPathWithoutLocale` | `Function` | يزيل بادئة اللغة من المسار.                | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | يحصل على بادئة اللغة من المسار.            | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPrefix.md)                       |
-| `comparePaths`         | `Function` | يقارن بين مسارين مع تجاهل اللغة (locale).  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/comparePaths.md)                 |
-| `normalizePath`        | `Function` | يقوم بتسوية مسار ليكون مستقلاً عن اللغة.     | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/comparePaths.md)                 |
-| `getHTMLTextDir`       | `Function` | يحصل على اتجاه النص (LTR/RTL).             | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getHTMLTextDir.md)             |
-| `validatePrefix`       | `Function` | يتحقق من صحة بادئة اللغة.                  | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/validatePrefix.md)             |
+| الدالة                 | النوع      | الوصف                                             | الوثيقة ذات الصلة                                                                                                               |
+| ---------------------- | ---------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `getLocale`            | `Function` | تكتشف لغة الطلب (ملف تعريف الارتباط أو الترويسات). | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocale.md)                       |
+| `getLocaleLang`        | `Function` | يحصل على جزء اللغة من الـ locale.                 | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocaleLang.md)               |
+| `getLocaleName`        | `Function` | يحصل على اسم العرض للـ locale.                    | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocaleName.md)               |
+| `getLocalizedPath`     | `Function` | يحوّل مسارًا قياسيًا إلى مسار محلي.                  | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedPath.md)         |
+| `getCanonicalPath`     | `Function` | يحوّل مسارًا محليًا إلى المسار الكانوني.             | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getCanonicalPath.md)         |
+| `getLocalizedUrl`      | `Function` | ينشئ URL محلي.                                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getLocalizedUrl.md)           |
+| `getMultilingualUrls`  | `Function` | ينشئ URLs لجميع اللغات المدعومة.                  | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getMultilingualUrls.md)   |
+| `getPathWithoutLocale` | `Function` | يزيل بادئة اللغة من المسار.                       | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPathWithoutLocale.md) |
+| `getPrefix`            | `Function` | تحصل على بادئة URL للغة.                          | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getPrefix.md)                       |
+| `comparePaths`         | `Function` | يقارن بين مسارين مع تجاهل اللغة (locale).         | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/comparePaths.md)                 |
+| `normalizePath`        | `Function` | يقوم بتسوية مسار ليكون مستقلاً عن اللغة.            | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/comparePaths.md)                 |
+| `getHTMLTextDir`       | `Function` | يحصل على اتجاه النص (LTR/RTL).                    | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getHTMLTextDir.md)             |
+| `validatePrefix`       | `Function` | يتحقق من صحة بادئة اللغة.                         | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/validatePrefix.md)             |
 
 ### أدوات المتصفح
 

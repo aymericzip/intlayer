@@ -28,7 +28,7 @@ author: aymericzip
 
 # दस्तावेज़ीकरण: `next-intlayer` में `t` फ़ंक्शन
 
-`next-intlayer` पैकेज में `t` फ़ंक्शन आपके Next.js एप्लिकेशन के भीतर इनलाइन अंतर्राष्ट्रीयकरण के लिए एक मौलिक उपकरण है। यह आपको अपने कंपोनेंट्स के भीतर सीधे अनुवाद परिभाषित करने की अनुमति देता है, जिससे वर्तमान लोकल के आधार पर स्थानीयकृत सामग्री प्रदर्शित करना सरल हो जाता है।
+`next-intlayer` पैकेज में `t` फ़ंक्शन आपके Next.js एप्लिकेशन के भीतर इनलाइन अंतर्राष्ट्रीयकरण के लिए एक मौलिक उपकरण है।
 
 ## अवलोकन
 
@@ -53,6 +53,7 @@ t<Content = string>(
 ### पैरामीटर
 
 - `translations`: एक ऑब्जेक्ट जिसमें कुंजी लोकल कोड (जैसे, `en`, `fr`, `es`) होते हैं और मान संबंधित अनुवादित स्ट्रिंग्स होते हैं।
+- `locale` (वैकल्पिक): वर्तमान locale की जगह उपयोग किया जाने वाला locale।
 
 ### रिटर्न करता है
 
@@ -75,7 +76,7 @@ export const ClientComponentExample: FC = () => (
     {t({
       en: "This is the content of a client component example",
       fr: "Ceci est le contenu d'un exemple de composant client",
-      es: "Este es el contenido d un ejemplo de componente cliente",
+      es: "Este es el contenido de un ejemplo de componente cliente",
     })}
   </p>
 );
@@ -218,7 +219,7 @@ const text = t<string>({
 
 ## निष्कर्ष
 
-`next-intlayer` में `t` फ़ंक्शन आपके Next.js एप्लिकेशन में इनलाइन अनुवादों को प्रबंधित करने के लिए एक शक्तिशाली और सुविधाजनक उपकरण है। इसे प्रभावी ढंग से एकीकृत करके, आप अपने ऐप की अंतरराष्ट्रीयकरण क्षमताओं को बढ़ाते हैं, जिससे विश्व भर के उपयोगकर्ताओं के लिए बेहतर अनुभव प्रदान होता है।
+`next-intlayer` में `t` फ़ंक्शन आपके Next.js एप्लिकेशन में इनलाइन अनुवादों को प्रबंधित करने के लिए एक शक्तिशाली और सुविधाजनक उपकरण है।
 
 अधिक विस्तृत उपयोग और उन्नत सुविधाओं के लिए, कृपया [next-intlayer दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/exports.md) देखें।
 

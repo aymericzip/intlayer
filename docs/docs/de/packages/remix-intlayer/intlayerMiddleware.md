@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Middleware Dokumentation | remix-intlayer
 description: Erfahren Sie, wie Sie die intlayer-Middleware in Remix 3-Anwendungen für sprachenbasiertes Routing und Request-Kontextverwaltung verwenden.
@@ -53,7 +53,7 @@ router.get("/", () => {
 Die `intlayer`-Middleware führt folgende Aufgaben aus:
 
 1. **Vorbereitung von Wörterbüchern**: Führt beim Start `prepareIntlayer` aus, um sicherzustellen, dass alle generierten Wörterbücher erstellt und verfügbar sind.
-2. **Sprachenbasiertes Routing**: Bewertet die Anfrage anhand der konfigurierten Routing-Strategie (`prefix_always`, `prefix_as_needed`, `no_prefix`):
+2. **Sprachenbasiertes Routing**: Bewertet die Anfrage anhand der konfigurierten Routing-Strategie (`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`):
    - **Weiterleitungen**: Wenn ein Benutzer `/about` besucht und zu einem Sprachpräfix weitergeleitet werden soll (z. B. `/de/about`), gibt die Middleware eine Weiterleitungsantwort mit den entsprechenden Headern `location` und `Set-Cookie` aus.
    - **Interne Umschreibungen**: Wenn ein Benutzer auf `/de/about` zugreift, wird die URL intern umgeschrieben, sodass Ihr Routen-Handler mit `/about` übereinstimmt, während die aufgelöste Locale als `de` erfasst wird.
    - **Lokalisierte URL-Aliase**: Beachtet in `intlayer.config.ts` definierte URL-Umschreibungsregeln (z. B. Umschreiben von `/de/about` in `/de/ueber-uns`).
@@ -62,6 +62,7 @@ Die `intlayer`-Middleware führt folgende Aufgaben aus:
    - Hängt `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) unter dem Schlüssel `Intlayer` und `context.intlayer` an den Remix `RequestContext` an.
    - Führt den Rest der Anfrage innerhalb eines `AsyncLocalStorage`-Bereichs (`requestStorage`) aus, wodurch `useIntlayer`, `useDictionary` und `useLocale` sauber in Handlern, Ansichten und Komponenten aufgerufen werden können.
 5. **Persistenz**: Hängt ausgehende Locale-Header und -Cookies an die endgültige HTTP-Antwort an, um die Präferenz des Benutzers zu speichern.
+6. **Feature Flags**: Setzt den Besucher des Requests für `getFlag` / `useFlag` (Cookie `INTLAYER_VISITOR`, Locale, Land, Gerät, `?intlayer_force=`).
 
 ## Parameter
 
@@ -75,6 +76,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## Ambiente Variante
+
+Übergeben Sie `variant`, damit jedes `useIntlayer` / `useDictionary` eines Requests dieselbe Variante erhält, wie die Prop `variant` des React-`IntlayerProvider`. Eine Funktion kann sie aus dem Request lesen. In einer Route ändert `setVariant` sie für den Rest dieses Requests. Eine am Aufrufort übergebene Variante hat Vorrang.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## Direkter Kontextzugriff

@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Composable 文档 | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **SEO 优化**：确保搜索引擎索引你 URL 的权威本地化版本。
 - **改进的 UX**：修正手动输入的 URL 以反映您偏好的命名（例如，使用 `/fr/a-propos` 而不是 `/fr/about`）。
 - **低开销**：静默更新 URL，不会重新触发组件生命周期或导航守卫。
-
----

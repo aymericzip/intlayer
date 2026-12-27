@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji getPrefix | intlayer
-description: "Użyj getPrefix, aby uzyskać prefiks URL locale zgodnie z trybem routingu, w trzech formatach gotowych dla linków i tras."
+description: "Użyj getPrefix, aby uzyskać prefiks URL locale zgodnie z trybem routingu, w dwóch formatach gotowych dla linków i tras."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Opis
 
-Funkcja `getPrefix` określa prefiks URL dla podanego locale na podstawie konfiguracji trybu routingu. Porównuje locale z domyślnym locale i zwraca obiekt zawierający trzy różne formaty prefiksów dla elastycznego budowania URL.
+Funkcja `getPrefix` określa prefiks URL dla podanego locale na podstawie konfiguracji trybu routingu. Porównuje locale z domyślnym locale i zwraca obiekt zawierający dwa różne formaty prefiksów dla elastycznego budowania URL.
 
 **Kluczowe cechy:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Zwraca
 
 - **Typ**: `GetPrefixResult`
-- **Opis**: Obiekt zawierający trzy różne formaty prefiksu:
+- **Opis**: Obiekt zawierający dwa różne formaty prefiksu:
   - `prefix`: Prefiks ścieżki z ukośnikiem na końcu (np. `'fr/'`, `''`)
   - `localePrefix`: Identyfikator locale bez ukośników (np. `'fr'`, `undefined`)
 

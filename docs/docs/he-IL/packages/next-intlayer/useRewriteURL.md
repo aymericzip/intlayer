@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד ההוק useRewriteURL | next-intlayer"
 description: הוק ייעודי ל-Next.js לניהול שכתוב כתובות URL מותאמות לשפה ב-Intlayer.
@@ -49,7 +49,7 @@ const MyClientComponent = () => {
 
 ## מדוע להשתמש בו ב-Next.js?
 
-בעוד ש-`intlayerMiddleware` מטפל בשכתובים בצד השרת ובהפניות ראשוניות, ההוק `useRewriteURL` מבטיח שכתובת ה-URL בדפדפן תישאר עקבית עם מבנה ה-SEO המועדף עליך גם לאחר מעברים בצד הלקוח.
+`intlayerMiddleware` מטפל בשכתובים בצד השרת ובהפניות הראשוניות. `useRewriteURL` שומר את שורת הכתובת על מבנה ה-URL המתורגם לאחר שינוי locale בצד הלקוח.
 
 - **כתובות URL נקיות**: אוכף את השימוש במקטעים מתורגמים כמו `/fr/essais` במקום `/fr/tests`.
 - **ביצועים**: מעדכן את שורת הכתובות מבלי להפעיל מחזור מלא של הנתב או למשוך נתונים מחדש.

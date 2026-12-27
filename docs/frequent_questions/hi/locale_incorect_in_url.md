@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: URL से गलत लोकल प्राप्त हुआ
 description: 'Next.js में URL से गलत लोकेल पढ़े जाने की समस्या ठीक करें, जैसे "en" की जगह "about", Intlayer के अपेक्षित [locale] फ़ोल्डर ढाँचे से।'
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 यह समस्या अक्सर तब होती है जब मिडलवेयर मौजूद नहीं होता या सक्रिय नहीं होता। मिडलवेयर फ़ाइल इस स्थान पर होनी चाहिए:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-यह मिडलवेयर तब रूट्स को पुनः लिखने के लिए जिम्मेदार होता है जब `prefixDefault` को `false` पर सेट किया गया हो। उदाहरण के लिए, यह `/en/about` को `/about` में पुनः लिखता है।
+डिफ़ॉल्ट `prefix-no-default` मोड में यह मिडलवेयर बिना प्रीफ़िक्स वाले रूट्स को पुनः लिखता है। उदाहरण के लिए, यह `/about` को आंतरिक रूप से `/en/about` में बदलता है।
 
 ### 3. कॉन्फ़िगरेशन के आधार पर URL पैटर्न
 
-#### डिफ़ॉल्ट कॉन्फ़िगरेशन (`prefixDefault: false`, `noPrefix: false`)
+#### डिफ़ॉल्ट कॉन्फ़िगरेशन (`routing.mode: 'prefix-no-default'`)
 
 - अंग्रेज़ी: `/about`
 - फ्रेंच: `/fr/about`
 - स्पेनिश: `/es/about`
 
-#### `prefixDefault: true` के साथ
+#### `routing.mode: 'prefix-all'` के साथ
 
 - अंग्रेज़ी: `/en/about`
 - फ्रेंच: `/fr/about`
 - स्पेनिश: `/es/about`
 
-#### `noPrefix: true` के साथ
+#### `routing.mode: 'no-prefix'` के साथ
 
 - अंग्रेज़ी: `/about`
 - फ्रेंच: `/about`

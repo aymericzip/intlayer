@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "How to pick the right Solid i18n library in 2027"
 description: "A decision guide for SolidJS and SolidStart i18n: the questions to answer before comparing @solid-primitives/i18n, solid-i18next, Paraglide, Lingui and Intlayer."
@@ -22,9 +22,9 @@ author: aymericzip
 
 # How to pick the right Solid i18n library
 
-Solid's reactivity model changes what an i18n library has to do. Components run once, so a translation stored in a `const` at setup is a frozen string, and a library that hands you strings instead of accessors will produce a page that switches language everywhere except in the three components where someone did that. Picking a library for Solid is partly about API, and partly about which one makes that mistake hard to write.
+Solid components run once. A translation stored in a `const` at setup is a frozen string, so with a library that returns strings instead of accessors, the page switches language everywhere except in the three components where someone did that. Pick for the API, and for how hard it makes that mistake to write.
 
-This guide lists the questions to answer first, then maps them to `@solid-primitives/i18n`, `solid-i18next`, Paraglide, `@lingui/solid` and Intlayer, for Vite + Solid and for SolidStart.
+This guide lists questions to answer first, then maps them to `@solid-primitives/i18n`, `solid-i18next`, Paraglide, `@lingui/solid` and Intlayer, for Vite + Solid and for SolidStart.
 
 ## Table of Contents
 
@@ -32,18 +32,18 @@ This guide lists the questions to answer first, then maps them to `@solid-primit
 
 ## Six questions to answer before comparing libraries
 
-1. **Vite SPA or SolidStart?** In an SPA the locale can live in a signal and nothing else. On SolidStart the locale has to be resolved on the server from the URL, and anything a crawler must see without JavaScript (`<html lang>`, `hreflang`) belongs in `entry-server.tsx`.
-2. **How reactive does locale change need to be?** A full page reload on switch is acceptable for some apps. If not, the library's values must be signals or accessors, and reading them must be tracked, not copied.
+1. **Vite SPA or SolidStart?** In an SPA a signal is enough for the locale. On SolidStart the server resolves it from the URL, and anything a crawler must see without JavaScript (`<html lang>`, `hreflang`) belongs in `entry-server.tsx`.
+2. **How reactive does locale change need to be?** Some apps can reload the page on switch. Otherwise, the library's values must be signals or accessors, read in a tracked way instead of copied.
 3. **Who writes the translations?** Developers, a TMS, an agency delivering ICU strings, or an AI pipeline. `solid-i18next` speaks i18next's format. `@solid-primitives/i18n` is whatever your dictionary object is. Match the vendor.
-4. **How many locales and pages?** Two locales and five pages can ship everything. Ten locales and forty routes cannot, and lazy catalogs plus scoping become the main cost.
+4. **How many locales and pages?** Two locales and five pages can ship everything. Ten locales and forty routes cannot: lazy catalogs and scoping become the main cost.
 5. **Do you need types on keys?** `@solid-primitives/i18n` infers them from the source dictionary. `solid-i18next` needs manual declaration. Compile-time libraries generate them.
-6. **How much feature surface do you need?** Cookie management, locale-prefixed routing, redirects, formatters. The lightest option has none of it, and that is fine until it is not.
+6. **How much feature surface do you need?** Cookie management, locale-prefixed routing, redirects, formatters. The lightest option has none of it, which may be fine for a while.
 
 Write the answers down. Everything below refers back to them.
 
 ## The landscape in one picture
 
-Solid is the youngest ecosystem here and has the fewest options, spread across three waves.
+Solid has the youngest ecosystem and the fewest options, spread across three waves.
 
 ![History of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
@@ -71,20 +71,20 @@ The [history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/mai
 
 ## The decision that matters most: where content lives and when it loads
 
-Two structural choices explain most of the bundle difference between setups:
+Two choices explain most of the bundle difference between setups:
 
 - **Centralized or scoped content.** One dictionary for the app, or one declaration per component.
 - **Static or dynamic import.** Everything at startup, or the active locale (and ideally the active route) fetched on demand.
 
-The graph estimates the payload for a theoretical app of 1 to 10 pages, translated into 1 to 10 locales, with about 30 KB of text per page.
+The graph estimates the payload of a theoretical app of 1 to 10 pages, translated into 1 to 10 locales, with about 30 KB of text per page.
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-`@solid-primitives/i18n` does nothing about either axis: you `createResource` a dictionary per locale, which gets you dynamic loading, and the rest is yours. `solid-i18next` has namespaces and lazy backends, but nothing enforces the mapping, so a shared component importing `common` makes it a dependency of every route. Paraglide gets the page axis through tree-shaking, although it did not take effect in the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/solid.md) implementation. Intlayer gets it through per-component declarations.
+`@solid-primitives/i18n` handles neither axis: you `createResource` a dictionary per locale to get dynamic loading, and the rest is yours. `solid-i18next` has namespaces and lazy backends, but nothing enforces the mapping, so a shared component importing `common` makes it a dependency of every route. Paraglide gets the page axis through tree-shaking, although it did not take effect in the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/solid.md) implementation. Intlayer gets it through per-component declarations.
 
 - [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/solid.md)
 
-If your answer to question 4 was "many pages", weigh this section more than any API preference. The [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) post covers the maintenance side of the same trade-off.
+If your answer to question 4 was "many pages", weigh this section above API preference. The [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) post covers the maintenance side.
 
 - [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)
 
@@ -105,13 +105,13 @@ Library sizes are from the [Solid benchmark](https://github.com/aymericzip/intla
 | Intlayer                 | One `.content.ts` per component        | Signal-backed nodes, no component re-run | 5/5 - Generated, on by default            | Yes, per component          | ~4.3 kB                                           |
 
 > Numbers are a snapshot at the benchmark's versions. `@lingui/solid` size comes from the TanStack Start benchmark. Run it on your own app before deciding on size alone.
-> Type safety: 5/5 means keys, parameters and every locale are checked without manual setup, including url formater and helpers.
+> Type safety: 5/5 means keys, parameters and every locale are checked without manual setup, including URL formatter and helpers.
 
 Paraglide's near-zero library size is by construction: the runtime is generated into your repository. Intlayer needs `vite-intlayer`, so it cannot run without a build step.
 
 ## Commit activity
 
-Commits show how much work goes into each project. Monorepos count every package they ship, so read the number as a signal of activity, not of quality.
+Commits show activity, not quality. Monorepos count every package they ship.
 
 <GithubCommits repositories="solidjs-community/solid-primitives,mbarzda/solid-i18next,opral/paraglide-js,lingui/js-lingui,aymericzip/intlayer" />
 
@@ -119,16 +119,16 @@ Commits show how much work goes into each project. Monorepos count every package
 
 <NpmDownloads packages="@solid-primitives/i18n,solid-i18next,@inlang/paraglide-js,@lingui/solid,solid-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
+Downloads reward age. A library released years ago is still installed by every project that picked it then, every CI run and every package that depends on it. The count measures inertia.
 
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in their training data, so they suggest them without comparing alternatives. Each suggestion adds downloads, which feeds the next one. Compare on the benchmark instead.
 
 ## Match your answers to a library
 
 <AccordionGroup>
 <Accordion header="Vite SPA, small catalog, you want nothing in the way">
 
-`@solid-primitives/i18n`. A flat dictionary, a `translator()` that returns accessors, types inferred with no wiring. It is the right answer for a small app, and reading the source takes ten minutes. What you will write yourself: locale persistence, routing, formatters, and per-route splitting. If those lists grow, that is the signal to move.
+`@solid-primitives/i18n`. A flat dictionary, a `translator()` that returns accessors, types inferred with no wiring. It fits a small app, and you can read the source in ten minutes. You write locale persistence, routing, formatters and per-route splitting yourself. When that list grows, move.
 
 </Accordion>
 <Accordion header="Coming from React with an i18next codebase">
@@ -138,14 +138,14 @@ AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are ever
 </Accordion>
 <Accordion header="SolidStart with locale-prefixed routes and SSR">
 
-The locale has to come from the URL on the server so both sides agree; detecting it on the client is too late. `@solid-primitives/i18n` and `solid-i18next` leave the `[[locale]]` route, `matchFilters`, the redirect and the `entry-server.tsx` tags to you. Paraglide has a Vite plugin that handles routing. Intlayer ships middleware and the route helpers. Whichever you pick, put `<html lang>` and `hreflang` in `entry-server.tsx`; `@solidjs/meta` applies on the client after hydration in SolidStart v2. The [Solid i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_solid_start.md) walks through that setup.
+The server must read the locale from the URL so both sides agree; client detection is too late. `@solid-primitives/i18n` and `solid-i18next` leave the `[[locale]]` route, `matchFilters`, the redirect and the `entry-server.tsx` tags to you. Paraglide has a Vite plugin that handles routing. Intlayer ships middleware and the route helpers. Whichever you pick, put `<html lang>` and `hreflang` in `entry-server.tsx`; `@solidjs/meta` applies on the client after hydration in SolidStart v2. The [Solid i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_solid_start.md) walks through that setup.
 
 - [Solid i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_solid_start.md)
 
 </Accordion>
 <Accordion header="Locale change must be instant and fine-grained">
 
-Pick a library whose values are signals or accessors and whose reads are tracked. `@solid-primitives/i18n` accessors and Intlayer nodes both update only the DOM nodes that read them, with no component re-run. `solid-i18next` re-renders through the provider. Paraglide reads the locale from cookie or storage on each message call rather than from a signal, which works but does more work per node than it should.
+Pick a library with signal or accessor values and tracked reads. `@solid-primitives/i18n` accessors and Intlayer nodes both update only the DOM nodes that read them, with no component re-run. `solid-i18next` re-renders through the provider. Paraglide reads the locale from cookie or storage on each message call instead of from a signal, which works but costs extra work per node.
 
 </Accordion>
 <Accordion header="Large app, many routes, bundle budget">
@@ -155,21 +155,21 @@ Scoped content compiled at build time. Intlayer ships only what a route renders.
 </Accordion>
 <Accordion header="Type safety is non-negotiable">
 
-`@solid-primitives/i18n` gives you inferred types for free, which is more than most React libraries offer. For generated types that survive lazy loading and per-route splitting, Paraglide, `@lingui/solid` and Intlayer all produce them from the content. The [detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md) post compares what each catches at build time.
+`@solid-primitives/i18n` infers types for free, more than most React libraries offer. For generated types that survive lazy loading and per-route splitting, Paraglide, `@lingui/solid` and Intlayer all produce them from the content. The [detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md) post compares what each catches at build time.
 
 - [detecting missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md)
 
 </Accordion>
 <Accordion header="Translations will be produced by AI">
 
-Then a centralized dictionary has no consumer left to justify it. Colocated content plus a CLI that fills the missing locales is the shorter path. Intlayer's `fill` command runs against your own API key (OpenAI, Anthropic, Mistral, Gemini) and only re-translates what changed.
+Then nothing justifies a centralized dictionary anymore. Colocated content plus a CLI that fills missing locales is shorter. Intlayer's `fill` command runs against your own API key (OpenAI, Anthropic, Mistral, Gemini) and only re-translates what changed.
 
 </Accordion>
 </AccordionGroup>
 
 ## Where each library falls short
 
-- **`@solid-primitives/i18n`**: no lazy loading or scoping beyond what you build, no routing, no cookie handling, no formatters. Excellent for small apps, quickly lacking for professional ones.
+- **`@solid-primitives/i18n`**: no lazy loading or scoping beyond what you build, no routing, no cookie handling, no formatters. Excellent for small apps, quickly lacking for larger professional ones.
 - **`solid-i18next`**: heaviest of the set, manual types, its own plural format, and `t()` returns a string so translations freeze if stored at setup.
 - **Paraglide**: generated files committed to the repo and regenerated before every push, tree-shaking did not take effect in the Solid benchmark, and the locale is read from storage per call instead of from a signal.
 - **`@lingui/solid`**: new in 2026, so little production feedback yet. Inherits Lingui's `extract` / `compile` build step and its several overlapping syntaxes.
@@ -177,7 +177,7 @@ Then a centralized dictionary has no consumer left to justify it. Colocated cont
 
 ## What each option looks like in code
 
-The same component, a cart summary with a title and a plural, written with each candidate. Watch where the translation is read: in JSX it is tracked, in the setup body it is a frozen string.
+The same component, a cart summary with a title and a plural, written with each candidate. Watch where the translation is read: JSX tracks it, the setup body freezes it.
 
 <Tabs defaultTab="solid-primitives">
   <Tab label="@solid-primitives/i18n" value="solid-primitives">
@@ -407,40 +407,40 @@ On an existing i18next codebase, the [i18next compat adapter](https://github.com
 
 ## Before you commit
 
-A feature table tells you what a library does today. These points tell you what living with it will be like.
+A feature table shows what a library does today. These points show what living with it is like.
 
 **Check repository activity.**
 
-Commits, issue response time, and whether the last minor release was this year. A sound design with no maintainer is a migration in waiting.
+Look at commits, issue response time, and whether the last minor release was this year. Without a maintainer, you will end up migrating.
 
 **Do not pick by npm downloads.**
 
-The most installed library is the one that shipped first, not the one that fits a 2027 Solid codebase. Downloads measure history, not fit.
+The most installed library is the one that shipped first. That says nothing about how it fits a 2027 Solid codebase.
 
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Ask who pays the maintainer, and what they sell.**
 
-`i18next` (behind `solid-i18next`) is backed by Locize. `next-intl`, `vue-i18n`, `svelte-i18n` and Lingui are backed by Crowdin. Tolgee, Paraglide (inlang) and Intlayer each run their own platform. A vendor whose revenue is hosted translation has little reason to make translation free inside your toolchain. Intlayer is the only one of the set that ships AI translation through the CLI with your own API key, and a CMS you can self-host.
+`i18next` (behind `solid-i18next`) is backed by Locize. `next-intl`, `vue-i18n`, `svelte-i18n` and Lingui are backed by Crowdin. Tolgee, Paraglide (inlang) and Intlayer each run their own platform. A vendor earning from hosted translation has little reason to make translation free in your toolchain. Intlayer is the only one of the set that ships AI translation through the CLI with your own API key, and a CMS you can self-host.
 
 **Is it AI-agent ready?**
 
-Agents still struggle with i18n: they forget locales, invent keys, and mix message syntaxes. Does the library ship [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md) or an [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) so the agent can list, fill and test content? And is content loading optimized by default, or does someone have to review namespaces and lazy imports every quarter?
+Agents still forget locales, invent keys and mix message syntaxes. Does the library ship [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md) or an [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) so the agent can list, fill and test content? And is content loading optimized by default, or does someone have to review namespaces and lazy imports every quarter?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)
 - [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)
 
 **Type safety out of the box.**
 
-Not "can be typed with extra wiring" but "a wrong key fails `tsc` on a fresh install". Check what happens with a key that does not exist, and with a locale that is missing one translation.
+The bar: a wrong key fails `tsc` on a fresh install, without extra wiring. Check what happens with a key that does not exist, and with a locale missing one translation.
 
 **Detection of unused content.**
 
-Catalogs only grow. Intlayer's build purges unused fields and logs them (`build.purge`). Paraglide gets there by architecture, since an uncalled message function is tree-shaken. Everything else leaves the sweep to you.
+Catalogs only grow. Intlayer's build purges unused fields and logs them (`build.purge`). Paraglide tree-shakes uncalled message functions. The others leave the cleanup to you.
 
 **Developer experience.**
 
-Setup time to first translated string, an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md) or [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) that shows the translation on hover and jumps to the declaration, a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) for fill, test and push, a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) or extractor that pulls hard-coded strings out of your components so you do not manage every string key by key, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) or [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) without a pull request.
+Look at setup time to the first translated string, an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md) or [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) that shows the translation on hover and jumps to the declaration, a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) for fill, test and push, a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) or extractor that pulls hard-coded strings out of your components so you do not manage strings key by key, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) or [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) without a pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)
 - [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
@@ -455,19 +455,19 @@ Setup time to first translated string, an [LSP](https://github.com/aymericzip/in
 
 <Question title="Is @solid-primitives/i18n enough for a production app?">
 
-For a small one, yes, and it is the lightest option available. It stops being enough when you need lazy catalogs per route, locale routing on SolidStart, cookie persistence or formatters, because all of that is yours to build.
+For a small one, yes, and it is the lightest option. Once you need lazy catalogs per route, locale routing on SolidStart, cookie persistence or formatters, you build them yourself.
 
 </Question>
 
 <Question title="Why does my translation not update when the locale changes?">
 
-Because Solid components run once. A translation read into a `const` at setup is a plain string, not a subscription. Read it inside JSX, an effect or a memo, or pick a library whose values are accessors so the wrong version is harder to write.
+Solid components run once. A translation read into a `const` at setup is a plain string with no subscription. Read it inside JSX, an effect or a memo, or pick a library whose values are accessors so the wrong version is harder to write.
 
 </Question>
 
 <Question title="Do I need a compiler-based library?">
 
-Only if bundle size, generated types or build-time missing-key checks are actual requirements. The [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md) post explains what compilers give you and where they can get it wrong.
+Only if bundle size, generated types or build-time missing-key checks are requirements. The [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md) post explains what compilers give you and where they can get it wrong.
 
 - [compiler vs declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md)
 
@@ -475,7 +475,7 @@ Only if bundle size, generated types or build-time missing-key checks are actual
 
 <Question title="Does the library choice affect SEO?">
 
-Indirectly. Crawlers care about routing, `hreflang`, `<html lang>` and whether text is in the server-rendered HTML, which on SolidStart means `entry-server.tsx`. See the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
+Indirectly. Crawlers care about routing, `hreflang`, `<html lang>` and server-rendered text, which on SolidStart means `entry-server.tsx`. See the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
 
 - [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md)
 

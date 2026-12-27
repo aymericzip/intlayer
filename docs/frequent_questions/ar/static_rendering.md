@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: العرض الثابت مقابل العرض الديناميكي مع i18n في Next.js
 description: "لماذا تجعل أدوات next-intl المساعدة مسارات i18n في Next.js ديناميكية، وكيف تحافظ على العرض الثابت للصفحات المترجمة."
@@ -34,7 +34,7 @@ author: aymericzip
 - **الحل الرسمي (النموذجي)**
   1. تصدير `generateStaticParams` مع كل لغة مدعومة.
   2. استدعاء `setRequestLocale(locale)` في **كل** تخطيط/صفحة _قبل_ استدعاء `useTranslations`. ([Next Intl][1])
-     هذا يزيل الاعتماد على الرأس، لكنك الآن لديك كود إضافي يجب صيانته وواجهة برمجة تطبيقات غير مستقرة في الإنتاج.
+     هذا يزيل الاعتماد على الترويسة، لكن أصبح لديك كود إضافي عليك صيانته.
 
 ## كيف يتجنب **intlayer** المشكلة
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **معامل المسار فقط** – تأتي اللغة من جزء URL `[locale]` الذي يمرره Next.js بالفعل إلى كل صفحة.
 2. **حزم وقت الترجمة** – تُستورد الترجمات كوحدات ES عادية، لذا يتم تقليلها (tree-shaken) وتضمينها أثناء وقت البناء.
-3. **لا واجهات برمجة تطبيقات ديناميكية** – `useT()` يقرأ من سياق React، وليس من `headers()` أو `cookies()`.
-4. **بدون إعدادات إضافية** – بمجرد أن تعيش صفحاتك تحت `app/[locale]/`، يقوم Next.js بإنشاء ملف HTML واحد لكل لغة تلقائيًا.
+3. **لا واجهات برمجة تطبيقات ديناميكية** – `useIntlayer()` يقرأ من سياق React، وليس من `headers()` أو `cookies()`.
+4. **إعدادات إضافية قليلة** – بعد وضع صفحاتك تحت `app/[locale]/`، أضف `export { generateStaticParams } from "next-intlayer";` ليقوم Next.js بالعرض المسبق لملف HTML لكل لغة.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

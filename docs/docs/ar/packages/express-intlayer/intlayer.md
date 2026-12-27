@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق Middleware الخاص بـ intlayer في Express | express-intlayer
 description: "يكتشف وسيط intlayer لـ Express لغة المستخدم ويوفّر t وgetIntlayer عبر res.locals في معالجاتك."
@@ -53,7 +53,7 @@ app.get("/", (req, res) => {
 
 يقوم الـ middleware بالمهام التالية:
 
-1. **كشف اللغة (Locale Detection)**: يفحص ملفات تعريف الارتباط (cookies)، والرؤوس (مثل `Accept-Language`)، ومعلمات URL لتحديد لغة المستخدم.
+1. **كشف اللغة (Locale Detection)**: يفحص ملفات تعريف الارتباط (cookies) والرؤوس (مثل `Accept-Language`) لتحديد لغة المستخدم.
 2. **إعداد السياق (Context Setup)**: يقوم بتعبئة `res.locals` بـ:
    - `locale`: اللغة المكتشفة.
    - `t`: دالة ترجمة مرتبطة باللغة المكتشفة.

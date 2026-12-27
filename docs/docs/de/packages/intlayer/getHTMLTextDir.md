@@ -44,7 +44,7 @@ Die Funktion `getHTMLTextDir` bestimmt die Schreibrichtung (`ltr`, `rtl` oder `a
 - **Beschreibung**: Die Schreibrichtung, die der Locale entspricht:
   - `'ltr'` für Sprachen von links nach rechts.
   - `'rtl'` für Sprachen von rechts nach links.
-  - `'auto'` wenn die Locale nicht erkannt wird.
+  - `'ltr'` wenn die Locale nicht erkannt wird.
 
 ## Beispielanwendung
 
@@ -61,10 +61,10 @@ getHTMLTextDir(Locales.ARABIC); // Ausgabe: "rtl"
 ## Randfälle
 
 - **Keine Locale angegeben:**
-  - Die Funktion gibt `'auto'` zurück, wenn `locale` `undefined` ist.
+  - Die Funktion gibt `'ltr'` zurück, wenn `locale` `undefined` ist.
 
 - **Nicht erkannte Locale:**
-  - Für nicht erkannte Locales verwendet die Funktion standardmäßig `'auto'`.
+  - Für nicht erkannte Locales verwendet die Funktion standardmäßig `'ltr'`.
 
 ## Verwendung in Komponenten:
 

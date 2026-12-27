@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: وثائق حزمة vue-intlayer
 description: تكامل مخصص لـ Vue مع Intlayer، يوفر مكوّنات إضافية (plugins) وcomposables لتطبيقات Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | يعيد الـ locale الحالي ودالة لتعيينه.                                                                       | -                                                                                                                     |
 | `usePathname`          | يُرجع مسار URL الحالي (pathname) كـ `ComputedRef<string>` مع إزالة جزء locale. يتفاعل مع أحداث `popstate`.   | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Composable على جانب العميل لإدارة إعادة كتابة URL. يقوم بتحديث URL تلقائيًا إذا وُجدت قاعدة إعادة كتابة محلية. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | يعيد كائن Intl للـ locale الحالي.                                                                           | -                                                                                                                     |
+| `useIntl`              | يعيد كائن Intl للـ locale الحالي (`vue-intlayer/format`).                                                   | -                                                                                                                     |
 | `useLoadDynamic`       | Composable لتحميل قواميس ديناميكية.                                                                         | -                                                                                                                     |
 
 > يمكن أن تكون الوسيطة الثانية لـ `useIntlayer` و`useDictionary` دالة تُرجع الـ locale أو المحدد: تستدعيها Vue داخل نطاقها التفاعلي. يُقبل الـ ref أيضًا. راجع [محدد تفاعلي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md).

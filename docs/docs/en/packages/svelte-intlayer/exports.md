@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: svelte-intlayer Package Documentation
 description: Svelte-specific integration for Intlayer, providing setup functions and stores for Svelte applications.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | Returns the current locale and a function to set it.                                                                | -                                                                                                                        |
 | `usePathname`          | Returns the current pathname as a `Readable<string>` store with the locale segment removed. Reactive to `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Client-side function to manage URL rewrites. Automatically updates the URL if a localized rewrite rule exists.      | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | Returns the Intl object for the current locale.                                                                     | -                                                                                                                        |
+| `useIntl`              | Returns the Intl object for the current locale (`svelte-intlayer/format`).                                          | -                                                                                                                        |
 
 > The second argument of `useIntlayer` and `useDictionary` can be a function returning the locale or the selector: Svelte calls it in its reactive scope. See [Reactive selector](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 Import:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | Function              | Description                                                      |

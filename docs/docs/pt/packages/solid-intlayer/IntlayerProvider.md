@@ -46,7 +46,7 @@ const App = () => (
 O `IntlayerProvider` desempenha as seguintes funções:
 
 1. **Gerenciamento de Estado**: Inicializa e armazena o locale atual, usando signals para reatividade.
-2. **Resolução de Locale**: Determina o locale inicial com base em cookies, preferências do navegador ou na configuração padrão.
+2. **Resolução de Locale**: Usa a prop `locale`, depois os cookies ou o local storage e depois `defaultLocale`.
 3. **Injeção de Contexto**: Torna o locale e a função `setLocale` disponíveis para qualquer componente via hooks como `useIntlayer` ou `useLocale`.
 4. **Persistência**: Sincroniza automaticamente alterações de locale com cookies ou local storage para manter a preferência do usuário entre sessões.
 
@@ -55,5 +55,5 @@ O `IntlayerProvider` desempenha as seguintes funções:
 - **locale** (opcional): Define manualmente o locale atual.
 - **defaultLocale** (opcional): Substitui a locale padrão da configuração.
 - **setLocale** (opcional): Fornece uma função personalizada para definir a locale.
-- **disableEditor** (opcional): Desativa a integração com o editor visual.
+- **variant** (opcional): Variante aplicada a todos os `useIntlayer` / `useDictionary` abaixo do provider.
 - **isCookieEnabled** (opcional): Ativa ou desativa a persistência por cookies.

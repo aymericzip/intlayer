@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Dil listesi nasıl özelleştirilir?
 description: "Intlayer'ın desteklediği locale listesini intlayer.config.ts'te özelleştirin; bölgesel varyantlar ve varsayılan locale dahil."
@@ -23,39 +23,41 @@ author: aymericzip
 
 # İngilizce gibi bir dil tipini engellemek mümkün mü? Sözlüklerime İngilizce ekliyorum ama henüz sitede İngilizceyi aktif etmek istemiyorum
 
-Evet, İngilizce gibi bir dili `availableLocales` seçeneğiyle engelleyebilirsiniz.
+Evet. İngilizceyi `internationalization.locales` dışında bırakın: sitede yalnızca listelenen locale'ler kullanılabilir. Varsayılan `strictMode` (`inclusive`) ile `en` çevirilerini içerik dosyalarınızda tutabilirsiniz.
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 veya
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-Bu yapılandırma, `t()` fonksiyonunuzun tiplerini sadece kullanılabilir dillerle sınırlar.
+İngilizce hazır olduğunda `Locales.ENGLISH` değerini `locales` listesine geri ekleyin.
 
-`availableLocales` isteğe bağlıdır, belirtmezseniz tüm diller kullanılabilir olur.
-
-Dikkat: `availableLocales`'a eklediğiniz tüm diller, `locales` içinde de olmalıdır.
-
-Eğer `useLocale` hook'unu kullanırsanız, `availableLocales` seçeneği dil listesini belirler.
+`useLocale` hook'u yapılandırılan bu locale'leri `availableLocales` olarak döndürür:
 
 ```ts
 import { useLocale } from "react-intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Yolda [locale] olmadan Next.js'te Intlayer kullanmak"
 description: Next.js ile `[locale]` olmadan Intlayer nasıl kullanılır, öğrenin.
@@ -27,7 +27,7 @@ Evet, Next.js ile `[locale]` olmadan Intlayer kullanmak mümkündür. Ancak, say
 
 Bunu yapmak isterseniz, [Intlayer ile Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md) rehberinde anlatılan adımları izleyin:
 
-- `src/middleware.ts` dosyası yok
+- `src/proxy.ts` / `src/middleware.ts` dosyası yok
 - `generateStaticParams` yok
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

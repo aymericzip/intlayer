@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getEnumeration Function Documentation | intlayer
 description: "Use getEnumeration (alias enu) to pick the content matching a quantity from an enumeration object, based on its conditions."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "You have less than four",
-    "2": "You have two",
+    "=2": "You have two",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // Output: "You have less than four"
 ## Edge Cases
 
 - **No Matching Condition:**
-  - If no condition matches the provided quantity, the function will either return `undefined` or handle the default/fallback scenario explicitly.
+  - If no condition matches, the function returns the content of the `fallback` key, or `undefined` when there is none.
 
 - **Ambiguous Conditions:**
-  - If conditions overlap, the first matching condition (based on object order) takes precedence.
+  - If conditions overlap, the first matching condition (based on object order) takes precedence. Plain integer keys such as `"2"` are evaluated first (JavaScript key order): write `"=2"` to keep your order.
 
 - **Invalid Keys:**
   - The function assumes that all keys in `enumerationContent` are valid and parsable as conditions. Invalid or improperly formatted keys may lead to unexpected behaviour.

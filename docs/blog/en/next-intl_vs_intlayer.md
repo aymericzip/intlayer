@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "next-intl vs Intlayer: 2027 Benchmark & Comparison"
 description: Bundle size, content leakage, locale-switch reactivity and developer experience measured on Next.js and TanStack Start. Which i18n library should you pick in 2027?
@@ -24,31 +24,31 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 ---
 
-# next-intl VS Intlayer
+# next-intl vs Intlayer
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ![next-intl VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-intl_vs_intlayer.svg?raw=true)
 
-`next-intl` is the most popular i18n library for Next.js. Intlayer is a compiler-based, component-scoped alternative. Both localize an App Router application. The question is what each one costs once the app is built.
+`next-intl` is the most popular i18n library for Next.js. Intlayer is a compiler-based, component-scoped alternative. Both localize an App Router app. What does each one cost once the app is built?
 
-This article is not a tutorial. It's a comparison backed by numbers from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source benchmark suite that builds the same application with each library and measures what the browser actually downloads and executes.
+This is not a tutorial. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source suite that builds the same app with each library and measures what the browser downloads and runs.
 
 <TOC/>
 
-> **tl;dr**: On the same Next.js app, `next-intl` adds **+12.6 KB gzip** of JavaScript on every page, versus **+0.3 KB** for Intlayer. Without extra work, `next-intl` ships **~90% of foreign-page strings** with every page. Reaching 0% leakage with `next-intl` requires namespace scoping and per-page `pick(messages, [...])`. Intlayer reaches 0% by default, because its compiler scopes content per component. If you want the `next-intl` API with Intlayer's output, the `@intlayer/next-intl` adapter measured **147.5 KB** per page versus **153.6 KB** with the original.
+> **tl;dr**: On the same Next.js app, `next-intl` adds **+12.6 KB gzip** of JavaScript on every page, versus **+0.3 KB** for Intlayer. By default, `next-intl` ships **~90% of foreign-page strings** with every page. Reaching 0% leakage with `next-intl` requires namespace scoping and per-page `pick(messages, [...])`. Intlayer reaches 0% by default, because its compiler scopes content per component. If you want the `next-intl` API with Intlayer's output, the `@intlayer/next-intl` adapter measured **147.5 KB** per page versus **153.6 KB** with the original.
 
 ## In short
 
-- **next-intl** - Lightweight, well-documented, ICU message format, first-class App Router support with middleware, formatters and navigation helpers. Content lives in centralized JSON catalogs; performance optimizations (namespaces, per-page message picking, lazy loading) are your responsibility.
-- **Intlayer** - Component-centric content model. `.content.ts` dictionaries sit next to the component they serve, a build-time compiler tree-shakes and lazy-loads them per component and per locale, strict TypeScript types are generated from your content, and missing translations fail at build time. Ships middleware, SEO helpers, a Visual Editor / CMS and AI-assisted translation.
+- **next-intl** - Lightweight and well documented. ICU message format, first-class App Router support, middleware, formatters and navigation helpers. Content lives in central JSON catalogs; namespaces, per-page message picking and lazy loading are up to you.
+- **Intlayer** - `.content.ts` dictionaries sit next to their component. A compiler tree-shakes and lazy-loads them per component and per locale, generates strict TypeScript types from your content, and fails the build on missing translations. Ships middleware, SEO helpers, a Visual Editor / CMS and AI translation.
 
 | Library               | GitHub Stars                                                                                                                                                                   | Total Commits                                                                                                                                                                      | Last Commit                                                                                                                                         | First Version | NPM Version                                                                                                   | NPM Downloads                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `aymericzip/intlayer` | [![GitHub Repo stars](https://img.shields.io/github/stars/aymericzip/intlayer?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/aymericzip/intlayer/stargazers) | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/aymericzip/intlayer?style=for-the-badge&label=commits)](https://github.com/aymericzip/intlayer/commits) | [![Last Commit](https://img.shields.io/github/last-commit/aymericzip/intlayer?style=for-the-badge)](https://github.com/aymericzip/intlayer/commits) | April 2024    | [![npm](https://img.shields.io/npm/v/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer)   | [![npm downloads](https://img.shields.io/npm/dm/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer)   |
 | `amannn/next-intl`    | [![GitHub Repo stars](https://img.shields.io/github/stars/amannn/next-intl?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/amannn/next-intl/stargazers)       | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/amannn/next-intl?style=for-the-badge&label=commits)](https://github.com/amannn/next-intl/commits)       | [![Last Commit](https://img.shields.io/github/last-commit/amannn/next-intl?style=for-the-badge)](https://github.com/amannn/next-intl/commits)       | Nov 2020      | [![npm](https://img.shields.io/npm/v/next-intl?style=for-the-badge)](https://www.npmjs.com/package/next-intl) | [![npm downloads](https://img.shields.io/npm/dm/next-intl?style=for-the-badge)](https://www.npmjs.com/package/next-intl) |
 
-> Badges update automatically. Snapshots will vary over time.
+> Badges update automatically, so values change over time.
 
 ## Side-by-side feature comparison
 
@@ -77,7 +77,7 @@ This article is not a tutorial. It's a comparison backed by numbers from [Benchm
 
 ### What was measured
 
-The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite builds **the same application** with each library: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`. Each library is implemented in up to four **loading strategies**, from the naive setup to the optimal one:
+[Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) builds **the same application** with each library: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`, with up to four **loading strategies** per library, from naive to optimal:
 
 | Strategy           | Description                                                                              | Who does this                         |
 | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------- |
@@ -86,19 +86,19 @@ The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite bui
 | **scoped-static**  | Per-route namespaces, no lazy loading                                                    | Rare                                  |
 | **scoped-dynamic** | Per-route namespaces + lazy loading. Only the current page in the current locale is sent | Apps with a strict performance budget |
 
-Intlayer has no "scoped" variant: the compiler scopes content **per component** automatically, so its `static` and `dynamic` rows are already scoped.
+Intlayer has no "scoped" variant: the compiler already scopes content **per component** in its `static` and `dynamic` rows.
 
-For each build, the suite records:
+Each build records:
 
-- **Lib size**: gzip size of an empty component that only imports the i18n library. The fixed cost of the runtime.
+- **Lib size**: gzip size of an empty component that only imports the library, i.e. the fixed runtime cost.
 - **Page JS**: gzip JavaScript downloaded per page, averaged over all pages and locales.
 - **Locale leak %**: share of translated strings found in the downloaded JS that belong to a locale the user is **not** viewing (fingerprinted on `en` and `fr`, so 50% means "the other measured locale is fully present"; with 10 locales bundled, the real waste is higher).
 - **Page leak %**: share of translated strings found in the downloaded JS that belong to a page the user is **not** on.
-- **Component avg**: average gzip size of each component compiled in isolation. Shows how much i18n runtime a single component drags in.
+- **Component avg**: average gzip size of each component compiled in isolation. It shows how much i18n runtime one component drags in.
 - **E2E reactivity**: wall-clock time between selecting a new locale and `html[lang]` updating in the DOM (Playwright, 5 iterations).
 - **Hydration**: React hydration phase duration.
 
-> Numbers below come from the run dated **2026-09-12** with `next-intl` 4.14.2, `use-intl` 4.14.2 and `intlayer` 9.5.1. The test application is deliberately small (a few dozen strings per locale), so leakage percentages describe a **pattern**: they grow with your content while the runtime cost stays fixed.
+> Numbers below come from the run dated **2026-09-12** with `next-intl` 4.14.2, `use-intl` 4.14.2 and `intlayer` 9.5.1. The test app is deliberately small (a few dozen strings per locale), so read leakage percentages as a **pattern**: it grows with your content, while the runtime cost stays fixed.
 
 ### Results on Next.js (App Router)
 
@@ -120,11 +120,11 @@ Pick the metrics and the libraries you care about:
 
 **How to read it**
 
-- **Runtime cost.** The base application weighs 141.0 KB per page. `next-intl` brings it to 153.6 KB (**+12.6 KB gzip on every page**), Intlayer to 141.3 KB (**+0.3 KB**). This gap does not depend on how many strings you have: it is the library runtime.
-- **Leakage.** In the two setups most teams actually ship (`static` and `dynamic`), `next-intl` delivers **~90% of foreign-page strings** with every page: the whole `en.json` goes into the client provider. Getting to 0% requires the `scoped-*` setups: split catalogs into namespaces, then `pick()` the right ones in every page. Intlayer is at 0% in both rows without any of that.
-- **Per-page JS did not move for `next-intl` between strategies.** The test content is small, so the ~90% leak is only a few KB here. On a real app with hundreds of strings per page, that ratio becomes the dominant cost. Meanwhile the +12.6 KB runtime is paid in every configuration.
-- **Component size.** A component that calls `useTranslations()` compiles to 21.8 KB on average; the same component with `useIntlayer()` compiles to 6.9 KB. In the `scoped-static` setup the `next-intl` components jump to 80.1 KB because each one inlines its namespace catalog.
-- **Reactivity and hydration** are in the same ballpark for both libraries on Next.js (15-18 ms). Neither one is a bottleneck here.
+- **Runtime cost.** The base application weighs 141.0 KB per page. `next-intl` brings it to 153.6 KB (**+12.6 KB gzip on every page**), Intlayer to 141.3 KB (**+0.3 KB**). The gap is the library runtime, whatever your string count.
+- **Leakage.** In the setups most teams ship (`static` and `dynamic`), the whole `en.json` goes into the client provider, so `next-intl` sends **~90% of foreign-page strings** with every page. Reaching 0% takes the `scoped-*` setups: split catalogs into namespaces, then `pick()` the right ones in every page. Intlayer is at 0% in both rows without that.
+- **Per-page JS did not move for `next-intl` between strategies.** With this little content, the ~90% leak is only a few KB. With hundreds of strings per page, it becomes the main cost. The +12.6 KB runtime is paid in every configuration.
+- **Component size.** A component calling `useTranslations()` compiles to 21.8 KB on average, 6.9 KB with `useIntlayer()`. In `scoped-static`, `next-intl` components jump to 80.1 KB because each one inlines its namespace catalog.
+- **Reactivity and hydration** are close for both libraries on Next.js (15-18 ms). Neither is a bottleneck.
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
@@ -139,7 +139,7 @@ style="border:none;"
 
 ### Results on TanStack Start (`use-intl`)
 
-`use-intl` is the framework-agnostic core of `next-intl`. Same API, same message format. Comparing it against `intlayer` on TanStack Start removes the Next.js-specific parts of the equation.
+`use-intl` is the framework-agnostic core of `next-intl`, with the same API and message format. Comparing it to `intlayer` on TanStack Start takes Next.js out of the equation.
 
 | Library                       | Strategy       | Lib size (gz) | Page JS avg (gz) | Locale leak | Page leak | Component avg (gz) | E2E reactivity |
 | ----------------------------- | -------------- | ------------: | ---------------: | ----------: | --------: | -----------------: | -------------: |
@@ -154,10 +154,10 @@ style="border:none;"
 
 **How to read it**
 
-- The naive `use-intl` setup ships **68.8 KB more JS per page** than the base app, with half of the strings belonging to the wrong locale and 90% to the wrong page.
-- `use-intl` in `dynamic` mode lands at 119.4 KB, close to Intlayer's 118.6 KB, but still carries **89.8% page leakage**: all pages' strings for the active locale are loaded on every page. Scoping them per route (`scoped-*`) removes the leak but costs another ~9 KB of chunk overhead.
-- Intlayer's `static` row already has **0% page leakage**: the compiler only bundles the dictionaries used by the components on the page. Enabling `importMode: 'dynamic'` (one line in `intlayer.config.ts`) removes the locale leakage too.
-- **Component size is where the architecture shows**: 76-87 KB per component with `use-intl` versus 6-8 KB with Intlayer. `useTranslations()` binds each component to the global message tree; `useIntlayer()` binds it to its own dictionary.
+- The naive `use-intl` setup ships **68.8 KB more JS per page** than the base app, with half the strings in the wrong locale and 90% from the wrong page.
+- `use-intl` in `dynamic` mode lands at 119.4 KB, close to Intlayer's 118.6 KB, but every page still loads all pages' strings for the active locale (**89.8% page leakage**). Scoping per route (`scoped-*`) removes the leak but adds ~9 KB of chunk overhead.
+- Intlayer's `static` row already has **0% page leakage**: only the dictionaries used by the page's components are bundled. `importMode: 'dynamic'` (one line in `intlayer.config.ts`) removes the locale leakage too.
+- **Component size shows the architecture**: 76-87 KB per component with `use-intl` versus 6-8 KB with Intlayer. `useTranslations()` binds each component to the global message tree; `useIntlayer()` binds it to its own dictionary.
 - **Locale switch** is 2x-4x faster with Intlayer (3 ms vs 7-21 ms).
 
 <ClickToOpenIframe
@@ -192,13 +192,13 @@ style="border:none;"
                 └── page.tsx
 ```
 
-The runtime cannot know which keys a page will use, so the safe default is to send the whole catalog. Optimizing means **you** split the catalog into namespaces, **you** decide which namespaces each page needs, and **you** keep that mapping in sync as components move around. The benchmark's `scoped-dynamic` row is the reward for that work, and most teams never get there.
+The runtime cannot know which keys a page will use, so the safe default is to send the whole catalog. To optimize, **you** split it into namespaces, pick them per page and keep that mapping in sync as components move. The `scoped-dynamic` row is the reward, and most teams never get there.
 
-The cost of not getting there grows on two axes at once, pages and locales:
+Skip it, and the cost grows with both pages and locales:
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-Intlayer flips the responsibility. Content is declared next to the component:
+Intlayer flips this. Content is declared next to the component:
 
 ```bash
 .
@@ -217,7 +217,7 @@ Intlayer flips the responsibility. Content is declared next to the component:
             └── index.content.ts
 ```
 
-At build time the compiler (`@intlayer/swc` / `@intlayer/babel`) sees which component imports which dictionary. It bundles only those dictionaries, only for the active locale, and drops the ones nothing imports. The "scoped-dynamic" pattern becomes the output of the build instead of a discipline the team has to maintain.
+At build time the compiler (`@intlayer/swc` / `@intlayer/babel`) sees which component imports which dictionary. It bundles only those, for the active locale, and drops the ones nothing imports. "scoped-dynamic" becomes a build output instead of a team discipline.
 
 > To get the `dynamic` row's numbers, set `dictionary.importMode: 'dynamic'` in `intlayer.config.ts`. See the [bundle optimization doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
 
@@ -329,7 +329,7 @@ export const ServerCounter = ({ t, formattedCount }: ServerCounterProps) => (
 );
 ```
 
-The page has to `await getTranslations("counter")` and `await getFormatter()`, then thread the results down as props. The component is no longer self-contained.
+The page has to `await getTranslations("counter")` and `await getFormatter()`, then pass the results down as props. The component is no longer self-contained.
 
 </Tab>
 <Tab label="Intlayer" value="intlayer">
@@ -420,7 +420,7 @@ export const generateMetadata = async ({
 
 ## Keep the next-intl API, get Intlayer's output
 
-You don't have to rewrite components to get the benchmark numbers above. `@intlayer/next-intl` is a drop-in adapter: it keeps `useTranslations`, `getTranslations`, `useFormatter`, `t.rich()`, ICU plurals and the `next-intl/navigation` helpers, and serves them from Intlayer dictionaries compiled by the Intlayer compiler.
+You can get these numbers without rewriting components. `@intlayer/next-intl` is a drop-in adapter that keeps `useTranslations`, `getTranslations`, `useFormatter`, `t.rich()`, ICU plurals and the `next-intl/navigation` helpers, served from dictionaries built by the Intlayer compiler.
 
 ```ts fileName="next.config.ts"
 import type { NextConfig } from "next";
@@ -433,11 +433,11 @@ const nextConfig: NextConfig = {};
 export default withIntlayer(nextConfig);
 ```
 
-In the benchmark, the compat build of the same app went from **153.6 KB to 147.5 KB** per page, from **21.8 KB to 8.1 KB** per component, and from **~90% page leakage to 0%**, with the application code untouched. Your existing `messages/{locale}.json` files can stay the source of truth through the [JSON sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md).
+In the benchmark, the compat build of the same app went from **153.6 KB to 147.5 KB** per page, from **21.8 KB to 8.1 KB** per component, and from **~90% page leakage to 0%**, with no change to the application code. Your `messages/{locale}.json` files can stay the source of truth through the [JSON sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md).
 
 - [JSON sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md)
 
-See the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md) for the step-by-step.
+See the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md) for the steps.
 
 - [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md)
 
@@ -446,12 +446,12 @@ See the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/
 <AccordionGroup>
 <Accordion header="Choose next-intl">
 
-You want the ecosystem standard for Next.js, you rely on ICU MessageFormat, your app is small to mid-size, or you integrate with a translation platform (Crowdin, Phrase, Lokalise...) that expects centralized JSON. Budget the time to namespace catalogs and `pick()` messages per page if performance matters.
+You want the Next.js ecosystem standard, rely on ICU MessageFormat, have a small to mid-size app, or use a translation platform (Crowdin, Phrase, Lokalise...) that expects central JSON. If performance matters, budget time for namespaces and per-page `pick()`.
 
 </Accordion>
 <Accordion header="Choose Intlayer">
 
-You want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **zero-effort tree-shaking and lazy loading**, synchronous server components, and built-in editorial tooling ([Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md), [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)). Especially relevant for large, modular codebases and design systems.
+You want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **zero-effort tree-shaking and lazy loading**, synchronous server components, and built-in editorial tooling ([Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md), [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)). It fits large, modular codebases and design systems.
 
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -461,7 +461,7 @@ You want **component-scoped content**, **strict TypeScript**, **build-time missi
 </Accordion>
 <Accordion header="Choose @intlayer/next-intl">
 
-You are already on `next-intl` and want the bundle gains without a rewrite. The [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md) keeps your imports and your `messages/{locale}.json` as the source of truth. Measured side by side in [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-intl_vs_intlayer-next-intl.md).
+You're on `next-intl` and want the bundle gains without a rewrite. The [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md) keeps your imports and your `messages/{locale}.json` as the source of truth. Measured side by side in [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-intl_vs_intlayer-next-intl.md).
 
 - [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md)
 - [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-intl_vs_intlayer-next-intl.md)
@@ -475,13 +475,13 @@ You are already on `next-intl` and want the bundle gains without a rewrite. The 
 
 <Question title="Is next-intl slower than Intlayer?">
 
-Not at render time. The difference is what ships: `next-intl` costs **+12.6 KB gzip** of runtime on every page and, in the setups most teams run, sends ~90% of foreign-page strings with each page. Locale switching and hydration are comparable on Next.js (15-18 ms); on TanStack Start, `use-intl` takes 7-21 ms against 3-4 ms for Intlayer.
+Not at render time. The difference is in what ships: `next-intl` costs **+12.6 KB gzip** of runtime on every page and, in the setups most teams run, sends ~90% of foreign-page strings with each page. Locale switching and hydration are close on Next.js (15-18 ms); on TanStack Start, `use-intl` takes 7-21 ms against 3-4 ms for Intlayer.
 
 </Question>
 
 <Question title="Can I reach 0% leakage with next-intl?">
 
-Yes, with the `scoped-dynamic` setup: split `messages/{locale}.json` into one namespace per route, then `pick(messages, [...])` in every page and keep that mapping correct as components move. The benchmark's `scoped-*` rows are exactly that work. Intlayer reaches 0% without it because the compiler scopes content per component. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
+Yes, with the `scoped-dynamic` setup: split `messages/{locale}.json` into one namespace per route, then `pick(messages, [...])` in every page and keep that mapping correct as components move. That is what the `scoped-*` rows measure. Intlayer reaches 0% without it because the compiler scopes content per component. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
 
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
 
@@ -497,7 +497,7 @@ No. `@intlayer/next-intl` keeps `useTranslations`, `getTranslations`, `useFormat
 
 <Question title="Does Intlayer support ICU MessageFormat?">
 
-ICU support is a work in progress on the native API. The compat adapters (`@intlayer/next-intl`, `@intlayer/use-intl`) do run ICU: plurals, `select`, `selectordinal`, `#` and `{ts, date, long}` go through Intlayer's ICU resolver. Read [ICU message format](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md) for the details.
+On the native API, it is a work in progress. The compat adapters (`@intlayer/next-intl`, `@intlayer/use-intl`) do run ICU: plurals, `select`, `selectordinal`, `#` and `{ts, date, long}` go through Intlayer's ICU resolver. Read [ICU message format](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md) for the details.
 
 - [ICU message format](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md)
 
@@ -554,7 +554,7 @@ Benchmark reports:
 
 ## GitHub STARs
 
-GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it.
+GitHub stars show how many developers find a project useful and follow it. They signal popularity and community trust, not technical quality.
 
 <GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
@@ -570,15 +570,15 @@ Stars show popularity. Commits show how much work goes into a project. At the ti
 
 <NpmDownloads packages="next-intl,next-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
+Downloads reward the oldest libraries, not the best. Old projects, CI runs and dependent packages keep installing them, so the count measures inertia more than fresh choices.
 
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+AI assistants amplify this. `next-intl`, `i18next` and `vue-i18n` are all over their training code, so they suggest them by default, without comparing. Each suggestion adds downloads, which feeds the next one. Compare on the benchmark, not the download count.
 
 ## Conclusion
 
-`next-intl` is a solid, well-maintained library, and the benchmark confirms it is far from the worst option on Next.js. But its centralized-catalog model puts every optimization on the developer: the naive setup leaks ~90% of foreign-page content, and the runtime alone costs +12.6 KB gzip on every page.
+`next-intl` is solid and well maintained, and far from the worst option on Next.js in this benchmark. But with central catalogs, every optimization is on you: the naive setup leaks ~90% of foreign-page content, and the runtime alone costs +12.6 KB gzip on every page.
 
-Intlayer moves that work into the compiler. Per-component dictionaries, per-locale lazy loading and dead-content purging are build outputs, not conventions. The result on the same app: **+0.3 KB per page**, **0% leakage**, components **3x smaller**, and a locale switch **2x-4x faster** on TanStack Start.
+Intlayer moves that work into the compiler: per-component dictionaries, per-locale lazy loading and dead-content purging happen at build time. On the same app: **+0.3 KB per page**, **0% leakage**, components **3x smaller**, and a locale switch **2x-4x faster** on TanStack Start.
 
 All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
 

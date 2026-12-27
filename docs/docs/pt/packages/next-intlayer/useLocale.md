@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integração com Next.js: Documentação do Hook `useLocale` para `next-intlayer`
 
-Esta seção oferece documentação detalhada sobre o hook `useLocale` adaptado para aplicações Next.js dentro da biblioteca `next-intlayer`. Ele é projetado para gerenciar mudanças de localidade e roteamento de forma eficiente.
+Esta seção oferece documentação detalhada sobre o hook `useLocale` adaptado para aplicações Next.js dentro da biblioteca `next-intlayer`.
 
 ## Importando `useLocale` no Next.js
 
@@ -94,7 +94,7 @@ O hook `useLocale` aceita os seguintes parâmetros:
   >   -> O botão "voltar" irá para `/fr/home`
   > - `({ locale, path }) => void`: Define o cookie e aciona uma função personalizada que será chamada quando o local mudar.
   >
-  >   A opção `undefined` é o comportamento padrão, pois recomendamos o uso do componente `Link` para navegar para o novo local.
+  >   Recomendamos usar o componente `Link` para navegar até o novo locale.
   >   Exemplo:
   >
   >   ```tsx
@@ -110,7 +110,7 @@ Quando você invoca o hook `useLocale`, ele retorna um objeto contendo as seguin
 - **`locale`**: O local atual definido no contexto do React.
 - **`defaultLocale`**: O local principal definido na configuração.
 - **`availableLocales`**: Uma lista de todos os locais disponíveis conforme definido na configuração.
-- **`setLocale`**: Uma função para alterar o local da aplicação e atualizar a URL de acordo. Ela cuida das regras de prefixo, se deve ou não adicionar o local ao caminho com base na configuração. Utiliza `useRouter` do `next/navigation` para funções de navegação como `push` e `refresh`.
+- **`setLocale`**: Uma função para alterar o local da aplicação e atualizar a URL de acordo. Ela cuida das regras de prefixo, se deve ou não adicionar o local ao caminho com base na configuração. Utiliza `useRouter` do `next/navigation` para funções de navegação como `push` e `replace`.
 - **`pathWithoutLocale`**: Uma propriedade computada que retorna o caminho sem o local. É útil para comparar URLs. Por exemplo, se o local atual for `fr`, e a URL for `fr/my_path`, o caminho sem local é `/my_path`. Utiliza `usePathname` do `next/navigation` para obter o caminho atual.
 
 ## Conclusão

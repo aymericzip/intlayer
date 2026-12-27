@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getLocalizedPath | intlayer
 description: "Dùng getLocalizedPath để chuyển đường dẫn nội bộ thành dạng bản địa hóa, áp dụng quy tắc viết lại và tiền tố locale."
@@ -32,7 +32,7 @@ author: aymericzip
 
 Hàm `getLocalizedPath` chuyển đổi một canonical path (đường dẫn nội bộ của ứng dụng) thành phiên bản đã được địa phương hóa dựa trên locale và các quy tắc rewrite được cung cấp. Hàm này đặc biệt hữu ích để tạo các URL thân thiện với SEO thay đổi theo ngôn ngữ.
 
-Đây là đối tác tương đối của [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md), đối với input tương đối, cả hai đều trả về giá trị giống nhau. Không giống như `getLocalizedUrl`, nó không bao giờ trả về URL tuyệt đối: cấu hình `domains` bị bỏ qua, vì vậy một locale được phục vụ từ domain của nó vẫn tạo ra một đường dẫn. Input tuyệt đối được chấp nhận, nhưng nguồn gốc của nó bị loại bỏ, chỉ đường dẫn, chuỗi truy vấn và hash được giữ lại.
+Đây là phiên bản tương đối của [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md): với đầu vào tương đối trên một tên miền, cả hai trả về cùng giá trị. Khác với `getLocalizedUrl`, hàm không bao giờ trả về URL tuyệt đối: locale được phục vụ từ tên miền riêng cho ra đường dẫn không có tiền tố. Đầu vào tuyệt đối được chấp nhận nhưng origin bị loại bỏ, chỉ giữ lại đường dẫn, query string và hash.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ Hàm `getLocalizedPath` chuyển đổi một canonical path (đường dẫn n�
 
 - Hỗ trợ tham số route động bằng cú pháp `[param]`.
 - Phân giải đường dẫn theo các quy tắc rewrite tùy chỉnh được định nghĩa trong cấu hình của bạn.
+- Áp dụng tiền tố locale theo chế độ định tuyến đã cấu hình (`prefix-no-default`, `prefix-all`, …).
 - Tự động dự phòng về đường dẫn canonical nếu không tìm thấy quy tắc rewrite cho locale được chỉ định.
+- Thu hẹp kiểu trả về: đường dẫn dạng literal được phân giải thành chuỗi literal đã bản địa hóa khi biên dịch.
 
 ## Chữ ký hàm
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // Bắt buộc
-  locale: Locales,               // Bắt buộc
-  rewriteRules?: RoutingConfig['rewrite'] // Tùy chọn
+  canonicalPath: string,     // Bắt buộc
+  locale?: Locales,          // Tùy chọn
+  options?: {                // Tùy chọn
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -68,15 +75,14 @@ getLocalizedPath(
   - **Type**: `Locales`
   - **Default**: Ngôn ngữ mặc định của cấu hình dự án của bạn.
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **Mô tả**: Một đối tượng định nghĩa các quy tắc rewrite tùy chỉnh. Nếu không được cung cấp, nó mặc định là thuộc tính `routing.rewrite` từ cấu hình dự án của bạn.
-  - **Kiểu**: `RoutingConfig['rewrite']`
-  - **Mặc định**: `configuration.routing.rewrite`
+- `options?: object`
+  - **Description**: Ghi đè định tuyến. Mỗi mục mặc định lấy từ cấu hình dự án của bạn.
+  - **Type**: `object`
 
   - `options.locales?: Locales[]`: các locale được hỗ trợ. **Default**: `configuration.internationalization.locales`
   - `options.defaultLocale?: Locales`: locale mặc định. **Default**: `configuration.internationalization.defaultLocale`
   - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: cách locale xuất hiện trong đường dẫn. **Default**: `configuration.routing.mode`
-  - `options.rewrite?: RoutingConfig['rewrite']`: các quy tắc rewrite tùy chỉnh. **Default**: `configuration.routing.rewrite`
+  - `options.rewrite?: RoutingConfig['rewrite']`: quy tắc viết lại tùy chỉnh. **Default**: `configuration.routing.rewrite`
 
 ## Trả về
 
@@ -148,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Kết quả: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// Kết quả: "/fr/contactez-nous"
 ```
 
 ### Bỏ qua Locale
@@ -167,4 +173,5 @@ getLocalizedPath("/about");
 ## Các hàm liên quan
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md)

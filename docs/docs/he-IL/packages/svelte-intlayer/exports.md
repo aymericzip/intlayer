@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת svelte-intlayer
 description: שילוב מותאם ל-Svelte עבור Intlayer, המספק פונקציות הגדרה ו-stores עבור יישומי Svelte.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | מחזיר את השפה הנוכחית ופונקציה להגדרתה.                                                     | -                                                                                                                           |
 | `usePathname`          | מחזיר את הנתיב הנוכחי כחנות `Readable<string>` כאשר מקטע השפה מוסר. מגיב ל-`popstate`.      | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | פונקציית צד-לקוח לניהול שכתוב כתובות URL. מעדכנת אוטומטית את ה-URL אם קיים כלל שכתוב מקומי. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית.                                                  | -                                                                                                                           |
+| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית (`svelte-intlayer/format`).                       | -                                                                                                                           |
 
 > הארגומנט השני של `useIntlayer` ו-`useDictionary` יכול להיות פונקציה שמחזירה את ה-locale או את הסלקטור: Svelte קורא לה בתוך ה-scope הריאקטיבי שלו. ראו [סלקטור ריאקטיבי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 ייבוא:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | פונקציה               | תיאור                                                  |

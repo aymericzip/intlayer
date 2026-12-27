@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js 統合: `useIntlayer` フック ドキュメント
 
-`useIntlayer` フックは、Next.js アプリケーション向けに設計されており、ローカライズされたコンテンツを効率的に取得および管理します。このドキュメントでは、Next.js プロジェクト内でのフックの利用方法に焦点を当て、適切なローカリゼーションの実践を保証します。
+`useIntlayer` フックは、Next.js アプリケーション向けに設計されており、ローカライズされたコンテンツを効率的に取得および管理します。
 
 ## Next.js での `useIntlayer` のインポート
 
@@ -85,7 +85,7 @@ Next.js アプリケーションでクライアントサイドコンポーネン
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
 
 以下は、Next.jsのページ内で`useIntlayer`フックを実装し、アプリケーションの現在のロケールに基づいてローカライズされたコンテンツを動的に読み込む方法です。
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -184,5 +184,3 @@ const ServerComponentExample: FC = () => {
 ## さらなる情報
 
 - **Intlayerビジュアルエディター**: より簡単なコンテンツ管理のためのビジュアルエディターの使い方は[こちら](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)をご覧ください。
-
-このドキュメントは、Next.js環境内での`useIntlayer`フックの使用方法を説明しており、Next.jsアプリケーション全体でのローカリゼーション管理に強力なソリューションを提供します。

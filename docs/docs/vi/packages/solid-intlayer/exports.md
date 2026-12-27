@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói solid-intlayer
 description: Tích hợp chuyên biệt cho Solid cho Intlayer, cung cấp các providers và hooks cho ứng dụng Solid.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | Trả về locale hiện tại và một hàm để thiết lập nó.                                                                       | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | Trả về pathname hiện tại dưới dạng `Accessor<string>` với phần locale đã bị loại bỏ. Reactive (phản ứng) với `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Hook phía client để quản lý việc viết lại URL. Tự động cập nhật URL nếu tồn tại quy tắc viết lại được bản địa hóa.       | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                               | -                                                                                                                       |
+| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại (`solid-intlayer/format`).                                                     | -                                                                                                                       |
 | `useLoadDynamic`       | Hook để tải từ điển động.                                                                                                | -                                                                                                                       |
 | `t`                    | Chọn nội dung dựa trên locale hiện tại.                                                                                  | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 Nhập:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | Thành phần         | Mô tả                                  |

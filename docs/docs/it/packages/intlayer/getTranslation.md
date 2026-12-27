@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getTranslation | intlayer
-description: "Usa getTranslation (alias t) per scegliere il contenuto di una locale da una mappa di traduzioni, con fallback sulla locale predefinita."
+description: "Usa getTranslation per scegliere il contenuto di una locale da una mappa di traduzioni, con una locale di fallback opzionale."
 keywords:
   - getTranslation
   - traduzione
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Descrizione
 
-La funzione `getTranslation` recupera il contenuto corrispondente a una specifica localizzazione da un insieme di contenuti linguistici personalizzabili. Se la localizzazione specificata non viene trovata, restituisce per impostazione predefinita il contenuto della localizzazione predefinita configurata nel progetto.
+La funzione `getTranslation` (l'equivalente a runtime di `t`) recupera il contenuto di una specifica localizzazione da un insieme di contenuti linguistici personalizzabili. Se non la trova, restituisce il contenuto della localizzazione `fallback`, oppure `undefined` se non ne viene passata nessuna.
 
 Per maggiori dettagli su come dichiarare le traduzioni, consulta la [documentazione sulla traduzione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ Per maggiori dettagli su come dichiarare le traduzioni, consulta la [documentazi
   - **Descrizione**: La localizzazione per cui si desidera recuperare il contenuto.
   - **Tipo**: `Locales`
 
+- `fallback?: Locales`
+  - **Descrizione**: La localizzazione da usare quando `locale` non ha contenuto.
+  - **Tipo**: `Locales`
+
 ## Valore restituito
 
 - **Tipo**: `Content`
-- **Descrizione**: Il contenuto corrispondente alla localizzazione specificata. Se la localizzazione non viene trovata, viene restituito il contenuto della localizzazione predefinita.
+- **Descrizione**: Il contenuto della localizzazione specificata, altrimenti di quella `fallback`.
 
 ## Esempio di utilizzo
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Output: "Hello" (contenuto della localizzazione predefinita)
+console.log(content); // Output: "Hello" (contenuto della locale di fallback)
 ```
 
 ### Uso di Tipi di Contenuto Personalizzati:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Output: "Bonjour"
 ## Casi Limite
 
 - **Localizzazione Non Trovata:**
-  - Quando la `locale` non è trovata in `languageContent`, la funzione restituisce il contenuto per la localizzazione predefinita.
+  - Quando la `locale` (né la sua lingua base, `fr` per `fr-CA`) non è in `languageContent`, la funzione restituisce il contenuto della localizzazione `fallback`.
 - **Contenuto Linguistico Incompleto:**
-  - Se una localizzazione è definita parzialmente, la funzione non unisce i contenuti. Recupera strettamente il valore della localizzazione specificata o ricade su quella predefinita.
+  - Gli oggetti parziali vengono uniti in profondità con la lingua base e la localizzazione `fallback`.
 - **Applicazione di TypeScript:**
   - Se le localizzazioni in `languageContent` non corrispondono alla configurazione del progetto, TypeScript imporrà che tutte le localizzazioni richieste siano definite, garantendo che il contenuto sia completo e sicuro dal punto di vista del tipo.

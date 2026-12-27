@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד חבילת @intlayer/cli"
 description: "כלי CLI עבור Intlayer, המספק פקודות לבנייה וביקורת (audit) של מילונים."
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | פונקציה                   | תיאור                                      |
 | ------------------------- | ------------------------------------------ |
 | `build`                   | בונה את מילוני Intlayer.                   |
-| `liveContent`             | מסנכרנת מילונים בזמן אמת.                  |
+| `liveSync`                | מסנכרנת מילונים בזמן אמת.                  |
 | `pull`                    | מושכת מילונים ממקור מרוחק (remote source). |
 | `push`                    | דוחפת מילונים למקור מרוחק.                 |
 | `testMissingTranslations` | מריצה בדיקות על מילונים.                   |

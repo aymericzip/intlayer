@@ -60,7 +60,7 @@ getCanonicalPath(
 - `locale: Locales`
   - **描述**：用于解析路径的区域设置。
   - **类型**：`Locales`
-  - **必需**：是
+  - **必需**：否
 
 ### 可选参数
 

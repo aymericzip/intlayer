@@ -44,7 +44,7 @@ author: aymericzip
 - **Açıklama**: Yerel ayara karşılık gelen metin yönü:
   - `'ltr'` soldan sağa diller için.
   - `'rtl'` sağdan sola diller için.
-  - `'auto'` yerel ayar tanınmazsa.
+  - `'ltr'` yerel ayar tanınmazsa.
 
 ## Kullanım Örneği
 
@@ -61,10 +61,10 @@ getHTMLTextDir(Locales.ARABIC); // Çıktı: "rtl"
 ## Kenar Durumları
 
 - **Yerel Ayar Sağlanmadı:**
-  - `locale` `undefined` olduğunda fonksiyon `'auto'` döndürür.
+  - `locale` `undefined` olduğunda fonksiyon `'ltr'` döndürür.
 
 - **Tanınmayan Yerel Ayar:**
-  - Tanınmayan yerel ayarlar için fonksiyon varsayılan olarak `'auto'` döndürür.
+  - Tanınmayan yerel ayarlar için fonksiyon varsayılan olarak `'ltr'` döndürür.
 
 ## Bileşenlerde Kullanım:
 

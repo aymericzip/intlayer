@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer 패키지 문서
 description: Vue 애플리케이션을 위한 플러그인과 composables를 제공하는 Intlayer의 Vue 전용 통합입니다.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | 현재 locale과 이를 설정하는 함수를 반환합니다.                                                                                        | -                                                                                                                     |
 | `usePathname`          | 로케일 세그먼트가 제거된 현재 경로명(pathname)을 `ComputedRef<string>`으로 반환합니다. `popstate` 이벤트에 반응합니다.                | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | 클라이언트 측에서 URL 재작성(rewrite)을 관리하는 composable입니다. 로컬라이즈된 재작성 규칙이 존재하면 자동으로 URL을 업데이트합니다. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다.                                                                                            | -                                                                                                                     |
+| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다 (`vue-intlayer/format`).                                                                    | -                                                                                                                     |
 | `useLoadDynamic`       | 동적 딕셔너리를 로드하는 composable입니다.                                                                                            | -                                                                                                                     |
 
 > `useIntlayer`와 `useDictionary`의 두 번째 인자는 로케일이나 선택자를 반환하는 함수일 수 있습니다. Vue는 반응형 스코프 안에서 이 함수를 호출합니다. ref도 받습니다. 참고: [반응형 선택자](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md).

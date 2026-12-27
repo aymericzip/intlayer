@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: 如何从 Cookie / 头信息中获取语言环境？
 description: "使用 Intlayer 从 cookie 或请求头中读取当前语言，在服务器或中间件中渲染正确的语言。"
@@ -64,8 +64,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // 默认是 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // 默认是 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ export default config;
 // 使用默认的 cookie 名称
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // 使用自定义的 cookie 名称
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // 使用默认的 cookie 名称
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // 使用自定义的 cookie 名称
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### 如果 locale 尚未设置
@@ -109,25 +109,6 @@ locale 只有在用户明确选择了语言后，才会被设置为 cookie。默
 您可以从请求头中检测用户偏好的语言环境。以下是如何处理的示例：
 
 ```ts
-/**
- * 从请求头中检测语言环境
- *
- * accept-language 头是语言环境检测中最重要的。
- * 它包含一个带有质量值（q 值）的语言代码列表，表示用户偏好的语言顺序。
- *
- * 示例: "en-US,en;q=0.9,fr;q=0.8,es;q=0.7"
- * - en-US 是首选语言（隐含 q=1.0）
- * - en 是第二选择（q=0.9）
- * - fr 是第三选择（q=0.8）
- * - es 是第四选择（q=0.7）
- */
-import { localeDetector } from "@intlayer/core";
-
-/**
- * 浏览器通常发送的协商者请求头示例
- * 这些请求头有助于确定用户偏好的语言
- */
-ts;
 /**
  * 从请求头中检测用户的首选语言环境
  *
@@ -141,7 +122,7 @@ ts;
  * - fr 是第三选择（q=0.8）
  * - es 是第四选择（q=0.7）
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * 浏览器通常发送的协商头示例

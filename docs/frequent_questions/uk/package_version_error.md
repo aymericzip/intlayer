@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Отримую помилку, пов'язану з підпакетами `@intlayer/*`
 description: "Виправте помилки через різні версії підпакетів @intlayer/*: приведіть усі пакети Intlayer до однієї версії та очистьте кеш."
@@ -77,7 +77,7 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 ```bash
 rm -rf package-lock.json node_modules
 
-npm install # або yarn install або pnpm install або bun pm install
+npm install # або yarn install або pnpm install або bun install
 ```
 
 3. Перевірте версії локальних залежностей
@@ -101,7 +101,7 @@ pnpm list --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls --depth=3 | grep intlayer
+bun pm ls --all | grep intlayer
 ```
 
 > На Windows замініть `| grep intlayer` на `| findstr intlayer` або використайте PowerShell з `Select-String -Pattern "intlayer"`.
@@ -125,7 +125,7 @@ pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls -g --depth=3 | grep intlayer
+bun pm ls -g | grep intlayer
 ```
 
 > На Windows замініть `| grep intlayer` на `| findstr intlayer` або використовуйте PowerShell з `Select-String -Pattern "intlayer"`.
@@ -145,7 +145,7 @@ pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer @intlayer/cli
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Спробуйте очистити кеш
@@ -163,11 +163,11 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
 ```
 
 ```bash
-bun pm cache clean
+bun pm cache rm
 ```
 
 6. Спробуйте видалити папку `.intlayer`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "パスに [locale] を含めずに Next.js で Intlayer を使う"
 description: ページパスに `[locale]` を含めずに Next.js で Intlayer を使用する方法を学びます。
@@ -27,7 +27,7 @@ author: aymericzip
 
 もしそれを行いたい場合は、[Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_16.md) ガイドに記載されている手順に従ってください。
 
-- `src/middleware.ts` は使用しない
+- `src/proxy.ts` / `src/middleware.ts` は使用しない
 - `generateStaticParams` は使用しない
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

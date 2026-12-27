@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/cli Paket Dokümantasyonu"
 description: Intlayer için CLI aracı, sözlükleri oluşturma ve denetleme komutları sağlar.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Function                  | Description                                              |
 | ------------------------- | -------------------------------------------------------- |
 | `build`                   | Intlayer sözlüklerini oluşturur.                         |
-| `liveContent`             | Sözlükleri gerçek zamanlı olarak senkronize eder.        |
+| `liveSync`                | Sözlükleri gerçek zamanlı olarak senkronize eder.        |
 | `pull`                    | Sözlükleri uzak bir kaynaktan çeker.                     |
 | `push`                    | Sözlükleri uzak bir kaynağa gönderir.                    |
 | `testMissingTranslations` | Sözlükler üzerinde testleri çalıştırır.                  |

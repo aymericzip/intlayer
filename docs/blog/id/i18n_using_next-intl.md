@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-12-10
+updatedAt: 2026-12-25
 priority: 9
 title: "next-intl di Next.js 16: Panduan Setup App Router"
-description: "Setup next-intl di Next.js 16 langkah demi langkah: getRequestConfig, routing locale dengan proxy.ts, NextIntlClientProvider, useTranslations vs getTranslations, SEO."
+description: "Setup next-intl di Next.js 16 dengan next/root-params dan proxy.ts, lihat perbedaannya di Next.js 14 dan 15, lalu otomatiskan terjemahan dengan Intlayer."
 keywords:
   - next-intl
   - next-intl Next.js 16
   - next-intl proxy.ts
+  - next/root-params
+  - setRequestLocale
   - NextIntlClientProvider
   - useTranslations
   - getTranslations
@@ -26,69 +28,40 @@ author: aymericzip
 
 # Cara setup next-intl di Next.js 16 (App Router)
 
-`next-intl` adalah library i18n yang dibuat untuk Next.js App Router. Library ini menangani routing locale, pesan ICU, dan terjemahan di Server Components maupun Client Components.
-
-Panduan ini memasangnya di aplikasi Next.js 16 dengan kode dari [template next-intl](https://github.com/aymericzip/next-intl-template) (Next.js 16, next-intl 4). Masih memilih library? Baca dulu [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md).
-
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
+Sejak Next.js 16.3, next-intl membaca locale dari `next/root-params`. Halaman Anda tetap statis tanpa `setRequestLocale`. Bagian pertama menyiapkannya, bagian kedua membiarkan Intlayer mengekstrak dan menerjemahkan konten dari aplikasi yang sama.
 
 ## Daftar Isi
 
 <TOC/>
 
-## Mulai cepat
+## Perbedaan menurut versi Next.js Anda
 
-1. Install package `next-intl` dari npm.
-2. Buat `src/i18n.ts` berisi locale Anda, request config (`getRequestConfig`), dan helper routing.
-3. Daftarkan file tersebut di `next.config.ts` dengan `createNextIntlPlugin("./src/i18n.ts")`.
-4. Ekspor middleware next-intl dari `src/proxy.ts`. Next.js 16 mengganti `middleware.ts` dengan `proxy.ts`.
-5. Pindahkan route Anda ke bawah `app/[locale]`, panggil `setRequestLocale` di layout, dan bungkus Client Components dengan `NextIntlClientProvider`.
+| Next.js          | File routing    | Cara next-intl membaca locale            | Agar halaman tetap statis                                                   |
+| :--------------- | :-------------- | :--------------------------------------- | :-------------------------------------------------------------------------- |
+| 16.3+            | `proxy.ts`      | `next/root-params`                       | `generateStaticParams` di root layout                                       |
+| 16.0 sampai 16.2 | `proxy.ts`      | `next/root-params`, di balik flag        | `generateStaticParams` di root layout                                       |
+| 15.5             | `middleware.ts` | `next/root-params`, di balik flag        | `generateStaticParams` di root layout                                       |
+| Sampai 15.4      | `middleware.ts` | `requestLocale`, dikirim oleh middleware | `generateStaticParams`, dan `setRequestLocale` di setiap layout dan halaman |
 
-## Setup langkah demi langkah
+Flag-nya adalah `experimental: { rootParams: true }` di `next.config.ts`. `requestLocale` dan `setRequestLocale` masih berfungsi di versi terbaru, tetapi next-intl kini menyebutnya legacy.
 
-<iframe
-  src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - Cara Menginternasionalisasi aplikasi Anda menggunakan Intlayer"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
+## Bagian 1: Setup next-intl
 
-Struktur proyek:
+Jika coding agent yang menulis setup-nya, berikan prompt ini dan gunakan langkah-langkah di bawah untuk memeriksa hasilnya:
 
-```bash
-.
-├── global.ts
-├── next.config.ts
-├── locales
-│   ├── en
-│   │  ├── common.json
-│   │  └── about.json
-│   ├── fr
-│   │  ├── common.json
-│   │  └── about.json
-│   └── es
-│      ├── common.json
-│      └── about.json
-└── src
-    ├── i18n.ts
-    ├── proxy.ts
-    ├── app
-    │   └── [locale]
-    │       ├── layout.tsx
-    │       ├── (home) # / (Route Group, menjaga resource home tetap di luar halaman lain)
-    │       │   ├── layout.tsx
-    │       │   └── page.tsx
-    │       └── about # /about
-    │           ├── layout.tsx
-    │           └── page.tsx
-    └── components
-        ├── ClientComponent.tsx
-        └── ServerComponent.tsx
+```text
+Set up next-intl in this Next.js App Router project.
+- Locales: en, fr, es. Default: en, without a prefix in the URL.
+- Check the installed Next.js version first. From 16.3, read the locale with
+  next/root-params in src/i18n/request.ts and do not use setRequestLocale.
+- Put the routing config in src/i18n/routing.ts, the middleware in src/proxy.ts
+  (src/middleware.ts before Next.js 16) and the messages in messages/{locale}.json.
+- Move the routes under src/app/[locale] and add generateStaticParams to its layout.
+- Run the build: every page under [locale] must be static.
 ```
 
 <Steps>
-<Step number={1} title="Install next-intl">
+<Step number={1} title="Instal next-intl">
 
 ```bash packageManager="npm"
 npm install next-intl
@@ -102,537 +75,290 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
+Lalu daftarkan plugin-nya. Plugin ini menemukan `src/i18n/request.ts` sendiri.
+
+```ts fileName="next.config.ts"
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl({});
+```
+
 </Step>
-<Step number={2} title="Buat request config dengan getRequestConfig">
+<Step number={2} title="Deklarasikan locale dan proxy.ts">
 
-`src/i18n.ts` berisi locale, loader pesan, dan helper routing. Default export-nya adalah request config: next-intl memanggilnya di setiap request untuk mendapatkan locale dan pesan yang bisa dibaca Server Components.
+```ts fileName="src/i18n/routing.ts"
+import { defineRouting } from "next-intl/routing";
 
-```tsx fileName="src/i18n.ts"
-import { notFound } from "next/navigation";
+export const routing = defineRouting({
+  locales: ["en", "fr", "es"],
+  defaultLocale: "en",
+  localePrefix: "as-needed", // /about, /fr/about
+});
+```
+
+Proxy mengambil locale dari URL, lalu dari cookie `NEXT_LOCALE`, lalu dari bahasa browser.
+
+```ts fileName="src/proxy.ts"
 import createMiddleware from "next-intl/middleware";
-import { createNavigation } from "next-intl/navigation";
+import { routing } from "./i18n/routing";
 
-export const locales = ["en", "fr", "es"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+export default createMiddleware(routing);
 
-export function isRTL(locale: Locale | (string & {})) {
-  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
+export const config = {
+  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+};
+```
+
+</Step>
+<Step number={3} title="Muat pesan dengan getRequestConfig">
+
+Buat satu file JSON per locale. Level pertama dari key adalah namespace.
+
+```json fileName="messages/en.json"
+{
+  "about": {
+    "title": "About"
+  }
 }
+```
 
-// File JSON setiap locale menjadi chunk tersendiri
-async function loadMessages(locale: Locale) {
-  const [common, home, about] = await Promise.all([
-    import(`../locales/${locale}/common.json`).then((m) => m.default),
-    import(`../locales/${locale}/home.json`).then((m) => m.default),
-    import(`../locales/${locale}/about.json`).then((m) => m.default),
-  ]);
+Request config memuatnya. File inilah yang bergantung pada versi Next.js Anda.
 
-  return { common, home, about } as const;
-}
+<Tabs>
+ <Tab value='root-params' label='Next.js 15.5 dan yang lebih baru'>
 
-// Membangun URL terlokalisasi: /about untuk locale default, /fr/about untuk lainnya
-export function localizedPath(locale: string, path: string) {
-  return locale === defaultLocale ? path : `/${locale}${path}`;
-}
+```ts fileName="src/i18n/request.ts"
+import { notFound } from "next/navigation";
+import * as rootParams from "next/root-params";
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-// Request config: dijalankan di setiap request
-export default async function getRequestConfig({
-  requestLocale,
-}: {
-  requestLocale: Promise<string | undefined>;
-}) {
-  const requested: Locale = ((await requestLocale) as Locale) ?? defaultLocale;
+export default getRequestConfig(async ({ locale }) => {
+  const requested = locale ?? (await rootParams.locale());
 
-  if (!locales.includes(requested)) notFound();
+  if (!hasLocale(routing.locales, requested)) notFound();
 
   return {
     locale: requested,
-    messages: await loadMessages(requested),
+    messages: (await import(`../../messages/${requested}.json`)).default,
   };
-}
-
-export function getCookie(locale: Locale) {
-  return [
-    `NEXT_LOCALE=${locale}`,
-    "Path=/",
-    `Max-Age=${60 * 60 * 24 * 365}`, // 1 tahun
-    "SameSite=Lax",
-  ].join("; ");
-}
-
-const routingOptions = {
-  locales,
-  defaultLocale,
-  localePrefix: "as-needed", // /about alih-alih /en/about
-  // Opsional: pathname terlokalisasi
-  // pathnames: {
-  //   '/': '/',
-  //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  // }
-} as const;
-
-// Link, redirect, usePathname dan useRouter yang sadar locale
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routingOptions);
-
-export const proxy = createMiddleware(routingOptions);
+});
 ```
 
-> Rilis next-intl terbaru menandai `requestLocale` dan `setRequestLocale` sebagai deprecated dan menyarankan `next/root-params` dari Next.js. Keduanya masih berfungsi, dan template ini memakainya.
+`rootParams.locale` mengambil namanya dari folder `[locale]`. Sebelum 16.3, aktifkan flag `rootParams`, atau build gagal pada import ini.
 
-</Step>
-<Step number={3} title="Daftarkan plugin di next.config.ts">
+ </Tab>
+ <Tab value='request-locale' label='Next.js 15.4 dan yang lebih lama'>
 
-Plugin ini memberi tahu next-intl lokasi request config. Tanpa path, plugin akan mencari `i18n/request.ts` atau `src/i18n/request.ts`.
+```ts fileName="src/i18n/request.ts"
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-```ts fileName="next.config.ts"
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : routing.defaultLocale;
 
-const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
-
-const nextConfig: NextConfig = {};
-
-export default withNextIntl(nextConfig);
+  return {
+    locale,
+    messages: (await import(`../../messages/${locale}.json`)).default,
+  };
+});
 ```
 
-</Step>
-<Step number={4} title="Routing locale dengan proxy.ts (createMiddleware)">
+Panggil `setRequestLocale(locale)` di setiap layout dan halaman, sebelum fungsi next-intl lainnya. Halaman yang melewatkannya akan dirender pada setiap request.
 
-Next.js 16 menjadikan `middleware.ts` deprecated dan menggantinya dengan `proxy.ts`. File ini harus mengekspor fungsi bernama `proxy` atau default function. `proxy` yang diekspor dari `src/i18n.ts` berasal dari `createMiddleware`. Ia mengambil locale dari prefix URL, lalu dari cookie `NEXT_LOCALE`, lalu dari header `Accept-Language`, lalu locale default, dan mengarahkan request ke locale tersebut. Di Next.js 15, taruh kode yang sama di `middleware.ts`.
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-export default proxy;
-
-export const config = {
-  // Lewati route API, internal Next.js, dan file yang memiliki ekstensi
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
+ </Tab>
+</Tabs>
 
 </Step>
-<Step number={5} title="Tambahkan layout [locale]">
+<Step number={4} title="Pindahkan route ke app/[locale]">
 
-Setiap route berada di bawah `app/[locale]`, sehingga setiap locale mendapat segmen URL sendiri (`/about`, `/fr/about`). Layout ini mengatur `lang` dan `dir` pada `<html>` dan melakukan pre-render untuk setiap locale.
+`[locale]/layout.tsx` harus menjadi root layout, yaitu yang merender `<html>`. Jika tidak, `locale` bukan root param.
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { setRequestLocale } from "next-intl/server";
-import { isRTL, locales } from "@/i18n";
-
-// Pre-render setiap locale saat build
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
-
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // Memberi tahu getTranslations() locale mana yang dipakai saat rendering statis
-  setRequestLocale(locale);
-
-  return (
-    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
-      <body>{children}</body>
-    </html>
-  );
-}
-```
-
-</Step>
-<Step number={6} title="Buat file terjemahan Anda">
-
-Satu file JSON per locale dan per namespace, agar setiap halaman hanya memuat apa yang dipakainya.
-
-<Tabs group="locale">
- <Tab value='en' label='Inggris'>
-
-```json fileName="locales/en/common.json"
-{
-  "welcome": "Welcome",
-  "greeting": "Hello, world!"
-}
-```
-
- </Tab>
- <Tab value='fr' label='Prancis'>
-
-```json fileName="locales/fr/common.json"
-{
-  "welcome": "Bienvenue",
-  "greeting": "Bonjour le monde!"
-}
-```
-
- </Tab>
-</Tabs>
-
-<Tabs group="locale">
- <Tab value='en' label='Inggris'>
-
-```json fileName="locales/en/about.json"
-{
-  "title": "About",
-  "description": "About page description",
-  "counter": {
-    "label": "Counter",
-    "increment": "Increment"
-  }
-}
-```
-
- </Tab>
- <Tab value='fr' label='Prancis'>
-
-```json fileName="locales/fr/about.json"
-{
-  "title": "À propos",
-  "description": "Description de la page À propos",
-  "counter": {
-    "label": "Compteur",
-    "increment": "Incrémenter"
-  }
-}
-```
-
- </Tab>
-</Tabs>
-
-</Step>
-<Step number={7} title="Kirim hanya pesan yang dibutuhkan dengan NextIntlClientProvider">
-
-Client Components membaca pesannya dari `NextIntlClientProvider`. Jika provider di-render dari Server Component dan Anda tidak mengisi `messages`, provider mengambilnya dari request config, artinya semua namespace dikirim ke browser. Sebagai gantinya, kirim sebagian saja dengan `pick`. Server Components tidak membutuhkan provider.
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import pick from "lodash/pick";
-import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
-export default async function AboutLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const messages = await getMessages();
+export const generateStaticParams = () =>
+  routing.locales.map((locale) => ({ locale }));
 
-  // Hanya namespace yang dipakai Client Components di route ini
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  return (
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-```
-
-</Step>
-<Step number={8} title="useTranslations vs getTranslations">
-
-Kedua API mengembalikan fungsi `t` yang sama. Pakai yang sesuai dengan komponennya:
-
-- `getTranslations` (dari `next-intl/server`) bersifat async. Pakai di Server Components async seperti page dan layout, di `generateMetadata`, dan di Server Actions.
-- `useTranslations` (dari `next-intl`) adalah hook. Pakai di Client Components di dalam `NextIntlClientProvider`, dan di Server Components yang tidak async.
-
-`getFormatter` dan `useFormatter` mengikuti pembagian yang sama.
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getFormatter, getTranslations } from "next-intl/server";
-import ClientComponent from "@/components/ClientComponent";
-import ServerComponent from "@/components/ServerComponent";
-
-export default async function AboutPage() {
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  return (
-    <main>
-      <h1>{tAbout("title")}</h1>
-      <ClientComponent />
-      <ServerComponent
-        formattedCount={format.number(0)}
-        label={tCounter("label")}
-        increment={tCounter("increment")}
-      />
-    </main>
-  );
-}
-```
-
-```tsx fileName="src/components/ClientComponent.tsx"
-"use client";
-
-import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-
-const ClientComponent = () => {
-  // Membaca dari NextIntlClientProvider, dibatasi ke key bersarang
-  const t = useTranslations("about.counter");
-  const format = useFormatter();
-  const [count, setCount] = useState(0);
-
-  return (
-    <div>
-      <p>{format.number(count)}</p>
-      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
-        {t("increment")}
-      </button>
-    </div>
-  );
-};
-
-export default ClientComponent;
-```
-
-```tsx fileName="src/components/ServerComponent.tsx"
-// Menerima string yang sudah diterjemahkan, jadi tidak perlu import next-intl
-type ServerComponentProps = {
-  formattedCount: string;
-  label: string;
-  increment: string;
-};
-
-const ServerComponent = ({
-  formattedCount,
-  label,
-  increment,
-}: ServerComponentProps) => (
-  <div>
-    <p>{formattedCount}</p>
-    <button aria-label={label}>{increment}</button>
-  </div>
+const LocaleLayout = async ({ children }: { children: ReactNode }) => (
+  <html lang={await getLocale()}>
+    <body>
+      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    </body>
+  </html>
 );
 
-export default ServerComponent;
+export default LocaleLayout;
 ```
 
-Template ini mengirim string sebagai props ke `ServerComponent`. Karena komponen itu tidak async, ia juga bisa memanggil `useTranslations("about.counter")` sendiri.
+`NextIntlClientProvider` mengirim semua pesan ke browser, termasuk pesan dari halaman lain. Di aplikasi besar, beri prop `messages` yang hanya berisi namespace yang dibutuhkan halaman.
 
 </Step>
-<Step number={9} title="Tambahkan pemilih locale dan link terlokalisasi" isOptional={true}>
+<Step number={5} title="Baca pesan Anda: useTranslations vs getTranslations">
 
-Pemilih ini menautkan ke path yang sama di locale lain dan menyimpan pilihan di cookie `NEXT_LOCALE`.
+| Di mana                                             | API                                                     |
+| :-------------------------------------------------- | :------------------------------------------------------ |
+| Server Component async, `generateMetadata`          | `await getTranslations("about")`                        |
+| Client Component, Server Component yang tidak async | `useTranslations("about")`                              |
+| Server Actions, Route Handlers                      | `await getTranslations({ locale, namespace: "about" })` |
 
-```tsx fileName="src/components/LocaleSwitcher.tsx"
-"use client";
+Root params tidak ada di Server Actions dan Route Handlers, jadi berikan locale sendiri di sana.
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLocale } from "next-intl";
-import { defaultLocale, getCookie, type Locale, locales } from "@/i18n";
-
-const getLocaleLabel = (locale: Locale): string => {
-  try {
-    const displayNames = new Intl.DisplayNames([locale], { type: "language" });
-    return displayNames.of(locale) ?? locale.toUpperCase();
-  } catch {
-    return locale.toUpperCase();
-  }
-};
-
-export default function LocaleSwitcher() {
-  const activeLocale = useLocale();
-  const pathname = usePathname();
-
-  // Hapus prefix locale untuk mendapatkan path dasar
-  const getBasePath = (path: string) => {
-    for (const locale of locales) {
-      if (path.startsWith(`/${locale}`)) {
-        return path.slice(locale.length + 1) || "/";
-      }
-    }
-    return path;
-  };
-
-  const basePath = getBasePath(pathname);
-
-  return (
-    <nav aria-label="Pemilih bahasa">
-      {(locales as readonly Locale[]).map((locale) => {
-        const href =
-          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-        return (
-          <Link
-            key={locale}
-            href={href}
-            aria-current={locale === activeLocale ? "page" : undefined}
-            onClick={() => {
-              document.cookie = getCookie(locale);
-            }}
-          >
-            {getLocaleLabel(locale)}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-```
-
-Untuk link di dalam halaman Anda, gunakan `Link` yang dikembalikan oleh `createNavigation` di `src/i18n.ts`. Komponen ini menambahkan prefix locale aktif untuk Anda:
-
-```tsx fileName="src/components/AboutLink.tsx"
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n";
-
-export const AboutLink = () => {
-  const t = useTranslations("about");
-
-  return <Link href="/about">{t("title")}</Link>;
-};
-```
-
-</Step>
-<Step number={10} title="Baca locale di Server Actions" isOptional={true}>
-
-`getLocale` dari `next-intl/server` berfungsi di Server Actions dan Route Handlers, misalnya untuk memilih template email.
-
-```ts fileName="src/app/actions/contact.ts"
-"use server";
-
-import { getLocale } from "next-intl/server";
-
-export async function handleContactForm(formData: FormData) {
-  const locale = await getLocale();
-
-  console.log(`Contact form received in locale ${locale}`);
-}
-```
-
-</Step>
-<Step number={11} title="Lokalkan metadata, sitemap, dan robots.txt" isOptional={true}>
-
-Mesin pencari membutuhkan judul dan deskripsi yang diterjemahkan, ditambah alternate `hreflang` yang menunjuk ke setiap versi locale dari halaman tersebut.
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import type { Metadata } from "next";
+```tsx fileName="src/app/[locale]/about/page.tsx"
 import { getTranslations } from "next-intl/server";
-import { locales, localizedPath } from "@/i18n";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "about" });
+const AboutPage = async () => {
+  const t = await getTranslations("about");
 
-  const url = "/about";
-  const languages = Object.fromEntries(
-    locales.map((locale) => [locale, localizedPath(locale, url)])
-  );
-
-  return {
-    title: t("title"),
-    description: t("description"),
-    alternates: {
-      canonical: localizedPath(locale, url),
-      languages: { ...languages, "x-default": url },
-    },
-  };
-}
-
-// ... AboutLayout dari langkah 7
-```
-
-Sitemap mencantumkan setiap halaman sekali, dengan versi locale-nya sebagai alternate:
-
-```tsx fileName="src/app/sitemap.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-const formatterLocalizedPath = (locale: string, path: string) =>
-  locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
-
-// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
-const getLocalizedMap = (path: string) =>
-  Object.fromEntries([
-    ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
-    ["x-default", formatterLocalizedPath(defaultLocale, path)],
-  ]);
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/about"].map((path) => ({
-    url: formatterLocalizedPath(defaultLocale, path),
-    lastModified: new Date(),
-    alternates: { languages: getLocalizedMap(path) },
-  }));
-}
-```
-
-`robots.txt` harus memblokir route privat di setiap locale, bukan hanya di locale default:
-
-```tsx fileName="src/app/robots.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-// /admin, /fr/admin, /es/admin
-const withAllLocales = (path: string) => [
-  path,
-  ...locales
-    .filter((locale) => locale !== defaultLocale)
-    .map((locale) => `/${locale}${path}`),
-];
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: ["/"],
-      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
-    },
-    host: origin,
-    sitemap: `${origin}/sitemap.xml`,
-  };
-}
-```
-
-</Step>
-<Step number={12} title="Beri tipe pada key Anda" isOptional={true}>
-
-Perluas `AppConfig` milik next-intl untuk mendapatkan autocompletion dan error tipe pada key:
-
-```ts fileName="global.ts"
-import type { locales } from "@/i18n";
-
-type Messages = {
-  common: typeof import("./locales/en/common.json");
-  home: typeof import("./locales/en/home.json");
-  about: typeof import("./locales/en/about.json");
+  return <h1>{t("title")}</h1>;
 };
 
-declare module "next-intl" {
-  interface AppConfig {
-    Locale: (typeof locales)[number];
-    Messages: Messages;
-  }
-}
+export default AboutPage;
 ```
-
-Setiap file JSON baru harus ditambahkan ke `loadMessages` dan ke tipe ini.
 
 </Step>
 </Steps>
 
-## Apa kata benchmark tentang next-intl
+Jalankan `next build` untuk memeriksa hasilnya. Setiap halaman harus muncul sekali per locale dengan `●`. `ƒ` berarti halaman dirender pada setiap request.
+
+Untuk `hreflang`, sitemap, dan `robots.txt`, lihat [Internasionalisasi dan SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/internationalization_and_SEO.md).
+
+- [Internasionalisasi dan SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/internationalization_and_SEO.md)
+
+## Bagian 2: Otomatiskan konten dengan Intlayer
+
+next-intl menampilkan pesan Anda. Anda tetap harus menulis key, memindahkan string ke JSON, dan menerjemahkan setiap file. Intlayer bisa mengambil alih pekerjaan itu tanpa mengganti panggilan `useTranslations` Anda.
+
+<Steps>
+<Step number={1} title="Jalankan intlayer init">
+
+```bash packageManager="npm"
+npx intlayer init
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init
+```
+
+Perintah ini mendeteksi next-intl dan mengubah empat hal:
+
+| Apa                  | Perubahan                                                                                                              |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| Package              | Menambahkan `intlayer`, `next-intlayer`, dan `@intlayer/next-intl`, serta memindahkan `next-intl` ke `devDependencies` |
+| `next.config.ts`     | Mengimpor plugin dari `@intlayer/next-intl/plugin`                                                                     |
+| `intlayer.config.ts` | File baru, berisi locale Anda dan path pesan JSON Anda                                                                 |
+| Tipe, `.gitignore`   | Menambahkan folder `.intlayer` yang digenerate                                                                         |
+
+Komponen, route, dan file JSON Anda tetap seperti semula.
+
+</Step>
+<Step number={2} title="Periksa routing">
+
+[Adapter `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md) menjawab import `next-intl` di kode Anda. Dua hal yang perlu diperiksa setelah `init`:
+
+- Di `intlayer.config.ts`, atur `routing.enableProxy` ke `true`. `proxy.ts` Anda kini melewati Intlayer, dan tidak melakukan apa pun selama nilainya `false`.
+- Adapter belum membaca `next/root-params`. Panggil `setRequestLocale` di layout dan halaman Anda agar tetap statis, seperti di Next.js 15.4.
+
+- [Adapter `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md)
+
+</Step>
+<Step number={3} title="Ekstrak teks hard-coded">
+
+Tulis komponen Anda dengan teks biasa, lalu jalankan:
+
+```bash
+npx intlayer extract -f src/components/Promo.tsx
+```
+
+Teksnya masuk ke file konten, dan komponen membacanya dari sana:
+
+```tsx
+// Before
+<h2>Free shipping</h2>
+
+// After
+<h2>{content.freeShipping}</h2>
+```
+
+Secara default, teks masuk ke file `.content.ts` di sebelah komponen. Untuk menyimpan semuanya di file JSON next-intl Anda, tambahkan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md):
+
+```ts fileName="intlayer.config.ts"
+content: [
+  { format: "next-intl", content: ({ locale }) => `/messages/${locale}.json` },
+  { format: "next-intl", code: "src/**/*.tsx" },
+],
+```
+
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
+
+</Step>
+<Step number={4} title="Atau biarkan compiler melakukannya">
+
+[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) mengekstrak teks saat Next.js melakukan build, dan tidak menyentuh komponen Anda. Instal `@intlayer/babel`, lalu aktifkan:
+
+```ts fileName="intlayer.config.ts"
+compiler: {
+  enabled: true,
+  saveComponents: false, // true rewrites the components, like extract
+},
+```
+
+| Anda ingin                                                        | Gunakan            |
+| :---------------------------------------------------------------- | :----------------- |
+| Meninjau setiap perubahan, atau merapikan aplikasi yang sudah ada | `intlayer extract` |
+| Menulis teks biasa dan tidak pernah mengelola key                 | Compiler           |
+
+- [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
+
+</Step>
+<Step number={5} title="Terjemahkan yang belum ada">
+
+```bash
+npx intlayer fill
+```
+
+`fill` menerjemahkan locale yang belum ada dengan provider AI dan key yang diatur di `intlayer.config.ts`, dan mempertahankan terjemahan yang sudah ada. Jalankan sebelum build produksi: file konten baru hanya berisi locale default Anda, dan TypeScript menolaknya sampai locale lain tersedia. `npx intlayer test` menampilkan apa yang belum ada, misalnya di CI Anda.
+
+- [Perintah `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md)
+- [Perintah `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/test.md)
+
+</Step>
+<Step number={6} title="Siapkan editor dan agent Anda">
+
+```bash
+npx intlayer init vscode-extension
+npx intlayer init skills
+npx intlayer init mcp
+```
+
+[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) memahami `useTranslations` dan `getTranslations`. Arahkan kursor ke sebuah key untuk membaca terjemahannya, klik untuk membuka pesannya, dan ekstrak teks dari petunjuk di akhir barisnya.
+
+[Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md) dan [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) memberi coding agent Anda dokumentasi dan perintah Intlayer, jadi Anda bisa memintanya "ekstrak dan terjemahkan halaman harga".
+
+- [Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
+- [Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)
+- [Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
+
+</Step>
+</Steps>
+
+[Template next-intl](https://github.com/aymericzip/next-intl-template) adalah aplikasi lengkap yang berjalan dengan adapter ini.
+
+## Ukuran bundle: next-intl dan adapter
 
 [Benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md) membangun aplikasi yang sama, 10 halaman dan 10 locale, dengan setiap setup (`next-intl` 4.14.2) lalu mengukur apa yang dikirim ke browser.
 
@@ -649,44 +375,39 @@ Angka kunci (gzip):
 | `@intlayer/next-intl` (compat)    |         8.0 KB |             148.7 KB |                  0.0% |                   0.0% |
 | `next-intlayer` (Intlayer native) |         5.5 KB |             141.3 KB |                  0.0% |                   0.0% |
 
-- Ketika semua pesan dimuat di layout bersama, sekitar 89.8% konten terjemahan yang dikirim ke browser milik halaman lain. `pick` per route (langkah 7) menghilangkannya, tetapi Anda harus memperbarui daftar namespace secara manual.
-- Runtime `next-intl` menambahkan sekitar 14.7 KB ke setiap halaman.
-
-> Jika Anda sudah memakai next-intl, adapter compat [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md) mempertahankan `useTranslations`, `getTranslations`, `useFormatter`, dan `next-intl/navigation`, lalu mengganti runtime di bawahnya. Adapter ini membutuhkan `npx intlayer init` dan satu plugin di `next.config.ts`. Di benchmark, bobotnya 8.0 KB dengan kebocoran 0%.
-
-- [Adapter compat `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/next-intl.md)
+Dalam setup `next-intl`, semua pesan dimuat di satu layout bersama. Itu sebabnya 89.8% teks yang dikirim ke sebuah halaman milik halaman lain.
 
 ## Pertanyaan yang Sering Diajukan
 
 <FAQ>
 
+<Question title="Apakah saya masih membutuhkan setRequestLocale dengan next-intl?">
+
+Sejak Next.js 16.3 tidak, jika `src/i18n/request.ts` membaca locale dari `next/root-params`. Dari 15.5 sampai 16.2, aktifkan `experimental.rootParams` dulu. Di versi yang lebih lama, panggil di setiap layout dan halaman yang ingin Anda buat statis.
+
+</Question>
+
 <Question title="Apakah next-intl berfungsi dengan Next.js 16 dan proxy.ts?">
 
-Ya. Next.js 16 menjadikan `middleware.ts` deprecated dan menggantinya dengan `proxy.ts`. Ekspor middleware yang dibuat oleh `createMiddleware` dari `src/proxy.ts`, sebagai default export atau sebagai fungsi bernama `proxy`, dan pertahankan `matcher` yang sama.
+Ya. Next.js 16 mengganti nama `middleware.ts` menjadi `proxy.ts`. Isi filenya tidak berubah.
 
 </Question>
 
 <Question title="Apakah saya membutuhkan NextIntlClientProvider?">
 
-Hanya untuk Client Components yang memanggil hook next-intl seperti `useTranslations` atau `useFormatter`. Server Components membaca request config secara langsung. Jika di-render dari Server Component tanpa prop `messages`, provider meneruskan semua pesan dari request, jadi kirim hasil `pick` dari namespace yang Anda pakai.
+Hanya untuk Client Component yang memanggil hook next-intl. Server Component membaca request config secara langsung.
 
 </Question>
 
-<Question title="Sebaiknya pakai useTranslations atau getTranslations?">
+<Question title="Apakah saya harus menulis ulang kode next-intl untuk memakai Intlayer?">
 
-`getTranslations` di Server Components async, `generateMetadata`, dan Server Actions. `useTranslations` di Client Components dan di Server Components yang tidak async.
-
-</Question>
-
-<Question title="Bagaimana cara memuat hanya pesan yang dibutuhkan sebuah halaman?">
-
-Pecah JSON Anda menjadi beberapa namespace, lalu kirim hanya namespace yang dipakai sebuah route ke `NextIntlClientProvider` dengan `pick`. Tanpa itu, benchmark menemukan bahwa sekitar 89.8% konten yang dikirim ke browser milik halaman lain.
+Tidak. `@intlayer/next-intl` punya API yang sama, jadi panggilan `useTranslations` dan `getTranslations` Anda tetap ada. Anda bisa pindah ke `useIntlayer` satu komponen demi satu, atau tidak sama sekali.
 
 </Question>
 
 <Question title="next-intl atau next-i18next?">
 
-Keduanya berfungsi dengan App Router. next-intl memakai pesan ICU, next-i18next memakai format dan plugin i18next. Perbandingan [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md) membahas ukuran bundle, tipe, dan Server Components.
+Keduanya berfungsi dengan App Router. next-intl memakai pesan ICU, next-i18next memakai format dan plugin i18next. Lihat [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md).
 
 </Question>
 
@@ -694,10 +415,9 @@ Keduanya berfungsi dengan App Router. next-intl memakai pesan ICU, next-i18next 
 
 ## Lebih lanjut
 
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
+- [Migrasi dari next-intl ke Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_next-intl_to_intlayer.md)
 - [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-intl_vs_intlayer-next-intl.md)
-- [Setup next-i18next di Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_using_next-i18next.md)
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Intlayer dengan Next.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md)
-- [Internasionalisasi dan SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/internationalization_and_SEO.md)
+- [Referensi `intlayer init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 - [Rangkaian benchmark i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md)
-- [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)

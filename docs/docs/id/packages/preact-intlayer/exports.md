@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket preact-intlayer
 description: Integrasi khusus Preact untuk Intlayer, menyediakan provider dan hook untuk aplikasi Preact.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### Komponen
 
-| Komponen           | Deskripsi                                          |
-| ------------------ | -------------------------------------------------- |
-| `MarkdownProvider` | Provider untuk konteks rendering markdown.         |
-| `MarkdownRenderer` | Menyajikan konten markdown dengan komponen kustom. |
+| Komponen           | Deskripsi                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `MarkdownProvider` | Provider untuk konteks rendering markdown (`preact-intlayer/markdown`).         |
+| `MarkdownRenderer` | Menyajikan konten markdown dengan komponen kustom (`preact-intlayer/markdown`). |

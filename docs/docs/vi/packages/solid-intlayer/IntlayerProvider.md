@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Thành phần IntlayerProvider | solid-intlayer
 description: Xem cách sử dụng thành phần IntlayerProvider cho package solid-intlayer
@@ -46,14 +46,14 @@ const App = () => (
 `IntlayerProvider` thực hiện các vai trò sau:
 
 1. **Quản lý trạng thái**: Khởi tạo và lưu trữ locale hiện tại, sử dụng signals để phản ứng với thay đổi.
-2. **Phân giải locale**: Xác định locale ban đầu dựa trên cookie, tùy chọn trình duyệt hoặc cấu hình mặc định.
+2. **Phân giải locale**: Lấy prop `locale`, sau đó đến cookies hoặc local storage, rồi `defaultLocale`.
 3. **Tiêm context**: Cung cấp locale và hàm `setLocale` cho bất kỳ component nào thông qua các hook như `useIntlayer` hoặc `useLocale`.
 4. **Lưu trữ bền vững**: Tự động đồng bộ thay đổi locale với cookie hoặc localStorage để duy trì tùy chọn của người dùng giữa các phiên.
 
 ## Thuộc tính (Props)
 
 - **locale** (tùy chọn): Thiết lập thủ công locale hiện tại.
-  /// **defaultLocale** (tùy chọn): Ghi đè locale mặc định từ cấu hình.
-  /// **setLocale** (tùy chọn): Cung cấp hàm setter locale tùy chỉnh.
-  /// **disableEditor** (tùy chọn): Vô hiệu hóa tích hợp trình soạn thảo trực quan.
-  /// **isCookieEnabled** (tùy chọn): Bật hoặc tắt việc lưu trữ bằng cookie.
+- **defaultLocale** (tùy chọn): Ghi đè locale mặc định từ cấu hình.
+- **setLocale** (tùy chọn): Cung cấp hàm setter locale tùy chỉnh.
+- **variant** (tùy chọn): Variant áp dụng cho mọi `useIntlayer` / `useDictionary` bên dưới provider.
+- **isCookieEnabled** (tùy chọn): Bật hoặc tắt việc lưu trữ bằng cookie.

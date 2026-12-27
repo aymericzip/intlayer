@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: preact-intlayer 包文档
 description: 用于 Preact 的 Intlayer 集成，为 Preact 应用提供 providers 和 hooks。
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### 组件
 
-| 组件               | 描述                                  |
-| ------------------ | ------------------------------------- |
-| `MarkdownProvider` | 用于 markdown 渲染上下文的 Provider。 |
-| `MarkdownRenderer` | 使用自定义组件渲染 markdown 内容。    |
+| 组件               | 描述                                                                |
+| ------------------ | ------------------------------------------------------------------- |
+| `MarkdownProvider` | 用于 markdown 渲染上下文的 Provider（`preact-intlayer/markdown`）。 |
+| `MarkdownRenderer` | 使用自定义组件渲染 markdown 内容（`preact-intlayer/markdown`）。    |

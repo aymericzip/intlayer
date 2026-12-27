@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer 패키지 문서
 description: Angular 애플리케이션에 Intlayer를 통합하기 위한 Angular 전용 구성으로, 프로바이더와 서비스를 제공합니다.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | `useDictionary`와 동일하지만 동적 사전을 처리합니다.                                                               | -                                                                                                                     |
 | `useLocale`            | 현재 로케일과 이를 설정하는 함수를 반환합니다.                                                                     | -                                                                                                                     |
 | `usePathname`          | 로케일 세그먼트가 제거된 현재 경로를 `Signal<string>`으로 반환합니다. `DestroyRef`를 통해 `popstate`에 반응합니다. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다.                                                                         | -                                                                                                                     |
+| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다 (`angular-intlayer/format`).                                             | -                                                                                                                     |
 | `useLoadDynamic`       | 동적 사전을 로드하는 훅.                                                                                           | -                                                                                                                     |
 
 ### HTML 및 Markdown
@@ -79,6 +79,6 @@ import {
 
 ### 컴포넌트
 
-| Component                   | 설명                                           |
-| --------------------------- | ---------------------------------------------- |
-| `IntlayerMarkdownComponent` | 마크다운 콘텐츠를 렌더링하는 Angular 컴포넌트. |
+| Component                                   | 설명                                                                        |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | content 노드를 렌더링합니다. `html()` 및 `md()` 노드는 HTML로 렌더링됩니다. |

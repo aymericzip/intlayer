@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleName Fonksiyonu Dokümantasyonu | intlayer
 description: "getLocaleName ile bir locale'in adını başka bir dilde alın, örneğin 'French' veya 'Français'; dil seçici etiketleri için."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Açıklama
 
-`getLocaleName` fonksiyonu, verilen bir yerel ayar (`targetLocale`) adını görüntü yerel ayarında (`displayLocale`) döndürür. `targetLocale` sağlanmazsa, `displayLocale`'un kendi dilindeki adını döndürür.
+`getLocaleName` fonksiyonu, bir yerel ayarın (`displayLocale`) adını `targetLocale` dilinde döndürür. `targetLocale` verilmezse ad `displayLocale`'in kendi dilinde yazılır.
 
 ## Parametreler
 
 - `displayLocale: Locales`
-  - **Açıklama**: Hedef yerel ayar adının görüntüleneceği yerel ayar.
+  - **Açıklama**: Adını istediğiniz yerel ayar.
   - **Tür**: Geçerli yerel ayarları temsil eden enum veya dize.
 
 - `targetLocale?: Locales`
-  - **Açıklama**: Adının yerelleştirileceği yerel ayar.
+  - **Açıklama**: Adın hangi dilde yazılacağını belirleyen yerel ayar.
   - **Tür**: İsteğe bağlı. Geçerli yerel ayarları temsil eden enum veya dize.
 
 ## Döndürür
 
 - **Tür**: `string`
-- **Açıklama**: `targetLocale`'un `displayLocale`'daki yerelleştirilmiş adı veya `targetLocale` sağlanmazsa `displayLocale`'un kendi adı. Çeviri bulunamazsa, `"Unknown locale"` döndürür.
+- **Açıklama**: `displayLocale`'in `targetLocale` dilinde yazılmış adı; `targetLocale` verilmezse kendi dilinde. Yalnızca motor hiçbir ad döndürmezse `"Unknown locale"` döner.
 
 ## Kullanım Örneği
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Çıktı: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Çıktı: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Çıktı: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Çıktı: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Çıktı: "English"
 
 getLocaleName(Locales.FRENCH); // Çıktı: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Çıktı: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Çıktı: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Çıktı: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Çıktı: "French"
 
 getLocaleName(Locales.CHINESE); // Çıktı: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Çıktı: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Çıktı: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Çıktı: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Çıktı: "Chinese"
 
-getLocaleName("unknown-locale"); // Çıktı: "Unknown locale"
+getLocaleName("unknown-locale"); // Çıktı: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Kenar Durumları
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Çıktı: "Unknown locale"
 - **Büyük/küçük harf:**
   - Ad her zaman büyük harfle başlar (`"Русский"`, `"Español"`) ve yazıldığı yerel ayarın büyük harf kurallarını kullanır. JavaScript motorları burada farklı davranır: V8 (Node.js, Chrome) `"русский"` döndürürken JavaScriptCore (Bun, Safari) `"Русский"` döndürür. Farklı motorlarda çalışan bir sunucu ve tarayıcı farklı metin gösterir ve bir hydration hatasına yol açar.
 - **Eksik çeviriler:**
-  - `localeNameTranslations` `targetLocale` veya belirli `displayLocale` için bir giriş içermezse, fonksiyon `ownLocalesName`'e geri döner veya `"Unknown locale"` döndürür.
+  - Adlar motorun `Intl.DisplayNames` verilerinden gelir. Bir kod için ad yoksa motor kodun kendisini döndürür.
 
 ## React Native ve Eski Ortamlar için Polyfills
 

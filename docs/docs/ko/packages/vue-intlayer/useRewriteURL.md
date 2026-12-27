@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Composable 문서 | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **SEO 최적화**: 검색 엔진이 URL의 권위 있는 로컬라이즈된 버전을 색인하도록 보장합니다.
 - **향상된 UX**: 수동으로 입력한 URL을 선호하는 명명 규칙으로 수정합니다(예: `/fr/about` 대신 `/fr/a-propos`).
 - **낮은 오버헤드**: 컴포넌트 라이프사이클이나 네비게이션 가드를 다시 트리거하지 않고 URL을 조용히 업데이트합니다.
-
----

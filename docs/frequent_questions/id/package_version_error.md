@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Saya mendapatkan error terkait sub-paket @intlayer/*
 description: "Perbaiki error akibat versi sub-paket @intlayer/* yang berbeda: samakan semua paket Intlayer ke versi yang sama dan bersihkan cache."
@@ -76,30 +76,58 @@ Terkadang, package manager menyimpan versi lama dari sub-paket di lockfile dalam
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Periksa instalasi global
+3. Periksa versi dependensi lokal
+
+Package manager Anda mungkin menyimpan versi lama sub-paket di lockfile yang di-cache.
+
+Contoh `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Untuk mendeteksi ketidakcocokan antara dependensi lokal dan sub-paket, jalankan:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Di Windows, ganti `| grep intlayer` dengan `| findstr intlayer`, atau gunakan `Select-String -Pattern "intlayer"` di PowerShell.
+
+4. Periksa instalasi global
 
 Kami menyarankan untuk menginstal `intlayer` atau `@intlayer/cli` secara global untuk mengakses perintah CLI. Jika versi global tidak sama dengan versi lokal, package manager mungkin menganggap versi yang salah.
 
 **Periksa apakah sebuah paket terinstal secara global**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> Di Windows, ganti `| grep intlayer` dengan `| findstr intlayer`, atau gunakan `Select-String -Pattern "intlayer"` di PowerShell.
 
 **Perbaiki potensi konflik dependensi global**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Coba bersihkan cache
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Coba hapus folder `.intlayer`
+
+Intlayer menyimpan cache versi bundel dari konfigurasinya sendiri di folder `.intlayer/cache`.
+
+Cache ini bisa rusak jika versi Intlayer yang terpasang berbeda dengan yang di-cache.
+
+Hapus folder `.intlayer` lalu ulangi build.
+
+```bash
+rm -rf .intlayer
 ```

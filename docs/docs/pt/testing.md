@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Testar suas traduções com o Intlayer"
 description: "Teste seu conteúdo do Intlayer: detecte traduções ausentes, valide os dicionários em CI e renderize componentes por locale nos testes."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Esclarecer que o content test termina com código não zero quando faltam idiomas obrigatórios"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Teste assíncrono e nova opção de build"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Introdução dos testes"
@@ -61,6 +64,7 @@ Flags úteis:
 - `--base-dir [caminho]`: define o diretório base do app para resolução.
 - `--verbose`: exibe logs detalhados.
 - `--prefix [rótulo]`: prefixa as linhas de log.
+- `--build [build]`: compila os dicionários antes do teste para que o conteúdo esteja atualizado. `true` força o build, `false` o ignora e, sem valor, o cache do build é reutilizado.
 
 O comando termina com o código `1` quando falta qualquer idioma obrigatório (veja `requiredLocales` na sua configuração) e com `0` caso contrário. Você pode usá-lo diretamente para falhar jobs de CI ou hooks de commit. O teste programático abaixo é uma alternativa opcional.
 
@@ -117,7 +121,7 @@ Renderize componentes dentro de um provedor Intlayer e faça asserções no cont
 Exemplo React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Certifique-se de que sua configuração do Intlayer define `locales` e (opcionalmente) `requiredLocales`.
 - Se seu aplicativo usa dicionários dinâmicos ou remotos, execute os testes em um ambiente onde os dicionários estejam disponíveis.
 - Para monorepos mistos, use `--base-dir` para apontar o CLI para a raiz correta da aplicação.
-
----

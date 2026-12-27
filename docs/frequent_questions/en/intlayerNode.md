@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: IntlayerNode type. What is it?
-description: What is it the IntlayerNode type? Why my string is transformed as an IntlayerNode&lt;string&gt;?
+description: What is the IntlayerNode type? Why my string is transformed as an IntlayerNode&lt;string&gt;?
 keywords:
   - Introduction
   - Get started
@@ -65,16 +65,15 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo add other framworks as tabs as for docs/docs/en/dictionary/markdown.md
 </Tabs>
 
-### Why Intlayer insert an IntlayerNode?
+### Why does Intlayer insert an IntlayerNode?
 
-Intlayer insert an IntlayerNode to be able to render the visual editor Selectors in the context of the CMS / Visual Editor.
+Intlayer inserts an IntlayerNode to be able to render the visual editor Selectors in the context of the CMS / Visual Editor.
 
 ![Visual Editor demo](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.webp?raw=true)
 
-An IntlayerNode is an enriched React/Vue/Preact/Solid/Angular/Svelte/Lit/Vanilla Node, but also to access the properties of the base primitive node.
+An IntlayerNode is an enriched React/Vue/Preact/Solid/Angular/Svelte/Lit/Vanilla Node, that also gives access to the properties of the base primitive node.
 
 For instance:
 
@@ -95,4 +94,4 @@ content.title.replace("a", "b"); // Returns modified string
 
 > Accessing the properties of an IntlayerNode will work, but will break the ability to display the selectors in the Visual Editor.
 
-> The IntlayerNode can also wrap and number, or other types such as `IntlayerNode<number>`
+> The IntlayerNode can also wrap a number, or other types such as `IntlayerNode<number>`

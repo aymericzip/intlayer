@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Node 级别 (`useIntlayer` / 解释器插件) | 实际解析并显示了哪个字典键 (dictionary key) / 键路径，并且，如果它是实验的一部分，具体是哪个**变体 (variant)**。 |
 | `conversion`       | 凡是调用 `track()` 的地方              | 达成的目标（注册、点击、购买……），同时计入每个运行中实验的分组。                                                 |
 
-事件收集在内存中，并作为**大约每 20 秒一次的单一批量请求**发送，而不是在每次击键或渲染时发送，因此分析功能永远不会影响首次渲染时间，也不会在每次交互时增加网络请求。例外是 `track()` 目标：它会立即发送。
+事件收集在内存中，并作为**大约每 20 秒一次的单一批量请求**发送，而不是在每次击键或渲染时发送，因此分析功能永远不会影响首次渲染时间。例外是 `track()` 目标：它会立即发送。
 
 ## 它如何为内容的 A/B 测试提供支持
 
@@ -446,6 +446,21 @@ export default config;
 未安装 `@intlayer/analytics`、设置 `analytics.enabled: false` 或未配置 `auth.clientId` 时，集成会在构建时从 bundle 中移除：没有额外代码、请求或错误。
 
 Intlayer 可视化编辑器中的会话永远不会被计入。
+
+## 检查是否正常工作
+
+新事件需要一点时间才会出现在 Studio 中。如需无需等待即可测试配置，请使用以下任一方式：
+
+- **在 Studio 中**：当 **Analytics** 页面还没有数据时，页面会显示一个用于测试配置的按钮。
+- **在您的网站上**：打开 [Intlayer 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/chrome_extension.md#测试网站的-intlayer-功能)，点击 **测试 Intlayer 功能**，登录，然后点击 **检查分析**。
+
+这两种方式都不需要在您的应用中添加路由。Intlayer 服务器会像访问者一样访问您的 `auth.applicationURL`，并查看 SDK 发送的内容。它会检查：
+
+1. 页面中包含 SDK：已安装 `@intlayer/analytics`，且构建时已设置 `auth.clientId`。
+2. 访问密钥存在且属于您的项目。
+3. 页面位于 `auth.applicationURL` 的域名上。
+
+此次访问不计入您的统计数据。网站必须可公开访问：无法测试 `localhost`。
 
 ## 仪表板：Analytics 页面
 

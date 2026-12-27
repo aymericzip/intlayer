@@ -28,7 +28,7 @@ author: aymericzip
 
 # تكامل React: توثيق هوك `useDictionary`
 
-يوفر هذا القسم إرشادات مفصلة حول استخدام هوك `useDictionary` داخل تطبيقات React، مما يتيح التعامل الفعال مع المحتوى المحلي دون الحاجة إلى محرر بصري.
+يقرأ `useDictionary` المحتوى المترجم من كائن قاموس، في مكونات العميل والخادم.
 
 ## استيراد `useDictionary` في React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## مثال على الاستخدام في مكون خادم React
 
-إذا كنت تستخدم الخطاف `useDictionary` خارج `IntlayerServerProvider`، يجب توفير اللغة صراحة كمعامل عند عرض المكون:
+خارج `IntlayerProvider` (أو `IntlayerServerProvider` في Intlayer < 9.4)، يستخدم خطاف الخادم لغة الطلب. مرّر `locale` كوسيط ثانٍ لفرض لغة محددة:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## ملاحظات حول السمات
 
-على عكس التكاملات التي تستخدم المحررات المرئية، لا تنطبق السمات مثل `buttonTitle.value` هنا. بدلاً من ذلك، قم بالوصول مباشرة إلى السلاسل المحلية كما هو معلن في المحتوى الخاص بك.
+كما في `useIntlayer`، أضف `.value` عندما تحتاج السمة إلى سلسلة نصية عادية:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## نصائح إضافية
 
 - **سلامة النوع**: استخدم دائمًا `Dictionary` لتعريف القواميس الخاصة بك لضمان سلامة النوع.
 - **تحديثات الترجمة**: عند تحديث المحتوى، تأكد من اتساق جميع اللغات لتجنب فقدان الترجمات.
-
-تركز هذه الوثائق على دمج الخطاف `useDictionary`، مما يوفر نهجًا مبسطًا لإدارة المحتوى المحلي دون الاعتماد على وظائف المحرر المرئي.

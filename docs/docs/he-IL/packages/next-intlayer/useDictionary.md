@@ -31,7 +31,7 @@ author: aymericzip
 
 # שילוב ב-React: תיעוד ההוק `useDictionary`
 
-סעיף זה מספק הנחיות מפורטות לשימוש בהוק `useDictionary` ביישומי React, ומאפשר טיפול יעיל בתוכן מתורגם ללא עורך ויזואלי.
+`useDictionary` קורא תוכן מתורגם מאובייקט מילון, ברכיבי לקוח ושרת.
 
 ## ייבוא `useDictionary` ב-React
 
@@ -127,7 +127,7 @@ const ClientComponentExample: FC = () => {
 
 ## דוגמת שימוש ברכיב שרת של React
 
-אם אתה משתמש בהוק `useDictionary` מחוץ ל-`IntlayerProvider` (או `IntlayerServerProvider` עבור Intlayer < 9.4), יש לספק את השפה במפורש כפרמטר בעת רינדור הרכיב:
+מחוץ ל-`IntlayerProvider` (או `IntlayerServerProvider` ב-Intlayer < 9.4), הוק השרת משתמש ב-locale של הבקשה. העבירו `locale` כארגומנט שני כדי לכפות אחר:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -148,15 +148,13 @@ const ServerComponentExample: FC = () => {
 
 ## הערות על מאפיינים (Attributes)
 
-בשונה משילובים המשתמשים בעורכים ויזואליים, מאפיינים כמו `buttonTitle.value` אינם חלים כאן. במקום זאת, גש ישירות למחרוזות המתורגמות כפי שהוצהרו בתוכן שלך.
+כמו ב-`useIntlayer`, הוסיפו `.value` כשמאפיין דורש מחרוזת רגילה:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## טיפים נוספים
 
 - **בטיחות טיפוסים (Type Safety)**: השתמש תמיד ב-`Dictionary` כדי להגדיר את המילונים שלך ולהבטיח בטיחות טיפוסים.
 - **עדכוני בינאום**: בעת עדכון תוכן, ודא שכל השפות עקביות כדי למנוע תרגומים חסרים.
-
-תיעוד זה מתמקד בשילוב של ההוק `useDictionary`, ומספק גישה יעילה לניהול תוכן מתורגם ללא תלות בפונקציונליות של עורך ויזואלי.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vite-intlayer パッケージのドキュメント
 description: Intlayer用のViteプラグイン。辞書エイリアスとウォッチャーを提供します。
@@ -45,7 +45,7 @@ npm install vite-intlayer
 インポート:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | 関数                 | 説明                                                                                                                                                             | 関連ドキュメント                                                                                                             |

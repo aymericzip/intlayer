@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Çerezlerden / başlıklardan locale nasıl alınır?
 description: "Intlayer ile geçerli locale'i çerezlerden veya istek başlıklarından okuyun; sunucuda ya da middleware'de doğru dili render edin."
@@ -64,8 +64,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "ozelLocaleCookie", // varsayılan 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "ozelLocaleCookie" }, // varsayılan 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ ve şu şekilde alabilirsiniz:
 // Varsayılan çerez adı ile
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Özel çerez adı ile
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Varsayılan çerez adı ile
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Özel çerez adı ile
-const locale = cookies().get("ozelLocaleCookie")?.value;
+const locale = (await cookies()).get("ozelLocaleCookie")?.value;
 ```
 
 ### Locale henüz ayarlanmadıysa
@@ -121,7 +121,7 @@ Kullanıcının tercih ettiği locale'i istek başlıklarından tespit edebilirs
  * - fr üçüncü tercih (q=0.8)
  * - es dördüncü tercih (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Tarayıcıların tipik olarak gönderdiği örnek başlıklar

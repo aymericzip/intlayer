@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función getLocaleName | intlayer
 description: "Usa getLocaleName para obtener el nombre de una locale en otro idioma, por ejemplo «French» o «Français», para un selector de idioma."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Descripción
 
-La función `getLocaleName` devuelve el nombre localizado de un locale dado (`targetLocale`) en el locale de visualización (`displayLocale`). Si no se proporciona un `targetLocale`, devuelve el nombre del `displayLocale` en su propio idioma.
+La función `getLocaleName` devuelve el nombre de un locale (`displayLocale`) escrito en el idioma de `targetLocale`. Sin `targetLocale`, el nombre se escribe en el idioma del propio `displayLocale`.
 
 ## Parámetros
 
 - `displayLocale: Locales`
-  - **Descripción**: El locale en el que se mostrará el nombre del locale objetivo.
+  - **Descripción**: El locale cuyo nombre quieres.
   - **Tipo**: Enum o cadena que representa locales válidos.
 
 - `targetLocale?: Locales`
-  - **Descripción**: El locale cuyo nombre se desea localizar.
+  - **Descripción**: El locale en cuyo idioma se escribe el nombre.
   - **Tipo**: Opcional. Enum o cadena que representa locales válidos.
 
 ## Retorna
 
 - **Tipo**: `string`
-- **Descripción**: El nombre localizado del `targetLocale` en el `displayLocale`, o el propio nombre del `displayLocale` si no se proporciona `targetLocale`. Si no se encuentra una traducción, devuelve `"Unknown locale"`.
+- **Descripción**: El nombre de `displayLocale` escrito en el idioma de `targetLocale`, o en su propio idioma si no se proporciona `targetLocale`. Devuelve `"Unknown locale"` solo si el motor no devuelve ningún nombre.
 
 ## Ejemplo de uso
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Salida: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Salida: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Salida: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Salida: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Salida: "English"
 
 getLocaleName(Locales.FRENCH); // Salida: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Salida: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Salida: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Salida: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Salida: "French"
 
 getLocaleName(Locales.CHINESE); // Salida: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Salida: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Salida: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Salida: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Salida: "Chinese"
 
-getLocaleName("unknown-locale"); // Salida: "Unknown locale"
+getLocaleName("unknown-locale"); // Salida: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Casos Especiales
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Salida: "Unknown locale"
 - **Mayúsculas:**
   - El nombre siempre empieza con mayúscula (`"Русский"`, `"Español"`), según las reglas de mayúsculas de la locale en la que está escrito. Los motores de JavaScript no coinciden aquí: V8 (Node.js, Chrome) devuelve `"русский"` mientras que JavaScriptCore (Bun, Safari) devuelve `"Русский"`. Un servidor y un navegador con motores distintos mostrarían un texto diferente y provocarían un error de hidratación.
 - **Traducciones faltantes:**
-  - Si `localeNameTranslations` no contiene una entrada para el `targetLocale` o el `displayLocale` específico, la función recurre al `ownLocalesName` o devuelve `"Unknown locale"`.
+  - Los nombres provienen de los datos `Intl.DisplayNames` del motor. Cuando no tiene nombre para un código, devuelve el propio código.
 
 ## Polyfills para React Native y entornos más antiguos
 

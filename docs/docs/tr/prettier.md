@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Prettier x Oxfmt Eklentisi | Intlayer çevirilerini sıralayın ve .value ekleyin
 description: "İçerik bildirimlerinizde t(), plural(), enu() ve select() locale'lerini sıralayın ve içeriğin string olarak kullanıldığı yerlere .value ekleyerek görsel editörle tiplerin geçerli kalmasını sağlayın. Prettier ve oxfmt ile çalışır."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer`, Prettier her dosya biçimlendirdiğinde iki şey yapar:
 
 1. **Çevirilerinizi sabit bir sırada sıralar.** Diff'ler küçük kalır, merge çakışmaları azalır ve eksik bir locale kolayca fark edilir.
-2. **İçeriğin string olarak kullanıldığı yerlere `.value` ekler**, böylece görsel editör etkinleştirildiğinde tipleriniz geçerli kalır.
+2. **İçeriğin string olarak kullanıldığı yerlere `.value` ekler**, böylece görsel editör etkinleştirildiğinde tipleriniz geçerli kalır. Bkz. [String olarak kullanılan içerik](#string-olarak-kullanılan-icerik).
 
 ```ts
 // önce
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Kullanım
 
-Eklenti Prettier ve [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ve [`bun fmt`](https://bun.com/docs/format) ile çalışır.
+Eklenti Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ve [`bun fmt`](https://bun.com/docs/format) ile çalışır.
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

@@ -28,7 +28,7 @@ author: aymericzip
 
 # React-Integration: `useDictionary` Hook Dokumentation
 
-Dieser Abschnitt bietet eine detaillierte Anleitung zur Verwendung des `useDictionary` Hooks in React-Anwendungen, um eine effiziente Handhabung von lokalisierten Inhalten ohne visuellen Editor zu ermöglichen.
+`useDictionary` liest lokalisierten Content aus einem Dictionary-Objekt, in Client- und Server-Komponenten.
 
 ## Importieren von `useDictionary` in React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Beispielhafte Verwendung in einer React Server-Komponente
 
-Wenn Sie den `useDictionary` Hook außerhalb des `IntlayerServerProvider` verwenden, muss die Locale beim Rendern der Komponente explizit als Parameter angegeben werden:
+Außerhalb von `IntlayerProvider` (bzw. `IntlayerServerProvider` bei Intlayer < 9.4) verwendet der Server-Hook die Locale der Anfrage. Übergeben Sie `locale` als zweites Argument, um eine bestimmte zu erzwingen:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Hinweise zu Attributen
 
-Im Gegensatz zu Integrationen mit visuellen Editoren gelten hier keine Attribute wie `buttonTitle.value`. Stattdessen greifen Sie direkt auf die lokalisierten Strings zu, wie sie in Ihrem Inhalt deklariert sind.
+Wie bei `useIntlayer` fügen Sie `.value` hinzu, wenn ein Attribut einen einfachen String benötigt:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Zusätzliche Tipps
 
 - **Typensicherheit**: Verwenden Sie stets `Dictionary`, um Ihre Wörterbücher zu definieren und so Typensicherheit zu gewährleisten.
 - **Lokalisierungsaktualisierungen**: Stellen Sie beim Aktualisieren von Inhalten sicher, dass alle Sprachversionen konsistent sind, um fehlende Übersetzungen zu vermeiden.
-
-Diese Dokumentation konzentriert sich auf die Integration des `useDictionary` Hooks und bietet einen optimierten Ansatz zur Verwaltung lokalisierter Inhalte, ohne auf Funktionen visueller Editoren angewiesen zu sein.

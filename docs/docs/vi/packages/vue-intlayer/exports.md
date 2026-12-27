@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói vue-intlayer
 description: Tích hợp dành riêng cho Vue cho Intlayer, cung cấp plugin và composable cho các ứng dụng Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Trả về locale hiện tại và một hàm để thiết lập nó.                                                                                           | -                                                                                                                     |
 | `usePathname`          | Trả về pathname hiện tại dưới dạng `ComputedRef<string>` với phân đoạn locale đã bị xóa. Có tính phản ứng (reactive) với sự kiện `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Composable phía client để quản lý rewrite URL. Tự động cập nhật URL nếu tồn tại quy tắc rewrite đã được bản địa hóa.                         | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                                                   | -                                                                                                                     |
+| `useIntl`              | Trả về đối tượng Intl cho locale hiện tại (`vue-intlayer/format`).                                                                           | -                                                                                                                     |
 | `useLoadDynamic`       | Composable để tải các từ điển động.                                                                                                          | -                                                                                                                     |
 
 > Đối số thứ hai của `useIntlayer` và `useDictionary` có thể là một hàm trả về locale hoặc selector: Vue gọi nó trong scope phản ứng của mình. Một ref cũng được chấp nhận. Xem [Selector phản ứng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md).

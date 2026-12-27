@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: preact-intlayer पैकेज दस्तावेज़ीकरण
 description: Preact-विशिष्ट Intlayer एकीकरण, जो Preact एप्लिकेशनों के लिए providers और hooks प्रदान करता है।
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### कंपोनेंट्स
 
-| कंपोनेंट              | विवरण                                            |
-| ------------------ | ------------------------------------------------ |
-| `MarkdownProvider` | markdown रेंडरिंग संदर्भ के लिए प्रोवाइडर।              |
-| `MarkdownRenderer` | कस्टम कंपोनेंट्स के साथ markdown सामग्री को रेंडर करता है। |
+| कंपोनेंट              | विवरण                                                                         |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `MarkdownProvider` | markdown रेंडरिंग संदर्भ के लिए प्रोवाइडर (`preact-intlayer/markdown`)।              |
+| `MarkdownRenderer` | कस्टम कंपोनेंट्स के साथ markdown सामग्री को रेंडर करता है (`preact-intlayer/markdown`)। |

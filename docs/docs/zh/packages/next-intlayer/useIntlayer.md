@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js 集成：`useIntlayer` Hook 文档
 
-`useIntlayer` hook 专为 Next.js 应用设计，用于高效获取和管理本地化内容。本篇文档将重点介绍如何在 Next.js 项目中使用该 hook，确保正确的本地化实践。
+`useIntlayer` hook 专为 Next.js 应用设计，用于高效获取和管理本地化内容。
 
 ## 在 Next.js 中导入 `useIntlayer`
 
@@ -85,7 +85,7 @@ author: aymericzip
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -110,7 +110,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -185,5 +185,3 @@ const ServerComponentExample: FC = () => {
 ## 更多信息
 
 - **Intlayer 可视化编辑器**：了解如何使用可视化编辑器以更轻松地管理内容，请点击[这里](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)。
-
-本档说明文档专门介绍了在 Next.js 环境中使用 `useIntlayer` Hook，提供了一个强大的解决方案来管理您 Next.js 应用中的本地化内容。

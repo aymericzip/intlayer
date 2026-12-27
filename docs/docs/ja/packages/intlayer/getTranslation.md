@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: getTranslation 関数ドキュメント | intlayer
-description: "getTranslation（別名 t）で翻訳マップから特定ロケールのコンテンツを選択し、見つからなければデフォルトロケールにフォールバックします。"
+description: "getTranslation で翻訳マップから指定ロケールのコンテンツを取得します。フォールバックロケールも任意で指定できます。"
 keywords:
   - getTranslation
   - 翻訳
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## 説明
 
-`getTranslation` 関数は、カスタマイズ可能な言語コンテンツのセットから特定のロケールに対応するコンテンツを取得します。指定されたロケールが見つからない場合は、プロジェクトで設定されたデフォルトのロケールのコンテンツを返します。
+`getTranslation` 関数（`t` の実行時版）は、カスタマイズ可能な言語コンテンツのセットから特定のロケールのコンテンツを取得します。ロケールが見つからない場合は `fallback` ロケールのコンテンツを返し、指定がなければ `undefined` を返します。
 
 翻訳の宣言方法の詳細については、[翻訳ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/translation.md)を参照してください。
 
@@ -50,10 +50,14 @@ author: aymericzip
   - **説明**: コンテンツを取得する対象のロケールです。
   - **型**: `Locales`
 
+- `fallback?: Locales`
+  - **説明**: `locale` のコンテンツがない場合に使うロケール。
+  - **型**: `Locales`
+
 ## 戻り値
 
 - **型**: `Content`
-- **説明**: 指定されたロケールに対応するコンテンツです。ロケールが見つからない場合は、デフォルトのロケールのコンテンツが返されます。
+- **説明**: 指定ロケールのコンテンツ。なければ `fallback` ロケールのコンテンツ。
 
 ## 使用例
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // 出力: "Hello" (デフォルトロケールの内容)
+console.log(content); // 出力: "Hello" (フォールバックロケールのコンテンツ)
 ```
 
 ### カスタムコンテンツタイプの使用:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // 出力: "Bonjour"
 ## エッジケース
 
 - **ロケールが見つからない場合:**
-  - `locale` が `languageContent` に見つからない場合、関数はデフォルトのロケールのコンテンツを返します。
+  - `locale`（およびその基本言語、`fr-CA` なら `fr`）が `languageContent` にない場合、関数は `fallback` ロケールのコンテンツを返します。
 - **不完全な言語コンテンツ:**
-  - ロケールが部分的に定義されている場合、関数はコンテンツをマージしません。指定されたロケールの値を厳密に取得するか、デフォルトにフォールバックします。
+  - 部分的なオブジェクトは、基本言語と `fallback` ロケールとディープマージされます。
 - **TypeScriptの強制:**
   - `languageContent`内のロケールがプロジェクトの設定と一致しない場合、TypeScriptはすべての必須ロケールが定義されていることを強制し、コンテンツが完全かつ型安全であることを保証します。

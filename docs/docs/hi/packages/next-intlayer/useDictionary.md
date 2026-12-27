@@ -28,7 +28,7 @@ author: aymericzip
 
 # रिएक्ट एकीकरण: `useDictionary` हुक दस्तावेज़
 
-यह अनुभाग React अनुप्रयोगों में `useDictionary` हुक का उपयोग करने के लिए विस्तृत मार्गदर्शन प्रदान करता है, जो बिना विज़ुअल एडिटर के स्थानीयकृत सामग्री को कुशलतापूर्वक संभालने में सक्षम बनाता है।
+`useDictionary` client और server components में किसी dictionary ऑब्जेक्ट से स्थानीयकृत content पढ़ता है।
 
 ## React में `useDictionary` को इम्पोर्ट करना
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## React सर्वर कंपोनेंट में उदाहरण उपयोग
 
-यदि आप `IntlayerServerProvider` के बाहर `useDictionary` हुक का उपयोग कर रहे हैं, तो कंपोनेंट को रेंडर करते समय स्थानीय भाषा को स्पष्ट रूप से पैरामीटर के रूप में प्रदान करना आवश्यक है:
+`IntlayerProvider` (या Intlayer < 9.4 में `IntlayerServerProvider`) के बाहर server hook request के locale का उपयोग करता है। कोई खास locale लागू करने के लिए `locale` को दूसरे argument के रूप में पास करें:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## गुणों पर नोट्स
 
-विज़ुअल एडिटर्स का उपयोग करने वाले इंटीग्रेशन के विपरीत, `buttonTitle.value` जैसे गुण यहाँ लागू नहीं होते। इसके बजाय, सीधे अपने कंटेंट में घोषित स्थानीयकृत स्ट्रिंग्स तक पहुँचें।
+`useIntlayer` की तरह, जब किसी attribute को साधारण string चाहिए तो `.value` जोड़ें:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## अतिरिक्त सुझाव
 
 - **टाइप सुरक्षा**: टाइप सुरक्षा सुनिश्चित करने के लिए हमेशा अपने शब्दकोशों को परिभाषित करने के लिए `Dictionary` का उपयोग करें।
 - **स्थानीयकरण अपडेट्स**: जब कंटेंट अपडेट करें, तो सभी लोकल्स को सुसंगत बनाए रखें ताकि अनुवाद गायब न हों।
-
-यह दस्तावेज़ `useDictionary` हुक के एकीकरण पर केंद्रित है, जो स्थानीयकृत कंटेंट को प्रबंधित करने के लिए एक सरल तरीका प्रदान करता है बिना विज़ुअल एडिटर की कार्यक्षमताओं पर निर्भर हुए।

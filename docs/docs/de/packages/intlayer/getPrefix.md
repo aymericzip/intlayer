@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix Funktionsdokumentation | intlayer
-description: "Nutzen Sie getPrefix, um das URL-Präfix einer Locale gemäß Routing-Modus zu erhalten, in drei Formaten für Links und Routen."
+description: "Nutzen Sie getPrefix, um das URL-Präfix einer Locale gemäß Routing-Modus zu erhalten, in zwei Formaten für Links und Routen."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Beschreibung
 
-Die Funktion `getPrefix` bestimmt das URL-Präfix für eine gegebene Locale basierend auf der Routing-Modus-Konfiguration. Sie vergleicht die Locale mit der Standard-Locale und gibt ein Objekt zurück, das drei verschiedene Präfix-Formate für eine flexible URL-Konstruktion enthält.
+Die Funktion `getPrefix` bestimmt das URL-Präfix für eine gegebene Locale basierend auf der Routing-Modus-Konfiguration. Sie vergleicht die Locale mit der Standard-Locale und gibt ein Objekt zurück, das zwei verschiedene Präfix-Formate für eine flexible URL-Konstruktion enthält.
 
 **Hauptmerkmale:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Rückgabe
 
 - **Typ**: `GetPrefixResult`
-- **Beschreibung**: Ein Objekt, das drei verschiedene Präfix-Formate enthält:
+- **Beschreibung**: Ein Objekt, das zwei verschiedene Präfix-Formate enthält:
   - `prefix`: Das Pfadpräfix mit abschließendem Schrägstrich (z.B. `'fr/'`, `''`)
   - `localePrefix`: Der Locale-Bezeichner ohne Schrägstriche (z.B. `'fr'`, `undefined`)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary Hook Dokümantasyonu | react-intlayer
 description: "React'te useDictionary ile kendi tanımladığınız bir sözlük nesnesini yorumlayın; çeviriler, numaralandırmalar ve daha fazlası çözümlenir."
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# React Entegrasyonu: `useDictionary` Hook Dokümantasyonu
+# useDictionary Hook Dokümantasyonu
 
-Bu bölüm, React uygulamalarında görsel düzenleyici olmadan yerelleştirilmiş içeriği verimli bir şekilde yönetmek için `useDictionary` hook'unun kullanımına ilişkin detaylı rehberlik sağlar.
+`useDictionary` hook’u, sözlüğe benzeyen bir nesneyi (key ve content içeren) işlemenizi ve içindeki çevirileri, enumeration’ları vb. yönetmenizi sağlar. Üretilen sözlük bildirimleri için tasarlanan `useIntlayer`’ın aksine, `useDictionary` daha esnektir ve sözlük yapısına uyan her nesneyle kullanılabilir.
 
-## Sunucu Entegrasyonu
+## Kullanım
 
-```tsx fileName="./ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
-import { useDictionary } from "react-intlayer/server";
-import clientComponentExampleContent from "./component.content";
+```tsx
+import { useDictionary } from "react-intlayer";
+import { t } from "intlayer";
 
-const ServerComponentExample: FC<{ locale: string }> = ({ locale }) => {
-  const { content } = useDictionary(clientComponentExampleContent, locale);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## Ek İpuçları
+## Açıklama
 
-- **Tür Güvenliği**: Tür güvenliğini sağlamak için her zaman sözlüklerinizi tanımlamak üzere `Dictionary` kullanın.
-- **Yerelleştirme Güncellemeleri**: İçeriği güncellerken, eksik çevirileri önlemek için tüm yerel ayarların tutarlı olduğundan emin olun.
+Hook şu görevleri yerine getirir:
 
-Bu dokümantasyon, `useDictionary` hook'unun entegrasyonuna odaklanır, görsel düzenleyici işlevlerine güvenmeden yerelleştirilmiş içeriği yönetmek için akıcı bir yaklaşım sağlar.
+1. **Locale algılama**: `IntlayerProvider` bağlamındaki geçerli locale değerini kullanır.
+2. **Çeviri işleme**: İçeriği algılanan locale’e göre çözümler ve nesnedeki `t()`, `enu()` vb. tanımları işler.
+3. **Esnek içerik**: Verilen nesneyle doğrudan çalışır; önceden derlenen sözlüklerin parçası olmayan nesneler için uygundur. Sonuç, sözlüğün `key` değeri ve locale’e göre memoize edilir; yalnızca `content` değişirse yeniden hesaplanmaz.

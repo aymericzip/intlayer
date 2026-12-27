@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Middleware Documentation | remix-intlayer
 description: See how to use the intlayer middleware in Remix 3 applications for locale-based routing and request context management.
@@ -56,7 +56,7 @@ router.get("/", () => {
 The `intlayer` middleware performs the following tasks:
 
 1. **Dictionary Preparation**: Runs `prepareIntlayer` on startup to ensure all generated dictionaries are built and available.
-2. **Locale Routing**: Evaluates the request against the configured routing strategy (`prefix_always`, `prefix_as_needed`, `no_prefix`):
+2. **Locale Routing**: Evaluates the request against the configured routing strategy (`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`):
    - **Redirects**: If a user visits `/about` and should be routed to a locale prefix (e.g. `/fr/about`), the middleware issues a redirect response with appropriate `location` and `Set-Cookie` headers.
    - **Internal Rewrites**: When a user accesses `/fr/about`, the URL is rewritten internally so your route handler matches `/about`, while the resolved locale is captured as `fr`.
    - **Localized URL Aliases**: Respects URL rewrite rules defined in `intlayer.config.ts` (e.g., rewriting `/fr/about` to `/fr/a-propos`).

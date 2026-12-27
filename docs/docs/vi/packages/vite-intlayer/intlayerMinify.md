@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite giúp nén (minify) các tệp JSON từ điển Intlayer đã biên dịch và tùy chọn mã hóa các tên trường nội dung để giảm kích thước gói bundle.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. Tùy chọn `build.optimize` là `true` (hoặc `undefined`, mặc định sẽ là `true` đối với tiến trình build).
 3. Tùy chọn `build.minify` được đặt là `true` trong cấu hình Intlayer của bạn.
 
-Khi `editor.enabled` là `true`, plugin vẫn chạy nhưng **bỏ qua bước đổi tên trường**: việc đổi tên viết lại các khóa nội dung mà trình thông dịch duyệt qua, khiến `keyPath` mà trình soạn thảo trực quan nhận được sẽ không còn khớp với các từ điển chưa hợp nhất mà nó đang chỉnh sửa. Việc nén khoảng trắng và loại bỏ metadata cấp cao nhất vẫn được giữ nguyên.
+Khi `editor.enabled` hoặc `liveContent.enabled` là `true`, plugin vẫn chạy nhưng **bỏ qua bước đổi tên trường**: việc đổi tên viết lại các khóa nội dung mà trình thông dịch duyệt qua, khiến `keyPath` mà trình soạn thảo trực quan nhận được sẽ không còn khớp với các từ điển chưa hợp nhất mà nó đang chỉnh sửa. Việc nén khoảng trắng và loại bỏ metadata cấp cao nhất vẫn được giữ nguyên.
 
 ## Những gì được nén
 

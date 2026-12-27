@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة @intlayer/babel
 description: إضافات Babel لـ Intlayer تُعالج استخراج المحتوى، وتحسين الاستيراد، وتنقية الحقول غير المستخدمة، وتصغير أسماء الحقول أثناء البناء.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### الأنواع
 
-| النوع                   | الوصف                                                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | وضع المُجمِّع: `'dev'` للتطوير مع دعم HMR أو `'build'` لبناء الإنتاج.                                    |
-| `ExtractPluginOptions`  | خيارات `intlayerExtractBabelPlugin`: قائمة الملفات، الإعداد، callback `onExtract`، وغيرها.            |
-| `ExtractResult`         | نتيجة الاستخراج: مفتاح القاموس، مسار الملف، المحتوى، واللغة.                                          |
-| `OptimizePluginOptions` | خيارات `intlayerOptimizeBabelPlugin`: مسارات القواميس، وضع الاستيراد، خريطة الأوضاع لكل قاموس، إلخ.    |
-| `PurgePluginOptions`    | خيارات `intlayerPurgeBabelPlugin`: المجلد الأساسي، علامات purge/minify/optimize، قائمة ملفات المكوّنات. |
-| `MinifyPluginOptions`   | خيارات `intlayerMinifyBabelPlugin`: المجلد الأساسي، علامات minify/optimize/editorEnabled.              |
-| `PruneContext`          | الحالة المُشتركة بين إضافات التحليل والتنقية: خرائط استخدام الحقول، خرائط إعادة التسمية، إلخ.         |
-| `DictionaryFieldUsage`  | نتيجة استخدام الحقول لقاموس واحد: `Set<string>` أو `'all'` عند تعذُّر التحديد الساكن.                  |
-| `NestedRenameEntry`     | عقدة في شجرة إعادة التسمية: الاسم المختصر `shortName` وخريطة الأبناء `children`.                       |
-| `NestedRenameMap`       | مستوى واحد في شجرة إعادة التسمية: `Map<string, NestedRenameEntry>`.                                  |
-| `CallerDescriptor`      | إعداد مُحلِّل استخدام مُتوافق لحزم الـ compat-adapter (اسم المُستدعي وخيارات المعالجة).                   |
-| `ScriptBlock`           | كتلة script مستخرجة من ملف SFC (Vue أو Svelte): المحتوى وإزاحتا البداية والنهاية.                    |
+| النوع                   | الوصف                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | وضع المُجمِّع: `'dev'` للتطوير مع دعم HMR أو `'build'` لبناء الإنتاج.                                               |
+| `ExtractPluginOptions`  | خيارات `intlayerExtractBabelPlugin`: قائمة الملفات، الإعداد، callback `onExtract`، وغيرها.                       |
+| `ExtractResult`         | نتيجة الاستخراج: مفتاح القاموس، مسار الملف، المحتوى، واللغة.                                                     |
+| `OptimizePluginOptions` | خيارات `intlayerOptimizeBabelPlugin`: مسارات القواميس، وضع الاستيراد، خريطة الأوضاع لكل قاموس، إلخ.               |
+| `PurgePluginOptions`    | خيارات `intlayerPurgeBabelPlugin`: المجلد الأساسي، علامات purge/minify/optimize، قائمة ملفات المكوّنات.            |
+| `MinifyPluginOptions`   | خيارات `intlayerMinifyBabelPlugin`: المجلد الأساسي، علامات minify/optimize/editorEnabled.                         |
+| `PruneContext`          | الحالة المُشتركة بين إضافات التحليل والتنقية: خرائط استخدام الحقول، خرائط إعادة التسمية، إلخ.                    |
+| `DictionaryFieldUsage`  | نتيجة استخدام الحقول لقاموس واحد: `Set<string>` أو `'all'` عند تعذُّر التحديد الساكن.                             |
+| `NestedRenameEntry`     | عقدة في شجرة إعادة التسمية: الاسم المختصر `shortName` وخريطة الأبناء `children`.                                  |
+| `NestedRenameMap`       | مستوى واحد في شجرة إعادة التسمية: `Map<string, NestedRenameEntry>`.                                             |
+| `CallerDescriptor`      | إعداد مُحلِّل استخدام مُتوافق لحزم الـ compat-adapter (اسم المُستدعي وخيارات المعالجة) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | كتلة script مستخرجة من ملف SFC (Vue أو Svelte): المحتوى وإزاحتا البداية والنهاية.                               |
 
 ### الأدوات المساعدة
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **ملاحظة:** يجب أن تُدرَج `intlayerPurgeBabelPlugin` **قبل** `intlayerMinifyBabelPlugin`، لأن الأخيرة تقرأ خريطة إعادة التسمية التي تبنيها الأولى. كما يجب أن تسبقهما معًا `intlayerOptimizeBabelPlugin` حتى تتمكّن من رؤية مفاتيح القاموس قبل إعادة كتابة استدعاءات `useIntlayer`.
+> **ملاحظة:** يجب أن تُدرَج `intlayerPurgeBabelPlugin` **قبل** `intlayerMinifyBabelPlugin`، لأن الأخيرة تقرأ خريطة إعادة التسمية التي تبنيها الأولى. كما يجب إدراج كلتيهما قبل `intlayerOptimizeBabelPlugin`، لأنها تعيد كتابة استدعاءات `useIntlayer` وتمحو مفاتيح القاموس التي تقرآنها.

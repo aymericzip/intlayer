@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Package vue-intlayer
 description: Intégration spécifique à Vue pour Intlayer, fournissant des plugins et des composables pour les applications Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Renvoie la locale actuelle et une fonction pour la définir.                                                                                      | -                                                                                                                     |
 | `usePathname`          | Retourne le chemin (pathname) actuel sous forme de `ComputedRef<string>` avec le segment de la locale retiré. Réactif aux événements `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Composable côté client pour gérer les réécritures d'URL. Met automatiquement à jour l'URL si une règle de réécriture localisée existe.           | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Retourne l'objet Intl pour la locale courante.                                                                                                   | -                                                                                                                     |
+| `useIntl`              | Retourne l'objet Intl pour la locale courante (`vue-intlayer/format`).                                                                           | -                                                                                                                     |
 | `useLoadDynamic`       | Composable pour charger des dictionnaires dynamiques.                                                                                            | -                                                                                                                     |
 
 > Le second argument de `useIntlayer` et `useDictionary` peut être une fonction qui retourne la locale ou le sélecteur : Vue l'appelle dans son scope réactif. Une ref est aussi acceptée. Voir [Sélecteur réactif](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/variants.md).

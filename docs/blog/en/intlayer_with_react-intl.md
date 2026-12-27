@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 8
 title: "Automate react-intl JSON Translations with Intlayer"
-description: Automate your JSON translations with Intlayer and react-intl for enhanced internationalization in React applications.
+description: Automate your JSON translations with Intlayer and react-intl to internationalize React applications.
 keywords:
   - react-intl
   - Intlayer
@@ -40,30 +40,30 @@ author: aymericzip
 
 ## What is Intlayer?
 
-**Intlayer** is an innovative, open-source internationalization library designed to address the shortcomings of traditional i18n solutions. It offers a modern approach to content management in React applications.
+**Intlayer** is an open-source internationalization library that manages the content of React applications.
 
-See a concrete comparison with react-intl in our [react-i18next vs. react-intl vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/react-i18next_vs_react-intl_vs_intlayer.md) blog post.
+For a comparison with react-intl, see [react-i18next vs. react-intl vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/react-i18next_vs_react-intl_vs_intlayer.md) blog post.
 
 - [react-i18next vs. react-intl vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/react-i18next_vs_react-intl_vs_intlayer.md)
 
 ## Why Combine Intlayer with react-intl?
 
-While Intlayer provides an excellent standalone i18n solution (see our [React integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)), you might want to combine it with react-intl for several reasons:
+Intlayer works on its own (see the [React integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)), but you might want to combine it with react-intl.
 
 - [React integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)
 
-Intlayer offers a rich set of **advanced features** that go beyond traditional i18n tools. It helps you.
+Intlayer adds **advanced features** that help you:
 
-- **Automatically detect and fill missing translations** to streamline localization.
-- **Test and validate your translations** directly in your development or CI/CD workflows.
-- **Manage content per component**, enabling a clean, scalable, and maintainable structure across your app.
-- **Externalize your content**, making it easily editable by your whole team (developers, translators, and content managers).
+- **Automatically detect and fill missing translations** while localizing.
+- **Test and validate your translations** in development or CI/CD.
+- **Manage content per component**, which keeps your app maintainable as it grows.
+- **Externalize your content**, so your whole team can edit it (developers, translators, and content managers).
 
-However, **react-intl** remains an excellent and widely adopted i18n solution thanks to its **mature ecosystem**, **broad community support**, and **extensive plugin compatibility**.
+**react-intl** remains widely adopted, with a **mature ecosystem**, **broad community support** and **many plugins**.
 
-By combining **Intlayer** with **react-intl**, you get the best of both worlds, react-intl’s stability and ecosystem maturity, with Intlayer’s modern content management, automation, and developer experience improvements.
+Combining **Intlayer** with **react-intl** keeps react-intl's stability and ecosystem, and adds Intlayer's content management and automation.
 
-This guide explains how to leverage Intlayer as an **adapter for react-intl**, allowing you to:
+This guide uses Intlayer as an **adapter for react-intl**, so you can:
 
 - Gradually migrate from react-intl to Intlayer.
 - Keep existing react-intl plugins and workflows.
@@ -79,7 +79,7 @@ This guide explains how to leverage Intlayer as an **adapter for react-intl**, a
 <Steps>
 <Step number={1} title="Install Dependencies">
 
-Install the necessary packages:
+Install the packages:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -99,27 +99,27 @@ bunx intlayer init --interactive
 
 > the `--interactive` flag is optional. Use `npx intlayer init` if you're an AI agent.
 
-> This command will detect your environment and install the required packages. For example:
+> This command detects your environment and installs the required packages. For example:
 
 ```bash packageManager="npm"
-npm install intlayer --save-dev
+npm install intlayer
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer --save-dev
+pnpm add intlayer
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer --dev
+yarn add intlayer
 ```
 
 ```bash packageManager="bun"
-bun add intlayer --dev
+bun add intlayer
 ```
 
 **Package descriptions:**
 
-- **intlayer**: Core library for internationalization management, content declaration, and building
+- **intlayer**: Core library for content management, declaration and building
 
 </Step>
 <Step number={2} title="Point Intlayer at your JSON files">
@@ -149,12 +149,12 @@ export default config;
 
 Intlayer reads and writes these JSON files in the format of the library, without changing their structure.
 
-If you want to make coexist that JSON with intlayer content declaration files (`.content` files), Intlayer will proceed this way:
+To keep that JSON alongside Intlayer content declaration files (`.content` files), Intlayer works like this:
 
-1. load both JSON and content declaration files and transform them into a intlayer dictionary.
-2. if there is conflicts between the JSON and the content declaration files, Intlayer will process to the merge of that all dictionaries. Depending on the `priority` of the rules and of the content declaration files.
+1. It loads both JSON and content declaration files and turns them into an Intlayer dictionary.
+2. If they conflict, Intlayer merges the dictionaries according to the `priority` of the rules and content declaration files.
 
-If changes are made using the CLI to translate the JSON, or using the CMS, Intlayer will update the JSON file with the new translations.
+When you translate the JSON with the CLI or edit it in the CMS, Intlayer updates the JSON file.
 
 See the [content rules documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
@@ -163,17 +163,17 @@ See the [content rules documentation](https://github.com/aymericzip/intlayer/blo
 </Step>
 <Step number={3} title="Set up AI provider">
 
-Intlayer unlocks a set of advanced automation and developer-friendly features for your i18next workflow.
+Intlayer adds automation to your react-intl workflow.
 
-- **Automatic detection and filling of missing translations**: Intlayer scans your JSON dictionaries, finds untranslated or missing keys, and translates only those, so 99% of your JSON remains untouched.
-- **Chunked translation for large JSON files**: When your translation files are very large, Intlayer automatically splits processing into manageable chunks, translating them independently to avoid API limits and memory issues.
-- **Namespace parallelization**: If you have hundreds of namespaces (or files), Intlayer parallelizes the translation tasks, efficiently speeding up your CI/CD or bulk translation operations.
-- **Flexible AI provider support**: Choose your preferred AI provider (e.g., OpenAI, Claude, Gemini), simply by configuring credentials. Use your own API key, and switch providers as needed.
-- **Resilient AI response handling**: Intlayer can handle edge cases where your AI provider returns text as either a string or an object, even auto-retrying when the format is inconsistent.
-- **CLI & CI/CD ready**: Run Intlayer’s checks and auto-filling directly in your tests or pipelines, making your localization process robust and automated.
-- **Integrates on top of your existing setup**: You don’t need to change your i18next or Next.js foundation. Intlayer works as an add-on plugin to your current setup, giving you all of these benefits with minimal migration.
+- **Automatic detection and filling of missing translations**: Intlayer scans your JSON dictionaries and translates only untranslated or missing keys, so 99% of your JSON stays untouched.
+- **Chunked translation for large JSON files**: Intlayer splits very large files into chunks and translates them independently, avoiding API limits and memory issues.
+- **Namespace parallelization**: With hundreds of namespaces (or files), Intlayer translates them in parallel to speed up CI/CD or bulk runs.
+- **Flexible AI provider support**: Configure credentials for your AI provider (e.g., OpenAI, Claude, Gemini), use your own API key, and switch as needed.
+- **Resilient AI response handling**: Intlayer handles providers returning text as a string or an object, and retries when the format is inconsistent.
+- **CLI & CI/CD ready**: Run Intlayer’s checks and auto-fill in your tests or pipelines.
+- **Integrates on top of your existing setup**: Your react-intl and React setup stays. Intlayer plugs into it with minimal migration.
 
-Here is an example of how to set up the AI provider:
+Example AI provider setup:
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -199,13 +199,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Then you can execute the following command to fill your translations:
+Then fill your translations:
 
 ```bash
 npx intlayer fill
 ```
 
-This will fill your translations with the AI provider you have configured.
+It uses the AI provider you configured.
 
 > See all the available AI providers in the [Intlayer AI configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#ai-configuration).
 > See all the available commands in the [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
@@ -219,17 +219,17 @@ This will fill your translations with the AI provider you have configured.
 
 ## Git Configuration
 
-It's recommended to ignore auto-generated Intlayer files:
+Ignore the files Intlayer generates:
 
 ```plaintext fileName=".gitignore"
 # Ignore files generated by Intlayer
 .intlayer
 ```
 
-These files can be regenerated during your build process and don't need to be committed to version control.
+The build regenerates them, so don't commit them.
 
 ### VS Code Extension
 
-For improved developer experience, install the official **Intlayer VS Code Extension**:
+Install the official **Intlayer VS Code Extension** for editor support:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)

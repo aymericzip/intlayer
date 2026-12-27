@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: Документация хука useLocale | remix-intlayer
 description: Узнайте, как использовать хук useLocale в приложениях Remix 3 для получения локали текущего запроса, локали по умолчанию и доступных локалей.
@@ -34,26 +34,26 @@ author: aymericzip
 В компоненте Remix (например, переключателе языков):
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
-import { type FC } from "react";
-import { Link } from "@remix-run/react";
-import { useLocale } from "remix-intlayer";
 import { getLocalizedUrl, getPathWithoutLocale } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 
-export const LocaleSwitcher: FC = () => {
+export const LocaleSwitcher = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <nav>
       <ul>
         {availableLocales.map((localeItem) => (
-          <li key={localeItem} className="p-1">
-            <Link
+          <li key={localeItem} class="p-1">
+            <a
               href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+              hreflang={localeItem}
               aria-current={localeItem === locale ? "page" : undefined}
             >
               {localeItem.toUpperCase()}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

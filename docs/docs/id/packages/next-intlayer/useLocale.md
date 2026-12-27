@@ -34,7 +34,7 @@ author: aymericzip
 
 # Integrasi Next.js: Dokumentasi Hook `useLocale` untuk `next-intlayer`
 
-Bagian ini menawarkan dokumentasi terperinci tentang hook `useLocale` yang disesuaikan untuk aplikasi Next.js dalam pustaka `next-intlayer`. Hook ini dirancang untuk menangani perubahan locale dan routing secara efisien.
+Bagian ini menawarkan dokumentasi terperinci tentang hook `useLocale` yang disesuaikan untuk aplikasi Next.js dalam pustaka `next-intlayer`.
 
 ## Mengimpor `useLocale` di Next.js
 
@@ -97,7 +97,7 @@ Hook `useLocale` menerima parameter berikut:
   >   -> Tombol "kembali" akan menuju ke `/fr/home`
   > - `({ locale, path }) => void`: Mengatur cookie dan memicu fungsi kustom yang akan dipanggil saat locale berubah.
   >
-  >   Opsi `undefined` adalah perilaku default karena kami merekomendasikan menggunakan komponen `Link` untuk menavigasi ke locale baru.
+  >   Kami menyarankan memakai komponen `Link` untuk bernavigasi ke locale baru.
   >   Contoh:
   >
   >   ```tsx
@@ -113,7 +113,7 @@ Saat Anda memanggil hook `useLocale`, hook ini mengembalikan sebuah objek yang b
 - **`locale`**: Locale saat ini yang diatur dalam konteks React.
 - **`defaultLocale`**: Locale utama yang didefinisikan dalam konfigurasi.
 - **`availableLocales`**: Daftar semua locale yang tersedia sesuai dengan definisi dalam konfigurasi.
-- **`setLocale`**: Fungsi untuk mengubah locale aplikasi dan memperbarui URL sesuai. Fungsi ini mengatur aturan prefix, apakah locale ditambahkan ke path atau tidak berdasarkan konfigurasi. Menggunakan `useRouter` dari `next/navigation` untuk fungsi navigasi seperti `push` dan `refresh`.
+- **`setLocale`**: Fungsi untuk mengubah locale aplikasi dan memperbarui URL sesuai. Fungsi ini mengatur aturan prefix, apakah locale ditambahkan ke path atau tidak berdasarkan konfigurasi. Menggunakan `useRouter` dari `next/navigation` untuk fungsi navigasi seperti `push` dan `replace`.
 - **`pathWithoutLocale`**: Properti terhitung yang mengembalikan path tanpa locale. Ini berguna untuk membandingkan URL. Misalnya, jika locale saat ini adalah `fr`, dan URL-nya `fr/my_path`, maka path tanpa locale adalah `/my_path`. Menggunakan `usePathname` dari `next/navigation` untuk mendapatkan path saat ini.
 
 ## Kesimpulan

@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getPrefix | intlayer
-description: "Dùng getPrefix để lấy tiền tố URL của một locale theo chế độ định tuyến, ở ba định dạng sẵn sàng cho liên kết và route."
+description: "Dùng getPrefix để lấy tiền tố URL của một locale theo chế độ định tuyến, ở hai định dạng sẵn sàng cho liên kết và route."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Mô tả
 
-Hàm `getPrefix` xác định tiền tố URL cho một locale nhất định dựa trên cấu hình chế độ định tuyến. Nó so sánh locale với locale mặc định và trả về một đối tượng chứa ba định dạng tiền tố khác nhau để xây dựng URL linh hoạt.
+Hàm `getPrefix` xác định tiền tố URL cho một locale nhất định dựa trên cấu hình chế độ định tuyến. Nó so sánh locale với locale mặc định và trả về một đối tượng chứa hai định dạng tiền tố khác nhau để xây dựng URL linh hoạt.
 
 **Tính năng chính:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Trả về
 
 - **Kiểu**: `GetPrefixResult`
-- **Mô tả**: Một đối tượng chứa ba định dạng tiền tố khác nhau:
+- **Mô tả**: Một đối tượng chứa hai định dạng tiền tố khác nhau:
   - `prefix`: Tiền tố đường dẫn có dấu gạch chéo ở cuối (ví dụ: `'fr/'`, `''`)
   - `localePrefix`: Định danh locale không có dấu gạch chéo (ví dụ: `'fr'`, `undefined`)
 

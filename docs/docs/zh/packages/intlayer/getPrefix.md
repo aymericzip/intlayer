@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix 函数文档 | intlayer
-description: "使用 getPrefix 按路由模式获取某个语言的 URL 前缀，提供可直接用于链接和路由的三种格式。"
+description: "使用 getPrefix 按路由模式获取某个语言的 URL 前缀，提供可直接用于链接和路由的两种格式。"
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## 描述
 
-`getPrefix` 函数根据路由模式配置确定给定 locale 的 URL 前缀。它将 locale 与默认 locale 进行比较，并返回一个包含三种不同前缀格式的对象，以实现灵活的 URL 构建。
+`getPrefix` 函数根据路由模式配置确定给定 locale 的 URL 前缀。它将 locale 与默认 locale 进行比较，并返回一个包含两种不同前缀格式的对象，以实现灵活的 URL 构建。
 
 **主要特性：**
 
@@ -74,19 +74,20 @@ type GetPrefixResult = {
     - **类型**：`Locales`
     - **默认值**：[`项目配置`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#middleware)
 
-- **描述**：用于处理本地化的 URL 路由模式。如果未提供，则使用项目配置中设置的模式。
-- **类型**：`'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
-- **默认值**：[项目配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#middleware)
-- **模式**：
-  - `prefix-no-default`：当 locale 与默认 locale 匹配时返回空字符串
-  - `prefix-all`：为所有 locale（包括默认）返回前缀
-  - `no-prefix`：返回空字符串（URL 中无前缀）
-  - `search-params`：返回空字符串（locale 作为查询参数）
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **描述**：用于处理本地化的 URL 路由模式。如果未提供，则使用项目配置中设置的模式。
+    - **类型**：`'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **默认值**：[项目配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#middleware)
+    - **模式**：
+      - `prefix-no-default`：当 locale 与默认 locale 匹配时返回空字符串
+      - `prefix-all`：为所有 locale（包括默认）返回前缀
+      - `no-prefix`：返回空字符串（URL 中无前缀）
+      - `search-params`：返回空字符串（locale 作为查询参数）
 
 ### 返回值
 
 - **类型**：`GetPrefixResult`
-- **描述**：包含三种不同前缀格式的对象：
+- **描述**：包含两种不同前缀格式的对象：
   - `prefix`：带有尾部斜杠的路径前缀（例如，`'fr/'`，`''`）
   - `localePrefix`：不带斜杠的语言标识符（例如，`'fr'`，`undefined`）
 
@@ -131,7 +132,6 @@ getPrefix(Locales.ENGLISH, {
 });
 // 返回: { prefix: '', localePrefix: undefined }
 
-javascript;
 // prefix-no-default: 当语言环境与默认语言不同，返回前缀
 getPrefix(Locales.FRENCH, {
   mode: "prefix-no-default",

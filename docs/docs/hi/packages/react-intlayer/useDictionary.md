@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary हुक - React Intlayer दस्तावेज़ीकरण
 description: "React में useDictionary से अपना घोषित डिक्शनरी ऑब्जेक्ट व्याख्यायित करें, अनुवाद, एन्यूमरेशन और अन्य के साथ।"
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# useDictionary Hook दस्तावेज़
+# useDictionary हुक दस्तावेज़
 
-`useDictionary` hook आपको एक ऐसी object को प्रोसेस करने की अनुमति देता है जो एक dictionary जैसी दिखती है (जिसमें keys और content हों) और इसके भीतर translations, enumerations आदि को handle करे। `useIntlayer` के विपरीत, जो generated dictionary declarations के साथ काम करने के लिए डिज़ाइन किया गया है, `useDictionary` अधिक flexible है और किसी भी object के साथ उपयोग किया जा सकता है जो dictionary structure का पालन करता है।
+`useDictionary` हुक आपको डिक्शनरी जैसे ऑब्जेक्ट (जिसमें key और content हों) को प्रोसेस करने और उसके अंदर के अनुवाद, enumerations आदि को संभालने देता है। `useIntlayer` जनरेट की गई डिक्शनरी घोषणाओं के लिए बना है, जबकि `useDictionary` अधिक लचीला है और डिक्शनरी संरचना वाले किसी भी ऑब्जेक्ट के साथ उपयोग हो सकता है।
 
-## React में उदाहरण उपयोग
+## उपयोग
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## अतिरिक्त सुझाव
+## विवरण
 
-- **टाइप सुरक्षा**: अपने शब्दकोशों को परिभाषित करने के लिए हमेशा `Dictionary` का उपयोग करें ताकि टाइप सुरक्षा सुनिश्चित हो सके।
-- **स्थानीयकरण अपडेट्स**: जब कंटेंट अपडेट करें, तो सुनिश्चित करें कि सभी लोकल्स संगत हों ताकि अनुवाद गायब न हों।
+यह हुक निम्नलिखित कार्य करता है:
 
-यह दस्तावेज़ `useDictionary` हुक के इंटीग्रेशन पर केंद्रित है, जो स्थानीयकृत कंटेंट को प्रबंधित करने के लिए एक सुव्यवस्थित दृष्टिकोण प्रदान करता है, बिना विज़ुअल एडिटर की कार्यक्षमताओं पर निर्भर हुए।
+1. **Locale पहचान**: यह `IntlayerProvider` कॉन्टेक्स्ट से वर्तमान locale का उपयोग करता है।
+2. **अनुवाद प्रोसेसिंग**: यह पहचाने गए locale के आधार पर content को resolve करता है और ऑब्जेक्ट की `t()`, `enu()` आदि परिभाषाओं को प्रोसेस करता है।
+3. **लचीला content**: यह दिए गए ऑब्जेक्ट के साथ सीधे काम करता है, इसलिए उन ऑब्जेक्ट्स के लिए उपयुक्त है जो पहले से बनी डिक्शनरी का हिस्सा नहीं हैं। परिणाम डिक्शनरी की `key` और locale पर memoize होता है, इसलिए केवल `content` बदलने से वह दोबारा गणना नहीं होता।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname 関数のドキュメント | vue-intlayer
 description: "Vue の usePathname で、ロケールセグメントを除いた現在のパスを computed ref として取得し、ロケール対応のナビゲーションに使います。"
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## 動作
 
 - **ロケールの削除 (Locale stripping)**: 先頭のロケールセグメントを削除します（例: `/ja/dashboard` → `/dashboard`）。
-- **リアクティブ**: `popstate` イベント（ブラウザの戻る / 進む操作）が発生するたびに値を更新します。
+- **リアクティブ**: `popstate` イベント（ブラウザの戻る / 進む操作）が発生するたびに値を更新します。Vue Router がある場合は、代わりに現在の route に追従します。
 - **SSR セーフ**: `window` が利用できない場合は `""` を返します。
-- **クリーンアップ (Cleanup)**: `popstate` リスナーは初期化時にグローバルに追加され、Vue のライフサイクル管理のおかげで、通常はコンポーネントごとに手動でクリーンアップする必要はありません。
+- **クリーンアップ (Cleanup)**: コンポーネントがアンマウントされると、`popstate` リスナーは自動的に削除されます（`onUnmounted`）。
 
 ## 例
 

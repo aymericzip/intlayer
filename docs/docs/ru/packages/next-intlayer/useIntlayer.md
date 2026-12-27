@@ -31,7 +31,7 @@ author: aymericzip
 
 # Интеграция с Next.js: Документация по хуку `useIntlayer`
 
-Хук `useIntlayer` разработан специально для приложений Next.js, чтобы эффективно получать и управлять локализованным контентом. В этой документации будет рассмотрено, как использовать этот хук в проектах Next.js, обеспечивая правильные практики локализации.
+Хук `useIntlayer` разработан специально для приложений Next.js, чтобы эффективно получать и управлять локализованным контентом.
 
 ## Импорт `useIntlayer` в Next.js
 
@@ -85,7 +85,7 @@ author: aymericzip
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -184,5 +184,3 @@ const ServerComponentExample: FC = () => {
 ## Дополнительная информация
 
 - **Визуальный редактор Intlayer**: Узнайте, как использовать визуальный редактор для более удобного управления контентом [здесь](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md).
-
-В этой документации описывается использование хука `useIntlayer` специально в средах Next.js, предоставляя надежное решение для управления локализацией в ваших приложениях Next.js.

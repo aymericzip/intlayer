@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: ロケールリストをカスタマイズする方法は？
 description: "intlayer.config.ts で Intlayer が対応するロケールの一覧をカスタマイズ。地域バリアントやデフォルトロケールも設定できます。"
@@ -23,39 +23,41 @@ author: aymericzip
 
 # 英語のような言語タイプをブロックすることは可能ですか？辞書には英語を追加していますが、まだウェブサイトで英語を利用可能にしたくありません
 
-はい、Intlayerの設定で `availableLocales` オプションを使用することで、英語のような言語タイプをブロックできます。
+はい。`internationalization.locales` に英語を含めないでください。サイトで利用できるのは列挙したロケールだけです。`strictMode` がデフォルト（`inclusive`）なら、`en` の翻訳はコンテンツファイルに残しておけます。
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 または
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-この設定により、`t()` 関数の型は利用可能なロケールのみを含むように変更されます。
+英語の準備ができたら、`Locales.ENGLISH` を `locales` に戻してください。
 
-`availableLocales` はオプションであり、指定しない場合はすべてのロケールが利用可能になります。
-
-注意してください。`availableLocales` オプションに含まれるすべてのロケールは、`locales` オプションにも含まれている必要があります。
-
-`useLocale` フックを使用する場合、`availableLocales` オプションがロケールリストへのアクセス設定に使用されることに注意してください。
+`useLocale` フックは、設定されたこれらのロケールを `availableLocales` として返します。
 
 ```ts
 import { useLocale } from "react-intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 4
 title: "Jak ograniczyć zużycie tokenów Claude Code przy tłumaczeniu"
 description: "Dlaczego tłumaczenie z Claude Code zużywa dużo tokenów, co zamiast tego robi Intlayer i jak wykorzystać subskrypcję Claude do tłumaczeń."
@@ -116,7 +116,7 @@ npx intlayer doc review --mode report --locales fr
 Dzięki [serwerowi MCP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md) agent odpowiada na podstawie aktualnej dokumentacji i samodzielnie uruchamia `intlayer fill` lub `intlayer doc review`, zamiast odtwarzać logikę w rozmowie.
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp
 ```
 
 Zainstalowanie [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md) za pomocą `npx intlayer init skills` zapobiega ponadto zgadywaniu API Intlayer przez agenta i ponownemu czytaniu dokumentacji przy każdym zadaniu.

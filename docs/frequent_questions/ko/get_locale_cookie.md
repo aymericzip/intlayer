@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: 쿠키 / 헤더에서 로케일을 가져오는 방법
 description: "Intlayer로 쿠키나 요청 헤더에서 현재 로케일을 읽어 서버나 미들웨어에서 올바른 언어를 렌더링하세요."
@@ -65,8 +65,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // 기본값은 'intlayer-locale' 입니다
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // 기본값은 'INTLAYER_LOCALE' 입니다
   },
 };
 
@@ -81,7 +81,7 @@ export default config;
 // 기본 쿠키 이름 사용
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // 사용자 정의 쿠키 이름 사용
@@ -97,10 +97,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // 기본 쿠키 이름 사용
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // 사용자 정의 쿠키 이름 사용
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### 아직 locale이 설정되지 않은 경우
@@ -123,7 +123,7 @@ locale은 사용자가 명시적으로 locale을 선택할 때만 쿠키로 설�
  * - fr은 세 번째 선택입니다 (q=0.8)
  * - es는 네 번째 선택입니다 (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * 브라우저가 일반적으로 보내는 협상자(negotiator) 헤더 예시

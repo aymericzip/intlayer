@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Usar o Intlayer no Next.js sem [locale] no caminho"
 description: Aprenda como usar o Intlayer com Next.js sem `[locale]` no caminho da página.
@@ -27,7 +27,7 @@ Sim, é possível usar o Intlayer com Next.js sem `[locale]` no caminho da pági
 
 Se você quiser fazer isso, siga os mesmos passos descritos no guia [Intlayer com Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_16.md),
 
-- sem `src/middleware.ts`
+- sem `src/proxy.ts` / `src/middleware.ts`
 - sem `generateStaticParams`
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

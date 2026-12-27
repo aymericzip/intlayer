@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "إصلاح أخطاء بناء Intlayer في CI/CD"
 description: "أصلح أخطاء عرض Server Components التي تحدث في CI/CD فقط، بالتأكد من بناء قواميس Intlayer أثناء مرحلة البناء."
@@ -49,7 +49,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> لاحظ أنه إذا كنت تستخدم دالة `withIntlayer`، أو الإضافة المكافئة للباندلر في إطار عملك، فسيتم تشغيل سكربت ما قبل البناء قبل البناء.
+> مع الدالة `withIntlayer`، أو إضافة الباندلر المكافئة لإطار عملك، تُبنى القواميس قبل البناء أصلاً، لذا لا تحتاج إلى سكربت prebuild.
 
 ## 2. المتغيرات البيئية المفقودة أثناء وقت البناء / التشغيل
 

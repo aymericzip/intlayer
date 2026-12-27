@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getLocaleName | intlayer"
 description: "השתמש ב-getLocaleName כדי לקבל את שמה של שפה בשפה אחרת, למשל 'French' או 'Français', כדי לתייג בורר שפות."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## תיאור
 
-הפונקציה `getLocaleName` מחזירה את השם המתורגם של שפה נתונה (`targetLocale`) בשפת התצוגה (`displayLocale`). אם לא סופקה `targetLocale`, היא מחזירה את שמה של `displayLocale` בשפה שלה עצמה.
+הפונקציה `getLocaleName` מחזירה את שמה של שפה (`displayLocale`) כתוב בשפה של `targetLocale`. ללא `targetLocale`, השם נכתב בשפה של `displayLocale` עצמה.
 
 ## פרמטרים
 
 - `displayLocale: Locales`
-  - **תיאור**: השפה שבה יוצג שמה של שפת היעד.
+  - **תיאור**: השפה שאת שמה רוצים לקבל.
   - **סוג**: Enum או מחרוזת המייצגים שפות תקינות.
 
 - `targetLocale?: Locales`
-  - **תיאור**: השפה שאת שמה מעוניינים לתרגם.
+  - **תיאור**: השפה שבה נכתב השם.
   - **סוג**: אופציונלי. Enum או מחרוזת המייצגים שפות תקינות.
 
 ## ערך מוחזר
 
 - **סוג**: `string`
-- **תיאור**: השם המתורגם של `targetLocale` ב-`displayLocale`, או שמה העצמי של `displayLocale` אם `targetLocale` לא סופקה. אם לא נמצא תרגום, היא מחזירה `"Unknown locale"`.
+- **תיאור**: השם של `displayLocale` כתוב בשפה של `targetLocale`, או בשפה שלה עצמה אם `targetLocale` לא סופקה. היא מחזירה `"Unknown locale"` רק אם המנוע אינו מחזיר שם.
 
 ## דוגמאות שימוש
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // פלט: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // פלט: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // פלט: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // פלט: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // פלט: "English"
 
 getLocaleName(Locales.FRENCH); // פלט: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // פלט: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // פלט: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // פלט: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // פלט: "French"
 
 getLocaleName(Locales.CHINESE); // פלט: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // פלט: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // פלט: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // פלט: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // פלט: "Chinese"
 
-getLocaleName("unknown-locale"); // פלט: "Unknown locale"
+getLocaleName("unknown-locale"); // פלט: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## מקרי קצה
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // פלט: "Unknown locale"
 - **אותיות רישיות:**
   - השם תמיד מתחיל באות רישית (`"Русский"`, `"Español"`), לפי כללי האותיות הרישיות של הלוקאל שבו הוא כתוב. מנועי JavaScript חלוקים כאן: V8 (Node.js, Chrome) מחזיר `"русский"`, ואילו JavaScriptCore (Bun, Safari) מחזיר `"Русский"`. שרת ודפדפן שרצים על מנועים שונים היו מרנדרים טקסט שונה וגורמים לשגיאת hydration.
 - **תרגומים חסרים:**
-  - אם `localeNameTranslations` אינו מכיל רשומה עבור `targetLocale` או עבור `displayLocale` הספציפית, הפונקציה חוזרת ל-`ownLocalesName` או מחזירה `"Unknown locale"`.
+  - השמות מגיעים מנתוני `Intl.DisplayNames` של המנוע. כאשר אין לו שם לקוד, הוא מחזיר את הקוד עצמו.
 
 ## פוליפילים עבור React Native וסביבות ישנות יותר
 

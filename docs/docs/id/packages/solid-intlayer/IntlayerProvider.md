@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Komponen IntlayerProvider | solid-intlayer
 description: Lihat cara menggunakan komponen IntlayerProvider untuk paket solid-intlayer
@@ -46,7 +46,7 @@ const App = () => (
 Komponen `IntlayerProvider` menjalankan peran-peran berikut:
 
 1. **Manajemen State**: Menginisialisasi dan menyimpan locale saat ini, menggunakan signals untuk reaktivitas.
-2. **Resolusi Locale**: Menentukan locale awal berdasarkan cookie, preferensi browser, atau konfigurasi default.
+2. **Resolusi Locale**: Mengambil prop `locale`, lalu cookies atau local storage, lalu `defaultLocale`.
 3. **Injeksi Konteks**: Membuat locale dan fungsi `setLocale` tersedia bagi komponen mana pun melalui hook seperti `useIntlayer` atau `useLocale`.
 4. **Persistensi**: Menyinkronkan perubahan locale secara otomatis dengan cookie atau local storage untuk mempertahankan preferensi pengguna antar sesi.
 
@@ -55,5 +55,5 @@ Komponen `IntlayerProvider` menjalankan peran-peran berikut:
 - **locale** (opsional): Menetapkan locale saat ini secara manual.
 - **defaultLocale** (opsional): Menimpa default locale dari konfigurasi.
 - **setLocale** (opsional): Menyediakan fungsi setter locale kustom.
-- **disableEditor** (opsional): Nonaktifkan integrasi editor visual.
+- **variant** (opsional): Variant yang diterapkan pada setiap `useIntlayer` / `useDictionary` di bawah provider.
 - **isCookieEnabled** (opsional): Mengaktifkan atau menonaktifkan persistensi cookie.

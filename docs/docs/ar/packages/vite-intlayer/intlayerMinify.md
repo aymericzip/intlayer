@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق إضافة intlayerMinify Vite | vite-intlayer
 description: إضافة لـ Vite تقوم بتصغير ملفات قاموس Intlayer JSON المترجمة وتغيير أسماء حقول المحتوى اختياريًا لتقليل حجم الحزمة.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. إعداد `build.optimize` هو `true` (أو `undefined` ، والذي يتم تعيينه افتراضيًا إلى `true` لعمليات البناء).
 3. إعداد `build.minify` هو `true` في إعدادات Intlayer الخاصة بك.
 
-عندما يكون `editor.enabled` في وضع `true`، يستمر المكوّن الإضافي في العمل لكنه **يتخطى إعادة تسمية الحقول**: إذ تعيد إعادة التسمية كتابة مفاتيح المحتوى التي يتنقل بينها المفسِّر، مما يجعل `keyPath` الذي يتلقاه المحرر المرئي غير مطابق بعد الآن للقواميس غير المدمجة التي يعدّلها. يبقى ضغط المسافات البيضاء وإزالة البيانات الوصفية من المستوى الأعلى نشطين.
+عندما يكون `editor.enabled` أو `liveContent.enabled` في وضع `true`، يستمر المكوّن الإضافي في العمل لكنه **يتخطى إعادة تسمية الحقول**: إذ تعيد إعادة التسمية كتابة مفاتيح المحتوى التي يتنقل بينها المفسِّر، مما يجعل `keyPath` الذي يتلقاه المحرر المرئي غير مطابق بعد الآن للقواميس غير المدمجة التي يعدّلها. يبقى ضغط المسافات البيضاء وإزالة البيانات الوصفية من المستوى الأعلى نشطين.
 
 ## ما الذي يتم تصغيره
 

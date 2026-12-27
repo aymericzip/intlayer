@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: Tipe IntlayerNode. Apa itu?
 description: Apa itu tipe IntlayerNode? Mengapa string saya diubah menjadi IntlayerNode&lt;string&gt;?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo tambahkan framework lain sebagai tab seperti pada docs/docs/id/dictionary/markdown.md
 </Tabs>
 
 ### Mengapa Intlayer menyisipkan IntlayerNode?

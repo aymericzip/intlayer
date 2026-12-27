@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "Next.js 16 i18n with Lingui: App Router Setup Guide"
 description: "Set up Lingui in the Next.js 16 App Router: Server Components, SWC macros, proxy routing, metadata, hreflang, sitemap and robots.txt, with benchmark data."
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## What is Lingui?
 
-**Lingui** is an i18n library built around **macros** and **message extraction**. You write the source text in your components (`` t`Hello` ``, `<Trans>Hello</Trans>`), `lingui extract` collects every message into catalogs (PO files by default), and a loader compiles them to compact JavaScript. Messages use ICU MessageFormat, and Lingui supports **React Server Components** in the App Router.
+**Lingui** is an i18n library built around **macros** and **message extraction**. You write source text in your components (`` t`Hello` ``, `<Trans>Hello</Trans>`), `lingui extract` collects every message into catalogs (PO files by default), and a loader compiles them to compact JavaScript. Messages use ICU MessageFormat, and Lingui supports **React Server Components** in the App Router.
 
 This guide sets up Lingui in a **Next.js 16 App Router** project, with:
 
@@ -41,7 +41,7 @@ This guide sets up Lingui in a **Next.js 16 App Router** project, with:
 - **Server and Client Components** sharing the same `Trans` and `useLingui` API.
 - **Locale routing** through `proxy.ts`: `/about` for the default locale, `/fr/about` for the others, and first-visit language detection.
 - **Static rendering** of every locale with `generateStaticParams`.
-- **Complete multilingual SEO**: translated `generateMetadata`, canonical, `hreflang` with `x-default`, Open Graph locales, JSON-LD, `sitemap.ts`, `robots.ts` and localized 404 pages.
+- **Multilingual SEO**: translated `generateMetadata`, canonical, `hreflang` with `x-default`, Open Graph locales, JSON-LD, `sitemap.ts`, `robots.ts` and localized 404 pages.
 
 > Looking for another library?
 
@@ -58,13 +58,13 @@ This guide sets up Lingui in a **Next.js 16 App Router** project, with:
 - [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer.md)
 - [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md)
 
-> To understand where these libraries come from, read the history of JavaScript i18n.
+> For where these libraries come from:
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
 ## What the benchmark says about Lingui on Next.js
 
-The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) runs the same 10-page, 10-locale Next.js app with every major library and measures what the browser actually downloads.
+The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) runs the same 10-page, 10-locale Next.js app with each major library and measures what the browser downloads.
 
 - [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md)
 
@@ -81,8 +81,8 @@ Key figures for `@lingui/core@6.6.0` on Next.js 16, measured on 2026-09-26 (gzip
 
 What to take away:
 
-- **One catalog per locale still leaks other pages' messages** to the client provider. Keep as much text as possible in Server Components, which send rendered HTML, not catalogs.
-- **The Lingui runtime weighs ~72 KB gzip.** The `@intlayer/lingui` compat adapter cuts the runtime to ~11 KB, but in this benchmark the Next.js compat setup still ships whole catalogs to the page. The native `next-intlayer` API is the setup that stays at the base app size.
+- **One catalog per locale still leaks other pages' messages** to the client provider. Keep as much text as you can in Server Components, which send rendered HTML, not catalogs.
+- **The Lingui runtime weighs ~72 KB gzip.** The `@intlayer/lingui` compat adapter cuts it to ~11 KB, but in this benchmark the Next.js compat setup still ships whole catalogs to the page. Only the native `next-intlayer` API stays at the base app size.
 
 > See the full data: [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md), and the [benchmark repository](https://github.com/intlayer-org/benchmark-i18n).
 
@@ -90,7 +90,7 @@ What to take away:
 
 ## Feature comparison on Next.js
 
-How Lingui compares with `next-intl` and Intlayer on the features a Next.js App Router project usually needs:
+Lingui, `next-intl` and Intlayer on the features a Next.js App Router project usually needs:
 
 | Feature                             | `next-intlayer` (Intlayer)                         | Lingui                                                        | `next-intl`                                |
 | ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------ |
@@ -101,7 +101,7 @@ How Lingui compares with `next-intl` and Intlayer on the features a Next.js App 
 | **AI translation**                  | ✅ Your own provider and API key, with app context | ❌ No                                                         | ❌ No                                      |
 | **Visual editor / CMS**             | ✅ Local visual editor + optional CMS              | ❌ Via external platforms                                     | ❌ Via external platforms                  |
 | **Localized routing**               | ✅ Built-in                                        | ❌ Write your own `proxy.ts`                                  | ✅ Built-in `[locale]` segment             |
-| **Pluralization**                   | ✅ Enumeration-based                               | ✅ ICU, `<Plural>` macro                                      | ✅ ICU                                     |
+| **Pluralization**                   | ✅ `plural()` and enumerations                     | ✅ ICU, `<Plural>` macro                                      | ✅ ICU                                     |
 | **Content formats**                 | ✅ `.ts`, `.tsx`, `.js`, `.json`, `.md`, `.yaml`   | ✅ PO, JSON, CSV                                              | ✅ `.json`, `.js`, `.ts`                   |
 | **ICU MessageFormat**               | ✅ Via `format: "icu"`                             | ✅ Native                                                     | ✅ Native                                  |
 | **SEO helpers (hreflang, sitemap)** | ✅ Metadata, sitemap and robots.txt helpers        | ❌ Manual                                                     | ✅ Good                                    |
@@ -125,8 +125,8 @@ How Lingui compares with `next-intl` and Intlayer on the features a Next.js App 
 ## Practices you should follow
 
 - **Set `lang` and `dir` on `<html>`** in the `[locale]` layout.
-- **Prefer Server Components** for text: they render HTML on the server and don't need the catalog on the client.
-- **Call `initLingui(locale)` in every layout and page.** Layouts don't re-render on navigation, so a page cannot rely on its layout having set the locale.
+- **Prefer Server Components** for text: they render HTML on the server, so the client needs no catalog.
+- **Call `initLingui(locale)` in every layout and page.** Layouts don't re-render on navigation, so a page cannot rely on its layout to set the locale.
 - **Keep one URL per locale** and pre-render every locale with `generateStaticParams`.
 - **Translate your metadata** in `generateMetadata`, with `canonical`, `hreflang` and `x-default`.
 - **Generate a multilingual sitemap and robots.txt** with the `sitemap.ts` and `robots.ts` conventions.
@@ -139,7 +139,7 @@ How Lingui compares with `next-intl` and Intlayer on the features a Next.js App 
 
 ## Step-by-Step Guide to Set Up Lingui in a Next.js Application
 
-Here's the project structure we'll be creating:
+The project structure:
 
 ```bash
 .
@@ -210,7 +210,7 @@ bun add -D @lingui/cli @lingui/swc-plugin @lingui/loader @lingui/format-po
 </Step>
 <Step number={2} title="Centralize Your Locale Configuration">
 
-A single file defines locales and URL helpers. Routing, metadata, sitemap and Lingui all read from it.
+One file defines locales and URL helpers. Routing, metadata, sitemap and Lingui all read from it.
 
 ```ts fileName="src/i18n/config.ts"
 export const locales = ["en", "fr", "es"] as const;
@@ -323,7 +323,7 @@ Add the extraction scripts:
 </Step>
 <Step number={4} title="Load Catalogs and Create Server Instances">
 
-Server Components have no React context, so Lingui provides `setI18n` to register the instance for the current render. This module loads every catalog **once per server process** and creates one `I18n` instance per locale. It is `server-only`: catalogs of other locales never reach the client bundle.
+Server Components have no React context, so Lingui provides `setI18n` to register the instance for the current render. This module loads every catalog **once per server process** and creates one `I18n` instance per locale. It is `server-only`: other locales' catalogs never reach the client bundle.
 
 ```ts fileName="src/i18n/appRouterI18n.ts"
 import "server-only";
@@ -383,7 +383,7 @@ declare module "*.po" {
 </Step>
 <Step number={5} title="Create the Client Provider">
 
-Client Components read translations from a React context. The provider receives the catalog of the active locale from the server layout, and creates its own instance once.
+Client Components read translations from a React context. The provider gets the active locale's catalog from the server layout and creates its own instance once.
 
 ```tsx fileName="src/components/LinguiClientProvider.tsx"
 "use client";
@@ -465,12 +465,12 @@ const LocaleLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
 export default LocaleLayout;
 ```
 
-> The client provider receives the whole catalog of the active locale. This is what the benchmark measures as "other-page leak". Keeping text in Server Components limits what the client actually needs. For large apps, Lingui's experimental per-page extractor (`experimental.extractor` in `lingui.config.ts`) splits catalogs by entry point.
+> The client provider receives the whole catalog of the active locale, which the benchmark measures as "other-page leak". Text in Server Components limits what the client needs. For large apps, Lingui's experimental per-page extractor (`experimental.extractor` in `lingui.config.ts`) splits catalogs by entry point.
 
 </Step>
 <Step number={7} title="Utilize Translations in Server Components">
 
-Server Components use the same macros as Client Components. `initLingui` must run in the page too, because a layout does not re-render when navigating between its pages.
+Server Components use the same macros as Client Components. `initLingui` must run in the page too, because a layout does not re-render when you navigate between its pages.
 
 ```tsx fileName="src/app/[locale]/about/page.tsx"
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -593,7 +593,7 @@ msgstr "{count, plural, =0 {Ningún clic} one {# clic} other {# clics}}"
  </Tab>
 </Tabs>
 
-> `<0>` placeholders keep the JSX elements of a `<Trans>` in place, so translators can move them without touching the markup.
+> `<0>` placeholders mark the JSX elements of a `<Trans>`, so translators can move them without touching the markup.
 
 </Step>
 <Step number={10} title="Set Up the Proxy for Locale Routing" isOptional={true}>
@@ -686,7 +686,7 @@ export const config = {
 </Step>
 <Step number={11} title="Change the Language of Your Content" isOptional={true}>
 
-`usePathname` returns the URL seen by the browser (`/about` or `/fr/about`). Strip the locale, then build the link of each language. The switcher renders real links, so crawlers can reach every language version, and the cookie remembers the explicit choice.
+`usePathname` returns the URL seen by the browser (`/about` or `/fr/about`). Strip the locale, then build each language's link. Real links let crawlers reach every version, and the cookie remembers the explicit choice.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 "use client";
@@ -767,7 +767,7 @@ It works from Server Components too, because it renders inside `LinguiClientProv
 </Step>
 <Step number={13} title="Internationalize Your Metadata" isOptional={true}>
 
-Each language version can rank on its own, provided every page exposes:
+Each language version can rank on its own if every page exposes:
 
 - a **translated** `title` and `description`;
 - a **canonical** URL pointing to itself;
@@ -964,7 +964,7 @@ export default robots;
 </Step>
 <Step number={16} title="Handle Localized 404 Pages" isOptional={true}>
 
-`not-found.tsx` renders inside the `[locale]` layout, so it has access to the client provider. The catch-all route sends unknown paths inside a locale to it. Next.js adds `noindex` to 404 responses automatically.
+`not-found.tsx` renders inside the `[locale]` layout, so it can use the client provider. The catch-all route sends unknown paths within a locale to it. Next.js adds `noindex` to 404 responses automatically.
 
 ```tsx fileName="src/app/[locale]/not-found.tsx"
 "use client";
@@ -998,7 +998,7 @@ export default CatchAllPage;
 </Step>
 <Step number={17} title="Access the Locale in Server Actions" isOptional={true}>
 
-Server Actions don't receive route params. The most reliable approach is to send the locale with the form, from the page that knows it:
+Server Actions don't receive route params. The most reliable option is to send the locale with the form, from the page that knows it:
 
 ```tsx fileName="src/app/[locale]/contact/page.tsx"
 import { Trans } from "@lingui/react/macro";
@@ -1046,15 +1046,15 @@ export const sendContactMessage = async (formData: FormData) => {
 </Step>
 <Step number={18} title="Keep Your Macros, Cut the Runtime with Intlayer" isOptional={true}>
 
-The [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md) compat adapter keeps your source untouched: macros compile as before, and the resulting `i18n._()`, `useLingui()` and `<Trans>` calls are served by Intlayer dictionaries. In the Next.js benchmark, the runtime drops from **~72.1 KB to ~10.7 KB** gzip.
+The [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md) compat adapter keeps your source untouched: macros compile as before, and Intlayer dictionaries serve the resulting `i18n._()`, `useLingui()` and `<Trans>` calls. In the Next.js benchmark, the runtime drops from **~72.1 KB to ~10.7 KB** gzip.
 
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
 
-On Next.js, the adapter is wired by aliasing `@lingui/core` and `@lingui/react` to `@intlayer/lingui` in `next.config.ts` (webpack and Turbopack), and by wrapping the config with `withIntlayer` from `next-intlayer/server`. Keep `@lingui/swc-plugin` so the macros still compile first. The complete configuration is in the [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md).
+On Next.js, alias `@lingui/core` and `@lingui/react` to `@intlayer/lingui` in `next.config.ts` (webpack and Turbopack), and wrap the config with `withIntlayer` from `next-intlayer/server`. Keep `@lingui/swc-plugin` so the macros still compile first. See the [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md).
 
 - [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
 
-As the benchmark table shows, the adapter reduces the runtime but not yet the catalog shipped to each page on Next.js. It is best used as a migration bridge: once it runs, move components one at a time to the native `useIntlayer` API, which ships only the content each component renders. See the [Next.js + Intlayer guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md), [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md) and all the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md).
+As the table shows, on Next.js the adapter reduces the runtime but not yet the catalog shipped to each page. Use it as a migration bridge: once it runs, move components one at a time to the native `useIntlayer` API, which ships only the content each component renders. See the [Next.js + Intlayer guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md), [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md) and all the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md).
 
 - [Next.js + Intlayer guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md)
@@ -1063,7 +1063,7 @@ As the benchmark table shows, the adapter reduces the runtime but not yet the ca
 </Step>
 <Step number={19} title="Automate Your Translations Using Intlayer" isOptional={true}>
 
-Lingui extracts messages, but filling dozens of catalogs by hand is where most of the time goes. Intlayer is **free** and **open source**, and its tooling works alongside Lingui:
+Lingui extracts messages, but filling dozens of catalogs by hand takes most of the time. Intlayer is **free** and **open source**, and its tooling works alongside Lingui:
 
 - **Translate with AI** using your own API key and provider. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 - **Keep your PO files** as the source of truth with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
@@ -1084,12 +1084,12 @@ Yes. `@lingui/react` supports React Server Components. Server Components registe
 </Question>
 <Question title="Why do I have to call initLingui in every page and layout?">
 
-Server Components have no context, so the instance is registered per render. Layouts are preserved across navigations and don't re-render, so a page cannot rely on its layout to set the locale. Calling `initLingui(locale)` at the top of each layout and page keeps them independent.
+Server Components have no context, so the instance is registered per render. Layouts are preserved across navigations without re-rendering, so a page cannot rely on its layout to set the locale. Calling `initLingui(locale)` at the top of each layout and page keeps them independent.
 
 </Question>
 <Question title="Should I use the SWC plugin or Babel with Next.js?">
 
-Use `@lingui/swc-plugin`. It keeps the SWC pipeline and Turbopack. Adding a Babel config disables SWC in Next.js and slows builds down. The only constraint is keeping the plugin version compatible with the SWC version of your Next.js release.
+Use `@lingui/swc-plugin`. It keeps the SWC pipeline and Turbopack, whereas a Babel config disables SWC in Next.js and slows builds. The only constraint: the plugin version must be compatible with your Next.js release's SWC version.
 
 </Question>
 <Question title="How do I translate generateMetadata with Lingui?">

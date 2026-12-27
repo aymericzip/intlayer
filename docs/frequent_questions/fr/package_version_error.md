@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Je rencontre une erreur liée aux sous-paquets `@intlayer/*`
 description: "Corrigez les erreurs dues à des versions différentes des sous-paquets @intlayer/* : alignez tous les paquets Intlayer sur la même version et videz le cache."
@@ -76,30 +76,58 @@ Parfois, le gestionnaire de paquets conserve une ancienne version des sous-paque
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Vérifiez l'installation globale
+3. Vérifiez les versions des dépendances locales
+
+Votre gestionnaire de paquets peut conserver une ancienne version des sous-paquets dans le lockfile en cache.
+
+Exemple `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Pour détecter un écart entre vos dépendances locales et les sous-paquets, exécutez :
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Sous Windows, remplacez `| grep intlayer` par `| findstr intlayer`, ou utilisez `Select-String -Pattern "intlayer"` dans PowerShell.
+
+4. Vérifiez l'installation globale
 
 Nous recommandons d’installer `intlayer` ou `@intlayer/cli` globalement pour accéder aux commandes CLI. Si la version globale n’est pas la même que la version locale, le gestionnaire de paquets peut considérer la mauvaise version.
 
 **Vérifier si un paquet est installé globalement**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> Sous Windows, remplacez `| grep intlayer` par `| findstr intlayer`, ou utilisez `Select-String -Pattern "intlayer"` dans PowerShell.
 
 **Résoudre les conflits potentiels de dépendances globales**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Essayez de nettoyer le cache
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Essayez de supprimer le dossier `.intlayer`
+
+Intlayer met en cache une version bundlée de sa propre configuration dans le dossier `.intlayer/cache`.
+
+Ce cache peut être corrompu si la version d'Intlayer installée diffère de celle mise en cache.
+
+Supprimez le dossier `.intlayer` et relancez le build.
+
+```bash
+rm -rf .intlayer
 ```

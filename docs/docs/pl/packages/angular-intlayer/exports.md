@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja pakietu angular-intlayer
 description: Integracja Intlayer specyficzna dla Angular, dostarczająca providery i serwisy dla aplikacji Angular.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Tak jak `useDictionary`, ale obsługuje dynamiczne słowniki.                                                                                    | -                                                                                                                     |
 | `useLocale`            | Zwraca obecną lokalizację oraz funkcję do jej ustawienia.                                                                                      | -                                                                                                                     |
 | `usePathname`          | Zwraca bieżącą ścieżkę jako `Signal<string>` po usunięciu segmentu ustawień regionalnych. Reaguje na `popstate` za pośrednictwem `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Zwraca obiekt Intl dla obecnej lokalizacji.                                                                                                    | -                                                                                                                     |
+| `useIntl`              | Zwraca obiekt Intl dla obecnej lokalizacji (`angular-intlayer/format`).                                                                        | -                                                                                                                     |
 | `useLoadDynamic`       | Hook do ładowania dynamicznych słowników.                                                                                                      | -                                                                                                                     |
 
 ### HTML i Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Komponenty
 
-| Komponent                   | Opis                                               |
-| --------------------------- | -------------------------------------------------- |
-| `IntlayerMarkdownComponent` | Komponent Angulara renderujący zawartość Markdown. |
+| Komponent                                   | Opis                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Renderuje węzeł treści; węzły `html()` i `md()` są renderowane jako HTML. |

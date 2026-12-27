@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Hook useDictionary - Documentación de React Intlayer
 description: "Usa useDictionary en React para interpretar un objeto diccionario que declaras tú mismo, con traducciones, enumeraciones y más resueltas."
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# Integración en React: Documentación del Hook `useDictionary`
+# Documentación del hook useDictionary
 
-Esta sección proporciona una guía detallada sobre el uso del hook `useDictionary` en aplicaciones React, permitiendo un manejo eficiente del contenido localizado sin un editor visual.
+El hook `useDictionary` permite procesar un objeto con forma de diccionario (con clave y contenido) y gestionar las traducciones, enumeraciones, etc. que contiene. A diferencia de `useIntlayer`, pensado para las declaraciones de diccionarios generadas, `useDictionary` es más flexible y funciona con cualquier objeto que siga la estructura de un diccionario.
 
-## Ejemplo de uso en React
+## Uso
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## Consejos Adicionales
+## Descripción
 
-- **Seguridad de Tipos**: Siempre usa `Dictionary` para definir tus diccionarios y asegurar la seguridad de tipos.
-- **Actualizaciones de Localización**: Al actualizar contenido, asegúrate de que todas las locales sean consistentes para evitar traducciones faltantes.
+El hook realiza las siguientes tareas:
 
-Esta documentación se centra en la integración del hook `useDictionary`, proporcionando un enfoque simplificado para gestionar contenido localizado sin depender de funcionalidades de editores visuales.
+1. **Detección del idioma**: Usa el locale actual del contexto `IntlayerProvider`.
+2. **Procesamiento de traducciones**: Resuelve el contenido según el locale detectado, procesando las definiciones `t()`, `enu()`, etc. del objeto.
+3. **Contenido flexible**: Trabaja directamente con el objeto que recibe, ideal para objetos que no forman parte de los diccionarios precompilados. El resultado se memoriza según la `key` del diccionario y el locale, por lo que cambiar solo `content` no lo recalcula.

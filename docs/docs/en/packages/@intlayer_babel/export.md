@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel Package Documentation"
 description: Babel plugins for Intlayer to handle content extraction, import optimization, pruning of unused fields, and mangling of field names during build.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Types
 
-| Type                    | Description                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Compiler mode: `'dev'` for development with HMR support, or `'build'` for production builds.                    |
-| `ExtractPluginOptions`  | Options for `intlayerExtractBabelPlugin`: files list, configuration, `onExtract` callback, etc.                 |
-| `ExtractResult`         | Extraction result: dictionary key, file path, content, and locale.                                              |
-| `OptimizePluginOptions` | Options for `intlayerOptimizeBabelPlugin`: dictionary paths, import mode, mode map per dictionary, etc.         |
-| `PurgePluginOptions`    | Options for `intlayerPurgeBabelPlugin`: base directory, purge/minify/optimize flags, component files list.      |
-| `MinifyPluginOptions`   | Options for `intlayerMinifyBabelPlugin`: base directory, minify/optimize/editorEnabled flags.                   |
-| `PruneContext`          | Shared state between analysis and pruning plugins: field usage maps, rename maps, etc.                          |
-| `DictionaryFieldUsage`  | Field usage result for a single dictionary: `Set<string>` or `'all'` when static analysis is inconclusive.      |
-| `NestedRenameEntry`     | Node in the rename tree: the shortName and the children map.                                                    |
-| `NestedRenameMap`       | One level in the rename tree: `Map<string, NestedRenameEntry>`.                                                 |
-| `CallerDescriptor`      | Configuration for a compatible usage analyzer for compat-adapter packages (caller name and processing options). |
-| `ScriptBlock`           | Script block extracted from a SFC file (Vue or Svelte): content, start offset, and end offset.                  |
+| Type                    | Description                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Compiler mode: `'dev'` for development with HMR support, or `'build'` for production builds.                                                 |
+| `ExtractPluginOptions`  | Options for `intlayerExtractBabelPlugin`: files list, configuration, `onExtract` callback, etc.                                              |
+| `ExtractResult`         | Extraction result: dictionary key, file path, content, and locale.                                                                           |
+| `OptimizePluginOptions` | Options for `intlayerOptimizeBabelPlugin`: dictionary paths, import mode, mode map per dictionary, etc.                                      |
+| `PurgePluginOptions`    | Options for `intlayerPurgeBabelPlugin`: base directory, purge/minify/optimize flags, component files list.                                   |
+| `MinifyPluginOptions`   | Options for `intlayerMinifyBabelPlugin`: base directory, minify/optimize/editorEnabled flags.                                                |
+| `PruneContext`          | Shared state between analysis and pruning plugins: field usage maps, rename maps, etc.                                                       |
+| `DictionaryFieldUsage`  | Field usage result for a single dictionary: `Set<string>` or `'all'` when static analysis is inconclusive.                                   |
+| `NestedRenameEntry`     | Node in the rename tree: the shortName and the children map.                                                                                 |
+| `NestedRenameMap`       | One level in the rename tree: `Map<string, NestedRenameEntry>`.                                                                              |
+| `CallerDescriptor`      | Configuration for a compatible usage analyzer for compat-adapter packages (caller name and processing options) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Script block extracted from a SFC file (Vue or Svelte): content, start offset, and end offset.                                               |
 
 ### Utility Functions
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Note:** The `intlayerPurgeBabelPlugin` must be declared **before** `intlayerMinifyBabelPlugin`, because the latter reads the rename map built by the former. In addition, they both must be preceded by `intlayerOptimizeBabelPlugin` so that it can see the dictionary keys before the `useIntlayer` calls are rewritten.
+> **Note:** The `intlayerPurgeBabelPlugin` must be declared **before** `intlayerMinifyBabelPlugin`, because the latter reads the rename map built by the former. Both must also be listed before `intlayerOptimizeBabelPlugin`, which rewrites the `useIntlayer` calls and erases the dictionary keys they read.

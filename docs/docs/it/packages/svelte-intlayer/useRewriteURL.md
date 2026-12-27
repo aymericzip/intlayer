@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentazione Hook useRewriteURL | svelte-intlayer"
@@ -49,5 +49,5 @@ Chiama il hook all'interno di un componente Svelte.
 ## Perché usarlo?
 
 - **Buone pratiche SEO**: Garantisce che i motori di ricerca indicizzino solo la versione localizzata più pulita dei tuoi URL.
-  /// **Migliore UX**: Corregge gli URL inseriti manualmente per riflettere la tua struttura di denominazione preferita.
-  /// **Aggiornamenti silenziosi**: Modifica la barra degli indirizzi senza influire sull'albero dei componenti o sulla cronologia di navigazione.
+- **Migliore UX**: Corregge gli URL inseriti manualmente per riflettere la tua struttura di denominazione preferita.
+- **Aggiornamenti silenziosi**: Modifica la barra degli indirizzi senza influire sull'albero dei componenti o sulla cronologia di navigazione.

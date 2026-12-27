@@ -141,13 +141,13 @@ Import:
 import "react-intlayer/server";
 ```
 
-| Export                   | Kiểu        | Mô tả                                      |
-| ------------------------ | ----------- | ------------------------------------------ |
-| `IntlayerServerProvider` | `Component` | Provider cho kết xuất phía server.         |
-| `IntlayerServer`         | `Component` | Wrapper phía server cho nội dung Intlayer. |
-| `t`                      | `Function`  | Phiên bản phía server của hàm dịch.        |
-| `useLocale`              | `Hook`      | Hook để truy cập locale ở phía server.     |
-| `useIntlayer`            | `Hook`      | Phiên bản phía server của `useIntlayer`.   |
-| `useDictionary`          | `Hook`      | Phiên bản phía server của `useDictionary`. |
-| `useI18n`                | `Hook`      | Phiên bản phía server của `useI18n`.       |
-| `locale`                 | `Function`  | Hàm để lấy hoặc đặt locale trên server.    |
+| Export                   | Kiểu        | Mô tả                                                                          |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------ |
+| `IntlayerServerProvider` | `Component` | Provider cho kết xuất phía server.                                             |
+| `IntlayerServer`         | `Component` | Wrapper phía server cho nội dung Intlayer.                                     |
+| `t`                      | `Function`  | Phiên bản phía server của hàm dịch.                                            |
+| `useLocale`              | `Hook`      | Hook để truy cập locale ở phía server.                                         |
+| `useIntlayer`            | `Hook`      | Phiên bản phía server của `useIntlayer`.                                       |
+| `useDictionary`          | `Hook`      | Phiên bản phía server của `useDictionary`.                                     |
+| `useI18n`                | `Hook`      | Phiên bản phía server của `useI18n`.                                           |
+| `locale`                 | `Value`     | Locale của context server, được đọc khi module được tải. Đặt bằng `setLocale`. |

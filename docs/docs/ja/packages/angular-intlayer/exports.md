@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer パッケージのドキュメント
 description: Angular アプリケーション向けに Intlayer を統合するための、プロバイダーとサービスを提供する Angular 専用の統合パッケージ。
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | `useDictionary` と同様ですが、動的な辞書を扱います。                                                                        | -                                                                                                                     |
 | `useLocale`            | 現在のロケールとそれを設定する関数を返します。                                                                              | -                                                                                                                     |
 | `usePathname`          | ロケールセグメントが削除された現在のパス名を `Signal<string>` として返します。`DestroyRef` 経由で `popstate` に反応します。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | 現在のロケールに対応する Intl オブジェクトを返します。                                                                      | -                                                                                                                     |
+| `useIntl`              | 現在のロケールに対応する Intl オブジェクトを返します（`angular-intlayer/format`）。                                         | -                                                                                                                     |
 | `useLoadDynamic`       | 動的辞書を読み込むためのフック。                                                                                            | -                                                                                                                     |
 
 ### HTML と Markdown
@@ -79,6 +79,6 @@ import {
 
 ### コンポーネント
 
-| コンポーネント              | 説明                                                           |
-| --------------------------- | -------------------------------------------------------------- |
-| `IntlayerMarkdownComponent` | Markdown コンテンツをレンダリングする Angular コンポーネント。 |
+| コンポーネント                              | 説明                                                                                                |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | content ノードをレンダリングします。`html()` と `md()` のノードは HTML としてレンダリングされます。 |

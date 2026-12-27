@@ -23,7 +23,7 @@ author: aymericzip
 
 # Manage Content in Intlayer Studio
 
-Content lives in dictionaries. Edit them from a list, side by side, or directly on your site.
+Content lives in dictionaries. Edit them from a list, translate them side by side, or edit them directly on your site.
 
 | Page                                                  | Use it to                                    |
 | ----------------------------------------------------- | -------------------------------------------- |
@@ -34,7 +34,7 @@ Content lives in dictionaries. Edit them from a list, side by side, or directly 
 
 All four use the environment selected in the top bar. Check it before editing.
 
-> Only project admins can create, edit or delete dictionaries. Other members can read them. See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#project-roles).
+> Project members can create and edit dictionaries, but only admins can delete them. Reviewers edit translations, not the source locale. See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#project-roles).
 
 ## Table of Contents
 
@@ -131,7 +131,7 @@ Check the project and the environment in the top bar, then the filters of the li
 </Question>
 <Question title="Why can I not edit or save a dictionary?">
 
-Editing dictionaries needs the **Admin** role on the project. Some fields are also read-only because they come from your code.
+Creating and editing dictionaries needs the **Admin** or **Member** role on the project. Reviewers can only edit translations, not the source locale, and a member limited to some locales only edits these. Some fields are also read-only because they come from your code.
 
 </Question>
 <Question title="Should I use a dictionary or a database table?">

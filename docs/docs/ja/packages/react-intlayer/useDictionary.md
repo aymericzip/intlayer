@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary フック - React Intlayer ドキュメント
 description: "React の useDictionary で自分で宣言した辞書オブジェクトを解釈し、翻訳や列挙などを解決します。"
@@ -25,46 +25,39 @@ history:
 author: aymericzip
 ---
 
-# React統合: `useDictionary` フック ドキュメント
+# useDictionary フック ドキュメント
 
-このセクションでは、Reactアプリケーション内で`useDictionary`フックを使用するための詳細なガイドを提供します。ビジュアルエディタなしでローカライズされたコンテンツを効率的に扱うことが可能です。
+`useDictionary` フックは、dictionary のようなオブジェクト（key と content を持つ）を処理し、その中の翻訳や列挙などを扱います。生成された dictionary 宣言向けの `useIntlayer` とは異なり、`useDictionary` はより柔軟で、dictionary 構造に従うどんなオブジェクトにも使えます。
 
-## Reactでの使用例
+## 使い方
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## サーバー統合
+## 説明
 
-`IntlayerProvider` の外で `useDictionary` フックを使用する場合、コンポーネントをレンダリングするときにロケールを明示的にパラメータとして渡す必要があります。
+このフックは次の処理を行います。
 
-```tsx fileName="./ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
-import { useDictionary } from "react-intlayer/server";
-import clientComponentExampleContent from "./component.content";
-
-const ServerComponentExample: FC<{ locale: string }> = ({ locale }) => {
-  const { content } = useDictionary(clientComponentExampleContent, locale);
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
-    </div>
-  );
-};
-```
+1. **ロケール検出**: `IntlayerProvider` コンテキストの現在のロケールを使用します。
+2. **翻訳処理**: 検出したロケールに基づいて content を解決し、オブジェクト内の `t()`、`enu()` などの定義を処理します。
+3. **柔軟な content**: 渡されたオブジェクトをそのまま扱うため、事前ビルドされた dictionary に含まれないオブジェクトに適しています。結果は dictionary の `key` とロケールでメモ化されるため、`content` だけを変更しても再計算されません。

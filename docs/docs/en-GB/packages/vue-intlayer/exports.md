@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer Package Documentation
 description: Vue-specific integration for Intlayer, providing plugins and composables for Vue applications.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Returns the current locale and a function to set it.                                                             | -                                                                                                                        |
 | `usePathname`          | Returns the current pathname as a `ComputedRef<string>` with the locale segment removed. Reactive to `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Client-side composable to manage URL rewrites. Automatically updates the URL if a localised rewrite rule exists. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Returns the Intl object for the current locale.                                                                  | -                                                                                                                        |
+| `useIntl`              | Returns the Intl object for the current locale (`vue-intlayer/format`).                                          | -                                                                                                                        |
 | `useLoadDynamic`       | Composable to load dynamic dictionaries.                                                                         | -                                                                                                                        |
 
 > The second argument of `useIntlayer` and `useDictionary` can be a function returning the locale or the selector: Vue calls it in its reactive scope. A ref is accepted too. See [Reactive selector](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/variants.md).

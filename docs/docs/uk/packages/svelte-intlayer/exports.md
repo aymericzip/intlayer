@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Документація пакета svelte-intlayer
 description: Інтеграція Intlayer для Svelte, що надає функції налаштування та stores для застосунків Svelte.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | Повертає поточну локаль та функцію для її встановлення.                                                                 | -                                                                                                                        |
 | `usePathname`          | Повертає поточний шлях (pathname) як стор `Readable<string>` із видаленим сегментом локалі. Реактивний до `popstate`.   | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Клієнтська функція для керування перезаписами URL. Автоматично оновлює URL, якщо існує локалізоване правило перезапису. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | Повертає об'єкт Intl для поточної локалі.                                                                               | -                                                                                                                        |
+| `useIntl`              | Повертає об'єкт Intl для поточної локалі (`svelte-intlayer/format`).                                                    | -                                                                                                                        |
 
 > Другий аргумент `useIntlayer` і `useDictionary` може бути функцією, що повертає локаль або селектор: Svelte викликає її у своїй реактивній області. Див. [Реактивний селектор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 Імпорт:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | Функція               | Опис                                                                    |

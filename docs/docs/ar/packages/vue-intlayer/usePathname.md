@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة usePathname | vue-intlayer
 description: "استخدم usePathname في Vue لقراءة المسار الحالي دون جزء اللغة كـ computed ref للتنقل حسب اللغة."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## السلوك
 
 - **إزالة الـ Locale**: تزيل مقطع الـ locale الأمامي (مثلًا `/ar/dashboard` ← `/dashboard`).
-- **تفاعلية (Reactive)**: تُحدِّث القيمة عند كل حدث `popstate` (التنقل للخلف / للأمام في المتصفح).
+- **تفاعلية (Reactive)**: تُحدِّث القيمة عند كل حدث `popstate` (التنقل للخلف / للأمام في المتصفح). مع Vue Router، يتبع المسار الحالي بدلاً من ذلك.
 - **آمنة في SSR**: تعيد `""` عندما يكون `window` غير متوفر.
-- **التنظيف (Cleanup)**: تتم إضافة مستمع (listener) الـ `popstate` بشكل عام عند التهيئة وعادةً لا تتطلب تنظيفًا يدويًا لكل مكون، بفضل كيفية إدارة Vue لدورة حياة المكونات.
+- **التنظيف (Cleanup)**: يُزال مستمع `popstate` تلقائيًا عند إلغاء تركيب المكوّن (`onUnmounted`).
 
 ## مثال
 

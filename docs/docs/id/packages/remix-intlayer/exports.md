@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 Pengaturan datang dari server sebagai props, sehingga browser tidak pernah membaca konfigurasi. Sajikan `remix-intlayer` dengan asset server (`allowPackages`).
 
+### Visual editor (remix-intlayer/editor)
+
+Instal `@intlayer/editor`, lalu render client entry di dokumen dengan props yang dibaca di server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | Deskripsi                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Client entry yang menghubungkan halaman ke visual editor dan Intlayer Studio. Tidak memuat apa pun jika halaman tidak berada di dalam frame. |
+
+`getEditorProps` berasal dari `remix-intlayer`. Sajikan `remix-intlayer` dengan asset server (`allowPackages`).
+
 ### Tipe
 
 Impor:

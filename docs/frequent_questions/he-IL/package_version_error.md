@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: אני מקבל שגיאה הקשורה לתת-חבילות של @intlayer/*
 description: "תיקון שגיאות הנובעות מחוסר התאמה בין גרסאות של תת-חבילות @intlayer/*: סנכרון כל חבילות Intlayer לאותה גרסה וניקוי מטמון ה-lockfile."
@@ -78,7 +78,7 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 ```bash
 rm -rf package-lock.json node_modules
 
-npm install # או yarn install או pnpm install או bun pm install
+npm install # או yarn install או pnpm install או bun install
 ```
 
 3. בדוק גרסאות תלויות מקומיות
@@ -102,7 +102,7 @@ pnpm list --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls --depth=3 | grep intlayer
+bun pm ls --all | grep intlayer
 ```
 
 > ב-Windows, החלף את `| grep intlayer` ב-`| findstr intlayer` או השתמש ב-PowerShell עם `Select-String -Pattern "intlayer"`.
@@ -126,7 +126,7 @@ pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls -g --depth=3 | grep intlayer
+bun pm ls -g | grep intlayer
 ```
 
 > ב-Windows, החלף את `| grep intlayer` ב-`| findstr intlayer` או השתמש ב-PowerShell עם `Select-String -Pattern "intlayer"`.
@@ -146,7 +146,7 @@ pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer @intlayer/cli
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. נסה לנקות את המטמון (Cache)
@@ -164,11 +164,11 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
 ```
 
 ```bash
-bun pm cache clean
+bun pm cache rm
 ```
 
 6. נסה למחוק את תיקיית `.intlayer`

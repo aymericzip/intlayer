@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Como recuperar a localidade dos cookies / cabeçalhos?
 description: "Leia o locale atual dos cookies ou dos cabeçalhos da requisição com o Intlayer, no servidor ou em um middleware, para exibir o idioma certo."
@@ -64,8 +64,8 @@ Você pode declarar um nome personalizado para o cookie como
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // o padrão é 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // o padrão é 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ export default config;
 // Usando o nome padrão do cookie
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Usando nome personalizado do cookie
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Usando o nome padrão do cookie
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Usando nome personalizado do cookie
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Se a localidade ainda não estiver definida
@@ -122,7 +122,7 @@ Você pode detectar a localidade preferida do usuário a partir dos cabeçalhos 
  * - fr é a terceira escolha (q=0.8)
  * - es é a quarta escolha (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Exemplo de cabeçalhos negociadores que os navegadores normalmente enviam

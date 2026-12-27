@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: getTranslation Function Documentation | intlayer
-description: "Use getTranslation (alias t) to pick the content of a given locale from a translation map, with a fallback to the default locale."
+description: "Use getTranslation to pick the content of a given locale from a translation map, with an optional fallback locale."
 keywords:
   - getTranslation
   - translation
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Description
 
-The `getTranslation` function (also aliased as `t`) retrieves the content corresponding to a specific locale from a set of customisable language content. If the specified locale is not found, it defaults to returning the content for the default locale configured in the project.
+The `getTranslation` function (the runtime counterpart of `t`) retrieves the content of a specific locale from a set of customisable language content. If that locale is not found, it returns the content of the `fallback` locale, or `undefined` when none is passed.
 
 For more details on how to declare translations, see the [Translation documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ For more details on how to declare translations, see the [Translation documentat
   - **Description**: The locale for which content is to be retrieved.
   - **Type**: `Locales`
 
+- `fallback?: Locales`
+  - **Description**: The locale to use when `locale` has no content.
+  - **Type**: `Locales`
+
 ## Returns
 
 - **Type**: `Content`
-- **Description**: The content corresponding to the specified locale. If the locale is not found, the content of the default locale is returned.
+- **Description**: The content of the specified locale, else of the `fallback` locale.
 
 ## Example Usage
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Output: "Hello" (default locale content)
+console.log(content); // Output: "Hello" (fallback locale content)
 ```
 
 ### Using Custom Content Types:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Output: "Bonjour"
 ## Edge Cases
 
 - **Locale Not Found:**
-  - When the `locale` is not found in the `languageContent`, the function returns the content for the default locale.
+  - When the `locale` is not found in `languageContent` (nor its base language, `fr` for `fr-CA`), the function returns the content of the `fallback` locale.
 - **Incomplete Language Content:**
-  - If a locale is partially defined, the function does not merge contents. It strictly retrieves the value of the specified locale or falls back to the default.
+  - Partial objects are deep-merged with the base language and the `fallback` locale.
 - **TypeScript Enforcement:**
   - If the locales in `languageContent` do not match the project configuration, TypeScript will enforce all required locales to be defined, ensuring the content is complete and type-safe.

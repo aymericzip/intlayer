@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "Dokumentacja pakietu @intlayer/cli"
 description: Narzędzie CLI dla Intlayer, udostępniające polecenia do budowania i audytu słowników.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Funkcja                   | Opis                                                       |
 | ------------------------- | ---------------------------------------------------------- |
 | `build`                   | Buduje słowniki Intlayer.                                  |
-| `liveContent`             | Synchronizuje słowniki w czasie rzeczywistym.              |
+| `liveSync`                | Synchronizuje słowniki w czasie rzeczywistym.              |
 | `pull`                    | Pobiera słowniki z zdalnego źródła.                        |
 | `push`                    | Wysyła słowniki do zdalnego źródła.                        |
 | `testMissingTranslations` | Uruchamia testy na słownikach.                             |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 8
 title: "How to test translations without writing brittle tests"
 description: What is worth testing in an i18n app and what is not. Provider-based rendering tests, pseudolocalization, RTL and plural coverage, and the snapshot trap.
@@ -19,7 +19,7 @@ author: aymericzip
 
 # How to test translations without writing brittle tests
 
-Most i18n test suites fail in one of two ways. Either they assert on literal copy, so every wording change breaks fifty tests and the team deletes them. Or they render everything in the default locale, so they prove nothing about the other seventeen. Both end in the same place: a suite nobody trusts.
+Most i18n test suites fail in one of two ways, and both end with a suite nobody trusts. Some assert on literal copy, so every wording change breaks fifty tests and the team deletes them. Others render only the default locale and prove nothing about the other seventeen.
 
 ## Table of Contents
 
@@ -27,18 +27,18 @@ Most i18n test suites fail in one of two ways. Either they assert on literal cop
 
 ## The patterns are library-agnostic
 
-Every pattern below works on any i18n stack. Swap the provider for `I18nextProvider`, `NextIntlClientProvider` or `IntlProvider` and the tests are otherwise identical, because they assert on rendered output rather than on a library API.
+Every pattern below works on any i18n stack. Swap the provider for `I18nextProvider`, `NextIntlClientProvider` or `IntlProvider` and the tests stay the same, because they assert on rendered output, not on a library API.
 
-The coverage tooling ports too: with the [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) pointed at your existing catalogs, or a [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) aliasing your current imports, the coverage assertion runs against the JSON you already have.
+The coverage tooling ports too. With [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) pointed at your catalogs, or a [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) aliasing your current imports, the coverage assertion runs against the JSON you already have.
 
 - [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 
 ## Decide what you are actually testing
 
-Translation quality is not a test. No assertion tells you whether the German is idiomatic, and pretending otherwise is how you get a suite full of hardcoded strings.
+You cannot test translation quality. No assertion tells you whether the German is idiomatic, and trying gives you a suite full of hardcoded strings.
 
-What is worth testing is mechanical:
+Test the mechanical parts:
 
 | Worth testing                              | Not worth testing               |
 | :----------------------------------------- | :------------------------------ |
@@ -48,17 +48,17 @@ What is worth testing is mechanical:
 | RTL locales set direction and mirror       | Every string in every locale    |
 | Formatted dates and numbers use the locale | Third-party `Intl` correctness  |
 
-Coverage belongs in one data-driven test, not in your component tests. That is covered in [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md); this post is about the rest.
+Put coverage in one data-driven test, outside your component tests. See [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md). This post covers the rest.
 
 - [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md)
 
 ## Render under a provider, assert on role
 
-The core pattern is to mount the component inside a locale provider and query by role or test id rather than by copy.
+Mount the component inside a locale provider and query by role or test id, not by copy.
 
 ```tsx fileName="CartSummary.test.tsx"
 import { render, screen } from "@testing-library/react";
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { CartSummary } from "./CartSummary";
 
 test("renders the summary heading in French", () => {
@@ -72,18 +72,18 @@ test("renders the summary heading in French", () => {
 });
 ```
 
-Querying `getByRole("heading")` survives a copy change. `getByText("Récapitulatif")` does not. Use the literal only when the string itself is the thing under test, which is rare.
+`getByRole("heading")` survives a copy change, `getByText("Récapitulatif")` does not. Use the literal only when the string itself is under test, which is rare.
 
-For attributes such as `aria-label` you need the raw string rather than a renderable node. In React, `useIntlayer` entries expose a `.value` field for that.
+Attributes such as `aria-label` need the raw string, not a renderable node. In React, `useIntlayer` entries expose a `.value` field for that.
 
 ## Parameterize across locales
 
-One test body, every locale, is worth more than one test per locale.
+One test body run over every locale beats one test per locale.
 
 ```tsx fileName="direction.test.tsx"
 import { getHTMLTextDir } from "intlayer";
 import { render } from "@testing-library/react";
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 
 describe.each(["en", "fr", "ja", "ar"])("locale %s", (locale) => {
   it("renders without falling back to the key", () => {
@@ -103,19 +103,19 @@ describe.each(["en", "fr", "ja", "ar"])("locale %s", (locale) => {
 });
 ```
 
-The first assertion is the cheap generic win: if a lookup fails and your library renders the key, the DOM contains something shaped like `cart.summary.title`. That catches a whole class of bugs without naming a single string.
+The first assertion is cheap and generic: if a lookup fails and your library renders the key, the DOM contains something shaped like `cart.summary.title`. It catches those bugs without naming a string.
 
 ## Pseudolocalization finds what catalogs cannot
 
-Add a fake locale that transforms every string, for example `Checkout` becoming `[!!! Çĥéçķöũţ !!!]`. Then render a page in it.
+Add a fake locale that transforms every string (`Checkout` becomes `[!!! Çĥéçķöũţ !!!]`), then render a page in it.
 
-Anything still in plain English is hardcoded, and no catalog-based check can see that, because as far as the tooling is concerned the string does not exist. The brackets do a second job: they expand the text by roughly 30 percent, which surfaces layout that breaks in German before German does.
+Anything still in plain English is hardcoded. Catalog-based checks cannot see it, since for them the string does not exist. The brackets also expand the text by roughly 30 percent, so layouts break before German breaks them.
 
-This is worth running as a visual or end-to-end pass rather than a unit test, since the failure is something you look at.
+Run it as a visual or end-to-end pass, since you have to look at the failure.
 
 ## Plurals need a test per category, not per language
 
-Plural bugs hide because English has two forms and most developers only ever exercise those. Polish has four, Arabic six.
+Plural bugs hide because English has two forms and most developers only test those. Polish has four, Arabic six.
 
 ```ts fileName="plural.test.ts"
 // Arabic exercises zero, one, two, few, many, other.
@@ -126,21 +126,21 @@ describe.each([0, 1, 2, 3, 11, 100])("count %i", (count) => {
 });
 ```
 
-Pick counts that hit each CLDR category for your worst-case language rather than testing 1 and 2 everywhere. `Intl.PluralRules` tells you which category a number falls into, so you can derive the sample set instead of guessing. More on the categories in [the ICU message format post](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md).
+Pick counts that hit each CLDR category of your worst-case language, not 1 and 2 everywhere. `Intl.PluralRules` gives the category of a number, so you can derive the sample set. More on the categories in [the ICU message format post](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md).
 
 - [the ICU message format post](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/icu_message_format.md)
 
 ## The snapshot trap
 
-Snapshots and i18n are a bad match. A snapshot of a localized component encodes every string in it, so a translator fixing a typo in Portuguese turns a green suite red, in a file no reviewer can evaluate. After the third time, someone runs `-u` without reading the diff, and the snapshots stop meaning anything.
+A snapshot of a localized component encodes every string in it, so a translator fixing a typo in Portuguese turns the suite red, in a file no reviewer can evaluate. By the third time, someone runs `-u` without reading the diff, and the snapshots stop meaning anything.
 
-If you want snapshots, take them in one locale only, and treat that as a structural check rather than a content check. Everything locale-specific belongs in explicit assertions.
+If you want snapshots, take them in one locale only, as a structural check. Put everything locale-specific in explicit assertions.
 
 ## Test the negotiation, not just the rendering
 
-The most common production i18n bug is not a missing string. It is the wrong locale being selected: a URL says `/fr/`, the client reads `navigator.language`, and they disagree.
+The most common production i18n bug is the wrong locale being selected, more than a missing string: the URL says `/fr/`, the client reads `navigator.language`, and they disagree.
 
-Test the resolution order directly, as a pure function, separate from any component:
+Test the resolution order as a pure function, apart from any component:
 
 ```ts fileName="locale-resolution.test.ts"
 it("prefers the URL over the stored preference", () => {
@@ -156,7 +156,7 @@ it("falls back to the header when the URL has no prefix", () => {
 });
 ```
 
-This is the single highest-value i18n test most codebases are missing, and it needs no DOM.
+Most codebases lack this test, the most valuable i18n test they could add, and it needs no DOM.
 
 ## What to run where
 
@@ -165,15 +165,15 @@ This is the single highest-value i18n test most codebases are missing, and it ne
 - **Coverage**: one data-driven test asserting no missing required locales.
 - **Visual or end-to-end**: pseudolocale pass and one RTL page, because those failures are visual.
 
-Keep the first three in the pipeline on every commit. The last one is cheap to run nightly and expensive to run on every push.
+Run the first three on every commit. The last is cheap nightly and expensive on every push.
 
 ## Common mistakes
 
-- **Asserting on literal copy everywhere.** Guarantees the suite is deleted within a quarter.
+- **Asserting on literal copy everywhere.** The suite gets deleted within a quarter.
 - **Snapshotting localized components.** Translators break your build, reviewers rubber-stamp the update.
-- **Testing only the default locale.** The one locale that cannot be missing.
+- **Testing only the default locale.** It is the one that cannot be missing.
 - **Testing 1 and 2 for plurals.** Misses every category English does not have.
-- **Mocking the i18n library away.** You are then testing that your mock returns strings.
+- **Mocking the i18n library away.** You then test that your mock returns strings.
 - **Never testing negotiation.** The most common real-world failure, and the easiest to test.
 
 ## Going further

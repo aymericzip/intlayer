@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleName 함수 문서 | intlayer
 description: "getLocaleName으로 로케일 이름을 다른 언어로 가져옵니다. 예: 'French' 또는 'Français'. 언어 전환기 라벨에 사용하세요."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## 설명
 
-`getLocaleName` 함수는 주어진 로케일(`targetLocale`)의 현지화된 이름을 표시 로케일(`displayLocale`)로 반환합니다. `targetLocale`이 제공되지 않으면, `displayLocale`의 이름을 해당 로케일의 언어로 반환합니다.
+`getLocaleName` 함수는 로케일(`displayLocale`)의 이름을 `targetLocale`의 언어로 반환합니다. `targetLocale`이 없으면 `displayLocale` 자체의 언어로 작성됩니다.
 
 ## 매개변수
 
 - `displayLocale: Locales`
-  - **설명**: 대상 로케일의 이름이 표시될 로케일입니다.
+  - **설명**: 이름을 알고 싶은 로케일입니다.
   - **타입**: 유효한 로케일을 나타내는 열거형 또는 문자열입니다.
 
 - `targetLocale?: Locales`
-  - **설명**: 이름이 현지화될 로케일입니다.
+  - **설명**: 이름을 표기할 언어의 로케일입니다.
   - **타입**: 선택 사항이며, 유효한 로케일을 나타내는 열거형 또는 문자열입니다.
 
 ## 반환값
 
 - **타입**: `string`
-- **설명**: `targetLocale`가 제공되면 `displayLocale`에서 현지화된 `targetLocale`의 이름을 반환하며, 제공되지 않으면 `displayLocale` 자신의 이름을 반환합니다. 번역을 찾을 수 없으면 `"Unknown locale"`을 반환합니다.
+- **설명**: `targetLocale`의 언어로 작성된 `displayLocale`의 이름이며, `targetLocale`이 없으면 자체 언어로 반환합니다. 엔진이 이름을 반환하지 않을 때만 `"Unknown locale"`을 반환합니다.
 
 ## 사용 예시
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // 출력: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // 출력: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // 출력: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // 출력: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // 출력: "English"
 
 getLocaleName(Locales.FRENCH); // 출력: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // 출력: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // 출력: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // 출력: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // 출력: "French"
 
 getLocaleName(Locales.CHINESE); // 출력: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // 출력: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // 출력: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // 출력: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // 출력: "Chinese"
 
-getLocaleName("unknown-locale"); // 출력: "알 수 없는 로케일"
+getLocaleName("unknown-locale"); // 출력: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## 예외 상황
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // 출력: "알 수 없는 로케일"
 - **대소문자:**
   - 이름은 항상 대문자로 시작합니다(`"Русский"`, `"Español"`). 이름이 쓰인 로케일의 대소문자 규칙을 따릅니다. 이 부분은 JavaScript 엔진마다 다릅니다. V8(Node.js, Chrome)은 `"русский"`를, JavaScriptCore(Bun, Safari)는 `"Русский"`를 반환합니다. 서버와 브라우저의 엔진이 다르면 서로 다른 텍스트가 렌더링되어 하이드레이션 오류가 발생합니다.
 - **번역 누락:**
-  - `localeNameTranslations`에 `targetLocale` 또는 특정 `displayLocale`에 대한 항목이 없으면, 함수는 `ownLocalesName`을 사용하거나 `"Unknown locale"`을 반환합니다.
+  - 이름은 엔진의 `Intl.DisplayNames` 데이터에서 가져옵니다. 코드에 해당하는 이름이 없으면 엔진은 코드를 그대로 반환합니다.
 
 ## React Native 및 구형 환경용 Polyfills
 

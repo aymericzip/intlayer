@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "Dokumentacja pakietu @intlayer/babel"
 description: Wtyczki Babel dla Intlayer do obsługi ekstrakcji zawartości, optymalizacji importu, oczyszczania nieużywanych pól i maskowania nazw pól podczas budowania.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Typy
 
-| Typ                     | Opis                                                                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Tryb kompilatora: `'dev'` do programowania ze wsparciem HMR lub `'build'` dla kompilacji produkcyjnych.                    |
-| `ExtractPluginOptions`  | Opcje dla `intlayerExtractBabelPlugin`: lista plików, konfiguracja, callback `onExtract` itp.                              |
-| `ExtractResult`         | Wynik ekstrakcji: klucz słownika, ścieżka do pliku, zawartość i język.                                                     |
-| `OptimizePluginOptions` | Opcje dla `intlayerOptimizeBabelPlugin`: ścieżki słowników, tryb importu, mapa trybów dla słownika itp.                    |
-| `PurgePluginOptions`    | Opcje dla `intlayerPurgeBabelPlugin`: katalog bazowy, flagi purge/minify/optimize, lista plików komponentów.               |
-| `MinifyPluginOptions`   | Opcje dla `intlayerMinifyBabelPlugin`: katalog bazowy, flagi minify/optimize/editorEnabled.                                |
-| `PruneContext`          | Stan współdzielony między wtyczkami analizującymi i oczyszczającymi: mapy użycia pól, mapy zmiany nazw itp.                |
-| `DictionaryFieldUsage`  | Wynik użycia pola dla pojedynczego słownika: `Set<string>` lub `'all'`, gdy analiza statyczna jest niejednoznaczna.        |
-| `NestedRenameEntry`     | Węzeł w drzewie zmiany nazw: `shortName` i mapa dzieci.                                                                    |
-| `NestedRenameMap`       | Jeden poziom w drzewie zmiany nazw: `Map<string, NestedRenameEntry>`.                                                      |
-| `CallerDescriptor`      | Konfiguracja dla kompatybilnego analizatora użycia dla pakietów compat-adapter (nazwa wywołującego i opcje przetwarzania). |
-| `ScriptBlock`           | Blok skryptu wyekstrahowany z pliku SFC (Vue lub Svelte): zawartość, przesunięcie początkowe i przesunięcie końcowe.       |
+| Typ                     | Opis                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Tryb kompilatora: `'dev'` do programowania ze wsparciem HMR lub `'build'` dla kompilacji produkcyjnych.                                                 |
+| `ExtractPluginOptions`  | Opcje dla `intlayerExtractBabelPlugin`: lista plików, konfiguracja, callback `onExtract` itp.                                                           |
+| `ExtractResult`         | Wynik ekstrakcji: klucz słownika, ścieżka do pliku, zawartość i język.                                                                                  |
+| `OptimizePluginOptions` | Opcje dla `intlayerOptimizeBabelPlugin`: ścieżki słowników, tryb importu, mapa trybów dla słownika itp.                                                 |
+| `PurgePluginOptions`    | Opcje dla `intlayerPurgeBabelPlugin`: katalog bazowy, flagi purge/minify/optimize, lista plików komponentów.                                            |
+| `MinifyPluginOptions`   | Opcje dla `intlayerMinifyBabelPlugin`: katalog bazowy, flagi minify/optimize/editorEnabled.                                                             |
+| `PruneContext`          | Stan współdzielony między wtyczkami analizującymi i oczyszczającymi: mapy użycia pól, mapy zmiany nazw itp.                                             |
+| `DictionaryFieldUsage`  | Wynik użycia pola dla pojedynczego słownika: `Set<string>` lub `'all'`, gdy analiza statyczna jest niejednoznaczna.                                     |
+| `NestedRenameEntry`     | Węzeł w drzewie zmiany nazw: `shortName` i mapa dzieci.                                                                                                 |
+| `NestedRenameMap`       | Jeden poziom w drzewie zmiany nazw: `Map<string, NestedRenameEntry>`.                                                                                   |
+| `CallerDescriptor`      | Konfiguracja dla kompatybilnego analizatora użycia dla pakietów compat-adapter (nazwa wywołującego i opcje przetwarzania) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Blok skryptu wyekstrahowany z pliku SFC (Vue lub Svelte): zawartość, przesunięcie początkowe i przesunięcie końcowe.                                    |
 
 ### Funkcje pomocnicze
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Uwaga:** Wtyczka `intlayerPurgeBabelPlugin` musi być zadeklarowana **przed** `intlayerMinifyBabelPlugin`, ponieważ ta druga odczytuje mapę zmian nazw utworzoną przez tę pierwszą. Ponadto obie muszą być poprzedzone wtyczką `intlayerOptimizeBabelPlugin`, aby mogła ona zobaczyć klucze słownika przed przepisaniem wywołań do `useIntlayer`.
+> **Uwaga:** Wtyczka `intlayerPurgeBabelPlugin` musi być zadeklarowana **przed** `intlayerMinifyBabelPlugin`, ponieważ ta druga odczytuje mapę zmian nazw utworzoną przez tę pierwszą. Obie muszą też znaleźć się przed `intlayerOptimizeBabelPlugin`, która przepisuje wywołania `useIntlayer` i usuwa klucze słowników, które one odczytują.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: angular-intlayer 包 文档
 description: 针对 Angular 的 Intlayer 集成，为 Angular 应用提供 providers 和 services。
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | 与 `useDictionary` 相同，但处理动态字典。                                                           | -                                                                                                                     |
 | `useLocale`            | 返回当前 locale 以及一个用于设置它的函数。                                                          | -                                                                                                                     |
 | `usePathname`          | 以 `Signal<string>` 的形式返回当前路径名，并移除了区域设置部分。通过 `DestroyRef` 响应 `popstate`。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | 返回当前 locale 的 Intl 对象。                                                                      | -                                                                                                                     |
+| `useIntl`              | 返回当前 locale 的 Intl 对象（`angular-intlayer/format`）。                                         | -                                                                                                                     |
 | `useLoadDynamic`       | 用于加载动态字典的 Hook。                                                                           | -                                                                                                                     |
 
 ### HTML 与 Markdown
@@ -79,6 +79,6 @@ import {
 
 ### 组件
 
-| 组件                        | 描述                                    |
-| --------------------------- | --------------------------------------- |
-| `IntlayerMarkdownComponent` | 用于渲染 Markdown 内容的 Angular 组件。 |
+| 组件                                        | 描述                                               |
+| ------------------------------------------- | -------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | 渲染内容节点；`html()` 和 `md()` 节点渲染为 HTML。 |

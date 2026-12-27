@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Jak naprawić błędy builda Intlayer w CI/CD"
 description: "Napraw błędy renderowania Server Components występujące tylko w CI/CD, upewniając się, że słowniki Intlayer są budowane podczas builda."
@@ -49,7 +49,7 @@ Możesz to naprawić, dodając skrypt prebuild w pliku `package.json` Twojego pr
 }
 ```
 
-> Zauważ, że jeśli używasz funkcji `withIntlayer` lub równoważnego pluginu bundlera dla Twojego frameworka, skrypt prebuild zostanie uruchomiony przed kompilacją.
+> Z funkcją `withIntlayer` lub równoważnym pluginem bundlera dla Twojego frameworka słowniki są już budowane przed kompilacją, więc skrypt prebuild nie jest potrzebny.
 
 ## 2. Brakujące zmienne środowiskowe podczas kompilacji / uruchamiania
 

@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Hook Dokümantasyonu | solid-intlayer"
@@ -47,7 +47,6 @@ const Layout = (props) => {
 
 ## Neden kullanılır?
 
+- **Yetkili URL'ler**: İçeriğinizin her yerelleştirilmiş sürümü için tek bir URL zorunlu kılar; bu SEO için çok önemlidir.
 - **Geliştirici Kolaylığı**: İç rota tanımlarınızı kanonik tutmanıza izin verirken, dışarıya kullanıcı dostu, yerelleştirilmiş yollar sunmanızı sağlar.
 - **Tutarlılık**: Kullanıcılar tercih ettiğiniz yerelleştirme kurallarına uymayan bir yolu elle yazdığında URL'leri düzeltir.
-
----

@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: getTranslation Funktionsdokumentation | intlayer
-description: "Nutzen Sie getTranslation (Alias t), um den Inhalt einer Locale aus einer Übersetzungsmap zu wählen, mit Fallback auf die Standard-Locale."
+description: "Verwenden Sie getTranslation, um den Inhalt einer Locale aus einer Übersetzungs-Map zu wählen, mit optionaler Fallback-Locale."
 keywords:
   - getTranslation
   - Übersetzung
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Beschreibung
 
-Die Funktion `getTranslation` ruft den Inhalt ab, der einer bestimmten Locale aus einem Satz anpassbarer Sprachinhalte entspricht. Wenn die angegebene Locale nicht gefunden wird, gibt sie standardmäßig den Inhalt der im Projekt konfigurierten Standard-Locale zurück.
+Die Funktion `getTranslation` (das Laufzeit-Gegenstück zu `t`) ruft den Inhalt einer bestimmten Locale aus anpassbaren Sprachinhalten ab. Wird die Locale nicht gefunden, gibt sie den Inhalt der `fallback`-Locale zurück, oder `undefined`, wenn keine übergeben wurde.
 
 Für weitere Details zur Deklaration von Übersetzungen siehe die [Translation-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ Für weitere Details zur Deklaration von Übersetzungen siehe die [Translation-D
   - **Beschreibung**: Die Locale, für die der Inhalt abgerufen werden soll.
   - **Typ**: `Locales`
 
+- `fallback?: Locales`
+  - **Beschreibung**: Die Locale, die verwendet wird, wenn `locale` keinen Inhalt hat.
+  - **Typ**: `Locales`
+
 ## Rückgabewert
 
 - **Typ**: `Content`
-- **Beschreibung**: Der Inhalt, der der angegebenen Locale entspricht. Wenn die Locale nicht gefunden wird, wird der Inhalt der Standard-Locale zurückgegeben.
+- **Beschreibung**: Der Inhalt der angegebenen Locale, sonst der der `fallback`-Locale.
 
 ## Beispielhafte Verwendung
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Ausgabe: "Hello" (Inhalt der Standard-Locale)
+console.log(content); // Ausgabe: "Hello" (Inhalt der Fallback-Locale)
 ```
 
 ### Verwendung benutzerdefinierter Inhaltstypen:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Ausgabe: "Bonjour"
 ## Randfälle
 
 - **Locale nicht gefunden:**
-  - Wenn die `locale` im `languageContent` nicht gefunden wird, gibt die Funktion den Inhalt der Standard-Locale zurück.
+  - Wird die `locale` (samt Basissprache, `fr` für `fr-CA`) nicht in `languageContent` gefunden, gibt die Funktion den Inhalt der `fallback`-Locale zurück.
 - **Unvollständiger Sprachinhalt:**
-  - Wenn eine Locale nur teilweise definiert ist, werden die Inhalte nicht zusammengeführt. Es wird strikt der Wert der angegebenen Locale abgerufen oder auf die Standard-Locale zurückgegriffen.
+  - Unvollständige Objekte werden per Deep Merge mit der Basissprache und der `fallback`-Locale zusammengeführt.
 - **TypeScript Durchsetzung:**
   - Wenn die Locales in `languageContent` nicht mit der Projektkonfiguration übereinstimmen, erzwingt TypeScript, dass alle erforderlichen Locales definiert sind, um sicherzustellen, dass der Inhalt vollständig und typensicher ist.

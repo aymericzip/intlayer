@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-26
 priority: 8
 title: "Open-Source Lokalise Alternative for JavaScript Apps"
 description: "Lokalise now bills by processed words, AI included. Intlayer is an open-source alternative for JS apps: self-hosted, your own AI keys, typed content."
@@ -24,9 +24,9 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 
 # An open-source Lokalise alternative for JavaScript apps
 
-Lokalise made its name as the translation management system (TMS) developers did not mind using: a clean editor, a solid API, a Figma plugin, over-the-air updates for mobile apps. For a product team that ships web, iOS and Android from one set of keys, it still does that well.
+Lokalise made its name as the translation management system (TMS) developers didn't mind using: clean editor, solid API, Figma plugin, over-the-air updates for mobile. For a team shipping web, iOS and Android from one set of keys, it still does that well.
 
-Lokalise now bills by processed words, and AI translation counts toward them. If AI produces most of your translations, you pay the plan's per-word rate for work that costs far less at the model provider.
+Lokalise now bills by processed words, and AI translation counts toward them. If AI does most of your translations, you pay the plan's per-word rate for work that costs far less at the model provider.
 
 ## Table of Contents
 
@@ -42,13 +42,13 @@ Keep Lokalise if:
 
 Look at Intlayer if:
 
-- your product is a web app built on React, Next.js, Vue, Nuxt, Svelte, Angular or another JavaScript framework;
+- your product is a web app on React, Next.js, Vue, Nuxt, Svelte, Angular or another JavaScript framework;
 - AI does most of the translation and the processed-word quota is what you pay for;
 - you want content typed in the codebase, or you need to self-host.
 
 ## How Lokalise bills now
 
-Lokalise plans are based on processed words, not keys or seats. According to its help center, a word counts when an operation creates or updates content in the base or a target language, whether by hand, by import, by AI or by machine translation. A deleted key that is imported again counts again.
+Lokalise plans are based on processed words, not keys or seats. Per its help center, a word counts whenever content is created or updated in the base or a target language: by hand, import, AI or machine translation. A deleted key imported again counts again.
 
 Plans listed on Lokalise's pricing page on December 10, 2026:
 
@@ -59,7 +59,7 @@ Plans listed on Lokalise's pricing page on December 10, 2026:
 | Advanced   | $1,049/month |
 | Enterprise | on request   |
 
-For an AI-first team, every source edit that triggers a new AI pass counts the words again, and the price of AI translation follows the plan rather than the model's own cost.
+For an AI-first team, each source edit that triggers a new AI pass counts the words again, and AI translation is priced by the plan, not by the model's cost.
 
 ## The same loop with Intlayer
 
@@ -67,9 +67,9 @@ For an AI-first team, every source edit that triggers a new AI pass counts the w
 
 Intlayer keeps the loop inside your repo and your CI:
 
-- Each component has a `.content.ts` or JSON file with every locale. Types are generated, so `tsc` catches a missing key and the build catches a missing locale.
-- `npx intlayer fill` sends only new or changed fields to your provider (OpenAI, Anthropic, Mistral, Gemini) or to a local model through Ollama or LM Studio. A journal file records what was already translated, so unchanged text is never sent twice.
-- Non-developers edit text in the visual editor, which runs on top of your app and writes changes back to the content files. The CMS handles content that must change without a deploy.
+- Each component has a `.content.ts` or JSON file with every locale. Generated types let `tsc` catch a missing key, and the build catches a missing locale.
+- `npx intlayer fill` sends only new or changed fields to your provider (OpenAI, Anthropic, Mistral, Gemini) or to a local model through Ollama or LM Studio. A journal file tracks what is already translated, so unchanged text is never sent twice.
+- Non-developers edit text in the visual editor, which runs over your app and writes back to the content files. The CMS handles content that must change without a deploy.
 - You can use Intlayer cloud, or self-host the CMS and editor with Docker. The self-hosted version is Apache-2.0 and has no seat, word or project limit.
 - `intlayer scan` audits a deployed page for `hreflang`, canonical links, `<html lang>` and content of other locales leaking into the JavaScript bundle, which a TMS does not check.
 
@@ -89,14 +89,14 @@ Intlayer keeps the loop inside your repo and your CI:
 | Source of truth    | Lokalise project, synced with the repo | The repo, optionally the CMS            |
 | Type safety        | Depends on your i18n library           | Generated from the content              |
 | Design tools       | Figma plugin                           | None                                    |
-| Mobile             | iOS and Android SDKs, over-the-air     | React Native and Expo only              |
+| Mobile             | iOS and Android SDKs, over-the-air     | React Native, Expo and Lynx only        |
 | Platforms          | Any                                    | JavaScript frameworks only              |
 | i18n and SEO audit | No                                     | `intlayer scan`, Chrome extension       |
 
 ## Where Intlayer falls short
 
 - It only covers JavaScript frameworks: no native iOS or Android, no PHP, Ruby, Python, Java or .NET.
-- There is no design-tool integration, so copy written in Figma has to be moved by hand.
+- There is no design-tool integration, so you move Figma copy by hand.
 - There is no translation memory or glossary manager. Terminology and tone go in the `applicationContext` prompt.
 - Self-hosting takes time to run. If you want zero operations, use the cloud version or stay on a hosted TMS.
 
@@ -106,7 +106,7 @@ Intlayer keeps the loop inside your repo and your CI:
 
 <Question title="Is an open-source i18n library or a TMS better for a developer-led team?">
 
-For a team where developers write and review the copy, a library with AI translation in the CLI usually wins: one source of truth, no sync, and types on every key. A TMS earns its place when non-developers translate most of the content, or when the product spans platforms the library does not cover.
+If developers write and review the copy, a library with AI translation in the CLI usually wins: one source of truth, no sync, types on every key. A TMS earns its place when non-developers translate most of the content, or the product spans platforms the library does not cover.
 
 </Question>
 
@@ -118,7 +118,7 @@ Hosted TMS: Crowdin, Phrase, Transifex, Smartling. Open source: Weblate under th
 
 <Question title="Which translation platform suits a startup with no ops overhead?">
 
-A hosted one. With Intlayer that means the cloud version, or the CLI alone: `fill` and `test` run in your existing CI without a server. Self-hosting is free but makes you responsible for backups and upgrades.
+A hosted one. With Intlayer that means the cloud version, or the CLI alone: `fill` and `test` run in your existing CI without a server. Self-hosting is free, but backups and upgrades are yours.
 
 </Question>
 

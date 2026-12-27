@@ -106,21 +106,21 @@ import "next-intlayer/format"; // useIntl
 
 重新导出大多数来自 `react-intlayer` 的Hook。
 
-| Hook                   | 描述                                                                                                         | 相关文档                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `useIntlayer`          | 在客户端使用的 Hook，通过其 key 选择一个 dictionary 并返回其内容。若未提供 locale，则使用上下文中的 locale。 | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useIntlayer.md)     |
-| `useDictionary`        | 将字典对象转换并返回当前 locale 的内容的 Hook。处理 `t()` 翻译、枚举等。                                     | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useDictionary.md) |
-| `useDictionaryAsync`   | 处理异步字典的 Hook。接受一个以 Promise 为值的字典映射，并为当前 locale 解析它。                             | -                                                                                                                       |
-| `useDictionaryDynamic` | 处理按键加载的动态字典的 Hook。内部使用 React Suspense 来处理加载状态。                                      | -                                                                                                                       |
-| `useLocale`            | 客户端 hook，用于获取当前 locale 并提供设置它的函数。为 Next.js App Router 增强，支持导航。                  | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useLocale.md)         |
-| `usePathname`          | 返回当前路径名，去除了区域设置前缀以及去除了区域设置参数的查询参数。                                         | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/usePathname.md)      |
-| `useRewriteURL`        | 客户端 hook，用于管理 URL 重写。如果存在更优雅的本地化重写规则，会自动更新 URL。                             | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useRewriteURL.md)  |
-| `useLocalePageRouter`  | 用于 Next.js Page Router 的特定 locale 管理 hook。处理在 locale 更改时的重定向和页面重载。                   | -                                                                                                                       |
-| `useI18n`              | 提供翻译函数 `t()` 的 hook，用于通过键访问嵌套内容。模仿 i18next/next-intl 的模式。                          | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useI18n.md)             |
-| `useIntl`              | 提供与 locale 绑定的 `Intl` 对象的 Hook。自动注入当前的 locale 并使用优化的缓存机制。                        | -                                                                                                                       |
-| `useLoadDynamic`       | 使用 React Suspense 加载动态字典的 Hook。接受一个 key 和 promise，并缓存结果。                               | -                                                                                                                       |
-| `useHTMLRenderer`      | 用于获取预配置的 HTML 渲染器函数的 Hook。                                                                    | -                                                                                                                       |
-| `useMarkdownRenderer`  | 用于获取预配置的 Markdown 渲染器函数的 Hook。                                                                | -                                                                                                                       |
+| Hook                   | 描述                                                                                                         | 相关文档                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `useIntlayer`          | 在客户端使用的 Hook，通过其 key 选择一个 dictionary 并返回其内容。若未提供 locale，则使用上下文中的 locale。 | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useIntlayer.md)     |
+| `useDictionary`        | 将字典对象转换并返回当前 locale 的内容的 Hook。处理 `t()` 翻译、枚举等。                                     | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useDictionary.md) |
+| `useDictionaryAsync`   | 处理异步字典的 Hook。接受一个以 Promise 为值的字典映射，并为当前 locale 解析它。                             | -                                                                                                                      |
+| `useDictionaryDynamic` | 处理按键加载的动态字典的 Hook。内部使用 React Suspense 来处理加载状态。                                      | -                                                                                                                      |
+| `useLocale`            | 客户端 hook，用于获取当前 locale 并提供设置它的函数。为 Next.js App Router 增强，支持导航。                  | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useLocale.md)         |
+| `usePathname`          | 返回当前路径名，去除了区域设置前缀以及去除了区域设置参数的查询参数。                                         | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/usePathname.md)     |
+| `useRewriteURL`        | 客户端 hook，用于管理 URL 重写。如果存在更优雅的本地化重写规则，会自动更新 URL。                             | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/useRewriteURL.md) |
+| `useLocalePageRouter`  | 用于 Next.js Page Router 的特定 locale 管理 hook。处理在 locale 更改时的重定向和页面重载。                   | -                                                                                                                      |
+| `useI18n`              | 提供翻译函数 `t()` 的 hook，用于通过键访问嵌套内容。模仿 i18next/next-intl 的模式。                          | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useI18n.md)            |
+| `useIntl`              | 提供与 locale 绑定的 `Intl` 对象的 Hook。自动注入当前的 locale 并使用优化的缓存机制。                        | -                                                                                                                      |
+| `useLoadDynamic`       | 使用 React Suspense 加载动态字典的 Hook。接受一个 key 和 promise，并缓存结果。                               | -                                                                                                                      |
+| `useHTMLRenderer`      | 用于获取预配置的 HTML 渲染器函数的 Hook。                                                                    | -                                                                                                                      |
+| `useMarkdownRenderer`  | 用于获取预配置的 Markdown 渲染器函数的 Hook。                                                                | -                                                                                                                      |
 
 ### 函数（服务端）
 
@@ -135,7 +135,7 @@ import "next-intlayer/server";
 | `t`                    | Next.js App Router 的服务端版本翻译函数。为服务器端 locale 返回多语言内容的翻译。                                              | [翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md) |
 | `getLocale`            | 用于从 Next.js 的 headers 和 cookies 提取当前 locale 的辅助函数。为 Server Components、Server Actions 或 Route Handlers 设计。 | -                                                                                               |
 | `generateStaticParams` | 根据已配置的 locales 为 Next.js 的动态路由生成静态参数。返回用于预渲染的 locale 对象数组。                                     | -                                                                                               |
-| `locale`               | 用于在服务端上下文（App Router）中获取或设置 locale 的函数。在 Server Components 中提供 locale 管理。                          | -                                                                                               |
+| `locale`               | 服务端上下文的语言，在模块加载时读取。使用 `setLocale` 设置。                                                                  | -                                                                                               |
 
 ### 类型
 

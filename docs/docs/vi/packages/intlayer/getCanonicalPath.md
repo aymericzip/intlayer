@@ -60,7 +60,7 @@ getCanonicalPath(
 - `locale: Locales`
   - **Mô tả**: Ngôn ngữ (locale) được sử dụng cho đường dẫn đang được giải quyết.
   - **Kiểu**: `Locales`
-  - **Bắt buộc**: Có
+  - **Bắt buộc**: Không
 
 ### Tham số Tuỳ chọn
 

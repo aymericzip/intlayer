@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: मुझे सब-पैकेजेस @intlayer/* से संबंधित त्रुटि मिलती है
 description: "@intlayer/* सब-पैकेज के अलग वर्ज़न से होने वाली त्रुटियाँ ठीक करें: सभी Intlayer पैकेज एक ही वर्ज़न पर लाएँ और कैश साफ़ करें।"
@@ -76,30 +76,58 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. वैश्विक इंस्टॉलेशन की जांच करें
+3. लोकल डिपेंडेंसी के वर्ज़न जाँचें
+
+आपका पैकेज मैनेजर कैश की गई lockfile में सब-पैकेज का पुराना वर्ज़न रख सकता है।
+
+उदाहरण `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+लोकल डिपेंडेंसी और सब-पैकेज के बीच असंगति पता करने के लिए चलाएँ:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Windows पर `| grep intlayer` को `| findstr intlayer` से बदलें, या PowerShell में `Select-String -Pattern "intlayer"` का उपयोग करें।
+
+4. वैश्विक इंस्टॉलेशन की जांच करें
 
 CLI कमांड्स तक पहुँचने के लिए हम सुझाव देते हैं कि `intlayer` या `@intlayer/cli` को वैश्विक रूप से इंस्टॉल करें। यदि वैश्विक संस्करण स्थानीय संस्करण के समान नहीं है, तो पैकेज मैनेजर गलत संस्करण मान सकता है।
 
 **जांचें कि कोई पैकेज वैश्विक रूप से इंस्टॉल है या नहीं**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> Windows पर `| grep intlayer` को `| findstr intlayer` से बदलें, या PowerShell में `Select-String -Pattern "intlayer"` का उपयोग करें।
 
 **संभावित वैश्विक निर्भरता संघर्षों को ठीक करें**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. कैश साफ़ करने का प्रयास करें
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. `.intlayer` फ़ोल्डर हटाकर देखें
+
+Intlayer अपनी कॉन्फ़िगरेशन का बंडल किया हुआ वर्ज़न `.intlayer/cache` फ़ोल्डर में कैश करता है।
+
+यदि इंस्टॉल किया गया Intlayer वर्ज़न कैश वाले से अलग है, तो यह कैश खराब हो सकता है।
+
+`.intlayer` फ़ोल्डर हटाएँ और दोबारा बिल्ड करें।
+
+```bash
+rm -rf .intlayer
 ```

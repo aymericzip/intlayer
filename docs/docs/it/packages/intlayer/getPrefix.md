@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getPrefix | intlayer
-description: "Usa getPrefix per ottenere il prefisso URL di una locale secondo la modalità di routing, in tre formati pronti per link e route."
+description: "Usa getPrefix per ottenere il prefisso URL di una locale secondo la modalità di routing, in due formati pronti per link e route."
 keywords:
   - getPrefix
   - prefisso
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Descrizione
 
-La funzione `getPrefix` determina il prefisso URL per una data locale basandosi sulla configurazione della modalità di routing. Confronta la locale con la locale predefinita e restituisce un oggetto contenente tre diversi formati di prefisso per una costruzione flessibile degli URL.
+La funzione `getPrefix` determina il prefisso URL per una data locale basandosi sulla configurazione della modalità di routing. Confronta la locale con la locale predefinita e restituisce un oggetto contenente due diversi formati di prefisso per una costruzione flessibile degli URL.
 
 **Caratteristiche principali:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Ritorna
 
 - **Tipo**: `GetPrefixResult`
-- **Descrizione**: Un oggetto contenente tre diversi formati di prefisso:
+- **Descrizione**: Un oggetto contenente due diversi formati di prefisso:
   - `prefix`: Il prefisso del percorso con slash finale (es. `'fr/'`, `''`)
   - `localePrefix`: L'identificatore della locale senza slash (es. `'fr'`, `undefined`)
 

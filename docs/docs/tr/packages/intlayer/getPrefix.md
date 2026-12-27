@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix Fonksiyon Dokümantasyonu | intlayer
-description: "getPrefix ile yönlendirme modunuza göre bir locale'in URL önekini, bağlantılar ve rotalar için hazır üç biçimde alın."
+description: "getPrefix ile yönlendirme modunuza göre bir locale'in URL önekini, bağlantılar ve rotalar için hazır iki biçimde alın."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Açıklama
 
-`getPrefix` fonksiyonu, yönlendirme modu yapılandırmasına bağlı olarak verilen bir locale için URL ön ekini belirler. Locale'i varsayılan locale ile karşılaştırır ve esnek URL yapısı için üç farklı ön ek formatını içeren bir nesne döner.
+`getPrefix` fonksiyonu, yönlendirme modu yapılandırmasına bağlı olarak verilen bir locale için URL ön ekini belirler. Locale'i varsayılan locale ile karşılaştırır ve esnek URL yapısı için iki farklı ön ek formatını içeren bir nesne döner.
 
 **Temel Özellikler:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Comment récupérer la locale depuis les cookies / headers ?
 description: "Lisez la locale courante depuis les cookies ou les en-têtes de requête avec Intlayer, côté serveur ou dans un middleware, pour afficher la bonne langue."
@@ -64,8 +64,8 @@ Vous pouvez déclarer un nom de cookie personnalisé comme suit
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // par défaut c'est 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // par défaut c'est 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ le récupérer comme
 // Utilisation du nom de cookie par défaut
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Utilisation d'un nom de cookie personnalisé
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Utilisation du nom de cookie par défaut
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Utilisation d'un nom de cookie personnalisé
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Si la locale n'est pas encore définie
@@ -122,7 +122,7 @@ Vous pouvez détecter la locale préférée de l'utilisateur à partir des en-t�
  * - fr est le troisième choix (q=0.8)
  * - es est le quatrième choix (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Exemple d'en-têtes de négociation que les navigateurs envoient typiquement

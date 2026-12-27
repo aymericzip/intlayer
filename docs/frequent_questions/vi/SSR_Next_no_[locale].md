@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Dùng Intlayer trong Next.js không có [locale] trong đường dẫn"
 description: Tìm hiểu cách sử dụng Intlayer với Next.js mà không có `[locale]` trong đường dẫn trang.
@@ -27,7 +27,7 @@ Có, bạn có thể sử dụng Intlayer với Next.js mà không có `[locale]
 
 Nếu bạn muốn làm như vậy, hãy làm theo các bước giống như được mô tả trong hướng dẫn [Intlayer với Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md),
 
-- không có `src/middleware.ts`
+- không có `src/proxy.ts` / `src/middleware.ts`
 - không có `generateStaticParams`
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

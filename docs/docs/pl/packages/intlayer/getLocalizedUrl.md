@@ -34,20 +34,23 @@ Funkcja `getLocalizedUrl` generuje zlokalizowany URL, poprzedzając podany URL o
 
 **Kluczowe cechy:**
 
-- Wymagane są tylko 2 parametry: `url` oraz `currentLocale`
-- 3 parametry opcjonalne: `locales`, `defaultLocale` oraz `prefixDefault`
+- Wymagany jest tylko `url`; `currentLocale` domyślnie przyjmuje skonfigurowane domyślne locale
+- Opcjonalny obiekt `options` z `locales`, `defaultLocale` i `mode`
 - Używa konfiguracji internacjonalizacji Twojego projektu jako wartości domyślnych
 - Może być używana z minimalną liczbą parametrów dla prostych przypadków lub w pełni dostosowana do złożonych scenariuszy
+- Obsługuje wiele trybów routingu: `prefix-no-default`, `prefix-all`, `no-prefix` i `search-params`
 
 ## Sygnatura funkcji
 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Wymagany
-  currentLocale?: Locales,        // Optional, defaults to defaultLocale
-  locales?: Locales[],           // Opcjonalny
-  defaultLocale?: Locales,       // Opcjonalny
-  prefixDefault?: boolean        // Opcjonalny
+  currentLocale?: Locales,        // Opcjonalny, domyślnie defaultLocale
+  options?: {                    // Opcjonalny
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
 ): string
 ```
 
@@ -63,32 +66,34 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Opis**: Bieżący język, dla którego URL jest lokalizowany.
   - **Typ**: `Locales`
-  - **Wymagany**: Tak
+  - **Wymagany**: Nie
 
 ### Parametry opcjonalne
 
 - `options?: object`
   - **Description**: Obiekt konfiguracyjny dla zachowania lokalizacji URL.
   - **Type**: `object`
-  - **Required**: No (Optional)
+  - **Required**: No (opcjonalnie)
 
-- `locales?: Locales[]`
-  - **Opis**: Tablica obsługiwanych języków. Jeśli nie zostanie podana, używane są języki skonfigurowane w Twoim projekcie.
-  - **Typ**: `Locales[]`
-  - **Wymagany**: Nie (Opcjonalny)
-  - **Domyślnie**: [`Konfiguracja projektu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
+  - `options.locales?: Locales[]`
+    - **Description**: Tablica obsługiwanych locale'i. Jeśli nie zostanie podana, używa skonfigurowanych locale'i z konfiguracji projektu.
+    - **Type**: `Locales[]`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
 
-- `defaultLocale?: Locales`
-  - **Opis**: Domyślny język aplikacji. Jeśli nie zostanie podany, używany jest domyślny język skonfigurowany w Twoim projekcie.
-  - **Typ**: `Locales`
-  - **Wymagany**: Nie (Opcjonalny)
-  - **Domyślnie**: [`Konfiguracja projektu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
+  - `options.defaultLocale?: Locales`
+    - **Description**: Domyślny locale dla aplikacji. Jeśli nie zostanie podany, używa skonfigurowanego domyślnego locale'a z konfiguracji projektu.
+    - **Type**: `Locales`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
 
-- `prefixDefault?: boolean`
-  - **Opis**: Czy poprzedzać URL prefiksem dla domyślnego języka. Jeśli nie zostanie podane, używana jest wartość skonfigurowana w Twoim projekcie.
-  - **Typ**: `boolean`
-  - **Wymagany**: Nie (Opcjonalny)
-  - **Domyślnie**: [`Konfiguracja projektu`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Description**: Tryb routingu URL dla obsługi locale'i. Jeśli nie zostanie podany, używa skonfigurowanego trybu z konfiguracji projektu.
+    - **Type**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#middleware)
+    - **Modes**:
+      - `prefix-no-default`: Brak prefiksu dla domyślnego locale'a, prefiks dla wszystkich innych
+      - `prefix-all`: Prefiks dla wszystkich locale'i włącznie z domyślnym
+      - `no-prefix`: Brak prefiksu locale'a w URL
+      - `search-params`: Użyj parametrów zapytania dla locale'a (np. `?locale=fr`)
 
 ### Zwraca
 
@@ -121,12 +126,20 @@ Możesz zastąpić konfigurację domyślną, podając opcjonalny parametr `optio
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Używa konfiguracji Twojego projektu dla locales, defaultLocale i prefixDefault
-getLocalizedUrl("/about", Locales.FRENCH);
-// Wynik: "/fr/about" (zakładając, że francuski jest obsługiwany w Twojej konfiguracji)
+// Jawne podanie wszystkich parametrów opcjonalnych
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Wynik: "/fr/about" dla francuskiego locale
 
-getLocalizedUrl("/about", Locales.ENGLISH);
-// Wynik: "/about" lub "/en/about" (w zależności od ustawienia prefixDefault)
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Wynik: "/about" dla domyślnego locale (angielski)
 ```
 
 ### Częściowe nadpisanie konfiguracji
@@ -136,60 +149,64 @@ Możesz również podać tylko niektóre z opcjonalnych parametrów. Funkcja uż
 ```typescript codeFormat="typescript"
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Nadpisz tylko locales, użyj konfiguracji projektu dla defaultLocale i prefixDefault
-getLocalizedUrl(
-  "/about",
-  Locales.SPANISH,
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH] // Określ tylko locales
-);
+// Nadpisz tylko locales, defaultLocale i mode z konfiguracji projektu
+getLocalizedUrl("/about", Locales.SPANISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+});
 
-// Nadpisz tylko prefixDefault, użyj konfiguracji projektu dla locales i defaultLocale
-getLocalizedUrl(
-  "/about",
-  Locales.ENGLISH,
-  undefined, // Użyj konfiguracji projektu dla locales
-  undefined, // Użyj konfiguracji projektu dla defaultLocale
-  true // Wymuś prefix dla domyślnej lokalizacji
-);
+// Nadpisz tylko mode, locales i defaultLocale z konfiguracji projektu
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  mode: "prefix-all", // Wymuś prefiks dla wszystkich locales, także domyślnego
+});
+
+// Nadpisz kilka opcji
+getLocalizedUrl("/about", Locales.FRENCH, {
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params", // Użyj parametrów zapytania: /about?locale=fr
+});
 ```
 
 ### Adresy URL bezwzględne
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Aktualna lokalizacja
-  [Locales.ENGLISH, Locales.FRENCH], // Obsługiwane lokalizacje
-  Locales.ENGLISH, // Domyślna lokalizacja
-  false // Prefix dla domyślnej lokalizacji
-); // Wynik: "https://example.com/fr/about" dla francuskiego
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Wynik: "https://example.com/fr/about" dla francuskiego
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Aktualna lokalizacja
-  [Locales.ENGLISH, Locales.FRENCH], // Obsługiwane lokalizacje
-  Locales.ENGLISH, // Domyślna lokalizacja
-  false // Prefix dla domyślnej lokalizacji
-); // Wynik: "https://example.com/about" dla angielskiego
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Wynik: "https://example.com/about" dla angielskiego (bez prefiksu dla domyślnego)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Aktualna lokalizacja
-  [Locales.ENGLISH, Locales.FRENCH], // Obsługiwane lokalizacje
-  Locales.ENGLISH, // Domyślna lokalizacja
-  true // Prefix dla domyślnej lokalizacji
-); // Output: "https://example.com/en/about" dla angielskiego
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Wynik: "https://example.com/en/about" dla angielskiego (prefiks dla wszystkich)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Wynik: "https://example.com/about?locale=fr" (z parametrami zapytania)
 ```
 
 ### Nieobsługiwana lokalizacja
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Aktualna lokalizacja
-  [Locales.ENGLISH, Locales.FRENCH], // Obsługiwane lokalizacje
-  Locales.ENGLISH // Domyślna lokalizacja
-); // Output: "/about" (brak prefiksu dla nieobsługiwanej lokalizacji)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Wynik: "/about" (brak prefiksu dla nieobsługiwanego locale)
 ```
 
 ## Przypadki brzegowe
@@ -198,7 +215,8 @@ getLocalizedUrl(
   - Jeśli URL nie zawiera segmentu lokalizacji, funkcja bezpiecznie dodaje odpowiedni prefiks lokalizacji.
 
 - **Domyślna lokalizacja:**
-  - Gdy `prefixDefault` jest `false`, funkcja nie dodaje prefiksu do URL dla domyślnej lokalizacji.
+  - Gdy `mode` to `'prefix-no-default'`, funkcja nie dodaje prefiksu do URL domyślnego locale.
+  - Gdy `mode` to `'prefix-all'`, funkcja dodaje prefiks do wszystkich locales, także domyślnego.
 
 - **Nieobsługiwane lokalizacje:**
   - Dla lokalizacji nie wymienionych w `locales`, funkcja nie stosuje żadnego prefiksu.

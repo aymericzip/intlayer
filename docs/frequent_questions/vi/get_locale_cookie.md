@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Cách lấy locale từ cookie / headers?
 description: "Đọc locale hiện tại từ cookie hoặc header của request bằng Intlayer, trên server hoặc trong middleware, để hiển thị đúng ngôn ngữ."
@@ -64,8 +64,8 @@ Bạn có thể khai báo tên cookie tùy chỉnh như sau
 import { type IntlayerConfig } từ "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // mặc định là 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // mặc định là 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ cách lấy lại giá trị như sau
 // Sử dụng tên cookie mặc định
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Sử dụng tên cookie tùy chỉnh
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Sử dụng tên cookie mặc định
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Sử dụng tên cookie tùy chỉnh
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Nếu locale chưa được thiết lập
@@ -122,7 +122,7 @@ Bạn có thể phát hiện locale ưu tiên của người dùng từ các hea
  * - fr là lựa chọn thứ ba (q=0.8)
  * - es là lựa chọn thứ tư (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Ví dụ về các header negotiator mà trình duyệt thường gửi

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation de la fonction getEnumeration | intlayer
 description: "Utilisez getEnumeration (alias enu) pour choisir le contenu correspondant à une quantité dans un objet d'énumération, selon ses conditions."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Vous avez moins de quatre",
-    "2": "Vous avez deux",
+    "=2": "Vous avez deux",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // Sortie : "Vous avez moins de quatre"
 ## Cas particuliers
 
 - **Aucune condition correspondante :**
-  - Si aucune condition ne correspond à la quantité fournie, la fonction retournera soit `undefined`, soit gérera explicitement le scénario par défaut/de secours.
+  - Si aucune condition ne correspond, la fonction retourne le contenu de la clé `fallback`, ou `undefined` s'il n'y en a pas.
 
 - **Conditions ambiguës :**
-  - Si les conditions se chevauchent, la première condition correspondante (selon l'ordre de l'objet) a la priorité.
+  - Si les conditions se chevauchent, la première condition correspondante (selon l'ordre de l'objet) a la priorité. Les clés entières comme `"2"` sont évaluées en premier (ordre des clés JavaScript) : écrivez `"=2"` pour conserver votre ordre.
 
 - **Clés invalides :**
   - La fonction suppose que toutes les clés dans `enumerationContent` sont valides et analysables en tant que conditions. Des clés invalides ou mal formatées peuvent entraîner un comportement inattendu.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Неверная локаль, полученная из URL
 description: "Исправьте неверную локаль из URL в Next.js, например «about» вместо «en», используя структуру папок [locale], которую ожидает Intlayer."
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 Проблема часто возникает, когда middleware отсутствует или не срабатывает. Файл middleware должен находиться по адресу:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Этот middleware отвечает за переписывание маршрутов, когда `prefixDefault` установлен в `false`. Например, он переписывает `/en/about` в `/about`.
+В режиме по умолчанию `prefix-no-default` этот middleware переписывает маршруты без префикса. Например, он внутренне переписывает `/about` в `/en/about`.
 
 ### 3. Шаблоны URL в зависимости от конфигурации
 
-#### Конфигурация по умолчанию (`prefixDefault: false`, `noPrefix: false`)
+#### Конфигурация по умолчанию (`routing.mode: 'prefix-no-default'`)
 
 - Английский: `/about`
 - Французский: `/fr/about`
 - Испанский: `/es/about`
 
-#### При `prefixDefault: true`
+#### При `routing.mode: 'prefix-all'`
 
 - Английский: `/en/about`
 - Французский: `/fr/about`
 - Испанский: `/es/about`
 
-#### При `noPrefix: true`
+#### При `routing.mode: 'no-prefix'`
 
 - Английский: `/about`
 - Французский: `/about`

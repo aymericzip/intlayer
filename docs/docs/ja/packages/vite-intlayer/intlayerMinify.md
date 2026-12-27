@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Viteプラグインドキュメント | vite-intlayer
 description: コンパイルされたIntlayer辞書JSONファイルを圧縮（ミニファイ）し、必要に応じてコンテンツフィールド名を難読化してバンドルサイズを削減するViteプラグイン。
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize`が`true`である（または`undefined`であり、ビルド時のデフォルトである`true`になる）。
 3. Intlayer設定で`build.minify`が`true`である。
 
-`editor.enabled` が `true` の場合、プラグインは引き続き実行されますが、**フィールドのリネームはスキップされます**。リネームはインタープリタが辿るコンテンツキーを書き換えるため、ビジュアルエディタが受け取る `keyPath` が、編集対象であるマージ前の辞書と一致しなくなってしまいます。空白の圧縮とトップレベルのメタデータ削除は引き続き有効です。
+`editor.enabled` または `liveContent.enabled` が `true` の場合、プラグインは引き続き実行されますが、**フィールドのリネームはスキップされます**。リネームはインタープリタが辿るコンテンツキーを書き換えるため、ビジュアルエディタが受け取る `keyPath` が、編集対象であるマージ前の辞書と一致しなくなってしまいます。空白の圧縮とトップレベルのメタデータ削除は引き続き有効です。
 
 ## 圧縮される対象
 

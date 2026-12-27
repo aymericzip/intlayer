@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 4
 title: "Limiter les tokens Claude Code pour traduire"
 description: "Pourquoi traduire avec Claude Code consomme beaucoup de tokens, ce que fait Intlayer à la place, et comment réutiliser votre abonnement Claude pour traduire."
@@ -116,7 +116,7 @@ npx intlayer doc review --mode report --locales fr
 Grâce au [serveur MCP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/mcp_server.md), l'agent s'appuie sur la documentation à jour et exécute lui-même `intlayer fill` ou `intlayer doc review` au lieu de réimplémenter la logique dans la conversation.
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp
 ```
 
 Installer les [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/agent_skills.md) avec `npx intlayer init skills` évite également à l'agent de deviner l'API Intlayer et de relire la documentation à chaque tâche.

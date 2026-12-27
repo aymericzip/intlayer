@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "Dokumentation des @intlayer/cli-Pakets"
 description: CLI-Tool für Intlayer, das Befehle zum Erstellen und Prüfen von Wörterbüchern bereitstellt.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Funktion                  | Beschreibung                                                    |
 | ------------------------- | --------------------------------------------------------------- |
 | `build`                   | Erstellt die Intlayer-Wörterbücher.                             |
-| `liveContent`             | Synchronisiert Wörterbücher in Echtzeit.                        |
+| `liveSync`                | Synchronisiert Wörterbücher in Echtzeit.                        |
 | `pull`                    | Holt Wörterbücher aus einer entfernten Quelle.                  |
 | `push`                    | Schiebt Wörterbücher zu einer entfernten Quelle.                |
 | `testMissingTranslations` | Führt Tests für Wörterbücher durch.                             |

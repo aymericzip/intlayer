@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/cli 包文档"
 description: Intlayer 的 CLI 工具，提供用于构建和审计字典的命令。
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | 函数                      | 描述                         |
 | ------------------------- | ---------------------------- |
 | `build`                   | 构建 Intlayer 字典。         |
-| `liveContent`             | 实时同步字典。               |
+| `liveSync`                | 实时同步字典。               |
 | `pull`                    | 从远程源拉取字典。           |
 | `push`                    | 将字典推送到远程源。         |
 | `testMissingTranslations` | 对字典运行测试。             |

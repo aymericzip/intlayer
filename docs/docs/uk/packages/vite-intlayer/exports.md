@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Документація пакета vite-intlayer
 description: Плагін Vite для Intlayer, що надає псевдоніми словників та спостерігачі.
@@ -45,7 +45,7 @@ npm install vite-intlayer
 Імпорт:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | Функція              | Опис                                                                                                                                                        | Пов'язаний документ                                                                                                          |

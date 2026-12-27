@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Express Middleware Dokümantasyonu | express-intlayer
 description: "Express için intlayer middleware'i kullanıcının locale'ini algılar ve işleyicilerinizde res.locals üzerinden t ve getIntlayer sunar."
@@ -53,7 +53,7 @@ app.get("/", (req, res) => {
 
 Middleware (ara katman) aşağıdaki görevleri yerine getirir:
 
-1. **Locale Tespiti**: Kullanıcının locale'ini belirlemek için çerezleri, header'ları (ör. `Accept-Language`) ve URL parametrelerini kontrol eder.
+1. **Locale Tespiti**: Kullanıcının locale'ini belirlemek için çerezleri ve header'ları (ör. `Accept-Language`) kontrol eder.
 2. **Bağlam Kurulumu**: `res.locals` içine şunları ekler:
    - `locale`: Tespit edilen locale.
    - `t`: Tespit edilen locale'e bağlı bir çeviri fonksiyonu.

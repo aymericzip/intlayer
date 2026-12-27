@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 Настройки приходят с сервера как props, поэтому браузер никогда не читает конфигурацию. Отдавайте `remix-intlayer` через asset server (`allowPackages`).
 
+### Визуальный редактор (remix-intlayer/editor)
+
+Установите `@intlayer/editor`, затем отрендерите client entry в документе с props, прочитанными на сервере:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Экспорт          | Описание                                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Client entry, которая подключает страницу к визуальному редактору и Intlayer Studio. Ничего не загружает, если страница не находится во frame. |
+
+`getEditorProps` импортируется из `remix-intlayer`. Отдавайте `remix-intlayer` через asset server (`allowPackages`).
+
 ### Типы
 
 Импорт:

@@ -34,7 +34,7 @@ author: aymericzip
 
 **主な機能:**
 
-- 必須パラメータは `url` と `currentLocale` の2つのみ
+- 必須は `url` のみ。`currentLocale` のデフォルトは設定されたデフォルトロケール
 - `locales`、`defaultLocale`、`mode` を含むオプションの `options` オブジェクト
 - プロジェクトの国際化設定をデフォルトとして使用
 - シンプルなケースでは最小限のパラメータで使用でき、複雑なシナリオでは完全にカスタマイズ可能
@@ -66,7 +66,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Description**: URLがローカライズされている現在のロケール。
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: いいえ
 
 ### オプションパラメータ
 
@@ -123,19 +123,23 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 
 ### 相対 URL
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+// すべての任意パラメータを明示的に指定
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 出力: "/fr/about" フランス語ロケールの場合
 
-// 出力: フランス語ロケールの場合 "/fr/about"
-// 出力: デフォルト（英語）ロケールの場合 "/about"
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 出力: "/about" デフォルト（英語）ロケールの場合
 ```
 
 ### 部分的な設定のオーバーライド
@@ -165,40 +169,44 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### 絶対URL
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // 現在のロケール
-  [Locales.ENGLISH, Locales.FRENCH], // サポートされているロケール
-  Locales.ENGLISH, // デフォルトロケール
-  false // デフォルトロケールにプレフィックスを付けるかどうか
-); // フランス語の場合の出力: "https://example.com/fr/about"
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 出力: "https://example.com/fr/about" フランス語の場合
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // 現在のロケール
-  [Locales.ENGLISH, Locales.FRENCH], // サポートされているロケール
-  Locales.ENGLISH, // デフォルトロケール
-  false // デフォルトロケールにプレフィックスを付けるかどうか
-); // 英語の場合の出力: "https://example.com/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 出力: "https://example.com/about" 英語の場合（デフォルトはプレフィックスなし）
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // 現在のロケール
-  [Locales.ENGLISH, Locales.FRENCH], // サポートされているロケール
-  Locales.ENGLISH, // デフォルトロケール
-  true // デフォルトロケールにプレフィックスを付けるかどうか
-); // 英語の場合の出力: "https://example.com/en/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// 出力: "https://example.com/en/about" 英語の場合（すべてにプレフィックス）
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// 出力: "https://example.com/about?locale=fr" （クエリパラメータ使用）
 ```
 
 ### サポートされていないロケール
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // 現在のロケール
-  [Locales.ENGLISH, Locales.FRENCH], // サポートされているロケール
-  Locales.ENGLISH // デフォルトロケール
-); // 出力: "/about"（サポートされていないロケールにはプレフィックスが適用されません）
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 出力: "/about" （未サポートのロケールにはプレフィックスなし）
 ```
 
 ## エッジケース
@@ -207,7 +215,8 @@ getLocalizedUrl(
   - URLにロケールセグメントが含まれていない場合、関数は適切なロケールを安全にプレフィックスします。
 
 - **デフォルトロケール:**
-  - `prefixDefault` が `false` の場合、関数はデフォルトロケールのURLにプレフィックスを付けません。
+  - `mode` が `'prefix-no-default'` の場合、デフォルトロケールの URL にはプレフィックスを付けません。
+  - `mode` が `'prefix-all'` の場合、デフォルトを含むすべてのロケールにプレフィックスを付けます。
 
 - **サポートされていないロケール:**
   - `locales` にリストされていないロケールには、関数はプレフィックスを適用しません。

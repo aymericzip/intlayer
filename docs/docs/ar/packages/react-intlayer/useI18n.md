@@ -83,10 +83,12 @@ author: aymericzip
 import type { FC } from "react";
 import { ClientComponentExample, ServerComponentExample } from "@components";
 import { IntlayerProvider } from "react-intlayer";
-import { useI18n } from "react-intlayer/server";
+import { setLocale, useI18n } from "react-intlayer/server";
 import { Locales } from "intlayer";
 
 const App: FC<{ locale: Locales }> = ({ locale }) => {
+  setLocale(locale);
+
   const t = useI18n("home-page", locale);
 
   return (
@@ -174,5 +176,3 @@ const ServerComponentExample = () => {
 ## موارد إضافية
 
 - **محرر Intlayer المرئي**: للحصول على تجربة إدارة محتوى أكثر سهولة وبديهية، راجع توثيق المحرر المرئي [هنا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md).
-
-يغطي هذا القسم بشكل خاص دمج الخطاف `useI18n` في تطبيقات React، مما يبسط عملية التعريب ويضمن اتساق المحتوى عبر اللغات المختلفة.

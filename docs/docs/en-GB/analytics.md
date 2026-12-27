@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -446,6 +446,21 @@ Each goal appears in the **Signals** section of the Analytics page. When the vis
 Without `@intlayer/analytics` installed, with `analytics.enabled: false`, or without `auth.clientId`, the integration is removed from your bundle at build time: no extra code, no request, no error.
 
 Sessions inside the Intlayer visual editor are never counted.
+
+## Checking that it works
+
+New events take a moment to appear in Studio. To test the setup without waiting, use one of these:
+
+- **From Studio**: while the **Analytics** page has no data yet, it shows a button that tests the setup.
+- **From your site**: open the [Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/chrome_extension.md#test-the-intlayer-features-of-your-site), click **Test Intlayer features**, sign in, then click **Check analytics**.
+
+Neither needs a route in your app. The Intlayer server visits your `auth.applicationURL` like a visitor and looks at what the SDK sends. It checks that:
+
+1. The SDK is in the page: `@intlayer/analytics` is installed and `auth.clientId` was set at build time.
+2. The access key exists and belongs to your project.
+3. The page is on a domain of `auth.applicationURL`.
+
+The visit is not counted in your statistics. The site must be public: `localhost` cannot be tested.
 
 ## Dashboard: Analytics page
 

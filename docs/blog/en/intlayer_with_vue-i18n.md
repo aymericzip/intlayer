@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 8
 title: "Automate vue-i18n JSON Translations with Intlayer"
 description: Integrate Intlayer with vue-i18n for a comprehensive Vue.js internationalization solution
@@ -40,37 +40,37 @@ author: aymericzip
 
 ## What is Intlayer?
 
-**Intlayer** is an innovative, open-source internationalization library designed to address the shortcomings of traditional i18n solutions. It offers a modern approach to content management in Vue.js and Nuxt applications.
+**Intlayer** is an open-source internationalization library that manages content in Vue.js and Nuxt applications.
 
-See a concrete comparison with vue-i18n in our [vue-i18n vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md) blog post.
+For a comparison with vue-i18n, see [vue-i18n vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md).
 
 - [vue-i18n vs. Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md)
 
 ## Why Combine Intlayer with vue-i18n?
 
-While Intlayer provides an excellent standalone i18n solution (see our [Vue.js integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+vue.md)), you might want to combine it with vue-i18n for several reasons:
+Intlayer works on its own (see the [Vue.js integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+vue.md)), but you might want to combine it with vue-i18n:
 
 - [Vue.js integration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+vue.md)
 
-Intlayer offers a rich set of **advanced features** that go beyond traditional i18n tools. It helps you:
+Intlayer adds **features** that traditional i18n tools lack. It lets you:
 
-- **Automatically detect and fill missing translations** to streamline localization.
-- **Test and validate your translations** directly in your development or CI/CD workflows.
-- **Manage content per component**, enabling a clean, scalable, and maintainable structure across your app.
-- **Externalize your content**, making it easily editable by your whole team (developers, translators, and content managers).
+- **Detect and fill missing translations** automatically.
+- **Test your translations** in development or CI/CD.
+- **Manage content per component**, which stays maintainable as the app grows.
+- **Externalize your content**, so developers, translators and content managers can edit it.
 
-However, **vue-i18n** remains an excellent and widely adopted i18n solution thanks to its **mature ecosystem**, **broad community support**, and **extensive plugin compatibility**.
+**vue-i18n** is still a widely used choice, with a **mature ecosystem**, **large community** and **many plugins**.
 
-By combining **Intlayer** with **vue-i18n**, you get the best of both worlds, vue-i18n’s stability and ecosystem maturity, with Intlayer’s modern content management, automation, and developer experience improvements.
+Using both keeps vue-i18n's ecosystem and adds Intlayer's content management and automation.
 
-This guide explains how to leverage Intlayer as an **adapter for vue-i18n**, allowing you to:
+This guide uses Intlayer as an **adapter for vue-i18n**, so you can:
 
-- Gradually migrate from vue-i18n to Intlayer.
-- Keep existing vue-i18n plugins and workflows.
-- Automate your JSON translations in CLI or CI/CD pipelines.
-- Test, sync, and manage translations more effectively.
+- Migrate from vue-i18n to Intlayer step by step.
+- Keep your vue-i18n plugins and workflows.
+- Automate your JSON translations from the CLI or CI/CD.
+- Test, sync and manage translations.
 
-> To understand where these libraries come from, read the history of JavaScript i18n.
+> For where these libraries come from:
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
@@ -78,8 +78,6 @@ This guide explains how to leverage Intlayer as an **adapter for vue-i18n**, all
 
 <Steps>
 <Step number={1} title="Install Dependencies">
-
-Install the necessary packages using your preferred package manager:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -124,8 +122,6 @@ bun add intlayer --dev
 </Step>
 <Step number={2} title="Point Intlayer at your JSON files">
 
-Create an Intlayer configuration file to define your supported locales:
-
 Declare your vue-i18n JSON files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
@@ -147,14 +143,14 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Intlayer reads and writes these JSON files in the format of the library, without changing their structure.
+Intlayer reads and writes these JSON files in the library's format and keeps their structure.
 
-If you want to make coexist that JSON with intlayer content declaration files (`.content` files), Intlayer will proceed this way:
+If the JSON files coexist with Intlayer content declaration files (`.content` files), Intlayer:
 
-1. load both JSON and content declaration files and transform them into a intlayer dictionary.
-2. if there is conflicts between the JSON and the content declaration files, Intlayer will process to the merge of that all dictionaries. Depending on the `priority` of the rules and of the content declaration files.
+1. loads both and turns them into Intlayer dictionaries.
+2. merges conflicting dictionaries according to the `priority` of the rules and content declaration files.
 
-If changes are made using the CLI to translate the JSON, or using the CMS, Intlayer will update the JSON file with the new translations.
+When you translate with the CLI or edit in the CMS, Intlayer writes the new translations to the JSON file.
 
 See the [content rules documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
@@ -163,17 +159,17 @@ See the [content rules documentation](https://github.com/aymericzip/intlayer/blo
 </Step>
 <Step number={3} title="Set up AI provider">
 
-Intlayer unlocks a set of advanced automation and developer-friendly features for your i18next workflow.
+Intlayer adds automation to your vue-i18n workflow.
 
-- **Automatic detection and filling of missing translations**: Intlayer scans your JSON dictionaries, finds untranslated or missing keys, and translates only those, so 99% of your JSON remains untouched.
-- **Chunked translation for large JSON files**: When your translation files are very large, Intlayer automatically splits processing into manageable chunks, translating them independently to avoid API limits and memory issues.
-- **Namespace parallelization**: If you have hundreds of namespaces (or files), Intlayer parallelizes the translation tasks, efficiently speeding up your CI/CD or bulk translation operations.
-- **Flexible AI provider support**: Choose your preferred AI provider (e.g., OpenAI, Claude, Gemini), simply by configuring credentials. Use your own API key, and switch providers as needed.
-- **Resilient AI response handling**: Intlayer can handle edge cases where your AI provider returns text as either a string or an object, even auto-retrying when the format is inconsistent.
-- **CLI & CI/CD ready**: Run Intlayer’s checks and auto-filling directly in your tests or pipelines, making your localization process robust and automated.
-- **Integrates on top of your existing setup**: You don’t need to change your i18next or Next.js foundation. Intlayer works as an add-on plugin to your current setup, giving you all of these benefits with minimal migration.
+- **Missing translation detection and filling**: only untranslated or missing keys are translated, and the rest of your JSON stays as is.
+- **Chunked translation for large JSON files**: large files are split into chunks and translated separately, which avoids API limits and memory issues.
+- **Namespace parallelization**: with hundreds of namespaces or files, translations run in parallel, which speeds up CI/CD and bulk jobs.
+- **Flexible AI provider support**: configure credentials for your provider (e.g. OpenAI, Claude, Gemini), use your own API key and switch when needed.
+- **Resilient AI response handling**: handles providers that return a string or an object, and retries when the format is inconsistent.
+- **CLI & CI/CD ready**: run checks and auto-filling in your tests or pipelines.
+- **Integrates on top of your existing setup**: a plugin on top of your vue-i18n, Vue or Nuxt app, with minimal migration.
 
-Here is an example of how to set up the AI provider:
+Set up the AI provider:
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -199,13 +195,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Then you can execute the following command to fill your translations:
+Then fill your translations:
 
 ```bash
 npx intlayer fill
 ```
 
-This will fill your translations with the AI provider you have configured.
+It uses the AI provider you configured.
 
 > See all the available AI providers in the [Intlayer AI configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#ai-configuration).
 > See all the available commands in the [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
@@ -219,17 +215,17 @@ This will fill your translations with the AI provider you have configured.
 
 ## Git Configuration
 
-Exclude generated files from version control:
+Ignore the generated files:
 
 ```plaintext fileName=".gitignore"
 # Ignore files generated by Intlayer
 .intlayer
 ```
 
-These files are automatically regenerated during the build process and don't need to be committed to your repository.
+The build regenerates them, so do not commit them.
 
 ### VS Code Extension
 
-For improved developer experience, install the official **Intlayer VS Code Extension**:
+You can also install the official **Intlayer VS Code Extension**:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)

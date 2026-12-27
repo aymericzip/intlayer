@@ -87,10 +87,12 @@ Ejemplos de uso del hook `useI18n` dentro de componentes React:
 import type { FC } from "react";
 import { ClientComponentExample, ServerComponentExample } from "@components";
 import { IntlayerProvider } from "react-intlayer";
-import { useI18n } from "react-intlayer/server";
+import { setLocale, useI18n } from "react-intlayer/server";
 import { Locales } from "intlayer";
 
 const App: FC<{ locale: Locales }> = ({ locale }) => {
+  setLocale(locale);
+
   const t = useI18n("home-page", locale);
 
   return (
@@ -178,5 +180,3 @@ Al localizar atributos, accede a los valores de traducción de manera adecuada:
 ## Recursos Adicionales
 
 - **Editor Visual de Intlayer**: Para una experiencia de gestión de contenido más intuitiva, consulta la documentación del editor visual [aquí](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md).
-
-Esta sección cubre específicamente la integración del hook `useI18n` en aplicaciones React, simplificando el proceso de localización y asegurando la consistencia del contenido a través de diferentes locales.

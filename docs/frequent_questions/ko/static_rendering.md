@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Next.js에서 i18n과 함께하는 정적 렌더링과 동적 렌더링
 description: "next-intl 헬퍼가 Next.js의 i18n 라우트를 동적으로 만드는 이유와 현지화된 페이지를 정적 렌더링으로 유지하는 방법."
@@ -34,7 +34,7 @@ author: aymericzip
 - **공식 해결책 (보일러플레이트)**
   1. 지원하는 모든 로케일에 대해 `generateStaticParams`를 내보냅니다.
   2. `useTranslations`를 호출하기 _전에_ **모든** 레이아웃/페이지에서 `setRequestLocale(locale)`을 호출합니다. ([Next Intl][1])
-     이렇게 하면 헤더 의존성은 제거되지만, 유지해야 할 추가 코드가 생기고 프로덕션에서 불안정한 API를 사용하게 됩니다.
+     헤더 의존성은 사라지지만, 유지해야 할 코드가 늘어납니다.
 
 ## **intlayer**가 문제를 회피하는 방법
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **경로 매개변수만 사용** – 로케일은 Next.js가 이미 모든 페이지에 전달하는 `[locale]` URL 세그먼트에서 가져옵니다.
 2. **컴파일 타임 번들** – 번역은 일반 ES 모듈로 가져와서 트리 쉐이킹되고 빌드 시점에 포함됩니다.
-3. **동적 API 없음** – `useT()`는 `headers()`나 `cookies()`가 아닌 React 컨텍스트에서 읽습니다.
-4. **추가 설정 불필요** – 페이지가 `app/[locale]/` 아래에 있으면 Next.js가 로케일별로 하나의 HTML 파일을 자동으로 사전 렌더링합니다.
+3. **동적 API 없음** – `useIntlayer()`는 `headers()`나 `cookies()`가 아닌 React 컨텍스트에서 읽습니다.
+4. **추가 설정 최소** – 페이지를 `app/[locale]/` 아래에 두고 `export { generateStaticParams } from "next-intlayer";`를 추가하면 Next.js가 로케일별 HTML 파일을 사전 렌더링합니다.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

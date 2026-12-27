@@ -144,13 +144,13 @@ Import:
 import "react-intlayer/server";
 ```
 
-| Export                   | Type        | Description                                          |
-| ------------------------ | ----------- | ---------------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | Provider for server-side rendering. (Intlayer < 9.4) |
-| `IntlayerServer`         | `Component` | Server-side wrapper for Intlayer content.            |
-| `t`                      | `Function`  | Server-side version of the translation function.     |
-| `useLocale`              | `Hook`      | Hook to access locale on the server side.            |
-| `useIntlayer`            | `Hook`      | Server-side version of `useIntlayer`.                |
-| `useDictionary`          | `Hook`      | Server-side version of `useDictionary`.              |
-| `useI18n`                | `Hook`      | Server-side version of `useI18n`.                    |
-| `locale`                 | `Function`  | Function to get or set the locale on the server.     |
+| Export                   | Type        | Description                                                                        |
+| ------------------------ | ----------- | ---------------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | Provider for server-side rendering. (Intlayer < 9.4)                               |
+| `IntlayerServer`         | `Component` | Server-side wrapper for Intlayer content.                                          |
+| `t`                      | `Function`  | Server-side version of the translation function.                                   |
+| `useLocale`              | `Hook`      | Hook to access locale on the server side.                                          |
+| `useIntlayer`            | `Hook`      | Server-side version of `useIntlayer`.                                              |
+| `useDictionary`          | `Hook`      | Server-side version of `useDictionary`.                                            |
+| `useI18n`                | `Hook`      | Server-side version of `useI18n`.                                                  |
+| `locale`                 | `Value`     | Locale of the server context, read when the module loads. Set it with `setLocale`. |

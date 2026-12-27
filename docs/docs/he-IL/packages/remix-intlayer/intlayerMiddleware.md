@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד תוכנת תיווך intlayer | remix-intlayer
 description: גלה כיצד להשתמש בתוכנת התיווך (middleware) intlayer ביישומי Remix 3 לניתוב מבוסס שפה וניהול קונטקסט הבקשה.
@@ -54,7 +54,7 @@ router.get("/", () => {
 תוכנת התיווך `intlayer` מבצעת את המשימות הבאות:
 
 1. **הכנת מילונים**: מפעילה את `prepareIntlayer` בעת ההפעלה כדי להבטיח שכל המילונים שנוצרו בנויים וזמינים.
-2. **ניתוב שפות (Locale Routing)**: מעריכה את הבקשה מול אסטרטגיית הניתוב שהוגדרה (`prefix_always`, `prefix_as_needed`, `no_prefix`):
+2. **ניתוב שפות (Locale Routing)**: מעריכה את הבקשה מול אסטרטגיית הניתוב שהוגדרה (`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`):
    - **הפניות (Redirects)**: אם משתמש מבקר ב-`/about` ויש לנתבו לקידומת שפה (לדוגמה `/fr/about`), תוכנת התיווך מפיקה תגובת הפניה עם כותרות `location` ו-`Set-Cookie` מתאימות.
    - **שכתובים פנימיים (Internal Rewrites)**: כאשר משתמש ניגש אל `/fr/about`, ה-URL משוכתב פנימית כך שמטפל הנתיב שלך מתאים ל-`/about`, בעוד שהשפה שפוענחה נלכדת כ-`fr`.
    - **כינויי URL מקומיים**: מכבדת כללי שכתוב כתובות URL שהוגדרו ב-`intlayer.config.ts` (למשל, שכתוב `/fr/about` אל `/fr/a-propos`).
@@ -63,6 +63,7 @@ router.get("/", () => {
    - מצרפת את `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) ל-`RequestContext` של Remix תחת המפתח `Intlayer` ו-`context.intlayer`.
    - מריצה את שאר הבקשה בתוך היקף `AsyncLocalStorage` (`requestStorage`), מה שמאפשר קריאה נקייה ל-`useIntlayer`, `useDictionary` ו-`useLocale` במטפלים, בתצוגות וברכיבים.
 5. **שמירה מתמשכת (Persistence)**: מצרפת כותרות שפה ועוגיות יוצאות לתגובת ה-HTTP הסופית כדי לשמר את העדפת המשתמש.
+6. **Feature flags**: מגדיר את המבקר של הבקשה עבור `getFlag` / `useFlag` (קוקי `INTLAYER_VISITOR`, locale, מדינה, מכשיר, `?intlayer_force=`).
 
 ## פרמטרים
 
@@ -76,6 +77,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## וריאנט סביבתי
+
+העבירו `variant` כדי לתת לכל `useIntlayer` / `useDictionary` של בקשה את אותו וריאנט, כמו ה-prop `variant` של `IntlayerProvider` ב-React. פונקציה יכולה לקרוא אותו מהבקשה. בתוך route, `setVariant` משנה אותו להמשך אותה בקשה. וריאנט שמועבר בנקודת הקריאה גובר.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## גישה ישירה לקונטקסט

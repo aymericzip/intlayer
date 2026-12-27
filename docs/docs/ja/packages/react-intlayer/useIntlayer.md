@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer フック ドキュメント | react-intlayer
 description: "React の useIntlayer で辞書のローカライズされたコンテンツをキーで取得。コンテンツ宣言ファイルから型付けされます。"
@@ -26,20 +26,17 @@ history:
 author: aymericzip
 ---
 
-# React 統合: `useIntlayer` フック ドキュメント
+# useIntlayer フック ドキュメント
 
-このセクションでは、React アプリケーション内で `useIntlayer` フックを使用する方法について詳しく説明し、効率的なコンテンツのローカライズを可能にします。
+`useIntlayer` フックは、key を使って dictionary からローカライズされた content を取得します。`useDictionary` を基にしていますが、生成された宣言から最適化版の dictionary を自動的に注入します。
 
-## Reactでの使用例
+## 使い方
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat="typescript"
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-jsx fileName="src/components/ServerComponentExample.csx" codeFormat="commonjs"
-const { useIntlayer } = require("react-intlayer/server");
-
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -50,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## 追加リソース
+## 説明
 
-- **Intlayer ビジュアルエディター**: より直感的なコンテンツ管理体験のために、ビジュアルエディターのドキュメントは[こちら](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)をご参照ください。
+このフックは次の処理を行います。
 
-このセクションは特に、Reactアプリケーションにおける `useIntlayer` フックの統合に焦点を当てており、ローカライズプロセスを簡素化し、異なるロケール間でのコンテンツの一貫性を確保します。
+1. **ロケール検出**: `IntlayerProvider` コンテキストの現在のロケールを使用します。
+2. **dictionary の注入**: Intlayer コンパイラが生成した最適化済みの宣言を使い、指定した key の dictionary の content を自動的に注入します。
+3. **翻訳処理**: 検出したロケールに基づいて content を解決し、dictionary 内の `t()`、`enu()` などの定義を処理します。

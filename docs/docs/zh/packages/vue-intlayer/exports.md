@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer 包文档
 description: 针对 Vue 的 Intlayer 集成，为 Vue 应用提供插件和 composables。
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | 返回当前 locale 以及用于设置它的函数。                                                                 | -                                                                                                                     |
 | `usePathname`          | 返回当前路径名（pathname）作为 `ComputedRef<string>`，并已移除 locale 片段。对 `popstate` 具有响应式。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | 客户端 composable，用于管理 URL 重写。如果存在本地化的重写规则，会自动更新 URL。                       | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | 返回当前 locale 的 Intl 对象。                                                                         | -                                                                                                                     |
+| `useIntl`              | 返回当前 locale 的 Intl 对象（`vue-intlayer/format`）。                                                | -                                                                                                                     |
 | `useLoadDynamic`       | 用于加载动态字典的 composable。                                                                        | -                                                                                                                     |
 
 > `useIntlayer` 和 `useDictionary` 的第二个参数可以是返回 locale 或选择器的函数：Vue 会在其响应式作用域中调用它。也接受 ref。参见 [响应式选择器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)。

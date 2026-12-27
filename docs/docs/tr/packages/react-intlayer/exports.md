@@ -141,13 +141,13 @@ Import:
 import "react-intlayer/server";
 ```
 
-| Dışa Aktarım             | Tür         | Açıklama                                               |
-| ------------------------ | ----------- | ------------------------------------------------------ |
-| `IntlayerServerProvider` | `Component` | Sunucu tarafı render için sağlayıcı.                   |
-| `IntlayerServer`         | `Component` | Intlayer içeriği için sunucu tarafı sarmalayıcı.       |
-| `t`                      | `Function`  | Çeviri fonksiyonunun sunucu tarafı versiyonu.          |
-| `useLocale`              | `Hook`      | Sunucu tarafında locale'ye erişmek için Hook.          |
-| `useIntlayer`            | `Hook`      | `useIntlayer`'in sunucu tarafı sürümü.                 |
-| `useDictionary`          | `Hook`      | `useDictionary`'in sunucu tarafı sürümü.               |
-| `useI18n`                | `Hook`      | `useI18n`'in sunucu tarafı sürümü.                     |
-| `locale`                 | `Function`  | Sunucuda locale'i almak veya ayarlamak için fonksiyon. |
+| Dışa Aktarım             | Tür         | Açıklama                                                                         |
+| ------------------------ | ----------- | -------------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | Sunucu tarafı render için sağlayıcı.                                             |
+| `IntlayerServer`         | `Component` | Intlayer içeriği için sunucu tarafı sarmalayıcı.                                 |
+| `t`                      | `Function`  | Çeviri fonksiyonunun sunucu tarafı versiyonu.                                    |
+| `useLocale`              | `Hook`      | Sunucu tarafında locale'ye erişmek için Hook.                                    |
+| `useIntlayer`            | `Hook`      | `useIntlayer`'in sunucu tarafı sürümü.                                           |
+| `useDictionary`          | `Hook`      | `useDictionary`'in sunucu tarafı sürümü.                                         |
+| `useI18n`                | `Hook`      | `useI18n`'in sunucu tarafı sürümü.                                               |
+| `locale`                 | `Value`     | Sunucu bağlamının locale’i, modül yüklenirken okunur. `setLocale` ile ayarlayın. |

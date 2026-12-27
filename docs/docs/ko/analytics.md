@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: 콘텐츠 노출과 A/B 테스트"
 description: "@intlayer/analytics가 페이지/로케일 뷰와 콘텐츠 노출을 추적하는 방법, 그리고 이를 활용해 Intlayer 콘텐츠에서 A/B 테스트를 실행하는 방법을 알아보세요."
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | 노드 레벨 (`useIntlayer` / 해석기 플러그인) | 어떤 사전 키(dictionary key) / 키 경로가 실제로 해석되어 표시되었는지, 실험의 일부인 경우 어떤 **변형(variant)**인지. |
 | `conversion`       | `track()`을 호출하는 모든 곳                | 달성한 목표(가입, 클릭, 구매 등). 실행 중인 각 실험의 그룹에도 집계됩니다.                                            |
 
-이벤트는 메모리에 수집되어 키 입력이나 렌더링마다 전송되지 않고 **약 20초마다 한 번씩 일괄 요청(batch request)으로 전송**됩니다. 따라서 분석은 첫 렌더링 시간에 영향을 주지 않으며 사용자 상호작용마다 요청을 추가하지 않습니다. 예외는 `track()` 목표로, 즉시 전송됩니다.
+이벤트는 메모리에 수집되어 키 입력이나 렌더링마다 전송되지 않고 **약 20초마다 한 번씩 일괄 요청(batch request)으로 전송**됩니다. 따라서 분석은 첫 렌더링 시간에 영향을 주지 않습니다. 예외는 `track()` 목표로, 즉시 전송됩니다.
 
 ## 콘텐츠 A/B 테스트를 지원하는 방법
 
@@ -446,6 +446,21 @@ export default config;
 `@intlayer/analytics`가 설치되지 않았거나, `analytics.enabled: false`이거나, `auth.clientId`가 없으면 통합이 빌드 시 번들에서 제거됩니다. 추가 코드도, 요청도, 오류도 없습니다.
 
 Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
+
+## 작동 확인하기
+
+새 이벤트가 Studio에 표시되기까지는 잠시 걸립니다. 기다리지 않고 설정을 테스트하려면 다음 방법 중 하나를 사용하세요.
+
+- **Studio에서**: **Analytics** 페이지에 아직 데이터가 없으면, 설정을 테스트하는 버튼이 표시됩니다.
+- **내 사이트에서**: [Intlayer 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/chrome_extension.md#내-사이트의-intlayer-기능-테스트)을 열고 **Intlayer 기능 테스트**를 클릭한 뒤 로그인하고 **애널리틱스 확인**을 클릭합니다.
+
+두 방법 모두 앱에 라우트를 추가할 필요가 없습니다. Intlayer 서버가 방문자처럼 `auth.applicationURL`을 방문해 SDK가 보내는 내용을 살펴봅니다. 다음을 확인합니다.
+
+1. SDK가 페이지에 있는지: `@intlayer/analytics`가 설치되어 있고 빌드 시점에 `auth.clientId`가 설정되어 있어야 합니다.
+2. 액세스 키가 존재하며 해당 프로젝트에 속해 있는지.
+3. 페이지가 `auth.applicationURL`의 도메인에 있는지.
+
+이 방문은 통계에 포함되지 않습니다. 사이트는 공개되어 있어야 하며, `localhost`는 테스트할 수 없습니다.
 
 ## 대시보드: Analytics 페이지
 

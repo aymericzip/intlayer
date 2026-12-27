@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Make an Existing Vite + React App Multilingual"
 description: "Add i18n to an existing Vite and React app without rewriting it: extract hardcoded strings automatically, translate them with AI and keep bundles small."
@@ -36,18 +36,18 @@ author: aymericzip
 
 # How to make multilingual (i18n) an existing Vite and React application afterward (i18n guide 2027)
 
-Adding internationalization (i18n) to a Vite and React project from day one is relatively straightforward. But what happens when you already have a mature, production-ready single-language application and need to make it multilingual **afterward**?
+Adding i18n to a new Vite and React project is straightforward. It is harder when you already have a single-language app in production and need to make it multilingual **afterward**.
 
-If you have ever attempted this with traditional libraries like `react-i18next` or `react-intl`, you know the friction:
+With libraries like `react-i18next` or `react-intl`, that means:
 
 - Hunting down hardcoded strings across hundreds of JSX and TSX files.
-- Manually creating nested JSON files and inventing arbitrarily named translation keys (`components.header.title`, etc.).
-- Replacing JSX text with cumbersome translation hook calls (`t('...')`).
-- Re-architecting client-side routing, state management, and locale switching logic.
+- Writing nested JSON files by hand and inventing translation keys (`components.header.title`, etc.).
+- Replacing JSX text with translation calls (`t('...')`).
+- Reworking client-side routing, state management and locale switching.
 
-In 2027, you do not have to rewrite your codebase to make your Vite and React application multilingual. With **Intlayer**, you can retrofit internationalization onto an existing app in minutes, using automated extraction, AI-powered translation, and non-invasive routing.
+You do not have to rewrite your codebase for that. **Intlayer** adds i18n to an existing app in minutes, with automated extraction, AI translation and routing that leaves your components alone.
 
-> Looking for the complete, step-by-step technical guide for Vite and React? Check out our dedicated documentation: [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md).
+> For the step-by-step technical guide, see [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md).
 
 - [Translate Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)
 
@@ -57,21 +57,21 @@ In 2027, you do not have to rewrite your codebase to make your Vite and React ap
 
 ## The Retrofit Dilemma: Why Making an Existing Vite and React App Multilingual Is Hard
 
-When internationalizing an existing Vite and React application, developers face three major obstacles:
+Retrofitting i18n runs into three problems:
 
-1. **Codebase Disruption**: Manually extracting strings into JSON dictionaries requires modifying almost every component file. This produces huge git diffs, creates merge conflict risks, and introduces potential layout regressions.
-2. **Key Maintenance Overhead**: Inventing keys like `dashboard.hero.ctaButton` for every text snippet slows development down and introduces cognitive load every time UI copy changes.
-3. **Translation Grunt Work**: Once strings are extracted, populating dictionaries in 5, 10, or 20 languages involves endless copy-pasting or expensive external translation services.
+1. **Codebase disruption**: moving strings to JSON by hand touches almost every component. You get huge git diffs, merge conflicts and possible layout regressions.
+2. **Key maintenance**: inventing a key like `dashboard.hero.ctaButton` for every snippet slows you down each time UI copy changes.
+3. **Translation grunt work**: filling dictionaries in 5, 10 or 20 languages means endless copy-pasting or a paid translation service.
 
-Intlayer solves these challenges at the architectural level with **compiler-assisted extraction**, **declarative component-level dictionaries**, and **seamless Vite integration**.
+Intlayer addresses them with **compiler-assisted extraction**, **per-component dictionaries** and a **Vite plugin**.
 
 ## Automated Content Extraction (No Manual String Hunting)
 
-Instead of manually extracting every hardcoded string from your JSX, Intlayer provides two zero-friction paths:
+You have two ways to get hardcoded strings out of your JSX without doing it by hand:
 
 ### Option A: The CLI Extractor (`npx intlayer extract`)
 
-You can run Intlayer's extraction tool directly on your codebase:
+Run the extraction tool on your codebase:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -89,11 +89,11 @@ yarn dlx intlayer extract
 bunx intlayer extract
 ```
 
-This command parses your React components, extracts user-facing strings, and automatically creates per-component content declaration files (`.content.ts`) right alongside your components. Your component logic remains declarative, clear, and fully type-safe without having to write a single translation key by hand.
+It parses your React components, extracts user-facing strings and creates a `.content.ts` declaration file next to each component. You write no translation key, and the content is typed.
 
 ### Option B: The Intlayer Compiler (Build-Time Extraction)
 
-With the Intlayer Compiler enabled in your configuration, you can continue writing your components with plain, hardcoded text in your default language. At build time, the compiler extracts the text and injects the localized content automatically:
+With the Intlayer Compiler enabled in your configuration, you keep writing plain text in your default language. At build time, the compiler extracts it and injects the localized content:
 
 ```tsx fileName="src/App.tsx"
 // Write normal React code. The compiler extracts the text automatically
@@ -107,12 +107,12 @@ export default function App() {
 }
 ```
 
-Behind the scenes, Intlayer builds the dictionary and links the component to its localized content, completely eliminating manual refactoring.
+Intlayer builds the dictionary and links the component to it, with no manual refactoring.
 
-In this case, it generates a `src/App.content.ts` declaration file with the following structure:
+Here it generates a `src/App.content.ts` declaration file like this:
 
 ```typescript fileName="src/App.content.ts"
-import { Dictionary } from "intlayer";
+import { t, type Dictionary } from "intlayer";
 
 const content = {
   key: "app",
@@ -129,7 +129,7 @@ export default content;
 
 ## AI-Powered Translation with Your Favorite LLM
 
-Once your content is extracted, translating it into dozens of languages should not take days. Intlayer includes a built-in AI translation CLI that integrates directly with OpenAI, Anthropic, DeepSeek, or Mistral using your own API keys:
+Intlayer includes an AI translation CLI that works with OpenAI, Anthropic, DeepSeek or Mistral, using your own API keys:
 
 ```bash packageManager="npm"
 npx intlayer fill
@@ -169,10 +169,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Running `npx intlayer fill` populates your content declarations with high-quality translations for your configured locales:
+`npx intlayer fill` then adds the translations for your configured locales to your content declarations:
 
 ```typescript fileName="src/App.content.ts"
-import { Dictionary } from "intlayer";
+import { t, type Dictionary } from "intlayer";
 
 const content = {
   key: "app",
@@ -195,9 +195,9 @@ const content = {
 export default content;
 ```
 
-Because Intlayer provides high-level `applicationContext` to the LLM, generated translations preserve technical nuance, brand tone, and grammatical context far better than traditional generic translation tools.
+The LLM receives your `applicationContext`, so translations keep technical nuance, brand tone and grammatical context better than generic translation tools.
 
-To verify that no strings were missed before deploying to production:
+To check for missing translations before deploying:
 
 ```bash
 npx intlayer test
@@ -205,7 +205,7 @@ npx intlayer test
 
 ## Vite Integration and Provider Setup
 
-Integrating Intlayer into Vite requires adding the plugin to `vite.config.ts` and wrapping your root component with `IntlayerProvider`:
+Add the plugin to `vite.config.ts` and wrap your root component with `IntlayerProvider`:
 
 ```typescript fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -239,7 +239,7 @@ export default App;
 
 ### Changing Locales Dynamically
 
-Switch languages easily anywhere in your application using the `useLocale` hook:
+Switch languages anywhere in your app with the `useLocale` hook:
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { FC } from "react";
@@ -266,7 +266,7 @@ export const LocaleSwitcher: FC = () => {
 
 ## Multilingual SEO (Sitemap and Robots.txt)
 
-Intlayer includes formatters such as `generateSitemap` and `getMultilingualUrls` that produce crawler-ready multilingual `sitemap.xml` and `robots.txt` output for static Vite deployments:
+`generateSitemap` and `getMultilingualUrls` produce a multilingual `sitemap.xml` and `robots.txt` for static Vite deployments:
 
 ```javascript fileName="generate-seo.mjs"
 import fs from "fs";
@@ -322,9 +322,9 @@ Add a `prebuild` hook to your `package.json` to run this script before `vite bui
 
 ## Deep-Dive: Ready for the Step-by-Step Implementation?
 
-This guide provided a high-level overview of how to retrofit internationalization into an existing Vite and React app in 2027 without architectural headaches.
+That is the overview of adding i18n to an existing Vite and React app.
 
-If you are ready to configure every part of your Vite and React application step-by-step, including detailed configuration options, TypeScript type safety, dynamic dictionaries, and visual editing, head over to our comprehensive documentation guide:
+For every step, including configuration options, TypeScript type safety, dynamic dictionaries and visual editing, see the documentation:
 
 👉 **[Complete Guide to Translating Vite and React with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)**
 
@@ -336,22 +336,22 @@ If you are ready to configure every part of your Vite and React application step
 
 <Question title="Can I make my Vite and React app multilingual without manually refactoring all strings?">
 
-Yes. You can use `npx intlayer extract` to automatically detect and extract hardcoded strings into localized content declarations, or use the Intlayer Compiler to transform components at build time so you can keep writing standard JSX.
+Yes. `npx intlayer extract` detects hardcoded strings and moves them into content declarations. The Intlayer Compiler does it at build time, so you keep writing standard JSX.
 
 </Question>
 <Question title="How does Intlayer reduce Vite bundle size compared to react-i18next or react-intl?">
 
-Intlayer uses per-component dictionary definitions and build-time macro optimization. Bundles only receive the exact fields needed by the components rendered on the page, rather than importing entire namespace JSON files. Dynamic dictionaries can also lazy-load languages on demand.
+Intlayer defines dictionaries per component and optimizes them at build time. Bundles only get the fields needed by the rendered components, instead of whole namespace JSON files. Dynamic dictionaries can also lazy-load languages on demand.
 
 </Question>
 <Question title="Can I use AI to translate my existing components into multiple languages?">
 
-Yes. Intlayer's CLI includes the `npx intlayer fill` command, which connects to your preferred AI provider (OpenAI, Anthropic, Mistral, DeepSeek) to generate contextual translations for missing locales across your entire project.
+Yes. `npx intlayer fill` connects to your AI provider (OpenAI, Anthropic, Mistral, DeepSeek) and generates contextual translations for missing locales across the project.
 
 </Question>
 <Question title="Can I migrate from react-i18next or react-intl without rewriting my components?">
 
-Yes. Intlayer provides compatibility adapters for `react-i18next` and `react-intl`, and content rules that read your existing JSON translation files.
+Yes. Intlayer has compatibility adapters for `react-i18next` and `react-intl`, and content rules that read your existing JSON translation files.
 
 </Question>
 

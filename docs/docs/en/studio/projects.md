@@ -53,7 +53,7 @@ The number of projects depends on your [plan](https://studio.intlayer.org/pricin
 
 **Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration)
 
-Holds the locales, application URLs and AI settings of the project. To update them:
+This section holds the locales, application URLs and AI settings of the project. To update them:
 
 - Push them from your code with [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md).
 - As a project admin, use the buttons of the section: **Edit configuration**, **Upload configuration file** or **Import from repository**. They appear once the project has a configuration.

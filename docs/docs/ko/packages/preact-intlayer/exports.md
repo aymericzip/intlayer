@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: preact-intlayer 패키지 문서
 description: Preact 전용 Intlayer 통합으로, Preact 애플리케이션을 위한 providers 및 hooks를 제공합니다.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### 컴포넌트
 
-| Component          | 설명                                                       |
-| ------------------ | ---------------------------------------------------------- |
-| `MarkdownProvider` | 마크다운 렌더링 컨텍스트용 Provider.                       |
-| `MarkdownRenderer` | 커스텀 컴포넌트를 사용하여 마크다운 콘텐츠를 렌더링합니다. |
+| Component          | 설명                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `MarkdownProvider` | 마크다운 렌더링 컨텍스트용 Provider (`preact-intlayer/markdown`).                       |
+| `MarkdownRenderer` | 커스텀 컴포넌트를 사용하여 마크다운 콘텐츠를 렌더링합니다 (`preact-intlayer/markdown`). |

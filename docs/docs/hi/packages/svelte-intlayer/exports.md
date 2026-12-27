@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: svelte-intlayer पैकेज दस्तावेज़ीकरण
 description: Intlayer के लिए Svelte-विशिष्ट एकीकरण, जो Svelte एप्लिकेशनों के लिए setup फ़ंक्शंस और stores प्रदान करता है।
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | वर्तमान locale और इसे सेट करने के लिए एक फ़ंक्शन लौटाता है।                                                                                     | -                                                                                                                        |
 | `usePathname`          | वर्तमान पथनाम (pathname) को `Readable<string>` स्टोर के रूप में लौटाता है जिसमें से locale खंड हटा दिया गया हो। `popstate` के प्रति प्रतिक्रियाशील है। | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL रीराइट्स को प्रबंधित करने के लिए क्लाइंट-साइड फ़ंक्शन। यदि कोई स्थानीयकृत रीराइट नियम मौजूद है तो यह स्वचालित रूप से URL को अपडेट कर देता है।          | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है।                                                                                               | -                                                                                                                        |
+| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है (`svelte-intlayer/format`)।                                                                    | -                                                                                                                        |
 
 > `useIntlayer` और `useDictionary` का दूसरा आर्ग्युमेंट locale या सेलेक्टर लौटाने वाला फ़ंक्शन हो सकता है: Svelte उसे अपने रिएक्टिव स्कोप में कॉल करता है। देखें [रिएक्टिव सेलेक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 इंपोर्ट:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | फ़ंक्शन                  | विवरण                                                 |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Vite-Plugin-Dokumentation | vite-intlayer
 description: Vite-Plugin, das kompilierte Intlayer-Wörterbuch-JSON-Dateien minifiziert und optional Inhaltsfeldnamen maskiert, um die Bundle-Größe zu reduzieren.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` ist `true` (oder `undefined`, was standardmäßig `true` für Builds ist).
 3. `build.minify` ist in Ihrer Intlayer-Konfiguration auf `true` gesetzt.
 
-Wenn `editor.enabled` auf `true` steht, läuft das Plugin weiterhin, **überspringt jedoch die Feldumbenennung**: Das Umbenennen schreibt die Inhaltsschlüssel um, die der Interpreter durchläuft, sodass der `keyPath`, den der visuelle Editor erhält, nicht mehr mit den unzusammengeführten Wörterbüchern übereinstimmen würde, die er bearbeitet. Die Kompaktierung von Leerzeichen und das Entfernen der obersten Metadaten bleiben aktiv.
+Wenn `editor.enabled` oder `liveContent.enabled` auf `true` steht, läuft das Plugin weiterhin, **überspringt jedoch die Feldumbenennung**: Das Umbenennen schreibt die Inhaltsschlüssel um, die der Interpreter durchläuft, sodass der `keyPath`, den der visuelle Editor erhält, nicht mehr mit den unzusammengeführten Wörterbüchern übereinstimmen würde, die er bearbeitet. Die Kompaktierung von Leerzeichen und das Entfernen der obersten Metadaten bleiben aktiv.
 
 ## Was wird minifiziert
 

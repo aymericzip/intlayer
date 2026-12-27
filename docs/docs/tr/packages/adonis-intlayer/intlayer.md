@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer AdonisJS Middleware Belgeleri | adonis-intlayer
 description: "AdonisJS için intlayer middleware'i kullanıcının locale'ini algılar ve çeviri fonksiyonlarını istek bağlamı üzerinden sunar."
@@ -52,4 +52,4 @@ Middleware aşağıdaki görevleri gerçekleştirir:
 1. **Yerel Ayar Tespiti**: Kullanıcının tercih ettiği yerel ayarı belirlemek için isteği (başlıklar, çerezler vb.) analiz eder.
 2. **Bağlam Kurulumu**: İstek bağlamını yerel ayar bilgileriyle doldurur.
 
-> Not: Yerel ayar tespiti için çerezleri kullanmak için, uygulamanızda `@adonisjs/cookie`'nin yapılandırıldığından ve kullanıldığından emin olun.
+> Not: Middleware çerezleri `ctx.request.cookie()` ve `ctx.request.plainCookie()` ile okur, bu yüzden ek bir pakete gerek yoktur.

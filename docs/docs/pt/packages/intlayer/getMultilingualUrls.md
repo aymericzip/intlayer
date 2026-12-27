@@ -91,7 +91,7 @@ getMultilingualUrls(
 
 ### Retorno
 
-- **Tipo**: `IConfigLocales<string>`
+- **Tipo**: `StrictModeLocaleMap<string>`
 - **Descrição**: Um objeto que mapeia cada localidade para sua URL multilíngue correspondente.
 
 ## Exemplo de Uso
@@ -115,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Saída: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -130,12 +129,11 @@ getMultilingualUrls(
 ### URLs Absolutas
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // Saída: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -200,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - A função remove qualquer segmento de localidade existente da URL antes de gerar os mapeamentos multilíngues.
 
 - **Localidade Padrão:**
-  - Quando `prefixDefault` é `false`, a função não adiciona prefixo na URL para a localidade padrão.
+  - Quando `mode` é `'prefix-no-default'`, a função não prefixa a URL do locale padrão.
+  - Quando `mode` é `'prefix-all'`, a função prefixa todos os locales, inclusive o padrão.
 
 - **Localidades Não Suportadas:**
   - Apenas as localidades fornecidas no array `locales` são consideradas para gerar as URLs.
@@ -234,25 +233,35 @@ A configuração acima garante que a aplicação reconheça `ENGLISH`, `FRENCH` 
 Usando esta configuração, a função `getMultilingualUrls` pode gerar dinamicamente mapeamentos de URLs multilíngues com base nos idiomas suportados pela aplicação:
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// Saída:
+// Usando a configuração do projeto (sem opções)
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// Saída:
+// Com opções explícitas
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// URLs absolutas com o modo prefix-all
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard",

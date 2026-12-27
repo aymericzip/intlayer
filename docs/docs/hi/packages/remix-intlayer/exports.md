@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 settings server से props के रूप में आती हैं, इसलिए browser कभी configuration नहीं पढ़ता। `remix-intlayer` को asset server से serve करें (`allowPackages`)।
 
+### विज़ुअल एडिटर (remix-intlayer/editor)
+
+`@intlayer/editor` install करें, फिर server पर पढ़े गए props के साथ document में client entry render करें:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | विवरण                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Client entry जो पेज को विज़ुअल एडिटर और Intlayer Studio से जोड़ती है। पेज frame में न होने पर कुछ भी लोड नहीं करती। |
+
+`getEditorProps`, `remix-intlayer` से आता है। `remix-intlayer` को asset server से serve करें (`allowPackages`)।
+
 ### प्रकार
 
 इम्पोर्ट:

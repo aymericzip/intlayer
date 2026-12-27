@@ -92,7 +92,7 @@ const { locale, availableLocales } = useLocale();
 </select>
 
 <script>
-  import { useLocale, setLocaleInStorage } from "astro-intlayer";
+  import { useLocale } from "astro-intlayer";
 
   const { setLocale } = useLocale();
 

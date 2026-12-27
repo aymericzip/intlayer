@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer Hook Dokümantasyonu | react-intlayer
 description: "React'te useIntlayer ile bir sözlüğün yerelleştirilmiş içeriğini anahtarla okuyun; tipler içerik bildirim dosyalarınızdan gelir."
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# React Entegrasyonu: `useIntlayer` Hook Dokümantasyonu
+# useIntlayer Hook Dokümantasyonu
 
-Bu bölüm, React uygulamalarında içerik yerelleştirmesini etkinleştirmek için `useIntlayer` hook'unun nasıl kullanılacağına ilişkin detaylı rehberlik sağlar.
+`useIntlayer` hook’u, key’ini kullanarak bir sözlükten yerelleştirilmiş içerik almanızı sağlar. `useDictionary` üzerine kuruludur, ancak üretilen bildirimlerden sözlüğün optimize edilmiş sürümünü otomatik olarak enjekte eder.
 
-## React'te Örnek Kullanım
+## Kullanım
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Ek Kaynaklar
+## Açıklama
 
-- **Intlayer Görsel Düzenleyici**: Daha sezgisel içerik yönetimi için görsel düzenleyici dokümantasyonuna [burada](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) bakın.
+Hook şu görevleri yerine getirir:
 
-Bu bölüm, React uygulamalarında `useIntlayer` hook'unun entegrasyonuna özel olarak odaklanır, yerelleştirme sürecini basitleştirir ve farklı yerel ayarlar arasında içerik tutarlılığını sağlar.
+1. **Locale algılama**: `IntlayerProvider` bağlamındaki geçerli locale değerini kullanır.
+2. **Sözlük enjeksiyonu**: Intlayer compiler’ın ürettiği optimize bildirimleri kullanarak, verilen key’e karşılık gelen sözlüğün içeriğini otomatik olarak enjekte eder.
+3. **Çeviri işleme**: İçeriği algılanan locale’e göre çözümler ve sözlükteki `t()`, `enu()` vb. tanımları işler.

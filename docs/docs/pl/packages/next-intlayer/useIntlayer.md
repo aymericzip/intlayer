@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integracja z Next.js: Dokumentacja hooka `useIntlayer`
 
-Hook `useIntlayer` jest dostosowany do aplikacji Next.js, aby efektywnie pobierać i zarządzać zlokalizowaną zawartością. Ta dokumentacja skupia się na tym, jak korzystać z hooka w projektach Next.js, zapewniając prawidłowe praktyki lokalizacyjne.
+Hook `useIntlayer` jest dostosowany do aplikacji Next.js, aby efektywnie pobierać i zarządzać zlokalizowaną zawartością.
 
 ## Importowanie `useIntlayer` w Next.js
 
@@ -85,7 +85,7 @@ Oto jak można zaimplementować hook `useIntlayer` na stronie Next.js, aby dynam
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -184,5 +184,3 @@ Aby lokalizować atrybuty takie jak `alt`, `title`, `href`, `aria-label` itp., u
 ## Dalsze informacje
 
 - **Intlayer Visual Editor**: Dowiedz się, jak korzystać z edytora wizualnego, aby łatwiej zarządzać treścią [tutaj](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
-
-Niniejsza dokumentacja opisuje użycie hooka `useIntlayer` specjalnie w środowiskach Next.js, oferując solidne rozwiązanie do zarządzania lokalizacją w Twoich aplikacjach Next.js.

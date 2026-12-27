@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Plugin Prettier x Oxfmt | Ordenar traduções Intlayer e corrigir .value
 description: "Ordene os locales de t(), plural(), enu() e select() nas suas declarações de conteúdo e adicione .value onde o conteúdo é usado como string para manter os tipos com o editor visual. Funciona com Prettier e oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` faz duas coisas sempre que o Prettier formata um arquivo:
 
 1. **Ordena suas traduções** em uma ordem fixa. Os diffs ficam pequenos, os conflitos de merge ficam mais raros e um locale ausente é fácil de identificar.
-2. **Adiciona `.value`** onde o conteúdo é usado como string, para que seus tipos continuem válidos quando o editor visual for ativado.
+2. **Adiciona `.value`** onde o conteúdo é usado como string, para que seus tipos continuem válidos quando o editor visual for ativado. Veja [Conteúdo usado como string](#conteudo-usado-como-string).
 
 ```ts
 // antes
@@ -111,7 +111,7 @@ O `bun fmt` requer o Bun 1.5 ou superior.
 
 ## Uso
 
-O plugin funciona com o Prettier e com o [oxfmt](https://oxc.rs/docs/guide/usage/formatter) e [`bun fmt`](https://bun.com/docs/format).
+O plugin funciona com o Prettier, com o [oxfmt](https://oxc.rs/docs/guide/usage/formatter) e [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

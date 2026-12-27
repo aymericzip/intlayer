@@ -28,7 +28,7 @@ author: aymericzip
 
 # Dokümantasyon: `next-intlayer` Paketinde `t` Fonksiyonu
 
-`next-intlayer` paketindeki `t` fonksiyonu, Next.js uygulamanızda satır içi uluslararasılaştırma için temel bir araçtır. Bileşenlerinizde doğrudan çevirileri tanımlamanıza olanak tanır, mevcut yerel ayara göre yerelleştirilmiş içeriği görüntülemeyi basitleştirir.
+`next-intlayer` paketindeki `t` fonksiyonu, Next.js uygulamanızda satır içi uluslararasılaştırma için temel bir araçtır.
 
 ## Genel Bakış
 
@@ -53,6 +53,7 @@ t<Content = string>(
 ### Parametreler
 
 - `translations`: Anahtarların yerel kodlar (örneğin `en`, `fr`, `es`) ve değerlerin karşılık gelen çevrilmiş dizeler olduğu bir nesne.
+- `locale` (isteğe bağlı): Geçerli locale yerine kullanılacak locale.
 
 ### Döndürür
 
@@ -215,7 +216,7 @@ const text = t<string>({
 
 ## Sonuç
 
-`next-intlayer`'daki `t` fonksiyonu, Next.js uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır. Bunu etkili bir şekilde entegre ederek, uygulamanızın uluslararasılaştırma yeteneklerini geliştirir, dünya çapındaki kullanıcılar için daha iyi bir deneyim sağlar.
+`next-intlayer`'daki `t` fonksiyonu, Next.js uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır.
 
 Daha detaylı kullanım ve gelişmiş özellikler için [next-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md) bakın.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: preact-intlayer パッケージドキュメント
 description: Intlayer の Preact 向け統合。Preact アプリケーション向けにプロバイダーとフックを提供します。
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### コンポーネント
 
-| コンポーネント     | 説明                                                                   |
-| ------------------ | ---------------------------------------------------------------------- |
-| `MarkdownProvider` | Markdownレンダリングコンテキストのプロバイダ。                         |
-| `MarkdownRenderer` | カスタムコンポーネントを用いてMarkdownコンテンツをレンダリングします。 |
+| コンポーネント     | 説明                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `MarkdownProvider` | Markdownレンダリングコンテキストのプロバイダ（`preact-intlayer/markdown`）。                         |
+| `MarkdownRenderer` | カスタムコンポーネントを用いてMarkdownコンテンツをレンダリングします（`preact-intlayer/markdown`）。 |

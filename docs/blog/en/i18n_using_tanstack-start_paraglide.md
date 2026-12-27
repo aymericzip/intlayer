@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "TanStack Start i18n with Paraglide JS: 2027 Setup Guide"
 description: "Translate your TanStack Start app with Paraglide JS: URL strategy, router rewrite, SSR middleware, hreflang, sitemap and robots.txt, plus real benchmark data."
@@ -33,15 +33,15 @@ author: aymericzip
 
 ## What is Paraglide JS?
 
-**Paraglide JS** (by inlang) is a **compiler-based** i18n library. Instead of shipping a runtime that looks up keys in a JSON object, it compiles each message into a typed JavaScript function (`m.about_title()`). Unused messages can be dropped by the bundler, and a typo in a key is a compile error.
+**Paraglide JS** (by inlang) is a **compiler-based** i18n library. It compiles each message into a typed JavaScript function (`m.about_title()`) instead of looking up keys in a JSON object at runtime. The bundler can drop unused messages, and a typo in a key is a compile error.
 
-Paraglide is the i18n approach used in the official TanStack Router examples, and it integrates with TanStack Start through three pieces:
+The official TanStack Router examples use Paraglide. It plugs into TanStack Start through three pieces:
 
 - a **Vite plugin** that compiles messages and the runtime into `src/paraglide`;
 - a **server middleware** that resolves the locale of each request;
 - a **router rewrite** that maps localized URLs (`/fr/about`) to your route tree (`/about`), so you don't need a `$locale` segment.
 
-This guide sets up all three, then covers everything Paraglide leaves to you: `lang` and `dir`, locale switcher, translated metadata, `canonical`, `hreflang` with `x-default`, Open Graph, JSON-LD, sitemap, `robots.txt`, pre-rendering and localized 404 pages.
+This guide sets up all three, then covers what Paraglide leaves to you: `lang` and `dir`, locale switcher, translated metadata, `canonical`, `hreflang` with `x-default`, Open Graph, JSON-LD, sitemap, `robots.txt`, pre-rendering and localized 404 pages.
 
 > Looking for another stack?
 
@@ -59,7 +59,7 @@ This guide sets up all three, then covers everything Paraglide leaves to you: `l
 
 ## What the benchmark says about Paraglide on TanStack Start
 
-The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) runs the same 10-page, 10-locale TanStack Start app with every major library and measures what the browser actually downloads.
+The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) builds the same 10-page, 10-locale TanStack Start app with each major library and measures what the browser downloads.
 
 - [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -75,11 +75,11 @@ Key figures for `@inlang/paraglide-js@2.15.1`, measured on 2026-09-26 (gzip):
 | `use-intl`         |      75.9 KB |    128.7 KB |                0% |              0% |   17.4 ms |
 | Lingui             |      56.7 KB |    120.2 KB |              8.6% |              0% |   21.9 ms |
 
-What to take away:
+In short:
 
-- **The runtime is tiny, and pages do not leak.** The runtime is generated for your configuration, and messages are imported where they are used.
-- **Locales leak.** Each message function contains every locale, so about half of the translated strings shipped to a page are in languages the visitor does not use. The more locales you add, the bigger this share gets.
-- **Page load is the slowest of the group**, partly because the locale is resolved through strategies on each call rather than read from a React context.
+- **The runtime is tiny, and pages do not leak.** It is generated for your configuration, and messages are imported where used.
+- **Locales leak.** Each message function contains every locale, so about half of the translated strings on a page are in languages the visitor does not use. The share grows with each locale.
+- **Page load is the slowest of the group**, partly because each call resolves the locale through strategies instead of reading a React context.
 
 > See the full data: [TanStack Start benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md), and the [benchmark repository](https://github.com/intlayer-org/benchmark-i18n).
 
@@ -167,7 +167,7 @@ Notice there is no `$locale` folder: the router rewrite removes the prefix befor
 <Steps>
 <Step number={1} title="Install Dependencies">
 
-Start from a TanStack Start project, then initialize Paraglide. The init command creates `project.inlang/settings.json`, a first `messages/en.json` and installs the package.
+Start from a TanStack Start project, then initialize Paraglide. The init command installs the package and creates `project.inlang/settings.json` and a first `messages/en.json`.
 
 ```bash packageManager="npm"
 npm create @tanstack/start@latest
@@ -189,12 +189,12 @@ bun create @tanstack/start@latest
 bunx @inlang/paraglide-js@latest init
 ```
 
-- **@inlang/paraglide-js**: the compiler and its Vite plugin. There is no runtime package to install: the runtime is generated into your project.
+- **@inlang/paraglide-js**: the compiler and its Vite plugin. The runtime is generated into your project, so there is no runtime package to install.
 
 </Step>
 <Step number={2} title="Configure Your Locales">
 
-`project.inlang/settings.json` is the single source of truth for locales. The message format plugin reads one JSON file per locale.
+`project.inlang/settings.json` declares your locales. The message format plugin reads one JSON file per locale.
 
 ```json fileName="project.inlang/settings.json"
 {
@@ -216,8 +216,8 @@ bunx @inlang/paraglide-js@latest init
 
 The plugin compiles messages on every change. Three options matter for TanStack Start:
 
-- **`strategy`**: the ordered list of places to read the locale from. `url` first makes the URL the source of truth. `cookie` and `preferredLanguage` are used by the middleware when the URL does not decide.
-- **`urlPatterns`**: how a locale maps to a URL. Non-default locales are listed first, because the first matching pattern wins. Here the default locale stays unprefixed (`/about`), and other locales are prefixed (`/fr/about`).
+- **`strategy`**: the ordered list of places to read the locale from. `url` first makes the URL the source of truth. The middleware falls back to `cookie` and `preferredLanguage` when the URL does not decide.
+- **`urlPatterns`**: how a locale maps to a URL. The first matching pattern wins, so list non-default locales first. Here the default locale stays unprefixed (`/about`) and others are prefixed (`/fr/about`).
 - **`outputStructure: "message-modules"`**: one module per message, which lets the bundler drop messages a page does not import.
 
 ```ts fileName="vite.config.ts"
@@ -261,7 +261,7 @@ src/paraglide
 </Step>
 <Step number={4} title="Create Your Translation Files">
 
-Each key becomes a function exported from `src/paraglide/messages`. Flat, snake_case keys give the cleanest function names. Variables use `{name}` placeholders.
+Each key becomes a function exported from `src/paraglide/messages`, so use flat snake_case keys. Variables use `{name}` placeholders.
 
 <Tabs group="locale">
  <Tab value='en' label='English'>
@@ -326,7 +326,7 @@ Plurals use the variants syntax of the inlang message format:
 </Step>
 <Step number={5} title="Add the Server Middleware">
 
-The middleware resolves the locale of each request with your strategy, and makes it available to `getLocale()` for the whole server render, through an `AsyncLocalStorage` scope. That is what makes concurrent requests in different languages safe.
+The middleware resolves each request's locale with your strategy and exposes it to `getLocale()` for the whole server render. It uses an `AsyncLocalStorage` scope, so concurrent requests in different languages are safe.
 
 In TanStack Start, wrap the default server entry:
 
@@ -371,7 +371,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-> Because links are localized by the rewrite, you don't need a custom `LocalizedLink` component: use TanStack Router's `Link` as usual.
+> The rewrite localizes links, so use TanStack Router's `Link` as usual. No custom `LocalizedLink` needed.
 
 </Step>
 <Step number={7} title="Create the Root Document">
@@ -470,7 +470,7 @@ function RootLayout() {
 </Step>
 <Step number={8} title="Utilize Translations in Your Pages">
 
-Messages are plain functions: import `m`, call the function, pass variables as an object. Everything is typed, including the variables.
+Import `m`, call the function, and pass variables as an object. Variables are typed too.
 
 ```tsx fileName="src/routes/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -516,12 +516,12 @@ function AboutPage() {
 }
 ```
 
-> A message function also accepts an explicit locale: `m.about_title({}, { locale: "fr" })`. It is useful in server code that renders a language other than the one of the request, such as emails.
+> A message function also accepts an explicit locale: `m.about_title({}, { locale: "fr" })`. Use it when server code renders a language other than the request's, in emails for example.
 
 </Step>
 <Step number={9} title="Change the Language of Your Content" isOptional={true}>
 
-Render the switcher as **links** with `localizeHref`, so crawlers discover every language. `setLocale` stores the choice in the cookie and reloads the page in the new language: a full reload is the expected Paraglide behavior, because message functions read the locale on each call instead of subscribing to a React state.
+Render the switcher as **links** with `localizeHref`, so crawlers discover every language. `setLocale` stores the choice in the cookie and reloads the page in the new language. The full reload is expected: message functions read the locale on each call instead of subscribing to React state.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/react-router";
@@ -570,7 +570,7 @@ export const LocaleSwitcher = () => {
 </Step>
 <Step number={10} title="Internationalize Your Metadata" isOptional={true}>
 
-Each language version can rank on its own, provided every page exposes:
+For each language version to rank on its own, every page needs:
 
 - a **translated** `<title>` and `description`;
 - a **canonical** URL pointing to itself;
@@ -578,7 +578,7 @@ Each language version can rank on its own, provided every page exposes:
 - **Open Graph** `og:locale`, `og:locale:alternate` and `og:url`;
 - **JSON-LD** with `inLanguage`.
 
-Paraglide's `localizeUrl` builds the alternate URLs from your `urlPatterns`, so they can never drift from the real routing:
+Paraglide's `localizeUrl` builds the alternate URLs from your `urlPatterns`, so they match the routing:
 
 ```ts fileName="src/i18n/seo.ts"
 import { baseLocale, type Locale, locales } from "@/paraglide/runtime";
@@ -649,7 +649,7 @@ export const buildLocalizedHead = ({
 </Step>
 <Step number={11} title="Internationalize Your Sitemap" isOptional={true}>
 
-A multilingual sitemap lists every URL of every locale, and each entry declares all its alternates with `xhtml:link`:
+List every URL of every locale, and declare all alternates on each entry with `xhtml:link`:
 
 ```ts fileName="src/routes/sitemap[.]xml.ts"
 import { createFileRoute } from "@tanstack/react-router";
@@ -741,7 +741,7 @@ export const Route = createFileRoute("/robots.txt")({
 </Step>
 <Step number={13} title="Pre-render Every Locale" isOptional={true}>
 
-List the localized path of every page so TanStack Start pre-renders all language versions. `localizeHref` is generated code with no browser dependency, so it can run in `vite.config.ts`, but the file only exists after a first compilation. Listing the paths by hand, as below, avoids that ordering issue:
+List the localized path of every page so TanStack Start pre-renders all language versions. `localizeHref` has no browser dependency and could run in `vite.config.ts`, but it only exists after a first compilation. Listing the paths by hand avoids that ordering issue:
 
 ```ts fileName="vite.config.ts"
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
@@ -836,14 +836,14 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 </Step>
 <Step number={16} title="Compare with Intlayer" isOptional={true}>
 
-There is no drop-in adapter from Paraglide to Intlayer, because both follow the same idea: compile content at build time and ship as little runtime as possible. The differences are in what reaches the browser and how content is organized:
+There is no drop-in adapter from Paraglide to Intlayer. Both compile content at build time and ship little runtime, but they differ in what reaches the browser and how content is organized:
 
 - **Locales**: Intlayer loads [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md) per locale (0% locale leak in the benchmark), while each Paraglide message function carries every locale (49.7%).
 - **Content organization**: content can live in `.content.ts` files next to each component, or in centralized files. See [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md).
-- **Locale switch**: content is read from a React context, so switching locale re-renders without a reload.
-- **Generated code**: nothing is generated inside `src`, so there is nothing to regenerate before a commit.
+- **Locale switch**: content is read from a React context, so a locale switch re-renders without a reload.
+- **Generated code**: nothing is generated inside `src`, so nothing to regenerate before a commit.
 
-If you come from another library rather than Paraglide, the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) keep the `use-intl`, `next-intl`, `react-i18next`, `react-intl` or Lingui API and swap the runtime.
+Coming from another library? The [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) keep the `use-intl`, `next-intl`, `react-i18next`, `react-intl` or Lingui API and swap the runtime.
 
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 
@@ -855,7 +855,7 @@ See [is Intlayer lighter than Paraglide?](https://github.com/aymericzip/intlayer
 </Step>
 <Step number={17} title="Automate Your Translations Using Intlayer" isOptional={true}>
 
-Paraglide renders translations, but it does not help you **produce** them. Intlayer is **free** and **open source**, and its tooling helps even on a Paraglide project:
+Paraglide renders translations but does not **produce** them. Intlayer is **free** and **open source**, and its tooling also works on a Paraglide project:
 
 - **Translate with AI** using your own API key and provider. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 - **Keep your JSON files** as the source of truth with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
@@ -871,7 +871,7 @@ Paraglide renders translations, but it does not help you **produce** them. Intla
 
 <Question title="Is Paraglide JS a good choice for TanStack Start?">
 
-It is a solid one: it is used in the official TanStack Router examples, it has the smallest runtime of the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) (~1.8 KB gzip), and messages are fully typed. The trade-offs are that every message function contains all locales, which leaks roughly half of the translated strings to visitors of other languages, and that switching locale reloads the page.
+Yes, it is a solid one: the official TanStack Router examples use it, it has the smallest runtime of the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) (~1.8 KB gzip), and messages are fully typed. The trade-offs: every message function contains all locales, so roughly half of the translated strings a visitor receives are in other languages, and switching locale reloads the page.
 
 - [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -883,12 +883,12 @@ No. The router `rewrite` removes the locale prefix before route matching and add
 </Question>
 <Question title="Why does changing the language reload the page?">
 
-Message functions read the locale when they are called, they are not subscribed to a React state. `setLocale` therefore reloads the page by default, so every message re-renders in the new language. You can pass `{ reload: false }`, but then you must re-render the tree yourself.
+Message functions read the locale when called and are not subscribed to React state. `setLocale` reloads the page by default so every message re-renders in the new language. You can pass `{ reload: false }`, but then you must re-render the tree yourself.
 
 </Question>
 <Question title="Should I commit the generated src/paraglide folder?">
 
-It is better not to. The folder is regenerated on every `dev` and `build`, and committing it causes merge conflicts on generated files. Commit `messages/*.json` and `project.inlang/settings.json` instead.
+Better not. It is regenerated on every `dev` and `build`, and committing it causes merge conflicts. Commit `messages/*.json` and `project.inlang/settings.json` instead.
 
 </Question>
 <Question title="How do I add hreflang tags with Paraglide?">

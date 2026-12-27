@@ -27,7 +27,7 @@ author: aymericzip
 
 # ドキュメント: `react-intlayer` の `t` 関数
 
-`react-intlayer` パッケージの `t` 関数は、React アプリケーション内でのインライン国際化の基本的なツールです。コンポーネント内で直接翻訳を定義できるため、現在のロケールに基づいてローカライズされたコンテンツを簡単に表示できます。
+`react-intlayer` パッケージの `t` 関数は、React アプリケーション内でのインライン国際化の基本的なツールです。
 
 ## 概要
 
@@ -52,6 +52,7 @@ t<Content = string>(
 ### パラメータ
 
 - `translations`: キーがロケールコード（例: `en`, `fr`, `es`）、値が対応する翻訳文字列のオブジェクト。
+- `locale`（任意）: 現在のロケールの代わりに使用するロケール。
 
 ### 戻り値
 
@@ -173,7 +174,7 @@ const text = t<string>({
 
 ## 結論
 
-`react-intlayer` の `t` 関数は、Reactアプリケーション内でインライン翻訳を管理するための強力で便利なツールです。これを効果的に統合することで、アプリの国際化機能を強化し、世界中のユーザーにより良い体験を提供できます。
+`react-intlayer` の `t` 関数は、Reactアプリケーション内でインライン翻訳を管理するための強力で便利なツールです。
 
 より詳細な使用方法や高度な機能については、[react-intlayer ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/exports.md)を参照してください。
 

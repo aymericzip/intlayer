@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentación del hook useRewriteURL | solid-intlayer"
@@ -47,7 +47,6 @@ const Layout = (props) => {
 
 ## ¿Por qué usarlo?
 
+- **URLs autoritativas**: Impone una única URL para cada versión localizada de tu contenido, algo crucial para el SEO.
 - **Conveniencia para desarrolladores**: Te permite mantener las definiciones internas de rutas canónicas a la vez que expones rutas localizadas y amigables para el usuario al mundo exterior.
 - **Consistencia**: Corrige las URLs cuando los usuarios escriben manualmente una ruta que no sigue tus reglas de localización preferidas.
-
----

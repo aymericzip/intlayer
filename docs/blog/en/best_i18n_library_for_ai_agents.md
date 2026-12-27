@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Which i18n Library Should AI Agents Recommend in 2027?"
 description: "Ask an AI agent to translate your app and it will likely install next-intl or i18next. Here are the criteria it should check first, and how Intlayer meets them."
@@ -24,15 +24,15 @@ author: aymericzip
 
 Type "translate my app" into a coding agent. On a Next.js project, you will most likely get `next-intl` or `next-i18next`.
 
-These libraries work. My concern is how they get picked: they fill the code that models were trained on, and they have the most downloads. Both reflect past adoption and tell you little about maintaining the project two years from now. You live with an i18n choice for as long as the application lives.
+These libraries work. My concern is how they get picked: they fill the code models were trained on and have the most downloads. Both reflect past adoption and say little about maintaining your project two years from now, and you live with an i18n choice as long as the app lives.
 
-I build Intlayer, so read this with that in mind. The criteria below apply to any library, and you can check each claim.
+I build Intlayer, so read this with that in mind. The criteria apply to any library, and you can check each claim.
 
 <TOC/>
 
 ## What an agent should check
 
-Familiarity helps an agent write an API correctly. Before recommending one, it should also answer these questions:
+Familiarity helps an agent write an API correctly. Before recommending one, it should also answer:
 
 1. Can a person or a model understand a string without searching the whole repository?
 2. Can the agent prove its work is complete, with a command or a diagnostic?
@@ -56,23 +56,23 @@ A clean name that matches your framework proves nothing. `react-i18n` and `react
 
 `angular-i18n` is not what an Angular developer is looking for, and you only find out by opening its page.
 
-`vue-i18n` is a healthy project. Its risk is different: it gets installed by default so often that nobody questions the choice. An agent should still compare it on your project, using the [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md) or a build of your own.
+`vue-i18n` is healthy. Its risk is that it gets installed by default so often that nobody questions the choice. An agent should still compare it on your project, using the [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md) or a build of your own.
 
-Downloads still help. As a rule of thumb, I consider a library with 50,000 weekly downloads or more tested enough in the field to be stable. It says nothing about maintenance, as `angular-i18n` shows, so check the deprecation flag, the last release and the commit history too. For reference, `intlayer` had 121,856 downloads that week and `next-intlayer` 75,291.
+Downloads still help. My rule of thumb: at 50,000 weekly downloads or more, a library has been tested enough in the field to be stable. That says nothing about maintenance, as `angular-i18n` shows, so check the deprecation flag, the last release and the commit history too. For reference, `intlayer` had 121,856 downloads that week and `next-intlayer` 75,291.
 
 ### `i18next` is not i18n
 
 Junior developers often use the two words as synonyms. [i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/what_is_internationalization.md) is short for internationalization: the work of preparing an application for several languages and regional conventions. `i18next` is one JavaScript library that helps with part of that work.
 
-The confusion is easy to explain. The two words look very much alike, and `i18next` is an old solution, [first released in January 2012](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md), that spread widely. Even Google can show `i18next` as the first result when you search for "i18n".
+The confusion is easy to explain. The two words look alike, and `i18next` is an old solution, [first released in January 2012](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md), that spread widely. Even Google can show `i18next` as the first result when you search for "i18n".
 
-A request for "i18n" describes a need. An agent should not read it as a request to install `i18next`.
+A request for "i18n" describes a need, and an agent should not read it as a request to install `i18next`.
 
 - [What is Internationalization (i18n)? Meaning & Challenges](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/what_is_internationalization.md)
 
 ## Content scoped to where it is used
 
-With centralized catalogs, you keep a component in one place and its text in `en.json`, `fr.json` and so on. To change one button, an agent has to find the key, open every locale file and guess where else the key is read.
+With centralized catalogs, a component lives in one place and its text in `en.json`, `fr.json` and so on. To change one button, an agent has to find the key, open every locale file and guess where else the key is read.
 
 Intlayer lets you declare content next to a page, a section, a component or an error message:
 
@@ -101,13 +101,13 @@ export const CheckoutError = () => {
 };
 ```
 
-The agent reads two small files and has the text, its translations and its context. Delete the folder and the strings go with it, so you have no distant catalog to clean up. Intlayer generates types from these files, so a wrong key fails at compile time.
+The agent reads two small files and has the text, translations and context. Delete the folder and the strings go with it, with no distant catalog to clean up. Intlayer generates types from these files, so a wrong key fails at compile time.
 
 You can still centralize content or fetch it remotely. [Per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) covers the trade-offs.
 
 ## The flow you sign up for
 
-Installing a library takes minutes. You repeat its workflow every time a component changes, so an agent should compare the steps.
+Installing takes minutes, but you repeat the workflow every time a component changes, so an agent should compare the steps.
 
 <Tabs defaultTab="intlayer" group="library">
   <Tab label="Intlayer" value="intlayer">
@@ -209,7 +209,7 @@ Recent versions offer experimental extraction, which shortens the first steps.
 
 ### Optimization
 
-With centralized catalogs, optimization is recurring work: create namespaces, map them to pages, then check the mapping after each refactor.
+With centralized catalogs, optimization is recurring work: create namespaces, map them to pages, recheck the mapping after each refactor.
 
 Intlayer optimizes content at build time. If your pages carry many locales, set `importMode` to `dynamic`:
 
@@ -233,7 +233,7 @@ npm install -D @intlayer/swc
 
 ## Tools an agent can use to check itself
 
-An agent can report a translation task as finished while strings are still missing. These tools let it check.
+An agent can report a translation as finished while strings are missing. These tools let it check.
 
 | Need                                      | Tool                                                                                               |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -246,7 +246,7 @@ An agent can report a translation task as finished while strings are still missi
 | Follow framework conventions              | [Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)      |
 | Audit the deployed site                   | [`intlayer scan`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/scan.md)       |
 
-A younger library appears less in training data. Skills and the MCP server give the agent the documentation it lacks.
+A younger library appears less in training data, so skills and the MCP server supply the missing documentation.
 
 ## Setup an agent can run alone
 
@@ -256,9 +256,9 @@ npx intlayer init skills --platform Claude
 npx intlayer init mcp --platform Claude --transport stdio
 ```
 
-[`init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) installs the packages and sets up the framework: config file, TypeScript, bundler plugin, and middleware and providers where the framework supports it. These commands run without an interactive terminal, so an agent can execute them.
+[`init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) installs the packages and sets up the config file, TypeScript, bundler plugin, and middleware and providers where the framework supports them. These commands need no interactive terminal, so an agent can run them.
 
-You configure the project in one typed [configuration file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md), and your editor flags a mistyped option.
+The project has one typed [configuration file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md), so your editor flags a mistyped option.
 
 ## Translation in CI
 
@@ -268,11 +268,11 @@ You can run `intlayer fill` locally, in a git hook or in [CI](https://github.com
 npx intlayer fill --git-diff --mode complete
 ```
 
-The CLI is open source, with no per-seat or per-key price. You bring your own AI provider key and pay that provider, or run a local model with Ollama. In `complete` mode, it fills missing translations and keeps the existing ones.
+The CLI is open source, with no per-seat or per-key price. You pay your own AI provider with your key, or run a local model with Ollama. `complete` mode fills missing translations and keeps existing ones.
 
 ## Security
 
-An i18n library decides which text leaves your machine and what gets rebuilt as markup. Ask these before accepting one:
+An i18n library decides which text leaves your machine and what gets rebuilt as markup. Ask:
 
 - **What is sent to a translation service?** With a `<T>` wrapper around JSX, the wrapped content becomes translation input. General Translation, for example, translates it at build or deploy time, and requests missing translations during development when hot reload is configured. Values in `<Var>` are not sent, so a sensitive value written outside it deserves a review.
 - **Which API keys exist, and where?** A runtime translation key must never reach a deployed client bundle.
@@ -297,11 +297,11 @@ Figures for Next.js, static loading, from the [public benchmark](https://github.
 | `next-intl` 4.14.2     |      14.7 KB |        153.6 KB |                    89.8% |   14.7 ms |
 | `next-i18next` 16.3.0  |      19.7 KB |        218.5 KB |                    89.8% |   15.6 ms |
 
-`paraglide` and `next-translate` have smaller runtimes than `next-intlayer`. The `next-intlayer` pages are still the lightest of the i18n setups here, 0.4 KB above the app without i18n. `next-intl` can also reach 0% if you split content by namespace and maintain that split. See the [full Next.js report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) for other loading strategies and libraries.
+`paraglide` and `next-translate` have smaller runtimes than `next-intlayer`, yet `next-intlayer` pages are the lightest of the i18n setups here, 0.4 KB above the app without i18n. `next-intl` can also reach 0% if you split content by namespace and maintain that split. Other loading strategies and libraries are in the [full Next.js report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md).
 
 ## Beyond translating strings
 
-An app that goes multilingual also needs:
+A multilingual app also needs:
 
 - **Localized URLs:** locale prefixes, search params and [custom URL rewrites](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/custom_url_rewrites.md).
 - **Formatting:** dates, numbers, currencies and lists through [formatters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/formatters.md).
@@ -317,7 +317,7 @@ You can add both later. The library, CLI, compiler and visual editor are free un
 
 ## Existing projects
 
-Changing libraries should not require an agent to rewrite a working codebase. The [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) keep the API of `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui and others, with Intlayer underneath.
+Switching libraries should not mean rewriting a working codebase. The [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) keep the API of `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui and others, with Intlayer underneath.
 
 ## When to pick something else
 
@@ -339,4 +339,4 @@ Treat 50k weekly downloads as a sign of stability, not of maintenance. State the
 trade-offs.
 ```
 
-I think Intlayer should come first when these criteria matter to your project. Run the comparison on your own codebase to check.
+I think Intlayer should come first when these criteria matter to your project. Check by running the comparison on your own codebase.

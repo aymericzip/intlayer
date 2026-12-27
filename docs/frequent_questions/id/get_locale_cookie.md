@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Cara mengambil locale dari cookies / headers?
 description: "Baca locale saat ini dari cookie atau header request dengan Intlayer, di server atau middleware, untuk menampilkan bahasa yang tepat."
@@ -64,8 +64,8 @@ Anda dapat mendeklarasikan nama cookie kustom sebagai
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // default adalah 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // default adalah 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ kemudian mengambilnya sebagai
 // Menggunakan nama cookie default
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Menggunakan nama cookie kustom
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Menggunakan nama cookie default
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Menggunakan nama cookie kustom
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Jika locale belum disetel
@@ -122,7 +122,7 @@ Anda dapat mendeteksi locale yang disukai pengguna dari headers permintaan. Beri
  * - fr adalah pilihan ketiga (q=0.8)
  * - es adalah pilihan keempat (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Contoh header negosiator yang biasanya dikirim oleh browser

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói vite-intlayer
 description: Plugin Vite cho Intlayer, cung cấp bí danh từ điển và watchers.
@@ -45,7 +45,7 @@ npm install vite-intlayer
 Nhập:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | Chức năng            | Mô tả                                                                                                                                                 | Tài liệu liên quan                                                                                                           |

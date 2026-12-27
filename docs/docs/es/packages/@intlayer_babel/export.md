@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "Documentación del paquete @intlayer/babel"
 description: Complementos de Babel para Intlayer para manejar la extracción de contenido, la optimización de importaciones, la depuración de campos no utilizados y la ofuscación de nombres de campos durante la compilación.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Tipos
 
-| Tipo                    | Descripción                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Modo de compilador: `'dev'` para desarrollo con soporte HMR, o `'build'` para compilaciones de producción.                                        |
-| `ExtractPluginOptions`  | Opciones para `intlayerExtractBabelPlugin`: lista de archivos, configuración, callback `onExtract`, etc.                                          |
-| `ExtractResult`         | Resultado de la extracción: clave de diccionario, ruta del archivo, contenido y idioma.                                                           |
-| `OptimizePluginOptions` | Opciones para `intlayerOptimizeBabelPlugin`: rutas de diccionarios, modo de importación, mapa de modos por diccionario, etc.                      |
-| `PurgePluginOptions`    | Opciones para `intlayerPurgeBabelPlugin`: directorio base, indicadores de depuración/minificación/optimización, lista de archivos de componentes. |
-| `MinifyPluginOptions`   | Opciones para `intlayerMinifyBabelPlugin`: directorio base, indicadores de minificación/optimización/editorEnabled.                               |
-| `PruneContext`          | Estado compartido entre los plugins de análisis y depuración: mapas de uso de campos, mapas de renombrado, etc.                                   |
-| `DictionaryFieldUsage`  | Resultado del uso de campos para un solo diccionario: `Set<string>` o `'all'` cuando el análisis estático no es concluyente.                      |
-| `NestedRenameEntry`     | Nodo en el árbol de renombrado: el `shortName` y el mapa de hijos.                                                                                |
-| `NestedRenameMap`       | Un nivel en el árbol de renombrado: `Map<string, NestedRenameEntry>`.                                                                             |
-| `CallerDescriptor`      | Configuración para un analizador de uso compatible para paquetes compat-adapter (nombre de la llamada y opciones de procesamiento).               |
-| `ScriptBlock`           | Bloque de script extraído de un tệp SFC (Vue o Svelte): contenido, desplazamiento de inicio y desplazamiento de final.                            |
+| Tipo                    | Descripción                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Modo de compilador: `'dev'` para desarrollo con soporte HMR, o `'build'` para compilaciones de producción.                                                       |
+| `ExtractPluginOptions`  | Opciones para `intlayerExtractBabelPlugin`: lista de archivos, configuración, callback `onExtract`, etc.                                                         |
+| `ExtractResult`         | Resultado de la extracción: clave de diccionario, ruta del archivo, contenido y idioma.                                                                          |
+| `OptimizePluginOptions` | Opciones para `intlayerOptimizeBabelPlugin`: rutas de diccionarios, modo de importación, mapa de modos por diccionario, etc.                                     |
+| `PurgePluginOptions`    | Opciones para `intlayerPurgeBabelPlugin`: directorio base, indicadores de depuración/minificación/optimización, lista de archivos de componentes.                |
+| `MinifyPluginOptions`   | Opciones para `intlayerMinifyBabelPlugin`: directorio base, indicadores de minificación/optimización/editorEnabled.                                              |
+| `PruneContext`          | Estado compartido entre los plugins de análisis y depuración: mapas de uso de campos, mapas de renombrado, etc.                                                  |
+| `DictionaryFieldUsage`  | Resultado del uso de campos para un solo diccionario: `Set<string>` o `'all'` cuando el análisis estático no es concluyente.                                     |
+| `NestedRenameEntry`     | Nodo en el árbol de renombrado: el `shortName` y el mapa de hijos.                                                                                               |
+| `NestedRenameMap`       | Un nivel en el árbol de renombrado: `Map<string, NestedRenameEntry>`.                                                                                            |
+| `CallerDescriptor`      | Configuración para un analizador de uso compatible para paquetes compat-adapter (nombre de la llamada y opciones de procesamiento) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Bloque de script extraído de un tệp SFC (Vue o Svelte): contenido, desplazamiento de inicio y desplazamiento de final.                                           |
 
 ### Funciones utilitarias
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Nota:** El plugin `intlayerPurgeBabelPlugin` debe declararse **antes** de `intlayerMinifyBabelPlugin`, porque este último lee el mapa de renombrado creado por el primero. Además, ambos deben estar precedidos por `intlayerOptimizeBabelPlugin` para que este pueda ver las claves del diccionario antes de que se reescriban las llamadas a `useIntlayer`.
+> **Nota:** El plugin `intlayerPurgeBabelPlugin` debe declararse **antes** de `intlayerMinifyBabelPlugin`, porque este último lee el mapa de renombrado creado por el primero. Además, ambos deben declararse antes de `intlayerOptimizeBabelPlugin`, que reescribe las llamadas a `useIntlayer` y borra las claves de diccionario que ellos leen.

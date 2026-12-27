@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer ミドルウェアのドキュメント | remix-intlayer
 description: Remix 3 で intlayer ミドルウェアを使用してロケールを検出し、リダイレクトを処理し、リクエストコンテキストに Intlayer 状態を注入する方法を学びます。
@@ -51,7 +51,7 @@ router.get("/", () => {
 `intlayer` ミドルウェアは以下のタスクを実行します。
 
 1. **辞書の準備**: 起動時に `prepareIntlayer` を実行し、生成されたすべての辞書がビルドされ利用可能であることを保証します。
-2. **ロケールルーティング**: 設定されたルーティング戦略（`prefix_always`、`prefix_as_needed`、`no_prefix`）に基づいてリクエストを評価します。
+2. **ロケールルーティング**: 設定されたルーティング戦略（`prefix-all`、`prefix-no-default`、`no-prefix`、`search-params`）に基づいてリクエストを評価します。
    - **リダイレクト**: ユーザーが `/about` にアクセスし、ロケールプレフィックス（例: `/fr/about`）へルーティングされるべき場合、ミドルウェアは適切な `location` および `Set-Cookie` ヘッダーを含むリダイレクトレスポンスを返します。
    - **内部リライト**: ユーザーが `/fr/about` にアクセスすると、URL は内部的にリライトされ、ルートハンドラーは `/about` にマッチします。一方、解決されたロケールは `fr` として取得されます。
    - **ローカライズされた URL エイリアス**: `intlayer.config.ts` で定義された URL リライトルールを尊重します（例: `/fr/about` を `/fr/a-propos` にリライト）。
@@ -60,6 +60,7 @@ router.get("/", () => {
    - `IntlayerState`（`locale`、`defaultLocale`、`availableLocales`）を、`Intlayer` キーおよび `context.intlayer` の下で Remix の `RequestContext` にアタッチします。
    - リクエストの残りの処理を `AsyncLocalStorage` スコープ（`requestStorage`）内で実行し、ハンドラー、ビュー、コンポーネント内で `useIntlayer`、`useDictionary`、`useLocale` をすっきりと呼び出せるようにします。
 5. **永続化**: 送信するロケールヘッダーとクッキーを最終的な HTTP レスポンスに付与し、ユーザーの設定を保持します。
+6. **Feature flags**: `getFlag` / `useFlag` のためにリクエストの visitor を設定します（`INTLAYER_VISITOR` Cookie、locale、国、デバイス、`?intlayer_force=`）。
 
 ## パラメーター
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## アンビエント variant
+
+`variant` を渡すと、React の `IntlayerProvider` の `variant` prop と同様に、リクエスト内のすべての `useIntlayer` / `useDictionary` に同じ variant が適用されます。関数を使えばリクエストから読み取れます。route 内では `setVariant` がそのリクエストの残りの処理の variant を変更します。呼び出し時に渡した variant が優先されます。
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## コンテキストへの直接アクセス

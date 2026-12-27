@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary Hook - Tài liệu React Intlayer
 description: "Dùng useDictionary trong React để diễn giải đối tượng từ điển do bạn tự khai báo, với bản dịch, enumeration và hơn thế nữa."
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# Tích hợp React: Tài liệu Hook `useDictionary`
+# Tài liệu Hook useDictionary
 
-Phần này cung cấp hướng dẫn chi tiết về cách sử dụng hook `useDictionary` trong các ứng dụng React, cho phép xử lý hiệu quả nội dung đa ngôn ngữ mà không cần trình chỉnh sửa trực quan.
+Hook `useDictionary` cho phép bạn xử lý một đối tượng giống dictionary (gồm key và content), cùng các bản dịch, enumeration, v.v. bên trong. Khác với `useIntlayer` vốn dành cho các khai báo dictionary được tạo sẵn, `useDictionary` linh hoạt hơn và dùng được với mọi đối tượng theo cấu trúc dictionary.
 
-## Ví dụ sử dụng trong React
+## Cách dùng
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## Mẹo bổ sung
+## Mô tả
 
-- **An toàn kiểu**: Luôn sử dụng `Dictionary` để định nghĩa các từ điển của bạn nhằm đảm bảo an toàn kiểu.
-- **Cập nhật địa phương hóa**: Khi cập nhật nội dung, hãy đảm bảo tất cả các ngôn ngữ đều nhất quán để tránh thiếu bản dịch.
+Hook thực hiện các tác vụ sau:
 
-Tài liệu này tập trung vào việc tích hợp hook `useDictionary`, cung cấp một phương pháp đơn giản để quản lý nội dung địa phương hóa mà không phụ thuộc vào các chức năng của trình chỉnh sửa trực quan.
+1. **Phát hiện locale**: Dùng locale hiện tại từ context `IntlayerProvider`.
+2. **Xử lý bản dịch**: Phân giải content theo locale phát hiện được, xử lý các định nghĩa `t()`, `enu()`, v.v. trong đối tượng.
+3. **Content linh hoạt**: Làm việc trực tiếp với đối tượng được truyền vào, phù hợp với các đối tượng không nằm trong dictionary đã build sẵn. Kết quả được memoize theo `key` của dictionary và locale, nên chỉ thay đổi `content` sẽ không tính lại.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Як виправити помилки збирання Intlayer у CI/CD"
 description: "Виправте помилки рендерингу Server Components, що виникають лише в CI/CD, переконавшись, що словники Intlayer збираються під час збирання."
@@ -49,7 +49,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> Зауважте, що якщо ви використовуєте функцію `withIntlayer`, або еквівалентний bundler plugin для вашого фреймворку, скрипт prebuild буде виконаний перед збіркою.
+> З функцією `withIntlayer` або еквівалентним плагіном збирача для вашого фреймворку словники вже збираються перед збіркою, тому скрипт prebuild не потрібен.
 
 ## 2. Відсутні змінні середовища під час збірки / виконання
 

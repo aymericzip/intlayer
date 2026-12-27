@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedPath 함수 문서 | intlayer
 description: "getLocalizedPath로 내부 경로를 현지화된 형태로 바꿉니다. 재작성 규칙과 로케일 접두사를 적용합니다."
@@ -32,7 +32,7 @@ author: aymericzip
 
 `getLocalizedPath` 함수는 캐노니컬 경로(애플리케이션 내부 경로)를 제공된 로케일 및 리라이트 규칙에 따라 로컬라이즈된 등가 경로로 변환합니다. 언어별로 달라지는 SEO 친화적 URL을 생성할 때 특히 유용합니다.
 
-이것은 [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)의 상대 경로 버전입니다. 상대 입력의 경우 둘 다 같은 값을 반환합니다. `getLocalizedUrl`과 달리 절대 URL을 반환하지 않습니다: `domains` 설정이 무시되므로 자신의 도메인에서 제공되는 로케일도 경로를 반환합니다. 절대 입력은 허용되지만 원본은 제거됩니다. 경로, 쿼리 문자열 및 해시만 유지됩니다.
+[`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)의 상대 경로 버전입니다. 단일 도메인에서 상대 입력은 두 함수가 같은 값을 반환합니다. `getLocalizedUrl`과 달리 절대 URL은 반환하지 않으며, 자체 도메인에서 제공되는 로케일은 접두사 없는 경로가 됩니다. 절대 입력도 허용되지만 origin은 버려지고 경로, 쿼리 문자열, 해시만 유지됩니다.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ author: aymericzip
 
 - `[param]` 구문을 사용한 동적 라우트 매개변수를 지원합니다.
 - 구성(configuration)에 정의된 커스텀 리라이트(rewrite) 규칙에 따라 경로를 해석합니다.
+- 설정된 라우팅 모드의 로케일 접두사를 적용합니다(`prefix-no-default`, `prefix-all` 등).
 - 지정된 로케일에 대한 리라이트 규칙이 없으면 자동으로 캐노니컬 경로로 폴백합니다.
+- 반환 타입을 좁힙니다. 리터럴 경로는 컴파일 시점에 현지화된 문자열 리터럴로 해석됩니다.
 
 ## 함수 시그니처
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // 필수
-  locale: Locales,               // 필수
-  rewriteRules?: RoutingConfig['rewrite'] // 선택사항
+  canonicalPath: string,     // 필수
+  locale?: Locales,          // 선택
+  options?: {                // 선택
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -63,10 +70,10 @@ getLocalizedPath(
 
 ### 선택적 매개변수
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **설명**: 사용자 정의 리라이트 규칙을 정의하는 객체입니다. 제공하지 않으면 프로젝트 구성의 `routing.rewrite` 속성이 기본값으로 사용됩니다.
-  - **타입**: `RoutingConfig['rewrite']`
-  - **기본값**: `configuration.routing.rewrite`
+- `locale?: Locales`
+  - **설명**: 경로를 현지화할 대상 로케일.
+  - **유형**: `Locales`
+  - **기본값**: 프로젝트 설정의 기본 로케일.
 
 - `options?: object`
   - **Description**: 라우팅 오버라이드. 모든 항목은 프로젝트의 구성으로 기본값이 설정됩니다.
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// 출력: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// 출력: "/fr/contactez-nous"
 ```
 
 ### 로케일 생략
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## 관련 함수
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)

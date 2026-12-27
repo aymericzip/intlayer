@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: preact-intlayer Paket Dokümantasyonu
 description: Intlayer için Preact'e özgü entegrasyon; Preact uygulamaları için provider'lar ve hook'lar sağlar.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### Bileşenler
 
-| Bileşen            | Açıklama                                          |
-| ------------------ | ------------------------------------------------- |
-| `MarkdownProvider` | Markdown renderlama bağlamı için provider.        |
-| `MarkdownRenderer` | Markdown içeriğini özel bileşenlerle render eder. |
+| Bileşen            | Açıklama                                                                       |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `MarkdownProvider` | Markdown renderlama bağlamı için provider (`preact-intlayer/markdown`).        |
+| `MarkdownRenderer` | Markdown içeriğini özel bileşenlerle render eder (`preact-intlayer/markdown`). |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja hooka useIntlayer | react-intlayer
 description: "Użyj useIntlayer w React, aby odczytać zlokalizowaną treść słownika po kluczu, typowaną z plików deklaracji treści."
@@ -26,18 +26,17 @@ history:
 author: aymericzip
 ---
 
-# Integracja z React: Dokumentacja hooka `useIntlayer`
+# Dokumentacja hooka useIntlayer
 
-Ta sekcja zawiera szczegółowe wskazówki dotyczące używania hooka `useIntlayer` w aplikacjach React, umożliwiając efektywną lokalizację treści.
+Hook `useIntlayer` pobiera zlokalizowaną treść ze słownika na podstawie jego klucza. Opiera się na `useDictionary`, ale automatycznie wstrzykuje zoptymalizowaną wersję słownika z wygenerowanych deklaracji.
 
-## Przykład użycia w React
+## Użycie
 
-```tsx fileName="src/components/ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useIntlayer } from "react-intlayer";
 
-const ComponentExample: FC = () => {
-  const content = useIntlayer("component-example");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -48,8 +47,10 @@ const ComponentExample: FC = () => {
 };
 ```
 
-## Dodatkowe Zasoby
+## Opis
 
-- **Intlayer Visual Editor**: Dla bardziej intuicyjnego zarządzania treścią, zapoznaj się z dokumentacją edytora wizualnego [tutaj](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
+Hook wykonuje następujące zadania:
 
-Ta sekcja koncentruje się na integracji hooka `useIntlayer` w aplikacjach React, upraszczając proces lokalizacji i zapewniając spójność treści w różnych lokalizacjach.
+1. **Wykrywanie locale**: Używa bieżącego locale z kontekstu `IntlayerProvider`.
+2. **Wstrzykiwanie słownika**: Automatycznie wstrzykuje treść słownika odpowiadającego podanemu kluczowi, korzystając ze zoptymalizowanych deklaracji generowanych przez kompilator Intlayer.
+3. **Przetwarzanie tłumaczeń**: Rozwiązuje treść na podstawie wykrytego locale, przetwarzając definicje `t()`, `enu()` itp. w słowniku.

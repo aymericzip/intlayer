@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד הפונקציה getLocalizedPath | intlayer"
 description: "השתמש ב-getLocalizedPath כדי להמיר נתיב פנימי לצורתו המתורגמת, תוך החלת כללי השכתוב המותאמים אישית שלך וקידומת השפה."
@@ -32,7 +32,7 @@ author: aymericzip
 
 הפונקציה `getLocalizedPath` מתרגמת נתיב קנוני (נתיב אפליקציה פנימי): היא מפענחת את כללי השכתוב המותאמים אישית, ולאחר מכן מחילה את קידומת השפה של מצב הניתוב שלך. היא שימושית במיוחד ליצירת כתובות URL ידידותיות ל-SEO המשתנות בהתאם לשפה.
 
-היא המקבילה היחסית של [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md), ועבור קלט יחסי שתיהן מחזירות את אותו הערך. בשונה מ-`getLocalizedUrl`, היא לעולם אינה מחזירה כתובת URL מוחלטת: תצורת ה-`domains` אינה נלקחת בחשבון, כך ששפה המוגשת מדומיין משלה עדיין תניב נתיב בלבד. קלט מוחלט מתקבל, אך ה-origin שלו מושמט, ורק הנתיב, מחרוזת השאילתה וה-hash נשמרים.
+זו המקבילה היחסית של [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md): עבור קלט יחסי בדומיין יחיד, שתיהן מחזירות אותו ערך. בניגוד ל-`getLocalizedUrl`, היא לעולם אינה מחזירה URL מוחלט: שפה שמוגשת מדומיין משלה מניבה נתיב ללא קידומת. קלט מוחלט מתקבל, אך ה-origin שלו נזרק; רק הנתיב, מחרוזת השאילתה וה-hash נשמרים.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
 

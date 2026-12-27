@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 8
 title: "Lingui vs @intlayer/lingui: Same Macros, Different Runtime"
 description: "A React app keeps its Lingui macros, served through the @intlayer/lingui adapter. Component size, hydration, leakage and per-page JavaScript measured."
@@ -28,9 +28,9 @@ author: aymericzip
 
 ![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
 
-`@intlayer/lingui` is a compat adapter for `@lingui/core` and `@lingui/react`. Your `` t`...` ``, `<Trans>`, `useLingui()` and `i18n._()` calls stay exactly as they are; the macros keep compiling; what changes is where the messages come from at runtime. Instead of one compiled catalog per locale, each call site is bound to an Intlayer dictionary compiled for it.
+`@intlayer/lingui` is a compat adapter for `@lingui/core` and `@lingui/react`. Your `` t`...` ``, `<Trans>`, `useLingui()` and `i18n._()` calls stay as they are and the macros keep compiling. What changes is where messages come from at runtime: instead of one compiled catalog per locale, each call site is bound to an Intlayer dictionary compiled for it.
 
-This article measures that swap on the same TanStack Start application, built once with Lingui and once with the adapter. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For the two libraries compared as libraries, read [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer.md). This one is about what the adapter changes, and where it does not help.
+I measured that swap on one TanStack Start application, built once with Lingui and once with the adapter, using [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For the two libraries compared as libraries, read [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer.md). This post covers what the adapter changes and where it does not help.
 
 - [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer.md)
 
@@ -40,7 +40,7 @@ This article measures that swap on the same TanStack Start application, built on
 
 ## What `@intlayer/lingui` is
 
-Lingui is a compiler plus a runtime. Macros in your source are extracted to a `.po` (or JSON) catalog per locale, compiled to a JS module per locale, and loaded into a global `I18n` instance with `i18n.load()` + `i18n.activate()`. Every `useLingui()` subscribes to that instance; every `_()` call looks its id up in the active catalog.
+Lingui is a compiler and a runtime. Macros in your source are extracted to a `.po` (or JSON) catalog per locale, compiled to a JS module per locale, and loaded into a global `I18n` instance with `i18n.load()` + `i18n.activate()`. Every `useLingui()` subscribes to that instance; every `_()` call looks its id up in the active catalog.
 
 `@intlayer/lingui` keeps the macros and the API and replaces the catalog lookup:
 
@@ -84,7 +84,7 @@ const Hero = () => {
 };
 ```
 
-The component no longer reaches the global instance and the catalog behind it. It reaches `hero`. That is the whole reason the component-size column below drops by 7x.
+The component now reaches `hero` instead of the global instance and its catalog, which is why the component-size column below drops by 7x.
 
 ## What the adapter keeps, ignores, and does not replace
 
@@ -92,15 +92,15 @@ The component no longer reaches the global instance and the catalog behind it. I
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `` t`...` ``, `msg`, `plural`, `select`, `<Trans>` macros | ✅ Kept. Keep `@lingui/babel-plugin-lingui-macro` or `@lingui/swc-plugin` in the build, before Intlayer's pass |
 | `useLingui()` → `{ i18n, _, t }`                          | ✅ Kept. Works outside a provider too (locale derived from `react-intlayer`)                                   |
-| `i18n._(id, values)`, `i18n.t()`                          | ✅ Kept. Explicit and hashed ids both resolve                                                                  |
+| `i18n._(id, values)`, `i18n.t()`                          | ✅ Kept. Use explicit ids: ids generated from the source text do not resolve against `.po` catalogs            |
 | ICU plurals, `select`, `selectordinal`, `#`               | ✅ Kept, through Intlayer's ICU resolver                                                                       |
 | `i18n.date()`, `i18n.number()`, `formats`                 | ✅ Kept, backed by native `Intl`                                                                               |
 | `I18nProvider`                                            | ✅ Kept. Wraps an `IntlayerProvider`; listens to `i18n.on("change")` so `activate()` still re-renders          |
 | `i18n.activate(locale)`                                   | ✅ Kept                                                                                                        |
 | `i18n.load(locale, messages)` / `loadAndActivate()`       | ⚠️ Accepted as a **runtime fallback**. Compiled dictionaries win; a dev warning suggests removing the import   |
-| `setupI18n({ messages, missing })`                        | ⚠️ `messages` are merged as a runtime fallback; `missing` is ignored                                           |
+| `setupI18n({ messages, missing })`                        | ⚠️ `messages` are merged as a runtime fallback; `missing` works                                                |
 | `lingui extract` / `lingui compile`                       | ✅ Still your workflow. Point a content rule at the extracted catalogs                                         |
-| `defaultComponent` on `I18nProvider`                      | ⚠️ Stored in context, not applied when rendering                                                               |
+| `defaultComponent` on `I18nProvider`                      | ✅ Kept. Wraps every `<Trans>` without its own `component` or `render`                                         |
 | Next.js                                                   | ❌ The plugin wraps `vite-intlayer`. Vite, TanStack Start and React Router only                                |
 
 ## The benchmark
@@ -109,7 +109,7 @@ The component no longer reaches the global instance and the catalog behind it. I
 
 The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite builds **the same application** with each setup: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`.
 
-Lingui was built in four loading strategies, from every compiled catalog imported upfront (`static`) to one catalog per route, lazily imported (`scoped-dynamic`). The adapter was built on the **same components**, with `vite.config.ts` and `intlayer.config.ts` changed and nothing else. Its `static` row bundles every locale; its `dynamic` row (`importMode: 'dynamic'`) loads the active locale on demand. There is no "scoped" variant: the optimize pass scopes per call site.
+Lingui was built in four loading strategies, from every compiled catalog imported upfront (`static`) to one catalog per route, lazily imported (`scoped-dynamic`). The adapter used the **same components**; only `vite.config.ts` and `intlayer.config.ts` changed. Its `static` row bundles every locale; its `dynamic` row (`importMode: 'dynamic'`) loads the active locale on demand. There is no "scoped" variant: the optimize pass scopes per call site.
 
 For each build, the suite records:
 
@@ -139,18 +139,18 @@ For each build, the suite records:
 
 **How to read it**
 
-- **Components: 7x smaller.** This is the adapter's main effect. A Lingui component compiled in isolation averages **58-148 KB** depending on the strategy, because `useLingui()` reaches the global instance and every catalog loaded into it. The same component with the adapter averages **12.8-14.9 KB**: it reaches its own dictionaries and the ICU resolver, nothing else.
-- **Hydration: 8-14 ms faster.** `i18n.load()` + `i18n.activate()` run on the client before React can hydrate; the lazier the Lingui setup, the longer that takes (28-34 ms). With the adapter, dictionaries arrive as plain imports the bundler already placed in the page chunk: **11.3 ms** in `static`, **19.7 ms** in `dynamic`.
+- **Components: 7x smaller.** The adapter's main effect. A Lingui component compiled in isolation averages **58-148 KB** depending on the strategy, because `useLingui()` reaches the global instance and every catalog loaded into it. The same component with the adapter averages **12.8-14.9 KB**: it only reaches its own dictionaries and the ICU resolver.
+- **Hydration: 8-14 ms faster.** `i18n.load()` + `i18n.activate()` run on the client before React can hydrate, and the lazier the Lingui setup, the longer it takes (28-34 ms). With the adapter, dictionaries arrive as plain imports the bundler already placed in the page chunk: **11.3 ms** in `static`, **19.7 ms** in `dynamic`.
 - **Locale switching: 2x faster, and no cliff.** Lingui's optimized `scoped-dynamic` setup takes **42 ms** to update `html[lang]`, because the route catalog is fetched, loaded and activated before the change is visible. The adapter stays at **2.9-3.3 ms** in both modes.
 - **The naive setup gets fixed for free.** Static Lingui ships every catalog on every page: 152.2 KB, 90% page leakage. Static adapter: 140.5 KB, 0% page leakage, same components.
-- **Per-page bytes: Lingui wins in `dynamic`, by 22 KB.** This is the number to be honest about. Lingui compiles messages to token arrays at build time and ships an 11 KB runtime that only walks them. The adapter ships Intlayer's ICU resolver (about 15 KB more of `@intlayer/core` than the native build), the adapter layer (~10 KB) and `react-intlayer` (~6 KB). On this app, that is **137.0 KB against 115.2 KB**. If per-page bytes are your only budget and you are already on lazy-loaded Lingui, the adapter does not help you there.
+- **Per-page bytes: Lingui wins in `dynamic`, by 22 KB.** Lingui compiles messages to token arrays at build time and ships an 11 KB runtime that only walks them. The adapter ships Intlayer's ICU resolver (about 15 KB more of `@intlayer/core` than the native build), the adapter layer (~10 KB) and `react-intlayer` (~6 KB). On this app, that is **137.0 KB against 115.2 KB**. If per-page bytes are your only budget and you are already on lazy-loaded Lingui, the adapter does not help you there.
 - **Locale leakage is the same on both sides.** 9.3% for Lingui, 9.9% for the adapter in `dynamic`. It comes from the components: `i18n._({ id: "careers-benefits.pay", message: "Top-of-market compensation" })` carries the English source as a fallback, and so does macro output unless the message field is stripped. That English lands in the `fr` chunk regardless of what serves the translation. Native `intlayer` (`.content.ts`, no inline source) is at 0%.
 
 ## Why the numbers move, and why one does not
 
-Two things determine those columns: **what a component is bound to**, and **what format the messages travel in**.
+Two things drive those columns: **what a component is bound to**, and **what format the messages travel in**.
 
-**Binding.** With Lingui, the unit is the locale. `messages.mjs` for `fr` is one module; whichever component imports the instance that loaded it can reach all of it, so the bundler cannot split below the locale. With the adapter, the unit is the call site: `hero` and `footer` are separate imports, split and lazy-loaded per component. That is the component-size, hydration and page-leakage story.
+**Binding.** With Lingui, the unit is the locale. `messages.mjs` for `fr` is one module; whichever component imports the instance that loaded it can reach all of it, so the bundler cannot split below the locale. With the adapter, the unit is the call site: `hero` and `footer` are separate imports, split and lazy-loaded per component. That explains component size, hydration and page leakage.
 
 ```bash
 .
@@ -176,7 +176,7 @@ Two things determine those columns: **what a component is bound to**, and **what
         └── Hero.tsx                     # useLingui(); _("hero.title")  ← unchanged
 ```
 
-**Format.** Lingui's compile step turns `{count, plural, one {# item} other {# items}}` into a token array; the runtime never parses ICU. The adapter keeps the message as text and parses it with Intlayer's ICU resolver. That is a fixed ~15 KB you pay once per page, and the reason the `dynamic` row loses on bytes while winning everywhere else. Native Intlayer avoids it because `.content.ts` dictionaries use `enu()` / `insert()` nodes the compiler resolves ahead of time.
+**Format.** Lingui's compile step turns `{count, plural, one {# item} other {# items}}` into a token array; the runtime never parses ICU. The adapter keeps the message as text and parses it with Intlayer's ICU resolver. That costs a fixed ~15 KB per page, which is why the `dynamic` row loses on bytes while winning elsewhere. Native Intlayer avoids it because `.content.ts` dictionaries use `enu()` / `insert()` nodes the compiler resolves ahead of time.
 
 ## Migration in three steps
 
@@ -258,7 +258,7 @@ export default defineConfig({
 });
 ```
 
-`lingui()` wraps `vite-intlayer` (content watching, dictionary compilation, the optimize pass) and aliases `@lingui/core` and `@lingui/react` to the adapter. Build, and the numbers above are yours.
+`lingui()` wraps `vite-intlayer` (content watching, dictionary compilation, the optimize pass) and aliases `@lingui/core` and `@lingui/react` to the adapter. Then build.
 
 </Step>
 </Steps>
@@ -280,11 +280,10 @@ export default defineConfig({
 
 ## Limits to know before you start
 
-- **The `dynamic` per-page cost.** Covered above: expect roughly +20 KB per page against a lazy-loaded Lingui setup on a small app. The gap does not grow with content (it is the resolver, not the catalogs), but it does not shrink either.
+- **The `dynamic` per-page cost.** Expect roughly +20 KB per page against a lazy-loaded Lingui setup on a small app. The gap does not grow with content (it is the resolver, not the catalogs), but it does not shrink either.
 - **Source-locale leakage stays.** Message descriptors and macro output embed the English source as fallback. If that matters, the fix is stripping the `message` field or moving that component to `.content.ts`, not the adapter.
 - **`i18n.load()` is a fallback, not the path.** If you keep importing compiled catalogs and calling `load()`, you get the old bundle plus the new one. Remove the imports.
 - **Vite only.** There is no Next.js plugin for `@intlayer/lingui`. Next.js projects on Lingui should look at [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md) directly.
-- **`defaultComponent` is not applied.** If you rely on it to wrap every `<Trans>`, add the wrapper explicitly.
 
 ## When to use which?
 
@@ -307,7 +306,7 @@ export default defineConfig({
 
 ## Conclusion
 
-`@intlayer/lingui` changes what a Lingui call site is bound to: from the global instance and its per-locale catalog to a dictionary compiled for that component. On the same TanStack Start app that is **7x smaller components**, **8-14 ms less hydration**, **2x faster locale switching** and no 42 ms cliff, without editing a macro. It does not change what your components embed, so the source-locale leakage stays, and it parses ICU at runtime, so the lazy-loaded setup ships about 20 KB more per page than plain Lingui. Know which of those numbers is your budget before you pick.
+`@intlayer/lingui` binds a Lingui call site to a dictionary compiled for that component, instead of the global instance and its per-locale catalog. On the same TanStack Start app that gives **7x smaller components**, **8-14 ms less hydration**, **2x faster locale switching** and no 42 ms cliff, without editing a macro. It does not change what your components embed, so source-locale leakage stays. It parses ICU at runtime, so the lazy-loaded setup ships about 20 KB more per page than plain Lingui. Pick according to which of those numbers is your budget.
 
 All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
 

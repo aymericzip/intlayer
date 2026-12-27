@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentação do Hook useRewriteURL | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **URLs autoritativas**: Impõe uma única URL para cada versão localizada do seu conteúdo, o que é crucial para SEO.
 - **Conveniência para desenvolvedores**: Permite manter suas definições de rotas internas canônicas enquanto expõe ao mundo externo caminhos localizados e amigáveis ao utilizador.
 - **Consistência**: Corrige URLs quando os utilizadores digitam manualmente um caminho que não segue as suas regras de localização preferidas.
-
----

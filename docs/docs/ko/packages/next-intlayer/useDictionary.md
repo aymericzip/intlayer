@@ -28,7 +28,7 @@ author: aymericzip
 
 # React 통합: `useDictionary` 훅 문서
 
-이 섹션에서는 React 애플리케이션 내에서 `useDictionary` 훅을 사용하는 방법에 대해 자세히 안내하며, 시각적 편집기 없이도 지역화된 콘텐츠를 효율적으로 처리할 수 있도록 합니다.
+`useDictionary`는 클라이언트와 서버 컴포넌트에서 dictionary 객체의 로컬라이즈된 content를 읽습니다.
 
 ## React에서 `useDictionary` 가져오기
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## React 서버 컴포넌트에서의 사용 예시
 
-`IntlayerServerProvider` 외부에서 `useDictionary` 훅을 사용하는 경우, 컴포넌트를 렌더링할 때 로케일을 명시적으로 파라미터로 제공해야 합니다:
+`IntlayerProvider`(Intlayer < 9.4에서는 `IntlayerServerProvider`) 밖에서는 서버 훅이 요청의 로케일을 사용합니다. 특정 로케일을 지정하려면 `locale`을 두 번째 인자로 전달하세요.
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## 속성에 대한 주의사항
 
-비주얼 에디터를 사용하는 통합과 달리, `buttonTitle.value`와 같은 속성은 여기서 적용되지 않습니다. 대신, 콘텐츠에 선언된 대로 지역화된 문자열에 직접 접근하세요.
+`useIntlayer`와 마찬가지로, 속성에 일반 문자열이 필요하면 `.value`를 붙이세요.
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## 추가 팁
 
 - **타입 안전성**: 항상 `Dictionary`를 사용하여 사전을 정의하여 타입 안전성을 보장하세요.
 - **로컬라이제이션 업데이트**: 콘텐츠를 업데이트할 때 모든 로케일이 일관되도록 하여 누락된 번역이 없도록 하세요.
-
-이 문서는 `useDictionary` 훅의 통합에 중점을 두고 있으며, 시각적 편집기 기능에 의존하지 않고 로컬라이즈된 콘텐츠를 관리하는 간소화된 접근 방식을 제공합니다.

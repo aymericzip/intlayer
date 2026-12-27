@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Документація пакета preact-intlayer
 description: Інтеграція Intlayer, специфічна для Preact, що надає провайдери та хуки для Preact-застосунків.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### Компоненти
 
-| Component          | Description                                              |
-| ------------------ | -------------------------------------------------------- |
-| `MarkdownProvider` | Провайдер контексту рендерингу Markdown.                 |
-| `MarkdownRenderer` | Рендерить Markdown-вміст з користувацькими компонентами. |
+| Component          | Description                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `MarkdownProvider` | Провайдер контексту рендерингу Markdown (`preact-intlayer/markdown`).                 |
+| `MarkdownRenderer` | Рендерить Markdown-вміст з користувацькими компонентами (`preact-intlayer/markdown`). |

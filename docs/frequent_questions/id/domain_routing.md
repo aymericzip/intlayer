@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Cara mengonfigurasi routing berbasis domain?
 description: "Sajikan setiap locale dari domainnya sendiri dengan routing berbasis domain Intlayer, dikonfigurasi di intlayer.config.ts dengan redirect otomatis."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 👈 pasang Intlayer dengan locale dari hostname
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 👈 pasang Intlayer dengan locale dari hostname
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Ganti `getLocaleFromHostname()` dengan logika pencarian Anda sendiri.
 ## Perbarui pengalih locale Anda
 
 Saat menggunakan routing berbasis domain, mengganti bahasa berarti menavigasi ke domain lain:
+
+Anda juga dapat memetakan setiap locale ke domainnya dengan `routing.domains`, sehingga `getLocalizedUrl` mengembalikan URL di domain yang tepat.
 
 ```ts
 const { locale } = useLocale();

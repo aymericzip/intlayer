@@ -121,7 +121,7 @@ import "intlayer";
 
 | Fonksiyon              | Tür         | Açıklama                                              | İlgili Doküman                                                                                                                  |
 | ---------------------- | ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Fonksiyon` | Bir dizeden veya yoldan locale'i algılar.             | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Fonksiyon` | Bir isteğin locale'ini algılar (cookie veya header).  | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function`  | Bir locale'in dil kısmını alır.                       | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function`  | Bir locale'in görüntü adını alır.                     | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function`  | Kanonik bir yolu yerelleştirilmiş bir yola çözer.     | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function`  | Yerelleştirilmiş bir URL oluşturur.                   | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function`  | Desteklenen tüm locale'lar için URL'ler oluşturur.    | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function`  | Yoldan locale önekini kaldırır.                       | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function`  | Yoldan locale önekini alır.                           | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function`  | Bir locale'in URL önekini alır.                       | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function`  | Locale'i göz ardı ederek iki yolu karşılaştırır.      | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function`  | Bir yolu locale'den bağımsız bir yola normalleştirir. | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function`  | Metin yönünü (LTR/RTL) döndürür.                      | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getHTMLTextDir.md)             |

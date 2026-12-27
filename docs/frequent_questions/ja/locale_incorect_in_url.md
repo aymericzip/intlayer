@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: URLから取得したロケールが誤っている
 description: "Next.js で URL から「en」ではなく「about」のような誤ったロケールが読まれる問題を、Intlayer が想定する [locale] フォルダー構成で解消します。"
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 この問題は、ミドルウェアが存在しないか、トリガーされていない場合によく発生します。ミドルウェアファイルは以下の場所にある必要があります：
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-このミドルウェアは、`prefixDefault` が `false` に設定されている場合にルートを書き換える役割を担っています。例えば、`/en/about` を `/about` に書き換えます。
+デフォルトの `prefix-no-default` モードでは、このミドルウェアがプレフィックスのないルートを書き換えます。例えば `/about` を内部的に `/en/about` に書き換えます。
 
 ### 3. 設定に基づくURLパターン
 
-#### デフォルト設定（`prefixDefault: false`、`noPrefix: false`）
+#### デフォルト設定（`routing.mode: 'prefix-no-default'`）
 
 - 英語: `/about`
 - フランス語: `/fr/about`
 - スペイン語: `/es/about`
 
-#### `prefixDefault: true` の場合
+#### `routing.mode: 'prefix-all'` の場合
 
 - 英語: `/en/about`
 - フランス語: `/fr/about`
 - スペイン語: `/es/about`
 
-#### `noPrefix: true` の場合
+#### `routing.mode: 'no-prefix'` の場合
 
 - 英語: `/about`
 - フランス語: `/about`

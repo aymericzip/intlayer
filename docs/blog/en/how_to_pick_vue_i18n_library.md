@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Best Vue i18n and Nuxt i18n Library in 2027"
 description: "vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide and Intlayer compared for Vue 3 and Nuxt: bundle size, key types and SSR, with benchmark data."
@@ -25,7 +25,7 @@ author: aymericzip
 
 # Best Vue i18n and Nuxt i18n library: how to choose in 2027
 
-"Vue i18n" is both a generic term and the name of the library nearly everyone installs. `vue-i18n` is a fine default, but it is not the only option, and the questions that should drive the choice (SSR or not, how many pages, who writes the translations) are rarely asked before `npm install`.
+"Vue i18n" is both a generic term and the name of the library nearly everyone installs. `vue-i18n` is a fine default, but it has alternatives, and few people ask what should drive the choice (SSR or not, how many pages, who writes the translations) before `npm install`.
 
 This guide covers Vite + Vue 3 and Nuxt. The numbers come from the [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md) run on December 5, 2026: the same 10-page Vite + Vue app built with each library.
 
@@ -35,7 +35,7 @@ This guide covers Vite + Vue 3 and Nuxt. The numbers come from the [Vue benchmar
 
 These defaults cover most Vue and Nuxt projects.
 
-- **Vite + Vue 3 app with a few locales**: `vue-i18n` in Composition API mode, with `@intlify/unplugin-vue-i18n` for the runtime-only build. It has the largest ecosystem, and lazy-loading each locale with `import()` is enough at this size.
+- **Vite + Vue 3 app with a few locales**: `vue-i18n` in Composition API mode, with `@intlify/unplugin-vue-i18n` for the runtime-only build. Largest ecosystem, and lazy-loading each locale with `import()` is enough at this size.
 - **Nuxt app that needs localized routes, `hreflang` and SEO tags**: `@nuxtjs/i18n`. It wraps `vue-i18n` and handles routing, language detection and head tags without code.
 - **Your translations arrive as ICU from a TMS or an agency**: Tolgee reads ICU natively. `vue-i18n` uses its own plural syntax and needs a custom message compiler for ICU.
 - **You want typed keys without maintaining a schema**: Paraglide or Intlayer. Both generate the types from the content.
@@ -54,11 +54,11 @@ These defaults cover most Vue and Nuxt projects.
 5. **What does the content contain?** UI labels only, or markdown, links inside sentences, and per-locale blocks. Rich content is where `t()` returning a string gets awkward.
 6. **Is CSP a constraint?** The default `vue-i18n` build compiles messages in the browser with `new Function`. Runtime-only builds need `@intlify/unplugin-vue-i18n` to precompile at build time.
 
-Write the answers down. Everything below refers back to them.
+Write the answers down, the rest of this guide refers back to them.
 
 ## The landscape in one picture
 
-The Vue ecosystem has fewer i18n libraries than React, and they come from different architectural waves.
+Vue has fewer i18n libraries than React, and they come from different architectural waves.
 
 ![History of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
@@ -86,7 +86,7 @@ The [history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/mai
 
 ## The decision that matters most: where content lives and when it loads
 
-Two structural choices explain most of the bundle difference between setups:
+Two choices explain most of the bundle difference between setups:
 
 - **Centralized or scoped content.** One `locales/en.json` for the app, or one declaration per component.
 - **Static or dynamic import.** Everything at startup, or the active locale (and ideally the active route) fetched on demand.
@@ -95,7 +95,7 @@ The graph estimates the payload for a theoretical app of 1 to 10 pages, translat
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-`vue-i18n` supports the dynamic axis: `setLocaleMessage` after an `import()` means you stop shipping nine locales nobody reads. What it does not give you is the page axis. A locale catalog is one object, and loading it loads every page's copy. In an SPA nobody notices. In Nuxt, with `@nuxtjs/i18n` and more than ten pages, every route carries the strings of every other route, twice: in the JS chunk and in the SSR payload.
+`vue-i18n` handles the dynamic axis: `setLocaleMessage` after an `import()` and you stop shipping nine locales nobody reads. It has no page axis. A locale catalog is one object, so loading it loads every page's copy. In an SPA nobody notices. In Nuxt, with `@nuxtjs/i18n` and more than ten pages, every route carries every other route's strings twice: in the JS chunk and in the SSR payload.
 
 The [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md) measures this as "leakage from other routes" and "leakage from other locales". If your answer to question 3 was "many pages", this section outweighs any API preference. The [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) post covers the maintenance side of the same trade-off.
 
@@ -121,7 +121,7 @@ Versions: `vue-i18n` 11.4.25, `fluent-vue` 3.8.3, `@tolgee/vue` 7.4.0, Paraglide
 
 ### What a page actually ships
 
-Library size says little on its own. What users download is the library plus the content of the page. In the same run, the app without i18n loads 43.4 KB of JavaScript per page (gzip).
+Users download the library plus the page content. In the same run, the app without i18n loads 43.4 KB of JavaScript per page (gzip).
 
 - **`vue-i18n`**: 65.3 KB per page with namespaces per route and dynamic loading, and 0% content from other pages or other locales. Without namespaces, 90% of the translated content in a page's bundle belongs to other pages.
 - **`@tolgee/vue`**: 60.8 KB with dynamic loading. Other locales drop to 0%, other pages stay at 90%.
@@ -135,7 +135,7 @@ Several Vue apps only ran partially, which the [raw results](https://github.com/
 
 ## Commit activity
 
-Commits show how much work goes into each project. Monorepos count every package they ship, so read the number as a signal of activity, not of quality.
+Commits show how much work goes into a project. Monorepos count every package they ship, so read it as activity, not quality.
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -143,7 +143,7 @@ Commits show how much work goes into each project. Monorepos count every package
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice. AI assistants add to it: they suggest `vue-i18n` by default because it fills the code they were trained on.
+Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, every CI run and every package that depends on it. The count measures inertia more than a fresh choice. AI assistants add to it: they suggest `vue-i18n` by default because it fills their training code.
 
 ## Match your answers to a library
 
@@ -177,7 +177,7 @@ Markdown pages, sentences with a `<RouterLink>` in the middle, per-locale compon
 </Accordion>
 <Accordion header="Translations will be produced by AI">
 
-Then the centralized JSON has no consumer left to justify it. Colocated content plus a CLI that fills the missing locales is the shorter path. Intlayer's `fill` command runs against your own API key (OpenAI, Anthropic, Mistral, Gemini) and only re-translates what changed.
+Then nobody needs the centralized JSON anymore: colocated content plus a CLI that fills missing locales is shorter. Intlayer's `fill` command uses your own API key (OpenAI, Anthropic, Mistral, Gemini) and only re-translates what changed.
 
 </Accordion>
 </AccordionGroup>
@@ -191,7 +191,7 @@ Then the centralized JSON has no consumer left to justify it. Colocated content 
 - SEO tags: `useLocaleHead` outputs `hreflang` links, `og:locale` and `<html lang>`.
 - Locale files loaded per locale instead of all at startup.
 
-That alone justifies the module for a content site with a handful of pages. It shares the limit of `vue-i18n`: a catalog covers a whole locale, so past ten or so pages the SSR payload carries every route's copy. Splitting it means hand-wiring per-route messages, or moving to scoped content.
+That justifies the module for a content site with a handful of pages. It shares the limit of `vue-i18n`: a catalog covers a whole locale, so past ten or so pages the SSR payload carries every route's copy. Splitting it means wiring per-route messages by hand, or moving to scoped content.
 
 To keep the `@nuxtjs/i18n` API while Intlayer serves the content, the [`@intlayer/nuxt-i18n` compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/nuxtjs-i18n.md) mirrors its routing composables. The [Nuxt guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nuxt.md) covers a fresh setup.
 
@@ -208,7 +208,7 @@ To keep the `@nuxtjs/i18n` API while Intlayer serves the content, the [`@intlaye
 
 ## What each option looks like in code
 
-The same component, a cart summary with a title and a plural, written with each candidate. The interesting part is not the template, it is where the content lives and what `vue-tsc` knows about it.
+The same cart summary (a title and a plural) in each candidate. Look at where the content lives and what `vue-tsc` knows about it.
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -406,18 +406,18 @@ export default cartSummaryContent;
 import { useIntlayer } from "vue-intlayer";
 
 const props = defineProps<{ count: number }>();
-const { title, items } = useIntlayer("cart-summary");
+const { title: Title, items } = useIntlayer("cart-summary");
 </script>
 
 <template>
   <section>
-    <h2><title /></h2>
+    <h2><Title /></h2>
     <p>{{ items(props.count) }}</p>
   </section>
 </template>
 ```
 
-All locales in one file beside the component. Types are generated at build, so `title` autocompletes and a typo fails `vue-tsc`. `<title />` renders a node the visual editor can target; `{{ items(props.count) }}` gives the plain string.
+All locales sit in one file beside the component. Types are generated at build, so `title` autocompletes and a typo fails `vue-tsc`. `<Title />` renders a node the visual editor can target (renamed, because `<title />` is the native HTML tag), and `{{ items(props.count) }}` gives the plain string.
 
   </Tab>
 </Tabs>
@@ -430,11 +430,11 @@ Already on `vue-i18n`? The [`@intlayer/vue-i18n` compat adapter](https://github.
 
 ## Before you commit
 
-A feature table tells you what a library does today. These points tell you what living with it will be like.
+A feature table shows what a library does today. These points show what living with it is like.
 
 **Check repository activity.**
 
-Commits, issue response time, and whether the last minor release was this year. A sound design with no maintainer is a migration in waiting.
+Look at commits, issue response time, and whether the last minor release was this year. A sound design with no maintainer is a migration in waiting.
 
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
@@ -452,7 +452,7 @@ Maintainers need funding, and sponsorship is how most open source survives. It s
 
 **Is it AI-agent ready?**
 
-Agents still struggle with i18n: they forget locales, invent keys, and mix message syntaxes. Does the library ship [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md) or an [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) so the agent can list, fill and test content? And is content loading optimized by default, or does someone have to review namespaces and lazy imports every quarter?
+Agents still forget locales, invent keys and mix message syntaxes. Does the library ship [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md) or an [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) so the agent can list, fill and test content? Is content loading optimized by default, or does someone have to review namespaces and lazy imports every quarter?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)
 - [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)
@@ -478,7 +478,7 @@ Look for an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/
 
 <Question title="Is vue-i18n still the right default in 2027?">
 
-For most Vue apps, yes. The ecosystem is the largest, the documentation is thorough, and the costs are predictable: a heavy runtime, a custom plural format, and per-route scoping that you have to build and defend yourself.
+For most Vue apps, yes. Largest ecosystem, thorough docs, predictable costs: a heavy runtime, a custom plural format, and per-route scoping that you build and maintain yourself.
 
 </Question>
 
@@ -504,7 +504,7 @@ Only if bundle size, SSR payload, generated types or build-time missing-key chec
 
 <Question title="Does the library choice affect SEO?">
 
-Indirectly. Crawlers care about routing, `hreflang`, `<html lang>` and whether text is in the server-rendered HTML. See the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
+Indirectly. Crawlers care about routing, `hreflang`, `<html lang>` and whether the text is in the server-rendered HTML. See the [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md).
 
 - [hreflang guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/hreflang_guide_multilingual_seo.md)
 

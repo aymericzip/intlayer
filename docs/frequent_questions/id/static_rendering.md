@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Rendering Statis vs Dinamis dengan i18n di Next.js
 description: "Mengapa helper next-intl membuat rute i18n Next.js menjadi dinamis, dan cara menjaga halaman terlokalisasi tetap dirender statis."
@@ -34,7 +34,7 @@ author: aymericzip
 - **Solusi resmi (boilerplate)**
   1. Ekspor `generateStaticParams` dengan setiap locale yang didukung.
   2. Panggil `setRequestLocale(locale)` di **setiap** layout/halaman _sebelum_ Anda memanggil `useTranslations`. ([Next Intl][1])
-     Ini menghilangkan ketergantungan pada header, tetapi Anda sekarang memiliki kode tambahan yang harus dipelihara dan API yang tidak stabil di produksi.
+     Ini menghilangkan ketergantungan pada header, tetapi sekarang ada kode tambahan yang harus dipelihara.
 
 ## Bagaimana **intlayer** menghindari masalah ini
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **Hanya parameter route** – Locale berasal dari segmen URL `[locale]` yang sudah diteruskan Next.js ke setiap halaman.
 2. **Bundle waktu kompilasi** – Terjemahan diimpor sebagai modul ES biasa, sehingga mereka di-tree-shaken dan disematkan pada saat build.
-3. **Tanpa API dinamis** – `useT()` membaca dari konteks React, bukan dari `headers()` atau `cookies()`.
-4. **Tanpa konfigurasi tambahan** – Setelah halaman Anda berada di bawah `app/[locale]/`, Next.js secara otomatis melakukan prerender satu file HTML per locale.
+3. **Tanpa API dinamis** – `useIntlayer()` membaca dari konteks React, bukan dari `headers()` atau `cookies()`.
+4. **Sedikit konfigurasi tambahan** – Setelah halaman Anda berada di bawah `app/[locale]/`, tambahkan `export { generateStaticParams } from "next-intlayer";` agar Next.js melakukan prerender satu file HTML per locale.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

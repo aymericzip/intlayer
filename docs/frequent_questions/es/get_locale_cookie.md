@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Cómo recuperar la configuración regional desde las cookies / encabezados
 description: "Lee la locale actual desde las cookies o las cabeceras de la petición con Intlayer, en el servidor o en un middleware, para mostrar el idioma correcto."
@@ -64,8 +64,8 @@ Puedes declarar un nombre personalizado para la cookie como
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // el valor por defecto es 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // el valor por defecto es 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ recuperarlo como
 // Usando el nombre de cookie por defecto
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Usando un nombre de cookie personalizado
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Usando el nombre de cookie por defecto
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Usando un nombre de cookie personalizado
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Si la locale aún no está establecida
@@ -122,7 +122,7 @@ Puedes detectar la configuración regional preferida del usuario a partir de las
  * - fr es la tercera opción (q=0.8)
  * - es es la cuarta opción (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Ejemplo de cabeceras negociadoras que los navegadores suelen enviar

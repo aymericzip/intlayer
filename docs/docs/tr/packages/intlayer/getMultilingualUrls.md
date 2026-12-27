@@ -40,9 +40,18 @@ author: aymericzip
 - Birden fazla yönlendirme modunu destekler: `prefix-no-default`, `prefix-all`, `no-prefix` ve `search-params`
 - Tüm yerel dilleri anahtar olarak ve karşılık gelen URL'leri değer olarak içeren bir harita nesnesi döndürür
 
-## Açıklama
+## Fonksiyon İmzası
 
-`getMultilingualUrls` fonksiyonu, verilen URL'yi her desteklenen yerel ayar ile öneklendirerek çok dilli URL'lerin bir eşlemesini oluşturur. Hem mutlak hem de göreli URL'leri işleyebilir ve sağlanan yapılandırma veya varsayılanlara göre uygun yerel ayar önekini uygular.
+```typescript
+getMultilingualUrls(
+  url: string,                   // Gerekli
+  options?: {                    // İsteğe bağlı
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
+): StrictModeLocaleMap<string>
+```
 
 ## Parametreler
 
@@ -82,7 +91,7 @@ author: aymericzip
 
 ### Döndürür
 
-- **Tür**: `IConfigLocales<string>`
+- **Tür**: `StrictModeLocaleMap<string>`
 - **Açıklama**: Her yerel ayarı karşılık gelen çok dilli URL'sine eşleyen bir nesne.
 
 ## Kullanım Örneği
@@ -106,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Çıktı: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -121,12 +129,11 @@ getMultilingualUrls(
 ### Mutlak URL'ler
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // Çıktı: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -191,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - Fonksiyon, çok dilli eşlemeleri oluşturmadan önce URL'den mevcut herhangi bir yerel ayar segmentini kaldırır.
 
 - **Varsayılan Yerel Ayar:**
-  - `prefixDefault` `false` olduğunda, fonksiyon varsayılan yerel ayar için URL'yi öneklendirmez.
+  - `mode` `'prefix-no-default'` olduğunda fonksiyon varsayılan locale'in URL'sine önek eklemez.
+  - `mode` `'prefix-all'` olduğunda fonksiyon varsayılan dahil tüm locale'lere önek ekler.
 
 - **Desteklenmeyen Yerel Ayarlar:**
   - Sadece `locales` dizisinde sağlanan yerel ayarlar URL'leri oluşturmak için dikkate alınır.
@@ -225,25 +233,35 @@ Yukarıdaki yapılandırma, uygulamanın `ENGLISH`, `FRENCH` ve `SPANISH`'i dest
 Bu yapılandırmayı kullanarak, `getMultilingualUrls` fonksiyonu uygulamanın desteklenen yerel ayarlarına göre dinamik olarak çok dilli URL eşlemeleri oluşturabilir:
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// Çıktı:
+// Proje yapılandırmasıyla (seçenek gerekmez)
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// Çıktı:
+// Açık seçeneklerle
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// prefix-all moduyla mutlak URL'ler
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard",

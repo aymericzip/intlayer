@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: IntlayerNode tipi. Nedir bu?
 description: IntlayerNode tipi nedir? Neden dizgim bir IntlayerNode&lt;string&gt; olarak dönüştürülüyor?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo Diğer framework'leri docs/docs/tr/dictionary/markdown.md'de olduğu gibi sekme olarak ekleyin
 </Tabs>
 
 ### Intlayer neden bir IntlayerNode ekler?

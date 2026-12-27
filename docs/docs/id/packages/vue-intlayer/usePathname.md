@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi usePathname | vue-intlayer
 description: "Gunakan usePathname di Vue untuk membaca path saat ini tanpa segmen locale sebagai computed ref untuk navigasi berbasis locale."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## Perilaku
 
 - **Penghapusan Locale (Locale stripping)**: Menghapus segmen locale di depan (misalnya `/id/dashboard` → `/dashboard`).
-- **Reaktif**: Memperbarui nilai pada setiap peristiwa `popstate` (navigasi mundur / maju pada browser).
+- **Reaktif**: Memperbarui nilai pada setiap peristiwa `popstate` (navigasi mundur / maju pada browser). Dengan Vue Router, ia mengikuti route saat ini.
 - **Aman untuk SSR**: Mengembalikan `""` saat `window` tidak tersedia.
-- **Pembersihan (Cleanup)**: Pendengar `popstate` ditambahkan secara global pada saat inisialisasi dan umumnya tidak memerlukan pembersihan manual per-komponen, berkat cara Vue mengelola siklus hidup komponennya.
+- **Pembersihan (Cleanup)**: Listener `popstate` dihapus otomatis saat komponen di-unmount (`onUnmounted`).
 
 ## Contoh
 

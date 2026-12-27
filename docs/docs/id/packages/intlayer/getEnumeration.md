@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getEnumeration | intlayer
 description: "Gunakan getEnumeration (alias enu) untuk memilih konten yang sesuai dengan jumlah dari objek enumerasi berdasarkan kondisinya."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Anda memiliki kurang dari empat",
-    "2": "Anda memiliki dua",
+    "=2": "Anda memiliki dua",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // Output: "Anda memiliki kurang dari empat"
 ## Kasus Tepi
 
 - **Tidak Ada Kondisi yang Cocok:**
-  - Jika tidak ada kondisi yang cocok dengan kuantitas yang diberikan, fungsi akan mengembalikan `undefined` atau menangani skenario default/fallback secara eksplisit.
+  - Jika tidak ada kondisi yang cocok, fungsi mengembalikan konten kunci `fallback`, atau `undefined` bila tidak ada.
 
 - **Kondisi Ambigu:**
-  - Jika kondisi saling tumpang tindih, kondisi yang pertama cocok (berdasarkan urutan objek) yang akan diutamakan.
+  - Jika kondisi saling tumpang tindih, kondisi yang pertama cocok (berdasarkan urutan objek) yang akan diutamakan. Kunci bilangan bulat seperti `"2"` dievaluasi lebih dulu (urutan kunci JavaScript): tulis `"=2"` untuk mempertahankan urutan Anda.
 
 - **Kunci Tidak Valid:**
   - Fungsi mengasumsikan bahwa semua kunci dalam `enumerationContent` valid dan dapat diurai sebagai kondisi. Kunci yang tidak valid atau format yang salah dapat menyebabkan perilaku yang tidak terduga.

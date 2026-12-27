@@ -28,7 +28,7 @@ author: aymericzip
 
 # Integración con React: Documentación del Hook `useDictionary`
 
-Esta sección proporciona una guía detallada sobre cómo usar el hook `useDictionary` dentro de aplicaciones React, permitiendo un manejo eficiente de contenido localizado sin un editor visual.
+`useDictionary` lee contenido localizado de un objeto diccionario, en componentes de cliente y de servidor.
 
 ## Importando `useDictionary` en React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Ejemplo de uso en un componente React del lado del servidor
 
-Si usas el hook `useDictionary` fuera del `IntlayerServerProvider`, el locale debe proporcionarse explícitamente como parámetro al renderizar el componente:
+Fuera de `IntlayerProvider` (o `IntlayerServerProvider` en Intlayer < 9.4), el hook de servidor usa el locale de la petición. Pasa `locale` como segundo argumento para forzar uno:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Notas sobre los Atributos
 
-A diferencia de las integraciones que usan editores visuales, atributos como `buttonTitle.value` no se aplican aquí. En su lugar, accede directamente a las cadenas localizadas tal como están declaradas en tu contenido.
+Como con `useIntlayer`, añade `.value` cuando un atributo necesite una cadena simple:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Consejos Adicionales
 
 - **Seguridad de Tipos**: Siempre usa `Dictionary` para definir tus diccionarios y asegurar la seguridad de tipos.
 - **Actualizaciones de Localización**: Al actualizar el contenido, asegúrese de que todas las locales sean consistentes para evitar traducciones faltantes.
-
-Esta documentación se centra en la integración del hook `useDictionary`, proporcionando un enfoque simplificado para gestionar contenido localizado sin depender de funcionalidades de editores visuales.

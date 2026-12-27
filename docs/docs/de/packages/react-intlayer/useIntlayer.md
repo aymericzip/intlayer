@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer Hook Dokumentation | react-intlayer
 description: "Nutzen Sie useIntlayer in React, um lokalisierte Wörterbuchinhalte per Schlüssel zu lesen, typisiert aus Ihren Inhaltsdeklarationsdateien."
@@ -26,28 +26,17 @@ history:
 author: aymericzip
 ---
 
-# React-Integration: `useIntlayer` Hook Dokumentation
+# Dokumentation zum Hook useIntlayer
 
-Dieser Abschnitt bietet eine detaillierte Anleitung zur Verwendung des `useIntlayer` Hooks in React-Anwendungen, um eine effiziente Inhaltslokalisierung zu ermöglichen.
+Mit dem Hook `useIntlayer` rufen Sie lokalisierten Content aus einem Dictionary über dessen Key ab. Er basiert auf `useDictionary`, injiziert aber automatisch eine optimierte Version des Dictionary aus den generierten Deklarationen.
 
-## Beispielhafte Verwendung in React
+## Verwendung
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <p>{content.description}</p>
-    </div>
-  );
-};
-
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -58,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Zusätzliche Ressourcen
+## Beschreibung
 
-- **Intlayer Visual Editor**: Für eine intuitivere Verwaltung von Inhalten finden Sie die Dokumentation zum visuellen Editor [hier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md).
+Der Hook führt folgende Aufgaben aus:
 
-Dieser Abschnitt richtet sich speziell an die Integration des `useIntlayer` Hooks in React-Anwendungen, um den Lokalisierungsprozess zu vereinfachen und die Konsistenz der Inhalte über verschiedene Sprachversionen hinweg sicherzustellen.
+1. **Locale-Erkennung**: Er verwendet die aktuelle Locale aus dem `IntlayerProvider`-Kontext.
+2. **Dictionary-Injektion**: Er injiziert automatisch den Content des Dictionary zum angegebenen Key mithilfe der vom Intlayer-Compiler generierten optimierten Deklarationen.
+3. **Übersetzungsverarbeitung**: Er löst den Content anhand der erkannten Locale auf und verarbeitet alle `t()`-, `enu()`- usw. Definitionen im Dictionary.

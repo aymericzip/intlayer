@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite che minifica i file JSON del dizionario Intlayer compilati e opzionalmente maschera i nomi dei campi di contenuto per ridurre la dimensione del bundle.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` è `true` (o `undefined`, che per impostazione predefinita è `true` per le build).
 3. `build.minify` è `true` nella tua configurazione Intlayer.
 
-Quando `editor.enabled` è `true`, il plugin viene comunque eseguito ma **salta la rinomina dei campi**: la rinomina riscrive le chiavi di contenuto che l'interprete attraversa, quindi il `keyPath` ricevuto dall'editor visuale non corrisponderebbe più ai dizionari non uniti che modifica. La compattazione degli spazi bianchi e la rimozione dei metadati di primo livello restano attive.
+Quando `editor.enabled` o `liveContent.enabled` è `true`, il plugin viene comunque eseguito ma **salta la rinomina dei campi**: la rinomina riscrive le chiavi di contenuto che l'interprete attraversa, quindi il `keyPath` ricevuto dall'editor visuale non corrisponderebbe più ai dizionari non uniti che modifica. La compattazione degli spazi bianchi e la rimozione dei metadati di primo livello restano attive.
 
 ## Cosa viene minificato
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق البرمجية الوسيطة intlayer | remix-intlayer
 description: تعرّف على كيفية استخدام البرمجية الوسيطة intlayer في Remix 3 لاكتشاف اللغة والتعامل مع عمليات إعادة التوجيه وحقن حالة Intlayer في سياق الطلب.
@@ -51,7 +51,7 @@ router.get("/", () => {
 تؤدي البرمجية الوسيطة `intlayer` المهام التالية:
 
 1. **تحضير القواميس**: تُشغّل `prepareIntlayer` عند بدء التشغيل لضمان بناء جميع القواميس المُولَّدة وتوفرها.
-2. **توجيه اللغات**: تقيّم الطلب وفقًا لاستراتيجية التوجيه المكوّنة (`prefix_always` و `prefix_as_needed` و `no_prefix`):
+2. **توجيه اللغات**: تقيّم الطلب وفقًا لاستراتيجية التوجيه المكوّنة (`prefix-all` و `prefix-no-default` و `no-prefix` و `search-params`):
    - **عمليات إعادة التوجيه**: إذا زار المستخدم `/about` وكان يجب توجيهه إلى بادئة لغة (مثل `/fr/about`)، فإن البرمجية الوسيطة تُصدر استجابة إعادة توجيه مع ترويسات `location` و `Set-Cookie` المناسبة.
    - **إعادة الكتابة الداخلية**: عندما يصل المستخدم إلى `/fr/about`، تتم إعادة كتابة عنوان URL داخليًا بحيث يطابق معالج المسار الخاص بك `/about`، بينما يتم التقاط اللغة المحددة على أنها `fr`.
    - **أسماء URL المستعارة المترجمة**: تحترم قواعد إعادة كتابة URL المحددة في `intlayer.config.ts` (مثل إعادة كتابة `/fr/about` إلى `/fr/a-propos`).
@@ -60,6 +60,7 @@ router.get("/", () => {
    - ترفق `IntlayerState` (`locale` و `defaultLocale` و `availableLocales`) بـ `RequestContext` الخاص بـ Remix تحت المفتاح `Intlayer` وفي `context.intlayer`.
    - تُشغّل بقية الطلب داخل نطاق `AsyncLocalStorage` (`requestStorage`)، مما يتيح استدعاء `useIntlayer` و `useDictionary` و `useLocale` بسلاسة في المعالجات والعروض والمكونات.
 5. **الحفظ**: ترفق ترويسات وملفات تعريف ارتباط اللغة الصادرة بالاستجابة النهائية لـ HTTP للاحتفاظ بتفضيل المستخدم.
+6. **Feature flags**: يحدد زائر الطلب من أجل `getFlag` / `useFlag` (ملف تعريف الارتباط `INTLAYER_VISITOR`، اللغة، البلد، الجهاز، `?intlayer_force=`).
 
 ## المعاملات
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## المتغير المحيط (variant)
+
+مرّر `variant` لمنح كل `useIntlayer` / `useDictionary` في الطلب المتغير نفسه، مثل خاصية `variant` في `IntlayerProvider` الخاص بـ React. يمكن لدالة قراءته من الطلب. داخل route، تغيّره `setVariant` لبقية ذلك الطلب. المتغير الممرَّر عند موضع الاستدعاء له الأولوية.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## الوصول إلى السياق مباشرةً

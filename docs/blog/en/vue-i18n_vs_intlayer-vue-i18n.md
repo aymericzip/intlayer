@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: Same API, Different Bundle"
 description: "A Vue 3 app keeps its vue-i18n calls, served through the @intlayer/vue-i18n adapter. Per-page JavaScript, runtime size, component size and leakage measured."
@@ -28,9 +28,9 @@ author: aymericzip
 
 ![vue-i18n VS @intlayer/vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer-vue-i18n.svg?raw=true)
 
-`@intlayer/vue-i18n` is a compat adapter: it exposes the `vue-i18n` API (`createI18n`, `useI18n`, `t()`, `d()`, `n()`, `$t`, `v-t`, `i18n.global.locale`...) and serves it from dictionaries compiled by Intlayer. Your `.vue` files do not change. What `t("footer.github")` is bound to does.
+`@intlayer/vue-i18n` is a compat adapter: it exposes the `vue-i18n` API (`createI18n`, `useI18n`, `t()`, `d()`, `n()`, `$t`, `v-t`, `i18n.global.locale`...) and serves it from dictionaries compiled by Intlayer. Your `.vue` files stay the same; what `t("footer.github")` is bound to changes.
 
-This article measures that swap on the same Vite + Vue 3 application, built once with `vue-i18n` and once with the adapter. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For `vue-i18n` and Intlayer compared as libraries, read [vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md) and the [vue-i18n vs Intlayer benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md). This one is about what the adapter changes when you keep your components as they are.
+This article measures that swap on one Vite + Vue 3 application, built with `vue-i18n` and with the adapter. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For `vue-i18n` and Intlayer compared as libraries, read [vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md) and the [vue-i18n vs Intlayer benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md). This one covers what changes when you keep your components as they are.
 
 - [vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/vue-i18n_vs_intlayer.md)
 
@@ -40,7 +40,7 @@ This article measures that swap on the same Vite + Vue 3 application, built once
 
 ## What `@intlayer/vue-i18n` is
 
-`vue-i18n` is a runtime. `createI18n({ messages: { en, fr, ... } })` builds a global instance holding every message of every locale; `useI18n()` binds each component to it; `t("footer.github")` walks the tree at render time. That design is what makes SFC `<i18n>` blocks and `setLocaleMessage()` possible, and it is also why every component's dependency graph includes the whole tree.
+`vue-i18n` is a runtime. `createI18n({ messages: { en, fr, ... } })` builds a global instance holding every message of every locale, `useI18n()` binds each component to it, and `t("footer.github")` walks the tree at render time. That design makes SFC `<i18n>` blocks and `setLocaleMessage()` possible, and it also puts the whole tree in every component's dependency graph.
 
 `@intlayer/vue-i18n` keeps the API and replaces the tree:
 
@@ -70,16 +70,16 @@ import { useDictionary as useI18n } from "@intlayer/vue-i18n";
 const { t } = useI18n(_dicHash_footer);
 ```
 
-The component no longer reaches the global message tree. It reaches `footer`. That is why the component-size column below drops from 196 KB to 8 KB.
+The component reaches `footer` instead of the global message tree, which is why the component-size column below drops from 196 KB to 8 KB.
 
 ## What the adapter keeps, ignores, and does not replace
 
 | `vue-i18n` API                                                      | With `@intlayer/vue-i18n`                                                                                                           |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `useI18n()` → `{ t, d, n, te, tm, rt, locale, availableLocales }`   | ✅ Kept. `t` keys are typed against your dictionaries                                                                               |
+| `useI18n()` → `{ t, d, n, te, tm, rt, locale, availableLocales }`   | ✅ Kept. `t` keys are typed against your dictionaries when you pass `{ namespace }`                                                 |
 | `t("key", { name })`, `t("key", [a, b])`, `t("key", count)`         | ✅ Kept. `{name}`, `{0}` and pipe-separated plurals resolve as before                                                               |
 | `d(date, "long")`, `n(value, "currency")`                           | ✅ Kept. `datetimeFormats` / `numberFormats` from `createI18n()` are honored, backed by native `Intl`                               |
-| `i18n.global.locale.value = "fr"`                                   | ✅ Kept. A `WritableComputedRef` backed by Intlayer's client; reactivity behaves as before                                          |
+| `i18n.global.locale.value = "fr"`                                   | ✅ Kept. A `WritableComputedRef` backed by Intlayer's client; same reactivity                                                       |
 | `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n` (Options API) | ✅ Kept. Registered on `app.config.globalProperties` by `app.use(i18n)`                                                             |
 | `v-t` directive                                                     | ✅ Kept                                                                                                                             |
 | `legacy: true`                                                      | ✅ Accepted                                                                                                                         |
@@ -94,7 +94,7 @@ The component no longer reaches the global message tree. It reaches `footer`. Th
 
 The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite builds **the same Vite + Vue 3 application** with each setup: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`.
 
-Both were built in the **static** configuration, the one most Vue projects ship: for `vue-i18n`, every locale's JSON imported and passed to `createI18n({ messages })`; for the adapter, the same components with `vite.config.ts` and `intlayer.config.ts` changed and the `messages` import removed. Native `vue-intlayer` is included for reference.
+Both were built in the **static** configuration, the one most Vue projects ship. For `vue-i18n`, every locale's JSON is imported and passed to `createI18n({ messages })`. For the adapter, the components are the same, `vite.config.ts` and `intlayer.config.ts` change and the `messages` import is removed. Native `vue-intlayer` is included for reference.
 
 For each build, the suite records:
 
@@ -127,11 +127,11 @@ Pick the metrics and the libraries you care about:
 **How to read it**
 
 - **88 KB less per page, same components.** `vue-i18n` takes the 41.3 KB app to **134.9 KB**. The adapter build of the same components lands at **47.0 KB**, 5.7 KB over the base app. Most of the difference is the 74.9 KB of `src/locales` that `createI18n({ messages })` pulls into every page and the adapter never bundles as a block.
-- **The runtime shrinks 3x.** An empty component that only imports `vue-i18n` costs **24.3 KB gzip / 83.2 KB minified**: `@intlify/core-base`, the message compiler and the runtime. The adapter costs **7.9 KB / 23.2 KB**, most of it Intlayer's core plus the `vue-i18n` API surface.
-- **Components: 23x smaller.** A `useI18n()` component compiled in isolation averages **196 KB**, because `t` is bound to the instance that holds every message of every locale. With the adapter, the same component averages **8.4 KB**: it reaches its own dictionary.
-- **Leakage.** `vue-i18n` ships every locale and every page's strings on every page: 50% locale leakage (on the two fingerprinted locales; with ten locales bundled the real waste is higher), 90% page leakage. The adapter drops page leakage to **0%** because each component only imports its dictionaries. Locale leakage sits at 15% in this `static` run; `importMode: 'dynamic'` is the setting that removes it, and that configuration was not part of this Vue run.
-- **Reactivity and page load.** Locale switching is cheap for both (1.5-2.8 ms); Vue's reactivity system makes it so once messages are in memory. Page load goes from 13.6 ms to **9.3 ms**, in line with 88 KB less JavaScript to parse.
-- **About the native rows.** `vue-intlayer` in this run bundled every locale in `static` mode and landed at 57.1 KB with a 3.9 KB runtime; the adapter's synced dictionaries carried fewer foreign-locale strings, hence the lower per-page figure. The native runtime remains the lightest of the three, and its `.content.ts` model is where SFC `<i18n>` blocks find their equivalent.
+- **The runtime shrinks 3x.** An empty component that only imports `vue-i18n` costs **24.3 KB gzip / 83.2 KB minified** (`@intlify/core-base`, the message compiler and the runtime). The adapter costs **7.9 KB / 23.2 KB**, mostly Intlayer's core plus the `vue-i18n` API surface.
+- **Components: 23x smaller.** A `useI18n()` component compiled in isolation averages **196 KB**, because `t` is bound to the instance holding every message of every locale. With the adapter it averages **8.4 KB**, since it reaches only its own dictionary.
+- **Leakage.** `vue-i18n` ships every locale and every page's strings on every page: 50% locale leakage (on the two fingerprinted locales; with ten locales bundled the real waste is higher) and 90% page leakage. The adapter drops page leakage to **0%** because each component imports only its dictionaries. Locale leakage sits at 15% in this `static` run. `importMode: 'dynamic'` removes it, but that configuration was not part of this Vue run.
+- **Reactivity and page load.** Locale switching is cheap for both (1.5-2.8 ms) thanks to Vue's reactivity, once messages are in memory. Page load goes from 13.6 ms to **9.3 ms**, in line with 88 KB less JavaScript to parse.
+- **About the native rows.** In this run `vue-intlayer` bundled every locale in `static` mode and landed at 57.1 KB with a 3.9 KB runtime. The adapter's synced dictionaries carried fewer foreign-locale strings, hence its lower per-page figure. The native runtime is still the lightest of the three, and its `.content.ts` model is the equivalent of SFC `<i18n>` blocks.
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-vite_vue.md"
@@ -150,7 +150,7 @@ style="border:none;"
 
 Nothing in `src/components/` changed, so the gains come from what `useI18n` is bound to.
 
-**With `vue-i18n`**, the binding is the global instance. `createI18n({ messages: { en, fr, ... } })` is one import that holds everything; every component that calls `useI18n()` can reach all of it, so the bundler cannot split below the instance. Optimizing means _you_ split `en.json` by route, call `setLocaleMessage()` in a router guard, and keep the route-to-file map correct as components move. The waste grows on two axes at once, pages and locales:
+**With `vue-i18n`**, the binding is the global instance. `createI18n({ messages: { en, fr, ... } })` is one import holding everything, and every component calling `useI18n()` can reach all of it, so the bundler cannot split below the instance. To optimize, _you_ split `en.json` by route, call `setLocaleMessage()` in a router guard, and keep the route-to-file map correct as components move. The waste grows with both pages and locales:
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
@@ -166,7 +166,7 @@ Nothing in `src/components/` changed, so the gains come from what `useI18n` is b
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**With `@intlayer/vue-i18n`**, the binding is the dictionary. The content rule turns each top-level key of `en.json` into a dictionary; the optimize pass hands the component the ones its keys name, as imports the bundler traces and splits per page.
+**With `@intlayer/vue-i18n`**, the binding is the dictionary. The content rule turns each top-level key of `en.json` into a dictionary, and the optimize pass hands each component the ones its keys name, as imports the bundler splits per page.
 
 ```bash
 .
@@ -257,7 +257,7 @@ import { createI18n } from "vue-i18n";
 export const i18n = createI18n({ locale: "en" });
 ```
 
-`vueI18nVitePlugin()` wraps `vite-intlayer` (content watching, dictionary compilation, the optimize pass) and aliases `vue-i18n` to the adapter. Removing the `messages` import is what drops the 88 KB; leaving it in keeps the app working but ships both.
+`vueI18nVitePlugin()` wraps `vite-intlayer` (content watching, dictionary compilation, the optimize pass) and aliases `vue-i18n` to the adapter. Removing the `messages` import is what drops the 88 KB. If you leave it, the app still works but ships both.
 
 </Step>
 </Steps>
@@ -273,7 +273,7 @@ export const i18n = createI18n({ locale: "en" });
 
 ### What you gain beyond bytes
 
-- **Typed keys.** `t("footer.github")` is typed against the compiled `footer` dictionary; a wrong path is a TypeScript error instead of the key rendered as text.
+- **Typed keys.** With `useI18n({ namespace: "footer" })` from `@intlayer/vue-i18n`, `t("github")` is typed against the compiled `footer` dictionary: a wrong path is a TypeScript error instead of the key rendered as text.
 - **`npx intlayer test`** fails CI on a missing key in any locale. **`npx intlayer fill`** translates the missing ones with your own provider key (OpenAI, Anthropic, Mistral, Gemini...) and writes them back into `locales/{locale}.json`.
 - **Visual Editor and CMS** operate on the same JSON, so non-developers edit through a UI and the files update.
 - **Incremental move to `.content.ts`.** Any component can switch from `useI18n()` to `useIntlayer("footer")` with a co-located content file. JSON and `.content.ts` dictionaries coexist and merge.
@@ -283,7 +283,7 @@ export const i18n = createI18n({ locale: "en" });
 <AccordionGroup>
 <Accordion header="SFC <i18n> blocks are not read">
 
-If your messages live inside components, they need to move to the locale files, or to `.content.ts`, which is the same idea with generated types.
+If your messages live inside components, move them to the locale files, or to `.content.ts`, which is the same idea with generated types.
 
 </Accordion>
 <Accordion header="Runtime message loading is gone">
@@ -315,7 +315,7 @@ Your app depends on SFC `<i18n>` blocks, on runtime `setLocaleMessage()` flows, 
 </Accordion>
 <Accordion header="Use @intlayer/vue-i18n">
 
-You are on `vue-i18n` and want the 88 KB, the 23x smaller components, 0% page leakage, typed keys and CI checks without editing a `.vue` file. This is the entry point for an existing `vue-i18n` codebase.
+You are on `vue-i18n` and want the 88 KB, the 23x smaller components, 0% page leakage and CI checks without editing a `.vue` file, plus typed keys where you pass a namespace. This is the entry point for an existing `vue-i18n` codebase.
 
 </Accordion>
 <Accordion header="Go native (vue-intlayer)">
@@ -334,13 +334,13 @@ For new projects, or once the adapter has done its job. It has the lightest runt
 
 <Question title="Do I have to edit my .vue files?">
 
-No. The benchmark build changed `vite.config.ts`, `intlayer.config.ts` and one line in `src/i18n.ts`, the `messages` import. Every `useI18n()`, `$t`, `v-t` and Options API call site stayed as it was.
+No. The benchmark build changed `vite.config.ts`, `intlayer.config.ts` and the `messages` import in `src/i18n.ts`. Every `useI18n()`, `$t`, `v-t` and Options API call site stayed as it was.
 
 </Question>
 
 <Question title="Why is the component size 23x smaller?">
 
-Because `useI18n()` stops reaching the global instance. `createI18n({ messages })` holds every message of every locale, so a component compiled in isolation drags in 196 KB. With the adapter it reaches its own dictionary: 8.4 KB.
+`useI18n()` stops reaching the global instance. `createI18n({ messages })` holds every message of every locale, so a component compiled in isolation drags in 196 KB. With the adapter it reaches its own dictionary: 8.4 KB.
 
 </Question>
 
@@ -411,9 +411,9 @@ Benchmark reports:
 
 ## Conclusion
 
-`@intlayer/vue-i18n` changes what `useI18n()` is bound to: from a global instance holding every message of every locale to a dictionary compiled for that component. On the same Vite + Vue 3 app that is **88 KB less per page**, a **3x smaller runtime**, **23x smaller components** and **0% page leakage**, for a config file, a plugin line and one deleted import. SFC `<i18n>` blocks and runtime message loading are the two things it does not carry, and the native `vue-intlayer` runtime remains half its size.
+`@intlayer/vue-i18n` rebinds `useI18n()` from a global instance holding every message of every locale to the dictionaries compiled for that component. On the same Vite + Vue 3 app that means **88 KB less per page**, a **3x smaller runtime**, **23x smaller components** and **0% page leakage**, for a config file, a plugin line and one deleted import. It does not carry SFC `<i18n>` blocks or runtime message loading, and the native `vue-intlayer` runtime is still half its size.
 
-All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
+The raw data, test apps and scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
 
 Refer to the ['Why Intlayer?' doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) for more details.
 

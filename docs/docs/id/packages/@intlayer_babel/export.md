@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "Dokumentasi Paket @intlayer/babel"
 description: Plugin Babel untuk Intlayer untuk menangani ekstraksi konten, optimasi impor, pemangkasan bidang yang tidak digunakan, dan pengaburan nama bidang selama pembuatan.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Tipe
 
-| Tipe                    | Deskripsi                                                                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Mode kompilator: `'dev'` untuk pengembangan dengan dukungan HMR, atau `'build'` untuk build produksi.                        |
-| `ExtractPluginOptions`  | Opsi untuk `intlayerExtractBabelPlugin`: daftar file, konfigurasi, callback `onExtract`, dll.                                |
-| `ExtractResult`         | Hasil ekstraksi: kunci kamus, jalur file, konten, dan lokal.                                                                 |
-| `OptimizePluginOptions` | Opsi untuk `intlayerOptimizeBabelPlugin`: jalur kamus, mode impor, peta mode per kamus, dll.                                 |
-| `PurgePluginOptions`    | Opsi untuk `intlayerPurgeBabelPlugin`: direktori basis, bendera purge/minify/optimize, daftar file komponen.                 |
-| `MinifyPluginOptions`   | Opsi untuk `intlayerMinifyBabelPlugin`: direktori basis, bendera minify/optimize/editorEnabled.                              |
-| `PruneContext`          | Keadaan bersama antara analisis dan plugin pemangkasan: peta penggunaan bidang, peta nama baru, dll.                         |
-| `DictionaryFieldUsage`  | Hasil penggunaan bidang untuk satu kamus: `Set<string>` atau `'all'` ketika analisis statis tidak meyakinkan.                |
-| `NestedRenameEntry`     | Node di pohon penggantian nama: `shortName` dan peta anak.                                                                   |
-| `NestedRenameMap`       | Satu level di pohon penggantian nama: `Map<string, NestedRenameEntry>`.                                                      |
-| `CallerDescriptor`      | Konfigurasi untuk penganalisis penggunaan yang kompatibel untuk paket `compat-adapter` (nama pemanggil dan opsi pemrosesan). |
-| `ScriptBlock`           | Blok skrip yang diekstrak dari file SFC (Vue atau Svelte): konten, offset awal, dan offset akhir.                            |
+| Tipe                    | Deskripsi                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Mode kompilator: `'dev'` untuk pengembangan dengan dukungan HMR, atau `'build'` untuk build produksi.                                                     |
+| `ExtractPluginOptions`  | Opsi untuk `intlayerExtractBabelPlugin`: daftar file, konfigurasi, callback `onExtract`, dll.                                                             |
+| `ExtractResult`         | Hasil ekstraksi: kunci kamus, jalur file, konten, dan lokal.                                                                                              |
+| `OptimizePluginOptions` | Opsi untuk `intlayerOptimizeBabelPlugin`: jalur kamus, mode impor, peta mode per kamus, dll.                                                              |
+| `PurgePluginOptions`    | Opsi untuk `intlayerPurgeBabelPlugin`: direktori basis, bendera purge/minify/optimize, daftar file komponen.                                              |
+| `MinifyPluginOptions`   | Opsi untuk `intlayerMinifyBabelPlugin`: direktori basis, bendera minify/optimize/editorEnabled.                                                           |
+| `PruneContext`          | Keadaan bersama antara analisis dan plugin pemangkasan: peta penggunaan bidang, peta nama baru, dll.                                                      |
+| `DictionaryFieldUsage`  | Hasil penggunaan bidang untuk satu kamus: `Set<string>` atau `'all'` ketika analisis statis tidak meyakinkan.                                             |
+| `NestedRenameEntry`     | Node di pohon penggantian nama: `shortName` dan peta anak.                                                                                                |
+| `NestedRenameMap`       | Satu level di pohon penggantian nama: `Map<string, NestedRenameEntry>`.                                                                                   |
+| `CallerDescriptor`      | Konfigurasi untuk penganalisis penggunaan yang kompatibel untuk paket `compat-adapter` (nama pemanggil dan opsi pemrosesan) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Blok skrip yang diekstrak dari file SFC (Vue atau Svelte): konten, offset awal, dan offset akhir.                                                         |
 
 ### Fungsi Utilitas
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Catatan:** `intlayerPurgeBabelPlugin` harus dideklarasikan **sebelum** `intlayerMinifyBabelPlugin`, karena yang terakhir membaca peta penggantian nama yang dibuat oleh yang pertama. Selain itu, keduanya harus didahului oleh `intlayerOptimizeBabelPlugin` sehingga ia dapat melihat kunci kamus sebelum panggilan `useIntlayer` ditulis ulang.
+> **Catatan:** `intlayerPurgeBabelPlugin` harus dideklarasikan **sebelum** `intlayerMinifyBabelPlugin`, karena yang terakhir membaca peta penggantian nama yang dibuat oleh yang pertama. Keduanya juga harus dicantumkan sebelum `intlayerOptimizeBabelPlugin`, yang menulis ulang panggilan `useIntlayer` dan menghapus kunci kamus yang mereka baca.

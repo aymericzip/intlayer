@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: I get an error related to sub-packages @intlayer/*
 description: "Fix errors from mismatched @intlayer/* sub-package versions: align every Intlayer package to the same version and clear your lockfile cache."
@@ -77,7 +77,7 @@ Sometimes, the package manager keep an old version of the sub-packages in the lo
 ```bash
 rm -rf package-lock.json node_modules
 
-npm install # or yarn install or pnpm install or bun pm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
 3. Check local dependencies versions
@@ -101,7 +101,7 @@ pnpm list --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls --depth=3 | grep intlayer
+bun pm ls --all | grep intlayer
 ```
 
 > On windows, replace `| grep intlayer` by `| findstr intlayer` or using PowerShell with `Select-String -Pattern "intlayer"`.
@@ -125,7 +125,7 @@ pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls -g --depth=3 | grep intlayer
+bun pm ls -g | grep intlayer
 ```
 
 > On windows, replace `| grep intlayer` by `| findstr intlayer` or using PowerShell with `Select-String -Pattern "intlayer"`.
@@ -145,7 +145,7 @@ pnpm remove -g intlayer @intlayer/cli
 ```
 
 ```bash
-bun pm rm -g intlayer @intlayer/cli
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Try cleaning the cache
@@ -163,11 +163,11 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
 ```
 
 ```bash
-bun pm cache clean
+bun pm cache rm
 ```
 
 6. Try removing the `.intlayer` folder

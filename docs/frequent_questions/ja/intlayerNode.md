@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: IntlayerNode 型。これは何ですか？
 description: IntlayerNode 型とは何ですか？なぜ私の文字列が IntlayerNode&lt;string&gt; に変換されるのですか？
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo docs/docs/ja/dictionary/markdown.md のように他のフレームワークをタブとして追加する
 </Tabs>
 
 ### なぜ Intlayer は IntlayerNode を挿入するのですか？

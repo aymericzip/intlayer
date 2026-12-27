@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Jak pobrać locale z ciasteczek / nagłówków?
 description: "Odczytuj bieżące locale z cookies lub nagłówków żądania za pomocą Intlayer, na serwerze lub w middleware, aby wyświetlać właściwy język."
@@ -64,8 +64,8 @@ Możesz zadeklarować niestandardową nazwę ciasteczka jako
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // domyślnie 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // domyślnie 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ następnie pobierz ją jako
 // Używając domyślnej nazwy ciasteczka
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Używając niestandardowej nazwy ciasteczka
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Używając domyślnej nazwy ciasteczka
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Używając niestandardowej nazwy ciasteczka
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Jeśli locale nie jest jeszcze ustawione
@@ -122,7 +122,7 @@ Możesz wykryć preferowane locale użytkownika na podstawie nagłówków żąda
  * - fr jest trzecim wyborem (q=0.8)
  * - es jest czwartym wyborem (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Przykład nagłówków negocjatora, które przeglądarki zazwyczaj wysyłają

@@ -28,7 +28,7 @@ author: aymericzip
 
 # Tích hợp React: Tài liệu Hook `useDictionary`
 
-Phần này cung cấp hướng dẫn chi tiết về cách sử dụng hook `useDictionary` trong các ứng dụng React, cho phép xử lý hiệu quả nội dung địa phương hóa mà không cần trình chỉnh sửa trực quan.
+`useDictionary` đọc content đã bản địa hóa từ một đối tượng dictionary, trong component client và server.
 
 ## Nhập `useDictionary` trong React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Ví dụ sử dụng trong React Server Component
 
-Nếu bạn sử dụng hook `useDictionary` bên ngoài `IntlayerServerProvider`, bạn phải cung cấp rõ locale như một tham số khi render component:
+Bên ngoài `IntlayerProvider` (hoặc `IntlayerServerProvider` với Intlayer < 9.4), hook phía server dùng locale của request. Truyền `locale` làm đối số thứ hai để chỉ định locale khác:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Ghi chú về Thuộc tính
 
-Không giống như các tích hợp sử dụng trình chỉnh sửa trực quan, các thuộc tính như `buttonTitle.value` không áp dụng ở đây. Thay vào đó, truy cập trực tiếp các chuỗi đã được bản địa hóa như đã khai báo trong nội dung của bạn.
+Giống như `useIntlayer`, thêm `.value` khi một thuộc tính cần chuỗi thuần:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Mẹo bổ sung
 
 - **An toàn kiểu**: Luôn sử dụng `Dictionary` để định nghĩa các từ điển của bạn nhằm đảm bảo an toàn kiểu.
 - **Cập nhật bản địa hóa**: Khi cập nhật nội dung, hãy đảm bảo tất cả các ngôn ngữ đều nhất quán để tránh thiếu bản dịch.
-
-Tài liệu này tập trung vào việc tích hợp hook `useDictionary`, cung cấp một phương pháp đơn giản hóa để quản lý nội dung bản địa hóa mà không phụ thuộc vào các chức năng của trình chỉnh sửa trực quan.

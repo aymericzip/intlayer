@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "i18next vs @intlayer/i18next: Same API, Different Bundle"
 description: "A React or Next.js app keeps its i18next calls, served through the @intlayer/i18next adapters. Per-page JavaScript, component size and leakage measured."
@@ -27,29 +27,29 @@ slugs:
 author: aymericzip
 ---
 
-# i18next VS @intlayer/i18next: Same API, Different Bundle
+# i18next vs @intlayer/i18next: Same API, Different Bundle
 
 ![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
-`@intlayer/i18next`, `@intlayer/react-i18next` and `@intlayer/next-i18next` are compat adapters. They expose the `i18next` API your code already uses (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) and serve it from dictionaries compiled by Intlayer. The components do not change. The runtime underneath them does.
+`@intlayer/i18next`, `@intlayer/react-i18next` and `@intlayer/next-i18next` are compat adapters. They expose the `i18next` API your code already uses (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) and serve it from dictionaries compiled by Intlayer. Your components stay the same; the runtime underneath changes.
 
-This article measures that swap on the same Next.js application, built once with `next-i18next` and once with `@intlayer/next-i18next`. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For `i18next` and Intlayer compared as libraries, read [i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18next_vs_intlayer.md). This one is about what the adapter changes when you keep your code as it is.
+Here I measure that swap on one Next.js app, built once with `next-i18next` and once with `@intlayer/next-i18next`. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). To compare `i18next` and Intlayer as libraries, read [i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18next_vs_intlayer.md). This post covers what the adapter changes when you keep your code.
 
 - [i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18next_vs_intlayer.md)
 
 <TOC/>
 
-> **tl;dr**: On the same Next.js app, replacing `next-i18next` with `@intlayer/next-i18next` took the per-page JavaScript from **218.5 KB to 150.7 KB** gzip (naive setup) and beat the fully optimized `next-i18next` setup (163.4 KB) by **12.7 KB**. The average component went from **78.5 KB to 9.7 KB**, foreign-page string leakage from **~90% to 0%**, hydration from **15.6 ms to 11.3 ms**, and the runtime from **19.7 KB to 9.4 KB**. No component was edited; one provider file was. `i18next` plugins (backends, language detectors) are accepted but do nothing: there is nothing left to load or detect at runtime.
+> **tl;dr**: On the same Next.js app, replacing `next-i18next` with `@intlayer/next-i18next` took the per-page JavaScript from **218.5 KB to 150.7 KB** gzip (naive setup) and beat the fully optimized `next-i18next` setup (163.4 KB) by **12.7 KB**. The average component went from **78.5 KB to 9.7 KB**, foreign-page string leakage from **~90% to 0%**, hydration from **15.6 ms to 11.3 ms**, and the runtime from **19.7 KB to 9.4 KB**. Only one provider file was edited, no component. `i18next` plugins (backends, language detectors) are accepted but do nothing: there is nothing left to load or detect.
 
 ## What `@intlayer/i18next` is
 
-`i18next` is a runtime. `i18n.init({ resources })` or a backend plugin loads `locales/{lng}/{ns}.json` into a global instance; `useTranslation("about")` subscribes the component to it; `t("title")` looks the key up at render time. Namespaces, lazy loading, per-page namespace lists and type safety are all yours to configure and maintain.
+`i18next` is a runtime. `i18n.init({ resources })` or a backend plugin loads `locales/{lng}/{ns}.json` into a global instance; `useTranslation("about")` subscribes the component to it; `t("title")` looks the key up at render time. You configure and maintain namespaces, lazy loading, per-page namespace lists and type safety.
 
-The adapters keep the API and replace the instance:
+The adapters keep the API and replace that instance:
 
 1. **Import aliasing.** `createNextI18nPlugin()` from `@intlayer/next-i18next/plugin` (or `withI18next`) wraps `withIntlayer` and adds Webpack / Turbopack aliases so that `next-i18next`, `react-i18next` and `i18next` resolve to their `@intlayer/*` counterparts. On Vite, `reactI18nextVitePlugin()` from `@intlayer/react-i18next/plugin` does the same. No import is renamed.
 2. **JSON as source of truth.** A content rule reads your existing `locales/{lng}/{ns}.json` with `format: "i18next"` (so `{{name}}`, `$t()` nesting, `_one` / `_other` and context suffixes are parsed correctly) and writes translations back when the CLI or the CMS updates them.
-3. **Call-site binding.** The Intlayer optimize pass rewrites `useTranslation("about")` into a call that receives the `about` dictionary directly, in the active locale. The component stops reaching the global store.
+3. **Call-site binding.** The Intlayer optimize pass rewrites `useTranslation("about")` to receive the `about` dictionary in the active locale. The component no longer reads the global store.
 
 ```tsx fileName="components/About.tsx"
 // Your code, unchanged
@@ -71,7 +71,7 @@ const About = () => {
 };
 ```
 
-That rewrite is what moves the component-size and page-leakage columns below.
+This rewrite drives the component-size and page-leakage columns below.
 
 ## What the adapters keep, ignore, and do not replace
 
@@ -96,11 +96,11 @@ That rewrite is what moves the component-size and page-leakage columns below.
 
 ### What was measured
 
-The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite builds **the same application** with each setup: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`.
+[Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) builds **the same application** with each setup: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`.
 
-`next-i18next` was built in four loading strategies, from every locale's JSON imported into `resources` (`static`) to one namespace per route, lazily loaded through a backend (`scoped-dynamic`). The adapter was built on the **same components as the naive setup**, with `next.config.ts`, `intlayer.config.ts` and the provider file changed. It has no "scoped" variant: the compiler scopes content per component.
+`next-i18next` was built in four loading strategies, from every locale's JSON imported into `resources` (`static`) to one namespace per route, lazily loaded through a backend (`scoped-dynamic`). The adapter uses the **same components as the naive setup**; only `next.config.ts`, `intlayer.config.ts` and the provider file changed. It has no "scoped" variant, since the compiler scopes content per component.
 
-For each build, the suite records:
+Each build records:
 
 - **Lib size**: gzip size of an empty component that only imports the i18n library.
 - **Page JS**: gzip JavaScript downloaded per page, averaged over all pages and locales.
@@ -110,7 +110,7 @@ For each build, the suite records:
 - **E2E reactivity**: wall-clock time between selecting a new locale and `html[lang]` updating in the DOM (Playwright, 5 iterations).
 - **Hydration**: React hydration phase duration.
 
-> Numbers below come from the run dated **2026-09-12** with `next-i18next` 16.3.0 (`react-i18next` 17.0.13, `i18next` 26.4.2) and `@intlayer/next-i18next` 9.5.1. The test application is deliberately small (a few dozen strings per locale), so leakage percentages describe a **pattern**: they grow with your content while the runtime cost stays fixed.
+> Numbers below come from the run dated **2026-09-12** with `next-i18next` 16.3.0 (`react-i18next` 17.0.13, `i18next` 26.4.2) and `@intlayer/next-i18next` 9.5.1. The test app is deliberately small (a few dozen strings per locale), so read leakage percentages as a **pattern**: it grows with your content, while the runtime cost stays fixed.
 
 ### Results on Next.js
 
@@ -132,11 +132,11 @@ Pick the metrics and the libraries you care about:
 
 **How to read it**
 
-- **68 KB less per page from the naive setup.** `resources: { en, fr, ... }` ships every locale and every namespace on every page: **218.5 KB**. The adapter build of the same components lands at **150.7 KB**. It also beats `next-i18next`'s best configuration (163.4 KB, one namespace per route, lazily loaded) by 12.7 KB, because the `i18next` runtime alone weighs 19.7 KB against 9.4 KB.
-- **Leakage goes to 0% without touching a component.** Every `next-i18next` setup except the fully scoped one ships ~90% of foreign-page strings. The `dynamic` row is worse than it looks: it drops page leakage nowhere and gains **50% locale leakage**, because the per-locale backend still pulls the whole `translation` namespace. The adapter reaches 0% / 0% from the naive code.
-- **Components: 8x smaller.** A `useTranslation()` component compiled in isolation averages **78.5 KB** with `resources` inlined and **26-27 KB** with a backend, because `t` is bound to the global store. With the adapter it averages **9.7 KB**.
-- **Hydration and switching are faster.** Hydration goes from 15.6 ms to **11.3 ms** (and from 27.7 ms in the `dynamic` setup, where the backend fetch sits on the critical path). Locale switching goes from 15-16 ms to **11-12 ms**.
-- **The adapter is not the native runtime.** `next-intlayer` lands at **141.3 KB**, +0.3 KB over the base app. The adapter carries the `i18next` API surface (interpolation dialect, plural and context suffix resolution, `<Trans>` tag parsing) on top of Intlayer's core: 9.4 KB and +9.4 KB per page over native. It is the bridge, not the destination.
+- **68 KB less per page from the naive setup.** `resources: { en, fr, ... }` ships every locale and every namespace on every page: **218.5 KB**. The adapter build of the same components lands at **150.7 KB**. It also beats the best `next-i18next` setup (163.4 KB, one lazy namespace per route) by 12.7 KB: the `i18next` runtime weighs 19.7 KB, against 9.4 KB.
+- **Leakage goes to 0% without touching a component.** Every `next-i18next` setup except the fully scoped one ships ~90% of foreign-page strings. `dynamic` is worse than it looks: page leakage stays and **locale leakage hits 50%**, because the per-locale backend still pulls the whole `translation` namespace. The adapter reaches 0% / 0% on the naive code.
+- **Components: 8x smaller.** A `useTranslation()` component compiled in isolation averages **78.5 KB** with `resources` inlined and **26-27 KB** with a backend, because `t` is bound to the global store: **9.7 KB** with the adapter.
+- **Hydration and switching are faster.** Hydration goes from 15.6 ms to **11.3 ms** (and from 27.7 ms in `dynamic`, where the backend fetch is on the critical path). Locale switching goes from 15-16 ms to **11-12 ms**.
+- **The adapter is not the native runtime.** `next-intlayer` lands at **141.3 KB**, +0.3 KB over the base app. On top of Intlayer's core, it carries the `i18next` API (interpolation syntax, plural and context suffixes, `<Trans>` tag parsing): 9.4 KB of runtime and +9.4 KB per page over native. It is a bridge, not the destination.
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
@@ -178,9 +178,9 @@ style="border:none;"
 
 ![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
-Nothing in `components/` changed, so the gains come from what `useTranslation` is bound to.
+Nothing in `components/` changed. The gains come from what `useTranslation` is bound to.
 
-**With `i18next`**, the binding is the global instance. Whatever was loaded into it (all locales in `static`, the active locale's whole namespace in `dynamic`) is reachable from every component that calls `useTranslation()`. The bundler cannot split below what the instance holds, and the runtime cannot know which keys a component will ask for.
+**With `i18next`**, the binding is the global instance. Every component calling `useTranslation()` can reach whatever was loaded (all locales in `static`, the active locale's whole namespace in `dynamic`). The bundler cannot split below that, and the runtime cannot know which keys a component will ask for.
 
 ```bash
 .
@@ -194,11 +194,11 @@ Nothing in `components/` changed, so the gains come from what `useTranslation` i
     └── About.tsx                     # useTranslation(); t("about.title")
 ```
 
-Whatever the instance holds ships to every page, and the waste grows on two axes, pages and locales:
+All of it ships to every page, and the waste grows with both pages and locales:
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-**With `@intlayer/next-i18next`**, the binding is the dictionary. The content rule turns each namespace file into a dictionary; the optimize pass hands the component the dictionary it names, as an import the bundler can trace and split per page and per locale.
+**With `@intlayer/next-i18next`**, the binding is the dictionary. The content rule turns each namespace file into a dictionary; the optimize pass imports the named dictionary into the component, so the bundler can split it per page and per locale.
 
 ```bash
 .
@@ -235,7 +235,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-The command detects `i18next` / `react-i18next` / `next-i18next`, installs `intlayer`, the framework package (`next-intlayer` or `react-intlayer`), and the matching `@intlayer/*` adapter, and pre-fills `intlayer.config.ts`. Keep the original packages installed: they are peer dependencies and provide the types.
+The command detects `i18next` / `react-i18next` / `next-i18next`, installs `intlayer`, the framework package (`next-intlayer` or `react-intlayer`), and the matching `@intlayer/*` adapter, and pre-fills `intlayer.config.ts`. Keep the original packages: they are peer dependencies and provide the types.
 
 </Step>
 <Step number={2} title="Point Intlayer at your locale files">
@@ -301,7 +301,7 @@ export const AppProviders = ({
 );
 ```
 
-Every component below it still calls `useTranslation()`.
+Components below it still call `useTranslation()`.
 
 </Tab>
 <Tab label="Vite / TanStack Start">
@@ -337,29 +337,29 @@ export default defineConfig({
 
 ### What you gain beyond bytes
 
-- **Typed keys.** `useTranslation("about")` is typed against the compiled `about` dictionary; `t("does.not.exist")` is a TypeScript error instead of a returned key string.
-- **`npx intlayer test`** fails CI on a missing key in any locale. **`npx intlayer fill`** translates the missing ones with your own provider key (OpenAI, Anthropic, Mistral, Gemini...) and writes them back into `locales/{lng}/{ns}.json`.
-- **Visual Editor and CMS** operate on the same JSON, so translators edit through a UI and the files update.
-- **Incremental move to `.content.ts`.** Any component can switch from `useTranslation("about")` to `useIntlayer("about")` with a co-located content file. JSON and `.content.ts` dictionaries coexist.
+- **Typed keys.** `useTranslation("about")` is typed against the compiled `about` dictionary, so `t("does.not.exist")` is a TypeScript error instead of returning the key.
+- **`npx intlayer test`** fails CI on a missing key in any locale. **`npx intlayer fill`** translates them with your own provider key (OpenAI, Anthropic, Mistral, Gemini...) into `locales/{lng}/{ns}.json`.
+- **Visual Editor and CMS** work on the same JSON, so translators edit in a UI and the files update.
+- **Incremental move to `.content.ts`.** Any component can move from `useTranslation("about")` to `useIntlayer("about")` with a co-located content file. JSON and `.content.ts` dictionaries coexist.
 
 ## Limits to know before you start
 
 <AccordionGroup>
 <Accordion header="Backends and detectors are inert">
 
-`i18n.use(HttpBackend)` calls the plugin's `init` and nothing else. If your app relied on fetching translations from a CMS at runtime, that flow is gone; use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) or the `intlayer pull` / `push` commands instead. Locale detection becomes Intlayer's routing config (URL prefix, cookie, header).
+`i18n.use(HttpBackend)` only calls the plugin's `init`. If your app fetched translations from a CMS at runtime, that flow is gone. Use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) or the `intlayer pull` / `push` commands instead. Locale detection becomes Intlayer's routing config (URL prefix, cookie, header).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="resources is ignored, not merged">
 
-Unlike some other adapters, `@intlayer/i18next` does not use inline `resources` as a fallback. Every key must exist in the synced dictionaries, which `intlayer test` verifies.
+Unlike some other adapters, `@intlayer/i18next` does not use inline `resources` as a fallback. Every key must exist in the synced dictionaries; `intlayer test` checks it.
 
 </Accordion>
 <Accordion header="App Router needs the provider edit">
 
-One file, shown above. Pages Router with `appWithTranslation` needs nothing.
+It's one file, shown above. Pages Router with `appWithTranslation` needs nothing.
 
 </Accordion>
 <Accordion header="next-i18next.config.js is not read">
@@ -376,7 +376,7 @@ One file, shown above. Pages Router with `appWithTranslation` needs nothing.
 
 ## Feature comparison
 
-Beyond bytes, what each option gives you:
+What each option gives you:
 
 | Feature                                           | `i18next` / `react-i18next` / `next-i18next` | `@intlayer/*` adapters             | Native Intlayer                         |
 | ------------------------------------------------- | -------------------------------------------- | ---------------------------------- | --------------------------------------- |
@@ -403,12 +403,12 @@ Your app depends on runtime backends (translations served by a CMS at request ti
 </Accordion>
 <Accordion header="Use @intlayer/*">
 
-You are on `react-i18next` / `next-i18next` and want the 68 KB, the 8x smaller components, 0% leakage, typed keys and CI checks without a rewrite. This is the entry point for an existing `i18next` codebase.
+You are on `react-i18next` / `next-i18next` and want the 68 KB, the 8x smaller components, 0% leakage, typed keys and CI checks without a rewrite. Start here with an existing `i18next` codebase.
 
 </Accordion>
 <Accordion header="Go native (next-intlayer / react-intlayer)">
 
-For new projects, or once the adapter has done its job. It is the lightest of the three (5.5 KB, +0.3 KB per page) and unlocks synchronous server components and per-component `.content.ts` files. Start with [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md) or [with Vite and React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md).
+For new projects, or after the adapter. It is the lightest of the three (5.5 KB, +0.3 KB per page) and adds synchronous server components and per-component `.content.ts` files. Start with [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md) or [with Vite and React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md).
 
 - [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md)
 - [with Vite and React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md)
@@ -422,7 +422,7 @@ For new projects, or once the adapter has done its job. It is the lightest of th
 
 <Question title="Where do the 68 KB come from?">
 
-From `resources: { en, fr, ... }`. The naive `next-i18next` setup imports every locale's JSON into `init()`, so every page carries every namespace in every language: **218.5 KB** per page. The adapter never bundles that block; it hands each component the dictionary it names, in the active locale.
+From `resources: { en, fr, ... }`. The naive `next-i18next` setup imports every locale's JSON into `init()`, so every page carries every namespace in every language: **218.5 KB** per page. The adapter never bundles that block: each component gets the dictionary it names, in the active locale.
 
 </Question>
 
@@ -440,7 +440,7 @@ Set `splitKeys: false` on the content rule. The whole file stays one dictionary 
 
 <Question title="Is this the same as migrating to Intlayer?">
 
-No, it is the bridge. The adapter keeps the `i18next` API and costs 9.4 KB of runtime; native `next-intlayer` costs 5.5 KB and adds synchronous server components and co-located `.content.ts` files. You can move component by component, since JSON and `.content.ts` dictionaries coexist.
+No, it is a bridge. The adapter keeps the `i18next` API and costs 9.4 KB of runtime; native `next-intlayer` costs 5.5 KB and adds synchronous server components and co-located `.content.ts` files. You can move component by component, since JSON and `.content.ts` dictionaries coexist.
 
 </Question>
 
@@ -502,7 +502,7 @@ Benchmark reports:
 
 ## Conclusion
 
-`i18next` is the heaviest runtime in this benchmark, and the adapters remove most of it without asking you to leave its API. On the same Next.js app that is **68 KB less per page** than the naive setup, **12.7 KB less** than the best hand-optimized one, **8x smaller components**, **0% leakage** and **4 ms of hydration**, for a config file, a plugin line and one provider edit. Backends and detectors become no-ops, `resources` is ignored rather than merged, and the native `next-intlayer` runtime remains 9 KB lighter still.
+`i18next` is the heaviest runtime in this benchmark, and the adapters remove most of it while you keep its API. On the same Next.js app, that means **68 KB less per page** than the naive setup, **12.7 KB less** than the best hand-optimized one, **8x smaller components**, **0% leakage** and **4 ms less hydration**, for a config file, a plugin line and one provider edit. In return, backends and detectors become no-ops and `resources` is ignored rather than merged. Native `next-intlayer` is still 9 KB lighter.
 
 All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
 

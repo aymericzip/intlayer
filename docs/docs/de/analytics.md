@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: Content-Exposition und A/B-Tests"
 description: Erfahren Sie, wie @intlayer/analytics Seiten-/Gebietsschema-Aufrufe und die Anzeige von Inhalten nachverfolgt und wie Sie damit A/B-Tests für Ihre Intlayer-Inhalte durchführen können.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Node-Ebene (`useIntlayer` / Interpreter-Plugins) | Welcher Wörterbuchschlüssel / Schlüsselpfad tatsächlich aufgelöst und angezeigt wurde, und, falls Teil eines Experiments, welche **Variante**. |
 | `conversion`       | Überall dort, wo Sie `track()` aufrufen          | Ein erreichtes Ziel (Registrierung, Klick, Kauf…), das auch für den Arm jedes laufenden Experiments gezählt wird.                              |
 
-Ereignisse werden im Speicher gesammelt und als **einzelne Batch-Anfrage etwa alle 20 Sekunden** gesendet, niemals bei jedem Tastendruck oder Rendern, sodass die Analytik niemals die erste Renderzeit beeinträchtigt oder eine Anfrage pro Interaktion hinzufügt. Eine Ausnahme ist ein `track()`-Ziel: Es wird sofort gesendet.
+Ereignisse werden im Speicher gesammelt und als **einzelne Batch-Anfrage etwa alle 20 Sekunden** gesendet, niemals bei jedem Tastendruck oder Rendern, sodass die Analytik niemals die erste Renderzeit beeinträchtigt. Eine Ausnahme ist ein `track()`-Ziel: Es wird sofort gesendet.
 
 ## Wie es A/B-Tests für Inhalte ermöglicht
 
@@ -446,6 +446,21 @@ Jedes Ziel erscheint im Bereich **Signale** der Analytics-Seite. Nimmt der Besuc
 Ohne installiertes `@intlayer/analytics`, mit `analytics.enabled: false` oder ohne `auth.clientId` wird die Integration beim Build aus Ihrem Bundle entfernt: kein zusätzlicher Code, keine Anfrage, kein Fehler.
 
 Sitzungen im visuellen Editor von Intlayer werden nie gezählt.
+
+## Prüfen, ob alles funktioniert
+
+Neue Ereignisse brauchen einen Moment, bis sie in Studio erscheinen. Um das Setup ohne Warten zu testen, nutzen Sie eine dieser Möglichkeiten:
+
+- **In Studio**: Solange die Seite **Analytics** noch keine Daten hat, zeigt sie eine Schaltfläche, die das Setup testet.
+- **Auf Ihrer Website**: Öffnen Sie die [Intlayer-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/chrome_extension.md#die-intlayer-funktionen-deiner-website-testen), klicken Sie auf **Intlayer-Funktionen testen**, melden Sie sich an und klicken Sie dann auf **Analytics prüfen**.
+
+Keine der beiden benötigt eine Route in Ihrer App. Der Intlayer-Server besucht Ihre `auth.applicationURL` wie ein Besucher und sieht sich an, was das SDK sendet. Er prüft, ob:
+
+1. das SDK auf der Seite ist: `@intlayer/analytics` ist installiert und `auth.clientId` war zur Build-Zeit gesetzt.
+2. der Zugriffsschlüssel existiert und zu Ihrem Projekt gehört.
+3. die Seite auf einer Domain von `auth.applicationURL` liegt.
+
+Der Besuch wird nicht in Ihren Statistiken gezählt. Die Website muss öffentlich sein: `localhost` kann nicht getestet werden.
 
 ## Dashboard: Analytics-Seite
 

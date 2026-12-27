@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Hook 文档 | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **权威 URL**：为每个本地化版本强制使用单一 URL，这对 SEO 至关重要。
 - **开发者便利性**：允许你保持内部路由定义为规范形式，同时向外部展示对用户友好且本地化的路径。
 - **一致性**：当用户手动输入不符合首选本地化规则的路径时，纠正 URL。
-
----

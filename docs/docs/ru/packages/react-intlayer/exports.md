@@ -141,13 +141,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| Export                   | Type        | Description                                            |
-| ------------------------ | ----------- | ------------------------------------------------------ |
-| `IntlayerServerProvider` | `Component` | Провайдер для серверного рендеринга.                   |
-| `IntlayerServer`         | `Component` | Обёртка Intlayer-контента для серверной стороны.       |
-| `t`                      | `Function`  | Серверная версия функции перевода.                     |
-| `useLocale`              | `Hook`      | Хук для доступа к локали на стороне сервера.           |
-| `useIntlayer`            | `Hook`      | Серверная версия `useIntlayer`.                        |
-| `useDictionary`          | `Hook`      | Серверная версия `useDictionary`.                      |
-| `useI18n`                | `Hook`      | Серверная версия `useI18n`.                            |
-| `locale`                 | `Function`  | Функция для получения или установки локали на сервере. |
+| Export                   | Type        | Description                                                                                 |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | Провайдер для серверного рендеринга.                                                        |
+| `IntlayerServer`         | `Component` | Обёртка Intlayer-контента для серверной стороны.                                            |
+| `t`                      | `Function`  | Серверная версия функции перевода.                                                          |
+| `useLocale`              | `Hook`      | Хук для доступа к локали на стороне сервера.                                                |
+| `useIntlayer`            | `Hook`      | Серверная версия `useIntlayer`.                                                             |
+| `useDictionary`          | `Hook`      | Серверная версия `useDictionary`.                                                           |
+| `useI18n`                | `Hook`      | Серверная версия `useI18n`.                                                                 |
+| `locale`                 | `Value`     | Локаль серверного контекста, считывается при загрузке модуля. Задайте её через `setLocale`. |

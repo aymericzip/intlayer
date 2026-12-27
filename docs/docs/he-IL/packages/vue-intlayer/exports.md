@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת vue-intlayer
 description: שילוב מותאם ל-Vue עבור Intlayer, המספק תוספים ו-composables עבור יישומי Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | מחזיר את השפה הנוכחית ופונקציה להגדרתה.                                                      | -                                                                                                                        |
 | `usePathname`          | מחזיר את הנתיב הנוכחי כ-`ComputedRef<string>` כאשר מקטע השפה מוסר. מגיב ל-`popstate`.        | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | ‏Composable צד-לקוח לניהול שכתוב כתובות URL. מעדכן אוטומטית את ה-URL אם קיים כלל שכתוב מקומי. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית.                                                   | -                                                                                                                        |
+| `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית (`vue-intlayer/format`).                           | -                                                                                                                        |
 | `useLoadDynamic`       | ‏Composable לטעינת מילונים דינמיים.                                                           | -                                                                                                                        |
 
 > הארגומנט השני של `useIntlayer` ו-`useDictionary` יכול להיות פונקציה שמחזירה את ה-locale או את הסלקטור: Vue קורא לה בתוך ה-scope הריאקטיבי שלו. גם ref מתקבל. ראו [סלקטור ריאקטיבי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md).

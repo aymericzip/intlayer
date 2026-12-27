@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-28
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 8
 title: "SEO and i18n in Next.js: Hreflang, Metadata, Sitemap"
 description: Learn how to set up multilingual SEO in your Next.js app using next-intl, next-i18next, and Intlayer.
@@ -22,29 +22,29 @@ author: aymericzip
 
 # SEO and i18n in Next.js: Translating is not enough
 
-When developers think about internationalization (i18n), the first reflex is often: _translate the content_. But people usually forget that the main goal of internationalization is to make your website more visible to the world.
-If your multilingual Next.js app doesn’t tell search engines how to crawl and understand your different language versions, most of your effort may go unnoticed.
+With internationalization (i18n), the first reflex is to _translate the content_. But the main goal is to make your website visible to more people.
+If your multilingual Next.js app doesn’t tell search engines how to crawl and understand each language version, much of that work goes unnoticed.
 
-In this blog, we’ll explore **why i18n is an SEO superpower** and how to implement it correctly in Next.js with `next-intl`, `next-i18next`, and `Intlayer`.
+This post covers **why i18n matters for SEO** and how to implement it in Next.js with `next-intl`, `next-i18next` and `Intlayer`.
 
 ## Why SEO and i18n
 
-Adding languages isn’t just about UX. It’s also a powerful lever for **organic visibility**. Here’s why:
+Besides UX, adding languages helps your **organic visibility**:
 
-1. **Better discoverability:** Search engines index localized versions and rank them for users searching in their native language.
-2. **Avoid duplicate content:** Proper canonical and alternate tags tell crawlers which page belongs to which locale.
-3. **Better UX:** Visitors land on the right version of your site immediately.
-4. **Competitive advantage:** Few sites implement multilingual SEO well which means you can stand out.
+1. **Better discoverability:** Search engines index localized versions and rank them for users searching in their language.
+2. **Avoid duplicate content:** Canonical and alternate tags tell crawlers which page belongs to which locale.
+3. **Better UX:** Visitors land on the right version of your site.
+4. **Competitive advantage:** Few sites do multilingual SEO well, so you can stand out.
 
 ## Best Practices for Multilingual SEO in Next.js
 
-Here’s a checklist every multilingual app should implement:
+A checklist for any multilingual app:
 
-- **Set `hreflang` meta tags in `<head>`**  
-  Helps Google understand which versions exist for each language.
+- **Set `hreflang` tags in `<head>`**  
+  They tell Google which language versions exist.
 
 - **List all translated pages in `sitemap.xml`**  
-  Use the `xhtml` schema so crawlers can find alternates easily.
+  Use the `xhtml` schema so crawlers find the alternates.
 
 - **Exclude private/localized routes in `robots.txt`**  
   e.g. don’t let `/dashboard`, `/fr/dashboard`, `/es/dashboard` be indexed.
@@ -52,11 +52,11 @@ Here’s a checklist every multilingual app should implement:
 - **Use localized links**  
   Example: `<a href="/fr/about">À propos</a>` instead of linking to the default `/about`.
 
-These are simple steps, but skipping them can cost you visibility.
+The steps are simple, but skipping them can cost you visibility.
 
 ## Implementation Examples
 
-Developers often forget to properly reference their pages across locales so let’s look at how this works in practice with different libraries.
+Developers often forget to reference pages across locales. Here is how to do it with each library.
 
 <Tabs>
   <Tab label="next-intl" value="next-intl">
@@ -338,24 +338,24 @@ export default robots;
 
 ## Audit your website with the Intlayer SEO Scanner
 
-To ensure your multilingual app is perfectly optimized, we recommend using the [Intlayer SEO Scanner](https://intlayer.org/i18n-seo-scanner). It is a specialized tool for multilingual website checking, helping you identify missing hreflang tags, broken links, and other SEO issues across all your localized pages.
+The [Intlayer SEO Scanner](https://intlayer.org/i18n-seo-scanner) checks multilingual websites for missing hreflang tags, broken links and other SEO issues across your localized pages.
 
 ## Conclusion
 
-Getting i18n right in Next.js isn’t just about translating text, it’s about making sure search engines and users know exactly which version of your content to serve.
-Setting up hreflang, sitemaps, and robots rules is what turns translations into real SEO value.
+In Next.js, i18n also means telling search engines and users which version of your content to serve.
+Hreflang, sitemaps and robots rules are what turn translations into SEO value.
 
-While next-intl and next-i18next give you solid ways to wire this up, they usually require a lot of manual setup to keep things consistent across locales.
+next-intl and next-i18next can do this, but they usually need a lot of manual setup to stay consistent across locales.
 
-This is where Intlayer really shines:
+With Intlayer:
 
-It comes with built-in helpers like getMultilingualUrls, making hreflang, sitemap, and robots integration almost effortless.
+Built-in helpers like `getMultilingualUrls` generate the URLs for hreflang, sitemap and robots.
 
 Metadata stays centralized instead of scattered across JSON files or custom utilities.
 
-It’s designed for Next.js from the ground up, so you spend less time debugging config and more time shipping.
+The `next-intlayer` integration covers Next.js, so you spend less time on config.
 
-If your goal is not just to translate but to scale multilingual SEO without friction, Intlayer gives you the cleanest, most future-proof setup.
+If you want to scale multilingual SEO, that is less code to maintain.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

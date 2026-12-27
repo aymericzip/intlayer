@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Документація плагина Vite intlayerMinify | vite-intlayer
 description: Плагін Vite, який мінімізує зкомпільовані файли JSON словника Intlayer та опціонально приховує імена полів вмісту для зменшення розміру бандлу.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` має значення `true` (або `undefined`, що за замовчуванням дорівнює `true` для збірок).
 3. `build.minify` має значення `true` у вашій конфігурації Intlayer.
 
-Коли `editor.enabled` становить `true`, плагін продовжує працювати, але **пропускає перейменування полів**: перейменування переписує ключі контенту, якими проходить інтерпретатор, тому `keyPath`, який отримує візуальний редактор, більше не відповідатиме необ'єднаним словникам, які він редагує. Стиснення пробілів та видалення метаданих верхнього рівня залишаються активними.
+Коли `editor.enabled` або `liveContent.enabled` становить `true`, плагін продовжує працювати, але **пропускає перейменування полів**: перейменування переписує ключі контенту, якими проходить інтерпретатор, тому `keyPath`, який отримує візуальний редактор, більше не відповідатиме необ'єднаним словникам, які він редагує. Стиснення пробілів та видалення метаданих верхнього рівня залишаються активними.
 
 ## Що мінімізується
 

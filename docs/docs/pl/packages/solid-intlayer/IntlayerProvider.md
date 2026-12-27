@@ -46,15 +46,14 @@ const App = () => (
 Komponent `IntlayerProvider` pełni następujące role:
 
 1. **Zarządzanie stanem**: Inicjalizuje i przechowuje bieżącą locale, używając signals dla reaktywności.
-2. **Ustalanie lokalizacji**: Określa początkową locale na podstawie cookies, preferencji przeglądarki lub domyślnej konfiguracji.
+2. **Ustalanie lokalizacji**: Bierze prop `locale`, następnie cookies lub local storage, a potem `defaultLocale`.
 3. **Wstrzykiwanie kontekstu**: Udostępnia locale oraz funkcję `setLocale` dowolnemu komponentowi za pomocą hooków takich jak `useIntlayer` lub `useLocale`.
 4. **Utrwalanie**: Automatycznie synchronizuje zmiany locale z cookies lub local storage, aby zachować preferencje użytkownika między sesjami.
 
 ## Właściwości (props)
 
 - **locale** (opcjonalne): Ręcznie ustawia bieżącą locale.
-  /// - **defaultLocale** (optional): Nadpisuje domyślny locale z konfiguracji.
-  /// - **setLocale** (optional): Dostarcza niestandardową funkcję ustawiającą locale.
-  /// - **disableEditor** (optional): Wyłącza integrację edytora wizualnego.
-  /// - **isCookieEnabled** (optional): Włącza lub wyłącza przechowywanie w cookie.
-  ///
+- **defaultLocale** (optional): Nadpisuje domyślny locale z konfiguracji.
+- **setLocale** (optional): Dostarcza niestandardową funkcję ustawiającą locale.
+- **variant** (optional): Wariant stosowany do każdego `useIntlayer` / `useDictionary` poniżej providera.
+- **isCookieEnabled** (optional): Włącza lub wyłącza przechowywanie w cookie.

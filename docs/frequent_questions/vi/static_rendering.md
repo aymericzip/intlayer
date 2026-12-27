@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Kết xuất Tĩnh và Động với i18n trong Next.js
 description: "Vì sao helper của next-intl khiến route i18n trong Next.js thành động, và cách giữ các trang bản địa hóa được render tĩnh."
@@ -34,7 +34,7 @@ author: aymericzip
 - **Giải pháp chính thức (boilerplate)**
   1. Xuất `generateStaticParams` với tất cả các locale được hỗ trợ.
   2. Gọi `setRequestLocale(locale)` trong **mọi** layout/trang _trước khi_ bạn gọi `useTranslations`. ([Next Intl][1])
-     Điều này loại bỏ sự phụ thuộc vào header, nhưng bạn sẽ có thêm mã để duy trì và một API không ổn định trong môi trường production.
+     Cách này loại bỏ sự phụ thuộc vào header, nhưng bạn có thêm mã phải bảo trì.
 
 ## Cách **intlayer** tránh được vấn đề này
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **Chỉ dùng tham số route** – Locale lấy từ đoạn URL `[locale]` mà Next.js đã truyền sẵn cho mỗi trang.
 2. **Gói biên dịch thời gian biên dịch** – Các bản dịch được nhập dưới dạng các module ES thông thường, vì vậy chúng được tree-shaken và nhúng vào thời gian biên dịch.
-3. **Không dùng API động** – `useT()` đọc từ React context, không phải từ `headers()` hay `cookies()`.
-4. **Không cần cấu hình thêm** – Khi các trang của bạn nằm dưới `app/[locale]/`, Next.js tự động prerender một file HTML cho mỗi locale.
+3. **Không dùng API động** – `useIntlayer()` đọc từ React context, không phải từ `headers()` hay `cookies()`.
+4. **Ít cấu hình thêm** – Khi các trang nằm dưới `app/[locale]/`, thêm `export { generateStaticParams } from "next-intlayer";` để Next.js prerender một file HTML cho mỗi locale.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

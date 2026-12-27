@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Composable Dokümantasyonu | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **SEO Optimizasyonu**: Arama motorlarının URL'lerinizin yetkili yerelleştirilmiş sürümünü indekslemesini sağlar.
 - **Geliştirilmiş UX**: Manuel girilen URL'leri tercih ettiğiniz isimlendirmeye göre düzeltir (ör. `/fr/a-propos` yerine `/fr/about`).
 - **Düşük Yük**: URL'yi bileşen yaşam döngülerini veya navigation guard'ları yeniden tetiklemeden sessizce günceller.
-
----

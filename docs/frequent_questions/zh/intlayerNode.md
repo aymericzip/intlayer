@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: IntlayerNode 类型。它是什么？
 description: 什么是 IntlayerNode 类型？为什么我的字符串被转换为 IntlayerNode&lt;string&gt;？
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo 像 docs/docs/zh/dictionary/markdown.md 一样添加其他框架作为标签
 </Tabs>
 
 ### 为什么 Intlayer 插入 IntlayerNode？

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/cli パッケージドキュメント"
 description: Intlayer 用の CLI ツール。辞書のビルドや監査用コマンドを提供します。
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | 関数                      | 説明                                       |
 | ------------------------- | ------------------------------------------ |
 | `build`                   | Intlayer の辞書をビルドします。            |
-| `liveContent`             | 辞書をリアルタイムで同期します。           |
+| `liveSync`                | 辞書をリアルタイムで同期します。           |
 | `pull`                    | リモートソースから辞書を取得します。       |
 | `push`                    | リモートソースへ辞書を送信します。         |
 | `testMissingTranslations` | 辞書に対してテストを実行します。           |

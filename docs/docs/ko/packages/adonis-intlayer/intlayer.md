@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer AdonisJS 미들웨어 문서 | adonis-intlayer
 description: "AdonisJS용 intlayer 미들웨어는 사용자 로케일을 감지하고 요청 컨텍스트를 통해 번역 함수를 제공합니다."
@@ -52,4 +52,4 @@ router.get("/", async () => {
 1. **로케일 감지**: 요청(헤더, 쿠키 등)을 분석하여 사용자의 선호 로케일을 결정합니다.
 2. **컨텍스트 설정**: 요청 컨텍스트에 로케일 정보를 채웁니다.
 
-> 참고: 로케일 감지에 쿠키를 사용하려면 애플리케이션에서 `@adonisjs/cookie`가 구성되고 사용되는지 확인하세요.
+> 참고: 미들웨어는 `ctx.request.cookie()`와 `ctx.request.plainCookie()`로 쿠키를 읽으므로 추가 패키지가 필요하지 않습니다.

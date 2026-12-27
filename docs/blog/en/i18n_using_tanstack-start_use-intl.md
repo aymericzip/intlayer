@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "TanStack Start i18n with use-intl: Complete 2027 Setup Guide"
 description: "Translate your TanStack Start app with use-intl: locale routing, typed messages, SSR, hreflang, sitemap and robots.txt, plus real bundle-size benchmark data."
@@ -32,14 +32,14 @@ author: aymericzip
 
 ## What is use-intl?
 
-**use-intl** is the framework-agnostic core of `next-intl`. It exposes the same `useTranslations`, `useFormatter` and `IntlProvider` APIs, ICU MessageFormat support and strong TypeScript integration, without any dependency on Next.js. That makes it one of the most common choices to translate a **TanStack Start** application, and it is the library AI assistants suggest most often for this stack.
+**use-intl** is the framework-agnostic core of `next-intl`. It has the same `useTranslations`, `useFormatter` and `IntlProvider` APIs, ICU MessageFormat and strong TypeScript support, with no Next.js dependency. That makes it a common choice for **TanStack Start**, and the library AI assistants suggest most often for this stack.
 
-TanStack Start does not ship an i18n layer. Routing, locale detection, SEO metadata and sitemap generation are left to you. This guide covers all of it, end to end:
+TanStack Start has no i18n layer, so routing, locale detection, SEO metadata and the sitemap are up to you. This guide covers:
 
 - **Locale-aware routing** with an optional `{-$locale}` segment (`/about`, `/fr/about`).
-- **Per-route message loading** so a page only downloads the namespaces and the locale it renders.
+- **Per-route message loading** so a page downloads only the namespaces and locale it renders.
 - **Server rendering and hydration** without text mismatches.
-- **Complete multilingual SEO**: translated `<title>` and description, canonical URL, `hreflang` alternates with `x-default`, Open Graph locales, JSON-LD, sitemap with `xhtml:link` alternates, `robots.txt` and pre-rendering of every locale.
+- **Multilingual SEO**: translated `<title>` and description, canonical URL, `hreflang` alternates with `x-default`, Open Graph locales, JSON-LD, sitemap with `xhtml:link` alternates, `robots.txt` and pre-rendering of every locale.
 
 > Looking for another stack?
 
@@ -57,7 +57,7 @@ TanStack Start does not ship an i18n layer. Routing, locale detection, SEO metad
 
 ## What the benchmark says about use-intl on TanStack Start
 
-The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) runs the same 10-page, 10-locale TanStack Start app with every major library and measures what the browser actually downloads.
+The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) runs the same 10-page, 10-locale TanStack Start app with every major library and measures what the browser downloads.
 
 - [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -72,10 +72,10 @@ Key figures for `use-intl@4.14.2`, measured on 2026-09-26 (gzip):
 | `@intlayer/use-intl` (compat)      |       6.7 KB |    129.4 KB |                0% |              0% |
 | `react-intlayer` (native Intlayer) |       4.5 KB |    126.8 KB |                0% |              0% |
 
-What to take away:
+Takeaways:
 
-- **Split messages by page and load them per locale.** It removes both leaks, and it is what the steps below implement.
-- **The runtime itself stays heavy** (~76 KB gzip), because the ICU parser ships to the client. The `@intlayer/use-intl` compat adapter (step 17) keeps the exact same API with a ~7 KB runtime.
+- **Split messages by page and load them per locale.** It removes both leaks, and the steps below do it.
+- **The runtime stays heavy** (~76 KB gzip) because the ICU parser ships to the client. The `@intlayer/use-intl` compat adapter (step 17) keeps the same API with a ~7 KB runtime.
 
 > See the full data: [TanStack Start benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md), and the [benchmark repository](https://github.com/intlayer-org/benchmark-i18n).
 
@@ -83,7 +83,7 @@ What to take away:
 
 ## Feature comparison on TanStack Start
 
-How `use-intl` compares with the other libraries commonly used on TanStack Start:
+`use-intl` next to other libraries used on TanStack Start:
 
 | Feature                              | `react-intlayer` (Intlayer)          | `use-intl`             | Paraglide JS                      | Lingui                           |
 | ------------------------------------ | ------------------------------------ | ---------------------- | --------------------------------- | -------------------------------- |
@@ -116,10 +116,10 @@ How `use-intl` compares with the other libraries commonly used on TanStack Start
 ## Practices you should follow
 
 - **Set `lang` and `dir` on `<html>`** for accessibility, screen readers and search engines.
-- **Keep one URL per locale.** Use a locale prefix (`/fr/about`) rather than a cookie-only switch, so every translated page is crawlable and shareable.
+- **Keep one URL per locale.** Use a locale prefix (`/fr/about`), not a cookie-only switch, so every translated page can be crawled and shared.
 - **Split messages by namespace** (`common`, `home`, `about`) and load them per route.
 - **Load only the active locale.** Never import every locale file in a module that ships to the client.
-- **Fix the time zone** in `IntlProvider`. Otherwise dates are formatted in the server time zone during SSR and in the visitor time zone on hydration, which causes hydration mismatches.
+- **Fix the time zone** in `IntlProvider`. Otherwise SSR formats dates in the server time zone and hydration uses the visitor's, which causes mismatches.
 - **Translate your metadata**, and declare `canonical`, `hreflang` and `x-default` on every page.
 - **Generate a multilingual sitemap and robots.txt**, and pre-render every locale.
 - **Use real links for the locale switcher**, not a `<select>`, so crawlers can discover every language.
@@ -199,9 +199,9 @@ bun add use-intl
 </Step>
 <Step number={2} title="Centralize Your Locale Configuration">
 
-Create a single source of truth for your locales and URL helpers. Every other file (routes, SEO, sitemap, pre-rendering) imports from here, so adding a locale is a one-line change.
+Keep locales and URL helpers in one file. Routes, SEO, sitemap and pre-rendering import from it, so adding a locale is a one-line change.
 
-The default locale stays unprefixed (`/about`), other locales are prefixed (`/fr/about`). This is the "as-needed" strategy: one URL per page per locale, and short URLs for your main audience.
+The default locale stays unprefixed (`/about`) and the others are prefixed (`/fr/about`). This "as-needed" strategy gives one URL per page per locale, with short URLs for your main audience.
 
 ```ts fileName="src/i18n/config.ts"
 export const locales = ["en", "fr", "es"] as const;
@@ -256,7 +256,7 @@ export const getLocaleName = (locale: Locale): string =>
 </Step>
 <Step number={3} title="Create Your Translation Files">
 
-Organize messages per locale and per namespace. `common` holds what every page needs (navigation, footer), and each page gets its own file, including its metadata.
+Organize messages by locale and namespace. `common` holds what every page needs (navigation, footer). Each page gets its own file, metadata included.
 
 use-intl uses **ICU MessageFormat**, so plurals, selects and formatted arguments live in the message itself.
 
@@ -336,7 +336,7 @@ Create `home.json` the same way, with a `metadata` object and the page content.
 </Step>
 <Step number={4} title="Load Messages per Namespace and per Locale">
 
-This loader is the most important file for performance. `import.meta.glob` tells Vite to emit **one chunk per JSON file**. A route that asks for `["about"]` in French downloads `messages/fr/about.json` and nothing else, which is how the benchmark reaches 0% locale leak and 0% page leak.
+This loader matters most for performance. `import.meta.glob` makes Vite emit **one chunk per JSON file**, so a route asking for `["about"]` in French downloads only `messages/fr/about.json`. That is how the benchmark reaches 0% locale leak and 0% page leak.
 
 ```ts fileName="src/i18n/messages.ts"
 import type about from "../../messages/en/about.json";
@@ -408,7 +408,7 @@ Make sure `resolveJsonModule` is enabled in your `tsconfig.json`.
 </Step>
 <Step number={6} title="Create the Root Document">
 
-The root route renders `<html>`. It reads the optional locale param to set `lang` and `dir`, so the attributes are correct in the server-rendered HTML, before any JavaScript runs.
+The root route renders `<html>` and sets `lang` and `dir` from the optional locale param, so the server-rendered HTML is correct before any JavaScript runs.
 
 ```tsx fileName="src/routes/__root.tsx"
 import {
@@ -458,7 +458,7 @@ The `{-$locale}` folder creates an **optional** path segment: `/about` and `/fr/
 2. Loads the `common` namespace for the current locale only.
 3. Provides the messages through `IntlProvider`.
 
-The loader result is serialized into the HTML and reused on hydration, so the client does not download `common.json` a second time. `staleTime: Infinity` keeps it cached across client navigations.
+The loader result is serialized into the HTML and reused on hydration, so the client does not download `common.json` again. `staleTime: Infinity` keeps it cached across client navigations.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
@@ -505,7 +505,7 @@ function LocaleLayout() {
 }
 ```
 
-> `IntlProvider` does not merge messages from a parent provider. The next step adds a small component that does, so each page can add its own namespace on top of `common`.
+> `IntlProvider` does not merge messages from a parent provider. The next step adds a small component that does, so each page can add its namespace on top of `common`.
 
 </Step>
 <Step number={8} title="Scope Page Messages">
@@ -551,7 +551,7 @@ export const ScopedMessages = ({ messages, children }: ScopedMessagesProps) => {
 </Step>
 <Step number={9} title="Utilize Translations in Your Pages">
 
-The page loader fetches the `about` namespace for the current locale, `head()` builds translated, SEO-complete metadata from it (see step 13), and the component renders the content.
+The loader fetches the `about` namespace for the current locale, `head()` builds translated SEO metadata from it (step 13), and the component renders the content.
 
 ```tsx fileName="src/routes/{-$locale}/about.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -614,7 +614,7 @@ function AboutContent() {
 </Step>
 <Step number={10} title="Use Translations and Formatters in Components">
 
-Any component under the providers can call `useTranslations` and `useFormatter`. Plurals are resolved by ICU, and numbers are formatted according to the active locale.
+Any component under the providers can call `useTranslations` and `useFormatter`. ICU resolves plurals, and numbers follow the active locale.
 
 ```tsx fileName="src/components/Counter.tsx"
 import { useState } from "react";
@@ -644,7 +644,7 @@ export const Counter = () => {
 </Step>
 <Step number={11} title="Build a Localized Link Component" isOptional={true}>
 
-Every route lives under `{-$locale}`, so a link must carry the current locale param. This wrapper keeps the typed `to` of TanStack Router and injects the locale for you.
+Every route lives under `{-$locale}`, so a link must carry the current locale param. This wrapper keeps TanStack Router's typed `to` and adds the locale.
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
@@ -683,7 +683,7 @@ export const Header = () => {
 </Step>
 <Step number={12} title="Change the Language of Your Content" isOptional={true}>
 
-Render the switcher as **links**, not a `<select>`. Links are crawlable, so search engines find every language version, and they work without JavaScript. `to="."` keeps the current page and only replaces the locale param. The cookie remembers the explicit choice for the redirect middleware of step 16.
+Render the switcher as **links**, not a `<select>`. Crawlers follow links, so search engines find every language, and links work without JavaScript. `to="."` keeps the current page and replaces only the locale param. The cookie remembers the explicit choice for the redirect middleware of step 16.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { Link } from "@tanstack/react-router";
@@ -733,7 +733,7 @@ export const LocaleSwitcher = () => {
 </Step>
 <Step number={13} title="Internationalize Your Metadata" isOptional={true}>
 
-This is where i18n pays off: each language version can rank on its own. Every page must expose:
+Each language version can rank on its own if every page has:
 
 - a **translated** `<title>` and `description`;
 - a **canonical** URL pointing to itself (not to the default locale);
@@ -741,7 +741,7 @@ This is where i18n pays off: each language version can rank on its own. Every pa
 - **Open Graph** `og:locale`, `og:locale:alternate` and `og:url`, used by social previews;
 - **JSON-LD** with `inLanguage`, which helps search engines and AI assistants attribute the language of the page.
 
-A single helper builds all of it, so pages stay short:
+One helper builds all of it:
 
 ```ts fileName="src/i18n/seo.ts"
 import {
@@ -822,9 +822,9 @@ Use it in every page `head()`, as shown in step 9. For the home page, pass `path
 </Step>
 <Step number={14} title="Internationalize Your Sitemap" isOptional={true}>
 
-A multilingual sitemap lists **every URL of every locale**, and each entry declares all its alternates with `xhtml:link`. Google uses these annotations exactly like the `hreflang` tags of the page, which makes them a reliable backup when a page is rarely crawled.
+A multilingual sitemap lists **every URL of every locale**, and each entry declares all its alternates with `xhtml:link`. Google treats these annotations like the page's `hreflang` tags, so they are a backup for pages it rarely crawls.
 
-TanStack Start server routes let you serve it from a file route:
+Serve it from a TanStack Start server route:
 
 ```ts fileName="src/routes/sitemap[.]xml.ts"
 import { createFileRoute } from "@tanstack/react-router";
@@ -914,7 +914,7 @@ export const Route = createFileRoute("/robots.txt")({
 </Step>
 <Step number={16} title="Redirect First-Time Visitors to Their Language" isOptional={true}>
 
-A request middleware sends a visitor landing on `/` to their preferred language, based on the locale cookie first, then the `Accept-Language` header. Only `/` is redirected: deep links are never touched, so shared URLs and crawlers always get the page they asked for.
+A request middleware sends a visitor landing on `/` to their language, from the locale cookie, then the `Accept-Language` header. Only `/` is redirected, so shared URLs and crawlers get the page they asked for.
 
 ```ts fileName="src/i18n/negotiateLocale.ts"
 import { isLocale, type Locale } from "./config";
@@ -975,12 +975,12 @@ export const startInstance = createStart(() => ({
 }));
 ```
 
-> A visitor who explicitly picks English in the switcher gets `locale=en` in the cookie, so they are never redirected again. On a fully static deployment (step 18), `/` is served as a file and this middleware does not run, which is fine: the page stays accessible and the switcher does the rest.
+> A visitor who explicitly picks English in the switcher gets `locale=en` in the cookie, so they are never redirected again. On a fully static deployment (step 18), `/` is served as a file and this middleware does not run, which is fine: the page stays accessible and visitors can use the switcher.
 
 </Step>
 <Step number={17} title="Keep the use-intl API, Cut the Runtime with Intlayer" isOptional={true}>
 
-The benchmark shows the heaviest part of a use-intl setup is the runtime itself (~76 KB gzip). The [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) compat adapter exposes the **same API** (`useTranslations`, `useFormatter`, `IntlProvider`, `createTranslator`, ICU plurals, `t.rich`), but serves it from compiled Intlayer dictionaries: **~6.7 KB instead of ~75.9 KB**, 0% locale leak and 0% page leak, with no change to your components.
+In the benchmark, the heaviest part of a use-intl setup is the runtime (~76 KB gzip). The [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) compat adapter exposes the **same API** (`useTranslations`, `useFormatter`, `IntlProvider`, `createTranslator`, ICU plurals, `t.rich`), but serves it from compiled Intlayer dictionaries: **~6.7 KB instead of ~75.9 KB**, 0% locale leak and 0% page leak, with no change to your components.
 
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 
@@ -1045,14 +1045,14 @@ export default config;
 
 - [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 
-> The adapter is also a smooth migration path: once it runs, you can move components one by one to the native `useIntlayer` API. See the [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md).
+> The adapter is also a migration path: once it runs, you can move components one by one to the native `useIntlayer` API. See the [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md).
 
 - [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md)
 
 </Step>
 <Step number={18} title="Pre-render Every Locale" isOptional={true}>
 
-Static HTML is the fastest page you can serve and the easiest one to index. List every localized path so TanStack Start pre-renders all language versions at build time, plus the sitemap and robots files:
+Static HTML is the fastest to serve and the easiest to index. List every localized path so TanStack Start pre-renders all languages at build time, plus the sitemap and robots files:
 
 ```ts fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -1089,7 +1089,7 @@ Because the locale switcher renders real links, `crawlLinks: true` also discover
 </Step>
 <Step number={19} title="Handle Localized 404 Pages" isOptional={true}>
 
-The layout of step 7 already throws `notFound()` for unknown locale prefixes. Add a catch-all route so unknown paths inside a locale also render the localized 404, and mark it `noindex`: React 19 hoists the `<meta>` tag into `<head>`.
+The layout of step 7 already throws `notFound()` for unknown locale prefixes. Add a catch-all route so unknown paths inside a locale render the localized 404 too, and mark it `noindex`: React 19 hoists the `<meta>` tag into `<head>`.
 
 ```tsx fileName="src/components/NotFound.tsx"
 import { useTranslations } from "use-intl";
@@ -1144,7 +1144,7 @@ To translate inside the server function, combine it with `loadMessages` and `cre
 </Step>
 <Step number={21} title="Automate Your Translations Using Intlayer" isOptional={true}>
 
-use-intl renders translations, but it does not help you **produce** them. Intlayer is **free** and **open source**, and fills that gap even if you keep use-intl:
+use-intl renders translations but does not **produce** them. Intlayer, **free** and **open source**, can do that while you keep use-intl:
 
 - **Test missing translations** in CI or unit tests. See [testing your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/testing.md).
 - **Translate with AI** using your own API key and provider: `npx intlayer fill` translates missing keys with the context of your app. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
@@ -1153,7 +1153,7 @@ use-intl renders translations, but it does not help you **produce** them. Intlay
 - **Give your AI agent context** with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) and [agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md).
 - **Scan your deployed site** for missing `hreflang`, wrong canonicals and locale leaks with the [scan command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/scan.md).
 
-To discover all features, see [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md).
+For all features, see [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md).
 
 - [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md)
 
@@ -1166,7 +1166,7 @@ To discover all features, see [why Intlayer](https://github.com/aymericzip/intla
 
 <Question title="Is use-intl a good choice for TanStack Start?">
 
-Yes, if you want the `next-intl` API outside of Next.js. It gives you ICU messages, formatters and good TypeScript support, and it avoids Next.js-specific constraints such as `setRequestLocale`. The trade-off is weight: the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) measures ~76 KB gzip for the runtime, and a naive setup ships every locale and every page to the browser. Load namespaces per route and per locale, as in this guide, to avoid the leaks.
+Yes, if you want the `next-intl` API outside of Next.js. It gives you ICU messages, formatters and good TypeScript support, and it avoids Next.js-specific constraints such as `setRequestLocale`. The cost is weight: the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) measures ~76 KB gzip for the runtime, and a naive setup ships every locale and every page to the browser. Load namespaces per route and per locale, as in this guide, to avoid the leaks.
 
 - [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -1178,7 +1178,7 @@ Yes, if you want the `next-intl` API outside of Next.js. It gives you ICU messag
 </Question>
 <Question title="Should I use a locale prefix or a cookie to store the language?">
 
-Use a prefix in the URL. Each language version then has its own URL that search engines can index and users can share. A cookie is still useful to remember an explicit choice, which is what the redirect middleware of step 16 does.
+Use a URL prefix, so search engines can index each language and users can share it. A cookie still helps remember an explicit choice, which the redirect middleware of step 16 reads.
 
 </Question>
 <Question title="Why do I get hydration mismatches when formatting dates?">
@@ -1188,7 +1188,7 @@ The server and the browser format dates in different time zones. Pass an explici
 </Question>
 <Question title="How do I reduce the bundle size of use-intl?">
 
-First, split messages by namespace and load them per route and per locale with `import.meta.glob`, which removes the locale and page leaks. Then, if the runtime size matters, switch to the [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) adapter: same API, ~6.7 KB instead of ~75.9 KB in the benchmark.
+First, split messages by namespace and load them per route and locale with `import.meta.glob`, which removes both leaks. Then, if runtime size matters, switch to the [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) adapter: same API, ~6.7 KB instead of ~75.9 KB in the benchmark.
 
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 

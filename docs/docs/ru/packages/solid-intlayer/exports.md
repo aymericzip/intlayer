@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: Документация пакета solid-intlayer
 description: Интеграция Intlayer, специфичная для Solid, предоставляющая провайдеры и хуки для приложений на Solid.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | Возвращает текущую локаль и функцию для её установки.                                                                           | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | Возвращает текущий путь (pathname) как `Accessor<string>` с удаленным сегментом локали. Реактивен к `popstate`.                 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Клиентский хук для управления перезаписями URL. Автоматически обновляет URL, если существует локализованное правило перезаписи. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | Возвращает объект Intl для текущей локали.                                                                                      | -                                                                                                                       |
+| `useIntl`              | Возвращает объект Intl для текущей локали (`solid-intlayer/format`).                                                            | -                                                                                                                       |
 | `useLoadDynamic`       | Хук для загрузки динамических словарей.                                                                                         | -                                                                                                                       |
 | `t`                    | Выбирает контент на основе текущей локали.                                                                                      | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 Импорт:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | Компонент          | Описание                                     |

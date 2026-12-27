@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer Paket Dokümantasyonu
 description: Vue uygulamaları için pluginler ve composables sağlayan Intlayer için Vue'ya özgü entegrasyon.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Mevcut locale'i ve onu ayarlamak için bir fonksiyon döndürür.                                                                               | -                                                                                                                     |
 | `usePathname`          | Locale segmenti kaldırılmış geçerli pathname'i `ComputedRef<string>` olarak döndürür. `popstate` olaylarına duyarlıdır.                     | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL yeniden yazmalarını yönetmek için istemci tarafı composable. Yerelleştirilmiş bir yeniden yazma kuralı varsa URL'yi otomatik günceller. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Geçerli locale için Intl nesnesini döndürür.                                                                                                | -                                                                                                                     |
+| `useIntl`              | Geçerli locale için Intl nesnesini döndürür (`vue-intlayer/format`).                                                                        | -                                                                                                                     |
 | `useLoadDynamic`       | Dinamik sözlükleri yüklemek için composable.                                                                                                | -                                                                                                                     |
 
 > `useIntlayer` ve `useDictionary` fonksiyonlarının ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir: Vue onu reaktif kapsamında çağırır. Bir ref de kabul edilir. Bkz. [Reaktif seçici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md).

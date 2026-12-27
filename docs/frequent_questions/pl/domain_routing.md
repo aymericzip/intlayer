@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Jak skonfigurować routing oparty na domenach?
 description: "Serwuj każde locale z własnej domeny dzięki routingowi opartemu na domenach w Intlayer, skonfigurowanemu w intlayer.config.ts razem z przekierowaniami."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 👈 zainstaluj Intlayer z lokalizacją na podstawie hosta
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 👈 zainstaluj Intlayer z lokalizacją na podstawie hosta
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Zamień `getLocaleFromHostname()` na własną logikę wyszukiwania.
 ## Zaktualizuj swój przełącznik lokalizacji
 
 Przy routingu opartym na domenach, zmiana języka oznacza przejście na inną domenę:
+
+Możesz też przypisać każde locale do jego domeny za pomocą `routing.domains`, aby `getLocalizedUrl` zwracał adres URL we właściwej domenie.
 
 ```ts
 const { locale } = useLocale();

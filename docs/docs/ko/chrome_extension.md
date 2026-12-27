@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: Chrome & Firefox 확장 프로그램, i18n & SEO 스캐너
 description: Intlayer Chrome 확장 프로그램을 사용하여 모든 웹사이트의 i18n 설정을 검사하세요. 프레임워크, i18n 라이브러리, 로케일, hreflang 및 SEO 태그를 감지하고 전체 i18n SEO 감사를 실행합니다.
@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "사이트 애널리틱스 확인, 자체 호스팅 Studio 연결, 라이브 서버 테스트"
+    changes: "사이트의 Intlayer 기능(애널리틱스, 라이브 콘텐츠, 기능 플래그, A/B 테스트, 데이터베이스) 테스트, 기능 플래그 변경, 셀프 호스팅 Studio 연결"
   - version: 9.5.13
     date: 2026-09-30
     changes: "브라우저 AI 에이전트를 위한 WebMCP 지원 추가"
@@ -50,8 +50,7 @@ Intlayer 사용 여부와 상관없이 모든 웹사이트에서 작동합니다
 - **로케일 간 이동**: hreflang 태그를 기반으로 현재 페이지를 클릭 한 번으로 현지화된 버전으로 전환합니다.
 - **사이트맵 검색**: 사이트의 사이트맵에 나열된 모든 페이지를 검색하고 현재 탭에서 엽니다.
 - **전체 감사**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner)와 동일한 감사를 실행하고 실시간 점수를 표시합니다.
-- **애널리틱스 확인**: Intlayer로 만든 사이트에서 애널리틱스가 Studio 프로젝트에 도착하는지 확인합니다.
-- **라이브 서버 테스트**: Intlayer로 만든 사이트에서 라이브 서버가 보내는 feature flag와 Studio에서 변경한 내용을 도착하는 즉시 보여줍니다.
+- **Intlayer 기능**: Intlayer로 만든 내 사이트에서 애널리틱스와 라이브 콘텐츠를 테스트하고, 기능 플래그를 변경하고, A/B 테스트를 미리 보고, 데이터베이스 테이블을 나열합니다.
 - **AI 에이전트 도구(WebMCP)**: 브라우저에서 실행되는 AI 에이전트가 현재 웹사이트를 대신 검사하고, 탐색하고, 감사할 수 있습니다.
 
 ## 설치
@@ -102,21 +101,41 @@ Firefox 부가 기능에서 [**Intlayer i18n Scanner**](https://addons.mozilla.o
 
 각 검사는 통과, 경고 또는 실패로 표시되며, 점수는 페이지의 전반적인 i18n SEO 상태를 요약합니다.
 
-### 사이트의 애널리틱스 확인하기
+### 내 사이트의 Intlayer 기능 테스트
 
-1. 사이트를 엽니다. Intlayer가 감지되면 감지된 기술 아래에 **애널리틱스** 줄이 표시됩니다.
-2. 로그인하지 않았다면 **Studio에 로그인**을 클릭한 다음 패널로 돌아옵니다.
-3. **애널리틱스 확인**을 클릭합니다. 최대 1분 정도 걸릴 수 있습니다.
+페이지에서 Intlayer가 감지되면 감지된 기술 아래에 **Intlayer 기능** 섹션이 나타납니다.
 
-Intlayer는 `auth.applicationURL`이 해당 사이트를 포함하는 프로젝트를 찾은 다음, 서버에서 그 URL을 방문하여 어떤 액세스 키를 사용하는지 확인합니다. 패널에는 Studio가 마지막으로 페이지 조회를 받은 시각이나 수정할 내용이 표시됩니다. 이 방문은 통계에 집계되지 않습니다.
+1. **Intlayer 기능 테스트**를 클릭한 다음, 로그아웃 상태라면 **Studio에 로그인**을 클릭합니다. 셀프 호스팅 Studio는 [먼저 주소를 설정](#자체-호스팅-studio에-연결하기)하세요.
+2. 패널로 돌아옵니다. `auth.applicationURL`이 사이트를 포함하는 프로젝트를 찾고, 해당 설정이 사용하는 기능을 나열합니다.
+3. 여러 개라면 프로젝트와 환경을 선택한 뒤 각 기능을 테스트합니다.
 
-### 라이브 서버 테스트하기
+**사용하지 않는 기능 보기**는 나머지 기능을 문서 링크와 함께 나열합니다. 사용 중인 기능이 여기에 있으면 `npx intlayer config push`를 다시 실행하세요. 확장 프로그램은 Studio에 저장된 설정을 읽습니다.
 
-Intlayer가 감지되면 표시되는 **라이브 콘텐츠** 줄에서 **라이브 서버 테스트**를 클릭합니다. 로그인은 필요하지 않습니다. 패널에는 사이트가 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)에서 받는 feature flag가 나열됩니다. Studio에서 플래그나 콘텐츠를 변경하면, 변경 사항이 사이트에 도착할 때 해당 이름이 패널에 나타납니다. 테스트가 실패하면 라이브 서버가 없는지, 또는 응답을 버퍼링하는 프록시 등으로 이벤트 스트림이 차단되었는지 패널에 표시됩니다.
+#### 애널리틱스
+
+**애널리틱스 확인**을 클릭합니다. Intlayer 서버가 `auth.applicationURL`을 방문해 SDK가 있는지, 어떤 액세스 키를 사용하는지 확인합니다. 확인에는 최대 1분이 걸릴 수 있으며, 이 방문은 통계에 포함되지 않습니다. 패널에는 Studio가 마지막 페이지 뷰를 받은 시점이나 수정할 내용이 표시됩니다. [애널리틱스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#작동-확인하기)를 참고하세요.
+
+#### 라이브 콘텐츠
+
+**라이브 콘텐츠**를 클릭합니다. Studio가 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md) 서버에 테스트를 보내고, 패널은 각 연결이 작동하는지 보여 줍니다. Studio에서 `intlayer live`, `intlayer live`와 웹 서버 사이, 그리고 페이지까지입니다. 프록시 모드와 자체 포트 모두에서 작동합니다.
+
+이어서 패널은 사이트가 받는 feature flag를 나열합니다. Studio에서 플래그나 콘텐츠를 변경하면 변경 사항이 사이트에 도착할 때 이름이 표시됩니다.
+
+#### 기능 플래그
+
+**테스트**를 클릭해 환경의 [플래그](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)를 나열한 뒤 Studio에서처럼 값을 변경합니다. 변경은 해당 환경의 모든 방문자에게 적용되며 프로덕션에서는 확인을 요청합니다. 규칙이 있는 플래그는 값 앞에 적용되는 규칙 수를 표시합니다. 프로젝트 역할에 플래그 쓰기 권한이 있어야 하며, 없으면 목록은 읽기 전용입니다.
+
+#### A/B 테스트
+
+**테스트**를 클릭해 [실험](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)과 그 arm을 나열한 뒤 arm을 클릭해 현재 탭에서 확인합니다. 이 탭만 바뀌며 이 방문은 결과에 포함되지 않습니다. **미리보기 중지**는 배정된 arm으로 돌아갑니다.
+
+#### 데이터베이스
+
+**테스트**를 클릭해 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md) 테이블을 레코드 수, 방문자의 읽기 가능 여부와 함께 나열합니다.
 
 ### 자체 호스팅 Studio에 연결하기
 
-계정 메뉴에서 **Studio 인스턴스**를 펼치고 [자체 호스팅 인스턴스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)의 `STUDIO_URL`과 `BACKEND_URL`을 입력한 다음 **연결**을 클릭합니다. 브라우저가 API 호스트에 대한 접근 권한을 요청합니다. 이후 계정과 애널리틱스 확인은 해당 인스턴스를 사용하며, 전체 감사는 계속 `back.intlayer.org`에서 실행됩니다.
+계정 메뉴에서 **Studio 인스턴스**를 펼치고 [자체 호스팅 인스턴스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)의 `STUDIO_URL`과 `BACKEND_URL`을 입력한 다음 **연결**을 클릭합니다. 브라우저가 API 호스트에 대한 접근 권한을 요청합니다. 이후 계정과 Intlayer 기능은 해당 인스턴스를 사용하며, 전체 감사는 계속 `back.intlayer.org`에서 실행됩니다.
 
 ### AI 에이전트와 함께 사용하기(WebMCP)
 
@@ -132,7 +151,7 @@ Intlayer가 감지되면 표시되는 **라이브 콘텐츠** 줄에서 **라이
 확장 프로그램은 최소한의 권한만 요청합니다.
 
 - **activeTab** 및 **scripting**: 감지기는 사용자가 보고 있는 탭에서 팝업을 열 때만 실행됩니다.
-- **back.intlayer.org**: 검사한 페이지의 URL과 감지된 기술, 전체 감사 시 스캔할 URL, 애널리틱스 확인 시 사이트의 origin을 받습니다. Studio 세션도 읽습니다. 자체 호스팅 인스턴스에 연결하면 세션과 애널리틱스 확인은 해당 인스턴스를 사용합니다.
+- **back.intlayer.org**: 검사한 페이지의 URL과 감지된 기술, 전체 감사를 실행할 때 스캔할 URL, 사이트의 Intlayer 기능을 테스트할 때 사이트의 origin을 받습니다. Studio 세션도 읽고, 요청하면 기능 플래그를 변경합니다. 세션과 Intlayer 기능에는 셀프 호스팅 인스턴스가 이를 대신합니다.
 - **mcp.intlayer.org**: WebMCP 브라우저 에이전트를 사용할 수 있을 때만 Intlayer 문서 도구를 불러오기 위해 연결됩니다.
 
 브라우징 기록은 수집되지 않으며 백그라운드에서 실행되는 항목이 없습니다.

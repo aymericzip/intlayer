@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: solid-intlayer Paketdokumentation
 description: Solid-spezifische Integration für Intlayer, die Provider und Hooks für Solid-Anwendungen bereitstellt.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | Gibt die aktuelle Locale zurück und eine Funktion, um sie zu setzen.                                                                               | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | Gibt den aktuellen Pfadnamen als `Accessor<string>` zurück, bei dem das Locale-Segment entfernt wurde. Reaktiv auf `popstate`.                     | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Client-seitiger Hook zur Verwaltung von URL-Umschreibungen. Aktualisiert die URL automatisch, wenn eine lokalisierte Umschreibregel vorhanden ist. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | Gibt das Intl-Objekt für die aktuelle Locale zurück.                                                                                               | -                                                                                                                       |
+| `useIntl`              | Gibt das Intl-Objekt für die aktuelle Locale zurück (`solid-intlayer/format`).                                                                     | -                                                                                                                       |
 | `useLoadDynamic`       | Hook zum Laden dynamischer Wörterbücher.                                                                                                           | -                                                                                                                       |
 | `t`                    | Wählt Inhalte basierend auf der aktuellen Locale.                                                                                                  | [Übersetzung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 Import:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | Komponente         | Beschreibung                                 |

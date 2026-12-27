@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleLang 함수 문서 | intlayer
 description: "getLocaleLang으로 en-US 같은 로케일 문자열에서 언어 코드를 추출합니다. 국가 코드 유무와 관계없이 동작합니다."
@@ -59,6 +59,7 @@ getLocaleLang(Locales.FRENCH); // 출력: "fr"
 ## 예외 상황
 
 - **로케일이 제공되지 않은 경우:**
+  - `locale`이 `undefined`이면 함수는 빈 문자열을 반환합니다.
 
 - **잘못된 형식의 로케일 문자열:**
-  - `locale`이 `language-country` 형식을 따르지 않는 경우(예: `Locales.ENGLISH-US`), 함수는 `'-'` 이전 부분을 안전하게 반환하거나 `'-'`가 없으면 전체 문자열을 반환합니다.
+  - `locale`이 `language-country` 형식을 따르지 않는 경우(예: `'en_US'`), 함수는 `'-'` 이전 부분을 안전하게 반환하거나 `'-'`가 없으면 전체 문자열을 반환합니다.

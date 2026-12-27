@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer 中间件文档 | remix-intlayer
 description: 了解如何在 Remix 3 中使用 intlayer 中间件检测语言环境、处理重定向并将 Intlayer 状态注入到请求上下文中。
@@ -51,7 +51,7 @@ router.get("/", () => {
 `intlayer` 中间件执行以下任务：
 
 1. **字典准备**: 在启动时运行 `prepareIntlayer`，确保所有生成的字典均已构建并可用。
-2. **语言环境路由**: 根据配置的路由策略（`prefix_always`、`prefix_as_needed`、`no_prefix`）评估请求：
+2. **语言环境路由**: 根据配置的路由策略（`prefix-all`、`prefix-no-default`、`no-prefix`、`search-params`）评估请求：
    - **重定向**: 如果用户访问 `/about` 且应被路由到带语言环境前缀的路径（例如 `/fr/about`），中间件将返回带有相应 `location` 和 `Set-Cookie` 标头的重定向响应。
    - **内部重写**: 当用户访问 `/fr/about` 时，URL 会在内部被重写，使您的路由处理程序匹配 `/about`，同时解析出的语言环境被记录为 `fr`。
    - **本地化 URL 别名**: 遵循 `intlayer.config.ts` 中定义的 URL 重写规则（例如将 `/fr/about` 重写为 `/fr/a-propos`）。
@@ -60,6 +60,7 @@ router.get("/", () => {
    - 将 `IntlayerState`（`locale`、`defaultLocale`、`availableLocales`）以 `Intlayer` 键以及 `context.intlayer` 的形式附加到 Remix 的 `RequestContext` 上。
    - 在 `AsyncLocalStorage` 作用域（`requestStorage`）内运行请求的剩余部分，使 `useIntlayer`、`useDictionary` 和 `useLocale` 能够在处理程序、视图和组件中简洁地调用。
 5. **持久化**: 将传出的语言环境请求头和 Cookie 附加到最终的 HTTP 响应中，以保存用户的偏好。
+6. **Feature flags**：为 `getFlag` / `useFlag` 设置请求的访问者（`INTLAYER_VISITOR` cookie、locale、国家、设备、`?intlayer_force=`）。
 
 ## 参数
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## 环境 variant
+
+传入 `variant`，即可让一次请求中的所有 `useIntlayer` / `useDictionary` 使用同一个 variant，类似 React `IntlayerProvider` 的 `variant` prop。可以用函数从请求中读取。在路由中，`setVariant` 会为该请求的后续部分更改它。调用处传入的 variant 优先。
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## 直接访问上下文

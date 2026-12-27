@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del pacchetto express-intlayer
 description: Middleware Express per Intlayer, che fornisce funzioni di traduzione e rilevamento della locale.
@@ -39,23 +39,23 @@ npm install express-intlayer
 Importazione:
 
 ```tsx
-import "express-intlayer";
+import { intlayer } from "express-intlayer";
 ```
 
-| Funzione   | Descrizione                                                                                                                                                                                                                                                                                                | Documento correlato                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `intlayer` | Middleware Express che rileva la locale dell'utente e popola `res.locals` con i dati di Intlayer. Esegue il rilevamento della locale dai cookie/headers, inietta `t`, `getIntlayer` e `getDictionary` in `res.locals`, e configura uno namespace CLS per l'accesso durante il ciclo di vita della request. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/express-intlayer/intlayer.md) |
+| Funzione   | Descrizione                                                                                                                                                                                                                                                                                                                | Documento correlato                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `intlayer` | Middleware Express che rileva la locale dell'utente e popola `res.locals` con i dati di Intlayer. Esegue il rilevamento della locale dai cookie/headers, inietta `t`, `getIntlayer` e `getDictionary` in `res.locals`, e configura uno namespace `AsyncLocalStorage` per l'accesso durante il ciclo di vita della request. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/express-intlayer/intlayer.md) |
 
 ### Funzioni
 
 Importazione:
 
 ```tsx
-import "express-intlayer";
+import { t, getIntlayer, getDictionary } from "express-intlayer";
 ```
 
-| Funzione        | Descrizione                                                                                                                                                                                                                                | Documento correlato                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `t`             | Funzione di traduzione che recupera il contenuto per la locale corrente. Funziona all'interno del ciclo di vita della richiesta gestito dal middleware `intlayer`. Usa CLS (Async Local Storage) per accedere al contesto della richiesta. | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/translation.md) |
-| `getIntlayer`   | Recupera un dizionario tramite la sua chiave dalla dichiarazione generata e restituisce il suo contenuto per la locale specificata. Versione ottimizzata di `getDictionary`. Utilizza CLS per accedere al contesto della richiesta.        | -                                                                                                      |
-| `getDictionary` | Elabora gli oggetti dizionario e restituisce il contenuto per la locale specificata. Elabora le traduzioni `t()`, le enumerazioni, il markdown, l'HTML, ecc. Utilizza CLS per accedere al contesto della richiesta.                        | -                                                                                                      |
+| Funzione        | Descrizione                                                                                                                                                                                                                                         | Documento correlato                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `t`             | Funzione di traduzione che recupera il contenuto per la locale corrente. Funziona all'interno del ciclo di vita della richiesta gestito dal middleware `intlayer`. Usa `AsyncLocalStorage` per accedere al contesto della richiesta.                | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/translation.md) |
+| `getIntlayer`   | Recupera un dizionario tramite la sua chiave dalla dichiarazione generata e restituisce il suo contenuto per la locale specificata. Versione ottimizzata di `getDictionary`. Utilizza `AsyncLocalStorage` per accedere al contesto della richiesta. | -                                                                                                      |
+| `getDictionary` | Elabora gli oggetti dizionario e restituisce il contenuto per la locale specificata. Elabora le traduzioni `t()`, le enumerazioni, il markdown, l'HTML, ecc. Utilizza `AsyncLocalStorage` per accedere al contesto della richiesta.                 | -                                                                                                      |

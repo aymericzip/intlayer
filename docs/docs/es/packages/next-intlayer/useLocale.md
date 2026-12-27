@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integración con Next.js: Documentación del Hook `useLocale` para `next-intlayer`
 
-Esta sección ofrece documentación detallada sobre el hook `useLocale` diseñado para aplicaciones Next.js dentro de la biblioteca `next-intlayer`. Está pensado para manejar cambios de idioma y enrutamiento de manera eficiente.
+Esta sección ofrece documentación detallada sobre el hook `useLocale` diseñado para aplicaciones Next.js dentro de la biblioteca `next-intlayer`.
 
 ## Importando `useLocale` en Next.js
 
@@ -94,7 +94,7 @@ El hook `useLocale` acepta los siguientes parámetros:
   >   -> El botón "atrás" irá a `/fr/home`
   > - `({ locale, path }) => void`: Establece la cookie y activa una función personalizada que se llamará cuando cambie el locale.
   >
-  >   La opción `undefined` es el comportamiento predeterminado, ya que recomendamos usar el componente `Link` para navegar al nuevo locale.
+  >   Recomendamos usar el componente `Link` para navegar al nuevo locale.
   >   Ejemplo:
   >
   >   ```tsx
@@ -110,7 +110,7 @@ Cuando invocas el hook `useLocale`, devuelve un objeto que contiene las siguient
 - **`locale`**: La configuración regional actual establecida en el contexto de React.
 - **`defaultLocale`**: La configuración regional principal definida en la configuración.
 - **`availableLocales`**: Una lista de todas las configuraciones regionales disponibles según lo definido en la configuración.
-- **`setLocale`**: Una función para cambiar la configuración regional de la aplicación y actualizar la URL en consecuencia. Se encarga de las reglas de prefijo, ya sea para añadir o no la configuración regional en la ruta según la configuración. Utiliza `useRouter` de `next/navigation` para funciones de navegación como `push` y `refresh`.
+- **`setLocale`**: Una función para cambiar la configuración regional de la aplicación y actualizar la URL en consecuencia. Se encarga de las reglas de prefijo, ya sea para añadir o no la configuración regional en la ruta según la configuración. Utiliza `useRouter` de `next/navigation` para funciones de navegación como `push` y `replace`.
 - **`pathWithoutLocale`**: Una propiedad calculada que devuelve la ruta sin la configuración regional. Es útil para comparar URLs. Por ejemplo, si la configuración regional actual es `fr`, y la URL es `fr/my_path`, la ruta sin configuración regional es `/my_path`. Utiliza `usePathname` de `next/navigation` para obtener la ruta actual.
 
 ## Conclusión

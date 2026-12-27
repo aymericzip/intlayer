@@ -91,7 +91,7 @@ getMultilingualUrls(
 
 ### 반환값
 
-- **타입**: `IConfigLocales<string>`
+- **타입**: `StrictModeLocaleMap<string>`
 - **설명**: 각 로케일을 해당 다국어 URL에 매핑한 객체입니다.
 
 ## 사용 예시
@@ -115,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // 출력: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -130,12 +129,11 @@ getMultilingualUrls(
 ### 절대 URL
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // 출력: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -200,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - 함수는 다국어 매핑을 생성하기 전에 URL에서 기존의 로케일 세그먼트를 제거합니다.
 
 - **기본 로케일:**
-  - `prefixDefault`가 `false`일 때, 함수는 기본 로케일에 대해 URL에 접두사를 붙이지 않습니다.
+  - `mode`가 `'prefix-no-default'`이면 기본 로케일의 URL에는 접두사를 붙이지 않습니다.
+  - `mode`가 `'prefix-all'`이면 기본 로케일을 포함한 모든 로케일에 접두사를 붙입니다.
 
 - **지원되지 않는 로케일:**
   - `locales` 배열에 제공된 로케일만 URL 생성에 고려됩니다.
@@ -234,25 +233,35 @@ export default config;
 이 구성을 사용하면 `getMultilingualUrls` 함수가 애플리케이션의 지원 로케일을 기반으로 다국어 URL 매핑을 동적으로 생성할 수 있습니다:
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// 출력:
+// 프로젝트 설정 사용 (옵션 불필요)
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// 출력:
+// 명시적 옵션 사용
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// prefix-all 모드의 절대 URL
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard",

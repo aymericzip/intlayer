@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Как получить локаль из cookies / заголовков?
 description: "Читайте текущую локаль из cookie или заголовков запроса с Intlayer на сервере или в middleware, чтобы показывать нужный язык."
@@ -64,8 +64,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // по умолчанию 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // по умолчанию 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ export default config;
 // Использование имени cookie по умолчанию
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Использование пользовательского имени cookie
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Использование имени cookie по умолчанию
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Использование пользовательского имени cookie
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Если локаль ещё не установлена
@@ -122,7 +122,7 @@ const locale = cookies().get("myCustomLocaleCookie")?.value;
  * - fr - третий выбор (q=0.8)
  * - es - четвёртый выбор (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Пример заголовков negotiator, которые обычно отправляют браузеры

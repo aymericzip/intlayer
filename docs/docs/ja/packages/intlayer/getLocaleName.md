@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleName 関数のドキュメント | intlayer
 description: "getLocaleName でロケール名を別の言語で取得します。たとえば「French」や「Français」など、言語切り替えのラベルに使えます。"
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## 説明
 
-`getLocaleName` 関数は、指定されたロケール（`targetLocale`）の名前を表示ロケール（`displayLocale`）でローカライズした名前を返します。`targetLocale` が指定されていない場合は、`displayLocale` 自身の言語での名前を返します。
+`getLocaleName` 関数は、ロケール（`displayLocale`）の名前を `targetLocale` の言語で返します。`targetLocale` がない場合、名前は `displayLocale` 自身の言語で書かれます。
 
 ## パラメーター
 
 - `displayLocale: Locales`
-  - **説明**: 対象ロケールの名前が表示されるロケール。
+  - **説明**: 名前を取得したいロケール。
   - **型**: 有効なロケールを表す列挙型または文字列。
 
 - `targetLocale?: Locales`
-  - **説明**: 名前をローカライズする対象のロケール。
+  - **説明**: 名前を記述する言語のロケール。
   - **型**: 任意。 有効なロケールを表す列挙型または文字列。
 
 ## 戻り値
 
 - **型**: `string`
-- **説明**: `targetLocale` の名前を `displayLocale` でローカライズした名前、または `targetLocale` が指定されていない場合は `displayLocale` 自身の名前を返します。翻訳が見つからない場合は `"Unknown locale"` を返します。
+- **説明**: `targetLocale` の言語で書かれた `displayLocale` の名前。`targetLocale` がない場合は自身の言語で返します。エンジンが名前を返さない場合にのみ `"Unknown locale"` を返します。
 
 ## 使用例
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // 出力: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // 出力: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // 出力: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // 出力: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // 出力: "English"
 
 getLocaleName(Locales.FRENCH); // 出力: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // 出力: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // 出力: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // 出力: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // 出力: "French"
 
 getLocaleName(Locales.CHINESE); // 出力: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // 出力: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // 出力: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // 出力: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // 出力: "Chinese"
 
-getLocaleName("unknown-locale"); // 出力: "Unknown locale"
+getLocaleName("unknown-locale"); // 出力: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## エッジケース
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // 出力: "Unknown locale"
 - **大文字・小文字:**
   - 名前は常に大文字で始まります（`"Русский"`、`"Español"`）。大文字化には、その名前が書かれているロケールの規則が使われます。この点は JavaScript エンジンによって異なり、V8（Node.js、Chrome）は `"русский"`、JavaScriptCore（Bun、Safari）は `"Русский"` を返します。サーバーとブラウザーのエンジンが異なると表示されるテキストが変わり、ハイドレーションエラーが発生します。
 - **翻訳が見つからない場合:**
-  - `localeNameTranslations` に `targetLocale` または特定の `displayLocale` のエントリが存在しない場合、関数は `ownLocalesName` にフォールバックするか、 `"Unknown locale"` を返します。
+  - 名前はエンジンの `Intl.DisplayNames` データに由来します。コードに対応する名前がない場合、エンジンはコードをそのまま返します。
 
 ## React Native と古い環境用の Polyfills
 

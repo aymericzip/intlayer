@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Fix Intlayer Build Errors in CI/CD"
 description: "Fix Server Components render errors that only happen in CI/CD builds, by making sure Intlayer dictionaries are built during the build step."
@@ -29,13 +29,13 @@ If you get an error like this on Next.js:
 Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error
 ```
 
-Here some solutions:
+Here are some solutions:
 
 ## 1. Missing dictionaries
 
 Ensure that the dictionaries are built at the stage of the build.
 
-It's frquent that the build works locally but not on CI/CD. The reason is that locally, the `.intlayer` directory is present, but on CI/CD, it's not as it's excluded from the build.
+It is common that the build works locally but not on CI/CD. The reason is that locally, the `.intlayer` directory is present, but on CI/CD, it's not as it's excluded from the build.
 
 You can fix it by adding a prebuild script in the `package.json` of your project.
 
@@ -49,7 +49,7 @@ You can fix it by adding a prebuild script in the `package.json` of your project
 }
 ```
 
-> Not that if you use the `withIntlayer` function, or the equivalent bundler plugin for your framework, the prebuild script will be run before the build.
+> With the `withIntlayer` function, or the equivalent bundler plugin for your framework, dictionaries are already built before the build, so you do not need the prebuild script.
 
 ## 2. Missing environment variables at build / run time
 

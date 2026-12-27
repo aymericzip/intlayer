@@ -217,6 +217,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 ההגדרות מגיעות מהשרת כ-props, כך שהדפדפן לעולם לא קורא את קובץ ההגדרות. הגישו את `remix-intlayer` דרך ה-asset server (`allowPackages`).
 
+### עורך ויזואלי (remix-intlayer/editor)
+
+התקינו את `@intlayer/editor`, ואז רנדרו את ה-client entry במסמך עם ה-props שנקראו בשרת:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| ייצוא            | תיאור                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `IntlayerEditor` | Client entry שמחבר את הדף לעורך הוויזואלי ול-Intlayer Studio. לא טוען דבר כשהדף אינו בתוך frame. |
+
+`getEditorProps` מגיע מ-`remix-intlayer`. הגישו את `remix-intlayer` דרך ה-asset server (`allowPackages`).
+
 ### טיפוסים (Types)
 
 ייבוא:

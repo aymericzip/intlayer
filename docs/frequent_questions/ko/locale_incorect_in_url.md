@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: URL에서 잘못된 로케일이 검색됨
 description: "Next.js에서 URL에서 'en' 대신 'about' 같은 잘못된 로케일이 읽히는 문제를 Intlayer가 기대하는 [locale] 폴더 구조로 해결합니다."
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 이 문제는 미들웨어가 없거나 작동하지 않을 때 자주 발생합니다. 미들웨어 파일은 다음 위치에 있어야 합니다:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-이 미들웨어는 `prefixDefault`가 `false`로 설정된 경우 경로를 재작성하는 역할을 합니다. 예를 들어, `/en/about`를 `/about`으로 재작성합니다.
+기본 `prefix-no-default` 모드에서 이 미들웨어는 접두사가 없는 경로를 재작성합니다. 예를 들어 `/about`을 내부적으로 `/en/about`으로 재작성합니다.
 
 ### 3. 설정에 따른 URL 패턴
 
-#### 기본 설정 (`prefixDefault: false`, `noPrefix: false`)
+#### 기본 설정 (`routing.mode: 'prefix-no-default'`)
 
 - 영어: `/about`
 - 프랑스어: `/fr/about`
 - 스페인어: `/es/about`
 
-#### `prefixDefault: true`인 경우
+#### `routing.mode: 'prefix-all'`인 경우
 
 - 영어: `/en/about`
 - 프랑스어: `/fr/about`
 - 스페인어: `/es/about`
 
-#### `noPrefix: true`인 경우
+#### `routing.mode: 'no-prefix'`인 경우
 
 - 영어: `/about`
 - 프랑스어: `/about`

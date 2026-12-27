@@ -34,7 +34,7 @@ author: aymericzip
 
 # שילוב ב-Next.js: תיעוד ההוק `useIntlayer`
 
-ההוק `useIntlayer` מותאם במיוחד עבור יישומי Next.js כדי לאחזר ולנהל תוכן מתורגם ביעילות. תיעוד זה מתמקד באופן השימוש בהוק בתוך פרויקטי Next.js, תוך הבטחת שיטות עבודה מומלצות לבינאום.
+ההוק `useIntlayer` מותאם במיוחד עבור יישומי Next.js כדי לאחזר ולנהל תוכן מתורגם ביעילות.
 
 ## ייבוא `useIntlayer` ב-Next.js
 
@@ -88,7 +88,7 @@ author: aymericzip
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -112,7 +112,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -187,5 +187,3 @@ const ServerComponentExample: FC = () => {
 ## מידע נוסף
 
 - **העורך הוויזואלי של Intlayer**: למד כיצד להשתמש בעורך הוויזואלי לניהול תוכן קל יותר [כאן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
-
-תיעוד זה מתאר את השימוש בהוק `useIntlayer` ספציפית בתוך סביבות Next.js, ומספק פתרון איתן לניהול בינאום בכל יישומי ה-Next.js שלך.

@@ -3,7 +3,7 @@ createdAt: 2025-08-23
 updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getTranslation | intlayer
-description: "Gunakan getTranslation (alias t) untuk memilih konten locale tertentu dari peta terjemahan, dengan fallback ke locale default."
+description: "Gunakan getTranslation untuk memilih konten suatu locale dari map terjemahan, dengan locale fallback opsional."
 keywords:
   - getTranslation
   - terjemahan
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Deskripsi
 
-Fungsi `getTranslation` mengambil konten yang sesuai dengan locale tertentu dari sekumpulan konten bahasa yang dapat disesuaikan. Jika locale yang ditentukan tidak ditemukan, fungsi ini akan mengembalikan konten untuk locale default yang dikonfigurasi dalam proyek.
+Fungsi `getTranslation` (padanan `t` saat runtime) mengambil konten locale tertentu dari sekumpulan konten bahasa yang dapat disesuaikan. Jika locale tidak ditemukan, fungsi mengembalikan konten locale `fallback`, atau `undefined` bila tidak diberikan.
 
 Untuk detail lebih lanjut tentang cara mendeklarasikan terjemahan, lihat [dokumentasi Translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ Untuk detail lebih lanjut tentang cara mendeklarasikan terjemahan, lihat [dokume
   - **Deskripsi**: Locale yang kontennya akan diambil.
   - **Tipe**: `Locales`
 
+- `fallback?: Locales`
+  - **Deskripsi**: Locale yang dipakai saat `locale` tidak memiliki konten.
+  - **Tipe**: `Locales`
+
 ## Mengembalikan
 
 - **Tipe**: `Content`
-- **Deskripsi**: Konten yang sesuai dengan locale yang ditentukan. Jika locale tidak ditemukan, konten dari locale default akan dikembalikan.
+- **Deskripsi**: Konten locale yang ditentukan, jika tidak ada maka konten locale `fallback`.
 
 ## Contoh Penggunaan
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Output: "Hello" (konten locale default)
+console.log(content); // Output: "Hello" (konten locale fallback)
 ```
 
 ### Menggunakan Tipe Konten Kustom:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Output: "Bonjour"
 ## Kasus Khusus
 
 - **Locale Tidak Ditemukan:**
-  - Ketika `locale` tidak ditemukan dalam `languageContent`, fungsi mengembalikan konten untuk locale default.
+  - Ketika `locale` (maupun bahasa dasarnya, `fr` untuk `fr-CA`) tidak ada di `languageContent`, fungsi mengembalikan konten locale `fallback`.
 - **Konten Bahasa Tidak Lengkap:**
-  - Jika sebuah locale hanya didefinisikan sebagian, fungsi tidak menggabungkan konten. Fungsi secara ketat mengambil nilai dari locale yang ditentukan atau kembali ke default.
+  - Objek parsial digabungkan secara mendalam (deep merge) dengan bahasa dasar dan locale `fallback`.
 - **Penegakan TypeScript:**
   - Jika locale dalam `languageContent` tidak sesuai dengan konfigurasi proyek, TypeScript akan menegakkan semua locale yang diperlukan untuk didefinisikan, memastikan konten lengkap dan aman secara tipe.

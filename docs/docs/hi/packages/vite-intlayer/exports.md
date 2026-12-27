@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vite-intlayer पैकेज प्रलेखन
 description: Intlayer के लिए Vite प्लगइन, जो शब्दकोश उपनाम और वॉचर्स प्रदान करता है।
@@ -45,7 +45,7 @@ npm install vite-intlayer
 इम्पोर्ट:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | फ़ंक्शन                 | विवरण                                                                                                                              | संबंधित दस्तावेज                                                                                                                 |

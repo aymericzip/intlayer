@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: クッキー / ヘッダーからロケールを取得する方法
 description: "Intlayer で Cookie やリクエストヘッダーから現在のロケールを読み取り、サーバーやミドルウェアで正しい言語を表示します。"
@@ -65,8 +65,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // デフォルトは 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // デフォルトは 'INTLAYER_LOCALE'
   },
 };
 
@@ -81,7 +81,7 @@ export default config;
 // デフォルトのクッキー名を使用する場合
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // カスタムクッキー名を使用する場合
@@ -97,10 +97,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // デフォルトのクッキー名を使用する場合
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // カスタムクッキー名を使用する場合
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### localeがまだ設定されていない場合
@@ -123,7 +123,7 @@ localeはユーザーが明示的にlocaleを選択したときにのみクッ�
  * - fr は第三選択肢（q=0.8）
  * - es は第四選択肢（q=0.7）
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * ブラウザが通常送信するネゴシエーターヘッダーの例

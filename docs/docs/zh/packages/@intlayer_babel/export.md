@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel 包文档"
 description: 用于 Intlayer 的 Babel 插件，处理构建期间的内容提取、导入优化、删除未使用字段以及混淆字段名称。
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### 类型
 
-| 类型                    | 描述                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `CompilerMode`          | 编译器模式：用于带 HMR 支持的开发的 `'dev'`，或用于生产环境构建的 `'build'`。 |
-| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` 的选项：文件列表、配置、`onExtract` 回调函数等。 |
-| `ExtractResult`         | 提取结果：字典键、文件路径、内容和语言区域。                                  |
-| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` 的选项：字典路径、导入模式、每字典模式映射等。  |
-| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` 的选项：根目录、清除/混淆/优化标志、组件文件列表。 |
-| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` 的选项：根目录、混淆/优化/editorEnabled 标志。    |
-| `PruneContext`          | 分析和清除插件之间的共享状态：字段使用映射、重命名映射等。                    |
-| `DictionaryFieldUsage`  | 单个字典的字段使用结果：`Set<string>`，在静态分析不确定时为 `'all'`。         |
-| `NestedRenameEntry`     | 重命名树中的节点：`shortName` 和子节点映射。                                  |
-| `NestedRenameMap`       | 重命名树中的一级：`Map<string, NestedRenameEntry>`。                          |
-| `CallerDescriptor`      | 用于兼容包（`compat-adapter`）的兼容使用分析器配置（调用者名称和处理选项）。  |
-| `ScriptBlock`           | 从 SFC 文件（Vue 或 Svelte）中提取的脚本块：内容、起始偏移量和结束偏移量。    |
+| 类型                    | 描述                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | 编译器模式：用于带 HMR 支持的开发的 `'dev'`，或用于生产环境构建的 `'build'`。                             |
+| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` 的选项：文件列表、配置、`onExtract` 回调函数等。                             |
+| `ExtractResult`         | 提取结果：字典键、文件路径、内容和语言区域。                                                              |
+| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` 的选项：字典路径、导入模式、每字典模式映射等。                              |
+| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` 的选项：根目录、清除/混淆/优化标志、组件文件列表。                             |
+| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` 的选项：根目录、混淆/优化/editorEnabled 标志。                                |
+| `PruneContext`          | 分析和清除插件之间的共享状态：字段使用映射、重命名映射等。                                                |
+| `DictionaryFieldUsage`  | 单个字典的字段使用结果：`Set<string>`，在静态分析不确定时为 `'all'`。                                     |
+| `NestedRenameEntry`     | 重命名树中的节点：`shortName` 和子节点映射。                                                              |
+| `NestedRenameMap`       | 重命名树中的一级：`Map<string, NestedRenameEntry>`。                                                      |
+| `CallerDescriptor`      | 用于兼容包（`compat-adapter`）的兼容使用分析器配置（调用者名称和处理选项） (`@intlayer/config/callers`)。 |
+| `ScriptBlock`           | 从 SFC 文件（Vue 或 Svelte）中提取的脚本块：内容、起始偏移量和结束偏移量。                                |
 
 ### 工具函数
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **注意：** `intlayerPurgeBabelPlugin` 必须在 `intlayerMinifyBabelPlugin` **之前**声明，因为后者需要读取前者构建的重命名映射。此外，这两者之前都必须先声明 `intlayerOptimizeBabelPlugin`，以便它在重写 `useIntlayer` 调用之前能够检测到字典键。
+> **注意：** `intlayerPurgeBabelPlugin` 必须在 `intlayerMinifyBabelPlugin` **之前**声明，因为后者需要读取前者构建的重命名映射。此外，这两者都必须列在 `intlayerOptimizeBabelPlugin` 之前，因为它会重写 `useIntlayer` 调用，并抹去它们读取的字典键。

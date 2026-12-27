@@ -121,7 +121,7 @@ import "intlayer";
 
 | 함수                   | 타입       | 설명                                          | 관련 문서                                                                                                                       |
 | ---------------------- | ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | 문자열 또는 경로에서 로케일을 감지합니다.     | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Function` | 요청의 로케일을 감지합니다(쿠키 또는 헤더).   | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function` | 로케일의 언어 부분을 가져옵니다.              | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function` | 로케일의 표시 이름을 가져옵니다.              | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function` | canonical 경로를 localized 경로로 변환합니다. | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function` | 현지화된 URL을 생성합니다.                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | 지원되는 모든 로케일에 대한 URL을 생성합니다. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function` | 경로에서 로케일 접두사를 제거합니다.          | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | 경로에서 로케일 접두사를 가져옵니다.          | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function` | 로케일의 URL 접두사를 가져옵니다.             | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | 로케일을 무시하고 두 경로를 비교합니다.       | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function` | 경로를 로케일 독립적인 경로로 정규화합니다.   | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function` | 텍스트 방향(LTR/RTL)을 가져옵니다.            | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getHTMLTextDir.md)             |

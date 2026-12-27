@@ -141,13 +141,13 @@ Importação:
 import "react-intlayer/server";
 ```
 
-| Exportação               | Tipo        | Descrição                                              |
-| ------------------------ | ----------- | ------------------------------------------------------ |
-| `IntlayerServerProvider` | `Component` | Provider para renderização no lado do servidor.        |
-| `IntlayerServer`         | `Component` | Wrapper do lado do servidor para conteúdo do Intlayer. |
-| `t`                      | `Function`  | Versão do lado do servidor da função de tradução.      |
-| `useLocale`              | `Hook`      | Hook para acessar a locale no lado do servidor.        |
-| `useIntlayer`            | `Hook`      | Versão para servidor de `useIntlayer`.                 |
-| `useDictionary`          | `Hook`      | Versão para servidor de `useDictionary`.               |
-| `useI18n`                | `Hook`      | Versão para servidor de `useI18n`.                     |
-| `locale`                 | `Function`  | Função para obter ou definir a locale no servidor.     |
+| Exportação               | Tipo        | Descrição                                                                                   |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | Provider para renderização no lado do servidor.                                             |
+| `IntlayerServer`         | `Component` | Wrapper do lado do servidor para conteúdo do Intlayer.                                      |
+| `t`                      | `Function`  | Versão do lado do servidor da função de tradução.                                           |
+| `useLocale`              | `Hook`      | Hook para acessar a locale no lado do servidor.                                             |
+| `useIntlayer`            | `Hook`      | Versão para servidor de `useIntlayer`.                                                      |
+| `useDictionary`          | `Hook`      | Versão para servidor de `useDictionary`.                                                    |
+| `useI18n`                | `Hook`      | Versão para servidor de `useI18n`.                                                          |
+| `locale`                 | `Value`     | Locale do contexto de servidor, lido quando o módulo é carregado. Defina-o com `setLocale`. |

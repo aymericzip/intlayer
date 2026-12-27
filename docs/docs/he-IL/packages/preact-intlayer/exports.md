@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת preact-intlayer
 description: שילוב מותאם ל-Preact עבור Intlayer, המספק ספקים והוקים עבור יישומי Preact.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### רכיבים
 
-| רכיב               | תיאור                                        |
-| ------------------ | -------------------------------------------- |
-| `MarkdownProvider` | ספק עבור קונטקסט רינדור Markdown.            |
-| `MarkdownRenderer` | מרנדר תוכן Markdown עם רכיבים מותאמים אישית. |
+| רכיב               | תיאור                                                                     |
+| ------------------ | ------------------------------------------------------------------------- |
+| `MarkdownProvider` | ספק עבור קונטקסט רינדור Markdown (`preact-intlayer/markdown`).            |
+| `MarkdownRenderer` | מרנדר תוכן Markdown עם רכיבים מותאמים אישית (`preact-intlayer/markdown`). |

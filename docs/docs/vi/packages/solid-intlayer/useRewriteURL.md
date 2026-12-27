@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **Authoritative URLs**: Thiết lập một URL duy nhất cho mỗi phiên bản nội dung được bản địa hóa, điều này rất quan trọng cho SEO.
 - **Developer Convenience**: Cho phép bạn giữ các định nghĩa route nội bộ ở dạng canonical trong khi hiển thị các đường dẫn đã được bản địa hóa, thân thiện với người dùng ra bên ngoài.
 - **Consistency**: Sửa URL khi người dùng nhập thủ công một đường dẫn không tuân theo các quy tắc bản địa hóa ưu tiên của bạn.
-
----

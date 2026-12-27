@@ -91,7 +91,7 @@ getMultilingualUrls(
 
 ### 返回值
 
-- **类型**：`IConfigLocales<string>`
+- **类型**：`StrictModeLocaleMap<string>`
 - **描述**：一个对象，将每个语言环境映射到其对应的多语言 URL。
 
 ## 示例用法
@@ -115,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // 输出: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -130,12 +129,11 @@ getMultilingualUrls(
 ### 绝对 URL
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // 输出: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -200,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - 该函数在生成多语言映射之前，会移除 URL 中任何已存在的语言段。
 
 - **默认语言：**
-  - 当 `prefixDefault` 为 `false` 时，函数不会为默认语言的 URL 添加前缀。
+  - 当 `mode` 为 `'prefix-no-default'` 时，函数不为默认语言环境的 URL 添加前缀。
+  - 当 `mode` 为 `'prefix-all'` 时，函数为所有语言环境（包括默认）添加前缀。
 
 - **不支持的语言：**
   - 仅考虑 `locales` 数组中提供的语言来生成 URL。
@@ -234,25 +233,35 @@ export default config;
 使用此配置，`getMultilingualUrls` 函数可以根据应用程序支持的语言动态生成多语言 URL 映射：
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// 输出：
+// 使用项目配置（无需选项）
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// 输出：
+// 使用显式选项
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// prefix-all 模式下的绝对 URL
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard",

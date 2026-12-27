@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции getLocalizedPath | intlayer
 description: "Используйте getLocalizedPath, чтобы превратить внутренний путь в локализованный, применяя правила перезаписи и префикс локали."
@@ -32,7 +32,7 @@ author: aymericzip
 
 Функция `getLocalizedPath` преобразует канонический путь (внутренний путь приложения) в его локализованный эквивалент на основе указанной локали и правил перезаписи. Она особенно полезна для генерации SEO-дружественных URL, которые различаются по языку.
 
-Это относительный аналог [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md), для относительного входного значения оба возвращают одинаковое значение. В отличие от `getLocalizedUrl`, он никогда не возвращает абсолютный URL: конфигурация `domains` игнорируется, поэтому локаль, обслуживаемая со своего собственного домена, все равно возвращает путь. Абсолютный входной URL принимается, но его origin отбрасывается, сохраняются только путь, строка запроса и фрагмент.
+Это относительный аналог [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md): для относительного входа на одном домене обе функции возвращают одно и то же значение. В отличие от `getLocalizedUrl`, она никогда не возвращает абсолютный URL: локаль на собственном домене даёт путь без префикса. Абсолютный вход принимается, но origin отбрасывается, сохраняются только путь, строка запроса и hash.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ author: aymericzip
 
 - Поддерживает динамические параметры маршрута, использующие синтаксис `[param]`.
 - Разрешает пути в соответствии с пользовательскими правилами перезаписи, определёнными в вашей конфигурации.
+- Применяет префикс локали настроенного режима маршрутизации (`prefix-no-default`, `prefix-all`, …).
 - Автоматически выполняет откат к каноническому пути, если для указанной локали не найдено правило перезаписи.
+- Сужает тип возвращаемого значения: литеральный путь на этапе компиляции превращается в локализованный литерал.
 
 ## Сигнатура функции
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // Обязательно
-  locale: Locales,               // Обязательно
-  rewriteRules?: RoutingConfig['rewrite'] // Необязательно
+  canonicalPath: string,     // Обязательный
+  locale?: Locales,          // Необязательный
+  options?: {                // Необязательный
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -69,13 +76,13 @@ getLocalizedPath(
   - **Default**: Язык по умолчанию конфигурации вашего проекта.
 
 - `options?: object`
-  - **Description**: Переопределения маршрутизации. Каждая запись использует конфигурацию вашего проекта по умолчанию.
+  - **Description**: Переопределения маршрутизации. Каждое значение по умолчанию берётся из конфигурации проекта.
   - **Type**: `object`
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **Описание**: Объект, определяющий пользовательские правила перезаписи. Если не указан, по умолчанию используется свойство `routing.rewrite` из конфигурации проекта.
-  - **Тип**: `RoutingConfig['rewrite']`
-  - **По умолчанию**: `configuration.routing.rewrite`
+  - `options.locales?: Locales[]`: поддерживаемые локали. **Default**: `configuration.internationalization.locales`
+  - `options.defaultLocale?: Locales`: локаль по умолчанию. **Default**: `configuration.internationalization.defaultLocale`
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: как локаль отображается в пути. **Default**: `configuration.routing.mode`
+  - `options.rewrite?: RoutingConfig['rewrite']`: пользовательские правила перезаписи. **Default**: `configuration.routing.rewrite`
 
 ## Возвращаемое значение
 
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Вывод: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// Вывод: "/fr/contactez-nous"
 ```
 
 ### Опущение локали
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## Связанные функции
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel Paket Dokümantasyonu"
 description: Intlayer için derleme sırasında içerik ayıklama, import optimizasyonu, kullanılmayan alanları temizleme ve alan adlarını karartma işlemlerini gerçekleştiren Babel eklentileri.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Tipler
 
-| Tip                     | Açıklama                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `CompilerMode`          | Derleyici modu: `'dev'` HMR desteğiyle geliştirme için veya `'build'` üretim derlemeleri için.                                       |
-| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` için seçenekler: dosya listesi, yapılandırma, `onExtract` geri araması (callback) vb.                   |
-| `ExtractResult`         | Ayıklama sonucu: sözlük anahtarı, dosya yolu, içerik ve dil.                                                                         |
-| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` için seçenekler: sözlük yolları, içe aktarma modu, sözlük başına mod eşlemesi vb.                      |
-| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` için seçenekler: temel dizin, temizleme/karartma/optimizasyon bayrakları, bileşen dosyaları listesi.      |
-| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` için seçenekler: temel dizin, karartma/optimizasyon/editorEnabled bayrakları.                            |
-| `PruneContext`          | Analiz ve temizleme eklentileri arasında paylaşılan durum: alan kullanım eşlemeleri, yeniden adlandırma eşlemeleri vb.               |
-| `DictionaryFieldUsage`  | Tek bir sözlük için alan kullanımı sonucu: Statik analiz yetersiz olduğunda `Set<string>` veya `'all'`.                              |
-| `NestedRenameEntry`     | Yeniden adlandırma ağacındaki düğüm: `shortName` ve alt düğüm (children) eşlemesi.                                                   |
-| `NestedRenameMap`       | Yeniden adlandırma ağacındaki bir düzey: `Map<string, NestedRenameEntry>`.                                                           |
-| `CallerDescriptor`      | Uyumlu bağdaştırıcı (compat-adapter) paketleri için uyumlu bir kullanım analizörü yapılandırması (çağıran adı ve işlem seçenekleri). |
-| `ScriptBlock`           | Bir SFC dosyasından (Vue veya Svelte) ayıklanan komut dosyası bloğu: içerik, başlangıç kayması ve bitiş kayması.                     |
+| Tip                     | Açıklama                                                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Derleyici modu: `'dev'` HMR desteğiyle geliştirme için veya `'build'` üretim derlemeleri için.                                                                    |
+| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` için seçenekler: dosya listesi, yapılandırma, `onExtract` geri araması (callback) vb.                                                |
+| `ExtractResult`         | Ayıklama sonucu: sözlük anahtarı, dosya yolu, içerik ve dil.                                                                                                      |
+| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` için seçenekler: sözlük yolları, içe aktarma modu, sözlük başına mod eşlemesi vb.                                                   |
+| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` için seçenekler: temel dizin, temizleme/karartma/optimizasyon bayrakları, bileşen dosyaları listesi.                                   |
+| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` için seçenekler: temel dizin, karartma/optimizasyon/editorEnabled bayrakları.                                                         |
+| `PruneContext`          | Analiz ve temizleme eklentileri arasında paylaşılan durum: alan kullanım eşlemeleri, yeniden adlandırma eşlemeleri vb.                                            |
+| `DictionaryFieldUsage`  | Tek bir sözlük için alan kullanımı sonucu: Statik analiz yetersiz olduğunda `Set<string>` veya `'all'`.                                                           |
+| `NestedRenameEntry`     | Yeniden adlandırma ağacındaki düğüm: `shortName` ve alt düğüm (children) eşlemesi.                                                                                |
+| `NestedRenameMap`       | Yeniden adlandırma ağacındaki bir düzey: `Map<string, NestedRenameEntry>`.                                                                                        |
+| `CallerDescriptor`      | Uyumlu bağdaştırıcı (compat-adapter) paketleri için uyumlu bir kullanım analizörü yapılandırması (çağıran adı ve işlem seçenekleri) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Bir SFC dosyasından (Vue veya Svelte) ayıklanan komut dosyası bloğu: içerik, başlangıç kayması ve bitiş kayması.                                                  |
 
 ### Yardımcı İşlevler
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Not:** `intlayerPurgeBabelPlugin`, ilk eklenti tarafından oluşturulan yeniden adlandırma eşlemesini okuduğu için `intlayerMinifyBabelPlugin` eklentisinden **önce** bildirilmelidir. Ayrıca, `useIntlayer` çağrıları yeniden yazılmadan önce sözlük anahtarlarını görebilmesi için her ikisinden önce `intlayerOptimizeBabelPlugin` gelmelidir.
+> **Not:** `intlayerPurgeBabelPlugin`, ilk eklenti tarafından oluşturulan yeniden adlandırma eşlemesini okuduğu için `intlayerMinifyBabelPlugin` eklentisinden **önce** bildirilmelidir. Ayrıca ikisi de `intlayerOptimizeBabelPlugin` eklentisinden önce listelenmelidir; bu eklenti `useIntlayer` çağrılarını yeniden yazar ve onların okuduğu sözlük anahtarlarını siler.

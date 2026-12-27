@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getPrefix | intlayer
-description: "Gunakan getPrefix untuk mendapatkan prefiks URL suatu locale sesuai mode routing, dalam tiga format siap pakai untuk tautan dan rute."
+description: "Gunakan getPrefix untuk mendapatkan prefiks URL suatu locale sesuai mode routing, dalam dua format siap pakai untuk tautan dan rute."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Deskripsi
 
-Fungsi `getPrefix` menentukan prefix URL untuk locale tertentu berdasarkan konfigurasi mode routing. Fungsi ini membandingkan locale dengan default locale dan mengembalikan sebuah objek yang berisi tiga format prefix berbeda untuk konstruksi URL yang fleksibel.
+Fungsi `getPrefix` menentukan prefix URL untuk locale tertentu berdasarkan konfigurasi mode routing. Fungsi ini membandingkan locale dengan default locale dan mengembalikan sebuah objek yang berisi dua format prefix berbeda untuk konstruksi URL yang fleksibel.
 
 **Fitur Utama:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Mengembalikan
 
 - **Tipe**: `GetPrefixResult`
-- **Deskripsi**: Objek yang berisi tiga format prefix yang berbeda:
+- **Deskripsi**: Objek yang berisi dua format prefix yang berbeda:
   - `prefix`: Prefix path dengan slash di akhir (misalnya, `'fr/'`, `''`)
   - `localePrefix`: Identifier locale tanpa slash (misalnya, `'fr'`, `undefined`)
 

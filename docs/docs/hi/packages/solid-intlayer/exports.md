@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: solid-intlayer पैकेज दस्तावेज़
 description: Solid-विशिष्ट एकीकरण जो Solid एप्लिकेशनों के लिए Intlayer के providers और hooks प्रदान करता है।
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | वर्तमान locale और इसे सेट करने के लिए एक फ़ंक्शन लौटाता है।                                                                                           | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | वर्तमान पाथनेम (pathname) को `Accessor<string>` के रूप में लौटाता है, जिसमें से locale सेगमेंट हटा दिया गया है। `popstate` के प्रति प्रतिक्रियाशील (reactive)। | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL rewrites को प्रबंधित करने के लिए क्लाइंट-साइड हुक। यदि कोई localized rewrite rule मौजूद है तो यह URL को स्वचालित रूप से अपडेट कर देता है।               | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है।                                                                                                     | -                                                                                                                       |
+| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है (`solid-intlayer/format`)।                                                                           | -                                                                                                                       |
 | `useLoadDynamic`       | डायनेमिक शब्दकोश लोड करने के लिए हुक।                                                                                                             | -                                                                                                                       |
 | `t`                    | वर्तमान locale के आधार पर कंटेंट चुनता है।                                                                                                          | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 इम्पोर्ट:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | कंपोनेंट              | विवरण                                  |

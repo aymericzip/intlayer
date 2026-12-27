@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Menguji terjemahan dengan Intlayer"
 description: "Uji konten Intlayer Anda: deteksi terjemahan yang hilang, validasi kamus di CI, dan render komponen per locale dalam unit test."
@@ -78,8 +78,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // Berguna saat pengujian gagal secara lokal atau di CI
@@ -96,8 +96,8 @@ Setara Jest:
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("tidak ada locale wajib yang hilang", async () => {
-  const result = await listMissingTranslations();
+test("tidak ada locale wajib yang hilang", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // Berguna saat pengujian gagal secara lokal atau di CI
@@ -122,7 +122,7 @@ Render komponen di bawah penyedia Intlayer dan lakukan assert pada konten yang t
 Contoh React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -225,5 +225,3 @@ bun x intlayer content test --verbose
 - Pastikan konfigurasi Intlayer Anda mendefinisikan `locales` dan (opsional) `requiredLocales`.
 - Jika aplikasi Anda menggunakan kamus dinamis atau jarak jauh, jalankan pengujian di lingkungan di mana kamus tersebut tersedia.
 - Untuk monorepo campuran, gunakan `--base-dir` untuk mengarahkan CLI ke root aplikasi yang benar.
-
----

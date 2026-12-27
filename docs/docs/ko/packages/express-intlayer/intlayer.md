@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Express 미들웨어 문서 | express-intlayer
 description: "Express용 intlayer 미들웨어는 사용자 로케일을 감지하고 핸들러에서 res.locals를 통해 t와 getIntlayer를 제공합니다."
@@ -52,7 +52,7 @@ app.get("/", (req, res) => {
 
 이 미들웨어는 다음 작업을 수행합니다:
 
-1. **로케일 감지**: 쿠키, 헤더(`Accept-Language` 등), 및 URL 매개변수를 확인하여 사용자의 로케일을 결정합니다.
+1. **로케일 감지**: 쿠키와 헤더(`Accept-Language` 등)를 확인하여 사용자의 로케일을 결정합니다.
 2. **컨텍스트 설정**: `res.locals`를 다음으로 채웁니다:
    - `locale`: 감지된 로케일.
    - `t`: 감지된 로케일에 바인딩된 번역 함수.

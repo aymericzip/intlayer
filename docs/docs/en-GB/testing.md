@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Testing Your Translations with Intlayer"
 description: "Test your Intlayer content: detect missing translations, validate dictionaries in CI and render components per locale in unit tests."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Clarify that content test exits non-zero on missing required locales"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Make test async and add build option"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Introduction of testing"
@@ -61,6 +64,7 @@ Useful flags:
 - `--base-dir [path]`: set the app base directory for resolution.
 - `--verbose`: show verbose logs.
 - `--prefix [label]`: prefix log lines.
+- `--build [build]`: build the dictionaries before testing so the content is up to date. `true` forces the build, `false` skips it, unset reuses the build cache.
 
 The command exits with code `1` when any required locale is missing (see `requiredLocales` in your configuration), and `0` otherwise. You can use it directly to fail CI jobs or commit hooks. The programmatic test below is an optional alternative.
 
@@ -117,7 +121,7 @@ Render components under an Intlayer provider and assert on visible content.
 React example (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Ensure your Intlayer configuration defines `locales` and (optionally) `requiredLocales`.
 - If your app uses dynamic or remote dictionaries, run tests in an environment where the dictionaries are available.
 - For mixed monorepos, use `--base-dir` to point the CLI at the correct application root.
-
----

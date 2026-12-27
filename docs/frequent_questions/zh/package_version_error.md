@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: 我遇到了与子包 @intlayer/* 相关的错误
 description: "修复 @intlayer/* 子包版本不一致导致的错误：将所有 Intlayer 包统一到同一版本并清除缓存。"
@@ -76,30 +76,58 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. 检查全局安装
+3. 检查本地依赖版本
+
+包管理器可能在缓存的锁文件中保留旧版本的子包。
+
+示例 `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+要检测本地依赖与子包之间的版本不一致，请运行：
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> 在 Windows 上，将 `| grep intlayer` 替换为 `| findstr intlayer`，或在 PowerShell 中使用 `Select-String -Pattern "intlayer"`。
+
+4. 检查全局安装
 
 我们建议全局安装 `intlayer` 或 `@intlayer/cli` 以访问 CLI 命令。如果全局版本与本地版本不一致，包管理器可能会使用错误的版本。
 
 **检查某个包是否已全局安装**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> 在 Windows 上，将 `| grep intlayer` 替换为 `| findstr intlayer`，或在 PowerShell 中使用 `Select-String -Pattern "intlayer"`。
 
 **修复潜在的全局依赖冲突**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. 尝试清理缓存
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. 尝试删除 `.intlayer` 文件夹
+
+Intlayer 会在 `.intlayer/cache` 文件夹中缓存其自身配置的打包版本。
+
+如果安装的 Intlayer 版本与缓存版本不同，该缓存可能已损坏。
+
+删除 `.intlayer` 文件夹后重新构建。
+
+```bash
+rm -rf .intlayer
 ```

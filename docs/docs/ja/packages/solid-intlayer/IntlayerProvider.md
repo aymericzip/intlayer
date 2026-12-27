@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: IntlayerProvider コンポーネントのドキュメント | solid-intlayer
 description: solid-intlayer パッケージの IntlayerProvider コンポーネントの使い方を見る
@@ -46,7 +46,7 @@ const App = () => (
 `IntlayerProvider` は次の役割を果たします:
 
 1. **ステート管理（State Management）**: リアクティビティのために signals を使用して、現在のロケールを初期化および保持します。
-2. **ロケール解決（Locale Resolution）**: クッキー、ブラウザの設定、またはデフォルトの設定に基づいて初期ロケールを決定します。
+2. **ロケール解決（Locale Resolution）**: `locale` prop、次に Cookie または local storage、次に `defaultLocale` の順で使用します。
 3. **コンテキスト注入（Context Injection）**: `useIntlayer` や `useLocale` のようなフックを通じて、ロケールと `setLocale` 関数を任意のコンポーネントで利用できるようにします。
 4. **永続化（Persistence）**: ロケールの変更を自動的にクッキーやローカルストレージと同期し、セッションをまたいだユーザー設定を維持します。
 
@@ -55,5 +55,5 @@ const App = () => (
 - **locale**（任意）: 現在のロケールを手動で設定します。
 - **defaultLocale** (オプション): 設定のデフォルトロケールを上書きします。
 - **setLocale** (オプション): カスタムのロケール設定関数を提供します。
-- **disableEditor** (オプション): ビジュアルエディタの統合を無効化します。
+- **variant** (オプション): provider 配下のすべての `useIntlayer` / `useDictionary` に適用される variant。
 - **isCookieEnabled** (オプション): Cookieによる永続化を有効または無効にします。

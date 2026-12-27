@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "경로에 [locale] 없이 Next.js에서 Intlayer 사용하기"
 description: 페이지 경로에 `[locale]` 없이 Next.js에서 Intlayer를 사용하는 방법을 알아보세요.
@@ -27,7 +27,7 @@ author: aymericzip
 
 원하신다면, [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md) 가이드에 설명된 동일한 단계를 따르세요,
 
-- `src/middleware.ts` 없음
+- `src/proxy.ts` / `src/middleware.ts` 없음
 - `generateStaticParams` 없음
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

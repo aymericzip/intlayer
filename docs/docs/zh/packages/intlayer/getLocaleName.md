@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleName 函数文档 | intlayer
 description: "使用 getLocaleName 获取某个语言在另一种语言中的名称，例如「French」或「Français」，用于语言切换器。"
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## 描述
 
-`getLocaleName` 函数返回给定语言环境（`targetLocale`）在显示语言环境（`displayLocale`）中的本地化名称。如果未提供 `targetLocale`，则返回 `displayLocale` 自身语言的名称。
+`getLocaleName` 函数返回某个语言环境（`displayLocale`）的名称，并以 `targetLocale` 的语言书写。未提供 `targetLocale` 时，使用 `displayLocale` 自身的语言。
 
 ## 参数
 
 - `displayLocale: Locales`
-  - **描述**：用于显示目标语言环境名称的语言环境。
+  - **描述**：要获取其名称的语言环境。
   - **类型**：表示有效语言环境的枚举或字符串。
 
 - `targetLocale?: Locales`
-  - **描述**：需要本地化名称的语言环境。
+  - **描述**：决定名称用哪种语言书写的语言环境。
   - **类型**：可选。表示有效语言环境的枚举或字符串。
 
 ## 返回值
 
 - **类型**：`string`
-- **描述**：`targetLocale` 在 `displayLocale` 中的本地化名称，如果未提供 `targetLocale`，则返回 `displayLocale` 自身的名称。如果未找到翻译，则返回 `"Unknown locale"`。
+- **描述**：以 `targetLocale` 语言书写的 `displayLocale` 名称；未提供 `targetLocale` 时使用其自身语言。仅当引擎没有返回任何名称时才返回 `"Unknown locale"`。
 
 ## 示例用法
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // 输出: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // 输出: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // 输出: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // 输出: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // 输出: "English"
 
 getLocaleName(Locales.FRENCH); // 输出: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // 输出: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // 输出: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // 输出: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // 输出: "French"
 
 getLocaleName(Locales.CHINESE); // 输出: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // 输出: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // 输出: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // 输出: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // 输出: "Chinese"
 
-getLocaleName("unknown-locale"); // 输出: "未知语言"
+getLocaleName("unknown-locale"); // 输出: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## 边界情况
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // 输出: "未知语言"
 - **大小写：**
   - 名称始终以大写字母开头（`"Русский"`、`"Español"`），并使用名称所用语言环境的大小写规则。各 JavaScript 引擎在这一点上并不一致：V8（Node.js、Chrome）返回 `"русский"`，而 JavaScriptCore（Bun、Safari）返回 `"Русский"`。如果服务端和浏览器使用不同的引擎，渲染出的文本就会不同，从而导致水合错误。
 - **缺少翻译：**
-  - 如果 `localeNameTranslations` 中不包含 `targetLocale` 或特定 `displayLocale` 的条目，函数将回退到 `ownLocalesName`，或者返回 `"Unknown locale"`。
+  - 名称来自引擎的 `Intl.DisplayNames` 数据。当某个代码没有名称时，引擎会原样返回该代码。
 
 ## React Native 和旧环境的 Polyfills
 

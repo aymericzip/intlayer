@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "在 Next.js 中使用 Intlayer 而路径中不含 [locale]"
 description: 了解如何在页面路径中不使用 `[locale]` 来搭配 Next.js 使用 Intlayer。
@@ -27,7 +27,7 @@ author: aymericzip
 
 如果您想这样做，请按照[Intlayer 与 Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)指南中描述的相同步骤操作，
 
-- 不要使用 `src/middleware.ts`
+- 不要使用 `src/proxy.ts` / `src/middleware.ts`
 - 不要使用 `generateStaticParams`
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

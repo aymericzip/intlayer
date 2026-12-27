@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-27
-updatedAt: 2026-12-01
+updatedAt: 2026-12-26
 title: "T3 Code's i18n: 370 KB Before the First Pixel"
 description: "T3 Code says performance is the one thing it never compromises on. Then it shipped translations. I took the production bundles apart, 370 KB of i18n before the first pixel for a French user, 63% of the catalog for screens they haven't opened, every string shipped twice, 18,000 calls to the library, and an investor link nobody mentioned."
 keywords:
@@ -22,7 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=F47ebkFwBKE
 
 # We Reverse-Engineered T3 Code's i18n: Quality Is No Longer a Promise
 
-Less than a week ago, everyone was looking at T3 Code's telemetry ([good summary here](https://news.sulat.com/2026/11/25/t3-code-telemetry/)). T3 Code is Theo Browne's open-source app for coding agents. The telemetry point was about data leaving your machine. So I dug into the code too. This post is about data coming in.
+Less than a week ago, everyone was looking at T3 Code's telemetry ([good summary here](https://news.sulat.com/2026/11/25/t3-code-telemetry/)). T3 Code is Theo Browne's open-source app for coding agents. Telemetry is about data leaving your machine. I dug into the code too, and this post is about data coming in.
 
 On November 12, T3 Code merged [#31313](https://github.com/pingdotgg/t3code/pull/31313) and [#33169](https://github.com/pingdotgg/t3code/pull/33169) and went multilingual: web, desktop and mobile. Two weeks later: 10 languages and 10,298 strings. I built the production bundles and pulled them apart.
 
@@ -38,7 +38,7 @@ What a French user gets:
 - **18,000 calls** to the library across the codebase, keyed by a hash that breaks when someone fixes a typo.
 - On mobile, **all nine languages** in every install (3.6 MB of bytecode). Less dramatic, but still dead weight.
 
-Theo is also one of the investors in the company behind that library. I'll get to that.
+Theo is also an investor in the company behind that library. I'll get to that.
 
 > "Lots of apps have gotten bogged down with bad tech decisions and 'slop'. We have not, and we're proud of the performance of T3 Code."
 >
@@ -46,7 +46,7 @@ Theo is also one of the investors in the company behind that library. I'll get t
 
 [![T3 Code's AGENTS.md, highlighted: "the things we can never compromise on", "2. Performance without compromise", "We have not, and we're proud of the performance of T3 Code", "Make sure all changes are considerate of performance impact"](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_agents_md_performance.webp?raw=true)](https://github.com/pingdotgg/t3code/blob/4cc8f4c44f396ae998a9b8fc744e149e69c4920a/AGENTS.md?plain=1#L33)
 
-That's a bold thing to write in your repo. Performance is on the list of things T3 Code "can never compromise on". So I took it at its word.
+That's a bold thing to write in your repo, where performance is listed among the things T3 Code "can never compromise on". So I took it at its word.
 
 Theo also left a rule in that same file:
 
@@ -62,7 +62,7 @@ Measure twice, cut once. So let's measure.
 
 T3 Code went with [General Translation](https://github.com/generaltranslation/gt) (GT): `gt-react` on web and desktop, `gt-react-native` on mobile.
 
-GT is a company more than a library. The SDKs are MIT-licensed and free. The money is in AI translation: `gt translate` sends your strings to GT's servers and serves them back from GT's CDN. The SDK is the way in.
+GT is more a company than a library. The SDKs are MIT-licensed and free, and the money is in AI translation: `gt translate` sends your strings to GT's servers and serves them back from GT's CDN. The SDK is the way in.
 
 The pitch is "no keys": the English text _is_ the key. You wrap JSX in `<T>`, strings in `gt()`, constants in `msg()`:
 
@@ -87,7 +87,7 @@ T3 Code doesn't use GT's translation service at all. _"There is no GT cloud"_, s
 
 ## #1 The runtime: 38 KB, everyone pays
 
-The runtime ships to every user, on every page load. An i18n library detects the language, loads the right translations, falls back when one is missing, and formats plurals, dates and numbers. Mainstream ones do it in **5 to 20 KB gzipped**.
+The runtime ships to every user, on every page load. An i18n library detects the language, loads translations, falls back when one is missing, and formats plurals, dates and numbers. Mainstream ones do it in **5 to 20 KB gzipped**.
 
 GT puts seven packages on T3 Code's startup path: **117 KB minified, about 39 KB gzipped**. English users included.
 
@@ -109,9 +109,9 @@ That's the heaviest runtime in the benchmark: twice react-i18next, more than ten
 
 ### The text weighs more than the library
 
-A bigger library isn't necessarily a more complete one. And the library is rarely the heavy part anyway.
+A bigger library isn't necessarily a more complete one, and the library is rarely the heavy part anyway.
 
-Take any app. A typical i18n library weighs about 20 KB. The text displayed on a page, around 30 KB. Now stack that same text for every language: 30 in English, 30 in French, 30 in Spanish, and so on. That stack is where the weight goes.
+In a typical app, the i18n library weighs about 20 KB and the text on a page around 30 KB. Stack that text for every language (30 in English, 30 in French, 30 in Spanish...) and that's where the weight goes.
 
 In T3 Code, the gap is even wider: 39 KB of library against 331 KB of French text. Keep that in mind for the next section.
 
@@ -127,7 +127,7 @@ They measured it and accepted it. Fine. The catalogs are another story.
 
 That same PR measured the catalogs too: _"loaded with a lazy `import()` per locale (3.6 kB each)"_. True at the time, when only the settings page was translated.
 
-Two weeks and 10,000 strings later, each locale is one chunk of **705 KB to 1.16 MB**. French is **842 KB raw, 331 KB gzipped**. You can't miss them in the bundle analyzer: the ten giant blocks (outlined in red) aren't features, they're languages.
+Two weeks and 10,000 strings later, each locale is one chunk of **705 KB to 1.16 MB**. French is **842 KB raw, 331 KB gzipped**. You can't miss them in the bundle analyzer: the ten giant blocks outlined in red are the languages.
 
 ![Treemap of the T3 Code web build, with the ten language catalogs outlined](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_web_gt_treemap.webp?raw=true)
 
@@ -147,7 +147,7 @@ The intent is good: nobody wants a flash of English. But before the first frame,
 
 That's **+18% gzipped JavaScript before the first frame** for a French user.
 
-On desktop, Electron reads it from disk, so nobody notices. On the web, everybody does: app.t3.codes, plus every browser connecting to a T3 server over Tailscale or a T3 Connect tunnel, which the project calls "core to the product". Often from a phone, over the network.
+On desktop, Electron reads it from disk, so nobody notices. On the web, everybody does: app.t3.codes, plus every browser connecting to a T3 server over Tailscale or a T3 Connect tunnel (which the project calls "core to the product"), often from a phone.
 
 ### 63% of it is for other screens
 
@@ -157,13 +157,13 @@ So what's in those 331 KB? I matched each of the 10,298 French entries to the Ja
 
 **Only 35% are used at startup. 63% are for screens you haven't opened yet**: the thread view (1,014 strings), panel layout controls (630), connection settings (510), the "add provider" dialog (392)… And 177 strings aren't used by the client at all.
 
-To be fair, many app frameworks preload a page as soon as you hover its link. T3 Code's router (TanStack Router, with `defaultPreload: "intent"`) does it for route chunks, and the settings sidebar preloads its sections the same way. So even with per-page text, you'd download some of it anyway, but in the background, after the first frame, and only for the pages you point at. Here, all of it blocks the first paint.
+To be fair, many app frameworks preload a page when you hover its link. T3 Code's router (TanStack Router, with `defaultPreload: "intent"`) does it for route chunks, and the settings sidebar preloads its sections the same way. So with per-page text you'd still download some of it, but in the background, after the first frame, and only for the pages you point at. Here, all of it blocks the first paint.
 
-That's the catch with one catalog per language. It's a giant global store, plugged into every component. Every `<T>` and `gt()` reads from the same object, so no page can load just its own text. To show one page, you load them all.
+That's the catch with one catalog per language: it's a giant global store plugged into every component. Every `<T>` and `gt()` reads from the same object, so showing one page means loading the text of all of them.
 
 ### They were warned in January
 
-Back in January, Theo tweeted that General Translation made internationalization go from "f\*\*\* this" to "trivial". We replied that the magic has a cost: a massive JSON file, loaded on every page.
+In January, Theo tweeted that General Translation took internationalization from "f\*\*\* this" to "trivial". We replied that the magic has a cost: a massive JSON file, loaded on every page.
 
 [![Theo's January 2026 thread praising General Translation, our reply about the JSON loaded on every page, and GT's answer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_tweet_thread_jan_2026.webp?raw=true)](https://x.com/aymericzip/status/2008882180194492774)
 
@@ -173,7 +173,7 @@ Zero JSON loads on English pages. True. A lot of work optimizing translated page
 
 ### Every string, twice
 
-GT finds translations by hashing the English, at runtime. So the English has to ship too:
+GT finds translations by hashing the English at runtime, so the English has to ship too:
 
 ```tsx
 // What the component contains (English, inside the JS):
@@ -187,11 +187,11 @@ A French user downloads every string twice: in English inside the components, in
 
 ![Content vs library vs ICU parser, web startup (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
-**39 KB of English** for everyone at startup (162 KB raw). **331 KB of French** on top. Next to that, the whole rest of the library is 32 KB. The weight is in the content.
+Everyone gets **39 KB of English** at startup (162 KB raw), with **331 KB of French** on top. Next to that, the rest of the library is 32 KB. The weight is in the content.
 
 ## #3 Patched on every render
 
-Size isn't the only cost. Twelve days after adopting GT, a performance PR ([#42582](https://github.com/pingdotgg/t3code/commit/9b671699d438ef0cf1d712580228c497baa4dd5f), "thread switches paint the timeline in their first frame") had to patch GT's compiled `dist/` files. The patch comments explain why.
+Twelve days after adopting GT, a performance PR ([#42582](https://github.com/pingdotgg/t3code/commit/9b671699d438ef0cf1d712580228c497baa4dd5f), "thread switches paint the timeline in their first frame") had to patch GT's compiled `dist/` files. The patch comments explain why.
 
 In `patches/gt-i18n@1.0.40.patch`:
 
@@ -205,7 +205,7 @@ In `patches/@generaltranslation__format@0.1.9.patch`:
 
 Until T3 Code patched it, GT hashed, parsed and validated on every render. (A fourth patch, from [#38982](https://github.com/pingdotgg/t3code/pull/38982), fixes `gt-react-native`'s locale setter on Android.)
 
-The patches are pinned to exact versions, and GT ships fast: **694 versions of `gt-react` since July 2024**, 20 in the last month, v12 already in pre-release. Every upgrade, someone redoes them by hand.
+The patches are pinned to exact versions, and GT ships fast: **694 versions of `gt-react` since July 2024**, 20 in the last month, v12 already in pre-release. At every upgrade, someone redoes them by hand.
 
 ### What `<T>` does when it renders
 
@@ -245,15 +245,15 @@ I benchmarked it: 2,000 paragraphs rendered with `react-dom/server`, same French
 
 ![Rendering 2,000 translated paragraphs: plain JSX 1.1 ms vs the T component 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
-About **16 µs per `<T>`, nearly 30 times plain JSX.** It's not catastrophic: `<T>` memoizes on locale, params and children, T3 Code builds with the React Compiler which skips part of it, and the app stays usable. This is an upper bound: a first render, or a re-render where the children changed.
+About **16 µs per `<T>`, nearly 30 times plain JSX.** It's not catastrophic: `<T>` memoizes on locale, params and children, the React Compiler that T3 Code builds with skips part of the work, and the app stays usable. This is an upper bound: a first render, or a re-render where the children changed.
 
 Intlayer, Paraglide and i18next skip this work. You declare the content up front, and the component reads it without walking or hashing anything.
 
 ### ICU: a standard, but heavy
 
-Why a parser at all? The catalog is just JSON: text, no logic. Something has to turn a plural written as `{count, plural, one {# file} other {# files}}` into something the SDK can execute, so that `t.myKey({ count: 2 })` returns "2 files". That's the parser's job: the bridge between the message format and the SDK's logic.
+Why a parser at all? The catalog is JSON: text, no logic. Something has to turn a plural written as `{count, plural, one {# file} other {# files}}` into something the SDK can execute, so that `t.myKey({ count: 2 })` returns "2 files". That's the parser's job.
 
-The parser behind those messages is ICU MessageFormat. Yes, ICU became a standard. But it's heavy: `@generaltranslation/icu` is about **7 KB gzipped** (20 KB minified) in T3 Code's build. And it was designed for Java and C (ICU4J, ICU4C), not for JavaScript apps that ship their code across the world's networks. Heavy, and not always efficient: that's why several other libraries (i18next, vue-i18n, Paraglide, Intlayer) chose their own message format. I've written more about it:
+The format it parses is ICU MessageFormat. ICU did become a standard, but it's heavy: `@generaltranslation/icu` is about **7 KB gzipped** (20 KB minified) in T3 Code's build. It was designed for Java and C (ICU4J, ICU4C), not for JavaScript apps that ship their code over the network. That's why several other libraries (i18next, vue-i18n, Paraglide, Intlayer) chose their own message format. I've written more about it:
 
 - [ICU is the wrong fit for client-side JavaScript](https://intlayer.org/blog/why-icu-is-not-made-for-js)
 
@@ -273,7 +273,7 @@ const CATALOGS = {
 };
 ```
 
-Lazy `require()` delays when they _run_, but they still _ship_: Metro doesn't split code, so all nine catalogs are in the app.
+Lazy `require()` delays when they _run_, but Metro doesn't split code, so all nine catalogs still _ship_ in the app.
 
 ![Translation catalogs inside T3 Code's iOS bundle](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
@@ -281,13 +281,13 @@ Lazy `require()` delays when they _run_, but they still _ship_: Metro doesn't sp
 - As Hermes bytecode, **+3.61 MB** (28.53 → 32.14 MB). I built it with and without to check.
 - An English user reads none of it. Everyone else reads one ninth.
 
-On mobile, this is a minor issue. The app is installed once and everything is already on the device, so nothing blocks the first frame, and switching language is instant. Lazy loading per page wouldn't change much either, since Metro ships one bundle anyway.
+On mobile, this is minor. The app is installed once and everything is on the device, so nothing blocks the first frame and switching language is instant. Lazy loading per page wouldn't change much, since Metro ships one bundle anyway.
 
 The only real cost is size: 3.6 MB more in every install, and in every over-the-air update (`expo-updates`, `frequentUpdates: true`). Annoying, not a scandal. Many multilingual mobile apps have the same problem.
 
 One fix: **let users download their language inside the app and store it locally**.
 
-Then there's Hermes, which lacks `Intl.Locale`, `Intl.DisplayNames` and `Intl.PluralRules`. GT needs them, so in come the FormatJS polyfills. Runtime plus polyfills: **609 KB minified, 178 KB gzipped**. `@formatjs/intl-getcanonicallocales` alone is 162 KB.
+Then there's Hermes, which lacks `Intl.Locale`, `Intl.DisplayNames` and `Intl.PluralRules`. GT needs them, so the FormatJS polyfills come in. Runtime plus polyfills: **609 KB minified, 178 KB gzipped**. `@formatjs/intl-getcanonicallocales` alone is 162 KB.
 
 ## #4 Locked in: 18,000 calls
 
@@ -308,7 +308,7 @@ I counted them: **18,087 calls to GT in 1,279 files**, across web (11,576), mobi
 
 ### Fix a typo, lose nine translations
 
-Then, maintenance. T3 Code's own i18n guide has the warnings:
+Then comes maintenance. T3 Code's own i18n guide has the warnings:
 
 > "The English text in the source must not change by one character: the hash is the key, and tests assert on it."
 
@@ -322,7 +322,7 @@ Dead keys pile up anyway. The CLI scans whole folders instead of following what 
 
 ### Hard to leave
 
-Remember: T3 Code doesn't use GT's cloud. It skipped the one thing GT sells. What's left is the piece it needs least: the heaviest runtime in the comparison, wrapped around **18,000 call sites**.
+Remember that T3 Code doesn't use GT's cloud, the one thing GT sells. What's left is the piece it needs least: the heaviest runtime in the comparison, wrapped around **18,000 call sites**.
 
 And leaving won't be cheap. The catalogs are keyed by GT's own hash function, and the code is full of `<T>`, `gt()` and `msg()`.
 
@@ -340,7 +340,7 @@ On November 10, GT [announced a $27M raise](https://slator.com/general-translati
 
 [![gt-react weekly npm downloads](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
-The business model? Selling AI translation. And their CLI only takes a GT key (`GT_API_KEY`). No bring-your-own OpenAI or Anthropic key.
+The business model is selling AI translation, and the CLI only takes a GT key (`GT_API_KEY`). No bring-your-own OpenAI or Anthropic key.
 
 But zoom out. Over the last twelve months, react-i18next was downloaded almost **700 million** times. `gt-react`: **3.4 million**. Two hundred times less.
 
@@ -348,7 +348,7 @@ But zoom out. Over the last twelve months, react-i18next was downloaded almost *
 
 Funding is a bet on the translation service. Whether the SDK holds up is a different question. T3 Code is the biggest public answer so far.
 
-Now, the part I teased. That same funding announcement thanks GT's angel investors, and **Theo Browne** is on the list. Theo didn't write the PRs that brought GT into T3 Code, a team member did, and the post doesn't say when he invested. But it's his app, his rule ("measure twice"), and his money in GT.
+Now, the investor link. That same funding announcement thanks GT's angel investors, and **Theo Browne** is on the list. Theo didn't write the PRs that brought GT into T3 Code, a team member did, and the post doesn't say when he invested. But it's his app, his rule ("measure twice"), and his money in GT.
 
 So, did anyone measure it at full scale before shipping it?
 
@@ -399,7 +399,7 @@ On mobile, a smaller cost: +3.6 MB of bytecode for languages you don't read, plu
 </Accordion>
 </AccordionGroup>
 
-GT isn't useless. Skipping key names saves time, ICU is a real standard, and hosted translation is handy if you buy it. But GT drops the keys and keeps the manual work. A compiler can extract that text at build time, and ship each page only its own content, in its own language. That costs build time, sure. I'd rather pay on the build machine than in every user's browser.
+GT isn't useless. Skipping key names saves time, ICU is a real standard, and hosted translation is handy if you buy it. But GT drops the keys and keeps the manual work. A compiler can extract that text at build time and ship each page only its own content, in its own language. That costs build time, and I'd rather pay on the build machine than in every user's browser.
 
 Using source text as the key isn't new, by the way. Lingui does it too, but hashes and compiles at build time, for a 3.4 KB runtime. GT does that work in the browser, on render.
 
@@ -427,7 +427,7 @@ T3 Code's own guide says most contributions now come from T3 Code itself:
 >
 > T3 Code's `AGENTS.md`, "A note from Theo"
 
-That means coding agents. Is the team still as careful with its code as it used to be, or are AI-generated code and VC money making software worse?
+That means coding agents. Is the team still as careful with its code as before, or are AI-generated code and VC money making software worse?
 
 In 2026, do you want a VC-backed company in charge of your translations?
 
@@ -455,7 +455,7 @@ Every page downloads less JavaScript (2.0 to 2.1 MB, against 2.2 MB). But in Eng
 </Accordion>
 <Accordion header="Build time">
 
-The build takes 33 seconds with Intlayer's compiler, against 19 seconds with GT. That's the extra step: on every build, the compiler parses each component, extracts its text and injects the `useIntlayer()` calls, in memory. (The `compiler.saveComponents` option writes that transformation back to the source files instead. Run it once, or now and then when new text comes in: the components are transformed for good, and the extra step is gone.)
+The build takes 33 seconds with Intlayer's compiler, against 19 seconds with GT. On every build, the compiler parses each component, extracts its text and injects the `useIntlayer()` calls, in memory. (The `compiler.saveComponents` option writes that transformation back to the source files instead. Run it once, or now and then when new text comes in: the components are transformed for good, and the extra step is gone.)
 
 </Accordion>
 </AccordionGroup>
@@ -481,11 +481,11 @@ _Intlayer: the dictionary chunks loaded at startup_
 
 ## Conclusion
 
-Intlayer isn't perfect either. After years engineering on this problem, I'm convinced there is no perfect way to do i18n on the web in Dec 2026. You always pay somewhere: in extra requests and runtime work, or in extra build time to post-process everything. Intlayer mostly pays on the build machine.
+Intlayer isn't perfect either. After years of engineering on this problem, I'm convinced there is no perfect way to do i18n on the web in Dec 2026. You always pay somewhere: in extra requests and runtime work, or in build time to post-process everything. Intlayer mostly pays on the build machine.
 
 But GT is one of the worst implementations I've seen. It reminds me of [Lingo.dev](https://github.com/lingodotdev/lingo.dev), another translation vendor with an AI-generated SDK as the way in. Lingo.dev still ships fixes, but it seems to be winding down: its `lingo.dev` package now warns on every run that it's being replaced, with support ending at the end of 2026.
 
-To be fair, GT is young. With the new money, and with what AI is changing, the SDK could get better. On the business side, $27M is impressive, one of the largest rounds in localization tooling:
+To be fair, GT is young. With the new money and what AI is changing, the SDK could get better. On the business side, $27M is impressive, one of the largest rounds in localization tooling:
 
 ![Funding rounds in localization tooling: Smartling $160M, Lokalise $50M, Weglot €45M, Smartcat $43M, General Translation $27M, Lingo.dev $4.2M](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 

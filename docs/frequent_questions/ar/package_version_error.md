@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: أحصل على خطأ متعلق بالحزم الفرعية @intlayer/*
 description: "أصلح الأخطاء الناتجة عن اختلاف إصدارات الحزم الفرعية @intlayer/*: وحّد جميع حزم Intlayer على الإصدار نفسه وامسح ذاكرة التخزين المؤقت."
@@ -76,30 +76,58 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. تحقق من التثبيت العالمي
+3. تحقق من إصدارات الاعتماديات المحلية
+
+قد يحتفظ مدير الحزم بإصدار قديم من الحزم الفرعية في ملف القفل المخزّن مؤقتاً.
+
+مثال `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+لاكتشاف عدم التطابق بين اعتمادياتك المحلية والحزم الفرعية، نفّذ:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> على Windows استبدل `| grep intlayer` بـ `| findstr intlayer`، أو استخدم `Select-String -Pattern "intlayer"` في PowerShell.
+
+4. تحقق من التثبيت العالمي
 
 نوصي بتثبيت `intlayer` أو `@intlayer/cli` بشكل عالمي للوصول إلى أوامر CLI. إذا لم يكن الإصدار العالمي هو نفسه الإصدار المحلي، قد يعتبر مدير الحزم الإصدار خاطئًا.
 
 **تحقق مما إذا كانت الحزمة مثبتة عالميًا**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> على Windows استبدل `| grep intlayer` بـ `| findstr intlayer`، أو استخدم `Select-String -Pattern "intlayer"` في PowerShell.
 
 **إصلاح تعارضات التبعيات العالمية المحتملة**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. حاول تنظيف الكاش
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. جرّب حذف المجلد `.intlayer`
+
+يخزّن Intlayer مؤقتاً نسخة مجمّعة من إعداداته في المجلد `.intlayer/cache`.
+
+قد يتلف هذا التخزين المؤقت إذا اختلف إصدار Intlayer المثبّت عن الإصدار المخزّن.
+
+احذف المجلد `.intlayer` وأعد البناء.
+
+```bash
+rm -rf .intlayer
 ```

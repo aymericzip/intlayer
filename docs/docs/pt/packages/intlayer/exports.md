@@ -119,21 +119,21 @@ Importação:
 import "intlayer";
 ```
 
-| Função                 | Tipo       | Descrição                                              | Documento Relacionado                                                                                                           |
-| ---------------------- | ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | Detecta a locale a partir de uma string ou path.       | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocale.md)                       |
-| `getLocaleLang`        | `Function` | Obtém a parte de idioma de uma locale.                 | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocaleLang.md)               |
-| `getLocaleName`        | `Function` | Obtém o nome de exibição de uma locale.                | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocaleName.md)               |
-| `getLocalizedPath`     | `Function` | Resolve um caminho canônico para a versão localizada.  | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocalizedPath.md)         |
-| `getCanonicalPath`     | `Function` | Resolve um caminho localizado para sua forma canônica. | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getCanonicalPath.md)         |
-| `getLocalizedUrl`      | `Function` | Gera uma URL localizada.                               | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocalizedUrl.md)           |
-| `getMultilingualUrls`  | `Function` | Gera URLs para todos os locales suportados.            | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getMultilingualUrls.md)   |
-| `getPathWithoutLocale` | `Function` | Remove o prefixo de locale de um caminho.              | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | Obtém o prefixo de locale de um caminho.               | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getPrefix.md)                       |
-| `comparePaths`         | `Function` | Compara dois caminhos ignorando o locale.              | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/comparePaths.md)                 |
-| `normalizePath`        | `Function` | Normaliza um caminho para um independente de locale.   | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/comparePaths.md)                 |
-| `getHTMLTextDir`       | `Function` | Obtém a direção do texto (LTR/RTL).                    | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getHTMLTextDir.md)             |
-| `validatePrefix`       | `Function` | Valida um prefixo de locale.                           | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/validatePrefix.md)             |
+| Função                 | Tipo       | Descrição                                                  | Documento Relacionado                                                                                                           |
+| ---------------------- | ---------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `getLocale`            | `Function` | Detecta o locale de uma requisição (cookie ou cabeçalhos). | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocale.md)                       |
+| `getLocaleLang`        | `Function` | Obtém a parte de idioma de uma locale.                     | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocaleLang.md)               |
+| `getLocaleName`        | `Function` | Obtém o nome de exibição de uma locale.                    | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocaleName.md)               |
+| `getLocalizedPath`     | `Function` | Resolve um caminho canônico para a versão localizada.      | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocalizedPath.md)         |
+| `getCanonicalPath`     | `Function` | Resolve um caminho localizado para sua forma canônica.     | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getCanonicalPath.md)         |
+| `getLocalizedUrl`      | `Function` | Gera uma URL localizada.                                   | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getLocalizedUrl.md)           |
+| `getMultilingualUrls`  | `Function` | Gera URLs para todos os locales suportados.                | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getMultilingualUrls.md)   |
+| `getPathWithoutLocale` | `Function` | Remove o prefixo de locale de um caminho.                  | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getPathWithoutLocale.md) |
+| `getPrefix`            | `Function` | Obtém o prefixo de URL de um locale.                       | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getPrefix.md)                       |
+| `comparePaths`         | `Function` | Compara dois caminhos ignorando o locale.                  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/comparePaths.md)                 |
+| `normalizePath`        | `Function` | Normaliza um caminho para um independente de locale.       | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/comparePaths.md)                 |
+| `getHTMLTextDir`       | `Function` | Obtém a direção do texto (LTR/RTL).                        | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getHTMLTextDir.md)             |
+| `validatePrefix`       | `Function` | Valida um prefixo de locale.                               | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/validatePrefix.md)             |
 
 ### Utilitários do Navegador
 

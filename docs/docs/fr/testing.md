@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Tester vos traductions avec Intlayer"
 description: "Testez votre contenu Intlayer : détectez les traductions manquantes, validez les dictionnaires en CI et affichez les composants par locale dans vos tests."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Clarifier que content test renvoie un code non nul lorsque des locales requises sont manquantes"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Test rendu asynchrone et ajout de l’option build"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Introduction des tests"
@@ -61,6 +64,7 @@ Options utiles :
 - `--base-dir [path]` : définir le répertoire de base de l’application pour la résolution.
 - `--verbose` : afficher les logs détaillés.
 - `--prefix [label]` : préfixer les lignes de log.
+- `--build [build]` : compiler les dictionnaires avant le test pour que le contenu soit à jour. `true` force la compilation, `false` la saute, sans valeur le cache de compilation est réutilisé.
 
 La commande renvoie le code `1` lorsqu’une locale requise est manquante (voir `requiredLocales` dans votre configuration), et `0` sinon. Vous pouvez l’utiliser directement pour faire échouer des jobs CI ou des hooks de commit. Le test programmatique ci-dessous est une alternative optionnelle.
 
@@ -117,7 +121,7 @@ Rendez les composants sous un fournisseur Intlayer et vérifiez le contenu visib
 Exemple React (Testing Library) :
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Assurez-vous que votre configuration Intlayer définit `locales` et (optionnellement) `requiredLocales`.
 - Si votre application utilise des dictionnaires dynamiques ou distants, exécutez les tests dans un environnement où les dictionnaires sont disponibles.
 - Pour les monorepos mixtes, utilisez `--base-dir` pour indiquer au CLI la racine correcte de l'application.
-
----

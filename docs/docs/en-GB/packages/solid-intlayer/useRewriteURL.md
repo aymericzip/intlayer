@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Hook Documentation | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **Authoritative URLs**: Enforces a single URL for each localised version of your content, which is crucial for search engine optimisation (SEO).
 - **Developer Convenience**: Allows you to keep your internal route definitions canonical while exposing user-friendly, localised paths to the outside world.
 - **Consistency**: Corrects URLs when users manually type a path that doesn't follow your preferred localisation rules.
-
----

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleName Funktionsdokumentation | intlayer
 description: "Nutzen Sie getLocaleName, um den Namen einer Locale in einer anderen Sprache zu erhalten, etwa „French“ oder „Français“, für einen Sprachumschalter."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Beschreibung
 
-Die Funktion `getLocaleName` gibt den lokalisierten Namen einer gegebenen Locale (`targetLocale`) in der Anzeigelocale (`displayLocale`) zurück. Wenn keine `targetLocale` angegeben ist, gibt sie den Namen der `displayLocale` in deren eigener Sprache zurück.
+Die Funktion `getLocaleName` gibt den Namen einer Locale (`displayLocale`) in der Sprache von `targetLocale` zurück. Ohne `targetLocale` wird der Name in der Sprache von `displayLocale` selbst geschrieben.
 
 ## Parameter
 
 - `displayLocale: Locales`
-  - **Beschreibung**: Die Locale, in der der Name der Ziel-Locale angezeigt wird.
+  - **Beschreibung**: Die Locale, deren Name gesucht ist.
   - **Typ**: Enum oder String, der gültige Locales repräsentiert.
 
 - `targetLocale?: Locales`
-  - **Beschreibung**: Die Locale, deren Name lokalisiert werden soll.
+  - **Beschreibung**: Die Locale, in deren Sprache der Name geschrieben wird.
   - **Typ**: Optional. Enum oder String, der gültige Locales repräsentiert.
 
 ## Rückgabewert
 
 - **Typ**: `string`
-- **Beschreibung**: Der lokalisierte Name der `targetLocale` in der `displayLocale` oder der eigene Name der `displayLocale`, wenn keine `targetLocale` angegeben ist. Wenn keine Übersetzung gefunden wird, gibt sie `"Unbekannte Locale"` zurück.
+- **Beschreibung**: Der Name von `displayLocale` in der Sprache von `targetLocale`, oder in der eigenen Sprache, wenn `targetLocale` fehlt. `"Unknown locale"` wird nur zurückgegeben, wenn die Engine keinen Namen liefert.
 
 ## Beispielhafte Verwendung
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Ausgabe: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Ausgabe: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Ausgabe: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Ausgabe: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Ausgabe: "English"
 
 getLocaleName(Locales.FRENCH); // Ausgabe: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Ausgabe: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Ausgabe: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Ausgabe: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Ausgabe: "French"
 
 getLocaleName(Locales.CHINESE); // Ausgabe: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Ausgabe: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Ausgabe: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Ausgabe: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Ausgabe: "Chinese"
 
-getLocaleName("unknown-locale"); // Ausgabe: "Unbekannte Locale"
+getLocaleName("unknown-locale"); // Ausgabe: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Randfälle
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Ausgabe: "Unbekannte Locale"
 - **Groß- und Kleinschreibung:**
   - Der Name beginnt immer mit einem Großbuchstaben (`"Русский"`, `"Español"`), nach den Schreibregeln der Locale, in der er geschrieben ist. JavaScript-Engines sind sich hier nicht einig: V8 (Node.js, Chrome) gibt `"русский"` zurück, JavaScriptCore (Bun, Safari) dagegen `"Русский"`. Ein Server und ein Browser mit unterschiedlichen Engines würden unterschiedlichen Text rendern und einen Hydration-Fehler auslösen.
 - **Fehlende Übersetzungen:**
-  - Wenn `localeNameTranslations` keinen Eintrag für das `targetLocale` oder das spezifische `displayLocale` enthält, greift die Funktion auf den `ownLocalesName` zurück oder gibt `"Unbekannte Sprache"` zurück.
+  - Die Namen stammen aus den `Intl.DisplayNames`-Daten der Engine. Hat sie für einen Code keinen Namen, gibt sie den Code unverändert zurück.
 
 ## Polyfills für React Native und ältere Umgebungen
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getLocaleName | intlayer
 description: 'Gunakan getLocaleName untuk mendapatkan nama locale dalam bahasa lain, misalnya "French" atau "Français", untuk label pengalih bahasa.'
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Deskripsi
 
-Fungsi `getLocaleName` mengembalikan nama lokal dari locale tertentu (`targetLocale`) dalam locale tampilan (`displayLocale`). Jika `targetLocale` tidak diberikan, fungsi ini mengembalikan nama dari `displayLocale` dalam bahasanya sendiri.
+Fungsi `getLocaleName` mengembalikan nama suatu locale (`displayLocale`) yang ditulis dalam bahasa `targetLocale`. Tanpa `targetLocale`, nama ditulis dalam bahasa `displayLocale` sendiri.
 
 ## Parameter
 
 - `displayLocale: Locales`
-  - **Deskripsi**: Locale di mana nama dari target locale akan ditampilkan.
+  - **Deskripsi**: Locale yang ingin Anda ketahui namanya.
   - **Tipe**: Enum atau string yang mewakili locale yang valid.
 
 - `targetLocale?: Locales`
-  - **Deskripsi**: Locale yang namanya akan dilokalkan.
+  - **Deskripsi**: Locale yang bahasanya dipakai untuk menulis nama.
   - **Tipe**: Opsional. Enum atau string yang mewakili locale yang valid.
 
 ## Pengembalian
 
 - **Tipe**: `string`
-- **Deskripsi**: Nama lokal dari `targetLocale` dalam `displayLocale`, atau nama `displayLocale` itu sendiri jika `targetLocale` tidak diberikan. Jika tidak ditemukan terjemahan, akan mengembalikan `"Unknown locale"`.
+- **Deskripsi**: Nama `displayLocale` dalam bahasa `targetLocale`, atau dalam bahasanya sendiri jika `targetLocale` tidak diberikan. Mengembalikan `"Unknown locale"` hanya jika engine tidak mengembalikan nama.
 
 ## Contoh Penggunaan
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Output: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Output: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Output: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Output: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Output: "English"
 
 getLocaleName(Locales.FRENCH); // Output: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Output: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Output: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Output: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Output: "French"
 
 getLocaleName(Locales.CHINESE); // Output: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Output: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Output: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Output: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Output: "Chinese"
 
-getLocaleName("unknown-locale"); // Output: "Unknown locale"
+getLocaleName("unknown-locale"); // Output: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Kasus Tepi
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Output: "Unknown locale"
 - **Huruf kapital:**
   - Nama selalu diawali huruf kapital (`"Русский"`, `"Español"`), mengikuti aturan huruf kapital dari locale tempat nama itu ditulis. Mesin JavaScript berbeda di sini: V8 (Node.js, Chrome) mengembalikan `"русский"`, sedangkan JavaScriptCore (Bun, Safari) mengembalikan `"Русский"`. Server dan browser dengan mesin berbeda akan menampilkan teks yang berbeda dan menyebabkan error hidrasi.
 - **Terjemahan yang hilang:**
-  - Jika `localeNameTranslations` tidak berisi entri untuk `targetLocale` atau `displayLocale` tertentu, fungsi akan kembali ke `ownLocalesName` atau mengembalikan `"Unknown locale"`.
+  - Nama berasal dari data `Intl.DisplayNames` milik engine. Jika tidak ada nama untuk suatu kode, engine mengembalikan kode itu sendiri.
 
 ## Polyfills untuk React Native dan Lingkungan yang Lebih Lama
 

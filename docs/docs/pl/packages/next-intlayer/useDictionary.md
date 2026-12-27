@@ -28,7 +28,7 @@ author: aymericzip
 
 # Integracja z React: Dokumentacja hooka `useDictionary`
 
-Ta sekcja zawiera szczegółowe wskazówki dotyczące używania hooka `useDictionary` w aplikacjach React, umożliwiając efektywne zarządzanie lokalizowanymi treściami bez wizualnego edytora.
+`useDictionary` odczytuje zlokalizowaną treść z obiektu słownika w komponentach klienckich i serwerowych.
 
 ## Importowanie `useDictionary` w React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Przykład użycia w komponencie React Server
 
-Jeśli używasz hooka `useDictionary` poza `IntlayerServerProvider`, locale musi być jawnie przekazane jako parametr podczas renderowania komponentu:
+Poza `IntlayerProvider` (lub `IntlayerServerProvider` w Intlayer < 9.4) hook serwerowy używa locale żądania. Przekaż `locale` jako drugi argument, aby wymusić inne:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Uwagi dotyczące atrybutów
 
-W przeciwieństwie do integracji wykorzystujących edytory wizualne, atrybuty takie jak `buttonTitle.value` nie mają tutaj zastosowania. Zamiast tego bezpośrednio odwołuj się do zlokalizowanych łańcuchów znaków zadeklarowanych w Twojej zawartości.
+Tak jak w `useIntlayer`, dodaj `.value`, gdy atrybut wymaga zwykłego ciągu znaków:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Dodatkowe wskazówki
 
 - **Bezpieczeństwo typów**: Zawsze używaj `Dictionary` do definiowania swoich słowników, aby zapewnić bezpieczeństwo typów.
 - **Aktualizacje lokalizacji**: Podczas aktualizacji treści upewnij się, że wszystkie lokalizacje są spójne, aby uniknąć brakujących tłumaczeń.
-
-Niniejsza dokumentacja koncentruje się na integracji hooka `useDictionary`, oferując uproszczone podejście do zarządzania zlokalizowaną zawartością bez polegania na funkcjonalnościach edytora wizualnego.

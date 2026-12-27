@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 Ayarlar sunucudan prop olarak gelir, bu yüzden tarayıcı yapılandırmayı hiç okumaz. `remix-intlayer`'ı asset server ile sunun (`allowPackages`).
 
+### Görsel editör (remix-intlayer/editor)
+
+`@intlayer/editor` paketini kurun, ardından sunucuda okunan prop'larla client entry'yi dokümanda render edin:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | Açıklama                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Sayfayı görsel editöre ve Intlayer Studio'ya bağlayan client entry. Sayfa bir frame içinde değilse hiçbir şey yüklemez. |
+
+`getEditorProps`, `remix-intlayer` paketinden gelir. `remix-intlayer`'ı asset server ile sunun (`allowPackages`).
+
 ### Tipler
 
 İçe Aktar:

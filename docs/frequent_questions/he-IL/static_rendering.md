@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-26
 priority: 4
 title: רינדור סטטי לעומת דינמי עם i18n ב-Next.js
 description: "מדוע כלי העזר של next-intl הופכים נתיבי i18n ב-Next.js לדינמיים, וכיצד לשמור על דפים מתורגמים מרונדרים באופן סטטי."
@@ -34,7 +34,7 @@ author: aymericzip
 - **מעקף רשמי (Boilerplate)**
   1. ייצוא `generateStaticParams` עם כל locale נתמך.
   2. קריאה ל-`setRequestLocale(locale)` ב-**כל** layout/page _לפני_ שאתה קורא ל-`useTranslations`. ([Next Intl][1])
-     פעולה זו מסירה את התלות בכותרות, אך כעת יש לך קוד נוסף לתחזק וממשק API שאינו יציב בייצור.
+     זה מבטל את התלות ב-header, אבל עכשיו יש קוד נוסף לתחזק.
 
 ## כיצד **intlayer** עוקף את הבעיה
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **פרמטר נתיב בלבד (Route-param only)**, ה-locale מגיע מתוך מקטע ה-URL של `[locale]` ש-Next.js כבר מעביר לכל עמוד.
 2. **באנדלים בזמן הידור (Compile-time bundles)**, תרגומים מיובאים כמודולי ES רגילים, כך שהם עוברים tree-shaking ומוטמעים בזמן ה-build.
-3. **ללא ממשקי API דינמיים**, `useT()` קורא מתוך React context, ולא מ-`headers()` או מ-`cookies()`.
-4. **אפס הגדרות נוספות**, ברגע שהדפים שלך נמצאים תחת `app/[locale]/`, Next.js מבצע prerendering של קובץ HTML אחד לכל locale באופן אוטומטי.
+3. **ללא ממשקי API דינמיים**, `useIntlayer()` קורא מתוך React context, ולא מ-`headers()` או מ-`cookies()`.
+4. **מעט הגדרות נוספות**, כשהדפים נמצאים תחת `app/[locale]/`, הוסיפו `export { generateStaticParams } from "next-intlayer";` כדי ש-Next.js יבצע prerendering לקובץ HTML לכל locale.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

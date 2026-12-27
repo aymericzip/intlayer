@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getEnumeration | intlayer
 description: "Dùng getEnumeration (bí danh enu) để chọn nội dung ứng với một số lượng từ đối tượng enumeration dựa trên các điều kiện của nó."
@@ -81,7 +81,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Bạn có ít hơn bốn",
-    "2": "Bạn có hai",
+    "=2": "Bạn có hai",
   },
   2
 );
@@ -92,10 +92,10 @@ console.log(content); // Kết quả: "Bạn có ít hơn bốn"
 ## Các Trường Hợp Biên
 
 - **Không Có Điều Kiện Phù Hợp:**
-  - Nếu không có điều kiện nào phù hợp với số lượng được cung cấp, hàm sẽ trả về `undefined` hoặc xử lý kịch bản mặc định/dự phòng một cách rõ ràng.
+  - Nếu không điều kiện nào khớp, hàm trả về nội dung của khóa `fallback`, hoặc `undefined` khi không có.
 
 - **Điều Kiện Mơ Hồ:**
-  - Nếu các điều kiện chồng chéo nhau, điều kiện phù hợp đầu tiên (dựa trên thứ tự trong đối tượng) sẽ được ưu tiên.
+  - Nếu các điều kiện chồng chéo nhau, điều kiện phù hợp đầu tiên (dựa trên thứ tự trong đối tượng) sẽ được ưu tiên. Các khóa số nguyên như `"2"` được xét trước (thứ tự khóa của JavaScript): hãy viết `"=2"` để giữ đúng thứ tự của bạn.
 
 - **Khóa Không Hợp Lệ:**
   - Hàm giả định rằng tất cả các khóa trong `enumerationContent` đều hợp lệ và có thể phân tích như các điều kiện. Các khóa không hợp lệ hoặc định dạng sai có thể dẫn đến hành vi không mong muốn.

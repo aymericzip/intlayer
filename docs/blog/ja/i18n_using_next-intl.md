@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-12-10
+updatedAt: 2026-12-25
 priority: 9
 title: "Next.js 16でnext-intlを使う：App Routerセットアップガイド"
-description: "Next.js 16にnext-intlを段階的に導入：getRequestConfig、proxy.tsによるロケールルーティング、NextIntlClientProvider、useTranslationsとgetTranslationsの使い分け、SEO。"
+description: "Next.js 16でnext/root-paramsとproxy.tsを使ってnext-intlをセットアップし、Next.js 14・15との違いを確認して、Intlayerで翻訳を自動化します。"
 keywords:
   - next-intl
   - next-intl Next.js 16
   - next-intl proxy.ts
+  - next/root-params
+  - setRequestLocale
   - NextIntlClientProvider
   - useTranslations
   - getTranslations
@@ -26,65 +28,36 @@ author: aymericzip
 
 # Next.js 16（App Router）でnext-intlをセットアップする方法
 
-`next-intl`はNext.jsのApp Router向けに作られたi18nライブラリです。ロケールルーティング、ICUメッセージ、そしてサーバーコンポーネントとクライアントコンポーネントの両方での翻訳を扱います。
-
-このガイドでは、[next-intlテンプレート](https://github.com/aymericzip/next-intl-template)（Next.js 16、next-intl 4）のコードを使って、Next.js 16アプリにnext-intlをセットアップします。まだライブラリを選んでいる段階なら、先に[next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)を読んでください。
-
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)
+Next.js 16.3以降、next-intlは`next/root-params`からロケールを読み取ります。`setRequestLocale`がなくてもページは静的なままです。前半でその設定を行い、後半では同じアプリのコンテンツをIntlayerが抽出して翻訳します。
 
 ## 目次
 
 <TOC/>
 
-## クイックスタート
+## Next.jsのバージョンによる違い
 
-1. npmから`next-intl`パッケージをインストールします。
-2. ロケール、リクエスト設定（`getRequestConfig`）、ルーティングのヘルパーをまとめた`src/i18n.ts`を作成します。
-3. `next.config.ts`で`createNextIntlPlugin("./src/i18n.ts")`を使ってこのファイルを登録します。
-4. `src/proxy.ts`からnext-intlのミドルウェアをexportします。Next.js 16では`middleware.ts`が`proxy.ts`に置き換わりました。
-5. ルートを`app/[locale]`の下に移動し、レイアウトで`setRequestLocale`を呼び出し、クライアントコンポーネントを`NextIntlClientProvider`で囲みます。
+| Next.js    | ルーティングファイル | next-intlがロケールを読み取る方法   | ページを静的に保つには                                                       |
+| :--------- | :------------------- | :---------------------------------- | :--------------------------------------------------------------------------- |
+| 16.3+      | `proxy.ts`           | `next/root-params`                  | ルートレイアウトの`generateStaticParams`                                     |
+| 16.0〜16.2 | `proxy.ts`           | `next/root-params`（フラグが必要）  | ルートレイアウトの`generateStaticParams`                                     |
+| 15.5       | `middleware.ts`      | `next/root-params`（フラグが必要）  | ルートレイアウトの`generateStaticParams`                                     |
+| 15.4以前   | `middleware.ts`      | `requestLocale`（middlewareが送信） | `generateStaticParams`に加え、すべてのレイアウトとページで`setRequestLocale` |
 
-## ステップごとのセットアップ
+フラグは`next.config.ts`の`experimental: { rootParams: true }`です。`requestLocale`と`setRequestLocale`は新しいバージョンでも動作しますが、next-intlは現在これらをlegacyと位置づけています。
 
-<iframe
-  src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="デモ CodeSandbox - Intlayer を使ってアプリケーションを国際化する方法"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
+## パート1：next-intlをセットアップする
 
-プロジェクト構成：
+コーディングエージェントにセットアップを任せる場合は、このプロンプトを渡し、以下のステップで結果を確認してください。
 
-```bash
-.
-├── global.ts
-├── next.config.ts
-├── locales
-│   ├── en
-│   │  ├── common.json
-│   │  └── about.json
-│   ├── fr
-│   │  ├── common.json
-│   │  └── about.json
-│   └── es
-│      ├── common.json
-│      └── about.json
-└── src
-    ├── i18n.ts
-    ├── proxy.ts
-    ├── app
-    │   └── [locale]
-    │       ├── layout.tsx
-    │       ├── (home) # / （ルートグループ。ホームのリソースを他のページに持ち込まない）
-    │       │   ├── layout.tsx
-    │       │   └── page.tsx
-    │       └── about # /about
-    │           ├── layout.tsx
-    │           └── page.tsx
-    └── components
-        ├── ClientComponent.tsx
-        └── ServerComponent.tsx
+```text
+Set up next-intl in this Next.js App Router project.
+- Locales: en, fr, es. Default: en, without a prefix in the URL.
+- Check the installed Next.js version first. From 16.3, read the locale with
+  next/root-params in src/i18n/request.ts and do not use setRequestLocale.
+- Put the routing config in src/i18n/routing.ts, the middleware in src/proxy.ts
+  (src/middleware.ts before Next.js 16) and the messages in messages/{locale}.json.
+- Move the routes under src/app/[locale] and add generateStaticParams to its layout.
+- Run the build: every page under [locale] must be static.
 ```
 
 <Steps>
@@ -102,537 +75,290 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
+次にプラグインを登録します。`src/i18n/request.ts`は自動で検出されます。
+
+```ts fileName="next.config.ts"
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl({});
+```
+
 </Step>
-<Step number={2} title="getRequestConfigでリクエスト設定を作成する">
+<Step number={2} title="ロケールとproxy.tsを宣言する">
 
-`src/i18n.ts`には、ロケール、メッセージのローダー、ルーティングのヘルパーをまとめます。default exportはリクエスト設定です。next-intlはリクエストごとにこれを呼び出し、ロケールと、サーバーコンポーネントが読み取れるメッセージを取得します。
+```ts fileName="src/i18n/routing.ts"
+import { defineRouting } from "next-intl/routing";
 
-```tsx fileName="src/i18n.ts"
-import { notFound } from "next/navigation";
+export const routing = defineRouting({
+  locales: ["en", "fr", "es"],
+  defaultLocale: "en",
+  localePrefix: "as-needed", // /about, /fr/about
+});
+```
+
+proxyはロケールをURL、`NEXT_LOCALE` cookie、ブラウザの言語の順に決定します。
+
+```ts fileName="src/proxy.ts"
 import createMiddleware from "next-intl/middleware";
-import { createNavigation } from "next-intl/navigation";
+import { routing } from "./i18n/routing";
 
-export const locales = ["en", "fr", "es"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+export default createMiddleware(routing);
 
-export function isRTL(locale: Locale | (string & {})) {
-  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
+export const config = {
+  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+};
+```
+
+</Step>
+<Step number={3} title="getRequestConfigでメッセージを読み込む">
+
+ロケールごとにJSONファイルを1つ作成します。キーの第1階層がnamespaceです。
+
+```json fileName="messages/en.json"
+{
+  "about": {
+    "title": "About"
+  }
 }
+```
 
-// ロケールごとのJSONファイルがそれぞれ独立したチャンクになる
-async function loadMessages(locale: Locale) {
-  const [common, home, about] = await Promise.all([
-    import(`../locales/${locale}/common.json`).then((m) => m.default),
-    import(`../locales/${locale}/home.json`).then((m) => m.default),
-    import(`../locales/${locale}/about.json`).then((m) => m.default),
-  ]);
+これらを読み込むのがrequest configです。Next.jsのバージョンによって変わるのはこのファイルです。
 
-  return { common, home, about } as const;
-}
+<Tabs>
+ <Tab value='root-params' label='Next.js 15.5以降'>
 
-// ローカライズされたURLを生成：デフォルトロケールは /about、それ以外は /fr/about
-export function localizedPath(locale: string, path: string) {
-  return locale === defaultLocale ? path : `/${locale}${path}`;
-}
+```ts fileName="src/i18n/request.ts"
+import { notFound } from "next/navigation";
+import * as rootParams from "next/root-params";
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-// リクエスト設定：リクエストごとに実行される
-export default async function getRequestConfig({
-  requestLocale,
-}: {
-  requestLocale: Promise<string | undefined>;
-}) {
-  const requested: Locale = ((await requestLocale) as Locale) ?? defaultLocale;
+export default getRequestConfig(async ({ locale }) => {
+  const requested = locale ?? (await rootParams.locale());
 
-  if (!locales.includes(requested)) notFound();
+  if (!hasLocale(routing.locales, requested)) notFound();
 
   return {
     locale: requested,
-    messages: await loadMessages(requested),
+    messages: (await import(`../../messages/${requested}.json`)).default,
   };
-}
-
-export function getCookie(locale: Locale) {
-  return [
-    `NEXT_LOCALE=${locale}`,
-    "Path=/",
-    `Max-Age=${60 * 60 * 24 * 365}`, // 1年
-    "SameSite=Lax",
-  ].join("; ");
-}
-
-const routingOptions = {
-  locales,
-  defaultLocale,
-  localePrefix: "as-needed", // /en/about ではなく /about
-  // オプション：ローカライズされたパス名
-  // pathnames: {
-  //   '/': '/',
-  //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  // }
-} as const;
-
-// ロケール対応のLink、redirect、usePathname、useRouter
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routingOptions);
-
-export const proxy = createMiddleware(routingOptions);
+});
 ```
 
-> 最新のnext-intlのリリースでは、`requestLocale`と`setRequestLocale`は非推奨とされ、Next.jsの`next/root-params`が推奨されています。どちらも引き続き動作し、テンプレートではこれらを使っています。
+`rootParams.locale`の名前は`[locale]`フォルダに由来します。16.3より前では`rootParams`フラグを有効にしてください。有効にしないと、このimportでビルドが失敗します。
 
-</Step>
-<Step number={3} title="next.config.tsでプラグインを登録する">
+ </Tab>
+ <Tab value='request-locale' label='Next.js 15.4以前'>
 
-このプラグインは、リクエスト設定がどこにあるかをnext-intlに伝えます。パスを指定しない場合は、`i18n/request.ts`または`src/i18n/request.ts`を探します。
+```ts fileName="src/i18n/request.ts"
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-```ts fileName="next.config.ts"
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : routing.defaultLocale;
 
-const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
-
-const nextConfig: NextConfig = {};
-
-export default withNextIntl(nextConfig);
+  return {
+    locale,
+    messages: (await import(`../../messages/${locale}.json`)).default,
+  };
+});
 ```
 
-</Step>
-<Step number={4} title="proxy.ts（createMiddleware）でロケールをルーティングする">
+すべてのレイアウトとページで、next-intlの他の関数より先に`setRequestLocale(locale)`を呼び出します。呼び忘れたページはリクエストごとにレンダリングされます。
 
-Next.js 16では`middleware.ts`が非推奨となり、`proxy.ts`に置き換わりました。このファイルは`proxy`という名前の関数か、default exportの関数をexportする必要があります。`src/i18n.ts`からexportされる`proxy`は`createMiddleware`で作られたものです。URLのプレフィックス、`NEXT_LOCALE` cookie、`Accept-Language`ヘッダー、デフォルトロケールの順にロケールを決め、リクエストをそのロケールへルーティングします。Next.js 15では、同じコードを`middleware.ts`に置いてください。
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-export default proxy;
-
-export const config = {
-  // APIルート、Next.jsの内部処理、拡張子付きのファイルを除外
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
+ </Tab>
+</Tabs>
 
 </Step>
-<Step number={5} title="[locale]レイアウトを追加する">
+<Step number={4} title="ルートをapp/[locale]に移動する">
 
-すべてのルートは`app/[locale]`の下に置くため、ロケールごとに独自のURLセグメント（`/about`、`/fr/about`）が割り当てられます。レイアウトは`<html>`に`lang`と`dir`を設定し、すべてのロケールをプリレンダリングします。
+`[locale]/layout.tsx`は、`<html>`をレンダリングするルートレイアウトでなければなりません。そうでない場合、`locale`はroot paramになりません。
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { setRequestLocale } from "next-intl/server";
-import { isRTL, locales } from "@/i18n";
-
-// ビルド時にすべてのロケールをプリレンダリング
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
-
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // 静的レンダリング時にgetTranslations()が使うロケールを伝える
-  setRequestLocale(locale);
-
-  return (
-    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
-      <body>{children}</body>
-    </html>
-  );
-}
-```
-
-</Step>
-<Step number={6} title="翻訳ファイルを作成する">
-
-ロケールと名前空間ごとに1つのJSONファイルを用意すると、各ページは使うものだけを読み込めます。
-
-<Tabs group="locale">
- <Tab value='en' label='英語'>
-
-```json fileName="locales/en/common.json"
-{
-  "welcome": "Welcome",
-  "greeting": "Hello, world!"
-}
-```
-
- </Tab>
- <Tab value='fr' label='フランス語'>
-
-```json fileName="locales/fr/common.json"
-{
-  "welcome": "Bienvenue",
-  "greeting": "Bonjour le monde!"
-}
-```
-
- </Tab>
-</Tabs>
-
-<Tabs group="locale">
- <Tab value='en' label='英語'>
-
-```json fileName="locales/en/about.json"
-{
-  "title": "About",
-  "description": "About page description",
-  "counter": {
-    "label": "Counter",
-    "increment": "Increment"
-  }
-}
-```
-
- </Tab>
- <Tab value='fr' label='フランス語'>
-
-```json fileName="locales/fr/about.json"
-{
-  "title": "À propos",
-  "description": "Description de la page À propos",
-  "counter": {
-    "label": "Compteur",
-    "increment": "Incrémenter"
-  }
-}
-```
-
- </Tab>
-</Tabs>
-
-</Step>
-<Step number={7} title="NextIntlClientProviderで必要なメッセージだけを送る">
-
-クライアントコンポーネントは`NextIntlClientProvider`からメッセージを読み取ります。providerをサーバーコンポーネントからレンダリングし、`messages`を省略すると、providerはリクエスト設定からメッセージを取得します。つまり、すべての名前空間がブラウザに送られます。代わりに`pick`でサブセットを渡しましょう。サーバーコンポーネントにはproviderは不要です。
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import pick from "lodash/pick";
-import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
-export default async function AboutLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const messages = await getMessages();
+export const generateStaticParams = () =>
+  routing.locales.map((locale) => ({ locale }));
 
-  // このルートのクライアントコンポーネントが使う名前空間だけ
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  return (
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-```
-
-</Step>
-<Step number={8} title="useTranslationsとgetTranslationsの使い分け">
-
-この2つのAPIは同じ`t`関数を返します。コンポーネントに合ったほうを使いましょう：
-
-- `getTranslations`（`next-intl/server`から）は非同期です。ページやレイアウトなどの非同期サーバーコンポーネント、`generateMetadata`、Server Actionsで使います。
-- `useTranslations`（`next-intl`から）はフックです。`NextIntlClientProvider`内のクライアントコンポーネントと、非同期ではないサーバーコンポーネントで使います。
-
-`getFormatter`と`useFormatter`も同じように使い分けます。
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getFormatter, getTranslations } from "next-intl/server";
-import ClientComponent from "@/components/ClientComponent";
-import ServerComponent from "@/components/ServerComponent";
-
-export default async function AboutPage() {
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  return (
-    <main>
-      <h1>{tAbout("title")}</h1>
-      <ClientComponent />
-      <ServerComponent
-        formattedCount={format.number(0)}
-        label={tCounter("label")}
-        increment={tCounter("increment")}
-      />
-    </main>
-  );
-}
-```
-
-```tsx fileName="src/components/ClientComponent.tsx"
-"use client";
-
-import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-
-const ClientComponent = () => {
-  // NextIntlClientProviderから読み取り、ネストされたキーにスコープを絞る
-  const t = useTranslations("about.counter");
-  const format = useFormatter();
-  const [count, setCount] = useState(0);
-
-  return (
-    <div>
-      <p>{format.number(count)}</p>
-      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
-        {t("increment")}
-      </button>
-    </div>
-  );
-};
-
-export default ClientComponent;
-```
-
-```tsx fileName="src/components/ServerComponent.tsx"
-// 翻訳済みの文字列を受け取るので、next-intlのimportは不要
-type ServerComponentProps = {
-  formattedCount: string;
-  label: string;
-  increment: string;
-};
-
-const ServerComponent = ({
-  formattedCount,
-  label,
-  increment,
-}: ServerComponentProps) => (
-  <div>
-    <p>{formattedCount}</p>
-    <button aria-label={label}>{increment}</button>
-  </div>
+const LocaleLayout = async ({ children }: { children: ReactNode }) => (
+  <html lang={await getLocale()}>
+    <body>
+      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    </body>
+  </html>
 );
 
-export default ServerComponent;
+export default LocaleLayout;
 ```
 
-テンプレートでは`ServerComponent`に文字列をpropsとして渡しています。このコンポーネントは非同期ではないので、自分で`useTranslations("about.counter")`を呼び出すこともできます。
+`NextIntlClientProvider`は、他のページの分も含めてすべてのメッセージをブラウザに送ります。大きなアプリでは、ページに必要なnamespaceだけを入れた`messages` propを渡してください。
 
 </Step>
-<Step number={9} title="言語切り替えとローカライズされたリンクを追加する" isOptional={true}>
+<Step number={5} title="メッセージを読み取る：useTranslationsとgetTranslationsの使い分け">
 
-言語切り替えコンポーネントは、別のロケールの同じパスへリンクし、選択を`NEXT_LOCALE` cookieに保存します。
+| 場所                                              | API                                                     |
+| :------------------------------------------------ | :------------------------------------------------------ |
+| asyncのServer Components、`generateMetadata`      | `await getTranslations("about")`                        |
+| Client Components、asyncではないServer Components | `useTranslations("about")`                              |
+| Server Actions, Route Handlers                    | `await getTranslations({ locale, namespace: "about" })` |
 
-```tsx fileName="src/components/LocaleSwitcher.tsx"
-"use client";
+Server ActionsとRoute Handlersにはroot paramsがないため、ロケールを自分で渡します。
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLocale } from "next-intl";
-import { defaultLocale, getCookie, type Locale, locales } from "@/i18n";
-
-const getLocaleLabel = (locale: Locale): string => {
-  try {
-    const displayNames = new Intl.DisplayNames([locale], { type: "language" });
-    return displayNames.of(locale) ?? locale.toUpperCase();
-  } catch {
-    return locale.toUpperCase();
-  }
-};
-
-export default function LocaleSwitcher() {
-  const activeLocale = useLocale();
-  const pathname = usePathname();
-
-  // ロケールのプレフィックスを取り除いてベースパスを得る
-  const getBasePath = (path: string) => {
-    for (const locale of locales) {
-      if (path.startsWith(`/${locale}`)) {
-        return path.slice(locale.length + 1) || "/";
-      }
-    }
-    return path;
-  };
-
-  const basePath = getBasePath(pathname);
-
-  return (
-    <nav aria-label="言語セレクター">
-      {(locales as readonly Locale[]).map((locale) => {
-        const href =
-          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-        return (
-          <Link
-            key={locale}
-            href={href}
-            aria-current={locale === activeLocale ? "page" : undefined}
-            onClick={() => {
-              document.cookie = getCookie(locale);
-            }}
-          >
-            {getLocaleLabel(locale)}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-```
-
-ページ内のリンクには、`src/i18n.ts`の`createNavigation`が返す`Link`を使います。アクティブなロケールのプレフィックスを自動で付けてくれます：
-
-```tsx fileName="src/components/AboutLink.tsx"
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n";
-
-export const AboutLink = () => {
-  const t = useTranslations("about");
-
-  return <Link href="/about">{t("title")}</Link>;
-};
-```
-
-</Step>
-<Step number={10} title="Server Actionsでロケールを読み取る" isOptional={true}>
-
-`next-intl/server`の`getLocale`はServer ActionsやRoute Handlersでも動作します。たとえばメールのテンプレートを選ぶときに使えます。
-
-```ts fileName="src/app/actions/contact.ts"
-"use server";
-
-import { getLocale } from "next-intl/server";
-
-export async function handleContactForm(formData: FormData) {
-  const locale = await getLocale();
-
-  console.log(`Contact form received in locale ${locale}`);
-}
-```
-
-</Step>
-<Step number={11} title="メタデータ、sitemap、robots.txtをローカライズする" isOptional={true}>
-
-検索エンジンには、翻訳されたタイトルと説明に加えて、ページのすべてのロケール版を指す`hreflang`の代替リンクが必要です。
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import type { Metadata } from "next";
+```tsx fileName="src/app/[locale]/about/page.tsx"
 import { getTranslations } from "next-intl/server";
-import { locales, localizedPath } from "@/i18n";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "about" });
+const AboutPage = async () => {
+  const t = await getTranslations("about");
 
-  const url = "/about";
-  const languages = Object.fromEntries(
-    locales.map((locale) => [locale, localizedPath(locale, url)])
-  );
-
-  return {
-    title: t("title"),
-    description: t("description"),
-    alternates: {
-      canonical: localizedPath(locale, url),
-      languages: { ...languages, "x-default": url },
-    },
-  };
-}
-
-// ... ステップ7のAboutLayout
-```
-
-sitemapには各ページを1回だけ載せ、ロケール版を代替リンクとして添えます：
-
-```tsx fileName="src/app/sitemap.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-const formatterLocalizedPath = (locale: string, path: string) =>
-  locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
-
-// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
-const getLocalizedMap = (path: string) =>
-  Object.fromEntries([
-    ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
-    ["x-default", formatterLocalizedPath(defaultLocale, path)],
-  ]);
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/about"].map((path) => ({
-    url: formatterLocalizedPath(defaultLocale, path),
-    lastModified: new Date(),
-    alternates: { languages: getLocalizedMap(path) },
-  }));
-}
-```
-
-`robots.txt`では、デフォルトロケールだけでなく、すべてのロケールでプライベートなルートをブロックする必要があります：
-
-```tsx fileName="src/app/robots.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-// /admin, /fr/admin, /es/admin
-const withAllLocales = (path: string) => [
-  path,
-  ...locales
-    .filter((locale) => locale !== defaultLocale)
-    .map((locale) => `/${locale}${path}`),
-];
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: ["/"],
-      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
-    },
-    host: origin,
-    sitemap: `${origin}/sitemap.xml`,
-  };
-}
-```
-
-</Step>
-<Step number={12} title="キーに型を付ける" isOptional={true}>
-
-next-intlの`AppConfig`を拡張すると、キーの自動補完と型エラーが得られます：
-
-```ts fileName="global.ts"
-import type { locales } from "@/i18n";
-
-type Messages = {
-  common: typeof import("./locales/en/common.json");
-  home: typeof import("./locales/en/home.json");
-  about: typeof import("./locales/en/about.json");
+  return <h1>{t("title")}</h1>;
 };
 
-declare module "next-intl" {
-  interface AppConfig {
-    Locale: (typeof locales)[number];
-    Messages: Messages;
-  }
-}
+export default AboutPage;
 ```
-
-新しいJSONファイルを追加するたびに、`loadMessages`とこの型の両方に追加する必要があります。
 
 </Step>
 </Steps>
 
-## ベンチマークから見たnext-intl
+`next build`を実行して結果を確認します。各ページがロケールごとに1回、`●`付きで表示されていれば正常です。`ƒ`は、リクエストごとにレンダリングされることを示します。
+
+`hreflang`、サイトマップ、`robots.txt`については、[国際化とSEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/internationalization_and_SEO.md)を参照してください。
+
+- [国際化とSEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/internationalization_and_SEO.md)
+
+## パート2：Intlayerでコンテンツを自動化する
+
+next-intlはメッセージを表示します。キーを書き、文字列をJSONに移し、各ファイルを翻訳する作業は残ります。Intlayerは、`useTranslations`の呼び出しを置き換えずにその作業を引き受けます。
+
+<Steps>
+<Step number={1} title="intlayer initを実行する">
+
+```bash packageManager="npm"
+npx intlayer init
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init
+```
+
+next-intlを検出し、次の4つを変更します。
+
+| 対象                 | 変更内容                                                                                         |
+| :------------------- | :----------------------------------------------------------------------------------------------- |
+| パッケージ           | `intlayer`、`next-intlayer`、`@intlayer/next-intl`を追加し、`next-intl`を`devDependencies`に移動 |
+| `next.config.ts`     | プラグインを`@intlayer/next-intl/plugin`からインポート                                           |
+| `intlayer.config.ts` | 新規ファイル。ロケールとJSONメッセージのパスを含む                                               |
+| 型、`.gitignore`     | 生成される`.intlayer`フォルダを追加                                                              |
+
+コンポーネント、ルート、JSONファイルはそのままです。
+
+</Step>
+<Step number={2} title="ルーティングを確認する">
+
+コード内の`next-intl`のimportには、[`@intlayer/next-intl`アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/next-intl.md)が応答します。`init`の後に確認する点は2つです。
+
+- `intlayer.config.ts`で`routing.enableProxy`を`true`に設定します。`proxy.ts`はIntlayerを経由するようになり、この値が`false`の間は何もしません。
+- アダプターはまだ`next/root-params`を読み取りません。静的に保つには、Next.js 15.4と同じように、レイアウトとページで`setRequestLocale`を呼び出してください。
+
+- [`@intlayer/next-intl`アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/next-intl.md)
+
+</Step>
+<Step number={3} title="ハードコードされたテキストを抽出する">
+
+通常のテキストでコンポーネントを書き、次を実行します。
+
+```bash
+npx intlayer extract -f src/components/Promo.tsx
+```
+
+テキストはコンテンツファイルに移り、コンポーネントはそこから読み取ります。
+
+```tsx
+// Before
+<h2>Free shipping</h2>
+
+// After
+<h2>{content.freeShipping}</h2>
+```
+
+デフォルトでは、テキストはコンポーネントの隣の`.content.ts`ファイルに入ります。すべてをnext-intlのJSONファイルにまとめるには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を追加します。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  { format: "next-intl", content: ({ locale }) => `/messages/${locale}.json` },
+  { format: "next-intl", code: "src/**/*.tsx" },
+],
+```
+
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
+
+</Step>
+<Step number={4} title="またはコンパイラに任せる">
+
+[Intlayerコンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)は、Next.jsのビルド中にテキストを抽出し、コンポーネントには手を加えません。`@intlayer/babel`をインストールして有効にします。
+
+```ts fileName="intlayer.config.ts"
+compiler: {
+  enabled: true,
+  saveComponents: false, // true rewrites the components, like extract
+},
+```
+
+| やりたいこと                                      | 使うもの           |
+| :------------------------------------------------ | :----------------- |
+| 変更を1つずつ確認する、または既存アプリを整理する | `intlayer extract` |
+| 通常のテキストを書き、キーを一切管理しない        | コンパイラ         |
+
+- [Intlayerコンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
+
+</Step>
+<Step number={5} title="不足している翻訳を埋める">
+
+```bash
+npx intlayer fill
+```
+
+`fill`は、`intlayer.config.ts`に設定したAIプロバイダーとキーで不足しているロケールを翻訳し、既存の翻訳は保持します。本番ビルドの前に実行してください。新しいコンテンツファイルにはデフォルトロケールしかなく、他のロケールが揃うまでTypeScriptがエラーにします。`npx intlayer test`は不足分を一覧表示するので、CIなどで使えます。
+
+- [`fill`コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/fill.md)
+- [`test`コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/test.md)
+
+</Step>
+<Step number={6} title="エディタとエージェントを設定する">
+
+```bash
+npx intlayer init vscode-extension
+npx intlayer init skills
+npx intlayer init mcp
+```
+
+[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)は`useTranslations`と`getTranslations`を理解します。キーにホバーすると翻訳を確認でき、クリックするとメッセージが開き、行末のヒントからテキストを抽出できます。
+
+[スキル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)と[MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)は、コーディングエージェントにIntlayerのドキュメントとコマンドを提供します。「料金ページを抽出して翻訳して」のように依頼できます。
+
+- [VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
+- [エージェントスキル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)
+- [MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
+
+</Step>
+</Steps>
+
+[next-intlテンプレート](https://github.com/aymericzip/next-intl-template)は、アダプター上で動く完全なアプリです。
+
+## バンドルサイズ：next-intlとアダプター
 
 [Next.jsベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)は、10ページ・10ロケールの同じアプリを各構成（`next-intl` 4.14.2）で構築し、ブラウザに送られるものを計測しています。
 
@@ -649,44 +375,39 @@ declare module "next-intl" {
 | `@intlayer/next-intl` (compat)        |           8.0 KB |       148.7 KB |             0.0% |           0.0% |
 | `next-intlayer` (ネイティブ Intlayer) |           5.5 KB |       141.3 KB |             0.0% |           0.0% |
 
-- 共有レイアウトですべてのメッセージを読み込むと、ブラウザに送られる翻訳コンテンツの約89.8%が他のページのものになります。ルートごとの`pick`（ステップ7）でこれを取り除けますが、名前空間のリストは手作業で最新に保つ必要があります。
-- `next-intl`のランタイムは各ページに約14.7 KBを追加します。
-
-> すでにnext-intlを使っているなら、[`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/next-intl.md) compatアダプターが`useTranslations`、`getTranslations`、`useFormatter`、`next-intl/navigation`をそのまま残し、その下のランタイムを置き換えます。必要なのは`npx intlayer init`と`next.config.ts`のプラグイン1つだけです。ベンチマークでは8.0 KB、漏れ0%でした。
-
-- [`@intlayer/next-intl` compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/next-intl.md)
+`next-intl`の構成では、すべてのメッセージが共有レイアウトで読み込まれます。そのため、ページに送られるテキストの89.8%は他のページのものです。
 
 ## よくある質問
 
 <FAQ>
 
+<Question title="next-intlでsetRequestLocaleはまだ必要ですか？">
+
+Next.js 16.3以降は、`src/i18n/request.ts`が`next/root-params`からロケールを読み取っていれば不要です。15.5から16.2では、先に`experimental.rootParams`を有効にしてください。それより古いバージョンでは、静的にしたいすべてのレイアウトとページで呼び出します。
+
+</Question>
+
 <Question title="next-intlはNext.js 16とproxy.tsで動作しますか？">
 
-はい。Next.js 16では`middleware.ts`が非推奨となり、`proxy.ts`に置き換わりました。`createMiddleware`で作ったミドルウェアを、default exportまたは`proxy`という名前の関数として`src/proxy.ts`からexportし、`matcher`はそのまま使ってください。
+はい。Next.js 16では`middleware.ts`が`proxy.ts`に改名されました。ファイルの内容は変わりません。
 
 </Question>
 
 <Question title="NextIntlClientProviderは必要ですか？">
 
-`useTranslations`や`useFormatter`などのnext-intlのフックを呼び出すクライアントコンポーネントにだけ必要です。サーバーコンポーネントはリクエスト設定を直接読み取ります。`messages` propを渡さずにサーバーコンポーネントからレンダリングすると、providerはリクエストのすべてのメッセージを転送するため、使う名前空間を`pick`して渡してください。
+next-intlのフックを呼び出すClient Componentsにのみ必要です。Server Componentsはrequest configを直接読み取ります。
 
 </Question>
 
-<Question title="useTranslationsとgetTranslationsのどちらを使うべきですか？">
+<Question title="Intlayerを使うにはnext-intlのコードを書き直す必要がありますか？">
 
-非同期サーバーコンポーネント、`generateMetadata`、Server Actionsでは`getTranslations`を使います。クライアントコンポーネントと、非同期ではないサーバーコンポーネントでは`useTranslations`を使います。
-
-</Question>
-
-<Question title="ページに必要なメッセージだけを読み込むには？">
-
-JSONを名前空間に分割し、ルートが使う名前空間だけを`pick`で`NextIntlClientProvider`に渡します。これをしない場合、ベンチマークではブラウザに送られるコンテンツの約89.8%が他のページのものでした。
+いいえ。`@intlayer/next-intl`は同じAPIを持つため、`useTranslations`と`getTranslations`の呼び出しはそのまま残ります。`useIntlayer`へはコンポーネント単位で移行しても、まったく移行しなくてもかまいません。
 
 </Question>
 
 <Question title="next-intlとnext-i18next、どちらを選ぶべきですか？">
 
-どちらもApp Routerで動作します。next-intlはICUメッセージを使い、next-i18nextはi18nextのフォーマットとプラグインを使います。[next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)の比較では、バンドルサイズ、型、サーバーコンポーネントを取り上げています。
+どちらもApp Routerで動作します。next-intlはICUメッセージ、next-i18nextはi18nextの形式とプラグインを使います。[next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)を参照してください。
 
 </Question>
 
@@ -694,10 +415,9 @@ JSONを名前空間に分割し、ルートが使う名前空間だけを`pick`�
 
 ## さらに詳しく
 
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)
+- [next-intlからIntlayerへの移行](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_next-intl_to_intlayer.md)
 - [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-intl_vs_intlayer-next-intl.md)
-- [Next.jsでnext-i18nextをセットアップする](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/i18n_using_next-i18next.md)
-- [Next.js 16でIntlayerを使う](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_16.md)
-- [国際化とSEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/internationalization_and_SEO.md)
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)
+- [IntlayerとNext.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_nextjs_16.md)
+- [`intlayer init`リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 - [i18nベンチマークスイート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)
-- [JavaScript i18nの歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md)

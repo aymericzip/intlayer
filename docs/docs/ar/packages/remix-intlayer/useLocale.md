@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق خطاف useLocale | remix-intlayer
 description: تعرّف على كيفية استخدام خطاف useLocale في تطبيقات Remix 3 للحصول على لغة الطلب الحالية واللغة الافتراضية واللغات المتاحة.
@@ -34,26 +34,26 @@ author: aymericzip
 في مكون Remix (على سبيل المثال محول اللغة):
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
-import { type FC } from "react";
-import { Link } from "@remix-run/react";
-import { useLocale } from "remix-intlayer";
 import { getLocalizedUrl, getPathWithoutLocale } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 
-export const LocaleSwitcher: FC = () => {
+export const LocaleSwitcher = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <nav>
       <ul>
         {availableLocales.map((localeItem) => (
-          <li key={localeItem} className="p-1">
-            <Link
+          <li key={localeItem} class="p-1">
+            <a
               href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+              hreflang={localeItem}
               aria-current={localeItem === locale ? "page" : undefined}
             >
               {localeItem.toUpperCase()}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

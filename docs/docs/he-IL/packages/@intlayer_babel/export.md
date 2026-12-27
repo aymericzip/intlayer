@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד חבילת @intlayer/babel"
 description: "תוספי Babel עבור Intlayer לטיפול בחילוץ תוכן, אופטימיזציית ייבוא, גיזום שדות שאינם בשימוש וערבול (mangling) של שמות שדות במהלך הבנייה."
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### טיפוסים (Types)
 
-| טיפוס                   | תיאור                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `CompilerMode`          | מצב המהדר: `'dev'` לפיתוח עם תמיכה ב-HMR, או `'build'` לבניות ייצור (production).                      |
-| `ExtractPluginOptions`  | אפשרויות עבור `intlayerExtractBabelPlugin`: רשימת קבצים, תצורה, callback של `onExtract` וכו'.          |
-| `ExtractResult`         | תוצאת החילוץ: מפתח מילון, נתיב קובץ, תוכן ושפה.                                                        |
-| `OptimizePluginOptions` | אפשרויות עבור `intlayerOptimizeBabelPlugin`: נתיבי מילונים, מצב ייבוא, מפת מצבים לכל מילון וכו'.       |
-| `PurgePluginOptions`    | אפשרויות עבור `intlayerPurgeBabelPlugin`: תיקיית בסיס, דגלי purge/minify/optimize, רשימת קובצי רכיבים. |
-| `MinifyPluginOptions`   | אפשרויות עבור `intlayerMinifyBabelPlugin`: תיקיית בסיס, דגלי minify/optimize/editorEnabled.            |
-| `PruneContext`          | מצב משותף בין תוספי ניתוח וגיזום: מפות שימוש בשדות, מפות שינוי שמות וכו'.                              |
-| `DictionaryFieldUsage`  | תוצאת שימוש בשדות עבור מילון בודד: `Set<string>` או `'all'` כאשר הניתוח הסטטי אינו חד-משמעי.           |
-| `NestedRenameEntry`     | צומת בעץ שינוי השמות: ה-shortName ומפת הילדים (children map).                                          |
-| `NestedRenameMap`       | רמה אחת בעץ שינוי השמות: `Map<string, NestedRenameEntry>`.                                             |
-| `CallerDescriptor`      | תצורה עבור מנתח שימוש תואם עבור חבילות מתאמי תאימות (compat-adapter) (שם הקורא ואפשרויות עיבוד).       |
-| `ScriptBlock`           | בלוק סקריפט שחולץ מקובץ SFC (Vue או Svelte): תוכן, היסט התחלה (start offset) והיסט סיום.               |
+| טיפוס                   | תיאור                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | מצב המהדר: `'dev'` לפיתוח עם תמיכה ב-HMR, או `'build'` לבניות ייצור (production).                                             |
+| `ExtractPluginOptions`  | אפשרויות עבור `intlayerExtractBabelPlugin`: רשימת קבצים, תצורה, callback של `onExtract` וכו'.                                 |
+| `ExtractResult`         | תוצאת החילוץ: מפתח מילון, נתיב קובץ, תוכן ושפה.                                                                               |
+| `OptimizePluginOptions` | אפשרויות עבור `intlayerOptimizeBabelPlugin`: נתיבי מילונים, מצב ייבוא, מפת מצבים לכל מילון וכו'.                              |
+| `PurgePluginOptions`    | אפשרויות עבור `intlayerPurgeBabelPlugin`: תיקיית בסיס, דגלי purge/minify/optimize, רשימת קובצי רכיבים.                        |
+| `MinifyPluginOptions`   | אפשרויות עבור `intlayerMinifyBabelPlugin`: תיקיית בסיס, דגלי minify/optimize/editorEnabled.                                   |
+| `PruneContext`          | מצב משותף בין תוספי ניתוח וגיזום: מפות שימוש בשדות, מפות שינוי שמות וכו'.                                                     |
+| `DictionaryFieldUsage`  | תוצאת שימוש בשדות עבור מילון בודד: `Set<string>` או `'all'` כאשר הניתוח הסטטי אינו חד-משמעי.                                  |
+| `NestedRenameEntry`     | צומת בעץ שינוי השמות: ה-shortName ומפת הילדים (children map).                                                                 |
+| `NestedRenameMap`       | רמה אחת בעץ שינוי השמות: `Map<string, NestedRenameEntry>`.                                                                    |
+| `CallerDescriptor`      | תצורה עבור מנתח שימוש תואם עבור חבילות מתאמי תאימות (compat-adapter) (שם הקורא ואפשרויות עיבוד) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | בלוק סקריפט שחולץ מקובץ SFC (Vue או Svelte): תוכן, היסט התחלה (start offset) והיסט סיום.                                      |
 
 ### פונקציות עזר
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **הערה:** יש להצהיר על `intlayerPurgeBabelPlugin` **לפני** `intlayerMinifyBabelPlugin`, מכיוון שהאחרון קורא את מפת שינוי השמות שנבנתה על ידי הראשון. בנוסף, על שניהם להיות מוקדמים על ידי `intlayerOptimizeBabelPlugin` כדי שיוכל לראות את מפתחות המילון לפני שקריאות `useIntlayer` משוכתבות.
+> **הערה:** יש להצהיר על `intlayerPurgeBabelPlugin` **לפני** `intlayerMinifyBabelPlugin`, מכיוון שהאחרון קורא את מפת שינוי השמות שנבנתה על ידי הראשון. בנוסף, יש לרשום את שניהם לפני `intlayerOptimizeBabelPlugin`, שמשכתב את קריאות `useIntlayer` ומוחק את מפתחות המילון שהם קוראים.

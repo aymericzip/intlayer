@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Plugin Prettier x Oxfmt | Urutkan terjemahan Intlayer dan perbaiki .value
 description: "Urutkan locale pada t(), plural(), enu(), dan select() di deklarasi konten Anda, dan tambahkan .value di tempat konten dipakai sebagai string agar tipe tetap valid dengan editor visual. Berfungsi dengan Prettier dan oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` melakukan dua hal setiap kali Prettier memformat file:
 
 1. **Mengurutkan terjemahan Anda** dalam urutan tetap. Diff tetap kecil, konflik merge lebih jarang, dan locale yang hilang mudah terlihat.
-2. **Menambahkan `.value`** di tempat konten dipakai sebagai string, agar tipe Anda tetap valid saat editor visual diaktifkan.
+2. **Menambahkan `.value`** di tempat konten dipakai sebagai string, agar tipe Anda tetap valid saat editor visual diaktifkan. Lihat [Konten yang dipakai sebagai string](#konten-yang-dipakai-sebagai-string).
 
 ```ts
 // sebelum
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Penggunaan
 
-Plugin ini bekerja dengan Prettier dan dengan [oxfmt](https://oxc.rs/docs/guide/usage/formatter) dan [`bun fmt`](https://bun.com/docs/format).
+Plugin ini bekerja dengan Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) dan [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

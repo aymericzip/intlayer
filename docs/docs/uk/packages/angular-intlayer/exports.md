@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Пакет angular-intlayer, документація
 description: Інтеграція Intlayer, специфічна для Angular; надає провайдери та сервіси для Angular-застосунків.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Те саме, що `useDictionary`, але працює з динамічними словниками.                                                  | -                                                                                                                     |
 | `useLocale`            | Повертає поточну локаль і функцію для її встановлення.                                                             | -                                                                                                                     |
 | `usePathname`          | Повертає поточний шлях як `Signal<string>` з видаленим сегментом локалі. Реакгує на `popstate` через `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Повертає об'єкт Intl для поточної локалі.                                                                          | -                                                                                                                     |
+| `useIntl`              | Повертає об'єкт Intl для поточної локалі (`angular-intlayer/format`).                                              | -                                                                                                                     |
 | `useLoadDynamic`       | Хук для завантаження динамічних словників.                                                                         | -                                                                                                                     |
 
 ### HTML і Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Компоненти
 
-| Компонент                   | Опис                                                         |
-| --------------------------- | ------------------------------------------------------------ |
-| `IntlayerMarkdownComponent` | Angular-компонент, який відображає вміст у форматі Markdown. |
+| Компонент                                   | Опис                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Відображає вузол контенту; вузли `html()` та `md()` рендеряться як HTML. |

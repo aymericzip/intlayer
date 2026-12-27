@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: ESLint Plugin | Lint rules for Intlayer
 description: "Catch hardcoded strings, dynamic calls the Intlayer compiler cannot optimize and unused content with eslint-plugin-intlayer, for ESLint, oxlint and bun lint."
@@ -69,7 +69,7 @@ Requires ESLint 9 or later (flat config). ESLint 10 is supported. `bun lint` req
 
 ## Usage
 
-The plugin runs in ESLint, [oxlint](https://oxc.rs) and [`bun lint`](https://bun.com/docs/lint), the same rules, the same options.
+The plugin runs in ESLint, [oxlint](https://oxc.rs) and [`bun lint`](https://bun.com/docs/lint), with the same rules and options.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">

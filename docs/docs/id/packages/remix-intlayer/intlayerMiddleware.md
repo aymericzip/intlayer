@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Middleware intlayer | remix-intlayer
 description: Pelajari cara menggunakan middleware intlayer di Remix 3 untuk mendeteksi locale, menangani pengalihan, dan menyuntikkan status Intlayer ke dalam konteks permintaan.
@@ -51,7 +51,7 @@ router.get("/", () => {
 Middleware `intlayer` melakukan tugas-tugas berikut:
 
 1. **Persiapan Kamus**: Menjalankan `prepareIntlayer` saat startup untuk memastikan semua kamus yang dihasilkan telah dibangun dan tersedia.
-2. **Routing Locale**: Mengevaluasi permintaan berdasarkan strategi routing yang dikonfigurasi (`prefix_always`, `prefix_as_needed`, `no_prefix`):
+2. **Routing Locale**: Mengevaluasi permintaan berdasarkan strategi routing yang dikonfigurasi (`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`):
    - **Pengalihan**: Jika pengguna mengunjungi `/about` dan harus diarahkan ke awalan locale (misalnya `/fr/about`), middleware mengeluarkan respons pengalihan dengan header `location` dan `Set-Cookie` yang sesuai.
    - **Penulisan Ulang Internal**: Saat pengguna mengakses `/fr/about`, URL ditulis ulang secara internal sehingga handler rute Anda cocok dengan `/about`, sementara locale yang diselesaikan ditangkap sebagai `fr`.
    - **Alias URL Terlokalisasi**: Mematuhi aturan penulisan ulang URL yang didefinisikan di `intlayer.config.ts` (misalnya menulis ulang `/fr/about` menjadi `/fr/a-propos`).
@@ -60,6 +60,7 @@ Middleware `intlayer` melakukan tugas-tugas berikut:
    - Melampirkan `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) ke `RequestContext` Remix di bawah kunci `Intlayer` dan `context.intlayer`.
    - Menjalankan sisa permintaan di dalam scope `AsyncLocalStorage` (`requestStorage`), sehingga `useIntlayer`, `useDictionary`, dan `useLocale` dapat dipanggil dengan rapi di handler, view, dan komponen.
 5. **Persistensi**: Melampirkan header dan cookie locale keluar ke respons HTTP akhir untuk mempertahankan preferensi pengguna.
+6. **Feature flags**: Menetapkan visitor dari request untuk `getFlag` / `useFlag` (cookie `INTLAYER_VISITOR`, locale, negara, perangkat, `?intlayer_force=`).
 
 ## Parameter
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## Variant ambient
+
+Berikan `variant` agar setiap `useIntlayer` / `useDictionary` dalam satu request memakai variant yang sama, seperti prop `variant` pada `IntlayerProvider` React. Sebuah fungsi dapat membacanya dari request. Di dalam route, `setVariant` mengubahnya untuk sisa request tersebut. Variant yang diberikan di titik pemanggilan lebih diutamakan.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## Mengakses Konteks Secara Langsung

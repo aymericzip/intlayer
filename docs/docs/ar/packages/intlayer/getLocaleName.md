@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق دالة getLocaleName | intlayer
 description: 'استخدم getLocaleName للحصول على اسم لغة بلغة أخرى، مثل "French" أو "Français"، لتسمية خيارات مبدّل اللغة.'
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## الوصف
 
-تعيد دالة `getLocaleName` الاسم المحلي للغة معينة (`targetLocale`) في لغة العرض (`displayLocale`). إذا لم يتم توفير `targetLocale`، فإنها تعيد اسم `displayLocale` بلغتها الخاصة.
+تعيد دالة `getLocaleName` اسم لغة (`displayLocale`) مكتوبًا بلغة `targetLocale`. بدون `targetLocale`، يُكتب الاسم بلغة `displayLocale` نفسها.
 
 ## المعاملات
 
 - `displayLocale: Locales`
-  - **الوصف**: اللغة التي سيتم عرض اسم اللغة الهدف بها.
+  - **الوصف**: اللغة التي تريد اسمها.
   - **النوع**: تعداد أو سلسلة تمثل اللغات الصالحة.
 
 - `targetLocale?: Locales`
-  - **الوصف**: اللغة التي سيتم تعريب اسمها.
+  - **الوصف**: اللغة التي يُكتب الاسم بها.
   - **النوع**: اختياري. تعداد أو سلسلة تمثل اللغات الصالحة.
 
 ## القيم المرجعة
 
 - **النوع**: `string`
-- **الوصف**: الاسم المعرب لـ `targetLocale` في `displayLocale`، أو اسم `displayLocale` نفسه إذا لم يتم توفير `targetLocale`. إذا لم يتم العثور على ترجمة، فإنه يعيد `"Unknown locale"`.
+- **الوصف**: اسم `displayLocale` مكتوبًا بلغة `targetLocale`، أو بلغتها الخاصة إذا لم يتم توفير `targetLocale`. تعيد `"Unknown locale"` فقط إذا لم يُرجع المحرك أي اسم.
 
 ## مثال على الاستخدام
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // الناتج: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // الناتج: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // الناتج: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // الناتج: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // الناتج: "English"
 
 getLocaleName(Locales.FRENCH); // الناتج: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // الناتج: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // الناتج: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // الناتج: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // الناتج: "French"
 
 getLocaleName(Locales.CHINESE); // الناتج: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // الناتج: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // الناتج: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // الناتج: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // الناتج: "Chinese"
 
-getLocaleName("unknown-locale"); // الناتج: "Unknown locale"
+getLocaleName("unknown-locale"); // الناتج: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## الحالات الخاصة
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // الناتج: "Unknown locale"
 - **حالة الأحرف:**
   - يبدأ الاسم دائمًا بحرف كبير (`"Русский"`، `"Español"`) وفق قواعد حالة الأحرف الخاصة باللغة المكتوب بها. تختلف محركات JavaScript هنا: يعيد V8 (Node.js وChrome) القيمة `"русский"` بينما يعيد JavaScriptCore (Bun وSafari) القيمة `"Русский"`. إذا عمل الخادم والمتصفح على محركين مختلفين فسيعرضان نصًا مختلفًا ويتسبب ذلك في خطأ hydration.
 - **الترجمات المفقودة:**
-  - إذا لم يحتوي `localeNameTranslations` على إدخال لـ `targetLocale` أو لـ `displayLocale` المحدد، فإن الدالة تعود إلى `ownLocalesName` أو تُرجع `"Unknown locale"`.
+  - تأتي الأسماء من بيانات `Intl.DisplayNames` في المحرك. عندما لا يملك اسمًا لرمز ما، يعيد الرمز نفسه.
 
 ## Polyfills لـ React Native والبيئات الأقدم
 

@@ -37,7 +37,7 @@ The `getLocalizedUrl` function generates a localized URL by prefixing the given 
 
 **Key Features:**
 
-- Only 2 parameters are required: `url` and `currentLocale`
+- Only `url` is required; `currentLocale` defaults to the configured default locale
 - Optional `options` object with `locales`, `defaultLocale`, and `mode`
 - Uses your project's internationalization configuration as defaults
 - Can be used with minimal parameters for simple cases or fully customized for complex scenarios
@@ -69,7 +69,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Description**: The current locale for which the URL is being localized.
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: No
 
 ### Optional Parameters
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "Tài liệu gói @intlayer/cli"
 description: Công cụ CLI cho Intlayer, cung cấp các lệnh để xây dựng và kiểm toán từ điển.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Hàm                       | Mô tả                                            |
 | ------------------------- | ------------------------------------------------ |
 | `build`                   | Xây dựng các từ điển Intlayer.                   |
-| `liveContent`             | Đồng bộ hóa từ điển theo thời gian thực.         |
+| `liveSync`                | Đồng bộ hóa từ điển theo thời gian thực.         |
 | `pull`                    | Kéo từ điển từ một nguồn từ xa.                  |
 | `push`                    | Đẩy từ điển tới một nguồn từ xa.                 |
 | `testMissingTranslations` | Chạy kiểm thử trên các từ điển.                  |

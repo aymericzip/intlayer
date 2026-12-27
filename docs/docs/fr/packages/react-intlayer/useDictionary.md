@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-08
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du Hook useDictionary | react-intlayer
 description: "Utilisez useDictionary dans React pour interpréter un objet dictionnaire que vous déclarez vous-même, avec traductions, énumérations et plus résolus."
@@ -58,4 +58,4 @@ Le hook effectue les tâches suivantes :
 
 1. **Détection de la locale** : Il utilise la locale actuelle du contexte `IntlayerProvider`.
 2. **Traitement de la traduction** : il résout le contenu en fonction de la locale détectée, en traitant toutes les définitions `t()`, `enu()`, etc., trouvées dans l'objet.
-3. **Contenu flexible** : Il fonctionne directement avec l'objet qui lui est passé, ce qui le rend idéal pour du contenu dynamique ou des objets qui ne font pas partie des dictionnaires standard pré-compilés.
+3. **Contenu flexible** : Il travaille directement avec l'objet reçu, ce qui convient aux objets hors des dictionnaires précompilés. Le résultat est mémoïsé selon la `key` du dictionnaire et la locale : modifier seulement `content` ne le recalcule pas.

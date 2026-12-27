@@ -141,13 +141,13 @@ Impor:
 import "react-intlayer/server";
 ```
 
-| Ekspor                   | Tipe        | Deskripsi                                                |
-| ------------------------ | ----------- | -------------------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | Provider untuk rendering sisi server.                    |
-| `IntlayerServer`         | `Component` | Pembungkus sisi server untuk konten Intlayer.            |
-| `t`                      | `Function`  | Versi sisi server dari fungsi terjemahan.                |
-| `useLocale`              | `Hook`      | Hook untuk mengakses locale di sisi server.              |
-| `useIntlayer`            | `Hook`      | Versi server-side dari `useIntlayer`.                    |
-| `useDictionary`          | `Hook`      | Versi server-side dari `useDictionary`.                  |
-| `useI18n`                | `Hook`      | Versi server-side dari `useI18n`.                        |
-| `locale`                 | `Function`  | Fungsi untuk mendapatkan atau mengatur locale di server. |
+| Ekspor                   | Tipe        | Deskripsi                                                                      |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------ |
+| `IntlayerServerProvider` | `Component` | Provider untuk rendering sisi server.                                          |
+| `IntlayerServer`         | `Component` | Pembungkus sisi server untuk konten Intlayer.                                  |
+| `t`                      | `Function`  | Versi sisi server dari fungsi terjemahan.                                      |
+| `useLocale`              | `Hook`      | Hook untuk mengakses locale di sisi server.                                    |
+| `useIntlayer`            | `Hook`      | Versi server-side dari `useIntlayer`.                                          |
+| `useDictionary`          | `Hook`      | Versi server-side dari `useDictionary`.                                        |
+| `useI18n`                | `Hook`      | Versi server-side dari `useI18n`.                                              |
+| `locale`                 | `Value`     | Locale dari konteks server, dibaca saat modul dimuat. Atur dengan `setLocale`. |

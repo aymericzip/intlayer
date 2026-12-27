@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "svelte-intlayer Paketi Dokümantasyonu"
 description: Svelte-specific integration for Intlayer, providing setup functions and stores for Svelte applications.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | Mevcut locale'i (yerel ayarı) ve bunu ayarlamak için bir fonksiyon döndürür.                                                                       | -                                                                                                                        |
 | `usePathname`          | Geçerli yol adını (pathname), locale segmenti kaldırılmış olarak bir `Readable<string>` store şeklinde döndürür. `popstate` olaylarına duyarlıdır. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL yeniden yazımlarını yönetmek için istemci tarafı fonksiyon. Yerelleştirilmiş bir yeniden yazma kuralı varsa URL'yi otomatik olarak günceller.  | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | Mevcut locale için Intl nesnesini döndürür.                                                                                                        | -                                                                                                                        |
+| `useIntl`              | Mevcut locale için Intl nesnesini döndürür (`svelte-intlayer/format`).                                                                             | -                                                                                                                        |
 
 > `useIntlayer` ve `useDictionary` fonksiyonlarının ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir: Svelte onu reaktif kapsamında çağırır. Bkz. [Reaktif seçici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 İçe aktar:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | Function              | Açıklama                                                          |

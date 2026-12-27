@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du package vite-intlayer
 description: Plugin Vite pour Intlayer, fournissant des alias de dictionnaire et des watchers.
@@ -45,7 +45,7 @@ npm install vite-intlayer
 Import :
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | Fonction             | Description                                                                                                                                                                   | Documentation associée                                                                                                       |

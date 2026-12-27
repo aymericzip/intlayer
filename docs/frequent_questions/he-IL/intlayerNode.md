@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-26
 priority: 4
 title: הטיפוס IntlayerNode. מה זה?
 description: מהו הטיפוס IntlayerNode? מדוע המחרוזת שלי מומרת ל-IntlayerNode&lt;string&gt;?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo add other framworks as tabs as for docs/docs/he-IL/dictionary/markdown.md
 </Tabs>
 
 ### מדוע Intlayer מוסיף IntlayerNode?

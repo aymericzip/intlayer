@@ -31,7 +31,7 @@ author: aymericzip
 
 # Integrazione Next.js: Documentazione Hook `useIntlayer`
 
-L'hook `useIntlayer` è progettato per applicazioni Next.js per recuperare e gestire contenuti localizzati in modo efficiente. Questa documentazione si concentrerà su come utilizzare l'hook all'interno di progetti Next.js, garantendo pratiche di localizzazione corrette.
+L'hook `useIntlayer` è progettato per applicazioni Next.js per recuperare e gestire contenuti localizzati in modo efficiente.
 
 ## Importare `useIntlayer` in Next.js
 
@@ -85,7 +85,7 @@ Ecco come implementare il hook `useIntlayer` all'interno di una pagina Next.js p
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer } from "next-intlayer";
@@ -109,7 +109,7 @@ const HomePage: NextPageIntlayer = async ({ params }) => {
  </Tab>
  <Tab label='Intlayer <9.4' value='<9.4'>
 
-```tsx fileName="src/pages/[locale]/index.tsx" codeFormat={["typescript", "esm"]}
+```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
 import { ClientComponentExample } from "@components/ClientComponentExample";
 import { ServerComponentExample } from "@components/ServerComponentExample";
 import { type NextPageIntlayer, IntlayerClientProvider } from "next-intlayer";
@@ -184,5 +184,3 @@ Per localizzare attributi come `alt`, `title`, `href`, `aria-label`, ecc., assic
 ## Ulteriori Informazioni
 
 - **Intlayer Visual Editor**: Scopri come utilizzare l'editor visuale per una gestione più semplice dei contenuti [qui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md).
-
-Questa documentazione illustra l'uso del hook `useIntlayer` specificamente negli ambienti Next.js, fornendo una soluzione robusta per la gestione della localizzazione nelle tue applicazioni Next.js.

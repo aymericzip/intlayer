@@ -34,7 +34,7 @@ author: aymericzip
 
 # Integracja z Next.js: Dokumentacja hooka `useLocale` dla `next-intlayer`
 
-Ta sekcja zawiera szczegółową dokumentację hooka `useLocale` dostosowanego do aplikacji Next.js w bibliotece `next-intlayer`. Jest on zaprojektowany do efektywnego zarządzania zmianami lokalizacji oraz routingiem.
+Ta sekcja zawiera szczegółową dokumentację hooka `useLocale` dostosowanego do aplikacji Next.js w bibliotece `next-intlayer`.
 
 ## Importowanie `useLocale` w Next.js
 
@@ -97,7 +97,7 @@ Hook `useLocale` akceptuje następujące parametry:
   >   -> Przycisk "wstecz" przeniesie do `/fr/home`
   > - `({ locale, path }) => void`: Ustawia cookie i wywołuje niestandardową funkcję, która zostanie wywołana po zmianie lokalizacji.
   >
-  >   Opcja `undefined` jest domyślnym zachowaniem, ponieważ zalecamy używanie komponentu `Link` do nawigacji do nowej lokalizacji.
+  >   Zalecamy przechodzenie do nowego locale za pomocą komponentu `Link`.
   >   Przykład:
   >
   >   ```tsx
@@ -113,7 +113,7 @@ Po wywołaniu hooka `useLocale` zwraca on obiekt zawierający następujące wła
 - **`locale`**: Bieżąca lokalizacja ustawiona w kontekście React.
 - **`defaultLocale`**: Główna lokalizacja zdefiniowana w konfiguracji.
 - **`availableLocales`**: Lista wszystkich dostępnych lokalizacji zdefiniowanych w konfiguracji.
-- **`setLocale`**: Funkcja do zmiany lokalizacji aplikacji i odpowiedniej aktualizacji adresu URL. Obsługuje zasady dotyczące prefiksów, czy dodać lokalizację do ścieżki, czy nie, w zależności od konfiguracji. Wykorzystuje `useRouter` z `next/navigation` do funkcji nawigacyjnych takich jak `push` i `refresh`.
+- **`setLocale`**: Funkcja do zmiany lokalizacji aplikacji i odpowiedniej aktualizacji adresu URL. Obsługuje zasady dotyczące prefiksów, czy dodać lokalizację do ścieżki, czy nie, w zależności od konfiguracji. Wykorzystuje `useRouter` z `next/navigation` do funkcji nawigacyjnych takich jak `push` i `replace`.
 - **`pathWithoutLocale`**: Właściwość obliczana, która zwraca ścieżkę bez lokalizacji. Jest przydatna do porównywania adresów URL. Na przykład, jeśli bieżąca lokalizacja to `fr`, a adres URL to `fr/my_path`, ścieżka bez lokalizacji to `/my_path`. Wykorzystuje `usePathname` z `next/navigation` do pobrania bieżącej ścieżki.
 
 ## Podsumowanie

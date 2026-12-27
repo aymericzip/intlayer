@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du package angular-intlayer
 description: Intégration spécifique à Angular pour Intlayer, fournissant des providers et des services pour les applications Angular.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Identique à `useDictionary`, mais gère les dictionnaires dynamiques.                                                                | -                                                                                                                     |
 | `useLocale`            | Retourne la locale actuelle et une fonction pour la définir.                                                                        | -                                                                                                                     |
 | `usePathname`          | Retourne le chemin actuel sous forme de `Signal<string>` avec le segment de locale supprimé. Réactif à `popstate` via `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Retourne l'objet Intl pour la locale courante.                                                                                      | -                                                                                                                     |
+| `useIntl`              | Retourne l'objet Intl pour la locale courante (`angular-intlayer/format`).                                                          | -                                                                                                                     |
 | `useLoadDynamic`       | Hook pour charger des dictionnaires dynamiques.                                                                                     | -                                                                                                                     |
 
 ### HTML et Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Composants
 
-| Composant                   | Description                                     |
-| --------------------------- | ----------------------------------------------- |
-| `IntlayerMarkdownComponent` | Composant Angular qui rend le contenu Markdown. |
+| Composant                                   | Description                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------ |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Affiche un nœud de contenu ; les nœuds `html()` et `md()` sont rendus en HTML. |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedPath 函数文档 | intlayer
 description: "使用 getLocalizedPath 将内部路径转换为本地化形式，应用你的重写规则和语言前缀。"
@@ -32,7 +32,7 @@ author: aymericzip
 
 `getLocalizedPath` 函数根据提供的 locale 和重写规则，将 canonical path（应用内路径，例如 `/about`、`/product/[id]`）解析为其本地化等价路径。它对于生成按语言变化的对 SEO 友好的 URL 非常有用。
 
-它是 [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md) 的相对路径对应版本（对于相对输入，两者都返回相同的值。与 `getLocalizedUrl` 不同的是，它永远不会返回绝对 URL：`domains` 配置被忽略，因此从其自己的域提供的区域设置仍然会产生一个路径。接受绝对输入，但其来源会被删除）仅保留其路径、查询字符串和哈希。
+它是 [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md) 的相对版本：在单一域名上对相对输入，两者返回相同的值。与 `getLocalizedUrl` 不同，它从不返回绝对 URL：由独立域名提供的语言环境得到无前缀路径。也接受绝对输入，但会丢弃其 origin，仅保留路径、查询字符串和 hash。
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ author: aymericzip
 
 - 支持使用 `[param]` 语法的动态路由参数。
 - 根据配置中定义的自定义重写规则解析路径。
+- 应用已配置路由模式的语言前缀（`prefix-no-default`、`prefix-all` 等）。
 - 如果未找到指定 locale 的重写规则，会自动回退到 canonical path。
+- 收窄返回类型：字面量路径在编译时解析为本地化的字符串字面量。
 
 ## 函数签名
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // 必需
-  locale: Locales,               // 必需
-  rewriteRules?: RoutingConfig['rewrite'] // 可选
+  canonicalPath: string,     // 必填
+  locale?: Locales,          // 可选
+  options?: {                // 可选
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -63,10 +70,10 @@ getLocalizedPath(
 
 ### 可选参数
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **描述**：定义自定义重写规则的对象。如果未提供，则默认为项目配置中的 `routing.rewrite` 属性。
-  - **类型**：`RoutingConfig['rewrite']`
-  - **默认值**：`configuration.routing.rewrite`
+- `locale?: Locales`
+  - **描述**: 要将路径本地化到的目标语言环境。
+  - **类型**: `Locales`
+  - **默认值**: 项目配置中的默认语言环境。
 
 - `options?: object`
   - **Description**: 路由覆盖。每个条目都默认使用你项目的配置。
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Output: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// 输出: "/fr/contactez-nous"
 ```
 
 ### 省略 Locale
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## 相关函数
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)

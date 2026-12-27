@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة preact-intlayer
 description: تكامل خاص بـ Preact لـ Intlayer، يوفر providers و hooks لتطبيقات Preact.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### المكونات
 
-| المكوّن             | الوصف                              |
-| ------------------ | ---------------------------------- |
-| `MarkdownProvider` | مزود لسياق عرض Markdown.           |
-| `MarkdownRenderer` | يعرض محتوى Markdown بمكونات مخصصة. |
+| المكوّن             | الوصف                                                           |
+| ------------------ | --------------------------------------------------------------- |
+| `MarkdownProvider` | مزود لسياق عرض Markdown (`preact-intlayer/markdown`).           |
+| `MarkdownRenderer` | يعرض محتوى Markdown بمكونات مخصصة (`preact-intlayer/markdown`). |

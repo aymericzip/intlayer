@@ -49,7 +49,7 @@ Hook `useI18n` dapat diimpor dan diintegrasikan ke dalam aplikasi React sesuai d
   const { useI18n } = require("react-intlayer"); // Digunakan dalam komponen React sisi klien
   ```
 
-- **Komponen Server:**
+- **Server Components:**
 
   ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Digunakan dalam komponen React sisi server
@@ -87,10 +87,12 @@ Contoh penggunaan hook `useI18n` dalam komponen React:
 import type { FC } from "react";
 import { ClientComponentExample, ServerComponentExample } from "@components";
 import { IntlayerProvider } from "react-intlayer";
-import { useI18n } from "react-intlayer/server";
+import { setLocale, useI18n } from "react-intlayer/server";
 import { Locales } from "intlayer";
 
 const App: FC<{ locale: Locales }> = ({ locale }) => {
+  setLocale(locale);
+
   const t = useI18n("home-page", locale);
 
   return (
@@ -179,5 +181,3 @@ Saat melokalisasi atribut, akses nilai terjemahan dengan tepat:
 ## Sumber Daya Tambahan
 
 - **Intlayer Visual Editor**: Untuk pengalaman manajemen konten yang lebih intuitif, lihat dokumentasi editor visual [di sini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
-
-Bagian ini secara khusus membahas integrasi hook `useI18n` dalam aplikasi React, yang menyederhanakan proses lokalisasi dan memastikan konsistensi konten di berbagai locale.

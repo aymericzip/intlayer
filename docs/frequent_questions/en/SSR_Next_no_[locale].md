@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Use Intlayer in Next.js Without [locale] in the Path"
 description: Learn how to use Intlayer with Next.js without `[locale]` in the page path.
@@ -23,11 +23,11 @@ author: aymericzip
 
 # Is it possible to use Intlayer with Next.js without `[locale]` in the page path?
 
-Yes, it's possible to use Intlayer with Next.js without `[locale]` in the page path. However, it is not recommended to do, because splitting you page page allows to trigger more keyswords on search engines. Your SSR may also be impacted.
+Yes, it's possible to use Intlayer with Next.js without `[locale]` in the page path. However, it is not recommended, because splitting your pages lets you rank for more keywords on search engines. Your SSR may also be impacted.
 
 If you want to do it, follow the same steps as described in the [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md) guide,
 
-- no `src/middleware.ts`
+- no `src/proxy.ts` / `src/middleware.ts`
 - no `generateStaticParams`
 
 ```tsx fileName="src/app/layout.tsx"
@@ -66,14 +66,14 @@ const Page: FC = () => {
 export default Page;
 ```
 
-```tsx fileName="src/component/pageContent.ts"
+```tsx fileName="src/components/pageContent.tsx"
 "use client";
 
 import { type FC } from "react";
 import { useIntlayer } from "next-intlayer";
 import { useHTMLLanguage } from "@hooks/htmlTextDir";
 
-const PageContent: FC = () => {
+export const PageContent: FC = () => {
   useHTMLLanguage();
   const content = useIntlayer("page");
 

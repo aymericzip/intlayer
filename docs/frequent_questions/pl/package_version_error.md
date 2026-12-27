@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Otrzymuję błąd związany z sub-pakietami `@intlayer/*`
 description: "Napraw błędy wynikające z różnych wersji podpakietów @intlayer/*: ujednolicić wszystkie pakiety Intlayer do tej samej wersji i wyczyść cache."
@@ -76,30 +76,58 @@ Czasami menedżer pakietów przechowuje starą wersję sub-pakietów w pliku blo
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Sprawdź instalację globalną
+3. Sprawdź wersje lokalnych zależności
+
+Menedżer pakietów może przechowywać starą wersję podpakietów w buforowanym lockfile.
+
+Przykład `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Aby wykryć rozbieżności między lokalnymi zależnościami a podpakietami, uruchom:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> W systemie Windows zastąp `| grep intlayer` przez `| findstr intlayer` lub użyj `Select-String -Pattern "intlayer"` w PowerShell.
+
+4. Sprawdź instalację globalną
 
 Zalecamy zainstalowanie `intlayer` lub `@intlayer/cli` globalnie, aby mieć dostęp do poleceń CLI. Jeśli wersja globalna różni się od wersji lokalnej, menedżer pakietów może uznać niewłaściwą wersję.
 
 **Sprawdź, czy pakiet jest zainstalowany globalnie**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> W systemie Windows zastąp `| grep intlayer` przez `| findstr intlayer` lub użyj `Select-String -Pattern "intlayer"` w PowerShell.
 
 **Napraw potencjalne konflikty zależności globalnych**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Spróbuj wyczyścić pamięć podręczną
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Spróbuj usunąć folder `.intlayer`
+
+Intlayer przechowuje zbundlowaną wersję własnej konfiguracji w folderze `.intlayer/cache`.
+
+Ta pamięć podręczna może być uszkodzona, jeśli zainstalowana wersja Intlayer różni się od zbuforowanej.
+
+Usuń folder `.intlayer` i ponów kompilację.
+
+```bash
+rm -rf .intlayer
 ```

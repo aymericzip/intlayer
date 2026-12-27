@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Middleware intlayer | remix-intlayer
 description: Tìm hiểu cách sử dụng middleware intlayer trong Remix 3 để phát hiện locale, xử lý chuyển hướng và đưa trạng thái Intlayer vào context yêu cầu.
@@ -51,7 +51,7 @@ router.get("/", () => {
 Middleware `intlayer` thực hiện các tác vụ sau:
 
 1. **Chuẩn bị từ điển**: Chạy `prepareIntlayer` khi khởi động để đảm bảo tất cả từ điển được tạo ra đã được build và sẵn sàng.
-2. **Định tuyến Locale**: Đánh giá yêu cầu theo chiến lược định tuyến đã cấu hình (`prefix_always`, `prefix_as_needed`, `no_prefix`):
+2. **Định tuyến Locale**: Đánh giá yêu cầu theo chiến lược định tuyến đã cấu hình (`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`):
    - **Chuyển hướng**: Nếu người dùng truy cập `/about` và cần được định tuyến đến tiền tố locale (ví dụ `/fr/about`), middleware sẽ trả về phản hồi chuyển hướng với các tiêu đề `location` và `Set-Cookie` phù hợp.
    - **Viết lại nội bộ**: Khi người dùng truy cập `/fr/about`, URL được viết lại nội bộ để route handler của bạn khớp với `/about`, trong khi locale đã phân giải được ghi nhận là `fr`.
    - **Bí danh URL bản địa hóa**: Tuân theo các quy tắc viết lại URL được định nghĩa trong `intlayer.config.ts` (ví dụ viết lại `/fr/about` thành `/fr/a-propos`).
@@ -60,6 +60,7 @@ Middleware `intlayer` thực hiện các tác vụ sau:
    - Gắn `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) vào `RequestContext` của Remix dưới khóa `Intlayer` và `context.intlayer`.
    - Chạy phần còn lại của yêu cầu bên trong phạm vi `AsyncLocalStorage` (`requestStorage`), cho phép gọi `useIntlayer`, `useDictionary` và `useLocale` một cách gọn gàng trong handler, view và component.
 5. **Lưu trữ**: Gắn các tiêu đề và cookie locale gửi đi vào phản hồi HTTP cuối cùng để lưu lại lựa chọn của người dùng.
+6. **Feature flags**: Thiết lập visitor của request cho `getFlag` / `useFlag` (cookie `INTLAYER_VISITOR`, locale, quốc gia, thiết bị, `?intlayer_force=`).
 
 ## Tham số
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## Variant môi trường
+
+Truyền `variant` để mọi `useIntlayer` / `useDictionary` của một request dùng cùng một variant, giống prop `variant` của `IntlayerProvider` trong React. Một hàm có thể đọc nó từ request. Trong route, `setVariant` thay đổi nó cho phần còn lại của request đó. Variant truyền tại nơi gọi được ưu tiên.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## Truy cập Context trực tiếp

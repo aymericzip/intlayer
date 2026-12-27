@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: "תיעוד תוכנת הביניים intlayer ל-Express | express-intlayer"
 description: "תוכנת הביניים intlayer עבור Express מזהה את שפת המשתמש וחושפת את t ו-getIntlayer דרך res.locals במטפלי הבקשות שלך."
@@ -54,7 +54,7 @@ app.get("/", (req, res) => {
 
 תוכנת הביניים מבצעת את המשימות הבאות:
 
-1. **זיהוי שפה**: היא בודקת עוגיות (cookies), כותרות (כמו `Accept-Language`) ופרמטרי URL כדי לקבוע את שפת המשתמש.
+1. **זיהוי שפה**: היא בודקת עוגיות (cookies) וכותרות (כמו `Accept-Language`) כדי לקבוע את שפת המשתמש.
 2. **הגדרת הקשר (Context)**: היא מאכלסת את `res.locals` בנתונים הבאים:
    - `locale`: השפה שזוהתה.
    - `t`: פונקציית תרגום המשויכת לשפה שזוהתה.

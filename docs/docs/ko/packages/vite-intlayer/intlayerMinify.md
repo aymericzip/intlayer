@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Vite 플러그인 문서 | vite-intlayer
 description: 컴파일된 Intlayer 사전 JSON 파일을 압축(Minify)하고, 필요에 따라 콘텐츠 필드 이름을 난독화하여 번들 크기를 줄이는 Vite 플러그인입니다.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize`가 `true`이거나 (빌드의 기본값인 `undefined`여서 `true`로 설정된 경우).
 3. Intlayer 설정에서 `build.minify`가 `true`인 경우.
 
-`editor.enabled`가 `true`이면 플러그인은 계속 실행되지만 **필드 이름 변경은 건너뜁니다**: 이름 변경은 인터프리터가 순회하는 콘텐츠 키를 다시 작성하므로, 비주얼 에디터가 받는 `keyPath`가 편집 대상인 병합되지 않은 사전과 더 이상 일치하지 않게 됩니다. 공백 압축과 최상위 메타데이터 제거는 계속 활성 상태로 유지됩니다.
+`editor.enabled` 또는 `liveContent.enabled`가 `true`이면 플러그인은 계속 실행되지만 **필드 이름 변경은 건너뜁니다**: 이름 변경은 인터프리터가 순회하는 콘텐츠 키를 다시 작성하므로, 비주얼 에디터가 받는 `keyPath`가 편집 대상인 병합되지 않은 사전과 더 이상 일치하지 않게 됩니다. 공백 압축과 최상위 메타데이터 제거는 계속 활성 상태로 유지됩니다.
 
 ## 압축 대상
 

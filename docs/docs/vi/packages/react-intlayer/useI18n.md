@@ -49,7 +49,7 @@ Hook `useI18n` có thể được nhập và tích hợp vào các ứng dụng 
   const { useI18n } = require("react-intlayer"); // Sử dụng trong các thành phần React phía client
   ```
 
-- **Server Components (Thành phần phía máy chủ):**
+- **Server Components:**
 
   ```typescript codeFormat="typescript"
   import { useI18n } from "react-intlayer/server"; // Sử dụng trong các thành phần React phía server
@@ -87,10 +87,12 @@ Ví dụ về cách sử dụng hook `useI18n` trong các thành phần React:
 import type { FC } from "react";
 import { ClientComponentExample, ServerComponentExample } from "@components";
 import { IntlayerProvider } from "react-intlayer";
-import { useI18n } from "react-intlayer/server";
+import { setLocale, useI18n } from "react-intlayer/server";
 import { Locales } from "intlayer";
 
 const App: FC<{ locale: Locales }> = ({ locale }) => {
+  setLocale(locale);
+
   const t = useI18n("home-page", locale);
 
   return (
@@ -179,5 +181,3 @@ Khi bản địa hóa các thuộc tính, truy cập giá trị dịch một cá
 ## Tài nguyên Bổ sung
 
 - **Trình chỉnh sửa trực quan Intlayer**: Để có trải nghiệm quản lý nội dung trực quan hơn, hãy tham khảo tài liệu trình chỉnh sửa trực quan [tại đây](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md).
-
-Phần này đặc biệt đề cập đến việc tích hợp hook `useI18n` trong các ứng dụng React, giúp đơn giản hóa quá trình bản địa hóa và đảm bảo tính nhất quán của nội dung trên các ngôn ngữ khác nhau.

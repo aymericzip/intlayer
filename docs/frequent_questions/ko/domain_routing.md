@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: 도메인 기반 라우팅 구성 방법
 description: "Intlayer의 도메인 기반 라우팅으로 로케일마다 별도 도메인에서 제공하세요. intlayer.config.ts에서 설정하며 리디렉션도 자동으로 처리됩니다."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 호스트명에서 로케일을 가져오는 함수로 대체하세요.
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 호스트명에서 로케일을 가져오는 함수로 대체하세요.
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ app.mount("#app");
 ## 로케일 스위처 업데이트
 
 도메인 기반 라우팅을 사용할 때, 언어를 변경하면 다른 도메인으로 이동하게 됩니다:
+
+`routing.domains`로 각 로케일을 도메인에 연결할 수도 있으며, 그러면 `getLocalizedUrl`이 올바른 도메인의 URL을 반환합니다.
 
 ```ts
 const { locale } = useLocale();

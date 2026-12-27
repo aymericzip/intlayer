@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة svelte-intlayer
 description: تكامل خاص بـ Svelte مع Intlayer، يوفر دوال إعداد وstores لتطبيقات Svelte.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | تعيد الـ locale الحالي ودالة لتعيينها.                                                                                             | -                                                                                                                        |
 | `usePathname`          | تُرجع مسار URL الحالي (pathname) كمخزن `Readable<string>` مع إزالة جزء locale. يتفاعل مع أحداث `popstate`.                          | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | دالة على جانب العميل لإدارة إعادة كتابة عناوين URL. تقوم بتحديث عنوان URL تلقائيًا إذا كانت هناك قاعدة إعادة كتابة مخصصة للـ locale. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | تعيد كائن Intl للـ locale الحالي.                                                                                                  | -                                                                                                                        |
+| `useIntl`              | تعيد كائن Intl للـ locale الحالي (`svelte-intlayer/format`).                                                                       | -                                                                                                                        |
 
 > يمكن أن تكون الوسيطة الثانية لـ `useIntlayer` و`useDictionary` دالة تُرجع الـ locale أو المحدد: تستدعيها Svelte داخل نطاقها التفاعلي. راجع [محدد تفاعلي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 استيراد:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | الدالة                | الوصف                                                 |

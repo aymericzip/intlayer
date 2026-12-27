@@ -91,7 +91,7 @@ getMultilingualUrls(
 
 ### 戻り値
 
-- **型**: `IConfigLocales<string>`
+- **型**: `StrictModeLocaleMap<string>`
 - **説明**: 各ロケールを対応する多言語 URL にマッピングしたオブジェクト。
 
 ## 使用例
@@ -115,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // 出力: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -130,12 +129,11 @@ getMultilingualUrls(
 ### 絶対URL
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // 出力: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -200,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - 関数は多言語マッピングを生成する前に、URLから既存のロケールセグメントを削除します。
 
 - **デフォルトロケール:**
-  - `prefixDefault` が `false` の場合、デフォルトロケールのURLにはプレフィックスを付けません。
+  - `mode` が `'prefix-no-default'` の場合、デフォルトロケールの URL にはプレフィックスを付けません。
+  - `mode` が `'prefix-all'` の場合、デフォルトを含むすべてのロケールにプレフィックスを付けます。
 
 - **サポートされていないロケール:**
   - URL生成には、`locales` 配列に指定されたロケールのみが考慮されます。
@@ -234,25 +233,35 @@ export default config;
 上記の設定により、アプリケーションは `ENGLISH`、`FRENCH`、`SPANISH` をサポート言語として認識し、`ENGLISH` をフォールバック言語として使用します。
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// 出力例:
+// プロジェクト設定を使用（オプション不要）
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// 出力例:
+// 明示的なオプションを指定
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// prefix-all モードの絶対 URL
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard",

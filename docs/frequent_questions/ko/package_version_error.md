@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: 서브 패키지 @intlayer/* 관련 오류가 발생합니다
 description: "@intlayer/* 하위 패키지 버전 불일치로 인한 오류를 해결하세요: 모든 Intlayer 패키지를 같은 버전으로 맞추고 캐시를 지웁니다."
@@ -76,30 +76,58 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. 전역 설치 확인
+3. 로컬 의존성 버전 확인
+
+패키지 관리자가 캐시된 lockfile에 이전 버전의 하위 패키지를 보관하고 있을 수 있습니다.
+
+예 `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+로컬 의존성과 하위 패키지 간의 불일치를 확인하려면 다음을 실행하세요:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Windows에서는 `| grep intlayer`를 `| findstr intlayer`로 바꾸거나 PowerShell에서 `Select-String -Pattern "intlayer"`를 사용하세요.
+
+4. 전역 설치 확인
 
 CLI 명령어에 접근하기 위해 `intlayer` 또는 `@intlayer/cli`를 전역으로 설치하는 것을 권장합니다. 전역 버전이 로컬 버전과 다르면 패키지 매니저가 잘못된 버전을 인식할 수 있습니다.
 
 **패키지가 전역에 설치되어 있는지 확인하기**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> Windows에서는 `| grep intlayer`를 `| findstr intlayer`로 바꾸거나 PowerShell에서 `Select-String -Pattern "intlayer"`를 사용하세요.
 
 **잠재적인 전역 의존성 충돌 해결하기**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. 캐시 정리 시도하기
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. `.intlayer` 폴더 삭제해 보기
+
+Intlayer는 자체 설정의 번들 버전을 `.intlayer/cache` 폴더에 캐시합니다.
+
+설치된 Intlayer 버전이 캐시된 버전과 다르면 이 캐시가 손상될 수 있습니다.
+
+`.intlayer` 폴더를 삭제하고 다시 빌드하세요.
+
+```bash
+rm -rf .intlayer
 ```

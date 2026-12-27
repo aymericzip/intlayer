@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "CI/CD에서 Intlayer 빌드 오류 해결"
 description: "CI/CD에서만 발생하는 Server Components 렌더링 오류를 빌드 단계에서 Intlayer 사전이 생성되도록 하여 해결합니다."
@@ -49,7 +49,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> `withIntlayer` 함수나 프레임워크에 맞는 번들러 플러그인을 사용하는 경우, 사전 빌드 스크립트가 빌드 전에 자동으로 실행됩니다.
+> `withIntlayer` 함수나 프레임워크에 맞는 번들러 플러그인을 사용하면 사전이 빌드 전에 이미 생성되므로 prebuild 스크립트가 필요 없습니다.
 
 ## 2. 빌드/실행 시 환경 변수 누락
 

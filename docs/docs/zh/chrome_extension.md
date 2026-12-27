@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: Chrome 与 Firefox 扩展，i18n 与 SEO 扫描器
 description: 使用 Intlayer Chrome 扩展检查任何网站的 i18n 配置。检测框架、i18n 库、语言区域、hreflang 和 SEO 标签，并运行完整的 i18n SEO 审计。
@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "检查网站的分析功能，连接自托管的 Studio，测试实时服务器"
+    changes: "测试网站的 Intlayer 功能（分析、实时内容、功能开关、A/B 测试、数据库），修改其功能开关，连接自托管的 Studio"
   - version: 9.5.13
     date: 2026-09-30
     changes: "新增面向浏览器 AI 代理的 WebMCP 支持"
@@ -50,8 +50,7 @@ author: aymericzip
 - **跨语言环境导航**：根据 hreflang 标签，一键将当前页面切换到任一本地化版本。
 - **站点地图搜索**：搜索网站站点地图中列出的所有页面，并在当前标签页中打开。
 - **完整审计**：运行与 [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) 相同的审计，并显示实时评分。
-- **分析检查**：在使用 Intlayer 构建的网站上，检查其分析数据是否到达您的 Studio 项目。
-- **实时服务器测试**：在使用 Intlayer 构建的网站上，显示其实时服务器发送的 feature flag，以及在 Studio 中所做的每项更改（到达时即显示）。
+- **Intlayer 功能**：在您用 Intlayer 构建的网站上，测试其分析和实时内容，修改功能开关，预览 A/B 测试并列出数据库表。
 - **AI 代理工具（WebMCP）**：让在浏览器中运行的 AI 代理代替您检查、浏览和审计当前网站。
 
 ## 安装
@@ -102,21 +101,41 @@ author: aymericzip
 
 每项检查都会标记为通过、警告或未通过，综合评分总结了页面的整体 i18n SEO 健康状况。
 
-### 检查网站的分析功能
+### 测试网站的 Intlayer 功能
 
-1. 打开您的网站。检测到 Intlayer 后，检测到的技术中会出现 **分析** 一行。
-2. 如果尚未登录，请点击 **登录 Studio**，然后返回面板。
-3. 点击 **检查分析**。检查最多可能需要一分钟。
+当页面上检测到 Intlayer 时，检测到的技术下方会出现 **Intlayer 功能** 部分。
 
-Intlayer 会在您的项目中查找 `auth.applicationURL` 覆盖该网站的项目，然后从服务器访问该网址，查看网站使用的访问密钥。面板会显示 Studio 最近一次收到页面浏览的时间，或需要修复的问题。此次访问不计入您的统计数据。
+1. 点击 **测试 Intlayer 功能**，如果尚未登录，再点击 **登录 Studio**。对于自托管的 Studio，请[先设置其地址](#连接自托管的-studio)。
+2. 返回面板。它会查找 `auth.applicationURL` 覆盖该网站的项目，并列出其配置所使用的功能。
+3. 如果有多个项目和环境，请先选择，然后测试各项功能。
 
-### 测试实时服务器
+**显示未使用的功能** 会列出其余功能及其文档链接。如果您正在使用的功能出现在其中，请重新运行 `npx intlayer config push`：扩展读取的是 Studio 中保存的配置。
 
-检测到 Intlayer 时会显示 **实时内容** 一行，点击其中的 **测试实时服务器**。无需登录。面板会列出网站从 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 接收的 feature flag。在 Studio 中修改 flag 或内容后，更改到达网站时，其名称会出现在面板中。如果测试失败，面板会说明是缺少实时服务器，还是事件流被阻断，例如被缓冲响应的代理阻断。
+#### 分析
+
+点击 **检查分析**。Intlayer 服务器会访问您的 `auth.applicationURL`，查看 SDK 是否存在以及使用哪个访问密钥。检查最多可能需要一分钟，且此次访问不计入您的统计数据。面板会显示 Studio 最近一次收到页面浏览的时间，或需要修复的问题。参见[分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#检查是否正常工作)。
+
+#### 实时内容
+
+点击 **实时内容**。Studio 会向您的 [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 服务器发送测试，面板显示每段链路是否正常：从 Studio 到 `intlayer live`、`intlayer live` 与您的 Web 服务器之间，再到页面。代理模式和独立端口均适用。
+
+随后面板会列出网站接收的 feature flag。在 Studio 中修改 flag 或内容后，更改到达网站时其名称会显示出来。
+
+#### 功能开关
+
+点击 **测试** 列出该环境的 [flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md)，然后像在 Studio 中一样修改其值。修改对该环境的所有访问者生效，在生产环境中需要确认。带规则的 flag 会在值之前显示生效规则的数量。您在项目中的角色必须有写入 flag 的权限，否则列表为只读。
+
+#### A/B 测试
+
+点击 **测试** 列出[实验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)及其分组，然后点击某个分组即可在当前标签页中查看。只有此标签页会变化，这些访问不计入结果。**停止预览** 会回到分配给您的分组。
+
+#### 数据库
+
+点击 **测试** 列出 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md) 的数据表，包括记录数以及访问者能否读取。
 
 ### 连接自托管的 Studio
 
-打开账户菜单，展开 **Studio 实例**，输入您的[自托管实例](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)的 `STUDIO_URL` 和 `BACKEND_URL`，然后点击 **连接**。浏览器会请求访问 API 主机的权限。之后，账户和分析检查将使用您的实例；完整审计仍在 `back.intlayer.org` 上运行。
+打开账户菜单，展开 **Studio 实例**，输入您的[自托管实例](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)的 `STUDIO_URL` 和 `BACKEND_URL`，然后点击 **连接**。浏览器会请求访问 API 主机的权限。之后，账户和 Intlayer 功能将使用您的实例；完整审计仍在 `back.intlayer.org` 上运行。
 
 ### 与 AI 代理配合使用（WebMCP）
 
@@ -132,7 +151,7 @@ Intlayer 会在您的项目中查找 `auth.applicationURL` 覆盖该网站的项
 该扩展仅申请最少权限：
 
 - **activeTab** 和 **scripting**：检测器仅在您正在查看的标签页上运行，且仅在您打开弹出窗口时运行。
-- **back.intlayer.org**：接收所检查页面的 URL 及检测到的技术、运行完整审计时要扫描的 URL，以及检查分析功能时网站的源。它还会读取您的 Studio 会话。连接自托管实例后，会话和分析检查将改用该实例。
+- **back.intlayer.org**：接收被检查页面的 URL 及其上检测到的技术、运行完整审计时要扫描的 URL，以及测试 Intlayer 功能时的网站 origin。它还会读取您的 Studio 会话，并在您要求时修改功能开关。对于会话和 Intlayer 功能，自托管实例会取代它。
 - **mcp.intlayer.org**：仅在有可用的 WebMCP 浏览器代理时连接，用于加载 Intlayer 文档工具。
 
 不会收集任何浏览历史记录，后台也不会运行任何程序。

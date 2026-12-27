@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do Hook useLocale | remix-intlayer
 description: Veja como usar o hook useLocale em aplicações Remix 3 para obter o locale da requisição atual, locale padrão e locales disponíveis.
@@ -34,26 +34,26 @@ O hook `useLocale` de `remix-intlayer` fornece acesso ao locale da requisição 
 Em um componente Remix (por exemplo, um seletor de idioma):
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
-import { type FC } from "react";
-import { Link } from "@remix-run/react";
-import { useLocale } from "remix-intlayer";
 import { getLocalizedUrl, getPathWithoutLocale } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle } from "remix/component";
 
-export const LocaleSwitcher: FC = () => {
+export const LocaleSwitcher = (handle: Handle<{ pathname: string }>) => () => {
   const { locale, availableLocales } = useLocale();
-  const pathWithoutLocale = getPathWithoutLocale();
+  const pathWithoutLocale = getPathWithoutLocale(handle.props.pathname);
 
   return (
     <nav>
       <ul>
         {availableLocales.map((localeItem) => (
-          <li key={localeItem} className="p-1">
-            <Link
+          <li key={localeItem} class="p-1">
+            <a
               href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+              hreflang={localeItem}
               aria-current={localeItem === locale ? "page" : undefined}
             >
               {localeItem.toUpperCase()}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 设置以 props 形式来自服务器，因此浏览器不会读取配置。请通过 asset server（`allowPackages`）提供 `remix-intlayer`。
 
+### 可视化编辑器 (remix-intlayer/editor)
+
+安装 `@intlayer/editor`，然后在文档中渲染 client entry，并传入在服务器端读取的 props：
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| 导出             | 说明                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | 将页面连接到可视化编辑器和 Intlayer Studio 的 client entry。当页面不在 frame 中时不加载任何内容。 |
+
+`getEditorProps` 来自 `remix-intlayer`。 请通过 asset server（`allowPackages`）提供 `remix-intlayer`。
+
 ### 类型
 
 导入：

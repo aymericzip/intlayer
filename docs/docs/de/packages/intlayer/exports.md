@@ -121,7 +121,7 @@ import "intlayer";
 
 | Funktion               | Typ        | Beschreibung                                                 | Zugehörige Dokumentation                                                                                                        |
 | ---------------------- | ---------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | Ermittelt die Locale aus einem String oder Pfad.             | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Function` | Erkennt die Locale einer Anfrage (Cookie oder Header).       | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function` | Gibt den Sprachteil einer Locale zurück.                     | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function` | Gibt den Anzeigenamen einer Locale zurück.                   | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function` | Löst einen kanonischen Pfad in einen lokalisierten Pfad auf. | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function` | Erzeugt eine lokalisierte URL.                               | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Erzeugt URLs für alle unterstützten Locales.                 | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function` | Entfernt das Locale-Präfix aus einem Pfad.                   | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | Ermittelt das Locale-Präfix aus einem Pfad.                  | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function` | Ruft das URL-Präfix einer Locale ab.                         | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Vergleicht zwei Pfade unter Ignorierung des Locales.         | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function` | Normalisiert einen Pfad zu einem Locale-unabhängigen Pfad.   | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function` | Gibt die Schreibrichtung (LTR/RTL) zurück.                   | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/intlayer/getHTMLTextDir.md)             |

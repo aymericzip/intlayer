@@ -44,7 +44,7 @@ Funkcja `getHTMLTextDir` określa kierunek tekstu (`ltr`, `rtl` lub `auto`) na p
 - **Opis**: Kierunek tekstu odpowiadający locale:
   - `'ltr'` dla języków pisanych od lewej do prawej.
   - `'rtl'` dla języków pisanych od prawej do lewej.
-  - `'auto'` jeśli locale nie jest rozpoznane.
+  - `'ltr'` jeśli locale nie jest rozpoznane.
 
 ## Przykład użycia
 
@@ -61,10 +61,10 @@ getHTMLTextDir(Locales.ARABIC); // Wynik: "rtl"
 ## Przypadki brzegowe
 
 - **Brak podanego locale:**
-  - Funkcja zwraca `'auto'`, gdy `locale` jest `undefined`.
+  - Funkcja zwraca `'ltr'`, gdy `locale` jest `undefined`.
 
 - **Nieznane locale:**
-  - Dla nieznanych locale funkcja domyślnie zwraca `'auto'`.
+  - Dla nieznanych locale funkcja domyślnie zwraca `'ltr'`.
 
 ## Użycie w komponentach:
 

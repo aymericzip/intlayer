@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel-Paketdokumentation"
 description: Babel-Plugins für Intlayer zur Handhabung der Inhaltsextraktion, Importoptimierung, Bereinigung ungenutzter Felder und Maskierung von Feldnamen während des Builds.
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Typen
 
-| Typ                     | Beschreibung                                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Compiler-Modus: `'dev'` für die Entwicklung mit HMR-Unterstützung oder `'build'` für Produktions-Builds.                            |
-| `ExtractPluginOptions`  | Optionen für `intlayerExtractBabelPlugin`: Dateiliste, Konfiguration, `onExtract`-Callback usw.                                     |
-| `ExtractResult`         | Extraktionsergebnis: Wörterbuchschlüssel, Dateipfad, Inhalt und Sprache.                                                            |
-| `OptimizePluginOptions` | Optionen für `intlayerOptimizeBabelPlugin`: Wörterbuchpfade, Importmodus, Moduszuordnung pro Wörterbuch usw.                        |
-| `PurgePluginOptions`    | Optionen für `intlayerPurgeBabelPlugin`: Basisverzeichnis, Bereinigungs-/Minifizierungs-/Optimierungs-Flags, Komponentendateiliste. |
-| `MinifyPluginOptions`   | Optionen für `intlayerMinifyBabelPlugin`: Basisverzeichnis, Minifizierungs-/Optimierungs-/editorEnabled-Flags.                      |
-| `PruneContext`          | Gemeinsamer Zustand zwischen Analyse- und Bereinigungs-Plugins: Feldnutzungszuordnungen, Umbenennungszuordnungen usw.               |
-| `DictionaryFieldUsage`  | Ergebnis der Feldnutzung für ein einzelnes Wörterbuch: `Set<string>` oder `'all'`, wenn die statische Analyse nicht eindeutig ist.  |
-| `NestedRenameEntry`     | Knoten im Umbenennungsbaum: der `shortName` und die Zuordnung der Unterknoten.                                                      |
-| `NestedRenameMap`       | Eine Ebene im Umbenennungsbaum: `Map<string, NestedRenameEntry>`.                                                                   |
-| `CallerDescriptor`      | Konfiguration für einen kompatiblen Nutzungsanalysator für `compat-adapter`-Pakete (Name des Aufrufers und Verarbeitungsoptionen).  |
-| `ScriptBlock`           | Skriptblock, der aus einer SFC-Datei (Vue oder Svelte) extrahiert wurde: Inhalt, Start-Offset und End-Offset.                       |
+| Typ                     | Beschreibung                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Compiler-Modus: `'dev'` für die Entwicklung mit HMR-Unterstützung oder `'build'` für Produktions-Builds.                                                        |
+| `ExtractPluginOptions`  | Optionen für `intlayerExtractBabelPlugin`: Dateiliste, Konfiguration, `onExtract`-Callback usw.                                                                 |
+| `ExtractResult`         | Extraktionsergebnis: Wörterbuchschlüssel, Dateipfad, Inhalt und Sprache.                                                                                        |
+| `OptimizePluginOptions` | Optionen für `intlayerOptimizeBabelPlugin`: Wörterbuchpfade, Importmodus, Moduszuordnung pro Wörterbuch usw.                                                    |
+| `PurgePluginOptions`    | Optionen für `intlayerPurgeBabelPlugin`: Basisverzeichnis, Bereinigungs-/Minifizierungs-/Optimierungs-Flags, Komponentendateiliste.                             |
+| `MinifyPluginOptions`   | Optionen für `intlayerMinifyBabelPlugin`: Basisverzeichnis, Minifizierungs-/Optimierungs-/editorEnabled-Flags.                                                  |
+| `PruneContext`          | Gemeinsamer Zustand zwischen Analyse- und Bereinigungs-Plugins: Feldnutzungszuordnungen, Umbenennungszuordnungen usw.                                           |
+| `DictionaryFieldUsage`  | Ergebnis der Feldnutzung für ein einzelnes Wörterbuch: `Set<string>` oder `'all'`, wenn die statische Analyse nicht eindeutig ist.                              |
+| `NestedRenameEntry`     | Knoten im Umbenennungsbaum: der `shortName` und die Zuordnung der Unterknoten.                                                                                  |
+| `NestedRenameMap`       | Eine Ebene im Umbenennungsbaum: `Map<string, NestedRenameEntry>`.                                                                                               |
+| `CallerDescriptor`      | Konfiguration für einen kompatiblen Nutzungsanalysator für `compat-adapter`-Pakete (Name des Aufrufers und Verarbeitungsoptionen) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Skriptblock, der aus einer SFC-Datei (Vue oder Svelte) extrahiert wurde: Inhalt, Start-Offset und End-Offset.                                                   |
 
 ### Hilfsfunktionen
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Hinweis:** Das `intlayerPurgeBabelPlugin` muss **vor** `intlayerMinifyBabelPlugin` deklariert werden, da Letzteres die von Ersterem erstellte Umbenennungszuordnung liest. Zudem muss beiden `intlayerOptimizeBabelPlugin` vorausgehen, damit es die Wörterbuchschlüssel sehen kann, bevor die `useIntlayer`-Aufrufe umgeschrieben werden.
+> **Hinweis:** Das `intlayerPurgeBabelPlugin` muss **vor** `intlayerMinifyBabelPlugin` deklariert werden, da Letzteres die von Ersterem erstellte Umbenennungszuordnung liest. Außerdem müssen beide vor `intlayerOptimizeBabelPlugin` aufgeführt werden, das die `useIntlayer`-Aufrufe umschreibt und dabei die Wörterbuchschlüssel entfernt, die sie lesen.

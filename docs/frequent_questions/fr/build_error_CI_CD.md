@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Corriger les erreurs de build Intlayer en CI/CD"
 description: "Corrigez les erreurs de rendu des Server Components qui n'arrivent qu'en CI/CD, en vous assurant que les dictionnaires Intlayer sont construits pendant le build."
@@ -49,7 +49,7 @@ Vous pouvez corriger cela en ajoutant un script de prébuild dans le `package.js
 }
 ```
 
-> Notez que si vous utilisez la fonction `withIntlayer`, ou le plugin bundler équivalent pour votre framework, le script de prébuild sera exécuté avant le build.
+> Avec la fonction `withIntlayer`, ou le plugin bundler équivalent pour votre framework, les dictionnaires sont déjà construits avant le build : le script prebuild est inutile.
 
 ## 2. Variables d'environnement manquantes au moment du build / de l'exécution
 

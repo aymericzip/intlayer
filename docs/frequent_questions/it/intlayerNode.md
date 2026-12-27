@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: Tipo IntlayerNode. Cos'è?
 description: Cos'è il tipo IntlayerNode? Perché la mia stringa viene trasformata in un IntlayerNode&lt;string&gt;?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo aggiungere altri framework come tab come per docs/docs/it/dictionary/markdown.md
 </Tabs>
 
 ### Perché Intlayer inserisce un IntlayerNode?

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedPath Fonksiyon Dokümantasyonu | intlayer
 description: "getLocalizedPath ile dahili bir yolu, yeniden yazma kurallarınızı ve locale önekini uygulayarak yerelleştirilmiş hâline dönüştürün."
@@ -32,7 +32,7 @@ author: aymericzip
 
 getLocalizedPath fonksiyonu, verilen locale ve yeniden yazma (rewrite) kurallarına göre bir canonical path'i (uygulama içi yol) hedef dildeki karşılığına çözer. Dil bazlı olarak değişen, SEO dostu URL'ler üretmek için özellikle faydalıdır.
 
-[`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md) işlevinin göreceli karşılığıdır, göreceli bir giriş için her ikisi de aynı değeri döndürür. `getLocalizedUrl`'den farklı olarak, asla mutlak bir URL döndürmez: `domains` yapılandırması yok sayılır, bu nedenle kendi alanından sunulan bir locale yine de bir yol döndürür. Mutlak bir giriş kabul edilir, ancak kaynağı atılır, yalnızca yol, sorgu dizesi ve hash korunur.
+[`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md) fonksiyonunun göreli karşılığıdır: tek alan adında göreli bir girdi için ikisi de aynı değeri döndürür. `getLocalizedUrl`'den farklı olarak asla mutlak URL döndürmez: kendi alan adından sunulan bir locale öneksiz bir yol verir. Mutlak girdi kabul edilir, ancak origin atılır; yalnızca yol, sorgu dizesi ve hash korunur.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ getLocalizedPath fonksiyonu, verilen locale ve yeniden yazma (rewrite) kurallar�
 
 - `[param]` sözdizimini kullanarak dinamik rota parametrelerini destekler.
 - Yapılandırmanızda tanımlı özel rewrite kurallarına göre yolları çözer.
+- Yapılandırılan yönlendirme modunun locale önekini uygular (`prefix-no-default`, `prefix-all`, …).
 - Belirtilen locale için herhangi bir rewrite kuralı bulunmazsa otomatik olarak canonical path'e geri dönüşü (fallback) yönetir.
+- Dönüş tipini daraltır: sabit bir yol, derleme zamanında yerelleştirilmiş dize sabitine çözülür.
 
 ## Fonksiyon İmzası
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // Gerekli
-  locale: Locales,               // Gerekli
-  rewriteRules?: RoutingConfig['rewrite'] // İsteğe bağlı
+  canonicalPath: string,     // Gerekli
+  locale?: Locales,          // İsteğe bağlı
+  options?: {                // İsteğe bağlı
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -68,15 +75,14 @@ getLocalizedPath(
   - **Type**: `Locales`
   - **Default**: Projenizin yapılandırmasının varsayılan locale'i.
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **Açıklama**: Özel yeniden yazma kurallarını tanımlayan bir nesne. Sağlanmazsa, proje yapılandırmanızdaki `routing.rewrite` özelliği varsayılan olarak kullanılır.
-  - **Tür**: `RoutingConfig['rewrite']`
-  - **Varsayılan**: `configuration.routing.rewrite`
+- `options?: object`
+  - **Description**: Yönlendirme geçersiz kılmaları. Her girdi varsayılan olarak proje yapılandırmanızı kullanır.
+  - **Type**: `object`
 
-  - `options.locales?: Locales[]`: desteklenen locale'ler. **Varsayılan**: `configuration.internationalization.locales`
-  - `options.defaultLocale?: Locales`: varsayılan locale. **Varsayılan**: `configuration.internationalization.defaultLocale`
-  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: locale'nin yolda nasıl göründüğü. **Varsayılan**: `configuration.routing.mode`
-  - `options.rewrite?: RoutingConfig['rewrite']`: özel rewrite kuralları. **Varsayılan**: `configuration.routing.rewrite`
+  - `options.locales?: Locales[]`: desteklenen locale'ler. **Default**: `configuration.internationalization.locales`
+  - `options.defaultLocale?: Locales`: varsayılan locale. **Default**: `configuration.internationalization.defaultLocale`
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: locale'in yolda nasıl göründüğü. **Default**: `configuration.routing.mode`
+  - `options.rewrite?: RoutingConfig['rewrite']`: özel yeniden yazma kuralları. **Default**: `configuration.routing.rewrite`
 
 ## Dönüş Değeri
 
@@ -148,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Output: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// Çıktı: "/fr/contactez-nous"
 ```
 
 ### Yerel Ayarı Atlamak
@@ -167,4 +173,5 @@ getLocalizedPath("/about");
 ## İlgili Fonksiyonlar
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getLocalizedUrl.md)

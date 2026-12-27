@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js 통합: `next-intlayer`용 `useLocale` 훅 문서
 
-이 섹션에서는 `next-intlayer` 라이브러리 내 Next.js 애플리케이션에 맞춤화된 `useLocale` 훅에 대한 자세한 문서를 제공합니다. 이 훅은 로케일 변경과 라우팅을 효율적으로 처리하도록 설계되었습니다.
+이 섹션에서는 `next-intlayer` 라이브러리 내 Next.js 애플리케이션에 맞춤화된 `useLocale` 훅에 대한 자세한 문서를 제공합니다.
 
 ## Next.js에서 `useLocale` 가져오기
 
@@ -94,7 +94,7 @@ const LocaleSwitcher: FC = () => {
   >   -> "뒤로 가기" 버튼을 누르면 `/fr/home`으로 이동합니다.
   > - `({ locale, path }) => void`: 쿠키를 설정하고 로케일이 변경될 때 호출될 커스텀 함수를 트리거합니다.
   >
-  >   `undefined` 옵션은 기본 동작이며, 새로운 로케일로 이동할 때는 `Link` 컴포넌트를 사용하는 것을 권장합니다.
+  >   새 로케일로 이동할 때는 `Link` 컴포넌트 사용을 권장합니다.
   >   예시:
   >
   >   ```tsx
@@ -110,7 +110,7 @@ const LocaleSwitcher: FC = () => {
 - **`locale`**: React 컨텍스트에 설정된 현재 로케일입니다.
 - **`defaultLocale`**: 구성에서 정의된 기본 로케일입니다.
 - **`availableLocales`**: 구성에서 정의된 사용 가능한 모든 로케일 목록입니다.
-- **`setLocale`**: 애플리케이션의 로케일을 변경하고 URL을 이에 맞게 업데이트하는 함수입니다. 구성에 따라 경로에 로케일을 추가할지 여부 및 접두사 규칙을 처리합니다. `next/navigation`의 `useRouter`를 사용하여 `push` 및 `refresh`와 같은 내비게이션 기능을 활용합니다.
+- **`setLocale`**: 애플리케이션의 로케일을 변경하고 URL을 이에 맞게 업데이트하는 함수입니다. 구성에 따라 경로에 로케일을 추가할지 여부 및 접두사 규칙을 처리합니다. `next/navigation`의 `useRouter`를 사용하여 `push` 및 `replace`와 같은 내비게이션 기능을 활용합니다.
 - **`pathWithoutLocale`**: 로케일이 제거된 경로를 반환하는 계산된 속성입니다. URL을 비교할 때 유용합니다. 예를 들어, 현재 로케일이 `fr`이고 URL이 `fr/my_path`인 경우, 로케일이 없는 경로는 `/my_path`입니다. 현재 경로를 가져오기 위해 `next/navigation`의 `usePathname`을 사용합니다.
 
 ## 결론

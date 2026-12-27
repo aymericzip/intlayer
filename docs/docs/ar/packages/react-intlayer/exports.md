@@ -141,13 +141,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| التصدير                  | النوع       | الوصف                                                      |
-| ------------------------ | ----------- | ---------------------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | مزود لعملية العرض على جانب الخادم (server-side rendering). |
-| `IntlayerServer`         | `Component` | غلاف على جانب الخادم لمحتوى Intlayer.                       |
-| `t`                      | `Function`  | نسخة على جانب الخادم من دالة الترجمة.                      |
-| `useLocale`              | `Hook`      | هوك للوصول إلى اللغة (locale) على جانب الخادم.             |
-| `useIntlayer`            | `Hook`      | نسخة على جانب الخادم من `useIntlayer`.                     |
-| `useDictionary`          | `Hook`      | نسخة على جانب الخادم من `useDictionary`.                   |
-| `useI18n`                | `Hook`      | نسخة على جانب الخادم من `useI18n`.                         |
-| `locale`                 | `Function`  | دالة للحصول على الـ locale أو تعيينه على جانب الخادم.      |
+| التصدير                  | النوع       | الوصف                                                                |
+| ------------------------ | ----------- | -------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | مزود لعملية العرض على جانب الخادم (server-side rendering).           |
+| `IntlayerServer`         | `Component` | غلاف على جانب الخادم لمحتوى Intlayer.                                 |
+| `t`                      | `Function`  | نسخة على جانب الخادم من دالة الترجمة.                                |
+| `useLocale`              | `Hook`      | هوك للوصول إلى اللغة (locale) على جانب الخادم.                       |
+| `useIntlayer`            | `Hook`      | نسخة على جانب الخادم من `useIntlayer`.                               |
+| `useDictionary`          | `Hook`      | نسخة على جانب الخادم من `useDictionary`.                             |
+| `useI18n`                | `Hook`      | نسخة على جانب الخادم من `useI18n`.                                   |
+| `locale`                 | `Value`     | لغة سياق الخادم، تُقرأ عند تحميل الوحدة. اضبطها باستخدام `setLocale`. |

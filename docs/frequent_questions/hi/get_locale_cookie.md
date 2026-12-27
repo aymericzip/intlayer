@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: कुकीज़ / हेडर से लोकल कैसे प्राप्त करें?
 description: "Intlayer से कुकी या रिक्वेस्ट हेडर से मौजूदा लोकेल पढ़ें, सर्वर या मिडलवेयर में, ताकि सही भाषा दिखे।"
@@ -65,8 +65,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // डिफ़ॉल्ट 'intlayer-locale' है
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // डिफ़ॉल्ट 'INTLAYER_LOCALE' है
   },
 };
 
@@ -81,7 +81,7 @@ export default config;
 // डिफ़ॉल्ट कुकी नाम का उपयोग करते हुए
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // कस्टम कुकी नाम का उपयोग करते हुए
@@ -97,10 +97,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // डिफ़ॉल्ट कुकी नाम का उपयोग करते हुए
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // कस्टम कुकी नाम का उपयोग करते हुए
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### यदि locale अभी तक सेट नहीं है
@@ -123,7 +123,7 @@ locale केवल तभी कुकी के रूप में सेट 
  * - fr तीसरी पसंद है (q=0.8)
  * - es चौथी पसंद है (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * वे उदाहरण नेगोशिएटर हेडर जो ब्राउज़र आमतौर पर भेजते हैं

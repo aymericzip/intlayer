@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: useIntlayer हुक दस्तावेज़ | react-intlayer
 description: "React में useIntlayer से डिक्शनरी का स्थानीयकृत कंटेंट key से पढ़ें, जिसके टाइप कंटेंट डिक्लेरेशन फ़ाइलों से आते हैं।"
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# रिएक्ट एकीकरण: `useIntlayer` हुक दस्तावेज़ीकरण
+# useIntlayer हुक दस्तावेज़
 
-यह अनुभाग React अनुप्रयोगों के भीतर `useIntlayer` हुक का उपयोग करने के लिए विस्तृत मार्गदर्शन प्रदान करता है, जो कुशल सामग्री स्थानीयकरण की अनुमति देता है।
+`useIntlayer` हुक आपको key के ज़रिए किसी डिक्शनरी से स्थानीयकृत content प्राप्त करने देता है। यह `useDictionary` पर आधारित है, लेकिन जनरेट की गई घोषणाओं से डिक्शनरी का optimized संस्करण अपने-आप inject करता है।
 
-## React में उदाहरण उपयोग
+## उपयोग
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## अतिरिक्त संसाधन
+## विवरण
 
-- **Intlayer विज़ुअल एडिटर**: एक अधिक सहज सामग्री प्रबंधन अनुभव के लिए, विज़ुअल एडिटर प्रलेखन को [यहाँ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) देखें।
+यह हुक निम्नलिखित कार्य करता है:
 
-यह अनुभाग विशेष रूप से React अनुप्रयोगों में `useIntlayer` हुक के एकीकरण को लक्षित करता है, स्थानीयकरण प्रक्रिया को सरल बनाता है और विभिन्न स्थानीय भाषाओं में सामग्री की संगति सुनिश्चित करता है।
+1. **Locale पहचान**: यह `IntlayerProvider` कॉन्टेक्स्ट से वर्तमान locale का उपयोग करता है।
+2. **डिक्शनरी इंजेक्शन**: यह Intlayer compiler द्वारा जनरेट की गई optimized घोषणाओं से दी गई key की डिक्शनरी का content अपने-आप inject करता है।
+3. **अनुवाद प्रोसेसिंग**: यह पहचाने गए locale के आधार पर content को resolve करता है और डिक्शनरी की `t()`, `enu()` आदि परिभाषाओं को प्रोसेस करता है।

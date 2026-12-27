@@ -121,7 +121,7 @@ import "intlayer";
 
 | Функція                | Тип        | Опис                                               | Пов'язана документація                                                                                                          |
 | ---------------------- | ---------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | Визначає локаль зі рядка або шляху.                | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Function` | Визначає локаль запиту (cookie або заголовки).     | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function` | Отримує мовну частину локалі.                      | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function` | Отримує відображувану назву локалі.                | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function` | Перетворює канонічний шлях на локалізований.       | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function` | Генерує локалізований URL.                         | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | Генерує URL-адреси для всіх підтримуваних локалей. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function` | Видаляє префікс локалі з шляху.                    | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | Отримує префікс локалі з шляху.                    | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function` | Отримує URL-префікс локалі.                        | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | Порівнює два шляхи, ігноруючи локаль.              | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function` | Нормалізує шлях у незалежний від локалі.           | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function` | Отримує напрямок тексту (LTR/RTL).                 | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getHTMLTextDir.md)             |

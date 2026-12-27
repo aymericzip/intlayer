@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname 함수 문서 | vue-intlayer
 description: "Vue의 usePathname으로 로케일 세그먼트를 뺀 현재 경로를 computed ref로 가져와 로케일 인식 내비게이션에 사용합니다."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## 동작 방식
 
 - **로케일 제거(Locale stripping)**: 앞의 로케일 세그먼트를 제거합니다(예: `/ko/dashboard` → `/dashboard`).
-- **반응성(Reactive)**: 모든 `popstate` 이벤트(브라우저 뒤로 가기 / 앞으로 가기) 발생 시 값을 업데이트합니다.
+- **반응성(Reactive)**: 모든 `popstate` 이벤트(브라우저 뒤로 가기 / 앞으로 가기) 발생 시 값을 업데이트합니다. Vue Router를 사용하면 대신 현재 route를 따릅니다.
 - **SSR 안전성(SSR-safe)**: `window` 객체를 사용할 수 없는 경우 `""`를 반환합니다.
-- **정리(Cleanup)**: `popstate` 리스너는 초기화 시 전역적으로 추가되며, Vue가 컴포넌트 생명주기를 관리하는 방식 덕분에 일반적으로 각 컴포넌트별로 수동 정리를 할 필요가 없습니다.
+- **정리(Cleanup)**: 컴포넌트가 unmount되면 `popstate` 리스너가 자동으로 제거됩니다(`onUnmounted`).
 
 ## 예시
 

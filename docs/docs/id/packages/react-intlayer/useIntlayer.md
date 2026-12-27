@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Hook useIntlayer | react-intlayer
 description: "Gunakan useIntlayer di React untuk membaca konten terlokalisasi dari kamus berdasarkan key, bertipe dari file deklarasi konten Anda."
@@ -28,16 +28,15 @@ author: aymericzip
 
 # Dokumentasi Hook useIntlayer
 
-Hook `useIntlayer` memungkinkan Anda untuk mengambil konten terlokalisasi dari kamus menggunakan kuncinya. Hook ini didasarkan pada `useDictionary` tetapi secara otomatis menyuntikkan versi yang dioptimalkan dari kamus dari deklarasi yang dihasilkan.
+Hook `useIntlayer` memungkinkan Anda mengambil content terlokalisasi dari dictionary menggunakan key-nya. Hook ini berbasis `useDictionary`, tetapi otomatis menyuntikkan versi dictionary yang dioptimalkan dari deklarasi hasil generate.
 
-## Contoh Penggunaan di React
+## Penggunaan
 
-```tsx fileName="src/components/ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useIntlayer } from "react-intlayer";
 
-const ComponentExample: FC = () => {
-  const content = useIntlayer("component-example");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -48,8 +47,10 @@ const ComponentExample: FC = () => {
 };
 ```
 
-## Sumber Daya Tambahan
+## Deskripsi
 
-- **Intlayer Visual Editor**: Untuk pengalaman manajemen konten yang lebih intuitif, lihat dokumentasi editor visual [di sini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
+Hook ini menjalankan tugas berikut:
 
-Bagian ini secara khusus menargetkan integrasi hook `useIntlayer` dalam aplikasi React, menyederhanakan proses lokalisasi dan memastikan konsistensi konten di berbagai locale.
+1. **Deteksi Locale**: Menggunakan locale saat ini dari konteks `IntlayerProvider`.
+2. **Injeksi Dictionary**: Otomatis menyuntikkan content dictionary sesuai key yang diberikan, menggunakan deklarasi teroptimasi yang dihasilkan compiler Intlayer.
+3. **Pemrosesan Terjemahan**: Menyelesaikan content berdasarkan locale yang terdeteksi, memproses definisi `t()`, `enu()`, dll. di dalam dictionary.

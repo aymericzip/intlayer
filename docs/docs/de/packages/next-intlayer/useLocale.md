@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js Integration: `useLocale` Hook Dokumentation für `next-intlayer`
 
-Dieser Abschnitt bietet eine ausführliche Dokumentation zum `useLocale` Hook, der speziell für Next.js-Anwendungen innerhalb der `next-intlayer` Bibliothek entwickelt wurde. Er ist darauf ausgelegt, Sprachänderungen und Routing effizient zu verwalten.
+Dieser Abschnitt bietet eine ausführliche Dokumentation zum `useLocale` Hook, der speziell für Next.js-Anwendungen innerhalb der `next-intlayer` Bibliothek entwickelt wurde.
 
 ## Importieren von `useLocale` in Next.js
 
@@ -94,7 +94,7 @@ Der `useLocale` Hook akzeptiert die folgenden Parameter:
   >   -> Die "Zurück"-Schaltfläche führt zu `/fr/home`
   > - `({ locale, path }) => void`: Setzt den Cookie und löst eine benutzerdefinierte Funktion aus, die aufgerufen wird, wenn sich die Sprache ändert.
   >
-  >   Die Option `undefined` ist das Standardverhalten, da wir empfehlen, die `Link`-Komponente zu verwenden, um zur neuen Sprache zu navigieren.
+  >   Wir empfehlen, mit der `Link`-Komponente zur neuen Locale zu navigieren.
   >   Beispiel:
   >
   >   ```tsx
@@ -110,7 +110,7 @@ Wenn Sie den Hook `useLocale` aufrufen, gibt dieser ein Objekt mit den folgenden
 - **`locale`**: Die aktuelle Sprache, wie im React-Kontext gesetzt.
 - **`defaultLocale`**: Die primäre Sprache, die in der Konfiguration definiert ist.
 - **`availableLocales`**: Eine Liste aller verfügbaren Sprachen, wie in der Konfiguration definiert.
-- **`setLocale`**: Eine Funktion, um die Sprache der Anwendung zu ändern und die URL entsprechend zu aktualisieren. Sie kümmert sich um Präfix-Regeln, ob die Sprache basierend auf der Konfiguration zum Pfad hinzugefügt werden soll oder nicht. Verwendet `useRouter` aus `next/navigation` für Navigationsfunktionen wie `push` und `refresh`.
+- **`setLocale`**: Eine Funktion, um die Sprache der Anwendung zu ändern und die URL entsprechend zu aktualisieren. Sie kümmert sich um Präfix-Regeln, ob die Sprache basierend auf der Konfiguration zum Pfad hinzugefügt werden soll oder nicht. Verwendet `useRouter` aus `next/navigation` für Navigationsfunktionen wie `push` und `replace`.
 - **`pathWithoutLocale`**: Eine berechnete Eigenschaft, die den Pfad ohne die Sprache zurückgibt. Dies ist nützlich zum Vergleichen von URLs. Zum Beispiel, wenn die aktuelle Sprache `fr` ist und die URL `fr/my_path` lautet, ist der Pfad ohne Sprache `/my_path`. Verwendet `usePathname` aus `next/navigation`, um den aktuellen Pfad zu erhalten.
 
 ## Fazit

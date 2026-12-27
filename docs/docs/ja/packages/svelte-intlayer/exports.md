@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: svelte-intlayer パッケージのドキュメント
 description: Svelte向けのIntlayer統合。Svelteアプリケーション向けのセットアップ関数とストアを提供します。
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | 現在のロケールとそれを設定する関数を返します。                                                                            | -                                                                                                                        |
 | `usePathname`          | ロケールセグメントが削除された現在のパス名(pathname)を `Readable<string>` ストアとして返します。`popstate` に反応します。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URLの書き換えを管理するクライアントサイド関数。ローカライズされた書き換えルールが存在する場合は自動的にURLを更新します。  | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | 現在のロケールのためのIntlオブジェクトを返します。                                                                        | -                                                                                                                        |
+| `useIntl`              | 現在のロケールのためのIntlオブジェクトを返します（`svelte-intlayer/format`）。                                            | -                                                                                                                        |
 
 > `useIntlayer` と `useDictionary` の第 2 引数には、ロケールまたはセレクターを返す関数を渡せます。Svelte はリアクティブスコープ内でその関数を呼び出します。詳しくは [リアクティブなセレクター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md) を参照してください。
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 インポート:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | 関数                  | 説明                                                                 |

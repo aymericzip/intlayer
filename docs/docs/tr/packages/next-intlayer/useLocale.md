@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js Entegrasyonu: `useLocale` Hook Dokümantasyonu `next-intlayer` için
 
-Bu bölüm, `next-intlayer` kütüphanesinde Next.js uygulamaları için uyarlanmış `useLocale` hook'una ilişkin detaylı dokümantasyon sağlar. Yerel ayar değişikliklerini ve yönlendirmeyi verimli bir şekilde yönetmek için tasarlanmıştır.
+Bu bölüm, `next-intlayer` kütüphanesinde Next.js uygulamaları için uyarlanmış `useLocale` hook'una ilişkin detaylı dokümantasyon sağlar.
 
 ## Next.js'te `useLocale` İçe Aktarma
 
@@ -94,7 +94,7 @@ const LocaleSwitcher: FC = () => {
   >   -> "Geri" düğmesi `/fr/home` sayfasına gidecektir
   > - `({ locale, path }) => void`: Çerezi ayarlar ve yerel ayar değiştiğinde çağrılacak özel bir işlevi tetikler.
   >
-  >   `undefined` seçeneği varsayılan davranıştır; yeni yerel ayara gitmek için `Link` bileşenini kullanmanızı öneririz.
+  >   Yeni locale’e geçmek için `Link` bileşenini kullanmanızı öneririz.
   >   Örnek:
   >
   >   ```tsx

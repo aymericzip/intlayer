@@ -60,7 +60,7 @@ getCanonicalPath(
 - `locale: Locales`
   - **Deskripsi**: Locale yang digunakan untuk jalur yang sedang di-resolve.
   - **Tipe**: `Locales`
-  - **Diperlukan**: Ya
+  - **Diperlukan**: Tidak
 
 ### Parameter Opsional
 

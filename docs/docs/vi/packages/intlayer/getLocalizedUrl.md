@@ -34,20 +34,23 @@ Hàm `getLocalizedUrl` tạo ra một URL có địa phương hóa bằng cách 
 
 **Tính năng chính:**
 
-- Chỉ cần 2 tham số bắt buộc: `url` và `currentLocale`
-- 3 tham số tùy chọn: `locales`, `defaultLocale`, và `prefixDefault`
+- Chỉ `url` là bắt buộc; `currentLocale` mặc định là locale mặc định đã cấu hình
+- Object `options` tùy chọn với `locales`, `defaultLocale`, và `mode`
 - Sử dụng cấu hình quốc tế hóa của dự án bạn làm mặc định
 - Có thể dùng với tham số tối thiểu cho các trường hợp đơn giản hoặc tùy chỉnh đầy đủ cho các trường hợp phức tạp
+- Hỗ trợ nhiều chế độ định tuyến: `prefix-no-default`, `prefix-all`, `no-prefix`, và `search-params`
 
 ## Chữ ký hàm
 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Bắt buộc
-  currentLocale?: Locales,        // Optional, defaults to defaultLocale
-  locales?: Locales[],           // Tùy chọn
-  defaultLocale?: Locales,       // Tùy chọn
-  prefixDefault?: boolean        // Tùy chọn
+  currentLocale?: Locales,        // Tùy chọn, mặc định là defaultLocale
+  options?: {                    // Tùy chọn
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
 ): string
 ```
 
@@ -63,32 +66,34 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Mô tả**: Locale hiện tại mà URL đang được địa phương hóa.
   - **Kiểu**: `Locales`
-  - **Bắt buộc**: Có
+  - **Bắt buộc**: Không
 
 ### Tham số tùy chọn
 
 - `options?: object`
-  - **Description**: Đối tượng cấu hình cho hành vi localization của URL.
+  - **Description**: Đối tượng cấu hình cho hành vi địa phương hóa URL.
   - **Type**: `object`
-  - **Required**: No (Optional)
+  - **Required**: No (Tùy chọn)
 
-- `locales?: Locales[]`
-  - **Mô tả**: Mảng các locale được hỗ trợ. Nếu không cung cấp, sẽ sử dụng các locale đã cấu hình trong cấu hình dự án của bạn.
-  - **Kiểu**: `Locales[]`
-  - **Bắt buộc**: Không (Tùy chọn)
-  - **Mặc định**: [`Cấu hình dự án`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
+  - `options.locales?: Locales[]`
+    - **Description**: Mảng các locale được hỗ trợ. Nếu không được cung cấp, sẽ sử dụng các locale được cấu hình từ cấu hình dự án của bạn.
+    - **Type**: `Locales[]`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
 
-- `defaultLocale?: Locales`
-  - **Mô tả**: Locale mặc định cho ứng dụng. Nếu không cung cấp, sẽ sử dụng locale mặc định đã cấu hình trong cấu hình dự án của bạn.
-  - **Kiểu**: `Locales`
-  - **Bắt buộc**: Không (Tùy chọn)
-  - **Mặc định**: [`Cấu hình dự án`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
+  - `options.defaultLocale?: Locales`
+    - **Description**: Locale mặc định cho ứng dụng. Nếu không được cung cấp, sẽ sử dụng locale mặc định được cấu hình từ cấu hình dự án của bạn.
+    - **Type**: `Locales`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
 
-- `prefixDefault?: boolean`
-  - **Mô tả**: Có tiền tố URL cho locale mặc định hay không. Nếu không cung cấp, sẽ sử dụng giá trị đã cấu hình trong cấu hình dự án của bạn.
-  - **Kiểu**: `boolean`
-  - **Bắt buộc**: Không (Tùy chọn)
-  - **Mặc định**: [`Cấu hình dự án`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Description**: Chế độ định tuyến URL cho xử lý locale. Nếu không được cung cấp, sẽ sử dụng chế độ được cấu hình từ cấu hình dự án của bạn.
+    - **Type**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#middleware)
+    - **Modes**:
+      - `prefix-no-default`: Không có tiền tố cho locale mặc định, có tiền tố cho tất cả các locale khác
+      - `prefix-all`: Tiền tố cho tất cả các locale bao gồm cả locale mặc định
+      - `no-prefix`: Không có tiền tố locale trong URL
+      - `search-params`: Sử dụng query parameters cho locale (ví dụ: `?locale=fr`)
 
 ### Trả về
 
@@ -104,12 +109,12 @@ Khi bạn đã cấu hình dự án với các thiết lập quốc tế hóa, b
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Sử dụng cấu hình dự án của bạn cho locales, defaultLocale và prefixDefault
+// Dùng cấu hình dự án cho locales, defaultLocale và mode
 getLocalizedUrl("/about", Locales.FRENCH);
-// Kết quả: "/fr/about" (giả sử tiếng Pháp được hỗ trợ trong cấu hình của bạn)
+// Kết quả: "/fr/about" (giả sử tiếng Pháp được hỗ trợ và mode là 'prefix-no-default')
 
 getLocalizedUrl("/about", Locales.ENGLISH);
-// Kết quả: "/about" hoặc "/en/about" (tùy thuộc vào thiết lập prefixDefault của bạn)
+// Kết quả: "/about" hoặc "/en/about" (tùy theo cài đặt mode)
 ```
 
 ### Advanced Usage (With Optional Parameters)
@@ -144,60 +149,64 @@ Bạn cũng có thể chỉ cung cấp một số tham số tùy chọn. Hàm s�
 ```typescript codeFormat="typescript"
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Chỉ ghi đè locales, sử dụng cấu hình dự án cho defaultLocale và prefixDefault
-getLocalizedUrl(
-  "/about",
-  Locales.SPANISH,
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH] // Chỉ định locales
-);
+// Chỉ ghi đè locales, dùng cấu hình dự án cho defaultLocale và mode
+getLocalizedUrl("/about", Locales.SPANISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+});
 
-// Chỉ ghi đè prefixDefault, sử dụng cấu hình dự án cho locales và defaultLocale
-getLocalizedUrl(
-  "/about",
-  Locales.ENGLISH,
-  undefined, // Sử dụng cấu hình dự án cho locales
-  undefined, // Sử dụng cấu hình dự án cho defaultLocale
-  true // Bắt buộc tiền tố cho locale mặc định
-);
+// Chỉ ghi đè mode, dùng cấu hình dự án cho locales và defaultLocale
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  mode: "prefix-all", // Bắt buộc tiền tố cho mọi locale, kể cả mặc định
+});
+
+// Ghi đè nhiều tùy chọn
+getLocalizedUrl("/about", Locales.FRENCH, {
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params", // Dùng tham số truy vấn: /about?locale=fr
+});
 ```
 
 ### URL tuyệt đối
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Locale hiện tại
-  [Locales.ENGLISH, Locales.FRENCH], // Các locale được hỗ trợ
-  Locales.ENGLISH, // Locale mặc định
-  false // Tiền tố cho locale mặc định
-); // Kết quả: "https://example.com/fr/about" cho tiếng Pháp
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Kết quả: "https://example.com/fr/about" cho tiếng Pháp
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Locale hiện tại
-  [Locales.ENGLISH, Locales.FRENCH], // Các locale được hỗ trợ
-  Locales.ENGLISH, // Locale mặc định
-  false // Tiền tố cho locale mặc định
-); // Kết quả: "https://example.com/about" cho tiếng Anh
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Kết quả: "https://example.com/about" cho tiếng Anh (không tiền tố cho locale mặc định)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Locale hiện tại
-  [Locales.ENGLISH, Locales.FRENCH], // Các locale được hỗ trợ
-  Locales.ENGLISH, // Locale mặc định
-  true // Tiền tố cho locale mặc định
-); // Kết quả: "https://example.com/en/about" cho tiếng Anh
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Kết quả: "https://example.com/en/about" cho tiếng Anh (tiền tố cho tất cả)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Kết quả: "https://example.com/about?locale=fr" (dùng tham số truy vấn)
 ```
 
 ### Locale Không Hỗ Trợ
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Locale hiện tại
-  [Locales.ENGLISH, Locales.FRENCH], // Các locale được hỗ trợ
-  Locales.ENGLISH // Locale mặc định
-); // Kết quả: "/about" (không áp dụng tiền tố cho locale không hỗ trợ)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Kết quả: "/about" (không áp dụng tiền tố cho locale không được hỗ trợ)
 ```
 
 ## Các Trường Hợp Biên
@@ -206,7 +215,8 @@ getLocalizedUrl(
   - Nếu URL không chứa phân đoạn locale nào, hàm sẽ an toàn thêm tiền tố locale phù hợp.
 
 - **Locale Mặc Định:**
-  - Khi `prefixDefault` là `false`, hàm sẽ không thêm tiền tố cho URL của locale mặc định.
+  - Khi `mode` là `'prefix-no-default'`, hàm không thêm tiền tố vào URL của locale mặc định.
+  - Khi `mode` là `'prefix-all'`, hàm thêm tiền tố cho mọi locale, kể cả mặc định.
 
 - **Locale Không Hỗ Trợ:**
   - Đối với các locale không nằm trong danh sách `locales`, hàm sẽ không áp dụng tiền tố nào.

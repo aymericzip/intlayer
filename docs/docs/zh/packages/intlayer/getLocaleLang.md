@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleLang 函数文档 | intlayer
 description: "使用 getLocaleLang 从 en-US 这类语言字符串中提取语言代码，无论是否包含国家代码。"
@@ -58,7 +58,8 @@ getLocaleLang(Locales.FRENCH); // 输出: "fr"
 
 ## 边界情况
 
-- 当 `locale` 为 `undefined` 时，函数返回空字符串。
+- **未提供语言环境：**
+  - 当 `locale` 为 `undefined` 时，函数返回空字符串。
 
 - **格式错误的区域设置字符串：**
-  - 如果 `locale` 不符合 `language-country` 格式（例如，`Locales.ENGLISH-US`），函数会安全地返回 `'-'` 之前的部分，或者如果没有 `'-'`，则返回整个字符串。
+  - 如果 `locale` 不符合 `language-country` 格式（例如，`'en_US'`），函数会安全地返回 `'-'` 之前的部分，或者如果没有 `'-'`，则返回整个字符串。

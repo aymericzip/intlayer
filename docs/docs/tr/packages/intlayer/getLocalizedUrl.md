@@ -34,20 +34,23 @@ author: aymericzip
 
 **Ana Özellikler:**
 
-- Sadece 2 parametre gereklidir: `url` ve `currentLocale`
-- 3 isteğe bağlı parametre: `locales`, `defaultLocale` ve `prefixDefault`
+- Yalnızca `url` zorunludur; `currentLocale` varsayılan olarak yapılandırılan varsayılan locale olur
+- `locales`, `defaultLocale` ve `mode` ile isteğe bağlı `options` nesnesi
 - Varsayılan olarak projenizin uluslararasılaştırma yapılandırmasını kullanır
 - Basit durumlar için minimum parametrelerle veya karmaşık senaryolar için tamamen özelleştirilmiş olarak kullanılabilir
+- Birden fazla yönlendirme modunu destekler: `prefix-no-default`, `prefix-all`, `no-prefix` ve `search-params`
 
 ## Fonksiyon İmzası
 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Gerekli
-  currentLocale?: Locales,        // Optional, defaults to defaultLocale
-  locales?: Locales[],           // İsteğe bağlı
-  defaultLocale?: Locales,       // İsteğe bağlı
-  prefixDefault?: boolean        // İsteğe bağlı
+  currentLocale?: Locales,        // İsteğe bağlı, varsayılanı defaultLocale
+  options?: {                    // İsteğe bağlı
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
 ): string
 ```
 
@@ -63,32 +66,34 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Açıklama**: URL'nin yerelleştirildiği mevcut yerel ayar.
   - **Tür**: `Locales`
-  - **Gerekli**: Evet
+  - **Gerekli**: Hayır
 
 ### İsteğe Bağlı Parametreler
 
 - `options?: object`
   - **Description**: URL yerelleştirme davranışı için yapılandırma nesnesi.
   - **Type**: `object`
-  - **Required**: Hayır (İsteğe bağlı)
+  - **Required**: No (İsteğe Bağlı)
 
-- `locales?: Locales[]`
-  - **Açıklama**: Desteklenen yerel ayarlar dizisi. Sağlanmazsa, proje yapılandırmanızdan yapılandırılan yerel ayarları kullanır.
-  - **Tür**: `Locales[]`
-  - **Gerekli**: Hayır (İsteğe bağlı)
-  - **Varsayılan**: [`Proje Yapılandırması`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
+  - `options.locales?: Locales[]`
+    - **Description**: Desteklenen locale'lerin dizisi. Sağlanmazsa, proje yapılandırmanızdan yapılandırılmış locale'leri kullanır.
+    - **Type**: `Locales[]`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
 
-- `defaultLocale?: Locales`
-  - **Açıklama**: Uygulamanın varsayılan yerel ayarı. Sağlanmazsa, proje yapılandırmanızdan yapılandırılan varsayılan yerel ayarı kullanır.
-  - **Tür**: `Locales`
-  - **Gerekli**: Hayır (İsteğe bağlı)
-  - **Varsayılan**: [`Proje Yapılandırması`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
+  - `options.defaultLocale?: Locales`
+    - **Description**: Uygulama için varsayılan locale. Sağlanmazsa, proje yapılandırmanızdan yapılandırılmış varsayılan locale'yi kullanır.
+    - **Type**: `Locales`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
 
-- `prefixDefault?: boolean`
-  - **Açıklama**: Varsayılan yerel ayar için URL'yi öneklendirip öneklendirmeyeceğinizi belirtir. Sağlanmazsa, proje yapılandırmanızdan yapılandırılan değeri kullanır.
-  - **Tür**: `boolean`
-  - **Gerekli**: Hayır (İsteğe bağlı)
-  - **Varsayılan**: [`Proje Yapılandırması`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Description**: Locale işleme için URL yönlendirme modu. Sağlanmazsa, proje yapılandırmanızdan yapılandırılmış modu kullanır.
+    - **Type**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#middleware)
+    - **Modes**:
+      - `prefix-no-default`: Varsayılan locale için ön ek yok, diğerleri için ön ek
+      - `prefix-all`: Varsayılan dahil tüm locale'ler için ön ek
+      - `no-prefix`: URL'de locale ön eki yok
+      - `search-params`: Locale için sorgu parametreleri kullan (örn. `?locale=fr`)
 
 ### Döndürür
 
@@ -104,12 +109,12 @@ Projenizi uluslararasılaştırma ayarları ile yapılandırdığınızda, fonks
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Yerel ayarlar, defaultLocale ve prefixDefault için proje yapılandırmanızı kullanır
+// locales, defaultLocale ve mode için proje yapılandırmanızı kullanır
 getLocalizedUrl("/about", Locales.FRENCH);
-// Çıktı: "/fr/about" (Fransızca yapılandırmanızda desteklendiğini varsayarak)
+// Çıktı: "/fr/about" (Fransızcanın desteklendiği ve modun 'prefix-no-default' olduğu varsayılır)
 
 getLocalizedUrl("/about", Locales.ENGLISH);
-// Çıktı: "/about" veya "/en/about" (prefixDefault ayarınıza bağlı olarak)
+// Çıktı: "/about" veya "/en/about" (mode ayarınıza bağlı)
 ```
 
 ### Gelişmiş Kullanım (İsteğe Bağlı Parametrelerle)
@@ -121,17 +126,20 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Tüm isteğe bağlı parametreleri açıkça sağlayarak
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH], // yerel ayarlar
-  Locales.ENGLISH, // defaultLocale
-  false // prefixDefault
-);
+// Tüm isteğe bağlı parametreleri açıkça verme
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Çıktı: "/fr/about" Fransızca locale için
 
-// Fransızca yerel ayar için çıktı: "/fr/about"
-// Varsayılan (İngilizce) yerel ayar için çıktı: "/about"
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Çıktı: "/about" varsayılan (İngilizce) locale için
 ```
 
 ### Kısmi Yapılandırma Geçersiz Kılma
@@ -141,60 +149,64 @@ getLocalizedUrl(
 ```typescript codeFormat="typescript"
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Sadece yerel ayarları geçersiz kılın, defaultLocale ve prefixDefault için proje yapılandırmasını kullanın
-getLocalizedUrl(
-  "/about",
-  Locales.SPANISH,
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH] // Sadece yerel ayarları belirtin
-);
+// Yalnızca locales'i geçersiz kıl, defaultLocale ve mode proje yapılandırmasından
+getLocalizedUrl("/about", Locales.SPANISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+});
 
-// Sadece prefixDefault'u geçersiz kılın, yerel ayarlar ve defaultLocale için proje yapılandırmasını kullanın
-getLocalizedUrl(
-  "/about",
-  Locales.ENGLISH,
-  undefined, // Yerel ayarlar için proje yapılandırmasını kullanın
-  undefined, // defaultLocale için proje yapılandırmasını kullanın
-  true // Varsayılan yerel ayar için öneki zorlayın
-);
+// Yalnızca mode'u geçersiz kıl, locales ve defaultLocale proje yapılandırmasından
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  mode: "prefix-all", // Varsayılan dahil tüm locale'ler için öneki zorla
+});
+
+// Birden fazla seçeneği geçersiz kıl
+getLocalizedUrl("/about", Locales.FRENCH, {
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params", // Sorgu parametrelerini kullan: /about?locale=fr
+});
 ```
 
 ### Mutlak URL'ler
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Mevcut Yerel Ayar
-  [Locales.ENGLISH, Locales.FRENCH], // Desteklenen Yerel Ayarlar
-  Locales.ENGLISH, // Varsayılan Yerel Ayar
-  false // Varsayılan Yerel Ayarı Öneklendir
-); // Fransızca için çıktı: "https://example.com/fr/about"
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Çıktı: "https://example.com/fr/about" Fransızca için
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Mevcut Yerel Ayar
-  [Locales.ENGLISH, Locales.FRENCH], // Desteklenen Yerel Ayarlar
-  Locales.ENGLISH, // Varsayılan Yerel Ayar
-  false // Varsayılan Yerel Ayarı Öneklendir
-); // İngilizce için çıktı: "https://example.com/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Çıktı: "https://example.com/about" İngilizce için (varsayılana önek yok)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Mevcut Yerel Ayar
-  [Locales.ENGLISH, Locales.FRENCH], // Desteklenen Yerel Ayarlar
-  Locales.ENGLISH, // Varsayılan Yerel Ayar
-  true // Varsayılan Yerel Ayarı Öneklendir
-); // İngilizce için çıktı: "https://example.com/en/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Çıktı: "https://example.com/en/about" İngilizce için (hepsine önek)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Çıktı: "https://example.com/about?locale=fr" (sorgu parametreleriyle)
 ```
 
 ### Desteklenmeyen Yerel Ayar
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Mevcut Yerel Ayar
-  [Locales.ENGLISH, Locales.FRENCH], // Desteklenen Yerel Ayarlar
-  Locales.ENGLISH // Varsayılan Yerel Ayar
-); // Çıktı: "/about" (desteklenmeyen yerel ayar için önek uygulanmaz)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Çıktı: "/about" (desteklenmeyen locale için önek uygulanmaz)
 ```
 
 ## Kenar Durumları
@@ -203,7 +215,8 @@ getLocalizedUrl(
   - URL herhangi bir yerel ayar segmenti içermezse, fonksiyon uygun yerel ayarı güvenli bir şekilde öneklendirir.
 
 - **Varsayılan Yerel Ayar:**
-  - `prefixDefault` `false` olduğunda, fonksiyon varsayılan yerel ayar için URL'yi öneklendirmez.
+  - `mode` `'prefix-no-default'` olduğunda fonksiyon varsayılan locale'in URL'sine önek eklemez.
+  - `mode` `'prefix-all'` olduğunda fonksiyon varsayılan dahil tüm locale'lere önek ekler.
 
 - **Desteklenmeyen Yerel Ayarlar:**
   - `locales`'te listelenmeyen yerel ayarlar için fonksiyon herhangi bir önek uygulamaz.

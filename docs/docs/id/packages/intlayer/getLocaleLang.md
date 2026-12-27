@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getLocaleLang | intlayer
 description: "Gunakan getLocaleLang untuk mengambil kode bahasa dari string locale seperti en-US, dengan atau tanpa kode negara."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Output: "fr"
   - Fungsi mengembalikan string kosong ketika `locale` adalah `undefined`.
 
 - **String Locale yang Rusak:**
-  - Jika `locale` tidak mengikuti format `language-country` (misalnya, `Locales.ENGLISH-US`), fungsi akan dengan aman mengembalikan bagian sebelum `'-'` atau seluruh string jika tidak ada `'-'`.
+  - Jika `locale` tidak mengikuti format `language-country` (misalnya, `'en_US'`), fungsi akan dengan aman mengembalikan bagian sebelum `'-'` atau seluruh string jika tidak ada `'-'`.

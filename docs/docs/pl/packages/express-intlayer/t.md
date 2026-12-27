@@ -124,7 +124,6 @@ Dostarczanie komunikatów o błędach w wielu językach:
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { t } from "express-intlayer";
 
-javascript fileName="src/index.ts" codeFormat="typescript"
 app.get("/error", (_req, res) => {
   res.status(500).send(
     t({

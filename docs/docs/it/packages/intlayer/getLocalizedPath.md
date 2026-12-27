@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getLocalizedPath | intlayer
 description: "Usa getLocalizedPath per trasformare un percorso interno nella sua forma localizzata, applicando le regole di riscrittura e il prefisso di locale."
@@ -32,7 +32,7 @@ author: aymericzip
 
 La funzione `getLocalizedPath` risolve un percorso canonico (percorso interno dell'applicazione) nella sua equivalente localizzata in base alla locale fornita e alle regole di riscrittura. È particolarmente utile per generare URL SEO-friendly che variano in base alla lingua.
 
-È l'equivalente relativo di [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getLocalizedUrl.md), per un input relativo entrambi restituiscono lo stesso valore. A differenza di `getLocalizedUrl`, non restituisce mai un URL assoluto: la configurazione `domains` viene ignorata, quindi una locale servita dal suo proprio dominio restituisce comunque un percorso. Un input assoluto è accettato, ma la sua origine viene scartata, solo il percorso, la query string e l'hash vengono mantenuti.
+È la controparte relativa di [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getLocalizedUrl.md): per un input relativo su un solo dominio, entrambe restituiscono lo stesso valore. A differenza di `getLocalizedUrl`, non restituisce mai un URL assoluto: una locale servita dal proprio dominio produce un percorso senza prefisso. Un input assoluto è accettato, ma l'origine viene scartata; restano solo percorso, query string e hash.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ La funzione `getLocalizedPath` risolve un percorso canonico (percorso interno de
 
 - Supporta parametri di route dinamiche usando la sintassi `[param]`.
 - Risolve i percorsi in base alle regole di riscrittura personalizzate definite nella tua configurazione.
+- Applica il prefisso di locale della modalità di routing configurata (`prefix-no-default`, `prefix-all`, …).
 - Gestisce automaticamente il fallback al percorso canonico se non viene trovata una regola di riscrittura per la locale specificata.
+- Restringe il tipo di ritorno: un percorso letterale si risolve nel letterale localizzato in fase di compilazione.
 
 ## Firma della funzione
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // Obbligatorio
-  locale: Locales,               // Obbligatorio
-  rewriteRules?: RoutingConfig['rewrite'] // Opzionale
+  canonicalPath: string,     // Obbligatorio
+  locale?: Locales,          // Opzionale
+  options?: {                // Opzionale
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -68,14 +75,13 @@ getLocalizedPath(
   - **Type**: `Locales`
   - **Default**: La locale predefinita della configurazione del tuo progetto.
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **Descrizione**: Un oggetto che definisce regole di riscrittura personalizzate. Se non fornito, assume per default la proprietà `routing.rewrite` dalla configurazione del progetto.
-  - **Tipo**: `RoutingConfig['rewrite']`
-  - **Default**: `configuration.routing.rewrite`
+- `options?: object`
+  - **Description**: Override di routing. Ogni voce usa per default la configurazione del progetto.
+  - **Type**: `object`
 
-  - `options.locales?: Locales[]`: locale supportati. **Default**: `configuration.internationalization.locales`
+  - `options.locales?: Locales[]`: locales supportate. **Default**: `configuration.internationalization.locales`
   - `options.defaultLocale?: Locales`: la locale predefinita. **Default**: `configuration.internationalization.defaultLocale`
-  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: come la locale appare nel percorso. **Default**: `configuration.routing.mode`
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: come appare la locale nel percorso. **Default**: `configuration.routing.mode`
   - `options.rewrite?: RoutingConfig['rewrite']`: regole di riscrittura personalizzate. **Default**: `configuration.routing.rewrite`
 
 ## Restituisce
@@ -148,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Risultato: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// Output: "/fr/contactez-nous"
 ```
 
 ### Omissione della Locale
@@ -167,4 +173,5 @@ getLocalizedPath("/about");
 ## Funzioni correlate
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getLocalizedUrl.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: إضافة Prettier x Oxfmt | ترتيب ترجمات Intlayer وإصلاح .value
 description: "رتّب لغات t() وplural() وenu() وselect() في تعريفات المحتوى، وأضف .value حيث يُستخدم المحتوى كنص لتبقى الأنواع صالحة مع المحرر المرئي. تعمل مع Prettier وoxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 تقوم `prettier-plugin-intlayer` بأمرين في كل مرة ينسّق فيها Prettier ملفًا:
 
 1. **ترتّب ترجماتك** بترتيب ثابت. تبقى الفروقات صغيرة، وتقل تعارضات الدمج، ويسهل اكتشاف لغة مفقودة.
-2. **تضيف `.value`** حيث يُستخدم المحتوى كنص، لتبقى أنواعك صالحة بعد تفعيل المحرر المرئي.
+2. **تضيف `.value`** حيث يُستخدم المحتوى كنص، لتبقى أنواعك صالحة بعد تفعيل المحرر المرئي. راجع [المحتوى المستخدم كنص](#المحتوى-المستخدم-كنص).
 
 ```ts
 // قبل
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## الاستخدام
 
-يعمل الملحق مع Prettier ومع [oxfmt](https://oxc.rs/docs/guide/usage/formatter) و[`bun fmt`](https://bun.com/docs/format).
+يعمل الملحق مع Prettier، و[oxfmt](https://oxc.rs/docs/guide/usage/formatter) و[`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

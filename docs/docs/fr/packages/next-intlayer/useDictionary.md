@@ -28,7 +28,7 @@ author: aymericzip
 
 # Intégration React : Documentation du Hook `useDictionary`
 
-Cette section fournit des instructions détaillées sur l'utilisation du hook `useDictionary` dans les applications React, permettant une gestion efficace du contenu localisé sans éditeur visuel.
+`useDictionary` lit le contenu localisé d'un objet dictionnaire, dans les composants client et serveur.
 
 ## Importation de `useDictionary` dans React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Exemple d'utilisation dans un composant serveur React
 
-Si vous utilisez le hook `useDictionary` en dehors du `IntlayerServerProvider`, la locale doit être explicitement fournie en paramètre lors du rendu du composant :
+En dehors d'`IntlayerProvider` (ou d'`IntlayerServerProvider` pour Intlayer < 9.4), le hook serveur utilise la locale de la requête. Passez `locale` en second argument pour en imposer une :
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Notes sur les attributs
 
-Contrairement aux intégrations utilisant des éditeurs visuels, les attributs comme `buttonTitle.value` ne s'appliquent pas ici. Accédez directement aux chaînes localisées telles que déclarées dans votre contenu.
+Comme avec `useIntlayer`, ajoutez `.value` quand un attribut attend une chaîne simple :
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Conseils supplémentaires
 
 - **Sécurité de type** : Utilisez toujours `Dictionary` pour définir vos dictionnaires afin d'assurer la sécurité de type.
 - **Mises à jour de la localisation** : Lors de la mise à jour du contenu, assurez-vous que toutes les locales sont cohérentes afin d'éviter les traductions manquantes.
-
-Cette documentation se concentre sur l'intégration du hook `useDictionary`, offrant une approche simplifiée pour gérer le contenu localisé sans dépendre des fonctionnalités des éditeurs visuels.

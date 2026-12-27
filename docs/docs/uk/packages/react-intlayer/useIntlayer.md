@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Документація хуку useIntlayer | react-intlayer
 description: "Використовуйте useIntlayer у React, щоб читати локалізований контент словника за ключем із типами з файлів оголошення контенту."
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# Інтеграція з React: документація хуку `useIntlayer`
+# Документація хука useIntlayer
 
-У цьому розділі наведено докладні вказівки щодо використання хука `useIntlayer` у React-застосунках, що дозволяє ефективно локалізувати вміст.
+Хук `useIntlayer` отримує локалізований вміст словника за його ключем. Він базується на `useDictionary`, але автоматично підставляє оптимізовану версію словника зі згенерованих оголошень.
 
-## Приклад використання в React
+## Використання
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Додаткові ресурси
+## Опис
 
-- **Intlayer Visual Editor**: Для інтуїтивнішого управління контентом зверніться до документації візуального редактора [тут](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md).
+Хук виконує такі завдання:
 
-Цей розділ спеціально присвячений інтеграції хука `useIntlayer` у React-застосунках, що спрощує процес локалізації та забезпечує узгодженість контенту між різними локалями.
+1. **Визначення локалі**: Використовує поточну локаль із контексту `IntlayerProvider`.
+2. **Підстановка словника**: Автоматично підставляє вміст словника для вказаного ключа, використовуючи оптимізовані оголошення, згенеровані компілятором Intlayer.
+3. **Обробка перекладів**: Розв’язує вміст за визначеною локаллю, обробляючи визначення `t()`, `enu()` тощо в словнику.

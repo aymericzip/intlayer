@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Perbaiki error build Intlayer di CI/CD"
 description: "Perbaiki error render Server Components yang hanya muncul di CI/CD dengan memastikan kamus Intlayer di-build saat proses build."
@@ -49,7 +49,7 @@ Anda dapat memperbaikinya dengan menambahkan skrip prebuild di `package.json` pr
 }
 ```
 
-> Perlu dicatat bahwa jika Anda menggunakan fungsi `withIntlayer`, atau plugin bundler setara untuk framework Anda, skrip prebuild akan dijalankan sebelum build.
+> Dengan fungsi `withIntlayer`, atau plugin bundler setara untuk framework Anda, kamus sudah dibangun sebelum build, jadi skrip prebuild tidak diperlukan.
 
 ## 2. Variabel lingkungan yang hilang saat build / runtime
 

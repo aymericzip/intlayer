@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Testowanie tłumaczeń z Intlayer"
 description: "Testuj treść Intlayer: wykrywaj brakujące tłumaczenia, weryfikuj słowniki w CI i renderuj komponenty per locale w testach jednostkowych."
@@ -78,8 +78,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // Przydatne, gdy test nie przejdzie lokalnie lub w CI
@@ -96,8 +96,8 @@ Odpowiednik w Jest:
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("nie ma brakujących wymaganych lokalizacji", async () => {
-  const result = await listMissingTranslations();
+test("nie ma brakujących wymaganych lokalizacji", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // Przydatne, gdy test nie przejdzie lokalnie lub w CI
@@ -122,7 +122,7 @@ Renderuj komponenty w ramach providera Intlayer i sprawdzaj widoczną zawartoś�
 Przykład React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -225,5 +225,3 @@ bun x intlayer content test --verbose
 - Upewnij się, że Twoja konfiguracja Intlayer definiuje `locales` oraz (opcjonalnie) `requiredLocales`.
 - Jeśli Twoja aplikacja korzysta z dynamicznych lub zdalnych słowników, uruchamiaj testy w środowisku, gdzie słowniki są dostępne.
 - W przypadku mieszanych monorepo, użyj `--base-dir`, aby wskazać CLI właściwy katalog główny aplikacji.
-
----

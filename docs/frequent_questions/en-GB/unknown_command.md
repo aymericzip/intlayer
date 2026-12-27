@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Fix the Intlayer 'Unknown Command' Error"
 description: "Fix the Intlayer CLI 'unknown command' error: check the command name, your CLI version and how you call the binary."
@@ -36,7 +36,7 @@ but you're sure the `fill` command _should_ exist, here are the steps to resolve
 Run:
 
 ```bash
-npx intlayer --version                  # current locale intlayer version
+npx intlayer --version                  # current local intlayer version
 npx intlayer@latest --version           # current latest intlayer version
 ```
 

@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Tài liệu Hook useRewriteURL | next-intlayer"
@@ -49,7 +49,7 @@ const MyClientComponent = () => {
 
 ## Tại sao nên dùng nó trong Next.js?
 
-Trong khi `intlayerMiddleware` xử lý các rewrite phía server và các redirect ban đầu, hook `useRewriteURL` đảm bảo rằng URL trên trình duyệt vẫn nhất quán với cấu trúc SEO ưu tiên của bạn ngay cả sau các chuyển đổi phía client.
+`intlayerMiddleware` xử lý rewrite phía server và chuyển hướng ban đầu. `useRewriteURL` giữ thanh địa chỉ theo cấu trúc URL bản địa hóa sau khi đổi locale phía client.
 
 - **URL rõ ràng**: Buộc sử dụng các phân đoạn đã được địa phương hóa như `/fr/essais` thay vì `/fr/tests`.
 - **Hiệu suất**: Cập nhật thanh địa chỉ mà không kích hoạt một chu trình router đầy đủ hoặc tái lấy dữ liệu.

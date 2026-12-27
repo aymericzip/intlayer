@@ -31,7 +31,7 @@ author: aymericzip
 
 # תיעוד: פונקציית `t` ב-`next-intlayer`
 
-הפונקציה `t` בחבילת `next-intlayer` היא כלי בסיסי לבינאום מוטבע (inline) בתוך יישום ה-Next.js שלך. היא מאפשרת לך להגדיר תרגומים ישירות בתוך הרכיבים שלך, מה שמקל על הצגת תוכן מותאם שפתית בהתבסס על השפה הנוכחית.
+הפונקציה `t` בחבילת `next-intlayer` היא כלי בסיסי לבינאום מוטבע (inline) בתוך יישום ה-Next.js שלך.
 
 ## סקירה כללית
 
@@ -56,6 +56,7 @@ t<Content = string>(
 ### פרמטרים
 
 - `translations`: אובייקט שבו המפתחות הם קודי שפה (לדוגמה `he`, `en`, `fr`, `es`) והערכים הם מחרוזות התרגום המתאימות.
+- `locale` (אופציונלי): ה-locale לשימוש במקום הנוכחי.
 
 ### ערך מוחזר
 
@@ -79,7 +80,7 @@ export const ClientComponentExample: FC = () => (
       he: "זהו תוכן של דוגמת רכיב לקוח",
       en: "This is the content of a client component example",
       fr: "Ceci est le contenu d'un exemple de composant client",
-      es: "Este es el contenido d un ejemplo de componente cliente",
+      es: "Este es el contenido de un ejemplo de componente cliente",
     })}
   </p>
 );
@@ -225,7 +226,7 @@ const text = t<string>({
 
 ## סיכום
 
-הפונקציה `t` ב-`next-intlayer` היא כלי רב-עוצמה ונוח לניהול תרגומים מוטבעים ביישומי ה-Next.js שלך. על ידי שילובה ביעילות, תוכל לשפר את יכולות הבינאום של היישום שלך ולהעניק חוויה טובה יותר למשתמשים בכל רחבי העולם.
+הפונקציה `t` ב-`next-intlayer` היא כלי רב-עוצמה ונוח לניהול תרגומים מוטבעים ביישומי ה-Next.js שלך.
 
 למידע נוסף על שימוש מתקדם ותכונות נוספות, עיין ב-[תיעוד next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md).
 

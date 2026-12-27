@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Come personalizzare la lista delle localizzazioni?
 description: "Personalizza l'elenco delle locale supportate da Intlayer in intlayer.config.ts, incluse le varianti regionali e la locale predefinita."
@@ -23,39 +23,41 @@ author: aymericzip
 
 # È possibile bloccare un tipo di lingua, come l'inglese? Sto aggiungendo l'inglese nei miei dizionari ma non voglio che l'inglese sia ancora disponibile sul sito web
 
-Sì, puoi bloccare un tipo di lingua, come l'inglese, utilizzando l'opzione `availableLocales` nella configurazione di Intlayer.
+Sì. Escludi l'inglese da `internationalization.locales`: sul sito sono disponibili solo le locale elencate. Con lo `strictMode` predefinito (`inclusive`) puoi mantenere le traduzioni `en` nei tuoi file di contenuto.
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 oppure
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-Questa configurazione modificherà i tipi della tua funzione `t()` per includere solo le localizzazioni disponibili.
+Quando l'inglese è pronto, aggiungi di nuovo `Locales.ENGLISH` a `locales`.
 
-L'opzione availableLocales è facoltativa, se non la fornisci, tutte le localizzazioni saranno disponibili.
-
-Fai attenzione, tutte le localizzazioni incluse nell'opzione `availableLocales` devono essere incluse anche nell'opzione `locales`.
-
-Nota che se usi l'hook `useLocale`, l'opzione `availableLocales` sarà utilizzata per impostare l'accesso alla lista delle localizzazioni.
+L'hook `useLocale` restituisce queste locale configurate come `availableLocales`:
 
 ```ts
 import { useLocale } from "react-intlayer";

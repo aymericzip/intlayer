@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentazione del hook useRewriteURL | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **URL autorevoli**: Impone un unico URL per ogni versione localizzata dei tuoi contenuti, cosa cruciale per la SEO.
 - **Comodità per lo sviluppatore**: Ti permette di mantenere le definizioni delle route interne canoniche pur esponendo al mondo esterno percorsi localizzati e user-friendly.
 - **Coerenza**: Corregge gli URL quando gli utenti digitano manualmente un percorso che non rispetta le regole di localizzazione preferite.
-
----

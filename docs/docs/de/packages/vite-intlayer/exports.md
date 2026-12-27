@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentation des Pakets vite-intlayer
 description: Vite-Plugin für Intlayer, das Wörterbuch-Aliase und Watcher bereitstellt.
@@ -45,7 +45,7 @@ npm install vite-intlayer
 Import:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | Funktion             | Beschreibung                                                                                                                                   | Verwandtes Dokument                                                                                                          |

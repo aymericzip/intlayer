@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "使用 Intlayer 测试你的翻译"
 description: "测试 Intlayer 内容：检测缺失的翻译、在 CI 中校验字典，并在单元测试中按语言渲染组件。"
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "说明 content test 在缺少必需语言环境时以非零代码退出"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "将测试改为异步并添加 build 选项"
   - version: 6.0.0
     date: 2025-09-20
     changes: "引入测试功能"
@@ -61,6 +64,7 @@ bun x intlayer content test
 - `--base-dir [路径]`：设置应用的基础目录以进行解析。
 - `--verbose`：显示详细日志。
 - `--prefix [标签]`：为日志行添加前缀。
+- `--build [build]`：测试前先构建词典，确保内容是最新的。`true` 强制构建，`false` 跳过构建，不指定则复用构建缓存。
 
 当缺少任何必需的语言环境时，命令会以代码 `1` 退出，否则以 `0` 退出（参见配置中的 `requiredLocales`）。你可以直接用它让 CI 任务或提交钩子失败。下面的编程测试是可选的替代方案。
 
@@ -117,7 +121,7 @@ test("没有缺失的必需语言环境", () => {
 React 示例（Testing Library）：
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -218,5 +222,3 @@ bun x intlayer content test --verbose
 - 确保您的 Intlayer 配置定义了 `locales` 和（可选的）`requiredLocales`。
 - 如果您的应用使用动态或远程字典，请在字典可用的环境中运行测试。
 - 对于混合的 monorepos，使用 `--base-dir` 指定 CLI 指向正确的应用根目录。
-
----

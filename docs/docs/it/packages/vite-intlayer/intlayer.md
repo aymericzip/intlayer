@@ -40,7 +40,6 @@ Il plugin Vite `intlayer` integra la configurazione di Intlayer nel processo di 
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
-ts;
 export default defineConfig({
   plugins: [intlayer()],
 });

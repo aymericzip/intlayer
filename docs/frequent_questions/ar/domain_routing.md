@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: كيفية تكوين التوجيه بناءً على النطاق؟
 description: "قدّم كل لغة من نطاقها الخاص عبر التوجيه القائم على النطاقات في Intlayer، المضبوط في intlayer.config.ts مع معالجة إعادة التوجيه."
@@ -89,7 +89,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -98,6 +98,8 @@ app.mount("#app");
 ## تحديث مبدل اللغة الخاص بك
 
 عند استخدام التوجيه المعتمد على النطاق، يعني تغيير اللغة التنقل إلى نطاق آخر:
+
+يمكنك أيضاً ربط كل لغة بنطاقها عبر `routing.domains`، فتعيد `getLocalizedUrl` العنوان على النطاق الصحيح.
 
 ```ts
 const { locale } = useLocale();

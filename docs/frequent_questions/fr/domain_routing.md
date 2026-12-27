@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Comment configurer le routage basé sur le domaine ?
 description: "Servez chaque locale depuis son propre domaine avec le routage par domaine d'Intlayer, configuré dans intlayer.config.ts avec les redirections gérées pour vous."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Remplacez `getLocaleFromHostname()` par votre propre logique de recherche.
 ## Mettez à jour votre sélecteur de langue
 
 Lors de l’utilisation du routage basé sur les domaines, changer de langue signifie naviguer vers un autre domaine :
+
+Vous pouvez aussi associer chaque locale à son domaine avec `routing.domains`, pour que `getLocalizedUrl` renvoie l'URL sur le bon domaine.
 
 ```ts
 const { locale } = useLocale();

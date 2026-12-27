@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 تصل الإعدادات من الخادم كخصائص، لذا لا يقرأ المتصفح ملف الإعدادات أبدًا. قدّم `remix-intlayer` عبر asset server (`allowPackages`).
 
+### المحرر المرئي (remix-intlayer/editor)
+
+ثبّت `@intlayer/editor`، ثم صيّر الـ client entry في المستند مع الخصائص المقروءة على الخادم:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| التصدير          | الوصف                                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | مدخل عميل (client entry) يربط الصفحة بالمحرر المرئي وبـ Intlayer Studio. لا يحمّل أي شيء عندما لا تكون الصفحة داخل إطار (frame). |
+
+تأتي `getEditorProps` من `remix-intlayer`. قدّم `remix-intlayer` عبر asset server (`allowPackages`).
+
 ### الأنواع (Types)
 
 استيراد:

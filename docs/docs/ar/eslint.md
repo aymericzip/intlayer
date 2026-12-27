@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: إضافة ESLint | قواعد الفحص (Lint) لـ Intlayer
 description: "اكتشف النصوص الثابتة، والاستدعاءات الديناميكية التي لا يستطيع مترجم Intlayer تحسينها، والمحتوى غير المستخدم باستخدام eslint-plugin-intlayer لـ ESLint وoxlint."
@@ -143,7 +143,7 @@ bun lint
 bun lint --fix
 ```
 
-إذا كان مشروعك يحتوي بالفعل على `eslint.config.mjs`، فإن `bun lint` يشغّله كما هو، بما في ذلك الـ parsers، لذا تُفحص أيضًا الملفات التي يقرأها parser مخصص (`.vue` مع `vue-eslint-parser`، …). راجع أطر العمل. عند وجود الملفين معًا، اختر أحدهما باستخدام `--flavor=eslint` أو `--flavor=oxlint`.
+إذا كان مشروعك يحتوي بالفعل على `eslint.config.mjs`، فإن `bun lint` يشغّله كما هو، بما في ذلك الـ parsers، لذا تُفحص أيضًا الملفات التي يقرأها parser مخصص (`.vue` مع `vue-eslint-parser`، …). راجع [أطر العمل (Frameworks)](<#أطر-العمل-(frameworks)>). عند وجود الملفين معًا، اختر أحدهما باستخدام `--flavor=eslint` أو `--flavor=oxlint`.
 
 إذا كان `package.json` يحتوي على سكربت `lint`، فإن `bun lint` يشغّل هذا السكربت بدلًا من ذلك. اجعل السكربت `bun lint`، أو مرّر `--no-script`.
 

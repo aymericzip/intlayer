@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer पैकेज दस्तावेज़ीकरण
 description: Intlayer के लिए Vue-विशिष्ट एकीकरण, जो Vue अनुप्रयोगों के लिए प्लगइन और composables प्रदान करता है।
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | वर्तमान locale लौटाता है और इसे सेट करने के लिए एक फ़ंक्शन प्रदान करता है।                                                                      | -                                                                                                                     |
 | `usePathname`          | वर्तमान पथनाम (pathname) को `ComputedRef<string>` के रूप में लौटाता है जिसमें से locale खंड हटा दिया गया हो। `popstate` के प्रति प्रतिक्रियाशील है। | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | क्लाइंट-साइड composable जो URL री-राइट्स को प्रबंधित करता है। यदि कोई localized री-राइट नियम मौजूद है तो यह स्वतः URL को अपडेट कर देता है।       | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है।                                                                                             | -                                                                                                                     |
+| `useIntl`              | वर्तमान locale के लिए Intl ऑब्जेक्ट लौटाता है (`vue-intlayer/format`)।                                                                     | -                                                                                                                     |
 | `useLoadDynamic`       | डायनेमिक शब्दकोश लोड करने के लिए composable।                                                                                             | -                                                                                                                     |
 
 > `useIntlayer` और `useDictionary` का दूसरा आर्ग्युमेंट locale या सेलेक्टर लौटाने वाला फ़ंक्शन हो सकता है: Vue उसे अपने रिएक्टिव स्कोप में कॉल करता है। एक ref भी स्वीकार किया जाता है। देखें [रिएक्टिव सेलेक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/variants.md).

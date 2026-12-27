@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket solid-intlayer
 description: Integrasi khusus untuk Solid dengan Intlayer, menyediakan providers dan hooks untuk aplikasi Solid.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | Mengembalikan locale saat ini dan sebuah fungsi untuk mengaturnya.                                                                    | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | Mengembalikan pathname saat ini sebagai `Accessor<string>` dengan segmen locale yang dihapus. Reaktif terhadap `popstate`.            | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Hook sisi-klien untuk mengelola penulisan ulang URL. Secara otomatis memperbarui URL jika aturan penulisan ulang yang dilokalkan ada. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini.                                                                                       | -                                                                                                                       |
+| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini (`solid-intlayer/format`).                                                             | -                                                                                                                       |
 | `useLoadDynamic`       | Hook untuk memuat kamus dinamis.                                                                                                      | -                                                                                                                       |
 | `t`                    | Memilih konten berdasarkan locale saat ini.                                                                                           | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 Impor:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | Komponen           | Deskripsi                                  |

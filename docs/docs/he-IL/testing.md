@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "בדיקת התרגומים שלכם עם Intlayer"
 description: "בדקו את תוכן ה-Intlayer שלכם: זהו תרגומים חסרים, אמתו מילונים ב-CI ורנדרו רכיבים לפי שפה בבדיקות יחידה (unit tests)."
@@ -79,8 +79,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // שימושי כאשר הבדיקה נכשלת מקומית או ב-CI
@@ -97,8 +97,8 @@ describe("translations", () => {
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("has no missing required locales", async () => {
-  const result = await listMissingTranslations();
+test("has no missing required locales", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // שימושי כאשר הבדיקה נכשלת מקומית או ב-CI
@@ -123,7 +123,7 @@ test("has no missing required locales", async () => {
 דוגמה ב-React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 

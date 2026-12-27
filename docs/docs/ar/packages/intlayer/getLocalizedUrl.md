@@ -34,7 +34,7 @@ author: aymericzip
 
 **المميزات الرئيسية:**
 
-- معاملان فقط مطلوبان: `url` و `currentLocale`
+- المعامل المطلوب الوحيد هو `url`؛ القيمة الافتراضية لـ `currentLocale` هي اللغة الافتراضية المُعدّة
 - كائن `options` اختياري يحتوي على `locales` و `defaultLocale` و `mode`
 - يستخدم تكوين التدويل في مشروعك كقيم افتراضية
 - يمكن استخدامه بمعاملات بسيطة للحالات البسيطة أو تخصيصه بالكامل للسيناريوهات المعقدة
@@ -66,7 +66,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Description**: اللغة الحالية التي يتم تحديث URL لها.
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: لا
 
 ### المعاملات الاختيارية
 
@@ -123,19 +123,23 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 
 ### عناوين URL النسبية
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+// تمرير جميع المعاملات الاختيارية صراحةً
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// المخرج: "/fr/about" للغة الفرنسية
 
-// الناتج: "/fr/about" للغة الفرنسية
-// الناتج: "/about" للغة الافتراضية (الإنجليزية)
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// المخرج: "/about" للغة الافتراضية (الإنجليزية)
 ```
 
 ### تجاوز الإعدادات الجزئية
@@ -165,40 +169,44 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### عناوين URL المطلقة
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // اللغة الحالية
-  [Locales.ENGLISH, Locales.FRENCH], // اللغات المدعومة
-  Locales.ENGLISH, // اللغة الافتراضية
-  false // بادئة اللغة الافتراضية
-); // الناتج: "https://example.com/fr/about" للغة الفرنسية
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// المخرج: "https://example.com/fr/about" للفرنسية
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // اللغة الحالية
-  [Locales.ENGLISH, Locales.FRENCH], // اللغات المدعومة
-  Locales.ENGLISH, // اللغة الافتراضية
-  false // بادئة اللغة الافتراضية
-); // الناتج: "https://example.com/about" للغة الإنجليزية
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// المخرج: "https://example.com/about" للإنجليزية (بدون بادئة للغة الافتراضية)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // اللغة الحالية
-  [Locales.ENGLISH, Locales.FRENCH], // اللغات المدعومة
-  Locales.ENGLISH, // اللغة الافتراضية
-  true // بادئة اللغة الافتراضية
-); // الناتج: "https://example.com/en/about" للغة الإنجليزية
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// المخرج: "https://example.com/en/about" للإنجليزية (بادئة للجميع)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// المخرج: "https://example.com/about?locale=fr" (باستخدام معاملات الاستعلام)
 ```
 
 ### لغة غير مدعومة
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // اللغة الحالية
-  [Locales.ENGLISH, Locales.FRENCH], // اللغات المدعومة
-  Locales.ENGLISH // اللغة الافتراضية
-); // الناتج: "/about" (لا يتم تطبيق بادئة للغة غير المدعومة)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// المخرج: "/about" (لا تُطبَّق بادئة على لغة غير مدعومة)
 ```
 
 ## الحالات الخاصة
@@ -207,7 +215,8 @@ getLocalizedUrl(
   - إذا لم يحتوي عنوان URL على جزء اللغة، تقوم الدالة بإضافة بادئة اللغة المناسبة بأمان.
 
 - **اللغة الافتراضية:**
-  - عندما تكون قيمة `prefixDefault` هي `false`، لا تضيف الدالة بادئة للغة الافتراضية في عنوان URL.
+  - عندما يكون `mode` هو `'prefix-no-default'`، لا تضيف الدالة بادئة إلى عنوان اللغة الافتراضية.
+  - عندما يكون `mode` هو `'prefix-all'`، تضيف الدالة البادئة إلى جميع اللغات بما فيها الافتراضية.
 
 - **اللغات غير المدعومة:**
   - بالنسبة للغات غير المدرجة في `locales`، لا تطبق الدالة أي بادئة.

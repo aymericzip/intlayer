@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione del componente IntlayerProvider | solid-intlayer
 description: Scopri come usare il componente IntlayerProvider del package solid-intlayer
@@ -46,7 +46,7 @@ const App = () => (
 Il `IntlayerProvider` svolge i seguenti ruoli:
 
 1. **Gestione dello stato**: Inizializza e memorizza la locale corrente, usando signals per la reattività.
-2. **Risoluzione della locale**: Determina la locale iniziale basandosi su cookie, preferenze del browser o sulla configurazione di default.
+2. **Risoluzione della locale**: Usa la prop `locale`, poi i cookie o il local storage, poi `defaultLocale`.
 3. **Iniezione del contesto**: Rende la locale e la funzione `setLocale` disponibili a qualsiasi componente tramite hook come `useIntlayer` o `useLocale`.
 4. **Persistenza**: Sincronizza automaticamente le modifiche della locale con cookie o local storage per mantenere la preferenza dell'utente tra le sessioni.
 
@@ -55,5 +55,5 @@ Il `IntlayerProvider` svolge i seguenti ruoli:
 - **locale** (opzionale): Imposta manualmente la locale corrente.
 - **defaultLocale** (opzionale): Sovrascrive la locale predefinita dalla configurazione.
 - **setLocale** (opzionale): Fornisce una funzione personalizzata per impostare la locale.
-- **disableEditor** (opzionale): Disabilita l'integrazione dell'editor visivo.
+- **variant** (opzionale): Variante applicata a ogni `useIntlayer` / `useDictionary` sotto il provider.
 - **isCookieEnabled** (opzionale): Abilita o disabilita la persistenza tramite cookie.

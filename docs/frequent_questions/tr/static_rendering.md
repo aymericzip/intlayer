@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Next.js'de i18n ile Statik ve Dinamik Render
 description: "next-intl yardımcılarının Next.js i18n rotalarını neden dinamik yaptığı ve yerelleştirilmiş sayfaların statik render edilmeye devam etmesi için ne yapılacağı."
@@ -34,7 +34,7 @@ author: aymericzip
 - **Resmi çözüm (boilerplate)**
   1. Desteklenen her locale için `generateStaticParams` export edin.
   2. Her layout/page'de `useTranslations`'dan önce `setRequestLocale(locale)` çağırın. ([Next Intl][1])
-     Böylece header bağımlılığı kalkar, ancak fazladan kod ve kararsız bir API ile uğraşırsınız.
+     Bu, header bağımlılığını kaldırır, ancak artık bakımı gereken ek kodunuz olur.
 
 ## **intlayer** ile bu sorun nasıl aşılır?
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **Sadece route-param** – Locale, Next.js'in her sayfaya zaten ilettiği `[locale]` URL segmentinden gelir.
 2. **Derleme zamanı paketleri** – Çeviriler normal ES modülleri olarak import edilir, tree-shake edilir ve derleme zamanında gömülür.
-3. **Dinamik API yok** – `useT()` React context'ten okur, `headers()` veya `cookies()` kullanmaz.
-4. **Ekstra yapılandırma yok** – Sayfalarınız `app/[locale]/` altında olduğunda, Next.js her locale için otomatik olarak bir HTML dosyası üretir.
+3. **Dinamik API yok** – `useIntlayer()` React context'ten okur, `headers()` veya `cookies()` kullanmaz.
+4. **Az ek yapılandırma** – Sayfalarınız `app/[locale]/` altındayken, Next.js'in her locale için bir HTML dosyası üretmesi için `export { generateStaticParams } from "next-intlayer";` ekleyin.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

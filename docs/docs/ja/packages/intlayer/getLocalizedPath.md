@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedPath 関数のドキュメント | intlayer
 description: "getLocalizedPath で内部パスをローカライズされた形に変換。リライトルールとロケールプレフィックスを適用します。"
@@ -32,7 +32,7 @@ author: aymericzip
 
 `getLocalizedPath` 関数は、canonical path（内部アプリケーションパス）を提供された locale とリライトルールに基づいてローカライズされたパスに解決します。言語ごとに異なる SEO に適した URL を生成する際に特に有用です。
 
-[`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)の相対的なカウンターパートです。相対入力の場合、両者は同じ値を返します。`getLocalizedUrl`とは異なり、絶対URLを返すことはありません：`domains`設定は無視されるため、独自のドメインから提供されるロケールでもパスが生成されます。絶対入力は受け入れられますが、そのオリジンは削除され、パス、クエリ文字列、ハッシュのみが保持されます。
+これは [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md) の相対版です。単一ドメインでの相対入力では、両者は同じ値を返します。`getLocalizedUrl` と違い、絶対 URL を返すことはありません。専用ドメインで配信されるロケールはプレフィックスなしのパスになります。絶対入力も受け付けますが、オリジンは破棄され、パス、クエリ文字列、ハッシュのみが残ります。
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ author: aymericzip
 
 - `[param]` 構文を使用した動的ルートパラメータをサポートします。
 - プロジェクトの設定で定義したカスタムリライトルールに従ってパスを解決します。
+- 設定されたルーティングモードのロケールプレフィックスを適用します（`prefix-no-default`、`prefix-all` など）。
 - 指定したロケールに対するリライトルールが見つからない場合、自動的に canonical path にフォールバックします。
+- 戻り値の型を絞り込みます。リテラルのパスはコンパイル時にローカライズ済みの文字列リテラルに解決されます。
 
 ## 関数シグネチャ
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // 必須
-  locale: Locales,               // 必須
-  rewriteRules?: RoutingConfig['rewrite'] // オプション
+  canonicalPath: string,     // 必須
+  locale?: Locales,          // 任意
+  options?: {                // 任意
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -63,10 +70,10 @@ getLocalizedPath(
 
 ### 任意パラメータ
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **説明**: カスタムのリライトルールを定義するオブジェクト。指定しない場合、プロジェクトの設定の `routing.rewrite` プロパティがデフォルトとして使用されます。
-  - **型**: `RoutingConfig['rewrite']`
-  - **デフォルト**: `configuration.routing.rewrite`
+- `locale?: Locales`
+  - **説明**: パスをローカライズする対象のロケール。
+  - **型**: `Locales`
+  - **デフォルト**: プロジェクト設定のデフォルトロケール。
 
 - `options?: object`
   - **説明**: ルーティングのオーバーライド。すべてのエントリはプロジェクトの設定にデフォルト設定されます。
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Output: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// 出力: "/fr/contactez-nous"
 ```
 
 ### ロケールの省略
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## 関連関数
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getLocalizedUrl.md)

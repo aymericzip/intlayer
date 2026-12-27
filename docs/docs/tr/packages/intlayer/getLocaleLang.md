@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleLang Fonksiyonu Dokümantasyonu | intlayer
 description: "getLocaleLang ile en-US gibi bir locale dizgesinden dil kodunu çıkarın, ülke kodu olsun ya da olmasın."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Çıktı: "fr"
   - `locale` `undefined` olduğunda fonksiyon boş bir dize döndürür.
 
 - **Hatalı Biçimlendirilmiş Yerel Ayar Dizeleri:**
-  - `locale` `language-country` formatını takip etmezse (örneğin, `Locales.ENGLISH-US`), fonksiyon `'-'` öncesindeki kısmı güvenli bir şekilde döndürür veya `'-'` yoksa tüm dizeyi döndürür.
+  - `locale` `language-country` formatını takip etmezse (örneğin, `'en_US'`), fonksiyon `'-'` öncesindeki kısmı güvenli bir şekilde döndürür veya `'-'` yoksa tüm dizeyi döndürür.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer ile çevirilerinizi test edin"
 description: "Intlayer içeriğinizi test edin: eksik çevirileri tespit edin, sözlükleri CI'da doğrulayın ve birim testlerinde bileşenleri locale başına render edin."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Gerekli yerel ayarlar eksik olduğunda content test'in sıfır olmayan bir kodla çıktığının netleştirilmesi"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Test asenkron yapıldı ve build seçeneği eklendi"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Testlerin tanıtımı"
@@ -61,6 +64,7 @@ Faydalı bayraklar:
 - `--base-dir [path]`: çözümleme için uygulama temel dizinini ayarlar.
 - `--verbose`: ayrıntılı günlükleri gösterir.
 - `--prefix [label]`: günlük satırlarına önek ekler.
+- `--build [build]`: içeriğin güncel olması için testten önce sözlükleri derler. `true` derlemeyi zorlar, `false` atlar, değer verilmezse derleme önbelleği kullanılır.
 
 Herhangi bir gerekli yerel ayar eksik olduğunda komut `1` koduyla, aksi halde `0` koduyla çıkar (yapılandırmanızdaki `requiredLocales` seçeneğine bakın). CI işlerini veya commit kancalarını başarısız kılmak için doğrudan kullanabilirsiniz. Aşağıdaki programatik test isteğe bağlı bir alternatiftir.
 
@@ -117,7 +121,7 @@ Bileşenleri bir Intlayer sağlayıcısı altında render edin ve görünür iç
 React örneği (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Intlayer yapılandırmanızın `locales` ve (isteğe bağlı olarak) `requiredLocales` tanımladığından emin olun.
 - Uygulamanız dinamik veya uzak sözlükler kullanıyorsa, testleri sözlüklerin mevcut olduğu bir ortamda çalıştırın.
 - Karma monorepo yapıları için, CLI'yi doğru uygulama köküne yönlendirmek amacıyla `--base-dir` kullanın.
-
----

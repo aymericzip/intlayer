@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket angular-intlayer
 description: Integrasi spesifik Angular untuk Intlayer, menyediakan providers dan services untuk aplikasi Angular.
@@ -58,7 +58,7 @@ import "angular-intlayer";
 | `useDictionaryDynamic` | Sama seperti `useDictionary`, tetapi menangani dictionary dinamis.                                                                      | -                                                                                                                     |
 | `useLocale`            | Mengembalikan lokal saat ini dan fungsi untuk mengaturnya.                                                                              | -                                                                                                                     |
 | `usePathname`          | Mengembalikan pathname saat ini sebagai `Signal<string>` dengan segmen lokal dihapus. Reaktif terhadap `popstate` melalui `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/angular-intlayer/usePathname.md) |
-| `useIntl`              | Mengembalikan objek Intl untuk lokal saat ini.                                                                                          | -                                                                                                                     |
+| `useIntl`              | Mengembalikan objek Intl untuk lokal saat ini (`angular-intlayer/format`).                                                              | -                                                                                                                     |
 | `useLoadDynamic`       | Hook untuk memuat kamus dinamis.                                                                                                        | -                                                                                                                     |
 
 ### HTML dan Markdown
@@ -79,6 +79,6 @@ import {
 
 ### Komponen
 
-| Komponen                    | Deskripsi                                       |
-| --------------------------- | ----------------------------------------------- |
-| `IntlayerMarkdownComponent` | Komponen Angular yang merender konten Markdown. |
+| Komponen                                    | Deskripsi                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| `IntlayerNodeComponent` (`<intlayer-node>`) | Merender node konten; node `html()` dan `md()` dirender sebagai HTML. |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Sửa lỗi build Intlayer trong CI/CD"
 description: "Sửa lỗi render Server Components chỉ xảy ra trong CI/CD bằng cách đảm bảo từ điển Intlayer được build trong bước build."
@@ -49,7 +49,7 @@ Bạn có thể khắc phục bằng cách thêm một script prebuild trong fil
 }
 ```
 
-> Lưu ý rằng nếu bạn sử dụng hàm `withIntlayer`, hoặc plugin bundler tương đương cho framework của bạn, script prebuild sẽ được chạy trước khi build.
+> Với hàm `withIntlayer`, hoặc plugin bundler tương đương cho framework của bạn, từ điển đã được build trước bước build, nên không cần script prebuild.
 
 ## 2. Thiếu biến môi trường tại thời điểm build / chạy
 

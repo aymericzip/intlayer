@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Документация по хуку useIntlayer | react-intlayer
 description: "Используйте useIntlayer в React, чтобы читать локализованный контент словаря по ключу с типами из файлов объявления контента."
@@ -26,29 +26,31 @@ history:
 author: aymericzip
 ---
 
-# Интеграция с React: Документация по хуку `useIntlayer`
+# Документация хука useIntlayer
 
-В этом разделе представлено подробное руководство по использованию хука `useIntlayer` в приложениях React, что позволяет эффективно локализовать контент.
+Хук `useIntlayer` получает локализованное содержимое словаря по его ключу. Он основан на `useDictionary`, но автоматически подставляет оптимизированную версию словаря из сгенерированных объявлений.
 
-## Пример использования в React
+## Использование
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
-      <h1>{content.title}</h1> {/* Заголовок компонента на сервере */}
-      <p>{content.description}</p> {/* Описание компонента на сервере */}
+      <h1>{content.title}</h1>
+      <p>{content.description}</p>
     </div>
   );
 };
 ```
 
-## Дополнительные ресурсы
+## Описание
 
-- **Визуальный редактор Intlayer**: Для более интуитивного управления контентом обратитесь к документации по визуальному редактору [здесь](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md).
+Хук выполняет следующие задачи:
 
-Этот раздел специально посвящён интеграции хука `useIntlayer` в React-приложениях, упрощая процесс локализации и обеспечивая согласованность контента между различными локалями.
+1. **Определение локали**: Использует текущую локаль из контекста `IntlayerProvider`.
+2. **Подстановка словаря**: Автоматически подставляет содержимое словаря для указанного ключа, используя оптимизированные объявления, сгенерированные компилятором Intlayer.
+3. **Обработка переводов**: Разрешает содержимое по определённой локали, обрабатывая определения `t()`, `enu()` и т. д. в словаре.

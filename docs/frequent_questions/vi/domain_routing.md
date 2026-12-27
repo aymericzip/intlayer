@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Cách cấu hình định tuyến dựa trên tên miền?
 description: "Phục vụ mỗi locale từ tên miền riêng với định tuyến theo tên miền của Intlayer, cấu hình trong intlayer.config.ts và tự xử lý chuyển hướng."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 👈 cài đặt Intlayer với ngôn ngữ lấy từ hostname
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 👈 cài đặt Intlayer với ngôn ngữ lấy từ hostname
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Thay thế `getLocaleFromHostname()` bằng logic tra cứu của riêng bạn.
 ## Cập nhật bộ chuyển đổi ngôn ngữ của bạn
 
 Khi sử dụng định tuyến dựa trên tên miền, việc thay đổi ngôn ngữ đồng nghĩa với việc điều hướng sang một tên miền khác:
+
+Bạn cũng có thể gán mỗi locale cho một tên miền bằng `routing.domains`, để `getLocalizedUrl` trả về URL đúng tên miền.
 
 ```ts
 const { locale } = useLocale();

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: Chrome- & Firefox-Erweiterung, i18n & SEO Scanner
 description: Untersuchen Sie das i18n-Setup einer beliebigen Website mit der Intlayer Chrome-Erweiterung. Erkennen Sie Framework, i18n-Bibliothek, Locales, Hreflang- und SEO-Tags und führen Sie ein vollständiges i18n-SEO-Audit durch.
@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Analytics einer Website prüfen, mit einem selbst gehosteten Studio verbinden, Live-Server testen"
+    changes: "Die Intlayer-Funktionen einer Website testen (Analytics, Live-Inhalte, Feature-Flags, A/B-Tests, Datenbank), ihre Feature-Flags ändern, mit einem selbst gehosteten Studio verbinden"
   - version: 9.5.13
     date: 2026-09-30
     changes: "WebMCP-Unterstützung für KI-Agenten im Browser hinzugefügt"
@@ -50,8 +50,7 @@ Sie funktioniert auf jeder Website, unabhängig davon, ob sie Intlayer verwendet
 - **Navigation zwischen Locales**: wechselt die aktuelle Seite mit einem Klick zu einer ihrer lokalisierten Versionen, basierend auf ihren hreflang-Tags.
 - **Suche in der Sitemap**: durchsucht alle in der Sitemap der Website aufgeführten Seiten und öffnet sie im aktuellen Tab.
 - **Vollständiges Audit**: führt dasselbe Audit wie der [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) aus und zeigt eine Live-Bewertung an.
-- **Analytics-Prüfung**: prüft auf einer mit Intlayer erstellten Website, ob ihre Analytics in deinem Studio-Projekt ankommen.
-- **Live-Server-Test**: zeigt auf einer mit Intlayer erstellten Website die Feature Flags, die ihr Live-Server sendet, und jede Änderung aus Studio, sobald sie ankommt.
+- **Intlayer-Funktionen**: testet auf deiner mit Intlayer erstellten Website Analytics und Live-Inhalte, ändert ihre Feature-Flags, zeigt ihre A/B-Tests in der Vorschau und listet ihre Datenbanktabellen auf.
 - **Tools für KI-Agenten (WebMCP)**: lässt einen im Browser laufenden KI-Agenten die aktuelle Website für Sie untersuchen, durchsuchen und auditieren.
 
 ## Installation
@@ -102,21 +101,41 @@ Scrollen Sie zum Abschnitt **Vollständiges Audit** und klicken Sie auf **Vollst
 
 Jede Prüfung wird als bestanden, Warnung oder fehlgeschlagen markiert, und die Punktzahl fasst den gesamten i18n-SEO-Zustand der Seite zusammen.
 
-### Die Analytics deiner Website prüfen
+### Die Intlayer-Funktionen deiner Website testen
 
-1. Öffne deine Website. Wird Intlayer erkannt, erscheint bei den erkannten Technologien eine Zeile **Analytics**.
-2. Klicke auf **Bei Studio anmelden**, falls du abgemeldet bist, und kehre zum Panel zurück.
-3. Klicke auf **Analytics prüfen**. Die Prüfung kann bis zu einer Minute dauern.
+Wird Intlayer auf der Seite erkannt, erscheint unter den erkannten Technologien ein Abschnitt **Intlayer-Funktionen**.
 
-Intlayer sucht unter deinen Projekten das, dessen `auth.applicationURL` die Website abdeckt, und besucht diese URL von seinem Server aus, um den verwendeten Zugriffsschlüssel zu ermitteln. Das Panel zeigt, wann Studio den letzten Seitenaufruf erhalten hat, oder was zu korrigieren ist. Der Besuch zählt nicht in deinen Statistiken.
+1. Klicke auf **Intlayer-Funktionen testen**, dann auf **In Studio anmelden**, falls du abgemeldet bist. Bei einem selbst gehosteten Studio [lege zuerst seine Adresse fest](#mit-einem-selbst-gehosteten-studio-verbinden).
+2. Kehre zum Panel zurück. Es sucht deine Projekte, deren `auth.applicationURL` die Website abdeckt, und listet die Funktionen auf, die deren Konfiguration verwendet.
+3. Wähle bei mehreren das Projekt und die Umgebung und teste dann jede Funktion.
 
-### Den Live-Server testen
+**Ungenutzte Funktionen anzeigen** listet die übrigen mit einem Link zu ihrer Dokumentation auf. Steht dort eine Funktion, die du verwendest, führe erneut `npx intlayer config push` aus: Die Erweiterung liest die in Studio gespeicherte Konfiguration.
 
-Klicke in der Zeile **Live-Inhalte**, die bei erkanntem Intlayer erscheint, auf **Live-Server testen**. Eine Anmeldung ist nicht nötig. Das Panel listet die Feature Flags auf, die die Website von [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) erhält. Ändere ein Flag oder einen Inhalt in Studio: Der Name erscheint im Panel, sobald die Änderung die Website erreicht. Schlägt der Test fehl, zeigt das Panel, ob der Live-Server fehlt oder sein Event-Stream blockiert ist, etwa durch einen Proxy, der Antworten puffert.
+#### Analytics
+
+Klicke auf **Analytics prüfen**. Der Intlayer-Server besucht deine `auth.applicationURL`, um zu sehen, ob das SDK vorhanden ist und welchen Zugriffsschlüssel es verwendet. Die Prüfung kann bis zu einer Minute dauern, und der Besuch wird nicht in deinen Statistiken gezählt. Das Panel zeigt, wann Studio zuletzt einen Seitenaufruf erhalten hat oder was zu beheben ist. Siehe [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md#prufen,-ob-alles-funktioniert).
+
+#### Live-Inhalte
+
+Klicke auf **Live-Inhalte**. Studio sendet einen Test an deinen [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md)-Server, und das Panel zeigt, ob jede Verbindung funktioniert: von Studio zu `intlayer live`, zwischen `intlayer live` und deinem Webserver, dann bis zur Seite. Es funktioniert im Proxy-Modus und auf eigenem Port.
+
+Danach listet das Panel die Feature-Flags auf, die die Website empfängt. Ändere ein Flag oder einen Inhalt in Studio: Sein Name erscheint, sobald die Änderung die Website erreicht.
+
+#### Feature-Flags
+
+Klicke auf **Testen**, um die [Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md) der Umgebung aufzulisten, und ändere dann ihren Wert wie in Studio. Eine Änderung gilt für alle Besucher der Umgebung und verlangt in Produktion eine Bestätigung. Ein Flag mit Regeln zeigt vor seinem Wert, wie viele gelten. Deine Rolle im Projekt muss das Schreiben von Flags erlauben, sonst ist die Liste schreibgeschützt.
+
+#### A/B-Tests
+
+Klicke auf **Testen**, um die [Experimente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md) und ihre Varianten aufzulisten, und dann auf eine Variante, um sie im aktuellen Tab zu sehen. Nur dieser Tab ändert sich, und diese Besuche zählen nicht in den Ergebnissen. **Vorschau beenden** kehrt zu deiner zugewiesenen Variante zurück.
+
+#### Datenbank
+
+Klicke auf **Testen**, um die Tabellen von [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_database.md) aufzulisten, mit ihrer Anzahl an Datensätzen und ob Besucher sie lesen können.
 
 ### Mit einem selbst gehosteten Studio verbinden
 
-Öffne das Kontomenü, klappe **Studio-Instanz** auf, gib `STUDIO_URL` und `BACKEND_URL` deiner [selbst gehosteten Instanz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) ein und klicke auf **Verbinden**. Der Browser fragt nach dem Zugriff auf den API-Host. Konto und Analytics-Prüfung nutzen dann deine Instanz; vollständige Audits laufen weiterhin über `back.intlayer.org`.
+Öffne das Kontomenü, klappe **Studio-Instanz** auf, gib `STUDIO_URL` und `BACKEND_URL` deiner [selbst gehosteten Instanz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) ein und klicke auf **Verbinden**. Der Browser fragt nach dem Zugriff auf den API-Host. Konto und Intlayer-Funktionen verwenden dann deine Instanz; vollständige Audits laufen weiterhin auf `back.intlayer.org`.
 
 ### Mit einem KI-Agenten verwenden (WebMCP)
 
@@ -132,7 +151,7 @@ Die Erweiterung unterstützt [WebMCP](https://webmachinelearning.github.io/webmc
 Die Erweiterung fordert minimale Berechtigungen an:
 
 - **activeTab** und **scripting**: Der Detektor läuft nur auf dem Tab, den Sie gerade betrachten, und nur, wenn Sie das Popup öffnen.
-- **back.intlayer.org**: erhält die URL der untersuchten Seite mit den erkannten Technologien, die zu scannende URL bei einem vollständigen Audit und den Origin der Website bei der Analytics-Prüfung. Außerdem wird deine Studio-Sitzung gelesen. Eine selbst gehostete Instanz ersetzt ihn für die Sitzung und die Analytics-Prüfung.
+- **back.intlayer.org**: erhält die URL der untersuchten Seite mit den erkannten Technologien, die zu scannende URL bei einem vollständigen Audit und den Origin der Website, wenn du ihre Intlayer-Funktionen testest. Außerdem wird deine Studio-Sitzung gelesen und auf deine Anforderung ein Feature-Flag geändert. Eine selbst gehostete Instanz ersetzt ihn für die Sitzung und die Intlayer-Funktionen.
 - **mcp.intlayer.org**: wird nur kontaktiert, wenn ein WebMCP-Browser-Agent verfügbar ist, um die Dokumentations-Tools von Intlayer zu laden.
 
 Es wird kein Browserverlauf erfasst und nichts läuft im Hintergrund.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 4
 title: "翻译时限制 Claude Code 的 token 消耗"
 description: "为什么用 Claude Code 翻译会消耗大量 token，Intlayer 的替代做法，以及如何复用你的 Claude 订阅进行翻译。"
@@ -116,7 +116,7 @@ npx intlayer doc review --mode report --locales fr
 借助 [Intlayer MCP 服务](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)，Agent 可以依据最新的文档回答，并自行执行 `intlayer fill` 或 `intlayer doc review`，而无需在对话中重新实现这些逻辑。
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp
 ```
 
 通过 `npx intlayer init skills` 安装 [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)，还可以避免 Agent 盲目猜测 Intlayer API 或在每个任务中重复阅读文档。

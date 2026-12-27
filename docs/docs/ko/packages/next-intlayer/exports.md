@@ -106,21 +106,21 @@ import "next-intlayer/format"; // useIntl
 
 `react-intlayer`의 대부분의 훅을 재내보냅니다.
 
-| 훅                     | 설명                                                                                                                                         | 관련 문서                                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `useIntlayer`          | 키로 하나의 dictionary를 선택하여 그 내용을 반환하는 클라이언트 사이드 훅입니다. locale이 제공되지 않으면 context에서 가져옵니다.            | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useIntlayer.md)     |
-| `useDictionary`        | dictionary 객체를 변환하고 현재 locale에 맞는 콘텐츠를 반환하는 훅입니다. `t()` 번역, 열거형 처리 등도 수행합니다.                           | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useDictionary.md) |
-| `useDictionaryAsync`   | 비동기 사전을 처리하는 훅입니다. Promise 기반의 dictionary 맵을 받아 현재 로케일에 맞게 이를 해결(resolve)합니다.                            | -                                                                                                                       |
-| `useDictionaryDynamic` | 키로 로드되는 동적 사전을 처리하는 훅입니다. 로딩 상태 관리를 위해 내부적으로 React Suspense를 사용합니다.                                   | -                                                                                                                       |
-| `useLocale`            | 클라이언트 사이드 훅으로 현재 로케일과 이를 설정하는 함수를 제공합니다. Next.js App Router의 navigation 지원을 위해 확장되어 있습니다.       | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useLocale.md)         |
-| `usePathname`          | 로케일 접두사와 로케일 매개변수가 제거된 쿼리 매개변수를 제외한 현재 경로 이름을 반환합니다.                                                 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/usePathname.md)      |
-| `useRewriteURL`        | URL 재작성(rewrite)을 관리하는 클라이언트 사이드 훅입니다. 보다 보기 좋은 로컬라이즈된 리라이트 규칙이 있으면 URL을 자동으로 업데이트합니다. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/useRewriteURL.md)  |
-| `useLocalePageRouter`  | Next.js Page Router 전용 로케일 관리 훅입니다. 로케일 변경 시 리디렉션 및 페이지 리로드를 처리합니다.                                        | -                                                                                                                       |
-| `useI18n`              | 키로 중첩된 콘텐츠에 접근하기 위한 번역 함수 `t()`를 제공하는 훅입니다. i18next/next-intl 패턴을 모방합니다.                                 | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useI18n.md)             |
-| `useIntl`              | 로케일에 바인딩된 `Intl` 객체를 제공하는 훅. 현재 로케일을 자동으로 주입하고 최적화된 캐싱을 사용합니다.                                     | -                                                                                                                       |
-| `useLoadDynamic`       | React Suspense를 사용해 동적 사전을 로드하는 훅. 키와 프라미스(promise)를 받아 결과를 캐시합니다.                                            | -                                                                                                                       |
-| `useHTMLRenderer`      | 사전 구성된 HTML 렌더러 함수를 가져오는 훅입니다.                                                                                            | -                                                                                                                       |
-| `useMarkdownRenderer`  | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다.                                                                                        | -                                                                                                                       |
+| 훅                     | 설명                                                                                                                                         | 관련 문서                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `useIntlayer`          | 키로 하나의 dictionary를 선택하여 그 내용을 반환하는 클라이언트 사이드 훅입니다. locale이 제공되지 않으면 context에서 가져옵니다.            | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/useIntlayer.md)     |
+| `useDictionary`        | dictionary 객체를 변환하고 현재 locale에 맞는 콘텐츠를 반환하는 훅입니다. `t()` 번역, 열거형 처리 등도 수행합니다.                           | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/useDictionary.md) |
+| `useDictionaryAsync`   | 비동기 사전을 처리하는 훅입니다. Promise 기반의 dictionary 맵을 받아 현재 로케일에 맞게 이를 해결(resolve)합니다.                            | -                                                                                                                      |
+| `useDictionaryDynamic` | 키로 로드되는 동적 사전을 처리하는 훅입니다. 로딩 상태 관리를 위해 내부적으로 React Suspense를 사용합니다.                                   | -                                                                                                                      |
+| `useLocale`            | 클라이언트 사이드 훅으로 현재 로케일과 이를 설정하는 함수를 제공합니다. Next.js App Router의 navigation 지원을 위해 확장되어 있습니다.       | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/useLocale.md)         |
+| `usePathname`          | 로케일 접두사와 로케일 매개변수가 제거된 쿼리 매개변수를 제외한 현재 경로 이름을 반환합니다.                                                 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/usePathname.md)     |
+| `useRewriteURL`        | URL 재작성(rewrite)을 관리하는 클라이언트 사이드 훅입니다. 보다 보기 좋은 로컬라이즈된 리라이트 규칙이 있으면 URL을 자동으로 업데이트합니다. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/useRewriteURL.md) |
+| `useLocalePageRouter`  | Next.js Page Router 전용 로케일 관리 훅입니다. 로케일 변경 시 리디렉션 및 페이지 리로드를 처리합니다.                                        | -                                                                                                                      |
+| `useI18n`              | 키로 중첩된 콘텐츠에 접근하기 위한 번역 함수 `t()`를 제공하는 훅입니다. i18next/next-intl 패턴을 모방합니다.                                 | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useI18n.md)            |
+| `useIntl`              | 로케일에 바인딩된 `Intl` 객체를 제공하는 훅. 현재 로케일을 자동으로 주입하고 최적화된 캐싱을 사용합니다.                                     | -                                                                                                                      |
+| `useLoadDynamic`       | React Suspense를 사용해 동적 사전을 로드하는 훅. 키와 프라미스(promise)를 받아 결과를 캐시합니다.                                            | -                                                                                                                      |
+| `useHTMLRenderer`      | 사전 구성된 HTML 렌더러 함수를 가져오는 훅입니다.                                                                                            | -                                                                                                                      |
+| `useMarkdownRenderer`  | 사전 구성된 Markdown 렌더러 함수를 가져오는 훅입니다.                                                                                        | -                                                                                                                      |
 
 ### 함수들 (서버 사이드)
 
@@ -135,7 +135,7 @@ import "next-intlayer/server";
 | `t`                    | Next.js App Router용 번역 함수의 서버 측 버전입니다. 서버 로케일에 맞는 다국어 콘텐츠 번역을 반환합니다.                                     | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md) |
 | `getLocale`            | Next.js 헤더와 쿠키에서 현재 로케일을 추출하는 헬퍼 함수입니다. Server Components, Server Actions, 또는 Route Handlers용으로 설계되었습니다. | -                                                                                                      |
 | `generateStaticParams` | 구성된 로케일을 기반으로 Next.js의 동적 라우트에 대한 정적 매개변수를 생성합니다. 사전 렌더링을 위해 로케일 객체의 배열을 반환합니다.        | -                                                                                                      |
-| `locale`               | 서버 컨텍스트(App Router)에서 로케일을 가져오거나 설정하는 함수입니다. Server Components에서 로케일 관리를 제공합니다.                       | -                                                                                                      |
+| `locale`               | 서버 컨텍스트의 로케일로, 모듈이 로드될 때 읽힙니다. `setLocale`로 설정하세요.                                                               | -                                                                                                      |
 
 ### 타입
 

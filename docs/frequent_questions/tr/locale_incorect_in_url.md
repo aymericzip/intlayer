@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: URL'den yanlış locale alınması
 description: "Next.js'te URL'den 'en' yerine 'about' gibi yanlış bir locale okunmasını, Intlayer'ın beklediği [locale] klasör yapısıyla düzeltin."
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 Sorun genellikle middleware'in olmamasından veya tetiklenmemesinden kaynaklanır. Middleware dosyanız şurada olmalı:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Bu middleware, `prefixDefault` false olduğunda `/en/about`'u `/about`'a yönlendirmekten sorumludur.
+Varsayılan `prefix-no-default` modunda bu middleware ön eki olmayan rotaları yeniden yazar. Örneğin `/about` adresini dahili olarak `/en/about` adresine yazar.
 
 ### 3. Yapılandırmaya Göre URL Şablonları
 
-#### Varsayılan Yapılandırma (`prefixDefault: false`, `noPrefix: false`)
+#### Varsayılan Yapılandırma (`routing.mode: 'prefix-no-default'`)
 
 - İngilizce: `/about`
 - Fransızca: `/fr/about`
 - İspanyolca: `/es/about`
 
-#### `prefixDefault: true` ile
+#### `routing.mode: 'prefix-all'` ile
 
 - İngilizce: `/en/about`
 - Fransızca: `/fr/about`
 - İspanyolca: `/es/about`
 
-#### `noPrefix: true` ile
+#### `routing.mode: 'no-prefix'` ile
 
 - İngilizce: `/about`
 - Fransızca: `/about`

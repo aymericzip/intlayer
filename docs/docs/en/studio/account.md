@@ -70,7 +70,7 @@ Click your email at the bottom of the sidebar, then **Add another account**. The
 > [!WARNING]
 > This cannot be undone. You are also removed from every organization and project.
 
-Deleting your account keeps your organizations and projects. If you are the only admin of an organization, first [promote another member](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#change-a-role) or [delete the organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#delete-an-organization). Otherwise nobody can manage it.
+Your organizations and projects are not deleted with your account. If you are the only admin of an organization, first [promote another member](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#change-a-role) or [delete the organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#delete-an-organization). Otherwise nobody can manage it.
 
 1. Open [your profile](https://studio.intlayer.org/profile) and scroll to the danger zone at the bottom.
 2. Click **Delete account**.

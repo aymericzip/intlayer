@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Testare le traduzioni con Intlayer"
 description: "Testa i tuoi contenuti Intlayer: rileva le traduzioni mancanti, convalida i dizionari in CI e renderizza i componenti per locale nei test."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Chiarire che content test termina con un codice diverso da zero quando mancano locali richiesti"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Test reso asincrono e aggiunta l’opzione build"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Introduzione dei test"
@@ -61,6 +64,7 @@ Flag utili:
 - `--base-dir [path]`: imposta la directory base dell'app per la risoluzione.
 - `--verbose`: mostra log dettagliati.
 - `--prefix [label]`: aggiunge un prefisso alle righe di log.
+- `--build [build]`: compila i dizionari prima del test, così il contenuto è aggiornato. `true` forza la build, `false` la salta, senza valore viene riusata la cache di build.
 
 Il comando termina con il codice `1` quando manca un locale richiesto (vedi `requiredLocales` nella tua configurazione), e con `0` altrimenti. Puoi usarlo direttamente per far fallire job CI o hook di commit. Il test programmatico qui sotto è un'alternativa opzionale.
 
@@ -117,7 +121,7 @@ Renderizza i componenti sotto un provider Intlayer e verifica il contenuto visib
 Esempio React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Assicurati che la tua configurazione Intlayer definisca `locales` e (opzionalmente) `requiredLocales`.
 - Se la tua app utilizza dizionari dinamici o remoti, esegui i test in un ambiente dove i dizionari sono disponibili.
 - Per monorepo misti, usa `--base-dir` per indicare al CLI la radice corretta dell'applicazione.
-
----

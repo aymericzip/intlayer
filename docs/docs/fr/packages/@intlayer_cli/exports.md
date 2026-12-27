@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "Documentation du package @intlayer/cli"
 description: Outil CLI pour Intlayer, fournissant des commandes pour construire et auditer les dictionnaires.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Fonction                  | Description                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `build`                   | Construit les dictionnaires Intlayer.                                        |
-| `liveContent`             | Synchronise les dictionnaires en temps réel.                                 |
+| `liveSync`                | Synchronise les dictionnaires en temps réel.                                 |
 | `pull`                    | Récupère les dictionnaires depuis une source distante.                       |
 | `push`                    | Pousse les dictionnaires vers une source distante.                           |
 | `testMissingTranslations` | Exécute des tests sur les dictionnaires.                                     |

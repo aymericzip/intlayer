@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do plugin Vite intlayerMinify | vite-intlayer
 description: Plugin do Vite que minifica os arquivos JSON de dicionário compilados do Intlayer e, opcionalmente, ofusca os nomes dos campos de conteúdo para reduzir o tamanho do bundle.
@@ -39,7 +39,9 @@ O `intlayerMinify` é um plugin do Vite que minifica arquivos JSON de dicionári
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ O `intlayerMinify` fica ativo **apenas** quando todas as três condições a seg
 2. `build.optimize` é `true` (ou `undefined`, que assume o padrão `true` para builds).
 3. `build.minify` é `true` na sua configuração do Intlayer.
 
-Quando `editor.enabled` é `true`, o plugin continua sendo executado, mas **pula a renomeação de campos**: a renomeação reescreve as chaves de conteúdo percorridas pelo interpretador, então o `keyPath` recebido pelo editor visual não corresponderia mais aos dicionários não mesclados que ele edita. A compactação de espaços em branco e a remoção dos metadados de nível superior permanecem ativas.
+Quando `editor.enabled` ou `liveContent.enabled` é `true`, o plugin continua sendo executado, mas **pula a renomeação de campos**: a renomeação reescreve as chaves de conteúdo percorridas pelo interpretador, então o `keyPath` recebido pelo editor visual não corresponderia mais aos dicionários não mesclados que ele edita. A compactação de espaços em branco e a remoção dos metadados de nível superior permanecem ativas.
 
 ## O que é minificado
 

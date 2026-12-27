@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 設定は props としてサーバーから渡されるため、ブラウザが設定ファイルを読むことはありません。`remix-intlayer` は asset server で配信してください（`allowPackages`）。
 
+### ビジュアルエディター (remix-intlayer/editor)
+
+`@intlayer/editor` をインストールし、サーバーで読み取った props を渡してドキュメント内に client entry をレンダリングします：
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| エクスポート     | 説明                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `IntlayerEditor` | ページをビジュアルエディターと Intlayer Studio に接続する client entry です。ページが frame 内にない場合は何も読み込みません。 |
+
+`getEditorProps` は `remix-intlayer` から提供されます。`remix-intlayer` は asset server で配信してください（`allowPackages`）。
+
 ### タイプ
 
 インポート:

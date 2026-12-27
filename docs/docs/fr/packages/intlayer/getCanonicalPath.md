@@ -60,7 +60,7 @@ getCanonicalPath(
 - `locale: Locales`
   - **Description**: La locale utilisée pour le chemin à résoudre.
   - **Type**: `Locales`
-  - **Required**: Oui
+  - **Required**: Non
 
 ### Paramètres facultatifs
 

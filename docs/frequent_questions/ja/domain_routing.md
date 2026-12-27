@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: ドメインベースのルーティングを設定する方法
 description: "Intlayer のドメインベースのルーティングで、ロケールごとに専用ドメインから配信。intlayer.config.ts で設定し、リダイレクトも自動で処理します。"
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // ホスト名からロケールを取得する独自のロジックに置き換えてください
+installIntlayer(app, { locale: getLocaleFromHostname() }); // ホスト名からロケールを取得する独自のロジックに置き換えてください
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ app.mount("#app");
 ## ロケールスイッチャーの更新
 
 ドメインベースのルーティングを使用している場合、言語を変更することは別のドメインに移動することを意味します：
+
+`routing.domains` で各ロケールをドメインに割り当てることもでき、`getLocalizedUrl` が正しいドメインの URL を返します。
 
 ```ts
 const { locale } = useLocale();

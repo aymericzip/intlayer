@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "vue-i18n vs Intlayer: 2027 Benchmark & Comparison"
 description: "vue-i18n and Intlayer measured on the same Vite + Vue 3 app: library size, per-page JavaScript, leakage, component size and locale-switch reactivity."
@@ -26,9 +26,9 @@ author: aymericzip
 
 ![vue-i18n VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer.svg?raw=true)
 
-`vue-i18n` is the reference i18n library for Vue. Intlayer is a compiler-based, component-scoped alternative with a Vue integration (`vue-intlayer`). This article looks at what each one costs once the app is built.
+`vue-i18n` is the reference i18n library for Vue. Intlayer is a compiler-based alternative that scopes content per component, with a Vue integration (`vue-intlayer`). This article measures what each costs once the app is built.
 
-The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source suite that builds the same application with each library and records what the browser actually downloads and executes.
+The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source suite that builds the same app with each library and records what the browser downloads and executes.
 
 <TOC/>
 
@@ -36,15 +36,15 @@ The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-
 
 ## In short
 
-- **vue-i18n** - The de-facto i18n library for Vue 2 / Vue 3 and the core of `@nuxtjs/i18n`. ICU-style messages, SFC `<i18n>` blocks, `v-t` directive, `d()` / `n()` formatters, large ecosystem. Messages are registered on a global instance at `createI18n()`; lazy loading per locale is a manual `setLocaleMessage()` pattern, and per-route splitting is yours to build.
-- **Intlayer** - Component-centric content model. `.content.ts` dictionaries sit next to the component they serve, a build-time compiler (`vite-intlayer`) tree-shakes and lazy-loads them per component and per locale, strict TypeScript types are generated from your content, and missing translations fail at build time. Ships router / SEO helpers, a Visual Editor / CMS and AI-assisted translation.
+- **vue-i18n**: the de-facto i18n library for Vue 2 / Vue 3 and the core of `@nuxtjs/i18n`. ICU-style messages, SFC `<i18n>` blocks, `v-t` directive, `d()` / `n()` formatters, large ecosystem. `createI18n()` registers messages on a global instance. You lazy load locales by hand with `setLocaleMessage()` and build per-route splitting yourself.
+- **Intlayer**: `.content.ts` dictionaries sit next to their component. A compiler (`vite-intlayer`) tree-shakes and lazy-loads them per component and per locale, TypeScript types are generated from your content, and missing translations fail at build time. Ships router / SEO helpers, a Visual Editor / CMS and AI translation.
 
 | Library               | GitHub Stars                                                                                                                                                                   | Total Commits                                                                                                                                                                      | Last Commit                                                                                                                                         | First Version | NPM Version                                                                                                 | NPM Downloads                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `aymericzip/intlayer` | [![GitHub Repo stars](https://img.shields.io/github/stars/aymericzip/intlayer?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/aymericzip/intlayer/stargazers) | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/aymericzip/intlayer?style=for-the-badge&label=commits)](https://github.com/aymericzip/intlayer/commits) | [![Last Commit](https://img.shields.io/github/last-commit/aymericzip/intlayer?style=for-the-badge)](https://github.com/aymericzip/intlayer/commits) | April 2024    | [![npm](https://img.shields.io/npm/v/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer) | [![npm downloads](https://img.shields.io/npm/dm/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer) |
 | `intlify/vue-i18n`    | [![GitHub Repo stars](https://img.shields.io/github/stars/intlify/vue-i18n?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/intlify/vue-i18n/stargazers)       | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/intlify/vue-i18n?style=for-the-badge&label=commits)](https://github.com/intlify/vue-i18n/commits)       | [![Last Commit](https://img.shields.io/github/last-commit/intlify/vue-i18n?style=for-the-badge)](https://github.com/intlify/vue-i18n/commits)       | Dec 2016      | [![npm](https://img.shields.io/npm/v/vue-i18n?style=for-the-badge)](https://www.npmjs.com/package/vue-i18n) | [![npm downloads](https://img.shields.io/npm/dm/vue-i18n?style=for-the-badge)](https://www.npmjs.com/package/vue-i18n) |
 
-> Badges update automatically. Snapshots will vary over time.
+> Badges update automatically, so snapshots vary over time.
 
 ## Side-by-side feature comparison
 
@@ -71,25 +71,25 @@ The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-
 
 ### What was measured
 
-The [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) suite builds **the same Vite + Vue 3 application** with each library: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), identical components and identical content. Pages are measured in `en` and `fr`.
+[Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) builds **the same Vite + Vue 3 application** with each library: **10 pages** (home, about, blog, careers, contact, FAQ, pricing, products, settings, team), **10 locales** (`en`, `fr`, `es`, `de`, `it`, `pt`, `zh`, `ja`, `ko`, `ru`), same components and content. Pages are measured in `en` and `fr`.
 
-Both libraries were tested in the **static** configuration, the one most Vue projects ship: for `vue-i18n`, every locale's JSON imported and passed to `createI18n({ messages })`; for Intlayer, the default `importMode: 'static'`. In that mode Intlayer bundles every locale too, but the compiler still scopes content **per component**, so a page only carries the dictionaries of the components it renders.
+Both libraries use the **static** configuration, the one most Vue projects ship: for `vue-i18n`, every locale's JSON imported and passed to `createI18n({ messages })`; for Intlayer, the default `importMode: 'static'`. Intlayer then bundles every locale too, but the compiler still scopes content **per component**, so a page only carries the dictionaries of the components it renders.
 
-For each build, the suite records:
+Each build records:
 
-- **Lib size**: gzip size of an empty component that only imports the i18n library. The fixed cost of the runtime.
+- **Lib size**: gzip size of an empty component that only imports the i18n library, i.e. the fixed runtime cost.
 - **Page JS**: gzip JavaScript downloaded per page, averaged over all pages and locales.
 - **Locale leak %**: share of translated strings found in the downloaded JS that belong to a locale the user is **not** viewing (fingerprinted on `en` and `fr`, so 50% means "the other measured locale is fully present"; with 10 locales bundled, the real waste is higher).
 - **Page leak %**: share of translated strings found in the downloaded JS that belong to a page the user is **not** on.
-- **Component avg**: average gzip size of each component compiled in isolation. Shows how much i18n runtime and catalog a single component drags in.
+- **Component avg**: average gzip size of each component compiled alone, showing how much i18n runtime and catalog one component pulls in.
 - **E2E reactivity**: wall-clock time between selecting a new locale and `html[lang]` updating in the DOM (Playwright, 5 iterations).
 - **Page load**: `PerformanceNavigationTiming.duration`.
 
-> Numbers below come from the run dated **2026-09-12** with `vue-i18n` 11.4.0 and `intlayer` 9.5.0 / 9.5.1. The test application is deliberately small (a few dozen strings per locale), so leakage percentages describe a **pattern**: they grow with your content while the runtime cost stays fixed.
+> Numbers below come from the run dated **2026-09-12** with `vue-i18n` 11.4.0 and `intlayer` 9.5.0 / 9.5.1. The test app is deliberately small (a few dozen strings per locale), so read leakage percentages as a **pattern**: the leaked weight grows with your content, the runtime cost stays fixed.
 
 ### Results on Vite + Vue 3
 
-Pick the metrics and the libraries you care about:
+Pick your metrics and libraries:
 
 <I18nBenchmark framework="vite-vue" packages="vue-i18n,@intlayer/vue-i18n,intlayer" vertical/>
 
@@ -100,18 +100,18 @@ Pick the metrics and the libraries you care about:
 | **`vue-intlayer`**            | static   |    **3.9 KB** |    **11.1 KB** |      **57.1 KB** |       56.8% |  **0.0%** |         **7.7 KB** |     **4.5 ms** |   13.8 ms |
 | `@intlayer/vue-i18n` (compat) | static   |        7.9 KB |        23.2 KB |          47.0 KB |       15.0% |      0.0% |             8.4 KB |         1.5 ms |    9.3 ms |
 
-> The base app's page-leak column is left blank: with no i18n library, the fingerprinting picks up hard-coded strings in shared chunks and the number is not meaningful.
+> The base app's page-leak cell is blank: without an i18n library, fingerprinting picks up hard-coded strings in shared chunks, so the number means nothing.
 
 **How to read it**
 
-- **Runtime cost.** `vue-i18n` is one of the heaviest runtimes in the whole benchmark: **24.3 KB gzip / 83.2 KB minified** for an empty component that only imports it. `vue-intlayer` costs 3.9 KB gzip. That gap is paid on every page regardless of how many strings you have.
-- **Per-page JavaScript.** The app without i18n weighs 41.3 KB. `vue-i18n` more than triples it to **134.9 KB**; Intlayer lands at **57.1 KB**, +15.8 KB, most of which is the ten bundled locales (see the next point).
+- **Runtime cost.** `vue-i18n` is one of the heaviest runtimes in the whole benchmark: **24.3 KB gzip / 83.2 KB minified** for an empty component that only imports it. `vue-intlayer` costs 3.9 KB gzip. Every page pays that gap, however many strings you have.
+- **Per-page JavaScript.** Without i18n the app weighs 41.3 KB. `vue-i18n` more than triples it to **134.9 KB**; Intlayer lands at **57.1 KB**, +15.8 KB, most of which is the ten bundled locales (see the next point).
 - **Leakage.** With `createI18n({ messages: { en, fr, ... } })`, every page ships every locale and every page's strings: **50% locale leakage** (on the two fingerprinted locales) and **90% page leakage**. Intlayer's `static` mode also bundles every locale (hence the comparable locale-leak figure) but has **0% page leakage**: a page only pulls the dictionaries of the components it renders. Switching to `importMode: 'dynamic'` removes the locale leakage as well; that configuration was not part of this Vue run.
-- **Component size is where the architecture shows.** A component calling `useI18n()` compiles to **196 KB** on average, because `t()` is bound to the global instance that holds every message of every locale. The same component with `useIntlayer()` compiles to **7.7 KB**: it only reaches its own dictionary.
-- **Reactivity** is a non-issue for both (2-5 ms). Vue's reactivity system makes locale switching cheap once the messages are in memory.
+- **Component size** is where the architecture shows. A component calling `useI18n()` compiles to **196 KB** on average, because `t()` is bound to the global instance that holds every message of every locale. The same component with `useIntlayer()` compiles to **7.7 KB**: it only reaches its own dictionary.
+- **Reactivity** is a non-issue for both (2-5 ms): Vue switches locale cheaply once the messages are in memory.
 - **`@intlayer/vue-i18n`**, the drop-in adapter, keeps the `vue-i18n` API and measured **47.0 KB per page** and **8.4 KB per component**, with the application code untouched.
 
-> For reference, the same run measured `fluent-vue` at 171.8 KB per page, 29.7 KB of runtime and 217 KB per component.
+> The same run measured `fluent-vue` at 171.8 KB per page, 29.7 KB of runtime and 217 KB per component.
 
 <ClickToOpenIframe
   src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-vite_vue.md"
@@ -120,13 +120,13 @@ Pick the metrics and the libraries you care about:
   style="border:none;"
 />
 
-> Full table, every library and every strategy, in the [Vue benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md).
+> Every library and strategy is in the [Vue benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md).
 
 - [Vue benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/vue.md)
 
 ## Why the gap? Global instance vs. compiled dictionaries
 
-`vue-i18n` is a runtime. `createI18n()` builds a global instance holding a message tree per locale; `useI18n()` binds each component to it; `t("footer.github")` looks the key up at render time. This is what makes SFC `<i18n>` blocks, `v-t`, and runtime message loading possible, and it is also why every component's dependency graph includes the whole tree:
+`vue-i18n` is a runtime: `createI18n()` builds a global instance holding a message tree per locale; `useI18n()` binds each component to it; `t("footer.github")` looks the key up at render time. That design enables SFC `<i18n>` blocks, `v-t` and runtime message loading, and it puts the whole tree in every component's dependency graph:
 
 ```bash
 .
@@ -141,9 +141,9 @@ Pick the metrics and the libraries you care about:
         └── Footer.vue             # const { t } = useI18n(); t("footer.github")
 ```
 
-Optimizing means **you** split `en.json` into per-route files, **you** call `setLocaleMessage()` in a router guard, and **you** keep the route-to-file map correct as components move. The runtime can't do it for you because it has no idea which keys a component will ask for.
+To optimize, **you** split `en.json` into per-route files, **you** call `setLocaleMessage()` in a router guard, and **you** keep the route-to-file map correct as components move. The runtime cannot know which keys a component will ask for.
 
-Intlayer moves that knowledge to the build. Content is declared next to the component, and `vite-intlayer` resolves which component imports which dictionary:
+Intlayer resolves this at build time. You declare content next to the component, and `vite-intlayer` works out which component imports which dictionary:
 
 ```bash
 .
@@ -156,7 +156,7 @@ Intlayer moves that knowledge to the build. Content is declared next to the comp
             └── Footer.content.ts
 ```
 
-The compiler emits, per dictionary and per locale, exactly the JSON that component needs, and drops dictionaries nothing imports. Per-route scoping is a consequence of per-component scoping, not a task.
+The compiler emits, per dictionary and per locale, the JSON that component needs, and drops dictionaries nothing imports. Per-route scoping follows from per-component scoping.
 
 > To also drop the unused locales, set `dictionary.importMode: 'dynamic'` in `intlayer.config.ts`. See the [bundle optimization doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md).
 
@@ -256,7 +256,7 @@ const count = ref(0);
 </template>
 ```
 
-`t('counter.label')` is a string until you type the message schema yourself; a typo renders the key.
+`t('counter.label')` is a plain string until you type the message schema yourself, and a typo renders the key.
 
 **Intlayer**
 
@@ -295,7 +295,7 @@ const count = ref(0);
 </template>
 ```
 
-`label` and `increment` are typed; a typo is a TypeScript error, a missing French value is a build error.
+`label` and `increment` are typed: a typo is a TypeScript error, a missing French value a build error.
 
 ### Lazy loading per locale
 
@@ -346,7 +346,7 @@ export default defineConfig({
 });
 ```
 
-In the benchmark, the compat build of the same app went from **134.9 KB to 47.0 KB** per page and from **196 KB to 8.4 KB** per component, with the components untouched. Your existing `locales/{locale}.json` can stay the source of truth through the JSON sync plugin.
+In the benchmark, the compat build went from **134.9 KB to 47.0 KB** per page and from **196 KB to 8.4 KB** per component, with the components untouched. Your `locales/{locale}.json` files can stay the source of truth through [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
 See the [vue-i18n migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_vue-i18n_to_intlayer.md) and the [compatibility doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/vue-i18n.md). Nuxt users have the same path through [`@nuxtjs/i18n` compatibility](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/nuxtjs-i18n.md).
 
@@ -356,9 +356,9 @@ See the [vue-i18n migration guide](https://github.com/aymericzip/intlayer/blob/m
 
 ## When to choose which?
 
-- **Choose vue-i18n** if you want the standard Vue approach, you rely on ICU messages or SFC `<i18n>` blocks, you already use `@nuxtjs/i18n`, or a translation platform expects centralized JSON. Budget the time to split catalogs and lazy-load per route if bundle size matters.
-- **Choose Intlayer** if you want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **zero-effort tree-shaking and lazy loading**, and built-in editorial tooling (Visual Editor, CMS, AI translation, MCP server). Especially relevant for large, modular Vue / Nuxt codebases and design systems.
-- **Choose `@intlayer/vue-i18n`** if you are already on `vue-i18n` and want the bundle gains without a rewrite.
+- **Choose vue-i18n** if you want the standard Vue approach, you rely on ICU messages or SFC `<i18n>` blocks, you use `@nuxtjs/i18n`, or a translation platform expects centralized JSON. If bundle size matters, budget time to split catalogs and lazy load per route.
+- **Choose Intlayer** if you want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **automatic tree-shaking and lazy loading** and built-in editorial tools (Visual Editor, CMS, AI translation, MCP server). This matters most for large, modular Vue / Nuxt codebases and design systems.
+- **Choose `@intlayer/vue-i18n`** if you are on `vue-i18n` and want the bundle gains without a rewrite.
 
 ## FAQ
 
@@ -366,13 +366,13 @@ See the [vue-i18n migration guide](https://github.com/aymericzip/intlayer/blob/m
 
 <Question title="Is Intlayer a replacement for vue-i18n or a layer on top?">
 
-Both, depending on how you adopt it. `vue-intlayer` is a native runtime with its own `useIntlayer()` composable. `@intlayer/vue-i18n` is a compat adapter that keeps the `vue-i18n` API and swaps what it is bound to, so you can migrate without touching components and move file by file afterwards.
+Both, depending on how you adopt it: `vue-intlayer` is a native runtime with its own `useIntlayer()` composable. `@intlayer/vue-i18n` is a compat adapter that keeps the `vue-i18n` API and swaps what sits underneath, so you can migrate without touching components, then move file by file.
 
 </Question>
 
 <Question title="What happens to my SFC <i18n> blocks?">
 
-The adapter does not read them. Move those messages into your locale JSON, or into a `.content.ts` next to the component, which is the same idea with generated types. That is the one `vue-i18n` feature that does not carry over.
+The adapter does not read them, and they are the one `vue-i18n` feature that does not carry over. Move those messages into your locale JSON, or into a `.content.ts` next to the component (same idea, with generated types).
 
 </Question>
 
@@ -387,15 +387,15 @@ Yes. [Intlayer with Nuxt](https://github.com/aymericzip/intlayer/blob/main/docs/
 
 <Question title="Can I keep my locales/{locale}.json as the source of truth?">
 
-Yes. The [JSON sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/vue-i18n.md) reads them with the `vue-i18n` dialect (`{name}`, `{0}`, `"car | cars"` pipe plurals) and writes translations back when the CLI or the CMS updates them.
+Yes. A [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with the `vue-i18n` format reads them (`{name}`, `{0}`, `"car | cars"` pipe plurals), and translations are written back when the CLI or the CMS updates them.
 
-- [JSON sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/vue-i18n.md)
+- [Compat adapter: vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/vue-i18n.md)
 
 </Question>
 
 <Question title="Does ICU work with Intlayer on Vue?">
 
-Native ICU support is a work in progress. The `@intlayer/vue-i18n` adapter resolves `vue-i18n`'s own message syntax, including pipe plurals and named and list interpolation. For Intlayer's pluralization model, see [enumeration content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/enumeration.md).
+Native ICU support is in progress. The `@intlayer/vue-i18n` adapter resolves `vue-i18n`'s own message syntax, including pipe plurals and named and list interpolation. For Intlayer's pluralization model, see [enumeration content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/enumeration.md).
 
 - [enumeration content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/enumeration.md)
 
@@ -427,40 +427,40 @@ Benchmark reports:
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/solid.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md)
 
-> To understand where these libraries come from, read the history of JavaScript i18n.
+> For where these libraries come from:
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
 ## GitHub STARs
 
-GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it.
+GitHub stars show popularity, community trust and long-term relevance. They do not measure technical quality.
 
 <GithubStars repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
 ## Commit activity
 
-Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 7,500 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
+Commits show how much work goes into a project. At the time of writing, Intlayer counts about 7,500 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
 
 <GithubCommits repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
-> Intlayer is a monorepo, so its count includes every framework package, the CLI and the docs. Read commits as a signal of activity, not of quality.
+> Intlayer is a monorepo, so its count includes every framework package, the CLI and the docs. Commits signal activity, not quality.
 
 ## npm downloads
 
 <NpmDownloads packages="vue-i18n,vue-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
+Downloads reward the oldest libraries, not the best ones. A library released years ago is still installed by every project that picked it then, by every CI run and by every package that depends on it. The count measures inertia more than today's choices.
 
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+AI assistants add to it. `next-intl`, `i18next` and `vue-i18n` are all over their training code, so they suggest them by default, without comparing alternatives, and each suggestion adds downloads that feed the next one. Compare on the benchmark instead.
 
 ## Conclusion
 
-`vue-i18n` is mature, flexible and deeply integrated with Vue. The benchmark shows what its runtime-first design costs on a Vite build: a **24 KB gzip runtime**, **134.9 KB per page** for an app that weighs 41 KB without i18n, **90% foreign-page content** on every page, and components that each reach **196 KB** because they hang off the global message tree.
+`vue-i18n` is mature, flexible and well integrated with Vue. Its runtime-first design costs, on a Vite build: a **24 KB gzip runtime**, **134.9 KB per page** for an app that weighs 41 KB without i18n, **90% foreign-page content** on every page, and components that each reach **196 KB** because they hang off the global message tree.
 
-Intlayer moves the work into the compiler. Per-component dictionaries and dead-content purging are build outputs, not conventions. On the same app: **3.9 KB runtime**, **57.1 KB per page**, **0% page leakage**, components **25x smaller**. And if a rewrite isn't on the table, `@intlayer/vue-i18n` gets most of the way there with the components untouched.
+Intlayer moves the work into the compiler, which builds per-component dictionaries and purges dead content. On the same app: **3.9 KB runtime**, **57.1 KB per page**, **0% page leakage**, components **25x smaller**. If you cannot rewrite, `@intlayer/vue-i18n` gets most of the way with the components untouched.
 
-All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
+Raw data, test apps and scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom), so you can run it yourself.
 
-Refer to the ['Why Intlayer?' doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) for more details.
+More in ['Why Intlayer?'](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md).
 
 - [Why Intlayer? Benefits over Other i18n Libraries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md)

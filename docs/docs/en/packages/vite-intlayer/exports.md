@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vite-intlayer Package Documentation
 description: Vite plugin for Intlayer, providing dictionary aliases, watchers, locale routing, and build optimisations.

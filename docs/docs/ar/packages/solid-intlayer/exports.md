@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق حزمة solid-intlayer
 description: تكامل مخصص لـ Solid مع Intlayer، يوفر providers و hooks لتطبيقات Solid.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | يعيد الـ locale الحالية ودالة لتعيينها.                                                                             | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | يُعيد مسار الرابط الحالي (pathname) كـ `Accessor<string>` مع إزالة جزء اللغة (locale). متفاعل مع `popstate`.         | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | هو hook على جانب العميل لإدارة إعادة كتابة عناوين URL. يقوم بتحديث الـ URL تلقائيًا إذا وُجدت قاعدة إعادة كتابة محلية. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | يعيد كائن Intl للـ locale الحالية.                                                                                  | -                                                                                                                       |
+| `useIntl`              | يعيد كائن Intl للـ locale الحالية (`solid-intlayer/format`).                                                        | -                                                                                                                       |
 | `useLoadDynamic`       | هوك لتحميل القواميس الديناميكية.                                                                                    | -                                                                                                                       |
 | `t`                    | يختار المحتوى بناءً على اللغة الحالية.                                                                               | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 استيراد:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | المكون             | الوصف                    |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Plugin Prettier x Oxfmt | Trier les traductions Intlayer et corriger .value
 description: "Triez les locales de t(), plural(), enu() et select() dans vos déclarations de contenu, et ajoutez .value là où le contenu est utilisé comme chaîne pour garder un typage valide avec l'éditeur visuel. Compatible avec Prettier et oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` fait deux choses à chaque formatage Prettier :
 
 1. **Trie vos traductions** dans un ordre fixe. Les diffs restent réduits, les conflits de fusion deviennent plus rares et une locale manquante se repère immédiatement.
-2. **Ajoute `.value`** là où le contenu est utilisé comme chaîne, pour que votre typage reste valide une fois l'éditeur visuel activé.
+2. **Ajoute `.value`** là où le contenu est utilisé comme chaîne, pour que votre typage reste valide une fois l'éditeur visuel activé. Voir [Contenu utilisé comme chaîne](#contenu-utilise-comme-chaine).
 
 ```ts
 // avant
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Utilisation
 
-Le plugin fonctionne avec Prettier et avec [oxfmt](https://oxc.rs/docs/guide/usage/formatter) et [`bun fmt`](https://bun.com/docs/format).
+Le plugin fonctionne avec Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) et [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

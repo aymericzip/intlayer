@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Fonksiyon Dokümantasyonu | vue-intlayer
 description: "Vue'da usePathname ile locale segmenti olmadan geçerli yolu computed ref olarak alın, locale'e duyarlı gezinme için kullanın."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## Davranış
 
 - **Locale çıkarma**: Baştaki locale segmentini kaldırır (örn. `/tr/dashboard` → `/dashboard`).
-- **Reaktif**: Her `popstate` olayında (tarayıcının geri / ileri gezinmesi) değeri günceller.
+- **Reaktif**: Her `popstate` olayında (tarayıcının geri / ileri gezinmesi) değeri günceller. Vue Router varsa bunun yerine geçerli rotayı izler.
 - **SSR güvenli**: `window` kullanılamadığında `""` döndürür.
-- **Temizleme (Cleanup)**: `popstate` dinleyicisi başlatıldığında global olarak eklenir ve Vue'nun yaşam döngüsünü nasıl yönettiği sayesinde genellikle bileşen başına manuel temizlik gerektirmez.
+- **Temizleme (Cleanup)**: Bileşen unmount edildiğinde `popstate` dinleyicisi otomatik olarak kaldırılır (`onUnmounted`).
 
 ## Örnek
 

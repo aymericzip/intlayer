@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentation der Funktion getEnumeration | intlayer
 description: "Nutzen Sie getEnumeration (Alias enu), um den zu einer Anzahl passenden Inhalt aus einem Enumerationsobjekt anhand seiner Bedingungen zu wählen."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Du hast weniger als vier",
-    "2": "Du hast zwei",
+    "=2": "Du hast zwei",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // Ausgabe: "Du hast weniger als vier"
 ## Randfälle
 
 - **Keine passende Bedingung:**
-  - Wenn keine Bedingung mit der angegebenen Menge übereinstimmt, gibt die Funktion entweder `undefined` zurück oder behandelt das Standard-/Fallback-Szenario explizit.
+  - Wenn keine Bedingung passt, gibt die Funktion den Inhalt des Schlüssels `fallback` zurück, oder `undefined`, wenn es keinen gibt.
 
 - **Mehrdeutige Bedingungen:**
-  - Wenn Bedingungen sich überschneiden, hat die erste passende Bedingung (basierend auf der Reihenfolge im Objekt) Vorrang.
+  - Wenn Bedingungen sich überschneiden, hat die erste passende Bedingung (basierend auf der Reihenfolge im Objekt) Vorrang. Reine Ganzzahl-Schlüssel wie `"2"` werden zuerst ausgewertet (JavaScript-Schlüsselreihenfolge): Schreiben Sie `"=2"`, um Ihre Reihenfolge beizubehalten.
 
 - **Ungültige Schlüssel:**
   - Die Funktion geht davon aus, dass alle Schlüssel in `enumerationContent` gültig und als Bedingungen interpretierbar sind. Ungültige oder falsch formatierte Schlüssel können zu unerwartetem Verhalten führen.

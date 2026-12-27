@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL フックのドキュメント | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **正規の URL (Authoritative URLs)**: 各ローカライズ版コンテンツに対して単一の URL を強制し、これは SEO にとって重要です。
 - **開発者の利便性 (Developer Convenience)**: 内部のルート定義を正規（canonical）のままに保ちつつ、ユーザーフレンドリーなローカライズ済みパスを外部に公開できます。
 - **一貫性 (Consistency)**: ユーザーが手動で優先するローカライズ規則に従わないパスを入力した場合に、URL を修正します。
-
----

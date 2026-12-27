@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja wtyczki Vite intlayerMinify | vite-intlayer
 description: Wtyczka Vite, która minifikuje skompilowane pliki JSON słownika Intlayer i opcjonalnie maskuje nazwy pól zawartości w celu zmniejszenia rozmiaru pakietu.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. Opcja `build.optimize` ma wartość `true` (lub `undefined`, co dla kompilacji domyślnie oznacza `true`).
 3. Opcja `build.minify` w konfiguracji Intlayer ma wartość `true`.
 
-Gdy `editor.enabled` ma wartość `true`, wtyczka nadal działa, ale **pomija zmianę nazw pól**: zmiana nazw przepisuje klucze treści, po których porusza się interpreter, więc `keyPath` otrzymywany przez wizualny edytor przestałby pasować do niezmergowanych słowników, które edytuje. Kompresja białych znaków i usuwanie metadanych najwyższego poziomu pozostają aktywne.
+Gdy `editor.enabled` lub `liveContent.enabled` ma wartość `true`, wtyczka nadal działa, ale **pomija zmianę nazw pól**: zmiana nazw przepisuje klucze treści, po których porusza się interpreter, więc `keyPath` otrzymywany przez wizualny edytor przestałby pasować do niezmergowanych słowników, które edytuje. Kompresja białych znaków i usuwanie metadanych najwyższego poziomu pozostają aktywne.
 
 ## Co podlega minifikacji
 

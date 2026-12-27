@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: 如何配置基于域名的路由？
 description: "使用 Intlayer 的基于域名的路由，让每种语言使用独立域名，在 intlayer.config.ts 中配置，重定向自动处理。"
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 使用自定义函数获取主机名对应的语言环境
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 使用自定义函数获取主机名对应的语言环境
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ app.mount("#app");
 ## 更新您的语言切换器
 
 使用基于域名的路由时，切换语言意味着跳转到另一个域名：
+
+还可以用 `routing.domains` 将每个语言环境映射到其域名，这样 `getLocalizedUrl` 会返回正确域名下的 URL。
 
 ```ts
 const { locale } = useLocale();

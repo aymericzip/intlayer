@@ -27,7 +27,7 @@ author: aymericzip
 
 # Dokümantasyon: `react-intlayer`'da `t` Fonksiyonu
 
-`react-intlayer` paketindeki `t` fonksiyonu, React uygulamanızda satır içi uluslararasılaştırma için temel bir araçtır. Bileşenlerinizde doğrudan yerelleştirilmiş içerik görüntülemeyi kolaylaştırır.
+`react-intlayer` paketindeki `t` fonksiyonu, React uygulamanızda satır içi uluslararasılaştırma için temel bir araçtır.
 
 ## Genel Bakış
 
@@ -52,6 +52,7 @@ t<Content = string>(
 ### Parametreler
 
 - `translations`: Anahtarları yerel ayar kodları (örneğin, `en`, `fr`, `es`) ve değerleri karşılık gelen çevrilmiş dizeler olan bir nesne.
+- `locale` (isteğe bağlı): Geçerli locale yerine kullanılacak locale.
 
 ### Döndürür
 
@@ -173,7 +174,7 @@ const text = t<string>({
 
 ## Sonuç
 
-`react-intlayer`'daki `t` fonksiyonu, React uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır. Etkili bir şekilde entegre ederek, uygulamanızın uluslararasılaştırma yeteneklerini geliştirir, dünya çapındaki kullanıcılara daha iyi bir deneyim sağlar.
+`react-intlayer`'daki `t` fonksiyonu, React uygulamalarınızda satır içi çevirileri yönetmek için güçlü ve kullanışlı bir araçtır.
 
 Daha detaylı kullanım ve gelişmiş özellikler için [react-intlayer dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/react-intlayer/exports.md) bakın.
 

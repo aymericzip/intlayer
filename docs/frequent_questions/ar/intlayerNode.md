@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: نوع IntlayerNode. ما هو؟
 description: ما هو نوع IntlayerNode؟ لماذا يتم تحويل سلسلتي النصية إلى IntlayerNode&lt;string&gt;؟
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo إضافة أطر عمل أخرى كعلامات تبويب كما في docs/docs/ar/dictionary/markdown.md
 </Tabs>
 
 ### لماذا يقوم Intlayer بإدراج IntlayerNode؟

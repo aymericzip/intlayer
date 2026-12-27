@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: כיצד לאחזר את ה-locale מתוך cookies / headers?
 description: "קרא את ה-locale הנוכחי מתוך עוגיות (cookies) או כותרות הבקשה (headers) באמצעות Intlayer, בצד השרת או ב-middleware, כדי לרנדר את השפה הנכונה."
@@ -66,8 +66,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // ברירת המחדל היא 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // ברירת המחדל היא 'INTLAYER_LOCALE'
   },
 };
 
@@ -82,7 +82,7 @@ export default config;
 // שימוש בשם ה-cookie המוגדר כברירת מחדל
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // שימוש בשם cookie מותאם אישית
@@ -98,10 +98,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // שימוש בשם ה-cookie המוגדר כברירת מחדל
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // שימוש בשם cookie מותאם אישית
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### אם ה-locale עדיין לא הוגדר
@@ -124,7 +124,7 @@ const locale = cookies().get("myCustomLocaleCookie")?.value;
  * - fr היא האפשרות השלישית (q=0.8)
  * - es היא האפשרות הרביעית (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * דוגמה לכותרות negotiator שדפדפנים שולחים בדרך כלל

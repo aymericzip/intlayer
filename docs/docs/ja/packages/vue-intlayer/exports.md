@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: vue-intlayer パッケージのドキュメント
 description: Vue アプリケーション向けに Intlayer を統合するためのプラグインとコンポーザブルを提供します。
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | 現在のロケールと、それを設定する関数を返します。                                                                                        | -                                                                                                                     |
 | `usePathname`          | ロケールセグメントが削除された現在のパス名 (pathname) を `ComputedRef<string>` として返します。`popstate` に反応します。                | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL の書き換えを管理するクライアントサイドのコンポーザブル。ローカライズされた書き換えルールが存在する場合は自動的に URL を更新します。 | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | 現在のロケールの Intl オブジェクトを返します。                                                                                          | -                                                                                                                     |
+| `useIntl`              | 現在のロケールの Intl オブジェクトを返します（`vue-intlayer/format`）。                                                                 | -                                                                                                                     |
 | `useLoadDynamic`       | 動的辞書を読み込むためのコンポーザブル。                                                                                                | -                                                                                                                     |
 
 > `useIntlayer` と `useDictionary` の第 2 引数には、ロケールまたはセレクターを返す関数を渡せます。Vue はリアクティブスコープ内でその関数を呼び出します。ref も受け付けます。詳しくは [リアクティブなセレクター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md) を参照してください。

@@ -141,13 +141,13 @@ Import:
 import "react-intlayer/server";
 ```
 
-| Export                   | Typ         | Beschreibung                                                     |
-| ------------------------ | ----------- | ---------------------------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | Provider für serverseitiges Rendering.                           |
-| `IntlayerServer`         | `Component` | Serverseitiger Wrapper für Intlayer-Inhalte.                     |
-| `t`                      | `Function`  | Serverseitige Version der Übersetzungsfunktion.                  |
-| `useLocale`              | `Hook`      | Hook, um serverseitig auf die Locale zuzugreifen.                |
-| `useIntlayer`            | `Hook`      | Serverseitige Version von `useIntlayer`.                         |
-| `useDictionary`          | `Hook`      | Serverseitige Version von `useDictionary`.                       |
-| `useI18n`                | `Hook`      | Serverseitige Version von `useI18n`.                             |
-| `locale`                 | `Function`  | Funktion, um die Locale auf dem Server abzurufen oder zu setzen. |
+| Export                   | Typ         | Beschreibung                                                                               |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------ |
+| `IntlayerServerProvider` | `Component` | Provider für serverseitiges Rendering.                                                     |
+| `IntlayerServer`         | `Component` | Serverseitiger Wrapper für Intlayer-Inhalte.                                               |
+| `t`                      | `Function`  | Serverseitige Version der Übersetzungsfunktion.                                            |
+| `useLocale`              | `Hook`      | Hook, um serverseitig auf die Locale zuzugreifen.                                          |
+| `useIntlayer`            | `Hook`      | Serverseitige Version von `useIntlayer`.                                                   |
+| `useDictionary`          | `Hook`      | Serverseitige Version von `useDictionary`.                                                 |
+| `useI18n`                | `Hook`      | Serverseitige Version von `useI18n`.                                                       |
+| `locale`                 | `Value`     | Locale des Server-Kontexts, gelesen beim Laden des Moduls. Setzen Sie sie mit `setLocale`. |

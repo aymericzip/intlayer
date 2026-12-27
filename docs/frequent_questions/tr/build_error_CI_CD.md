@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "CI/CD'de Intlayer derleme hatalarını düzeltin"
 description: "Yalnızca CI/CD'de görülen Server Components render hatalarını, Intlayer sözlüklerinin derleme sırasında oluşturulmasını sağlayarak düzeltin."
@@ -49,7 +49,7 @@ Bunu, projenizin `package.json` dosyasına bir ön-derleme (prebuild) script'i e
 }
 ```
 
-> Eğer `withIntlayer` fonksiyonunu veya framework'ünüz için eşdeğer paketleyici eklentisini kullanıyorsanız, ön-derleme script'i derlemeden önce çalışacaktır.
+> `withIntlayer` fonksiyonu veya framework'ünüzün eşdeğer paketleyici eklentisi kullanıldığında sözlükler zaten derlemeden önce oluşturulur, prebuild script'ine gerek yoktur.
 
 ## 2. Derleme/çalışma zamanında eksik ortam değişkenleri
 

@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-12-22
+updatedAt: 2026-12-26
 priority: 8
 title: "Per-Component vs Centralized i18n in React"
-description: A deep dive into internationalization strategies in React, comparing centralized, per-key, and per-component approaches, and introducing Intlayer.
+description: Internationalization strategies in React compared, centralized, per-key and per-component, and how Intlayer handles them.
 keywords:
   - i18n
   - React
@@ -22,9 +22,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=69&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-The per-component approach is not a new concept. For example, in the Vue ecosystem, `vue-i18n` supports [Single File Component (SFC) i18n](https://vue-i18n.intlify.dev/guide/advanced/sfc.html). Nuxt also offers [per-component translations](https://i18n.nuxtjs.org/docs/guide/per-component-translations), and Angular employs a similar pattern through its [Feature Modules](https://v17.angular.io/guide/feature-modules).
+Per-component i18n is not new. In Vue, `vue-i18n` supports [Single File Component (SFC) i18n](https://github.com/intlify/vue-i18n). Nuxt also offers [per-component translations](https://github.com/nuxt-modules/i18n), and Angular has a similar pattern with [Feature Modules](https://v17.angular.io/guide/feature-modules).
 
-Even in a Flutter app, we can often find this pattern:
+Flutter apps often do it too:
 
 ```bash
 lib/
@@ -50,88 +50,87 @@ extension Localization on String {
 }
 ```
 
-However, in the React world, we mainly see different approaches, that I will group in three categories:
+In React, you mostly see other approaches, which I group in two categories:
 
 <Columns>
   <Column>
 
 **Centralized approach** (i18next, next-intl, react-intl, lingui)
 
-- (with no namespaces) considers a single source to retrieve content. By default, you load the content from all pages when your app loads.
+- (without namespaces) reads content from a single source. By default, the app loads the content of all pages at startup.
 
   </Column>
   <Column>
 
 **Granular approach** (intlayer, inlang)
 
-- fine-grain the content retrieval per key, or per-component.
+- retrieve content per key or per component.
 
   </Column>
 
 </Columns>
 
-> In this blog, I won't focus on compiler-based solutions, which I already covered here: [Compiler vs Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md).
-> Note that compiler-based i18n (e.g., Lingui) simply automates the extraction and loading of content. Under the hood, they often share the same limitations as others approaches.
+> I leave out compiler-based solutions, already covered here: [Compiler vs Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md).
+> Compiler-based i18n (e.g. Lingui) automates the extraction and loading of content, and often shares the limitations of the other approaches.
 
 - [Compiler vs Declarative i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md)
 
-> Note that the more you fine-grain how you retrieve your content, the more you risk inserting additional state and logic into your components.
+> The finer you retrieve content, the more state and logic you risk adding to your components.
 
-Granular approaches are more flexible than centralized ones, but it's often a tradeoff. Even if "tree shaking" is advertised by that libraries, in practice, you'll often end up loading a page in every language.
+Granular approaches are more flexible than centralized ones, often with a tradeoff. Even when those libraries advertise "tree shaking", you often end up loading a page in every language.
 
-So, broadly speaking, the decision breaks down like this:
+Broadly, the decision is:
 
 - **More pages than languages** → Favor a granular approach
 - **More languages than pages** → Lean toward a centralized approach
 
-Of course, the library authors are aware of these limitations and provide workarounds.
-Among them: splitting into namespaces, dynamically loading JSON files (`await import()`), or purging content at build time.
+Library authors know these limits and offer workarounds: namespaces, dynamic JSON loading (`await import()`) or purging content at build time.
 
-Here is what each choice costs on a theoretical app of 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Dynamic import cuts the locale axis, scoping cuts the page axis, and only the combination stays flat.
+Cost of each choice on a theoretical app of 1 to 10 pages and 1 to 10 locales, at about 30 KB of text per page. Dynamic import cuts the locale axis, scoping cuts the page axis, and only both together stay flat.
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-At the same time, you should know that when you dynamically load your content, you introduce additional requests to your server. Each extra `useState` or hook means an extra server request.
+Dynamic loading also adds requests to your server. Each extra `useState` or hook means an extra server request.
 
-> To fix this point, Intlayer suggests grouping multiple content definitions under a same key, Intlayer will then merge that content.
+> To limit this, group several content definitions under the same key and Intlayer merges them.
 
-But from all that solution, it's clear that the most popular approach is the centralized one.
+Of all these solutions, the centralized approach is clearly the most popular.
 
 ## So why is the Centralized approach so popular?
 
-- First, i18next was the first solution to become widely used, following a philosophy inspired by PHP and Java architectures (MVC), which rely on a strict separation of concerns (keeping content separate from code). It arrived in 2011, establishing its standards even before the massive shift toward Component-Based Architectures (like React).
-- Then, once a library is widely adopted, it becomes difficult to shift the ecosystem to other patterns.
-- Using a centralized approach also makes things easier in Translation Management Systems such as Crowdin, Phrase, or Localized.
-- The logic behind a per-component approach is more complex than a centralized one and takes extra time to develop, especially when you have to solve problems like identifying where the content is located.
+- i18next was the first solution to become widely used. It follows PHP and Java architectures (MVC), with a strict separation of concerns (content apart from code). It arrived in 2011 and set its standards before the shift to component-based architectures like React.
+- Once a library is widely adopted, moving the ecosystem to other patterns is hard.
+- Centralized files are easier to use with Translation Management Systems such as Crowdin, Phrase or Localized.
+- Per-component logic is more complex and takes longer to build, especially to solve problems like locating the content.
 
-> To understand where these libraries come from, read the history of JavaScript i18n.
+> For where these libraries come from:
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
 ## Ok, but why not just stick to a Centralized approach?
 
-Let me tell you why it can be problematic for your app:
+It can hurt your app:
 
 - **Unused Data:**
-  When a page loads, you often load the content from all other pages. (In a 10-page app, that's 90% unused content loaded). You lazy load a modal? The i18n library doesn't care, it loads the strings first anyway.
+  A page often loads the content of all other pages (90% unused in a 10-page app). Lazy load a modal? The i18n library still loads its strings first.
 - **Performance:**
-  For each re-render, every single one of your components is hydrated with a massive JSON payload, which impacts your app's reactivity as it grows.
+  On each re-render, every component is hydrated with a massive JSON payload, which hurts reactivity as the app grows.
 - **Maintenance:**
-  Maintaining large JSON files is painful. You have to jump across files to insert a translation, ensuring no translations are missing and no **orphan keys** are left behind.
+  Large JSON files are painful. You jump across files to add a translation and check that none is missing and no **orphan keys** remain.
 - **Design-system:**
-  It creates incompatibility with design systems (e.g., a `LoginForm` component) and constrains component duplication across different apps.
+  It clashes with design systems (e.g. a `LoginForm` component) and makes it harder to copy components across apps.
 
 **"But we invented Namespaces!"**
 
-Sure, and that's an massive move forward. Let's look at the comparison of the main bundle size of a Vite + React + React Router v7 + Intlayer setup. We simulated a 20-page application.
+Sure, and that is a big step forward. Compare the main bundle size of a Vite + React + React Router v7 + Intlayer setup on a simulated 20-page app.
 
-The first example does not include lazy-loaded translations per locale and no namespace splitting. The second includes content purging + dynamic loading for translations.
+The first example has no per-locale lazy loading and no namespace splitting. The second uses content purging and dynamic loading.
 
-| Optimized bundle                                                                                                          | Bundle not optimized                                                                                   |
+| Bundle not optimized                                                                                                      | Optimized bundle                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ![no optimized bundle](https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle_no_optimization.webp?raw=true) | ![optimized bundle](https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true) |
 
-So thanks for namespaces, we moved from this structure:
+With namespaces, we moved from this structure:
 
 ```bash
 locale/
@@ -157,25 +156,25 @@ locale/
 
 ```
 
-Great! But is it enough? Not really. Now you have to finely manage what part of your app content should be loaded, and where.
-Conclusion, the vast majority of projects just skip this part due to the complexity (see [next-i18next guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-i18next.md) for instance to see the challenges that represents (just) following good practices).
-Consequently, those projects end up with the massive JSON loading problem explained earlier.
+Is it enough? Not really. You now have to manage precisely which content loads where.
+Most projects skip this because of the complexity (see [next-i18next guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-i18next.md) for how much work just following good practices takes).
+Those projects end up with the massive JSON loading described above.
 
 - [next-i18next guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-i18next.md)
 
-> Note that this problem is not specific to i18next, but to all centralized approaches listed above.
+> This applies to all the centralized approaches above, not only i18next.
 
-However, I want to remember your that not all granular approaches solve this. For instance, `vue-i18n SFC`'s or `inlang` approaches do not inherently lazy load the translations per locale, so you simply trade the bundle size problem for another one.
+Not all granular approaches solve this either. `vue-i18n` SFC and `inlang`, for instance, do not lazy load translations per locale by themselves, so you trade one bundle size problem for another.
 
-Moreover, without proper separation of concerns, it becomes much more difficult to extract and provide your translations to translators for review.
+And without proper separation of concerns, it is much harder to extract translations and send them to translators for review.
 
 ## How Intlayer's per-component approach solves this
 
-Intlayer proceeds in several steps:
+Intlayer works in steps:
 
-1. **Declaration:** Declare your content anywhere in your codebase using `*.content.{ts|jsx|cjs|json|json5|...}` files. This ensures separation of concerns while keeping content colocated. A content file can be per-locale or multilingual.
-2. **Processing:** Intlayer runs a build step to process JS logic, handle missing translation fallbacks, generate TypeScript types, manage duplicated content, and fetch content from your CMS, and more.
-3. **Purging:** When your app builds, Intlayer purges unused content (a bit like how Tailwind manages your classes) by replacing the content as follows:
+1. **Declaration:** declare content anywhere in your codebase in `*.content.{ts|jsx|cjs|json|json5|...}` files. Concerns stay separated and content stays colocated. A content file can be per-locale or multilingual.
+2. **Processing:** a build step runs the JS logic, handles missing translation fallbacks, generates TypeScript types, manages duplicated content, fetches content from your CMS, and more.
+3. **Purging:** at app build, Intlayer purges unused content (a bit like Tailwind with classes) by replacing it as follows:
 
 **Declaration:**
 
@@ -197,7 +196,7 @@ export const {
 
 ```
 
-**Processing:** Intlayer builds the dictionary based on the `.content` file and generates:
+**Processing:** Intlayer builds the dictionary from the `.content` file:
 
 ```json5 fileName=".intlayer/dynamic_dictionary/en/my-key.json"
 {
@@ -206,7 +205,7 @@ export const {
 }
 ```
 
-**Replacement:** intlayer extracts your component during the application build.
+**Replacement:** Intlayer transforms your component during the app build.
 
 **- Static Import Mode:**
 
@@ -244,19 +243,19 @@ export const MyComponent = () => {
 };
 ```
 
-> `useDictionaryAsync` uses a Suspense-like mechanism to load the localized JSON only when needed.
+> `useDictionaryAsync` loads the localized JSON only when needed, with a Suspense-like mechanism.
 
 **Key benefits of this per-component approach:**
 
-- Keeping your content declaration close to your components allows better maintainability (e.g moving a components to another app or design system. Deleting the component folder remove the related content too, as you probably already do for your `.test`, `.stories`)
+- Content next to its component is easier to maintain: move a component to another app or design system, or delete its folder and the content goes too, as with your `.test` and `.stories` files.
 
-- A per-component approach prevents AI agents from needing to jump across all your different files. It treats all translations in one place, limiting the complexity of the task, and the amount of tokens used.
+- AI agents do not have to jump across many files. All translations of a component are in one place, which simplifies the task and saves tokens.
 
 ## Limitations
 
-Of course, this approach comes with trade-offs:
+This approach has trade-offs:
 
-- It makes things harder to connect to other l10n systems and extra tooling.
-- You get locked in (which is basically already the case with any i18n solution due to their specific syntax).
+- It is harder to connect to other l10n systems and tools.
+- You get locked in (already true of any i18n solution, given its specific syntax).
 
-That's the reason why Intlayer tries to provide a complete toolset for i18n (100% free and OSS), including AI translation using your own AI Provider and API keys. Intlayer also provides tooling to synchronize your JSON, functioning like ICU / vue-i18n / i18next message formatters to map the content to their specific formats.
+That is why Intlayer tries to provide a full i18n toolset (100% free and OSS), including AI translation with your own AI provider and API keys. It can also synchronize your JSON files, mapping content to the ICU, vue-i18n or i18next message formats.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: Kiểu IntlayerNode. Nó là gì?
 description: Kiểu IntlayerNode là gì? Tại sao chuỗi của tôi lại được chuyển đổi thành IntlayerNode&lt;string&gt;?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo thêm các framework khác dưới dạng tab giống như trong docs/docs/vi/dictionary/markdown.md
 </Tabs>
 
 ### Tại sao Intlayer lại chèn một IntlayerNode?

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-10-08
+updatedAt: 2026-12-26
 priority: 8
 title: "Building a RAG Documentation Assistant"
 description: "How we built an AI assistant for our docs: chunking markdown, generating embeddings, vector search and prompting, with the trade-offs we hit along the way."
@@ -21,13 +21,13 @@ author: aymericzip
 
 ## What you get
 
-I built a RAG-powered documentation assistant and packaged it into a boilerplate you can use immediately.
+I built a RAG-powered documentation assistant and packaged it as a boilerplate you can use right away.
 
-- Comes with a ready-to-use application (Next.js + OpenAI API)
-- Includes a working RAG pipeline (chunking, embeddings, cosine similarity)
-- Provides a complete chatbot UI built in React
-- All UI components are fully editable with Tailwind CSS
-- Logs every user query to help identify missing docs, user pain points, and product opportunities
+- A ready-to-use application (Next.js + OpenAI API)
+- A working RAG pipeline (chunking, embeddings, cosine similarity)
+- A complete chatbot UI in React
+- UI components fully editable with Tailwind CSS
+- A log of every user query, to spot missing docs, user pain points and product opportunities
 
 👉 [Live demo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) 👉 [Code boilerplate](https://github.com/aymericzip/smart_doc_RAG)
 
@@ -35,57 +35,55 @@ I built a RAG-powered documentation assistant and packaged it into a boilerplate
 
 ## Introduction
 
-If you’ve ever been lost in documentation, scrolling endlessly for one answer, you know how painful it can be. Docs are useful, but they’re static and searching them often feels clunky.
+Searching documentation for one answer often means endless scrolling. Docs are static, and their search is often clunky.
 
-That’s where **RAG (Retrieval-Augmented Generation)** comes in. Instead of forcing users to dig through text, we can combine **retrieval** (finding the right parts of the doc) with **generation** (letting an LLM explain it naturally).
+**RAG (Retrieval-Augmented Generation)** combines **retrieval** (finding the right parts of the docs) with **generation** (an LLM explaining them in plain language).
 
-In this post, I’ll walk you through how I built a RAG-powered documentation chatbot and how it doesn’t just help users find answers faster, but also gives product teams a new way to understand user pain points.
+Here is how I built a RAG documentation chatbot, which helps users find answers and shows product teams where they struggle.
 
 ## Why Use RAG for Documentation?
 
-RAG has become a popular approach for a reason: it’s one of the most practical ways to make large language models actually useful.
+RAG is one of the most practical ways to make large language models useful. For documentation:
 
-For documentation, the benefits are clear:
+- Instant answers: users ask in natural language and get relevant replies.
+- Better context: the model only sees the relevant doc sections, which reduces hallucinations.
+- Search that feels human: Algolia, FAQ and chatbot in one.
+- Feedback loop: stored queries show what users struggle with.
 
-- Instant answers: users ask in natural language, and get relevant replies.
-- Better context: the model only sees the most relevant doc sections, reducing hallucinations.
-- Search that feels human: more like Algolia + FAQ + chatbot, rolled into one.
-- Feedback loop: by storing queries, you uncover what users really struggle with.
+That last point matters most. Because you see what people ask:
 
-That last point is crucial. A RAG system doesn’t just answer questions, it tells you what people are asking. That means:
-
-- You discover missing info in your docs.
+- You find what is missing from your docs.
 - You see feature requests emerging.
-- You spot patterns that can even guide product strategy.
+- You spot patterns that can guide product strategy.
 
-So, RAG isn’t just a support tool. It’s also a **product discovery engine**.
+So a RAG assistant is also a **product discovery** tool.
 
 ## How the RAG Pipeline Works
 
 ![RAG Pipeline](https://github.com/aymericzip/intlayer/blob/main/docs/assets/rag_flow.svg)
 
-At a high level, here’s the recipe I used:
+The recipe:
 
-1.  **Chunking the documentation** Large Markdown files are split into chunks. Chunking allows to provide as context only the relevant parts of the documentation.
-2.  **Generating embeddings** Each chunk is turned into a vector using OpenAI’s embedding API (text-embedding-3-large) or a vector database (Chroma, Qdrant, Pinecone).
-3.  **Indexing & storing** Embeddings are stored in a simple JSON file (for my demo), but in production, you’d likely use a vector DB.
-4.  **Retrieval (R in RAG)** A user query is embedded, cosine similarity is computed, and the top-matching chunks are retrieved.
-5.  **Augmentation + Generation (AG in RAG)** Those chunks are injected into the prompt for ChatGPT, so the model answers with actual doc context.
-6.  **Logging queries for feedback** Every user query is stored. This is gold for understanding pain points, missing docs, or new opportunities.
+1.  **Chunking the documentation**: large Markdown files are split into chunks, so only the relevant parts are passed as context.
+2.  **Generating embeddings**: each chunk is turned into a vector using OpenAI’s embedding API (text-embedding-3-large) or a vector database (Chroma, Qdrant, Pinecone).
+3.  **Indexing & storing**: embeddings go in a JSON file for my demo. In production, use a vector DB.
+4.  **Retrieval (R in RAG)**: the user query is embedded, cosine similarity is computed, and the top-matching chunks are retrieved.
+5.  **Augmentation + Generation (AG in RAG)**: those chunks go into the ChatGPT prompt, so the model answers from the docs.
+6.  **Logging queries for feedback**: every user query is stored, to find pain points, missing docs and new opportunities.
 
 <Steps>
 <Step number={1} title="Reading the Docs">
 
-The first step was simple: I needed a way to scan a docs/ folder for all .md files. Using Node.js and glob, I fetched the content of each Markdown file into memory.
+First, scan a docs/ folder for all `.md` files. With Node.js and glob, I load the content of each Markdown file into memory.
 
-This keeps the pipeline flexible: instead of Markdown, you could fetch docs from a database, a CMS, or even an API.
+The source could also be a database, a CMS or an API.
 
 </Step>
 <Step number={2} title="Chunking the Documentation">
 
-Why chunk? Because language models have **context limits**. Feeding them an entire book of docs won’t work.
+Language models have **context limits**, so you can’t feed them a whole set of docs.
 
-So the idea is to break text into manageable chunks (e.g. 500 tokens each) with overlap (e.g. 100 tokens). Overlap ensures continuity so you don’t lose meaning at chunk boundaries.
+Split the text into chunks (e.g. 500 tokens) with an overlap (e.g. 100 tokens), so you don’t lose meaning at chunk boundaries.
 
 <p align="center">
   <img width="480" alt="Reliable data source" src="https://github.com/user-attachments/assets/ee548851-7206-4cc6-821e-de8a4366c6a3" />
@@ -96,9 +94,9 @@ So the idea is to break text into manageable chunks (e.g. 500 tokens each) with 
 - Chunk 1 → “…the old library that many had forgotten. Its towering shelves were filled with books…”
 - Chunk 2 → “…shelves were filled with books from every imaginable genre, each whispering stories…”
 
-The overlap ensures both chunks contain shared context, so retrieval remains coherent.
+Both chunks share some context, so retrieval stays coherent.
 
-This trade-off (chunk size vs overlap) is key for RAG efficiency:
+Chunk size versus overlap is the trade-off to tune:
 
 - Too small → you get noise.
 - Too large → you blow up context size.
@@ -106,9 +104,9 @@ This trade-off (chunk size vs overlap) is key for RAG efficiency:
 </Step>
 <Step number={3} title="Generating Embeddings">
 
-Once the docs are chunked, we generate **embeddings**, high-dimensional vectors representing each chunk.
+Each chunk is then turned into an **embedding**, a high-dimensional vector.
 
-I used OpenAI’s text-embedding-3-large model, but you could use any modern embedding model.
+I used OpenAI’s text-embedding-3-large, but any modern embedding model works.
 
 **Example embedding:**
 
@@ -120,21 +118,21 @@ I used OpenAI’s text-embedding-3-large model, but you could use any modern e
 ];
 ```
 
-Each vector is a mathematical fingerprint of the text, enabling similarity search.
+The vector is a fingerprint of the text, which makes similarity search possible.
 
 </Step>
 <Step number={4} title="Indexing & Storing Embeddings">
 
-To avoid regenerating embeddings multiple times, I stored them in embeddings.json.
+To avoid regenerating embeddings, I store them in `embeddings.json`.
 
-In production, you’d likely want a vector database such as:
+In production, you’d likely use a vector database such as:
 
 - Chroma
 - Qdrant
 - Pinecone
 - FAISS, Weaviate, Milvus, etc.
 
-Vector DBs handle indexing, scalability, and fast search. But for my prototype, a local JSON worked fine.
+Vector DBs handle indexing, scaling and fast search. A local JSON file was enough for my prototype.
 
 </Step>
 <Step number={5} title="Retrieval with Cosine Similarity">
@@ -147,41 +145,35 @@ When a user asks a question:
 
 Cosine similarity measures the angle between two vectors. A perfect match scores **1.0**.
 
-This way, the system finds the closest doc passages to the query.
+That gives the doc passages closest to the query.
 
 </Step>
 <Step number={6} title="Augmentation + Generation">
 
-Now comes the magic. We take the top chunks and inject them into the **system prompt** for ChatGPT.
-
-That means the model answers as if those chunks were part of the conversation.
-
-The result: accurate, **doc-grounded responses**.
+The top chunks are injected into the ChatGPT **system prompt**, so the model treats them as part of the conversation and its **responses are grounded in the docs**.
 
 </Step>
 <Step number={7} title="Logging User Queries">
 
-This is the hidden superpower.
-
-Every question asked is stored. Over time, you build a dataset of:
+Every question is stored. Over time you get a dataset of:
 
 - Most frequent questions (great for FAQs)
 - Unanswered questions (docs are missing or unclear)
 - Feature requests disguised as questions (“Does it integrate with X?”)
 - Emerging use cases you hadn’t planned for
 
-This turns your RAG assistant into a **continuous user research tool**.
+Your assistant doubles as a **continuous user research tool**.
 
 </Step>
 <Step number={8} title="What Does It Cost?">
 
-One common objection to RAG is cost. In practice, it’s surprisingly cheap:
+Cost is a common objection to RAG. In practice it is cheap:
 
 - Generating embeddings for ~200 docs takes about **5 minutes** and costs **1–2 euros**.
-- The searching doc feature is 100% free.
-- For queries, we use gpt-4o-latest without “thinking” mode. On Intlayer, we see around **300 chats queries per month**, and the OpenAI API bill rarely exceeds **$10**.
+- Searching the docs is 100% free.
+- For queries, we use gpt-4o-latest without “thinking” mode. On Intlayer, we see around **300 chat queries per month**, and the OpenAI API bill rarely exceeds **$10**.
 
-On the top of that, you can include the hosting cost.
+Add your hosting cost on top.
 
 </Step>
 <Step number={9} title="Implementation Details">
@@ -193,19 +185,19 @@ Stack:
 - Frontend: Next.js / React / Tailwind CSS
 - Backend: Node.js API route / OpenAI API
 
-The `@smart-doc/docs` package is a TypeScript package that handles documentation processing. When a markdown file is added or modified, the package includes a `build` script that rebuilds the documentation list in each language, generates embeddings, and stores them in an `embeddings.json` file.
+The `@smart-doc/docs` TypeScript package processes the documentation. When a markdown file is added or modified, its `build` script rebuilds the documentation list in each language, generates embeddings and stores them in `embeddings.json`.
 
-For the frontend, we use a Next.js application that provides:
+The Next.js frontend provides:
 
 - Markdown to HTML rendering
 - A search bar to find relevant documentation
 - A chatbot interface for asking questions about the docs
 
-To perform a documentation search, the Next.js application includes an API route that calls a function in the `@smart-doc/docs` package to retrieve doc chunks matching the query. Using these chunks, we can return a list of documentation pages relevant to the user's search.
+For search, a Next.js API route calls a function in `@smart-doc/docs` that returns the doc chunks matching the query, from which we list the relevant pages.
 
-For the chatbot functionality, we follow the same search process but additionally inject the retrieved doc chunks into the prompt sent to ChatGPT.
+The chatbot runs the same search, then injects the retrieved chunks into the prompt sent to ChatGPT.
 
-Here's an example of a prompt sent to ChatGPT:
+Example prompt:
 
 System prompt :
 
@@ -243,8 +235,8 @@ How to get started?
 
 We use SSE to stream the response from the API route.
 
-As mentioned, we use gpt-4-turbo without "thinking" mode. Responses are relevant, and latency is low.
-We experimented with gpt-5, but latency was too high (sometimes up to 15 seconds for a reply). But we’ll revisit that in the future.
+As mentioned, we use gpt-4-turbo without "thinking" mode. Responses are relevant and latency is low.
+We tried gpt-5, but latency was too high (sometimes up to 15 seconds per reply). We’ll revisit it.
 
 👉 [Try the demo here](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) 👉 [Check the code template on GitHub](https://github.com/aymericzip/smart_doc_RAG)
 
@@ -253,10 +245,9 @@ We experimented with gpt-5, but latency was too high (sometimes up to 15 second
 </Step>
 <Step number={10} title="Going Further">
 
-This project is a minimal implementation. But you can extend it in many ways:
+This is a minimal implementation. You can extend it with:
 
-- MCP server → the doc reasearch function to a MCP server too connect the documentation to any AI assistant
-
+- MCP server → expose the doc search function to connect the documentation to any AI assistant
 - Vector DBs → scale to millions of doc chunks
 - LangChain / LlamaIndex → ready-made frameworks for RAG pipelines
 - Analytics dashboards → visualize user queries and pain points
@@ -267,29 +258,27 @@ This project is a minimal implementation. But you can extend it in many ways:
 <Step number={11} title="Limitations We Hit">
 
 - Chunking and overlap are empirical. The right balance (chunk size, overlap percentage, number of retrieved chunks) requires iteration and testing.
-- Embeddings are not auto-regenerated when docs change. Our system resets embeddings for a file only if the number of chunks differs from what’s stored.
-- In this prototype, embeddings are stored in JSON. This works for demos but pollutes Git. In production, a database or dedicated vector store is better.
+- Embeddings are not regenerated automatically when docs change. We reset a file’s embeddings only if its number of chunks differs from what’s stored.
+- Embeddings are stored in JSON, which works for demos but pollutes Git. In production, use a database or vector store.
 
 </Step>
 <Step number={12} title="Why This Matters Beyond Docs">
 
-The interesting part is not just the chatbot. It’s the **feedback loop**.
-
-With RAG, you don’t just answer:
+Beyond the chatbot, you get the **feedback loop**:
 
 - You learn what confuses users.
 - You discover which features they expect.
-- You adapt your product strategy based on real queries.
+- You adapt your product strategy to real queries.
 
 **Example:**
 
-Imagine launching a new feature and instantly seeing:
+Say you launch a new feature and immediately see:
 
 - 50% of questions are about the same unclear setup step
 - Users repeatedly ask for an integration you don’t support yet
 - People search for terms that reveal a new use case
 
-That’s **product intelligence** straight from your users.
+That is **product intelligence** straight from your users.
 
 </Step>
 
@@ -307,9 +296,9 @@ Sanity's GROQ query language lets you retrieve exactly the document fields relev
 
 ## Conclusion
 
-RAG is one of the simplest, most powerful ways to make LLMs practical. By combining **retrieval + generation**, you can turn static docs into a **smart assistant** and, at the same time, gain a continuous stream of product insights.
+**Retrieval + generation** turns static docs into an **assistant** and gives you a steady stream of product insights.
 
-For me, this project showed that RAG isn’t just a technical trick. It’s a way to transform documentation into:
+For me, this project showed that RAG can turn documentation into:
 
 - an interactive support system
 - a feedback channel
@@ -319,4 +308,4 @@ For me, this project showed that RAG isn’t just a technical trick. It’s a wa
 
 - [Try the demo here](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md)
 
-And if you’re experimenting with RAG too, I’d love to hear how you’re using it.
+If you’re experimenting with RAG too, I’d love to hear how you use it.

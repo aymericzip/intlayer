@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Plugin Prettier x Oxfmt | Sortowanie tłumaczeń Intlayer i poprawka .value
 description: "Sortuj locale w t(), plural(), enu() i select() w deklaracjach treści oraz dodawaj .value tam, gdzie treść jest używana jako string, aby typy działały z edytorem wizualnym. Działa z Prettier i oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` robi dwie rzeczy za każdym razem, gdy Prettier formatuje plik:
 
 1. **Sortuje tłumaczenia** w stałej kolejności. Diffy pozostają małe, konflikty przy merge są rzadsze, a brakujący locale łatwo zauważyć.
-2. **Dodaje `.value`** tam, gdzie treść jest używana jako string, aby typy pozostały poprawne po włączeniu edytora wizualnego.
+2. **Dodaje `.value`** tam, gdzie treść jest używana jako string, aby typy pozostały poprawne po włączeniu edytora wizualnego. Zobacz [Treść użyta jako string](#tresc-uzyta-jako-string).
 
 ```ts
 // przed
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Użycie
 
-Wtyczka działa z Prettier oraz z [oxfmt](https://oxc.rs/docs/guide/usage/formatter) i [`bun fmt`](https://bun.com/docs/format).
+Wtyczka działa z Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) i [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

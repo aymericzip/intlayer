@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: usePathname Composable Documentation | vue-intlayer
 description: "Use usePathname in Vue to read the current pathname without its locale segment, as a computed ref for locale-aware navigation."
@@ -72,7 +72,7 @@ const pathname = usePathname();
 ## Behavior
 
 - **Locale stripping**: Removes the leading locale segment (e.g. `/fr/dashboard` → `/dashboard`).
-- **Reactive**: Updates automatically on `popstate` events (browser back / forward navigation).
+- **Reactive**: Updates automatically on `popstate` events (browser back / forward navigation). With Vue Router, it follows the current route instead.
 - **SSR-safe**: Returns `""` when `window` is not available.
 - **Cleanup**: The `popstate` listener is removed automatically when the component is unmounted (`onUnmounted`).
 

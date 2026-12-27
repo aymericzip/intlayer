@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL 훅 문서 | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **권위 있는 URL**: 각 로컬라이즈된 콘텐츠 버전에 대해 단일 URL을 강제하여 SEO에 중요합니다.
 - **개발자 편의**: 내부 라우트 정의는 canonical로 유지하면서 외부에는 사용자 친화적이고 로컬라이즈된 경로를 노출할 수 있습니다.
 - **일관성**: 사용자가 선호하는 로컬라이제이션 규칙을 따르지 않는 경로를 수동으로 입력할 경우 URL을 수정합니다.
-
----

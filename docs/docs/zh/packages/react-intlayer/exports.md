@@ -141,13 +141,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| 导出                     | 类型        | 描述                                          |
-| ------------------------ | ----------- | --------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | 用于服务端渲染的 Provider。                   |
-| `IntlayerServer`         | `Component` | Intlayer 内容的服务器端包装器。               |
-| `t`                      | `Function`  | 翻译函数的服务器端版本。                      |
-| `useLocale`              | `Hook`      | 用于在服务器端访问区域设置（locale）的 Hook。 |
-| `useIntlayer`            | `Hook`      | 服务器端版本的 `useIntlayer`。                |
-| `useDictionary`          | `Hook`      | 服务器端版本的 `useDictionary`。              |
-| `useI18n`                | `Hook`      | 服务器端版本的 `useI18n`。                    |
-| `locale`                 | `Function`  | 用于在服务器端获取或设置 locale 的函数。      |
+| 导出                     | 类型        | 描述                                                          |
+| ------------------------ | ----------- | ------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | 用于服务端渲染的 Provider。                                   |
+| `IntlayerServer`         | `Component` | Intlayer 内容的服务器端包装器。                               |
+| `t`                      | `Function`  | 翻译函数的服务器端版本。                                      |
+| `useLocale`              | `Hook`      | 用于在服务器端访问区域设置（locale）的 Hook。                 |
+| `useIntlayer`            | `Hook`      | 服务器端版本的 `useIntlayer`。                                |
+| `useDictionary`          | `Hook`      | 服务器端版本的 `useDictionary`。                              |
+| `useI18n`                | `Hook`      | 服务器端版本的 `useI18n`。                                    |
+| `locale`                 | `Value`     | 服务端上下文的语言，在模块加载时读取。使用 `setLocale` 设置。 |

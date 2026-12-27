@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 8
 title: Is Intlayer Lighter than Paraglide?
 description: "Paraglide looks almost free in i18n benchmarks because its code is generated into your repo. Where that weight goes, and how it compares to Intlayer."
@@ -26,7 +26,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=2081s
 
 Yes.
 
-`Paraglide` has a good reputation for being the lightest i18n solution around, and at first sight the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) agrees: its library size is close to zero. But a library size of zero does not mean zero bytes shipped. It means the bytes live somewhere the metric does not look.
+`Paraglide` is known as the lightest i18n solution, and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) seems to agree: its library size is close to zero. But the bytes are still shipped, in a place the metric does not look.
 
 - [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -36,11 +36,11 @@ Yes.
 
 **The library size is hidden, not gone:**
 
-Paraglide generates its runtime and message functions into your codebase. That code ships to the browser, but it is counted as _your_ code, not as the library's.
+Paraglide generates its runtime and message functions into your codebase. That code ships to the browser but counts as _your_ code.
 
 **No provider is not a free win:**
 
-Every `m.my_key()` call resolves the locale on its own, reading the cookie or storage for each rendered node, instead of reading it once from a context.
+Every `m.my_key()` call resolves the locale itself, reading cookie or storage for each rendered node instead of once from a context.
 
 **No dynamic loading:**
 
@@ -59,7 +59,7 @@ In the benchmark reports, the "library size" metric measures the provider and ho
 | `@inlang/paraglide-js@2.15.1` | 1.8 KB        | 4.5 KB         |
 | `react-intlayer@9.5.1`        | 5.0 KB        | 15.2 KB        |
 
-Read in isolation, Paraglide wins. But Paraglide is a compiler: it reads your `messages/*.json` files and writes a `paraglide/` folder into your repository, containing a `runtime.js` (locale detection, cookie and storage strategies, URL localization) and one JavaScript function per message.
+On this number, Paraglide wins. But it is a compiler: it reads your `messages/*.json` files and writes a `paraglide/` folder into your repository, containing a `runtime.js` (locale detection, cookie and storage strategies, URL localization) and one JavaScript function per message.
 
 ```bash
 src/paraglide/
@@ -72,11 +72,11 @@ src/paraglide/
     └── fr.js
 ```
 
-Because this code sits in your `src/` folder and you import it with a relative path, the bundler attributes it to your application, not to a `node_modules` package. The library size column shows almost nothing, while the same logic still ships in your page bundle.
+This code sits in `src/` and is imported by relative path, so the bundler counts it as your application. The library size column shows almost nothing while the same logic ships in your page bundle.
 
-Generating code is not a bad idea in itself: the generated runtime only includes the logic your configuration needs (prefix strategy, cookie vs. local storage, etc.). Intlayer reaches the same result differently, by injecting environment variables at build time so the bundler drops the branches your configuration does not use. Both approaches end up 3 to 10 times lighter than `i18next` or `next-intl`.
+Code generation is not a bad idea: the generated runtime only includes the logic your configuration needs (prefix strategy, cookie vs. local storage, etc.). Intlayer reaches the same result differently, by injecting environment variables at build time so the bundler drops the branches your configuration does not use. Both approaches end up 3 to 10 times lighter than `i18next` or `next-intl`.
 
-So the fair comparison is not the library size. It is **the JavaScript actually sent per page**.
+So compare **the JavaScript sent per page**.
 
 ## Page Weight, Measured
 
@@ -104,10 +104,8 @@ Next.js 16 App Router, same app:
 - [TanStack Start benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 - [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md)
 
-Two things stand out:
-
-- In `static` mode, Intlayer ships practically the same content as Paraglide (125.8 KB vs. 125.1 KB). That is expected: both include every locale of the messages a page uses.
-- Paraglide stays at 125.1 KB whatever the strategy, because it has no dynamic mode. Every line in the table above is the static one.
+- In `static` mode, Intlayer ships practically the same content as Paraglide (125.8 KB vs. 125.1 KB). Both include every locale of the messages a page uses.
+- Paraglide has no dynamic mode, so it stays at 125.1 KB whatever the strategy.
 
 ## No Provider: A Good Idea That Isn't
 
@@ -125,7 +123,7 @@ export const Hero = () => (
 );
 ```
 
-No context, no wrapper, no hook. It looks simpler. But the locale still has to come from somewhere. Each generated message function looks roughly like this (simplified):
+No context, wrapper or hook. It looks simpler, but the locale still has to come from somewhere. A generated message function looks roughly like this:
 
 ```js fileName="paraglide/messages/_index.js"
 export const hero_title = (inputs = {}, options = {}) => {
@@ -137,13 +135,13 @@ export const hero_title = (inputs = {}, options = {}) => {
 };
 ```
 
-And `getLocale()` walks the configured strategies (cookie, local storage, URL, base locale) to find the current locale. So every text node you render (`<>{m.my_key()}</>`) runs its own locale resolution, including reading `document.cookie` in the browser. A page with 200 translated strings resolves the locale 200 times per render, and again on every re-render.
+And `getLocale()` walks the configured strategies (cookie, local storage, URL, base locale) to find the current locale. So every rendered text node (`<>{m.my_key()}</>`) resolves the locale, including a `document.cookie` read in the browser. A page with 200 translated strings resolves the locale 200 times per render, and again on every re-render.
 
-A provider-based library reads the locale **once**, stores it in a context (or a signal, or a store), and every node reads a value already in memory. The provider costs a few hundred bytes. Skipping it costs CPU on every render, and it shows in the benchmark: Paraglide's page load and language-switch timings are consistently behind Intlayer's on TanStack Start (22.1 ms vs. 14.6 ms page load, 4.3 ms vs. 3.2 ms E2E reactivity).
+A provider-based library reads the locale **once** into a context (or signal, or store), and every node reads it from memory. The provider costs a few hundred bytes. Skipping it costs CPU on every render: on TanStack Start, Paraglide is behind Intlayer on page load (22.1 ms vs. 14.6 ms) and E2E reactivity (4.3 ms vs. 3.2 ms).
 
 ## Developer Experience
 
-Paraglide's source of truth is JSON, but you never import the JSON. You import the generated `.js`:
+Paraglide's source of truth is JSON, but you import the generated `.js`:
 
 <Tabs defaultTab="intlayer" group="techno">
   <Tab label="Paraglide" value="paraglide">
@@ -197,33 +195,33 @@ export const Hero = () => {
   </Tab>
 </Tabs>
 
-That loop has a cost:
+This loop has costs:
 
-- Every change to a JSON file requires a regeneration before the import resolves or the types update.
-- The generated `paraglide/` folder is either committed, which means merge conflicts on generated files in every PR touching copy, or ignored, which means a generation step before every type check, test and CI job.
-- Every string becomes a function call. Constants turn into `m.key()` everywhere, including places where a plain value would do.
+- A JSON change needs a regeneration before the import resolves or types update.
+- If you commit the `paraglide/` folder, PRs touching copy get merge conflicts on generated files. If you ignore it, every type check, test and CI job needs a generation step first.
+- Every string becomes an `m.key()` call, even where a plain value would do.
 
 ## Tree Shaking: Check Your Bundle
 
-Paraglide's main promise is that unused messages are tree-shaken, since each message is its own export. In the Svelte + Vite benchmark, it works as advertised.
+Paraglide's main promise is tree shaking of unused messages, since each is its own export. In the Svelte + Vite benchmark, it works.
 
-In other setups, it did not. In our [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) run, Paraglide's pages weigh 14 KB more than the base app, where `next-intlayer` adds 0.3 KB. Earlier runs on TanStack Start showed messages from other pages ending up in the route bundle as well.
+In other setups it did not. In our [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) run, Paraglide's pages weigh 14 KB more than the base app, where `next-intlayer` adds 0.3 KB. Earlier runs on TanStack Start showed messages from other pages ending up in the route bundle as well.
 
 - [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md)
 
-Tree shaking depends on your bundler (Turbopack, Rolldown, Rollup), on how messages are imported (`import { m }` vs. `import * as m`), and on side-effect analysis. If you pick Paraglide for its size, open your bundle visualizer and check that it holds in your app.
+Tree shaking depends on your bundler (Turbopack, Rolldown, Rollup), on how messages are imported (`import { m }` vs. `import * as m`), and on side-effect analysis. If you pick Paraglide for its size, check it in your bundle visualizer.
 
 ## No Dynamic Loading
 
-This is the structural limit. Paraglide has no way to load one locale at a time: every message function statically imports the implementation of each locale, so every locale ends up in your client bundle.
+Paraglide cannot load one locale at a time: every message function statically imports each locale's implementation, so all locales end up in the client bundle.
 
-With 2 locales, that is half your translation payload wasted, which matches the ~50% locale leak measured above. With 10 locales, 90% of it. With 30 locales, 97%.
+With 2 locales, half your translation payload is wasted, matching the ~50% locale leak above. With 10 locales it is 90%, with 30 it is 97%.
 
-The graph below estimates the payload for a theoretical app of 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Splitting content per route removes one axis, loading it dynamically per locale removes the other, and only the combination keeps the payload flat. Paraglide covers the first axis at best, never the second.
+The graph below estimates the payload for a theoretical app of 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Only per-route splitting combined with per-locale dynamic loading keeps the payload flat. Paraglide does the first at best, never the second.
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-Moving to dynamic loading would not fix it either: with one function per message, loading each one lazily would mean thousands of requests.
+Lazy-loading would not fix it: with one function per message, it would mean thousands of requests.
 
 Intlayer lets you choose, globally or per dictionary:
 
@@ -249,7 +247,7 @@ export default config;
 | `dynamic`    | Only the current locale, lazy-loaded per dictionary     | **N times smaller** with N locales |
 | `fetch`      | Only the current locale, fetched from the Live Sync API | **N times smaller** with N locales |
 
-With the [build transformation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and `importMode: 'static'`, Intlayer loads, in theory, the exact same content as Paraglide. With `'dynamic'` or `'fetch'`, it loads only what the current locale needs: for an app in N locales, the translation payload is N times smaller than Paraglide's.
+With the [build transformation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) and `importMode: 'static'`, Intlayer loads, in theory, the exact same content as Paraglide. With `'dynamic'` or `'fetch'`, it loads only the current locale, so for N locales the translation payload is N times smaller than Paraglide's.
 
 - [build transformation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
 
@@ -258,7 +256,7 @@ With the [build transformation](https://github.com/aymericzip/intlayer/blob/main
 <AccordionGroup>
 <Accordion header="Svelte + Vite with few locales">
 
-If your stack is Svelte with Vite and you support two or three languages, tree shaking works as advertised and the locale overhead stays small.
+On Svelte with Vite and two or three languages, tree shaking works and the locale overhead stays small.
 
 </Accordion>
 <Accordion header="Existing inlang workflow">

@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL हुक दस्तावेज़ | next-intlayer"
@@ -49,7 +49,7 @@ const MyClientComponent = () => {
 
 ## Next.js में इसका उपयोग क्यों करें?
 
-जब कि `intlayerMiddleware` सर्वर-साइड रीराइट्स और प्रारम्भिक रीडायरेक्ट्स को हैंडल करता है, `useRewriteURL` हुक यह सुनिश्चित करता है कि क्लाइंट-साइड ट्रांज़िशन्स के बाद भी ब्राउज़र URL आपके पसंदीदा SEO स्ट्रक्चर के अनुरूप बना रहे।
+`intlayerMiddleware` server-side rewrites और शुरुआती redirects संभालता है। `useRewriteURL` client पर locale बदलने के बाद address bar को आपकी स्थानीयकृत URL संरचना पर रखता है।
 
 - **साफ़ URL**: ऐसे लोकलाइज़्ड सेगमेंट्स के उपयोग को लागू करता है, जैसे `/fr/essais` न कि `/fr/tests`।
 - **परफॉर्मेंस**: पूरे राउटर साइकिल को ट्रिगर किए बिना या डेटा को फिर से फेच किए बिना एड्रेस बार को अपडेट करता है।

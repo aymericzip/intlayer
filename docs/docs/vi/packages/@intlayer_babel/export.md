@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "Tài liệu Gói @intlayer/babel"
 description: Các plugin Babel cho Intlayer để xử lý trích xuất nội dung, tối ưu hóa nhập khẩu (import), loại bỏ các trường không sử dụng và mã hóa tên trường trong quá trình xây dựng (build).
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### Kiểu dữ liệu
 
-| Kiểu dữ liệu            | Mô tả                                                                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `CompilerMode`          | Chế độ trình biên dịch: `'dev'` để phát triển với hỗ trợ HMR hoặc `'build'` cho các bản dựng production.                      |
-| `ExtractPluginOptions`  | Tùy chọn cho `intlayerExtractBabelPlugin`: danh sách tệp, cấu hình, callback `onExtract`, v.v.                                |
-| `ExtractResult`         | Kết quả trích xuất: khóa từ điển, đường dẫn tệp, nội dung và ngôn ngữ.                                                        |
-| `OptimizePluginOptions` | Tùy chọn cho `intlayerOptimizeBabelPlugin`: đường dẫn từ điển, chế độ nhập, bản đồ chế độ cho mỗi từ điển, v.v.               |
-| `PurgePluginOptions`    | Tùy chọn cho `intlayerPurgeBabelPlugin`: thư mục gốc, cờ purge/minify/optimize, danh sách tệp component.                      |
-| `MinifyPluginOptions`   | Tùy chọn cho `intlayerMinifyBabelPlugin`: thư mục gốc, cờ thu nhỏ/tối ưu hóa/editorEnabled.                                   |
-| `PruneContext`          | Trạng thái chia sẻ giữa các phân tích và các plugin cắt bỏ: bản đồ sử dụng trường, bản đồ đổi tên, v.v.                       |
-| `DictionaryFieldUsage`  | Kết quả sử dụng trường cho một từ điển duy nhất: `Set<string>` hoặc `'all'` khi phân tích tĩnh không đưa ra kết quả kết luận. |
-| `NestedRenameEntry`     | Một nút trong cây đổi tên: `shortName` và bản đồ các con.                                                                     |
-| `NestedRenameMap`       | Một cấp độ trong cây đổi tên: `Map<string, NestedRenameEntry>`.                                                               |
-| `CallerDescriptor`      | Cấu hình cho bộ phân tích sử dụng tương thích cho các gói `compat-adapter` (tên người gọi và các tùy chọn xử lý).             |
-| `ScriptBlock`           | Khối script được trích xuất từ tệp SFC (Vue hoặc Svelte): nội dung, độ lệch bắt đầu và kết thúc.                              |
+| Kiểu dữ liệu            | Mô tả                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | Chế độ trình biên dịch: `'dev'` để phát triển với hỗ trợ HMR hoặc `'build'` cho các bản dựng production.                                       |
+| `ExtractPluginOptions`  | Tùy chọn cho `intlayerExtractBabelPlugin`: danh sách tệp, cấu hình, callback `onExtract`, v.v.                                                 |
+| `ExtractResult`         | Kết quả trích xuất: khóa từ điển, đường dẫn tệp, nội dung và ngôn ngữ.                                                                         |
+| `OptimizePluginOptions` | Tùy chọn cho `intlayerOptimizeBabelPlugin`: đường dẫn từ điển, chế độ nhập, bản đồ chế độ cho mỗi từ điển, v.v.                                |
+| `PurgePluginOptions`    | Tùy chọn cho `intlayerPurgeBabelPlugin`: thư mục gốc, cờ purge/minify/optimize, danh sách tệp component.                                       |
+| `MinifyPluginOptions`   | Tùy chọn cho `intlayerMinifyBabelPlugin`: thư mục gốc, cờ thu nhỏ/tối ưu hóa/editorEnabled.                                                    |
+| `PruneContext`          | Trạng thái chia sẻ giữa các phân tích và các plugin cắt bỏ: bản đồ sử dụng trường, bản đồ đổi tên, v.v.                                        |
+| `DictionaryFieldUsage`  | Kết quả sử dụng trường cho một từ điển duy nhất: `Set<string>` hoặc `'all'` khi phân tích tĩnh không đưa ra kết quả kết luận.                  |
+| `NestedRenameEntry`     | Một nút trong cây đổi tên: `shortName` và bản đồ các con.                                                                                      |
+| `NestedRenameMap`       | Một cấp độ trong cây đổi tên: `Map<string, NestedRenameEntry>`.                                                                                |
+| `CallerDescriptor`      | Cấu hình cho bộ phân tích sử dụng tương thích cho các gói `compat-adapter` (tên người gọi và các tùy chọn xử lý) (`@intlayer/config/callers`). |
+| `ScriptBlock`           | Khối script được trích xuất từ tệp SFC (Vue hoặc Svelte): nội dung, độ lệch bắt đầu và kết thúc.                                               |
 
 ### Các hàm tiện ích
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **Lưu ý:** Plugin `intlayerPurgeBabelPlugin` phải được khai báo **trước** `intlayerMinifyBabelPlugin`, vì plugin sau đọc bản đồ đổi tên được xây dựng bởi plugin trước. Ngoài ra, cả hai đều phải đứng sau `intlayerOptimizeBabelPlugin` để nó có thể nhìn thấy các khóa từ điển trước khi các lệnh gọi `useIntlayer` được viết lại.
+> **Lưu ý:** Plugin `intlayerPurgeBabelPlugin` phải được khai báo **trước** `intlayerMinifyBabelPlugin`, vì plugin sau đọc bản đồ đổi tên được xây dựng bởi plugin trước. Cả hai cũng phải được liệt kê trước `intlayerOptimizeBabelPlugin`, vì plugin này viết lại các lệnh gọi `useIntlayer` và xóa các khóa từ điển mà chúng đọc.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu Hook useIntlayer | react-intlayer
 description: "Dùng useIntlayer trong React để đọc nội dung bản địa hóa của từ điển theo key, có kiểu từ file khai báo nội dung."
@@ -28,15 +28,15 @@ author: aymericzip
 
 # Tài liệu Hook useIntlayer
 
-Hook `useIntlayer` cho phép bạn truy xuất nội dung được bản địa hóa từ một từ điển bằng khóa của nó. Nó dựa trên `useDictionary` nhưng tự động đưa vào một phiên bản tối ưu hóa của từ điển từ các khai báo được tạo ra.
+Hook `useIntlayer` cho phép bạn lấy content đã bản địa hóa từ một dictionary bằng key của nó. Hook dựa trên `useDictionary` nhưng tự động chèn phiên bản dictionary đã tối ưu từ các khai báo được tạo.
 
-## Ví dụ sử dụng trong React
+## Cách dùng
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Tài nguyên Bổ sung
+## Mô tả
 
-- **Trình chỉnh sửa trực quan Intlayer**: Để có trải nghiệm quản lý nội dung trực quan hơn, hãy tham khảo tài liệu trình chỉnh sửa trực quan [tại đây](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md).
+Hook thực hiện các tác vụ sau:
 
-Phần này tập trung cụ thể vào việc tích hợp hook `useIntlayer` trong các ứng dụng React, giúp đơn giản hóa quá trình bản địa hóa và đảm bảo tính nhất quán của nội dung trên các ngôn ngữ khác nhau.
+1. **Phát hiện locale**: Dùng locale hiện tại từ context `IntlayerProvider`.
+2. **Chèn dictionary**: Tự động chèn content của dictionary ứng với key được cung cấp, dùng các khai báo tối ưu do trình biên dịch Intlayer tạo ra.
+3. **Xử lý bản dịch**: Phân giải content theo locale phát hiện được, xử lý các định nghĩa `t()`, `enu()`, v.v. trong dictionary.

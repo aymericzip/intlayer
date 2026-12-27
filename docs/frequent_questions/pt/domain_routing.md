@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Como configurar roteamento baseado em domínio?
 description: "Sirva cada locale no seu próprio domínio com o roteamento por domínio do Intlayer, configurado no intlayer.config.ts com os redirecionamentos incluídos."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Substitua `getLocaleFromHostname()` pela sua própria lógica de busca.
 ## Atualize seu seletor de idioma
 
 Ao usar roteamento baseado em domínio, mudar de idioma significa navegar para outro domínio:
+
+Você também pode mapear cada localidade para seu domínio com `routing.domains`, para que `getLocalizedUrl` retorne a URL no domínio certo.
 
 ```ts
 const { locale } = useLocale();

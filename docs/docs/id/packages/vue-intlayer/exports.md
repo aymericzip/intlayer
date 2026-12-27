@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket vue-intlayer
 description: Integrasi khusus Vue untuk Intlayer, menyediakan plugin dan composables untuk aplikasi Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Mengembalikan locale saat ini dan fungsi untuk mengaturnya.                                                                                    | -                                                                                                                     |
 | `usePathname`          | Mengembalikan pathname saat ini sebagai `ComputedRef<string>` dengan segmen locale yang telah dihapus. Reaktif terhadap `popstate`.            | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Composable di sisi klien untuk mengelola penulisan ulang URL. Secara otomatis memperbarui URL jika ada aturan penulisan ulang yang dilokalkan. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini.                                                                                                | -                                                                                                                     |
+| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini (`vue-intlayer/format`).                                                                        | -                                                                                                                     |
 | `useLoadDynamic`       | Composable untuk memuat dictionary dinamis.                                                                                                    | -                                                                                                                     |
 
 > Argumen kedua `useIntlayer` dan `useDictionary` bisa berupa fungsi yang mengembalikan locale atau selector: Vue memanggilnya di dalam scope reaktifnya. Ref juga diterima. Lihat [Selector reaktif](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md).

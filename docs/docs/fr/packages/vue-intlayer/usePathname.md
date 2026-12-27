@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation de la fonction usePathname | vue-intlayer
 description: "Utilisez usePathname dans Vue pour lire le chemin courant sans le segment de locale, sous forme de computed ref pour une navigation localisée."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## Comportement
 
 - **Suppression de la locale** : Retire le segment de locale au début de l'URL (par ex. `/fr/dashboard` → `/dashboard`).
-- **Réactif** : Met à jour la valeur à chaque événement `popstate` (navigation arrière / avant dans le navigateur).
+- **Réactif** : Met à jour la valeur à chaque événement `popstate` (navigation arrière / avant dans le navigateur). Avec Vue Router, il suit plutôt la route courante.
 - **Compatible SSR** : Renvoie `""` lorsque `window` n'est pas disponible.
-- **Nettoyage (Cleanup)** : L'écouteur `popstate` est automatiquement ajouté lors de l'initialisation et n'a pas besoin de nettoyage manuel par composant dans la plupart des cas, grâce à la gestion du cycle de vie globale de Vue.
+- **Nettoyage (Cleanup)** : L'écouteur `popstate` est supprimé automatiquement au démontage du composant (`onUnmounted`).
 
 ## Exemple
 

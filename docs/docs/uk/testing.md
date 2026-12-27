@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Тестування перекладів з Intlayer"
 description: "Тестуйте контент Intlayer: знаходьте відсутні переклади, перевіряйте словники в CI та рендерте компоненти за локалями в модульних тестах."
@@ -78,8 +78,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // Корисно, коли тест не проходить локально або в CI
@@ -96,8 +96,8 @@ Jest еквівалент:
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("has no missing required locales", async () => {
-  const result = await listMissingTranslations();
+test("has no missing required locales", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // Корисно, коли тест не проходить локально або в CI
@@ -122,7 +122,7 @@ test("has no missing required locales", async () => {
 Приклад для React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -227,5 +227,3 @@ bun x intlayer content test --verbose
 - Переконайтеся, що ваша конфігурація Intlayer визначає `locales` і (за потреби) `requiredLocales`.
 - Якщо ваш застосунок використовує динамічні або віддалені словники, запускайте тести в середовищі, де ці словники доступні.
 - Для змішаних монорепозиторіїв використовуйте `--base-dir`, щоб вказати CLI правильний корінь застосунку.
-
----

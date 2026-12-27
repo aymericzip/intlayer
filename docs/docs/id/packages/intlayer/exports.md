@@ -119,21 +119,21 @@ Impor:
 import "intlayer";
 ```
 
-| Function               | Type       | Description                                         | Related Doc                                                                                                                     |
-| ---------------------- | ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | Mendeteksi locale dari string atau path.            | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocale.md)                       |
-| `getLocaleLang`        | `Function` | Mengambil bagian bahasa dari sebuah locale.         | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocaleLang.md)               |
-| `getLocaleName`        | `Function` | Mengambil nama tampilan dari sebuah locale.         | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocaleName.md)               |
-| `getLocalizedPath`     | `Function` | Mengubah path kanonik menjadi versi terlokalisasi.  | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedPath.md)         |
-| `getCanonicalPath`     | `Function` | Menyelesaikan path yang dilokalkan menjadi kanonis. | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getCanonicalPath.md)         |
-| `getLocalizedUrl`      | `Function` | Menghasilkan URL yang dilokalkan.                   | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)           |
-| `getMultilingualUrls`  | `Function` | Menghasilkan URL untuk semua locale yang didukung.  | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getMultilingualUrls.md)   |
-| `getPathWithoutLocale` | `Function` | Menghapus prefix locale dari path.                  | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | Mengambil prefix locale dari path.                  | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPrefix.md)                       |
-| `comparePaths`         | `Function` | Membandingkan dua path dengan mengabaikan locale.   | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/comparePaths.md)                 |
-| `normalizePath`        | `Function` | Menormalisasi path menjadi tidak bergantung locale. | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/comparePaths.md)                 |
-| `getHTMLTextDir`       | `Function` | Mengambil arah teks (LTR/RTL).                      | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getHTMLTextDir.md)             |
-| `validatePrefix`       | `Function` | Memvalidasi prefix locale.                          | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/validatePrefix.md)             |
+| Function               | Type       | Description                                                 | Related Doc                                                                                                                     |
+| ---------------------- | ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `getLocale`            | `Function` | Mendeteksi locale dari sebuah request (cookie atau header). | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocale.md)                       |
+| `getLocaleLang`        | `Function` | Mengambil bagian bahasa dari sebuah locale.                 | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocaleLang.md)               |
+| `getLocaleName`        | `Function` | Mengambil nama tampilan dari sebuah locale.                 | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocaleName.md)               |
+| `getLocalizedPath`     | `Function` | Mengubah path kanonik menjadi versi terlokalisasi.          | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedPath.md)         |
+| `getCanonicalPath`     | `Function` | Menyelesaikan path yang dilokalkan menjadi kanonis.         | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getCanonicalPath.md)         |
+| `getLocalizedUrl`      | `Function` | Menghasilkan URL yang dilokalkan.                           | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)           |
+| `getMultilingualUrls`  | `Function` | Menghasilkan URL untuk semua locale yang didukung.          | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getMultilingualUrls.md)   |
+| `getPathWithoutLocale` | `Function` | Menghapus prefix locale dari path.                          | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPathWithoutLocale.md) |
+| `getPrefix`            | `Function` | Mendapatkan prefiks URL suatu locale.                       | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPrefix.md)                       |
+| `comparePaths`         | `Function` | Membandingkan dua path dengan mengabaikan locale.           | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/comparePaths.md)                 |
+| `normalizePath`        | `Function` | Menormalisasi path menjadi tidak bergantung locale.         | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/comparePaths.md)                 |
+| `getHTMLTextDir`       | `Function` | Mengambil arah teks (LTR/RTL).                              | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getHTMLTextDir.md)             |
+| `validatePrefix`       | `Function` | Memvalidasi prefix locale.                                  | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/validatePrefix.md)             |
 
 ### Utilitas Browser
 

@@ -28,7 +28,7 @@ author: aymericzip
 
 # Документація: `t` Функція в `next-intlayer`
 
-Функція `t` у пакеті `next-intlayer` є базовим інструментом для вбудованої інтернаціоналізації у вашому додатку Next.js. Вона дозволяє визначати переклади безпосередньо в компонентах, що спрощує відображення локалізованого вмісту залежно від поточної локалі.
+Функція `t` у пакеті `next-intlayer` є базовим інструментом для вбудованої інтернаціоналізації у вашому додатку Next.js.
 
 ## Огляд
 
@@ -53,6 +53,7 @@ t<Content = string>(
 ### Параметри
 
 - `translations`: Об'єкт, де ключі, коди локалей (наприклад, `en`, `fr`, `es`), а значення, відповідні перекладені рядки.
+- `locale` (необов’язково): локаль, що використовується замість поточної.
 
 ### Повертає
 
@@ -77,7 +78,7 @@ export const ClientComponentExample: FC = () => (
       en: "This is the content of a client component example",
       uk: "Це вміст прикладу клієнтського компонента",
       fr: "Ceci est le contenu d'un exemple de composant client",
-      es: "Este es el contenido d un ejemplo de componente cliente",
+      es: "Este es el contenido de un ejemplo de componente cliente",
     })}
   </p>
 );
@@ -222,7 +223,7 @@ const text = t<string>({
 
 ## Висновок
 
-Функція `t` у `next-intlayer`, потужний і зручний інструмент для керування вбудованими перекладами у ваших додатках Next.js. Ефективно інтегрувавши її, ви розширюєте можливості інтернаціоналізації вашого застосунку та забезпечуєте кращий досвід для користувачів по всьому світу.
+Функція `t` у `next-intlayer`, потужний і зручний інструмент для керування вбудованими перекладами у ваших додатках Next.js.
 
 Для детальнішого опису використання та просунутих можливостей див. документацію [next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/next-intlayer/exports.md).
 

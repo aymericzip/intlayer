@@ -34,20 +34,23 @@ Fungsi `getLocalizedUrl` menghasilkan URL yang dilokalisasi dengan menambahkan p
 
 **Fitur Utama:**
 
-- Hanya 2 parameter yang diperlukan: `url` dan `currentLocale`
-- 3 parameter opsional: `locales`, `defaultLocale`, dan `prefixDefault`
+- Hanya `url` yang wajib; `currentLocale` secara default memakai locale default yang dikonfigurasi
+- Object `options` opsional dengan `locales`, `defaultLocale`, dan `mode`
 - Menggunakan konfigurasi internasionalisasi proyek Anda sebagai default
 - Dapat digunakan dengan parameter minimal untuk kasus sederhana atau dikustomisasi sepenuhnya untuk skenario kompleks
+- Mendukung multiple routing modes: `prefix-no-default`, `prefix-all`, `no-prefix`, dan `search-params`
 
 ## Tanda Tangan Fungsi
 
 ```typescript
 getLocalizedUrl(
   url: string,                   // Wajib
-  currentLocale?: Locales,        // Optional, defaults to defaultLocale
-  locales?: Locales[],           // Opsional
-  defaultLocale?: Locales,       // Opsional
-  prefixDefault?: boolean        // Opsional
+  currentLocale?: Locales,        // Opsional, default defaultLocale
+  options?: {                    // Opsional
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
 ): string
 ```
 
@@ -63,32 +66,34 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Deskripsi**: Locale saat ini yang digunakan untuk melokalisasi URL.
   - **Tipe**: `Locales`
-  - **Wajib**: Ya
+  - **Wajib**: Tidak
 
 ### Parameter Opsional
 
 - `options?: object`
   - **Description**: Objek konfigurasi untuk perilaku lokalisasi URL.
   - **Type**: `object`
-  - **Required**: Tidak (Opsional)
+  - **Required**: No (Opsional)
 
-- `locales?: Locales[]`
-  - **Deskripsi**: Array locale yang didukung. Jika tidak disediakan, menggunakan locale yang dikonfigurasi dari konfigurasi proyek Anda.
-  - **Tipe**: `Locales[]`
-  - **Wajib**: Tidak (Opsional)
-  - **Default**: [`Konfigurasi Proyek`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
+  - `options.locales?: Locales[]`
+    - **Description**: Array dari locale yang didukung. Jika tidak disediakan, menggunakan locale yang dikonfigurasi dari konfigurasi proyek Anda.
+    - **Type**: `Locales[]`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
 
-- `defaultLocale?: Locales`
-  - **Deskripsi**: Locale default untuk aplikasi. Jika tidak disediakan, menggunakan locale default yang dikonfigurasi dari konfigurasi proyek Anda.
-  - **Tipe**: `Locales`
-  - **Wajib**: Tidak (Opsional)
-  - **Default**: [`Konfigurasi Proyek`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
+  - `options.defaultLocale?: Locales`
+    - **Description**: Locale default untuk aplikasi. Jika tidak disediakan, menggunakan locale default yang dikonfigurasi dari konfigurasi proyek Anda.
+    - **Type**: `Locales`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
 
-- `prefixDefault?: boolean`
-  - **Deskripsi**: Apakah akan menambahkan prefix pada URL untuk locale default. Jika tidak disediakan, menggunakan nilai yang dikonfigurasi dari konfigurasi proyek Anda.
-  - **Tipe**: `boolean`
-  - **Wajib**: Tidak (Opsional)
-  - **Default**: [`Konfigurasi Proyek`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Description**: Mode routing URL untuk penanganan locale. Jika tidak disediakan, menggunakan mode yang dikonfigurasi dari konfigurasi proyek Anda.
+    - **Type**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **Default**: [`Project Configuration`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#middleware)
+    - **Modes**:
+      - `prefix-no-default`: Tidak ada prefix untuk locale default, prefix untuk semua yang lain
+      - `prefix-all`: Prefix untuk semua locale termasuk default
+      - `no-prefix`: Tidak ada prefix locale dalam URL
+      - `search-params`: Gunakan query parameters untuk locale (misalnya, `?locale=fr`)
 
 ### Mengembalikan
 
@@ -104,12 +109,12 @@ Ketika Anda telah mengonfigurasi proyek Anda dengan pengaturan internasionalisas
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Menggunakan konfigurasi proyek Anda untuk locales, defaultLocale, dan prefixDefault
+// Menggunakan konfigurasi proyek Anda untuk locales, defaultLocale, dan mode
 getLocalizedUrl("/about", Locales.FRENCH);
-// Output: "/fr/about" (asumsi Bahasa Perancis didukung dalam konfigurasi Anda)
+// Output: "/fr/about" (dengan asumsi bahasa Prancis didukung dan mode 'prefix-no-default')
 
 getLocalizedUrl("/about", Locales.ENGLISH);
-// Output: "/about" atau "/en/about" (tergantung pada pengaturan prefixDefault Anda)
+// Output: "/about" atau "/en/about" (tergantung pengaturan mode Anda)
 ```
 
 ### Penggunaan Lanjutan (Dengan Parameter Opsional)
@@ -144,60 +149,64 @@ Anda juga dapat memberikan hanya beberapa parameter opsional. Fungsi akan menggu
 ```typescript codeFormat="typescript"
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// Hanya override locales, gunakan konfigurasi proyek untuk defaultLocale dan prefixDefault
-getLocalizedUrl(
-  "/about",
-  Locales.SPANISH,
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH] // Hanya tentukan locales
-);
+// Hanya timpa locales, pakai config proyek untuk defaultLocale dan mode
+getLocalizedUrl("/about", Locales.SPANISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+});
 
-// Hanya override prefixDefault, gunakan konfigurasi proyek untuk locales dan defaultLocale
-getLocalizedUrl(
-  "/about",
-  Locales.ENGLISH,
-  undefined, // Gunakan konfigurasi proyek untuk locales
-  undefined, // Gunakan konfigurasi proyek untuk defaultLocale
-  true // Paksa prefix untuk locale default
-);
+// Hanya timpa mode, pakai config proyek untuk locales dan defaultLocale
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  mode: "prefix-all", // Paksa prefiks untuk semua locale termasuk default
+});
+
+// Timpa beberapa opsi
+getLocalizedUrl("/about", Locales.FRENCH, {
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params", // Gunakan query parameter: /about?locale=fr
+});
 ```
 
 ### URL Absolut
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Locale Saat Ini
-  [Locales.ENGLISH, Locales.FRENCH], // Locale yang Didukung
-  Locales.ENGLISH, // Locale Default
-  false // Prefix Locale Default
-); // Output: "https://example.com/fr/about" untuk bahasa Perancis
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "https://example.com/fr/about" untuk bahasa Prancis
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Locale Saat Ini
-  [Locales.ENGLISH, Locales.FRENCH], // Locale yang Didukung
-  Locales.ENGLISH, // Locale Default
-  false // Prefix Locale Default
-); // Output: "https://example.com/about" untuk bahasa Inggris
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "https://example.com/about" untuk bahasa Inggris (tanpa prefiks untuk default)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Locale Saat Ini
-  [Locales.ENGLISH, Locales.FRENCH], // Locale yang Didukung
-  Locales.ENGLISH, // Locale Default
-  true // Prefix Locale Default
-); // Output: "https://example.com/en/about" untuk bahasa Inggris
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output: "https://example.com/en/about" untuk bahasa Inggris (prefiks untuk semua)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Output: "https://example.com/about?locale=fr" (menggunakan query parameter)
 ```
 
 ### Locale Tidak Didukung
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Locale Saat Ini
-  [Locales.ENGLISH, Locales.FRENCH], // Locale yang Didukung
-  Locales.ENGLISH // Locale Default
-); // Output: "/about" (tidak ada prefix yang diterapkan untuk locale yang tidak didukung)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "/about" (tidak ada prefiks untuk locale yang tidak didukung)
 ```
 
 ## Kasus Tepi
@@ -206,7 +215,8 @@ getLocalizedUrl(
   - Jika URL tidak mengandung segmen locale, fungsi dengan aman menambahkan prefix locale yang sesuai.
 
 - **Locale Default:**
-  - Ketika `prefixDefault` adalah `false`, fungsi tidak menambahkan prefix pada URL untuk locale default.
+  - Ketika `mode` adalah `'prefix-no-default'`, fungsi tidak menambahkan prefiks pada URL locale default.
+  - Ketika `mode` adalah `'prefix-all'`, fungsi menambahkan prefiks pada semua locale termasuk default.
 
 - **Locale Tidak Didukung:**
   - Untuk locale yang tidak tercantum dalam `locales`, fungsi tidak menerapkan prefix apapun.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Express 中间件文档 | express-intlayer
 description: "Express 的 intlayer 中间件会检测用户语言，并通过 res.locals 在处理函数中提供 t 和 getIntlayer。"
@@ -53,7 +53,7 @@ app.get("/", (req, res) => {
 
 该中间件执行以下任务：
 
-1. **语言环境检测**：它会检查 cookies、HTTP 头（例如 `Accept-Language`）和 URL 参数以确定用户的语言环境。
+1. **语言环境检测**：它会检查 cookies 和 HTTP 头（例如 `Accept-Language`）以确定用户的语言环境。
 2. **上下文设置**：它会在 `res.locals` 中填充：
    - `locale`：检测到的语言环境。
    - `t`：绑定到检测到语言环境的翻译函数。

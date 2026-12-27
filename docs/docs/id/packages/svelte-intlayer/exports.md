@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket svelte-intlayer
 description: Integrasi khusus Svelte untuk Intlayer, menyediakan fungsi penyiapan dan store untuk aplikasi Svelte.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | Mengembalikan locale saat ini dan sebuah fungsi untuk mengubahnya.                                                                     | -                                                                                                                        |
 | `usePathname`          | Mengembalikan pathname saat ini sebagai store `Readable<string>` dengan segmen locale yang telah dihapus. Reaktif terhadap `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Fungsi di sisi klien untuk mengelola rewrite URL. Secara otomatis memperbarui URL jika ada aturan rewrite yang dilokalkan.             | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini.                                                                                        | -                                                                                                                        |
+| `useIntl`              | Mengembalikan objek Intl untuk locale saat ini (`svelte-intlayer/format`).                                                             | -                                                                                                                        |
 
 > Argumen kedua `useIntlayer` dan `useDictionary` bisa berupa fungsi yang mengembalikan locale atau selector: Svelte memanggilnya di dalam scope reaktifnya. Lihat [Selector reaktif](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 Impor:
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | Fungsi                | Deskripsi                                                          |

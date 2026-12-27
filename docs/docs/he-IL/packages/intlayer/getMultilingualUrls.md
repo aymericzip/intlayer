@@ -227,6 +227,8 @@ const config = {
     defaultLocale: Locales.ENGLISH,
   },
 } satisfies IntlayerConfig;
+
+export default config;
 ```
 
 התצורה לעיל מבטיחה שהאפליקציה תזהה את `ENGLISH`, `FRENCH` ו-`SPANISH` כשפות נתמכות ותשתמש ב-`ENGLISH` כשפת הגיבוי.

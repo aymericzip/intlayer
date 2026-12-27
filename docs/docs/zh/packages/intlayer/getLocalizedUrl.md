@@ -34,7 +34,7 @@ author: aymericzip
 
 **主要特性:**
 
-- 只需要 2 个参数：`url` 和 `currentLocale`
+- 只有 `url` 是必需的；`currentLocale` 默认为配置的默认语言环境
 - 可选的 `options` 对象，包含 `locales`、`defaultLocale` 和 `mode`
 - 使用您项目的国际化配置作为默认值
 - 可以用最少的参数用于简单情况，或完全自定义用于复杂场景
@@ -66,7 +66,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Description**: 正在本地化 URL 的当前 locale。
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: 否
 
 ### 可选参数
 
@@ -123,19 +123,23 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 
 ### 相对 URL
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+// 显式传入所有可选参数
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 输出: "/fr/about" 法语语言环境
 
-// 输出: 对于法语环境为 "/fr/about"
-// 输出: 对于默认（英语）环境为 "/about"
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 输出: "/about" 默认（英语）语言环境
 ```
 
 ### 部分配置覆盖
@@ -165,40 +169,44 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### 绝对 URL
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // 当前区域
-  [Locales.ENGLISH, Locales.FRENCH], // 支持的区域
-  Locales.ENGLISH, // 默认区域
-  false // 是否为默认语言添加前缀
-); // 输出: "https://example.com/fr/about" （法语）
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 输出: "https://example.com/fr/about" 法语
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // 当前语言
-  [Locales.ENGLISH, Locales.FRENCH], // 支持的语言
-  Locales.ENGLISH, // 默认语言
-  false // 是否为默认语言添加前缀
-); // 输出: "https://example.com/about" （英语）
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 输出: "https://example.com/about" 英语（默认语言环境无前缀）
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // 当前语言
-  [Locales.ENGLISH, Locales.FRENCH], // 支持的语言
-  Locales.ENGLISH, // 默认语言
-  true // 是否为默认语言添加前缀
-); // 输出: "https://example.com/en/about" （英语）
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// 输出: "https://example.com/en/about" 英语（全部添加前缀）
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// 输出: "https://example.com/about?locale=fr" （使用查询参数）
 ```
 
 ### 不支持的语言
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // 当前语言
-  [Locales.ENGLISH, Locales.FRENCH], // 支持的语言环境
-  Locales.ENGLISH // 默认语言环境
-); // 输出: "/about"（对于不支持的语言环境不添加前缀）
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// 输出: "/about" （不支持的语言环境不添加前缀）
 ```
 
 ## 边缘情况
@@ -207,7 +215,8 @@ getLocalizedUrl(
   - 如果 URL 中不包含任何语言环境段，函数会安全地添加适当的语言环境前缀。
 
 - **默认语言环境：**
-  - 当 `prefixDefault` 为 `false` 时，函数不会为默认语言环境添加前缀。
+  - 当 `mode` 为 `'prefix-no-default'` 时，函数不为默认语言环境的 URL 添加前缀。
+  - 当 `mode` 为 `'prefix-all'` 时，函数为所有语言环境（包括默认）添加前缀。
 
 - **不支持的语言环境：**
   - 对于未列在 `locales` 中的语言环境，函数不会添加任何前缀。

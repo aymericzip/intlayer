@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-22
+updatedAt: 2026-12-26
 priority: 8
 title: "Paraglide acquired by GT, should you migrate in 2027?"
 description: "Paraglide JS is now part of General Translation. If you picked it for small bundles, here is how to move to Intlayer: inline your messages back into your components, let the compiler extract them, and ship only the current locale."
@@ -26,18 +26,18 @@ author: aymericzip
 
 Paraglide JS was one of the i18n libraries TanStack pointed people to. The official TanStack Router i18n guide and the `start-i18n-paraglide` example are both built on it.
 
-On November 16, 2026, Paraglide JS joined General Translation (GT). It stays MIT-licensed and existing apps keep working. But the direction has changed: the [Paraglide README](https://github.com/opral/paraglide-js) now recommends General Translation to translate your message files, and GT suggests its own SDKs, [`gt-react` or `gt-next`](https://github.com/generaltranslation/gt), if you want the copy back in your components.
+On November 16, 2026, Paraglide JS joined General Translation (GT). It stays MIT-licensed and existing apps keep working. The direction changed, though: the [Paraglide README](https://github.com/opral/paraglide-js) now recommends General Translation to translate your message files, and GT suggests its own SDKs, [`gt-react` or `gt-next`](https://github.com/generaltranslation/gt), if you want the copy back in your components.
 
-The risk is that Paraglide's maintenance degrades over the coming months. The announcement says the project is now maintained by the GT team, but it does not say that its creator joins GT. Nobody from Inlang (the company behind Paraglide.js) joined GT, since almost all of Paraglide's past core developers have already moved on to other companies.
-Moreover GT already has its own SDK to push, which is still far from mature in December 2026 (see below). Bug and security fixes are promised. The roadmap, though, points to GT's translation CLI, dashboard and inference. Downloads already show it: weekly npm downloads of [`@inlang/paraglide-js`](https://www.npmjs.com/package/@inlang/paraglide-js) went from 1.51 million (November 7 to 13) to 1.32 million (November 27 to December 3), about 13% fewer. The US Thanksgiving week falls in the second window, so part of the drop is seasonal.
+The risk is that maintenance degrades over the coming months. The announcement says the GT team now maintains the project, but not that its creator joins GT. Nobody from Inlang (the company behind Paraglide.js) joined GT, since almost all of Paraglide's past core developers had already moved to other companies.
+GT also has its own SDK to push, which is far from mature in December 2026 (see below). Bug and security fixes are promised, but the roadmap points to GT's translation CLI, dashboard and inference. Downloads already show it: weekly npm downloads of [`@inlang/paraglide-js`](https://www.npmjs.com/package/@inlang/paraglide-js) went from 1.51 million (November 7 to 13) to 1.32 million (November 27 to December 3), about 13% fewer. The US Thanksgiving week falls in the second window, so part of the drop is seasonal.
 
-This guide is for you if you'd rather not depend on a company whose business is selling translations. Intlayer generates your translations for free, on your machine, with your own API keys (OpenAI, Anthropic, Mistral...) or a local model running in Ollama or LM Studio.
+This guide is for you if you'd rather not depend on a company that sells translations. Intlayer generates your translations for free, on your machine, with your own API keys (OpenAI, Anthropic, Mistral...) or a local model in Ollama or LM Studio.
 
 <TOC/>
 
 ## What Paraglide Got Right
 
-Paraglide compiles every message into its own JavaScript function (`m.hero_title()`). A page only imports the functions it calls, so the bundler can drop the messages of the other pages. In the [TanStack Start benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md), Paraglide leaks 0% of other pages' content, where most libraries ship one big JSON per locale.
+Paraglide compiles every message into its own JavaScript function (`m.hero_title()`). A page imports only the functions it calls, so the bundler drops the other pages' messages. In the [TanStack Start benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md), Paraglide leaks 0% of other pages' content, where most libraries ship one big JSON per locale.
 
 - [TanStack Start benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -55,7 +55,7 @@ export const hero_title = (inputs = {}, options = {}) => {
 };
 ```
 
-A French visitor downloads the English, Spanish, German... versions of every string on the page. With 2 locales, half your translations are dead weight. With 10 locales, 90% of the translated content shipped to the page is never displayed. Paraglide has no dynamic mode to fix this, and loading one function per message lazily would mean thousands of requests.
+A French visitor also downloads the English, Spanish, German... versions of every string on the page. With 2 locales, half of that content is never displayed. With 10 locales, 90%. Paraglide has no dynamic mode to fix this, and lazy loading one function per message would mean thousands of requests.
 
 The second cost is `getLocale()`. With no provider, every `m.key()` call resolves the locale again (cookie, storage, URL). A page with 200 strings resolves it 200 times per render.
 
@@ -65,18 +65,18 @@ More details in [Is Intlayer lighter than Paraglide?](https://github.com/aymeric
 
 ## Made for Svelte, Less So for React
 
-Paraglide is a simple tool: it generates plain JavaScript into your codebase, so the same output works in Svelte, Vue, vanilla JS or React. In a Svelte template, `{m.hero_title()}` is idiomatic, and the Svelte + Vite benchmark is where its tree shaking works best.
+Paraglide is simple: it generates plain JavaScript into your codebase, so the same output works in Svelte, Vue, vanilla JS or React. In a Svelte template, `{m.hero_title()}` is idiomatic, and its tree shaking works best in the Svelte + Vite benchmark.
 
 - In React, a function call per string (`<>{m.hero_title()}</>`) can be considered an anti-pattern
 - React doesn't know the result depends on the locale, so nothing re-renders when it changes. Paraglide's `setLocale()` reloads the whole page by default.
-- The call runs again on every render of every component, locale resolution included.
+- The call, locale resolution included, runs again on every render.
 - Rich content (a link or a `<strong>` inside a sentence) doesn't fit in a string-returning function.
 
-Intlayer also works across frameworks, but with a dedicated integration for each framework and meta-framework, built for how each one renders: React context and Server Components, Vue refs, Svelte stores, Solid and Angular signals, plus Next.js, Nuxt, SvelteKit, TanStack Start, React Router, Astro and server frameworks such as Express or Hono.
+Intlayer also works across frameworks, with a dedicated integration for how each one renders: React context and Server Components, Vue refs, Svelte stores, Solid and Angular signals, plus Next.js, Nuxt, SvelteKit, TanStack Start, React Router, Astro and server frameworks such as Express or Hono.
 
 ## What About General Translation?
 
-GT is a young framework, and its business is AI translation served from its CDN. We took apart a production app built on `gt-react` ([T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/t3code_i18n_reverse_engineered.md)) and found:
+GT is a young framework that sells AI translation served from its CDN. We took apart a production app built on `gt-react` ([T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/t3code_i18n_reverse_engineered.md)) and found:
 
 - a **38 KB** gzipped runtime, about twice `react-i18next`;
 - one catalog per locale for the whole app, so **63%** of what a French user loads is for screens they haven't opened;
@@ -85,11 +85,11 @@ GT is a young framework, and its business is AI translation served from its CDN.
 
 - [T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/t3code_i18n_reverse_engineered.md)
 
-If you picked Paraglide for its bundle size, GT goes the other way.
+If you picked Paraglide for bundle size, GT goes the other way.
 
 ## Why Intlayer
 
-Intlayer also imports dictionaries where they are used, so other pages don't leak either. With `importMode: "dynamic"`, it also loads only the current locale, which Paraglide can't do. A provider reads the locale once per render instead of once per string, and the compiler lets you write plain text in your JSX and extracts it at build time.
+Intlayer also imports dictionaries where they are used, so other pages don't leak either. With `importMode: "dynamic"`, it loads only the current locale, which Paraglide can't do. A provider reads the locale once per render, not once per string, and the compiler extracts the plain text you write in JSX at build time.
 
 TanStack Start, 10 pages, gzipped:
 
@@ -152,7 +152,7 @@ TanStack Start, 10 pages, gzipped:
 
 ## Migrate Step by Step
 
-The examples below use TanStack Start with React. The same steps apply to Next.js, Svelte, Vue or Astro with the matching Intlayer package.
+The examples use TanStack Start with React. The steps are the same for Next.js, Svelte, Vue or Astro with the matching Intlayer package.
 
 <Steps>
 <Step number={1} title="Install Intlayer">
@@ -233,12 +233,12 @@ export default defineConfig({
 });
 ```
 
-The `intlayer()` plugin includes the locale detection and redirection that `paraglideMiddleware` did, so you can delete `src/server.ts` (or the middleware call in it) and the `rewrite` block in `src/router.tsx`.
+The `intlayer()` plugin handles the locale detection and redirection of `paraglideMiddleware`, so you can delete `src/server.ts` (or the middleware call in it) and the `rewrite` block in `src/router.tsx`.
 
 </Step>
 <Step number={4} title="Move your routes under {-$locale}">
 
-Paraglide strips the locale prefix with a router rewrite. Intlayer uses an optional route segment instead, so TanStack Router stays aware of the locale and typed links keep working:
+Paraglide strips the locale prefix with a router rewrite. Intlayer uses an optional route segment, so TanStack Router knows the locale and typed links keep working:
 
 ```bash
 src/routes/
@@ -282,7 +282,7 @@ export const Hero = ({ name }: { name: string }) => (
 );
 ```
 
-The component no longer imports messages or references keys. On a large codebase, give this prompt to your coding agent:
+The component has no message imports or keys anymore. On a large codebase, give your coding agent this prompt:
 
 ```text
 Remove Paraglide JS from this project. For every call to a message function
@@ -296,17 +296,17 @@ Don't touch messages/*.json yet.
 </Step>
 <Step number={6} title="Let the compiler extract the content">
 
-Run the dev server or a build. The compiler detects user-facing text in your components (JSX text, `title`, `placeholder`, `alt`, `aria-label`...), writes a content file next to each component, and swaps the text for a `useIntlayer()` call in the build output. Your source files stay as you wrote them.
+Run the dev server or a build. The compiler finds user-facing text (JSX text, `title`, `placeholder`, `alt`, `aria-label`...), writes a content file next to each component, and swaps the text for a `useIntlayer()` call in the build output. Your source files stay as you wrote them.
 
-```json fileName="src/components/Hero.content.json"
-{
-  "key": "hero",
-  "content": {
-    "shipYourAppInEveryLanguage": {
-      "$t": { "en": "Ship your app in every language" }
-    }
-  }
-}
+```ts fileName="src/components/Hero.content.ts"
+import { t, type Dictionary } from "intlayer";
+
+export default {
+  key: "hero",
+  content: {
+    shipYourAppInEveryLanguage: t({ en: "Ship your app in every language" }),
+  },
+} satisfies Dictionary;
 ```
 
 Keep a string out of extraction (brand names, IDs) with an `intlayer-ignore-next-line` comment. See the [compiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md).
@@ -316,12 +316,12 @@ Keep a string out of extraction (brand names, IDs) with an `intlayer-ignore-next
 </Step>
 <Step number={7} title="Bring back your existing translations">
 
-The extracted files only hold English at this point. Your French, Spanish... translations are still in `messages/*.json`. Copy them over before deleting anything:
+The extracted files hold only English for now. Your French, Spanish... translations are still in `messages/*.json`. Copy them over before deleting anything:
 
 ```text
-For each *.content.json file generated by the Intlayer compiler, find the
+For each *.content.ts file generated by the Intlayer compiler, find the
 English value in messages/en.json, take the matching key from
-messages/{locale}.json, and add it under "translation" for each locale.
+messages/{locale}.json, and add it to the t() call for each locale.
 Convert {param} placeholders to {{param}}.
 ```
 
@@ -357,7 +357,7 @@ Delete `project.inlang/`, `messages/`, `src/paraglide/` and the `@inlang/paragli
 
 ## Prefer Explicit Content Files?
 
-The compiler is optional. If you'd rather keep content in files you write yourself, declare it next to the component:
+The compiler is optional. To write content files yourself, declare them next to the component:
 
 ```ts fileName="src/components/Hero.content.ts"
 import { insert, t, type Dictionary } from "intlayer";
@@ -404,13 +404,13 @@ To convert existing components into content files in one pass, run `npx intlayer
 
 <Question title="Is Paraglide JS still maintained?">
 
-Yes. General Translation says Paraglide stays free and MIT-licensed, and that it will keep fixing bugs and security issues. New work goes toward GT's translation CLI, dashboard and inference.
+Yes. General Translation says Paraglide stays free and MIT-licensed and that bugs and security issues will still be fixed. New work goes toward GT's translation CLI, dashboard and inference.
 
 </Question>
 
 <Question title="Can I keep my messages/*.json files instead of migrating them?">
 
-Partly. The [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "icu"` reads `messages/{locale}.json` as Intlayer dictionaries, and simple `{param}` messages work as is. Paraglide's plural variants have a different shape and need to be rewritten with [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/plurial.md). You would also keep one big dictionary, which loses the per-page split.
+Partly. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "icu"` read `messages/{locale}.json` as Intlayer dictionaries, and simple `{param}` messages work as is. Paraglide's plural variants have a different shape and need to be rewritten with [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/plurial.md). You would also keep one big dictionary and lose the per-page split.
 
 - [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/plurial.md)
@@ -427,7 +427,7 @@ No, as long as you keep the same routing mode. `prefix-no-default` gives `/about
 
 <Question title="Can I migrate one page at a time?">
 
-Yes. Paraglide and Intlayer don't share anything at runtime, so both can run side by side while you move components over. Remove Paraglide once the last `m.` import is gone.
+Yes. Paraglide and Intlayer share nothing at runtime, so both can run while you move components over. Remove Paraglide once the last `m.` import is gone.
 
 </Question>
 

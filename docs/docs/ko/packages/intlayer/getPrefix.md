@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix 함수 문서 | intlayer
-description: "getPrefix로 라우팅 모드에 따른 로케일의 URL 접두사를 링크와 라우트에 바로 쓸 수 있는 세 가지 형식으로 가져옵니다."
+description: "getPrefix로 라우팅 모드에 따른 로케일의 URL 접두사를 링크와 라우트에 바로 쓸 수 있는 두 가지 형식으로 가져옵니다."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## 설명
 
-`getPrefix` 함수는 라우팅 모드 설정에 따라 주어진 로케일의 URL 접두사를 결정합니다. 로케일을 기본 로케일과 비교하고, 유연한 URL 구성을 위해 세 가지 다른 접두사 형식을 포함하는 객체를 반환합니다.
+`getPrefix` 함수는 라우팅 모드 설정에 따라 주어진 로케일의 URL 접두사를 결정합니다. 로케일을 기본 로케일과 비교하고, 유연한 URL 구성을 위해 두 가지 다른 접두사 형식을 포함하는 객체를 반환합니다.
 
 **주요 기능:**
 
@@ -74,19 +74,20 @@ type GetPrefixResult = {
     - **타입**: `Locales`
     - **기본값**: [`프로젝트 구성`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#middleware)
 
-- **설명**: 로케일 처리를 위한 URL 라우팅 모드입니다. 제공되지 않으면 프로젝트 구성에서 설정된 모드를 사용합니다.
-- **타입**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
-- **기본값**: [`프로젝트 구성`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#middleware)
-- **모드**:
-  - `prefix-no-default`: 로케일이 기본 로케일과 일치할 때 빈 문자열을 반환합니다.
-  - `prefix-all`: 기본 로케일을 포함한 모든 로케일에 대해 접두사를 반환합니다.
-  - `no-prefix`: 빈 문자열을 반환합니다 (URL에 접두사가 없음).
-  - `search-params`: 빈 문자열을 반환합니다 (로케일이 쿼리 매개변수에 있음).
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **설명**: 로케일 처리를 위한 URL 라우팅 모드입니다. 제공되지 않으면 프로젝트 구성에서 설정된 모드를 사용합니다.
+    - **타입**: `'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`
+    - **기본값**: [`프로젝트 구성`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#middleware)
+    - **모드**:
+      - `prefix-no-default`: 로케일이 기본 로케일과 일치할 때 빈 문자열을 반환합니다.
+      - `prefix-all`: 기본 로케일을 포함한 모든 로케일에 대해 접두사를 반환합니다.
+      - `no-prefix`: 빈 문자열을 반환합니다 (URL에 접두사가 없음).
+      - `search-params`: 빈 문자열을 반환합니다 (로케일이 쿼리 매개변수에 있음).
 
 ### 반환값
 
 - **타입**: `GetPrefixResult`
-- **설명**: 세 가지 다른 접두사 형식을 포함하는 객체:
+- **설명**: 두 가지 다른 접두사 형식을 포함하는 객체:
   - `prefix`: 후행 슬래시가 포함된 경로 접두사 (예: `'fr/'`, `''`)
   - `localePrefix`: 슬래시가 없는 로케일 식별자 (예: `'fr'`, `undefined`)
 
@@ -131,7 +132,6 @@ getPrefix(Locales.ENGLISH, {
 });
 // 반환: { prefix: '', localePrefix: undefined }
 
-javascript;
 // prefix-no-default: 기본 로케일과 다를 경우 접두사를 반환합니다.
 getPrefix(Locales.FRENCH, {
   mode: "prefix-no-default",

@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **URL canoniques** : Imposent une URL unique pour chaque version localisée de votre contenu, ce qui est crucial pour le SEO.
 - **Confort pour les développeurs** : Vous permet de conserver vos définitions de routes internes canoniques tout en exposant des chemins localisés et conviviaux au public.
 - **Cohérence** : Corrige les URL lorsque les utilisateurs saisissent manuellement un chemin qui ne respecte pas vos règles de localisation préférées.
-
----

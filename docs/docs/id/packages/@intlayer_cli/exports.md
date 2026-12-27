@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-16
+updatedAt: 2026-12-25
 priority: 5
 title: "Dokumentasi Paket @intlayer/cli"
 description: Alat CLI untuk Intlayer, menyediakan perintah untuk membangun dan mengaudit kamus.
@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Fungsi                    | Deskripsi                                                   |
 | ------------------------- | ----------------------------------------------------------- |
 | `build`                   | Membangun kamus Intlayer.                                   |
-| `liveContent`             | Menyinkronkan kamus secara real-time.                       |
+| `liveSync`                | Menyinkronkan kamus secara real-time.                       |
 | `pull`                    | Mengambil kamus dari sumber remote.                         |
 | `push`                    | Mendorong kamus ke sumber remote.                           |
 | `testMissingTranslations` | Menjalankan tes pada kamus.                                 |

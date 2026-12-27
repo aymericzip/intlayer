@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: fastify-intlayer Package Documentation
 description: Fastify plugin for Intlayer, providing translation functions and locale detection.
@@ -39,23 +39,23 @@ npm install fastify-intlayer
 Import:
 
 ```tsx
-import "fastify-intlayer";
+import { intlayer } from "fastify-intlayer";
 ```
 
-| Function   | Description                                                                                                                                                                                                                                                                                                            | Related Doc                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `intlayer` | Fastify plugin that integrates Intlayer into your Fastify application. Handles locale detection from storage (cookies, headers), decorates the request object with `intlayer` data containing `t`, `getIntlayer`, and `getDictionary`, and sets up CLS namespace for programmatic access during the request lifecycle. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/fastify-intlayer/intlayer.md) |
+| Function   | Description                                                                                                                                                                                                                                                                                                                            | Related Doc                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `intlayer` | Fastify plugin that integrates Intlayer into your Fastify application. Handles locale detection from storage (cookies, headers), decorates the request object with `intlayer` data containing `t`, `getIntlayer`, and `getDictionary`, and sets up `AsyncLocalStorage` namespace for programmatic access during the request lifecycle. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/fastify-intlayer/intlayer.md) |
 
 ### Functions
 
 Import:
 
 ```tsx
-import "fastify-intlayer";
+import { t, getIntlayer, getDictionary } from "fastify-intlayer";
 ```
 
-| Function        | Description                                                                                                                                                                                                                                       | Related Doc                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `t`             | Global translation function that retrieves content for the current locale in Fastify. Utilizes CLS (Async Local Storage) and must be used within a request context managed by the `intlayer` plugin. Can also be accessed via `req.intlayer.t`.   | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/translation.md) |
-| `getIntlayer`   | Retrieves a dictionary by its key from the generated declaration and returns its content for the specified locale. Optimized version of `getDictionary`. Uses CLS to access request context. Can also be accessed via `req.intlayer.getIntlayer`. | -                                                                                                      |
-| `getDictionary` | Processes dictionary objects and returns content for the specified locale. Processes `t()` translations, enumerations, markdown, HTML, etc. Uses CLS to access request context. Can also be accessed via `req.intlayer.getDictionary`.            | -                                                                                                      |
+| Function        | Description                                                                                                                                                                                                                                                       | Related Doc                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `t`             | Global translation function that retrieves content for the current locale in Fastify. Utilizes `AsyncLocalStorage` and must be used within a request context managed by the `intlayer` plugin. Can also be accessed via `req.intlayer.t`.                         | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/translation.md) |
+| `getIntlayer`   | Retrieves a dictionary by its key from the generated declaration and returns its content for the specified locale. Optimized version of `getDictionary`. Uses `AsyncLocalStorage` to access request context. Can also be accessed via `req.intlayer.getIntlayer`. | -                                                                                                      |
+| `getDictionary` | Processes dictionary objects and returns content for the specified locale. Processes `t()` translations, enumerations, markdown, HTML, etc. Uses `AsyncLocalStorage` to access request context. Can also be accessed via `req.intlayer.getDictionary`.            | -                                                                                                      |

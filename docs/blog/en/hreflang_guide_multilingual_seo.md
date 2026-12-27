@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-10-08
+updatedAt: 2026-12-26
 priority: 8
 title: "Hreflang, guide for multilingual SEO"
 description: "What hreflang is, the rules search engines enforce, why x-default is almost always wrong, and how to generate correct tags in Next.js and TanStack Start."
@@ -24,7 +24,7 @@ author: aymericzip
 
 You translated your app. You shipped `/en`, `/fr`, `/es`. And French users still land on the English page.
 
-Translating is the easy half. The hard half is telling search engines that these pages are the **same page in another language**, not three documents competing with each other. That is what `hreflang` does, and it is where most multilingual sites quietly lose their traffic.
+Translating is the easy half. The hard half is telling search engines that these are the **same page in another language**, not three documents competing with each other. That is what `hreflang` does, and where most multilingual sites quietly lose traffic.
 
 ## What hreflang actually is
 
@@ -37,17 +37,17 @@ An annotation on a page saying: _this URL has equivalent versions over there, fo
 <link rel="alternate" hreflang="x-default" href="https://example.com/about" />
 ```
 
-It buys you two things: the right version shown to the right user, and your locales consolidated into one cluster instead of cannibalising each other as duplicates.
+It shows the right version to the right user, and groups your locales into one cluster instead of letting them cannibalise each other as duplicates.
 
-It is worth being clear about what it is not. It is **not a redirect** - it is a hint, and Google may override it. It is **not a ranking boost** - it changes _which_ version ranks, not _whether_ you rank. And Bing ignores it entirely, relying on `content-language` and geo-targeting instead.
+It is **not a redirect**: it is a hint, and Google may override it. It is **not a ranking boost**: it changes _which_ version ranks, not _whether_ you rank. And Bing ignores it entirely, relying on `content-language` and geo-targeting instead.
 
 ## Where to declare it
 
-Three placements, all valid. Pick one and stay there - the same cluster declared in two places is how sets drift apart.
+All three placements are valid. Pick one and stay there: a cluster declared in two places is how sets drift apart.
 
-**HTML `<head>`** is the usual choice. One caveat: tags injected after hydration are unreliable. If your framework only adds them client-side, the crawler may never see them.
+**HTML `<head>`** is the usual choice. Tags injected after hydration are unreliable: if your framework only adds them client-side, the crawler may never see them.
 
-**XML sitemap** is better at scale. Ten locales across 5 000 pages means 50 000 `<link>` elements shipped to browsers for nothing; in a sitemap it costs your pages zero bytes.
+**XML sitemap** is better at scale. Ten locales across 5 000 pages means 50 000 `<link>` elements shipped to browsers for nothing. In a sitemap, they cost your pages zero bytes.
 
 **HTTP `Link` header** is the only option for non-HTML files like PDFs.
 
@@ -57,7 +57,7 @@ Three placements, all valid. Pick one and stay there - the same cluster declared
 
 The set on `/fr/about` must include `hreflang="fr"` pointing at `/fr/about`. And if `/about` points at `/fr/about`, `/fr/about` must point back. Google calls a one-way reference a "no return tag" and drops it.
 
-In practice this means **every page in a cluster ships the identical set of links**. Generating them from one shared locale list is not a convenience, it is the only way to stay correct once you have more than two locales.
+So **every page in a cluster ships the identical set of links**. With more than two locales, generating them from one shared locale list is the only way to stay correct.
 
 ### Absolute URLs, always
 
@@ -69,24 +69,24 @@ In practice this means **every page in a cluster ships the identical set of link
 <link rel="alternate" hreflang="fr" href="https://example.com/fr/about" />
 ```
 
-The reason is worth understanding rather than memorising. `hreflang` is a cross-document reference: search engines build a cluster keyed by URL, shared across every page in it. A relative path only has meaning relative to the document it sits in, so it cannot express that. It also cannot cross a host - and an alternate very often does, when a locale lives on `example.fr` or `fr.example.com`. In a sitemap or an HTTP header there is no base document to resolve against at all.
+`hreflang` is a cross-document reference: search engines build a cluster keyed by URL, shared across every page in it. A relative path only has meaning inside its own document. It also cannot cross a host, and an alternate often does, when a locale lives on `example.fr` or `fr.example.com`. A sitemap or HTTP header has no base document to resolve against at all.
 
-This has a direct consequence in code. `getLocalizedUrl("/about", "fr")` returns `/fr/about` - relative in, relative out. For `hreflang` you must feed it an absolute URL:
+In code, `getLocalizedUrl("/about", "fr")` returns `/fr/about`: relative in, relative out. For `hreflang`, pass it an absolute URL:
 
 ```ts
 getLocalizedUrl("/about", "fr"); // → "/fr/about"          ❌ dropped
 getLocalizedUrl("https://example.com/about", "fr"); // → "https://example.com/fr/about"  ✅
 ```
 
-The one exception is a framework that resolves relative values for you before rendering: Next.js expands relative `alternates` against `metadataBase`. Fine - but the rule applies to the **emitted HTML**, so check with `curl`, not the DevTools inspector.
+The exception is a framework that resolves relative values before rendering: Next.js expands relative `alternates` against `metadataBase`. The rule applies to the **emitted HTML**, so check with `curl`, not the DevTools inspector.
 
 ### Language codes
 
 ISO 639-1 for the language, ISO 3166-1 Alpha 2 for the optional region: `fr`, `fr-CA`, `pt-BR`.
 
-Two traps catch almost everyone. A region alone is invalid - `hreflang="ca"` is Catalan, not Canada; you need `en-CA` or `fr-CA`. And `en-UK` does not exist: the country code for the United Kingdom is `GB`, so it is `en-GB`.
+Two traps catch almost everyone. A region alone is invalid: `hreflang="ca"` is Catalan, not Canada, so write `en-CA` or `fr-CA`. And `en-UK` does not exist: the United Kingdom's country code is `GB`, hence `en-GB`.
 
-Only add a region when you genuinely serve that region different content - different prices, different legal notices. `fr` and `fr-FR` on identical content is noise.
+Only add a region when you serve it different content, such as prices or legal notices. `fr` and `fr-FR` on identical content is noise.
 
 ### x-default
 
@@ -94,13 +94,13 @@ Only add a region when you genuinely serve that region different content - diffe
 <link rel="alternate" hreflang="x-default" href="https://example.com/" />
 ```
 
-One concept that is the most frequently forgotten, and badly understood, is `x-default` - less than 30% of apps implement it properly.
+`x-default` is the most forgotten and misunderstood part: less than 30% of apps implement it properly.
 
-It is the fallback for users whose language matches nothing in your set. A Dutch speaker on a site offering English, French, and Spanish matches no entry; without `x-default`, Google picks for you.
+It is the fallback for users whose language matches nothing in your set. On a site in English, French and Spanish, a Dutch speaker matches no entry, and without `x-default`, Google picks for you.
 
-What people get wrong is what it means. `x-default` is **not "the English version"** and **not "the default locale"**, even though it usually points there. It means _the page for users this set does not cover_. That is why it is legitimate - and often better - to point it at a language-selector or geo-redirecting landing page rather than at `/en`. If you have no such page, your primary language is the sensible answer.
+`x-default` is **not "the English version"** and **not "the default locale"**, even though it usually points there. It means _the page for users this set does not cover_. So it is legitimate, and often better, to point it at a language selector or geo-redirecting landing page rather than `/en`. Without such a page, use your primary language.
 
-Two things to keep straight: `x-default` is one extra entry in the set, not a replacement for the self-referencing one, and like every other entry it must appear identically on every page in the cluster.
+`x-default` is one extra entry, not a replacement for the self-referencing one, and like the others it must appear identically on every page in the cluster.
 
 ## The canonical trap
 
@@ -120,23 +120,23 @@ Pointing every locale's canonical at the English version instead:
 <link rel="canonical" href="https://example.com/about" />
 ```
 
-says the French page is a duplicate that should not be indexed, while `hreflang` says it is the page to serve French users. The signals contradict, canonical wins, and your French pages fall out of the index.
+says the French page is a duplicate that should not be indexed, while `hreflang` says to serve it to French users. Canonical wins, and your French pages fall out of the index.
 
 **Canonical is self-referential per locale. `hreflang` describes the cluster.**
 
 ## Choosing a URL structure
 
-`hreflang` annotates URLs, so the structure comes first.
+`hreflang` annotates URLs, so choose the structure first.
 
-| Structure          | Example           | Trade-off                                                  |
-| ------------------ | ----------------- | ---------------------------------------------------------- |
-| **Subdirectories** | `example.com/fr/` | One domain, shared authority - weaker geo-signal           |
-| **Subdomains**     | `fr.example.com`  | Easy to add or drop a locale - may read as a separate site |
-| **ccTLDs**         | `example.fr`      | Strongest country signal - authority built per domain      |
+| Structure          | Example           | Trade-off                                                 |
+| ------------------ | ----------------- | --------------------------------------------------------- |
+| **Subdirectories** | `example.com/fr/` | One domain, shared authority, weaker geo-signal           |
+| **Subdomains**     | `fr.example.com`  | Easy to add or drop a locale, may read as a separate site |
+| **ccTLDs**         | `example.fr`      | Strongest country signal, authority built per domain      |
 
-Subdirectories are the right default for most projects. Reach for ccTLDs only when you really operate as separate country businesses.
+Subdirectories are the right default for most projects. Use ccTLDs only if you really run separate country businesses.
 
-The one structure to avoid: serving different languages at the **same URL** based on `Accept-Language` or IP. Crawlers see one version and index one version; everything else is invisible.
+Avoid serving different languages at the **same URL** based on `Accept-Language` or IP. Crawlers see and index one version, and the others are invisible.
 
 > Intlayer covers all three through `routing.mode` and `routing.domains`. See [custom domains](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/custom_domains.md) and the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
@@ -145,7 +145,7 @@ The one structure to avoid: serving different languages at the **same URL** base
 
 ## Implementation
 
-Hand-writing these tags does not survive contact with a second locale. Derive them from your locale list instead.
+Hand-written tags do not survive a second locale. Derive them from your locale list.
 
 <Steps>
 <Step number={1} title="Emit the cluster on every page">
@@ -242,7 +242,7 @@ export const Route = createFileRoute("/{-$locale}/about")({
 </Step>
 <Step number={2} title="Or move it all to the sitemap">
 
-At scale, keep the annotations out of your pages entirely. `generateSitemap` emits `xhtml:link` alternates per entry, reading locales and routing mode from your config:
+At scale, keep the annotations out of your pages. `generateSitemap` emits `xhtml:link` alternates per entry, reading locales and routing mode from your config:
 
 ```ts fileName="src/routes/sitemap[.]xml.ts"
 import { generateSitemap } from "intlayer";
@@ -258,17 +258,17 @@ const sitemap = generateSitemap(
 
 Two options worth knowing:
 
-- `xhtmlLinks` (default `true`) - alternates are emitted only where locale URLs actually differ. In `no-prefix` mode every locale shares one URL, so they are skipped unless `routing.domains` gives locales their own hostnames.
-- `entryPerLocale` (default `false`) - by default one `<url>` entry carries all the alternates. Both forms are valid, but only a URL listed as a `<loc>` counts as _submitted_ in Search Console; alternate-only locales stay discoverable yet attributed to no sitemap. Turning this on gives every localized URL its own entry with the full alternate set repeated. It multiplies entries by locale count, so watch the 50 000 URL / 50 MB limit and split into a sitemap index past it.
+- `xhtmlLinks` (default `true`): alternates are only emitted where locale URLs differ. In `no-prefix` mode every locale shares one URL, so they are skipped unless `routing.domains` gives locales their own hostnames.
+- `entryPerLocale` (default `false`): by default, one `<url>` entry carries all the alternates. Both forms are valid, but only a `<loc>` URL counts as _submitted_ in Search Console, so alternate-only locales stay discoverable but attributed to no sitemap. Turning this on gives every localized URL its own entry with the full alternate set. Entries multiply by locale count, so past 50 000 URLs or 50 MB, split into a sitemap index.
 
 </Step>
 <Step number={3} title="Verify what the crawler receives">
 
-`hreflang` fails silently, so check it rather than assume it.
+`hreflang` fails silently, so check it.
 
-Read the source, not the inspector - `curl https://example.com/fr/about | grep hreflang` shows what a crawler gets; DevTools shows the DOM after JavaScript ran. Then follow each alternate and confirm it points back with the identical set, and that none of them redirect. Search Console's International Targeting report catches the rest across the whole site.
+Read the source, not the inspector: `curl https://example.com/fr/about | grep hreflang` shows what a crawler gets, DevTools shows the DOM after JavaScript ran. Then follow each alternate, confirm it points back with the identical set, and that none redirects. Search Console's International Targeting report catches the rest across the site.
 
-For a multilingual-specific crawl, the [Intlayer SEO Scanner](https://intlayer.org/i18n-seo-scanner) checks missing tags, broken alternates, and canonical conflicts across your localized pages.
+The [Intlayer SEO Scanner](https://intlayer.org/i18n-seo-scanner) crawls your localized pages for missing tags, broken alternates and canonical conflicts.
 
 </Step>
 
@@ -289,9 +289,9 @@ For a multilingual-specific crawl, the [Intlayer SEO Scanner](https://intlayer.o
 
 ## Wrapping up
 
-`hreflang` is simple and unforgiving. One missing return tag, one relative URL, one cross-locale canonical, and the cluster is discarded with no error anywhere. Every one of those comes from writing the tags by hand.
+`hreflang` is simple and unforgiving. One missing return tag, relative URL or cross-locale canonical, and the cluster is discarded without any error. All of them come from writing tags by hand.
 
-Derive the set from a single locale list, render it server-side, keep canonical self-referential, and give `x-default` the thought it deserves. Do that once and correctness stops being something you maintain.
+Derive the set from one locale list, render it server-side, keep canonicals self-referential, and give `x-default` some thought. Do it once and there is nothing left to maintain.
 
 ### Going further
 

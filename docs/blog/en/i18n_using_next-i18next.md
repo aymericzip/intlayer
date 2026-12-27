@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-12-10
+updatedAt: 2026-12-26
 priority: 9
 title: "next-i18next with the Next.js 16 App Router: Setup Guide"
 description: "Set up next-i18next v16 in a Next.js 16 App Router app: proxy.ts, getT in Server Components, useT in Client Components, namespaces and SEO metadata."
@@ -34,17 +34,17 @@ author: aymericzip
 
 ## What is next-i18next?
 
-[next-i18next](https://github.com/i18next/next-i18next) is a thin layer over `i18next` and `react-i18next` that handles the Next.js wiring: locale detection in the proxy, the split between server and client, and passing loaded translations to the browser.
+[next-i18next](https://github.com/i18next/next-i18next) is a thin layer over `i18next` and `react-i18next` for Next.js: it detects the locale in the proxy, handles the server/client split and passes loaded translations to the browser.
 
-Since version 16 it supports the App Router. Server Components call `await getT()`, Client Components call `useT()`, and `createProxy()` detects the language in `proxy.ts`. The Pages Router API (`appWithTranslation`, `serverSideTranslations`) still exists under `next-i18next/pages`.
+Version 16 added App Router support. Server Components call `await getT()`, Client Components call `useT()`, and `createProxy()` detects the language in `proxy.ts`. The Pages Router API (`appWithTranslation`, `serverSideTranslations`) still exists under `next-i18next/pages`.
 
-It works with React Server Components: any Server Component, layout or `generateMetadata` can `await getT("namespace")` directly, without passing `t` down as props.
+Any Server Component, layout or `generateMetadata` can `await getT("namespace")` directly, without passing `t` down as props.
 
 Still choosing a library? Read [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md), or the [next-intl guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-intl.md).
 
 ## Set up next-i18next in the Next.js App Router
 
-The guide uses next-i18next 16 with Next.js 16 and the locale in the URL (`/en/about`, `/fr/about`). Here is the structure you end up with:
+This guide uses next-i18next 16, Next.js 16 and the locale in the URL (`/en/about`, `/fr/about`). The final structure:
 
 ```bash
 .
@@ -153,7 +153,7 @@ const i18nConfig: I18nConfig = {
 export default i18nConfig;
 ```
 
-Import the type from `next-i18next/proxy` so the config stays safe to load in the proxy. Set `hideDefaultLocale: true` if the default language should have no prefix (`/about` instead of `/en/about`).
+Import the type from `next-i18next/proxy` to keep the config safe to load in the proxy. Set `hideDefaultLocale: true` if the default language should have no prefix (`/about` instead of `/en/about`).
 
 </Step>
 <Step number={4} title="Detect the locale in proxy.ts (Next.js 16 middleware)">
@@ -217,7 +217,7 @@ export default async function RootLayout({
 }
 ```
 
-`generateI18nStaticParams()` prerenders one version of each page per language. `getResources()` serializes the translations Client Components need. Without the second and third arguments, it sends every namespace of every supported language in the HTML, so list the namespaces your Client Components use and the current language plus the fallback.
+`generateI18nStaticParams()` prerenders one version of each page per language. `getResources()` serializes the translations Client Components need. Without the second and third arguments, it puts every namespace of every supported language in the HTML. Pass the namespaces your Client Components use, plus the current language and the fallback.
 
 </Step>
 <Step number={6} title="Use translations in Server Components with getT">
@@ -269,7 +269,7 @@ export default function Counter() {
 </Step>
 <Step number={8} title="Type your translation keys">
 
-Point `i18next` at your English files. TypeScript then checks every key passed to `t()`, on the server and on the client.
+Point `i18next` at your English files, and TypeScript checks every key passed to `t()` on server and client.
 
 ```ts fileName="types/i18next.d.ts"
 import "i18next";
@@ -290,7 +290,7 @@ With this in place, `t("counter.increment")` compiles and `t("counter.incremnt")
 </Step>
 <Step number={9} title="Switch the language" isOptional={true}>
 
-With the locale in the URL, switching language means navigating to the same path under another prefix:
+With the locale in the URL, switch language by navigating to the same path under another prefix:
 
 ```tsx fileName="components/LanguageSwitcher.tsx"
 "use client";
@@ -392,7 +392,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 }
 ```
 
-This is why the proxy matcher above excludes `sitemap.xml` and `robots.txt`: otherwise they would be redirected to `/en/sitemap.xml`. In `robots.txt`, disallow private routes under every prefix (`/dashboard`, `/en/dashboard`, `/fr/dashboard`). The [i18n and SEO guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/internationalization_and_SEO.md) covers the rest.
+The proxy matcher above excludes `sitemap.xml` and `robots.txt`, otherwise they would be redirected to `/en/sitemap.xml`. In `robots.txt`, disallow private routes under every prefix (`/dashboard`, `/en/dashboard`, `/fr/dashboard`). The [i18n and SEO guide](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/internationalization_and_SEO.md) covers the rest.
 
 </Step>
 </Steps>
@@ -403,7 +403,7 @@ Pages Router projects keep the v15 API from `next-i18next/pages`: `appWithTransl
 
 ## What the benchmark says about next-i18next
 
-The [Next.js i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) builds the same 10-page, 10-locale Next.js app with each library and measures what reaches the browser. `next-i18next` was tested at version 16.3.0.
+The [Next.js i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md) builds the same 10-page, 10-locale Next.js app with each library and measures what reaches the browser. It tested `next-i18next` 16.3.0.
 
 <I18nBenchmark framework="nextjs" packages="next-i18next,@intlayer/next-i18next,next-intlayer" vertical/>
 
@@ -414,15 +414,15 @@ The [Next.js i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/do
 | `@intlayer/next-i18next` (compat) |       9.4 KB |    150.7 KB |              0.0% |            0.0% |
 | `next-intlayer` (native Intlayer) |       5.5 KB |    141.3 KB |              0.0% |            0.0% |
 
-What to take away:
+In short:
 
-- When every namespace is loaded at the root, 89.8% of the translated content a page receives belongs to other pages. Call `getT("namespace")` per page and pass only the namespaces your Client Components use to `getResources()`.
+- With every namespace loaded at the root, 89.8% of the translated content on a page belongs to other pages. Call `getT("namespace")` per page and pass only the namespaces your Client Components use to `getResources()`.
 - To keep other locales out of the HTML, pass the current language and the fallback to `getResources()`, as in step 5.
 - The provider and hook weigh about 19.7 KB gzip on every page, whatever the content.
 
 ## Already on next-i18next?
 
-The [`@intlayer/next-i18next`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-i18next.md) adapter swaps the runtime through a plugin in `next.config.ts` and keeps your next-i18next imports and components as they are. It is the "compat" row in the table above. For plain i18next code, there is [`@intlayer/i18next`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/i18next.md). The [migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-i18next_to_intlayer.md) covers the switch step by step.
+The [`@intlayer/next-i18next`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-i18next.md) adapter swaps the runtime through a plugin in `next.config.ts`. Your imports and components stay as they are. It is the "compat" row in the table above. For plain i18next code, there is [`@intlayer/i18next`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/i18next.md). The [migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-i18next_to_intlayer.md) covers the switch step by step.
 
 ## Frequently Asked Questions
 
@@ -448,7 +448,7 @@ On the server, `getT("home")` loads the `home` namespace for that page. For the 
 
 <Question title="Should I use next-i18next or next-intl?">
 
-Both support the App Router and Server Components. next-intl reads ICU messages. next-i18next keeps the i18next ecosystem: its plugins, backends and `_one` / `_other` plural keys. The [comparison](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md) goes through bundle size, types and routing.
+Both support the App Router and Server Components. next-intl reads ICU messages. next-i18next keeps the i18next plugins, backends and `_one` / `_other` plural keys. The [comparison](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md) goes through bundle size, types and routing.
 
 </Question>
 

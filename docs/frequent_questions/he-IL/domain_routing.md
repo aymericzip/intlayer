@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-26
 priority: 4
 title: כיצד להגדיר ניתוב מבוסס דומיין?
 description: "הגש כל שפה מתוך דומיין ייעודי משלה באמצעות ניתוב מבוסס דומיין של Intlayer, המוגדר ב-intlayer.config.ts כאשר הפניות מטופלות עבורך."
@@ -91,7 +91,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -100,6 +100,8 @@ app.mount("#app");
 ## עדכון בורר השפה שלך
 
 כאשר משתמשים בניתוב מבוסס דומיין, החלפת שפה פירושה מעבר לדומיין אחר:
+
+אפשר גם למפות כל locale לדומיין שלו עם `routing.domains`, כך ש-`getLocalizedUrl` יחזיר את ה-URL בדומיין הנכון.
 
 ```ts
 const { locale } = useLocale();

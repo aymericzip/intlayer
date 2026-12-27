@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Middleware intlayer AdonisJS | adonis-intlayer
 description: "Middleware intlayer untuk AdonisJS mendeteksi locale pengguna dan menyediakan fungsi terjemahan melalui konteks request."
@@ -52,4 +52,4 @@ Middleware melakukan tugas-tugas berikut:
 1. **Deteksi Locale**: Menganalisis permintaan (header, cookie, dll.) untuk menentukan locale pilihan pengguna.
 2. **Setup Konteks**: Mengisi konteks permintaan dengan informasi locale.
 
-> Catat: Untuk menggunakan cookie untuk deteksi locale, pastikan `@adonisjs/cookie` dikonfigurasi dan digunakan dalam aplikasi Anda.
+> Catatan: Middleware membaca cookie melalui `ctx.request.cookie()` dan `ctx.request.plainCookie()`, jadi tidak perlu paket tambahan.

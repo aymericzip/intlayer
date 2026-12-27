@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js 統合: `next-intlayer` の `useLocale` フックドキュメント
 
-このセクションでは、`next-intlayer` ライブラリ内の Next.js アプリケーション向けにカスタマイズされた `useLocale` フックの詳細なドキュメントを提供します。これはロケールの変更とルーティングを効率的に処理するよう設計されています。
+このセクションでは、`next-intlayer` ライブラリ内の Next.js アプリケーション向けにカスタマイズされた `useLocale` フックの詳細なドキュメントを提供します。
 
 ## Next.js での `useLocale` のインポート
 
@@ -94,7 +94,7 @@ const LocaleSwitcher: FC = () => {
   >   -> 「戻る」ボタンは `/fr/home` へ戻ります
   > - `({ locale, path }) => void`: Cookie を設定し、ロケールが変更されたときに呼び出されるカスタム関数を実行します。
   >
-  >   `undefined` オプションはデフォルトの動作です。新しいロケールへの移動には `Link` コンポーネントの使用を推奨しています。
+  >   新しいロケールへの移動には `Link` コンポーネントの使用を推奨します。
   >   例：
   >
   >   ```tsx
@@ -110,7 +110,7 @@ const LocaleSwitcher: FC = () => {
 - **`locale`**: React コンテキストで設定されている現在のロケール。
 - **`defaultLocale`**: 設定で定義された主要なロケール。
 - **`availableLocales`**: 設定で定義された利用可能なすべてのロケールのリスト。
-- **`setLocale`**: アプリケーションのロケールを変更し、それに応じてURLを更新する関数です。プレフィックスのルールを考慮し、設定に基づいてパスにロケールを追加するかどうかを管理します。`next/navigation` の `useRouter` を利用して、`push` や `refresh` といったナビゲーション機能を実装しています。
+- **`setLocale`**: アプリケーションのロケールを変更し、それに応じてURLを更新する関数です。プレフィックスのルールを考慮し、設定に基づいてパスにロケールを追加するかどうかを管理します。`next/navigation` の `useRouter` を利用して、`push` や `replace` といったナビゲーション機能を実装しています。
 - **`pathWithoutLocale`**: ロケールを除いたパスを返す計算プロパティです。URLを比較する際に便利です。例えば、現在のロケールが `fr` で、URLが `fr/my_path` の場合、ロケールを除いたパスは `/my_path` となります。現在のパスを取得するために `next/navigation` の `usePathname` を利用しています。
 
 ## 結論

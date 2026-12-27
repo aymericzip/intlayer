@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "useRewriteURL Composable Documentation | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **SEO Optimization**: Ensures search engines index the authoritative localized version of your URLs.
 - **Improved UX**: Corrects manually entered URLs to reflect your preferred naming (e.g., `/fr/a-propos` instead of `/fr/about`).
 - **Low Overhead**: Silently updates the URL without re-triggering component lifecycles or navigation guards.
-
----

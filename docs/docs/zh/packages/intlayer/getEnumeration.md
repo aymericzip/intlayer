@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: getEnumeration 函数文档 | intlayer
 description: "使用 getEnumeration（别名 enu）根据枚举对象的条件，选择与数量匹配的内容。"
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "你拥有的数量少于 4",
-    "2": "你拥有两个",
+    "=2": "你拥有两个",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // 输出: "你拥有的数量少于 4"
 ## 边界情况
 
 - **无匹配条件：**
-  - 如果没有条件匹配所提供的数量，函数将返回 `undefined` 或者显式处理默认/回退场景。
+  - 如果没有条件匹配，函数返回 `fallback` 键的内容；若不存在则返回 `undefined`。
 
 - **条件重叠：**
-  - 如果条件重叠，优先使用第一个匹配的条件（基于对象的顺序）。
+  - 如果条件重叠，优先使用第一个匹配的条件（基于对象的顺序）。 像 `"2"` 这样的整数键会最先匹配（JavaScript 键顺序）：如需保持书写顺序，请写成 `"=2"`。
 
 - **无效键：**
   - 该函数假设 `enumerationContent` 中的所有键都是有效且可解析为条件的。无效或格式不正确的键可能导致意外行为。

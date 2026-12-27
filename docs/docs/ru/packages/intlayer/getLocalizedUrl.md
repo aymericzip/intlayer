@@ -34,7 +34,7 @@ author: aymericzip
 
 **Основные возможности:**
 
-- Требуются только 2 параметра: `url` и `currentLocale`
+- Обязателен только `url`; `currentLocale` по умолчанию равен настроенной локали по умолчанию
 - Опциональный объект `options` с `locales`, `defaultLocale` и `mode`
 - Использует конфигурацию интернационализации вашего проекта по умолчанию
 - Может использоваться с минимальными параметрами для простых случаев или полностью настраиваться для сложных сценариев
@@ -66,7 +66,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Description**: Текущая локаль, для которой выполняется локализация URL.
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: Нет
 
 ### Дополнительные параметры
 
@@ -123,18 +123,22 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 
 ### Относительные URL
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
-
+// Явная передача всех необязательных параметров
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Вывод: "/fr/about" для французской локали
+
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Вывод: "/about" для локали по умолчанию (английский)
 ```
 
@@ -165,40 +169,44 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### Абсолютные URL
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Текущая локаль
-  [Locales.ENGLISH, Locales.FRENCH], // Поддерживаемые локали
-  Locales.ENGLISH, // Локаль по умолчанию
-  false // Добавлять префикс для локали по умолчанию
-); // Вывод: "https://example.com/fr/about" для французской локали
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Вывод: "https://example.com/fr/about" для французского
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Текущая локаль
-  [Locales.ENGLISH, Locales.FRENCH], // Поддерживаемые локали
-  Locales.ENGLISH, // Локаль по умолчанию
-  false // Добавлять префикс для локали по умолчанию
-); // Вывод: "https://example.com/about" для английской локали
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Вывод: "https://example.com/about" для английского (без префикса для локали по умолчанию)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Текущая локаль
-  [Locales.ENGLISH, Locales.FRENCH], // Поддерживаемые локали
-  Locales.ENGLISH, // Локаль по умолчанию
-  true // Добавлять префикс для локали по умолчанию
-); // Вывод: "https://example.com/en/about" для английской локали
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Вывод: "https://example.com/en/about" для английского (префикс для всех)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Вывод: "https://example.com/about?locale=fr" (с параметрами запроса)
 ```
 
 ### Неподдерживаемая локаль
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Текущая локаль
-  [Locales.ENGLISH, Locales.FRENCH], // Поддерживаемые локали
-  Locales.ENGLISH // Локаль по умолчанию
-); // Вывод: "/about" (префикс не применяется для неподдерживаемой локали)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Вывод: "/about" (для неподдерживаемой локали префикс не добавляется)
 ```
 
 ## Особые случаи
@@ -207,7 +215,8 @@ getLocalizedUrl(
   - Если URL не содержит сегмента локали, функция безопасно добавляет соответствующую локаль в префикс.
 
 - **Локаль по умолчанию:**
-  - Когда `prefixDefault` равно `false`, функция не добавляет префикс для URL локали по умолчанию.
+  - Если `mode` равен `'prefix-no-default'`, функция не добавляет префикс к URL локали по умолчанию.
+  - Если `mode` равен `'prefix-all'`, функция добавляет префикс всем локалям, включая локаль по умолчанию.
 
 - **Неподдерживаемые локали:**
   - Для локалей, не указанных в списке `locales`, функция не применяет никакого префикса.

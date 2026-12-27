@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: "usePathname फ़ंक्शन दस्तावेज़ | vue-intlayer"
 description: "Vue में usePathname से लोकेल सेगमेंट के बिना मौजूदा पाथ computed ref के रूप में पाएँ, लोकेल-जागरूक नेविगेशन के लिए।"
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## व्यवहार (Behavior)
 
 - **Locale stripping**: शुरुआत के locale खंड को हटाता है (उदा. `/hi/dashboard` → `/dashboard`)।
-- **Reactive**: हर `popstate` इवेंट (ब्राउज़र बैक / फॉरवर्ड नेविगेशन) पर मान को अपडेट करता है।
+- **Reactive**: हर `popstate` इवेंट (ब्राउज़र बैक / फॉरवर्ड नेविगेशन) पर मान को अपडेट करता है। Vue Router होने पर यह उसकी जगह वर्तमान route का अनुसरण करता है।
 - **SSR-safe**: `window` उपलब्ध न होने पर `""` लौटाता है।
-- **Cleanup**: `popstate` श्रोता (listener) इनिशियलाइज़ेशन पर विश्व स्तर पर (globally) जोड़ा जाता है और Vue द्वारा जीवनचक्र (lifecycle) को प्रबंधित करने के तरीके के कारण आमतौर पर प्रति-घटक (per-component) मैन्युअल क्लीनअप की आवश्यकता नहीं होती है।
+- **Cleanup**: component के unmount होने पर `popstate` listener अपने आप हटा दिया जाता है (`onUnmounted`)।
 
 ## उदाहरण (Example)
 

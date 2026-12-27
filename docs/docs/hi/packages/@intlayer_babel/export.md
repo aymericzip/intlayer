@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel पैकेज दस्तावेज़"
 description: बिल्ड के दौरान सामग्री निष्कर्षण, आयात अनुकूलन, अप्रयुक्त फ़ील्ड को हटाने और फ़ील्ड नामों को विकृत (mangle) करने के लिए Intlayer हेतु Babel प्लगइन्स।
@@ -70,20 +70,20 @@ import { ... } from "@intlayer/babel";
 
 ### प्रकार
 
-| प्रकार                   | विवरण                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `CompilerMode`          | कंपाइलर मोड: `'dev'` HMR समर्थन के साथ विकास के लिए, या `'build'` उत्पादन बिल्ड के लिए।                 |
-| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` के लिए विकल्प: फ़ाइल सूची, कॉन्फ़िगरेशन, `onExtract` कॉलबैक आदि।            |
-| `ExtractResult`         | निष्कर्षण परिणाम: शब्दकोश कुंजी, फ़ाइल पथ, सामग्री और लोकेल।                                             |
-| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` के लिए विकल्प: शब्दकोश पथ, आयात मोड, प्रति शब्दकोश मोड मानचित्र आदि।     |
-| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` के लिए विकल्प: आधार निर्देशिका, प्रून/मिनिफाई/ऑप्टिमाइज़ फ़्लैग, घटक फ़ाइल सूची।   |
-| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` के लिए विकल्प: आधार निर्देशिका, मिनिफाई/ऑप्टिमाइज़/editorEnabled फ़्लैग।      |
-| `PruneContext`          | विश्लेषण और प्रून प्लगइन्स के बीच साझा स्थिति: फ़ील्ड उपयोग मानचित्र, नाम बदलें मानचित्र आदि।                  |
-| `DictionaryFieldUsage`  | एकल शब्दकोश के लिए फ़ील्ड उपयोग परिणाम: `Set<string>` या `'all'` जब स्थिर विश्लेषण अनिर्णायक होता है।     |
-| `NestedRenameEntry`     | नाम बदलने वाले पेड़ में नोड: `shortName` और बच्चों का मानचित्र।                                           |
-| `NestedRenameMap`       | नाम बदलने वाले पेड़ में एक स्तर: `Map<string, NestedRenameEntry>`।                                      |
-| `CallerDescriptor`      | `compat-adapter` पैकेजों के लिए एक संगत उपयोग विश्लेषक कॉन्फ़िगरेशन (कॉल करने वाले का नाम और प्रसंस्करण विकल्प)। |
-| `ScriptBlock`           | एक SFC फ़ाइल (Vue या Svelte) से निकाली गई स्क्रिप्ट ब्लॉक: सामग्री, प्रारंभ ऑफ़सेट और अंत ऑफ़सेट।              |
+| प्रकार                   | विवरण                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `CompilerMode`          | कंपाइलर मोड: `'dev'` HMR समर्थन के साथ विकास के लिए, या `'build'` उत्पादन बिल्ड के लिए।                                              |
+| `ExtractPluginOptions`  | `intlayerExtractBabelPlugin` के लिए विकल्प: फ़ाइल सूची, कॉन्फ़िगरेशन, `onExtract` कॉलबैक आदि।                                         |
+| `ExtractResult`         | निष्कर्षण परिणाम: शब्दकोश कुंजी, फ़ाइल पथ, सामग्री और लोकेल।                                                                          |
+| `OptimizePluginOptions` | `intlayerOptimizeBabelPlugin` के लिए विकल्प: शब्दकोश पथ, आयात मोड, प्रति शब्दकोश मोड मानचित्र आदि।                                  |
+| `PurgePluginOptions`    | `intlayerPurgeBabelPlugin` के लिए विकल्प: आधार निर्देशिका, प्रून/मिनिफाई/ऑप्टिमाइज़ फ़्लैग, घटक फ़ाइल सूची।                                |
+| `MinifyPluginOptions`   | `intlayerMinifyBabelPlugin` के लिए विकल्प: आधार निर्देशिका, मिनिफाई/ऑप्टिमाइज़/editorEnabled फ़्लैग।                                   |
+| `PruneContext`          | विश्लेषण और प्रून प्लगइन्स के बीच साझा स्थिति: फ़ील्ड उपयोग मानचित्र, नाम बदलें मानचित्र आदि।                                               |
+| `DictionaryFieldUsage`  | एकल शब्दकोश के लिए फ़ील्ड उपयोग परिणाम: `Set<string>` या `'all'` जब स्थिर विश्लेषण अनिर्णायक होता है।                                  |
+| `NestedRenameEntry`     | नाम बदलने वाले पेड़ में नोड: `shortName` और बच्चों का मानचित्र।                                                                        |
+| `NestedRenameMap`       | नाम बदलने वाले पेड़ में एक स्तर: `Map<string, NestedRenameEntry>`।                                                                   |
+| `CallerDescriptor`      | `compat-adapter` पैकेजों के लिए एक संगत उपयोग विश्लेषक कॉन्फ़िगरेशन (कॉल करने वाले का नाम और प्रसंस्करण विकल्प) (`@intlayer/config/callers`)। |
+| `ScriptBlock`           | एक SFC फ़ाइल (Vue या Svelte) से निकाली गई स्क्रिप्ट ब्लॉक: सामग्री, प्रारंभ ऑफ़सेट और अंत ऑफ़सेट।                                           |
 
 ### उपयोगिता फ़ंक्शन
 
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **ध्यान दें:** `intlayerPurgeBabelPlugin` को `intlayerMinifyBabelPlugin` से **पहले** घोषित किया जाना चाहिए, क्योंकि बाद वाला पहले वाले द्वारा निर्मित नाम बदलने के मानचित्र को पढ़ता है। इसके अलावा, दोनों से पहले `intlayerOptimizeBabelPlugin` होना चाहिए ताकि यह `useIntlayer` कॉल के फिर से लिखे जाने से पहले शब्दकोश कुंजियों को देख सके।
+> **ध्यान दें:** `intlayerPurgeBabelPlugin` को `intlayerMinifyBabelPlugin` से **पहले** घोषित किया जाना चाहिए, क्योंकि बाद वाला पहले वाले द्वारा निर्मित नाम बदलने के मानचित्र को पढ़ता है। इसके अलावा, दोनों को `intlayerOptimizeBabelPlugin` से पहले सूचीबद्ध करना होगा, क्योंकि वह `useIntlayer` कॉल को फिर से लिखता है और वे शब्दकोश कुंजियाँ हटा देता है जिन्हें ये पढ़ते हैं।

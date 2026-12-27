@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Fungsi getLocalizedPath | intlayer
 description: "Gunakan getLocalizedPath untuk mengubah path internal menjadi bentuk terlokalisasi, menerapkan aturan penulisan ulang dan prefiks locale."
@@ -32,7 +32,7 @@ author: aymericzip
 
 Fungsi `getLocalizedPath` mengubah canonical path (path internal aplikasi) menjadi padanan yang dilokalkan berdasarkan locale dan aturan rewrite yang disediakan. Fungsi ini sangat berguna untuk menghasilkan URL ramah SEO yang berbeda menurut bahasa.
 
-Ini adalah padanan relatif dari [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md), untuk input relatif keduanya mengembalikan nilai yang sama. Tidak seperti `getLocalizedUrl`, ini tidak pernah mengembalikan URL absolut: konfigurasi `domains` diabaikan, jadi locale yang disajikan dari domain-nya sendiri masih menghasilkan path. Input absolut diterima, tetapi asal-usulnya dijatuhkan, hanya path, query string, dan hash yang dipertahankan.
+Ini adalah padanan relatif dari [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md): untuk input relatif pada satu domain, keduanya mengembalikan nilai yang sama. Berbeda dengan `getLocalizedUrl`, fungsi ini tidak pernah mengembalikan URL absolut: locale yang disajikan dari domainnya sendiri menghasilkan path tanpa prefiks. Input absolut diterima, tetapi origin-nya dibuang; hanya path, query string, dan hash yang dipertahankan.
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ Ini adalah padanan relatif dari [`getLocalizedUrl`](https://github.com/aymericzi
 
 - Mendukung parameter route dinamis menggunakan sintaks `[param]`.
 - Menyelesaikan path sesuai aturan rewrite kustom yang didefinisikan dalam konfigurasi proyek Anda.
+- Menerapkan prefiks locale sesuai mode routing yang dikonfigurasi (`prefix-no-default`, `prefix-all`, …).
 - Secara otomatis menangani fallback ke canonical path jika tidak ada aturan rewrite yang ditemukan untuk locale yang ditentukan.
+- Mempersempit tipe kembalian: path literal di-resolve menjadi literal terlokalisasi saat kompilasi.
 
 ## Tanda Tangan Fungsi
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // Wajib
-  locale: Locales,               // Wajib
-  rewriteRules?: RoutingConfig['rewrite'] // Opsional
+  canonicalPath: string,     // Wajib
+  locale?: Locales,          // Opsional
+  options?: {                // Opsional
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -68,15 +75,14 @@ getLocalizedPath(
   - **Type**: `Locales`
   - **Default**: Locale default dari konfigurasi proyek Anda.
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **Deskripsi**: Objek yang mendefinisikan aturan rewrite kustom. Jika tidak diberikan, akan menggunakan properti `routing.rewrite` dari konfigurasi proyek Anda.
-  - **Tipe**: `RoutingConfig['rewrite']`
-  - **Default**: `configuration.routing.rewrite`
+- `options?: object`
+  - **Description**: Override routing. Setiap entri secara default memakai konfigurasi proyek Anda.
+  - **Type**: `object`
 
   - `options.locales?: Locales[]`: locale yang didukung. **Default**: `configuration.internationalization.locales`
   - `options.defaultLocale?: Locales`: locale default. **Default**: `configuration.internationalization.defaultLocale`
   - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: bagaimana locale muncul di path. **Default**: `configuration.routing.mode`
-  - `options.rewrite?: RoutingConfig['rewrite']`: custom rewrite rules. **Default**: `configuration.routing.rewrite`
+  - `options.rewrite?: RoutingConfig['rewrite']`: aturan rewrite kustom. **Default**: `configuration.routing.rewrite`
 
 ## Pengembalian
 
@@ -148,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Keluaran: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// Output: "/fr/contactez-nous"
 ```
 
 ### Menghilangkan Locale
@@ -167,4 +173,5 @@ getLocalizedPath("/about");
 ## Fungsi Terkait
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getLocalizedUrl.md)

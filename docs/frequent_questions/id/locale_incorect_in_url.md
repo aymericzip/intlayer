@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Locale yang Salah Diambil dari URL
 description: 'Perbaiki locale yang salah terbaca dari URL di Next.js, seperti "about" alih-alih "en", dengan struktur folder [locale] yang diharapkan Intlayer.'
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 Masalah ini sering terjadi ketika middleware tidak ada atau tidak dijalankan. File middleware harus berada di:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Middleware ini bertanggung jawab untuk menulis ulang rute ketika `prefixDefault` disetel ke `false`. Misalnya, ia menulis ulang `/en/about` menjadi `/about`.
+Dalam mode default `prefix-no-default`, middleware ini menulis ulang rute tanpa prefiks. Misalnya, `/about` ditulis ulang secara internal menjadi `/en/about`.
 
 ### 3. Pola URL Berdasarkan Konfigurasi
 
-#### Konfigurasi Default (`prefixDefault: false`, `noPrefix: false`)
+#### Konfigurasi Default (`routing.mode: 'prefix-no-default'`)
 
 - Bahasa Inggris: `/about`
 - Bahasa Prancis: `/fr/about`
 - Bahasa Spanyol: `/es/about`
 
-#### Dengan `prefixDefault: true`
+#### Dengan `routing.mode: 'prefix-all'`
 
 - Bahasa Inggris: `/en/about`
 - Bahasa Prancis: `/fr/about`
 - Bahasa Spanyol: `/es/about`
 
-#### Dengan `noPrefix: true`
+#### Dengan `routing.mode: 'no-prefix'`
 
 - Bahasa Inggris: `/about`
 - Bahasa Prancis: `/about`

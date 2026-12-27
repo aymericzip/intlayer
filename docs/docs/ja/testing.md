@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer で翻訳をテストする"
 description: "Intlayer のコンテンツをテスト：不足している翻訳の検出、CI での辞書の検証、ユニットテストでのロケールごとのコンポーネント描画。"
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "必須ロケールの欠落時に content test が非ゼロで終了することを明確化"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "テストを非同期化し、build オプションを追加"
   - version: 6.0.0
     date: 2025-09-20
     changes: "テスト導入"
@@ -61,6 +64,7 @@ bun x intlayer content test
 - `--base-dir [path]`: 解決のためのアプリのベースディレクトリを設定します。
 - `--verbose`: 詳細なログを表示します。
 - `--prefix [label]`: ログ行にプレフィックスを付けます。
+- `--build [build]`: テスト前に辞書をビルドして、コンテンツを最新にします。`true` は強制ビルド、`false` はスキップ、未指定はビルドキャッシュを再利用します。
 
 必須ロケールが欠けている場合、コマンドはコード `1` で終了し、それ以外の場合は `0` で終了します（設定の `requiredLocales` を参照）。CI ジョブやコミットフックを失敗させるために直接利用できます。以下に示すプログラムによるテストは任意の代替手段です。
 
@@ -117,7 +121,7 @@ Intlayerプロバイダーの下でコンポーネントをレンダリングし
 Reactの例（Testing Library）：
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Intlayerの設定で`locales`および（オプションで）`requiredLocales`が定義されていることを確認してください。
 - アプリが動的またはリモートの辞書を使用している場合は、辞書が利用可能な環境でテストを実行してください。
 - 混在するモノレポの場合は、CLIに正しいアプリケーションルートを指示するために`--base-dir`を使用してください。
-
----

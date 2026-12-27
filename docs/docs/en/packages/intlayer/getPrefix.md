@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: getPrefix Function Documentation | intlayer
-description: "Use getPrefix to get the URL prefix of a locale according to your routing mode, in three formats ready for links and routes."
+description: "Use getPrefix to get the URL prefix of a locale according to your routing mode, in two formats ready for links and routes."
 keywords:
   - getPrefix
   - prefix
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Description
 
-The `getPrefix` function determines the URL prefix for a given locale based on the routing mode configuration. It compares the locale with the default locale and returns an object containing three different prefix formats for flexible URL construction.
+The `getPrefix` function determines the URL prefix for a given locale based on the routing mode configuration. It compares the locale with the default locale and returns an object containing two different prefix formats for flexible URL construction.
 
 **Key Features:**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Returns
 
 - **Type**: `GetPrefixResult`
-- **Description**: An object containing three different prefix formats:
+- **Description**: An object containing two different prefix formats:
   - `prefix`: The path prefix with trailing slash (e.g., `'fr/'`, `''`)
   - `localePrefix`: The locale identifier without slashes (e.g., `'fr'`, `undefined`)
 

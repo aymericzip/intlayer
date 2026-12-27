@@ -30,14 +30,14 @@ author: aymericzip
 
 ## Description
 
-The `getLocalizedUrl` function generates a localised URL by prefixing the given URL with the specified locale. It handles both absolute and relative URLs, ensuring that the correct locale prefix is applied based on the configuration.
+The `getLocalizedUrl` function generates a localized URL by prefixing the given URL with the specified locale. It handles both absolute and relative URLs, ensuring that the correct locale prefix is applied based on the configuration.
 
 **Key Features:**
 
-- Only 2 parameters are required: `url` and `currentLocale`
+- Only `url` is required; `currentLocale` defaults to the configured default locale
 - Optional `options` object with `locales`, `defaultLocale`, and `mode`
-- Uses your project's internationalisation configuration as defaults
-- Can be used with minimal parameters for simple cases or fully customised for complex scenarios
+- Uses your project's internationalization configuration as defaults
+- Can be used with minimal parameters for simple cases or fully customized for complex scenarios
 - Supports multiple routing modes: `prefix-no-default`, `prefix-all`, `no-prefix`, and `search-params`
 
 ## Function Signature
@@ -64,14 +64,14 @@ getLocalizedUrl(
   - **Required**: Yes
 
 - `currentLocale: Locales`
-  - **Description**: The current locale for which the URL is being localised.
+  - **Description**: The current locale for which the URL is being localized.
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: No
 
 ### Optional Parameters
 
 - `options?: object`
-  - **Description**: Configuration object for URL localisation behaviour.
+  - **Description**: Configuration object for URL localization behavior.
   - **Type**: `object`
   - **Required**: No (Optional)
 
@@ -98,13 +98,13 @@ getLocalizedUrl(
 ### Returns
 
 - **Type**: `string`
-- **Description**: The localised URL for the specified locale.
+- **Description**: The localized URL for the specified locale.
 
 ## Example Usage
 
 ### Basic Usage (Only Required Parameters)
 
-When you have configured your project with internationalisation settings, you can use the function with just the required parameters:
+When you have configured your project with internationalization settings, you can use the function with just the required parameters:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
@@ -121,20 +121,24 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 
 You can override the default configuration by providing the optional `options` parameter:
 
-### Relative URLs
+### Relative URLs (All Options Specified)
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
-
+// Explicitly providing all optional parameters
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Output: "/fr/about" for the French locale
+
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // Output: "/about" for the default (English) locale
 ```
 
@@ -165,49 +169,54 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### Absolute URLs
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Current Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Supported Locales
-  Locales.ENGLISH, // Default Locale
-  false // Prefix Default Locale
-); // Output: "https://example.com/fr/about" for the French
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "https://example.com/fr/about" for the French
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Current Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Supported Locales
-  Locales.ENGLISH, // Default Locale
-  false // Prefix Default Locale
-); // Output: "https://example.com/about" for the English
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "https://example.com/about" for the English (no prefix for default)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Current Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Supported Locales
-  Locales.ENGLISH, // Default Locale
-  true // Prefix Default Locale
-); // Output: "https://example.com/en/about" for the English
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output: "https://example.com/en/about" for the English (prefix for all)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Output: "https://example.com/about?locale=fr" (using query parameters)
 ```
 
 ### Unsupported Locale
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Current Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Supported Locales
-  Locales.ENGLISH // Default Locale
-); // Output: "/about" (no prefix applied for unsupported locale)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output: "/about" (no prefix applied for unsupported locale)
 ```
 
 ## Edge Cases
 
 - **No Locale Segment:**
-  - If the URL does not contain any locale segment, the function safely prefixes the appropriate locale.
+  - If the URL does not contain any locale segment, the function safely prefixes the appropriate locale based on the routing mode.
 
 - **Default Locale:**
-  - When `prefixDefault` is `false`, the function does not prefix the URL for the default locale.
+  - When `mode` is `'prefix-no-default'`, the function does not prefix the URL for the default locale.
+  - When `mode` is `'prefix-all'`, the function prefixes all locales including the default.
 
 - **Unsupported Locales:**
   - For locales not listed in `locales`, the function does not apply any prefix.
@@ -220,7 +229,7 @@ getLocalizedUrl(
 
 ## Usage in Applications
 
-In a multilingual application, configuring the internationalisation settings with `locales` and `defaultLocale` is critical for ensuring the correct language is displayed. Below is an example of how `getLocalizedUrl` can be used in an application setup:
+In a multilingual application, configuring the internationalization settings with `locales` and `defaultLocale` is critical for ensuring the correct language is displayed. Below is an example of how `getLocalizedUrl` can be used in an application setup:
 
 ```tsx codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -236,9 +245,9 @@ const config = {
 export default config;
 ```
 
-The above configuration ensures that the application recognises `ENGLISH`, `FRENCH`, and `SPANISH` as supported languages and uses `ENGLISH` as the fallback language.
+The above configuration ensures that the application recognizes `ENGLISH`, `FRENCH`, and `SPANISH` as supported languages and uses `ENGLISH` as the fallback language.
 
-Using this configuration, the `getLocalizedUrl` function can dynamically generate localised URLs based on the user's language preference:
+Using this configuration, the `getLocalizedUrl` function can dynamically generate localized URLs based on the user's language preference:
 
 ```typescript
 getLocalizedUrl("/about", Locales.FRENCH); // Output: "/fr/about"

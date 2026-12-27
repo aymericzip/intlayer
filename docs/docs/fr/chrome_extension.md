@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: Extension Chrome & Firefox, Scanner i18n & SEO
 description: Inspectez la configuration i18n de n'importe quel site web avec l'extension Chrome Intlayer. Détectez le framework, la bibliothèque i18n, les locales, les balises hreflang et SEO, et lancez un audit SEO i18n complet.
@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Vérification de l'analytique d'un site, connexion à un Studio auto-hébergé, test du serveur live"
+    changes: "Tester les fonctionnalités Intlayer d’un site (analytique, contenu live, feature flags, tests A/B, base de données), modifier ses feature flags, se connecter à un Studio auto-hébergé"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Ajout de la prise en charge de WebMCP pour les agents IA du navigateur"
@@ -50,8 +50,7 @@ Elle fonctionne sur tous les sites web, qu'ils utilisent Intlayer ou non.
 - **Navigation entre les locales** : bascule la page actuelle vers l'une de ses versions localisées en un clic, à partir de ses balises hreflang.
 - **Recherche dans le sitemap** : recherche parmi toutes les pages listées dans le sitemap du site et les ouvre dans l'onglet actuel.
 - **Audit complet** : exécute le même audit que le [Scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) et affiche un score en direct.
-- **Vérification de l'analytique** : sur un site construit avec Intlayer, vérifie que son analytique arrive bien dans votre projet Studio.
-- **Test du serveur live** : sur un site construit avec Intlayer, affiche les feature flags envoyés par son serveur live, et chaque changement fait dans Studio dès son arrivée.
+- **Fonctionnalités Intlayer** : sur votre site construit avec Intlayer, teste son analytique et son contenu live, modifie ses feature flags, prévisualise ses tests A/B et liste ses tables de base de données.
 - **Outils pour agents IA (WebMCP)** : permet à un agent IA exécuté dans le navigateur d'inspecter, de parcourir et d'auditer le site courant à votre place.
 
 ## Installation
@@ -102,21 +101,41 @@ Faites défiler jusqu'à la section **Audit complet** et cliquez sur **Lancer l'
 
 Chaque vérification est marquée comme réussie, avertissement ou échouée, et le score résume la santé SEO i18n globale de la page.
 
-### Vérifier l'analytique de votre site
+### Tester les fonctionnalités Intlayer de votre site
 
-1. Ouvrez votre site. Quand Intlayer est détecté, une ligne **Analytique** apparaît dans les technologies détectées.
-2. Cliquez sur **Se connecter à Studio** si vous n'êtes pas connecté, puis revenez au panneau.
-3. Cliquez sur **Vérifier l'analytique**. La vérification peut prendre jusqu'à une minute.
+Quand Intlayer est détecté sur la page, une section **Fonctionnalités Intlayer** apparaît sous les technologies détectées.
 
-Intlayer cherche parmi vos projets celui dont `auth.applicationURL` couvre le site, puis visite cette URL depuis son serveur pour voir quelle clé d'accès le site utilise. Le panneau affiche quand Studio a reçu la dernière page vue, ou ce qu'il faut corriger. La visite n'est pas comptée dans vos statistiques.
+1. Cliquez sur **Tester les fonctionnalités Intlayer**, puis sur **Se connecter à Studio** si vous n'êtes pas connecté. Pour un Studio auto-hébergé, [définissez d'abord son adresse](#se-connecter-a-un-studio-auto-heberge).
+2. Revenez au panneau. Il cherche vos projets dont `auth.applicationURL` couvre le site, et liste les fonctionnalités utilisées par leur configuration.
+3. Choisissez le projet et l'environnement si vous en avez plusieurs, puis testez chaque fonctionnalité.
 
-### Tester le serveur live
+**Afficher les fonctionnalités inutilisées** liste les autres, avec un lien vers leur documentation. Si une fonctionnalité que vous utilisez y figure, relancez `npx intlayer config push` : l'extension lit la configuration stockée dans Studio.
 
-Cliquez sur **Tester le serveur live** sur la ligne **Contenu live**, affichée quand Intlayer est détecté. Aucune connexion n'est nécessaire. Le panneau liste les feature flags que le site reçoit d'[`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md). Modifiez un flag ou un contenu dans Studio : son nom apparaît dans le panneau quand le changement arrive sur le site. Si le test échoue, le panneau indique si le serveur live est absent ou si son flux d'événements est bloqué, par exemple par un proxy qui met les réponses en mémoire tampon.
+#### Analytique
+
+Cliquez sur **Vérifier l'analytique**. Le serveur Intlayer visite votre `auth.applicationURL` pour voir si le SDK est présent et quelle clé d'accès il utilise. La vérification peut prendre jusqu'à une minute, et la visite n'est pas comptée dans vos statistiques. Le panneau affiche quand Studio a reçu la dernière page vue, ou ce qu'il faut corriger. Voir [Analytique](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md#verifier-que-tout-fonctionne).
+
+#### Contenu live
+
+Cliquez sur **Tester le serveur live**. Studio envoie un test à votre serveur [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md), et le panneau indique si chaque liaison fonctionne : de Studio à `intlayer live`, entre `intlayer live` et votre serveur web, puis jusqu'à la page. Cela fonctionne en mode proxy comme sur son propre port.
+
+Le panneau liste ensuite les feature flags que le site reçoit. Modifiez un flag ou un contenu dans Studio : son nom apparaît quand le changement arrive sur le site.
+
+#### Feature flags
+
+Cliquez sur **Tester** pour lister les [flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/feature_flags.md) de l'environnement, puis modifiez leur valeur comme dans Studio. Un changement s'applique à tous les visiteurs de l'environnement, et demande une confirmation en production. Un flag avec des règles indique leur nombre avant sa valeur. Votre rôle dans le projet doit autoriser l'écriture des flags, sinon la liste est en lecture seule.
+
+#### Tests A/B
+
+Cliquez sur **Tester** pour lister les [expériences](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md) et leurs variantes, puis cliquez sur une variante pour la voir dans l'onglet actuel. Seul cet onglet change, et ces visites ne comptent pas dans les résultats. **Arrêter l'aperçu** revient à la variante qui vous a été attribuée.
+
+#### Base de données
+
+Cliquez sur **Tester** pour lister les tables d'[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_database.md), avec leur nombre d'enregistrements et leur lisibilité par les visiteurs.
 
 ### Se connecter à un Studio auto-hébergé
 
-Ouvrez le menu du compte, dépliez **Instance de Studio**, saisissez les valeurs `STUDIO_URL` et `BACKEND_URL` de votre [instance auto-hébergée](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md), puis cliquez sur **Connecter**. Le navigateur demande l'accès à l'hôte de l'API. Le compte et la vérification de l'analytique utilisent ensuite votre instance ; les audits complets restent sur `back.intlayer.org`.
+Ouvrez le menu du compte, dépliez **Instance de Studio**, saisissez les valeurs `STUDIO_URL` et `BACKEND_URL` de votre [instance auto-hébergée](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md), puis cliquez sur **Connecter**. Le navigateur demande l'accès à l'hôte de l'API. Le compte et les fonctionnalités Intlayer utilisent ensuite votre instance ; les audits complets restent sur `back.intlayer.org`.
 
 ### Utiliser avec un agent IA (WebMCP)
 
@@ -132,7 +151,7 @@ L'extension prend en charge [WebMCP](https://webmachinelearning.github.io/webmcp
 L'extension demande des autorisations minimales :
 
 - **activeTab** et **scripting** : le détecteur ne s'exécute que sur l'onglet que vous consultez, et uniquement lorsque vous ouvrez la popup.
-- **back.intlayer.org** : reçoit l'URL de la page inspectée avec les technologies détectées, l'URL à analyser lorsque vous lancez un audit complet, et l'origine du site lorsque vous vérifiez son analytique. Il lit aussi votre session Studio. Une instance auto-hébergée le remplace pour la session et la vérification de l'analytique.
+- **back.intlayer.org** : reçoit l'URL de la page inspectée avec les technologies détectées, l'URL à analyser lorsque vous lancez un audit complet, et l'origine du site lorsque vous testez ses fonctionnalités Intlayer. Il lit aussi votre session Studio, et modifie un feature flag quand vous le demandez. Une instance auto-hébergée le remplace pour la session et les fonctionnalités Intlayer.
 - **mcp.intlayer.org** : contacté uniquement lorsqu'un agent de navigateur WebMCP est disponible, pour charger les outils de documentation d'Intlayer.
 
 Aucun historique de navigation n'est collecté et rien ne fonctionne en arrière-plan.

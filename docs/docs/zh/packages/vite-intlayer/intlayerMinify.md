@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Vite 插件文档 | vite-intlayer
 description: Vite 插件，用于压缩编译后的 Intlayer 字典 JSON 文件，并可选地混淆内容字段名称以减小包大小。
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` 为 `true`（或 `undefined`，构建时默认为 `true`）。
 3. 您的 Intlayer 配置中 `build.minify` 为 `true`。
 
-当 `editor.enabled` 为 `true` 时，插件仍会运行，但会**跳过字段重命名**：重命名会重写解释器遍历的内容键，这会导致可视化编辑器收到的 `keyPath` 不再与其正在编辑的未合并字典相匹配。空白压缩和顶层元数据清除仍保持启用。
+当 `editor.enabled` 或 `liveContent.enabled` 为 `true` 时，插件仍会运行，但会**跳过字段重命名**：重命名会重写解释器遍历的内容键，这会导致可视化编辑器收到的 `keyPath` 不再与其正在编辑的未合并字典相匹配。空白压缩和顶层元数据清除仍保持启用。
 
 ## 哪些内容会被压缩
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 8
 title: "Formatting dates and numbers by locale with Intl"
 description: "Do you need a formatting library? How Intl formats dates, numbers, currency and lists per locale, its caching cost, and a timezone bug that only hits production."
@@ -22,9 +22,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Translating strings is the visible half of i18n. The half that generates bug reports is formatting: a German user seeing `1,234.56` instead of `1.234,56`, a Japanese user seeing `08/02/2026` and reading it as August, or a date that renders differently on the server and the client and takes the page down on hydration.
+Translating strings is the visible half of i18n. Formatting is the half that generates bug reports: a German user sees `1,234.56` instead of `1.234,56`, a Japanese user reads `08/02/2026` as August, or a date renders differently on server and client and breaks hydration.
 
-None of that needs a library. `Intl` is in every runtime you target.
+None of this needs a library. `Intl` is in every runtime you target.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ None of that needs a library. `Intl` is in every runtime you target.
 
 ## Start by deleting your date helper
 
-Almost every codebase has a `formatDate` written before anyone thought about locales. It hardcodes an order, a separator, and usually English month names.
+Almost every codebase has a `formatDate` written before anyone thought about locales, with a hardcoded order, separator, and usually English month names.
 
 ```ts
 // The thing to delete.
@@ -62,7 +62,7 @@ The same applies to numbers. `toFixed(2)` produces `1234.56` everywhere, which i
 | `Intl.PluralRules`        | Which plural category a number falls into               |
 | `Intl.Collator`           | Sorting strings correctly per language                  |
 
-`Intl.Collator` is the one people forget. `array.sort()` on strings uses code point order, so accented characters sort after `z` and Swedish `ö` lands in the wrong place. If you sort user-visible lists, sort with a collator.
+People forget `Intl.Collator`. `array.sort()` on strings uses code point order, so accented characters sort after `z` and Swedish `ö` lands in the wrong place. Sort user-visible lists with a collator.
 
 ```ts
 ["zebra", "édouard", "apple"].sort(new Intl.Collator("fr").compare);
@@ -71,7 +71,7 @@ The same applies to numbers. `toFixed(2)` produces `1234.56` everywhere, which i
 
 ## Prefer presets to hand-built options
 
-`dateStyle` and `timeStyle` let the locale decide the order and separators. Specifying `year`, `month` and `day` individually gives you control you usually should not want, because the correct order differs by locale and you are overriding CLDR data with your own assumption.
+`dateStyle` and `timeStyle` let the locale decide order and separators. Setting `year`, `month` and `day` yourself gives control you usually should not want: the correct order differs by locale, and you override CLDR data with your own assumption.
 
 ```ts
 // Locale decides the shape.
@@ -85,11 +85,11 @@ new Intl.DateTimeFormat(locale, {
 }).format(d);
 ```
 
-Use explicit components only when the design genuinely requires a fixed shape, for instance a table column that must stay narrow.
+Use explicit components only when the design requires a fixed shape, such as a narrow table column.
 
 ## Constructing formatters is expensive
 
-This is the performance detail that matters. Building an `Intl.NumberFormat` involves loading locale data, and it is far more expensive than the `format()` call that follows. Doing it inside a render or a loop over a thousand rows is a measurable cost.
+Building an `Intl.NumberFormat` loads locale data and costs far more than the `format()` call that follows. In a render or a loop over a thousand rows, that cost is measurable.
 
 ```ts
 // Rebuilds the formatter on every row.
@@ -100,9 +100,9 @@ const nf = new Intl.NumberFormat(locale);
 rows.map((r) => nf.format(r.total));
 ```
 
-`toLocaleDateString()` and `toLocaleString()` have the same problem hidden inside them: each call constructs a formatter. They are fine for one value and wrong for a list.
+`toLocaleDateString()` and `toLocaleString()` hide the same problem: each call constructs a formatter. Fine for one value, wrong for a list.
 
-Cache by the combination of locale and options, since those are what define a formatter:
+Cache by locale and options, which together define a formatter:
 
 ```ts
 const cache = new Map<string, Intl.NumberFormat>();
@@ -123,9 +123,9 @@ const getNumberFormat = (
 
 ## The timezone bug that only appears in production
 
-This one costs entire afternoons. A server renders a date, the browser hydrates it, and React throws a hydration mismatch because the two produced different text.
+This one costs entire afternoons. The server renders a date, the browser hydrates it, and React throws a hydration mismatch because the texts differ.
 
-The cause is that `Intl.DateTimeFormat` uses the ambient timezone when you do not name one. Your production server runs in UTC. Your laptop does not. So the bug is invisible locally and reproducible only in production, which is the worst possible combination.
+`Intl.DateTimeFormat` uses the ambient timezone when you do not name one. Your production server runs in UTC, your laptop does not. So the bug is invisible locally and only reproduces in production.
 
 ```ts
 // Server in UTC and a browser in UTC+9 disagree. Hydration mismatch.
@@ -139,15 +139,15 @@ new Intl.DateTimeFormat(locale, { dateStyle: "short", timeZone: "UTC" }).format(
 
 Three workable approaches:
 
-- **Pin a timezone** on the server and pass it explicitly. Correct and deterministic, but everyone sees UTC.
-- **Render on the client only**, with a stable placeholder for the server pass. Correct per user, costs a flash.
+- **Pin a timezone** on the server and pass it explicitly. Deterministic, but everyone sees UTC.
+- **Render on the client only**, with a stable placeholder on the server. Correct per user, costs a flash.
 - **Store the user's timezone** and pass it on both sides. Best result, most work.
 
-Whichever you pick, always pass `timeZone` explicitly for any date rendered on both server and client. A date with no timezone is a date with two values.
+Either way, pass `timeZone` explicitly for any date rendered on both server and client. A date with no timezone has two values.
 
 ## Currency needs a currency, not a locale
 
-Locale and currency are independent. `fr-FR` does not mean euros: a French user can be looking at a USD invoice.
+Locale and currency are independent. `fr-FR` does not mean euros: a French user can be reading a USD invoice.
 
 ```ts
 new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(
@@ -156,24 +156,24 @@ new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(
 // "1 234,50 $US"
 ```
 
-The locale controls the separators, digit grouping and symbol placement. The currency comes from your data. Deriving one from the other is a bug that reaches accounting.
+The locale controls separators, digit grouping and symbol placement. The currency comes from your data. Deriving one from the other is a bug that reaches accounting.
 
-Also note `currencyDisplay`. In an interface where several currencies coexist, `"code"` removes the ambiguity between US, Canadian and Australian dollars.
+Also note `currencyDisplay`. When several currencies coexist in an interface, `"code"` tells US, Canadian and Australian dollars apart.
 
 ## Relative time reads better than absolute time
 
-For anything recent, "2 hours ago" beats a timestamp, and `Intl.RelativeTimeFormat` localizes it properly.
+For anything recent, "2 hours ago" beats a timestamp, and `Intl.RelativeTimeFormat` localizes it.
 
 ```ts
 new Intl.RelativeTimeFormat("es", { numeric: "auto" }).format(-1, "day");
 // "ayer"
 ```
 
-`numeric: "auto"` is what produces "yesterday" instead of "1 day ago". Without it you get the numeric form in every language, which reads like a machine.
+`numeric: "auto"` produces "yesterday" instead of "1 day ago". Without it, every language gets the numeric form, which reads like a machine.
 
 ## What Intlayer adds
 
-Intlayer wraps these in cached helpers so you do not maintain the map above, and so the active locale is applied by default rather than passed at every call site.
+Intlayer wraps these in cached helpers, so you do not maintain the map above, and applies the active locale by default instead of asking for it at every call site.
 
 ```ts
 import {
@@ -195,21 +195,21 @@ compact(1200); // "1.2K"
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 ```
 
-`date()` also accepts presets (`"short"`, `"long"`, `"dateOnly"`, `"timeOnly"`, `"full"`) so the common cases do not need an options object. React and Vue equivalents exist as hooks and composables, which resolve the active locale from context instead of taking it as an argument.
+`date()` also accepts presets (`"short"`, `"long"`, `"dateOnly"`, `"timeOnly"`, `"full"`), so common cases need no options object. React and Vue have equivalent hooks and composables, which read the active locale from context.
 
-To be clear about what this is: a caching layer and a locale default over the platform API. The formatting behaviour is `Intl`, and everything in this post applies whether or not you use it. Full signatures in the [formatters documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/formatters.md).
+It is only a caching layer and a locale default over the platform API. The formatting is `Intl`, and everything here applies with or without it. Full signatures are in the [formatters documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/formatters.md).
 
 - [formatters documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/formatters.md)
 
 ## Common mistakes
 
 - **`toLocaleDateString()` with no locale.** Uses the runtime's locale, which on a server is whatever the container was configured with.
-- **Formatting in a loop.** Constructing the formatter dominates the cost. Build once.
-- **No `timeZone` on isomorphic dates.** Hydration mismatch that never reproduces on your machine.
+- **Formatting in a loop.** Constructing the formatter dominates the cost. Build it once.
+- **No `timeZone` on isomorphic dates.** A hydration mismatch that never reproduces on your machine.
 - **Deriving currency from locale.** `fr-FR` is not euros.
 - **`sort()` on user-visible strings.** Use `Intl.Collator`.
-- **Hardcoding month or day names.** They are in CLDR already, in every language.
-- **`numeric: "always"` for relative time.** "1 day ago" where every language has a word for yesterday.
+- **Hardcoding month or day names.** CLDR already has them, in every language.
+- **`numeric: "always"` for relative time.** "1 day ago" in languages that have a word for yesterday.
 
 ## Going further
 

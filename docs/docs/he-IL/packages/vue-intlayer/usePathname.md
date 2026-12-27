@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-11-03
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד ה-Composable usePathname | vue-intlayer
 description: "השתמש ב-usePathname ב-Vue כדי לקרוא את הנתיב הנוכחי ללא מקטע השפה שלו, כ-computed ref עבור ניווט מותאם שפה."
@@ -74,7 +74,7 @@ const pathname = usePathname();
 ## התנהגות
 
 - **הסרת שפה (Locale stripping)**: מסיר את מקטע השפה הפותח (לדוגמה `/fr/dashboard` ← `/dashboard`).
-- **תגובתיות (Reactive)**: מתעדכן אוטומטית באירועי `popstate` (ניווט אחורה/קדימה בדפדפן).
+- **תגובתיות (Reactive)**: מתעדכן אוטומטית באירועי `popstate` (ניווט אחורה/קדימה בדפדפן). עם Vue Router, הוא עוקב במקום זאת אחר הנתיב הנוכחי.
 - **בטוח ל-SSR**: מחזיר מחרוזת ריקה `""` כאשר `window` אינו זמין.
 - **ניקוי (Cleanup)**: מאזין ה-`popstate` מוסר אוטומטית כאשר הרכיב מוסר מזיכרון ה-DOM (`onUnmounted`).
 

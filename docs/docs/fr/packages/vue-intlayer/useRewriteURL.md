@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Documentation du composable useRewriteURL | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **Optimisation SEO** : Garantit que les moteurs de recherche indexent la version localisée officielle de vos URLs.
 - **Expérience utilisateur améliorée**: Corrige les URL saisies manuellement pour refléter votre nommage préféré (p.ex., `/fr/a-propos` au lieu de `/fr/about`).
 - **Faible surcharge**: Met à jour l'URL silencieusement sans relancer les cycles de vie des composants ni les guards de navigation.
-
----

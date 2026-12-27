@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Rendering Statico vs Dinamico con i18n in Next.js
 description: "Perché gli helper di next-intl rendono dinamiche le route i18n di Next.js e come mantenere le pagine localizzate con rendering statico."
@@ -34,7 +34,7 @@ author: aymericzip
 - **Soluzione ufficiale (boilerplate)**
   1. Esporta `generateStaticParams` con ogni locale supportata.
   2. Chiama `setRequestLocale(locale)` in **ogni** layout/pagina _prima_ di chiamare `useTranslations`. ([Next Intl][1])
-     Questo rimuove la dipendenza dall'header, ma ora hai codice extra da mantenere e un'API instabile in produzione.
+     Questo elimina la dipendenza dall'header, ma ora hai del codice in più da mantenere.
 
 ## Come **intlayer** evita il problema
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **Solo parametro di rotta** – La locale proviene dal segmento URL `[locale]` che Next.js passa già a ogni pagina.
 2. **Bundle a tempo di compilazione** – Le traduzioni sono importate come normali moduli ES, quindi vengono ottimizzate tramite tree-shaking e incorporate al momento della build.
-3. **Nessuna API dinamica** – `useT()` legge dal contesto React, non da `headers()` o `cookies()`.
-4. **Nessuna configurazione aggiuntiva** – Una volta che le tue pagine risiedono sotto `app/[locale]/`, Next.js prerenderizza automaticamente un file HTML per ogni locale.
+3. **Nessuna API dinamica** – `useIntlayer()` legge dal contesto React, non da `headers()` o `cookies()`.
+4. **Poca configurazione aggiuntiva** – Quando le tue pagine sono sotto `app/[locale]/`, aggiungi `export { generateStaticParams } from "next-intlayer";` affinché Next.js prerenderizzi un file HTML per ogni locale.
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

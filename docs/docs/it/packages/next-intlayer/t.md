@@ -28,7 +28,7 @@ author: aymericzip
 
 # Documentazione: Funzione `t` in `next-intlayer`
 
-La funzione `t` nel pacchetto `next-intlayer` è uno strumento fondamentale per l'internazionalizzazione inline all'interno della tua applicazione Next.js. Ti permette di definire traduzioni direttamente nei tuoi componenti, rendendo semplice la visualizzazione di contenuti localizzati in base alla lingua corrente.
+La funzione `t` nel pacchetto `next-intlayer` è uno strumento fondamentale per l'internazionalizzazione inline all'interno della tua applicazione Next.js.
 
 ## Panoramica
 
@@ -53,6 +53,7 @@ t<Content = string>(
 ### Parametri
 
 - `translations`: Un oggetto in cui le chiavi sono i codici delle lingue (ad esempio, `en`, `fr`, `es`) e i valori sono le stringhe tradotte corrispondenti.
+- `locale` (facoltativo): La locale da usare al posto di quella corrente.
 
 ### Ritorna
 
@@ -75,7 +76,7 @@ export const ClientComponentExample: FC = () => (
     {t({
       en: "This is the content of a client component example",
       fr: "Ceci est le contenu d'un exemple de composant client",
-      es: "Este es el contenido d un ejemplo de componente cliente",
+      es: "Este es el contenido de un ejemplo de componente cliente",
     })}
   </p>
 );
@@ -218,7 +219,7 @@ const text = t<string>({
 
 ## Conclusione
 
-La funzione `t` in `next-intlayer` è uno strumento potente e comodo per gestire le traduzioni inline nelle tue applicazioni Next.js. Integrandola efficacemente, migliori le capacità di internazionalizzazione della tua app, offrendo un'esperienza migliore agli utenti di tutto il mondo.
+La funzione `t` in `next-intlayer` è uno strumento potente e comodo per gestire le traduzioni inline nelle tue applicazioni Next.js.
 
 Per un utilizzo più dettagliato e funzionalità avanzate, consulta la [documentazione di next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/next-intlayer/exports.md).
 

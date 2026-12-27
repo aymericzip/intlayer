@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Lingui vs Intlayer: 2027 Benchmark & Comparison"
 description: "Two compiler-based i18n libraries measured on Next.js and TanStack Start: bundle size, content leakage, component size, hydration and locale switching."
@@ -30,25 +30,25 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1691s
 
 ![Lingui VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer.svg?raw=true)
 
-Lingui and Intlayer are the two libraries in this benchmark that rely on a **compiler** rather than a pure runtime. Lingui extracts messages from macros at build time and compiles catalogs per locale. Intlayer compiles per-component dictionaries and tree-shakes them per locale. On paper they should be close. The numbers show where they diverge.
+Lingui and Intlayer are the two libraries in this benchmark that rely on a **compiler**. Lingui extracts messages from macros at build time and compiles one catalog per locale. Intlayer compiles per-component dictionaries and tree-shakes them per locale. On paper they should be close. The numbers show where they diverge.
 
-The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source suite that builds the same application with each library and records what the browser actually downloads and executes.
+The data comes from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), an open-source suite that builds the same app with each library and records what the browser downloads and executes.
 
 <TOC/>
 
-> **tl;dr**: Lingui is the closest to Intlayer on raw per-page JavaScript: **115-120 KB** vs **118.6 KB** on TanStack Start once lazy loading is configured, **148.6 KB** vs **141.3 KB** on Next.js. The gap opens elsewhere: a Lingui component compiled in isolation weighs **58-153 KB** against **6-8 KB** for Intlayer, hydration takes **28-34 ms** against **11-14 ms**, the source-locale fallback leaks **3-15%** of `en` strings into `fr` pages in every optimized setup, and reaching that optimized setup means extracting, compiling and hand-picking catalogs per route. Intlayer gets there with no configuration.
+> **tl;dr**: On raw per-page JavaScript, Lingui is close to Intlayer: **115-120 KB** vs **118.6 KB** on TanStack Start with lazy loading configured, **148.6 KB** vs **141.3 KB** on Next.js. The gap opens elsewhere. A Lingui component compiled in isolation weighs **58-153 KB** against **6-8 KB** for Intlayer, hydration on TanStack Start takes **28-34 ms** against **11-14 ms**, and the source-locale fallback leaks **3-15%** of `en` strings into `fr` pages in every optimized setup. To get that optimized setup, you extract, compile and pick catalogs per route by hand. Intlayer needs one line of config at most.
 
 ## In short
 
-- **Lingui** - Macro-based (`` t`...` ``, `<Trans>`, `msg`), ICU MessageFormat, `.po` / JSON catalogs, `lingui extract` + `lingui compile` workflow. Compiles message IDs to short hashes, supports dynamic catalog loading per locale. Well-established, framework-agnostic, strong translator tooling story around `.po`.
-- **Intlayer** - Component-centric content model. `.content.ts` dictionaries sit next to the component they serve, a build-time compiler tree-shakes and lazy-loads them per component and per locale, strict TypeScript types are generated from your content, and missing translations fail at build time. Ships middleware, SEO helpers, a Visual Editor / CMS and AI-assisted translation.
+- **Lingui**: macros (`` t`...` ``, `<Trans>`, `msg`), ICU MessageFormat, `.po` / JSON catalogs, `lingui extract` + `lingui compile`. Message IDs are compiled to short hashes, and catalogs can be loaded per locale. Well established, framework-agnostic, and translators know `.po`.
+- **Intlayer**: `.content.ts` dictionaries next to each component. A build-time compiler tree-shakes and lazy-loads them per component and per locale, generates strict TypeScript types from the content, and fails the build on missing translations. Ships middleware, SEO helpers, a Visual Editor / CMS and AI translation.
 
 | Library               | GitHub Stars                                                                                                                                                                   | Total Commits                                                                                                                                                                      | Last Commit                                                                                                                                         | First Version | NPM Version                                                                                                         | NPM Downloads                                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `aymericzip/intlayer` | [![GitHub Repo stars](https://img.shields.io/github/stars/aymericzip/intlayer?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/aymericzip/intlayer/stargazers) | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/aymericzip/intlayer?style=for-the-badge&label=commits)](https://github.com/aymericzip/intlayer/commits) | [![Last Commit](https://img.shields.io/github/last-commit/aymericzip/intlayer?style=for-the-badge)](https://github.com/aymericzip/intlayer/commits) | April 2024    | [![npm](https://img.shields.io/npm/v/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer)         | [![npm downloads](https://img.shields.io/npm/dm/intlayer?style=for-the-badge)](https://www.npmjs.com/package/intlayer)         |
 | `lingui/js-lingui`    | [![GitHub Repo stars](https://img.shields.io/github/stars/lingui/js-lingui?style=for-the-badge&label=%E2%AD%90%20stars)](https://github.com/lingui/js-lingui/stargazers)       | [![GitHub commit activity](https://img.shields.io/github/commit-activity/t/lingui/js-lingui?style=for-the-badge&label=commits)](https://github.com/lingui/js-lingui/commits)       | [![Last Commit](https://img.shields.io/github/last-commit/lingui/js-lingui?style=for-the-badge)](https://github.com/lingui/js-lingui/commits)       | Dec 2016      | [![npm](https://img.shields.io/npm/v/@lingui/core?style=for-the-badge)](https://www.npmjs.com/package/@lingui/core) | [![npm downloads](https://img.shields.io/npm/dm/@lingui/core?style=for-the-badge)](https://www.npmjs.com/package/@lingui/core) |
 
-> Badges update automatically. Snapshots will vary over time.
+> Badges update automatically, so snapshots vary over time.
 
 ## Side-by-side feature comparison
 
@@ -102,7 +102,7 @@ For each build, the suite records:
 
 ### Results on Next.js
 
-Pick the metrics and the libraries you care about:
+Pick the metrics and libraries to compare:
 
 <I18nBenchmark framework="nextjs" packages="lingui,next-intlayer" vertical/>
 
@@ -118,10 +118,10 @@ Pick the metrics and the libraries you care about:
 
 **How to read it**
 
-- **Runtime cost.** An empty component costs 11.9 KB gzip with Lingui, 5.5 KB with Intlayer. On the full page, Lingui's best configuration sits at **+7.3 KB** over Intlayer (148.6 vs 141.3 KB); Intlayer sits at **+0.3 KB** over the base app.
-- **The naive setup is expensive.** Loading every compiled catalog upfront gives **207.4 KB per page**, +66 KB over the base app. Half of the fingerprinted strings belong to the wrong locale, 90% to the wrong page.
-- **Dynamic loading fixes the locale, not the page.** With one catalog per locale, page leakage stays at ~90%: the whole `fr` catalog ships on every French page. Reaching 0% page leakage takes the `scoped-dynamic` setup: one catalog per route, extracted and compiled separately, hand-picked in each page.
-- **The source-locale fallback leaks.** Even in the optimized setups, **3-15% of `en` strings ship inside `fr` pages**. Lingui macros keep the source message available as a fallback, so it lands in the bundle next to the translation. Intlayer resolves fallbacks at build time and ships only the active locale.
+- **Runtime cost.** An empty component costs 11.9 KB gzip with Lingui, 5.5 KB with Intlayer. On the full page, Lingui's best configuration is **+7.3 KB** over Intlayer (148.6 vs 141.3 KB), and Intlayer is **+0.3 KB** over the base app.
+- **The naive setup is expensive.** Loading every compiled catalog upfront gives **207.4 KB per page**, +66 KB over the base app. Half of the fingerprinted strings are in the wrong locale, 90% belong to another page.
+- **Dynamic loading fixes the locale, not the page.** With one catalog per locale, page leakage stays at ~90%: the whole `fr` catalog ships on every French page. Reaching 0% takes `scoped-dynamic`: one catalog per route, extracted and compiled separately, picked by hand in each page.
+- **The source-locale fallback leaks.** Even optimized setups ship **3-15% of `en` strings inside `fr` pages**, because Lingui macros keep the source message as a fallback next to the translation. Intlayer resolves fallbacks at build time and ships only the active locale.
 - **Component size explodes in `scoped-dynamic`.** Each component compiled in isolation averages **152.6 KB**, because every route's catalog is reachable from the component that imports it. The same component with `useIntlayer()` averages **6.9 KB**.
 
 <ClickToOpenIframe
@@ -150,11 +150,11 @@ style="border:none;"
 
 **How to read it**
 
-- **On per-page JavaScript, Lingui wins by a hair.** `dynamic` Lingui lands at **115.2 KB**, 3.4 KB under Intlayer's 118.6 KB. Lingui's compiled catalogs with hashed IDs are compact, and the TanStack Start router splits routes well enough that page leakage is already 0% in the `dynamic` row.
-- **Everything around the page size goes the other way.** Hydration takes **28-34 ms** with Lingui versus **11-14 ms** with Intlayer: `i18n.load()` + `i18n.activate()` run on the client before React can hydrate. Components compiled in isolation weigh **58-148 KB** versus **6-8 KB**. Locale leakage never reaches 0% (4-9%) because of the source-locale fallback.
-- **Locale switching in the optimized setup is slow.** `scoped-dynamic` Lingui takes **42 ms** to update `html[lang]`: the new route catalog has to be fetched, loaded and activated before the switch is visible. Intlayer switches in **3-4 ms** in both modes.
-- **Intlayer's `static` row already has 0% page leakage** because only the dictionaries imported by the page's components are bundled. One line of config (`importMode: 'dynamic'`) removes the locale leakage too.
-- **`@intlayer/lingui`** keeps Lingui's macro syntax and serves it from Intlayer dictionaries. It trades some page size (137 KB, since the macro runtime stays) for smaller components (12.8 KB) and faster hydration than native Lingui. It's a migration step, not the destination.
+- **On per-page JavaScript, Lingui wins by a hair.** `dynamic` Lingui lands at **115.2 KB**, 3.4 KB under Intlayer's 118.6 KB. Compiled catalogs with hashed IDs are compact, and the TanStack Start router splits routes well enough that `dynamic` already has 0% page leakage.
+- **Everything else goes the other way.** Hydration takes **28-34 ms** with Lingui versus **11-14 ms** with Intlayer, since `i18n.load()` + `i18n.activate()` run on the client before React can hydrate. Components compiled in isolation weigh **58-148 KB** versus **6-8 KB**. Locale leakage stays at 4-9% because of the source-locale fallback.
+- **Locale switching in the optimized setup is slow.** `scoped-dynamic` Lingui takes **42 ms** to update `html[lang]`: the new route catalog has to be fetched, loaded and activated first. Intlayer switches in **3-4 ms** in both modes.
+- **Intlayer's `static` row already has 0% page leakage**, because only the dictionaries imported by the page's components are bundled. One line of config (`importMode: 'dynamic'`) removes the locale leakage too.
+- **`@intlayer/lingui`** keeps Lingui's macro syntax and serves it from Intlayer dictionaries. Pages are heavier (137 KB, the macro runtime stays), components smaller (12.8 KB) and hydration faster than native Lingui. It's a migration step, not the destination.
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-tanstack.md"
@@ -171,9 +171,9 @@ style="border:none;"
 
 ![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
-Both libraries compile. The difference is **what** they compile.
+Both libraries compile, but not the same unit.
 
-**Lingui compiles catalogs.** Macros in your source are extracted into a `.po` file per locale, then compiled into a JS module per locale. The unit is the **locale**. Splitting further, by route or by component, means creating multiple catalogs, configuring `lingui.config.ts` to extract each one from a different set of files, and loading the right one in each route. The runtime `I18n` instance is global; every `useLingui()` call subscribes the component to it.
+**Lingui compiles catalogs.** Macros are extracted into a `.po` file per locale, then compiled into a JS module per locale. The unit is the **locale**. To split by route or component, you create several catalogs, configure `lingui.config.ts` to extract each from different files, and load the right one in each route. The runtime `I18n` instance is global, and every `useLingui()` call subscribes the component to it.
 
 ```bash
 .
@@ -194,7 +194,7 @@ Both libraries compile. The difference is **what** they compile.
             └── about.tsx                # await import(`../locales/${locale}/messages.mjs`)
 ```
 
-**Intlayer compiles dictionaries.** Each `.content.ts` file is a dictionary bound to a key; the compiler resolves which component imports which key and emits, per dictionary and per locale, exactly the JSON that component needs. The unit is the **component**. Route scoping is a consequence: a page only pulls the dictionaries of the components it renders.
+**Intlayer compiles dictionaries.** Each `.content.ts` file is a dictionary bound to a key. The compiler resolves which component imports which key and emits, per dictionary and locale, the JSON that component needs. The unit is the **component**, so a page only pulls the dictionaries of the components it renders.
 
 ```bash
 .
@@ -210,7 +210,7 @@ Both libraries compile. The difference is **what** they compile.
             └── about.content.ts
 ```
 
-That's why the `scoped-dynamic` pattern is a build output for Intlayer and a configuration project for Lingui. The gap widens on two axes at once, pages and locales:
+So `scoped-dynamic` is a build output with Intlayer and a configuration project with Lingui. The gap widens with both pages and locales:
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
@@ -252,7 +252,7 @@ export const loadCatalog = async (locale: string) => {
 };
 ```
 
-Then add `@lingui/babel-plugin-lingui-macro` (or `@lingui/swc-plugin`) to the bundler, run `lingui extract` after editing source, `lingui compile` before building, and wrap the tree in `<I18nProvider i18n={i18n}>`.
+Then add `@lingui/babel-plugin-lingui-macro` (or `@lingui/swc-plugin`) to the bundler, run `lingui extract` after editing source and `lingui compile` before building, and wrap the tree in `<I18nProvider i18n={i18n}>`.
 
 </Tab>
 <Tab label="Intlayer" value="intlayer">
@@ -300,7 +300,7 @@ export const Counter = () => {
 };
 ```
 
-The English text lives in the component; the French one lives in `src/locales/fr/messages.po` under a hashed ID, after `lingui extract` has run. Forgetting to run it, or to `compile`, silently falls back to English.
+The English text lives in the component. The French one lives in `src/locales/fr/messages.po` under a hashed ID, once `lingui extract` has run. Forget to run it, or `compile`, and you silently get English.
 
 </Tab>
 <Tab label="Intlayer" value="intlayer">
@@ -371,7 +371,7 @@ export const loader = async ({ params }: { params: { locale: string } }) => {
 };
 ```
 
-A fresh `I18n` instance per call, the right catalog loaded by hand, and `msg` + `i18n._()` instead of `t`. As the [benchmark notes](https://github.com/intlayer-org/benchmark-bloom/blob/main/report/NOTE.md) put it, knowing when to use `t`, `` t` ` ``, `i18n.t()`, `msg` or `<Trans>` "is not intuitive".
+You create an `I18n` instance per call, load the catalog by hand, and use `msg` + `i18n._()` instead of `t`. As the [benchmark notes](https://github.com/intlayer-org/benchmark-bloom/blob/main/report/NOTE.md) put it, knowing when to use `t`, `` t` ` ``, `i18n.t()`, `msg` or `<Trans>` "is not intuitive".
 
 </Tab>
 <Tab label="Intlayer" value="intlayer">
@@ -391,7 +391,7 @@ export const loader = async ({ params }: { params: { locale: string } }) => {
 
 ## Keep the Lingui macros, get Intlayer dictionaries
 
-`@intlayer/lingui` is a drop-in adapter for `@lingui/core` and `@lingui/react`. Macros keep compiling as before; the runtime `i18n._()` they compile to is served from Intlayer dictionaries, with `.po` sync plugins keeping your existing catalogs as a source of truth. ICU plurals and selects render identically.
+`@intlayer/lingui` is a drop-in adapter for `@lingui/core` and `@lingui/react`. Macros compile as before, and the `i18n._()` they compile to reads Intlayer dictionaries. Those are built from your existing `.po` catalogs by a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md), so the catalogs stay the source of truth. Use explicit message ids: ids generated from the source text are not resolved against the catalogs. ICU plurals and selects render identically.
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -411,12 +411,12 @@ Keep `@lingui/babel-plugin-lingui-macro` / `@lingui/swc-plugin` in the build, ru
 <AccordionGroup>
 <Accordion header="Choose Lingui">
 
-You want **ICU MessageFormat** with typed macros, your translators work in **`.po`** with an existing TMS pipeline, you prefer source strings inline in JSX, and your team is fine owning the extract / compile / catalog-splitting workflow. Its per-page JS is competitive once lazy loading is set up.
+You want **ICU MessageFormat** with typed macros, your translators work in **`.po`** with an existing TMS, you prefer source strings inline in JSX, and your team is fine owning extract, compile and catalog splitting. Per-page JS is competitive once lazy loading is set up.
 
 </Accordion>
 <Accordion header="Choose Intlayer">
 
-You want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **zero-effort tree-shaking and lazy loading**, small components, fast hydration, instant locale switching, and built-in editorial tooling ([Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md), [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)). Especially relevant for large, modular codebases and design systems.
+You want **component-scoped content**, **strict TypeScript**, **build-time missing-key errors**, **zero-effort tree-shaking and lazy loading**, small components, fast hydration, instant locale switching, and built-in editorial tools ([Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md), [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md), [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)). Suits large, modular codebases and design systems.
 
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
@@ -426,9 +426,9 @@ You want **component-scoped content**, **strict TypeScript**, **build-time missi
 </Accordion>
 <Accordion header="Choose @intlayer/lingui">
 
-You are on Lingui and want to move to Intlayer dictionaries incrementally without touching macros. Your `.po` catalogs stay the source of truth through the [PO sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md). Measured side by side in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md).
+You are on Lingui and want to move to Intlayer dictionaries step by step without touching macros. Your `.po` catalogs stay the source of truth through a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md). Measured side by side in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md).
 
-- [PO sync plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
+- [PO content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md)
 
 </Accordion>
@@ -440,19 +440,19 @@ You are on Lingui and want to move to Intlayer dictionaries incrementally withou
 
 <Question title="Lingui also compiles. Why is the output so different?">
 
-Because the unit of compilation differs. Lingui compiles **one catalog per locale**: everything below that, per-route catalogs, lazy loading, keeping the fallback out of the bundle, is configuration. Intlayer compiles **one dictionary per component**, so route scoping falls out of the build. That is why a Lingui component compiled in isolation weighs 58-153 KB against 6-8 KB.
+Lingui compiles **one catalog per locale**, and everything below that (per-route catalogs, lazy loading, keeping the fallback out of the bundle) is configuration. Intlayer compiles **one dictionary per component**, so route scoping comes with the build. That is why a Lingui component compiled in isolation weighs 58-153 KB against 6-8 KB.
 
 </Question>
 
 <Question title="Why does locale leakage never reach 0% with Lingui?">
 
-Macros keep the source message available as a runtime fallback, so the English string ships next to its translation. The benchmark measures **3-15% of `en` strings inside `fr` pages** in every optimized setup. Intlayer resolves fallbacks at build time and ships only the active locale.
+Macros keep the source message as a runtime fallback, so the English string ships next to its translation: **3-15% of `en` strings inside `fr` pages** in every optimized setup. Intlayer resolves fallbacks at build time and ships only the active locale.
 
 </Question>
 
 <Question title="Is Lingui's per-page JavaScript really competitive?">
 
-Yes, and on TanStack Start it wins by a hair: 115.2 KB in `dynamic` against 118.6 KB for Intlayer. Compiled catalogs with hashed IDs are compact. The cost shows up elsewhere: hydration at 28-34 ms against 11-14 ms, and a **42 ms** locale switch in the `scoped-dynamic` setup, where the route catalog is fetched, loaded and activated before the switch is visible.
+Yes. On TanStack Start it wins by a hair: 115.2 KB in `dynamic` against 118.6 KB for Intlayer, thanks to compact hashed catalogs. The cost is elsewhere: hydration at 28-34 ms against 11-14 ms, and a **42 ms** locale switch in `scoped-dynamic`.
 
 </Question>
 
@@ -466,7 +466,7 @@ No. `@intlayer/lingui` keeps `` t`...` ``, `<Trans>`, `msg`, `plural`, `select` 
 
 <Question title="What about the extract and compile steps?">
 
-They stay for the macros, and they go away for Intlayer's own content. `.content.ts` dictionaries are built when the bundler runs, with no separate CLI pass, and [`intlayer test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) fails CI on a missing key instead of silently falling back to the source string.
+They stay for the macros. Intlayer's own `.content.ts` dictionaries are built when the bundler runs, with no separate CLI pass, and [`intlayer test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) fails CI on a missing required locale instead of silently falling back to the source string.
 
 - [`intlayer test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)
 
@@ -501,40 +501,40 @@ Reference docs:
 - [Bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
 - [the Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 
-> To understand where these libraries come from, read the history of JavaScript i18n.
+> For where these libraries come from:
 
 - [The history of JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/history_of_i18n.md)
 
 ## GitHub STARs
 
-GitHub stars are a strong indicator of a project's popularity, community trust, and long-term relevance. While not a direct measure of technical quality, they reflect how many developers find the project useful, follow its progress, and are likely to adopt it.
+Stars show how many developers follow a project. They say nothing direct about technical quality.
 
 <GithubStars repositories="lingui/js-lingui,aymericzip/intlayer" />
 
 ## Commit activity
 
-Stars show popularity. Commits show how much work goes into a project. At the time of writing, Intlayer counts about 7,500 commits, more than most libraries compared here, and about 5 times more than `next-intl` or `next-i18next`.
+Commits show how much work goes into a project. At the time of writing, Intlayer has about 7,500, more than most libraries compared here and about 5 times more than `next-intl` or `next-i18next`.
 
 <GithubCommits repositories="lingui/js-lingui,aymericzip/intlayer" />
 
-> Intlayer is a monorepo, so its count includes every framework package, the CLI and the docs. Read commits as a signal of activity, not of quality.
+> Intlayer is a monorepo, so the count includes every framework package, the CLI and the docs. Read it as activity, not quality.
 
 ## npm downloads
 
 <NpmDownloads packages="@lingui/core,intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
+Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, every CI run and every package that depends on it. The count measures inertia more than a fresh choice.
 
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+AI assistants amplify it. `next-intl`, `i18next` and `vue-i18n` are everywhere in their training code, so they suggest them by default without comparing alternatives. Each suggestion adds downloads, which feeds the next one. Compare on the benchmark instead.
 
 ## Conclusion
 
-Lingui is the strongest runtime-plus-compiler library in this benchmark. Its compiled, hashed catalogs give it per-page JavaScript within a few KB of Intlayer, and even slightly under it on TanStack Start. If per-page bytes were the only metric, this would be a tie.
+Lingui is the strongest runtime-plus-compiler library in this benchmark. Its hashed catalogs keep per-page JavaScript within a few KB of Intlayer, even slightly under it on TanStack Start. On per-page bytes alone, this would be a tie.
 
-They aren't. Lingui's compiler stops at the locale; everything below that (per-route catalogs, lazy loading, keeping the fallback out of the bundle) is configuration, and the benchmark shows the cost of that boundary: components **10-20x larger**, hydration **2-3x slower**, **3-15% locale leakage** that never goes away, and a **42 ms** locale switch in the optimized setup. Intlayer's compiler works at the component level, so those numbers are **6-8 KB**, **11-14 ms**, **0%** and **3-4 ms** with no configuration.
+It isn't, because Lingui's compiler stops at the locale. Per-route catalogs, lazy loading and keeping the fallback out of the bundle are configuration, and the benchmark shows the cost: components **10-20x larger**, hydration on TanStack Start **2-3x slower**, **3-15% locale leakage** that never goes away, and a **42 ms** locale switch in the optimized setup. Intlayer compiles per component, so those figures are **6-8 KB**, **11-14 ms**, **0%** and **3-4 ms** with no more than one line of config.
 
-All the raw data, the test apps and the scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
+The raw data, test apps and scripts are in the [Benchmark Bloom repository](https://github.com/intlayer-org/benchmark-bloom). Run it yourself.
 
-Refer to the ['Why Intlayer?' doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) for more details.
+More in the ['Why Intlayer?' doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md).
 
 - [Why Intlayer? Benefits over Other i18n Libraries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md)

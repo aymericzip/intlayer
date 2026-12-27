@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Düğüm düzeyinde (`useIntlayer` / eklentiler) | Hangi sözlük anahtarının / anahtar yolunun gerçekten çözümlenip görüntülendiği, ve, bir deneyin parçasıysa, hangi **varyantın (variant)**. |
 | `conversion`       | `track()` çağırdığınız her yerde             | Ulaşılan bir hedef (kayıt, tıklama, satın alma…); çalışan her deneyin koluna da sayılır.                                                   |
 
-Olaylar bellekte toplanır ve **yaklaşık her 20 saniyede bir tek bir toplu istek (batch request)** olarak gönderilir, asla her tuş vuruşunda veya oluşturmada (render) değil, bu nedenle analitik, ilk oluşturma süresini asla etkilemez veya her etkileşim başına bir istek eklemez. İstisna, bir `track()` hedefidir: hemen gönderilir.
+Olaylar bellekte toplanır ve **yaklaşık her 20 saniyede bir tek bir toplu istek (batch request)** olarak gönderilir, asla her tuş vuruşunda veya oluşturmada (render) değil, bu nedenle analitik, ilk oluşturma süresini asla etkilemez. İstisna, bir `track()` hedefidir: hemen gönderilir.
 
 ## İçerikte A/B Testini Nasıl Destekler
 
@@ -446,6 +446,21 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 `@intlayer/analytics` kurulu değilse, `analytics.enabled: false` ise ya da `auth.clientId` yoksa entegrasyon build sırasında bundle'dan çıkarılır: ek kod, istek veya hata olmaz.
 
 Intlayer görsel editöründeki oturumlar asla sayılmaz.
+
+## Çalıştığını doğrulama
+
+Yeni olayların Studio'da görünmesi biraz zaman alır. Kurulumu beklemeden test etmek için şunlardan birini kullanın:
+
+- **Studio'dan**: **Analytics** sayfasında henüz veri yokken, kurulumu test eden bir düğme gösterilir.
+- **Sitenizden**: [Intlayer uzantısını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/chrome_extension.md#sitenizin-intlayer-ozelliklerini-test-etme) açın, **Intlayer özelliklerini test et**'e tıklayın, oturum açın, ardından **Analitiği kontrol et**'e tıklayın.
+
+İkisi de uygulamanızda bir route gerektirmez. Intlayer sunucusu `auth.applicationURL` adresinizi bir ziyaretçi gibi ziyaret eder ve SDK'nın ne gönderdiğine bakar. Şunları kontrol eder:
+
+1. SDK sayfada: `@intlayer/analytics` yüklü ve `auth.clientId` build sırasında ayarlanmış.
+2. Erişim anahtarı mevcut ve projenize ait.
+3. Sayfa, `auth.applicationURL` alan adlarından birinde.
+
+Bu ziyaret istatistiklerinize sayılmaz. Site herkese açık olmalıdır: `localhost` test edilemez.
 
 ## Gösterge Paneli (Dashboard): Analytics sayfası
 

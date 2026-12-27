@@ -144,13 +144,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| ייצוא                    | טיפוס       | תיאור                                         |
-| ------------------------ | ----------- | --------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | ספק לרינדור בצד השרת. (גרסאות Intlayer < 9.4) |
-| `IntlayerServer`         | `Component` | מעטפת צד-שרת עבור תוכן Intlayer.              |
-| `t`                      | `Function`  | גרסת צד-שרת של פונקציית התרגום.               |
-| `useLocale`              | `Hook`      | הוק לגישה לשפה בצד השרת.                      |
-| `useIntlayer`            | `Hook`      | גרסת צד-שרת של `useIntlayer`.                 |
-| `useDictionary`          | `Hook`      | גרסת צד-שרת של `useDictionary`.               |
-| `useI18n`                | `Hook`      | גרסת צד-שרת של `useI18n`.                     |
-| `locale`                 | `Function`  | פונקציה לקבלה או הגדרה של השפה בשרת.          |
+| ייצוא                    | טיפוס       | תיאור                                                                        |
+| ------------------------ | ----------- | ---------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | ספק לרינדור בצד השרת. (גרסאות Intlayer < 9.4)                                |
+| `IntlayerServer`         | `Component` | מעטפת צד-שרת עבור תוכן Intlayer.                                             |
+| `t`                      | `Function`  | גרסת צד-שרת של פונקציית התרגום.                                              |
+| `useLocale`              | `Hook`      | הוק לגישה לשפה בצד השרת.                                                     |
+| `useIntlayer`            | `Hook`      | גרסת צד-שרת של `useIntlayer`.                                                |
+| `useDictionary`          | `Hook`      | גרסת צד-שרת של `useDictionary`.                                              |
+| `useI18n`                | `Hook`      | גרסת צד-שרת של `useI18n`.                                                    |
+| `locale`                 | `Value`     | ה-locale של הקשר השרת, נקרא בעת טעינת המודול. קבעו אותו באמצעות `setLocale`. |

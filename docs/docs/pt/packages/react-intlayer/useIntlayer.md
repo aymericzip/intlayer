@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do Hook useIntlayer | react-intlayer
 description: "Use useIntlayer no React para ler o conteúdo localizado de um dicionário pela chave, tipado a partir dos seus arquivos de declaração de conteúdo."
@@ -26,17 +26,17 @@ history:
 author: aymericzip
 ---
 
-# Integração com React: Documentação do Hook `useIntlayer`
+# Documentação do hook useIntlayer
 
-Esta seção fornece orientações detalhadas sobre o uso do hook `useIntlayer` em aplicações React, permitindo uma localização eficiente de conteúdo.
+O hook `useIntlayer` permite obter conteúdo localizado de um dicionário pela sua chave. Ele se baseia no `useDictionary`, mas injeta automaticamente uma versão otimizada do dicionário a partir das declarações geradas.
 
-## Exemplo de Uso em React
+## Uso
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -47,8 +47,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## Recursos Adicionais
+## Descrição
 
-- **Editor Visual Intlayer**: Para uma experiência de gerenciamento de conteúdo mais intuitiva, consulte a documentação do editor visual [aqui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md).
+O hook executa as seguintes tarefas:
 
-Esta seção é direcionada especificamente para a integração do hook `useIntlayer` em aplicações React, simplificando o processo de localização e garantindo a consistência do conteúdo entre diferentes locais.
+1. **Detecção de locale**: Usa o locale atual do contexto `IntlayerProvider`.
+2. **Injeção do dicionário**: Injeta automaticamente o conteúdo do dicionário correspondente à chave, usando as declarações otimizadas geradas pelo compilador do Intlayer.
+3. **Processamento de traduções**: Resolve o conteúdo com base no locale detectado, processando as definições `t()`, `enu()` etc. do dicionário.

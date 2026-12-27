@@ -31,7 +31,7 @@ author: aymericzip
 
 # Next.js 集成：`useLocale` Hook文档（适用于 `next-intlayer`）
 
-本节提供了针对 Next.js 应用中 `next-intlayer` 库的 `useLocale` Hook的详细文档。该Hook旨在高效处理语言环境切换和路由。
+本节提供了针对 Next.js 应用中 `next-intlayer` 库的 `useLocale` Hook的详细文档。
 
 ## 在 Next.js 中导入 `useLocale`
 
@@ -94,7 +94,7 @@ const LocaleSwitcher: FC = () => {
   >   -> “返回”按钮将跳转到 `/fr/home`
   > - `({ locale, path }) => void`：设置 cookie 并触发语言环境更改时调用的自定义函数。
   >
-  >   `undefined` 选项是默认行为，因为我们建议使用 `Link` 组件导航到新的语言环境。
+  >   我们建议使用 `Link` 组件导航到新语言。
   >   示例：
   >
   >   ```tsx
@@ -110,7 +110,7 @@ const LocaleSwitcher: FC = () => {
 - **`locale`**：当前在 React 上下文中设置的语言环境。
 - **`defaultLocale`**：配置中定义的主要语言环境。
 - **`availableLocales`**：配置中定义的所有可用语言环境列表。
-- **`setLocale`**：一个用于更改应用程序语言环境并相应更新 URL 的函数。它会处理前缀规则，根据配置决定是否将语言环境添加到路径中。利用 `next/navigation` 中的 `useRouter` 来执行导航功能，如 `push` 和 `refresh`。
+- **`setLocale`**：一个用于更改应用程序语言环境并相应更新 URL 的函数。它会处理前缀规则，根据配置决定是否将语言环境添加到路径中。利用 `next/navigation` 中的 `useRouter` 来执行导航功能，如 `push` 和 `replace`。
 - **`pathWithoutLocale`**：一个计算属性，返回不包含语言环境的路径。它对于比较 URL 非常有用。例如，如果当前语言环境是 `fr`，且 URL 是 `fr/my_path`，则不含语言环境的路径为 `/my_path`。利用 `next/navigation` 中的 `usePathname` 获取当前路径。
 
 ## 结论

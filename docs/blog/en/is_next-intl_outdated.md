@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: Is next-intl Outdated in 2027?
 description: next-intl became the go-to choice for Next.js App Router. But beneath the surface, it still carries runtime bundle bloat and manual namespace overhead.
@@ -24,13 +24,13 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-When Vercel introduced the App Router and phased out built-in Pages Router i18n, `next-intl` quickly filled the gap. Jan Amann delivered great documentation and timely App Router support, making it the community default.
+When Vercel introduced the App Router and phased out the built-in Pages Router i18n, `next-intl` filled the gap. Jan Amann shipped great docs and early App Router support, and it became the community default.
 
-So why question whether it's showing its age?
+So why ask if it's showing its age?
 
-**Web architecture shifted rapidly over the past three years, but `next-intl`’s foundational model didn't.**
+**Web architecture moved fast over the past three years. `next-intl`'s model didn't.**
 
-While Next.js moved toward React Server Components (RSC), streaming, and compiler-level optimization, `next-intl` still treats internationalization as a runtime concern: passing large JSON objects through client providers, running ICU formatters in browser bundles, and relying on manual namespace curation to curb bundle bloat.
+Next.js moved to React Server Components (RSC), streaming and compiler optimization. `next-intl` still handles i18n at runtime: large JSON objects passed through client providers, ICU formatters in the browser bundle, and namespaces curated by hand to limit bloat.
 
 <TOC/>
 
@@ -38,7 +38,7 @@ While Next.js moved toward React Server Components (RSC), streaming, and compile
 
 **Maintenance plateau:**
 
-In the past 12 months, `next-intl` recorded ~187 commits, mainly focused on Next.js compatibility bumps and patch maintenance.
+In the past 12 months, `next-intl` recorded ~187 commits, mostly Next.js compatibility bumps and patches.
 
 **Client runtime tax:**
 
@@ -50,15 +50,15 @@ In typical setups, **89.8% of the translation payload sent to a page belongs to 
 
 **Manual namespace overhead:**
 
-Avoiding copy bloat requires manually mapping namespaces per route by hand, increasing the likelihood of production misses.
+Avoiding copy bloat means mapping namespaces to routes by hand, which makes production misses more likely.
 
 **Commercial sponsorship:**
 
-As an official partner of Crowdin, there is little incentive to build a free, local AI translation command directly into the CLI.
+`next-intl` is an official Crowdin partner, so it has little incentive to build a free, local AI translation command into a CLI.
 
 ## Maintenance vs. Modern Tooling
 
-Commit activity across the past twelve months:
+Commit activity over the past twelve months:
 
 | Repository            | Stars                                                                                                                                                  | Total commits                                                                                                                                                       | Commits / year                                                                                                                                                     | Last commit                                                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,13 +68,13 @@ Commit activity across the past twelve months:
 Trailing 12-month activity:
 
 - `amannn/next-intl`: **187 commits** (mostly patch updates and peer dependency bumps).
-- `aymericzip/intlayer`: **4,343 commits** (active work across compilers, IDE extensions, MCP servers, and translation engines).
+- `aymericzip/intlayer`: **4,343 commits** (compilers, IDE extensions, MCP servers and translation engines).
 
 <GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 
-A small library can be complete and stable. But frontend i18n has moved forward: compilers can now prune unreferenced copy at build time, LLMs can automate localization directly in CI, and editors rely on dedicated Language Servers (LSP) and AI agents. A maintenance-mode library cannot easily absorb this evolution.
+A small library can be complete and stable. But i18n has moved on: compilers prune unused copy at build time, LLMs translate in CI, and editors use Language Servers (LSP) and AI agents. A library in maintenance mode cannot easily absorb that.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 
@@ -84,9 +84,9 @@ A small library can be complete and stable. But frontend i18n has moved forward:
 
 <NpmDownloads packages="next-intl,next-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
+Downloads reward the oldest libraries, not the best. Old projects, CI runs and dependent packages keep installing them, so the count measures inertia more than fresh choices.
 
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+AI assistants amplify this. `next-intl`, `i18next` and `vue-i18n` are all over their training code, so they suggest them by default, without comparing. Each suggestion adds downloads, which feeds the next one. Compare on the benchmark, not the download count.
 
 ## Measuring Next.js 16 App Router Performance
 
@@ -101,7 +101,7 @@ height="600px"
 style="border:none;"
 />
 
-> Tested in real browser environments using production gzip compression. Details in the [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md).
+> Tested in real browsers with production gzip compression. Details in the [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md).
 
 - [Next.js benchmark report](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md)
 
@@ -125,7 +125,7 @@ Client footprint before adding any content:
 
 ### Why Other-Page Leakage Happens
 
-In standard `next-intl` setups, root layouts load all messages upfront:
+Standard `next-intl` setups load all messages in the root layout:
 
 ```tsx fileName="app/[locale]/layout.tsx"
 export default async function RootLayout({ children, params }) {
@@ -143,21 +143,21 @@ export default async function RootLayout({ children, params }) {
 }
 ```
 
-Because `messages` is passed to the client provider at the root, the browser receives the full translation dictionary on every page. Visiting `/login` forces the user to download FAQ, documentation, and dashboard copy as well.
+Since `messages` goes to the client provider at the root, every page receives the full dictionary. Visiting `/login` also downloads the FAQ, docs and dashboard copy.
 
-You can prevent this by splitting JSON files into namespaces and loading them conditionally per route. But maintaining that route-to-namespace map manually is tedious and prone to missing keys in production.
+You can avoid this by splitting the JSON into namespaces and loading them per route. But keeping that route-to-namespace map by hand is tedious and leads to missing keys in production.
 
 The graph below estimates the payload for a theoretical app of 1 to 10 pages in 1 to 10 locales, with about 30 KB of text per page. Loading messages dynamically per locale removes one axis, splitting them per route removes the other, and only the combination keeps the payload flat.
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
-Intlayer solves this via static analysis: the [Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) bundles only the copy actually referenced on that route, driving other-page leakage to **0.0%**.
+Intlayer uses static analysis: the [Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) bundles only the copy the route references, so other-page leakage is **0.0%**.
 
 - [Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 
 ## Why next-intl Cannot Be Tree-Shaken
 
-The API relies on dynamic runtime string calls:
+The API relies on string keys resolved at runtime:
 
 <Tabs defaultTab="intlayer" group="techno">
   <Tab label="next-intl" value="next-intl">
@@ -192,7 +192,7 @@ export function UserProfile() {
   </Tab>
 </Tabs>
 
-Turbopack and Webpack cannot verify which keys inside `UserProfile` are actually called at runtime. To prevent missing-key errors, **the bundler must include the entire namespace in the client chunk**. Intlayer's destructured properties allow the compiler to track references directly and strip unused fields during compilation. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details.
+Turbopack and Webpack cannot know which keys `UserProfile` calls at runtime, so **the whole namespace goes into the client chunk**. With Intlayer's destructured properties, the compiler tracks references and strips unused fields. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md) for details.
 
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
 
@@ -200,7 +200,7 @@ Turbopack and Webpack cannot verify which keys inside `UserProfile` are actually
 
 ### Disconnected JSON vs. Co-Location
 
-With `next-intl`, copy is separated across multiple JSON files in a distant `messages/` folder. Intlayer co-locates content declarations right beside components:
+With `next-intl`, copy lives in JSON files in a separate `messages/` folder. Intlayer puts content declarations next to components:
 
 <Tabs defaultTab="intlayer" group="techno">
   <Tab label="next-intl" value="next-intl">
@@ -275,11 +275,11 @@ export const AuthModal = () => {
   </Tab>
 </Tabs>
 
-When you delete or refactor `AuthModal.tsx`, its translations are refactored or removed with it.
+Refactor or delete `AuthModal.tsx`, and its translations go with it.
 
 ### Autocomplete vs. Strict Type Constraints
 
-Augmenting `IntlMessages` in `next-intl` provides editor autocomplete based on your primary language file:
+Augmenting `IntlMessages` in `next-intl` gives editor autocomplete based on your primary language file:
 
 ```ts fileName="global.d.ts"
 import en from "./messages/en.json";
@@ -291,9 +291,9 @@ declare global {
 }
 ```
 
-However, it only checks your canonical locale. If you delete a key from `fr.json`, TypeScript raises no warning, leaving your CI green while French users encounter fallbacks or missing text.
+But it only checks that locale. Delete a key from `fr.json` and TypeScript says nothing: CI stays green while French users get fallbacks or missing text.
 
-Intlayer infers types from all content declarations. Enabling [`strictMode`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md) turns missing translations in any locale into hard compile errors.
+Intlayer infers types from all content declarations. Enabling [`strictMode`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md) turns a missing translation in any locale into a compile error.
 
 - [`strictMode`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
@@ -307,21 +307,21 @@ Intlayer infers types from all content declarations. Enabling [`strictMode`](htt
 | **Agent Skills**               | ❌ None     | ✅ [Ready-to-use skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)          |
 | **Visual In-Context CMS**      | ❌ None     | ✅ [Free & Open Source](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) |
 
-An integrated LSP and MCP server enable AI code assistants to inspect your project's content graph, complete strings across languages, and update dictionaries accurately.
+With the LSP and MCP server, AI code assistants can inspect your content, complete strings across languages and update dictionaries.
 
 ## The Crowdin Partnership and Tooling
 
-`next-intl` is officially partnered with Crowdin. Sponsorships keep open source healthy, but this commercial relationship naturally shapes roadmap priorities: `next-intl` is designed as a client for external TMS platforms, meaning a free, local AI translation command is unlikely to be prioritized.
+`next-intl` is an official Crowdin partner. Sponsorships keep open source healthy, but they shape roadmaps: `next-intl` is designed as a client for external TMS platforms, so a free, local AI translation command is unlikely to be a priority.
 
-Intlayer provides built-in tools:
+Intlayer has built-in tools:
 
 **Local AI auto-fill (`intlayer fill`):**
 
-Automatically detects and translates missing keys via your own OpenAI, Anthropic, Mistral, or Gemini API keys.
+Detects and translates missing keys with your own OpenAI, Anthropic, Mistral or Gemini API key.
 
 **Self-hostable visual CMS:**
 
-Use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) to give non-technical contributors visual editing that commits back to Git.
+Use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) so non-technical contributors can edit visually and commit back to Git.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
@@ -334,24 +334,24 @@ The entire stack is Apache 2.0.
 <AccordionGroup>
 <Accordion header="Complex ICU MessageFormat requirements">
 
-If your project relies heavily on intricate plurals, select ordinals, and complex nested formatters, `next-intl`'s ICU implementation is mature and reliable.
+If you rely on intricate plurals, select ordinals and nested formatters, `next-intl`'s ICU implementation is mature and reliable.
 
 </Accordion>
 <Accordion header="Established Crowdin workflows">
 
-If your team already uses Crowdin pipelines, `next-intl` slots into that workflow seamlessly.
+If your team already uses Crowdin pipelines, `next-intl` fits right in.
 
 </Accordion>
 <Accordion header="Existing stable apps">
 
-If your codebase is running cleanly and client bundle sizes meet performance targets, a migration may not be necessary.
+If your codebase runs well and bundle sizes meet your targets, you may not need to migrate.
 
 </Accordion>
 </AccordionGroup>
 
 ## How to Improve My Existing next-intl Setup?
 
-Intlayer provides a drop-in compatibility package that preserves the exact function signatures and hooks of `next-intl` (such as `useTranslations`, `getTranslations`, and routing helpers). You do not need to rewrite your pages or components to start taking advantage of compiler-level optimizations.
+Intlayer has a drop-in compatibility package with the same signatures as `next-intl` (`useTranslations`, `getTranslations`, routing helpers). You get the compiler optimizations without rewriting pages or components.
 
 Setup takes a single command:
 
@@ -371,19 +371,19 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-This interactive CLI:
+The interactive CLI:
 
 1. Installs the `@intlayer/next-intl` compatibility package.
-2. Configures bundler aliases so your existing imports (`next-intl`, `next-intl/server`) route directly to Intlayer, allowing you to remove the old library from `package.json`.
-3. Sets up out-of-the-box IDE language server (LSP) diagnostics, build-time tree-shaking (eliminating cross-route translation leakage), and local AI translation workflows without a large refactor.
+2. Configures bundler aliases so your `next-intl` and `next-intl/server` imports resolve to Intlayer. Keep `next-intl` in `package.json`: it is a peer dependency of the adapter.
+3. Sets up IDE diagnostics (LSP), build-time tree-shaking (no cross-route translation leakage) and local AI translation, without a large refactor.
 
-For step-by-step instructions, explore our dedicated guides:
+Step-by-step guides:
 
 - **Drop-in Compatibility:** Keep your existing code using the [`next-intl` compatibility layer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/next-intl.md).
-- **Automated Migration:** Convert legacy JSON files into structured dictionaries with our [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md).
+- **Automated Migration:** Convert legacy JSON files into structured dictionaries with the [next-intl migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/migration_from_next-intl_to_intlayer.md).
 - **Hybrid Setup:** Keep `next-intl` for runtime rendering while [using Intlayer alongside next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/intlayer_with_next-intl.md) for local AI translation.
 
-Check your live Next.js application's payload and leakage with the free [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner):
+Check your live Next.js app's payload and leakage with the free [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner):
 
 <ClickToOpenIframe src="https://intlayer.org/i18n-seo-scanner" width="100%" height="600px" style="border:none;"/>
 

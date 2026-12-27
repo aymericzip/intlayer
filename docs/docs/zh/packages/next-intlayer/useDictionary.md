@@ -28,7 +28,7 @@ author: aymericzip
 
 # React 集成：`useDictionary` Hook文档
 
-本节详细介绍了如何在 React 应用中使用 `useDictionary` Hook，实现无需可视化编辑器即可高效处理本地化内容。
+`useDictionary` 在客户端和服务端组件中从字典对象读取本地化内容。
 
 ## 在 React 中导入 `useDictionary`
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## React 服务器组件中的示例用法
 
-如果你在 `IntlayerServerProvider` 之外使用 `useDictionary` Hook，必须在渲染组件时显式提供 locale 作为参数：
+在 `IntlayerProvider`（Intlayer < 9.4 时为 `IntlayerServerProvider`）之外，服务端 Hook 使用请求的语言。如需指定语言，请将 `locale` 作为第二个参数传入：
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## 属性说明
 
-与使用可视化编辑器的集成不同，这里不适用诸如 `buttonTitle.value` 之类的属性。相反，直接访问内容中声明的本地化字符串。
+与 `useIntlayer` 一样，当属性需要纯字符串时请加上 `.value`：
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## 额外提示
 
 - **类型安全**：始终使用 `Dictionary` 来定义你的字典，以确保类型安全。
 - **本地化更新**：更新内容时，确保所有语言版本保持一致，以避免遗漏翻译。
-
-本档案重点介绍 `useDictionary` Hook的集成，提供了一种简化的方式来管理本地化内容，无需依赖可视化编辑器功能。

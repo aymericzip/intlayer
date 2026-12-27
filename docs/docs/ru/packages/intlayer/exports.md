@@ -119,21 +119,21 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Функция                | Тип        | Описание                                        | Связанная документация                                                                                                          |
-| ---------------------- | ---------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | Определяет локаль по строке или по пути.        | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocale.md)                       |
-| `getLocaleLang`        | `Function` | Возвращает языковую часть локали.               | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocaleLang.md)               |
-| `getLocaleName`        | `Function` | Возвращает отображаемое имя локали.             | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocaleName.md)               |
-| `getLocalizedPath`     | `Function` | Преобразует канонический путь в локализованный. | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedPath.md)         |
-| `getCanonicalPath`     | `Function` | Преобразует локализованный путь в канонический. | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getCanonicalPath.md)         |
-| `getLocalizedUrl`      | `Function` | Генерирует локализованный URL.                  | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)           |
-| `getMultilingualUrls`  | `Function` | Генерирует URL для всех поддерживаемых локалей. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getMultilingualUrls.md)   |
-| `getPathWithoutLocale` | `Function` | Удаляет префикс локали из пути.                 | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | Получает префикс локали из пути.                | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPrefix.md)                       |
-| `comparePaths`         | `Function` | Сравнивает два пути, игнорируя локаль.          | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/comparePaths.md)                 |
-| `normalizePath`        | `Function` | Нормализует путь в независимый от локали.       | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/comparePaths.md)                 |
-| `getHTMLTextDir`       | `Function` | Определяет направление текста (LTR/RTL).        | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getHTMLTextDir.md)             |
-| `validatePrefix`       | `Function` | Проверяет префикс локали.                       | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/validatePrefix.md)             |
+| Функция                | Тип        | Описание                                          | Связанная документация                                                                                                          |
+| ---------------------- | ---------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `getLocale`            | `Function` | Определяет локаль запроса (cookie или заголовки). | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocale.md)                       |
+| `getLocaleLang`        | `Function` | Возвращает языковую часть локали.                 | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocaleLang.md)               |
+| `getLocaleName`        | `Function` | Возвращает отображаемое имя локали.               | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocaleName.md)               |
+| `getLocalizedPath`     | `Function` | Преобразует канонический путь в локализованный.   | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedPath.md)         |
+| `getCanonicalPath`     | `Function` | Преобразует локализованный путь в канонический.   | [getCanonicalPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getCanonicalPath.md)         |
+| `getLocalizedUrl`      | `Function` | Генерирует локализованный URL.                    | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)           |
+| `getMultilingualUrls`  | `Function` | Генерирует URL для всех поддерживаемых локалей.   | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getMultilingualUrls.md)   |
+| `getPathWithoutLocale` | `Function` | Удаляет префикс локали из пути.                   | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPathWithoutLocale.md) |
+| `getPrefix`            | `Function` | Получает URL-префикс локали.                      | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getPrefix.md)                       |
+| `comparePaths`         | `Function` | Сравнивает два пути, игнорируя локаль.            | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/comparePaths.md)                 |
+| `normalizePath`        | `Function` | Нормализует путь в независимый от локали.         | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/comparePaths.md)                 |
+| `getHTMLTextDir`       | `Function` | Определяет направление текста (LTR/RTL).          | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getHTMLTextDir.md)             |
+| `validatePrefix`       | `Function` | Проверяет префикс локали.                         | [validatePrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/validatePrefix.md)             |
 
 ### Утилиты браузера
 

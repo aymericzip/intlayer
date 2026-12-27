@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Probar tus traducciones con Intlayer"
 description: "Prueba tu contenido de Intlayer: detecta traducciones que faltan, valida los diccionarios en CI y renderiza componentes por locale en tus tests."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "Aclarar que content test termina con un código distinto de cero cuando faltan locales requeridos"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "Prueba asíncrona y nueva opción de build"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Introducción de pruebas"
@@ -61,6 +64,7 @@ Flags útiles:
 - `--base-dir [ruta]`: establece el directorio base de la aplicación para la resolución.
 - `--verbose`: muestra registros detallados.
 - `--prefix [etiqueta]`: prefija las líneas de registro.
+- `--build [build]`: compila los diccionarios antes de la prueba para que el contenido esté actualizado. `true` fuerza la compilación, `false` la omite y, sin valor, se reutiliza la caché.
 
 El comando termina con el código `1` cuando falta cualquier locale requerido (consulta `requiredLocales` en tu configuración), y con `0` en caso contrario. Puedes usarlo directamente para hacer fallar trabajos de CI o hooks de commit. La prueba programática de abajo es una alternativa opcional.
 
@@ -117,7 +121,7 @@ Renderiza componentes bajo un proveedor de Intlayer y verifica el contenido visi
 Ejemplo en React (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Asegúrate de que tu configuración de Intlayer defina `locales` y (opcionalmente) `requiredLocales`.
 - Si tu aplicación usa diccionarios dinámicos o remotos, ejecuta las pruebas en un entorno donde los diccionarios estén disponibles.
 - Para monorepos mixtos, usa `--base-dir` para apuntar la CLI a la raíz correcta de la aplicación.
-
----

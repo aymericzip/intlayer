@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentação do pacote vue-intlayer
 description: Integração específica para Vue do Intlayer, fornecendo plugins e composables para aplicações Vue.
@@ -68,7 +68,7 @@ import "vue-intlayer";
 | `useLocale`            | Retorna a locale atual e uma função para defini-la.                                                                                      | -                                                                                                                     |
 | `usePathname`          | Retorna o pathname atual como uma `ComputedRef<string>` com o segmento da locale removido. É reativo a eventos `popstate`.               | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vue-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Composable do lado do cliente para gerir reescritas de URL. Atualiza automaticamente a URL se existir uma regra de reescrita localizada. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vue-intlayer/useRewriteURL.md) |
-| `useIntl`              | Retorna o objeto Intl para a localidade atual.                                                                                           | -                                                                                                                     |
+| `useIntl`              | Retorna o objeto Intl para a localidade atual (`vue-intlayer/format`).                                                                   | -                                                                                                                     |
 | `useLoadDynamic`       | Composable para carregar dicionários dinâmicos.                                                                                          | -                                                                                                                     |
 
 > O segundo argumento de `useIntlayer` e `useDictionary` pode ser uma função que retorna a locale ou o seletor: Vue a chama no seu escopo reativo. Uma ref também é aceita. Veja [Seletor reativo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md).

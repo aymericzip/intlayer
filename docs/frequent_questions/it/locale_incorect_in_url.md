@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Locale Errato Recuperato dall'URL
 description: "Correggi una locale errata letta dall'URL in Next.js, come «about» invece di «en», usando la struttura di cartelle [locale] prevista da Intlayer."
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 Il problema si verifica spesso quando il middleware non è presente o non viene attivato. Il file del middleware dovrebbe trovarsi in:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Questo middleware è responsabile della riscrittura delle rotte quando `prefixDefault` è impostato su `false`. Ad esempio, riscrive `/en/about` in `/about`.
+Nella modalità predefinita `prefix-no-default`, questo middleware riscrive le rotte senza prefisso. Ad esempio, riscrive internamente `/about` in `/en/about`.
 
 ### 3. Modelli di URL Basati sulla Configurazione
 
-#### Configurazione Predefinita (`prefixDefault: false`, `noPrefix: false`)
+#### Configurazione Predefinita (`routing.mode: 'prefix-no-default'`)
 
 - Inglese: `/about`
 - Francese: `/fr/about`
 - Spagnolo: `/es/about`
 
-#### Con `prefixDefault: true`
+#### Con `routing.mode: 'prefix-all'`
 
 - Inglese: `/en/about`
 - Francese: `/fr/about`
 - Spagnolo: `/es/about`
 
-#### Con `noPrefix: true`
+#### Con `routing.mode: 'no-prefix'`
 
 - Inglese: `/about`
 - Francese: `/about`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 4
 title: הגבלת צריכת ה-Tokens של Claude Code בעת תרגום
 description: מדוע תרגום באמצעות Claude Code שורף tokens רבים, מה Intlayer עושה במקום זאת, וכיצד לעשות שימוש חוזר במנוי Claude עבור תרגומים.
@@ -118,7 +118,7 @@ npx intlayer doc review --mode report --locales fr
 בעזרת [שרת ה-MCP של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md), הסוכן עונה בהתבסס על התיעוד הנוכחי ומריץ את `intlayer fill` או `intlayer doc review` בעצמו, במקום לממש זאת מחדש בתוך השיחה.
 
 ```bash
-claude mcp add intlayer npx -y @intlayer/mcp
+claude mcp add intlayer -- npx -y @intlayer/mcp
 ```
 
 התקנת [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md) עם `npx intlayer init skills` מונעת גם מהסוכן לנחש את ה-API של Intlayer ולקרוא מחדש את התיעוד בכל משימה.

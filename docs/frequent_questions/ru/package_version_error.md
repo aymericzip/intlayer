@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Я получаю ошибку, связанную с суб-пакетами `@intlayer/*`
 description: "Исправьте ошибки из-за разных версий подпакетов @intlayer/*: приведите все пакеты Intlayer к одной версии и очистите кэш."
@@ -76,30 +76,58 @@ node_modules/@intlayer/unmerged-dictionaries-entry/dist/esm/index.mjs:3:27:
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Проверьте глобальную установку
+3. Проверьте версии локальных зависимостей
+
+Менеджер пакетов может хранить старую версию подпакетов в закешированном lockfile.
+
+Пример `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Чтобы найти расхождения между локальными зависимостями и подпакетами, выполните:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> В Windows замените `| grep intlayer` на `| findstr intlayer` или используйте `Select-String -Pattern "intlayer"` в PowerShell.
+
+4. Проверьте глобальную установку
 
 Рекомендуется устанавливать `intlayer` или `@intlayer/cli` глобально для доступа к CLI-командам. Если глобальная версия отличается от локальной, менеджер пакетов может использовать неправильную версию.
 
 **Проверка, установлен ли пакет глобально**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> В Windows замените `| grep intlayer` на `| findstr intlayer` или используйте `Select-String -Pattern "intlayer"` в PowerShell.
 
 **Исправление возможных конфликтов глобальных зависимостей**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Попробуйте очистить кэш
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Попробуйте удалить папку `.intlayer`
+
+Intlayer кеширует собранную версию своей конфигурации в папке `.intlayer/cache`.
+
+Этот кеш может быть повреждён, если установленная версия Intlayer отличается от закешированной.
+
+Удалите папку `.intlayer` и повторите сборку.
+
+```bash
+rm -rf .intlayer
 ```

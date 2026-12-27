@@ -141,13 +141,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| निर्यात                   | प्रकार       | विवरण                                          |
-| ------------------------ | ----------- | ---------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | सर्वर-साइड रेंडरिंग के लिए प्रोवाइडर।                |
-| `IntlayerServer`         | `Component` | Intlayer कंटेंट के लिए सर्वर-साइड रैपर।              |
-| `t`                      | `Function`  | अनुवाद फ़ंक्शन का सर्वर-साइड संस्करण।                 |
-| `useLocale`              | `Hook`      | सर्वर-साइड पर locale तक पहुँचने के लिए Hook।        |
-| `useIntlayer`            | `Hook`      | `useIntlayer` का सर्वर-साइड संस्करण।              |
-| `useDictionary`          | `Hook`      | `useDictionary` का सर्वर-साइड संस्करण।            |
-| `useI18n`                | `Hook`      | `useI18n` का सर्वर-साइड संस्करण।                  |
-| `locale`                 | `Function`  | सर्वर पर locale प्राप्त करने या सेट करने के लिए फ़ंक्शन। |
+| निर्यात                   | प्रकार       | विवरण                                                                            |
+| ------------------------ | ----------- | -------------------------------------------------------------------------------- |
+| `IntlayerServerProvider` | `Component` | सर्वर-साइड रेंडरिंग के लिए प्रोवाइडर।                                                  |
+| `IntlayerServer`         | `Component` | Intlayer कंटेंट के लिए सर्वर-साइड रैपर।                                                |
+| `t`                      | `Function`  | अनुवाद फ़ंक्शन का सर्वर-साइड संस्करण।                                                   |
+| `useLocale`              | `Hook`      | सर्वर-साइड पर locale तक पहुँचने के लिए Hook।                                          |
+| `useIntlayer`            | `Hook`      | `useIntlayer` का सर्वर-साइड संस्करण।                                                |
+| `useDictionary`          | `Hook`      | `useDictionary` का सर्वर-साइड संस्करण।                                              |
+| `useI18n`                | `Hook`      | `useI18n` का सर्वर-साइड संस्करण।                                                    |
+| `locale`                 | `Value`     | Server context का locale, module लोड होते समय पढ़ा जाता है। इसे `setLocale` से सेट करें। |

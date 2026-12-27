@@ -44,7 +44,7 @@ Hàm `getHTMLTextDir` xác định hướng văn bản (`ltr`, `rtl`, hoặc `au
 - **Mô tả**: Hướng văn bản tương ứng với locale:
   - `'ltr'` cho các ngôn ngữ viết từ trái sang phải.
   - `'rtl'` cho các ngôn ngữ viết từ phải sang trái.
-  - `'auto'` nếu locale không được nhận diện.
+  - `'ltr'` nếu locale không được nhận diện.
 
 ## Ví dụ sử dụng
 
@@ -61,10 +61,10 @@ getHTMLTextDir(Locales.ARABIC); // Kết quả: "rtl"
 ## Các trường hợp đặc biệt
 
 - **Không cung cấp Locale:**
-  - Hàm trả về `'auto'` khi `locale` là `undefined`.
+  - Hàm trả về `'ltr'` khi `locale` là `undefined`.
 
 - **Locale không được nhận diện:**
-  - Với các locale không được nhận diện, hàm mặc định trả về `'auto'`.
+  - Với các locale không được nhận diện, hàm mặc định trả về `'ltr'`.
 
 ## Sử dụng trong Components:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Express Middleware Documentation | express-intlayer
 description: "The intlayer middleware for Express detects the user's locale and exposes t and getIntlayer through res.locals in your handlers."
@@ -52,7 +52,7 @@ app.get("/", (req, res) => {
 
 The middleware performs the following tasks:
 
-1. **Locale Detection**: It checks cookies, headers (like `Accept-Language`), and URL parameters to determine the user's locale.
+1. **Locale Detection**: It checks cookies and headers (like `Accept-Language`) to determine the user's locale.
 2. **Context Setup**: it populates `res.locals` with:
    - `locale`: The detected locale.
    - `t`: A translation function bound to the detected locale.

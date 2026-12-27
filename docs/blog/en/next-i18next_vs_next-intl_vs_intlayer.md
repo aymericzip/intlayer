@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "next-intl vs next-i18next vs Intlayer (2027 Comparison)"
 description: "next-intl, next-i18next 16 and Intlayer on the Next.js 16 App Router: Server Components, proxy.ts, bundle size, content leakage and typed keys."
@@ -27,7 +27,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 ![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
-All three libraries translate a Next.js 16 App Router app, Server Components and `proxy.ts` included. They differ on where the content lives, how much of it reaches the browser, and how much typing and splitting you wire yourself.
+All three translate a Next.js 16 App Router app, Server Components and `proxy.ts` included. They differ in where content lives, how much reaches the browser, and how much typing and splitting you wire yourself.
 
 For a full setup, follow the [next-intl tutorial](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-intl.md) or the [next-i18next tutorial](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/i18n_using_next-i18next.md).
 
@@ -44,7 +44,7 @@ For a full setup, follow the [next-intl tutorial](https://github.com/aymericzip/
 - **Typed keys you don't have to maintain**: Intlayer generates its types from the content files. next-intl (through `AppConfig`) and i18next (through `CustomTypeOptions`) type keys from a declaration that you keep in sync.
 - **Translations delivered as ICU JSON by a TMS or an agency**: next-intl. next-i18next needs the `i18next-icu` plugin. Intlayer reads ICU with `format: "icu"`, but its per-component files need tooling before a translator can receive one catalog.
 
-Intlayer's limits: it needs a build plugin, its ecosystem is smaller, and content spread across components is harder to hand to a TMS. Its compat adapters keep the next-intl or next-i18next API, so a migration doesn't start with a rewrite (see the FAQ).
+Intlayer's limits: it needs a build plugin, its ecosystem is smaller, and content spread across components is harder to hand to a TMS. Its compat adapters keep the next-intl or next-i18next API, so you can migrate without a rewrite (see the FAQ).
 
 ## Feature comparison
 
@@ -85,7 +85,7 @@ Key figures (gzip):
 | `@intlayer/next-i18next` (compat) |       9.4 KB |    150.7 KB |              0.0% |            0.0% |        9.7 KB |
 | `next-intlayer` (native Intlayer) |       5.5 KB |    141.3 KB |              0.0% |            0.0% |        6.9 KB |
 
-"Other-page leak" is the share of translated content on a page that belongs to other routes. "Other-locale leak" is the share written in other languages. On a 10-page, 10-locale app, shipping everything means a visit downloads up to 100 times the content it renders.
+"Other-page leak" is the share of translated content on a page that belongs to other routes. "Other-locale leak" is the share written in other languages. On a 10-page, 10-locale app, shipping everything can mean downloading 100 times the content a visit renders.
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
@@ -97,7 +97,7 @@ Raw results are in the [benchmark repository](https://github.com/intlayer-org/be
 
 ## Server Components and proxy.ts
 
-All three libraries support App Router Server Components natively. They differ in the shape of the API:
+All three support App Router Server Components natively, with different APIs:
 
 - **next-intl**: `useTranslations` works in non-async Server Components. `getTranslations` covers async ones and `generateMetadata`.
 - **next-i18next 16**: `getT()` from `next-i18next/server` is awaited in Server Components, and `useT()` from `next-i18next/client` serves Client Components. A component shared by both trees has to pick one.
@@ -296,9 +296,9 @@ Locales and the routing mode are set in `intlayer.config.ts`.
   </Tab>
 </Tabs>
 
-Central catalogs (next-intl, next-i18next) are easy to export to a TMS such as Crowdin, Phrase or Lokalise, and the integrations already exist. The cost shows as the app grows: one shared file per locale, keys nobody dares to delete, and per-route scoping maintained by hand.
+Central catalogs (next-intl, next-i18next) export easily to a TMS such as Crowdin, Phrase or Lokalise, with existing integrations. The cost shows as the app grows: one shared file per locale, keys nobody dares to delete, and per-route scoping maintained by hand.
 
-Intlayer puts each dictionary next to its component, so content moves and gets deleted with the code. The trade-off is the TMS: a tool that expects one flat JSON per locale needs an export step. Intlayer covers that workflow itself with `intlayer fill` (AI translation with your own key), a visual editor and a CLI that reports missing translations in CI.
+Intlayer puts each dictionary next to its component, so content moves and is deleted with the code. The trade-off: a TMS that expects one flat JSON per locale needs an export step. Intlayer covers that workflow with `intlayer fill` (AI translation with your own key), a visual editor and a CLI that reports missing translations in CI.
 
 ## Popularity and activity
 
@@ -310,11 +310,11 @@ Intlayer is a monorepo, so its commit count includes every framework package, th
 
 <NpmDownloads packages="next-i18next,next-intl,next-intlayer" period="last-6-months" />
 
-Downloads favor the libraries that shipped first: every project that picked them years ago still installs them on each CI run. AI assistants add to it, since they suggest the libraries they saw most in training.
+Downloads favor the libraries that shipped first, since projects that picked them years ago still install them on each CI run. AI assistants add to it by suggesting what they saw most in training.
 
 ## Conclusion
 
-The three libraries cover the App Router. next-i18next keeps the i18next ecosystem and the team habits that come with it. next-intl stays the simplest well-documented choice when the app is small or mid-size and the catalogs are central. Intlayer does the per-page splitting, the key types and the missing-translation checks itself, at the cost of a build plugin and a younger ecosystem.
+All three cover the App Router. next-i18next keeps the i18next ecosystem and the habits that come with it. next-intl is the simplest well-documented choice for a small or mid-size app with central catalogs. Intlayer handles per-page splitting, key types and missing-translation checks itself, at the cost of a build plugin and a younger ecosystem.
 
 ## Frequently Asked Questions
 

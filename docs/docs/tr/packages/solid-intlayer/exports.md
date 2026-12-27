@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: solid-intlayer Paket Dokümantasyonu
 description: Solid uygulamaları için Intlayer'a özgü entegrasyon; Solid uygulamaları için provider'lar ve hook'lar sunar.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | Geçerli locale'i ve bunu ayarlamak için bir fonksiyon döndürür.                                                                                | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | Geçerli yol adını (pathname), locale segmenti kaldırılmış olarak bir `Accessor<string>` şeklinde döndürür. `popstate` olaylarına duyarlıdır.   | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL yeniden yazımlarını yönetmek için istemci tarafı hook'u. Lokalize edilmiş bir yeniden yazma kuralı varsa URL'yi otomatik olarak günceller. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | Geçerli locale için Intl nesnesini döndürür.                                                                                                   | -                                                                                                                       |
+| `useIntl`              | Geçerli locale için Intl nesnesini döndürür (`solid-intlayer/format`).                                                                         | -                                                                                                                       |
 | `useLoadDynamic`       | Dinamik sözlükleri yüklemek için hook.                                                                                                         | -                                                                                                                       |
 | `t`                    | Geçerli locale'e göre içeriği seçer.                                                                                                           | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 İçe aktar:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | Bileşen            | Açıklama                                   |

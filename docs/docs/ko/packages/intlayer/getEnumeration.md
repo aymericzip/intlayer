@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getEnumeration 함수 문서 | intlayer
 description: "getEnumeration(별칭 enu)으로 열거형 객체의 조건에 따라 수량에 맞는 콘텐츠를 선택합니다."
@@ -80,7 +80,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "4보다 작습니다",
-    "2": "2입니다",
+    "=2": "2입니다",
   },
   2
 );
@@ -91,10 +91,10 @@ console.log(content); // 출력: "4보다 작습니다"
 ## 예외 상황
 
 - **일치하는 조건 없음:**
-  - 제공된 수량과 일치하는 조건이 없으면, 함수는 `undefined`를 반환하거나 기본/대체 시나리오를 명시적으로 처리합니다.
+  - 일치하는 조건이 없으면 함수는 `fallback` 키의 콘텐츠를 반환하며, 없으면 `undefined`를 반환합니다.
 
 - **모호한 조건:**
-  - 조건이 겹치는 경우, 첫 번째 일치하는 조건(객체 순서 기준)이 우선합니다.
+  - 조건이 겹치는 경우, 첫 번째 일치하는 조건(객체 순서 기준)이 우선합니다. `"2"` 같은 정수 키는 먼저 평가됩니다(JavaScript 키 순서). 순서를 유지하려면 `"=2"`로 작성하세요.
 
 - **잘못된 키:**
   - 함수는 `enumerationContent`의 모든 키가 유효하며 조건으로 파싱 가능하다고 가정합니다. 잘못되었거나 형식이 올바르지 않은 키는 예상치 못한 동작을 초래할 수 있습니다.

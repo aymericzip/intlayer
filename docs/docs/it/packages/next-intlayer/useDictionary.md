@@ -28,7 +28,7 @@ author: aymericzip
 
 # Integrazione React: Documentazione Hook `useDictionary`
 
-Questa sezione fornisce una guida dettagliata sull'uso dell'hook `useDictionary` all'interno delle applicazioni React, permettendo una gestione efficiente dei contenuti localizzati senza un editor visuale.
+`useDictionary` legge contenuti localizzati da un oggetto dizionario, nei componenti client e server.
 
 ## Importazione di `useDictionary` in React
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Esempio di utilizzo in un componente React Server
 
-Se stai utilizzando l'hook `useDictionary` al di fuori di `IntlayerServerProvider`, la locale deve essere fornita esplicitamente come parametro durante il rendering del componente:
+Fuori da `IntlayerProvider` (o `IntlayerServerProvider` per Intlayer < 9.4), l'hook server usa la locale della richiesta. Passa `locale` come secondo argomento per forzarne una:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Note sugli Attributi
 
-A differenza delle integrazioni che utilizzano editor visuali, attributi come `buttonTitle.value` non si applicano qui. Invece, accedi direttamente alle stringhe localizzate come dichiarato nel tuo contenuto.
+Come con `useIntlayer`, aggiungi `.value` quando un attributo richiede una stringa semplice:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Suggerimenti Aggiuntivi
 
 - **Sicurezza dei Tipi**: Usa sempre `Dictionary` per definire i tuoi dizionari per garantire la sicurezza dei tipi.
 - **Aggiornamenti di Localizzazione**: Quando si aggiorna il contenuto, assicurarsi che tutte le localizzazioni siano coerenti per evitare traduzioni mancanti.
-
-Questa documentazione si concentra sull'integrazione del hook `useDictionary`, offrendo un approccio semplificato per gestire contenuti localizzati senza fare affidamento sulle funzionalità degli editor visuali.

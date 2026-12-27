@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Jak dostosować listę lokalizacji?
 description: "Dostosuj listę locale obsługiwanych przez Intlayer w intlayer.config.ts, w tym warianty regionalne i domyślne locale."
@@ -23,39 +23,41 @@ author: aymericzip
 
 # Czy można zablokować typ języka, na przykład angielski? Dodaję angielski do moich słowników, ale nie chcę, aby angielski był jeszcze dostępny na stronie internetowej
 
-Tak, możesz zablokować typ języka, na przykład angielski, używając opcji `availableLocales` w konfiguracji Intlayer.
+Tak. Pomiń angielski w `internationalization.locales`: na stronie dostępne są tylko wymienione locale. Przy domyślnym `strictMode` (`inclusive`) możesz zachować tłumaczenia `en` w plikach treści.
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 lub
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-Ta konfiguracja zmieni typy Twojej funkcji `t()`, aby uwzględniały tylko dostępne lokalizacje.
+Gdy angielski będzie gotowy, dodaj `Locales.ENGLISH` z powrotem do `locales`.
 
-Opcja availableLocales jest opcjonalna, jeśli jej nie podasz, wszystkie lokalizacje będą dostępne.
-
-Uważaj, wszystkie lokalizacje uwzględnione w opcji `availableLocales` powinny być zawarte w opcji `locales`.
-
-Zauważ, że jeśli używasz hooka `useLocale`, opcja `availableLocales` będzie używana do ustawienia dostępu do listy lokalizacji.
+Hook `useLocale` zwraca te skonfigurowane locale jako `availableLocales`:
 
 ```ts
 import { useLocale } from "react-intlayer";

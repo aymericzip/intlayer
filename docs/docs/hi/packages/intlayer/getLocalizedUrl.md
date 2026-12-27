@@ -34,7 +34,7 @@ author: aymericzip
 
 **मुख्य विशेषताएं:**
 
-- केवल 2 parameters आवश्यक हैं: `url` और `currentLocale`
+- केवल `url` आवश्यक है; `currentLocale` का डिफ़ॉल्ट कॉन्फ़िगर किया गया डिफ़ॉल्ट लोकेल है
 - `locales`, `defaultLocale`, और `mode` के साथ optional `options` object
 - अपनी project की internationalization configuration को defaults के रूप में उपयोग करता है
 - सरल cases के लिए minimal parameters के साथ या complex scenarios के लिए पूरी तरह से customized किया जा सकता है
@@ -56,7 +56,7 @@ author: aymericzip
 - `currentLocale: Locales`
   - **Description**: वर्तमान locale जिसके लिए URL को localize किया जा रहा है।
   - **Type**: `Locales`
-  - **Required**: Yes
+  - **Required**: नहीं
 
 ### Optional Parameters
 
@@ -96,15 +96,16 @@ author: aymericzip
 
 जब आप अपनी परियोजना को अंतर्राष्ट्रीयकरण सेटिंग्स के साथ कॉन्फ़िगर कर लेते हैं, तो आप केवल आवश्यक पैरामीटर के साथ फ़ंक्शन का उपयोग कर सकते हैं:
 
-```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getLocalizedUrl, Locales } from "intlayer";
-
-// आपकी परियोजना की कॉन्फ़िगरेशन का उपयोग करता है locales, defaultLocale, और mode के लिए
-getLocalizedUrl("/about", Locales.FRENCH);
-// आउटपुट: "/fr/about" (मानते हुए कि फ्रेंच समर्थित है और mode 'prefix-no-default' है)
-
-getLocalizedUrl("/about", Locales.ENGLISH);
-// आउटपुट: "/about" या "/en/about" (आपकी mode सेटिंग के आधार पर)
+```typescript
+getLocalizedUrl(
+  url: string,                   // आवश्यक
+  currentLocale?: Locales,        // वैकल्पिक, डिफ़ॉल्ट defaultLocale
+  options?: {                    // वैकल्पिक
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
+): string
 ```
 
 ### Advanced Usage (With Optional Parameters)
@@ -116,91 +117,96 @@ getLocalizedUrl("/about", Locales.ENGLISH);
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-// सभी optional parameters को स्पष्ट रूप से प्रदान करना
+// locales, defaultLocale और mode के लिए प्रोजेक्ट कॉन्फ़िगरेशन का उपयोग करता है
+getLocalizedUrl("/about", Locales.FRENCH);
+// आउटपुट: "/fr/about" (मानते हुए कि फ्रेंच समर्थित है और mode 'prefix-no-default' है)
+
+getLocalizedUrl("/about", Locales.ENGLISH);
+// आउटपुट: "/about" या "/en/about" (आपकी mode सेटिंग के अनुसार)
+```
+
+### सापेक्ष URL
+
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
+import { getLocalizedUrl, Locales } from "intlayer";
+
+// सभी वैकल्पिक पैरामीटर स्पष्ट रूप से देना
 getLocalizedUrl("/about", Locales.FRENCH, {
   locales: [Locales.ENGLISH, Locales.FRENCH],
   defaultLocale: Locales.ENGLISH,
   mode: "prefix-no-default",
 });
-// Output: "/fr/about" French locale के लिए
+// आउटपुट: "/fr/about" फ्रेंच लोकेल के लिए
 
 getLocalizedUrl("/about", Locales.ENGLISH, {
   locales: [Locales.ENGLISH, Locales.FRENCH],
   defaultLocale: Locales.ENGLISH,
   mode: "prefix-no-default",
 });
-// Output: "/about" डिफ़ॉल्ट (English) locale के लिए
+// आउटपुट: "/about" डिफ़ॉल्ट (अंग्रेज़ी) लोकेल के लिए
 ```
 
-### सापेक्ष URL
-
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat="typescript"
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+// केवल locales बदलें, defaultLocale और mode प्रोजेक्ट config से लें
+getLocalizedUrl("/about", Locales.SPANISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+});
 
-// आउटपुट: फ्रेंच लोकल के लिए "/fr/about"
-// आउटपुट: डिफ़ॉल्ट (अंग्रेज़ी) लोकल के लिए "/about"
-```
+// केवल mode बदलें, locales और defaultLocale प्रोजेक्ट config से लें
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  mode: "prefix-all", // डिफ़ॉल्ट सहित सभी लोकेल के लिए प्रीफ़िक्स अनिवार्य करें
+});
 
-```javascript codeFormat="esm"
-import { getLocalizedUrl, Locales } from "intlayer";
-
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
-
-// आउटपुट: फ्रेंच लोकल के लिए "/fr/about"
-// आउटपुट: डिफ़ॉल्ट (अंग्रेज़ी) लोकल के लिए "/about"
+// कई विकल्प बदलें
+getLocalizedUrl("/about", Locales.FRENCH, {
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params", // क्वेरी पैरामीटर का उपयोग करें: /about?locale=fr
+});
 ```
 
 ### पूर्ण URL
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // वर्तमान लोकल
-  [Locales.ENGLISH, Locales.FRENCH], // समर्थित लोकल
-  Locales.ENGLISH, // डिफ़ॉल्ट लोकल
-  false // डिफ़ॉल्ट लोकल के लिए प्रीफिक्स
-); // आउटपुट: फ्रेंच के लिए "https://example.com/fr/about"
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// आउटपुट: "https://example.com/fr/about" फ्रेंच के लिए
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // वर्तमान लोकल
-  [Locales.ENGLISH, Locales.FRENCH], // समर्थित लोकल
-  Locales.ENGLISH, // डिफ़ॉल्ट लोकल
-  false // डिफ़ॉल्ट लोकल के लिए प्रीफिक्स
-); // आउटपुट: अंग्रेज़ी के लिए "https://example.com/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// आउटपुट: "https://example.com/about" अंग्रेज़ी के लिए (डिफ़ॉल्ट के लिए कोई प्रीफ़िक्स नहीं)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // वर्तमान लोकल
-  [Locales.ENGLISH, Locales.FRENCH], // समर्थित लोकल
-  Locales.ENGLISH, // डिफ़ॉल्ट लोकल
-  true // डिफ़ॉल्ट लोकल के लिए प्रीफिक्स
-); // आउटपुट: अंग्रेज़ी के लिए "https://example.com/en/about"
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// आउटपुट: "https://example.com/en/about" अंग्रेज़ी के लिए (सभी के लिए प्रीफ़िक्स)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// आउटपुट: "https://example.com/about?locale=fr" (क्वेरी पैरामीटर से)
 ```
 
 ### असमर्थित लोकल
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // वर्तमान लोकल
-  [Locales.ENGLISH, Locales.FRENCH], // समर्थित लोकल
-  Locales.ENGLISH // डिफ़ॉल्ट लोकल
-); // आउटपुट: "/about" (असमर्थित लोकल के लिए कोई प्रीफिक्स लागू नहीं किया गया)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// आउटपुट: "/about" (असमर्थित लोकेल के लिए कोई प्रीफ़िक्स नहीं)
 ```
 
 ## किनारे के मामले
@@ -209,7 +215,8 @@ getLocalizedUrl(
   - यदि URL में कोई लोकल सेगमेंट नहीं है, तो फ़ंक्शन सुरक्षित रूप से उपयुक्त लोकल को प्रीफिक्स करता है।
 
 - **डिफ़ॉल्ट लोकल:**
-  - जब `prefixDefault` `false` होता है, तो फ़ंक्शन डिफ़ॉल्ट लोकल के लिए URL को प्रीफिक्स नहीं करता।
+  - जब `mode` `'prefix-no-default'` हो, तो फ़ंक्शन डिफ़ॉल्ट लोकेल के URL में प्रीफ़िक्स नहीं जोड़ता।
+  - जब `mode` `'prefix-all'` हो, तो फ़ंक्शन डिफ़ॉल्ट सहित सभी लोकेल में प्रीफ़िक्स जोड़ता है।
 
 - **असमर्थित लोकल:**
   - `locales` में सूचीबद्ध नहीं किए गए लोकल के लिए, फ़ंक्शन कोई प्रीफिक्स लागू नहीं करता।

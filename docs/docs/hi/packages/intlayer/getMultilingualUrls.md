@@ -40,9 +40,18 @@ author: aymericzip
 - कई routing modes को समर्थन करता है: `prefix-no-default`, `prefix-all`, `no-prefix`, और `search-params`
 - एक mapping ऑब्जेक्ट रिटर्न करता है जिसमें सभी locales keys के रूप में हैं और उनके संबंधित URLs values के रूप में हैं
 
-## विवरण
+## फ़ंक्शन सिग्नेचर
 
-`getMultilingualUrls` फ़ंक्शन प्रत्येक समर्थित भाषा-स्थान के साथ दिए गए URL को उपसर्गित करके बहुभाषी URL का एक मानचित्रण उत्पन्न करता है। यह दोनों पूर्ण और सापेक्ष URL को संभाल सकता है, और प्रदान की गई कॉन्फ़िगरेशन या डिफ़ॉल्ट के आधार पर उपयुक्त भाषा-स्थान उपसर्ग लागू करता है।
+```typescript
+getMultilingualUrls(
+  url: string,                   // आवश्यक
+  options?: {                    // वैकल्पिक
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+  }
+): StrictModeLocaleMap<string>
+```
 
 ## पैरामीटर
 
@@ -82,7 +91,7 @@ author: aymericzip
 
 ### रिटर्न्स
 
-- **प्रकार**: `IConfigLocales<string>`
+- **प्रकार**: `StrictModeLocaleMap<string>`
 - **विवरण**: एक ऑब्जेक्ट जो प्रत्येक भाषा-स्थान को उसके संबंधित बहुभाषी URL से मैप करता है।
 
 ## उदाहरण उपयोग
@@ -106,12 +115,11 @@ getMultilingualUrls("/dashboard");
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls, Locales } from "intlayer";
 
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
 // आउटपुट: {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard"
@@ -121,12 +129,11 @@ getMultilingualUrls(
 ### पूर्ण URL
 
 ```typescript
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  true
-);
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
 // आउटपुट: {
 //   en: "https://example.com/en/dashboard",
 //   fr: "https://example.com/fr/dashboard"
@@ -191,7 +198,8 @@ getMultilingualUrls("/dashboard", {
   - फ़ंक्शन बहुभाषी मैपिंग बनाने से पहले URL से किसी भी मौजूदा लोकेल सेगमेंट को हटा देता है।
 
 - **डिफ़ॉल्ट लोकेल:**
-  - जब `prefixDefault` `false` होता है, तो फ़ंक्शन डिफ़ॉल्ट लोकेल के लिए URL को प्रीफ़िक्स नहीं करता है।
+  - जब `mode` `'prefix-no-default'` हो, तो फ़ंक्शन डिफ़ॉल्ट लोकेल के URL में प्रीफ़िक्स नहीं जोड़ता।
+  - जब `mode` `'prefix-all'` हो, तो फ़ंक्शन डिफ़ॉल्ट सहित सभी लोकेल में प्रीफ़िक्स जोड़ता है।
 
 - **असमर्थित लोकेल:**
   - केवल `locales` एरे में दिए गए लोकेल को ही URL बनाने के लिए माना जाता है।
@@ -225,30 +233,40 @@ export default config;
 इस कॉन्फ़िगरेशन का उपयोग करते हुए, `getMultilingualUrls` फ़ंक्शन एप्लिकेशन के समर्थित लोकल्स के आधार पर बहुभाषी URL मैपिंग्स को गतिशील रूप से उत्पन्न कर सकता है:
 
 ```typescript
-getMultilingualUrls(
-  "/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH
-);
-// आउटपुट:
+// प्रोजेक्ट कॉन्फ़िगरेशन के साथ (कोई विकल्प आवश्यक नहीं)
+getMultilingualUrls("/dashboard");
+// Output:
 // {
 //   en: "/dashboard",
 //   fr: "/fr/dashboard",
 //   es: "/es/dashboard"
 // }
 
-getMultilingualUrls(
-  "https://example.com/dashboard",
-  [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-  Locales.ENGLISH,
-  true
-);
-// आउटपुट:
+// स्पष्ट विकल्पों के साथ
+getMultilingualUrls("/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Output:
+// {
+//   en: "/dashboard",
+//   fr: "/fr/dashboard",
+//   es: "/es/dashboard"
+// }
+
+// prefix-all mode में पूर्ण URL
+getMultilingualUrls("https://example.com/dashboard", {
+  locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Output:
 // {
 //   en: "https://example.com/en/dashboard",
-  fr: "https://example.com/fr/dashboard",
-  es: "https://example.com/es/dashboard"
-}
+//   fr: "https://example.com/fr/dashboard",
+//   es: "https://example.com/es/dashboard"
+// }
 ```
 
 `getMultilingualUrls` को एकीकृत करके, डेवलपर्स कई भाषाओं में सुसंगत URL संरचनाओं को बनाए रख सकते हैं, जिससे उपयोगकर्ता अनुभव और SEO दोनों में सुधार होता है।

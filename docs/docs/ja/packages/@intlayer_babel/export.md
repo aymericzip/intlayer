@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: "@intlayer/babel パッケージドキュメント"
 description: コンテンツ抽出、インポートの最適化、未使用フィールドのクリーンアップ、ビルド中のフィールド名の難読化を処理するIntlayer用のBabelプラグイン。
@@ -82,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | 単一の辞書に対するフィールド使用結果：静的分析で確定できない場合は`Set<string>`または`'all'`。                                     |
 | `NestedRenameEntry`     | 名前変更ツリー内のノード：`shortName`と子ノードのマップ。                                                                          |
 | `NestedRenameMap`       | 名前変更ツリー内の1つのレベル：`Map<string, NestedRenameEntry>`。                                                                  |
-| `CallerDescriptor`      | 互換アダプタ（compat-adapter）パッケージ用の互換使用アナライザ設定（呼び出し元名と処理オプション）。                               |
+| `CallerDescriptor`      | 互換アダプタ（compat-adapter）パッケージ用の互換使用アナライザ設定（呼び出し元名と処理オプション） (`@intlayer/config/callers`)。  |
 | `ScriptBlock`           | SFCファイル（VueまたはSvelte）から抽出されたスクリプトブロック：コンテンツ、開始オフセット、および終了オフセット。                 |
 
 ### ユーティリティ関数
@@ -121,4 +121,4 @@ module.exports = {
 };
 ```
 
-> **注意：** `intlayerPurgeBabelPlugin`は、後者が前者の構築した名前変更マップを読み取るため、`intlayerMinifyBabelPlugin`よりも**前**に宣言する必要があります。また、`useIntlayer`呼び出しが書き換えられる前に辞書キーを検知できるようにするため、両方の前に`intlayerOptimizeBabelPlugin`を配置する必要があります。
+> **注意：** `intlayerPurgeBabelPlugin`は、後者が前者の構築した名前変更マップを読み取るため、`intlayerMinifyBabelPlugin`よりも**前**に宣言する必要があります。また、両方とも `intlayerOptimizeBabelPlugin` より前に記述する必要があります。このプラグインは `useIntlayer` の呼び出しを書き換え、両者が読み取る辞書キーを消してしまうためです。

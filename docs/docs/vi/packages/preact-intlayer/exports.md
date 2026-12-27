@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu gói preact-intlayer
 description: Tích hợp chuyên biệt cho Preact với Intlayer, cung cấp các providers và hooks cho các ứng dụng Preact.
@@ -54,7 +54,7 @@ npm install preact-intlayer
 
 ### Thành phần
 
-| Thành phần         | Mô tả                                                   |
-| ------------------ | ------------------------------------------------------- |
-| `MarkdownProvider` | Provider cho ngữ cảnh render markdown.                  |
-| `MarkdownRenderer` | Hiển thị nội dung markdown với các component tuỳ chỉnh. |
+| Thành phần         | Mô tả                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `MarkdownProvider` | Provider cho ngữ cảnh render markdown (`preact-intlayer/markdown`).                  |
+| `MarkdownRenderer` | Hiển thị nội dung markdown với các component tuỳ chỉnh (`preact-intlayer/markdown`). |

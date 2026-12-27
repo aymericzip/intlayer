@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-12-10
+updatedAt: 2026-12-25
 priority: 9
 title: "next-intl ב-Next.js 16: מדריך הגדרה ל-App Router"
-description: "הגדירו את next-intl ב-Next.js 16 שלב אחר שלב: getRequestConfig, ניתוב לוקאלים עם proxy.ts, ‏NextIntlClientProvider, ‏useTranslations מול getTranslations, ‏SEO."
+description: "הגדירו את next-intl ב-Next.js 16 עם next/root-params ו-proxy.ts, ראו מה שונה ב-Next.js 14 ו-15, ואז הפכו את התרגומים לאוטומטיים עם Intlayer."
 keywords:
   - next-intl
   - next-intl Next.js 16
   - next-intl proxy.ts
+  - next/root-params
+  - setRequestLocale
   - NextIntlClientProvider
   - useTranslations
   - getTranslations
@@ -26,65 +28,36 @@ author: aymericzip
 
 # איך להגדיר את next-intl ב-Next.js 16 (App Router)
 
-`next-intl` היא ספריית i18n שנבנתה עבור ה-App Router של Next.js. היא מטפלת בניתוב לפי לוקאל, בהודעות ICU ובתרגומים גם ב-Server Components וגם ב-Client Components.
-
-המדריך הזה מגדיר אותה באפליקציית Next.js 16 עם הקוד של [תבנית next-intl](https://github.com/aymericzip/next-intl-template) ‏(Next.js 16, ‏next-intl 4). עדיין בוחרים ספרייה? קראו קודם את [next-i18next מול next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md).
-
-- [next-i18next מול next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md)
+החל מ-Next.js 16.3, ‏next-intl קורא את הלוקאל מתוך `next/root-params`. הדפים נשארים סטטיים בלי `setRequestLocale`. החלק הראשון מגדיר זאת, ובחלק השני Intlayer מחלץ ומתרגם את התוכן של אותה אפליקציה.
 
 ## תוכן עניינים
 
 <TOC/>
 
-## התחלה מהירה
+## מה משתנה לפי גרסת Next.js
 
-1. התקינו את ה-package ‏`next-intl` מ-npm.
-2. צרו את `src/i18n.ts` עם הלוקאלים שלכם, קונפיגורציית הבקשה (`getRequestConfig`) ופונקציות העזר לניתוב.
-3. רשמו את הקובץ הזה ב-`next.config.ts` עם `createNextIntlPlugin("./src/i18n.ts")`.
-4. ייצאו את ה-middleware של next-intl מ-`src/proxy.ts`. ב-Next.js 16, ‏`proxy.ts` מחליף את `middleware.ts`.
-5. העבירו את הנתיבים שלכם אל `app/[locale]`, קראו ל-`setRequestLocale` ב-layout, ועטפו את ה-Client Components ב-`NextIntlClientProvider`.
+| Next.js      | קובץ הניתוב     | איך next-intl קורא את הלוקאל        | כדי לשמור על דפים סטטיים                                          |
+| :----------- | :-------------- | :---------------------------------- | :---------------------------------------------------------------- |
+| 16.3+        | `proxy.ts`      | `next/root-params`                  | `generateStaticParams` ב-layout הראשי                             |
+| 16.0 עד 16.2 | `proxy.ts`      | `next/root-params`, מאחורי flag     | `generateStaticParams` ב-layout הראשי                             |
+| 15.5         | `middleware.ts` | `next/root-params`, מאחורי flag     | `generateStaticParams` ב-layout הראשי                             |
+| עד 15.4      | `middleware.ts` | `requestLocale`, נשלח מה-middleware | `generateStaticParams`, וגם `setRequestLocale` בכל layout ובכל דף |
 
-## הגדרה שלב אחר שלב
+ה-flag הוא `experimental: { rootParams: true }` בקובץ `next.config.ts`. ‏`requestLocale` ו-`setRequestLocale` עדיין עובדים בגרסאות החדשות, אבל next-intl מגדיר אותם כיום כ-legacy.
 
-<iframe
-  src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
-  className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - כיצד לבצע בינאום לאפליקציה שלכם באמצעות Intlayer"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-  loading="lazy"
-/>
+## חלק 1: הגדרת next-intl
 
-מבנה הפרויקט:
+אם סוכן קוד כותב את ההגדרה, תנו לו את ה-prompt הזה והשתמשו בשלבים שבהמשך כדי לבדוק את התוצאה:
 
-```bash
-.
-├── global.ts
-├── next.config.ts
-├── locales
-│   ├── en
-│   │  ├── common.json
-│   │  └── about.json
-│   ├── fr
-│   │  ├── common.json
-│   │  └── about.json
-│   └── es
-│      ├── common.json
-│      └── about.json
-└── src
-    ├── i18n.ts
-    ├── proxy.ts
-    ├── app
-    │   └── [locale]
-    │       ├── layout.tsx
-    │       ├── (home) # / (Route Group, שומר את המשאבים של דף הבית מחוץ לדפים האחרים)
-    │       │   ├── layout.tsx
-    │       │   └── page.tsx
-    │       └── about # /about
-    │           ├── layout.tsx
-    │           └── page.tsx
-    └── components
-        ├── ClientComponent.tsx
-        └── ServerComponent.tsx
+```text
+Set up next-intl in this Next.js App Router project.
+- Locales: en, fr, es. Default: en, without a prefix in the URL.
+- Check the installed Next.js version first. From 16.3, read the locale with
+  next/root-params in src/i18n/request.ts and do not use setRequestLocale.
+- Put the routing config in src/i18n/routing.ts, the middleware in src/proxy.ts
+  (src/middleware.ts before Next.js 16) and the messages in messages/{locale}.json.
+- Move the routes under src/app/[locale] and add generateStaticParams to its layout.
+- Run the build: every page under [locale] must be static.
 ```
 
 <Steps>
@@ -102,537 +75,290 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
+לאחר מכן רשמו את ה-plugin. הוא מוצא את `src/i18n/request.ts` בעצמו.
+
+```ts fileName="next.config.ts"
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl({});
+```
+
 </Step>
-<Step number={2} title="יצירת קונפיגורציית הבקשה עם getRequestConfig">
+<Step number={2} title="הצהרה על הלוקאלים ועל proxy.ts">
 
-`src/i18n.ts` מחזיק את הלוקאלים, את טוען ההודעות ואת פונקציות העזר לניתוב. ה-export ברירת המחדל שלו הוא קונפיגורציית הבקשה: next-intl קורא לה בכל בקשה כדי לקבל את הלוקאל ואת ההודעות ש-Server Components יכולים לקרוא.
+```ts fileName="src/i18n/routing.ts"
+import { defineRouting } from "next-intl/routing";
 
-```tsx fileName="src/i18n.ts"
-import { notFound } from "next/navigation";
+export const routing = defineRouting({
+  locales: ["en", "fr", "es"],
+  defaultLocale: "en",
+  localePrefix: "as-needed", // /about, /fr/about
+});
+```
+
+ה-proxy לוקח את הלוקאל מה-URL, אחר כך מה-cookie בשם `NEXT_LOCALE`, ואחר כך משפת הדפדפן.
+
+```ts fileName="src/proxy.ts"
 import createMiddleware from "next-intl/middleware";
-import { createNavigation } from "next-intl/navigation";
+import { routing } from "./i18n/routing";
 
-export const locales = ["en", "fr", "es"] as const;
-export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+export default createMiddleware(routing);
 
-export function isRTL(locale: Locale | (string & {})) {
-  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
+export const config = {
+  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+};
+```
+
+</Step>
+<Step number={3} title="טעינת ההודעות עם getRequestConfig">
+
+צרו קובץ JSON אחד לכל לוקאל. הרמה הראשונה של המפתחות היא ה-namespace.
+
+```json fileName="messages/en.json"
+{
+  "about": {
+    "title": "About"
+  }
 }
+```
 
-// קובצי ה-JSON של כל לוקאל הופכים ל-chunk נפרד
-async function loadMessages(locale: Locale) {
-  const [common, home, about] = await Promise.all([
-    import(`../locales/${locale}/common.json`).then((m) => m.default),
-    import(`../locales/${locale}/home.json`).then((m) => m.default),
-    import(`../locales/${locale}/about.json`).then((m) => m.default),
-  ]);
+ה-request config טוען אותם. זה הקובץ שתלוי בגרסת Next.js שלכם.
 
-  return { common, home, about } as const;
-}
+<Tabs>
+ <Tab value='root-params' label='Next.js 15.5 ומעלה'>
 
-// בונה כתובות URL מתורגמות: /about ללוקאל ברירת המחדל, /fr/about בשאר המקרים
-export function localizedPath(locale: string, path: string) {
-  return locale === defaultLocale ? path : `/${locale}${path}`;
-}
+```ts fileName="src/i18n/request.ts"
+import { notFound } from "next/navigation";
+import * as rootParams from "next/root-params";
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-// קונפיגורציית הבקשה: רצה בכל בקשה
-export default async function getRequestConfig({
-  requestLocale,
-}: {
-  requestLocale: Promise<string | undefined>;
-}) {
-  const requested: Locale = ((await requestLocale) as Locale) ?? defaultLocale;
+export default getRequestConfig(async ({ locale }) => {
+  const requested = locale ?? (await rootParams.locale());
 
-  if (!locales.includes(requested)) notFound();
+  if (!hasLocale(routing.locales, requested)) notFound();
 
   return {
     locale: requested,
-    messages: await loadMessages(requested),
+    messages: (await import(`../../messages/${requested}.json`)).default,
   };
-}
-
-export function getCookie(locale: Locale) {
-  return [
-    `NEXT_LOCALE=${locale}`,
-    "Path=/",
-    `Max-Age=${60 * 60 * 24 * 365}`, // שנה אחת
-    "SameSite=Lax",
-  ].join("; ");
-}
-
-const routingOptions = {
-  locales,
-  defaultLocale,
-  localePrefix: "as-needed", // /about במקום /en/about
-  // אופציונלי: נתיבים מתורגמים
-  // pathnames: {
-  //   '/': '/',
-  //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  // }
-} as const;
-
-// Link, redirect, usePathname ו-useRouter שמודעים ללוקאל
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routingOptions);
-
-export const proxy = createMiddleware(routingOptions);
+});
 ```
 
-> הגרסאות הנוכחיות של next-intl מסמנות את `requestLocale` ואת `setRequestLocale` כ-deprecated לטובת `next/root-params` של Next.js. שתיהן עדיין עובדות, והתבנית משתמשת בהן.
+`rootParams.locale` מקבל את שמו מהתיקייה `[locale]`. לפני 16.3, הפעילו את ה-flag בשם `rootParams`, אחרת ה-build נכשל ב-import הזה.
 
-</Step>
-<Step number={3} title="רישום הפלאגין ב-next.config.ts">
+ </Tab>
+ <Tab value='request-locale' label='Next.js 15.4 ומטה'>
 
-הפלאגין אומר ל-next-intl איפה נמצאת קונפיגורציית הבקשה. בלי נתיב, הוא מחפש את `i18n/request.ts` או את `src/i18n/request.ts`.
+```ts fileName="src/i18n/request.ts"
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
 
-```ts fileName="next.config.ts"
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : routing.defaultLocale;
 
-const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
-
-const nextConfig: NextConfig = {};
-
-export default withNextIntl(nextConfig);
+  return {
+    locale,
+    messages: (await import(`../../messages/${locale}.json`)).default,
+  };
+});
 ```
 
-</Step>
-<Step number={4} title="ניתוב לוקאלים עם proxy.ts (createMiddleware)">
+קראו ל-`setRequestLocale(locale)` בכל layout ובכל דף, לפני כל פונקציה אחרת של next-intl. דף שהקריאה חסרה בו מרונדר בכל בקשה.
 
-Next.js 16 הופך את `middleware.ts` ל-deprecated לטובת `proxy.ts`. הקובץ חייב לייצא פונקציה בשם `proxy` או פונקציית ברירת מחדל. ה-`proxy` שמיוצא מ-`src/i18n.ts` מגיע מ-`createMiddleware`. הוא לוקח את הלוקאל מהקידומת ב-URL, אחר כך מהעוגייה `NEXT_LOCALE`, אחר כך מה-header ‏`Accept-Language`, ולבסוף מלוקאל ברירת המחדל, ומנתב את הבקשה ללוקאל הזה. ב-Next.js 15, שימו את אותו קוד ב-`middleware.ts`.
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-export default proxy;
-
-export const config = {
-  // דילוג על נתיבי API, על הקבצים הפנימיים של Next.js ועל קבצים עם סיומת
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
+ </Tab>
+</Tabs>
 
 </Step>
-<Step number={5} title="הוספת ה-layout של [locale]">
+<Step number={4} title="העברת הנתיבים אל app/[locale]">
 
-כל נתיב יושב תחת `app/[locale]`, כך שכל לוקאל מקבל מקטע URL משלו (`/about`, ‏`/fr/about`). ה-layout מגדיר `lang` ו-`dir` על `<html>` ומבצע רינדור מוקדם לכל הלוקאלים.
+`[locale]/layout.tsx` חייב להיות ה-layout הראשי, זה שמרנדר את `<html>`. אחרת `locale` אינו root param.
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { setRequestLocale } from "next-intl/server";
-import { isRTL, locales } from "@/i18n";
-
-// רינדור מוקדם של כל לוקאל בזמן ה-build
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
-
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // מציין ל-getTranslations() באיזה לוקאל להשתמש ברינדור סטטי
-  setRequestLocale(locale);
-
-  return (
-    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
-      <body>{children}</body>
-    </html>
-  );
-}
-```
-
-</Step>
-<Step number={6} title="יצירת קובצי התרגום">
-
-קובץ JSON אחד לכל לוקאל ולכל namespace, כך שכל דף יכול לטעון רק את מה שהוא משתמש בו.
-
-<Tabs group="locale">
- <Tab value='en' label='English'>
-
-```json fileName="locales/en/common.json"
-{
-  "welcome": "Welcome",
-  "greeting": "Hello, world!"
-}
-```
-
- </Tab>
- <Tab value='fr' label='French'>
-
-```json fileName="locales/fr/common.json"
-{
-  "welcome": "Bienvenue",
-  "greeting": "Bonjour le monde!"
-}
-```
-
- </Tab>
-</Tabs>
-
-<Tabs group="locale">
- <Tab value='en' label='English'>
-
-```json fileName="locales/en/about.json"
-{
-  "title": "About",
-  "description": "About page description",
-  "counter": {
-    "label": "Counter",
-    "increment": "Increment"
-  }
-}
-```
-
- </Tab>
- <Tab value='fr' label='French'>
-
-```json fileName="locales/fr/about.json"
-{
-  "title": "À propos",
-  "description": "Description de la page À propos",
-  "counter": {
-    "label": "Compteur",
-    "increment": "Incrémenter"
-  }
-}
-```
-
- </Tab>
-</Tabs>
-
-</Step>
-<Step number={7} title="שליחת ההודעות הנחוצות בלבד עם NextIntlClientProvider">
-
-Client Components קוראים את ההודעות שלהם מ-`NextIntlClientProvider`. כשה-provider מרונדר מתוך Server Component ולא מעבירים לו `messages`, הוא לוקח אותן מקונפיגורציית הבקשה, כלומר כל ה-namespaces נשלחים לדפדפן. במקום זה, העבירו תת-קבוצה עם `pick`. Server Components לא צריכים את ה-provider.
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import pick from "lodash/pick";
-import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 
-export default async function AboutLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const messages = await getMessages();
+export const generateStaticParams = () =>
+  routing.locales.map((locale) => ({ locale }));
 
-  // רק ה-namespaces שה-Client Components של הנתיב הזה משתמשים בהם
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  return (
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-```
-
-</Step>
-<Step number={8} title="useTranslations מול getTranslations">
-
-שני ה-APIs מחזירים את אותה פונקציית `t`. השתמשו בזה שמתאים לקומפוננטה:
-
-- `getTranslations` (מ-`next-intl/server`) הוא אסינכרוני. השתמשו בו ב-Server Components אסינכרוניים כמו pages ו-layouts, ב-`generateMetadata` וב-Server Actions.
-- `useTranslations` (מ-`next-intl`) הוא hook. השתמשו בו ב-Client Components שנמצאים בתוך `NextIntlClientProvider`, וב-Server Components שאינם אסינכרוניים.
-
-`getFormatter` ו-`useFormatter` מתחלקים באותה צורה.
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getFormatter, getTranslations } from "next-intl/server";
-import ClientComponent from "@/components/ClientComponent";
-import ServerComponent from "@/components/ServerComponent";
-
-export default async function AboutPage() {
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  return (
-    <main>
-      <h1>{tAbout("title")}</h1>
-      <ClientComponent />
-      <ServerComponent
-        formattedCount={format.number(0)}
-        label={tCounter("label")}
-        increment={tCounter("increment")}
-      />
-    </main>
-  );
-}
-```
-
-```tsx fileName="src/components/ClientComponent.tsx"
-"use client";
-
-import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-
-const ClientComponent = () => {
-  // קורא מ-NextIntlClientProvider, מוגבל למפתח מקונן
-  const t = useTranslations("about.counter");
-  const format = useFormatter();
-  const [count, setCount] = useState(0);
-
-  return (
-    <div>
-      <p>{format.number(count)}</p>
-      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
-        {t("increment")}
-      </button>
-    </div>
-  );
-};
-
-export default ClientComponent;
-```
-
-```tsx fileName="src/components/ServerComponent.tsx"
-// מקבל סטרינגים מתורגמים, ולכן לא צריך לייבא את next-intl
-type ServerComponentProps = {
-  formattedCount: string;
-  label: string;
-  increment: string;
-};
-
-const ServerComponent = ({
-  formattedCount,
-  label,
-  increment,
-}: ServerComponentProps) => (
-  <div>
-    <p>{formattedCount}</p>
-    <button aria-label={label}>{increment}</button>
-  </div>
+const LocaleLayout = async ({ children }: { children: ReactNode }) => (
+  <html lang={await getLocale()}>
+    <body>
+      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    </body>
+  </html>
 );
 
-export default ServerComponent;
+export default LocaleLayout;
 ```
 
-התבנית מעבירה סטרינגים כ-props ל-`ServerComponent`. מכיוון שהוא לא אסינכרוני, הוא יכול גם לקרוא בעצמו ל-`useTranslations("about.counter")`.
+`NextIntlClientProvider` שולח לדפדפן את כל ההודעות, כולל אלה של דפים אחרים. באפליקציה גדולה, העבירו לו prop בשם `messages` עם ה-namespaces שהדף צריך בלבד.
 
 </Step>
-<Step number={9} title="הוספת בורר שפה וקישורים מתורגמים" isOptional={true}>
+<Step number={5} title="קריאת ההודעות: useTranslations מול getTranslations">
 
-הבורר מקשר לאותו נתיב בלוקאל אחר ושומר את הבחירה בעוגייה `NEXT_LOCALE`.
+| איפה                                                   | API                                                     |
+| :----------------------------------------------------- | :------------------------------------------------------ |
+| Server Components אסינכרוניים, `generateMetadata`      | `await getTranslations("about")`                        |
+| Client Components, ‏Server Components שאינם אסינכרוניים | `useTranslations("about")`                              |
+| Server Actions, Route Handlers                         | `await getTranslations({ locale, namespace: "about" })` |
 
-```tsx fileName="src/components/LocaleSwitcher.tsx"
-"use client";
+ב-Server Actions וב-Route Handlers אין root params, ולכן שם צריך להעביר את הלוקאל בעצמכם.
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLocale } from "next-intl";
-import { defaultLocale, getCookie, type Locale, locales } from "@/i18n";
-
-const getLocaleLabel = (locale: Locale): string => {
-  try {
-    const displayNames = new Intl.DisplayNames([locale], { type: "language" });
-    return displayNames.of(locale) ?? locale.toUpperCase();
-  } catch {
-    return locale.toUpperCase();
-  }
-};
-
-export default function LocaleSwitcher() {
-  const activeLocale = useLocale();
-  const pathname = usePathname();
-
-  // הסרת קידומת הלוקאל כדי לקבל את נתיב הבסיס
-  const getBasePath = (path: string) => {
-    for (const locale of locales) {
-      if (path.startsWith(`/${locale}`)) {
-        return path.slice(locale.length + 1) || "/";
-      }
-    }
-    return path;
-  };
-
-  const basePath = getBasePath(pathname);
-
-  return (
-    <nav aria-label="Language selector">
-      {(locales as readonly Locale[]).map((locale) => {
-        const href =
-          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-        return (
-          <Link
-            key={locale}
-            href={href}
-            aria-current={locale === activeLocale ? "page" : undefined}
-            onClick={() => {
-              document.cookie = getCookie(locale);
-            }}
-          >
-            {getLocaleLabel(locale)}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-```
-
-לקישורים בתוך הדפים שלכם, השתמשו ב-`Link` שמוחזר מ-`createNavigation` ב-`src/i18n.ts`. הוא מוסיף בשבילכם את הקידומת של הלוקאל הפעיל:
-
-```tsx fileName="src/components/AboutLink.tsx"
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n";
-
-export const AboutLink = () => {
-  const t = useTranslations("about");
-
-  return <Link href="/about">{t("title")}</Link>;
-};
-```
-
-</Step>
-<Step number={10} title="קריאת הלוקאל ב-Server Actions" isOptional={true}>
-
-`getLocale` מ-`next-intl/server` עובד ב-Server Actions וב-Route Handlers, למשל כדי לבחור תבנית אימייל.
-
-```ts fileName="src/app/actions/contact.ts"
-"use server";
-
-import { getLocale } from "next-intl/server";
-
-export async function handleContactForm(formData: FormData) {
-  const locale = await getLocale();
-
-  console.log(`Contact form received in locale ${locale}`);
-}
-```
-
-</Step>
-<Step number={11} title="לוקליזציה של metadata, sitemap ו-robots.txt" isOptional={true}>
-
-מנועי חיפוש צריכים כותרות ותיאורים מתורגמים, וגם חלופות `hreflang` שמפנות לכל גרסאות הלוקאל של הדף.
-
-```tsx fileName="src/app/[locale]/about/layout.tsx"
-import type { Metadata } from "next";
+```tsx fileName="src/app/[locale]/about/page.tsx"
 import { getTranslations } from "next-intl/server";
-import { locales, localizedPath } from "@/i18n";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "about" });
+const AboutPage = async () => {
+  const t = await getTranslations("about");
 
-  const url = "/about";
-  const languages = Object.fromEntries(
-    locales.map((locale) => [locale, localizedPath(locale, url)])
-  );
-
-  return {
-    title: t("title"),
-    description: t("description"),
-    alternates: {
-      canonical: localizedPath(locale, url),
-      languages: { ...languages, "x-default": url },
-    },
-  };
-}
-
-// ... ה-AboutLayout משלב 7
-```
-
-ה-sitemap מציג כל דף פעם אחת, עם גרסאות הלוקאל שלו כחלופות:
-
-```tsx fileName="src/app/sitemap.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-const formatterLocalizedPath = (locale: string, path: string) =>
-  locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
-
-// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
-const getLocalizedMap = (path: string) =>
-  Object.fromEntries([
-    ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
-    ["x-default", formatterLocalizedPath(defaultLocale, path)],
-  ]);
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/about"].map((path) => ({
-    url: formatterLocalizedPath(defaultLocale, path),
-    lastModified: new Date(),
-    alternates: { languages: getLocalizedMap(path) },
-  }));
-}
-```
-
-`robots.txt` צריך לחסום נתיבים פרטיים בכל הלוקאלים, לא רק בלוקאל ברירת המחדל:
-
-```tsx fileName="src/app/robots.ts"
-import type { MetadataRoute } from "next";
-import { defaultLocale, locales } from "@/i18n";
-
-const origin = "https://example.com";
-
-// /admin, /fr/admin, /es/admin
-const withAllLocales = (path: string) => [
-  path,
-  ...locales
-    .filter((locale) => locale !== defaultLocale)
-    .map((locale) => `/${locale}${path}`),
-];
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: ["/"],
-      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
-    },
-    host: origin,
-    sitemap: `${origin}/sitemap.xml`,
-  };
-}
-```
-
-</Step>
-<Step number={12} title="טיפוסים למפתחות" isOptional={true}>
-
-הרחיבו את `AppConfig` של next-intl כדי לקבל השלמה אוטומטית ושגיאות טיפוס על המפתחות:
-
-```ts fileName="global.ts"
-import type { locales } from "@/i18n";
-
-type Messages = {
-  common: typeof import("./locales/en/common.json");
-  home: typeof import("./locales/en/home.json");
-  about: typeof import("./locales/en/about.json");
+  return <h1>{t("title")}</h1>;
 };
 
-declare module "next-intl" {
-  interface AppConfig {
-    Locale: (typeof locales)[number];
-    Messages: Messages;
-  }
-}
+export default AboutPage;
 ```
-
-כל קובץ JSON חדש צריך להתווסף ל-`loadMessages` ולטיפוס הזה.
 
 </Step>
 </Steps>
 
-## מה ה-benchmark אומר על next-intl
+הריצו `next build` כדי לבדוק את התוצאה. כל דף צריך להופיע פעם אחת לכל לוקאל עם הסימן `●`. הסימן `ƒ` אומר שהדף מרונדר בכל בקשה.
+
+לגבי `hreflang`, מפת האתר ו-`robots.txt`, ראו [בינאום ו-SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/internationalization_and_SEO.md).
+
+- [בינאום ו-SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/internationalization_and_SEO.md)
+
+## חלק 2: אוטומציה של התוכן עם Intlayer
+
+next-intl מציג את ההודעות שלכם. עדיין צריך לכתוב את המפתחות, להעביר את המחרוזות ל-JSON ולתרגם כל קובץ. Intlayer יכול לקחת על עצמו את העבודה הזו בלי להחליף את הקריאות ל-`useTranslations`.
+
+<Steps>
+<Step number={1} title="הרצת intlayer init">
+
+```bash packageManager="npm"
+npx intlayer init
+```
+
+```bash packageManager="pnpm"
+pnpm dlx intlayer init
+```
+
+```bash packageManager="yarn"
+yarn dlx intlayer init
+```
+
+הפקודה מזהה את next-intl ומשנה ארבעה דברים:
+
+| מה                    | שינוי                                                                                                      |
+| :-------------------- | :--------------------------------------------------------------------------------------------------------- |
+| חבילות                | מוסיפה את `intlayer`, ‏`next-intlayer` ו-`@intlayer/next-intl`, ומעבירה את `next-intl` אל `devDependencies` |
+| `next.config.ts`      | מייבאת את ה-plugin מתוך `@intlayer/next-intl/plugin`                                                       |
+| `intlayer.config.ts`  | קובץ חדש, עם הלוקאלים שלכם והנתיב של הודעות ה-JSON                                                         |
+| טיפוסים, `.gitignore` | מוסיפה את התיקייה `.intlayer` שנוצרת אוטומטית                                                              |
+
+הקומפוננטות, הנתיבים וקובצי ה-JSON נשארים כפי שהם.
+
+</Step>
+<Step number={2} title="בדיקת הניתוב">
+
+[המתאם `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-intl.md) עונה לייבוא של `next-intl` בקוד שלכם. שתי נקודות לבדיקה אחרי `init`:
+
+- בקובץ `intlayer.config.ts`, הגדירו את `routing.enableProxy` ל-`true`. הקובץ `proxy.ts` עובר עכשיו דרך Intlayer, ולא עושה דבר כל עוד הערך הוא `false`.
+- המתאם עדיין לא קורא את `next/root-params`. קראו ל-`setRequestLocale` ב-layouts ובדפים כדי שיישארו סטטיים, כמו ב-Next.js 15.4.
+
+- [המתאם `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-intl.md)
+
+</Step>
+<Step number={3} title="חילוץ טקסט שכתוב ישירות בקוד">
+
+כתבו את הקומפוננטה עם טקסט רגיל, ואז הריצו:
+
+```bash
+npx intlayer extract -f src/components/Promo.tsx
+```
+
+הטקסט עובר לקובץ תוכן, והקומפוננטה קוראת אותו משם:
+
+```tsx
+// Before
+<h2>Free shipping</h2>
+
+// After
+<h2>{content.freeShipping}</h2>
+```
+
+כברירת מחדל, הטקסט עובר לקובץ `.content.ts` ליד הקומפוננטה. כדי לשמור הכול בקובצי ה-JSON של next-intl, הוסיפו [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md):
+
+```ts fileName="intlayer.config.ts"
+content: [
+  { format: "next-intl", content: ({ locale }) => `/messages/${locale}.json` },
+  { format: "next-intl", code: "src/**/*.tsx" },
+],
+```
+
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
+
+</Step>
+<Step number={4} title="או לתת ל-compiler לעשות זאת">
+
+[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מחלץ את הטקסט בזמן ה-build של Next.js, ולא נוגע בקומפוננטות שלכם. התקינו את `@intlayer/babel`, ואז הפעילו אותו:
+
+```ts fileName="intlayer.config.ts"
+compiler: {
+  enabled: true,
+  saveComponents: false, // true rewrites the components, like extract
+},
+```
+
+| מה רוצים לעשות                          | במה להשתמש         |
+| :-------------------------------------- | :----------------- |
+| לבדוק כל שינוי, או לנקות אפליקציה קיימת | `intlayer extract` |
+| לכתוב טקסט רגיל ולעולם לא לנהל מפתחות   | Compiler           |
+
+- [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
+
+</Step>
+<Step number={5} title="תרגום מה שחסר">
+
+```bash
+npx intlayer fill
+```
+
+`fill` מתרגם את הלוקאלים החסרים עם ספק ה-AI והמפתח שמוגדרים ב-`intlayer.config.ts`, ושומר על התרגומים הקיימים. הריצו אותו לפני build לפרודקשן: בקובץ תוכן חדש יש רק את לוקאל ברירת המחדל, ו-TypeScript דוחה אותו עד שהאחרים קיימים. ‏`npx intlayer test` מציג מה חסר, למשל ב-CI שלכם.
+
+- [הפקודה `fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md)
+- [הפקודה `test`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/test.md)
+
+</Step>
+<Step number={6} title="הגדרת העורך והסוכן">
+
+```bash
+npx intlayer init vscode-extension
+npx intlayer init skills
+npx intlayer init mcp
+```
+
+[התוסף ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md) מבין את `useTranslations` ואת `getTranslations`. העבירו את העכבר מעל מפתח כדי לקרוא את התרגומים שלו, לחצו עליו כדי לפתוח את ההודעה, וחלצו טקסט מהרמז שבסוף השורה.
+
+[ה-skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md) ו[שרת ה-MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) נותנים לסוכן הקוד שלכם את התיעוד והפקודות של Intlayer, כך שאפשר לבקש ממנו "חלץ ותרגם את דף המחירים".
+
+- [תוסף ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
+- [Skills לסוכנים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)
+- [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
+
+</Step>
+</Steps>
+
+[התבנית של next-intl](https://github.com/aymericzip/next-intl-template) היא אפליקציה מלאה שרצה על המתאם.
+
+## גודל ה-bundle: ‏next-intl מול המתאם
 
 ה-[benchmark של Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md) בונה את אותה אפליקציה של 10 דפים ו-10 לוקאלים עם כל אחת מההגדרות (`next-intl` 4.14.2) ומודד מה נשלח לדפדפן.
 
@@ -649,44 +375,39 @@ declare module "next-intl" {
 | `@intlayer/next-intl` (compat)   |       8.0 KB |     148.7 KB |                0.0% |             0.0% |
 | `next-intlayer` (Intlayer מקורי) |       5.5 KB |     141.3 KB |                0.0% |             0.0% |
 
-- כשכל ההודעות נטענות ב-layout משותף, כ-89.8% מהתוכן המתורגם שנשלח לדפדפן שייך לדפים אחרים. `pick` לכל נתיב (שלב 7) מסיר את זה, אבל צריך לעדכן ידנית את רשימות ה-namespaces.
-- ה-runtime של `next-intl` מוסיף כ-14.7 KB לכל דף.
-
-> אם אתם כבר עובדים עם next-intl, מתאם התאימות [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-intl.md) שומר על `useTranslations`, ‏`getTranslations`, ‏`useFormatter` ו-`next-intl/navigation`, ומחליף את ה-runtime שמתחת. הוא דורש `npx intlayer init` ופלאגין אחד ב-`next.config.ts`. ב-benchmark הוא שוקל 8.0 KB עם 0% זליגה.
-
-- [מתאם התאימות `@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/next-intl.md)
+בהגדרה עם `next-intl`, כל ההודעות נטענות ב-layout משותף. לכן 89.8% מהטקסט שנשלח לדף שייך לדפים אחרים.
 
 ## שאלות נפוצות
 
 <FAQ>
 
+<Question title="האם עדיין צריך את setRequestLocale עם next-intl?">
+
+החל מ-Next.js 16.3 לא, אם `src/i18n/request.ts` קורא את הלוקאל מתוך `next/root-params`. מ-15.5 עד 16.2, הפעילו קודם את `experimental.rootParams`. בגרסאות ישנות יותר, קראו לו בכל layout ובכל דף שצריכים להיות סטטיים.
+
+</Question>
+
 <Question title="האם next-intl עובד עם Next.js 16 ועם proxy.ts?">
 
-כן. Next.js 16 הופך את `middleware.ts` ל-deprecated לטובת `proxy.ts`. ייצאו את ה-middleware שנוצר על ידי `createMiddleware` מ-`src/proxy.ts`, כ-export ברירת מחדל או כפונקציה בשם `proxy`, והשאירו את אותו `matcher`.
+כן. Next.js 16 משנה את השם של `middleware.ts` ל-`proxy.ts`. תוכן הקובץ לא משתנה.
 
 </Question>
 
 <Question title="האם צריך את NextIntlClientProvider?">
 
-רק עבור Client Components שקוראים ל-hooks של next-intl כמו `useTranslations` או `useFormatter`. Server Components קוראים את קונפיגורציית הבקשה ישירות. כשה-provider מרונדר מתוך Server Component בלי prop ‏`messages`, הוא מעביר את כל ההודעות של הבקשה, ולכן העבירו `pick` של ה-namespaces שאתם משתמשים בהם.
+רק עבור Client Components שקוראים ל-hooks של next-intl. ‏Server Components קוראים את ה-request config ישירות.
 
 </Question>
 
-<Question title="להשתמש ב-useTranslations או ב-getTranslations?">
+<Question title="האם צריך לשכתב את קוד ה-next-intl כדי להשתמש ב-Intlayer?">
 
-`getTranslations` ב-Server Components אסינכרוניים, ב-`generateMetadata` וב-Server Actions. `useTranslations` ב-Client Components וב-Server Components שאינם אסינכרוניים.
-
-</Question>
-
-<Question title="איך טוענים רק את ההודעות שדף צריך?">
-
-פצלו את ה-JSON שלכם ל-namespaces, ואז העבירו ל-`NextIntlClientProvider` עם `pick` רק את ה-namespaces שהנתיב משתמש בהם. בלי זה, ה-benchmark מצא שכ-89.8% מהתוכן שנשלח לדפדפן שייך לדפים אחרים.
+לא. ל-`@intlayer/next-intl` יש אותו API, ולכן הקריאות ל-`useTranslations` ול-`getTranslations` נשארות. אפשר לעבור ל-`useIntlayer` קומפוננטה אחר קומפוננטה, או לא לעבור בכלל.
 
 </Question>
 
 <Question title="next-intl או next-i18next?">
 
-שתיהן עובדות עם ה-App Router. next-intl משתמשת בהודעות ICU, ו-next-i18next משתמשת בפורמט ובפלאגינים של i18next. ההשוואה [next-i18next מול next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md) מכסה את גודל ה-bundle, הטיפוסים ו-Server Components.
+שניהם עובדים עם App Router. ‏next-intl משתמש בהודעות ICU, ו-next-i18next משתמש בפורמט ובתוספים של i18next. ראו [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md).
 
 </Question>
 
@@ -694,10 +415,9 @@ declare module "next-intl" {
 
 ## להמשך קריאה
 
-- [next-i18next מול next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md)
-- [next-intl מול @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-intl_vs_intlayer-next-intl.md)
-- [הגדרת next-i18next ב-Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_using_next-i18next.md)
+- [מעבר מ-next-intl ל-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_next-intl_to_intlayer.md)
+- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-intl_vs_intlayer-next-intl.md)
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Intlayer עם Next.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)
-- [בינאום ו-SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/internationalization_and_SEO.md)
-- [חבילת ה-benchmarks של i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md)
-- [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md)
+- [תיעוד `intlayer init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+- [חבילת ה-benchmark של i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md)

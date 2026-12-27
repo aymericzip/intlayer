@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Automating translations in CI/CD without shipping bad copy"
 description: Three places to automate i18n, pre-push, pull request and runtime. How to gate a build on coverage, auto-fill safely, and avoid the CI loop that commits forever.
@@ -19,7 +19,7 @@ author: aymericzip
 
 # Automating translations in CI/CD without shipping bad copy
 
-Manual translation does not survive contact with a release cadence. Someone adds a string on Friday, the export happens next sprint, and by then three more locales are behind. Automating it is straightforward. Automating it without quietly publishing machine output to customers is the part worth thinking about.
+Manual translation cannot keep up with releases. Someone adds a string on Friday, the export happens next sprint, and by then three more locales are behind. Automating it is easy. Doing it without publishing unreviewed machine output to customers takes some thought.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ Manual translation does not survive contact with a release cadence. Someone adds
 
 ## You do not have to migrate to automate
 
-The pipeline shapes below are library-agnostic, and so is the tooling. If your messages are JSON catalogs for i18next, next-intl, react-intl, vue-i18n or next-translate, the [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) reads and writes those files in place:
+The pipelines below work with any library, and so does the tooling. If your messages are JSON catalogs for i18next, next-intl, react-intl, vue-i18n or next-translate, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) read and write those files in place:
 
 ```ts fileName="intlayer.config.ts"
 const config = {
@@ -45,20 +45,20 @@ export default config;
 
 - [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 
-Your app keeps importing what it imports. The CI jobs below then fill and gate your existing catalogs, and the diff a reviewer sees is a change to `locales/fr/checkout.json`, not a migration. There is a [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) for gettext workflows, and [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) if you also want the runtime API to stay unchanged.
+Your app keeps its imports. The CI jobs below fill and gate your existing catalogs, and the reviewer sees a change to `locales/fr/checkout.json`, not a migration. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) also cover gettext workflows, and [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) keep the runtime API unchanged.
 
 - [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 
 ## Separate the gate from the fill
 
-Two different jobs get confused constantly.
+People often confuse these two jobs.
 
-A **gate** is a check that fails. It says this build must not ship because required locales are missing. It writes nothing.
+A **gate** is a check that fails the build when required locales are missing. It writes nothing.
 
-A **fill** is a mutation. It generates the missing translations and commits them. It never fails a build.
+A **fill** generates the missing translations and commits them. It never fails a build.
 
-Running only a fill means nothing ever blocks, and machine output flows to production unreviewed. Running only a gate means the build goes red and a human has to unblock it every time. Most teams want both, wired to different triggers: fill on a pull request, gate on merge to the release branch.
+With only a fill, nothing blocks and unreviewed machine output reaches production. With only a gate, someone has to unblock the red build every time. Most teams want both: fill on a pull request, gate on merge to the release branch.
 
 ## Where automation can live
 
@@ -71,14 +71,14 @@ Running only a fill means nothing ever blocks, and machine output flows to produ
 
 ## Pre-push: fastest loop
 
-Husky runs the fill before the code leaves the machine, so the translations arrive in the same push as the strings that needed them.
+Husky runs the fill before the push, so translations ship with the strings that need them.
 
 ```bash fileName=".husky/pre-push"
 npx intlayer build
 npx intlayer fill --unpushed --mode complete
 ```
 
-`--unpushed` limits the work to content that has not been pushed yet, which is what keeps this from taking a minute on every push. `--mode complete` fills what is missing without rewriting entries that already have a value, so a reviewed translation is never silently replaced.
+`--unpushed` limits the work to content not pushed yet, so a push does not take a minute. `--mode complete` fills only what is missing, so a reviewed translation is never replaced.
 
 For a monorepo, scope each app:
 
@@ -89,7 +89,7 @@ npx intlayer build --base-dir ./app2
 npx intlayer fill --base-dir ./app2 --unpushed --mode complete
 ```
 
-The downside is real: every developer needs an API key, and the cost lands on whoever pushes. That is why most teams move this to CI once there are more than a few of them.
+The downside: every developer needs an API key, and whoever pushes pays. Most teams move this to CI once they are more than a few developers.
 
 ## Pull request: fill where the review is
 
@@ -138,14 +138,14 @@ jobs:
           fi
 ```
 
-Four details in there are load-bearing:
+Four details matter:
 
-- **`fetch-depth: 0`** is required for `--git-diff` to work. A shallow clone has no base to diff against, and the fill silently covers nothing.
-- **`[skip ci]` in the commit message** stops the workflow retriggering itself. Without it the job commits, which opens a run, which commits again. This is the classic way to burn a CI budget overnight.
-- **`concurrency` with `cancel-in-progress`** stops two pushes racing to write the same files.
+- **`fetch-depth: 0`** is required by `--git-diff`. A shallow clone has no base to diff against, and the fill silently covers nothing.
+- **`[skip ci]` in the commit message** stops the workflow from retriggering itself. Without it, each commit starts a run that commits again, which can burn a CI budget overnight.
+- **`concurrency` with `cancel-in-progress`** stops two pushes from writing the same files at once.
 - **`--git-diff`** scopes the fill to what changed in the PR. Omit it and you re-translate the whole catalog on every run.
 
-The translations land as a commit on the PR branch, which means a reviewer sees them in the diff. That is the entire point of doing it here rather than after merge.
+The translations land as a commit on the PR branch, so the reviewer sees them in the diff. That is why you fill here and not after merge.
 
 ## Release branch: the gate
 
@@ -155,7 +155,7 @@ The gate needs no model access and should be fast.
 - run: npm run test:i18n
 ```
 
-Backed by a test that asserts coverage rather than by the CLI report:
+The script runs a test that asserts coverage:
 
 ```ts fileName="i18n.test.ts"
 import { listMissingTranslations } from "intlayer/cli";
@@ -169,13 +169,13 @@ test("has no missing required locales", async () => {
 });
 ```
 
-`npx intlayer content test` prints a report but exits zero, so it informs and does not gate. Use it locally; use the assertion in CI. More on the distinction in [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md).
+`npx intlayer content test` prints a report and exits with code 1 when a required locale is missing, so it can gate too. The test keeps the check inside your test suite. More in [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md).
 
 - [finding missing translations](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/detecting_missing_translations.md)
 
 ## `requiredLocales` is what makes the gate survivable
 
-A gate that demands all eighteen locales blocks every release until the slowest language lands, and gets disabled within a month.
+A gate that demands all eighteen locales blocks every release until the slowest language is done, and someone disables it within a month.
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -191,11 +191,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Declare the locales you serve, require the ones that block a release. The rest are filled asynchronously and never hold up a deploy.
+Declare the locales you serve and require only those that should block a release. The others are filled later.
 
 ## Taking translations out of the repo entirely
 
-The other model is to declare one locale in code and manage the rest remotely, through the CMS with Live Sync. Content changes then do not require a rebuild at all, which decouples the copy cadence from the deploy cadence.
+You can also declare one locale in code and manage the rest in the CMS with Live Sync. Content changes then need no rebuild, so copy and deploys move separately.
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -216,19 +216,19 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-This suits teams where non-developers own the copy. It is a trade, not an upgrade: you gain editor autonomy and lose the property that a git checkout fully describes what the app renders. Details in the [CMS documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
+This suits teams where non-developers own the copy. The trade-off: editors work on their own, but a git checkout no longer shows everything the app renders. Details in the [CMS documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 - [CMS documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
-Note that `clientSecret` is a server-side credential. It belongs in CI secrets and in your server environment, never in anything that reaches a client bundle.
+`clientSecret` is a server-side credential. Keep it in CI secrets and your server environment, never in a client bundle.
 
 ## The honest limitation
 
-Everything above automates _coverage_, not _quality_. A machine fill turns a visible gap into an invisible one: the audit goes green because the key now has a value, and nobody read it.
+All of this automates _coverage_, not _quality_. After a machine fill the audit goes green because the key has a value, even if nobody read it.
 
-That is acceptable for an internal tool, a changelog, or a beta locale. It is not acceptable for pricing, legal copy, error messages that tell someone their payment failed, or anything a customer reads before deciding. Route those through a human, and use `--mode complete` everywhere so a reviewed string is never overwritten by a later run.
+That is fine for an internal tool, a changelog or a beta locale. Have a human review pricing, legal copy, payment errors and anything a customer reads before deciding. Use `--mode complete` everywhere so a later run never overwrites a reviewed string.
 
-Give the model context so its output is at least consistent:
+Give the model context so its output stays consistent:
 
 ```ts
 ai: {
@@ -241,8 +241,8 @@ ai: {
 - **No `[skip ci]` on the auto-commit.** The job retriggers itself in a loop.
 - **Shallow clone with `--git-diff`.** No base to diff, so nothing is filled and nothing complains.
 - **Filling the whole catalog every run.** Scope with `--git-diff` or `--unpushed` or watch the bill.
-- **Using the CLI report as a gate.** It exits zero.
-- **Requiring every locale.** The gate gets removed the first time it blocks a release.
+- **Expecting the CLI test to fail on optional locales.** It exits 1 only for required ones.
+- **Requiring every locale.** Someone removes the gate the first time it blocks a release.
 - **A fill job with no gate anywhere.** Nothing ever fails, so machine copy reaches production unreviewed.
 - **Model API keys in the repo.** They belong in CI secrets, same as `clientSecret`.
 

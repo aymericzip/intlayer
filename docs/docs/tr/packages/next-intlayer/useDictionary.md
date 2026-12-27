@@ -28,7 +28,7 @@ author: aymericzip
 
 # React Entegrasyonu: `useDictionary` Hook Dokümantasyonu
 
-Bu bölüm, görsel düzenleyici olmadan yerelleştirilmiş içeriği verimli bir şekilde yönetmek için React uygulamalarında `useDictionary` hook'unun kullanımına ilişkin detaylı rehberlik sağlar.
+`useDictionary`, istemci ve sunucu bileşenlerinde bir sözlük nesnesinden yerelleştirilmiş içeriği okur.
 
 ## React'te `useDictionary` İçe Aktarma
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## React Sunucu Bileşeninde Örnek Kullanım
 
-`useDictionary` hook'unu `IntlayerServerProvider` dışında kullanıyorsanız, bileşeni işlerken yerel ayar açıkça parametre olarak sağlanmalıdır:
+`IntlayerProvider` (Intlayer < 9.4 için `IntlayerServerProvider`) dışında sunucu hook’u isteğin locale’ini kullanır. Birini zorlamak için `locale`’i ikinci argüman olarak iletin:
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## Özellikler Hakkında Notlar
 
-Görsel düzenleyiciler kullanan entegrasyonların aksine, `buttonTitle.value` gibi özellikler burada uygulanmaz. Bunun yerine, içeriği doğrudan bildirildiğiniz gibi erişin.
+`useIntlayer`’da olduğu gibi, bir öznitelik düz string gerektirdiğinde `.value` ekleyin:
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## Ek İpuçları
 
 - **Tür Güvenliği**: Tür güvenliğini sağlamak için her zaman sözlüklerinizi tanımlamak üzere `Dictionary` kullanın.
 - **Yerelleştirme Güncellemeleri**: İçeriği güncellerken, eksik çevirileri önlemek için tüm yerel ayarların tutarlı olduğundan emin olun.
-
-Bu dokümantasyon, `useDictionary` hook'unun entegrasyonuna odaklanır, görsel düzenleyici işlevlerine güvenmeden yerelleştirilmiş içeriği yönetmek için akıcı bir yaklaşım sağlar.

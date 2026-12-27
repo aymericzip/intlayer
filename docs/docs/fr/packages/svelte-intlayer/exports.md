@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Documentation du package svelte-intlayer
 description: Intégration spécifique à Svelte pour Intlayer, fournissant des fonctions de setup et des stores pour les applications Svelte.
@@ -80,7 +80,7 @@ import "svelte-intlayer";
 | `useLocale`            | Retourne la locale courante et une fonction pour la définir.                                                                         | -                                                                                                                        |
 | `usePathname`          | Retourne le pathname courant en tant que store `Readable<string>` avec le segment de locale supprimé. Réactif à `popstate`.          | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Fonction côté client pour gérer les réécritures d'URL. Met automatiquement à jour l'URL si une règle de réécriture localisée existe. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | Retourne l'objet Intl pour la locale courante.                                                                                       | -                                                                                                                        |
+| `useIntl`              | Retourne l'objet Intl pour la locale courante (`svelte-intlayer/format`).                                                            | -                                                                                                                        |
 
 > Le second argument de `useIntlayer` et `useDictionary` peut être une fonction qui retourne la locale ou le sélecteur : Svelte l'appelle dans son scope réactif. Voir [Sélecteur réactif](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dynamic_dictionaries/variants.md).
 
@@ -89,7 +89,7 @@ import "svelte-intlayer";
 Import :
 
 ```tsx
-import "svelte-intlayer";
+import "svelte-intlayer/markdown";
 ```
 
 | Fonction              | Description                                                               |

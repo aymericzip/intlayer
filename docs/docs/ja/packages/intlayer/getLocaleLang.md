@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: getLocaleLang 関数ドキュメント | intlayer
 description: "getLocaleLang で en-US のようなロケール文字列から言語コードを抽出します。国コードの有無は問いません。"
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // 出力: "fr"
   - `locale` が `undefined` の場合、関数は空文字列を返します。
 
 - **不正なロケール文字列:**
-  - `locale` が `language-country` 形式に従っていない場合（例: `Locales.ENGLISH-US`）、関数は安全に `'-'` の前の部分を返すか、`'-'` が存在しない場合は文字列全体を返します。
+  - `locale` が `language-country` 形式に従っていない場合（例: `'en_US'`）、関数は安全に `'-'` の前の部分を返すか、`'-'` が存在しない場合は文字列全体を返します。

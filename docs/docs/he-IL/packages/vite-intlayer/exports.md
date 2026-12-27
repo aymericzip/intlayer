@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד חבילת vite-intlayer
 description: תוסף Vite עבור Intlayer, המספק כינויי מילון (aliases), מעקבים (watchers), ניתוב שפות ואופטימיזציות בנייה.

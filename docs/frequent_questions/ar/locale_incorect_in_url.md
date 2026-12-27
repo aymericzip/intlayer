@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: تم استرجاع لغة غير صحيحة من عنوان URL
 description: 'أصلح قراءة لغة خاطئة من URL في Next.js، مثل "about" بدلًا من "en"، باستخدام بنية المجلد [locale] التي يتوقعها Intlayer.'
@@ -47,26 +47,27 @@ src/app/[locale]/about/page.tsx
 تحدث المشكلة غالبًا عندما لا يكون ملف الوسيط موجودًا أو لم يتم تفعيله. يجب أن يكون ملف الوسيط موجودًا في:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-هذا الوسيط مسؤول عن إعادة كتابة المسارات عندما تكون قيمة `prefixDefault` مضبوطة على `false`. على سبيل المثال، يعيد كتابة `/en/about` إلى `/about`.
+في الوضع الافتراضي `prefix-no-default` يعيد هذا الوسيط كتابة المسارات التي بلا بادئة. مثلاً، يعيد كتابة `/about` داخلياً إلى `/en/about`.
 
 ### 3. أنماط عناوين URL بناءً على التهيئة
 
-#### التهيئة الافتراضية (`prefixDefault: false`، `noPrefix: false`)
+#### التهيئة الافتراضية (`routing.mode: 'prefix-no-default'`)
 
 - الإنجليزية: `/about`
 - الفرنسية: `/fr/about`
 - الإسبانية: `/es/about`
 
-#### مع `prefixDefault: true`
+#### مع `routing.mode: 'prefix-all'`
 
 - الإنجليزية: `/en/about`
 - الفرنسية: `/fr/about`
 - الإسبانية: `/es/about`
 
-#### مع `noPrefix: true`
+#### مع `routing.mode: 'no-prefix'`
 
 - الإنجليزية: `/about`
 - الفرنسية: `/about`

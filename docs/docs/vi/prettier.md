@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Plugin Prettier x Oxfmt | Sắp xếp bản dịch Intlayer và sửa .value
 description: "Sắp xếp các locale của t(), plural(), enu() và select() trong khai báo nội dung, và thêm .value ở nơi nội dung được dùng như chuỗi để kiểu luôn hợp lệ với trình chỉnh sửa trực quan. Hoạt động với Prettier và oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` làm hai việc mỗi khi Prettier định dạng một tệp:
 
 1. **Sắp xếp bản dịch** theo thứ tự cố định. Diff luôn nhỏ, xung đột merge hiếm hơn và dễ phát hiện locale bị thiếu.
-2. **Thêm `.value`** ở nơi nội dung được dùng như chuỗi, để kiểu vẫn hợp lệ khi bật trình chỉnh sửa trực quan.
+2. **Thêm `.value`** ở nơi nội dung được dùng như chuỗi, để kiểu vẫn hợp lệ khi bật trình chỉnh sửa trực quan. Xem [Nội dung được dùng như chuỗi](#noi-dung-đuoc-dung-nhu-chuoi).
 
 ```ts
 // trước
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Cách sử dụng
 
-Plugin hoạt động với Prettier và với [oxfmt](https://oxc.rs/docs/guide/usage/formatter) và [`bun fmt`](https://bun.com/docs/format).
+Plugin hoạt động với Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) và [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

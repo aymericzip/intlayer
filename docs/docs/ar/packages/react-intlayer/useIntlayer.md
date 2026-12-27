@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: توثيق هوك useIntlayer | react-intlayer
 description: "استخدم useIntlayer في React لقراءة المحتوى المترجم لقاموس عبر مفتاحه، بأنواع مستمدة من ملفات تعريف المحتوى."
@@ -22,17 +22,17 @@ slugs:
 author: aymericzip
 ---
 
-# توثيق خطاف useIntlayer
+# توثيق الخطاف useIntlayer
 
-يسمح خطاف `useIntlayer` بالحصول على محتوى محلي من قاموس باستخدام مفتاحه. وهو يعتمد على `useDictionary` لكنه يحقن تلقائياً نسخة محسّنة من القاموس من التصريحات المُنشأة.
+يتيح لك الخطاف `useIntlayer` جلب المحتوى المترجم من قاموس باستخدام مفتاحه. وهو مبني على `useDictionary` لكنه يحقن تلقائيًا نسخة محسّنة من القاموس من التصريحات المُنشأة.
 
-## مثال على الاستخدام في React
+## الاستخدام
 
-```tsx fileName="src/components/ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "react-intlayer/server";
+```tsx
+import { useIntlayer } from "react-intlayer";
 
-const ServerComponentExample = () => {
-  const content = useIntlayer("server-component");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -43,8 +43,10 @@ const ServerComponentExample = () => {
 };
 ```
 
-## موارد إضافية
+## الوصف
 
-- **محرر Intlayer المرئي**: لتجربة إدارة محتوى أكثر سهولة وبديهية، راجع توثيق المحرر المرئي [هنا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md).
+يقوم الخطاف بالمهام التالية:
 
-تستهدف هذه القسم بشكل خاص دمج الخطاف `useIntlayer` في تطبيقات React، مما يبسط عملية التعريب ويضمن تناسق المحتوى عبر اللغات المختلفة.
+1. **اكتشاف اللغة**: يستخدم اللغة الحالية من سياق `IntlayerProvider`.
+2. **حقن القاموس**: يحقن تلقائيًا محتوى القاموس المطابق للمفتاح المقدَّم، باستخدام التصريحات المحسّنة التي ينشئها مترجم Intlayer.
+3. **معالجة الترجمة**: يحلّ المحتوى حسب اللغة المكتشفة، ويعالج أي تعريفات `t()` و`enu()` وغيرها داخل القاموس.

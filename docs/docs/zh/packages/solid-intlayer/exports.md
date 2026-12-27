@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: solid-intlayer 包文档
 description: Intlayer 在 Solid 上的集成，提供用于 Solid 应用的 providers 和 hooks。
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | 返回当前 locale 和一个用于设置它的函数。                                                    | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | 返回移除了 locale 分段的当前路径 (pathname)，作为一个 `Accessor<string>`。响应 `popstate`。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | 客户端 hook，用于管理 URL 重写。如果存在本地化的重写规则，会自动更新 URL。                  | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | 返回当前 locale 的 Intl 对象。                                                              | -                                                                                                                       |
+| `useIntl`              | 返回当前 locale 的 Intl 对象（`solid-intlayer/format`）。                                   | -                                                                                                                       |
 | `useLoadDynamic`       | 用于加载动态字典的 Hook。                                                                   | -                                                                                                                       |
 | `t`                    | 根据当前 locale 选择内容。                                                                  | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 导入：
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | 组件               | 描述                                  |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Документація функції getLocaleLang | intlayer
 description: "Використовуйте getLocaleLang, щоб витягти код мови з рядка локалі на кшталт en-US, з кодом країни або без нього."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Output: "fr"
   - Функція повертає порожній рядок, коли `locale` є `undefined`.
 
 - **Некоректні рядки locale:**
-  - Якщо `locale` не відповідає формату `language-country` (наприклад, `Locales.ENGLISH-US`), функція безпечно повертає частину перед `'-'` або весь рядок, якщо `'-'` відсутній.
+  - Якщо `locale` не відповідає формату `language-country` (наприклад, `'en_US'`), функція безпечно повертає частину перед `'-'` або весь рядок, якщо `'-'` відсутній.

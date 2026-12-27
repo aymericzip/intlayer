@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Ricevo un errore relativo ai sotto-pacchetti @intlayer/*
 description: "Correggi gli errori dovuti a versioni diverse dei sottopacchetti @intlayer/*: allinea tutti i pacchetti Intlayer alla stessa versione e svuota la cache."
@@ -76,10 +76,36 @@ A volte, il package manager mantiene una vecchia versione dei sotto-pacchetti ne
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Controllare l'installazione globale
+3. Controlla le versioni delle dipendenze locali
+
+Il tuo gestore di pacchetti potrebbe conservare una vecchia versione dei sotto-pacchetti nel lockfile in cache.
+
+Esempio `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Per rilevare differenze tra le dipendenze locali e i sotto-pacchetti, esegui:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Su Windows, sostituisci `| grep intlayer` con `| findstr intlayer`, oppure usa `Select-String -Pattern "intlayer"` in PowerShell.
+
+4. Controllare l'installazione globale
 
 Consigliamo di installare `intlayer` o `@intlayer/cli` globalmente per accedere ai comandi CLI. Se la versione globale non è la stessa della versione locale, il package manager potrebbe considerare la versione sbagliata.
 
@@ -98,8 +124,10 @@ pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-bun pm ls -g --depth=3 | grep intlayer
+bun pm ls -g | grep intlayer
 ```
+
+> Su Windows, sostituisci `| grep intlayer` con `| findstr intlayer`, oppure usa `Select-String -Pattern "intlayer"` in PowerShell.
 
 **Risolvi potenziali conflitti di dipendenze globali**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Prova a pulire la cache
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Prova a rimuovere la cartella `.intlayer`
+
+Intlayer conserva in cache una versione impacchettata della propria configurazione nella cartella `.intlayer/cache`.
+
+Questa cache può essere corrotta se la versione di Intlayer installata è diversa da quella in cache.
+
+Rimuovi la cartella `.intlayer` e riprova la build.
+
+```bash
+rm -rf .intlayer
 ```

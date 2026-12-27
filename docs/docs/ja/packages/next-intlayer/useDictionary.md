@@ -28,7 +28,7 @@ author: aymericzip
 
 # React 統合: `useDictionary` フック ドキュメント
 
-このセクションでは、React アプリケーション内で `useDictionary` フックを使用する方法について詳しく説明します。ビジュアルエディタを使わずにローカライズされたコンテンツを効率的に扱うことが可能です。
+`useDictionary` は、クライアントとサーバーのコンポーネントで dictionary オブジェクトからローカライズされた content を読み取ります。
 
 ## React での `useDictionary` のインポート
 
@@ -122,7 +122,7 @@ const ClientComponentExample: FC = () => {
 
 ## Reactサーバーコンポーネントでの使用例
 
-`IntlayerServerProvider`の外で`useDictionary`フックを使用する場合、コンポーネントをレンダリングする際にロケールを明示的にパラメータとして渡す必要があります:
+`IntlayerProvider`（Intlayer < 9.4 では `IntlayerServerProvider`）の外では、サーバーフックはリクエストのロケールを使用します。特定のロケールを指定するには、第2引数に `locale` を渡します。
 
 ```tsx fileName="ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
 import type { FC } from "react";
@@ -143,15 +143,13 @@ const ServerComponentExample: FC = () => {
 
 ## 属性に関する注意点
 
-ビジュアルエディタを使用した統合とは異なり、`buttonTitle.value` のような属性はここでは適用されません。代わりに、コンテンツで宣言されたローカライズされた文字列に直接アクセスしてください。
+`useIntlayer` と同様に、属性にプレーンな文字列が必要な場合は `.value` を付けます。
 
 ```jsx
-<button title={content.title}>{content.content}</button>
+<button title={content.title.value}>{content.content}</button>
 ```
 
 ## 追加のヒント
 
 - **型安全性**: 辞書を定義する際は常に `Dictionary` を使用して型安全性を確保してください。
 - **ローカリゼーションの更新**: コンテンツを更新する際は、すべてのロケールが一貫していることを確認し、翻訳漏れを防いでください。
-
-このドキュメントは、`useDictionary` フックの統合に焦点を当てており、ビジュアルエディタの機能に依存せずにローカライズされたコンテンツを管理するための効率的なアプローチを提供します。

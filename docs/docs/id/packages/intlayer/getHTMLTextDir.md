@@ -44,7 +44,7 @@ Fungsi `getHTMLTextDir` menentukan arah teks (`ltr`, `rtl`, atau `auto`) berdasa
 - **Deskripsi**: Arah teks yang sesuai dengan locale:
   - `'ltr'` untuk bahasa yang dibaca dari kiri ke kanan.
   - `'rtl'` untuk bahasa yang dibaca dari kanan ke kiri.
-  - `'auto'` jika locale tidak dikenali.
+  - `'ltr'` jika locale tidak dikenali.
 
 ## Contoh Penggunaan
 
@@ -61,10 +61,10 @@ getHTMLTextDir(Locales.ARABIC); // Output: "rtl"
 ## Kasus Tepi
 
 - **Tidak Ada Locale yang Diberikan:**
-  - Fungsi mengembalikan `'auto'` ketika `locale` adalah `undefined`.
+  - Fungsi mengembalikan `'ltr'` ketika `locale` adalah `undefined`.
 
 - **Locale Tidak Dikenali:**
-  - Untuk locale yang tidak dikenali, fungsi akan default ke `'auto'`.
+  - Untuk locale yang tidak dikenali, fungsi akan default ke `'ltr'`.
 
 ## Penggunaan dalam Komponen:
 

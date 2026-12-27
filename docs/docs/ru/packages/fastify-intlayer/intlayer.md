@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: Документация плагина intlayer для Fastify | fastify-intlayer
 description: "Плагин intlayer для Fastify определяет локаль пользователя и добавляет функции перевода Intlayer к каждому запросу."
@@ -34,7 +34,6 @@ author: aymericzip
 import Fastify from "fastify";
 import { intlayer } from "fastify-intlayer";
 
-ts;
 const fastify = Fastify();
 
 fastify.register(intlayer);

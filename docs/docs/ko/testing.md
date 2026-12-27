@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Intlayer로 번역 테스트하기"
 description: "Intlayer 콘텐츠를 테스트하세요: 누락된 번역 감지, CI에서 사전 검증, 단위 테스트에서 로케일별 컴포넌트 렌더링."
@@ -18,6 +18,9 @@ history:
   - version: 6.1.0
     date: 2026-10-27
     changes: "필수 로케일 누락 시 content test가 0이 아닌 코드로 종료됨을 명확히 함"
+  - version: 6.0.1
+    date: 2025-10-05
+    changes: "테스트를 비동기로 변경하고 build 옵션 추가"
   - version: 6.0.0
     date: 2025-09-20
     changes: "테스트 도입"
@@ -61,6 +64,7 @@ bun x intlayer content test
 - `--base-dir [path]`: 해석을 위한 앱 기본 디렉터리를 설정합니다.
 - `--verbose`: 자세한 로그를 표시합니다.
 - `--prefix [label]`: 로그 라인에 접두사를 붙입니다.
+- `--build [build]`: 테스트 전에 딕셔너리를 빌드해 콘텐츠를 최신 상태로 만듭니다. `true`는 강제로 빌드하고, `false`는 건너뛰며, 지정하지 않으면 빌드 캐시를 재사용합니다.
 
 필수 로케일이 누락되면 명령이 코드 `1`로 종료되고, 그렇지 않으면 `0`으로 종료됩니다(구성의 `requiredLocales` 참조). CI 작업이나 커밋 훅을 실패시키는 데 직접 사용할 수 있습니다. 아래의 프로그래밍 방식 테스트는 선택적 대안입니다.
 
@@ -117,7 +121,7 @@ Intlayer 프로바이더 하에 컴포넌트를 렌더링하고 화면에 보이
 React 예제 (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -220,5 +224,3 @@ bun x intlayer content test --verbose
 - Intlayer 구성에 `locales` 및 (선택적으로) `requiredLocales`가 정의되어 있는지 확인하세요.
 - 앱이 동적 또는 원격 사전을 사용하는 경우, 사전이 사용 가능한 환경에서 테스트를 실행하세요.
 - 혼합 모노레포의 경우, CLI가 올바른 애플리케이션 루트를 가리키도록 `--base-dir`을 사용하세요.
-
----

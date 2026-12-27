@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: תוסף Prettier x Oxfmt | מיון תרגומי Intlayer ותיקון .value
 description: "מיינו את ה-locales של t(), plural(), enu() ו-select() בהצהרות התוכן, והוסיפו .value היכן שתוכן משמש כמחרוזת כדי שהטיפוסים יישארו תקינים עם העורך הוויזואלי. עובד עם Prettier ו-oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` עושה שני דברים בכל פעם ש-Prettier מעצב קובץ:
 
 1. **ממיין את התרגומים** בסדר קבוע. ה-diffs נשארים קטנים, קונפליקטים במיזוג נדירים יותר ו-locale חסר בולט מיד.
-2. **מוסיף `.value`** היכן שתוכן משמש כמחרוזת, כדי שהטיפוסים יישארו תקינים אחרי הפעלת העורך הוויזואלי.
+2. **מוסיף `.value`** היכן שתוכן משמש כמחרוזת, כדי שהטיפוסים יישארו תקינים אחרי הפעלת העורך הוויזואלי. ראו [תוכן שמשמש כמחרוזת](#תוכן-שמשמש-כמחרוזת).
 
 ```ts
 // לפני
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## שימוש
 
-התוסף עובד עם Prettier ועם [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ו-[`bun fmt`](https://bun.com/docs/format).
+התוסף עובד עם Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ו-[`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

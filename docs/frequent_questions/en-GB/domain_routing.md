@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: How to configure domain-based routing?
 description: "Serve each locale from its own domain with Intlayer's domain-based routing, configured in intlayer.config.ts with redirects handled for you."
@@ -47,7 +47,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-That's all-works the same for **Next.js**, **Vite + React**, **Vite + Vue**, etc.
+That's all. It works the same for **Next.js**, **Vite + React**, **Vite + Vue**, etc.
 
 ## What if every domain hits the **same** deployment?
 
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 👈 replace with your own lookup logic
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 👈 replace with your own lookup logic
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Replace `getLocaleFromHostname()` with your own lookup logic.
 ## Update your locale switcher
 
 When using domain-based routing, changing languages means navigating to another domain:
+
+You can also map each locale to its domain with `routing.domains`, so that `getLocalizedUrl` returns the URL on the right domain.
 
 ```ts
 const { locale } = useLocale();

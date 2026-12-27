@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función usePathname | vue-intlayer
 description: "Usa usePathname en Vue para leer la ruta actual sin el segmento de locale, como computed ref para una navegación localizada."
@@ -72,9 +72,9 @@ const pathname = usePathname();
 ## Comportamiento
 
 - **Eliminación de Locale**: Remueve el segmento inicial de locale (ej. `/es/dashboard` → `/dashboard`).
-- **Reactivo**: Actualiza su valor en cada evento `popstate` (navegación atrás / adelante en el navegador).
+- **Reactivo**: Actualiza su valor en cada evento `popstate` (navegación atrás / adelante en el navegador). Con Vue Router, sigue en su lugar la ruta actual.
 - **Seguro en SSR**: Devuelve `""` cuando `window` no está disponible.
-- **Limpieza (Cleanup)**: El event listener de `popstate` se añade de manera global al inicializar y por lo general no requiere limpieza manual por componente, gracias a cómo Vue maneja el ciclo de vida.
+- **Limpieza (Cleanup)**: El listener de `popstate` se elimina automáticamente cuando el componente se desmonta (`onUnmounted`).
 
 ## Ejemplo
 

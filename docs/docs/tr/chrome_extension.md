@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-22
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 6
 title: Chrome ve Firefox Uzantısı, i18n & SEO Tarayıcısı
 description: Intlayer Chrome uzantısı ile herhangi bir web sitesinin i18n yapılandırmasını inceleyin. Framework'ü, i18n kütüphanesini, dilleri, hreflang ve SEO etiketlerini tespit edin ve tam bir i18n SEO denetimi gerçekleştirin.
@@ -18,7 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-24
-    changes: "Bir sitenin analitiğini kontrol etme, self-hosted Studio'ya bağlanma, canlı sunucu testi"
+    changes: "Bir sitenin Intlayer özelliklerini (analitik, canlı içerik, özellik bayrakları, A/B testleri, veritabanı) test etme, özellik bayraklarını değiştirme, self-hosted bir Studio'ya bağlanma"
   - version: 9.5.13
     date: 2026-09-30
     changes: "Tarayıcı yapay zeka ajanları için WebMCP desteği eklendi"
@@ -50,8 +50,7 @@ Intlayer kullansın veya kullanmasın tüm web sitelerinde çalışır.
 - **Locale'ler arasında gezinme**: hreflang etiketlerine göre mevcut sayfayı tek tıkla yerelleştirilmiş sürümlerinden birine geçirir.
 - **Site haritasında arama**: sitenin site haritasında listelenen tüm sayfalarda arama yapar ve bunları mevcut sekmede açar.
 - **Tam denetim**: [i18n SEO Scanner](https://intlayer.org/i18n-seo-scanner) ile aynı denetimi çalıştırır ve canlı bir puan görüntüler.
-- **Analitik kontrolü**: Intlayer ile geliştirilen bir sitede, analitik verilerinin Studio projenize ulaştığını kontrol eder.
-- **Canlı sunucu testi**: Intlayer ile geliştirilen bir sitede, canlı sunucunun gönderdiği feature flag'leri ve Studio'da yapılan her değişikliği ulaştığı anda gösterir.
+- **Intlayer özellikleri**: Intlayer ile kurulmuş sitenizde analitiği ve canlı içeriği test eder, özellik bayraklarını değiştirir, A/B testlerini önizler ve veritabanı tablolarını listeler.
 - **Yapay zeka ajanı araçları (WebMCP)**: tarayıcıda çalışan bir yapay zeka ajanının mevcut web sitesini sizin yerinize incelemesini, gezmesini ve denetlemesini sağlar.
 
 ## Kurulum
@@ -102,21 +101,41 @@ Tespit işlemi tarayıcınızda yerel olarak ve yalnızca geçerli sekmede çal�
 
 Her kontrol başarılı, uyarı veya başarısız olarak işaretlenir ve puan, sayfanın genel i18n SEO sağlığını özetler.
 
-### Sitenizin analitiğini kontrol edin
+### Sitenizin Intlayer özelliklerini test etme
 
-1. Sitenizi açın. Intlayer algılandığında, algılanan teknolojiler arasında bir **Analitik** satırı görünür.
-2. Oturumunuz kapalıysa **Studio'da oturum aç** düğmesine tıklayın, ardından panele dönün.
-3. **Analitiği kontrol et** düğmesine tıklayın. Kontrol bir dakika kadar sürebilir.
+Sayfada Intlayer algılandığında, algılanan teknolojilerin altında bir **Intlayer özellikleri** bölümü görünür.
 
-Intlayer, projeleriniz arasında `auth.applicationURL` değeri siteyi kapsayanı bulur, ardından sitenin hangi erişim anahtarını kullandığını görmek için bu URL'yi sunucusundan ziyaret eder. Panel, Studio'nun son sayfa görüntülemeyi ne zaman aldığını veya neyin düzeltilmesi gerektiğini gösterir. Bu ziyaret istatistiklerinize eklenmez.
+1. **Intlayer özelliklerini test et**'e, oturum açmadıysanız ardından **Studio'da oturum aç**'a tıklayın. Self-hosted bir Studio için [önce adresini ayarlayın](#self-hosted-studio'ya-baglanın).
+2. Panele dönün. `auth.applicationURL` değeri siteyi kapsayan projelerinizi arar ve yapılandırmalarının kullandığı özellikleri listeler.
+3. Birden fazla varsa projeyi ve ortamı seçin, ardından her özelliği test edin.
 
-### Canlı sunucuyu test edin
+**Kullanılmayan özellikleri göster** diğerlerini dokümantasyon bağlantılarıyla listeler. Kullandığınız bir özellik orada görünüyorsa `npx intlayer config push` komutunu yeniden çalıştırın: eklenti, Studio'da saklanan yapılandırmayı okur.
 
-Intlayer algılandığında görünen **Canlı içerik** satırında **Canlı sunucuyu test et** düğmesine tıklayın. Oturum açmak gerekmez. Panel, sitenin [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) üzerinden aldığı feature flag'leri listeler. Studio'da bir flag'i veya içeriği değiştirin: değişiklik siteye ulaştığında adı panelde görünür. Test başarısız olursa panel, canlı sunucunun mu eksik olduğunu yoksa olay akışının mı engellendiğini (örneğin yanıtları arabelleğe alan bir proxy tarafından) belirtir.
+#### Analitik
+
+**Analitiği kontrol et** düğmesine tıklayın. Intlayer sunucusu, SDK'nın orada olup olmadığını ve hangi erişim anahtarını kullandığını görmek için `auth.applicationURL` adresinizi ziyaret eder. Kontrol bir dakika kadar sürebilir ve bu ziyaret istatistiklerinize sayılmaz. Panel, Studio'nun son sayfa görüntülemesini ne zaman aldığını veya neyin düzeltilmesi gerektiğini gösterir. Bkz. [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#calıstıgını-dogrulama).
+
+#### Canlı içerik
+
+**Canlı içerik** düğmesine tıklayın. Studio, [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) sunucunuza bir test gönderir ve panel her bağlantının çalışıp çalışmadığını gösterir: Studio'dan `intlayer live`'a, `intlayer live` ile web sunucunuz arasında ve ardından sayfaya. Proxy modunda ve kendi portunda çalışır.
+
+Ardından panel, sitenin aldığı feature flag'leri listeler. Studio'da bir flag veya içerik değiştirin: değişiklik siteye ulaştığında adı görünür.
+
+#### Özellik bayrakları
+
+Ortamın [bayraklarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) listelemek için **Test et**'e tıklayın, ardından değerlerini Studio'daki gibi değiştirin. Değişiklik ortamın tüm ziyaretçilerine uygulanır ve production'da onay ister. Kuralları olan bir bayrak, değerinden önce kaç kuralın geçerli olduğunu gösterir. Projedeki rolünüz bayrak yazmaya izin vermelidir, aksi halde liste salt okunurdur.
+
+#### A/B testleri
+
+[Deneyleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) ve kollarını listelemek için **Test et**'e tıklayın, ardından mevcut sekmede görmek için bir kola tıklayın. Yalnızca bu sekme değişir ve bu ziyaretler sonuçlara sayılmaz. **Önizlemeyi durdur** size atanan kola döner.
+
+#### Veritabanı
+
+[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md) tablolarını kayıt sayıları ve ziyaretçilerin okuyup okuyamadığı bilgisiyle listelemek için **Test et**'e tıklayın.
 
 ### Self-hosted Studio'ya bağlanın
 
-Hesap menüsünü açın, **Studio örneği** bölümünü genişletin, [self-hosted örneğinizin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) `STUDIO_URL` ve `BACKEND_URL` değerlerini girip **Bağlan** düğmesine tıklayın. Tarayıcı, API sunucusuna erişim izni ister. Hesap ve analitik kontrolü artık sizin örneğinizi kullanır; tam denetimler `back.intlayer.org` üzerinde çalışmaya devam eder.
+Hesap menüsünü açın, **Studio örneği** bölümünü genişletin, [self-hosted örneğinizin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) `STUDIO_URL` ve `BACKEND_URL` değerlerini girip **Bağlan** düğmesine tıklayın. Tarayıcı, API sunucusuna erişim izni ister. Hesap ve Intlayer özellikleri bundan sonra örneğinizi kullanır; tam denetimler `back.intlayer.org` üzerinde çalışmaya devam eder.
 
 ### Bir yapay zeka ajanıyla kullanım (WebMCP)
 
@@ -132,7 +151,7 @@ Eklenti, web sitelerinin ve eklentilerin tarayıcıda çalışan yapay zeka ajan
 Uzantı minimum izin talep eder:
 
 - **activeTab** ve **scripting**: algılayıcı yalnızca görüntülediğiniz sekmede ve yalnızca açılır pencereyi açtığınızda çalışır.
-- **back.intlayer.org**: incelenen sayfanın URL'sini algılanan teknolojilerle birlikte, tam denetimde taranacak URL'yi ve analitik kontrolünde sitenin origin değerini alır. Studio oturumunuzu da okur. Oturum ve analitik kontrolü için self-hosted örnek onun yerini alır.
+- **back.intlayer.org**: incelenen sayfanın URL'sini ve üzerinde algılanan teknolojileri, tam denetim çalıştırdığınızda taranacak URL'yi ve sitenin Intlayer özelliklerini test ettiğinizde sitenin origin'ini alır. Ayrıca Studio oturumunuzu okur ve istediğinizde bir özellik bayrağını değiştirir. Oturum ve Intlayer özellikleri için self-hosted bir örnek onun yerini alır.
 - **mcp.intlayer.org**: yalnızca bir WebMCP tarayıcı ajanı mevcut olduğunda, Intlayer dokümantasyon araçlarını yüklemek için kullanılır.
 
 Hiçbir tarama geçmişi toplanmaz ve arka planda hiçbir şey çalışmaz.

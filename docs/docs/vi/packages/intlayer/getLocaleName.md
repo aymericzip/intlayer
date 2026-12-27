@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getLocaleName | intlayer
 description: 'Dùng getLocaleName để lấy tên của một locale bằng ngôn ngữ khác, ví dụ "French" hoặc "Français", cho nhãn bộ chuyển ngôn ngữ.'
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Mô tả
 
-Hàm `getLocaleName` trả về tên địa phương hóa của một locale nhất định (`targetLocale`) trong locale hiển thị (`displayLocale`). Nếu không cung cấp `targetLocale`, hàm sẽ trả về tên của `displayLocale` bằng chính ngôn ngữ của nó.
+Hàm `getLocaleName` trả về tên của một locale (`displayLocale`) được viết bằng ngôn ngữ của `targetLocale`. Nếu không có `targetLocale`, tên được viết bằng ngôn ngữ của chính `displayLocale`.
 
 ## Tham số
 
 - `displayLocale: Locales`
-  - **Mô tả**: Locale mà trong đó tên của locale đích sẽ được hiển thị.
+  - **Mô tả**: Locale mà bạn muốn lấy tên.
   - **Kiểu**: Enum hoặc chuỗi đại diện cho các locale hợp lệ.
 
 - `targetLocale?: Locales`
-  - **Mô tả**: Locale mà tên của nó sẽ được địa phương hóa.
+  - **Mô tả**: Locale quyết định ngôn ngữ dùng để viết tên.
   - **Kiểu**: Tùy chọn. Enum hoặc chuỗi đại diện cho các locale hợp lệ.
 
 ## Giá trị trả về
 
 - **Kiểu**: `string`
-- **Mô tả**: Tên đã được địa phương hóa của `targetLocale` trong `displayLocale`, hoặc tên của chính `displayLocale` nếu không cung cấp `targetLocale`. Nếu không tìm thấy bản dịch, nó trả về `"Unknown locale"`.
+- **Mô tả**: Tên của `displayLocale` viết bằng ngôn ngữ của `targetLocale`, hoặc bằng ngôn ngữ của chính nó nếu không cung cấp `targetLocale`. Chỉ trả về `"Unknown locale"` khi engine không trả về tên nào.
 
 ## Ví dụ sử dụng
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Output: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Kết quả: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Kết quả: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Kết quả: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Kết quả: "English"
 
 getLocaleName(Locales.FRENCH); // Kết quả: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Kết quả: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Kết quả: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Kết quả: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Kết quả: "French"
 
 getLocaleName(Locales.CHINESE); // Kết quả: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Kết quả: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Kết quả: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Kết quả: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Kết quả: "Chinese"
 
-getLocaleName("unknown-locale"); // Kết quả: "Unknown locale"
+getLocaleName("unknown-locale"); // Kết quả: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Các trường hợp đặc biệt
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Kết quả: "Unknown locale"
 - **Viết hoa:**
   - Tên luôn bắt đầu bằng chữ hoa (`"Русский"`, `"Español"`), theo quy tắc viết hoa của locale mà tên được viết. Các engine JavaScript không thống nhất ở điểm này: V8 (Node.js, Chrome) trả về `"русский"` còn JavaScriptCore (Bun, Safari) trả về `"Русский"`. Máy chủ và trình duyệt chạy trên các engine khác nhau sẽ hiển thị văn bản khác nhau và gây lỗi hydration.
 - **Thiếu bản dịch:**
-  - Nếu `localeNameTranslations` không chứa mục cho `targetLocale` hoặc `displayLocale` cụ thể, hàm sẽ sử dụng lại `ownLocalesName` hoặc trả về `"Unknown locale"`.
+  - Tên lấy từ dữ liệu `Intl.DisplayNames` của engine. Khi không có tên cho một mã, engine trả lại chính mã đó.
 
 ## Polyfills cho React Native và các môi trường cũ hơn
 

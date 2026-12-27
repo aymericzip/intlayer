@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-22
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: getLocalizedPath फ़ंक्शन प्रलेखन | intlayer
 description: "getLocalizedPath से आंतरिक पाथ को स्थानीयकृत रूप में बदलें, अपने रीराइट नियम और लोकेल प्रीफ़िक्स लागू करते हुए।"
@@ -32,7 +32,7 @@ author: aymericzip
 
 The `getLocalizedPath` फ़ंक्शन एक कैनोनिकल पाथ (आंतरिक एप्लिकेशन पाथ) को दिए गए locale और rewrite नियमों के आधार पर उसके लोकलाइज़्ड समतुल्य में resolve करता है। यह विशेष रूप से उन SEO-friendly URLs को जनरेट करने के लिए उपयोगी है जो भाषा के अनुसार बदलते हैं।
 
-यह [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md) का सापेक्ष समकक्ष है (एक सापेक्ष इनपुट के लिए दोनों समान मान लौटाते हैं। `getLocalizedUrl` के विपरीत, यह कभी भी एक निरपेक्ष URL नहीं लौटाता है: `domains` कॉन्फ़िगरेशन को अनदेखा किया जाता है, इसलिए एक लोकेल जो अपने स्वयं के डोमेन से परोसा जाता है फिर भी एक पथ प्राप्त करता है। एक निरपेक्ष इनपुट स्वीकार किया जाता है, लेकिन इसकी उत्पत्ति को छोड़ दिया जाता है) केवल इसका पथ, क्वेरी स्ट्रिंग और हैश रखे जाते हैं।
+यह [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md) का सापेक्ष समकक्ष है: एक ही डोमेन पर सापेक्ष इनपुट के लिए दोनों समान मान लौटाते हैं। `getLocalizedUrl` के विपरीत, यह कभी पूर्ण URL नहीं लौटाता: अपने डोमेन से सर्व होने वाले लोकेल का पथ बिना प्रीफ़िक्स का होता है। पूर्ण इनपुट स्वीकार होता है, पर उसका origin हटा दिया जाता है; केवल पथ, query string और hash रखे जाते हैं।
 
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md)
 
@@ -40,15 +40,22 @@ The `getLocalizedPath` फ़ंक्शन एक कैनोनिकल प
 
 - `[param]` सिंटैक्स का उपयोग करके डायनामिक रूट पैरामीटर का समर्थन करता है।
 - आपकी कॉन्फ़िगरेशन में परिभाषित कस्टम rewrite नियमों के अनुसार पाथ को resolve करता है।
+- कॉन्फ़िगर किए गए routing mode का लोकेल प्रीफ़िक्स लगाता है (`prefix-no-default`, `prefix-all`, …)।
 - यदि निर्दिष्ट locale के लिए कोई rewrite नियम नहीं मिलता है तो यह स्वचालित रूप से कैनोनिकल पाथ पर fallback संभालता है।
+- रिटर्न टाइप को संकुचित करता है: literal पथ compile time पर स्थानीयकृत string literal बन जाता है।
 
 ## फ़ंक्शन सिग्नेचर
 
 ```typescript
 getLocalizedPath(
-  canonicalPath: string,         // अनिवार्य
-  locale: Locales,               // अनिवार्य
-  rewriteRules?: RoutingConfig['rewrite'] // वैकल्पिक
+  canonicalPath: string,     // आवश्यक
+  locale?: Locales,          // वैकल्पिक
+  options?: {                // वैकल्पिक
+    locales?: Locales[];
+    defaultLocale?: Locales;
+    mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params';
+    rewrite?: RoutingConfig['rewrite'];
+  }
 ): string
 ```
 
@@ -69,13 +76,13 @@ getLocalizedPath(
   - **Default**: आपकी project के configuration का default locale।
 
 - `options?: object`
-  - **Description**: Routing ओवरराइड्स। प्रत्येक entry आपके project के configuration पर default होता है।
+  - **Description**: routing override। हर प्रविष्टि डिफ़ॉल्ट रूप से आपकी प्रोजेक्ट कॉन्फ़िगरेशन लेती है।
   - **Type**: `object`
 
-- `rewriteRules?: RoutingConfig['rewrite']`
-  - **विवरण**: कस्टम rewrite नियमों को परिभाषित करने वाला एक ऑब्जेक्ट। यदि प्रदान नहीं किया गया है, तो यह आपके प्रोजेक्ट कॉन्फ़िगरेशन की `routing.rewrite` प्रॉपर्टी पर डिफॉल्ट होगा।
-  - **प्रकार**: `RoutingConfig['rewrite']`
-  - **डिफ़ॉल्ट**: `configuration.routing.rewrite`
+  - `options.locales?: Locales[]`: समर्थित लोकेल। **Default**: `configuration.internationalization.locales`
+  - `options.defaultLocale?: Locales`: डिफ़ॉल्ट लोकेल। **Default**: `configuration.internationalization.defaultLocale`
+  - `options.mode?: 'prefix-no-default' | 'prefix-all' | 'no-prefix' | 'search-params'`: पथ में लोकेल कैसे दिखता है। **Default**: `configuration.routing.mode`
+  - `options.rewrite?: RoutingConfig['rewrite']`: कस्टम rewrite नियम। **Default**: `configuration.routing.rewrite`
 
 ## रिटर्न
 
@@ -147,8 +154,8 @@ const manualRules = {
   },
 };
 
-getLocalizedPath("/contact", Locales.FRENCH, manualRules);
-// Output: "/contactez-nous"
+getLocalizedPath("/contact", Locales.FRENCH, { rewrite: manualRules });
+// आउटपुट: "/fr/contactez-nous"
 ```
 
 ### Locale को छोड़ना
@@ -166,4 +173,5 @@ getLocalizedPath("/about");
 ## संबंधित फ़ंक्शन
 
 - [`getCanonicalPath`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getCanonicalPath.md)
+- [`getPathWithoutLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getPathWithoutLocale.md)
 - [`getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md)

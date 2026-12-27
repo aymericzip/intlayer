@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: Documentação da Função getTranslation | intlayer
-description: "Use getTranslation (alias t) para escolher o conteúdo de um locale em um mapa de traduções, com fallback para o locale padrão."
+description: "Use getTranslation para escolher o conteúdo de um locale em um mapa de traduções, com um locale de fallback opcional."
 keywords:
   - getTranslation
   - tradução
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Descrição
 
-A função `getTranslation` recupera o conteúdo correspondente a um local específico a partir de um conjunto de conteúdo de idioma personalizável. Se o local especificado não for encontrado, ela retorna por padrão o conteúdo do local padrão configurado no projeto.
+A função `getTranslation` (o equivalente em tempo de execução de `t`) recupera o conteúdo de um local específico de um conjunto de conteúdo de idioma personalizável. Se não o encontrar, retorna o conteúdo do local `fallback`, ou `undefined` quando nenhum é passado.
 
 Para mais detalhes sobre como declarar traduções, consulte a [documentação de Tradução](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ Para mais detalhes sobre como declarar traduções, consulte a [documentação d
   - **Descrição**: O local para o qual o conteúdo deve ser recuperado.
   - **Tipo**: `Locales`
 
+- `fallback?: Locales`
+  - **Descrição**: O local a usar quando `locale` não tem conteúdo.
+  - **Tipo**: `Locales`
+
 ## Retorno
 
 - **Tipo**: `Content`
-- **Descrição**: O conteúdo correspondente ao local especificado. Se o local não for encontrado, o conteúdo do local padrão é retornado.
+- **Descrição**: O conteúdo do local especificado ou, na falta dele, do local `fallback`.
 
 ## Exemplo de Uso
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Saída: "Hello" (conteúdo do local padrão)
+console.log(content); // Saída: "Hello" (conteúdo do locale de fallback)
 ```
 
 ### Usando Tipos de Conteúdo Personalizados:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Saída: "Bonjour"
 ## Casos Especiais
 
 - **Localização Não Encontrada:**
-  - Quando o `locale` não é encontrado no `languageContent`, a função retorna o conteúdo do local padrão.
+  - Quando o `locale` (nem o idioma base, `fr` para `fr-CA`) não está em `languageContent`, a função retorna o conteúdo do local `fallback`.
 - **Conteúdo de Idioma Incompleto:**
-  - Se um locale estiver parcialmente definido, a função não mescla os conteúdos. Ela recupera estritamente o valor do locale especificado ou retorna ao padrão.
+  - Objetos parciais são mesclados em profundidade com o idioma base e o local `fallback`.
 - **Aplicação do TypeScript:**
   - Se os locales em `languageContent` não corresponderem à configuração do projeto, o TypeScript exigirá que todos os locales necessários sejam definidos, garantindo que o conteúdo seja completo e seguro em termos de tipos.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer Express ミドルウェア ドキュメント | express-intlayer
 description: "Express 向け intlayer ミドルウェアは、ユーザーのロケールを検出し、ハンドラー内で res.locals を通じて t と getIntlayer を提供します。"
@@ -53,7 +53,7 @@ app.get("/", (req, res) => {
 
 このミドルウェアは次のタスクを実行します:
 
-1. **ロケール検出**: クッキー、ヘッダー（`Accept-Language` のような）、および URL パラメータをチェックしてユーザーのロケールを判定します。
+1. **ロケール検出**: クッキーとヘッダー（`Accept-Language` など）をチェックしてユーザーのロケールを判定します。
 2. **コンテキストの設定**: `res.locals` に次を格納します:
    - `locale`: 検出されたロケール。
    - `t`: 検出されたロケールにバインドされた翻訳関数（translation function）。

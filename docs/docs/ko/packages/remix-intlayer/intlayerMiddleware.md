@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer 미들웨어 문서 | remix-intlayer
 description: Remix 3에서 intlayer 미들웨어를 사용하여 로케일을 감지하고, 리다이렉션을 처리하며, 요청 컨텍스트에 Intlayer 상태를 주입하는 방법을 알아봅니다.
@@ -51,7 +51,7 @@ router.get("/", () => {
 `intlayer` 미들웨어는 다음 작업을 수행합니다.
 
 1. **사전 준비**: 시작 시 `prepareIntlayer`를 실행하여 생성된 모든 사전이 빌드되고 사용 가능한 상태인지 확인합니다.
-2. **로케일 라우팅**: 설정된 라우팅 전략(`prefix_always`, `prefix_as_needed`, `no_prefix`)에 따라 요청을 평가합니다.
+2. **로케일 라우팅**: 설정된 라우팅 전략(`prefix-all`, `prefix-no-default`, `no-prefix`, `search-params`)에 따라 요청을 평가합니다.
    - **리다이렉트**: 사용자가 `/about`에 방문했는데 로케일 접두사(예: `/fr/about`)로 라우팅되어야 하는 경우, 미들웨어는 적절한 `location` 및 `Set-Cookie` 헤더와 함께 리다이렉트 응답을 반환합니다.
    - **내부 리라이트**: 사용자가 `/fr/about`에 접근하면 URL이 내부적으로 리라이트되어 라우트 핸들러가 `/about`과 매칭되며, 확인된 로케일은 `fr`로 저장됩니다.
    - **현지화된 URL 별칭**: `intlayer.config.ts`에 정의된 URL 리라이트 규칙을 따릅니다(예: `/fr/about`을 `/fr/a-propos`로 리라이트).
@@ -60,6 +60,7 @@ router.get("/", () => {
    - `IntlayerState`(`locale`, `defaultLocale`, `availableLocales`)를 `Intlayer` 키와 `context.intlayer` 아래 Remix `RequestContext`에 첨부합니다.
    - 요청의 나머지 부분을 `AsyncLocalStorage` 스코프(`requestStorage`) 내에서 실행하여 핸들러, 뷰, 컴포넌트에서 `useIntlayer`, `useDictionary`, `useLocale`을 깔끔하게 호출할 수 있게 합니다.
 5. **영속화**: 사용자의 선호도를 유지하기 위해 나가는 로케일 헤더와 쿠키를 최종 HTTP 응답에 첨부합니다.
+6. **Feature flags**: `getFlag` / `useFlag`를 위해 요청의 visitor를 설정합니다(`INTLAYER_VISITOR` 쿠키, locale, 국가, 기기, `?intlayer_force=`).
 
 ## 매개변수
 
@@ -73,6 +74,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## 앰비언트 variant
+
+`variant`를 전달하면 React `IntlayerProvider`의 `variant` prop처럼 요청의 모든 `useIntlayer` / `useDictionary`에 같은 variant가 적용됩니다. 함수를 사용하면 요청에서 읽을 수 있습니다. route 안에서는 `setVariant`가 해당 요청의 나머지 부분에 대해 variant를 변경합니다. 호출 시점에 전달한 variant가 우선합니다.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## 컨텍스트에 직접 접근하기

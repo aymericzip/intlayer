@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-01
+updatedAt: 2026-12-25
 priority: 5
 title: Документация функции getLocaleName | intlayer
 description: "Используйте getLocaleName, чтобы получить название локали на другом языке, например «French» или «Français», для переключателя языка."
@@ -36,22 +36,22 @@ author: aymericzip
 
 ## Описание
 
-Функция `getLocaleName` возвращает локализованное название заданной локали (`targetLocale`) на языке отображения (`displayLocale`). Если `targetLocale` не указан, функция возвращает название `displayLocale` на его собственном языке.
+Функция `getLocaleName` возвращает название локали (`displayLocale`) на языке `targetLocale`. Без `targetLocale` название пишется на языке самой `displayLocale`.
 
 ## Параметры
 
 - `displayLocale: Locales`
-  - **Описание**: Локаль, на языке которой будет отображаться название целевой локали.
+  - **Описание**: Локаль, название которой нужно получить.
   - **Тип**: Enum или строка, представляющая допустимые локали.
 
 - `targetLocale?: Locales`
-  - **Описание**: Локаль, название которой нужно локализовать.
+  - **Описание**: Локаль, на языке которой пишется название.
   - **Тип**: Необязательный параметр. Enum или строка, представляющая допустимые локали.
 
 ## Возвращаемое значение
 
 - **Тип**: `string`
-- **Описание**: Локализованное название `targetLocale` на языке `displayLocale`, или собственное название `displayLocale`, если `targetLocale` не указан. Если перевод не найден, возвращается `"Unknown locale"`.
+- **Описание**: Название `displayLocale` на языке `targetLocale` или на её собственном языке, если `targetLocale` не указан. `"Unknown locale"` возвращается, только если движок не вернул никакого названия.
 
 ## Пример использования
 
@@ -60,20 +60,20 @@ import { Locales, getLocaleName } from "intlayer";
 
 getLocaleName(Locales.ENGLISH); // Вывод: "English"
 getLocaleName(Locales.ENGLISH, Locales.FRENCH); // Вывод: "Anglais"
-getLocaleName(Locales.ENGLISH, Locales.ESPANOL); // Вывод: "Inglés"
+getLocaleName(Locales.ENGLISH, Locales.SPANISH); // Вывод: "Inglés"
 getLocaleName(Locales.ENGLISH, Locales.ENGLISH); // Вывод: "English"
 
 getLocaleName(Locales.FRENCH); // Вывод: "Français"
 getLocaleName(Locales.FRENCH, Locales.FRENCH); // Вывод: "Français"
-getLocaleName(Locales.FRENCH, Locales.ESPANOL); // Вывод: "Francés"
+getLocaleName(Locales.FRENCH, Locales.SPANISH); // Вывод: "Francés"
 getLocaleName(Locales.FRENCH, Locales.ENGLISH); // Вывод: "French"
 
 getLocaleName(Locales.CHINESE); // Вывод: "中文"
 getLocaleName(Locales.CHINESE, Locales.FRENCH); // Вывод: "Chinois"
-getLocaleName(Locales.CHINESE, Locales.ESPANOL); // Вывод: "Chino"
+getLocaleName(Locales.CHINESE, Locales.SPANISH); // Вывод: "Chino"
 getLocaleName(Locales.CHINESE, Locales.ENGLISH); // Вывод: "Chinese"
 
-getLocaleName("unknown-locale"); // Вывод: "Unknown locale"
+getLocaleName("unknown-locale"); // Вывод: "unknown-locale" (Bun, Safari), "Unknown (LOCALE)" (Node.js, Chrome)
 ```
 
 ## Крайние случаи
@@ -83,7 +83,7 @@ getLocaleName("unknown-locale"); // Вывод: "Unknown locale"
 - **Регистр:**
   - Название всегда начинается с заглавной буквы (`"Русский"`, `"Español"`) по правилам регистра той локали, на которой оно написано. JavaScript-движки здесь расходятся: V8 (Node.js, Chrome) возвращает `"русский"`, а JavaScriptCore (Bun, Safari) — `"Русский"`. Сервер и браузер на разных движках отобразили бы разный текст, что вызвало бы ошибку гидратации.
 - **Отсутствие переводов:**
-  - Если `localeNameTranslations` не содержит записи для `targetLocale` или конкретного `displayLocale`, функция возвращает `ownLocalesName` или `"Unknown locale"`.
+  - Названия берутся из данных `Intl.DisplayNames` движка. Если названия для кода нет, движок возвращает сам код.
 
 ## Polyfills для React Native и старых сред
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Testing Your Translations with Intlayer"
 description: "Test your Intlayer content: detect missing translations, validate dictionaries in CI and render components per locale in unit tests."
@@ -29,7 +29,7 @@ author: aymericzip
 
 # Testing your content
 
-This guide shows how to automatically verify your dictionaries are complete, catch missing translations before shipping, and test localized UI in your app.
+Check that your dictionaries are complete, catch missing translations before shipping, and test localized UI in your app.
 
 ## What you can test
 
@@ -64,7 +64,7 @@ Useful flags:
 - `--base-dir [path]`: set the app base directory for resolution.
 - `--verbose`: show verbose logs.
 - `--prefix [label]`: prefix log lines.
-- `--build [build]`: build the dictionaries before testing to ensure the content is up to date. True will force the build, false will skip the build, undefined will allow using the cache of the build.
+- `--build [build]`: build the dictionaries before testing so the content is up to date. `true` forces the build, `false` skips it, unset reuses the build cache.
 
 The command exits with code `1` when any required locale is missing (see `requiredLocales` in your configuration), and `0` otherwise. You can use it directly to fail CI jobs or commit hooks. The programmatic test below is an optional alternative.
 
@@ -78,8 +78,8 @@ import { listMissingTranslations } from "intlayer/cli";
 import { describe, expect, it } from "vitest";
 
 describe("translations", () => {
-  it("has no missing required locales", async () => {
-    const result = await listMissingTranslations();
+  it("has no missing required locales", () => {
+    const result = listMissingTranslations();
 
     if (result.missingRequiredLocales.length > 0) {
       // Helpful when the test fails locally or in CI
@@ -96,8 +96,8 @@ Jest equivalent:
 ```ts fileName=i18n.test.ts
 import { listMissingTranslations } from "intlayer/cli";
 
-test("has no missing required locales", async () => {
-  const result = await listMissingTranslations();
+test("has no missing required locales", () => {
+  const result = listMissingTranslations();
 
   if (result.missingRequiredLocales.length > 0) {
     // Helpful when the test fails locally or in CI
@@ -122,7 +122,7 @@ Render components under an Intlayer provider and assert on visible content.
 React example (Testing Library):
 
 ```tsx
-import { IntlayerProvider } from "react-intlayer/client";
+import { IntlayerProvider } from "react-intlayer";
 import { render, screen } from "@testing-library/react";
 import { MyComponent } from "./MyComponent";
 
@@ -137,7 +137,7 @@ test("renders localized title in English", () => {
 });
 ```
 
-Next.js (App Router) example: use the framework wrapper:
+Next.js (App Router) example, with the framework wrapper:
 
 ```tsx
 import { IntlayerClientProvider } from "next-intlayer/client";
@@ -225,5 +225,3 @@ bun x intlayer content test --verbose
 - Ensure your Intlayer configuration defines `locales` and (optionally) `requiredLocales`.
 - If your app uses dynamic or remote dictionaries, run tests in an environment where the dictionaries are available.
 - For mixed monorepos, use `--base-dir` to point the CLI at the correct application root.
-
----

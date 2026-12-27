@@ -34,7 +34,7 @@ Die `getLocalizedUrl`-Funktion generiert eine lokalisierte URL, indem sie die ge
 
 **Wichtigste Funktionen:**
 
-- Nur 2 Parameter erforderlich: `url` und `currentLocale`
+- Nur `url` ist erforderlich; `currentLocale` ist standardmäßig die konfigurierte Standard-Locale
 - Optionales `options`-Objekt mit `locales`, `defaultLocale` und `mode`
 - Verwendet die Internationalisierungskonfiguration deines Projekts als Standard
 - Kann mit minimalen Parametern für einfache Fälle oder vollständig angepasst für komplexe Szenarien verwendet werden
@@ -66,7 +66,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **Beschreibung**: Das aktuelle Locale, für das die URL lokalisiert wird.
   - **Type**: `Locales`
-  - **Erforderlich**: Ja
+  - **Erforderlich**: Nein
 
 ### Optionale Parameter
 
@@ -123,19 +123,23 @@ Sie können die Standardkonfiguration überschreiben, indem Sie den optionalen P
 
 ### Relative URLs
 
-```typescript codeFormat={["typescript", "esm"]}
+```typescript codeFormat={["typescript", "esm", "commonjs"]}
 import { getLocalizedUrl, Locales } from "intlayer";
 
-getLocalizedUrl(
-  "/about",
-  Locales.FRENCH,
-  [Locales.ENGLISH, Locales.FRENCH],
-  Locales.ENGLISH,
-  false
-);
+// Alle optionalen Parameter explizit angeben
+getLocalizedUrl("/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Ausgabe: "/fr/about" für die französische Locale
 
-// Ausgabe: "/fr/about" für das französische Locale
-// Ausgabe: "/about" für das Standard-Locale (Englisch)
+getLocalizedUrl("/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Ausgabe: "/about" für die Standard-Locale (Englisch)
 ```
 
 ### Partielle Konfigurationsüberschreibung
@@ -165,40 +169,44 @@ getLocalizedUrl("/about", Locales.FRENCH, {
 ### Absolute URLs
 
 ```typescript
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.FRENCH, // Aktuelles Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Unterstützte Locales
-  Locales.ENGLISH, // Standard-Locale
-  false // Standard-Locale voranstellen
-); // Ausgabe: "https://example.com/fr/about" für das französische Locale
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Ausgabe: "https://example.com/fr/about" für Französisch
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Aktuelles Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Unterstützte Locales
-  Locales.ENGLISH, // Standard-Locale
-  false // Standard-Locale voranstellen
-); // Ausgabe: "https://example.com/about" für das englische Locale
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Ausgabe: "https://example.com/about" für Englisch (kein Präfix für die Standard-Locale)
 
-getLocalizedUrl(
-  "https://example.com/about",
-  Locales.ENGLISH, // Aktuelles Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Unterstützte Locales
-  Locales.ENGLISH, // Standard-Locale
-  true // Standard-Locale voranstellen
-); // Ausgabe: "https://example.com/en/about" für das englische Locale
+getLocalizedUrl("https://example.com/about", Locales.ENGLISH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-all",
+});
+// Ausgabe: "https://example.com/en/about" für Englisch (Präfix für alle)
+
+getLocalizedUrl("https://example.com/about", Locales.FRENCH, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "search-params",
+});
+// Ausgabe: "https://example.com/about?locale=fr" (mit Abfrageparametern)
 ```
 
 ### Nicht unterstütztes Locale
 
 ```typescript
-getLocalizedUrl(
-  "/about",
-  Locales.ITALIAN, // Aktuelles Locale
-  [Locales.ENGLISH, Locales.FRENCH], // Unterstützte Locales
-  Locales.ENGLISH // Standard-Locale
-); // Ausgabe: "/about" (kein Präfix für nicht unterstütztes Locale angewendet)
+getLocalizedUrl("/about", Locales.ITALIAN, {
+  locales: [Locales.ENGLISH, Locales.FRENCH],
+  defaultLocale: Locales.ENGLISH,
+  mode: "prefix-no-default",
+});
+// Ausgabe: "/about" (kein Präfix für eine nicht unterstützte Locale)
 ```
 
 ## Randfälle
@@ -207,7 +215,8 @@ getLocalizedUrl(
   - Wenn die URL kein Locale-Segment enthält, fügt die Funktion sicher das passende Locale-Präfix hinzu.
 
 - **Standard-Locale:**
-  - Wenn `prefixDefault` auf `false` gesetzt ist, wird für das Standard-Locale kein Präfix vorangestellt.
+  - Ist `mode` gleich `'prefix-no-default'`, stellt die Funktion der URL der Standard-Locale kein Präfix voran.
+  - Ist `mode` gleich `'prefix-all'`, erhalten alle Locales ein Präfix, auch die Standard-Locale.
 
 - **Nicht unterstützte Locales:**
   - Für Locales, die nicht in `locales` aufgeführt sind, wird kein Präfix angewendet.

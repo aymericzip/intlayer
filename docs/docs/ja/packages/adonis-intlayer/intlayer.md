@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer AdonisJS ミドルウェアドキュメント | adonis-intlayer
 description: "AdonisJS 向け intlayer ミドルウェアは、ユーザーのロケールを検出し、リクエストコンテキストを通じて翻訳関数を提供します。"
@@ -52,4 +52,4 @@ router.get("/", async () => {
 1. **ロケール検出**: リクエスト（ヘッダー、クッキーなど）を分析して、ユーザーの優先ロケールを決定します。
 2. **コンテキスト設定**: リクエストコンテキストにロケール情報を設定します。
 
-> 注: ロケール検出にクッキーを使用するには、`@adonisjs/cookie` が構成され、アプリケーションで使用されていることを確認してください。
+> 注: ミドルウェアは `ctx.request.cookie()` と `ctx.request.plainCookie()` でクッキーを読み取るため、追加のパッケージは不要です。

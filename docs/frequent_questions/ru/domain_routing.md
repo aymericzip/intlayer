@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Как настроить маршрутизацию на основе домена?
 description: "Обслуживайте каждую локаль со своего домена с помощью маршрутизации по доменам в Intlayer, настроенной в intlayer.config.ts вместе с редиректами."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // устанавливаем локаль, определённую по имени хоста
+installIntlayer(app, { locale: getLocaleFromHostname() }); // устанавливаем локаль, определённую по имени хоста
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ app.mount("#app");
 ## Обновите переключатель локали
 
 При использовании маршрутизации на основе доменов смена языка означает переход на другой домен:
+
+Каждой локали можно также назначить свой домен через `routing.domains`, чтобы `getLocalizedUrl` возвращал URL на нужном домене.
 
 ```ts
 const { locale } = useLocale();

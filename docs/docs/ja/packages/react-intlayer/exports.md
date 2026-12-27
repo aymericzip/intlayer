@@ -141,13 +141,13 @@ import "react-intlayer";
 import "react-intlayer/server";
 ```
 
-| エクスポート             | 型          | 説明                                            |
-| ------------------------ | ----------- | ----------------------------------------------- |
-| `IntlayerServerProvider` | `Component` | サーバーサイドレンダリング用のProvider。        |
-| `IntlayerServer`         | `Component` | Intlayer コンテンツのサーバーサイド用ラッパー。 |
-| `t`                      | `Function`  | 翻訳関数のサーバーサイド版。                    |
-| `useLocale`              | `Hook`      | サーバー側で locale にアクセスするための Hook。 |
-| `useIntlayer`            | `Hook`      | `useIntlayer` のサーバー側バージョン。          |
-| `useDictionary`          | `Hook`      | `useDictionary` のサーバー側バージョン。        |
-| `useI18n`                | `Hook`      | `useI18n` のサーバー側バージョン。              |
-| `locale`                 | `Function`  | サーバー上でロケールを取得または設定する関数。  |
+| エクスポート             | 型          | 説明                                                                                             |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------ |
+| `IntlayerServerProvider` | `Component` | サーバーサイドレンダリング用のProvider。                                                         |
+| `IntlayerServer`         | `Component` | Intlayer コンテンツのサーバーサイド用ラッパー。                                                  |
+| `t`                      | `Function`  | 翻訳関数のサーバーサイド版。                                                                     |
+| `useLocale`              | `Hook`      | サーバー側で locale にアクセスするための Hook。                                                  |
+| `useIntlayer`            | `Hook`      | `useIntlayer` のサーバー側バージョン。                                                           |
+| `useDictionary`          | `Hook`      | `useDictionary` のサーバー側バージョン。                                                         |
+| `useI18n`                | `Hook`      | `useI18n` のサーバー側バージョン。                                                               |
+| `locale`                 | `Value`     | サーバーコンテキストのロケール。モジュール読み込み時に読み取られます。`setLocale` で設定します。 |

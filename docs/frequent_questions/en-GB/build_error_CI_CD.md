@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Fix Intlayer Build Errors in CI/CD"
 description: "Fix Server Components render errors that only happen in CI/CD builds, by making sure Intlayer dictionaries are built during the build step."
@@ -49,7 +49,7 @@ You can fix this by adding a prebuild script in the `package.json` of your proje
 }
 ```
 
-> Note that if you use the `withIntlayer` function, or the equivalent bundler plugin for your framework, the prebuild script will be run before the build.
+> With the `withIntlayer` function, or the equivalent bundler plugin for your framework, dictionaries are already built before the build, so you do not need the prebuild script.
 
 ## 2. Missing environment variables at build / run time
 

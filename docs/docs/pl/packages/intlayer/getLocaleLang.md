@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji getLocaleLang | intlayer
 description: "Użyj getLocaleLang, aby wyodrębnić kod języka z locale takiego jak en-US, z kodem kraju lub bez."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Wynik: "fr"
   - Funkcja zwraca pusty ciąg znaków, gdy `locale` jest `undefined`.
 
 - **Niepoprawne ciągi lokalizacji:**
-  - Jeśli `locale` nie jest zgodne z formatem `language-country` (np. `Locales.ENGLISH-US`), funkcja bezpiecznie zwraca część przed `'-'` lub cały ciąg znaków, jeśli `'-'` nie występuje.
+  - Jeśli `locale` nie jest zgodne z formatem `language-country` (np. `'en_US'`), funkcja bezpiecznie zwraca część przed `'-'` lub cały ciąg znaków, jeśli `'-'` nie występuje.

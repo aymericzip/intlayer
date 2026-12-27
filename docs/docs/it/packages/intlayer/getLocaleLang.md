@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione della funzione getLocaleLang | intlayer
 description: "Usa getLocaleLang per estrarre il codice di lingua da una locale come en-US, con o senza codice paese."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Output: "fr"
   - La funzione restituisce una stringa vuota quando `locale` è `undefined`.
 
 - **Stringhe di localizzazione malformate:**
-  - Se il `locale` non segue il formato `lingua-paese` (ad esempio, `Locales.ENGLISH-US`), la funzione restituisce in modo sicuro la parte prima di `'-'` o l'intera stringa se non è presente `'-'`.
+  - Se il `locale` non segue il formato `lingua-paese` (ad esempio, `'en_US'`), la funzione restituisce in modo sicuro la parte prima di `'-'` o l'intera stringa se non è presente `'-'`.

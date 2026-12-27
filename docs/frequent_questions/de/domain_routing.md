@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Wie konfiguriere ich domänenbasiertes Routing?
 description: "Liefern Sie jede Locale mit dem domainbasierten Routing von Intlayer über eine eigene Domain aus, konfiguriert in intlayer.config.ts inklusive Weiterleitungen."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname());
+installIntlayer(app, { locale: getLocaleFromHostname() });
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Ersetzen Sie `getLocaleFromHostname()` durch Ihre eigene Logik zur Ermittlung de
 ## Aktualisieren Sie Ihren Sprachumschalter
 
 Bei der Verwendung von domänenbasiertem Routing bedeutet das Wechseln der Sprache, zu einer anderen Domain zu navigieren:
+
+Mit `routing.domains` können Sie außerdem jeder Locale ihre Domain zuordnen, sodass `getLocalizedUrl` die URL auf der richtigen Domain zurückgibt.
 
 ```ts
 const { locale } = useLocale();

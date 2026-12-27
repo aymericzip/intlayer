@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Плагін Prettier x Oxfmt | Сортування перекладів Intlayer і виправлення .value
 description: "Сортуйте локалі в t(), plural(), enu() і select() в оголошеннях контенту та додавайте .value там, де контент використовується як рядок, щоб типи лишалися коректними з візуальним редактором. Працює з Prettier і oxfmt."
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` робить дві речі щоразу, коли Prettier форматує файл:
 
 1. **Сортує переклади** у фіксованому порядку. Диффи лишаються малими, конфлікти злиття трапляються рідше, а відсутню локаль легко помітити.
-2. **Додає `.value`** там, де контент використовується як рядок, щоб типи лишалися коректними після ввімкнення візуального редактора.
+2. **Додає `.value`** там, де контент використовується як рядок, щоб типи лишалися коректними після ввімкнення візуального редактора. Див. [Контент, використаний як рядок](#контент,-використании-як-рядок).
 
 ```ts
 // до
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## Використання
 
-Плагін працює з Prettier та з [oxfmt](https://oxc.rs/docs/guide/usage/formatter) і [`bun fmt`](https://bun.com/docs/format).
+Плагін працює з Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) і [`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

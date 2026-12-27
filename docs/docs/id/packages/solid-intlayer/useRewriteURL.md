@@ -1,5 +1,5 @@
 ---
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Dokumentasi Hook useRewriteURL | solid-intlayer"
@@ -50,5 +50,3 @@ const Layout = (props) => {
 - **URL Otoritatif**: Menegakkan satu URL tunggal untuk setiap versi terlokalisasi dari konten Anda, yang penting untuk SEO.
 - **Kenyamanan Pengembang**: Memungkinkan Anda mempertahankan definisi rute internal sebagai kanonis sambil mengekspos path terlokalisasi yang ramah pengguna ke dunia luar.
 - **Konsistensi**: Mengoreksi URL ketika pengguna mengetik path secara manual yang tidak sesuai dengan aturan lokalisasi pilihan Anda.
-
----

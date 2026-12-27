@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-09-29
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer AdonisJS Middleware Dokumentation | adonis-intlayer
 description: "Die intlayer-Middleware für AdonisJS erkennt die Locale des Nutzers und stellt Übersetzungsfunktionen über den Request-Kontext bereit."
@@ -52,4 +52,4 @@ Die Middleware führt die folgenden Aufgaben aus:
 1. **Locale-Erkennung**: Sie analysiert die Anfrage (Header, Cookies usw.), um die bevorzugte Locale des Benutzers zu bestimmen.
 2. **Kontext-Einrichtung**: Sie füllt den Anfragekontext mit Locale-Informationen.
 
-> Hinweis: Um Cookies für die Locale-Erkennung zu verwenden, stellen Sie sicher, dass `@adonisjs/cookie` konfiguriert ist und in Ihrer Anwendung verwendet wird.
+> Hinweis: Die Middleware liest Cookies über `ctx.request.cookie()` und `ctx.request.plainCookie()`, ein zusätzliches Paket ist nicht nötig.

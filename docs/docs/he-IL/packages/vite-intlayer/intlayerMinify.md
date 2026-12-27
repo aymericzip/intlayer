@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: תיעוד תוסף Vite intlayerMinify | vite-intlayer
 description: תוסף Vite הדוחס קובצי JSON של מילוני Intlayer מהודרים ובאופן אופציונלי מקצר שמות שדות תוכן כדי להקטין את גודל ה-bundle.
@@ -40,7 +40,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -59,7 +61,7 @@ export default defineConfig({
 2. `build.optimize` מוגדר כ-`true` (או `undefined`, שמוגדר כברירת מחדל כ-`true` עבור בנייה).
 3. `build.minify` מוגדר כ-`true` בתצורת ה-Intlayer שלך.
 
-כאשר `editor.enabled` מוגדר כ-`true`, התוסף עדיין פועל אך **מדלג על שינוי שמות שדות (field renaming)**: שינוי שמות משכתב את מפתחות התוכן שהמפרש עובר עליהם, כך שה-`keyPath` שהעורך הוויזואלי מקבל כבר לא יתאים למילונים הבלתי ממוזגים שהוא עורך. דחיסת הרווחים הלבנים והסרת המטא-נתונים ברמה העליונה נשארות פעילות.
+כאשר `editor.enabled` או `liveContent.enabled` מוגדר כ-`true`, התוסף עדיין פועל אך **מדלג על שינוי שמות שדות (field renaming)**: שינוי שמות משכתב את מפתחות התוכן שהמפרש עובר עליהם, כך שה-`keyPath` שהעורך הוויזואלי מקבל כבר לא יתאים למילונים הבלתי ממוזגים שהוא עורך. דחיסת הרווחים הלבנים והסרת המטא-נתונים ברמה העליונה נשארות פעילות.
 
 ## מה נדחס
 

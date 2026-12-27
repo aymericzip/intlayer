@@ -1,5 +1,5 @@
 ---
-updatedAt: 2025-08-23
+updatedAt: 2026-12-25
 priority: 5
 createdAt: 2025-08-23
 title: "Tài liệu Composable useRewriteURL | vue-intlayer"
@@ -52,5 +52,3 @@ useRewriteURL();
 - **Tối ưu hóa SEO**: Đảm bảo các công cụ tìm kiếm lập chỉ mục phiên bản địa phương chính thức của các URL của bạn.
 - **Cải thiện UX**: Sửa các URL nhập tay để phản ánh tên bạn ưa thích (ví dụ, `/fr/a-propos` thay vì `/fr/about`).
 - **Ít tốn tài nguyên**: Cập nhật URL một cách im lặng mà không kích hoạt lại vòng đời component hay navigation guards.
-
----

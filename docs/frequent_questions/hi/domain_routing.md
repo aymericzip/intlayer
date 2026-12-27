@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: डोमेन-आधारित रूटिंग कैसे कॉन्फ़िगर करें?
 description: "Intlayer की डोमेन आधारित रूटिंग से हर लोकेल को उसके अपने डोमेन से परोसें, intlayer.config.ts में कॉन्फ़िगर करें और रीडायरेक्ट अपने आप होंगे।"
@@ -89,7 +89,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // getLocaleFromHostname() को अपनी खुद की खोज लॉजिक से बदलें
+installIntlayer(app, { locale: getLocaleFromHostname() }); // getLocaleFromHostname() को अपनी खुद की खोज लॉजिक से बदलें
 app.mount("#app");
 ```
 
@@ -98,6 +98,8 @@ app.mount("#app");
 ## अपने लोकेल स्विचर को अपडेट करें
 
 डोमेन-आधारित रूटिंग का उपयोग करते समय, भाषाओं को बदलना दूसरे डोमेन पर नेविगेट करने का मतलब होता है:
+
+आप `routing.domains` से हर लोकेल को उसके डोमेन से भी जोड़ सकते हैं, ताकि `getLocalizedUrl` सही डोमेन वाला URL लौटाए।
 
 ```ts
 const { locale } = useLocale();

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-26
 priority: 4
 title: 如何自定义语言列表？
 description: "在 intlayer.config.ts 中自定义 Intlayer 支持的语言列表，包括地区变体和默认语言。"
@@ -23,39 +23,41 @@ author: aymericzip
 
 # 是否可以屏蔽某种语言类型，比如英语？我在词典中添加了英语，但暂时不想让网站上显示英语
 
-是的，你可以通过在 Intlayer 配置中使用 `availableLocales` 选项来屏蔽某种语言类型，比如英语。
+可以。不要把英语放进 `internationalization.locales`：网站上只提供列出的语言环境。在默认的 `strictMode`（`inclusive`）下，内容文件中的 `en` 翻译可以保留。
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  locales: [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH],
-  availableLocales: [Locales.FRENCH, Locales.SPANISH],
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: [Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
 或者
 
 ```ts
-import { IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
-const locales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
+const allLocales = [Locales.FRENCH, Locales.SPANISH, Locales.ENGLISH];
 
 const config: IntlayerConfig = {
-  locales,
-  availableLocales: locales.filter((locale) => locale !== Locales.ENGLISH),
-  defaultLocale: Locales.FRENCH,
+  internationalization: {
+    locales: allLocales.filter((locale) => locale !== Locales.ENGLISH),
+    defaultLocale: Locales.FRENCH,
+  },
 };
+
+export default config;
 ```
 
-此配置将更改你的 `t()` 函数的类型，只包含可用的语言环境。
+英语准备好后，把 `Locales.ENGLISH` 加回 `locales`。
 
-`availableLocales` 是可选的，如果你不提供它，所有语言环境都将可用。
-
-请注意，所有包含在 `availableLocales` 选项中的语言环境都应包含在 `locales` 选项中。
-
-请注意，如果你使用 `useLocale` Hook，`availableLocales` 选项将用于设置对语言环境列表的访问权限。
+`useLocale` 钩子会以 `availableLocales` 返回这些已配置的语言环境：
 
 ```ts
 import { useLocale } from "react-intlayer";

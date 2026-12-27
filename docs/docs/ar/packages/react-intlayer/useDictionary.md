@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: هوك useDictionary - توثيق React Intlayer
 description: "استخدم useDictionary في React لتفسير كائن قاموس تعرّفه بنفسك، مع حسم الترجمات والتعدادات وغيرها."
@@ -25,32 +25,39 @@ history:
 author: aymericzip
 ---
 
-# توثيق Hook useDictionary
+# توثيق الخطاف useDictionary
 
-يسمح hook `useDictionary` بمعالجة كائن يشبه القاموس (يحتوي على مفاتيح ومحتوى) والتعامل مع الترجمات والتعددات وما إلى ذلك بداخله. بخلاف `useIntlayer`، الذي تم تصميمه للعمل مع إعلانات القاموس المُنشأة، فإن `useDictionary` أكثر مرونة ويمكن استخدامه مع أي كائن يتبع هيكل القاموس.
+يتيح لك الخطاف `useDictionary` معالجة كائن يشبه القاموس (يحتوي على مفتاح ومحتوى) والتعامل مع الترجمات والتعدادات وغيرها بداخله. على عكس `useIntlayer` المصمم للعمل مع تصريحات القواميس المُنشأة، فإن `useDictionary` أكثر مرونة ويمكن استخدامه مع أي كائن يتبع بنية القاموس.
 
-## مثال على الاستخدام في React
+## الاستخدام
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## نصائح إضافية
+## الوصف
 
-- **سلامة النوع**: استخدم دائمًا `Dictionary` لتعريف القواميس الخاصة بك لضمان سلامة النوع.
-- **تحديثات التوطين**: عند تحديث المحتوى، تأكد من اتساق جميع اللغات لتجنب فقدان الترجمات.
+يقوم الخطاف بالمهام التالية:
 
-تركز هذه الوثائق على تكامل الخطاف `useDictionary`، مما يوفر نهجًا مبسطًا لإدارة المحتوى المحلي دون الاعتماد على وظائف المحرر المرئي.
+1. **اكتشاف اللغة**: يستخدم اللغة الحالية من سياق `IntlayerProvider`.
+2. **معالجة الترجمة**: يحلّ المحتوى حسب اللغة المكتشفة، ويعالج أي تعريفات `t()` و`enu()` وغيرها داخل الكائن.
+3. **محتوى مرن**: يعمل مباشرة مع الكائن الممرَّر إليه، وهو ما يناسب الكائنات التي ليست ضمن القواميس المبنية مسبقًا. تُحفظ النتيجة حسب `key` القاموس واللغة، لذا فإن تغيير `content` وحده لا يعيد حسابها.

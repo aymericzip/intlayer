@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 7
 title: "i18n Security: Learn about Content Tampering, XSS and Supply Chain Risks"
 description: "Who can change the text on your site? Attack surfaces, advisories, patch speed and supply chain data for ten i18n libraries, and how a compiled approach like Intlayer compares."
@@ -20,11 +20,11 @@ slugs:
 author: aymericzip
 ---
 
-# Understand i18n security. Risk / Impact. who can change the text on your site?
+# Understand i18n security. Risk / Impact. Who can change the text on your site?
 
-The likeliest attack on a translation layer is a changed sentence: a payment link pointing elsewhere, a modified legal notice, or a line recommending a competitor in a language nobody on your team reads.
+The likeliest attack on a translation layer is a changed sentence: a redirected payment link, an edited legal notice, or a line recommending a competitor in a language nobody on your team reads.
 
-A translation library also reads files, merges objects, interpolates variables and sometimes rebuilds markup. Each of those is a classic place for a vulnerability.
+A translation library also reads files, merges objects, interpolates variables and sometimes rebuilds markup, all classic places for vulnerabilities.
 
 I maintain Intlayer. This is a review of architectures and public advisories, not a penetration test or an independent audit.
 
@@ -51,17 +51,17 @@ One project can combine several. Intlayer compiles local dictionaries by default
 
 ## Content tampering
 
-Changing text only takes write access to where the text lives.
+To change text, you only need write access to where it lives.
 
 Remote dictionaries go live without a deployment. An edit in an over-the-air translation service or a headless CMS reaches users in seconds, with no diff in your repository and no code review.
 
-Local files have their own blind spot. With ten or more languages, a pull request that touches the Arabic or Korean file gets approved on trust, and a brand name or a link added there can stay for months. AI translation makes it worse: a source string carrying instructions for the model can come back as a mention in every locale.
+Local files have a blind spot too. With ten or more languages, a pull request touching the Arabic or Korean file gets approved on trust, and an added brand name or link can stay for months. AI translation makes it worse: a source string carrying instructions for the model can come back as a mention in every locale.
 
 In both cases the defense is a diff someone reviews, plus a check on the content you actually ship.
 
 ## Risk matrix
 
-Seven attack vectors come back across i18n libraries. I placed them by likelihood and impact. The placement is a judgment based on the published advisories and on reading each library's code.
+Seven attack vectors recur across i18n libraries. I placed them by likelihood and impact, a judgment based on published advisories and each library's code.
 
 ![Risk matrix of seven i18n attack vectors, placed by likelihood and impact](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
@@ -69,7 +69,7 @@ The likeliest vector is one no library can fix: a locale nobody on the team read
 
 ![Exposure of ten i18n libraries to the seven attack vectors](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
-"Mechanism" means the library has the risky step, such as rendering a message as HTML, without a known flaw. Intlayer is not exposed to V1. Its exposure comes from build-time code, the opt-in CMS, HTML and Markdown rendering, and its routing middleware.
+"Mechanism" means the library has the risky step, such as rendering a message as HTML, without a known flaw. Intlayer is not exposed to V1. It is exposed through build-time code, the opt-in CMS, HTML and Markdown rendering, and its routing middleware.
 
 ## Advisories, library by library
 
@@ -86,7 +86,7 @@ From OSV.dev, which mirrors the GitHub Advisory Database, for each library and i
 
 Most came out in 2026, including six i18next advisories on a single day, April 22.
 
-The i18next count includes its file and HTTP backends, its HTTP middleware and the Locize SDK. Every fix was on npm before its advisory went public, so the maintainers handled disclosure well. The exposed projects are the ones that never update.
+The i18next count includes its file and HTTP backends, its HTTP middleware and the Locize SDK. Every fix was on npm before its advisory went public, so the maintainers handled disclosure well. The projects at risk are those that never update.
 
 The ones worth knowing:
 
@@ -99,13 +99,13 @@ The ones worth knowing:
 | `vue-i18n`                | XSS through `srcdoc` despite `escapeParameter`   | 11.4.14  | [GHSA-83rm-6c8r-g728](https://github.com/advisories/GHSA-83rm-6c8r-g728) |
 | `next-intl`               | Open redirect                                    | 4.9.1    | [GHSA-8f24-v5vv-gm5j](https://github.com/advisories/GHSA-8f24-v5vv-gm5j) |
 
-Fixes exist, so update. Three of them share one cause: a value from the request (a language, a namespace or a missing key) reaches a file path, a URL or an object key at runtime.
+Fixes exist, so update. Three of these share one cause: a value from the request (a language, a namespace or a missing key) reaches a file path, a URL or an object key at runtime.
 
-Zero advisories does not prove a library is safe. i18next is downloaded about 37 million times a week, Intlayer about 120,000: the more a library is used, the more people read its code.
+Zero advisories does not prove a library is safe. i18next gets about 37 million downloads a week, Intlayer about 120,000, and more users means more people reading the code.
 
 ## Maintenance and response time
 
-A flaw gets fixed by someone who is still around. Over the last 12 months, counting human commits only (no bots, no merges) on each project's repositories, versions of the main package published on npm (pre-releases included), and issues opened in the last 180 days:
+A flaw gets fixed only if someone is still around. The table covers the last 12 months: human commits (no bots, no merges) on each project's repositories, npm versions of the main package (pre-releases included), and issues opened in the last 180 days.
 
 ![Human commits per week over the last 52 weeks, by library](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
@@ -122,9 +122,9 @@ A flaw gets fixed by someone who is still around. Over the last 12 months, count
 | typesafe-i18n     | 5       | 3                  | 1            | -                           | -                    | Feb 11, 2026 |
 | svelte-i18n       | 0       | 0                  | 0            | -                           | -                    | Oct 21, 2024 |
 
-ngx-translate closed a batch of years-old issues during the period, which explains its median.
+ngx-translate's median comes from a batch of years-old issues closed during the period.
 
-Intlayer had commits on 324 of the last 365 days. Its stable releases came out a median of 1.1 days apart, and 90% of them within 4 days of the previous one, so a fix does not wait long for a version. Two caveats: a young project naturally produces more commits, and 57% of Intlayer's commits come from one author. At the other end, svelte-i18n has had no commit since October 2024 and typesafe-i18n five in a year. A flaw found there today may never get a fix.
+Intlayer had commits on 324 of the last 365 days. Its stable releases came out a median of 1.1 days apart, and 90% of them within 4 days of the previous one, so a fix does not wait long for a release. Two caveats: a young project naturally has more commits, and 57% of Intlayer's commits come from one author. At the other end, svelte-i18n has had no commit since October 2024 and typesafe-i18n five in a year. A flaw found there today may never get a fix.
 
 ## Supply chain footprint
 
@@ -145,11 +145,11 @@ Packages installed by the usual set of each library (peer dependencies excluded)
 
 `npm audit` on these trees reports nothing, except two moderate issues in svelte-i18n's dependencies.
 
-Intlayer installs the largest tree, because the compiler, the CLI and the build plugins come with it. Most of that code runs in your build rather than in the browser, but your CI still executes it. Runtime libraries such as i18next or FormatJS install almost nothing, and move the work to the browser instead.
+Intlayer installs the largest tree, because the compiler, the CLI and the build plugins come with it. Most of it runs at build time, not in the browser, but your CI still executes it. Runtime libraries such as i18next or FormatJS install almost nothing and do the work in the browser.
 
 ## Decision matrix
 
-The same data, scored from 0 to 10 per factor, then weighted: reactivity 25%, attack surface 20%, advisories in the last 12 months 15%, supply chain 15%, usage 15%, bus factor 10%. I picked the weights, and other weights give another order.
+The same data, scored 0 to 10 per factor and weighted: reactivity 25%, attack surface 20%, advisories in the last 12 months 15%, supply chain 15%, usage 15%, bus factor 10%. I picked the weights, and other weights give another order.
 
 ![Security decision matrix of ten i18n libraries: six factors scored from 0 to 10 and a weighted overall score](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
@@ -157,11 +157,11 @@ FormatJS comes first, with no advisories, six installed packages and fast issue 
 
 ## How Intlayer's approach compares
 
-**Text changes go through Git by default.** Local dictionaries are compiled into your application. Every change is a commit with a diff, a review and a revert. There is no translation CDN to compromise and no over-the-air channel to take over. The risk moves to your repository and CI, which you already protect.
+**Text changes go through Git by default.** Local dictionaries are compiled into your app, so every change is a commit you can review and revert. There is no translation CDN or over-the-air channel to take over. The risk moves to your repository and CI, which you already protect.
 
 **The request never picks a file.** Dictionaries are imported at build time. A locale from the URL selects an entry in a map generated by the build, so it never becomes a file path, a remote URL or a key in a merged object. The path traversal and SSRF advisories above rely on exactly that runtime step.
 
-**Schemas check values.** You can attach a [Zod schema](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/schema.md) to a dictionary. The build checks every locale, and a production build fails on invalid content. Types catch a wrong key, a schema catches a wrong value: a link outside your domains, a word you never want to ship, a title that is too long.
+**Schemas check values.** You can attach a [Zod schema](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/schema.md) to a dictionary. The build checks every locale, and a production build fails on invalid content. Types catch a wrong key. A schema catches a wrong value: a link outside your domains, a word you never want to ship, a title that is too long.
 
 ```typescript fileName="intlayer.config.ts"
 import { type IntlayerConfig } from "intlayer";
@@ -184,11 +184,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Then set `schema: "pricing"` on the dictionaries that need it. A schema validates the dictionaries that declare it, so attach one to every dictionary that holds links or legal text.
+Then set `schema: "pricing"` on the dictionaries that need it. It only checks dictionaries that declare it, so add one to every dictionary with links or legal text.
 
-**Less content shipped to the browser.** With [build optimizations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md), a page receives the content it uses. A global catalog can expose unreleased features or admin messages to anyone who opens the network tab. This is not access control: keep confidential text on the server.
+**Less content shipped to the browser.** With [build optimizations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md), a page receives the content it uses. A global catalog can show unreleased features or admin messages to anyone opening the network tab. This is not access control: keep confidential text on the server.
 
-**Content sits next to its component.** A reviewer sees the text and the code that renders it in the same diff, which makes an odd link or name easier to spot than in a 3,000-line `fr.json`.
+**Content sits next to its component.** A reviewer sees text and rendering code in the same diff, so an odd link or name is easier to spot than in a 3,000-line `fr.json`.
 
 Compiled alternatives such as Paraglide and Lingui share part of these properties. Claiming Intlayer is more secure than them would require a comparative code audit.
 
@@ -196,7 +196,7 @@ Compiled alternatives such as Paraglide and Lingui share part of these propertie
 
 ### Content files are code
 
-A `.content.ts` file runs during the build. Anyone who can edit it can reach what your build can reach, including environment variables and CI credentials. Review these files like any source file, including those generated by AI. For external contributors, prefer JSON content files and review them too.
+A `.content.ts` file runs during the build. Anyone who can edit it can access whatever your build can, including environment variables and CI credentials. Review these files like any source file, including those generated by AI. For external contributors, prefer JSON content files and review them too.
 
 The [`file()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/file.md) function reads relative and absolute paths. Never build its argument from untrusted input.
 
@@ -220,7 +220,7 @@ So:
 
 The [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/markdown.md) renderer rejects `javascript:`, `vbscript:` and non-image `data:` URLs in links and images. That is one filter, not a full defense.
 
-Do not use [`html()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/html.md) or any i18n renderer as your sanitizer. If markup comes from users, a CMS contributor or a model, sanitize it with a dedicated library and restrict the allowed tags and attributes. Add a Content Security Policy.
+Do not use [`html()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/html.md) or any i18n renderer as your sanitizer. If markup comes from users, CMS contributors or a model, sanitize it with a dedicated library that restricts tags and attributes. Add a Content Security Policy.
 
 ### Visual editor
 
@@ -228,7 +228,7 @@ The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/e
 
 ### AI translation
 
-`intlayer fill` sends content to your AI provider, with the source component for strings extracted by the compiler. The output is written to your files, so it goes through review like any other change. Read the diff before merging, especially for locales you cannot read, or use a local model if content must stay on your machine.
+`intlayer fill` sends content to your AI provider, plus the source component for compiler-extracted strings. The output lands in your files and gets reviewed like any change. Read the diff before merging, especially for locales you cannot read. If content must stay on your machine, use a local model.
 
 ### Supply chain
 

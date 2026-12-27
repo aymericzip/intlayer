@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Locale incorrect récupérée depuis l'URL
 description: "Corrigez une mauvaise locale lue dans l'URL avec Next.js, comme « about » au lieu de « en », en utilisant la structure de dossier [locale] attendue par Intlayer."
@@ -47,34 +47,30 @@ src/app/[locale]/about/page.tsx
 Le problème survient souvent lorsque le middleware est absent ou non déclenché. Le fichier middleware doit se trouver à l'emplacement suivant :
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-Ce middleware est responsable de la réécriture des routes lorsque `prefixDefault` est défini sur `false`. Par exemple, il réécrit `/en/about` en `/about`.
+Dans le mode par défaut `prefix-no-default`, ce middleware réécrit les routes sans préfixe. Par exemple, il réécrit `/about` en `/en/about` en interne.
 
 ### 3. Modèles d'URL selon la configuration
 
-#### Configuration par défaut (`prefixDefault: false`, `noPrefix: false`)
+#### Configuration par défaut (`routing.mode: 'prefix-no-default'`)
 
 - Anglais : `/about`
 - Français : `/fr/about`
 - Espagnol : `/es/about`
 
-#### Avec `prefixDefault: true`
+#### Avec `routing.mode: 'prefix-all'`
 
 - Anglais : `/en/about`
 - Français : `/fr/about`
 - Espagnol : `/es/about`
 
-#### Avec `noPrefix: true`
+#### Avec `routing.mode: 'no-prefix'`
 
 - Anglais : `/about`
 - Français : `/about`
 - Espagnol : `/about`
 
-src/app/[locale]/about/page.tsx
-
-```
-
 Pour plus de détails sur ces options de configuration, consultez la [Documentation de Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
-```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Tài liệu hàm getLocaleLang | intlayer
 description: "Dùng getLocaleLang để lấy mã ngôn ngữ từ chuỗi locale như en-US, có hoặc không có mã quốc gia."
@@ -62,4 +62,4 @@ getLocaleLang(Locales.FRENCH); // Kết quả: "fr"
   - Hàm trả về chuỗi rỗng khi `locale` là `undefined`.
 
 - **Chuỗi Locale không đúng định dạng:**
-  - Nếu `locale` không theo định dạng `language-country` (ví dụ: `Locales.ENGLISH-US`), hàm sẽ trả về an toàn phần trước dấu `'-'` hoặc toàn bộ chuỗi nếu không có dấu `'-'`.
+  - Nếu `locale` không theo định dạng `language-country` (ví dụ: `'en_US'`), hàm sẽ trả về an toàn phần trước dấu `'-'` hoặc toàn bộ chuỗi nếu không có dấu `'-'`.

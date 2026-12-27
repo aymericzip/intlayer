@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "CI/CD での Intlayer ビルドエラーを直す"
 description: "CI/CD でだけ発生する Server Components のレンダリングエラーを、ビルド時に Intlayer の辞書が生成されるようにして解消します。"
@@ -49,7 +49,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> `withIntlayer` 関数や、フレームワーク用の同等のバンドラープラグインを使用している場合は、プリビルドスクリプトがビルド前に自動的に実行されます。
+> `withIntlayer` 関数やフレームワーク用の同等のバンドラープラグインを使う場合、辞書はビルド前に生成されるため、prebuild スクリプトは不要です。
 
 ## 2. ビルド時／実行時の環境変数が不足している
 

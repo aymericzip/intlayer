@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Prettier x Oxfmt प्लगइन | Intlayer अनुवाद सॉर्ट करें और .value ठीक करें
 description: "अपने कंटेंट डिक्लेरेशन में t(), plural(), enu() और select() के locales सॉर्ट करें, और जहाँ कंटेंट स्ट्रिंग की तरह इस्तेमाल होता है वहाँ .value जोड़ें ताकि विज़ुअल एडिटर के साथ टाइप्स सही रहें। Prettier और oxfmt के साथ काम करता है।"
@@ -37,7 +37,7 @@ author: aymericzip
 Prettier जब भी कोई फ़ाइल फ़ॉर्मेट करता है, `prettier-plugin-intlayer` दो काम करता है:
 
 1. **आपके अनुवादों को** एक तय क्रम में सॉर्ट करता है। Diff छोटे रहते हैं, merge conflicts कम होते हैं और गायब locale आसानी से दिखता है।
-2. **जहाँ कंटेंट स्ट्रिंग की तरह इस्तेमाल होता है वहाँ `.value` जोड़ता है**, ताकि विज़ुअल एडिटर चालू होने पर भी आपके टाइप्स सही रहें।
+2. **जहाँ कंटेंट स्ट्रिंग की तरह इस्तेमाल होता है वहाँ `.value` जोड़ता है**, ताकि विज़ुअल एडिटर चालू होने पर भी आपके टाइप्स सही रहें। [स्ट्रिंग के रूप में इस्तेमाल किया गया कंटेंट](#स्ट्रिंग-के-रूप-में-इस्तेमाल-किया-गया-कंटेंट) देखें।
 
 ```ts
 // पहले
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## उपयोग (Usage)
 
-यह प्लगइन Prettier और [oxfmt](https://oxc.rs/docs/guide/usage/formatter) और [`bun fmt`](https://bun.com/docs/format) दोनों के साथ काम करता है।
+यह प्लगइन Prettier, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) और [`bun fmt`](https://bun.com/docs/format) के साथ काम करता है।
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

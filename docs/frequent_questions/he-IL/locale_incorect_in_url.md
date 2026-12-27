@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-26
 priority: 4
 title: ערך Locale שגוי מתקבל מתוך ה-URL
 description: 'פתרון בעיה שבה נקרא locale שגוי מתוך ה-URL ב-Next.js, כגון "about" במקום "en", על ידי שימוש במבנה התיקיות [locale] ש-Intlayer מצפה לו.'
@@ -48,26 +48,27 @@ src/app/[locale]/about/page.tsx
 הבעיה מתרחשת לעתים קרובות כאשר ה-middleware אינו קיים או אינו מופעל. קובץ ה-middleware צריך להיות ממוקם בנתיב:
 
 ```bash
-src/middleware.ts
+src/proxy.ts      # Next.js 16+
+src/middleware.ts # Next.js 15 and below
 ```
 
-קובץ ה-middleware אחראי על שכתוב (rewrite) של נתיבים כאשר `prefixDefault` מוגדר כ-`false`. לדוגמה, הוא משכתב את `/en/about` לנתיב `/about`.
+במצב ברירת המחדל `prefix-no-default` ה-middleware משכתב נתיבים ללא קידומת. לדוגמה, הוא משכתב פנימית את `/about` ל-`/en/about`.
 
 ### 3. תבניות URL בהתאם להגדרות
 
-#### הגדרת ברירת מחדל (`prefixDefault: false`, `noPrefix: false`)
+#### הגדרת ברירת מחדל (`routing.mode: 'prefix-no-default'`)
 
 - אנגלית: `/about`
 - צרפתית: `/fr/about`
 - ספרדית: `/es/about`
 
-#### עם `prefixDefault: true`
+#### עם `routing.mode: 'prefix-all'`
 
 - אנגלית: `/en/about`
 - צרפתית: `/fr/about`
 - ספרדית: `/es/about`
 
-#### עם `noPrefix: true`
+#### עם `routing.mode: 'no-prefix'`
 
 - אנגלית: `/about`
 - צרפתית: `/about`

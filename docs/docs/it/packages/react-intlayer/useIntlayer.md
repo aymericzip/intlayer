@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-25
 priority: 5
 title: Documentazione Hook useIntlayer | react-intlayer
 description: "Usa useIntlayer in React per leggere il contenuto localizzato di un dizionario tramite chiave, tipizzato dai file di dichiarazione dei contenuti."
@@ -26,18 +26,17 @@ history:
 author: aymericzip
 ---
 
-# Integrazione React: Documentazione Hook `useIntlayer`
+# Documentazione dell'hook useIntlayer
 
-Questa sezione fornisce una guida dettagliata sull'uso dell'hook `useIntlayer` all'interno delle applicazioni React, permettendo una localizzazione efficiente dei contenuti.
+L'hook `useIntlayer` permette di recuperare contenuti localizzati da un dizionario tramite la sua chiave. Si basa su `useDictionary`, ma inietta automaticamente una versione ottimizzata del dizionario dalle dichiarazioni generate.
 
-## Esempio di utilizzo in React
+## Utilizzo
 
-```tsx fileName="src/components/ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useIntlayer } from "react-intlayer";
 
-const ComponentExample: FC = () => {
-  const content = useIntlayer("component-example");
+const MyComponent = () => {
+  const content = useIntlayer("my-dictionary-key");
 
   return (
     <div>
@@ -48,8 +47,10 @@ const ComponentExample: FC = () => {
 };
 ```
 
-## Risorse Aggiuntive
+## Descrizione
 
-- **Intlayer Visual Editor**: Per un'esperienza di gestione dei contenuti più intuitiva, fare riferimento alla documentazione dell'editor visuale [qui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md).
+L'hook esegue le seguenti operazioni:
 
-Questa sezione si concentra specificamente sull'integrazione del hook `useIntlayer` nelle applicazioni React, semplificando il processo di localizzazione e garantendo la coerenza dei contenuti tra le diverse località.
+1. **Rilevamento della locale**: Usa la locale corrente del contesto `IntlayerProvider`.
+2. **Iniezione del dizionario**: Inietta automaticamente il contenuto del dizionario corrispondente alla chiave, usando le dichiarazioni ottimizzate generate dal compilatore Intlayer.
+3. **Elaborazione delle traduzioni**: Risolve il contenuto in base alla locale rilevata, elaborando le definizioni `t()`, `enu()` ecc. presenti nel dizionario.

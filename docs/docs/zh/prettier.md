@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Prettier x Oxfmt 插件 | 排序 Intlayer 翻译并补充 .value
 description: "对内容声明中 t()、plural()、enu() 和 select() 的语言环境进行排序，并在内容被当作字符串使用的地方补充 .value，使类型在可视化编辑器下保持有效。支持 Prettier 和 oxfmt。"
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` 在 Prettier 每次格式化文件时做两件事：
 
 1. **按固定顺序排序翻译。** diff 保持精简，合并冲突更少，缺失的语言环境一目了然。
-2. **在内容被当作字符串使用的地方补充 `.value`**，启用可视化编辑器后类型依然有效。
+2. **在内容被当作字符串使用的地方补充 `.value`**，启用可视化编辑器后类型依然有效。参见[作为字符串使用的内容](#作为字符串使用的内容)。
 
 ```ts
 // 之前
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## 用法
 
-该插件同时适用于 Prettier 和 [oxfmt](https://oxc.rs/docs/guide/usage/formatter) 和 [`bun fmt`](https://bun.com/docs/format)。
+该插件同时适用于 Prettier、[oxfmt](https://oxc.rs/docs/guide/usage/formatter) 和 [`bun fmt`](https://bun.com/docs/format)。
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "修复 CI/CD 中的 Intlayer 构建错误"
 description: "修复只在 CI/CD 中出现的 Server Components 渲染错误，确保 Intlayer 字典在构建阶段生成。"
@@ -49,7 +49,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> 注意，如果你使用 `withIntlayer` 函数，或者你框架的等效打包插件，预构建脚本会在构建之前自动运行。
+> 使用 `withIntlayer` 函数或你框架的等效打包插件时，词典会在构建前自动生成，因此不需要 prebuild 脚本。
 
 ## 2. 构建/运行时缺少环境变量
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 6
 title: Prettier x Oxfmt プラグイン | Intlayer の翻訳を並べ替え、.value を補完
 description: "コンテンツ宣言内の t()、plural()、enu()、select() のロケールを並べ替え、コンテンツが文字列として使われる箇所に .value を追加して、ビジュアルエディターでも型を維持します。Prettier と oxfmt に対応。"
@@ -37,7 +37,7 @@ author: aymericzip
 `prettier-plugin-intlayer` は、Prettier がファイルを整形するたびに次の 2 つを行います。
 
 1. **翻訳を一定の順序に並べ替えます。** 差分が小さく保たれ、マージ競合が減り、欠けているロケールにすぐ気づけます。
-2. **コンテンツが文字列として使われる箇所に `.value` を追加します。** ビジュアルエディターを有効にしても型が維持されます。
+2. **コンテンツが文字列として使われる箇所に `.value` を追加します。** ビジュアルエディターを有効にしても型が維持されます。 詳しくは[文字列として使われるコンテンツ](#文字列として使われるコンテンツ)を参照してください。
 
 ```ts
 // 前
@@ -111,7 +111,7 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ## 使い方
 
-このプラグインは Prettier と [oxfmt](https://oxc.rs/docs/guide/usage/formatter) と [`bun fmt`](https://bun.com/docs/format) の両方で動作します。
+このプラグインは Prettier、[oxfmt](https://oxc.rs/docs/guide/usage/formatter) と [`bun fmt`](https://bun.com/docs/format) のいずれでも動作します。
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">

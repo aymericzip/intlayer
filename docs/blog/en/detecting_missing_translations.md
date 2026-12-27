@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-26
 priority: 8
 title: "How to find missing translations before your users do"
 description: Missing translations fail silently. Why fallback hides them, the four detection layers that actually work, and how to fail a build on an untranslated key.
@@ -19,7 +19,7 @@ author: aymericzip
 
 # How to find missing translations before your users do
 
-A missing translation almost never throws. Depending on your setup it either shows the English string to a Japanese user, or prints `checkout.summary.total` on a live page. Both ship, both pass code review, and both are found by a customer rather than by you.
+A missing translation almost never throws. A Japanese user sees the English string, or a live page prints `checkout.summary.total`. Both pass code review, and a customer finds them before you do.
 
 ## Table of Contents
 
@@ -27,9 +27,9 @@ A missing translation almost never throws. Depending on your setup it either sho
 
 ## This applies whatever library you use
 
-Nothing here is specific to one stack. The detection layers below work the same on i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate or Lingui, because they all resolve keys the same way and all fail the same way.
+The detection layers below apply to i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate and Lingui alike: they resolve keys the same way and fail the same way.
 
-The tooling is portable too. If your messages live in JSON catalogs today, the [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) points Intlayer at those files, so you get the audit, fill and test commands without moving your content or changing a single import:
+The tooling is portable too. If your messages live in JSON catalogs, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) point Intlayer at those files. You get the audit, fill and test commands without moving content or changing an import:
 
 ```ts fileName="intlayer.config.ts"
 const config = {
@@ -47,21 +47,21 @@ export default config;
 
 - [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 
-If you want the runtime API to stay identical as well, the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) alias `useTranslation`, `$t` and friends at the bundler level. Either way, treat the commands below as one implementation of the idea, not as a requirement.
+If you want the runtime API to stay identical as well, the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md) alias `useTranslation`, `$t` and friends at the bundler level. The commands below are one implementation of the idea, not a requirement.
 
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 
 ## Why they are invisible
 
-Every i18n library resolves a key through the same chain: look up the active locale, fall back to a default, and if that fails, return the key itself. That last step is the problem. There is no error, no warning in production, and no failing test, because nothing in the pipeline treats a missing key as abnormal.
+Every i18n library resolves a key the same way: active locale, then a default, then the key itself. That last step raises no error, no production warning and no failing test, because nothing treats a missing key as abnormal.
 
-Fallback makes it worse, not better. A page that silently renders in English looks fine to an English-speaking developer and to every automated check you have. The bug is only visible to the person who cannot read the result.
+Fallback makes it worse. A page rendering in English looks fine to an English-speaking developer and to your automated checks. Only the person who cannot read it sees the bug.
 
-So the question is not "how do I handle missing translations at runtime". It is "how do I make a missing translation impossible to merge".
+The goal is to make a missing translation impossible to merge, rather than to handle it at runtime.
 
 ## The four places you can catch them
 
-Each layer catches something the others cannot. You want more than one.
+Each layer catches something the others cannot, so use more than one.
 
 | Layer           | Catches                                      | Misses                                        |
 | :-------------- | :------------------------------------------- | :-------------------------------------------- |
@@ -70,55 +70,55 @@ Each layer catches something the others cannot. You want more than one.
 | Audit           | Locale coverage across every declared key    | Text that was never made translatable         |
 | Rendering tests | Keys that resolve but render wrong           | Everything not covered by a test              |
 
-The gap most teams have is the third row: they know their keys are valid, but nothing checks that all eighteen locales actually have a value.
+Most teams miss the third row: keys are valid, but nothing checks that all eighteen locales have a value.
 
 ## Layer 1: make the key a type, not a string
 
-`t("checkout.summry.total")` is a typo that compiles. If your keys are plain strings, every rename is a runtime risk and every deletion leaves an orphan.
+`t("checkout.summry.total")` is a typo that compiles. With plain string keys, every rename is a runtime risk and every deletion leaves an orphan.
 
-Typed keys turn that into a build error. `react-i18next` supports it through declaration merging, `next-intl` infers from your message shape, Lingui derives IDs from the source text, and Intlayer generates types from the declaration files. All of them work; what differs is how much you have to wire up.
+Typed keys make it a build error. `react-i18next` supports it through declaration merging, `next-intl` infers from your message shape, Lingui derives IDs from the source text, and Intlayer generates types from the declaration files. All work, with different amounts of setup.
 
-This layer is necessary and not sufficient. Types describe the shape of your default catalog. They say nothing about whether Korean has a value for that key.
+Types are not enough on their own. They describe your default catalog and say nothing about whether Korean has a value.
 
 ## Layer 2: lint the strings that never became keys
 
-The translation you cannot find is often the one that was never externalized. A hardcoded label in a component is invisible to every catalog-based audit, because as far as the tooling is concerned it does not exist.
+Often the missing translation was never externalized. A hardcoded label does not exist for any catalog-based audit.
 
 Intlayer's ESLint plugin covers this with `no-raw-text`, plus `no-unused-content` for the reverse case: content declared and no longer read by anything.
 
 ```js fileName="eslint.config.mjs"
-import intlayer from "@intlayer/eslint-plugin";
+import intlayer from "eslint-plugin-intlayer";
 
 export default [
-  intlayer.configs.recommended,
+  ...intlayer.configs.recommended,
   {
     rules: {
-      "@intlayer/no-raw-text": "error",
-      "@intlayer/no-unused-content": "warn",
+      "intlayer/no-raw-text": "error",
+      "intlayer/no-unused-content": "warn",
     },
   },
 ];
 ```
 
-`no-unused-content` is the one that keeps catalogs from growing forever. Dead keys are not a correctness bug, but they are what makes a translation vendor invoice larger than it should be. Full rule list in the [ESLint plugin doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/eslint.md).
+`no-unused-content` keeps catalogs from growing forever. Dead keys are not a correctness bug, but they inflate your translation vendor's invoice. Full rule list in the [ESLint plugin doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/eslint.md).
 
 - [ESLint plugin doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/eslint.md)
 
 ## Layer 3: audit locale coverage
 
-This is the layer that answers the actual question. Intlayer ships it as a CLI command:
+This layer answers the real question. Intlayer ships it as a CLI command:
 
 ```bash packageManager="npm"
 npx intlayer content test
 ```
 
-It reads your configured locales and declared dictionaries, then reports which keys are missing which locales, and in which file.
+It reports which keys miss which locales, and in which file.
 
-One detail worth knowing before you wire it into anything: **the CLI prints a report but does not exit non-zero on failure.** If you drop it into a pipeline expecting a red build, you will get a green one with a wall of text nobody reads. For gating, use the programmatic API instead, covered below.
+**It exits with code `1` when a required locale is missing**, so you can use it directly in CI. Gaps in other locales are reported but do not fail the build.
 
 ## Layer 4: assert it in the test suite
 
-`listMissingTranslations()` gives you the same audit as data, which is what you want for a build gate.
+`listMissingTranslations()` returns the same audit as data, if you prefer the gate inside your tests.
 
 ```ts fileName="i18n.test.ts"
 /* @vitest-environment node */
@@ -138,7 +138,7 @@ describe("translations", () => {
 });
 ```
 
-Three fields come back, and the distinction matters:
+It returns three fields:
 
 - `missingTranslations`: per key, which locales are missing and from which file. This is what you print when the test fails.
 - `missingLocales`: the union across every key.
@@ -146,7 +146,7 @@ Three fields come back, and the distinction matters:
 
 ## Required locales are the useful knob
 
-Shipping eighteen locales does not mean all eighteen must be complete to deploy. Most teams have a tier that blocks a release and a tier that is best-effort.
+Shipping eighteen locales does not mean all must be complete to deploy. Most teams have a release-blocking tier and a best-effort tier.
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -167,13 +167,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Without `requiredLocales`, every declared locale is required and your build stays red until the last language lands. That is usually how teams end up disabling the check entirely, which is worse than not having it.
+Without `requiredLocales`, every declared locale is required and the build stays red until the last language lands. Teams then disable the check, which is worse than never having it.
 
 ## Finding the ones already in production
 
-The layers above prevent new gaps. For an app that already shipped, two things help.
+The layers above prevent new gaps. For a shipped app, two things help.
 
-**Pseudolocalization.** Run a locale where every string is transformed, for example `[!!! Ĉĥéçķöũţ !!!]`. Anything rendering in plain English is hardcoded. It finds in ten minutes what a catalog audit structurally cannot see, because it tests the rendered page rather than the catalog.
+**Pseudolocalization.** Run a locale where every string is transformed, for example `[!!! Ĉĥéçķöũţ !!!]`. Anything still in plain English is hardcoded. Because it tests the rendered page, it finds in ten minutes what a catalog audit cannot see.
 
 **Crawl your own site.** If you serve localized URLs, fetch a sample per locale and grep the HTML for your default-language strings. A page in `/ja/` containing "Add to cart" is either a missing translation or a fallback you did not know about.
 
@@ -187,16 +187,16 @@ Once you know what is missing, `intlayer fill` populates the empty entries, and 
 
 - [autoFill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md)
 
-Worth being clear-eyed about this: machine-filled translations turn a _visible_ gap into an _invisible_ one. The key now has a value, so the audit goes green, and nobody reviews the wording. Use it to unblock a release, then route the output through a human for anything a customer reads before deciding. It is a scaffold, not an answer.
+Be aware that machine filling turns a _visible_ gap into an _invisible_ one: the key has a value, the audit goes green, and nobody reviews the wording. Use it to unblock a release, then have a human review anything a customer reads before deciding.
 
 ## Common mistakes
 
-- **Treating fallback as a feature.** It is a rendering strategy, not a safety net. A silent English page is a bug that reports itself to nobody.
-- **Relying on the CLI report to gate CI.** `intlayer content test` exits zero regardless. Assert in a test.
+- **Treating fallback as a feature.** It is a rendering strategy. Nobody gets told about a silent English page.
+- **Expecting CI to fail on any gap.** `intlayer content test` exits `1` only for missing required locales.
 - **Requiring every locale.** The check gets disabled the first time a release is blocked by a half-finished language.
 - **Auditing catalogs but never the rendered page.** Hardcoded strings are invisible to a catalog audit by definition.
 - **Checking only the default locale in tests.** That is the one locale that cannot be missing.
-- **Letting machine fill close the loop.** Green audit, unreviewed copy.
+- **Letting machine fill close the loop.** The audit is green and the copy unreviewed.
 
 ## Going further
 

@@ -37,7 +37,7 @@ author: aymericzip
 
 **תכונות עיקריות:**
 
-- נדרשים 2 פרמטרים בלבד: `url` ו-`currentLocale`
+- רק `url` נדרש; ברירת המחדל של `currentLocale` היא שפת ברירת המחדל שהוגדרה
 - אובייקט `options` אופציונלי עם `locales`, `defaultLocale` ו-`mode`
 - משתמשת בתצורת הבינאום של הפרויקט שלך כערכי ברירת מחדל
 - ניתנת לשימוש עם מינימום פרמטרים למקרים פשוטים או בהתאמה אישית מלאה לתרחישים מורכבים
@@ -69,7 +69,7 @@ getLocalizedUrl(
 - `currentLocale: Locales`
   - **תיאור**: השפה הנוכחית שעבורה מותאמת כתובת ה-URL.
   - **סוג**: `Locales`
-  - **חובה**: כן
+  - **חובה**: לא
 
 ### פרמטרים אופציונליים
 
@@ -244,6 +244,8 @@ const config = {
     defaultLocale: Locales.ENGLISH,
   },
 } satisfies IntlayerConfig;
+
+export default config;
 ```
 
 התצורה לעיל מבטיחה שהאפליקציה תזהה את `ENGLISH`, `FRENCH` ו-`SPANISH` כשפות נתמכות ותשתמש ב-`ENGLISH` כשפת הגיבוי.

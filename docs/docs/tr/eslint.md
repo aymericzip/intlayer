@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-25
 priority: 6
 title: ESLint Eklentisi | Intlayer için Lint Kuralları
 description: "eslint-plugin-intlayer ile sabit metinleri, Intlayer derleyicisinin optimize edemediği dinamik çağrıları ve kullanılmayan içeriği yakalayın; ESLint ve oxlint için."
@@ -143,7 +143,7 @@ bun lint
 bun lint --fix
 ```
 
-Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. Çerçeveler (Frameworks) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
+Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. [Çerçeveler (Frameworks)](<#cerceveler-(frameworks)>) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
 
 `package.json` içinde bir `lint` script'i varsa `bun lint` bunun yerine o script'i çalıştırır. Script'i `bun lint` olarak değiştirin veya `--no-script` verin.
 

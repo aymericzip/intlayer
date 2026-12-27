@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: ¿Cómo configurar el enrutamiento basado en dominios?
 description: "Sirve cada locale desde su propio dominio con el enrutamiento por dominio de Intlayer, configurado en intlayer.config.ts con las redirecciones incluidas."
@@ -88,7 +88,7 @@ import { router } from "./routes";
 
 const app = createApp(App);
 app.use(router);
-installIntlayer(app, getLocaleFromHostname()); // 👈 reemplaza con tu propia lógica de búsqueda
+installIntlayer(app, { locale: getLocaleFromHostname() }); // 👈 reemplaza con tu propia lógica de búsqueda
 app.mount("#app");
 ```
 
@@ -97,6 +97,8 @@ Reemplaza `getLocaleFromHostname()` con tu propia lógica de búsqueda.
 ## Actualiza tu selector de idioma
 
 Cuando usas enrutamiento basado en dominios, cambiar de idioma significa navegar a otro dominio:
+
+También puedes asignar cada idioma a su dominio con `routing.domains`, para que `getLocalizedUrl` devuelva la URL en el dominio correcto.
 
 ```ts
 const { locale } = useLocale();

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-26
 priority: 4
 title: Як отримати локаль із cookie / заголовків?
 description: "Читайте поточну локаль із cookie чи заголовків запиту за допомогою Intlayer на сервері або в middleware, щоб показувати потрібну мову."
@@ -64,8 +64,8 @@ const Page = async ({ params }) => {
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  middleware: {
-    cookieName: "myCustomLocaleCookie", // за замовчуванням 'intlayer-locale'
+  routing: {
+    storage: { type: "cookie", name: "myCustomLocaleCookie" }, // за замовчуванням 'INTLAYER_LOCALE'
   },
 };
 
@@ -80,7 +80,7 @@ export default config;
 // Використання імені cookie за замовчуванням
 const locale = document.cookie
   .split("; ")
-  .find((row) => row.startsWith("intlayer-locale="))
+  .find((row) => row.startsWith("INTLAYER_LOCALE="))
   ?.split("=")[1];
 
 // Використання користувацького імені cookie
@@ -96,10 +96,10 @@ const locale = document.cookie
 import { cookies } from "next/headers";
 
 // Використання імені cookie за замовчуванням
-const locale = cookies().get("intlayer-locale")?.value;
+const locale = (await cookies()).get("INTLAYER_LOCALE")?.value;
 
 // Використання користувацького імені cookie
-const locale = cookies().get("myCustomLocaleCookie")?.value;
+const locale = (await cookies()).get("myCustomLocaleCookie")?.value;
 ```
 
 ### Якщо локаль ще не встановлена
@@ -122,7 +122,7 @@ const locale = cookies().get("myCustomLocaleCookie")?.value;
  * - fr, третій вибір (q=0.8)
  * - es, четвертий вибір (q=0.7)
  */
-import { localeDetector } from "@intlayer/core";
+import { localeDetector } from "@intlayer/core/localization";
 
 /**
  * Приклад negotiator headers, які зазвичай надсилають браузери

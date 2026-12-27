@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentasi Paket vite-intlayer
 description: Plugin Vite untuk Intlayer, menyediakan alias kamus dan watchers.
@@ -45,7 +45,7 @@ npm install vite-intlayer
 Impor:
 
 ```tsx
-import "vite-intlayer";
+import { ... } from "vite-intlayer";
 ```
 
 | Fungsi               | Deskripsi                                                                                                                                                        | Dokumen Terkait                                                                                                              |

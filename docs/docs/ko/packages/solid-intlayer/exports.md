@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-18
+updatedAt: 2026-12-25
 priority: 5
 title: solid-intlayer 패키지 문서
 description: Solid 애플리케이션을 위한 Intlayer의 Solid 전용 통합으로, 프로바이더와 훅을 제공합니다.
@@ -70,7 +70,7 @@ import "solid-intlayer";
 | `useLocale`            | 현재 로케일과 그것을 설정하는 함수를 반환합니다.                                                                        | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/solid-intlayer/useLocale.md)         |
 | `usePathname`          | 로케일 세그먼트가 제거된 현재 경로명(pathname)을 `Accessor<string>`으로 반환합니다. `popstate`에 반응합니다.            | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/solid-intlayer/usePathname.md)     |
 | `useRewriteURL`        | 클라이언트 측 훅으로 URL 재작성(rewrite)을 관리합니다. 로케일별 재작성 규칙이 존재하면 URL을 자동으로 업데이트합니다.   | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/solid-intlayer/useRewriteURL.md) |
-| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다.                                                                              | -                                                                                                                       |
+| `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다 (`solid-intlayer/format`).                                                    | -                                                                                                                       |
 | `useLoadDynamic`       | 동적 딕셔너리(dictionaries)를 로드하는 훅.                                                                              | -                                                                                                                       |
 | `t`                    | 현재 로케일에 따라 콘텐츠를 선택합니다.                                                                                 | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/translation.md)                  |
 
@@ -79,7 +79,7 @@ import "solid-intlayer";
 임포트:
 
 ```tsx
-import "solid-intlayer";
+import "solid-intlayer/markdown";
 ```
 
 | 컴포넌트           | 설명                                      |

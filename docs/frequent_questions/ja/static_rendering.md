@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: Next.jsにおけるi18nの静的レンダリングと動的レンダリングの比較
 description: "next-intl のヘルパーが Next.js の i18n ルートを動的にしてしまう理由と、ローカライズされたページを静的レンダリングのまま保つ方法。"
@@ -34,7 +34,7 @@ author: aymericzip
 - **公式の回避策（ボイラープレート）**
   1. サポートされているすべてのロケールで`generateStaticParams`をエクスポートします。
   2. `useTranslations`を呼び出す**前に**、**すべての**レイアウト/ページで`setRequestLocale(locale)`を呼び出します。([Next Intl][1])
-     これによりヘッダー依存がなくなりますが、追加のコード管理が必要になり、本番環境で不安定なAPIとなります。
+     これでヘッダーへの依存はなくなりますが、保守するコードが増えます。
 
 ## **intlayer**が問題を回避する方法
 
@@ -42,5 +42,8 @@ author: aymericzip
 
 1. **ルートパラメータのみ** – ロケールはNext.jsがすでに各ページに渡している`[locale]`のURLセグメントから取得されます。
 2. **コンパイル時バンドル** – 翻訳は通常のESモジュールとしてインポートされるため、ツリーシェイクされビルド時に埋め込まれます。
-3. **動的APIなし** – `useT()`は`headers()`や`cookies()`からではなく、Reactコンテキストから読み取ります。
-4. **追加設定不要** – ページが`app/[locale]/`配下にあると、Next.jsはロケールごとに1つのHTMLファイルを自動的にプリレンダリングします。
+3. **動的APIなし** – `useIntlayer()`は`headers()`や`cookies()`からではなく、Reactコンテキストから読み取ります。
+4. **追加設定はわずか** – ページを `app/[locale]/` 配下に置いたら、`export { generateStaticParams } from "next-intlayer";` を追加すると、Next.js がロケールごとに HTML ファイルをプリレンダリングします。
+
+[1]: https://next-intl.dev/docs/routing/setup#static-rendering
+[2]: https://nextjs.org/docs/app/api-reference/functions/headers

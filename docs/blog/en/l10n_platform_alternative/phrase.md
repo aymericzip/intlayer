@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 priority: 8
 title: "Open-Source Alternative to Phrase Strings for JS Apps"
 description: "Phrase Strings compared with Intlayer for JavaScript apps: pricing model, developer workflow, AI translation with your own keys, self-hosting and limits."
@@ -27,7 +27,7 @@ youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 
 Phrase is two products under one brand. Memsource, a translation management system (TMS) for documents, bought Phrase, a key-based tool for software strings, in January 2021. The brands merged in September 2022: Memsource became Phrase TMS, and the original product became Phrase Strings.
 
-That history explains who Phrase is built for: localization teams that run translation as a department, with agencies, translation memories, quality scoring and workflows across documents, apps and marketing content. Many teams look nothing like that: a few developers ship a JavaScript app and translate most of it with AI.
+So Phrase is built for localization teams that run translation as a department: agencies, translation memories, quality scoring, and workflows across documents, apps and marketing content. Many teams are just a few developers who ship a JavaScript app and translate most of it with AI.
 
 ## Table of Contents
 
@@ -51,7 +51,7 @@ Look at Intlayer if:
 
 Phrase sells platform plans in three tracks: business, developer and designer, and freelancer and LSP. Its pricing page also sells professional translation through the platform, starting at US$0.06 per word (checked on December 10, 2026).
 
-That is a fair business, and the platform is built around it: AI drafts, quality scores that flag segments for human review, and vendors one click away. If your app only needs AI translation reviewed by the developer who wrote the feature, you pay for a pipeline you do not use.
+That is a fair business, and the platform is built around it: AI drafts, quality scores that flag segments for human review, vendors one click away. If your app only needs AI translation reviewed by the developer who wrote the feature, you pay for a pipeline you do not use.
 
 ## The developer workflow, compared
 
@@ -69,7 +69,7 @@ With Intlayer, the loop stays in the repo:
 
 <iframe title="How to automate your next-intl JSON translations using Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-No sync step means no conflict between the repo and the platform, and no release blocked by a pull that nobody ran. Non-developers still get an interface: the visual editor edits the running app and writes back to the content files, and the CMS edits content that changes without a deploy.
+With no sync step, the repo and the platform cannot conflict, and nobody blocks a release by forgetting a pull. Non-developers still get an interface: the visual editor edits the running app and writes back to the content files, and the CMS edits content that changes without a deploy.
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md)
 - [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md)
@@ -95,14 +95,14 @@ No sync step means no conflict between the repo and the platform, and no release
 
 ## Where Intlayer falls short
 
-- It has none of the tools a localization team relies on: no translation memory, glossary manager, quality scoring or vendor management. Terminology and tone go in the `applicationContext` prompt.
+- No translation memory, glossary manager, quality scoring or vendor management, which localization teams rely on. Terminology and tone go in the `applicationContext` prompt.
 - Markdown is the only document format. Word, InDesign and subtitles are not supported.
-- It only covers JavaScript frameworks: no PHP, Ruby, Python, Java, .NET, native iOS or native Android. React Native and Expo are supported.
+- JavaScript frameworks only: no PHP, Ruby, Python, Java, .NET, native iOS or native Android. React Native and Expo are supported.
 - If you self-host, backups, upgrades and the model bill are yours.
 
 ## What "free" covers
 
-Intlayer is Apache-2.0 end to end: the library, the CLI, the visual editor, the CMS backend and the dashboard. In self-hosted mode, the backend turns off billing entirely: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
+The library, CLI, visual editor, CMS backend and dashboard are all Apache-2.0. In self-hosted mode, the backend turns billing off: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
 
 You still pay for two things: the machine it runs on, and the tokens your model consumes.
 
@@ -126,7 +126,7 @@ For JavaScript apps, Intlayer replaces Phrase Strings and can be self-hosted und
 
 <Question title="Can Intlayer integrate with an existing development stack?">
 
-Yes, if the stack is JavaScript. Compat adapters keep the `next-intl`, `vue-i18n`, `react-i18next`, `react-intl` and Lingui APIs, and the sync plugins keep your JSON or PO files as they are.
+Yes, if the stack is JavaScript. Compat adapters keep the `next-intl`, `vue-i18n`, `react-i18next`, `react-intl` and Lingui APIs, and content rules keep your JSON or PO files as they are.
 
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
 

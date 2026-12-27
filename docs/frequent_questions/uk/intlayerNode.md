@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-26
 priority: 4
 title: Тип IntlayerNode. Що це таке?
 description: Що таке тип IntlayerNode? Чому мій рядок перетворюється на IntlayerNode&lt;string&gt;?
@@ -65,7 +65,6 @@ const AppContent = () => {
 
   </Tab>
 
-// Todo додати інші фреймворки у вигляді вкладок, як у docs/docs/uk/dictionary/markdown.md
 </Tabs>
 
 ### Чому Intlayer вставляє IntlayerNode?

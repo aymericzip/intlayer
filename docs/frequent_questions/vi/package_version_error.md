@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-16
+updatedAt: 2026-12-26
 priority: 4
 title: Tôi nhận được lỗi liên quan đến các gói con @intlayer/*
 description: "Sửa lỗi do lệch phiên bản giữa các gói con @intlayer/*: đưa mọi gói Intlayer về cùng phiên bản và xóa bộ nhớ đệm."
@@ -76,30 +76,58 @@ Giữa hai phiên bản, các exports của các gói con không được đảm
 
 ```bash
 rm -rf package-lock.json node_modules
-npm install
+npm install # or yarn install or pnpm install or bun install
 ```
 
-3. Kiểm tra cài đặt toàn cục (global)
+3. Kiểm tra phiên bản các phụ thuộc cục bộ
+
+Trình quản lý gói có thể giữ phiên bản cũ của các gói con trong lockfile đã cache.
+
+Ví dụ `intlayer@7.0.0` > `@intlayer/config@7.0.0` > `@intlayer/dictionary-entry@6.0.0`.
+
+Để phát hiện sự lệch phiên bản giữa phụ thuộc cục bộ và các gói con, hãy chạy:
+
+```bash
+npm list --depth=3 | grep intlayer
+```
+
+```bash
+yarn list --depth=3 | grep intlayer
+```
+
+```bash
+pnpm list --depth=3 | grep intlayer
+```
+
+```bash
+bun pm ls --all | grep intlayer
+```
+
+> Trên Windows, thay `| grep intlayer` bằng `| findstr intlayer`, hoặc dùng `Select-String -Pattern "intlayer"` trong PowerShell.
+
+4. Kiểm tra cài đặt toàn cục (global)
 
 Chúng tôi khuyến nghị cài đặt `intlayer` hoặc `@intlayer/cli` ở mức toàn cục để truy cập các lệnh CLI. Nếu phiên bản toàn cục không giống với phiên bản cục bộ, trình quản lý gói có thể sử dụng phiên bản sai.
 
 **Kiểm tra xem một gói có được cài đặt toàn cục không**
 
 ```bash
-npm list -g --depth=0
+npm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-npm list -g --depth=0 | grep intlayer
+yarn global list --depth=3 | grep intlayer
 ```
 
 ```bash
-yarn global list
+pnpm list -g --depth=3 | grep intlayer
 ```
 
 ```bash
-pnpm list -g --depth=0
+bun pm ls -g | grep intlayer
 ```
+
+> Trên Windows, thay `| grep intlayer` bằng `| findstr intlayer`, hoặc dùng `Select-String -Pattern "intlayer"` trong PowerShell.
 
 **Khắc phục xung đột phụ thuộc toàn cục tiềm ẩn**
 
@@ -113,6 +141,10 @@ yarn global remove intlayer @intlayer/cli
 
 ```bash
 pnpm remove -g intlayer @intlayer/cli
+```
+
+```bash
+bun remove -g intlayer @intlayer/cli
 ```
 
 5. Thử làm sạch bộ nhớ đệm
@@ -130,5 +162,21 @@ yarn cache clean
 ```
 
 ```bash
-pnpm cache clean
+pnpm store prune
+```
+
+```bash
+bun pm cache rm
+```
+
+6. Thử xóa thư mục `.intlayer`
+
+Intlayer cache một bản đóng gói cấu hình của chính nó trong thư mục `.intlayer/cache`.
+
+Cache này có thể bị hỏng nếu phiên bản Intlayer đã cài khác với phiên bản trong cache.
+
+Xóa thư mục `.intlayer` và build lại.
+
+```bash
+rm -rf .intlayer
 ```

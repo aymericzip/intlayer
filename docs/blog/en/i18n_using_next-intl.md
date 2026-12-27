@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 priority: 9
 title: "next-intl in Next.js 16: App Router Setup Guide"
 description: "Set up next-intl in Next.js 16 with next/root-params and proxy.ts, see what changes on Next.js 14 and 15, then automate the translations with Intlayer."
@@ -28,7 +28,7 @@ author: aymericzip
 
 # How to set up next-intl in Next.js 16 (App Router)
 
-Since Next.js 16.3, next-intl reads the locale from `next/root-params`. Your pages stay static without `setRequestLocale`. The first part sets that up, the second lets Intlayer extract and translate the content of the same app.
+Since Next.js 16.3, next-intl reads the locale from `next/root-params`. Your pages stay static without `setRequestLocale`. Part 1 sets that up. Part 2 uses Intlayer to extract and translate the content of the same app.
 
 ## Table of Contents
 
@@ -47,7 +47,7 @@ The flag is `experimental: { rootParams: true }` in `next.config.ts`. `requestLo
 
 ## Part 1: Set up next-intl
 
-If a coding agent writes the setup, give it this prompt and use the steps below to review the result:
+To have a coding agent do the setup, give it this prompt and review the result with the steps below:
 
 ```text
 Set up next-intl in this Next.js App Router project.
@@ -114,7 +114,17 @@ export const config = {
 </Step>
 <Step number={3} title="Load the messages with getRequestConfig">
 
-This is the file that depends on your Next.js version.
+Create one JSON file per locale. The first level of keys is the namespace.
+
+```json fileName="messages/en.json"
+{
+  "about": {
+    "title": "About"
+  }
+}
+```
+
+The request config loads them. It is the file that depends on your Next.js version.
 
 <Tabs>
  <Tab value='root-params' label='Next.js 15.5 and later'>
@@ -227,7 +237,7 @@ For `hreflang`, the sitemap and `robots.txt`, see [Internationalization and SEO]
 
 ## Part 2: Automate the content with Intlayer
 
-next-intl displays your messages. You still write the keys, move the strings to JSON and translate each file. Intlayer can take over that work without replacing your `useTranslations` calls.
+next-intl displays your messages, but you still write the keys, move strings to JSON and translate each file. Intlayer can do that work and keep your `useTranslations` calls.
 
 <Steps>
 <Step number={1} title="Run intlayer init">
@@ -321,7 +331,7 @@ compiler: {
 npx intlayer fill
 ```
 
-`fill` translates the missing locales with the AI provider and key set in `intlayer.config.ts`, and keeps your existing translations. Run it before a production build: a new content file has only your default locale, and TypeScript rejects it until the others are there. `npx intlayer test` lists what is missing, in your CI for example.
+`fill` translates the missing locales with the AI provider and key from `intlayer.config.ts`, and keeps existing translations. Run it before a production build: a new content file has only your default locale, and TypeScript rejects it until the others exist. `npx intlayer test` lists what is missing, in CI for example.
 
 - [`fill` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/fill.md)
 - [`test` command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/test.md)
@@ -365,7 +375,7 @@ Sizes are gzipped:
 | `@intlayer/next-intl` (compat)    |       8.0 KB |    148.7 KB |              0.0% |            0.0% |
 | `next-intlayer` (native Intlayer) |       5.5 KB |    141.3 KB |              0.0% |            0.0% |
 
-In the `next-intl` setup, all the messages load in a shared layout, which is why 89.8% of the text sent to a page belongs to other pages.
+The `next-intl` setup loads all messages in a shared layout, so 89.8% of the text sent to a page belongs to other pages.
 
 ## Frequently Asked Questions
 

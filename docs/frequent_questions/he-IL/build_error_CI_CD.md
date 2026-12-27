@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-26
 priority: 4
 title: תיקון שגיאות בנייה של Intlayer ב-CI/CD
 description: תקן שגיאות רינדור של Server Components המתרחשות רק בבניות CI/CD, על ידי וידוא שמילוני Intlayer נבנים במהלך שלב ה-build.
@@ -52,7 +52,7 @@ Error: An error occurred in the Server Components render. The specific message i
 }
 ```
 
-> שים לב שאם אתה משתמש בפונקציה `withIntlayer`, או בתוסף ה-bundler המקביל עבור ה-framework שלך, סקריפט ה-prebuild יופעל אוטומטית לפני ה-build.
+> עם הפונקציה `withIntlayer`, או תוסף ה-bundler המקביל עבור ה-framework שלכם, המילונים כבר נבנים לפני ה-build, ולכן אין צורך בסקריפט prebuild.
 
 ## 2. משתני סביבה חסרים בזמן build / run
 

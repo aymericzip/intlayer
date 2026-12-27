@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-25
 priority: 5
 title: Documentación de la función getTranslation | intlayer
-description: "Usa getTranslation (alias t) para elegir el contenido de una locale en un mapa de traducciones, con respaldo a la locale por defecto."
+description: "Usa getTranslation para elegir el contenido de una locale en un mapa de traducciones, con una locale de reserva opcional."
 keywords:
   - getTranslation
   - traducción
@@ -33,7 +33,7 @@ author: aymericzip
 
 ## Descripción
 
-La función `getTranslation` recupera el contenido correspondiente a una localidad específica de un conjunto de contenido de idioma personalizable. Si no se encuentra la localidad especificada, devuelve por defecto el contenido de la localidad predeterminada configurada en el proyecto.
+La función `getTranslation` (el equivalente en tiempo de ejecución de `t`) recupera el contenido de una localidad de un conjunto de contenido de idioma personalizable. Si no la encuentra, devuelve el contenido de la localidad `fallback`, o `undefined` si no se pasa ninguna.
 
 Para más detalles sobre cómo declarar traducciones, consulta la [documentación de traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md).
 
@@ -50,10 +50,14 @@ Para más detalles sobre cómo declarar traducciones, consulta la [documentació
   - **Descripción**: La localidad para la cual se desea obtener el contenido.
   - **Tipo**: `Locales`
 
+- `fallback?: Locales`
+  - **Descripción**: La localidad a usar cuando `locale` no tiene contenido.
+  - **Tipo**: `Locales`
+
 ## Retorna
 
 - **Tipo**: `Content`
-- **Descripción**: El contenido correspondiente a la localidad especificada. Si no se encuentra la localidad, se devuelve el contenido de la localidad predeterminada.
+- **Descripción**: El contenido de la localidad especificada o, en su defecto, de la localidad `fallback`.
 
 ## Ejemplo de uso
 
@@ -83,10 +87,11 @@ const content = getTranslation(
     en: "Hello",
     fr: "Bonjour",
   },
-  Locales.SPANISH
+  Locales.SPANISH,
+  Locales.ENGLISH
 );
 
-console.log(content); // Salida: "Hello" (contenido de la localidad predeterminada)
+console.log(content); // Salida: "Hello" (contenido de la localidad de reserva)
 ```
 
 ### Uso de Tipos de Contenido Personalizados:
@@ -108,8 +113,8 @@ console.log(customContent.greeting); // Salida: "Bonjour"
 ## Casos Especiales
 
 - **Localidad No Encontrada:**
-  - Cuando la `locale` no se encuentra en el `languageContent`, la función devuelve el contenido para la localidad predeterminada.
+  - Cuando la `locale` (ni su idioma base, `fr` para `fr-CA`) no está en `languageContent`, la función devuelve el contenido de la localidad `fallback`.
 - **Contenido de Idioma Incompleto:**
-  - Si una localidad está parcialmente definida, la función no fusiona los contenidos. Recupera estrictamente el valor de la localidad especificada o recurre a la predeterminada.
+  - Los objetos parciales se fusionan en profundidad con el idioma base y la localidad `fallback`.
 - **Aplicación de TypeScript:**
   - Si las localidades en `languageContent` no coinciden con la configuración del proyecto, TypeScript exigirá que todas las localidades requeridas estén definidas, asegurando que el contenido sea completo y seguro en cuanto a tipos.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-25
 priority: 5
 title: Dokumentacja funkcji getEnumeration | intlayer
 description: "Użyj getEnumeration (alias enu), aby wybrać treść odpowiadającą liczbie z obiektu enumeracji na podstawie jego warunków."
@@ -81,7 +81,7 @@ import { getEnumeration } from "intlayer";
 const content = getEnumeration(
   {
     "<4": "Masz mniej niż cztery",
-    "2": "Masz dwa",
+    "=2": "Masz dwa",
   },
   2
 );
@@ -92,10 +92,10 @@ console.log(content); // Wynik: "Masz mniej niż cztery"
 ## Przypadki brzegowe
 
 - **Brak pasującego warunku:**
-  - Jeśli żaden warunek nie pasuje do podanej ilości, funkcja zwróci `undefined` lub obsłuży domyślny/scenariusz zapasowy w sposób jawny.
+  - Jeśli żaden warunek nie pasuje, funkcja zwraca zawartość klucza `fallback` lub `undefined`, gdy go nie ma.
 
 - **Niejasne warunki:**
-  - Jeśli warunki się nakładają, pierwszeństwo ma pierwszy pasujący warunek (na podstawie kolejności w obiekcie).
+  - Jeśli warunki się nakładają, pierwszeństwo ma pierwszy pasujący warunek (na podstawie kolejności w obiekcie). Zwykłe klucze całkowite, takie jak `"2"`, są sprawdzane jako pierwsze (kolejność kluczy w JavaScript): napisz `"=2"`, aby zachować swoją kolejność.
 
 - **Nieprawidłowe klucze:**
   - Funkcja zakłada, że wszystkie klucze w `enumerationContent` są poprawne i możliwe do przetworzenia jako warunki. Nieprawidłowe lub źle sformatowane klucze mogą prowadzić do nieoczekiwanego zachowania.

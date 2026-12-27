@@ -3,7 +3,7 @@ createdAt: 2025-11-16
 updatedAt: 2026-12-25
 priority: 5
 title: Documentation de la fonction getPrefix | intlayer
-description: "Utilisez getPrefix pour obtenir le préfixe d'URL d'une locale selon votre mode de routage, dans trois formats prêts pour les liens et les routes."
+description: "Utilisez getPrefix pour obtenir le préfixe d'URL d'une locale selon votre mode de routage, dans deux formats prêts pour les liens et les routes."
 keywords:
   - getPrefix
   - préfixe
@@ -30,7 +30,7 @@ author: aymericzip
 
 ## Description
 
-La fonction `getPrefix` détermine le préfixe d’URL pour une locale donnée en fonction de la configuration du mode de routage. Elle compare la locale avec la locale par défaut et retourne un objet contenant trois formats de préfixe différents pour une construction flexible des URL.
+La fonction `getPrefix` détermine le préfixe d’URL pour une locale donnée en fonction de la configuration du mode de routage. Elle compare la locale avec la locale par défaut et retourne un objet contenant deux formats de préfixe différents pour une construction flexible des URL.
 
 **Fonctionnalités clés :**
 
@@ -87,7 +87,7 @@ type GetPrefixResult = {
 ### Retourne
 
 - **Type** : `GetPrefixResult`
-- **Description** : Un objet contenant trois formats de préfixes différents :
+- **Description** : Un objet contenant deux formats de préfixes différents :
   - `prefix` : Le préfixe de chemin avec une barre oblique finale (par exemple, `'fr/'`, `''`)
   - `localePrefix` : L'identifiant de la locale sans barres obliques (par exemple, `'fr'`, `undefined`)
 
@@ -159,7 +159,7 @@ const { prefix, localePrefix } = getPrefix(locale, {
   mode: "prefix-no-default",
 });
 
-// // Utilisation du préfixe pour la construction du chemin
+// Utilisation du préfixe pour la construction du chemin
 const url1 = `/${prefix}about`.replace(/\/+/g, "/");
 // Résultat : "/fr/about"
 

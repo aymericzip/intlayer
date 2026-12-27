@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 8
 title: "Make an Existing Next.js App Multilingual"
 description: "Add i18n to an existing Next.js app without rewriting it: extract hardcoded strings automatically, translate them with AI and set up localized routing."
@@ -38,18 +38,18 @@ author: aymericzip
 
 # How to make multilingual (i18n) an existing Next.js application afterward (i18n guide 2027)
 
-Adding internationalization (i18n) to a Next.js project from day one is relatively straightforward. But what happens when you already have a mature, production-ready Next.js application built in a single language, and you need to make it multilingual **afterward**?
+Adding internationalization (i18n) to a new Next.js project is fairly easy. It gets harder when your production app exists in one language and you need to make it multilingual **afterward**.
 
-If you have ever attempted this with traditional libraries like `next-intl` or `next-i18next`, you know the nightmare:
+With `next-intl` or `next-i18next`, that usually means:
 
 - Hunting down hardcoded strings across hundreds of JSX/TSX files.
 - Manually creating nested JSON files and inventing arbitrarily named translation keys (`pages.dashboard.header.title`, etc.).
 - Replacing JSX text with cumbersome translation hook calls (`t('...')`).
 - Re-architecting your entire `app/` folder into `app/[locale]/...`, breaking existing routes, bookmarks, and search indexing.
 
-In 2027, you don't have to rewrite your codebase to make your Next.js application multilingual. With **Intlayer**, you can retrofit internationalization onto an existing Next.js app in minutes, using automated extraction, AI-powered translation, and non-invasive routing.
+With **Intlayer**, you can add i18n to an existing Next.js app in minutes, without rewriting it: automated extraction, AI translation and routing that leaves your folders alone.
 
-> Looking for the complete, step-by-step technical guide for Next.js 16 App Router? Check out our dedicated documentation: [Translate Next.js 16 with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md).
+> For the step-by-step guide for Next.js 16 App Router, see: [Translate Next.js 16 with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md).
 
 - [Translate Next.js 16 with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md)
 
@@ -59,21 +59,21 @@ In 2027, you don't have to rewrite your codebase to make your Next.js applicatio
 
 ## The Retrofit Dilemma: Why Making an Existing Next.js App Multilingual Is Hard
 
-When internationalizing an existing Next.js application, developers face three major obstacles:
+Three obstacles come up:
 
-1. **Codebase Disruption**: Manually extracting strings into JSON dictionaries requires touching almost every component file. This creates massive git diffs, high merge conflict risk, and potential regression bugs.
-2. **Routing Lock-in**: Traditional i18n libraries usually force you to relocate your root layout and pages into a dynamic `[locale]` segment (e.g., `/app/[locale]/page.tsx`). For an established application, this can disrupt existing middleware, relative paths, and third-party integrations.
-3. **Translation Grunt Work**: Once strings are extracted, populating dictionaries in 5, 10, or 20 languages involves endless copy-pasting or expensive localization management services.
+1. **Codebase Disruption**: Extracting strings into JSON by hand touches almost every component file: huge git diffs, merge conflicts and possible regressions.
+2. **Routing Lock-in**: Traditional i18n libraries usually force your root layout and pages into a dynamic `[locale]` segment (e.g., `/app/[locale]/page.tsx`). This can break existing middleware, relative paths and third-party integrations.
+3. **Translation Grunt Work**: Filling dictionaries in 5, 10 or 20 languages means endless copy-pasting or expensive localization services.
 
-Intlayer solves these problems at the architectural level with **compiler-assisted extraction**, **declarative dictionaries**, and **flexible routing**.
+Intlayer addresses them with **compiler-assisted extraction**, **declarative dictionaries** and **flexible routing**.
 
 ## Automated Content Extraction (No Manual String Hunting)
 
-Instead of manually extracting every hardcoded string from your JSX, Intlayer gives you two zero-friction paths:
+Instead of extracting every hardcoded string by hand, you have two options:
 
 ### Option A: The CLI Extractor (`npx intlayer extract`)
 
-You can run Intlayer's extraction tool directly on your codebase:
+Run the extractor on your codebase:
 
 ```bash packageManager="npm"
 npx intlayer extract
@@ -91,11 +91,11 @@ yarn dlx intlayer extract
 bunx intlayer extract
 ```
 
-This command parses your React components, extracts user-facing strings, and automatically creates per-component content declaration files (`.content.ts`) right alongside your components. Your component logic remains declarative, clear, and fully type-safe without you having to manually write a single translation key.
+It parses your React components, extracts user-facing strings and creates a `.content.ts` file next to each component. Your components stay type-safe, and you write no translation keys.
 
 ### Option B: The Intlayer Compiler (Build-Time Extraction)
 
-With the Intlayer Compiler enabled in your configuration, you can simply keep writing your components with plain, hardcoded text in your default language. At build time, the compiler extracts the text and injects the localized content automatically:
+With the Intlayer Compiler enabled in your configuration, keep writing plain text in your default language. At build time, the compiler extracts it and injects the localized content:
 
 ```tsx fileName="src/app/page.tsx"
 // Write normal React code. The compiler extracts the text automatically
@@ -109,12 +109,12 @@ export default function HomePage() {
 }
 ```
 
-Behind the scenes, Intlayer builds the dictionary and links the component to its localized content, completely eliminating the manual refactoring step.
+Intlayer builds the dictionary and links the component to it, with no manual refactoring.
 
-In this case it will generate a `src/app/page.content.ts` file with the following content:
+Here it generates `src/app/page.content.ts`:
 
 ```typescript fileName="src/app/page.content.ts"
-import { Dictionary } from "intlayer";
+import { t, type Dictionary } from "intlayer";
 
 const content = {
   key: "home-page",
@@ -131,7 +131,7 @@ export default content;
 
 ## AI-Powered Translation with Your Favorite LLM
 
-Once your content is extracted, translating it into dozens of languages shouldn't take days. Intlayer includes a built-in AI translation CLI that integrates directly with OpenAI, Anthropic, DeepSeek, or Mistral using your own API keys:
+Intlayer's CLI translates the extracted content with OpenAI, Anthropic, DeepSeek or Mistral, using your own API keys:
 
 ```bash packageManager="npm"
 npx intlayer fill
@@ -172,7 +172,7 @@ export default config;
 Running `npx intlayer fill` populates your `.content.ts` declarations with translations for your configured locales:
 
 ```typescript fileName="src/app/page.content.ts"
-import { Dictionary } from "intlayer";
+import { t, type Dictionary } from "intlayer";
 
 const content = {
   key: "home-page",
@@ -195,9 +195,9 @@ const content = {
 export default content;
 ```
 
-Because Intlayer provides high-level `applicationContext` to the LLM, generated translations preserve technical nuance, brand voice, and grammatical context far better than traditional automated tools.
+Intlayer passes your `applicationContext` to the LLM, so translations keep technical nuance, brand voice and grammatical context better than traditional automated tools.
 
-To verify that no strings were missed before shipping to production:
+To check that no translation is missing before shipping:
 
 ```bash
 npx intlayer test
@@ -205,12 +205,12 @@ npx intlayer test
 
 ## Add Multilingual Routing Without Breaking Existing URLs
 
-One of the biggest fears when translating an existing app is rewriting routing. Intlayer provides multiple routing strategies out of the box:
+Nobody wants to rewrite routing. Intlayer has several routing strategies:
 
-- **Search Params / Cookie Mode (`search-params`)**: Keep your exact folder structure (`/app/page.tsx`, `/app/dashboard/page.tsx`) without moving anything to `[locale]`. The language is switched via query parameter (e.g., `?locale=fr`) or saved in cookies.
-- **Prefix / Path-based Mode (`prefix` / `prefix-all-locales`)**: If and when you are ready for SEO-friendly URLs (`/fr/dashboard`, `/es/dashboard`), Intlayer supports path routing with a simple Next.js proxy.
+- **Search Params / Cookie Mode (`search-params`)**: Keep your folder structure (`/app/page.tsx`, `/app/dashboard/page.tsx`) without moving anything to `[locale]`. The language is switched via query parameter (e.g., `?locale=fr`) or saved in cookies.
+- **Prefix / Path-based Mode (`prefix-no-default` / `prefix-all`)**: When you want SEO-friendly URLs (`/fr/dashboard`, `/es/dashboard`), Intlayer supports path routing with a Next.js proxy.
 
-Configure your Next.js integration in seconds:
+Configure the Next.js integration:
 
 ```typescript fileName="next.config.ts"
 import type { NextConfig } from "next";
@@ -248,7 +248,7 @@ export default async function RootLayout({
 
 ## Multilingual SEO
 
-Make your pages discoverable globally by generating localized metadata, OpenGraph tags, and canonical `hreflang` headers:
+Generate localized metadata, OpenGraph tags and canonical `hreflang` headers so your pages are found in each language:
 
 ```tsx fileName="src/app/page.tsx"
 import type { Metadata } from "next";
@@ -268,9 +268,9 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## Deep-Dive: Ready for the Step-by-Step Implementation?
 
-This guide provided a high-level overview of how to retrofit internationalization into an existing Next.js app in 2027 without architectural headaches.
+This was the overview of adding i18n to an existing Next.js app in 2027.
 
-If you are ready to configure every part of your Next.js application step-by-step, including detailed middleware setups, static site generation (`generateStaticParams`), localized sitemaps, and advanced Server Component patterns, head over to our comprehensive documentation guide:
+For middleware setup, static generation (`generateStaticParams`), localized sitemaps and advanced Server Component patterns, follow the documentation guide:
 
 👉 **[Complete Guide to Translating Next.js 16 with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md)**
 
@@ -282,22 +282,22 @@ If you are ready to configure every part of your Next.js application step-by-ste
 
 <Question title="Can I make my Next.js app multilingual without moving files into app/[locale]?">
 
-Yes. Intlayer supports `routing.mode: "search-params"` as well as cookie- and header-based locale detection. You can keep your existing `app/` folder structure intact, making it ideal for retrofitting existing applications without breaking existing URLs or folder hierarchies.
+Yes. Intlayer supports `routing.mode: "search-params"` as well as cookie- and header-based locale detection. Your `app/` folder structure and existing URLs stay as they are.
 
 </Question>
 <Question title="Do I have to manually replace all hardcoded strings in my existing codebase?">
 
-No. You can use `npx intlayer extract` to automatically detect and extract hardcoded strings into localized content declarations, or use the Intlayer Compiler to transform components at build time so you can keep writing standard JSX.
+No. `npx intlayer extract` moves hardcoded strings into content declarations, or the Intlayer Compiler transforms components at build time so you keep writing standard JSX.
 
 </Question>
 <Question title="How does Intlayer reduce Next.js bundle size compared to next-intl or next-i18next?">
 
-Intlayer uses per-component dictionary definitions and build-time macro optimization. Client bundles only receive the exact fields needed by the components rendered on the page, rather than importing entire namespace JSON files. In addition, React Server Components render their content on the server with zero client overhead.
+Intlayer uses per-component dictionaries and build-time optimization. Client bundles only get the fields used by the components on the page, instead of whole namespace JSON files. React Server Components render content on the server with no client overhead.
 
 </Question>
 <Question title="Can I use AI to translate my existing components into multiple languages?">
 
-Yes. Intlayer's CLI includes the `npx intlayer fill` command, which connects to your preferred AI provider (OpenAI, Anthropic, Mistral, DeepSeek) to generate contextual translations for missing locales across your entire project.
+Yes. Intlayer's CLI includes the `npx intlayer fill` command, which uses your AI provider (OpenAI, Anthropic, Mistral, DeepSeek) to generate contextual translations for missing locales across the project.
 
 </Question>
 

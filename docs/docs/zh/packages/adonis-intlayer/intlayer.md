@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: intlayer AdonisJS 中间件文档 | adonis-intlayer
 description: "AdonisJS 的 intlayer 中间件会检测用户语言，并通过请求上下文提供翻译函数。"
@@ -52,4 +52,4 @@ router.get("/", async () => {
 1. **语言区域检测**：它分析请求（标头、cookie 等）以确定用户的首选语言区域。
 2. **上下文设置**：它使用语言区域信息填充请求上下文。
 
-> 注意：要使用 cookie 进行语言区域检测，请确保在您的应用程序中配置并使用了 `@adonisjs/cookie`。
+> 注意：中间件通过 `ctx.request.cookie()` 和 `ctx.request.plainCookie()` 读取 cookie，无需额外的包。

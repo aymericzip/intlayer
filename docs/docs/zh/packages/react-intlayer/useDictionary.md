@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-25
 priority: 5
 title: useDictionary Hook - React Intlayer 文档
 description: "在 React 中使用 useDictionary 解析你自己声明的字典对象，解析其中的翻译、枚举等内容。"
@@ -25,46 +25,39 @@ history:
 author: aymericzip
 ---
 
-# React 集成：`useDictionary` Hook文档
+# useDictionary Hook 文档
 
-本节提供了在 React 应用中使用 `useDictionary` Hook的详细指导，使得无需视觉编辑器即可高效处理本地化内容。
+`useDictionary` Hook 用于处理类似字典的对象（包含 key 和 content），并处理其中的翻译、枚举等。`useIntlayer` 面向生成的字典声明，而 `useDictionary` 更灵活，可用于任何符合字典结构的对象。
 
-## React 中的示例用法
+## 用法
 
-```tsx fileName="./ComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
+```tsx
 import { useDictionary } from "react-intlayer";
-import componentContent from "./component.content";
+import { t } from "intlayer";
 
-const ComponentExample: FC = () => {
-  const { title, content } = useDictionary(componentContent);
+const MyComponent = () => {
+  const content = useDictionary({
+    key: "my-key",
+    content: {
+      myTranslation: t({
+        en: "Hello",
+        fr: "Bonjour",
+      }),
+    },
+  });
 
   return (
     <div>
-      <h1>{title}</h1>
-      <p>{content}</p>
+      <p>{content.myTranslation}</p>
     </div>
   );
 };
 ```
 
-## 服务器集成
+## 说明
 
-如果您在 `IntlayerProvider` 之外使用 `useDictionary` Hook，则在渲染组件时必须显式提供 locale 作为参数：
+该 Hook 执行以下任务：
 
-```tsx fileName="./ServerComponentExample.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "react";
-import { useDictionary } from "react-intlayer/server";
-import clientComponentExampleContent from "./component.content";
-
-const ServerComponentExample: FC<{ locale: string }> = ({ locale }) => {
-  const { content } = useDictionary(clientComponentExampleContent, locale);
-
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <p>{content.content}</p>
-    </div>
-  );
-};
-```
+1. **语言检测**：使用 `IntlayerProvider` 上下文中的当前语言。
+2. **翻译处理**：根据检测到的语言解析内容，处理对象中的 `t()`、`enu()` 等定义。
+3. **灵活的内容**：直接处理传入的对象，适用于不属于预构建字典的对象。结果按字典的 `key` 和语言缓存（memoize），因此仅修改 `content` 不会重新计算。

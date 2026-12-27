@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-08
+updatedAt: 2026-12-26
 priority: 8
 title: "ICU Message Format: Syntax, Plurals and Select"
 description: A practical reference to ICU MessageFormat - argument interpolation, plural and select branching, CLDR plural categories per language, and the usual mistakes.
@@ -23,7 +23,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-ICU MessageFormat is a string syntax that lets a translation contain its own branching logic: plurals, gendered forms, number and date formatting. It exists because grammar belongs to the translator, not to the developer writing `if (count === 1)`. This post covers the syntax, the language-dependent parts that break naive implementations, and how the JS ecosystem handles it.
+ICU MessageFormat is a string syntax that lets a translation carry its own logic: plurals, gendered forms, number and date formatting. Grammar belongs to the translator, not to the developer writing `if (count === 1)`. This post covers the syntax, the language-dependent parts that break naive implementations, and how JS libraries handle it.
 
 ## Table of Contents
 
@@ -44,7 +44,7 @@ This works in English and breaks everywhere else:
 - **Arabic** needs six, and the number itself should be rendered in the locale's numbering system.
 - **French** puts a non-breaking space before some punctuation, which your `+ " "` just destroyed.
 
-The deeper problem is that the sentence has been cut into fragments. A translator sees `item` and `items` with no context and no ability to reorder the sentence. ICU MessageFormat fixes this by keeping the whole sentence in one translatable string and giving the translator the branching operators.
+The deeper problem is that the sentence is cut into fragments. A translator sees `item` and `items` with no context and no way to reorder the sentence. ICU MessageFormat keeps the whole sentence in one string and gives the translator the branching operators.
 
 ## Simple arguments
 
@@ -56,7 +56,7 @@ Hello, {name}!
 
 You pass `{ name: "Alice" }` at format time and get `Hello, Alice!`. Braces are the only special characters; to print a literal brace you wrap it in single quotes: `'{'`.
 
-That is the entire "interpolation" feature. Everything else in ICU is built on top of it.
+That is all of "interpolation". The rest of ICU builds on it.
 
 ## Plural
 
@@ -85,7 +85,7 @@ Three things to know:
 
 ### offset
 
-`offset:n` subtracts `n` from the value before both category selection and `#` substitution. It exists for the "Alice and 3 others liked this" pattern:
+`offset:n` subtracts `n` from the value before category selection and `#` substitution. It exists for "Alice and 3 others liked this":
 
 ```text
 {count, plural, offset:1
@@ -96,11 +96,11 @@ Three things to know:
 }
 ```
 
-With `count: 4`, the `#` renders `3`. `offset` is genuinely useful and genuinely under-supported, so check your runtime before relying on it.
+With `count: 4`, `#` renders `3`. `offset` is useful but under-supported, so check your runtime before relying on it.
 
 ## Plural categories are language-dependent
 
-This is the part people get wrong. The category names `zero`, `one`, `two`, `few`, `many`, `other` are not universal buckets you fill in for every language. Each locale uses a _subset_, defined by the [CLDR plural rules](https://cldr.unicode.org/index/cldr-spec/plural-rules), and the rules are grammatical, not intuitive.
+People get this wrong. `zero`, `one`, `two`, `few`, `many` and `other` are not universal buckets you fill in for every language. Each locale uses a _subset_, defined by the [CLDR plural rules](https://cldr.unicode.org/index/cldr-spec/plural-rules), and the rules are grammatical, not intuitive.
 
 | Language | Tag  | Categories used                  | Count |
 | -------- | ---- | -------------------------------- | ----- |
@@ -118,7 +118,7 @@ This is the part people get wrong. The category names `zero`, `one`, `two`, `few
 Two consequences that surprise people:
 
 - **`one` does not mean "1".** In Russian, `one` covers 1, 21, 31, 101: any number ending in 1 except those ending in 11. In French, `0` falls into `one`.
-- **Adding a category to the English source does nothing.** The English message only needs `one` and `other`; the Polish translation needs four branches, and that structure lives in the Polish string, not the English one. Any format that forces all locales to share one key shape will fight you here.
+- **Adding a category to the English source does nothing.** English needs only `one` and `other`. Polish needs four branches, and that structure lives in the Polish string. A format that forces all locales to share one key shape will fight you here.
 
 You can check what a runtime actually does without installing anything:
 
@@ -129,7 +129,7 @@ new Intl.PluralRules("ru").select(21); // "one"
 new Intl.PluralRules("ar").select(0); // "zero"
 ```
 
-`Intl.PluralRules` ships CLDR data in every modern browser and in Node. A library claiming CLDR pluralization is almost always calling it underneath.
+`Intl.PluralRules` ships CLDR data in every modern browser and in Node. A library claiming CLDR pluralization almost always calls it underneath.
 
 ## select and selectordinal
 
@@ -143,7 +143,7 @@ new Intl.PluralRules("ar").select(0); // "zero"
 }
 ```
 
-Keys are matched literally and `other` is mandatory here too. `select` is the right tool any time sentence structure depends on an enum value, because languages disagree about which enums affect grammar.
+Keys are matched literally, and `other` is mandatory here too. Use `select` whenever sentence structure depends on an enum value, because languages disagree about which enums affect grammar.
 
 `selectordinal` is the same shape as `plural` but uses the **ordinal** plural rules, which are a different table from the cardinal ones:
 
@@ -156,7 +156,7 @@ Keys are matched literally and `other` is mandatory here too. `select` is the ri
 }
 ```
 
-English uses four ordinal categories (1st, 2nd, 3rd, 4th) even though it only uses two cardinal ones. That asymmetry is exactly why the two operators are separate.
+English uses four ordinal categories (1st, 2nd, 3rd, 4th) but only two cardinal ones, hence two separate operators.
 
 ## Number, date and time arguments
 
@@ -168,7 +168,7 @@ Published {publishedAt, date, long} at {publishedAt, time, short}
 Conversion: {rate, number, percent}
 ```
 
-The modern form is the **skeleton**, introduced with ICU 60 and marked by a `::` prefix. Skeletons are far more expressive than the legacy style names:
+The modern form is the **skeleton**, introduced with ICU 60 and marked by a `::` prefix. Skeletons are much more expressive than the legacy style names:
 
 ```text
 {price, number, ::currency/EUR}
@@ -197,7 +197,7 @@ ICU composes. A plural branch can contain a select, which can contain another pl
 }
 ```
 
-This is the canonical ICU example and also the canonical argument against deep nesting. Two levels is where translators start making brace errors and where TMS editors stop helping. Nest at most two levels; if you need a third, split the sentence into two messages.
+This is the canonical ICU example, and the usual argument against deep nesting. At two levels translators start making brace errors and TMS editors stop helping. Nest at most two levels; if you need a third, split the sentence into two messages.
 
 ## How JS libraries handle ICU
 
@@ -209,16 +209,16 @@ This is the canonical ICU example and also the canonical argument against deep n
 | vue-i18n              | Partial / its own | `{name}` interpolation and pipe-separated plural branches                 |
 | Angular (`$localize`) | Subset            | ICU `plural` / `select` inside templates, extracted to XLIFF              |
 
-A few notes so the table is not misleading:
+Some notes on the table:
 
-- **i18next's default syntax is not ICU** and is not worse for it. Suffix keys (`item_one`, `item_few`) map onto `Intl.PluralRules` categories and are arguably easier for translators to edit in flat JSON. But `select` and nested branching are not part of it, so you either add `i18next-icu` or you write the logic in code.
+- **i18next's default syntax is not ICU** and is not worse for it. Suffix keys (`item_one`, `item_few`) map onto `Intl.PluralRules` categories and are arguably easier for translators to edit in flat JSON. It has no `select` or nested branching, so you add `i18next-icu` or write the logic in code.
 - **vue-i18n's pipe plurals** use a per-locale rule function, not CLDR categories by default. That works, but the plural rule lives in your app config rather than in the data.
-- **FormatJS is the reference implementation** in JS. When people say "ICU MessageFormat" in a JS context, they usually mean what FormatJS accepts.
+- **FormatJS is the reference implementation** in JS. "ICU MessageFormat" in a JS context usually means what FormatJS accepts.
 - **Full ICU support has a bundle cost.** The parser and skeleton handling add around 10 KB of compressed JavaScript. See [why ICU is not made for JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/why_icu_is_not_made_for_js.md).
 
 ## How Intlayer handles it
 
-Intlayer does not use a string DSL. The branching operators are functions in a content declaration file, so the structure is typed and each locale declares only the categories its grammar needs:
+Intlayer has no string DSL. The branching operators are functions in a content declaration file, so the structure is typed and each locale declares only the categories its grammar needs:
 
 ```typescript fileName="**/*.content.ts"
 import { plural, t, type Dictionary } from "intlayer";
@@ -250,7 +250,7 @@ const { totalOpenings } = useIntlayer("total-openings");
 totalOpenings(5); // Polish locale → "5 ofert"
 ```
 
-The mapping to ICU concepts is direct:
+ICU concepts map directly:
 
 | ICU construct                 | Intlayer                                     |
 | ----------------------------- | -------------------------------------------- |
@@ -268,23 +268,23 @@ The mapping to ICU concepts is direct:
 
 Honest limits:
 
-- Intlayer requires a build step; the compiler extracts declarations at build time. If you want plain JSON loaded at runtime, that is a different model.
+- Intlayer requires a build step: the compiler extracts declarations at build time. Plain JSON loaded at runtime is a different model.
 - `plural` cannot nest a `t()` inside its branches yet; you wrap `plural` in `t()`, not the other way round.
 - The ecosystem is smaller than i18next's. Fewer TMS integrations, fewer StackOverflow answers.
 
-If you are coming from a codebase that already contains real ICU strings, the [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/react-intl.md) parses them directly: `plural`, `select`, `selectordinal`, `#`, and the legacy `number` / `date` / `time` arguments. Skeletons and `offset:` are not covered by that resolver, so check those messages when you migrate. The [i18next adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/i18next.md) resolves the suffix form (`key_one`, `key_male`) against `Intl.PluralRules` instead.
+If your codebase already contains ICU strings, the [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/react-intl.md) parses them directly: `plural`, `select`, `selectordinal`, `#`, and the legacy `number` / `date` / `time` arguments. Skeletons and `offset:` are not covered by that resolver, so check those messages when you migrate. The [i18next adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/i18next.md) resolves the suffix form (`key_one`, `key_male`) against `Intl.PluralRules` instead.
 
 - [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/react-intl.md)
 - [i18next adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/i18next.md)
 
 ## Common mistakes
 
-- **Hardcoding plural logic in JS.** `count === 1 ? a : b` produces the wrong output for 8 of the 10 languages in the table above. Once the ternary is in code, no translator can fix it.
+- **Hardcoding plural logic in JS.** `count === 1 ? a : b` is wrong for 8 of the 10 languages in the table above, and once the ternary is in code, no translator can fix it.
 - **Concatenating translated fragments.** Word order, agreement and punctuation spacing are all locale-dependent. Keep the sentence whole.
-- **Omitting `other`.** It is required by the spec, not a convention. Most parsers reject the message; the ones that do not will render nothing.
-- **Assuming your categories generalize.** An English source with `one` / `other` does not mean the Polish file has two branches. Let each locale declare its own. See [per-locale content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/per_locale_file.md).
+- **Omitting `other`.** The spec requires it. Most parsers reject the message, and the others render nothing.
+- **Assuming your categories generalize.** `one` / `other` in English does not mean two branches in Polish. Let each locale declare its own. See [per-locale content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/per_locale_file.md).
 - **Using `=1` where you meant `one`.** `=1` matches only the literal 1. In Russian, 21 needs `one`, and `=1` will never fire for it.
-- **Putting `#` outside a plural branch.** It is only special inside `plural` / `selectordinal`. Elsewhere it is a literal hash.
+- **Putting `#` outside a plural branch.** It is special only inside `plural` / `selectordinal`. Elsewhere it is a literal hash.
 - **Forgetting that `#` is formatted.** If you want the raw number, interpolate the argument by name instead.
 
 Test and format your ICU messages with the free [ICU Message Formatter](https://intlayer.org/icu-message-formatter):

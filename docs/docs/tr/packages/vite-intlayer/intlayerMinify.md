@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-25
 priority: 5
 title: intlayerMinify Vite Eklenti Dokümantasyonu | vite-intlayer
 description: Derlenmiş Intlayer sözlük JSON dosyalarını sıkıştıran (minify) ve paket boyutunu küçültmek için isteğe bağlı olarak içerik alanı adlarını karartan Vite eklentisi.
@@ -39,7 +39,9 @@ author: aymericzip
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";
+import { getConfiguration } from "@intlayer/config/node";
 
+const intlayerConfig = getConfiguration();
 const pruneContext = createPruneContext();
 
 export default defineConfig({
@@ -58,7 +60,7 @@ export default defineConfig({
 2. `build.optimize` değeri `true` (veya derlemeler için varsayılan olarak `true` olan `undefined`) olduğunda.
 3. Intlayer yapılandırmanızda `build.minify` değeri `true` olduğunda.
 
-`editor.enabled` `true` olduğunda eklenti çalışmaya devam eder ama **alan adı değiştirmeyi atlar**: yeniden adlandırma, yorumlayıcının dolaştığı içerik anahtarlarını yeniden yazar, bu yüzden görsel düzenleyicinin aldığı `keyPath`, düzenlediği birleştirilmemiş sözlüklerle artık eşleşmez. Boşluk sıkıştırma ve üst düzey meta veri temizleme etkin kalmaya devam eder.
+`editor.enabled` veya `liveContent.enabled` `true` olduğunda eklenti çalışmaya devam eder ama **alan adı değiştirmeyi atlar**: yeniden adlandırma, yorumlayıcının dolaştığı içerik anahtarlarını yeniden yazar, bu yüzden görsel düzenleyicinin aldığı `keyPath`, düzenlediği birleştirilmemiş sözlüklerle artık eşleşmez. Boşluk sıkıştırma ve üst düzey meta veri temizleme etkin kalmaya devam eder.
 
 ## Neler Sıkıştırılır?
 

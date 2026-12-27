@@ -27,7 +27,7 @@ author: aymericzip
 
 # Dokumentasi: Fungsi `t` di `react-intlayer`
 
-Fungsi `t` dalam paket `react-intlayer` adalah alat dasar untuk internasionalisasi inline dalam aplikasi React Anda. Fungsi ini memungkinkan Anda mendefinisikan terjemahan langsung di dalam komponen Anda, sehingga memudahkan untuk menampilkan konten yang dilokalkan berdasarkan locale saat ini.
+Fungsi `t` dalam paket `react-intlayer` adalah alat dasar untuk internasionalisasi inline dalam aplikasi React Anda.
 
 ## Ikhtisar
 
@@ -52,6 +52,7 @@ t<Content = string>(
 ### Parameter
 
 - `translations`: Sebuah objek di mana kunci adalah kode locale (misalnya, `en`, `fr`, `es`) dan nilainya adalah string terjemahan yang sesuai.
+- `locale` (opsional): Locale yang dipakai menggantikan locale saat ini.
 
 ### Mengembalikan
 
@@ -174,7 +175,7 @@ const text = t<string>({
 
 ## Kesimpulan
 
-Fungsi `t` dalam `react-intlayer` adalah alat yang kuat dan praktis untuk mengelola terjemahan inline dalam aplikasi React Anda. Dengan mengintegrasikannya secara efektif, Anda meningkatkan kemampuan internasionalisasi aplikasi Anda, memberikan pengalaman yang lebih baik bagi pengguna di seluruh dunia.
+Fungsi `t` dalam `react-intlayer` adalah alat yang kuat dan praktis untuk mengelola terjemahan inline dalam aplikasi React Anda.
 
 Untuk penggunaan yang lebih rinci dan fitur lanjutan, lihat [dokumentasi react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/exports.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-26
 priority: 4
 title: "Intlayer-Build-Fehler in CI/CD beheben"
 description: "Beheben Sie Renderfehler von Server Components, die nur in CI/CD auftreten, indem Sie sicherstellen, dass die Intlayer-Wörterbücher beim Build erzeugt werden."
@@ -49,7 +49,7 @@ Sie können dies beheben, indem Sie ein Prebuild-Skript in der `package.json` Ih
 }
 ```
 
-> Beachten Sie, dass wenn Sie die Funktion `withIntlayer` oder das entsprechende Bundler-Plugin für Ihr Framework verwenden, das Prebuild-Skript vor dem Build ausgeführt wird.
+> Mit der Funktion `withIntlayer` oder dem entsprechenden Bundler-Plugin für Ihr Framework werden die Wörterbücher bereits vor dem Build erzeugt, das Prebuild-Skript ist also nicht nötig.
 
 ## 2. Fehlende Umgebungsvariablen zur Build- oder Laufzeit
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-24
+updatedAt: 2026-12-25
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -49,7 +49,7 @@ author: aymericzip
 | `content_exposure` | Tingkat Node (`useIntlayer` / plugin interpreter) | Kunci kamus / jalur kunci mana yang benar-benar diselesaikan (resolved) dan ditampilkan, dan jika bagian dari sebuah eksperimen, **varian** yang mana. |
 | `conversion`       | Di mana pun Anda memanggil `track()`              | Tujuan yang tercapai (pendaftaran, klik, pembelian…), juga dihitung untuk lengan setiap eksperimen yang berjalan.                                      |
 
-Peristiwa (events) dikumpulkan di dalam memori dan dikirimkan sebagai **sebuah permintaan batch tunggal kira-kira setiap 20 detik**, tidak pernah pada setiap ketikan (keystroke) atau saat di-render (render), sehingga analitik tidak pernah berdampak pada waktu rendering pertama (first render time) atau menambahkan sebuah request setiap interaksi. Pengecualiannya adalah goal `track()`: langsung dikirim.
+Peristiwa (events) dikumpulkan di dalam memori dan dikirimkan sebagai **sebuah permintaan batch tunggal kira-kira setiap 20 detik**, tidak pernah pada setiap ketikan (keystroke) atau saat di-render (render), sehingga analitik tidak pernah berdampak pada waktu rendering pertama (first render time). Pengecualiannya adalah goal `track()`: langsung dikirim.
 
 ## Bagaimana hal ini mendukung pengujian A/B pada konten
 
@@ -446,6 +446,21 @@ Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjun
 Tanpa `@intlayer/analytics` terpasang, dengan `analytics.enabled: false`, atau tanpa `auth.clientId`, integrasi dihapus dari bundle saat build: tanpa kode tambahan, tanpa request, tanpa error.
 
 Sesi di dalam editor visual Intlayer tidak pernah dihitung.
+
+## Memeriksa apakah sudah berfungsi
+
+Event baru butuh sesaat untuk muncul di Studio. Untuk menguji pengaturan tanpa menunggu, gunakan salah satu cara ini:
+
+- **Dari Studio**: selama halaman **Analytics** belum memiliki data, halaman tersebut menampilkan tombol yang menguji pengaturan.
+- **Dari situs Anda**: buka [ekstensi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/chrome_extension.md#menguji-fitur-intlayer-di-situs-anda), klik **Uji fitur Intlayer**, masuk, lalu klik **Periksa analitik**.
+
+Keduanya tidak memerlukan route di aplikasi Anda. Server Intlayer mengunjungi `auth.applicationURL` Anda seperti pengunjung dan melihat apa yang dikirim SDK. Server memeriksa bahwa:
+
+1. SDK ada di halaman: `@intlayer/analytics` terpasang dan `auth.clientId` sudah diatur saat build.
+2. Access key ada dan milik proyek Anda.
+3. Halaman berada di domain dari `auth.applicationURL`.
+
+Kunjungan ini tidak dihitung dalam statistik Anda. Situs harus publik: `localhost` tidak bisa diuji.
 
 ## Dasbor (Dashboard): Halaman Analitik
 

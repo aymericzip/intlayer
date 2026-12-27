@@ -121,7 +121,7 @@ import "intlayer";
 
 | פונקציה                | טיפוס      | תיאור                                    | תיעוד קשור                                                                                                                         |
 | ---------------------- | ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `getLocale`            | `Function` | מזהה את השפה מתוך מחרוזת או נתיב.        | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocale.md)                       |
+| `getLocale`            | `Function` | מזהה את השפה של בקשה (cookie או כותרות). | [getLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocale.md)                       |
 | `getLocaleLang`        | `Function` | מחלצת את חלק השפה מתוך locale.           | [getLocaleLang](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleLang.md)               |
 | `getLocaleName`        | `Function` | מחזירה את שם התצוגה של שפה.              | [getLocaleName](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)               |
 | `getLocalizedPath`     | `Function` | מפענחת נתיב קנוני לנתיב מותאם שפה.       | [getLocalizedPath](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedPath.md)         |
@@ -129,7 +129,7 @@ import "intlayer";
 | `getLocalizedUrl`      | `Function` | מייצרת כתובת URL מותאמת שפה.             | [getLocalizedUrl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)           |
 | `getMultilingualUrls`  | `Function` | מייצרת כתובות URL עבור כל השפות הנתמכות. | [getMultilingualUrls](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getMultilingualUrls.md)   |
 | `getPathWithoutLocale` | `Function` | מסירה את קידומת השפה מנתיב.              | [getPathWithoutLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getPathWithoutLocale.md) |
-| `getPrefix`            | `Function` | מחלצת את קידומת השפה מנתיב.              | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getPrefix.md)                       |
+| `getPrefix`            | `Function` | מקבל את קידומת ה-URL של שפה.             | [getPrefix](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getPrefix.md)                       |
 | `comparePaths`         | `Function` | משווה בין שני נתיבים תוך התעלמות מהשפה.  | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/comparePaths.md)                 |
 | `normalizePath`        | `Function` | מנרמלת נתיב לנתיב בלתי תלוי בשפה.        | [comparePaths](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/comparePaths.md)                 |
 | `getHTMLTextDir`       | `Function` | מחזירה את כיוון הטקסט (LTR/RTL).         | [getHTMLTextDir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)             |

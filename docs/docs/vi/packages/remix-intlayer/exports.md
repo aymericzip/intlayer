@@ -218,6 +218,26 @@ import { IntlayerAnalytics } from "remix-intlayer/analytics";
 
 Cấu hình được gửi từ server dưới dạng props nên trình duyệt không bao giờ đọc file cấu hình. Phục vụ `remix-intlayer` qua asset server (`allowPackages`).
 
+### Trình chỉnh sửa trực quan (remix-intlayer/editor)
+
+Cài đặt `@intlayer/editor`, rồi render client entry trong document với các props đọc trên server:
+
+```tsx fileName="src/views/Document.tsx"
+import { getEditorProps } from "remix-intlayer";
+import { IntlayerEditor } from "remix-intlayer/editor";
+
+<body>
+  {children}
+  <IntlayerEditor {...getEditorProps()} />
+</body>;
+```
+
+| Export           | Mô tả                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerEditor` | Client entry kết nối trang với trình chỉnh sửa trực quan và Intlayer Studio. Không tải gì khi trang không nằm trong frame. |
+
+`getEditorProps` đến từ `remix-intlayer`. Phục vụ `remix-intlayer` qua asset server (`allowPackages`).
+
 ### Kiểu dữ liệu (Types)
 
 Nhập (Import):

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-23
+updatedAt: 2026-12-26
 priority: 9
 title: "TanStack Start i18n with Lingui: Complete 2027 Setup Guide"
 description: "Translate your TanStack Start app with Lingui: macros, PO catalogs, SSR, locale routing, hreflang, sitemap and robots.txt, plus real bundle-size benchmark data."
@@ -35,12 +35,12 @@ author: aymericzip
 
 **Lingui** is an i18n library built around **macros** and **message extraction**. You write the source text directly in your components (`` t`Hello` ``, `<Trans>Hello</Trans>`), `lingui extract` collects every message into catalogs (PO files by default), translators fill them, and the Vite plugin compiles them to compact JavaScript. Messages use ICU MessageFormat, so plurals and selects are supported.
 
-TanStack Start does not ship an i18n layer, so this guide wires Lingui into it from scratch:
+TanStack Start has no i18n layer, so this guide wires Lingui into it from scratch:
 
 - **Macros compiled by Babel** through `@rolldown/plugin-babel` (required with `@vitejs/plugin-react` v6 and Vite 8).
 - **Locale routing** with an optional `{-$locale}` segment (`/about`, `/fr/about`).
 - **One catalog per locale, loaded on demand**, and an `I18n` instance per render so concurrent SSR requests never share a locale.
-- **Complete multilingual SEO**: translated `<title>` and description, canonical URL, `hreflang` with `x-default`, Open Graph locales, JSON-LD, sitemap, `robots.txt`, pre-rendering and localized 404 pages.
+- **Multilingual SEO**: translated `<title>` and description, canonical URL, `hreflang` with `x-default`, Open Graph locales, JSON-LD, sitemap, `robots.txt`, pre-rendering and localized 404 pages.
 
 > Looking for another stack?
 
@@ -62,7 +62,7 @@ TanStack Start does not ship an i18n layer, so this guide wires Lingui into it f
 
 ## What the benchmark says about Lingui on TanStack Start
 
-The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) runs the same 10-page, 10-locale TanStack Start app with every major library and measures what the browser actually downloads.
+The [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md) runs the same 10-page, 10-locale TanStack Start app with each major library and measures what the browser downloads.
 
 - [i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/tanstack.md)
 
@@ -77,7 +77,7 @@ Key figures for `@lingui/core@6.6.0`, measured on 2026-09-26 (gzip):
 | `@intlayer/lingui` (compat)        |       9.8 KB |    136.7 KB |              9.9% |              0% |
 | `react-intlayer` (native Intlayer) |       4.5 KB |    126.8 KB |                0% |              0% |
 
-What to take away:
+Takeaways:
 
 - **Load one catalog per locale, on demand.** It keeps pages close to the base app size.
 - **The runtime stays heavy** (~57 KB gzip). The `@intlayer/lingui` compat adapter (step 16) keeps your macros and cuts it to ~10 KB.
@@ -98,7 +98,7 @@ How Lingui compares with the other libraries commonly used on TanStack Start:
 | **Rich content (JSX, Markdown)**     | ✅ Direct support                    | ⚠️ Tags via `t.rich`   | ⚠️ Strings                        | ✅ JSX inside `<Trans>`          |
 | **Localized routing**                | ✅ Built-in                          | ❌ Manual `{-$locale}` | ✅ `urlPatterns` + router rewrite | ❌ Manual `{-$locale}`           |
 | **Locale switch without reload**     | ✅ Yes                               | ✅ Yes                 | ❌ Full page reload               | ✅ Yes                           |
-| **Pluralization**                    | ✅ Enumeration-based                 | ✅ ICU                 | ✅ Variants                       | ✅ ICU                           |
+| **Pluralization**                    | ✅ `plural()` and enumerations       | ✅ ICU                 | ✅ Variants                       | ✅ ICU                           |
 | **ICU MessageFormat**                | ✅ Via `format: "icu"`               | ✅ Native              | ⚠️ Via an inlang plugin           | ✅ Native                        |
 | **Content formats**                  | ✅ `.ts`, `.json`, `.md`, `.yaml`... | ⚠️ `.json`             | ⚠️ inlang JSON                    | ✅ PO, JSON, CSV                 |
 | **AI translation**                   | ✅ Your own provider and key         | ❌ No                  | ❌ No                             | ❌ No                            |
@@ -120,11 +120,11 @@ How Lingui compares with the other libraries commonly used on TanStack Start:
 
 ## Practices you should follow
 
-- **Set `lang` and `dir` on `<html>`** from the route locale, so they are correct in the server HTML.
+- **Set `lang` and `dir` on `<html>`** from the route locale, so the server HTML is correct.
 - **Keep one URL per locale** with a prefix, so every language version is indexable.
-- **Create one `I18n` instance per locale**, never mutate a global one during SSR: two concurrent requests would overwrite each other's locale.
+- **Create one `I18n` instance per locale** and never mutate a global one during SSR, or concurrent requests overwrite each other's locale.
 - **Load only the active catalog**, never import all of them in client code.
-- **Pick one macro style** (`useLingui` + `t` in components, `msg` for lazy descriptors) and stick to it. Mixing `t`, `i18n._`, `i18n.t` and `<Trans>` makes the code harder to read for humans and AI assistants.
+- **Pick one macro style** (`useLingui` + `t` in components, `msg` for lazy descriptors) and stick to it. Mixing `t`, `i18n._`, `i18n.t` and `<Trans>` is harder to read, for humans and AI assistants.
 - **Run `lingui extract` in CI** so a new message never ships untranslated.
 - **Translate your metadata**, and declare `canonical`, `hreflang` and `x-default` on every page.
 - **Generate a multilingual sitemap and robots.txt**, and pre-render every locale.
@@ -135,7 +135,7 @@ How Lingui compares with the other libraries commonly used on TanStack Start:
 
 ## Step-by-Step Guide to Set Up Lingui in a TanStack Start Application
 
-Here's the project structure we'll be creating:
+Here is the project structure:
 
 ```bash
 .
@@ -256,7 +256,7 @@ export const getLocaleName = (locale: Locale): string =>
 </Step>
 <Step number={3} title="Configure Lingui">
 
-The Lingui config reuses the same locale list, so the catalogs, the router and the sitemap never disagree.
+The Lingui config reuses the locale list, so catalogs, router and sitemap stay in sync.
 
 ```ts fileName="lingui.config.ts"
 import { defineConfig } from "@lingui/cli";
@@ -316,7 +316,7 @@ export default defineConfig({
 
 The template literal in `import()` lets Vite emit **one chunk per catalog**, and the Lingui plugin compiles the `.po` file into it. A French visitor downloads the French catalog only.
 
-The compiled messages are plain data, so they can be returned by a route loader, serialized into the HTML, and reused on hydration.
+Compiled messages are plain data: a route loader can return them, and they are serialized into the HTML and reused on hydration.
 
 ```ts fileName="src/i18n/lingui.ts"
 import { type I18n, type Messages, setupI18n } from "@lingui/core";
@@ -449,7 +449,7 @@ function LocaleLayout() {
 </Step>
 <Step number={8} title="Utilize Translations in Your Pages">
 
-Write the source text in the component. The macros turn it into message IDs at build time, and `lingui extract` picks it up.
+Write the source text in the component. The macros turn it into message IDs at build time, and `lingui extract` collects it.
 
 - `<Trans>` for JSX content, including nested elements;
 - `useLingui().t` for strings (attributes, props);
@@ -524,7 +524,7 @@ function AboutPage() {
 </Step>
 <Step number={9} title="Extract and Translate Your Messages">
 
-Run the extraction. Lingui writes every message into each locale catalog:
+Run the extraction, which writes every message into each locale catalog:
 
 ```bash
 npm run i18n:extract
@@ -604,7 +604,7 @@ export const LocalizedLink = (props: LocalizedLinkProps) => {
 </Step>
 <Step number={11} title="Change the Language of Your Content" isOptional={true}>
 
-Render the switcher as **links**, so crawlers find every language version. `to="."` keeps the current page and replaces the locale param. The loader of the locale layout then fetches the new catalog.
+Render the switcher as **links**, so crawlers find every language version. `to="."` keeps the current page and replaces the locale param. The locale layout loader then fetches the new catalog.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLingui } from "@lingui/react/macro";
@@ -654,7 +654,7 @@ export const LocaleSwitcher = () => {
 </Step>
 <Step number={12} title="Internationalize Your Metadata" isOptional={true}>
 
-Each language version can rank on its own, provided every page exposes a translated `<title>` and description, a self-referencing canonical, one `hreflang` per locale plus `x-default`, Open Graph locales, and JSON-LD with `inLanguage`. The metadata is translated in the loader (step 8), and this helper builds the rest:
+Each language version can rank on its own if every page has a translated `<title>` and description, a self-referencing canonical, one `hreflang` per locale plus `x-default`, Open Graph locales, and JSON-LD with `inLanguage`. The metadata is translated in the loader (step 8), and this helper builds the rest:
 
 ```ts fileName="src/i18n/seo.ts"
 import {
@@ -850,7 +850,7 @@ export default defineConfig({
 </Step>
 <Step number={15} title="Redirect First-Time Visitors and Handle 404 Pages" isOptional={true}>
 
-A request middleware sends a visitor landing on `/` to their preferred language (cookie first, then `Accept-Language`). Deep links are never redirected, so crawlers and shared URLs always get the page they asked for.
+A request middleware sends a visitor landing on `/` to their preferred language (cookie first, then `Accept-Language`). Deep links are never redirected, so crawlers and shared URLs get the page they asked for.
 
 ```ts fileName="src/i18n/negotiateLocale.ts"
 import { isLocale, type Locale } from "./config";
@@ -938,7 +938,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="Keep Your Macros, Cut the Runtime with Intlayer" isOptional={true}>
 
-The [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md) compat adapter keeps your source untouched: the macros compile exactly as before, and the resulting `i18n._()`, `useLingui()` and `<Trans>` calls are served by compiled Intlayer dictionaries. In the benchmark, the runtime drops from **~56.7 KB to ~9.8 KB** gzip.
+The [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md) compat adapter keeps your source untouched: the macros compile exactly as before, and the resulting `i18n._()`, `useLingui()` and `<Trans>` calls are served by compiled Intlayer dictionaries. Use explicit message ids: ids generated from the source text do not resolve against `.po` catalogs. In the benchmark, the runtime drops from **~56.7 KB to ~9.8 KB** gzip.
 
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
 
@@ -982,9 +982,8 @@ export default defineConfig({
 });
 ```
 
-Catalogs are synchronized with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) (JSON catalogs) or the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) (PO catalogs). See the full setup in the [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md), and a side-by-side comparison in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md).
+[Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) keep your JSON or PO catalogs in sync. See the full setup in the [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md), and a side-by-side comparison in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md).
 
-- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [Lingui compat guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/lingui_vs_intlayer-lingui.md)
@@ -992,7 +991,7 @@ Catalogs are synchronized with the [content rules](https://github.com/aymericzip
 </Step>
 <Step number={17} title="Automate Your Translations Using Intlayer" isOptional={true}>
 
-Lingui extracts messages, but filling dozens of catalogs by hand is where most of the time goes. Intlayer is **free** and **open source**, and its tooling works alongside Lingui:
+Lingui extracts messages, but most of the time goes into filling dozens of catalogs by hand. Intlayer is **free** and **open source**, and its tooling works alongside Lingui:
 
 - **Translate with AI** using your own API key and provider. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 - **Keep your PO files** as the source of truth with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
@@ -1008,12 +1007,12 @@ Lingui extracts messages, but filling dozens of catalogs by hand is where most o
 
 <Question title="Does Lingui work with TanStack Start?">
 
-Yes. Lingui has no dedicated TanStack Start integration, but its Vite plugin and Babel macro plugin work as is. The two points to get right are running the macros through `@rolldown/plugin-babel` (Vite 8 and `@vitejs/plugin-react` v6 no longer include Babel), and creating an `I18n` instance per locale instead of activating a global one during SSR.
+Yes. Lingui has no dedicated TanStack Start integration, but its Vite plugin and Babel macro plugin work as is. Get two things right: run the macros through `@rolldown/plugin-babel` (Vite 8 and `@vitejs/plugin-react` v6 no longer include Babel), and create an `I18n` instance per locale instead of activating a global one during SSR.
 
 </Question>
 <Question title="Why not use the global i18n object from @lingui/core?">
 
-On the server, one process renders many requests at the same time. Calling `i18n.activate("fr")` on a shared object would switch the language of a request rendering in English in parallel. `setupI18n` creates an isolated instance per locale, which is safe.
+One server process renders many requests at once. Calling `i18n.activate("fr")` on a shared object would switch the language of an English request rendering in parallel. `setupI18n` creates an isolated instance per locale, which is safe.
 
 </Question>
 <Question title="Do I need to run lingui compile?">
