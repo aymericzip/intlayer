@@ -4,7 +4,9 @@ import { Button, type ButtonProps } from '@components/Button';
 import { EnterShortcutIcon } from '@components/KeyboardShortcut';
 import { useModalContext } from '@components/Modal/ModalContext';
 import { SUBMIT_ON_ENTER_ATTRIBUTE } from '@components/Modal/useModalKeyboard';
+import { useMagneticEffect } from '@hooks/useMagneticEffect';
 import { cn } from '@utils/cn';
+import { composeRefs } from '@utils/composeRefs';
 import type { LucideIcon } from 'lucide-react';
 import { type FC, type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -45,6 +47,7 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
   isLoading = false,
   disabled = false,
   className,
+  ref,
   ...props
 }) => {
   const { hold, release, pressAgain } = useIntlayer('long-press-button');
@@ -55,6 +58,10 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
     onLongPress,
     durationMs,
     isDisabled,
+  });
+
+  const magneticRef = useMagneticEffect<HTMLButtonElement>({
+    isEnabled: !isDisabled,
   });
 
   const isFilling = phase !== 'idle';
@@ -84,6 +91,7 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
           'aria-keyshortcuts': 'Enter',
           [SUBMIT_ON_ENTER_ATTRIBUTE]: 'hold',
         })}
+        ref={composeRefs(magneticRef, ref)}
         type="button"
         variant="outline"
         color="error"

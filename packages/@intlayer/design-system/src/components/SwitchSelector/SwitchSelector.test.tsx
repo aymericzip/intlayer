@@ -1,11 +1,24 @@
-import { describe, expect, mock, test } from 'bun:test';
-import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, mock, test, vi } from 'bun:test';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { SwitchSelector } from './SwitchSelector';
 
 const CHOICES = [
   { content: 'Off', value: false },
   { content: 'On', value: true },
 ];
+
+/** Reports the size of an element as soon as it is observed. */
+class ImmediateResizeObserver {
+  constructor(private readonly callback: () => void) {}
+
+  observe() {
+    this.callback();
+  }
+
+  unobserve() {}
+
+  disconnect() {}
+}
 
 describe('SwitchSelector', () => {
   test('selects and focuses the next choice with the arrow keys', () => {
@@ -57,5 +70,32 @@ describe('SwitchSelector', () => {
     fireEvent.keyDown(getByRole('tab', { name: 'Off' }), { key: 'ArrowRight' });
 
     expect(handleChange).not.toHaveBeenCalled();
+  });
+
+  test('squashes the indicator when another choice is selected', async () => {
+    const animate = mock(() => ({ cancel: mock() }));
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate =
+      animate as unknown as typeof originalAnimate;
+    vi.stubGlobal('ResizeObserver', ImmediateResizeObserver);
+
+    try {
+      const { getByRole, container } = render(
+        <SwitchSelector choices={CHOICES} defaultValue={false} />
+      );
+      await waitFor(() =>
+        expect(container.querySelector('.absolute')).not.toBeNull()
+      );
+      expect(animate).not.toHaveBeenCalled();
+
+      fireEvent.click(getByRole('tab', { name: 'Off' }));
+      expect(animate).not.toHaveBeenCalled();
+
+      fireEvent.click(getByRole('tab', { name: 'On' }));
+      expect(animate).toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+      vi.unstubAllGlobals();
+    }
   });
 });

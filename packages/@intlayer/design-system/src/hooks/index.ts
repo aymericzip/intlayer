@@ -12,6 +12,7 @@ export * from './useItemSelector';
 export * from './useKeyboardDetector';
 export * from './useListKeyboardNavigation';
 export * from './useLocaleSearch';
+export * from './useMagneticEffect';
 export * from './usePersistedStore';
 export * from './usePresence';
 export * from './useRemoteMcpTools';
