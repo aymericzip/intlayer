@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/github-app",
-  "version": "10.0.0-canary.5",
+  "version": "10.0.0-canary.6",
   "private": true,
   "description": "GitHub App of Intlayer: repository access for the Studio and one-click CI setup.",
   "keywords": [
