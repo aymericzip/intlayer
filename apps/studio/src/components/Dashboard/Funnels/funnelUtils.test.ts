@@ -5,6 +5,8 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import {
   applyDrop,
+  buildFlowPath,
+  findBiggestLoss,
   findWeakSteps,
   formatDuration,
   getDropPlace,
@@ -149,5 +151,30 @@ describe('formatDuration', () => {
     expect(formatDuration(42, 'en')).toBe('42 sec');
     expect(formatDuration(185, 'en')).toBe('3 min');
     expect(formatDuration(7200, 'en')).toBe('2 hr');
+  });
+});
+
+describe('findBiggestLoss', () => {
+  it('finds the step that loses the most visits', () => {
+    expect(findBiggestLoss([100, 60, 50, 0])).toBe(2);
+  });
+
+  it('needs two losses to compare', () => {
+    expect(findBiggestLoss([100, 60])).toBeNull();
+    expect(findBiggestLoss([5, 5, 5])).toBeNull();
+    expect(findBiggestLoss([])).toBeNull();
+  });
+});
+
+describe('buildFlowPath', () => {
+  it('narrows from a step to the next, around the center', () => {
+    expect(buildFlowPath([1, 0.5])).toBe(
+      'M0 0 H40 C70 0 70 25 100 25 H200 V75 H100 C70 75 70 100 40 100 H0 Z'
+    );
+  });
+
+  it('keeps a line for the steps without visits', () => {
+    expect(buildFlowPath([0])).toBe('M0 49.5 H100 V50.5 H0 Z');
+    expect(buildFlowPath([])).toBe('');
   });
 });

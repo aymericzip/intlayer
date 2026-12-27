@@ -237,3 +237,74 @@ export const formatDuration = (seconds: number, locale: string): string => {
     maximumFractionDigits: 0,
   });
 };
+
+/** Size of one step in the funnel graph, in SVG units. */
+export const FLOW_COLUMN_WIDTH = 100;
+export const FLOW_HEIGHT = 100;
+
+/** Height kept for a step without visits, so that the graph stays readable. */
+const MIN_BAND_HEIGHT = 1;
+
+/** Part of a column kept straight before it narrows to the next step. */
+const STRAIGHT_RATIO = 0.4;
+
+/**
+ * Vertical limits of a step in the graph, centered.
+ *
+ * @param share - Share of the visits that reached the step, from 0 to 1.
+ */
+export const getFlowBand = (share: number): { top: number; bottom: number } => {
+  const height = Math.max(share * FLOW_HEIGHT, MIN_BAND_HEIGHT);
+
+  return {
+    top: (FLOW_HEIGHT - height) / 2,
+    bottom: (FLOW_HEIGHT + height) / 2,
+  };
+};
+
+/**
+ * SVG path of the funnel, from the first step to the last.
+ *
+ * @param shares - Share of the visits that reached each step, from 0 to 1.
+ */
+export const buildFlowPath = (shares: number[]): string => {
+  if (shares.length === 0) return '';
+
+  const bands = shares.map(getFlowBand);
+  const curves = bands.slice(1).map((band, index) => {
+    const previous = bands[index] ?? band;
+    const end = (index + 1) * FLOW_COLUMN_WIDTH;
+    const start = end - FLOW_COLUMN_WIDTH * (1 - STRAIGHT_RATIO);
+    const middle = (start + end) / 2;
+
+    return {
+      top: `H${start} C${middle} ${previous.top} ${middle} ${band.top} ${end} ${band.top}`,
+      bottom: `H${end} C${middle} ${band.bottom} ${middle} ${previous.bottom} ${start} ${previous.bottom}`,
+    };
+  });
+
+  return [
+    `M0 ${bands[0]?.top}`,
+    ...curves.map(({ top }) => top),
+    `H${shares.length * FLOW_COLUMN_WIDTH} V${bands.at(-1)?.bottom}`,
+    ...curves.map(({ bottom }) => bottom).reverse(),
+    'H0 Z',
+  ].join(' ');
+};
+
+/**
+ * Step after which the most visits are lost.
+ *
+ * @param visits - Visits of each step.
+ * @returns Its position, or `null` when there is nothing to compare.
+ */
+export const findBiggestLoss = (visits: number[]): number | null => {
+  const losses = visits
+    .slice(1)
+    .map((reached, index) => (visits[index] ?? 0) - reached);
+  const biggestLoss = Math.max(0, ...losses);
+
+  return losses.length > 1 && biggestLoss > 0
+    ? losses.indexOf(biggestLoss)
+    : null;
+};

@@ -1,6 +1,5 @@
 import type {
   FunnelStep,
-  FunnelStepResult,
   FunnelTarget,
 } from '@intlayer/backend-contract/analytics';
 import { Button } from '@intlayer/design-system/button';
@@ -14,29 +13,14 @@ import {
   useEffect,
   useRef,
 } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { useNumber } from 'react-intlayer/format';
+import { useIntlayer } from 'react-intlayer';
 import { FunnelTargetLabel } from './FunnelTargetLabel';
-import {
-  applyDrop,
-  type DropPlace,
-  formatDuration,
-  getRate,
-  removeTarget,
-} from './funnelUtils';
+import { applyDrop, type DropPlace, removeTarget } from './funnelUtils';
 import {
   FUNNEL_STEP_ATTRIBUTE,
   type FunnelDragProps,
   type useFunnelDrag,
 } from './useFunnelDrag';
-
-/** Continuations listed after a step. */
-const MAX_LISTED_EXITS = 3;
-
-const PERCENT_FORMAT: Intl.NumberFormatOptions = {
-  style: 'percent',
-  maximumFractionDigits: 1,
-};
 
 /** Line where a dropped step lands. */
 const InsertionLine: FC<{ isVisible: boolean }> = ({ isVisible }) => (
@@ -49,53 +33,9 @@ const InsertionLine: FC<{ isVisible: boolean }> = ({ isVisible }) => (
   />
 );
 
-/** Between two steps: the visits lost, what they did next, the time taken. */
-const StepTransition: FC<{
-  previous: FunnelStepResult;
-  current: FunnelStepResult;
-}> = ({ previous, current }) => {
-  const content = useIntlayer('analytics-funnels');
-  const { locale } = useLocale();
-  const formatNumber = useNumber();
-  const lostVisits = previous.visits - current.visits;
-  const lostRate = getRate(lostVisits, previous.visits);
-
-  if (lostRate === null) return <li className="h-4" />;
-
-  return (
-    <li className="ms-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-s border-neutral/30 py-2 ps-4 text-xs text-neutral">
-      <span className="font-medium text-text tabular-nums">
-        {content.lost} {formatNumber(lostVisits)} (
-        {formatNumber(lostRate, PERCENT_FORMAT)})
-      </span>
-      {previous.exits.slice(0, MAX_LISTED_EXITS).map(({ target, visits }) => (
-        <span
-          key={target ? `${target.type}:${target.value}` : 'ended'}
-          className="flex max-w-60 min-w-0 items-center gap-1.5"
-        >
-          {target ? (
-            <FunnelTargetLabel target={target} />
-          ) : (
-            <span>{content.visitEnded}</span>
-          )}
-          <span className="tabular-nums">{formatNumber(visits)}</span>
-        </span>
-      ))}
-      {current.medianSeconds !== null && (
-        <span className="ms-auto">
-          {content.medianTime} {formatDuration(current.medianSeconds, locale)}
-        </span>
-      )}
-    </li>
-  );
-};
-
 type StepCardProps = {
   step: FunnelStep;
   position: number;
-  result?: FunnelStepResult;
-  /** Visits of the first step. */
-  enteredVisits: number;
   isDropTarget: boolean;
   /** Whether the next click in the list adds a choice to this step. */
   isAddingChoice: boolean;
@@ -106,12 +46,10 @@ type StepCardProps = {
   onMove: (offset: -1 | 1) => void;
 };
 
-/** One step: its pages and signals, its visits, and a bar of its share. */
+/** One step: its handle, its pages and signals. */
 const StepCard: FC<StepCardProps> = ({
   step,
   position,
-  result,
-  enteredVisits,
   isDropTarget,
   isAddingChoice,
   dragProps,
@@ -121,8 +59,6 @@ const StepCard: FC<StepCardProps> = ({
   onMove,
 }) => {
   const content = useIntlayer('analytics-funnels');
-  const formatNumber = useNumber();
-  const rate = result ? getRate(result.visits, enteredVisits) : null;
 
   const handleGripKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -187,30 +123,12 @@ const StepCard: FC<StepCardProps> = ({
               onClick={onAddChoice}
             />
           </div>
-          {result && (
-            <span className="flex shrink-0 flex-col items-end tabular-nums">
-              <span className="text-lg leading-tight font-medium text-text">
-                {formatNumber(result.visits)}
-              </span>
-              {rate !== null && (
-                <span className="text-xs text-neutral">
-                  {formatNumber(rate, PERCENT_FORMAT)}
-                </span>
-              )}
-            </span>
-          )}
           <Button
             label={content.removeStep({ number: position }).value}
             Icon={X}
             variant="hoverable"
             size="icon-sm"
             onClick={onRemove}
-          />
-        </div>
-        <div className="h-1.5 w-full bg-neutral/10" aria-hidden>
-          <div
-            className="h-full bg-text/70 transition-[width] duration-500 ease-out motion-reduce:transition-none"
-            style={{ width: `${(rate ?? 0) * 100}%` }}
           />
         </div>
       </Container>
@@ -220,9 +138,6 @@ const StepCard: FC<StepCardProps> = ({
 
 type FunnelCanvasProps = {
   steps: FunnelStep[];
-  results: FunnelStepResult[];
-  /** Whether the figures are those of the previous steps, still loading. */
-  isStale: boolean;
   drag: ReturnType<typeof useFunnelDrag>;
   choiceStepId: string | null;
   onChoiceStepChange: (stepId: string | null) => void;
@@ -232,8 +147,6 @@ type FunnelCanvasProps = {
 /** Funnel being built: ordered steps, each a drop target. */
 export const FunnelCanvas: FC<FunnelCanvasProps> = ({
   steps,
-  results,
-  isStale,
   drag: { isDragging, dropPlace, getDragProps, dropAreaProps },
   choiceStepId,
   onChoiceStepChange,
@@ -256,8 +169,6 @@ export const FunnelCanvas: FC<FunnelCanvasProps> = ({
     movedStepIdRef.current = null;
   }, [steps]);
 
-  const resultsById = new Map(results.map((result) => [result.id, result]));
-  const enteredVisits = resultsById.get(steps[0]?.id ?? '')?.visits ?? 0;
   const isInsertedAt = (index: number, place: DropPlace | null): boolean =>
     place?.kind === 'insert' && place.index === index;
 
@@ -271,27 +182,14 @@ export const FunnelCanvas: FC<FunnelCanvasProps> = ({
       )}
     >
       {steps.length > 0 && (
-        <ol
-          className={cn(
-            'flex flex-col gap-1 transition-opacity',
-            isStale && 'opacity-60'
-          )}
-        >
+        <ol className="flex flex-col gap-1.5">
           {steps.map((step, index) => {
-            const result = resultsById.get(step.id);
-            const previousResult = resultsById.get(steps[index - 1]?.id ?? '');
-
             return (
               <Fragment key={step.id}>
                 <InsertionLine isVisible={isInsertedAt(index, dropPlace)} />
-                {!isStale && result && previousResult && (
-                  <StepTransition previous={previousResult} current={result} />
-                )}
                 <StepCard
                   step={step}
                   position={index + 1}
-                  result={result}
-                  enteredVisits={enteredVisits}
                   isDropTarget={
                     dropPlace?.kind === 'merge' && dropPlace.stepId === step.id
                   }

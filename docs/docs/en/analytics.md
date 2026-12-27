@@ -479,14 +479,16 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 
 ### Funnels
 
-A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Build one in the [Funnels tab](https://studio.intlayer.org/analytics#funnels):
+A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), then switch between **Results** and **Edit**.
+
+In **Edit**, build the steps:
 
 - Drag a page or a goal between two steps to insert it, or click it to add it at the end.
 - Drop it on a step to accept either one. Use this for translated paths, such as `/pricing` or `/tarifs`.
 - Drag a step to reorder it, or focus its handle and press the up and down arrow keys.
 - Type a path with `*` in the search field to match several pages, such as `/blog/*`.
 
-The report shows the visits lost between two steps, where they went next and the median time to the following step. **Compare** ranks each locale or country, and flags a step where one falls clearly below the others.
+**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. **Compare** ranks each locale or country, and flags a step where one falls clearly below the others.
 
 How visits are counted:
 

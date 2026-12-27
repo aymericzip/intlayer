@@ -36,6 +36,7 @@ import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { FunnelBreakdown, FunnelSegmentLabel } from './FunnelBreakdown';
 import { FunnelCanvas } from './FunnelCanvas';
+import { FunnelChart } from './FunnelChart';
 import { FunnelPalette } from './FunnelPalette';
 import { applyDrop, getRate } from './funnelUtils';
 import { useFunnelDrag } from './useFunnelDrag';
@@ -45,6 +46,9 @@ const NEW_FUNNEL_ID = 'new';
 
 const FUNNEL_RANGES: FunnelRange[] = ['7d', '30d', '90d'];
 
+/** Reading the graph, or changing the steps. */
+type FunnelMode = 'results' | 'edit';
+
 const EMPTY_FUNNEL: FunnelInput = { name: '', steps: [] };
 
 const hasSameContent = (first: FunnelInput, second: FunnelInput): boolean =>
@@ -52,8 +56,8 @@ const hasSameContent = (first: FunnelInput, second: FunnelInput): boolean =>
   JSON.stringify(first.steps) === JSON.stringify(second.steps);
 
 /**
- * Funnels section of the Analytics page: ordered pages and signals, built by
- * drag and drop, with the visits lost at each step, by language and country.
+ * Funnels section of the Analytics page. Results: graph of the visits lost at
+ * each step, by language and country. Edit: steps built by drag and drop.
  */
 export const Funnels: FC = () => {
   const content = useIntlayer('analytics-funnels');
@@ -64,6 +68,8 @@ export const Funnels: FC = () => {
   const canWrite = session?.permissions?.includes('analytics:write') ?? false;
 
   const [range, setRange] = useState<FunnelRange>('30d');
+  /** Chosen view; by default the results of a saved funnel. */
+  const [chosenMode, setChosenMode] = useState<FunnelMode | undefined>();
   const [segment, setSegment] = useState<FunnelSegment | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
   /** Unsaved changes per funnel, kept when another one is opened. */
@@ -85,16 +91,21 @@ export const Funnels: FC = () => {
   const savedFunnel = funnels.find(({ id }) => id === funnelId);
   const draft = drafts[funnelId] ?? savedFunnel ?? EMPTY_FUNNEL;
   const { steps } = draft;
+  const mode = chosenMode ?? (savedFunnel ? 'results' : 'edit');
+  const isEditing = mode === 'edit';
   const hasChanges = !hasSameContent(draft, savedFunnel ?? EMPTY_FUNNEL);
 
   const {
     data: reportData,
     isPlaceholderData,
     isLoading: isLoadingReport,
-  } = useGetFunnelReport({ steps, range, ...(segment && { segment }) });
+  } = useGetFunnelReport(
+    { steps, range, ...(segment && { segment }) },
+    isEditing ? { enabled: false } : undefined
+  );
   // Without a step the query is off, and keeps the previous report
   const report =
-    steps.length > 0
+    steps.length > 0 && !isEditing
       ? (reportData?.data as FunnelReport | undefined)
       : undefined;
 
@@ -111,6 +122,7 @@ export const Funnels: FC = () => {
   };
   const selectFunnel = (nextId: string) => {
     setSelectedId(nextId);
+    setChosenMode(undefined);
     setSegment(undefined);
     setChoiceStepId(null);
   };
@@ -136,12 +148,14 @@ export const Funnels: FC = () => {
       if (savedFunnel) {
         await updateFunnel({ funnelId, body });
         discardDraft(funnelId);
+        setChosenMode('results');
         return;
       }
 
       const { data: createdFunnel } = await addFunnel(body);
       if (createdFunnel) setSelectedId(createdFunnel.id);
       discardDraft(NEW_FUNNEL_ID);
+      setChosenMode('results');
     } catch {}
   };
 
@@ -150,6 +164,7 @@ export const Funnels: FC = () => {
       onSuccess: () => {
         discardDraft(funnelId);
         setSelectedId(undefined);
+        setChosenMode(undefined);
       },
       onSettled: () => setIsDeleting(false),
     });
@@ -166,9 +181,23 @@ export const Funnels: FC = () => {
     })
   );
 
+  const modeChoices: SwitchSelectorChoices<FunnelMode> = [
+    { content: content.resultsMode, value: 'results' },
+    { content: content.editMode, value: 'edit' },
+  ];
+  const selectMode = (nextMode: FunnelMode) => {
+    setChosenMode(nextMode);
+    setChoiceStepId(null);
+  };
+
   const enteredVisits = report?.steps[0]?.visits ?? 0;
   const convertedVisits = report?.steps.at(-1)?.visits ?? 0;
   const conversionRate = getRate(convertedVisits, enteredVisits);
+  const startDate =
+    report?.dataSince &&
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+      new Date(report.dataSince)
+    );
 
   if (isLoadingFunnels || (isLoadingTargets && funnels.length === 0)) {
     return <Skeleton className="h-96 w-full" />;
@@ -237,8 +266,20 @@ export const Funnels: FC = () => {
               {content.newFunnel}
             </Button>
           )}
-          {canWrite && (
-            <div className="ms-auto flex flex-wrap items-center gap-2">
+          <div className="ms-auto">
+            <SwitchSelector
+              choices={modeChoices}
+              value={mode}
+              onChange={selectMode}
+              shape="squircle"
+              size="sm"
+            />
+          </div>
+        </div>
+
+        {canWrite && (isEditing || hasChanges) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {isEditing ? (
               <div className="w-44">
                 <Input
                   value={draft.name}
@@ -248,6 +289,10 @@ export const Funnels: FC = () => {
                   maxLength={FUNNEL_NAME_MAX_LENGTH}
                 />
               </div>
+            ) : (
+              <p className="text-sm text-neutral">{content.unsavedChanges}</p>
+            )}
+            <div className="ms-auto flex items-center gap-2">
               {hasChanges && (
                 <Button
                   label={content.discard.value}
@@ -261,7 +306,7 @@ export const Funnels: FC = () => {
                   }}
                 />
               )}
-              {savedFunnel && (
+              {isEditing && savedFunnel && (
                 <Button
                   label={content.delete.value}
                   title={content.delete.value}
@@ -283,21 +328,37 @@ export const Funnels: FC = () => {
                 {content.save}
               </Button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <FunnelPalette
-            options={options}
-            isLoading={isLoadingTargets}
-            hint={choiceStepId ? content.choiceHint : content.paletteHint}
-            onAdd={addTarget}
-            getDragProps={(target) =>
-              drag.getDragProps({ kind: 'target', target })
-            }
-          />
-          <div className="flex min-w-0 flex-col gap-6">
-            {report && (
+        {isEditing ? (
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <FunnelPalette
+              options={options}
+              isLoading={isLoadingTargets}
+              hint={choiceStepId ? content.choiceHint : content.paletteHint}
+              onAdd={addTarget}
+              getDragProps={(target) =>
+                drag.getDragProps({ kind: 'target', target })
+              }
+            />
+            <FunnelCanvas
+              steps={steps}
+              drag={drag}
+              choiceStepId={choiceStepId}
+              onChoiceStepChange={setChoiceStepId}
+              onChange={setSteps}
+            />
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-8">
+            {steps.length === 0 && (
+              <p className="py-16 text-center text-sm text-neutral">
+                {content.noStep}
+              </p>
+            )}
+            {isLoadingReport && <Skeleton className="h-96 w-full" />}
+            {report && enteredVisits > 0 && (
               <dl className="flex flex-wrap gap-y-6">
                 <Stat
                   label={content.enteredLabel}
@@ -336,35 +397,31 @@ export const Funnels: FC = () => {
                 <FunnelSegmentLabel segment={segment} />
               </Button>
             )}
-            <FunnelCanvas
-              steps={steps}
-              results={report?.steps ?? []}
-              isStale={isPlaceholderData}
-              drag={drag}
-              choiceStepId={choiceStepId}
-              onChoiceStepChange={setChoiceStepId}
-              onChange={setSteps}
-            />
-            {report && !isLoadingReport && (
+            {report && (
+              <FunnelChart
+                steps={steps}
+                results={report.steps}
+                isStale={isPlaceholderData}
+                emptyMessage={
+                  <>
+                    <p className="font-medium text-text">{content.noVisit}</p>
+                    <p>
+                      {startDate
+                        ? content.earlierNotCounted({ date: startDate })
+                        : content.notRecorded}
+                    </p>
+                  </>
+                }
+              />
+            )}
+            {report && enteredVisits > 0 && (
               <div className="flex flex-col gap-1 text-xs text-neutral">
-                {!report.dataSince && <p>{content.notRecorded}</p>}
-                {report.dataSince && enteredVisits === 0 && (
-                  <p>{content.noVisit}</p>
-                )}
-                {report.dataSince && (
-                  <p>
-                    {content.dataSince({
-                      date: new Intl.DateTimeFormat(locale, {
-                        dateStyle: 'medium',
-                      }).format(new Date(report.dataSince)),
-                    })}
-                  </p>
-                )}
+                {startDate && <p>{content.dataSince({ date: startDate })}</p>}
                 {report.isTruncated && <p>{content.truncated}</p>}
               </div>
             )}
           </div>
-        </div>
+        )}
       </InsightsSection>
 
       {report && report.steps.length > 1 && report.byLocale.length > 0 && (
