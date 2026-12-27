@@ -330,7 +330,9 @@ export const DictionarySiblingSwitcher: FC<DictionarySiblingSwitcherProps> = ({
             align="start"
           >
             <Container
-              className="flex max-h-[60vh] w-72 flex-col gap-3 overflow-y-auto p-2"
+              className="max-h-[60vh] w-72"
+              isScrollable
+              scrollClassName="gap-3 p-2"
               transparency="xs"
               border
               roundedSize="xl"

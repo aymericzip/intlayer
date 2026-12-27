@@ -216,19 +216,21 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
           roundedSize="2xl"
           transparency="xs"
           separator="y"
+          isScrollable
+          header={
+            <div className="p-2">
+              <Input
+                ref={inputRef}
+                type="search"
+                placeholder={searchPlaceholder.value}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+          }
         >
-          <div className="p-2">
-            <Input
-              ref={inputRef}
-              type="search"
-              placeholder={searchPlaceholder.value}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="h-8 text-sm"
-            />
-          </div>
-
-          <ul className="separator-y separator-text/10 overflow-y-auto p-2">
+          <ul className="p-2">
             {results.length === 0 ? (
               <li className="px-3 py-2 text-sm text-neutral/50">{noResults}</li>
             ) : (

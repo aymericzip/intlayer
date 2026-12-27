@@ -95,16 +95,20 @@ export const History: FC<HistoryProps> = ({
         )}
 
         <Container
-          className="mt-3 max-h-[60vh] min-w-64"
+          className={cn('max-h-[60vh] min-w-64', isOutdated && 'mt-3')}
           separator="y"
           role="list"
-          transparency="xs"
+          background="none"
+          roundedSize="none"
           aria-label="Document history"
+          isScrollable
+          header={
+            <h4 className="px-3 pt-1 pb-3 text-sm font-medium text-foreground">
+              {versionHistory.title}
+            </h4>
+          }
         >
-          <h4 className="mb-2 pb-4 text-sm font-medium text-foreground">
-            {versionHistory.title}
-          </h4>
-          <ol className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1">
+          <ol className="divide-y divide-dashed divide-text/20 p-1">
             {history.map(({ version, date, changes }) => (
               <li
                 className="flex flex-row items-center justify-between gap-3 px-2 py-1 pe-1.5"

@@ -217,47 +217,48 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
             border={border ?? true}
             roundedSize={roundedSize ?? '2xl'}
             borderColor={borderColor ?? 'neutral'}
+            isScrollable
+            header={
+              <>
+                {isMultilingual && (
+                  <div className="m-auto p-2">
+                    <SwitchSelector
+                      defaultValue={seeAllLocales} // Ensure this uses the persisted state
+                      onChange={handleSeeAllLocales}
+                      shape="squircle"
+                      size="sm"
+                      className="w-80! max-w-[calc(100vw-4rem)]"
+                      itemClassName="h-auto min-h-7.5 py-1 text-balance whitespace-normal"
+                      choices={[
+                        {
+                          content: seeAllLocalesSwitch.true.value,
+                          value: true,
+                        },
+                        {
+                          content: seeAllLocalesSwitch.false.value,
+                          value: false,
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
+                {!(isMultilingual && seeAllLocales) && (
+                  <div className="p-2">
+                    <Input
+                      type="search"
+                      aria-label={searchInput.ariaLabel.value}
+                      placeholder={searchInput.placeholder.value}
+                      // Update search query state directly
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      ref={inputRef}
+                    />
+                  </div>
+                )}
+              </>
+            }
           >
-            {isMultilingual && (
-              <div className="m-auto p-2">
-                <SwitchSelector
-                  defaultValue={seeAllLocales} // Ensure this uses the persisted state
-                  onChange={handleSeeAllLocales}
-                  shape="squircle"
-                  size="sm"
-                  className="w-80! max-w-[calc(100vw-4rem)]"
-                  itemClassName="h-auto min-h-7.5 py-1 text-balance whitespace-normal"
-                  choices={[
-                    {
-                      content: seeAllLocalesSwitch.true.value,
-                      value: true,
-                    },
-                    {
-                      content: seeAllLocalesSwitch.false.value,
-                      value: false,
-                    },
-                  ]}
-                />
-              </div>
-            )}
-
-            {!(isMultilingual && seeAllLocales) && (
-              <div className="p-2">
-                <Input
-                  type="search"
-                  aria-label={searchInput.ariaLabel.value}
-                  placeholder={searchInput.placeholder.value}
-                  // Update search query state directly
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  ref={inputRef}
-                />
-              </div>
-            )}
             {/* Kept in "see all" mode too, where it only reorders */}
-            <ol
-              aria-label={languageListLabel.value}
-              className="overflow-y-auto p-1"
-            >
+            <ol aria-label={languageListLabel.value} className="p-1">
               {results.map(
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (
                   <li

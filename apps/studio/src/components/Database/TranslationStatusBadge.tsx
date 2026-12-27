@@ -1,7 +1,6 @@
 import type { TranslationStatusAPI } from '@intlayer/backend-contract/database';
 import { Badge, type BadgeProps } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import {
   CircleHelp,
   CircleDashed,
@@ -141,31 +140,28 @@ export const TranslationStatusLegend: FC = () => {
           under the dashboard sidebar */}
       <Popover.Detail
         identifier="translation-legend"
-        className="w-96 max-w-[90vw] rounded-xl"
+        className="max-h-[70vh] w-96 max-w-[90vw] text-sm"
+        isScrollable
+        scrollClassName="p-3"
       >
-        <Container
-          className="max-h-[70vh] overflow-auto p-3 text-sm"
-          roundedSize="xl"
-        >
-          <p className="mb-2 font-bold">{legendTitle}</p>
-          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
-            {DISPLAYED_TRANSLATION_STATUSES.map((status) => (
-              <div key={status} className="contents">
-                <dt className="flex items-center gap-2">
-                  <TranslationStatusBadge
-                    status={status}
-                    compact
-                    showDetail={false}
-                  />
-                  <TranslationStatusBadge status={status} />
-                </dt>
-                <dd className="text-neutral">
-                  {translationStatuses[status].description}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
+        <p className="mb-2 font-bold">{legendTitle}</p>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+          {DISPLAYED_TRANSLATION_STATUSES.map((status) => (
+            <div key={status} className="contents">
+              <dt className="flex items-center gap-2">
+                <TranslationStatusBadge
+                  status={status}
+                  compact
+                  showDetail={false}
+                />
+                <TranslationStatusBadge status={status} />
+              </dt>
+              <dd className="text-neutral">
+                {translationStatuses[status].description}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </Popover.Detail>
     </Popover>
   );

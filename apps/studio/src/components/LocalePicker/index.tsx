@@ -70,17 +70,20 @@ export const LocalePicker: FC<LocalePickerProps> = ({
           separator="y"
           roundedSize="2xl"
           transparency="xs"
+          isScrollable
+          header={
+            <div className="p-2">
+              <Input
+                ref={inputRef}
+                type="search"
+                placeholder={content.search.value}
+                onChange={(e) => handleSearch(e.target.value)}
+              />
+            </div>
+          }
         >
-          <div className="p-2">
-            <Input
-              ref={inputRef}
-              type="search"
-              placeholder={content.search.value}
-              onChange={(e) => handleSearch(e.target.value)}
-            />
-          </div>
           <ul
-            className="divide-y divide-dashed divide-text/20 overflow-y-auto p-2"
+            className="divide-y divide-dashed divide-text/20 p-2"
             aria-label={content.localeList.value}
           >
             {searchResults.map(

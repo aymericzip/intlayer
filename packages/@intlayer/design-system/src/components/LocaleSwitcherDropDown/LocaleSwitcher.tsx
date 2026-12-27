@@ -164,17 +164,20 @@ export const LocaleSwitcher: FC<LocaleSwitcherProps> = ({
             borderColor={borderColor}
             roundedSize={roundedSize}
             aria-label={languageListLabel.value}
+            isScrollable
+            header={
+              <div className="p-2">
+                <Input
+                  type="search"
+                  aria-label={searchInput.ariaLabel.value}
+                  placeholder={searchInput.placeholder.value}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  ref={inputRef}
+                />
+              </div>
+            }
           >
-            <div className="p-2">
-              <Input
-                type="search"
-                aria-label={searchInput.ariaLabel.value}
-                placeholder={searchInput.placeholder.value}
-                onChange={(e) => handleSearch(e.target.value)}
-                ref={inputRef}
-              />
-            </div>
-            <ol className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1">
+            <ol className="divide-y divide-dashed divide-text/20 p-1">
               {results.map(
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (
                   <li className="px-1.5 py-1" key={localeItem}>

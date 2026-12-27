@@ -23,7 +23,6 @@ import { Container } from '../Container';
 import { DropDown, type PanelProps } from '../DropDown';
 import { Input } from '../Input';
 import { isModifiedClick, type LinkProps } from '../Link';
-import { ScrollFade } from '../ScrollFade';
 
 type LocaleLinkProps = Pick<
   LinkProps,
@@ -181,118 +180,119 @@ export const LocaleNavigationSwitcher: FC<LocaleNavigationSwitcherProps> = ({
             separator="y"
             roundedSize="2xl"
             transparency="xs"
+            isScrollable
+            header={
+              <div className="flex shrink-0 items-center py-1 ps-3.5 pe-1.5">
+                <Search
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  variant="invisible"
+                  className="min-w-0 text-ellipsis"
+                  type="search"
+                  aria-label={searchInput.ariaLabel.value}
+                  placeholder={searchInput.placeholder.value}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  onKeyDown={(event) => {
+                    // The keyboard takes over from a resting pointer
+                    setHoveredLocale(null);
+                    handleKeyDown(event);
+                  }}
+                  aria-activedescendant={
+                    highlightedLocale
+                      ? getLocaleOptionId(highlightedLocale)
+                      : undefined
+                  }
+                  ref={inputRef}
+                />
+              </div>
+            }
           >
-            <div className="flex shrink-0 items-center py-1 ps-3.5 pe-1.5">
-              <Search
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                variant="invisible"
-                className="min-w-0 text-ellipsis"
-                type="search"
-                aria-label={searchInput.ariaLabel.value}
-                placeholder={searchInput.placeholder.value}
-                onChange={(e) => handleSearch(e.target.value)}
-                onKeyDown={(event) => {
-                  // The keyboard takes over from a resting pointer
-                  setHoveredLocale(null);
-                  handleKeyDown(event);
-                }}
-                aria-activedescendant={
-                  highlightedLocale
-                    ? getLocaleOptionId(highlightedLocale)
-                    : undefined
-                }
-                ref={inputRef}
-              />
-            </div>
-            <ScrollFade className="min-h-0 flex-1">
-              <ul
-                className="relative isolate flex flex-col gap-0.5 p-1.5"
-                aria-label={languageListLabel.value}
-                onMouseLeave={() => setHoveredLocale(null)}
-              >
-                {choiceIndicatorPosition && (
+            <ul
+              className="relative isolate flex flex-col gap-0.5 p-1.5"
+              aria-label={languageListLabel.value}
+              onMouseLeave={() => setHoveredLocale(null)}
+            >
+              {choiceIndicatorPosition && (
+                <li
+                  role="presentation"
+                  data-testid="locale-indicator"
+                  className="pointer-events-none absolute inset-x-1.5 -z-1 rounded-xl bg-text/10 transition-[top,height,opacity] duration-300 ease-in-out [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl motion-reduce:transition-none"
+                  style={choiceIndicatorPosition}
+                />
+              )}
+              {searchResults.map(
+                (
+                  { locale: localeItem, currentLocaleName, ownLocaleName },
+                  index
+                ) => (
                   <li
-                    role="presentation"
-                    data-testid="locale-indicator"
-                    className="pointer-events-none absolute inset-x-1.5 -z-1 rounded-xl bg-text/10 transition-[top,height,opacity] duration-300 ease-in-out [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl motion-reduce:transition-none"
-                    style={choiceIndicatorPosition}
-                  />
-                )}
-                {searchResults.map(
-                  (
-                    { locale: localeItem, currentLocaleName, ownLocaleName },
-                    index
-                  ) => (
-                    <li
-                      key={localeItem}
-                      ref={(element) => {
-                        setItemElement(index, element);
-                        localeItemsRef.current[index] = element!;
-                      }}
-                      data-indicator={localeItem === indicatedLocale}
-                      onMouseEnter={() => setHoveredLocale(localeItem)}
-                    >
-                      <Link
-                        id={getLocaleOptionId(localeItem)}
-                        label={switchTo({ locale: currentLocaleName }).value}
-                        to={pathWithoutLocale}
-                        locale={localeItem}
-                        isActive={locale === localeItem}
-                        variant="hoverable"
-                        color="text"
-                        // The sliding indicator draws the background
-                        className="hover:bg-transparent aria-[current]:bg-transparent"
-                        // The closed panel still intersects the viewport:
-                        // `viewport` would download the page in every locale
-                        preload="intent"
-                        replace
-                        onClick={(event) => {
-                          // Modified clicks open a new tab: keep this tab's locale
-                          if (isModifiedClick(event)) return;
+                    key={localeItem}
+                    ref={(element) => {
+                      setItemElement(index, element);
+                      localeItemsRef.current[index] = element!;
+                    }}
+                    data-indicator={localeItem === indicatedLocale}
+                    onMouseEnter={() => setHoveredLocale(localeItem)}
+                  >
+                    <Link
+                      id={getLocaleOptionId(localeItem)}
+                      label={switchTo({ locale: currentLocaleName }).value}
+                      to={pathWithoutLocale}
+                      locale={localeItem}
+                      isActive={locale === localeItem}
+                      variant="hoverable"
+                      color="text"
+                      // The sliding indicator draws the background
+                      className="hover:bg-transparent aria-[current]:bg-transparent"
+                      // The closed panel still intersects the viewport:
+                      // `viewport` would download the page in every locale
+                      preload="intent"
+                      replace
+                      onClick={(event) => {
+                        // Modified clicks open a new tab: keep this tab's locale
+                        if (isModifiedClick(event)) return;
 
-                          // The committed route supplies the locale to IntlayerProvider.
-                          setLocale(localeItem);
-                          playSound('locale');
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-6 px-2.5 py-1.5">
-                          <div className="flex flex-col text-nowrap">
-                            <span
-                              className="text-sm font-medium"
-                              dir={getHTMLTextDir(localeItem)}
-                              lang={localeItem}
-                              suppressHydrationWarning
-                            >
-                              {ownLocaleName}
-                            </span>
-                            <span
-                              className="text-xs text-muted-foreground"
-                              suppressHydrationWarning
-                            >
-                              {currentLocaleName}
-                            </span>
-                          </div>
-                          {/* The filled code marks the current locale */}
+                        // The committed route supplies the locale to IntlayerProvider.
+                        setLocale(localeItem);
+                        playSound('locale');
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-6 px-2.5 py-1.5">
+                        <div className="flex flex-col text-nowrap">
                           <span
-                            className={cn(
-                              'rounded-full px-2 py-0.5 text-xs text-nowrap',
-                              locale === localeItem
-                                ? 'bg-text font-medium text-text-opposite'
-                                : 'text-muted-foreground'
-                            )}
+                            className="text-sm font-medium"
+                            dir={getHTMLTextDir(localeItem)}
+                            lang={localeItem}
+                            suppressHydrationWarning
                           >
-                            {localeItem.toUpperCase()}
+                            {ownLocaleName}
+                          </span>
+                          <span
+                            className="text-xs text-muted-foreground"
+                            suppressHydrationWarning
+                          >
+                            {currentLocaleName}
                           </span>
                         </div>
-                      </Link>
-                    </li>
-                  )
-                )}
-              </ul>
-            </ScrollFade>
+                        {/* The filled code marks the current locale */}
+                        <span
+                          className={cn(
+                            'rounded-full px-2 py-0.5 text-xs text-nowrap',
+                            locale === localeItem
+                              ? 'bg-text font-medium text-text-opposite'
+                              : 'text-muted-foreground'
+                          )}
+                        >
+                          {localeItem.toUpperCase()}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                )
+              )}
+            </ul>
           </Container>
         </DropDown.Panel>
       </DropDown>

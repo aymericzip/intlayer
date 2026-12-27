@@ -57,7 +57,9 @@ export const DashboardNavbarProfile: FC = () => {
         yAlign="above"
       >
         <Container
-          className="max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto border border-neutral/15 bg-card p-1.5 shadow-lg"
+          className="max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-1rem)] border border-neutral/15 shadow-lg"
+          isScrollable
+          scrollClassName="p-1.5"
           transparency="none"
           padding="none"
           roundedSize="xl"

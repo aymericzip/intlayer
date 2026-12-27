@@ -487,20 +487,24 @@ export const Browser = ({
                 roundedSize="2xl"
                 border
                 borderColor="neutral"
+                isScrollable
+                scrollClassName="max-h-64"
+                header={
+                  <div className="p-2">
+                    <Input
+                      type="search"
+                      ref={sitemapInputRef}
+                      aria-label={content.sitemapSearchAriaLabel.value}
+                      placeholder={content.sitemapSearchPlaceholder.value}
+                      onChange={(e) => setSitemapSearch(e.target.value)}
+                      value={sitemapSearch}
+                      size="sm"
+                    />
+                  </div>
+                }
               >
-                <div className="p-2">
-                  <Input
-                    type="search"
-                    ref={sitemapInputRef}
-                    aria-label={content.sitemapSearchAriaLabel.value}
-                    placeholder={content.sitemapSearchPlaceholder.value}
-                    onChange={(e) => setSitemapSearch(e.target.value)}
-                    value={sitemapSearch}
-                    size="sm"
-                  />
-                </div>
                 <ul
-                  className="max-h-64 divide-y divide-dotted divide-neutral/30 overflow-y-auto p-2 text-center"
+                  className="divide-y divide-dotted divide-neutral/30 p-2 text-center"
                   aria-label={content.sitemapButtonLabel.value}
                 >
                   {sitemapLoading ? (

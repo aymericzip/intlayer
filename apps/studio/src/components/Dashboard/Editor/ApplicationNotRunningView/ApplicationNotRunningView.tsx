@@ -91,7 +91,9 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
               xAlign="end"
               transparency="none"
               roundedSize="2xl"
-              className="max-h-[80dvh] w-120 max-w-[calc(100vw-2rem)] overflow-y-auto p-5 text-start text-sm"
+              className="max-h-[80dvh] w-120 max-w-[calc(100vw-2rem)] text-start text-sm"
+              isScrollable
+              scrollClassName="p-5"
             >
               <p className="mb-3 font-semibold">{tipsTitle}</p>
               <ul className="list-outside list-disc space-y-2 ps-5 wrap-anywhere text-neutral">

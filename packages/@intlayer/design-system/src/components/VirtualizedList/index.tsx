@@ -3,6 +3,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@utils/cn';
 import { type Key, type ReactNode, useRef } from 'react';
+import { ScrollFade } from '../ScrollFade';
 
 /** Rows rendered beyond each edge of the viewport, for a smooth scroll. */
 const DEFAULT_OVERSCAN = 6;
@@ -60,10 +61,7 @@ export const VirtualizedList = <Item,>({
   });
 
   return (
-    <div
-      ref={scrollElementRef}
-      className={cn('min-h-0 overflow-y-auto', className)}
-    >
+    <ScrollFade ref={scrollElementRef} className={cn('min-h-0', className)}>
       <ul
         className="relative w-full"
         style={{ height: virtualizer.getTotalSize() }}
@@ -87,6 +85,6 @@ export const VirtualizedList = <Item,>({
           );
         })}
       </ul>
-    </div>
+    </ScrollFade>
   );
 };

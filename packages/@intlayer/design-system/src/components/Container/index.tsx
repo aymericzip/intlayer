@@ -4,7 +4,9 @@ import type {
   FC,
   HTMLAttributes,
   PropsWithChildren,
+  ReactNode,
 } from 'react';
+import { ScrollFade } from '../ScrollFade';
 
 /**
  * Classes of the container, by variant
@@ -140,6 +142,14 @@ export type ContainerProps = PropsWithChildren<
   DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement> & {
     /** Whether to show a border around the container */
     border?: boolean;
+    /** Scrolls the children, fading out the edges where they continue */
+    isScrollable?: boolean;
+    /** Classes of the scroll area, when `isScrollable` */
+    scrollClassName?: string;
+    /** Content kept in place above the children */
+    header?: ReactNode;
+    /** Content kept in place below the children */
+    footer?: ReactNode;
   };
 
 /**
@@ -168,6 +178,10 @@ export type ContainerProps = PropsWithChildren<
  * @param borderColor - Color of the border (default: 'text')
  * @param background - Background interaction behavior (default: 'none')
  * @param gap - Space between child elements (default: 'none')
+ * @param isScrollable - Whether the children scroll, with faded edges (default: false)
+ * @param scrollClassName - Classes of the scroll area (its padding, gap…)
+ * @param header - Content kept in place above the children
+ * @param footer - Content kept in place below the children
  * @param className - Additional CSS classes
  * @param props - Additional HTML div attributes including ARIA attributes
  */
@@ -182,6 +196,10 @@ export const Container: FC<ContainerProps> = ({
   borderColor,
   background,
   gap,
+  isScrollable = false,
+  scrollClassName,
+  header,
+  footer,
   ...props
 }) => (
   <div
@@ -201,6 +219,14 @@ export const Container: FC<ContainerProps> = ({
     )}
     {...props}
   >
-    {children}
+    {header}
+    {isScrollable ? (
+      <ScrollFade className={cn('flex min-h-0 flex-col', scrollClassName)}>
+        {children}
+      </ScrollFade>
+    ) : (
+      children
+    )}
+    {footer}
   </div>
 );

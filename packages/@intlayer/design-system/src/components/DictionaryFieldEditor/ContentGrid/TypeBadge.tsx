@@ -164,7 +164,23 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
         identifier="type-picker"
         onOpenChange={handleOpenChange}
         roundedSize="2xl"
-        className="min-w-74 p-2"
+        className="min-w-74 gap-4 p-2"
+        isScrollable={!pendingType}
+        scrollClassName="max-h-96 gap-2"
+        header={
+          isOpen &&
+          !pendingType && (
+            <Input
+              size="sm"
+              className="bg-text-opposite"
+              autoFocus={isOpen}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder={content.typeSearchPlaceholder.value}
+              aria-label={content.typeSearchPlaceholder.value}
+            />
+          )
+        }
       >
         {isOpen && pendingType && (
           <div className="flex flex-col gap-3 p-1">
@@ -194,59 +210,46 @@ export const TypeBadge: FC<TypeBadgeProps> = ({ row, className }) => {
             </div>
           </div>
         )}
-        {isOpen && !pendingType && (
-          <div className="flex flex-col gap-4">
-            <Input
-              size="sm"
-              className="bg-text-opposite"
-              autoFocus={isOpen}
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder={content.typeSearchPlaceholder.value}
-              aria-label={content.typeSearchPlaceholder.value}
-            />
-            <div className="max-h-xl flex flex-col gap-2 overflow-y-auto">
-              {TYPE_GROUPS.map(({ groupKey, nodeTypes }) => {
-                const matchingTypes = nodeTypes.filter(
-                  (nodeType) =>
-                    (canBeTranslation || nodeType !== NodeTypes.TRANSLATION) &&
-                    (normalizedQuery === '' ||
-                      nodeType.toLowerCase().includes(normalizedQuery) ||
-                      getTypeLabel(nodeType)
-                        .toLowerCase()
-                        .includes(normalizedQuery))
-                );
+        {isOpen &&
+          !pendingType &&
+          TYPE_GROUPS.map(({ groupKey, nodeTypes }) => {
+            const matchingTypes = nodeTypes.filter(
+              (nodeType) =>
+                (canBeTranslation || nodeType !== NodeTypes.TRANSLATION) &&
+                (normalizedQuery === '' ||
+                  nodeType.toLowerCase().includes(normalizedQuery) ||
+                  getTypeLabel(nodeType)
+                    .toLowerCase()
+                    .includes(normalizedQuery))
+            );
 
-                if (matchingTypes.length === 0) return null;
+            if (matchingTypes.length === 0) return null;
 
-                return (
-                  <div key={groupKey} className="flex flex-col">
-                    <span className="px-2 py-1 text-xs text-neutral">
-                      {content[groupKey]}
+            return (
+              <div key={groupKey} className="flex flex-col">
+                <span className="px-2 py-1 text-xs text-neutral">
+                  {content[groupKey]}
+                </span>
+                {matchingTypes.map((nodeType) => (
+                  <button
+                    key={nodeType}
+                    type="button"
+                    onClick={() => selectType(nodeType)}
+                    aria-current={nodeType === currentType}
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-start text-sm hover:bg-text/10 aria-current:bg-text/10 aria-current:font-semibold"
+                  >
+                    <span>{getTypeLabel(nodeType)}</span>
+                    <span
+                      className="font-mono text-[10px] text-neutral"
+                      dir="ltr"
+                    >
+                      {nodeType}
                     </span>
-                    {matchingTypes.map((nodeType) => (
-                      <button
-                        key={nodeType}
-                        type="button"
-                        onClick={() => selectType(nodeType)}
-                        aria-current={nodeType === currentType}
-                        className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-start text-sm hover:bg-text/10 aria-current:bg-text/10 aria-current:font-semibold"
-                      >
-                        <span>{getTypeLabel(nodeType)}</span>
-                        <span
-                          className="font-mono text-[10px] text-neutral"
-                          dir="ltr"
-                        >
-                          {nodeType}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
       </Popover.Panel>
     </Popover>
   );

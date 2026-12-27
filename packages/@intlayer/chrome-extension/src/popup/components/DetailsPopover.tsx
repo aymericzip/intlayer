@@ -21,7 +21,9 @@ export const DetailsPopover: FunctionComponent<{
     </button>
     <Popover.Detail
       identifier={identifier}
-      className="flex max-h-72 w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 overflow-auto bg-background p-4 text-start text-xs leading-relaxed"
+      className="max-h-72 w-80 max-w-[calc(100vw-2rem)] text-start text-xs leading-relaxed"
+      isScrollable
+      scrollClassName="gap-2 p-4"
       isFocusable
       isOverable
     >

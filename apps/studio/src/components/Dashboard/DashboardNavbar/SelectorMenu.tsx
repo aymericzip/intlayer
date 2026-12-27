@@ -2,7 +2,6 @@ import { Container } from '@intlayer/design-system/container';
 import { Check, Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
-import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   type FC,
   type FocusEvent,
@@ -92,6 +91,7 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
         name.toLocaleLowerCase().includes(normalizedQuery)
       )
     : items;
+  const hasItems = displayedItems.length > 0;
   // Row selected by Enter from the search field
   const firstMatchId =
     hasSearch && normalizedQuery ? displayedItems[0]?.id : undefined;
@@ -126,75 +126,79 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
       onKeyDown={handleMenuNavigation}
       onFocus={handleFocus}
       className="group/selector w-72 max-w-[calc(100vw-1rem)] gap-1 border border-neutral/15 p-1.5 shadow-lg"
+      isScrollable={hasItems}
+      scrollClassName="max-h-[min(20rem,60dvh)]"
+      header={
+        hasSearch ? (
+          <div className="mb-3">
+            <SearchInput
+              aria-label={search.placeholder}
+              placeholder={search.placeholder}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              shortcutEnabled={false}
+              className="rounded-lg supports-[corner-shape:squircle]:rounded-xl"
+            />
+          </div>
+        ) : (
+          <span className="px-2 pt-1.5 pb-0.5 text-xs text-neutral">
+            {title}
+          </span>
+        )
+      }
+      footer={
+        createAction && (
+          <div className="-mx-1.5 mt-0.5 border-t border-neutral/15 px-1.5 pt-1.5">
+            <button
+              type="button"
+              aria-label={createAction.label}
+              onClick={createAction.onClick}
+              className={ROW_CLASS_NAME}
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center text-neutral">
+                <Plus className="size-4" aria-hidden />
+              </span>
+              {createAction.text}
+            </button>
+          </div>
+        )
+      }
     >
-      {hasSearch ? (
-        <div className="mb-3">
-          <SearchInput
-            aria-label={search.placeholder}
-            placeholder={search.placeholder}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleSearchKeyDown}
-            shortcutEnabled={false}
-            className="rounded-lg supports-[corner-shape:squircle]:rounded-xl"
-          />
-        </div>
-      ) : (
-        <span className="px-2 pt-1.5 pb-0.5 text-xs text-neutral">{title}</span>
-      )}
-
-      {displayedItems.length > 0 ? (
-        <ScrollFade className="max-h-[min(20rem,60dvh)] overflow-y-auto">
-          <ul className="flex flex-col gap-0.5">
-            {displayedItems.map(({ id, name, icon, badge }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  aria-label={name}
-                  aria-current={id === selectedId || undefined}
-                  aria-busy={id === pendingId || undefined}
-                  aria-disabled={Boolean(pendingId) || undefined}
-                  data-first-match={id === firstMatchId || undefined}
-                  onClick={() => handleSelect(id)}
-                  className={ROW_CLASS_NAME}
-                >
-                  {icon}
-                  <span className="min-w-0 flex-1 truncate" title={name}>
-                    {name}
-                  </span>
-                  {badge}
-                  {id === pendingId ? (
-                    <Loader className="size-4 flex-none" />
-                  ) : (
-                    id === selectedId && (
-                      <Check className="size-4 shrink-0" aria-hidden />
-                    )
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </ScrollFade>
+      {hasItems ? (
+        <ul className="flex flex-col gap-0.5">
+          {displayedItems.map(({ id, name, icon, badge }) => (
+            <li key={id}>
+              <button
+                type="button"
+                aria-label={name}
+                aria-current={id === selectedId || undefined}
+                aria-busy={id === pendingId || undefined}
+                aria-disabled={Boolean(pendingId) || undefined}
+                data-first-match={id === firstMatchId || undefined}
+                onClick={() => handleSelect(id)}
+                className={ROW_CLASS_NAME}
+              >
+                {icon}
+                <span className="min-w-0 flex-1 truncate" title={name}>
+                  {name}
+                </span>
+                {badge}
+                {id === pendingId ? (
+                  <Loader className="size-4 flex-none" />
+                ) : (
+                  id === selectedId && (
+                    <Check className="size-4 shrink-0" aria-hidden />
+                  )
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <span className="px-2 py-6 text-center text-sm text-neutral">
           {search?.emptyMessage}
         </span>
-      )}
-
-      {createAction && (
-        <div className="-mx-1.5 mt-0.5 border-t border-neutral/15 px-1.5 pt-1.5">
-          <button
-            type="button"
-            aria-label={createAction.label}
-            onClick={createAction.onClick}
-            className={ROW_CLASS_NAME}
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center text-neutral">
-              <Plus className="size-4" aria-hidden />
-            </span>
-            {createAction.text}
-          </button>
-        </div>
       )}
     </Container>
   );

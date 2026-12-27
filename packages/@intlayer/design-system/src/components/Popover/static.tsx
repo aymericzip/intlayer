@@ -189,6 +189,37 @@ export type DetailProps = ComponentProps<typeof Container> & {
 };
 
 /**
+ * Arrow of the panel: a soft bump whose sides flare into the border, drawn over
+ * it so that the outline runs from the panel to the tip without a corner.
+ */
+const PopoverArrow: FC<Required<Pick<DetailProps, 'xAlign' | 'yAlign'>>> = ({
+  xAlign,
+  yAlign,
+}) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 20 10"
+    className={cn(
+      'absolute h-2.5 w-5 border-0 fill-card stroke-text/15',
+      xAlign === 'start' && 'inset-s-3',
+      xAlign === 'center' && 'left-1/2 -translate-x-1/2',
+      xAlign === 'end' && 'inset-e-3',
+      yAlign === 'below' && 'bottom-full',
+      yAlign === 'above' && 'top-full rotate-180'
+    )}
+  >
+    <path
+      stroke="none"
+      d="M0 9.5C4.5 9.5 5.5 2.5 10 2.5C14.5 2.5 15.5 9.5 20 9.5V10H0Z"
+    />
+    <path
+      fill="none"
+      d="M0 9.5C4.5 9.5 5.5 2.5 10 2.5C14.5 2.5 15.5 9.5 20 9.5"
+    />
+  </svg>
+);
+
+/**
  * Popover Detail Component
  *
  * The actual popover content container with advanced positioning, animation, and
@@ -210,7 +241,7 @@ export type DetailProps = ComponentProps<typeof Container> & {
  * - The panel is as wide as its content, whatever the trigger width
  *
  * Arrow Indicators:
- * - CSS-generated arrow continuing the border of the panel
+ * - Soft curved arrow continuing the border of the panel
  * - Positioned based on alignment settings
  * - Points toward trigger for visual connection
  * - Can be disabled for clean, minimal appearance
@@ -248,6 +279,20 @@ export type DetailProps = ComponentProps<typeof Container> & {
  * </Popover.Detail>
  * ```
  *
+ * @example
+ * Long content, scrolling under a title that stays in place:
+ * ```jsx
+ * <Popover.Detail
+ *   identifier="history"
+ *   isScrollable
+ *   className="max-h-80"
+ *   scrollClassName="p-3"
+ *   header={<h4 className="p-3">History</h4>}
+ * >
+ *   <ol>…</ol>
+ * </Popover.Detail>
+ * ```
+ *
  * @param props - Popover Detail component props
  * @returns Positioned popover content with animations and accessibility
  */
@@ -261,6 +306,7 @@ const Detail: FC<DetailProps> = ({
   identifier,
   className,
   displayArrow = true,
+  header,
   ...props
 }) => {
   const { triggerId, panelId } = usePopoverIds(identifier);
@@ -284,28 +330,6 @@ const Detail: FC<DetailProps> = ({
         yAlign === 'below' && 'top-full',
         yAlign === 'above' && 'bottom-full',
 
-        /* Arrow: a rotated square sharing the background and the hairline of the
-           panel, clipped to its outer half so it never covers the content */
-        displayArrow &&
-          'before:absolute before:size-3 before:rotate-45 before:border-text/15 before:bg-card before:content-[""]',
-
-        /* Horizontal positioning */
-        displayArrow && xAlign === 'start' && 'before:inset-s-3',
-        displayArrow &&
-          xAlign === 'center' &&
-          'before:left-1/2 before:-translate-x-1/2',
-        displayArrow && xAlign === 'end' && 'before:inset-e-3',
-
-        /* Arrow pointing up (when popover is below trigger) */
-        displayArrow &&
-          yAlign === 'below' &&
-          'before:-top-1.5 before:border-t before:border-l before:[clip-path:polygon(0_0,100%_0,0_100%)]',
-
-        /* Arrow pointing down (when popover is above trigger) */
-        displayArrow &&
-          yAlign === 'above' &&
-          'before:-bottom-1.5 before:border-r before:border-b before:[clip-path:polygon(100%_0,100%_100%,0_100%)]',
-
         /* Visibility management */
         'overflow-x-visible opacity-0 transition-all duration-400 ease-in-out',
         isHidden !== false ? 'invisible' : 'visible opacity-100 delay-800',
@@ -315,6 +339,13 @@ const Detail: FC<DetailProps> = ({
           `group-focus-within/popover:visible group-focus-within/popover:opacity-100 group-focus-within/popover:delay-800`,
         className
       )}
+      // Next to the content rather than in it, so a scroll area never clips it
+      header={
+        <>
+          {displayArrow && <PopoverArrow xAlign={xAlign} yAlign={yAlign} />}
+          {header}
+        </>
+      }
       {...props}
     >
       {children}

@@ -1,5 +1,4 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { Columns2 as Columns } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { TOOLBAR_BUTTON_CLASS_NAME } from '@intlayer/design-system/studio';
@@ -32,15 +31,12 @@ export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
     </Button>
     <PopoverStatic.Detail
       identifier={identifier}
-      className="w-max max-w-[90vw] rounded-xl"
+      className="max-h-[65vh] w-max max-w-[90vw]"
+      isScrollable
+      scrollClassName="gap-2 px-3 pb-3"
+      header={<p className="p-3 font-bold">{title}</p>}
     >
-      <Container
-        className="flex max-h-[65vh] flex-col gap-2 overflow-auto p-3"
-        roundedSize="xl"
-      >
-        <p className="mb-2 font-bold">{title}</p>
-        {children}
-      </Container>
+      {children}
     </PopoverStatic.Detail>
   </PopoverStatic>
 );

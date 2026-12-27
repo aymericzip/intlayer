@@ -142,7 +142,7 @@ export const ChangeSetPopover: FC<ChangeSetPopoverProps> = ({
         xAlign="end"
         yAlign="above"
         roundedSize="2xl"
-        className="flex max-h-96 w-[min(28rem,90vw)] cursor-default flex-col gap-2 overflow-hidden rounded-2xl p-3"
+        className="flex max-h-96 w-[min(28rem,90vw)] cursor-default flex-col gap-2 p-3"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold">{content.title}</span>

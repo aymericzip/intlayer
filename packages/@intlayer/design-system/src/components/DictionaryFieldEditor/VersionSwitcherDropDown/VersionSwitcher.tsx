@@ -53,8 +53,9 @@ export const VersionSwitcher: FC<VersionSwitcherProps> = ({ panelProps }) => {
             roundedSize="2xl"
             borderColor="text"
             aria-label={versionSwitcherLabel.value}
+            isScrollable
           >
-            <ol className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1">
+            <ol className="divide-y divide-dashed divide-text/20 p-1">
               {versions.reverse().map((version) => (
                 <li className="px-1.5 py-1" key={version}>
                   <Button
