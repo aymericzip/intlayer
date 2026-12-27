@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 8
 title: "Intlayer Studio Navigation: Where to Find Every Page and Setting"
 description: "Find the right Intlayer Studio URL for each task: create an access key, add members, manage dictionaries, switch environment, change plan or delete your account."
@@ -118,6 +118,7 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 | Create an A/B test                | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)      |
 | See visitors, pages and locales   | [/analytics](https://studio.intlayer.org/analytics)                 | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)         |
 | See the goals sent with `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)         |
+| Build a conversion funnel         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#funnels) |
 | Scan my site for i18n SEO issues  | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                 |
 | Edit my GitHub repository online  | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                 |
 

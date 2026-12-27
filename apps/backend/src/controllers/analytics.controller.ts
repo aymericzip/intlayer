@@ -165,6 +165,7 @@ export const ingestAnalyticsEvents = async (
     await analyticsService.ingestEvents(project.id, boundedEvents, {
       sessionId,
       visitorId,
+      locales: project.locales,
       ...resolveRequestGeo(request),
     });
 

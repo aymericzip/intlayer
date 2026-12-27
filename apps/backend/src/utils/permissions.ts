@@ -39,7 +39,7 @@ export type Action = 'read' | 'write' | 'admin';
  * A first‑class entity in your domain model that you want to protect.
  */
 export type Resource = {
-  /** Aggregated audience / content analytics of a project (read-only). */
+  /** Audience and content analytics of a project, and its saved funnels. */
   analytics: AnalyticsRollup;
   organization: Organization;
   project: Project;
@@ -249,6 +249,7 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ organization, project }: SessionContext) =>
       String(project?.organizationId) === String(organization?.id),
+    'analytics:write': isSessionProjectInOrganization,
 
     'dictionary:read': isSessionProjectInOrganization,
     'dictionary:write': isSessionProjectInOrganization,
@@ -368,6 +369,7 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ project, user }: SessionContext) =>
       project?.adminsIds?.map(String).includes(String(user?.id)),
+    'analytics:write': isSessionProjectAdmin,
 
     'databaseSchema:read': isSessionProjectAdmin,
     'databaseSchema:write': isSessionProjectAdmin,
@@ -435,6 +437,8 @@ export const ROLE_POLICY = {
 
     'analytics:read': ({ user, project }: SessionContext) =>
       project?.membersIds?.map(String).includes(String(user?.id)),
+    // Saving, changing and deleting funnels
+    'analytics:write': isSessionProjectMember,
 
     'databaseSchema:read': isSessionProjectMember,
     // The development loop: pushing schemas anywhere but production

@@ -1,4 +1,6 @@
 import type {
+  AddFunnelBody,
+  AddFunnelResult,
   AnalyticsAnnotationType,
   AnalyticsRoutes,
   AudienceRange,
@@ -12,6 +14,10 @@ import type {
   GetPageFlowResult,
   CheckAnalyticsSetupParams,
   CheckAnalyticsSetupResult,
+  DeleteFunnelResult,
+  FunnelRange,
+  GetFunnelsResult,
+  GetFunnelTargetsResult,
   GetAnalyticsSetupProjectsResult,
   GetPageMetadataResult,
   IngestAnalyticsBody,
@@ -19,6 +25,10 @@ import type {
   RunAnalyticsRealtimeReportBody,
   RunAnalyticsReportBody,
   RunAnalyticsReportResult,
+  RunFunnelReportBody,
+  RunFunnelReportResult,
+  UpdateFunnelBody,
+  UpdateFunnelResult,
 } from '@intlayer/backend-contract/analytics';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
@@ -53,6 +63,12 @@ const analyticsEndpoints = {
   runAnalyticsReport: { method: 'POST', path: '/report' },
   runAnalyticsRealtimeReport: { method: 'POST', path: '/realtime-report' },
   getAnalyticsAnnotations: { method: 'GET', path: '/annotations' },
+  getFunnels: { method: 'GET', path: '/funnels' },
+  addFunnel: { method: 'POST', path: '/funnels' },
+  updateFunnel: { method: 'PUT', path: '/funnels/:funnelId' },
+  deleteFunnel: { method: 'DELETE', path: '/funnels/:funnelId' },
+  getFunnelTargets: { method: 'GET', path: '/funnel-targets' },
+  runFunnelReport: { method: 'POST', path: '/funnel-report' },
 } as const satisfies RouteEndpoints<AnalyticsRoutes>;
 
 export const getAnalyticsAPI = (
@@ -336,7 +352,119 @@ export const getAnalyticsAPI = (
       }
     );
 
+  /**
+   * Saved funnels of the project.
+   */
+  const getFunnels = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetFunnelsResult>(
+      buildRouteURL(backendURL, analyticsGroup, analyticsEndpoints.getFunnels),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.getFunnels.method }
+    );
+
+  /**
+   * Saves a funnel.
+   * @param body - Name and ordered steps.
+   */
+  const addFunnel = async (
+    body: AddFunnelBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<AddFunnelResult>(
+      buildRouteURL(backendURL, analyticsGroup, analyticsEndpoints.addFunnel),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.addFunnel.method, body }
+    );
+
+  /**
+   * Renames a funnel or changes its steps.
+   * @param funnelId - Id of the funnel.
+   * @param body - Name and ordered steps.
+   */
+  const updateFunnel = async (
+    funnelId: string,
+    body: UpdateFunnelBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<UpdateFunnelResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.updateFunnel,
+        { funnelId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.updateFunnel.method, body }
+    );
+
+  /**
+   * Deletes a funnel.
+   * @param funnelId - Id of the funnel.
+   */
+  const deleteFunnel = async (
+    funnelId: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteFunnelResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.deleteFunnel,
+        { funnelId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.deleteFunnel.method }
+    );
+
+  /**
+   * Pages (without their locale prefix) and goals a funnel step can use.
+   * @param range - Rolling window they were seen in.
+   */
+  const getFunnelTargets = async (
+    range: FunnelRange,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetFunnelTargetsResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.getFunnelTargets
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.getFunnelTargets.method, params: { range } }
+    );
+
+  /**
+   * Conversion of the visits through ordered steps, saved or not.
+   * @param body - Steps, window, and language or country to limit it to.
+   */
+  const runFunnelReport = async (
+    body: RunFunnelReportBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<RunFunnelReportResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.runFunnelReport
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.runFunnelReport.method, body }
+    );
+
   return {
+    getFunnels,
+    addFunnel,
+    updateFunnel,
+    deleteFunnel,
+    getFunnelTargets,
+    runFunnelReport,
     sendEvents,
     getSchema,
     runReport,

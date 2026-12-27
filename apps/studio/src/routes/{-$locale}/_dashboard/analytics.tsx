@@ -1,4 +1,4 @@
-import { Target, Users } from '@intlayer/design-system/icons';
+import { Filter, Target, Users } from '@intlayer/design-system/icons';
 import {
   App_Dashboard,
   App_Dashboard_Analytics,
@@ -25,6 +25,7 @@ import {
   type DashboardTab,
   DashboardTabs,
 } from '#components/Dashboard/DashboardTabs';
+import { Funnels } from '#components/Dashboard/Funnels/Funnels.tsx';
 import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';
@@ -95,18 +96,24 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   },
 });
 
-type AnalyticsSection = 'audience' | 'signals';
+type AnalyticsSection = 'audience' | 'signals' | 'funnels';
 
-const ANALYTICS_SECTIONS: AnalyticsSection[] = ['audience', 'signals'];
+const ANALYTICS_SECTIONS: AnalyticsSection[] = [
+  'audience',
+  'signals',
+  'funnels',
+];
 
 function AnalyticsPage() {
   const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
   const { title: signalsTab } = useIntlayer('tracked-goals');
+  const { title: funnelsTab } = useIntlayer('analytics-funnels');
   const [section = 'audience', setSection] = useHashSection(ANALYTICS_SECTIONS);
 
   const tabs: DashboardTab<AnalyticsSection>[] = [
     { value: 'audience', label: audienceTab, icon: Users },
     { value: 'signals', label: signalsTab, icon: Target },
+    { value: 'funnels', label: funnelsTab, icon: Filter },
   ];
 
   return (
@@ -118,7 +125,9 @@ function AnalyticsPage() {
           'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
         )}
       >
-        {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
+        {section === 'audience' && <DashboardAudience />}
+        {section === 'signals' && <TrackedGoals />}
+        {section === 'funnels' && <Funnels />}
       </div>
     </DashboardContentLayout>
   );

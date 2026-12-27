@@ -1,5 +1,6 @@
+import type { FunnelStep } from '@intlayer/backend-contract/analytics';
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Types } from 'mongoose';
+import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
 
 /**
  * The kind of signal an ingested analytics event carries. Mirrors the wire
@@ -399,3 +400,49 @@ export interface AnalyticsExperimentGoal extends Document {
 }
 
 export type AnalyticsExperimentGoalSchema = RenameId<AnalyticsExperimentGoal>;
+
+/** Page seen or goal reached during a visit. */
+export type AnalyticsJourneyStep = {
+  type: 'page' | 'goal';
+  /** Pathname without its locale prefix, or name of the goal. */
+  value: string;
+  locale?: string;
+  at: Date;
+};
+
+/**
+ * Ordered pages and goals of one anonymous visit (a browser tab), kept about
+ * 90 days for the funnels. Holds the country only, never the city nor an IP.
+ */
+export interface AnalyticsJourney extends Document {
+  id: Types.ObjectId;
+  projectId: Types.ObjectId;
+  /** SHA-256 of the client session id — not reversible to a user. */
+  sessionHash: string;
+  /** ISO country code, `ZZ` when unknown. */
+  country: string;
+  startedAt: Date;
+  /** Oldest first, the first ones of the visit only. */
+  steps: AnalyticsJourneyStep[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AnalyticsJourneySchema = RenameId<AnalyticsJourney>;
+
+/** Funnel saved in a project. */
+export type AnalyticsFunnel = {
+  id: Types.ObjectId;
+  projectId: Types.ObjectId;
+  name: string;
+  steps: FunnelStep[];
+  creatorId?: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type AnalyticsFunnelAPI = ObjectIdToString<AnalyticsFunnel>;
+export type AnalyticsFunnelSchema = RenameId<AnalyticsFunnel>;
+export type AnalyticsFunnelModelType = Model<AnalyticsFunnel>;
+export type AnalyticsFunnelDocument = Document<unknown, {}, AnalyticsFunnel> &
+  AnalyticsFunnel;

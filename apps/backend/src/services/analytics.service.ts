@@ -8,6 +8,7 @@ import {
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
+import { recordJourney } from '@services/analyticsFunnel/journey.service';
 import { recordExperimentActivity } from '@services/experiment/experimentParticipation.service';
 import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
 import {
@@ -55,6 +56,8 @@ export type IngestContext = {
   country?: string;
   /** City derived from the request's CDN geo headers. */
   city?: string;
+  /** Locales of the project, stripped from the paths of the journeys. */
+  locales?: string[];
   /** City-level latitude derived from the request's CDN geo headers. */
   latitude?: number;
   /** City-level longitude derived from the request's CDN geo headers. */
@@ -161,6 +164,8 @@ export type AnalyticsIngestProject = {
   /** Declared application URL, the only site events may come from. */
   /** Domains its pages are accepted from. */
   applicationURLs: string[];
+  /** Declared locales. */
+  locales: string[];
 };
 
 /**
@@ -177,7 +182,9 @@ export const resolveIngestProject = async (
       ? { _id: credential.projectId }
       : { 'oAuth2Access.clientId': credential.clientId }
   )
-    .select(`_id ${APPLICATION_URL_FIELDS}`)
+    .select(
+      `_id configuration.internationalization.locales ${APPLICATION_URL_FIELDS}`
+    )
     .lean();
 
   if (!project) return null;
@@ -185,6 +192,9 @@ export const resolveIngestProject = async (
   return {
     id: project._id,
     applicationURLs: getProjectApplicationURLs(project),
+    locales: (project.configuration?.internationalization?.locales ?? []).map(
+      String
+    ),
   };
 };
 
@@ -583,6 +593,16 @@ export const ingestEvents = async (
       projectId,
       hashSession(context.sessionId),
       sanitizedEvents
+    );
+  }
+
+  // Ordered pages and goals of the visit, read by the funnels (90 days).
+  if (context.sessionId) {
+    await recordJourney(
+      projectId,
+      hashSession(context.sessionId),
+      sanitizedEvents,
+      { country: context.country, locales: context.locales }
     );
   }
 

@@ -11,6 +11,10 @@ import {
   AnalyticsExperimentGoalModel,
   AnalyticsExperimentParticipantModel,
 } from '@schemas/analyticsExperiment.schema';
+import {
+  AnalyticsFunnelModel,
+  AnalyticsJourneyModel,
+} from '@schemas/analyticsFunnel.schema';
 import { AssetModel } from '@schemas/asset.schema';
 import { CliSessionTokenModel } from '@schemas/cliSessionToken.schema';
 import {
@@ -231,6 +235,8 @@ export const deleteProjectsAndData = async (
     AnalyticsShortTermRollupModel.deleteMany(filter),
     AnalyticsLiveActivityModel.deleteMany(filter),
     AnalyticsPageTransitionModel.deleteMany(filter),
+    AnalyticsJourneyModel.deleteMany(filter),
+    AnalyticsFunnelModel.deleteMany(filter),
     AnalyticsExperimentParticipantModel.deleteMany(filter),
     AnalyticsExperimentGoalModel.deleteMany(filter),
   ]);

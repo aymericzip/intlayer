@@ -13,6 +13,14 @@ import {
   runAnalyticsRealtimeReport,
   runAnalyticsReport,
 } from '@controllers/analytics.controller';
+import {
+  addFunnel,
+  deleteFunnel,
+  getFunnels,
+  getFunnelTargets,
+  runFunnelReport,
+  updateFunnel,
+} from '@controllers/analyticsFunnel.controller';
 import { analyticsContract } from '@intlayer/backend-contract/analytics';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import {
@@ -44,6 +52,12 @@ export const analyticsRouter = async (fastify: FastifyInstance) => {
     runAnalyticsReport,
     runAnalyticsRealtimeReport,
     getAnalyticsAnnotations,
+    getFunnels,
+    addFunnel,
+    updateFunnel,
+    deleteFunnel,
+    getFunnelTargets,
+    runFunnelReport,
     getAnalyticsSetupProjects,
     checkAnalyticsSetup: {
       handler: checkAnalyticsSetup,

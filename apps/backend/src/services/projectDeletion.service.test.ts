@@ -53,6 +53,10 @@ mockSchema(
     'AnalyticsExperimentParticipantModel'
   )
 );
+mockSchema(
+  'analyticsFunnel',
+  createModels('AnalyticsFunnelModel', 'AnalyticsJourneyModel')
+);
 mockSchema('asset', {
   AssetModel: createModel('AssetModel', () => [
     { s3Key: 'assets/logo.png', localizedFiles: [{ s3Key: 'assets/fr.png' }] },

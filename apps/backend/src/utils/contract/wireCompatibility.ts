@@ -15,6 +15,7 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import type {
   AudienceStats as ContractAudienceStats,
+  FunnelAPI as ContractFunnelAPI,
   LiveVisitorFlow as ContractLiveVisitorFlow,
   PageFlow as ContractPageFlow,
 } from '@intlayer/backend-contract/analytics';
@@ -88,6 +89,7 @@ import type {
 } from '@/types/aiCreditUsage.types';
 import type { AIStats } from '@/types/aiStats.types';
 import type {
+  AnalyticsFunnelAPI,
   AudienceStats,
   LiveVisitorFlow,
   PageFlow,
@@ -161,6 +163,7 @@ export type WireCompatibility = [
   AssertWire<ContractAudienceStats, Serialized<AudienceStats>>,
   AssertWire<ContractLiveVisitorFlow, Serialized<LiveVisitorFlow>>,
   AssertWire<ContractPageFlow, Serialized<PageFlow>>,
+  AssertWire<ContractFunnelAPI, Serialized<AnalyticsFunnelAPI>>,
   AssertWire<ContractHostScan, Serialized<HostScan>>,
   AssertWire<ContractScannedHostDetail, Serialized<ScannedHostDetail>>,
   AssertWire<ContractTechnologyUsage, Serialized<TechnologyUsage>>,

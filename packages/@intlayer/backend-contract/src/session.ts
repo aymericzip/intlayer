@@ -18,6 +18,7 @@ export const rolesSchema = z.enum([
 
 /** Protected resources and the actions performed on them. */
 type Resource =
+  | 'analytics'
   | 'organization'
   | 'project'
   | 'dictionary'

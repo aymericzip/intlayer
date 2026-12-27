@@ -70,6 +70,26 @@ describe('analytics:read', () => {
   });
 });
 
+describe('analytics:write', () => {
+  const canWriteFunnels = (projectOverrides?: Record<string, unknown>) => {
+    const session = createSession(projectOverrides);
+
+    return Boolean(
+      hasPermission(
+        getSessionRoles(session as never),
+        'analytics:write'
+      )(session as never)
+    );
+  };
+
+  it('is granted to project members, not to reviewers (demo access)', () => {
+    expect(canWriteFunnels()).toBe(true);
+    expect(canWriteFunnels({ membersIds: [], viewersIds: [userId] })).toBe(
+      false
+    );
+  });
+});
+
 describe('hasPermission with access key grants', () => {
   it('denies a permission the session was not granted', () => {
     expect(canReadAnalytics(createSession(), ['dictionary:read'])).toBe(false);

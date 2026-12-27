@@ -1,8 +1,12 @@
 'use client';
 
 import type {
+  AddFunnelBody,
   AudienceRange,
+  FunnelRange,
   RunAnalyticsReportBody,
+  RunFunnelReportBody,
+  UpdateFunnelBody,
 } from '@intlayer/backend-contract/analytics';
 import { keepPreviousData, useMutation } from '@tanstack/react-query';
 import { useAnalyticsAPI } from '../useIntlayerAPI';
@@ -162,5 +166,125 @@ export const useCheckAnalyticsSetup = () => {
   return useMutation({
     mutationKey: ['analytics', 'setup-check'],
     mutationFn: () => analyticsAPI.checkSetup(),
+  });
+};
+
+/** Query key of the saved funnels. */
+const FUNNELS_QUERY_KEY = ['analytics', 'funnels'];
+
+/**
+ * Fetches the saved funnels of the active project.
+ *
+ * @param options - Extra react-query options.
+ */
+export const useGetFunnels = (options?: AppQueryOptions) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: FUNNELS_QUERY_KEY,
+    queryFn: ({ signal }) => analyticsAPI.getFunnels({ signal }),
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    ...options,
+  });
+};
+
+/**
+ * Fetches the pages (without their locale prefix) and the goals a funnel step
+ * can use.
+ *
+ * @param range - Rolling window they were seen in.
+ * @param options - Extra react-query options.
+ */
+export const useGetFunnelTargets = (
+  range: FunnelRange,
+  options?: AppQueryOptions
+) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'funnel-targets', range],
+    queryFn: ({ signal }) => analyticsAPI.getFunnelTargets(range, { signal }),
+    placeholderData: keepPreviousData,
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    ...options,
+  });
+};
+
+/**
+ * Computes the conversion of the visits through ordered steps, saved or not.
+ *
+ * @param body - Steps, window, and language or country to limit it to. The
+ *   query is disabled without a step.
+ * @param options - Extra react-query options.
+ */
+export const useGetFunnelReport = (
+  body: RunFunnelReportBody,
+  options?: AppQueryOptions
+) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'funnel-report', body],
+    queryFn: ({ signal }) => analyticsAPI.runFunnelReport(body, { signal }),
+    // Moving a step keeps the previous figures while loading
+    placeholderData: keepPreviousData,
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    // Only when off: `enabled: true` would skip the session gate
+    ...(body.steps.length === 0 && { enabled: false }),
+    ...options,
+  });
+};
+
+/** Saves a new funnel. */
+export const useAddFunnel = () => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useMutation({
+    mutationKey: [...FUNNELS_QUERY_KEY, 'add'],
+    mutationFn: (body: AddFunnelBody) => analyticsAPI.addFunnel(body),
+    meta: {
+      signal: 'funnel_created',
+      invalidateQueries: [FUNNELS_QUERY_KEY],
+    },
+  });
+};
+
+/** Renames a funnel or changes its steps. */
+export const useUpdateFunnel = () => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useMutation({
+    mutationKey: [...FUNNELS_QUERY_KEY, 'update'],
+    mutationFn: ({
+      funnelId,
+      body,
+    }: {
+      funnelId: string;
+      body: UpdateFunnelBody;
+    }) => analyticsAPI.updateFunnel(funnelId, body),
+    meta: {
+      signal: 'funnel_updated',
+      invalidateQueries: [FUNNELS_QUERY_KEY],
+    },
+  });
+};
+
+/** Deletes a funnel. */
+export const useDeleteFunnel = () => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useMutation({
+    mutationKey: [...FUNNELS_QUERY_KEY, 'delete'],
+    mutationFn: (funnelId: string) => analyticsAPI.deleteFunnel(funnelId),
+    meta: {
+      signal: 'funnel_deleted',
+      invalidateQueries: [FUNNELS_QUERY_KEY],
+    },
   });
 };

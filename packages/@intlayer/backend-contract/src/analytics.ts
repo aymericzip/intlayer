@@ -1,5 +1,17 @@
 import { z } from 'zod/mini';
 import {
+  type FunnelAPI,
+  type FunnelReport,
+  type FunnelTargetOption,
+  funnelInputSchema,
+  funnelParamsSchema,
+  funnelRangeSchema,
+  funnelReportRequestSchema,
+  funnelReportSchema,
+  funnelSchema,
+  funnelTargetOptionSchema,
+} from './analyticsFunnel';
+import {
   type AnalyticsAnnotation,
   type AnalyticsReport,
   type AnalyticsSchemaInfo,
@@ -19,6 +31,7 @@ import {
 } from './defineRoute';
 import { type ResponseData, responseDataSchema } from './responseData';
 
+export * from './analyticsFunnel';
 export * from './analyticsReport';
 export { PAGE_FLOW_ENTRANCE } from './pageFlow';
 
@@ -344,6 +357,64 @@ export const analyticsContract = defineRouteGroup({
         },
       },
     }),
+    getFunnels: defineRoute({
+      method: 'GET',
+      path: '/funnels',
+      summary: 'List the saved funnels of the project',
+      schemas: {
+        response: { 200: responseDataSchema(z.array(funnelSchema)) },
+      },
+    }),
+    addFunnel: defineRoute({
+      method: 'POST',
+      path: '/funnels',
+      summary: 'Save a funnel',
+      schemas: {
+        body: funnelInputSchema,
+        response: { 200: responseDataSchema(funnelSchema) },
+      },
+    }),
+    updateFunnel: defineRoute({
+      method: 'PUT',
+      path: '/funnels/:funnelId',
+      summary: 'Rename a funnel or change its steps',
+      schemas: {
+        params: funnelParamsSchema,
+        body: funnelInputSchema,
+        response: { 200: responseDataSchema(funnelSchema) },
+      },
+    }),
+    deleteFunnel: defineRoute({
+      method: 'DELETE',
+      path: '/funnels/:funnelId',
+      summary: 'Delete a funnel',
+      schemas: {
+        params: funnelParamsSchema,
+        response: { 200: responseDataSchema(funnelSchema) },
+      },
+    }),
+    getFunnelTargets: defineRoute({
+      method: 'GET',
+      path: '/funnel-targets',
+      summary:
+        'Pages (without their locale prefix) and goals a funnel step can use',
+      schemas: {
+        querystring: z.object({ range: z.optional(funnelRangeSchema) }),
+        response: {
+          200: responseDataSchema(z.array(funnelTargetOptionSchema)),
+        },
+      },
+    }),
+    runFunnelReport: defineRoute({
+      method: 'POST',
+      path: '/funnel-report',
+      summary:
+        'Conversion through ordered steps, by language and country (steps need not be saved)',
+      schemas: {
+        body: funnelReportRequestSchema,
+        response: { 200: responseDataSchema(funnelReportSchema) },
+      },
+    }),
     getPageMetadata: defineRoute({
       method: 'GET',
       path: '/page-metadata',
@@ -437,3 +508,14 @@ export type RunAnalyticsReportBody = RouteBodyInput<
 export type RunAnalyticsRealtimeReportBody = RouteBodyInput<
   AnalyticsRoutes['runAnalyticsRealtimeReport']
 >;
+export type GetFunnelsResult = ResponseData<FunnelAPI[]>;
+export type AddFunnelBody = RouteBodyInput<AnalyticsRoutes['addFunnel']>;
+export type AddFunnelResult = ResponseData<FunnelAPI>;
+export type UpdateFunnelBody = RouteBodyInput<AnalyticsRoutes['updateFunnel']>;
+export type UpdateFunnelResult = ResponseData<FunnelAPI>;
+export type DeleteFunnelResult = ResponseData<FunnelAPI>;
+export type GetFunnelTargetsResult = ResponseData<FunnelTargetOption[]>;
+export type RunFunnelReportBody = RouteBodyInput<
+  AnalyticsRoutes['runFunnelReport']
+>;
+export type RunFunnelReportResult = ResponseData<FunnelReport>;
