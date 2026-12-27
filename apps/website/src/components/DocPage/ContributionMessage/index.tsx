@@ -1,8 +1,8 @@
-import { Pencil as Edit } from '@intlayer/design-system/icons';
 import {
   PopoverStatic,
   type PopoverXAlign,
 } from '@intlayer/design-system/popover';
+import { GitHubLogo } from '@intlayer/design-system/social-networks';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
@@ -16,13 +16,13 @@ export const ContributionMessage: FC<{
   return (
     <PopoverStatic identifier="contribute">
       <Link
-        to={githubUrl.replace('/blob/', `/edit/`)}
-        label={contribution.buttonLabel.value}
+        to={githubUrl}
+        label={contribution.title.value}
         color="text"
         className="flex p-2"
         variant="hoverable"
       >
-        <Edit className="size-4" size={24} />
+        <GitHubLogo className="size-4" />
       </Link>
       <PopoverStatic.Detail
         identifier="contribute"
@@ -31,11 +31,7 @@ export const ContributionMessage: FC<{
       >
         <strong>{contribution.title}</strong>
         <p className="text-muted-foreground">{contribution.text}</p>
-        <Link
-          to={githubUrl}
-          label={contribution.buttonLabel.value}
-          color="text"
-        >
+        <Link to={githubUrl} label={contribution.title.value} color="text">
           {contribution.button}
         </Link>
       </PopoverStatic.Detail>
