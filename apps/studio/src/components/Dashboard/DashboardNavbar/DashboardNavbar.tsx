@@ -43,6 +43,7 @@ import { SidebarBackButton } from '../DashboardSidebar/SidebarBackButton';
 import { SidebarSettings } from '../DashboardSidebar/SidebarSettings';
 import { DashboardNavbarProfile } from './DashboardNavbarProfile';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
+import { NavbarBrandSegment } from './NavbarBrandSegment';
 import { OrganizationDropdown } from './OrganizationDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
 
@@ -153,12 +154,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
     <header className="sticky top-0 z-50 flex w-full shrink-0 flex-col border-b border-neutral/20 bg-background/95 backdrop-blur">
       <span className="sr-only">{content.bannerAriaLabel.value}</span>
       <div className="flex h-16 w-full items-center">
-        <div
-          className={cn(
-            'flex min-w-0 shrink-0 items-center gap-2 px-4 transition-all duration-300 md:h-full md:gap-3 md:border-e md:border-neutral/20',
-            isCollapsed ? 'md:w-16 md:justify-center md:px-0' : 'md:w-80'
-          )}
-        >
+        <NavbarBrandSegment>
           <Link
             to={App_Home_Path}
             label={content.dashboard.value}
@@ -169,7 +165,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
               name={isCollapsed ? undefined : content.studioTitle.value}
             />
           </Link>
-        </div>
+        </NavbarBrandSegment>
 
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3 md:gap-4 md:px-4">
           {(organization || project) && (

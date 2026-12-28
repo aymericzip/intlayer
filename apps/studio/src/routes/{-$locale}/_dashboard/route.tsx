@@ -76,6 +76,11 @@ import {
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
 
+/** Width (px) where the right panel stops shrinking while it is dragged. */
+const RIGHT_PANEL_MIN_WIDTH = 280;
+/** Width (px) under which dragging further closes the right panel. */
+const RIGHT_PANEL_COLLAPSE_WIDTH = 200;
+
 export const Route = createFileRoute('/{-$locale}/_dashboard')({
   /**
    * Single guard of the dashboard: a page declares what it needs in
@@ -157,7 +162,13 @@ function DashboardLayout() {
     unpin: unpinEditorPage,
     removeRecent: removeRecentEditorPage,
   } = useEditorPagesSidebar();
-  const { activePanel, close: closeRightPanel } = useDashboardRightPanel();
+  const {
+    activePanel,
+    open: openRightPanel,
+    close: closeRightPanel,
+  } = useDashboardRightPanel();
+  /** Panel being resized, opened again if the drag that closed it comes back. */
+  const resizedPanelRef = useRef<DashboardRightPanelId | null>(null);
   const { pathname, hash } = useLocation();
   const hasProject = !!session?.project;
 
@@ -559,6 +570,17 @@ function DashboardLayout() {
           <WithResizer
             initialWidth={0}
             defaultOpenWidth={360}
+            minWidth={RIGHT_PANEL_MIN_WIDTH}
+            collapseWidth={RIGHT_PANEL_COLLAPSE_WIDTH}
+            onResizeStart={() => {
+              resizedPanelRef.current = activePanel;
+            }}
+            onCollapsedChange={(isCollapsed) => {
+              if (isCollapsed) closeRightPanel();
+              else if (resizedPanelRef.current) {
+                openRightPanel(resizedPanelRef.current);
+              }
+            }}
             isOpen={activePanel !== null}
             handlePosition="left"
             isHandleVisible
@@ -578,7 +600,10 @@ function DashboardLayout() {
               className="flex h-full min-h-0 flex-col overflow-hidden border-s border-neutral/20 bg-background"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-neutral/20 px-3 py-2">
-                <span className="text-sm font-medium" aria-hidden="true">
+                <span
+                  className="min-w-0 truncate text-sm font-medium"
+                  aria-hidden="true"
+                >
                   {activePanel ? PANEL_TITLES[activePanel] : ''}
                 </span>
                 <Button

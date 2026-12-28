@@ -104,6 +104,7 @@ import {
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
 import { DashboardNavbarProfile } from '../DashboardNavbar/DashboardNavbarProfile';
+import { getSidebarButtonClassName } from './getSidebarButtonClassName';
 import {
   getNavSectionId,
   getNavSectionRank,
@@ -112,6 +113,7 @@ import {
 } from './navItems';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
 import { SidebarBackButton } from './SidebarBackButton';
+import { SidebarResizer } from './SidebarResizer';
 import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
@@ -946,185 +948,180 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   }
 
   return (
-    <aside
-      aria-label={dashboardNavigation.value}
-      className={cn(
-        'sticky top-0 z-40 flex shrink-0 flex-col border-e border-neutral/20 bg-background transition-all duration-300',
-        isCollapsed ? 'w-16' : 'w-80',
-        className
-      )}
-    >
-      <Container
-        className="flex h-full flex-col bg-background p-2 transition-all duration-300"
-        roundedSize="none"
-        transparency="full"
+    <SidebarResizer>
+      <aside
+        aria-label={dashboardNavigation.value}
+        className={cn(
+          'flex h-full flex-col border-e border-neutral/20 bg-background',
+          className
+        )}
       >
-        <div
-          className={cn(
-            'flex shrink-0 gap-1',
-            isCollapsed ? 'flex-col items-center py-1' : 'h-10 items-center'
-          )}
+        <Container
+          className="flex h-full flex-col bg-background p-2 transition-all duration-300"
+          roundedSize="none"
+          transparency="full"
         >
-          <SidebarBackButton isCollapsed={isCollapsed} />
-          {project && <SidebarSettings />}
-        </div>
-        <nav
-          ref={listRef}
-          id="dashboard-sidebar-nav"
-          aria-label={sidebarNavigation.value}
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          {/* Bleeds over the end padding, so the scrollbar stays off the items */}
-          <ScrollFade className="-me-2 flex-1 pe-2">
-            <TabSelector
-              selectedChoice={activeKey}
-              key={flatNavItems.length}
-              tabs={sectionGroups.flatMap((group, groupIndex) => {
-                const headingId = `dashboard-sidebar-section-${group.id}`;
-                const heading = group.headingKey
-                  ? sectionHeadings[group.headingKey]
-                  : undefined;
-
-                const sectionHeader =
-                  groupIndex > 0 ? (
-                    <div
-                      key={`section-${group.id}`}
-                      data-tab-skip
-                      className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
-                    >
-                      {heading && !isCollapsed && (
-                        <SidebarHeading id={headingId}>
-                          {heading}
-                        </SidebarHeading>
-                      )}
-                    </div>
-                  ) : null;
-
-                return [
-                  ...(sectionHeader ? [sectionHeader] : []),
-                  ...group.entries.map(({ item, index }) => (
-                    <SidebarTabItem
-                      key={item.key}
-                      item={item}
-                      activeKey={activeKey}
-                      isCollapsed={isCollapsed}
-                      databaseSidebar={databaseSidebar}
-                      pinnedDictionaryKeys={pinnedDictionaryKeys}
-                      pinnedTagKeys={pinnedTagKeys}
-                      pinnedEditorPageKeys={pinnedEditorPageKeys}
-                      onPinDictionary={onPinDictionary}
-                      onUnpinDictionary={onUnpinDictionary}
-                      onRemoveDictionary={onRemoveDictionary}
-                      onPinTag={onPinTag}
-                      onUnpinTag={onUnpinTag}
-                      onRemoveTag={onRemoveTag}
-                      onPinEditorPage={onPinEditorPage}
-                      onUnpinEditorPage={onUnpinEditorPage}
-                      onRemoveEditorPage={onRemoveEditorPage}
-                      pinDictionaryLabel={String(pinDictionaryLabel)}
-                      unpinDictionaryLabel={String(unpinDictionaryLabel)}
-                      removeFromSidebarLabel={String(removeFromSidebarLabel)}
-                      renameLabel={String(renameLabel)}
-                      moreActionsLabel={String(moreActionsLabel)}
-                      onRenameItem={onRenameItem}
-                      dropPlacement={
-                        dropIndicator && index === indicatorIndex
-                          ? dropIndicator.placement
-                          : null
-                      }
-                      isDragging={draggedKey === item.key}
-                      gapSide={
-                        index === gapIndex
-                          ? 'below'
-                          : index + 1 === gapIndex
-                            ? 'above'
-                            : undefined
-                      }
-                      onItemDragStart={setDraggedKey}
-                      onItemDragOver={handleItemDragOver}
-                      onItemDrop={handleItemDrop}
-                      onItemDragEnd={resetDrag}
-                      onItemDragLeave={() => setDropIndicator(null)}
-                    />
-                  )),
-                ];
-              })}
-              hoverable
-              color="text"
-              orientation="vertical"
-              className="mt-6 mb-10 h-auto! flex-col gap-1"
-            />
-          </ScrollFade>
-        </nav>
-
-        {!isCollapsed && !IS_SELF_HOSTED && import.meta.env.DEV && (
-          <ReviewerMarketplaceBanner />
-        )}
-
-        <div
-          className={cn(
-            // Matches the paginated list footer (pt-4 + 38px row + 16px bottom,
-            // plus a 1px tweak) so both bottom dividers line up.
-            'flex border-t border-text/10 pt-4 pb-2.25',
-            // Bleeds over the padding, so the divider spans the whole sidebar
-            isCollapsed ? '-mx-2 justify-center px-2' : 'w-full justify-start'
-          )}
-        >
-          <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
-            <Button
-              Icon={() =>
-                isCollapsed ? (
-                  <PanelLeftOpen className="size-4" />
-                ) : (
-                  <PanelLeftClose className="size-4" />
-                )
-              }
-              className={cn(
-                'min-h-9.5 w-full text-text/80',
-                isCollapsed && 'justify-center! px-0!'
-              )}
-              size={isCollapsed ? 'icon-lg' : 'md'}
-              variant="hoverable"
-              color="text"
-              label={collapseButton.label.value}
-              aria-expanded={!isCollapsed}
-              aria-controls="dashboard-sidebar-nav"
-              onClick={toggleCollapsed}
-            >
-              {!isCollapsed && (
-                <span className="ms-4 block w-full text-start">
-                  {collapseButton.text}
-                </span>
-              )}
-            </Button>
-
-            <PopoverStatic.Detail
-              identifier="dashboard-nav-collapse"
-              yAlign="above"
-            >
-              <span
-                className={cn(
-                  'flex items-center gap-3 text-sm text-nowrap text-text',
-                  isCollapsed ? 'p-1.5' : 'py-2 ps-3 pe-2'
-                )}
-              >
-                {!isCollapsed && collapseButton.label}
-                <KeyboardShortcut
-                  shortcut="Alt + ArrowLeft"
-                  onTriggered={toggleCollapsed}
-                  size="sm"
-                />
-              </span>
-            </PopoverStatic.Detail>
-          </PopoverStatic>
-        </div>
-
-        {!isCollapsed && (
-          <div className="flex h-16 w-full shrink-0 items-center border-t border-text/10 px-2">
-            <DashboardNavbarProfile />
+          <div
+            className={cn(
+              'flex shrink-0 gap-1',
+              isCollapsed ? 'flex-col items-center py-1' : 'h-10 items-center'
+            )}
+          >
+            <SidebarBackButton isCollapsed={isCollapsed} />
+            {project && <SidebarSettings />}
           </div>
-        )}
-      </Container>
-    </aside>
+          <nav
+            ref={listRef}
+            id="dashboard-sidebar-nav"
+            aria-label={sidebarNavigation.value}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            {/* Bleeds over the end padding, so the scrollbar stays off the items */}
+            <ScrollFade className="-me-2 flex-1 pe-2">
+              <TabSelector
+                selectedChoice={activeKey}
+                key={flatNavItems.length}
+                tabs={sectionGroups.flatMap((group, groupIndex) => {
+                  const headingId = `dashboard-sidebar-section-${group.id}`;
+                  const heading = group.headingKey
+                    ? sectionHeadings[group.headingKey]
+                    : undefined;
+
+                  const sectionHeader =
+                    groupIndex > 0 ? (
+                      <div
+                        key={`section-${group.id}`}
+                        data-tab-skip
+                        className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
+                      >
+                        {heading && !isCollapsed && (
+                          <SidebarHeading id={headingId}>
+                            {heading}
+                          </SidebarHeading>
+                        )}
+                      </div>
+                    ) : null;
+
+                  return [
+                    ...(sectionHeader ? [sectionHeader] : []),
+                    ...group.entries.map(({ item, index }) => (
+                      <SidebarTabItem
+                        key={item.key}
+                        item={item}
+                        activeKey={activeKey}
+                        isCollapsed={isCollapsed}
+                        databaseSidebar={databaseSidebar}
+                        pinnedDictionaryKeys={pinnedDictionaryKeys}
+                        pinnedTagKeys={pinnedTagKeys}
+                        pinnedEditorPageKeys={pinnedEditorPageKeys}
+                        onPinDictionary={onPinDictionary}
+                        onUnpinDictionary={onUnpinDictionary}
+                        onRemoveDictionary={onRemoveDictionary}
+                        onPinTag={onPinTag}
+                        onUnpinTag={onUnpinTag}
+                        onRemoveTag={onRemoveTag}
+                        onPinEditorPage={onPinEditorPage}
+                        onUnpinEditorPage={onUnpinEditorPage}
+                        onRemoveEditorPage={onRemoveEditorPage}
+                        pinDictionaryLabel={String(pinDictionaryLabel)}
+                        unpinDictionaryLabel={String(unpinDictionaryLabel)}
+                        removeFromSidebarLabel={String(removeFromSidebarLabel)}
+                        renameLabel={String(renameLabel)}
+                        moreActionsLabel={String(moreActionsLabel)}
+                        onRenameItem={onRenameItem}
+                        dropPlacement={
+                          dropIndicator && index === indicatorIndex
+                            ? dropIndicator.placement
+                            : null
+                        }
+                        isDragging={draggedKey === item.key}
+                        gapSide={
+                          index === gapIndex
+                            ? 'below'
+                            : index + 1 === gapIndex
+                              ? 'above'
+                              : undefined
+                        }
+                        onItemDragStart={setDraggedKey}
+                        onItemDragOver={handleItemDragOver}
+                        onItemDrop={handleItemDrop}
+                        onItemDragEnd={resetDrag}
+                        onItemDragLeave={() => setDropIndicator(null)}
+                      />
+                    )),
+                  ];
+                })}
+                hoverable
+                color="text"
+                orientation="vertical"
+                className="mt-6 mb-10 h-auto! flex-col gap-1"
+              />
+            </ScrollFade>
+          </nav>
+
+          {!isCollapsed && !IS_SELF_HOSTED && import.meta.env.DEV && (
+            <ReviewerMarketplaceBanner />
+          )}
+
+          <div
+            className={cn(
+              'flex h-16 shrink-0 items-center border-t border-text/10',
+              // Bleeds over the padding, so the divider spans the whole sidebar
+              isCollapsed ? '-mx-2 justify-center px-2' : 'w-full justify-start'
+            )}
+          >
+            <PopoverStatic
+              identifier="dashboard-nav-collapse"
+              className="w-full"
+            >
+              <Button
+                Icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
+                iconClassName="size-4"
+                textAlign="left"
+                className={cn('w-full', getSidebarButtonClassName(isCollapsed))}
+                size={isCollapsed ? 'icon-lg' : 'md'}
+                variant="hoverable"
+                color="text"
+                label={collapseButton.label.value}
+                aria-expanded={!isCollapsed}
+                aria-controls="dashboard-sidebar-nav"
+                onClick={toggleCollapsed}
+              >
+                {isCollapsed ? undefined : collapseButton.text}
+              </Button>
+
+              <PopoverStatic.Detail
+                identifier="dashboard-nav-collapse"
+                yAlign="above"
+              >
+                <span
+                  className={cn(
+                    'flex items-center gap-3 text-sm text-nowrap text-text',
+                    isCollapsed ? 'p-1.5' : 'py-2 ps-3 pe-2'
+                  )}
+                >
+                  {!isCollapsed && collapseButton.label}
+                  <KeyboardShortcut
+                    shortcut="Alt + ArrowLeft"
+                    onTriggered={toggleCollapsed}
+                    size="sm"
+                  />
+                </span>
+              </PopoverStatic.Detail>
+            </PopoverStatic>
+          </div>
+
+          <div
+            className={cn(
+              // As tall as the paginated list footer, so that their dividers line up
+              'flex h-16 shrink-0 items-center border-t border-text/10 px-2',
+              isCollapsed ? '-mx-2' : 'w-full'
+            )}
+          >
+            <DashboardNavbarProfile isCollapsed={isCollapsed} />
+          </div>
+        </Container>
+      </aside>
+    </SidebarResizer>
   );
 };

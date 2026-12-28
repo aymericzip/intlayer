@@ -13,6 +13,7 @@ import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { getSidebarButtonClassName } from './getSidebarButtonClassName';
 
 type SidebarBackButtonProps = {
   /** Render only the icon, for the collapsed sidebar. */
@@ -49,6 +50,7 @@ export const SidebarBackButton: FC<SidebarBackButtonProps> = ({
         size={isCollapsed ? 'icon-lg' : 'md'}
         textAlign="left"
         Icon={ArrowLeft}
+        iconClassName="size-4"
         label={backToAllProjects.label.value}
         isLoading={isUnselectingProject}
         onClick={() =>
@@ -57,8 +59,8 @@ export const SidebarBackButton: FC<SidebarBackButtonProps> = ({
           })
         }
         className={cn(
-          'min-h-9.5 text-text/80',
-          isCollapsed ? 'justify-center! px-0!' : 'min-w-0 flex-1',
+          getSidebarButtonClassName(isCollapsed),
+          !isCollapsed && 'min-w-0 flex-1',
           className
         )}
       >
@@ -76,6 +78,7 @@ export const SidebarBackButton: FC<SidebarBackButtonProps> = ({
         size={isCollapsed ? 'icon-lg' : 'md'}
         textAlign="left"
         Icon={ArrowLeft}
+        iconClassName="size-4"
         label={backToAllOrganizations.label.value}
         isLoading={isUnselectingOrganization}
         onClick={() =>
@@ -84,8 +87,8 @@ export const SidebarBackButton: FC<SidebarBackButtonProps> = ({
           })
         }
         className={cn(
-          'min-h-9.5 text-text/80',
-          isCollapsed ? 'justify-center! px-0!' : 'min-w-0 flex-1',
+          getSidebarButtonClassName(isCollapsed),
+          !isCollapsed && 'min-w-0 flex-1',
           className
         )}
       >

@@ -3,10 +3,15 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 type DashboardSidebarState = {
   isCollapsed: boolean;
+  /** The user is dragging the edge of the sidebar. */
+  isResizing: boolean;
 };
 
 /** Stable server snapshot, so `useSyncExternalStore` does not loop. */
-const INITIAL_STATE: DashboardSidebarState = { isCollapsed: false };
+const INITIAL_STATE: DashboardSidebarState = {
+  isCollapsed: false,
+  isResizing: false,
+};
 
 class DashboardSidebarStore {
   private listeners = new Set<() => void>();
@@ -26,14 +31,20 @@ class DashboardSidebarStore {
   setCollapsed = (isCollapsed: boolean) => {
     if (isCollapsed === this.state.isCollapsed) return;
 
-    this.state = { isCollapsed };
+    this.update({ isCollapsed });
+  };
+
+  setResizing = (isResizing: boolean) => {
+    if (isResizing === this.state.isResizing) return;
+
+    this.update({ isResizing });
+  };
+
+  private update = (nextState: Partial<DashboardSidebarState>) => {
+    this.state = { ...this.state, ...nextState };
     this.listeners.forEach((listener) => {
       listener();
     });
-  };
-
-  toggle = () => {
-    this.setCollapsed(!this.state.isCollapsed);
   };
 }
 
@@ -44,18 +55,27 @@ const dashboardSidebarStore = new DashboardSidebarStore();
  * navbar so the header segment can collapse with it.
  */
 export const useDashboardSidebar = () => {
-  const { isCollapsed } = useSyncExternalStore(
+  const { isCollapsed, isResizing } = useSyncExternalStore(
     dashboardSidebarStore.subscribe,
     dashboardSidebarStore.getSnapshot,
     dashboardSidebarStore.getServerSnapshot
   );
 
-  const toggle = useCallback(() => {
-    dashboardSidebarStore.toggle();
-    playSound(
-      dashboardSidebarStore.getSnapshot().isCollapsed ? 'close' : 'open'
-    );
+  const setCollapsed = useCallback((nextIsCollapsed: boolean) => {
+    dashboardSidebarStore.setCollapsed(nextIsCollapsed);
+    playSound(nextIsCollapsed ? 'close' : 'open');
   }, []);
 
-  return { isCollapsed, toggle };
+  const toggle = useCallback(
+    () => setCollapsed(!dashboardSidebarStore.getSnapshot().isCollapsed),
+    [setCollapsed]
+  );
+
+  return {
+    isCollapsed,
+    isResizing,
+    toggle,
+    setCollapsed,
+    setResizing: dashboardSidebarStore.setResizing,
+  };
 };

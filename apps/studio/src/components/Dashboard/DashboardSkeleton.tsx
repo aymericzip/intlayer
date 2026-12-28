@@ -32,7 +32,7 @@ export const DashboardSkeleton: FC = () => (
   <SkeletonGroup className="flex h-screen max-h-screen flex-col overflow-hidden bg-background">
     {/* Navbar */}
     <div className="flex h-16 w-full shrink-0 items-center border-b border-neutral/20">
-      <div className="flex shrink-0 items-center gap-2 px-4 md:h-full md:w-80 md:border-e md:border-neutral/20">
+      <div className="flex shrink-0 items-center gap-2 px-4 md:h-full md:w-[240px] md:border-e md:border-neutral/20">
         <Skeleton className="size-6" />
         <Skeleton className="h-5 w-32" />
       </div>
@@ -49,7 +49,7 @@ export const DashboardSkeleton: FC = () => (
 
     <div className="flex min-h-0 w-full flex-1">
       {/* Sidebar */}
-      <div className="hidden w-80 shrink-0 flex-col gap-1 border-e border-neutral/20 p-4 md:flex">
+      <div className="hidden w-[240px] shrink-0 flex-col gap-1 border-e border-neutral/20 p-4 md:flex">
         {SIDEBAR_ITEMS.map(({ widthClassName, isNested }, itemIndex) => (
           <div
             // oxlint-disable-next-line react/no-array-index-key -- static placeholder

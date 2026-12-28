@@ -9,6 +9,7 @@ import {
   User as User2,
 } from '@intlayer/design-system/icons';
 import { App_Dashboard_Profile_Path } from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
@@ -16,7 +17,15 @@ import { AccountSwitcher } from '../DashboardSidebar/AccountSwitcher';
 
 const PROFILE_MENU_IDENTIFIER = 'profile-navbar';
 
-export const DashboardNavbarProfile: FC = () => {
+type DashboardNavbarProfileProps = {
+  /** Render only the avatar, for the collapsed sidebar. */
+  isCollapsed?: boolean;
+};
+
+/** Signed-in user, opening the account menu. */
+export const DashboardNavbarProfile: FC<DashboardNavbarProfileProps> = ({
+  isCollapsed = false,
+}) => {
   const { isAuthenticated, user, logout } = useUser();
   const { navigation, goToProfile } = useIntlayer('dashboard-sidebar');
 
@@ -33,9 +42,17 @@ export const DashboardNavbarProfile: FC = () => {
         color="text"
         textAlign="left"
         label={navigation.viewProfile.label.value}
-        className="inline-flex min-h-10 w-full min-w-0 items-center gap-2 rounded-lg! px-1.5! py-1! group-focus-within/dropdown:bg-text/5 group-focus-within/dropdown:ring-2 group-focus-within/dropdown:ring-text/10"
+        className={cn(
+          'inline-flex min-h-10 w-full min-w-0 items-center gap-2 rounded-lg! py-1! group-focus-within/dropdown:bg-text/5 group-focus-within/dropdown:ring-2 group-focus-within/dropdown:ring-text/10',
+          isCollapsed ? 'justify-center! gap-0! px-0!' : 'px-1.5!'
+        )}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-2',
+            isCollapsed && 'justify-center'
+          )}
+        >
           <Avatar
             fullname={userName}
             isLoggedIn={isAuthenticated}
@@ -43,10 +60,14 @@ export const DashboardNavbarProfile: FC = () => {
             size="sm"
             className="shrink-0"
           />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
-            {user?.email ?? userName}
-          </span>
-          <ChevronDown className="size-4 shrink-0 text-neutral transition-transform duration-200 group-focus-within/dropdown:rotate-180" />
+          {!isCollapsed && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
+                {user?.email ?? userName}
+              </span>
+              <ChevronDown className="size-4 shrink-0 text-neutral transition-transform duration-200 group-focus-within/dropdown:rotate-180" />
+            </>
+          )}
         </span>
       </DropDown.Trigger>
       <DropDown.Panel
