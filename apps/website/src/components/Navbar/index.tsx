@@ -2,14 +2,9 @@ import { getPathWithoutLocale } from '@intlayer/core/localization';
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useDevice, usePersistedStore } from '@intlayer/design-system/hooks';
-import {
-  Image,
-  Star as StarIcon,
-  VectorSquare,
-} from '@intlayer/design-system/icons';
+import { Star as StarIcon } from '@intlayer/design-system/icons';
 import { LogoWithText } from '@intlayer/design-system/logo';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import {
@@ -18,7 +13,6 @@ import {
 } from '@intlayer/design-system/routes';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
-import { playSound } from '@intlayer/design-system/utils';
 import { useLocation, useRouter } from '@tanstack/react-router';
 import type { FC, MouseEvent } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -26,6 +20,7 @@ import { Link } from '~/components/Link/Link';
 import { LocaleSwitcher } from '~/components/LocaleSwitcher/LocaleSwitcher';
 import { SwitchThemeSwitcher } from '~/components/ThemeSwitcherDropDown/SwitchThemeSwitcher';
 import { GithubStarCount } from './GithubStarCount';
+import { LogoMenu } from './LogoMenu';
 
 const getCleanChoice = (path?: string): string => {
   if (!path) return '';
@@ -85,31 +80,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
 
   const selectedChoice = getCleanChoice(pathWithoutLocale);
 
-  const downloadFile = async (url: string, filename: string) => {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(blobUrl);
-  };
-
-  const copySvg = async () => {
-    const response = await fetch('/logo.svg');
-    const text = await response.text();
-    await navigator.clipboard.writeText(text);
-    playSound('copy');
-  };
-
-  const copyImage = async () => {
-    const response = await fetch('/android-chrome-512x512.png');
-    const blob = await response.blob();
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    playSound('copy');
-  };
-
   return (
     <UINavBar
       logo={
@@ -122,94 +92,13 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             aria-haspopup="true"
             aria-controls="dropdown-panel-navbar-logo"
           >
-            <LogoWithText className="max-h-5 w-auto flex-auto text-foreground lg:max-h-6" />
+            <LogoWithText
+              isAnimated
+              className="max-h-5 w-auto flex-auto text-foreground lg:max-h-6"
+            />
           </Link>
 
-          {!isMobile && (
-            <DropDown.Panel
-              align="start"
-              identifier="navbar-logo"
-              isOverable
-              isFocusable={false}
-              smootherClassName="delay-0 group-hover/dropdown:delay-600"
-            >
-              <Container
-                background="with"
-                transparency="md"
-                roundedSize="2xl"
-                padding="sm"
-                className="gap-3 border border-text/5"
-              >
-                <Button
-                  variant="hoverable"
-                  color="neutral"
-                  size="md"
-                  label={logo.downloadSvg.label.value}
-                  Icon={VectorSquare}
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    downloadFile('/logo.svg', 'intlayer-logo.svg');
-                  }}
-                >
-                  <span className="ms-2 flex w-full text-foreground">
-                    {logo.downloadSvg.label}
-                  </span>
-                </Button>
-                <Button
-                  variant="hoverable"
-                  color="neutral"
-                  size="md"
-                  label={logo.downloadPng.label.value}
-                  Icon={Image}
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    downloadFile(
-                      '/android-chrome-512x512.png',
-                      'intlayer-logo.png'
-                    );
-                  }}
-                >
-                  <span className="ms-2 flex w-full text-foreground">
-                    {logo.downloadPng.label}
-                  </span>
-                </Button>
-                <Button
-                  variant="hoverable"
-                  size="md"
-                  color="neutral"
-                  label={logo.copyAsSvg.label.value}
-                  Icon={VectorSquare}
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    copySvg();
-                  }}
-                >
-                  <span className="ms-2 flex w-full text-foreground">
-                    {logo.copyAsSvg.label}
-                  </span>
-                </Button>
-                <Button
-                  variant="hoverable"
-                  size="md"
-                  color="neutral"
-                  label={logo.copyAsImage.label.value}
-                  Icon={Image}
-                  onClick={(e: MouseEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    copyImage();
-                  }}
-                >
-                  <span className="ms-2 flex w-full text-foreground">
-                    {logo.copyAsImage.label}
-                  </span>
-                </Button>
-              </Container>
-            </DropDown.Panel>
-          )}
+          {!isMobile && <LogoMenu identifier="navbar-logo" />}
         </DropDown>
       }
       selectedChoice={selectedChoice}

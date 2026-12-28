@@ -29,6 +29,7 @@ type SectionsContent = {
   logo: {
     label: string;
     url: string;
+    copied: string;
     downloadSvg: {
       label: string;
     };
@@ -151,6 +152,27 @@ export const navbarContent = {
       url: App_Auth_SignIn,
     },
     logo: {
+      copied: t({
+        en: 'Copied',
+        ar: 'تم النسخ',
+        de: 'Kopiert',
+        es: 'Copiado',
+        fr: 'Copié',
+        hi: 'कॉपी हो गया',
+        id: 'Tersalin',
+        it: 'Copiato',
+        ja: 'コピーしました',
+        ko: '복사됨',
+        pl: 'Skopiowano',
+        pt: 'Copiado',
+        ru: 'Скопировано',
+        tr: 'Kopyalandı',
+        uk: 'Скопійовано',
+        vi: 'Đã sao chép',
+        zh: '已复制',
+        'en-GB': 'Copied',
+        'he-IL': 'הועתק',
+      }),
       copyAsImage: {
         label: t({
           en: 'Copy as image',
