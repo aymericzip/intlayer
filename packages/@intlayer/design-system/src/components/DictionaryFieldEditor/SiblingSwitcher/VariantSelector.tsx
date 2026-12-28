@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@components/Button';
+import { ScrollFade } from '@components/ScrollFade';
 import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -38,9 +39,12 @@ const UnsavedDot: FC = () => (
  * offset by the margin, keeps the ring of the chips from being clipped.
  */
 const ScrollRow: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="-m-1.5 flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto p-1.5">
+  <ScrollFade
+    orientation="horizontal"
+    className="-m-1.5 flex min-w-0 flex-1 flex-nowrap items-center gap-2 p-1.5"
+  >
     {children}
-  </div>
+  </ScrollFade>
 );
 
 /**

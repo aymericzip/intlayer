@@ -16,7 +16,7 @@ export const PageTitle: FC<PageTitleProps> = ({
 }) => (
   <Element
     className={cn(
-      'sticky top-0 z-30 overflow-hidden border-b border-neutral/20 bg-background p-6 ps-10 text-3xl',
+      'sticky top-0 z-30 overflow-hidden border-b border-neutral/20 bg-background p-6 ps-4 text-3xl md:ps-10',
       className
     )}
     {...(props as ComponentProps<'div'>)}

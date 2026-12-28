@@ -756,7 +756,7 @@ export const GuideWindow: FC<GuideWindowProps> = ({
             <PageTitle
               // The article around the window has its own title
               as="div"
-              className={isExpanded ? undefined : 'p-4 ps-6 text-2xl'}
+              className={isExpanded ? undefined : 'p-4 ps-6 text-2xl md:ps-6'}
             >
               {getTitle()}
             </PageTitle>

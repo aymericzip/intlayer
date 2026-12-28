@@ -1,3 +1,4 @@
+import { ScrollFade } from '@components/ScrollFade';
 import type { PageFlow as PageFlowReport } from '@intlayer/backend-contract/analytics';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 import { cn } from '@utils/cn';
@@ -178,7 +179,7 @@ export const PageFlow: FC<PageFlowProps> = ({
           aria-busy={isPlaceholderData}
         >
           {/* Steps read left to right, like the time they represent. */}
-          <div className="overflow-x-auto pb-2" dir="ltr">
+          <ScrollFade orientation="horizontal" className="pb-2" dir="ltr">
             <div
               className="flex flex-col gap-2"
               style={{ minWidth: Math.max(600, stepCount * 230) }}
@@ -327,7 +328,7 @@ export const PageFlow: FC<PageFlowProps> = ({
                 })}
               </div>
             </div>
-          </div>
+          </ScrollFade>
           <p
             className="min-h-8 text-xs text-muted-foreground"
             aria-live="polite"
