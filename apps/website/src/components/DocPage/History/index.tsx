@@ -1,10 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { Clock } from '@intlayer/design-system/icons';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
 import { getLocalizedUrl } from 'intlayer';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { Link } from '~/components/Link/Link';
@@ -29,14 +28,18 @@ type HistoryProps = {
     changes: string;
   }[];
   xAlign?: PopoverXAlign;
+  /** Content of the trigger, shown on its own when there is no history */
+  children: ReactNode;
 };
 
+/** Reveals the version history of a document from its update date. */
 export const History: FC<HistoryProps> = ({
   pageUrl,
   updatedAt,
   baseUpdatedAt,
   history = [],
-  xAlign = 'end',
+  xAlign = 'start',
+  children,
 }) => {
   const formatDate = useDate();
   const { defaultLocale, setLocale } = useLocale();
@@ -50,23 +53,29 @@ export const History: FC<HistoryProps> = ({
     new Date(baseUpdatedAt).getTime() > new Date(updatedAt).getTime()
   );
 
-  if (history.length === 0 && !isOutdated) return <></>;
+  if (history.length === 0 && !isOutdated) return <>{children}</>;
 
   return (
     <Popover identifier="outdated-translation">
       <Button
-        label={versionHistory.title.value}
-        Icon={Clock}
+        label={null}
         variant="hoverable"
-        size="icon-md"
-        color={isOutdated ? 'custom' : 'text'}
-        className={cn('p-2', isOutdated && 'text-warning')}
-      />
+        size="custom"
+        color="custom"
+        className={cn(
+          '-mx-1.5 px-1.5 py-0.5 font-normal',
+          isOutdated && 'text-warning'
+        )}
+      >
+        {children}
+        <span className="sr-only">{versionHistory.title}</span>
+      </Button>
       <Popover.Detail
         identifier="outdated-translation"
         roundedSize="2xl"
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"
         xAlign={xAlign}
+        isFocusable
       >
         {isOutdated && baseUpdatedAt && (
           <>

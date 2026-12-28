@@ -164,7 +164,7 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
             </div>
           )}
           {(createdAt || updatedAt) && (
-            <div className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 overflow-x-clip @2xl:order-0 @2xl:w-auto @2xl:gap-x-6">
+            <div className="order-last flex w-full flex-wrap items-center gap-x-6 gap-y-2 @2xl:order-0 @2xl:w-auto">
               {createdAt && (
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays
@@ -178,14 +178,23 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
                 </span>
               )}
               {updatedAt && (
-                // The divider sits in the gap, outside the clipped row when this date wraps.
-                <span className="relative inline-flex items-center gap-2 before:absolute before:inset-y-0 before:-inset-s-2 before:w-px before:bg-foreground/20 @2xl:before:-inset-s-3">
-                  <Clock aria-hidden="true" className="size-4 shrink-0" />
-                  {lastUpdateLabel}
-                  <time dateTime={updatedAt} className="tabular-nums">
-                    {formatDate(updatedAt, BYLINE_DATE_FORMAT)}
-                  </time>
-                </span>
+                // The divider is hidden where the date can wrap onto its own line.
+                <div className="relative before:absolute before:inset-y-0 before:-inset-s-3 before:hidden before:w-px before:bg-foreground/20 @lg:before:block">
+                  <History
+                    pageUrl={relativeUrl}
+                    updatedAt={updatedAt}
+                    baseUpdatedAt={baseUpdatedAt}
+                    history={history}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Clock aria-hidden="true" className="size-4 shrink-0" />
+                      {lastUpdateLabel}
+                      <time dateTime={updatedAt} className="tabular-nums">
+                        {formatDate(updatedAt, BYLINE_DATE_FORMAT)}
+                      </time>
+                    </span>
+                  </History>
+                </div>
               )}
             </div>
           )}
@@ -217,14 +226,6 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
             <SummarizeAI url={url} xAlign="end" />
 
             <MCPMessage xAlign="end" />
-
-            <History
-              pageUrl={relativeUrl}
-              updatedAt={updatedAt}
-              baseUpdatedAt={baseUpdatedAt}
-              history={history}
-              xAlign="end"
-            />
 
             <TranslatedContentMessage pageUrl={relativeUrl} xAlign="end" />
 
