@@ -102,6 +102,10 @@ describe('prepareIntlayer with a v9 project', () => {
       expect(message).toContain('messages/en/legacy-messages.json');
       expect(message).not.toContain('home.content.json');
       expect(message).toContain('npx intlayer upgrade');
+      expect(message).toContain(
+        'Migration guide: https://intlayer.org/doc/releases/v10\n'
+      );
+      expect(message).toContain('Content syntax:');
       expect(
         await readFile(join(baseDir, 'src/legacy.content.json'), 'utf8')
       ).toBe(V9_DECLARATION);
@@ -151,6 +155,10 @@ describe('prepareIntlayer with a v9 project', () => {
     expect(message).toContain('content.codeDir');
     expect(message).not.toContain('editor.enabled');
     expect(message).toContain('npx intlayer upgrade');
+    expect(message).toContain(
+      'Migration guide: https://intlayer.org/doc/releases/v10'
+    );
+    expect(message).not.toContain('Content syntax:');
   });
 
   it('reads the nodes of a script, not its comments', async () => {

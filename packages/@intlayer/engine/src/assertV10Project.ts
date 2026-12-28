@@ -12,6 +12,8 @@ import { findV9NodesInScript } from './contentSyntaxMigration/findV9NodesInScrip
 import { convertDataFile } from './contentSyntaxMigration/migrateContentDeclarations';
 import { loadContentDeclarations } from './loadDictionaries/loadContentDeclaration';
 
+const MIGRATION_DOC_URL = 'https://intlayer.org/doc/releases/v10';
+
 const SCRIPT_EXPRESSION = /\.[cm]?[jt]sx?$/i;
 
 /** Thrown when a project still uses the v9 configuration or content format. */
@@ -97,7 +99,10 @@ export const assertV10Project = async (
       ...(configurationKeys.length > 0 || dataFilePaths.length > 0
         ? ['Run `npx intlayer upgrade`, then start again.']
         : []),
-      CONTENT_SYNTAX_MIGRATION_DOC_URL,
+      `Migration guide: ${MIGRATION_DOC_URL}`,
+      ...(v9FilePaths.length > 0
+        ? [`Content syntax: ${CONTENT_SYNTAX_MIGRATION_DOC_URL}`]
+        : []),
     ].join('\n')
   );
 };
