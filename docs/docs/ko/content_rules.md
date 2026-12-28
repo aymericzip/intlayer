@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 라이브러리 이름을 딴 형식은 약속입니다: Intlayer가 쓴 파일을 라이브러리가 Intlayer 없이 읽고, 빠진 번역은 빠진 채로 두어 라이브러리의 fallback이 적용되며, Intlayer 메타데이터는 추가되지 않습니다.
 
-규칙은 JS 또는 TS 메시지 파일을 읽을 수 없습니다. [JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)만 읽을 수 있으며, 이 파일에 쓰지는 않습니다.
+메시지 파일은 TypeScript나 JavaScript로도 작성할 수 있습니다. 기본 export 또는 export된 객체 하나를 사용합니다:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer는 파일에 작성된 메시지를 수정하고 import, 타입, `as const`, 주석 등 나머지 코드는 그대로 유지합니다. 경로에 로케일이 포함되거나 규칙에 `locale`이 설정되어야 합니다. 파일이 import하거나 계산하는 메시지는 읽을 수 있지만 변경하면 오류가 발생합니다. `/messages/${locale}/${key}.ts`처럼 메시지가 담긴 파일을 규칙에 지정하세요. 이때 각 `index.ts`는 제외됩니다.
 
 라이브러리가 읽을 수 없는 콘텐츠는 대략적으로 쓰지 않고 오류가 됩니다. Intlayer는 딕셔너리, 필드, 대안을 알려줍니다. 각 라이브러리로 직접 검증했습니다:
 

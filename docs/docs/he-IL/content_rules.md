@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 פורמט שנקרא על שם ספרייה הוא חוזה: הספרייה קוראת את הקבצים ש-Intlayer כתב בלי Intlayer, תרגום חסר נשאר חסר כדי שה-fallback של הספרייה יחול, ולא נוסף שום metadata של Intlayer.
 
-כלל לא יכול לקרוא קבצי הודעות של JS או TS: רק [תוסף JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) קורא אותם, והוא אף פעם לא כותב אליהם.
+אפשר לכתוב קובצי הודעות גם ב-TypeScript או ב-JavaScript, כ-default export או כאובייקט מיוצא יחיד:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer עורך את ההודעות שכתובות בקובץ ושומר על שאר הקוד: imports, טיפוסים, `as const` והערות. הנתיב חייב לכלול את השפה, או שהכלל חייב להגדיר `locale`. הודעות שהקובץ מייבא או מחשב נקראות, אבל שינוי שלהן הוא שגיאה: הפנו את הכלל לקבצים שמכילים אותן, כמו `/messages/${locale}/${key}.ts`, שבו כל `index.ts` מושמט.
 
 תוכן שהספרייה לא יכולה לקרוא גורם לשגיאה ולעולם לא נכתב בקירוב. Intlayer מציין את המילון, את השדה ואת החלופה. נבדק מול כל ספרייה בעצמה:
 

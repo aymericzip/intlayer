@@ -132,6 +132,8 @@ content: [
 ],
 ```
 
+Files written in TypeScript or JavaScript work the same way: end the path with their extension, such as `./src/i18n/${locale}.ts`. See [TypeScript message files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md#formats).
+
 </Question>
 
 <Question title="Does `TranslateService.use()` still change the language?">

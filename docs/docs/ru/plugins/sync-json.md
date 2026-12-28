@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` становится правилом с `readOnly: true`, а опция `location` становится `name`.
 >
-> В v10 плагин продолжает работать, как описано ниже, но с предупреждением. Пока оставьте его, если приложение само читает JSON-файлы и ему нужны ключи, объявленные только в файлах `.content`: правило контента их не копирует. То же относится к файлам сообщений JS или TS, которые правило прочитать не может.
+> В v10 плагин продолжает работать, как описано ниже, но с предупреждением. Пока оставьте его, если приложение само читает JSON-файлы и ему нужны ключи, объявленные только в файлах `.content`: правило контента их не копирует.
 
 <iframe title="Как синхронизировать ваши JSON-переводы с Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## Когда использовать этот плагин
 
-Только если ваше приложение само читает JSON-файлы и ему нужно, чтобы ключи, объявленные в файлах `.content`, копировались в них. В остальных случаях [правило контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) читает и записывает те же файлы без плагина. То же относится к файлам сообщений JS или TS, которые правило прочитать не может.
+Только если ваше приложение само читает JSON-файлы и ему нужно, чтобы ключи, объявленные в файлах `.content`, копировались в них. В остальных случаях [правило контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) читает и записывает те же файлы без плагина.
 
 ## Установка
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="Нужен ли ещё плагин Intlayer sync JSON в v10?">
 
-В большинстве проектов нет. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) читает и записывает те же JSON-файлы без дополнительного пакета, а `npx intlayer config migrate` конвертирует ваши вызовы `syncJSON` и `loadJSON`. Оставьте плагин, если приложение само читает JSON-файлы и ему нужно, чтобы ключи, объявленные только в файлах `.content`, копировались в них, или если сообщения лежат в файлах JS или TS.
+В большинстве проектов нет. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) читает и записывает те же JSON-файлы без дополнительного пакета, а `npx intlayer config migrate` конвертирует ваши вызовы `syncJSON` и `loadJSON`. Оставьте плагин, если приложение само читает JSON-файлы и ему нужно, чтобы ключи, объявленные только в файлах `.content`, копировались в них.
 
 </Question>
 

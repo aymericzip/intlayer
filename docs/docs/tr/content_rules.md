@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Bir kütüphanenin adını taşıyan format bir sözleşmedir: kütüphane, Intlayer'ın yazdığı dosyaları Intlayer olmadan okur, eksik bir çeviri kütüphanenin fallback'i uygulansın diye eksik kalır ve hiçbir Intlayer metadata'sı eklenmez.
 
-Bir kural JS veya TS mesaj dosyalarını okuyamaz: bunları yalnızca [JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) okur ve asla yazmaz.
+Mesaj dosyaları TypeScript veya JavaScript ile de yazılabilir; varsayılan export ya da tek bir export edilen nesne olarak:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer dosyada yazılı mesajları düzenler ve kodun geri kalanını korur: import'lar, tipler, `as const`, yorumlar. Yol locale'i içermeli ya da kural `locale` değerini belirlemelidir. Dosyanın import ettiği veya hesapladığı mesajlar okunur, ancak bunları değiştirmek hatadır: kuralı mesajları barındıran dosyalara yönlendirin, örneğin `/messages/${locale}/${key}.ts`; burada her `index.ts` atlanır.
 
 Kütüphanenin okuyamadığı içerik hata verir ve asla yaklaşık olarak yazılmaz. Intlayer sözlüğü, alanı ve bir alternatifi belirtir. Her kütüphanenin kendisiyle doğrulanmıştır:
 

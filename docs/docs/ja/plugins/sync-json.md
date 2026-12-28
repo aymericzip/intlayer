@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` は `readOnly: true` のルールになり、`location` オプションは `name` になります。
 >
-> プラグインは v10 でも以下のとおり動作しますが、警告が出ます。アプリが JSON ファイルを自分で読み込み、`.content` ファイルでのみ宣言されたキーを必要とする場合は、当面プラグインを残してください：コンテンツルールはそれらをコピーしません。ルールでは読み込めない JS や TS のメッセージファイルも同様です。
+> プラグインは v10 でも以下のとおり動作しますが、警告が出ます。アプリが JSON ファイルを自分で読み込み、`.content` ファイルでのみ宣言されたキーを必要とする場合は、当面プラグインを残してください：コンテンツルールはそれらをコピーしません。
 
 <iframe title="IntlayerでJSON翻訳を同期状態に保つ方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## このプラグインを使うべきタイミング
 
-アプリが JSON ファイルを自分で読み込み、`.content` ファイルで宣言したキーをそこにコピーする必要がある場合のみです。それ以外は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がプラグインなしで同じファイルを読み書きします。ルールでは読み込めない JS や TS のメッセージファイルも同様です。
+アプリが JSON ファイルを自分で読み込み、`.content` ファイルで宣言したキーをそこにコピーする必要がある場合のみです。それ以外は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がプラグインなしで同じファイルを読み書きします。
 
 ## インストール
 
@@ -472,7 +472,7 @@ See [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja
 
 <Question title="v10 でも Intlayer の sync JSON プラグインは必要ですか？">
 
-ほとんどのプロジェクトでは不要です。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) は追加パッケージなしで同じ JSON ファイルを読み書きでき、`npx intlayer config migrate` は `syncJSON` と `loadJSON` の呼び出しを変換します。アプリ自体が JSON ファイルを読み込み、`.content` ファイルにのみ宣言されたキーをそこにコピーする必要がある場合や、メッセージが JS または TS ファイルにある場合は、プラグインを残してください。
+ほとんどのプロジェクトでは不要です。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md) は追加パッケージなしで同じ JSON ファイルを読み書きでき、`npx intlayer config migrate` は `syncJSON` と `loadJSON` の呼び出しを変換します。アプリ自体が JSON ファイルを読み込み、`.content` ファイルにのみ宣言されたキーをそこにコピーする必要がある場合は、プラグインを残してください。
 
 </Question>
 

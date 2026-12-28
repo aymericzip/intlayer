@@ -17,7 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-27
-    changes: "Rename the plugin to `createNextIntl()`"
+    changes: "Read and write TypeScript message files. Rename the plugin to `createNextIntl()`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -87,6 +87,31 @@ content: [
   },
 ],
 ```
+
+</Question>
+
+<Question title="Does Intlayer support next-intl messages written in TypeScript?">
+
+Yes. Point the content rule at the `.ts` files, with a default export or a single exported object. `npx intlayer init` detects them from `i18n/request.ts`.
+
+```ts fileName="messages/en.ts"
+const messages = {
+  hero: { title: "Welcome {name}" },
+} as const;
+
+export default messages;
+```
+
+```ts fileName="intlayer.config.ts"
+content: [
+  {
+    format: "next-intl",
+    content: ({ locale }) => `./messages/${locale}.ts`,
+  },
+],
+```
+
+Translations written by Intlayer keep the rest of the file: types, imports, `as const` and comments. If `messages/en/index.ts` only gathers one file per namespace, use `` `./messages/${locale}/${key}.ts` ``: the file name is then the namespace.
 
 </Question>
 

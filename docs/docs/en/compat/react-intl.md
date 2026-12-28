@@ -85,6 +85,8 @@ For a step-by-step setup, read the [react-intl migration guide](https://github.c
 
 Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "react-intl"`, pointing at files such as `./src/lang/${locale}.json`. The first segment of each id becomes an Intlayer dictionary, so `home.title` lives in the `home` dictionary. When Intlayer writes translations back, the file keeps its flat shape.
 
+Files written in TypeScript or JavaScript work the same way: end the path with their extension, such as `./src/lang/${locale}.ts`. See [TypeScript message files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md#formats).
+
 </Question>
 
 <Question title="Does `createIntl` work outside React components with Intlayer?">

@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Un format qui porte le nom d'une bibliothèque est un contrat : la bibliothèque lit sans Intlayer les fichiers qu'Intlayer écrit, une traduction manquante reste manquante pour que le fallback de la bibliothèque s'applique, et aucune métadonnée Intlayer n'est ajoutée.
 
-Une règle ne peut pas lire les fichiers de messages JS ou TS : seul le [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) les lit, et il ne les écrit jamais.
+Les fichiers de messages peuvent aussi être écrits en TypeScript ou JavaScript, avec un export par défaut ou un seul objet exporté :
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer modifie les messages écrits dans le fichier et garde le reste du code : imports, types, `as const`, commentaires. Le chemin doit contenir la locale, ou la règle doit définir `locale`. Les messages que le fichier importe ou calcule sont lus, mais les modifier est une erreur : pointez la règle vers les fichiers qui les contiennent, comme `/messages/${locale}/${key}.ts`, où chaque `index.ts` est ignoré.
 
 Le contenu que la bibliothèque ne peut pas lire est une erreur, jamais une écriture approximative. Intlayer nomme le dictionnaire, le champ et une alternative. Vérifié avec les bibliothèques elles-mêmes :
 

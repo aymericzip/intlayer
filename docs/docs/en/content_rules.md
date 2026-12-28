@@ -20,7 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "The `content` of a rule can change the `.content` extension, such as `.i18n.ts`. Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`. Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
+    changes: "Read and write TypeScript and JavaScript message files. The `content` of a rule can change the `.content` extension, such as `.i18n.ts`. Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`. Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
 author: aymericzip
 ---
 
@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 A format named after a library is a contract: the library reads the files Intlayer writes without Intlayer, a missing translation stays missing so the library fallback applies, and no Intlayer metadata is added.
 
-A rule cannot read JS or TS message files: only the [JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) reads them, and it never writes them.
+Message files can also be written in TypeScript or JavaScript, as a default export or a single exported object:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer edits the messages written in the file and keeps the rest of its code: imports, types, `as const`, comments. The path must hold the locale, or the rule must set `locale`. Messages the file imports or computes are read, but changing them is an error: point the rule at the files that hold them, such as `/messages/${locale}/${key}.ts`, where each `index.ts` is left out.
 
 Content the library cannot read is an error, never an approximate write. Intlayer names the dictionary, the field and an alternative. Verified against the libraries themselves:
 

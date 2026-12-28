@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 以库命名的格式是一种约定：库无需 Intlayer 即可读取 Intlayer 写入的文件，缺失的翻译保持缺失以便库的回退机制生效，并且不会添加任何 Intlayer 元数据。
 
-规则无法读取 JS 或 TS 消息文件：只有 [JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)可以读取它们，且从不写入。
+消息文件也可以用 TypeScript 或 JavaScript 编写，使用默认导出或唯一的导出对象：
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer 只修改文件中写明的消息，并保留其余代码：import、类型、`as const` 和注释。路径必须包含语言环境，或者在规则中设置 `locale`。文件导入或计算得出的消息可以读取，但修改它们会报错：请让规则指向实际包含这些消息的文件，例如 `/messages/${locale}/${key}.ts`，其中每个 `index.ts` 都会被忽略。
 
 库无法读取的内容会报错，绝不会近似写入。Intlayer 会指出字典、字段和替代方案。已用各个库本身验证：
 

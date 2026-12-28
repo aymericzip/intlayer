@@ -55,7 +55,7 @@ author: aymericzip
 >
 > `loadJSON` הופך לכלל עם `readOnly: true`, והאפשרות `location` הופכת ל-`name`.
 >
-> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם. הדבר נכון גם לקובצי הודעות JS או TS, שכלל אינו יכול לקרוא.
+> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם.
 
 <iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -66,7 +66,7 @@ author: aymericzip
 
 ## מתי להשתמש בתוסף זה
 
-רק כשהאפליקציה שלכם קוראת בעצמה את קובצי ה-JSON וצריכה שהמפתחות שהוצהרו בקובצי `.content` יועתקו אליהם. אחרת, [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם הקבצים בלי תוסף. הדבר נכון גם לקובצי הודעות JS או TS, שכלל אינו יכול לקרוא.
+רק כשהאפליקציה שלכם קוראת בעצמה את קובצי ה-JSON וצריכה שהמפתחות שהוצהרו בקובצי `.content` יועתקו אליהם. אחרת, [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם הקבצים בלי תוסף.
 
 ## התקנה
 
@@ -473,7 +473,7 @@ loadJSON({
 
 <Question title="האם עדיין צריך את תוסף sync JSON של Intlayer ב-v10?">
 
-ברוב הפרויקטים, לא. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם קובצי JSON בלי חבילה נוספת, ו-`npx intlayer config migrate` ממיר את הקריאות ל-`syncJSON` ו-`loadJSON`. שמרו על התוסף אם האפליקציה קוראת את קובצי ה-JSON בעצמה וצריכה שהמפתחות שהוצהרו רק בקובצי `.content` יועתקו אליהם, או אם ההודעות שלכם חיות בקובצי JS או TS.
+ברוב הפרויקטים, לא. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא וכותב את אותם קובצי JSON בלי חבילה נוספת, ו-`npx intlayer config migrate` ממיר את הקריאות ל-`syncJSON` ו-`loadJSON`. שמרו על התוסף אם האפליקציה קוראת את קובצי ה-JSON בעצמה וצריכה שהמפתחות שהוצהרו רק בקובצי `.content` יועתקו אליהם.
 
 </Question>
 

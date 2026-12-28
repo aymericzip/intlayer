@@ -20,7 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Read the message files with a content rule instead of the `syncJSON` / `syncPO` plugin"
+    changes: "Support TypeScript message files. Read the message files with a content rule instead of the `syncJSON` / `syncPO` plugin"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -189,7 +189,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> **`content`** maps a locale to its JSON file, from the project root. Intlayer watches these files in development. `format: 'next-intl'` parses ICU placeholders such as `{name}` and `{count, plural, one {# item} other {# items}}`.
+> **`content`** maps a locale to its message file, from the project root. If your messages are written in TypeScript, end the path with `.ts`. Intlayer watches these files in development. `format: 'next-intl'` parses ICU placeholders such as `{name}` and `{count, plural, one {# item} other {# items}}`.
 
 > For a complete list of configuration options, see the [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 

@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` trở thành một rule với `readOnly: true`, và tùy chọn `location` trở thành `name`.
 >
-> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file JSON và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng. Điều tương tự cũng áp dụng cho các tệp thông điệp JS hoặc TS, vốn quy tắc không đọc được.
+> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file JSON và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng.
 
 <iframe title="Cách giữ bản dịch JSON của bạn đồng bộ với Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Sử dụng Intlayer như một tiện ích bổ sung cho bộ công cụ i18n h
 
 ## Khi nào nên sử dụng plugin này
 
-Chỉ khi ứng dụng của bạn tự đọc các file JSON và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin. Điều tương tự cũng áp dụng cho các tệp thông điệp JS hoặc TS, vốn quy tắc không đọc được.
+Chỉ khi ứng dụng của bạn tự đọc các file JSON và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin.
 
 ## Cài đặt
 
@@ -472,7 +472,7 @@ Xem [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi
 
 <Question title="Tôi có còn cần plugin sync JSON của Intlayer trong v10 không?">
 
-Với phần lớn dự án thì không. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các tệp JSON mà không cần package thêm, và `npx intlayer config migrate` chuyển đổi các lệnh `syncJSON` và `loadJSON` của bạn. Giữ plugin nếu ứng dụng tự đọc các tệp JSON và cần các khóa chỉ khai báo trong tệp `.content` được sao chép vào đó, hoặc nếu message nằm trong tệp JS hay TS.
+Với phần lớn dự án thì không. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các tệp JSON mà không cần package thêm, và `npx intlayer config migrate` chuyển đổi các lệnh `syncJSON` và `loadJSON` của bạn. Giữ plugin nếu ứng dụng tự đọc các tệp JSON và cần các khóa chỉ khai báo trong tệp `.content` được sao chép vào đó.
 
 </Question>
 

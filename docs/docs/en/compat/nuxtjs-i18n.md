@@ -79,6 +79,8 @@ The call compiles but does nothing, so existing pages do not break. Declare loca
 
 Yes. Declare a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) with `format: "vue-i18n"` and a path such as `./locales/${locale}.json`. Intlayer compiles the files into dictionaries at build time and watches them in development. Lazy loading entries in the `i18n` key of `nuxt.config.ts` are no longer read, so the rule replaces them.
 
+Files written in TypeScript or JavaScript work the same way: end the path with their extension, such as `./locales/${locale}.ts`. See [TypeScript message files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md#formats). They must export a plain object: `defineI18nLocale()` is not supported.
+
 </Question>
 
 </FAQ>

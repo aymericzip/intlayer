@@ -54,7 +54,7 @@ author: aymericzip
 >
 > يصبح `loadJSON` قاعدة مع `readOnly: true`، ويصبح الخيار `location` هو `name`.
 >
-> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها. وينطبق الأمر نفسه على ملفات الرسائل JS أو TS، إذ لا تستطيع القاعدة قراءتها.
+> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها.
 
 <iframe title="كيفية الحفاظ على مزامنة ترجمات JSON الخاصة بك مع Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## متى تستخدم هذا المكون
 
-فقط عندما يقرأ تطبيقك ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المعلنة في ملفات `.content` إليها. وإلا فإن [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) يقرأ الملفات نفسها ويكتبها دون مكون إضافي. وينطبق الأمر نفسه على ملفات الرسائل JS أو TS، إذ لا تستطيع القاعدة قراءتها.
+فقط عندما يقرأ تطبيقك ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المعلنة في ملفات `.content` إليها. وإلا فإن [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) يقرأ الملفات نفسها ويكتبها دون مكون إضافي.
 
 ## التثبيت
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="هل ما زلت بحاجة إلى plugin مزامنة JSON الخاص بـ Intlayer في v10؟">
 
-في معظم المشاريع، لا. تقرأ [قاعدة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) ملفات JSON نفسها وتكتب فيها دون حزمة إضافية، ويحوّل `npx intlayer config migrate` استدعاءات `syncJSON` و`loadJSON` لديك. أبقِ الـ plugin إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المصرَّح بها في ملفات `.content` فقط إليها، أو إذا كانت رسائلك في ملفات JS أو TS.
+في معظم المشاريع، لا. تقرأ [قاعدة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) ملفات JSON نفسها وتكتب فيها دون حزمة إضافية، ويحوّل `npx intlayer config migrate` استدعاءات `syncJSON` و`loadJSON` لديك. أبقِ الـ plugin إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى نسخ المفاتيح المصرَّح بها في ملفات `.content` فقط إليها.
 
 </Question>
 

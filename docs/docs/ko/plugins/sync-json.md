@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON`은 `readOnly: true`가 설정된 규칙이 되고, `location` 옵션은 `name`이 됩니다.
 >
-> 플러그인은 v10에서도 아래 설명대로 동작하며 경고가 표시됩니다. 앱이 JSON 파일을 직접 읽고 `.content` 파일에만 선언된 키가 필요하다면 당분간 유지하세요: 콘텐츠 규칙은 그 키를 복사하지 않습니다. 규칙이 읽을 수 없는 JS 또는 TS 메시지 파일도 마찬가지입니다.
+> 플러그인은 v10에서도 아래 설명대로 동작하며 경고가 표시됩니다. 앱이 JSON 파일을 직접 읽고 `.content` 파일에만 선언된 키가 필요하다면 당분간 유지하세요: 콘텐츠 규칙은 그 키를 복사하지 않습니다.
 
 <iframe title="Intlayer와 JSON 번역을 동기화 상태로 유지하는 방법" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## 이 플러그인을 사용해야 할 때
 
-앱이 JSON 파일을 직접 읽고, `.content` 파일에 선언된 키가 그 파일에 복사되어야 할 때만 사용하세요. 그 외에는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 플러그인 없이 같은 파일을 읽고 씁니다. 규칙이 읽을 수 없는 JS 또는 TS 메시지 파일도 마찬가지입니다.
+앱이 JSON 파일을 직접 읽고, `.content` 파일에 선언된 키가 그 파일에 복사되어야 할 때만 사용하세요. 그 외에는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 플러그인 없이 같은 파일을 읽고 씁니다.
 
 ## 설치
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="v10에서도 Intlayer sync JSON 플러그인이 필요한가요?">
 
-대부분의 프로젝트에는 필요 없습니다. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)은 추가 패키지 없이 같은 JSON 파일을 읽고 쓰며, `npx intlayer config migrate`가 `syncJSON`과 `loadJSON` 호출을 변환합니다. 앱이 JSON 파일을 직접 읽고 `.content` 파일에만 선언된 키를 그 파일로 복사해야 하거나, 메시지가 JS나 TS 파일에 있다면 플러그인을 유지하세요.
+대부분의 프로젝트에는 필요 없습니다. [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)은 추가 패키지 없이 같은 JSON 파일을 읽고 쓰며, `npx intlayer config migrate`가 `syncJSON`과 `loadJSON` 호출을 변환합니다. 앱이 JSON 파일을 직접 읽고 `.content` 파일에만 선언된 키를 그 파일로 복사해야 한다면 플러그인을 유지하세요.
 
 </Question>
 

@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Format nazwany od biblioteki to kontrakt: biblioteka odczytuje pliki zapisane przez Intlayer bez Intlayer, brakujące tłumaczenie pozostaje brakujące, aby zadziałał fallback biblioteki, i nie są dodawane żadne metadane Intlayer.
 
-Reguła nie może odczytywać plików wiadomości JS ani TS: odczytuje je tylko [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) i nigdy ich nie zapisuje.
+Pliki wiadomości mogą być też napisane w TypeScript lub JavaScript, jako eksport domyślny albo jedyny eksportowany obiekt:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer edytuje wiadomości zapisane w pliku i zachowuje resztę kodu: importy, typy, `as const`, komentarze. Ścieżka musi zawierać locale albo reguła musi ustawiać `locale`. Wiadomości, które plik importuje lub oblicza, są odczytywane, ale ich zmiana jest błędem: wskaż w regule pliki, które je zawierają, np. `/messages/${locale}/${key}.ts`, gdzie każdy `index.ts` jest pomijany.
 
 Treść, której biblioteka nie potrafi odczytać, powoduje błąd i nigdy nie jest zapisywana w przybliżeniu. Intlayer wskazuje słownik, pole i alternatywę. Sprawdzone z każdą biblioteką:
 

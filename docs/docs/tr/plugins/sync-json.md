@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON`, `readOnly: true` içeren bir kurala dönüşür ve `location` seçeneği `name` olur.
 >
-> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız JSON dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz. Aynısı, bir kuralın okuyamadığı JS veya TS mesaj dosyaları için de geçerlidir.
+> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız JSON dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz.
 
 <iframe title="JSON çevirilerinizi Intlayer ile nasıl senkronize tutarsınız" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Intlayer'ı mevcut i18n yapınıza bir eklenti olarak kullanın. Bu eklenti, JSO
 
 ## Bu eklenti ne zaman kullanılmalı
 
-Yalnızca uygulamanız JSON dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar. Aynısı, bir kuralın okuyamadığı JS veya TS mesaj dosyaları için de geçerlidir.
+Yalnızca uygulamanız JSON dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar.
 
 ## Kurulum
 
@@ -472,7 +472,7 @@ Daha fazla detay için [Intlayer CLI](https://github.com/aymericzip/intlayer/blo
 
 <Question title="v10'da Intlayer sync JSON plugin'i hâlâ gerekli mi?">
 
-Çoğu projede hayır. Bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ek paket olmadan aynı JSON dosyalarını okur ve yazar, `npx intlayer config migrate` de `syncJSON` ve `loadJSON` çağrılarınızı dönüştürür. Uygulamanız JSON dosyalarını kendisi okuyorsa ve yalnızca `.content` dosyalarında bildirilen key'lerin onlara kopyalanmasına ihtiyaç duyuyorsa veya mesajlarınız JS ya da TS dosyalarındaysa plugin'i tutun.
+Çoğu projede hayır. Bir [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ek paket olmadan aynı JSON dosyalarını okur ve yazar, `npx intlayer config migrate` de `syncJSON` ve `loadJSON` çağrılarınızı dönüştürür. Uygulamanız JSON dosyalarını kendisi okuyorsa ve yalnızca `.content` dosyalarında bildirilen key'lerin onlara kopyalanmasına ihtiyaç duyuyorsa plugin'i tutun.
 
 </Question>
 

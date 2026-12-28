@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Ein nach einer Bibliothek benanntes Format ist ein Vertrag: Die Bibliothek liest die von Intlayer geschriebenen Dateien auch ohne Intlayer, eine fehlende Übersetzung bleibt fehlend, damit der Fallback der Bibliothek greift, und es werden keine Intlayer-Metadaten hinzugefügt.
 
-Eine Regel kann keine JS- oder TS-Nachrichtendateien lesen: Nur das [JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) liest sie, und es schreibt sie nie.
+Nachrichtendateien können auch in TypeScript oder JavaScript geschrieben sein, als Default-Export oder als einziges exportiertes Objekt:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer bearbeitet die in der Datei geschriebenen Nachrichten und behält den übrigen Code: Imports, Typen, `as const`, Kommentare. Der Pfad muss die Locale enthalten, oder die Regel muss `locale` setzen. Nachrichten, die die Datei importiert oder berechnet, werden gelesen, sie zu ändern ist aber ein Fehler: Verweisen Sie die Regel auf die Dateien, die sie enthalten, etwa `/messages/${locale}/${key}.ts`, wobei jede `index.ts` ausgelassen wird.
 
 Inhalte, die die Bibliothek nicht lesen kann, sind ein Fehler, nie eine näherungsweise Ausgabe. Intlayer nennt das Wörterbuch, das Feld und eine Alternative. Mit den Bibliotheken selbst überprüft:
 

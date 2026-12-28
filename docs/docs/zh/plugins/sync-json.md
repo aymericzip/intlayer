@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` 变为带 `readOnly: true` 的规则，`location` 选项变为 `name`。
 >
-> 在 v10 中，插件仍按下文所述工作，但会显示警告。如果你的应用自己读取 JSON 文件，并且需要仅在 `.content` 文件中声明的键，请暂时保留它：内容规则不会复制这些键。JS 或 TS 消息文件同样如此，规则无法读取它们。
+> 在 v10 中，插件仍按下文所述工作，但会显示警告。如果你的应用自己读取 JSON 文件，并且需要仅在 `.content` 文件中声明的键，请暂时保留它：内容规则不会复制这些键。
 
 <iframe title="如何保持您的 JSON 翻译与 Intlayer 同步" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## 何时使用此插件
 
-仅当您的应用自己读取 JSON 文件，并且需要将 `.content` 文件中声明的键复制到这些文件中时。否则，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)无需插件即可读取和写入相同的文件。JS 或 TS 消息文件同样如此，规则无法读取它们。
+仅当您的应用自己读取 JSON 文件，并且需要将 `.content` 文件中声明的键复制到这些文件中时。否则，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)无需插件即可读取和写入相同的文件。
 
 ## 安装
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="在 v10 中还需要 Intlayer sync JSON 插件吗？">
 
-多数项目不需要。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 无需额外 package 即可读写同样的 JSON 文件，`npx intlayer config migrate` 会转换你的 `syncJSON` 和 `loadJSON` 调用。如果应用自己读取 JSON 文件、并需要把只在 `.content` 文件中声明的 key 复制进去，或消息位于 JS 或 TS 文件中，则保留该插件。
+多数项目不需要。[content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md) 无需额外 package 即可读写同样的 JSON 文件，`npx intlayer config migrate` 会转换你的 `syncJSON` 和 `loadJSON` 调用。如果应用自己读取 JSON 文件、并需要把只在 `.content` 文件中声明的 key 复制进去，则保留该插件。
 
 </Question>
 

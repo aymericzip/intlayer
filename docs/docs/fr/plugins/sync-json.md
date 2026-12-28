@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` devient une règle avec `readOnly: true`, et l'option `location` devient `name`.
 >
-> Le plugin continue de fonctionner en v10 comme décrit ci-dessous, avec un avertissement. Gardez-le pour l'instant si votre application lit elle-même les fichiers JSON et a besoin des clés déclarées uniquement dans des fichiers `.content` : une règle de contenu ne les copie pas. Il en va de même pour les fichiers de messages JS ou TS, qu'une règle ne peut pas lire.
+> Le plugin continue de fonctionner en v10 comme décrit ci-dessous, avec un avertissement. Gardez-le pour l'instant si votre application lit elle-même les fichiers JSON et a besoin des clés déclarées uniquement dans des fichiers `.content` : une règle de contenu ne les copie pas.
 
 <iframe title="Comment garder vos traductions JSON synchronisées avec Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Utilisez Intlayer comme un complément à votre pile i18n existante. Ce plugin m
 
 ## Quand utiliser ce plugin
 
-Uniquement si votre application lit elle-même les fichiers JSON et a besoin que les clés déclarées dans les fichiers `.content` y soient copiées. Sinon, une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) lit et écrit les mêmes fichiers sans plugin. Il en va de même pour les fichiers de messages JS ou TS, qu'une règle ne peut pas lire.
+Uniquement si votre application lit elle-même les fichiers JSON et a besoin que les clés déclarées dans les fichiers `.content` y soient copiées. Sinon, une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) lit et écrit les mêmes fichiers sans plugin.
 
 ## Installation
 
@@ -472,7 +472,7 @@ Voir [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/f
 
 <Question title="Ai-je encore besoin du plugin sync JSON d'Intlayer en v10 ?">
 
-Dans la plupart des projets, non. Une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) lit et écrit les mêmes fichiers JSON sans package supplémentaire, et `npx intlayer config migrate` convertit vos appels `syncJSON` et `loadJSON`. Gardez le plugin si votre application lit elle-même les fichiers JSON et a besoin que les clés déclarées uniquement dans les fichiers `.content` y soient recopiées, ou si vos messages se trouvent dans des fichiers JS ou TS.
+Dans la plupart des projets, non. Une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) lit et écrit les mêmes fichiers JSON sans package supplémentaire, et `npx intlayer config migrate` convertit vos appels `syncJSON` et `loadJSON`. Gardez le plugin si votre application lit elle-même les fichiers JSON et a besoin que les clés déclarées uniquement dans les fichiers `.content` y soient recopiées.
 
 </Question>
 

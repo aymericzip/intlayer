@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Định dạng mang tên một thư viện là một hợp đồng: thư viện đọc các file do Intlayer ghi mà không cần Intlayer, bản dịch bị thiếu vẫn thiếu để fallback của thư viện được áp dụng, và không có metadata nào của Intlayer được thêm vào.
 
-Rule không thể đọc các file message JS hoặc TS: chỉ [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) đọc được chúng, và không bao giờ ghi vào chúng.
+File message cũng có thể viết bằng TypeScript hoặc JavaScript, dưới dạng default export hoặc một object duy nhất được export:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer chỉnh sửa các message viết trong file và giữ nguyên phần còn lại của code: import, type, `as const`, comment. Đường dẫn phải chứa locale, hoặc rule phải đặt `locale`. Các message mà file import hoặc tính toán vẫn được đọc, nhưng thay đổi chúng là lỗi: hãy trỏ rule đến các file chứa chúng, chẳng hạn `/messages/${locale}/${key}.ts`, trong đó mọi `index.ts` đều được bỏ qua.
 
 Nội dung mà thư viện không đọc được sẽ gây lỗi và không bao giờ được ghi gần đúng. Intlayer chỉ ra dictionary, trường và một phương án thay thế. Đã kiểm chứng với chính từng thư viện:
 

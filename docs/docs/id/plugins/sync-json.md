@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` menjadi aturan dengan `readOnly: true`, dan opsi `location` menjadi `name`.
 >
-> Plugin tetap berfungsi di v10 seperti dijelaskan di bawah, dengan peringatan. Pertahankan untuk saat ini jika aplikasi Anda membaca file JSON sendiri dan memerlukan kunci yang hanya dideklarasikan di file `.content`: aturan konten tidak menyalinnya. Hal yang sama berlaku untuk file pesan JS atau TS, yang tidak dapat dibaca oleh aturan.
+> Plugin tetap berfungsi di v10 seperti dijelaskan di bawah, dengan peringatan. Pertahankan untuk saat ini jika aplikasi Anda membaca file JSON sendiri dan memerlukan kunci yang hanya dideklarasikan di file `.content`: aturan konten tidak menyalinnya.
 
 <iframe title="Cara menjaga terjemahan JSON Anda tetap sinkron dengan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ Gunakan Intlayer sebagai tambahan pada tumpukan i18n Anda yang sudah ada. Plugin
 
 ## Kapan menggunakan plugin ini
 
-Hanya jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin. Hal yang sama berlaku untuk file pesan JS atau TS, yang tidak dapat dibaca oleh aturan.
+Hanya jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin.
 
 ## Instalasi
 
@@ -472,7 +472,7 @@ Lihat [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 <Question title="Apakah saya masih perlu plugin sync JSON Intlayer di v10?">
 
-Di sebagian besar proyek, tidak. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file JSON yang sama tanpa package tambahan, dan `npx intlayer config migrate` mengonversi pemanggilan `syncJSON` dan `loadJSON` Anda. Pertahankan plugin ini jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang hanya dideklarasikan di file `.content` disalin ke dalamnya, atau jika pesan Anda berada di file JS atau TS.
+Di sebagian besar proyek, tidak. [Content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file JSON yang sama tanpa package tambahan, dan `npx intlayer config migrate` mengonversi pemanggilan `syncJSON` dan `loadJSON` Anda. Pertahankan plugin ini jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang hanya dideklarasikan di file `.content` disalin ke dalamnya.
 
 </Question>
 

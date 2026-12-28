@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` стає правилом з `readOnly: true`, а опція `location` стає `name`.
 >
-> У v10 плагін і далі працює, як описано нижче, але з попередженням. Поки що залиште його, якщо застосунок сам читає JSON-файли і йому потрібні ключі, оголошені лише у файлах `.content`: правило контенту їх не копіює. Те саме стосується файлів повідомлень JS або TS, які правило прочитати не може.
+> У v10 плагін і далі працює, як описано нижче, але з попередженням. Поки що залиште його, якщо застосунок сам читає JSON-файли і йому потрібні ключі, оголошені лише у файлах `.content`: правило контенту їх не копіює.
 
 <iframe title="Як синхронізувати ваші JSON-переклади з Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## Коли використовувати цей плагін
 
-Лише якщо ваш застосунок сам читає JSON-файли й потребує, щоб ключі, оголошені у файлах `.content`, копіювалися до них. В інших випадках [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) читає та записує ті самі файли без плагіна. Те саме стосується файлів повідомлень JS або TS, які правило прочитати не може.
+Лише якщо ваш застосунок сам читає JSON-файли й потребує, щоб ключі, оголошені у файлах `.content`, копіювалися до них. В інших випадках [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) читає та записує ті самі файли без плагіна.
 
 ## Встановлення
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="Чи потрібен ще плагін Intlayer sync JSON у v10?">
 
-У більшості проєктів ні. [Правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) читає й записує ті самі JSON-файли без додаткового пакета, а `npx intlayer config migrate` конвертує ваші виклики `syncJSON` та `loadJSON`. Залиште плагін, якщо ваш застосунок сам читає JSON-файли і потребує, щоб у них копіювалися ключі, оголошені лише у файлах `.content`, або якщо ваші повідомлення лежать у файлах JS чи TS.
+У більшості проєктів ні. [Правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) читає й записує ті самі JSON-файли без додаткового пакета, а `npx intlayer config migrate` конвертує ваші виклики `syncJSON` та `loadJSON`. Залиште плагін, якщо ваш застосунок сам читає JSON-файли і потребує, щоб у них копіювалися ключі, оголошені лише у файлах `.content`.
 
 </Question>
 

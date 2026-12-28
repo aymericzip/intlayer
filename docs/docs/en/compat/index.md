@@ -72,7 +72,7 @@ A compat adapter keeps your current calls, such as `t()` or `<FormattedMessage>`
 
 <Question title="Do I need to convert my JSON translation files to use a compat adapter?">
 
-No. A [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) points Intlayer at your existing message files and declares their `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` or `po`. Intlayer compiles them into dictionaries at build time, so your translators can keep working in the same files.
+No. A [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) points Intlayer at your existing message files and declares their `format`: `i18next`, `icu`, `vue-i18n`, `next-intl`, `react-intl`, `lingui` or `po`. Intlayer compiles them into dictionaries at build time, so your translators can keep working in the same files. They can be JSON, PO, TypeScript or JavaScript files.
 
 </Question>
 

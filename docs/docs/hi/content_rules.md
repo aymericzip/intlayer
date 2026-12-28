@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 किसी लाइब्रेरी के नाम वाला format एक अनुबंध है: लाइब्रेरी Intlayer द्वारा लिखी फ़ाइलें Intlayer के बिना पढ़ती है, गायब अनुवाद गायब ही रहता है ताकि लाइब्रेरी का fallback लागू हो, और कोई Intlayer metadata नहीं जोड़ा जाता।
 
-कोई rule JS या TS message फ़ाइलें नहीं पढ़ सकता: उन्हें सिर्फ़ [JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) पढ़ता है, और वह उनमें कभी नहीं लिखता।
+Message फ़ाइलें TypeScript या JavaScript में भी लिखी जा सकती हैं, default export या एक अकेले export किए गए object के रूप में:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer फ़ाइल में लिखे messages को edit करता है और बाकी code को वैसा ही रखता है: imports, types, `as const`, comments। Path में locale होना चाहिए, या rule में `locale` set होना चाहिए। जो messages फ़ाइल import या compute करती है, वे पढ़े जाते हैं, लेकिन उन्हें बदलना error है: rule को उन फ़ाइलों पर point करें जिनमें वे लिखे हैं, जैसे `/messages/${locale}/${key}.ts`, जहाँ हर `index.ts` छोड़ दी जाती है।
 
 जो content लाइब्रेरी नहीं पढ़ सकती, वह error देता है और कभी अनुमान से नहीं लिखा जाता। Intlayer dictionary, field और एक विकल्प बताता है। हर लाइब्रेरी के साथ खुद जाँचा गया:
 

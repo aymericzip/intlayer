@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 Format yang dinamai sesuai library adalah kontrak: library membaca file yang ditulis Intlayer tanpa Intlayer, terjemahan yang hilang tetap hilang agar fallback library berlaku, dan tidak ada metadata Intlayer yang ditambahkan.
 
-Aturan tidak dapat membaca file pesan JS atau TS: hanya [plugin JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) yang membacanya, dan tidak pernah menulisnya.
+File pesan juga dapat ditulis dalam TypeScript atau JavaScript, sebagai default export atau satu-satunya objek yang diekspor:
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer mengedit pesan yang tertulis di file dan mempertahankan sisa kodenya: import, tipe, `as const`, komentar. Path harus memuat locale, atau aturan harus menetapkan `locale`. Pesan yang diimpor atau dihitung oleh file tetap dibaca, tetapi mengubahnya adalah error: arahkan aturan ke file yang memuatnya, seperti `/messages/${locale}/${key}.ts`, dengan setiap `index.ts` diabaikan.
 
 Konten yang tidak dapat dibaca library menghasilkan error dan tidak pernah ditulis secara kira-kira. Intlayer menyebutkan kamus, field, dan alternatifnya. Diverifikasi dengan masing-masing library:
 

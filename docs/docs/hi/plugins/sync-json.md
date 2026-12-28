@@ -54,7 +54,7 @@ author: aymericzip
 >
 > `loadJSON` `readOnly: true` वाला rule बन जाता है, और `location` option `name` बन जाता है।
 >
-> Plugin v10 में नीचे बताए अनुसार काम करता रहता है, एक warning के साथ। अगर आपका ऐप JSON फ़ाइलें खुद पढ़ता है और उसे केवल `.content` फ़ाइलों में declare की गई keys चाहिए, तो फ़िलहाल इसे रहने दें: content rule उन्हें copy नहीं करता। यही बात JS या TS संदेश फ़ाइलों पर भी लागू होती है, जिन्हें कोई नियम नहीं पढ़ सकता।
+> Plugin v10 में नीचे बताए अनुसार काम करता रहता है, एक warning के साथ। अगर आपका ऐप JSON फ़ाइलें खुद पढ़ता है और उसे केवल `.content` फ़ाइलों में declare की गई keys चाहिए, तो फ़िलहाल इसे रहने दें: content rule उन्हें copy नहीं करता।
 
 <iframe title="Intlayer के साथ अपने JSON अनुवादों को सिंक में कैसे रखें" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -65,7 +65,7 @@ author: aymericzip
 
 ## इस प्लगइन का उपयोग कब करें
 
-केवल तब जब आपका ऐप JSON फ़ाइलें खुद पढ़ता है और `.content` फ़ाइलों में घोषित keys को उनमें कॉपी करना ज़रूरी है। अन्यथा, [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बिना plugin के वही फ़ाइलें पढ़ता और लिखता है। यही बात JS या TS संदेश फ़ाइलों पर भी लागू होती है, जिन्हें कोई नियम नहीं पढ़ सकता।
+केवल तब जब आपका ऐप JSON फ़ाइलें खुद पढ़ता है और `.content` फ़ाइलों में घोषित keys को उनमें कॉपी करना ज़रूरी है। अन्यथा, [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बिना plugin के वही फ़ाइलें पढ़ता और लिखता है।
 
 ## Installation
 
@@ -472,7 +472,7 @@ loadJSON({
 
 <Question title="क्या v10 में अब भी Intlayer sync JSON plugin चाहिए?">
 
-ज़्यादातर projects में नहीं। [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बिना किसी अतिरिक्त package के वही JSON files पढ़ता और लिखता है, और `npx intlayer config migrate` आपके `syncJSON` और `loadJSON` calls convert करता है। plugin तब रखें जब आपका app JSON files खुद पढ़ता हो और उसे सिर्फ़ `.content` files में declare की गई keys उनमें copy हुई चाहिए हों, या आपके messages JS या TS files में रहते हों।
+ज़्यादातर projects में नहीं। [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बिना किसी अतिरिक्त package के वही JSON files पढ़ता और लिखता है, और `npx intlayer config migrate` आपके `syncJSON` और `loadJSON` calls convert करता है। plugin तब रखें जब आपका app JSON files खुद पढ़ता हो और उसे सिर्फ़ `.content` files में declare की गई keys उनमें copy हुई चाहिए हों।
 
 </Question>
 

@@ -220,7 +220,16 @@ npx intlayer config explain src/pages/home/Hero.tsx
 
 ライブラリ名の形式は契約です：Intlayer が書き込んだファイルを、ライブラリは Intlayer なしで読み込めます。欠けている翻訳は欠けたままにし、ライブラリのフォールバックが適用されるようにします。Intlayer のメタデータは追加されません。
 
-ルールは JS や TS のメッセージファイルを読み込めません。読み込めるのは [JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)だけで、書き込みは行いません。
+メッセージファイルは TypeScript や JavaScript でも記述できます。デフォルトエクスポート、またはエクスポートされた単一のオブジェクトを使います：
+
+```ts
+content: {
+  format: "next-intl",
+  content: ({ locale }) => `/messages/${locale}.ts`,
+},
+```
+
+Intlayer はファイルに書かれたメッセージを編集し、import、型、`as const`、コメントなど残りのコードはそのまま保持します。パスにロケールを含めるか、ルールに `locale` を設定する必要があります。ファイルが import または計算するメッセージは読み込まれますが、変更するとエラーになります。`/messages/${locale}/${key}.ts` のように、メッセージが書かれているファイルをルールで指定してください。その場合、各 `index.ts` は除外されます。
 
 ライブラリが読めないコンテンツは、近似的に書き込まれることはなく、エラーになります。Intlayer は辞書、フィールド、代替案を示します。各ライブラリ自体で検証済み：
 
