@@ -2,6 +2,10 @@ import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Star as StarIcon } from '@intlayer/design-system/icons';
+import {
+  LogoMenu,
+  logoMenuTriggerProps,
+} from '@intlayer/design-system/logo-menu';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { AppBrand } from '@intlayer/design-system/studio';
@@ -75,21 +79,28 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   return (
     <UINavBar
       logo={
-        externalAppUrl ? (
-          // Plain anchor: `Link` opens external targets in a new tab
-          <a href={externalAppUrl} aria-label={logo.label.value}>
-            {brand}
-          </a>
-        ) : (
-          <Link
-            to={logo.url.value}
-            label={logo.label.value}
-            color="text"
-            className="hover:no-underline"
-          >
-            {brand}
-          </Link>
-        )
+        <LogoMenu>
+          {externalAppUrl ? (
+            // Plain anchor: `Link` opens external targets in a new tab
+            <a
+              {...logoMenuTriggerProps}
+              href={externalAppUrl}
+              aria-label={logo.label.value}
+            >
+              {brand}
+            </a>
+          ) : (
+            <Link
+              {...logoMenuTriggerProps}
+              to={logo.url.value}
+              label={logo.label.value}
+              color="text"
+              className="hover:no-underline"
+            >
+              {brand}
+            </Link>
+          )}
+        </LogoMenu>
       }
       selectedChoice={selectedChoice}
       mobileRollable={mobileRollable}

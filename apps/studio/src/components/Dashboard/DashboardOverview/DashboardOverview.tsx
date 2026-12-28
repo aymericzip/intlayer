@@ -128,7 +128,7 @@ export const DashboardOverview: FC = () => {
 
   if (!hasProject) {
     return (
-      <div className="flex flex-1 items-center justify-center p-10">
+      <div className="flex flex-1 items-center justify-center px-4 py-10 md:px-10">
         <EmptyState glyph="folder" title={content.noProjectSelected} />
       </div>
     );

@@ -189,19 +189,21 @@ export const TagList: FC = () => {
 
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-10">
-        <div className="flex max-w-md flex-1 items-center gap-4">
-          <SearchInput
-            placeholder={searchPlaceholder.value}
-            name="search"
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-          />
+      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+        <div className="flex max-w-md flex-1 items-center gap-4 max-lg:contents">
+          <div className="w-full">
+            <SearchInput
+              placeholder={searchPlaceholder.value}
+              name="search"
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+            />
+          </div>
           <ViewModeToggle value={viewMode} onChange={setViewMode} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-lg:ms-auto">
           {selectedCount > 0 && (
             <Button
               color="error"
@@ -293,7 +295,7 @@ export const TagList: FC = () => {
         totalPages={totalPages}
         onPageChange={(page) => setParam('page', page)}
         onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-        className="px-10"
+        className="px-4 md:px-10"
       />
     </div>
   );

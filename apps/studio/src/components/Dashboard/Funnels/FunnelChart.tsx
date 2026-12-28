@@ -2,6 +2,7 @@ import type {
   FunnelStep,
   FunnelStepResult,
 } from '@intlayer/backend-contract/analytics';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, Fragment, type ReactNode, useId } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -162,7 +163,7 @@ export const FunnelChart: FC<FunnelChartProps> = ({
 
   return (
     <div className="relative">
-      <div className="overflow-x-auto">
+      <ScrollFade orientation="horizontal">
         <div
           className={cn('relative transition-opacity', isStale && 'opacity-60')}
           style={{ minWidth: `${steps.length * 11}rem` }}
@@ -243,7 +244,7 @@ export const FunnelChart: FC<FunnelChartProps> = ({
             })}
           </ol>
         </div>
-      </div>
+      </ScrollFade>
       {isEmpty && !isStale && (
         <div className="pointer-events-none absolute inset-x-0 top-10 flex h-56 items-center justify-center p-4">
           <div className="flex max-w-md flex-col gap-1 rounded-xl border border-neutral/20 bg-background p-4 text-center text-sm text-neutral">

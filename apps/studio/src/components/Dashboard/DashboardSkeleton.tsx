@@ -17,10 +17,10 @@ const SIDEBAR_ITEMS: { widthClassName: string; isNested?: boolean }[] = [
 /** Page of the dashboard still loading: its title, then its content. */
 export const DashboardPageSkeleton: FC = () => (
   <SkeletonGroup className="flex min-w-0 flex-1 flex-col">
-    <div className="flex h-21 shrink-0 items-center border-b border-neutral/20 px-10">
+    <div className="flex h-21 shrink-0 items-center border-b border-neutral/20 px-4 md:px-10">
       <Skeleton className="h-8 w-56" />
     </div>
-    <div className="flex flex-col gap-6 p-10">
+    <div className="flex flex-col gap-6 px-4 py-6 md:p-10">
       <Skeleton className="h-9 w-full max-w-md rounded-xl" />
       <Skeleton className="h-96 w-full rounded-2xl" />
     </div>

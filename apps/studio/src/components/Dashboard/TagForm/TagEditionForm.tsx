@@ -111,7 +111,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         className="flex w-full flex-col gap-8"
         form={form}
       >
-        <div className="flex items-center gap-2 px-10">
+        <div className="flex items-center gap-2 px-4 md:px-10">
           {showReturnButton && (
             <Button
               type="button"
@@ -179,7 +179,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
           </div>
         </div>
 
-        <div className="flex size-full gap-8 px-10 max-md:flex-col">
+        <div className="flex size-full gap-8 px-4 max-md:flex-col md:px-10">
           <FormEditableFieldInput
             name="key"
             toolParamDescription="Unique key of the tag."
@@ -200,7 +200,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
           />
         </div>
 
-        <div className="flex size-full flex-1 gap-8 px-10 max-md:flex-col">
+        <div className="flex size-full flex-1 gap-8 px-4 max-md:flex-col md:px-10">
           <FormEditableFieldTextArea
             name="description"
             toolParamDescription="What the tag groups."

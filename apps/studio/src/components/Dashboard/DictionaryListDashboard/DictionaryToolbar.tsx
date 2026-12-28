@@ -59,9 +59,9 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
   );
 
   return (
-    <div className="flex items-center justify-between gap-4 px-10">
-      <div className="flex flex-1 items-center gap-4">
-        <div className="w-full max-w-md">
+    <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+      <div className="flex flex-1 items-center gap-4 max-lg:contents">
+        <div className="w-full max-w-md max-lg:max-w-none">
           <SearchInput
             placeholder={content.searchPlaceholder.value}
             name="search"
@@ -139,7 +139,7 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
         {selectedCount > 0 && (
           <Button
             color="error"

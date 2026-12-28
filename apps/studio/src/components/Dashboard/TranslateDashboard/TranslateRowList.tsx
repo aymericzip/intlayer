@@ -92,7 +92,8 @@ export const TranslateRowList: FC<TranslateRowListProps> = ({
     <div className="relative min-h-0 w-full flex-1">
       <ScrollFade
         ref={scrollRef}
-        className="absolute inset-0 overflow-x-auto"
+        orientation="both"
+        className="absolute inset-0"
         onScroll={(event) => onScroll(event.currentTarget)}
       >
         <div
@@ -117,7 +118,7 @@ export const TranslateRowList: FC<TranslateRowListProps> = ({
         </div>
 
         {isFetchingNextPage ? (
-          <div className="flex flex-col gap-4 overflow-hidden px-10 py-6">
+          <div className="flex flex-col gap-4 overflow-hidden px-4 py-6 md:px-10">
             {[...Array(2)].map((_, index) => (
               <div
                 // oxlint-disable-next-line react/no-array-index-key -- Skeletons are static and don't change order

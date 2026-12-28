@@ -170,7 +170,7 @@ function AssetsPage() {
   return (
     <DashboardContentLayout title={title}>
       <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-10">
           <div className="w-full max-w-md">
             <SearchInput
               name="search"
@@ -252,7 +252,7 @@ function AssetsPage() {
               totalPages={assetsResponse?.total_pages ?? 1}
               onPageChange={(page) => setParam('page', page)}
               onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
-              className="px-10"
+              className="px-4 md:px-10"
             />
           </>
         )}

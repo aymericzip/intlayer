@@ -310,9 +310,9 @@ export const ExperimentList: FC<ExperimentListProps> = ({
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-10">
-        <div className="flex flex-1 items-center gap-4">
-          <div className="w-full max-w-md">
+      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+        <div className="flex flex-1 items-center gap-4 max-lg:contents">
+          <div className="w-full max-w-md max-lg:max-w-none">
             <SearchInput
               name="experiments"
               aria-label={list.searchPlaceholder.value}

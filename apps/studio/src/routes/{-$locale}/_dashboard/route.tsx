@@ -529,7 +529,7 @@ function DashboardLayout() {
       accessRule={['authenticated', ...getRouteAccessRules(matches)]}
       locale={locale}
     >
-      <div className="flex h-screen max-h-screen flex-col bg-background md:overflow-hidden">
+      <div className="flex h-dvh max-h-dvh flex-col bg-background md:overflow-hidden">
         <NavigationProgressBar />
         <DemoBanner />
         <InstanceStatusBanner />

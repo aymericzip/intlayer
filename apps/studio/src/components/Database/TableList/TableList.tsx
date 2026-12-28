@@ -544,9 +544,9 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center justify-between gap-4 px-10">
-        <div className="flex flex-1 items-center gap-4">
-          <div className="w-full max-w-md">
+      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+        <div className="flex flex-1 items-center gap-4 max-lg:contents">
+          <div className="w-full max-w-md max-lg:max-w-none">
             <SearchInput
               name="tables"
               aria-label={navigation.searchTables.value}
@@ -628,7 +628,7 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
         />
       )}
       {isDiagram && diagramTables.length > 0 && (
-        <div className="px-10">
+        <div className="px-4 md:px-10">
           <TableDiagram tables={diagramTables} />
         </div>
       )}
@@ -636,11 +636,14 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
         <TableRows tables={currentTables} {...rowsProps} />
       )}
       {!isDiagram && archivedTables.length > 0 && (
-        <details open={isFiltered} className="flex flex-col gap-3 px-10">
+        <details
+          open={isFiltered}
+          className="flex flex-col gap-3 px-4 md:px-10"
+        >
           <summary className="cursor-pointer font-medium">
             {tableList.archived({ count: archivedTables.length })}
           </summary>
-          <div className="-mx-10 mt-3">
+          <div className="-mx-4 mt-3 md:-mx-10">
             <TableRows tables={archivedTables} {...rowsProps} />
           </div>
         </details>

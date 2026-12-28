@@ -69,7 +69,7 @@ const DataTableComponent = <TData extends RowData>({
       ) : !isPending && table.getRowModel().rows.length === 0 ? (
         (emptyState ?? <NoResults title={noDataFound} />)
       ) : viewMode === 'grid' && renderCard ? (
-        <ResponsiveCardGrid className={cn('px-10 pb-2', gridClassName)}>
+        <ResponsiveCardGrid className={cn('px-4 pb-2 md:px-10', gridClassName)}>
           {table.getRowModel().rows.map((row) => (
             <div
               key={row.id}
@@ -100,7 +100,7 @@ const DataTableComponent = <TData extends RowData>({
         // under its header
         <div
           className={cn(
-            'mx-10 flex min-h-0 flex-col overflow-hidden rounded-lg border border-neutral/20 bg-card/20',
+            'mx-4 flex min-h-0 flex-col overflow-hidden rounded-lg border border-neutral/20 bg-card/20 md:mx-10',
             frameClassName
           )}
         >

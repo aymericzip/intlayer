@@ -67,14 +67,14 @@ function DatabaseTablesPage() {
     if (tablesQuery.isPending) return <TableListSkeleton />;
     if (tablesQuery.isError) {
       return (
-        <div className="flex flex-1 flex-col px-10">
+        <div className="flex flex-1 flex-col px-4 md:px-10">
           <PageError onRetry={() => tablesQuery.refetch()} />
         </div>
       );
     }
     if (tables.length === 0) {
       return (
-        <div className="flex flex-1 flex-col px-10">
+        <div className="flex flex-1 flex-col px-4 md:px-10">
           <EmptyTables />
         </div>
       );

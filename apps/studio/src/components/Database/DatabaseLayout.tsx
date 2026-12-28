@@ -30,7 +30,7 @@ type DatabaseLayoutProps = {
   section: DatabaseSection;
   /**
    * `list`: the content handles its own horizontal padding (toolbar and table
-   * at `px-10`).
+   * at `px-4 md:px-10`).
    */
   layout?: 'page' | 'list';
   children: ReactNode;
@@ -179,7 +179,7 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
     // when navigating between the table list and a table
     return (
       <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
-        <div className="px-10">{navigation}</div>
+        <div className="px-4 md:px-10">{navigation}</div>
         {layout === 'list' ? (
           content
         ) : (

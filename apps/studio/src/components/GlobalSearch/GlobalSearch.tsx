@@ -297,7 +297,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
               ? isCollapsed
                 ? 'size-8 text-text/60'
                 : 'h-9 w-full gap-2 ps-3 pe-1.5 text-sm text-text/60'
-              : 'h-9 gap-2 text-sm text-text/60 max-md:w-9 md:w-80 md:ps-3 md:pe-1.5',
+              : 'h-9 gap-2 text-sm text-text/60 max-lg:w-9 lg:w-80 lg:ps-3 lg:pe-1.5',
         })}
       >
         <Search className="size-4 shrink-0" />
@@ -314,10 +314,10 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
           )
         ) : (
           <>
-            <span className="hidden min-w-0 flex-1 truncate text-start md:inline">
+            <span className="hidden min-w-0 flex-1 truncate text-start lg:inline">
               {content.triggerText}
             </span>
-            <kbd className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs md:inline">
+            <kbd className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs lg:inline">
               ⌘ K
             </kbd>
           </>

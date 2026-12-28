@@ -162,12 +162,19 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
             className="shrink-0 hover:no-underline"
           >
             <AppBrand
-              name={isCollapsed ? undefined : content.studioTitle.value}
+              name={
+                isCollapsed ? undefined : (
+                  // The logo alone leaves room for the buttons on small phones
+                  <span className="max-[380px]:hidden">
+                    {content.studioTitle}
+                  </span>
+                )
+              }
             />
           </Link>
         </NavbarBrandSegment>
 
-        <div className="flex min-w-0 flex-1 items-center gap-2 px-3 md:gap-4 md:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2 px-1 md:gap-4 md:px-4">
           {(organization || project) && (
             <div className="relative md:hidden">
               {isBreadcrumbOpen && (
@@ -197,7 +204,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
                   <Container
                     className="flex min-h-20 min-w-20 flex-col gap-2 p-2"
                     roundedSize="xl"
-                    transparency="sm"
+                    transparency="none"
                   >
                     {organization && <OrganizationDropdown />}
                     {project && <ProjectDropdown />}
@@ -225,7 +232,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
             )}
           </div>
         </div>
-        <div className="flex min-w-0 items-center gap-2 px-4 md:shrink-0 md:gap-3">
+        <div className="flex shrink-0 items-center gap-1 pe-4 md:gap-3 md:ps-4">
           {applicationURL && (
             <a
               href={applicationURL}
@@ -280,7 +287,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
       >
         <MaxHeightSmoother isHidden={!isMenuOpen}>
           <Container
-            className="h-screen w-full bg-background px-10 pt-10"
+            className="h-dvh w-full overflow-y-auto overscroll-contain bg-background px-4 pt-6 pb-48"
             roundedSize="none"
             transparency="full"
           >

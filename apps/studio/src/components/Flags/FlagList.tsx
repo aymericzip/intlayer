@@ -498,8 +498,8 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center gap-4 px-10">
-        <div className="w-full max-w-md">
+      <div className="flex items-center gap-4 px-4 max-md:flex-wrap max-md:gap-y-3 md:px-10">
+        <div className="w-full max-w-md max-md:max-w-none">
           <SearchInput
             name="flags"
             aria-label={content.list.searchPlaceholder.value}
@@ -532,25 +532,31 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         <FlagRows flags={declaredFlags} {...rowsProps} />
       )}
       {contentFlags.length > 0 && (
-        <details open={isFiltered} className="flex flex-col gap-3 px-10">
+        <details
+          open={isFiltered}
+          className="flex flex-col gap-3 px-4 md:px-10"
+        >
           <summary className="cursor-pointer font-medium">
             {flagRules.contentFlagsTitle({ count: contentFlags.length })}
           </summary>
           <p className="mt-2 text-neutral">
             {flagRules.contentFlagsDescription}
           </p>
-          <div className="-mx-10 mt-3">
+          <div className="-mx-4 mt-3 md:-mx-10">
             <FlagRows flags={contentFlags} {...rowsProps} />
           </div>
         </details>
       )}
       {undeclaredFlags.length > 0 && (
-        <details open={isFiltered} className="flex flex-col gap-3 px-10">
+        <details
+          open={isFiltered}
+          className="flex flex-col gap-3 px-4 md:px-10"
+        >
           <summary className="cursor-pointer font-medium">
             {content.undeclared.title({ count: undeclaredFlags.length })}
           </summary>
           <p className="mt-2 text-neutral">{content.undeclared.description}</p>
-          <div className="-mx-10 mt-3">
+          <div className="-mx-4 mt-3 md:-mx-10">
             <FlagRows flags={undeclaredFlags} {...rowsProps} />
           </div>
         </details>

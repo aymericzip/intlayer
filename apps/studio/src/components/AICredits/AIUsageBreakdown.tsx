@@ -2,6 +2,7 @@ import type {
   AIUsageCounts,
   AIUsageReport,
 } from '@intlayer/backend-contract/ai';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -99,10 +100,11 @@ export const AIUsageBreakdown: FC<AIUsageBreakdownProps> = ({ report }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div
+      <ScrollFade
+        orientation="horizontal"
         role="group"
         aria-label={breakdownLabel.value}
-        className="max-w-full self-start overflow-x-auto"
+        className="max-w-full self-start"
       >
         <SwitchSelector
           choices={dimensions.map((choice) => ({
@@ -114,7 +116,7 @@ export const AIUsageBreakdown: FC<AIUsageBreakdownProps> = ({ report }) => {
           shape="squircle"
           size="sm"
         />
-      </div>
+      </ScrollFade>
 
       {dimension === 'accessKey' && report.byMember === null && (
         <p className="text-sm text-neutral">{ownAccessKeysNote}</p>

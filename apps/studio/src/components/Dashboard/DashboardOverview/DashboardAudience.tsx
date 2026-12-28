@@ -18,6 +18,7 @@ import {
   Globe,
   MapPin,
 } from '@intlayer/design-system/icons';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   INSIGHTS_SECTION_CLASS_NAME,
   InsightsHeader,
@@ -779,7 +780,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
         description={content.subtitle}
         actions={
           // The ranges overflow a narrow header: scroll rather than wrap
-          <div className="-mx-1 max-w-full overflow-x-auto px-1">
+          <ScrollFade
+            orientation="horizontal"
+            className="-mx-1 max-w-full px-1"
+          >
             <SwitchSelector
               choices={rangeChoices}
               value={range}
@@ -788,7 +792,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               size="sm"
               className="w-max"
             />
-          </div>
+          </ScrollFade>
         }
       />
 

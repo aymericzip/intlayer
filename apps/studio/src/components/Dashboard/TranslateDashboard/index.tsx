@@ -44,6 +44,7 @@ import {
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type {
@@ -180,7 +181,7 @@ const TranslateRow: FC<{
           roundedSize="2xl"
           border
           className={cn(
-            'flex w-max min-w-full flex-col items-start gap-2 border-text/0 px-8 py-2 transition-colors duration-300 ease-in-out',
+            'flex w-max min-w-full flex-col items-start gap-2 border-text/0 px-4 py-2 transition-colors duration-300 ease-in-out md:px-8',
             isSameKeyPath(keyPath, selectedKeyPath) && 'border-text/80'
           )}
         >
@@ -194,7 +195,7 @@ const TranslateRow: FC<{
               display: 'inline-grid',
               minWidth: '100%',
               gap: '0.5rem',
-              gridTemplateColumns: `repeat(${selectedLocales.length}, minmax(28rem, 1fr))`,
+              gridTemplateColumns: `repeat(${selectedLocales.length}, minmax(min(28rem, calc(100vw - 4.5rem)), 1fr))`,
             }}
           >
             {nodes.map((node, index) => {
@@ -309,7 +310,7 @@ const TranslateRow: FC<{
         roundedSize="2xl"
         border
         className={cn(
-          'flex w-full flex-col items-start gap-2 border-text/0 px-8 py-2 transition-colors duration-300 ease-in-out',
+          'flex w-full flex-col items-start gap-2 border-text/0 px-4 py-2 transition-colors duration-300 ease-in-out md:px-8',
           isSameKeyPath(keyPath, selectedKeyPath) && 'border-text/80'
         )}
       >
@@ -645,9 +646,9 @@ const TranslateDashboardList: FC = () => {
   return (
     <div className="relative flex size-full flex-1 flex-col gap-2 overflow-hidden">
       <SaveAllButton dictionaries={allLoadedDictionaries} />
-      <div className="flex w-full shrink-0 items-center justify-between gap-4 px-10 pt-6">
-        <div className="flex flex-1 items-center gap-4">
-          <div className="w-full max-w-md">
+      <div className="flex w-full shrink-0 items-center justify-between gap-4 px-4 pt-6 max-md:flex-wrap max-md:gap-y-3 md:px-10">
+        <div className="flex flex-1 items-center gap-4 max-md:contents">
+          <div className="w-full max-w-md max-md:max-w-none">
             <SearchInput
               placeholder={searchPlaceholder.value}
               value={searchInput}
@@ -677,7 +678,7 @@ const TranslateDashboardList: FC = () => {
       />
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex w-full items-center gap-3 border-b border-card px-10 py-2">
+        <div className="flex w-full items-center gap-3 border-b border-card px-4 py-2 md:px-10">
           <PopoverStatic identifier="scroll-to-top">
             <Button
               label={scrollToTop.value}
@@ -707,7 +708,9 @@ const TranslateDashboardList: FC = () => {
             </PopoverStatic.Detail>
           </PopoverStatic>
 
-          <span className="ms-10 shrink-0">{currentDictionaryKey}</span>
+          <span className="min-w-0 truncate md:ms-10 md:shrink-0">
+            {currentDictionaryKey}
+          </span>
 
           {currentDictionaryKey && (
             <PopoverStatic identifier="go-to-dictionary">
@@ -731,16 +734,22 @@ const TranslateDashboardList: FC = () => {
             </PopoverStatic>
           )}
 
-          <div className="ms-auto flex min-w-0 items-center gap-4 overflow-x-auto">
+          <ScrollFade
+            orientation="horizontal"
+            className="ms-auto flex min-w-0 items-center gap-4 max-md:hidden"
+          >
             {dictionaryInView && (
               <DictionaryIdentity
                 key={dictionaryInView.localId}
                 dictionary={dictionaryInView}
               />
             )}
-          </div>
+          </ScrollFade>
 
-          <PopoverStatic identifier="translate-dictionary" className="shrink-0">
+          <PopoverStatic
+            identifier="translate-dictionary"
+            className="shrink-0 max-md:ms-auto"
+          >
             <Button
               label={fillAllContent.value}
               variant="outline-subtle"
@@ -767,14 +776,14 @@ const TranslateDashboardList: FC = () => {
 
         <div
           ref={headerRef}
-          className="flex w-full shrink-0 items-center overflow-x-hidden bg-background px-10 py-2"
+          className="flex w-full shrink-0 items-center overflow-x-hidden bg-background px-4 py-2 md:px-10"
         >
           {/* Matches TranslateRow Structure (flex-1 gap-2) */}
           <div className="flex w-full flex-1 gap-2">
             {selectedLocales.map((locale) => (
               <div
                 key={locale}
-                className="ms-4 min-w-md flex-1 font-medium text-neutral"
+                className="ms-4 min-w-[min(28rem,calc(100vw-4.5rem))] flex-1 font-medium text-neutral"
                 suppressHydrationWarning
               >
                 {getLocaleName(locale, currentLocale)}

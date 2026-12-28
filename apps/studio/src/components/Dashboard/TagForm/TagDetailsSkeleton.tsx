@@ -14,7 +14,7 @@ export const TagDetailsSkeleton: FC = () => {
   return (
     <div className="flex size-full flex-1 flex-col gap-10">
       {/* Header bar */}
-      <div className="flex items-center gap-2 px-10">
+      <div className="flex items-center gap-2 px-4 md:px-10">
         <Button
           type="button"
           onClick={() => navigate({ to: App_Dashboard_Tags_Path })}
@@ -33,7 +33,7 @@ export const TagDetailsSkeleton: FC = () => {
       </div>
 
       {/* Form fields skeleton */}
-      <div className="flex flex-col gap-8 px-10">
+      <div className="flex flex-col gap-8 px-4 md:px-10">
         <div className="flex size-full flex-1 gap-8 max-md:flex-col">
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-20" />
@@ -58,7 +58,7 @@ export const TagDetailsSkeleton: FC = () => {
       </div>
 
       {/* Section Title Skeleton */}
-      <div className="px-10">
+      <div className="px-4 md:px-10">
         <Skeleton className="h-7 w-72" />
       </div>
 

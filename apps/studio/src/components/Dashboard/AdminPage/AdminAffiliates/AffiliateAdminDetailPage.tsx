@@ -106,7 +106,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
     affiliate.status === 'suspended';
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:p-8">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold">{affiliateDetailTitle}</h2>
         {canToggleStatus &&

@@ -77,7 +77,7 @@ function FlagsPage() {
 
     if (flagsQuery.isError) {
       return (
-        <div className="flex flex-1 flex-col px-10">
+        <div className="flex flex-1 flex-col px-4 md:px-10">
           <PageError onRetry={() => flagsQuery.refetch()} />
         </div>
       );
@@ -85,7 +85,7 @@ function FlagsPage() {
 
     if (flags.length === 0) {
       return (
-        <div className="flex flex-1 flex-col px-10">
+        <div className="flex flex-1 flex-col px-4 md:px-10">
           <EmptyFlags />
         </div>
       );

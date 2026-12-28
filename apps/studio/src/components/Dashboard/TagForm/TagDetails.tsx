@@ -27,7 +27,7 @@ export const TagDetailsContent: FC<TagDetailsProps> = ({ tagKey }) => {
   if (!tag) {
     return (
       <div className="flex size-full flex-1 flex-col gap-10">
-        <div className="flex items-center gap-2 px-10">
+        <div className="flex items-center gap-2 px-4 md:px-10">
           <Button
             type="button"
             onClick={() => navigate({ to: App_Dashboard_Tags_Path })}
@@ -48,7 +48,7 @@ export const TagDetailsContent: FC<TagDetailsProps> = ({ tagKey }) => {
     <div className="relative flex flex-1 flex-col gap-4">
       <TagEditionForm tag={tag} />
 
-      <H2 className="px-10">{dictionariesListTitle}</H2>
+      <H2 className="px-4 md:px-10">{dictionariesListTitle}</H2>
       <TagsDictionariesList tagKey={tag.key} />
     </div>
   );

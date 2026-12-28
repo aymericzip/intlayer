@@ -64,7 +64,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
     );
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:p-8">
       <div className="flex items-center justify-between">
         <h2 className="font-mono text-2xl font-semibold">{promoCode.code}</h2>
         <div className="flex items-center gap-3">

@@ -449,7 +449,7 @@ export const DictionaryListDashboardContent: FC<
         onPageSizeChange={(pageSize) =>
           dashboard.setParams({ pageSize, page: 1 })
         }
-        className="px-10"
+        className="px-4 md:px-10"
       />
     </div>
   );

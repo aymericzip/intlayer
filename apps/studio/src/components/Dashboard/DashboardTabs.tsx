@@ -1,5 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import type { IconComponent } from '@intlayer/design-system/icons';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import type { ReactNode } from 'react';
 
@@ -21,7 +22,10 @@ export const DashboardTabs = <Value extends string>({
   selected,
   onSelect,
 }: DashboardTabsProps<Value>) => (
-  <div className="flex w-full shrink-0 overflow-auto py-3 pe-3">
+  <ScrollFade
+    orientation="horizontal"
+    className="flex w-full shrink-0 py-3 pe-3 max-md:ps-3"
+  >
     <TabSelector
       className="ms-auto w-auto"
       selectedChoice={selected}
@@ -43,5 +47,5 @@ export const DashboardTabs = <Value extends string>({
       color="text"
       orientation="horizontal"
     />
-  </div>
+  </ScrollFade>
 );

@@ -34,7 +34,8 @@ export const SidebarResizer: FC<PropsWithChildren> = ({ children }) => {
       onCollapsedChange={setCollapsed}
       aria-label={resizeSidebar.value}
       style={false}
-      className="z-40"
+      // Also hidden by CSS: the server does not know the width of the screen
+      className="z-40 max-md:hidden"
       // The menus and tooltips of the sidebar open over the page
       contentClassName="overflow-visible!"
       // Sits over the border, clear of the scrollbar

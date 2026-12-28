@@ -76,7 +76,7 @@ export const DataTableSkeletonCards: FC<{
   className?: string;
 }> = ({ cardCount = 8, className }) => (
   <SkeletonGroup>
-    <ResponsiveCardGrid className={cn('px-10 pb-2', className)}>
+    <ResponsiveCardGrid className={cn('px-4 pb-2 md:px-10', className)}>
       {Array.from({ length: cardCount }, (_, cardIndex) => (
         <div
           // oxlint-disable-next-line react/no-array-index-key -- static placeholder
@@ -135,14 +135,14 @@ export const DataListSkeleton: FC<DataTableSkeletonRowsProps> = ({
   rowCount,
 }) => (
   <div className="flex w-full flex-1 flex-col gap-6">
-    <div className="flex items-center justify-between gap-4 px-10">
+    <div className="flex items-center justify-between gap-4 px-4 md:px-10">
       <div className="flex flex-1 items-center gap-4">
         <Skeleton className="h-9 w-full max-w-md rounded-xl" />
         <Skeleton className="size-9 shrink-0 rounded-xl" />
       </div>
       <Skeleton className="h-8 w-32 shrink-0 rounded-xl max-sm:hidden" />
     </div>
-    <div className="mx-10 overflow-hidden rounded-lg border border-neutral/20">
+    <div className="mx-4 overflow-hidden rounded-lg border border-neutral/20 md:mx-10">
       <DataTableSkeleton columnIds={columnIds} rowCount={rowCount} />
     </div>
   </div>

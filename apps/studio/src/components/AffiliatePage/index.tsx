@@ -44,7 +44,7 @@ export const AffiliatePage: FC = () => {
     affiliate.status === 'pending' || affiliate.status === 'onboarding';
 
   return (
-    <div className="flex flex-col gap-8 p-8">
+    <div className="flex flex-col gap-8 px-4 py-6 md:p-8">
       {needsOnboarding && (
         <section className="flex flex-col gap-4">
           <h2 className="text-base font-semibold">

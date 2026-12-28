@@ -1,3 +1,4 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   TabSelector,
   type TabSelectorItemProps,
@@ -22,7 +23,7 @@ export const DatabaseTabs: FC<{
   tabs: ReactElement<TabSelectorItemProps>[];
   className?: string;
 }> = ({ label, selected, tabs, className }) => {
-  const container = useRef<HTMLElement>(null);
+  const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = container.current;
@@ -61,18 +62,16 @@ export const DatabaseTabs: FC<{
   };
 
   return (
-    <section
-      ref={container}
-      aria-label={label}
-      className={cn('min-w-0 overflow-x-auto', className)}
-    >
-      <TabSelector
-        key={JSON.stringify(tabs.map((tab) => tab.key))}
-        selectedChoice={selected}
-        tabs={tabs.map((tab) => cloneElement(tab, { onKeyDown: focusTab }))}
-        className="h-auto w-max gap-1"
-        hoverable
-      />
+    <section aria-label={label} className={cn('min-w-0', className)}>
+      <ScrollFade ref={container} orientation="horizontal">
+        <TabSelector
+          key={JSON.stringify(tabs.map((tab) => tab.key))}
+          selectedChoice={selected}
+          tabs={tabs.map((tab) => cloneElement(tab, { onKeyDown: focusTab }))}
+          className="h-auto w-max gap-1"
+          hoverable
+        />
+      </ScrollFade>
     </section>
   );
 };

@@ -96,6 +96,7 @@ import {
 } from '#hooks/useReorderAnimation';
 import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
 import { setUrlHash, useUrlHash } from '#hooks/useUrlHash';
+import { MOBILE_MAX_WIDTH } from '#utils/breakpoints';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   parsePinnedItemKey,
@@ -794,7 +795,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     key: string;
     placement: SidebarMove['placement'];
   } | null>(null);
-  const { isMobile } = useDevice();
+  const { isMobile } = useDevice(MOBILE_MAX_WIDTH);
   const { pathname } = useLocation();
   const urlHash = useUrlHash();
   const { session } = useSession();
