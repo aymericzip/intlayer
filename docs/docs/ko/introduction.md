@@ -34,8 +34,6 @@ Intlayer는 또한 콘텐츠를 쉽게 편집하고 관리할 수 있도록 해�
 
 ### 사용 예시
 
-![컴포넌트 Home.tsx와 콘텐츠 파일 home.content.ts가 들어 있는 Home 폴더](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

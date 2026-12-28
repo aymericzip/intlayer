@@ -34,8 +34,6 @@ Intlayer מספקת בנוסף עורך חזותי אופציונלי המאפש
 
 ### דוגמת שימוש
 
-![תיקיית Home שמכילה את הרכיב Home.tsx ואת קובץ התוכן שלו home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

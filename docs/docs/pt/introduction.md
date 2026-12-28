@@ -34,8 +34,6 @@ O Intlayer também fornece um editor visual opcional que permite editar e gerenc
 
 ### Exemplo de utilização
 
-![Uma pasta Home que contém o componente Home.tsx e seu arquivo de conteúdo home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

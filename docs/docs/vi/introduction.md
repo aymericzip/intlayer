@@ -34,8 +34,6 @@ Intlayer cũng cung cấp một trình soạn thảo trực quan tùy chọn cho
 
 ### Ví dụ về cách sử dụng
 
-![Thư mục Home chứa component Home.tsx và tệp nội dung home.content.ts của nó](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

@@ -34,8 +34,6 @@ Intlayer bietet auch einen optionalen visuellen Editor, mit dem Sie Ihre Inhalte
 
 ### Anwendungsbeispiel
 
-![Ein Ordner Home mit der Komponente Home.tsx und ihrer Inhaltsdatei home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

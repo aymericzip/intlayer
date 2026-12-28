@@ -34,8 +34,6 @@ Intlayer також надає опціональний візуальний р�
 
 ### Приклад використання
 
-![Папка Home з компонентом Home.tsx і його файлом контенту home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

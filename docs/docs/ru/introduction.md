@@ -34,8 +34,6 @@ Intlayer также предоставляет опциональный визу
 
 ### Пример использования
 
-![Папка Home с компонентом Home.tsx и его файлом контента home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

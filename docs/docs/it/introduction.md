@@ -34,8 +34,6 @@ Intlayer fornisce anche un editor visivo opzionale che ti consente di modificare
 
 ### Esempio di utilizzo
 
-![Una cartella Home che contiene il componente Home.tsx e il suo file di contenuto home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

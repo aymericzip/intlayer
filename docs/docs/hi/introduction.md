@@ -34,8 +34,6 @@ Intlayer एक वैकल्पिक विज़ुअल एडिटर �
 
 ### उपयोग का उदाहरण
 
-![Home फ़ोल्डर, जिसमें component Home.tsx और उसकी content फ़ाइल home.content.ts है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

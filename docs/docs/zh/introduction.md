@@ -34,8 +34,6 @@ Intlayer 还提供了一个可选的可视化编辑器，允许您轻松编辑�
 
 ### 使用示例
 
-![Home 文件夹，包含组件 Home.tsx 及其内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

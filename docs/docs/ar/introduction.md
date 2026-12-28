@@ -34,8 +34,6 @@ Intlayer مكتبة مفتوحة المصدر للتدويل (i18n) لتطبيق
 
 ### مثال على الاستخدام
 
-![مجلد Home يحتوي على المكوّن Home.tsx وملف المحتوى الخاص به home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

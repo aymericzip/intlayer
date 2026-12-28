@@ -34,8 +34,6 @@ Intlayer ayrıca, içeriğinizi kolayca düzenlemenize ve yönetmenize olanak ta
 
 ### Kullanım Örneği
 
-![Home.tsx bileşenini ve home.content.ts içerik dosyasını barındıran Home klasörü](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components

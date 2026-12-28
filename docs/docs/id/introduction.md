@@ -34,8 +34,6 @@ Intlayer juga menyediakan editor visual opsional yang memungkinkan Anda mengedit
 
 ### Contoh Penggunaan
 
-![Folder Home yang berisi komponen Home.tsx dan file kontennya home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/files.svg?raw=true)
-
 ```bash
 .
 └── components
