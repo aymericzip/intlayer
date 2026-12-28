@@ -4,6 +4,10 @@ import {
 } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary, MessageFileFormat } from '@intlayer/types/dictionary';
+import {
+  CATALOG_EXTENSION_EXPRESSION,
+  SCRIPT_EXTENSION_EXPRESSION,
+} from '../contentRules/resolveContentRules';
 import { applyCatalogUpdate } from './applyCatalogUpdate';
 import { getCatalogCodec } from './catalogCodec';
 
@@ -18,7 +22,8 @@ export type RenderMessageFileOptions = {
 
 /** Whether a path has the extension of a message file. */
 export const isMessageFilePath = (filePath: string): boolean =>
-  /\.(?:json|po)$/.test(filePath);
+  CATALOG_EXTENSION_EXPRESSION.test(filePath) ||
+  SCRIPT_EXTENSION_EXPRESSION.test(filePath);
 
 /**
  * Renders the new source of a message file from one of its dictionaries,

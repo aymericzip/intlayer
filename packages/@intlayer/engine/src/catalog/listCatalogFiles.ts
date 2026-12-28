@@ -21,6 +21,7 @@ import {
   type ResolvedContentPath,
   type ResolvedContentRule,
   resolveContentRules,
+  SCRIPT_EXTENSION_EXPRESSION,
 } from '../contentRules/resolveContentRules';
 
 /** A message file of the project, and the rule it follows. */
@@ -32,6 +33,24 @@ export type CatalogFile = ContentFileMatch & {
   locale: Locale;
   /** Key of the dictionary, when the file holds a single one. */
   key: string;
+};
+
+/**
+ * Whether a script matched by a `{{key}}` holds no messages of its own: the
+ * `index.ts` gathering those of its directory, or type declarations.
+ */
+const isScriptWithoutMessages = (
+  relativePath: string,
+  { rule, pattern }: ContentFileMatch
+): boolean => {
+  if (rule.plugin || !SCRIPT_EXTENSION_EXPRESSION.test(relativePath)) {
+    return false;
+  }
+
+  return (
+    /\.d(?:\.\w+)?\.[cm]?ts$/.test(relativePath) ||
+    matchPathPattern(relativePath, pattern)?.key === 'index'
+  );
 };
 
 /** Key used when nothing names the dictionary. */
@@ -89,7 +108,8 @@ export const getCatalogFile = (
   if (
     !match ||
     match.contentPath.kind !== 'catalog' ||
-    isDeclarationMatch(filePath, match, rules)
+    isDeclarationMatch(filePath, match, rules) ||
+    isScriptWithoutMessages(match.relativePath, match)
   ) {
     return undefined;
   }

@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { assertPathInProject } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SyncContent } from '@intlayer/types/contentRule';
@@ -91,13 +92,24 @@ const writeUpdates = async (
     }
 
     if (!catalog && Object.keys(messages).length === 0) return false;
+    // A script exporting computed messages can be left as it is, not edited
+    if (catalog && isDeepStrictEqual(catalog.messages, messages)) return false;
 
     const codec = await getCatalogCodec(filePath);
-    const fileContent = codec.serialize(
-      messages,
-      { locale, defaultLocale: internationalization.defaultLocale },
-      catalog?.fileContent
-    );
+    let fileContent: string;
+
+    try {
+      fileContent = codec.serialize(
+        messages,
+        { locale, defaultLocale: internationalization.defaultLocale },
+        catalog?.fileContent,
+        catalog?.messages
+      );
+    } catch (error) {
+      throw new Error(`${file.relativePath}: ${(error as Error).message}`, {
+        cause: error,
+      });
+    }
 
     await mkdir(dirname(filePath), { recursive: true });
 

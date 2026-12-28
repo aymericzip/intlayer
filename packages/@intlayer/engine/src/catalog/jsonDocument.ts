@@ -3,8 +3,9 @@
  * text: a change only rewrites the values that differ, so comments, key
  * order, indentation and the layout of the other values survive.
  */
+import { isDeepStrictEqual } from 'node:util';
 
-type JSONPrimitive = string | number | boolean | null;
+export type JSONPrimitive = string | number | boolean | null;
 
 type JSONPrimitiveNode = {
   type: 'primitive';
@@ -20,7 +21,14 @@ type JSONArrayNode = {
   items: JSONNode[];
 };
 
-type JSONProperty = {
+/** Code of a JS or TS file: kept as it is, its value being unknown. */
+type ExpressionNode = {
+  type: 'expression';
+  start: number;
+  end: number;
+};
+
+export type JSONProperty = {
   key: string;
   start: number;
   value: JSONNode;
@@ -33,7 +41,23 @@ type JSONObjectNode = {
   properties: JSONProperty[];
 };
 
-type JSONNode = JSONPrimitiveNode | JSONArrayNode | JSONObjectNode;
+/** Value of a document, with its position in the source. */
+export type JSONNode =
+  | JSONPrimitiveNode
+  | JSONArrayNode
+  | JSONObjectNode
+  | ExpressionNode;
+
+/** How the values added to a document are written. */
+export type DocumentPrinter = {
+  /** @param indentation - Indentation of the line the value starts on. */
+  printValue: (value: unknown, indentation: string) => string;
+  printKey: (key: string) => string;
+  /** Text between the `:` of a property and its value. */
+  valueSeparator: string;
+  /** Text between the properties written on one line. */
+  inlineSeparator: string;
+};
 
 /** Replacement of a range of the source text. */
 type TextEdit = { start: number; end: number; text: string };
@@ -54,7 +78,7 @@ const IDENTIFIER_EXPRESSION =
 const NUMBER_EXPRESSION =
   /[+-]?(?:Infinity|NaN|0[xX][\da-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/y;
 
-const DEFAULT_INDENTATION = '  ';
+export const DEFAULT_INDENTATION = '  ';
 
 /**
  * Position of the next character that is neither a blank nor in a comment,
@@ -273,12 +297,31 @@ const parseNodes = (text: string): JSONNode => {
   return node;
 };
 
-const toValue = (node: JSONNode): unknown => {
+const throwExpressionError = (path: string[]): never => {
+  throw new SyntaxError(
+    `${path.length > 0 ? `\`${path.join('.')}\`` : 'The exported object'} is computed by code, which Intlayer cannot edit: write its messages in the file, or edit it by hand`
+  );
+};
+
+/**
+ * Value of a node.
+ *
+ * @throws When a part of it is code.
+ */
+export const toValue = (node: JSONNode, path: string[] = []): unknown => {
+  if (node.type === 'expression') return throwExpressionError(path);
   if (node.type === 'primitive') return node.value;
-  if (node.type === 'array') return node.items.map(toValue);
+  if (node.type === 'array') {
+    return node.items.map((item, index) =>
+      toValue(item, [...path, String(index)])
+    );
+  }
 
   return Object.fromEntries(
-    node.properties.map(({ key, value }) => [key, toValue(value)])
+    node.properties.map(({ key, value }) => [
+      key,
+      toValue(value, [...path, key]),
+    ])
   );
 };
 
@@ -290,25 +333,42 @@ const toValue = (node: JSONNode): unknown => {
 export const parseJSONDocument = (text: string): unknown =>
   toValue(parseNodes(text));
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Unit of indentation of a document: that of its first indented line. */
 const getIndentationUnit = (text: string): string | undefined =>
   /[{[][^\S\r\n]*\r?\n([ \t]+)/.exec(text)?.[1];
 
+/** Layout of the lines of a document. */
+export const getDocumentLayout = (
+  text: string
+): { lineEnding: string; indentationUnit: string } => ({
+  lineEnding: text.includes('\r\n') ? '\r\n' : '\n',
+  indentationUnit: getIndentationUnit(text) ?? DEFAULT_INDENTATION,
+});
+
 /**
- * Edits a JSON, JSONC or JSON5 document so it holds another value.
+ * Edits the nodes of a document so they hold another value.
  *
  * @param text - Source of the document.
- * @param nextValue - Value the document must hold.
- * @returns The same text when the value is already the one of the document.
+ * @param root - Node of the document to edit.
+ * @param nextValue - Value the node must hold.
+ * @param printer - How the new values are written.
+ * @param previousValue - Current value of the node, needed when a part of it
+ * is code: this part can only stay the same.
+ * @returns The same text when the value is already the one of the node.
+ * @throws When the edit changes code.
  */
-export const editJSONDocument = (text: string, nextValue: unknown): string => {
-  const root = parseNodes(text);
-  const lineEnding = text.includes('\r\n') ? '\r\n' : '\n';
-  const indentationUnit = getIndentationUnit(text) ?? DEFAULT_INDENTATION;
-  const isMinified = !text.trim().includes('\n') && root.end - root.start > 2;
+export const editDocument = (
+  text: string,
+  root: JSONNode,
+  nextValue: unknown,
+  printer: DocumentPrinter,
+  previousValue?: unknown
+): string => {
+  const { printValue, printKey, valueSeparator, inlineSeparator } = printer;
+  const { lineEnding } = getDocumentLayout(text);
   const edits: TextEdit[] = [];
 
   const getLineIndentation = (position: number): string => {
@@ -316,14 +376,6 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
 
     return /^[ \t]*/.exec(text.slice(lineStart))![0];
   };
-
-  const stringify = (value: unknown, indentation: string): string =>
-    isMinified
-      ? JSON.stringify(value)
-      : JSON.stringify(value, null, indentationUnit).replaceAll(
-          '\n',
-          `${lineEnding}${indentation}`
-        );
 
   /** Position after the comma following a value, if it has one. */
   const getCommaEnd = (position: number): number | undefined => {
@@ -336,7 +388,9 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
 
   const editObject = (
     node: JSONObjectNode,
-    nextObject: Record<string, unknown>
+    nextObject: Record<string, unknown>,
+    previousObject: unknown,
+    path: string[]
   ): void => {
     const keptProperties = node.properties.filter(({ key }) =>
       Object.hasOwn(nextObject, key)
@@ -353,14 +407,19 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
         edits.push({
           start: node.start,
           end: node.end,
-          text: stringify(nextObject, getLineIndentation(node.start)),
+          text: printValue(nextObject, getLineIndentation(node.start)),
         });
       }
       return;
     }
 
     for (const property of keptProperties) {
-      editValue(property.value, nextObject[property.key]);
+      editValue(
+        property.value,
+        nextObject[property.key],
+        isRecord(previousObject) ? previousObject[property.key] : undefined,
+        [...path, property.key]
+      );
     }
 
     const getPropertyEnd = ({ value }: JSONProperty): number =>
@@ -424,14 +483,12 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
       .includes('\n');
     const indentation = getLineIndentation(firstProperty.start);
     const separator = isInline
-      ? isMinified && !/,\s/.test(text)
-        ? ''
-        : ' '
+      ? inlineSeparator
       : `${lineEnding}${indentation}`;
     const addedText = addedEntries
       .map(
         ([key, value]) =>
-          `${separator}${JSON.stringify(key)}:${isMinified && !/":\s/.test(text) ? '' : ' '}${stringify(value, isInline ? '' : indentation)}`
+          `${separator}${printKey(key)}:${valueSeparator}${printValue(value, isInline ? '' : indentation)}`
       )
       .join(',');
 
@@ -450,9 +507,14 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
     );
   };
 
-  const editValue = (node: JSONNode, nextNodeValue: unknown): void => {
+  const editValue = (
+    node: JSONNode,
+    nextNodeValue: unknown,
+    previousNodeValue: unknown,
+    path: string[]
+  ): void => {
     if (node.type === 'object' && isRecord(nextNodeValue)) {
-      editObject(node, nextNodeValue);
+      editObject(node, nextNodeValue, previousNodeValue, path);
       return;
     }
 
@@ -462,7 +524,14 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
       node.items.length === nextNodeValue.length
     ) {
       for (const [index, item] of node.items.entries()) {
-        editValue(item, nextNodeValue[index]);
+        editValue(
+          item,
+          nextNodeValue[index],
+          Array.isArray(previousNodeValue)
+            ? previousNodeValue[index]
+            : undefined,
+          [...path, String(index)]
+        );
       }
       return;
     }
@@ -471,14 +540,23 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
       return;
     }
 
+    if (node.type === 'expression') {
+      if (isDeepStrictEqual(previousNodeValue, nextNodeValue)) return;
+
+      throwExpressionError(path);
+    }
+
+    // Throws rather than replacing code
+    toValue(node, path);
+
     edits.push({
       start: node.start,
       end: node.end,
-      text: stringify(nextNodeValue, getLineIndentation(node.start)),
+      text: printValue(nextNodeValue, getLineIndentation(node.start)),
     });
   };
 
-  editValue(root, nextValue);
+  editValue(root, nextValue, previousValue, []);
 
   // At the same position, the additions pushed last come before the removals
   const orderedEdits = edits
@@ -493,6 +571,32 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
   }
 
   return editedParts.join('') + text.slice(position);
+};
+
+/**
+ * Edits a JSON, JSONC or JSON5 document so it holds another value.
+ *
+ * @param text - Source of the document.
+ * @param nextValue - Value the document must hold.
+ * @returns The same text when the value is already the one of the document.
+ */
+export const editJSONDocument = (text: string, nextValue: unknown): string => {
+  const root = parseNodes(text);
+  const { lineEnding, indentationUnit } = getDocumentLayout(text);
+  const isMinified = !text.trim().includes('\n') && root.end - root.start > 2;
+
+  return editDocument(text, root, nextValue, {
+    printValue: (value, indentation) =>
+      isMinified
+        ? JSON.stringify(value)
+        : JSON.stringify(value, null, indentationUnit).replaceAll(
+            '\n',
+            `${lineEnding}${indentation}`
+          ),
+    printKey: (key) => JSON.stringify(key),
+    valueSeparator: isMinified && !/":\s/.test(text) ? '' : ' ',
+    inlineSeparator: isMinified && !/,\s/.test(text) ? '' : ' ',
+  });
 };
 
 /** Source of a new JSON document. */

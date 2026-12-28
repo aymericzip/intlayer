@@ -89,6 +89,8 @@ export type CodePattern =
 /**
  * Convention of the message files: syntax, dictionaries and default path.
  * A format named after a library writes files that library reads on its own.
+ * The extension of the path tells how a file is written: JSON, PO, or a script
+ * exporting an object (`messages/en.ts`).
  */
 export type ContentFormat =
   | 'intlayer'

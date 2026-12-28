@@ -37,6 +37,22 @@ describe('renderMessageFile', () => {
     expect(JSON.parse(fileContent)).toEqual({ nav: { home: 'Accueil' } });
   });
 
+  it('edits a script without running it', async () => {
+    const render = (fileContent: string) =>
+      renderMessageFile(
+        { key: 'nav', locale: 'fr' as Locale, content: { home: 'Accueil' } },
+        { ...format, splitKeys: true },
+        { filePath: 'messages/fr.ts', fileContent, defaultLocale: 'en' }
+      );
+
+    expect(
+      await render("export default { nav: { home: 'Home' } } as const;\n")
+    ).toBe("export default { nav: { home: 'Accueil' } } as const;\n");
+    await expect(
+      render("import nav from './nav';\n\nexport default { nav };\n")
+    ).rejects.toThrow('`nav` is computed by code');
+  });
+
   it('refuses a malformed file', async () => {
     await expect(
       renderMessageFile(
@@ -49,11 +65,9 @@ describe('renderMessageFile', () => {
 });
 
 describe('isMessageFilePath', () => {
-  it('only accepts JSON and PO', () => {
-    expect(['a/en.json', 'a/en.po', 'a/en.ts'].map(isMessageFilePath)).toEqual([
-      true,
-      true,
-      false,
-    ]);
+  it('accepts JSON, PO and scripts', () => {
+    expect(
+      ['a/en.json', 'a/en.po', 'a/en.ts', 'a/en.md'].map(isMessageFilePath)
+    ).toEqual([true, true, true, false]);
   });
 });

@@ -1,34 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { LOCATION } from '@intlayer/config/defaultValues';
-import { loadExternalFile } from '@intlayer/config/file';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
 import { parallelize } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SyncContent } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { CATALOG_EXTENSION_EXPRESSION } from '../contentRules/resolveContentRules';
+import { SCRIPT_EXTENSION_EXPRESSION } from '../contentRules/resolveContentRules';
 import { getCatalogCodec } from './catalogCodec';
 import { getCatalogNamespaces } from './catalogNamespaces';
 import { type CatalogFile, listCatalogFiles } from './listCatalogFiles';
+import { loadScriptMessages } from './loadScriptMessages';
 import { toIntlayerContent } from './messageSyntax';
-
-/**
- * Messages a JS or TS file exports, which only the deprecated JSON plugins
- * read.
- *
- * @throws When the file does not export an object.
- */
-const readScriptMessages = async (filePath: string): Promise<SyncContent> => {
-  const messages: unknown = await loadExternalFile(filePath, {
-    logError: false,
-  });
-
-  if (typeof messages !== 'object' || messages === null) {
-    throw new TypeError(`${filePath} does not export an object of messages`);
-  }
-
-  return messages as SyncContent;
-};
 
 /**
  * Reads the messages of a file.
@@ -37,7 +19,7 @@ const readScriptMessages = async (filePath: string): Promise<SyncContent> => {
  * @throws When the file is malformed, naming it.
  */
 export const readCatalogFile = async (
-  { filePath, relativePath, locale }: CatalogFile,
+  { filePath, relativePath, locale, rule }: CatalogFile,
   configuration: Pick<IntlayerConfig, 'internationalization'>
 ): Promise<{ fileContent: string; messages: SyncContent } | undefined> => {
   const fileContent = await readFile(filePath, 'utf8').catch(
@@ -49,13 +31,18 @@ export const readCatalogFile = async (
 
   if (!fileContent?.trim()) return undefined;
 
-  if (!CATALOG_EXTENSION_EXPRESSION.test(filePath)) {
-    return { fileContent, messages: await readScriptMessages(filePath) };
-  }
-
-  const codec = await getCatalogCodec(filePath);
-
   try {
+    if (SCRIPT_EXTENSION_EXPRESSION.test(filePath)) {
+      return {
+        fileContent,
+        messages: await loadScriptMessages(filePath, {
+          isNamedExportKept: rule.plugin !== undefined,
+        }),
+      };
+    }
+
+    const codec = await getCatalogCodec(filePath);
+
     return {
       fileContent,
       messages: codec.parse(fileContent, {

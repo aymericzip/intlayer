@@ -41,6 +41,22 @@ describe('findFieldDeclaration — JSON catalogs', () => {
     );
   });
 
+  it('locates the messages a script exports', () => {
+    const namespacedScript =
+      'const messages = { header: { title: "a" }, footer: { title: "b" } } as const;\nexport default messages;\n';
+
+    expect(
+      findFieldDeclaration(namespacedScript, 'en.ts', 'footer', ['title'])
+        ?.start
+    ).toBe(namespacedScript.lastIndexOf('title'));
+    expect(locate(namespacedScript, 'en.ts', 'footer', [])).toBe('footer');
+    expect(
+      locate('export default { title: "x" };', 'en/footer.ts', 'footer', [
+        'title',
+      ])
+    ).toBe('title');
+  });
+
   it('locates flat dotted keys', () => {
     expect(
       locate(namespacedCatalog, 'en.json', 'footer', ['links', 'github'])

@@ -230,9 +230,35 @@ const toSpan = (match: PropertyMatch, offsetShift: number): OffsetSpan => ({
 });
 
 /**
+ * Property of a message file a field is declared by: under the namespace of
+ * its dictionary, or at the root of a file holding a single one.
+ */
+const findCatalogProperty = (
+  rootObject: OxcNode,
+  dictionaryKey: string,
+  segments: string[]
+): PropertyMatch | null => {
+  const underNamespace = findDeepestProperty(rootObject, [
+    dictionaryKey,
+    ...segments,
+  ]);
+
+  if (underNamespace?.matchedSegmentCount === segments.length + 1) {
+    return underNamespace;
+  }
+
+  const atRoot =
+    segments.length > 0 ? findDeepestProperty(rootObject, segments) : null;
+
+  return atRoot?.matchedSegmentCount === segments.length
+    ? atRoot
+    : (underNamespace ?? atRoot);
+};
+
+/**
  * Locate where a dictionary field is declared in its source file.
  *
- * - JSON catalogs may hold the dictionary at their root or under a property
+ * - Message files (JSON, or a script exporting messages) may hold the dictionary at their root or under a property
  *   named after it (one file splitting into several dictionaries); both are
  *   tried, with nested and flat dotted keys. JSON content declarations
  *   (`key` + `content`, as the compiler writes them) are walked from `content`.
@@ -241,7 +267,7 @@ const toSpan = (match: PropertyMatch, offsetShift: number): OffsetSpan => ({
  * - Other formats fall back to a text search on the leaf name.
  *
  * With an empty `fieldPath`, the dictionary itself is located: its namespace
- * property in a JSON catalog, or the `key` property of a content file.
+ * property in a message file, or the `key` property of a content file.
  *
  * @returns The span of the property key, or `null` when not found.
  */
@@ -274,38 +300,19 @@ export const findFieldDeclaration = (
       }
     }
 
-    const underNamespace = findDeepestProperty(json.rootObject, [
-      dictionaryKey,
-      ...segments,
-    ]);
-    const atRoot =
-      segments.length > 0
-        ? findDeepestProperty(json.rootObject, segments)
-        : null;
+    const match = findCatalogProperty(json.rootObject, dictionaryKey, segments);
 
-    const isComplete = (
-      match: PropertyMatch | null,
-      segmentCount: number
-    ): match is PropertyMatch => match?.matchedSegmentCount === segmentCount;
-
-    if (isComplete(underNamespace, segments.length + 1)) {
-      return toSpan(underNamespace, json.offsetShift);
-    }
-
-    if (isComplete(atRoot, segments.length)) {
-      return toSpan(atRoot, json.offsetShift);
-    }
-
-    const partial = underNamespace ?? atRoot;
-
-    return partial ? toSpan(partial, json.offsetShift) : null;
+    return match ? toSpan(match, json.offsetShift) : null;
   }
 
   if (SCRIPT_EXTENSIONS.has(extension)) {
     const rootObject = getContentFileRootObject(parseText(text));
 
     if (rootObject) {
-      const match = findDeepestProperty(rootObject, contentPath);
+      const match =
+        findDeepestProperty(rootObject, contentPath) ??
+        // Messages exported by a script (`messages/en.ts`)
+        findCatalogProperty(rootObject, dictionaryKey, segments);
 
       if (match) return toSpan(match, 0);
     }

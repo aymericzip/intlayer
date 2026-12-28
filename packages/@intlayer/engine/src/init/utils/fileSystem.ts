@@ -1,6 +1,15 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import {
+  basename,
+  dirname,
+  extname,
+  join,
+  relative,
+  resolve,
+  sep,
+} from 'node:path';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
+import { escapeRegExp } from '@intlayer/config/utils';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import fg from 'fast-glob';
 
@@ -100,11 +109,114 @@ const KNOWN_CONFIG_FILENAMES = new Set([
   '.prettierrc.json',
 ]);
 
+/** Scripts that can export messages (`messages/en.ts`). */
+const SCRIPT_GLOB = '**/*.{ts,mts,js,mjs}';
+
+/** Directories whose scripts named after a locale hold messages. */
+const MESSAGE_DIRECTORY_EXPRESSION =
+  /(?:^|\/)(?:i18n|intl|langs?|languages?|locales?|messages|translations?)\//;
+
+const TYPE_DECLARATION_EXPRESSION = /\.d(?:\.\w+)?\.[cm]?ts$/;
+
+/** Name of the script gathering those of its directory. */
+const BARREL_NAME = 'index';
+
+const getBaseName = (file: string): string => basename(file, extname(file));
+
 /**
- * Scans the project for JSON files and determines whether locale files are
- * organised as `{base}/{locale}/{key}.json` (nested) or `{base}/{locale}.json`
- * (flat).  Returns the most likely source template, or `null` when no locale
- * JSON files are found.
+ * How locale files are organised: `{base}/{locale}/{key}.json` (nested) or
+ * `{base}/{locale}.json` (flat), whatever their extension.
+ *
+ * @returns `null` when no file is named after a locale.
+ */
+const getLocalePattern = (files: string[]): JsonLocalePattern | null => {
+  const localizedFiles = files.flatMap((file) => {
+    const parts = file.split('/');
+    const localeDirectory = parts.at(-2) ?? '';
+    const baseName = getBaseName(file);
+
+    return [
+      // Nested: …/{locale}/{key}.json — parent directory is a locale code
+      ...(parts.length >= 3 && isLocaleSegment(localeDirectory)
+        ? [
+            {
+              file,
+              type: 'nested' as const,
+              locale: localeDirectory,
+              basePath: parts.slice(0, -2).join('/'),
+            },
+          ]
+        : []),
+      // Flat: …/{locale}.json — filename (without extension) is a locale code
+      ...(parts.length >= 2 && isLocaleSegment(baseName)
+        ? [
+            {
+              file,
+              type: 'flat' as const,
+              locale: baseName,
+              basePath: parts.slice(0, -1).join('/'),
+            },
+          ]
+        : []),
+    ];
+  });
+
+  if (localizedFiles.length === 0) return null;
+
+  const nestedFiles = localizedFiles.filter(({ type }) => type === 'nested');
+  const type: JsonLocalePatternType =
+    nestedFiles.length * 2 >= localizedFiles.length ? 'nested' : 'flat';
+  const matchingFiles = localizedFiles.filter((file) => file.type === type);
+
+  const fileCounts = new Map<string, number>();
+
+  for (const { basePath } of matchingFiles) {
+    fileCounts.set(basePath, (fileCounts.get(basePath) ?? 0) + 1);
+  }
+
+  const [basePath] = [...fileCounts].sort(
+    ([, firstCount], [, secondCount]) => secondCount - firstCount
+  )[0]!;
+  const baseFiles = matchingFiles
+    .filter((matchingFile) => matchingFile.basePath === basePath)
+    .map(({ file }) => file);
+  const isBarrel = (file: string): boolean =>
+    extname(file) !== '.json' && getBaseName(file) === BARREL_NAME;
+  // One script by locale, in its own directory: `messages/en/index.ts`
+  const isBarrelOnly = type === 'nested' && baseFiles.every(isBarrel);
+  const extension = extname(
+    baseFiles.find((file) => !isBarrel(file)) ?? baseFiles[0]!
+  );
+  // Literal ${locale} and ${key} — not evaluated here, used in template literals
+  const fileTemplate =
+    type === 'flat'
+      ? '${locale}'
+      : `\${locale}/${isBarrelOnly ? BARREL_NAME : '${key}'}`;
+
+  return {
+    type,
+    template: `./${basePath}/${fileTemplate}${extension}`,
+    locales: [...new Set(matchingFiles.map(({ locale }) => locale))],
+  };
+};
+
+/** Scripts of the project that can hold messages, by path. */
+const listMessageScripts = async (rootDir: string): Promise<string[]> => {
+  const files = await fg(SCRIPT_GLOB, {
+    cwd: rootDir,
+    ignore: EXCLUDED_PATHS,
+    onlyFiles: true,
+  });
+
+  return files.filter((file) => !TYPE_DECLARATION_EXPRESSION.test(file));
+};
+
+/**
+ * Scans the project for the message files of a library, and determines whether
+ * they are organised as `{base}/{locale}/{key}.json` (nested) or
+ * `{base}/{locale}.json` (flat). Without JSON ones, the scripts exporting
+ * messages (`messages/en.ts`) are searched. Returns the most likely source
+ * template, or `null` when no locale file is found.
  *
  * The returned `template` contains `${locale}` and `${key}` as **literal**
  * placeholder strings so it can be embedded inside a JS template literal.
@@ -118,71 +230,17 @@ export const detectJsonLocalePattern = async (
     absolute: false,
     onlyFiles: true,
   });
+  const jsonPattern = getLocalePattern(
+    files.filter((file) => !KNOWN_CONFIG_FILENAMES.has(basename(file)))
+  );
 
-  const nestedBasePaths: string[] = [];
-  const flatBasePaths: string[] = [];
-  const nestedLocales = new Set<string>();
-  const flatLocales = new Set<string>();
+  if (jsonPattern) return jsonPattern;
 
-  for (const file of files) {
-    const parts = file.split('/');
-    const filename = parts[parts.length - 1] ?? '';
+  const scripts = await listMessageScripts(rootDir);
 
-    if (KNOWN_CONFIG_FILENAMES.has(filename)) continue;
-
-    // Nested: …/{locale}/{key}.json — parent directory is a locale code
-    if (parts.length >= 3) {
-      const localeDir = parts[parts.length - 2] ?? '';
-      if (isLocaleSegment(localeDir)) {
-        nestedBasePaths.push(parts.slice(0, -2).join('/') || '.');
-        nestedLocales.add(localeDir);
-      }
-    }
-
-    // Flat: …/{locale}.json — filename (without extension) is a locale code
-    if (parts.length >= 2) {
-      const baseName = filename.slice(0, -5); // strip ".json"
-      if (isLocaleSegment(baseName)) {
-        flatBasePaths.push(parts.slice(0, -1).join('/') || '.');
-        flatLocales.add(baseName);
-      }
-    }
-  }
-
-  if (nestedBasePaths.length === 0 && flatBasePaths.length === 0) {
-    return null;
-  }
-
-  /**
-   * Returns the path prefix that appears most frequently among the matches,
-   * formatted as a relative path suitable for a source template.
-   */
-  const mostFrequentPrefix = (paths: string[]): string => {
-    const counts = paths.reduce<Record<string, number>>((accumulator, path) => {
-      accumulator[path] = (accumulator[path] ?? 0) + 1;
-      return accumulator;
-    }, {});
-    const topEntry = Object.entries(counts).sort(([, a], [, b]) => b - a)[0];
-    const basePath = topEntry?.[0] ?? '.';
-    return basePath === '.' ? '.' : `./${basePath}`;
-  };
-
-  if (nestedBasePaths.length >= flatBasePaths.length) {
-    const prefix = mostFrequentPrefix(nestedBasePaths);
-    return {
-      type: 'nested',
-      // Literal ${locale} and ${key} — not evaluated here, used in template literals
-      template: `${prefix}/\${locale}/\${key}.json`,
-      locales: Array.from(nestedLocales),
-    };
-  }
-
-  const prefix = mostFrequentPrefix(flatBasePaths);
-  return {
-    type: 'flat',
-    template: `${prefix}/\${locale}.json`,
-    locales: Array.from(flatLocales),
-  };
+  return getLocalePattern(
+    scripts.filter((file) => MESSAGE_DIRECTORY_EXPRESSION.test(file))
+  );
 };
 
 /**
@@ -302,6 +360,50 @@ const NEXT_INTL_REQUEST_FILES = [
 ];
 
 /**
+ * Template of the scripts an import designates, as TypeScript resolves it:
+ * without extension, with the one of the compiled file, or naming a directory
+ * (`../messages/${locale}` stands for `messages/en/index.ts`).
+ *
+ * @returns `null` when no such script exists.
+ */
+const findScriptTemplate = async (
+  rootDir: string,
+  importTemplate: string
+): Promise<string | null> => {
+  const pathTemplate = importTemplate.replace(/\.[cm]?[jt]s$/, '');
+  const getMatcher = (template: string): RegExp =>
+    new RegExp(
+      `^${template
+        .split(/\$\{[^}]*\}/)
+        .map(escapeRegExp)
+        .join('[^/]+')}\\.\\w+$`
+    );
+  const scripts = await listMessageScripts(rootDir);
+  const findScript = (template: string): string | undefined =>
+    scripts.find((file) => getMatcher(template).test(file));
+
+  const script = findScript(pathTemplate);
+
+  if (script) return `${pathTemplate}${extname(script)}`;
+
+  const directoryTemplate = pathTemplate.replace(/\/index$/, '');
+  const barrel = findScript(`${directoryTemplate}/${BARREL_NAME}`);
+
+  if (!barrel) return null;
+
+  // The barrel gathers a script by namespace: those hold the messages
+  const namespaceScript = scripts.find(
+    (file) =>
+      getMatcher(`${directoryTemplate}/\${key}`).test(file) &&
+      getBaseName(file) !== BARREL_NAME
+  );
+
+  return namespaceScript
+    ? `${directoryTemplate}/\${key}${extname(namespaceScript)}`
+    : `${directoryTemplate}/${BARREL_NAME}${extname(barrel)}`;
+};
+
+/**
  * Derives the messages source template from a `next-intl` `i18n/request.ts`
  * file, which is the authoritative location of the messages path in a next-intl
  * project (e.g. `messages: (await import(\`../messages/${locale}.json\`)).default`).
@@ -328,7 +430,7 @@ export const detectNextIntlMessagesPattern = async (
     // Capture the template-literal path of the messages dynamic import, e.g.
     // import(`../messages/${locale}.json`) → `../messages/${locale}.json`.
     const importMatch = content.match(
-      /import\(\s*`([^`]*\$\{\s*locale\s*\}[^`]*\.json)`/
+      /import\(\s*`([^`]*\$\{\s*locale\s*\}[^`]*)`/
     );
 
     const importPath = importMatch?.[1];
@@ -347,9 +449,15 @@ export const detectNextIntlMessagesPattern = async (
       .split(sep)
       .join('/');
 
-    const template = relativeTemplate.startsWith('.')
+    const messagesTemplate = relativeTemplate.endsWith('.json')
       ? relativeTemplate
-      : `./${relativeTemplate}`;
+      : await findScriptTemplate(rootDir, relativeTemplate);
+
+    if (!messagesTemplate) continue;
+
+    const template = messagesTemplate.startsWith('.')
+      ? messagesTemplate
+      : `./${messagesTemplate}`;
 
     const type: JsonLocalePatternType =
       template.includes('${key}') || template.includes('${namespace}')

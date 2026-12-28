@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
+  detectJsonLocalePattern,
   detectLinguiCatalogPattern,
   detectNextIntlMessagesPattern,
 } from './fileSystem';
@@ -87,6 +88,36 @@ describe('detectNextIntlMessagesPattern', () => {
     expect(result).toBeNull();
   });
 
+  it('follows the import of TypeScript messages', async () => {
+    const writeMessages = async (...filePaths: string[]) => {
+      for (const filePath of filePaths) {
+        await mkdir(dirname(join(rootDir, filePath)), { recursive: true });
+        await writeFile(join(rootDir, filePath), 'export default {};');
+      }
+    };
+
+    await writeRequestFile('src/i18n/request.ts', '../../messages/${locale}');
+    expect(await detectNextIntlMessagesPattern(rootDir)).toBeNull();
+
+    await writeMessages('messages/en/index.ts');
+    expect(await detectNextIntlMessagesPattern(rootDir)).toEqual({
+      type: 'flat',
+      template: './messages/${locale}/index.ts',
+    });
+
+    await writeMessages('messages/en/home.ts');
+    expect(await detectNextIntlMessagesPattern(rootDir)).toEqual({
+      type: 'nested',
+      template: './messages/${locale}/${key}.ts',
+    });
+
+    await writeMessages('messages/en.ts');
+    expect(await detectNextIntlMessagesPattern(rootDir)).toEqual({
+      type: 'flat',
+      template: './messages/${locale}.ts',
+    });
+  });
+
   it('returns null when no request file is present', async () => {
     const result = await detectNextIntlMessagesPattern(rootDir);
 
@@ -153,5 +184,60 @@ describe('detectLinguiCatalogPattern', () => {
     const result = await detectLinguiCatalogPattern(rootDir);
 
     expect(result).toBeNull();
+  });
+});
+
+describe('detectJsonLocalePattern', () => {
+  let rootDir: string;
+
+  beforeEach(async () => {
+    rootDir = await mkdtemp(join(tmpdir(), 'intlayer-init-'));
+  });
+
+  afterEach(async () => {
+    await rm(rootDir, { recursive: true, force: true });
+  });
+
+  const writeFiles = async (...filePaths: string[]) => {
+    for (const filePath of filePaths) {
+      await mkdir(dirname(join(rootDir, filePath)), { recursive: true });
+      await writeFile(join(rootDir, filePath), '');
+    }
+  };
+
+  it('finds nested and flat JSON files', async () => {
+    await writeFiles('package.json', 'locales/en.json');
+    expect(await detectJsonLocalePattern(rootDir)).toEqual({
+      type: 'flat',
+      template: './locales/${locale}.json',
+      locales: ['en'],
+    });
+
+    await writeFiles('public/fr/home.json', 'public/fr/about.json');
+    expect(await detectJsonLocalePattern(rootDir)).toEqual({
+      type: 'nested',
+      template: './public/${locale}/${key}.json',
+      locales: ['fr'],
+    });
+  });
+
+  it('finds the scripts of a message directory, without JSON files', async () => {
+    await writeFiles('src/en.ts', 'src/utils/is.ts');
+    expect(await detectJsonLocalePattern(rootDir)).toBeNull();
+
+    await writeFiles('src/messages/en/index.ts');
+    expect((await detectJsonLocalePattern(rootDir))?.template).toBe(
+      './src/messages/${locale}/index.ts'
+    );
+
+    await writeFiles('src/messages/en/home.ts');
+    expect((await detectJsonLocalePattern(rootDir))?.template).toBe(
+      './src/messages/${locale}/${key}.ts'
+    );
+
+    await writeFiles('locales/fr.json');
+    expect((await detectJsonLocalePattern(rootDir))?.template).toBe(
+      './locales/${locale}.json'
+    );
   });
 });

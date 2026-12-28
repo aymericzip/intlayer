@@ -51,7 +51,7 @@ export type ContentRulesConfiguration = {
 
 /**
  * - `declaration`: `.content` files, one dictionary each, with its metadata.
- * - `catalog`: message files (JSON or PO) holding messages only.
+ * - `catalog`: message files (JSON, PO, JS or TS) holding messages only.
  */
 export type ContentFileKind = 'declaration' | 'catalog';
 
@@ -130,11 +130,14 @@ export const ANY_DECLARATION_PATTERN = getAnyDeclarationPattern(
 /** Key the sync plugins give to a file whose path does not name it. */
 const PLUGIN_DEFAULT_KEY = 'index';
 
-/** Extensions of the message files. */
+/** Extensions of the message files, the scripts excepted. */
 export const CATALOG_EXTENSION_EXPRESSION = /\.(?:jsonc?|json5|po)$/;
 
-/** Message files the deprecated JSON plugins also read, never written. */
-const SCRIPT_EXTENSION_EXPRESSION = /\.[cm]?[jt]s$/;
+/**
+ * Message files exporting an object. Any code has these extensions: only a
+ * path naming a locale designates messages.
+ */
+export const SCRIPT_EXTENSION_EXPRESSION = /\.[cm]?[jt]s$/;
 
 const DECLARATION_EXTENSION_EXPRESSION =
   /(?:\.content\.(?:[^/]+|\{\{format\}\})|\{\{extension\}\})$/;
@@ -169,16 +172,23 @@ const isContentAdapter = (
 
 const getContentFileKind = (
   template: string,
-  isPlugin: boolean,
+  isScriptAllowed: boolean,
   suffixes: string[]
 ): ContentFileKind => {
   if (DECLARATION_EXTENSION_EXPRESSION.test(template)) return 'declaration';
   if (CATALOG_EXTENSION_EXPRESSION.test(template)) return 'catalog';
-  if (isPlugin && SCRIPT_EXTENSION_EXPRESSION.test(template)) return 'catalog';
   if (findTemplateSuffix(template, suffixes)) return 'declaration';
 
+  if (SCRIPT_EXTENSION_EXPRESSION.test(template)) {
+    if (isScriptAllowed) return 'catalog';
+
+    throw new Error(
+      `\`${template}\` is not a content file: it could be any code. Expected a content declaration, whose extension follows a suffix (\`.content.ts\`, \`.i18n.ts\`…), or message files whose path holds the locale (\`/messages/{{locale}}.ts\`). Set the \`locale\` of the rule for the files of a single one.`
+    );
+  }
+
   throw new Error(
-    `\`${template}\` is not a content file. Expected a content declaration, whose extension follows a suffix (\`.content.ts\`, \`.i18n.ts\`, \`.content.md\`…), or a \`.json\`, \`.jsonc\`, \`.json5\` or \`.po\` file.`
+    `\`${template}\` is not a content file. Expected a content declaration, whose extension follows a suffix (\`.content.ts\`, \`.i18n.ts\`, \`.content.md\`…), or a \`.json\`, \`.jsonc\`, \`.json5\`, \`.po\`, \`.ts\` or \`.js\` message file.`
   );
 };
 
@@ -258,11 +268,21 @@ type PathContext = {
   isPlugin: boolean;
   /** Suffixes of the declarations of the project, the default one first. */
   suffixes: string[];
+  /** Locale of the translations the path is the destination of. */
+  fillLocale?: string;
 };
 
 const resolvePath = async (
   path: ContentPath,
-  { rule, code, fixedKey, configuration, isPlugin, suffixes }: PathContext
+  {
+    rule,
+    code,
+    fixedKey,
+    configuration,
+    isPlugin,
+    suffixes,
+    fillLocale,
+  }: PathContext
 ): Promise<ResolvedContentPath> => {
   const { baseDir } = configuration.system;
   const { defaultLocale, locales } = configuration.internationalization;
@@ -277,7 +297,11 @@ const resolvePath = async (
   const isPerLocale = localeTemplate !== defaultTemplate;
   const isComponentRelative =
     code !== undefined && /^\.\.?\//.test(defaultTemplate);
-  const kind = getContentFileKind(defaultTemplate, isPlugin, suffixes);
+  const kind = getContentFileKind(
+    defaultTemplate,
+    isPlugin || isPerLocale || fillLocale !== undefined || Boolean(rule.locale),
+    suffixes
+  );
   const [defaultSuffix = DEFAULT_DECLARATION_SUFFIX] = suffixes;
 
   const getPatterns = (
@@ -374,7 +398,10 @@ const resolveFill = async (
           if (localeFill === undefined || localeFill === true) return [];
           if (localeFill === false) return [[locale, false]];
 
-          const resolvedFill = await resolvePath(localeFill, pathContext);
+          const resolvedFill = await resolvePath(localeFill, {
+            ...pathContext,
+            fillLocale: locale,
+          });
 
           return [
             [
@@ -533,7 +560,9 @@ const resolveRule = async (
     }
 
     const content = await resolvePath(contentPath, pathContext);
-    const isScript =
+    // The sync plugins never write the scripts they read
+    const isReadOnlyScript =
+      plugin !== undefined &&
       content.kind === 'catalog' &&
       content.patterns.some(({ source }) =>
         SCRIPT_EXTENSION_EXPRESSION.test(source)
@@ -541,7 +570,7 @@ const resolveRule = async (
 
     return {
       ...common,
-      ...(isScript && { isReadOnly: true }),
+      ...(isReadOnlyScript && { isReadOnly: true }),
       content,
       syntax: content.syntax,
       splitKeys: content.splitKeys,
