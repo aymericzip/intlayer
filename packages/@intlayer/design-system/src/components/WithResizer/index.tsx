@@ -456,7 +456,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         isThinHandle
           ? 'w-3'
           : [
-              'w-5 focus-visible:bg-muted',
+              'w-4 focus-visible:bg-muted',
               handlePosition === 'right' && 'border-s border-border',
               isResizing ? 'bg-muted' : 'bg-card',
             ]
