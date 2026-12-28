@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "بديل مفتوح المصدر لـ Crowdin لتطبيقات JavaScript"
 description: "تبحث عن بديل أرخص لـ Crowdin؟ Intlayer مفتوح المصدر، ويمكن استضافته ذاتيًا مجانًا، ويترجم بمفاتيح الذكاء الاصطناعي الخاصة بك."
@@ -145,7 +145,7 @@ Crowdin نظام ناضج لإدارة الترجمة (TMS). يقرأ تقريب
 </Step>
 </Steps>
 
-<iframe title="كيفية أتمتة ترجمات JSON الخاصة بـ next-intl باستخدام Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="كيفية أتمتة ترجمات JSON الخاصة بـ next-intl باستخدام Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## الأسئلة الشائعة
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "قواعد المحتوى: أين يقرأ Intlayer ترجماتك ويكتبها"
 description: "اضبط مكان المحتوى عبر قواعد المحتوى: ملفات .content، وملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui، وأهداف الاستخراج، وأهداف AI fill."
@@ -13,6 +13,7 @@ keywords:
   - Lingui
   - المترجم
   - Fill
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -53,6 +54,8 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
+
+<iframe title="ملفات JSON الخاصة بـ i18n، يفحصها ويكملها الذكاء الاصطناعي" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## جدول المحتويات
 

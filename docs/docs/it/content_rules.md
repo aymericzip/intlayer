@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Regole di contenuto: dove Intlayer legge e scrive le tue traduzioni"
 description: "Configura dove si trovano i tuoi contenuti con le regole di contenuto: file .content, file di messaggi next-intl, i18next, vue-i18n, react-intl o Lingui, destinazioni di estrazione e del fill IA."
@@ -13,6 +13,7 @@ keywords:
   - Lingui
   - Compilatore
   - Fill
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -53,6 +54,8 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
+
+<iframe title="I tuoi file JSON i18n, controllati e completati dall'IA" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Indice
 

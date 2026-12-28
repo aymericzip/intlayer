@@ -12,6 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -39,6 +40,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` 检查您的内容声明文件中缺失的翻译、结构不一致和类型不匹配，然后写入更新，使您的字典保持一致且完整。
+
+<iframe title="由 AI 检查并补全的 i18n JSON 文件" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 关键要点：
 

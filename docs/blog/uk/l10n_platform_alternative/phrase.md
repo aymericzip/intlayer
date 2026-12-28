@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "Open-source альтернатива Phrase Strings для JS-застосунків"
 description: "Phrase Strings та Intlayer для JavaScript-застосунків: модель цін, робочий процес розробника, переклад ШІ з вашими ключами, self-hosting і обмеження."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: Початкова версія
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # Open-source альтернатива Phrase Strings для JavaScript-застосунків
@@ -67,7 +67,7 @@ Phrase продає плани за трьома напрямами: бізне�
 2. `npx intlayer fill` перекладає відсутні локалі з вашим ключем ШІ.
 3. `npx intlayer test` валить CI, якщо якоїсь локалі досі бракує.
 
-<iframe title="Як автоматизувати JSON-переклади next-intl за допомогою Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Як автоматизувати JSON-переклади next-intl за допомогою Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Немає кроку синхронізації, отже немає конфліктів між репозиторієм і платформою та немає релізу, що застряг через pull, який ніхто не запустив. Ті, хто не пише код, однаково мають інтерфейс: візуальний редактор редагує запущений застосунок і записує зміни у файли контенту, а CMS редагує контент, що змінюється без деплою.
 

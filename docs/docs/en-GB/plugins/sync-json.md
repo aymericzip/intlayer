@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Sync JSON Plugin: Keep Your i18n JSON Files"
 description: "Sync Intlayer dictionaries with i18next, next-intl, react-intl or vue-i18n JSON files, and manage, translate and test them with Intlayer."
@@ -23,7 +23,7 @@ slugs:
   - doc
   - plugin
   - sync-json
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20
@@ -56,7 +56,7 @@ author: aymericzip
 >
 > The plugin keeps working in v10 as described below, with a warning. Keep it for now if your app reads the JSON files itself and needs the keys declared only in `.content` files: a content rule does not copy them.
 
-<iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Use Intlayer as an add‑on to your existing i18n stack. This plugin keeps your JSON messages in sync with Intlayer dictionaries so you can:
 

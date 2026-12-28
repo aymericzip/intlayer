@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "콘텐츠 규칙: Intlayer가 번역을 읽고 쓰는 위치"
 description: "콘텐츠 규칙으로 콘텐츠 위치를 설정하세요: .content 파일, next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일, 추출 대상, AI fill 대상."
@@ -13,6 +13,7 @@ keywords:
   - Lingui
   - 컴파일러
   - Fill
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -53,6 +54,8 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
+
+<iframe title="AI가 검사하고 채워 주는 i18n JSON 파일" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 목차
 

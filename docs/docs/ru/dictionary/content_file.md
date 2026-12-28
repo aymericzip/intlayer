@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Файлы объявления контента (.content.ts)"
 description: "Объявляйте многоязычный контент в файлах .content рядом с компонентами: поддерживаемые форматы, расширения файлов и как Intlayer их находит."
@@ -8,6 +8,7 @@ keywords:
   - Файл контента
   - Документация
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=21lyBmHzGnE
 slugs:
   - doc
   - concept
@@ -48,7 +49,7 @@ author: aymericzip
 
 # Файл контента
 
-<iframe title="i18n, Markdown, JSON… одно универсальное решение для управления всем этим | Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/1VHgSY_j9_I?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Множественное число, род, rich text: уберите if из вашего UI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/21lyBmHzGnE?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Что такое файл контента?
 

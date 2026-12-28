@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: Intlayer und next-i18next
 description: Integration von Intlayer mit next-i18next für eine umfassende Next.js Internationalisierungslösung
@@ -16,7 +16,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-next-i18next
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.0.6
     date: 2025-11-01
@@ -29,7 +29,7 @@ author: aymericzip
 
 # Next.js Internationalisierung (i18n) mit next-i18next und Intlayer
 
-<iframe title="Wie Sie Ihre next-i18next JSON-Übersetzungen mit Intlayer automatisieren" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Wie Sie Ihre next-i18next JSON-Übersetzungen mit Intlayer automatisieren" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Inhaltsverzeichnis
 

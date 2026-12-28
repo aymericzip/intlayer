@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JS アプリ向けのオープンソースな Phrase Strings 代替"
 description: "JavaScript アプリで Phrase Strings と Intlayer を比較：料金モデル、開発者のワークフロー、自分のキーでの AI 翻訳、セルフホスト、制約。"
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: 初期バージョン
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # JavaScript アプリ向けのオープンソースな Phrase Strings 代替
@@ -67,7 +67,7 @@ Intlayer では、流れがリポジトリの中で完結します。
 2. `npx intlayer fill` が、足りないロケールを自分の AI キーで翻訳する。
 3. ロケールがまだ欠けていれば、`npx intlayer test` が CI を失敗させる。
 
-<iframe title="Intlayerを使ってnext-intlのJSON翻訳を自動化する方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayerを使ってnext-intlのJSON翻訳を自動化する方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 同期のステップがないので、リポジトリとプラットフォームの間で競合は起きず、誰もプルを実行していなかったせいでリリースが止まることもありません。開発者以外の人にも画面はあります。ビジュアルエディターは実行中のアプリを編集してコンテンツファイルに書き戻し、CMS はデプロイなしで変わるコンテンツを編集します。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Плагін Sync PO: файли Gettext в Intlayer"
 description: Синхронізуйте словники Intlayer з файлами Gettext PO. Зберігайте існуючу i18n, використовуючи Intlayer для керування, перекладу та тестування ваших повідомлень.
@@ -14,7 +14,7 @@ slugs:
   - doc
   - plugin
   - sync-po
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20

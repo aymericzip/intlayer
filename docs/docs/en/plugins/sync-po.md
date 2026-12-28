@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Sync PO Plugin: Gettext Files with Intlayer"
 description: Synchronize Intlayer dictionaries with Gettext PO files. Keep your existing i18n while using Intlayer to manage, translate, and test your messages.
@@ -14,7 +14,7 @@ slugs:
   - doc
   - plugin
   - sync-po
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20

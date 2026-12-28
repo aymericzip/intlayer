@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Sync JSON 插件：保留你的 i18n JSON 文件"
 description: "将 Intlayer 字典与 i18next、next-intl、react-intl 或 vue-i18n 的 JSON 文件同步，并用 Intlayer 管理、翻译和测试它们。"
@@ -23,7 +23,7 @@ slugs:
   - doc
   - plugin
   - sync-json
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20
@@ -56,7 +56,7 @@ author: aymericzip
 >
 > 在 v10 中，插件仍按下文所述工作，但会显示警告。如果你的应用自己读取 JSON 文件，并且需要仅在 `.content` 文件中声明的键，请暂时保留它：内容规则不会复制这些键。
 
-<iframe title="如何保持您的 JSON 翻译与 Intlayer 同步" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="如何保持您的 JSON 翻译与 Intlayer 同步" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 将 Intlayer 作为您现有 i18n 体系的附加组件使用。此插件可使您的 JSON 消息与 Intlayer 字典保持同步，从而您可以：
 

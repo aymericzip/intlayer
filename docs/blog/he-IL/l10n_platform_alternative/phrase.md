@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "חלופה בקוד פתוח ל-Phrase Strings לאפליקציות JS"
 description: "השוואה בין Phrase Strings ל-Intlayer לאפליקציות JavaScript: מודל תמחור, תהליך העבודה של המפתח, תרגום AI עם המפתחות שלכם, אירוח עצמי ומגבלות."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: גרסה ראשונית
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # חלופה בקוד פתוח ל-Phrase Strings לאפליקציות JavaScript
@@ -67,7 +67,7 @@ Phrase מוכרת את התוכניות שלה בשלושה מסלולים: עס
 2. `npx intlayer fill` מתרגם את ה-locales החסרים עם מפתח ה-AI שלכם.
 3. `npx intlayer test` מכשיל את ה-CI אם עדיין חסר locale.
 
-<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של next-intl באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של next-intl באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 בלי שלב סנכרון אין קונפליקט בין ה-repo לפלטפורמה, ואין ריליס שנתקע בגלל pull שאף אחד לא הריץ. מי שלא מפתח עדיין מקבל ממשק: העורך הוויזואלי עורך את האפליקציה הרצה וכותב בחזרה לקובצי התוכן, וה-CMS עורך תוכן שמשתנה בלי deploy.
 

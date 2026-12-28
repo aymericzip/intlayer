@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: "Automatiza las traducciones JSON de vue-i18n con Intlayer"
 description: Integra Intlayer con vue-i18n para una solución integral de internacionalización en Vue.js
@@ -16,7 +16,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-vue-i18n
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.0.6
     date: 2025-11-01
@@ -29,7 +29,7 @@ author: aymericzip
 
 # Internacionalización (i18n) en Vue.js con vue-i18n e Intlayer
 
-<iframe title="Cómo automatizar tus traducciones JSON de vue-i18n usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Cómo automatizar tus traducciones JSON de vue-i18n usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Tabla de Contenidos
 

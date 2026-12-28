@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JavaScript 앱을 위한 오픈소스 Crowdin 대안"
 description: "더 저렴한 Crowdin 대안을 찾고 있나요? Intlayer는 오픈소스이고, 무료로 셀프 호스팅할 수 있으며, 자신의 AI 키로 번역합니다. 가격, 한계, 마이그레이션."
@@ -145,7 +145,7 @@ Intlayer는 i18n 라이브러리로 시작했고, 그 주변에 CMS가 자라났
 </Step>
 </Steps>
 
-<iframe title="Intlayer를 사용하여 next-intl JSON 번역 자동화하는 방법" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayer를 사용하여 next-intl JSON 번역 자동화하는 방법" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 자주 묻는 질문
 

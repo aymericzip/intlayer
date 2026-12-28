@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "תוסף Sync PO: קובצי Gettext עם Intlayer"
 description: "סנכרנו מילוני Intlayer עם קובצי PO של Gettext. שמרו על מערך ה-i18n הקיים שלכם בעודכם משתמשים ב-Intlayer לניהול, תרגום ובדיקת ההודעות שלכם."
@@ -15,7 +15,7 @@ slugs:
   - doc
   - plugin
   - sync-po
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20

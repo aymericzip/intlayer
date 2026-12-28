@@ -12,6 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -39,6 +40,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` kiểm tra các tệp khai báo nội dung của bạn để tìm bản dịch còn thiếu, không nhất quán về cấu trúc và không khớp kiểu dữ liệu, rồi ghi các cập nhật giữ cho từ điển của bạn nhất quán và đầy đủ.
+
+<iframe title="Các file JSON i18n của bạn, được AI kiểm tra và điền" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Những Điểm Chính:
 

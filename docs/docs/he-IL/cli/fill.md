@@ -16,6 +16,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -43,6 +44,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` בודקת בקובצי הצהרת התוכן תרגומים חסרים, חוסר עקביות מבנית ואי-התאמות של טיפוסים, ואז כותבת את העדכונים ששומרים על המילונים שלך עקביים ומלאים.
+
+<iframe title="קובצי ה-JSON של i18n שלכם, נבדקים ומושלמים על ידי AI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## נקודות מפתח:
 

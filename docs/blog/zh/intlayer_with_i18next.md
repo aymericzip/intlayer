@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: "用 Intlayer 自动化 i18next 的 JSON 翻译"
 description: 使用 Intlayer 和 i18next 自动化您的 JSON 翻译，提升 JavaScript 应用程序的国际化水平。
@@ -20,7 +20,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-i18next
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.0.6
     date: 2025-11-01
@@ -33,7 +33,7 @@ author: aymericzip
 
 # 如何使用 Intlayer 自动化您的 i18next JSON 翻译
 
-<iframe title="如何使用 Intlayer 自动化您的 i18next JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="如何使用 Intlayer 自动化您的 i18next JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 目录
 

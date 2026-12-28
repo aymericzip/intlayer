@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "コンテンツ宣言ファイル（.content.ts）"
 description: "コンポーネントの隣の .content ファイルで多言語コンテンツを宣言：対応フォーマット、拡張子、Intlayer による検出方法。"
@@ -8,6 +8,7 @@ keywords:
   - コンテンツファイル
   - ドキュメント
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=21lyBmHzGnE
 slugs:
   - doc
   - concept
@@ -45,7 +46,7 @@ author: aymericzip
 
 # コンテンツファイル
 
-<iframe title="i18n、Markdown、JSON…すべてを管理するための一つのソリューション | Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/1VHgSY_j9_I?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="複数形、性別、リッチテキスト：UIからifをなくす" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/21lyBmHzGnE?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## コンテンツファイルとは何ですか？
 

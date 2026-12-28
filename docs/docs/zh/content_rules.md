@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "内容规则：Intlayer 在哪里读写你的翻译"
 description: "用内容规则配置内容所在位置：.content 文件，next-intl、i18next、vue-i18n、react-intl 或 Lingui 消息文件，提取目标以及 AI fill 的写入位置。"
@@ -13,6 +13,7 @@ keywords:
   - Lingui
   - 编译器
   - Fill
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -53,6 +54,8 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
+
+<iframe title="由 AI 检查并补全的 i18n JSON 文件" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 目录
 

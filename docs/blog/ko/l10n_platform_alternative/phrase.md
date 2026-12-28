@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JS 앱을 위한 오픈소스 Phrase Strings 대안"
 description: "JavaScript 앱 관점에서 Phrase Strings와 Intlayer 비교: 가격 모델, 개발자 워크플로, 자신의 키로 하는 AI 번역, 셀프 호스팅과 한계."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: 초기 버전
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # JavaScript 앱을 위한 오픈소스 Phrase Strings 대안
@@ -67,7 +67,7 @@ Intlayer에서는 흐름이 저장소 안에 머뭅니다.
 2. `npx intlayer fill`이 빠진 로케일을 자신의 AI 키로 번역한다.
 3. 로케일이 아직 빠져 있으면 `npx intlayer test`가 CI를 실패시킨다.
 
-<iframe title="Intlayer를 사용하여 next-intl JSON 번역 자동화하는 방법" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayer를 사용하여 next-intl JSON 번역 자동화하는 방법" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 동기화 단계가 없으니 저장소와 플랫폼 사이에 충돌이 없고, 아무도 실행하지 않은 pull 때문에 릴리스가 막히지도 않습니다. 개발자가 아닌 사람에게도 화면은 있습니다. 비주얼 에디터는 실행 중인 앱을 편집하고 콘텐츠 파일에 다시 기록하며, CMS는 배포 없이 바뀌는 콘텐츠를 편집합니다.
 

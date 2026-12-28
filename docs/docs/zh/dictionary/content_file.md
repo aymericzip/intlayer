@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "内容声明文件（.content.ts）"
 description: "在组件旁的 .content 文件中声明多语言内容：支持的格式、文件扩展名，以及 Intlayer 如何发现它们。"
@@ -8,6 +8,7 @@ keywords:
   - 内容文件
   - 文档
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=21lyBmHzGnE
 slugs:
   - doc
   - concept
@@ -48,7 +49,7 @@ author: aymericzip
 
 # 内容文件
 
-<iframe title="i18n，Markdown，JSON……一站式管理解决方案 | Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/1VHgSY_j9_I?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="复数、性别、富文本：让 if 离开你的 UI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/21lyBmHzGnE?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 什么是内容文件？
 

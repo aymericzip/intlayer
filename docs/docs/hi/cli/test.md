@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 5
 title: गायब अनुवादों का परीक्षण करें
 description: अपने शब्दकोशों में गायब अनुवादों का परीक्षण और पहचान करना सीखें।
@@ -9,6 +9,7 @@ keywords:
   - गायब अनुवाद
   - CLI
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -34,6 +35,8 @@ pnpm intlayer content test
 ```bash packageManager="bun"
 bun x intlayer content test
 ```
+
+<iframe title="आपकी i18n JSON फ़ाइलें, AI द्वारा जाँची और भरी गईं" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## उपनाम:
 

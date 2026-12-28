@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 5
 title: 누락된 번역 테스트
 description: 사전에서 누락된 번역을 테스트하고 식별하는 방법을 알아보세요.
@@ -9,6 +9,7 @@ keywords:
   - 누락된 번역
   - CLI
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -34,6 +35,8 @@ pnpm intlayer content test
 ```bash packageManager="bun"
 bun x intlayer content test
 ```
+
+<iframe title="AI가 검사하고 채워 주는 i18n JSON 파일" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 별칭:
 

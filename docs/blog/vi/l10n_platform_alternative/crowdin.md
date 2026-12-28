@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "Giải pháp thay thế Crowdin mã nguồn mở cho ứng dụng JavaScript"
 description: "Bạn đang tìm giải pháp rẻ hơn Crowdin? Intlayer là mã nguồn mở, tự host miễn phí và dịch bằng khóa AI của chính bạn. Giá, giới hạn, cách chuyển đổi."
@@ -145,7 +145,7 @@ Khởi chạy trình chỉnh sửa trực quan cho nội dung do lập trình vi
 </Step>
 </Steps>
 
-<iframe title="Cách tự động hóa bản dịch JSON next-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Cách tự động hóa bản dịch JSON next-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Câu hỏi thường gặp
 

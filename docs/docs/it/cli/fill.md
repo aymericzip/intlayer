@@ -12,6 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -39,6 +40,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` controlla i tuoi file di dichiarazione dei contenuti alla ricerca di traduzioni mancanti, incoerenze strutturali e discrepanze di tipo, poi scrive gli aggiornamenti che mantengono i tuoi dizionari coerenti e completi.
+
+<iframe title="I tuoi file JSON i18n, controllati e completati dall'IA" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Punti Chiave:
 

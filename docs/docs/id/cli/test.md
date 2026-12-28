@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 5
 title: Uji Terjemahan yang Hilang
 description: Pelajari cara menguji dan mengidentifikasi terjemahan yang hilang dalam kamus Anda.
@@ -9,6 +9,7 @@ keywords:
   - Terjemahan yang Hilang
   - CLI
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -34,6 +35,8 @@ pnpm intlayer content test
 ```bash packageManager="bun"
 bun x intlayer content test
 ```
+
+<iframe title="File JSON i18n Anda, diperiksa dan diisi oleh AI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Alias:
 

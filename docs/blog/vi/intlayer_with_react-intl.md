@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: "Tự động hóa bản dịch JSON react-intl với Intlayer"
 description: Tự động hóa dịch JSON của bạn với Intlayer và react-intl để nâng cao quốc tế hóa trong các ứng dụng React.
@@ -16,7 +16,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-react-intl
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.0.6
     date: 2025-11-01
@@ -29,7 +29,7 @@ author: aymericzip
 
 # Cách tự động hóa dịch JSON react-intl của bạn bằng Intlayer
 
-<iframe title="Cách tự động hóa dịch JSON react-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Cách tự động hóa dịch JSON react-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Mục lục
 

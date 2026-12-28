@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: "用 Intlayer 自动化 vue-i18n 的 JSON 翻译"
 description: 将 Intlayer 与 vue-i18n 集成，实现全面的 Vue.js 国际化解决方案
@@ -16,7 +16,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-vue-i18n
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.0.6
     date: 2025-11-01
@@ -29,7 +29,7 @@ author: aymericzip
 
 # 使用 vue-i18n 和 Intlayer 的 Vue.js 国际化 (i18n)
 
-<iframe title="如何使用 Intlayer 自动化您的 vue-i18n JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="如何使用 Intlayer 自动化您的 vue-i18n JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 目录
 

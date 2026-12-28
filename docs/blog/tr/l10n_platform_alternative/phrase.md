@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JS Uygulamaları İçin Açık Kaynak Phrase Strings Alternatifi"
 description: "JavaScript uygulamaları için Phrase Strings ve Intlayer karşılaştırması: fiyat modeli, geliştirici iş akışı, kendi anahtarlarınızla AI çevirisi, self-hosting ve sınırlar."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: İlk sürüm
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # JavaScript uygulamaları için açık kaynak bir Phrase Strings alternatifi
@@ -67,7 +67,7 @@ Intlayer'da döngü repo içinde kalır:
 2. `npx intlayer fill`, eksik locale'leri kendi AI anahtarınızla çevirir.
 3. Hâlâ eksik bir locale varsa `npx intlayer test` CI'ı başarısız kılar.
 
-<iframe title="Intlayer kullanarak next-intl JSON çevirilerinizi nasıl otomatikleştirirsiniz" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayer kullanarak next-intl JSON çevirilerinizi nasıl otomatikleştirirsiniz" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Senkronizasyon adımı olmaması, repo ile platform arasında çakışma olmaması ve kimsenin çalıştırmadığı bir pull yüzünden takılan release olmaması demektir. Geliştirici olmayanlar yine de bir arayüze sahip olur: görsel düzenleyici çalışan uygulamayı düzenler ve içerik dosyalarına geri yazar, CMS ise deploy olmadan değişen içeriği düzenler.
 

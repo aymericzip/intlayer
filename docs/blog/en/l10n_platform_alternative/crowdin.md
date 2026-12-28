@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Open-Source Crowdin Alternative for JavaScript Apps"
 description: "Looking for a cheaper Crowdin alternative? Intlayer is open source, self-hosts for free and translates with your own AI keys. Pricing, limits, migration."
@@ -145,7 +145,7 @@ Start the visual editor for content owned by developers, or self-host the CMS fo
 </Step>
 </Steps>
 
-<iframe title="How to automate your next-intl JSON translations using Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="How to automate your next-intl JSON translations using Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Frequently Asked Questions
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "Fichiers de déclaration de contenu (.content.ts)"
 description: "Déclarez votre contenu multilingue dans des fichiers .content à côté de vos composants : formats supportés, extensions et découverte par Intlayer."
@@ -8,6 +8,7 @@ keywords:
   - Fichier de Contenu
   - Documentation
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=21lyBmHzGnE
 slugs:
   - doc
   - concept
@@ -45,7 +46,7 @@ author: aymericzip
 
 # Fichier de Contenu
 
-<iframe title="i18n, Markdown, JSON… une solution unique pour tout gérer | Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/1VHgSY_j9_I?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Pluriels, genre, texte riche : sortez les if de votre UI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/21lyBmHzGnE?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Qu'est-ce qu'un Fichier de Contenu ?
 

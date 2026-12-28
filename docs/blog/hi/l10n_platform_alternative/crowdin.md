@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JavaScript ऐप्स के लिए Crowdin का ओपन-सोर्स विकल्प"
 description: "Crowdin का सस्ता विकल्प खोज रहे हैं? Intlayer ओपन सोर्स है, मुफ़्त में सेल्फ-होस्ट होता है और आपकी अपनी AI keys से अनुवाद करता है।"
@@ -145,7 +145,7 @@ Intlayer एक i18n लाइब्रेरी के रूप में श�
 </Step>
 </Steps>
 
-<iframe title="Intlayer का उपयोग करके अपने next-intl JSON अनुवादों को स्वचालित कैसे करें" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayer का उपयोग करके अपने next-intl JSON अनुवादों को स्वचालित कैसे करें" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

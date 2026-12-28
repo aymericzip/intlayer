@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "Плагин Sync JSON: синхронизация ваших JSON-файлов i18n"
 description: "Синхронизируйте словари Intlayer с JSON-файлами i18next, next-intl, react-intl или vue-i18n, а также управляйте ими, переводите и тестируйте их с помощью Intlayer."
@@ -23,7 +23,7 @@ slugs:
   - doc
   - plugin
   - sync-json
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20
@@ -56,7 +56,7 @@ author: aymericzip
 >
 > В v10 плагин продолжает работать, как описано ниже, но с предупреждением. Пока оставьте его, если приложение само читает JSON-файлы и ему нужны ключи, объявленные только в файлах `.content`: правило контента их не копирует.
 
-<iframe title="Как синхронизировать ваши JSON-переводы с Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Как синхронизировать ваши JSON-переводы с Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Используйте Intlayer как дополнение к вашему существующему стеку i18n. Этот плагин поддерживает синхронизацию ваших JSON-сообщений со словарями Intlayer, что позволяет вам:
 

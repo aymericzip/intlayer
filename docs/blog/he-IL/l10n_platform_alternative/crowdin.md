@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "חלופה בקוד פתוח ל-Crowdin לאפליקציות JavaScript"
 description: "מחפשים חלופה זולה יותר ל-Crowdin? Intlayer הוא קוד פתוח, אפשר לארח אותו בעצמכם בחינם, והוא מתרגם עם מפתחות ה-AI שלכם."
@@ -145,7 +145,7 @@ Intlayer התחילה כספריית i18n, ומסביבה צמח CMS. החלקי
 </Step>
 </Steps>
 
-<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של next-intl באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של next-intl באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## שאלות נפוצות
 

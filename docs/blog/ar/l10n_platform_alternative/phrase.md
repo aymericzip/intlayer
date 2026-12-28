@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "بديل مفتوح المصدر لـ Phrase Strings لتطبيقات JS"
 description: "مقارنة بين Phrase Strings وIntlayer لتطبيقات JavaScript: نموذج التسعير، وسير عمل المطور، والترجمة بالذكاء الاصطناعي بمفاتيحك، والاستضافة الذاتية والحدود."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: الإصدار الأولي
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # بديل مفتوح المصدر لـ Phrase Strings لتطبيقات JavaScript
@@ -67,7 +67,7 @@ Phrase منتجان تحت علامة تجارية واحدة. اشترت Memsou
 2. يترجم `npx intlayer fill` اللغات الناقصة بمفتاح الذكاء الاصطناعي الخاص بك.
 3. يُفشل `npx intlayer test` عملية CI إذا كانت لغة ما لا تزال ناقصة.
 
-<iframe title="كيفية أتمتة ترجمات JSON الخاصة بـ next-intl باستخدام Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="كيفية أتمتة ترجمات JSON الخاصة بـ next-intl باستخدام Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 غياب خطوة المزامنة يعني عدم وجود تعارض بين المستودع والمنصة، ولا إصدار متوقف بسبب pull لم يشغله أحد. ولا يزال لغير المطورين واجهة: يحرر المحرر المرئي التطبيق أثناء تشغيله ويكتب في ملفات المحتوى، ويحرر CMS المحتوى الذي يتغير دون deploy.
 

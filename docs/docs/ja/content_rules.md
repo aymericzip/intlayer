@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 8
 title: "コンテンツルール：Intlayer が翻訳を読み書きする場所"
 description: "コンテンツルールでコンテンツの場所を設定します：.content ファイル、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイル、抽出先、AI fill の書き込み先。"
@@ -13,6 +13,7 @@ keywords:
   - Lingui
   - コンパイラー
   - Fill
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -53,6 +54,8 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
+
+<iframe title="i18nのJSONファイルをAIがチェックして補完" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 目次
 

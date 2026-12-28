@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-26
+updatedAt: 2026-12-27
 priority: 6
 title: "תוסף Sync JSON: שמירה על קובצי ה-JSON של ה-i18n שלכם"
 description: "סנכרנו מילוני Intlayer עם קובצי JSON של i18next, next-intl, react-intl או vue-i18n, ונהלו, תרגמו ובדקו אותם באמצעות Intlayer."
@@ -24,7 +24,7 @@ slugs:
   - doc
   - plugin
   - sync-json
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 10.0.0
     date: 2026-12-20
@@ -57,7 +57,7 @@ author: aymericzip
 >
 > התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם.
 
-<iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 השתמשו ב-Intlayer כתוסף הרחבה למערך ה-i18n הקיים שלכם. תוסף זה שומר על סנכרון בין הודעות ה-JSON שלכם לבין מילוני Intlayer, כך שתוכלו:
 

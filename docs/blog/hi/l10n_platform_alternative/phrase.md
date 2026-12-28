@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "JS ऐप्स के लिए Phrase Strings का ओपन-सोर्स विकल्प"
 description: "JavaScript ऐप्स के लिए Phrase Strings और Intlayer की तुलना: प्राइसिंग मॉडल, डेवलपर वर्कफ़्लो, अपनी keys से AI अनुवाद, सेल्फ-होस्टिंग और सीमाएँ।"
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: प्रारंभिक संस्करण
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # JavaScript ऐप्स के लिए Phrase Strings का एक ओपन-सोर्स विकल्प
@@ -67,7 +67,7 @@ Intlayer में चक्र repo के अंदर रहता है:
 2. `npx intlayer fill` छूटे हुए locales को आपकी अपनी AI key से अनुवाद करता है।
 3. अगर कोई locale अब भी छूटा है, तो `npx intlayer test` CI को फ़ेल कर देता है।
 
-<iframe title="Intlayer का उपयोग करके अपने next-intl JSON अनुवादों को स्वचालित कैसे करें" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Intlayer का उपयोग करके अपने next-intl JSON अनुवादों को स्वचालित कैसे करें" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 sync step न होने का मतलब है repo और प्लेटफ़ॉर्म के बीच कोई टकराव नहीं, और ऐसा कोई रिलीज़ नहीं जो किसी के pull न चलाने से अटक जाए। गैर-डेवलपर्स को फिर भी एक इंटरफ़ेस मिलता है: विज़ुअल एडिटर चलते हुए ऐप को एडिट करता है और कंटेंट फ़ाइलों में वापस लिखता है, और CMS उस कंटेंट को एडिट करता है जो बिना deploy बदलता है।
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "面向 JavaScript 应用的开源 Crowdin 替代方案"
 description: "在找更便宜的 Crowdin 替代方案？Intlayer 开源、可免费自托管，并使用你自己的 AI 密钥翻译。价格、局限与迁移方法。"
@@ -145,7 +145,7 @@ Intlayer 最初是一个 i18n 库，后来围绕它发展出了 CMS。可以替�
 </Step>
 </Steps>
 
-<iframe title="如何使用 Intlayer 自动化您的 next-intl JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="如何使用 Intlayer 自动化您的 next-intl JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 常见问题
 

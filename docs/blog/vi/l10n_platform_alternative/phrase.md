@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "Giải pháp thay thế Phrase Strings mã nguồn mở cho ứng dụng JS"
 description: "So sánh Phrase Strings và Intlayer cho ứng dụng JavaScript: mô hình giá, quy trình của lập trình viên, dịch bằng AI với khóa của bạn, tự host và giới hạn."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: Phiên bản ban đầu
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # Giải pháp thay thế Phrase Strings mã nguồn mở cho ứng dụng JavaScript
@@ -67,7 +67,7 @@ Với Intlayer, vòng lặp nằm trong repo:
 2. `npx intlayer fill` dịch các locale còn thiếu bằng khóa AI của bạn.
 3. `npx intlayer test` làm CI thất bại nếu vẫn còn thiếu locale.
 
-<iframe title="Cách tự động hóa bản dịch JSON next-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Cách tự động hóa bản dịch JSON next-intl của bạn bằng Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Không có bước đồng bộ nghĩa là không có xung đột giữa repo và nền tảng, và không có release nào bị kẹt vì một lệnh pull không ai chạy. Người không lập trình vẫn có giao diện: trình chỉnh sửa trực quan sửa ứng dụng đang chạy và ghi lại vào tệp nội dung, còn CMS sửa nội dung thay đổi mà không cần deploy.
 

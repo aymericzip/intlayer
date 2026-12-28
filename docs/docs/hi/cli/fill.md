@@ -12,6 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -39,6 +40,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` आपकी सामग्री घोषणा फ़ाइलों में गायब अनुवाद, संरचनात्मक असंगतियां और प्रकार असंगतताएं जांचता है, फिर वे अपडेट लिखता है जो आपके शब्दकोशों को सुसंगत और पूर्ण रखते हैं।
+
+<iframe title="आपकी i18n JSON फ़ाइलें, AI द्वारा जाँची और भरी गईं" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## मुख्य बिंदु:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-27
 priority: 8
 title: "אוטומציה של תרגומי i18next JSON באמצעות Intlayer"
 description: בצעו אוטומציה של תרגומי ה-JSON שלכם עם Intlayer ו-i18next לבינאום מתקדם ביישומי JavaScript.
@@ -20,7 +20,7 @@ keywords:
 slugs:
   - blog
   - intlayer-with-i18next
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 history:
   - version: 7.5.0
     date: 2025-12-13
@@ -39,7 +39,7 @@ author: aymericzip
 
 # כיצד לבצע אוטומציה של תרגומי ה-JSON של i18next באמצעות Intlayer
 
-<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של i18next באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="כיצד לבצע אוטומציה של תרגומי ה-JSON של i18next באמצעות Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## תוכן עניינים
 

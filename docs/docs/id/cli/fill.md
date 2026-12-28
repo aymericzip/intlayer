@@ -12,6 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - AI
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -39,6 +40,8 @@ bun x intlayer fill
 ```
 
 `intlayer fill` memeriksa file deklarasi konten Anda untuk terjemahan yang hilang, ketidakkonsistenan struktural, dan ketidakcocokan tipe, lalu menulis pembaruan yang menjaga kamus Anda tetap konsisten dan lengkap.
+
+<iframe title="File JSON i18n Anda, diperiksa dan diisi oleh AI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Poin-Poin Kunci:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "Alternativa open source a Phrase Strings per app JS"
 description: "Phrase Strings e Intlayer a confronto per app JavaScript: modello di prezzo, workflow dello sviluppatore, traduzione AI con le vostre chiavi, self-hosting e limiti."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: Versione iniziale
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # Un'alternativa open source a Phrase Strings per app JavaScript
@@ -67,7 +67,7 @@ Con Intlayer il ciclo resta nel repo:
 2. `npx intlayer fill` traduce i locale mancanti con la vostra chiave AI.
 3. `npx intlayer test` fa fallire la CI se manca ancora un locale.
 
-<iframe title="Come automatizzare le traduzioni JSON di next-intl usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Come automatizzare le traduzioni JSON di next-intl usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Senza passaggio di sincronizzazione non ci sono conflitti tra repo e piattaforma, né release bloccate da un pull che nessuno ha lanciato. Chi non sviluppa ha comunque un'interfaccia: il visual editor modifica l'app in esecuzione e riscrive i file di contenuto, e il CMS modifica i contenuti che cambiano senza deploy.
 

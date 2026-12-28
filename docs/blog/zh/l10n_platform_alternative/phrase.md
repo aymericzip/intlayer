@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "面向 JS 应用的开源 Phrase Strings 替代方案"
 description: "从 JavaScript 应用角度对比 Phrase Strings 与 Intlayer：定价模式、开发者工作流、使用自己密钥的 AI 翻译、自托管与局限。"
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: 初始版本
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # 面向 JavaScript 应用的开源 Phrase Strings 替代方案
@@ -67,7 +67,7 @@ Phrase 按三条产品线销售计划：企业、开发者与设计师、自由�
 2. `npx intlayer fill` 用你自己的 AI 密钥翻译缺失的语言环境。
 3. 如果仍有语言环境缺失，`npx intlayer test` 会让 CI 失败。
 
-<iframe title="如何使用 Intlayer 自动化您的 next-intl JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="如何使用 Intlayer 自动化您的 next-intl JSON 翻译" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 没有同步步骤，就不会有仓库和平台之间的冲突，也不会因为没人执行 pull 而卡住发布。非开发人员仍然有界面可用：可视化编辑器直接编辑运行中的应用并写回内容文件，CMS 编辑无需部署即可变更的内容。
 

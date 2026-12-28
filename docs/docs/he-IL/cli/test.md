@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-25
+updatedAt: 2026-12-27
 priority: 5
 title: בדיקת תרגומים חסרים
 description: למד כיצד לבדוק ולזהות תרגומים חסרים במילונים שלך.
@@ -11,6 +11,7 @@ keywords:
   - תרגומים חסרים
   - CLI
   - Intlayer
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 slugs:
   - doc
   - concept
@@ -36,6 +37,8 @@ pnpm intlayer test
 ```bash packageManager="bun"
 bun x intlayer test
 ```
+
+<iframe title="קובצי ה-JSON של i18n שלכם, נבדקים ומושלמים על ידי AI" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## כינויים (Aliases):
 

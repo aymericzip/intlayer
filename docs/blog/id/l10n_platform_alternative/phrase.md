@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-27
 priority: 8
 title: "Alternatif Phrase Strings Open Source untuk Aplikasi JS"
 description: "Perbandingan Phrase Strings dan Intlayer untuk aplikasi JavaScript: model harga, alur kerja developer, terjemahan AI dengan key Anda sendiri, self-hosting, dan batasannya."
@@ -20,7 +20,7 @@ history:
     date: 2025-12-18
     changes: Versi awal
 author: aymericzip
-youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
+youtubeVideo: https://www.youtube.com/watch?v=Kns1qhATq74
 ---
 
 # Alternatif Phrase Strings open source untuk aplikasi JavaScript
@@ -67,7 +67,7 @@ Dengan Intlayer, siklusnya tetap di dalam repo:
 2. `npx intlayer fill` menerjemahkan locale yang hilang dengan key AI Anda sendiri.
 3. `npx intlayer test` menggagalkan CI jika masih ada locale yang hilang.
 
-<iframe title="Cara mengotomatisasi terjemahan JSON next-intl Anda menggunakan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Cara mengotomatisasi terjemahan JSON next-intl Anda menggunakan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/Kns1qhATq74?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Tanpa langkah sinkronisasi, tidak ada konflik antara repo dan platform, dan tidak ada rilis yang tertahan karena pull yang tidak dijalankan siapa pun. Non-developer tetap punya antarmuka: editor visual mengedit aplikasi yang sedang berjalan dan menulis kembali ke file konten, dan CMS mengedit konten yang berubah tanpa deploy.
 
