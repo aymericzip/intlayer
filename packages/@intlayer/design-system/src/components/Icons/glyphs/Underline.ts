@@ -1,6 +1,5 @@
 import { createIcon } from '../createIcon';
 
 export const Underline = /* @__PURE__ */ createIcon('underline', [
-  { path: 'M4 21H20' },
-  { path: 'M4 3V9C4 13.42 7.58 17 12 17 16.42 17 20 13.42 20 9V3' },
+  { path: 'M5.5 3V11.5A6.5 6.5 0 1 0 18.5 11.5V3M3 21H21' },
 ]);

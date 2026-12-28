@@ -4,12 +4,11 @@ export const ChartColumn = /* @__PURE__ */ createIcon(
   'chart-column',
   [
     {
-      path: 'M12 22C7.29 22 4.93 22 3.46 20.54 2 19.07 2 16.71 2 12 2 7.29 2 4.93 3.46 3.46 4.93 2 7.29 2 12 2 16.71 2 19.07 2 20.54 3.46 22 4.93 22 7.29 22 12 22 16.71 22 19.07 20.54 20.54 19.07 22 16.71 22 12 22Z',
-      isSecondary: true,
+      path: 'M12 21C7.76 21 5.64 21 4.32 19.68S3 16.24 3 12 3 5.64 4.32 4.32 7.76 3 12 3 18.36 3 19.68 4.32 21 7.76 21 12 21 18.36 19.68 19.68 16.24 21 12 21',
     },
-    { path: 'M7 18V9', isMoving: true },
-    { path: 'M12 18V6', isMoving: true },
-    { path: 'M17 18V13', isMoving: true },
+    { path: 'M8 17V10', isMoving: true },
+    { path: 'M12 17V7', isMoving: true },
+    { path: 'M16 17V13', isMoving: true },
   ],
   'grow'
 );

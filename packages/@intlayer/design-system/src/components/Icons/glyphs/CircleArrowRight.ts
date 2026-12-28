@@ -3,8 +3,9 @@ import { createIcon } from '../createIcon';
 export const CircleArrowRight = /* @__PURE__ */ createIcon(
   'circle-arrow-right',
   [
-    { path: 'M2 12A10 10 0 1 0 22 12 10 10 0 1 0 2 12Z', isSecondary: true },
-    { path: 'M8 12H16M13 15L16 12 13 9' },
+    {
+      path: 'M22 12C22 17.52 17.52 22 12 22S2 17.52 2 12 6.48 2 12 2 22 6.48 22 12M15 12H8M12.5 8.5S16 11.08 16 12 12.5 15.5 12.5 15.5',
+    },
   ],
   'slide-right'
 );

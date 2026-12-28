@@ -2,6 +2,10 @@ import { createIcon } from '../createIcon';
 
 export const ChevronsUp = /* @__PURE__ */ createIcon(
   'chevrons-up',
-  [{ path: 'M19 13L12 7 5 13' }, { path: 'M19 17L12 11 5 17' }],
+  [
+    {
+      path: 'M18 11.5S13.58 5.5 12 5.5 6 11.5 6 11.5M18 18.5S13.58 12.5 12 12.5 6 18.5 6 18.5',
+    },
+  ],
   'slide-up'
 );

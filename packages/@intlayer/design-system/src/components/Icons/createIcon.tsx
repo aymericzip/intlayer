@@ -25,8 +25,6 @@ export type IconMotion =
 export type IconPart = {
   /** SVG path data, in a 24 × 24 box. */
   path: string;
-  /** Drawn at half opacity: the second tone of the icon. */
-  isSecondary?: boolean;
   /** Moves by itself in the motions that animate parts of the icon. */
   isMoving?: boolean;
 };
@@ -76,11 +74,10 @@ export const createIcon = (
         {...props}
       >
         {children}
-        {parts.map(({ path, isSecondary, isMoving }) => (
+        {parts.map(({ path, isMoving }) => (
           <path
             key={path}
             d={path}
-            opacity={isSecondary ? 0.5 : undefined}
             className={isMoving ? 'icon-part' : undefined}
           />
         ))}

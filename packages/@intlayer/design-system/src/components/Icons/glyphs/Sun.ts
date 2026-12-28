@@ -3,15 +3,9 @@ import { createIcon } from '../createIcon';
 export const Sun = /* @__PURE__ */ createIcon(
   'sun',
   [
-    { path: 'M7 12A5 5 0 1 0 17 12 5 5 0 1 0 7 12Z' },
-    { path: 'M12 2V4' },
-    { path: 'M12 20V22' },
-    { path: 'M4 12L2 12' },
-    { path: 'M22 12L20 12' },
-    { path: 'M19.78 4.22L17.56 6.25', isSecondary: true },
-    { path: 'M4.22 4.22L6.44 6.25', isSecondary: true },
-    { path: 'M6.45 17.56L4.22 19.78', isSecondary: true },
-    { path: 'M19.78 19.78L17.56 17.56', isSecondary: true },
+    {
+      path: 'M17 12A5 5 0 1 1 7 12 5 5 0 0 1 17 12ZM12 2V3.5M12 20.5V22M19.07 19.07L18.01 18.01M5.99 5.99L4.93 4.93M22 12H20.5M3.5 12H2M19.07 4.93L18.01 5.99M5.99 18.01L4.93 19.07',
+    },
   ],
   'spin'
 );

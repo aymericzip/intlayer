@@ -1,6 +1,6 @@
 ## What
 
-Icon set of every Intlayer app: Solar line duotone, published as `@intlayer/design-system/icons`. It replaces `lucide-react`, which must not come back. License and list of redrawn icons: `README.md`.
+Icon set of every Intlayer app: Hugeicons free set, stroke rounded, published as `@intlayer/design-system/icons`. It replaces `lucide-react`, which must not come back. License: `README.md`.
 
 ## Structure
 
@@ -22,11 +22,11 @@ index.ts           Exports, sorted by name
 
 ## Add an icon
 
-1. Find the `line-duotone` version of the icon in the [Solar set](https://icon-sets.iconify.design/solar/). Do not mix in another family. If Solar has none, draw it: 24 × 24 box, 1.5 stroke, round ends.
-2. Copy a file of `glyphs/`, set the kebab-case name and paste the paths, rounded to 2 decimals. Convert `circle`, `ellipse` and `rect` to paths.
-3. Set `isSecondary` on the paths that have `opacity=".5"`. Small signs (chevron, check, cross, plus) and icons that can be filled (star, heart, play) use the `linear` version, with no second tone.
+1. Find the icon in the [free Hugeicons set](https://icon-sets.iconify.design/hugeicons/), MIT. Do not mix in another family. If there is none, draw it: 24 × 24 box, 1.5 stroke, round ends.
+2. Look at the drawing, not only at its name: `table-01` is a piece of furniture and `rotate-left-01` a hand.
+3. Copy a file of `glyphs/`, set the kebab-case name and paste the paths, rounded to 2 decimals. Convert `circle`, `ellipse` and `rect` to paths, and merge the paths that do not move into one.
 4. Choose a motion, or none.
-5. Export the icon from `index.ts`. If you drew it, add it to the list in `README.md`.
+5. Export the icon from `index.ts`.
 6. If it points to a side (arrow, chevron), add its class to `rtl-mirror-icons` in `styles/globals.css`.
 
 ## Motion

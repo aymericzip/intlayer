@@ -3,13 +3,12 @@ import { createIcon } from '../createIcon';
 export const EllipsisVertical = /* @__PURE__ */ createIcon(
   'ellipsis-vertical',
   [
-    { path: 'M10 5A2 2 0 1 0 14 5 2 2 0 1 0 10 5Z', isMoving: true },
     {
-      path: 'M10 12A2 2 0 1 0 14 12 2 2 0 1 0 10 12Z',
-      isSecondary: true,
-      isMoving: true,
+      path: 'M13 12.5A1 1 0 1 0 11 12.5 1 1 0 0 0 13 12.5M13 6.5A1 1 0 1 0 11 6.5 1 1 0 0 0 13 6.5M13 18.5A1 1 0 1 0 11 18.5 1 1 0 0 0 13 18.5',
     },
-    { path: 'M10 19A2 2 0 1 0 14 19 2 2 0 1 0 10 19Z', isMoving: true },
+    { path: 'M12 12.5V12', isMoving: true },
+    { path: 'M12 6.5V6', isMoving: true },
+    { path: 'M12 18.5V18', isMoving: true },
   ],
   'stagger-pop'
 );

@@ -3,21 +3,11 @@ import { createIcon } from '../createIcon';
 export const Database = /* @__PURE__ */ createIcon(
   'database',
   [
-    { path: 'M4 18V6', isMoving: true },
-    { path: 'M20 6V18', isMoving: true },
-    {
-      path: 'M4 6C4 8.21 7.58 10 12 10 16.42 10 20 8.21 20 6 20 3.79 16.42 2 12 2 7.58 2 4 3.79 4 6Z',
-      isMoving: true,
-    },
-    {
-      path: 'M20 12C20 14.21 16.42 16 12 16 7.58 16 4 14.21 4 12',
-      isSecondary: true,
-      isMoving: true,
-    },
-    {
-      path: 'M20 18C20 20.21 16.42 22 12 22 7.58 22 4 20.21 4 18',
-      isMoving: true,
-    },
+    { path: 'M4 5A8 3 0 1 0 20 5 8 3 0 1 0 4 5Z', isMoving: true },
+    { path: 'M7 10.84C7.6 11.02 8.27 11.17 9 11.28', isMoving: true },
+    { path: 'M20 12C20 13.66 16.42 15 12 15S4 13.66 4 12', isMoving: true },
+    { path: 'M7 17.84C7.6 18.02 8.27 18.17 9 18.28', isMoving: true },
+    { path: 'M20 5V19C20 20.66 16.42 22 12 22S4 20.66 4 19V5', isMoving: true },
   ],
   'stagger-lift'
 );

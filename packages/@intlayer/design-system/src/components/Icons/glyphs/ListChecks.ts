@@ -3,11 +3,12 @@ import { createIcon } from '../createIcon';
 export const ListChecks = /* @__PURE__ */ createIcon(
   'list-checks',
   [
-    { path: 'M14 16L16.1 18.5 20 13.5' },
-    { path: 'M21 6L3 6', isSecondary: true, isMoving: true },
-    { path: 'M21 10L3 10', isSecondary: true, isMoving: true },
-    { path: 'M10 14H3', isSecondary: true, isMoving: true },
-    { path: 'M10 18H3', isSecondary: true, isMoving: true },
+    {
+      path: 'M3 7.39S4 8.04 4.5 9C4.5 9 6 5.25 8 4M3 18.39S4 19.05 4.5 20C4.5 20 6 16.25 8 15',
+    },
+    { path: 'M11 6H21', isMoving: true },
+    { path: 'M11 12H21', isMoving: true },
+    { path: 'M11 18H21', isMoving: true },
   ],
   'stagger-pop'
 );

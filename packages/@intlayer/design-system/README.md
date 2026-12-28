@@ -314,4 +314,4 @@ If you like Intlayer, give us a ⭐ on GitHub. It helps others discover the proj
 
 ### Credits
 
-Icons: [Solar icon set](https://www.figma.com/community/file/1166831539721848736) by 480 Design, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified.
+Icons: [Hugeicons](https://hugeicons.com) free set, MIT license (`LICENSE-hugeicons.md`).

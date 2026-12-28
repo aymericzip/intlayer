@@ -4,10 +4,8 @@ export const CornerDownRight = /* @__PURE__ */ createIcon(
   'corner-down-right',
   [
     {
-      path: 'M4 5V10C4 12.36 4 13.54 4.73 14.27S6.64 15 9 15H20',
-      isSecondary: true,
+      path: 'M4 3V5.08C4 7.08 4 8.08 4.14 8.91 4.94 13.52 8.91 17.14 13.96 17.87 14.88 18 16.81 18 19 18M17 21C17.61 20.41 20 18.84 20 18S17.61 15.59 17 15',
     },
-    { path: 'M15 10L20 15 15 20' },
   ],
   'slide-right'
 );

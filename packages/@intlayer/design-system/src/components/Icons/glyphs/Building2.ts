@@ -3,25 +3,20 @@ import { createIcon } from '../createIcon';
 export const Building2 = /* @__PURE__ */ createIcon(
   'building-2',
   [
-    { path: 'M22 22L2 22', isMoving: true },
     {
-      path: 'M17 22V6C17 4.11 17 3.17 16.41 2.59 15.83 2 14.89 2 13 2H11C9.11 2 8.17 2 7.59 2.59 7 3.17 7 4.11 7 6V22',
+      path: 'M3 22V6.72C3 4.21 3 2.95 3.79 2.33S5.75 2.04 8.08 2.72L13.08 4.17C14.48 4.58 15.19 4.78 15.59 5.34 16 5.9 16 6.65 16 8.17V22',
     },
     {
-      path: 'M21 22V11.5C21 10.1 21 9.39 20.66 8.89 20.52 8.67 20.33 8.48 20.11 8.34 19.61 8 18.9 8 17.5 8',
-      isSecondary: true,
+      path: 'M16 10L18.15 10.64C19.52 11.06 20.21 11.26 20.6 11.79 21 12.32 21 13.04 21 14.48V22',
       isMoving: true,
     },
+    { path: 'M8 9H11', isMoving: true },
+    { path: 'M8 13H11', isMoving: true },
     {
-      path: 'M3 22V11.5C3 10.1 3 9.39 3.34 8.89 3.48 8.67 3.67 8.48 3.89 8.34 4.39 8 5.1 8 6.5 8',
-      isSecondary: true,
+      path: 'M12 22V19C12 18.06 12 17.59 11.71 17.29S10.94 17 10 17H9C8.06 17 7.59 17 7.29 17.29S7 18.06 7 19V22',
       isMoving: true,
     },
-    { path: 'M12 22V19', isMoving: true },
-    { path: 'M10 5H14', isSecondary: true, isMoving: true },
-    { path: 'M10 8H14', isSecondary: true, isMoving: true },
-    { path: 'M10 11H14', isSecondary: true, isMoving: true },
-    { path: 'M10 14H14', isSecondary: true, isMoving: true },
+    { path: 'M2 22H22', isMoving: true },
   ],
   'stagger-pop'
 );

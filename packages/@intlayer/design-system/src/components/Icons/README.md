@@ -1,6 +1,6 @@
 # Icons
 
-Line duotone icons from the [Solar icon set](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Paths were converted and rounded. `CornerDownLeft`, `CornerDownRight`, `Globe`, `Heading1` to `Heading3`, `RectangleEllipsis`, `RotateCcw`, `RotateCw`, `Shapes` and `WrapText` were redrawn for Intlayer.
+Stroke rounded icons from the free set of [Hugeicons](https://hugeicons.com), under the MIT license: keep `LICENSE-hugeicons.md` at the root of the package. Paths were converted, rounded and merged.
 
 ```tsx
 import { ArrowRight } from "@intlayer/design-system/icons";
