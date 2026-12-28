@@ -59,7 +59,8 @@ export const SearchTrigger: FC<SearchTriggerProps> = ({
           color="custom"
           onClick={openSearch}
           isFullWidth={false}
-          className="mb-1 border bg-text-opposite pe-1.5"
+          textAlign="left"
+          className="mb-1 border bg-text-opposite ps-3 pe-1.5"
         >
           <span className="flex w-full items-center gap-2">
             {searchButton.text}
