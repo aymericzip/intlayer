@@ -654,7 +654,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
                 }
               }}
               className={cn(
-                'absolute inset-y-1 inset-e-2 z-20 rounded-md border border-text/30 bg-background px-2 text-text outline-none focus:border-text',
+                'absolute inset-y-1 inset-e-2 z-20 rounded-md border border-text/30 bg-background px-2 text-sm text-text outline-none focus:border-text',
                 item.level === 0 && 'inset-s-11',
                 item.level === 1 && 'inset-s-16',
                 item.level >= 2 && 'inset-s-20'

@@ -56,8 +56,8 @@ export const DashboardSkeleton: FC = () => (
             key={itemIndex}
             className={
               isNested
-                ? 'flex h-10 items-center gap-3 ps-8'
-                : 'flex h-10 items-center gap-3 px-2'
+                ? 'flex h-8 items-center gap-3 ps-8'
+                : 'flex h-8 items-center gap-3 px-2'
             }
           >
             <Skeleton className="size-4" />

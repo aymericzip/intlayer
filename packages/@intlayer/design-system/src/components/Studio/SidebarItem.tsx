@@ -25,12 +25,12 @@ export const getSidebarItemClassName = ({
   className,
 }: SidebarItemClassNameOptions = {}): string =>
   cn(
-    'relative flex w-full items-center justify-center rounded-lg px-2 py-2 group-data-[active=true]/sidebar-item:font-medium aria-[current]:bg-current/0',
+    'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-sm group-data-[active=true]/sidebar-item:font-medium aria-[current]:bg-current/0',
     tone === 'danger'
       ? 'text-error/80 group-data-[active=true]/sidebar-item:text-error hover:text-error'
       : 'text-text/80 group-data-[active=true]/sidebar-item:text-text',
     className,
-    !isCollapsed && 'justify-start gap-3 px-4'
+    !isCollapsed && 'justify-start gap-3 px-4 md:py-1.5'
   );
 
 type SidebarTreeConnectorProps = {
