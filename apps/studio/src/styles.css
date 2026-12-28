@@ -4,8 +4,7 @@
 
 @layer base {
   html {
-    font-size: 12px;
-    /* Reduced base font size to match previous Next.js app scaling */
+    font-size: 14px;
   }
 }
 
