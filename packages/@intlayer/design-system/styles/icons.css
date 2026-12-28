@@ -89,6 +89,20 @@
         animation: icon-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
       }
 
+      /* Logo: its lines change length, as a text does from a language to another.
+         Animates `width`, since a scale would distort the round ends. */
+      &[data-motion='translate-lines'] .icon-part {
+        animation: logo-translate-lines 0.5s ease-in-out;
+        --line-width: 290px;
+
+        &:nth-child(2) {
+          --line-width: 425px;
+        }
+        &:nth-child(3) {
+          --line-width: 325px;
+        }
+      }
+
       & .icon-part:nth-child(2) {
         animation-delay: 60ms;
       }
@@ -170,6 +184,11 @@
 @keyframes icon-grow {
   from {
     transform: scaleY(0.1);
+  }
+}
+@keyframes logo-translate-lines {
+  50% {
+    width: var(--line-width);
   }
 }
 @keyframes icon-pop {

@@ -59,7 +59,10 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
     <UINavBar
       logo={
         <Link to={logo.url.value} label={logo.label.value} color="text">
-          <LogoWithText className="max-h-6 w-auto flex-auto sm:max-h-6" />
+          <LogoWithText
+            isAnimated
+            className="max-h-6 w-auto flex-auto sm:max-h-6"
+          />
         </Link>
       }
       selectedChoice={selectedChoice}

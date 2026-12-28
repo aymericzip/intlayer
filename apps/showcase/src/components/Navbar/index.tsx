@@ -61,7 +61,10 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
           isExternalLink={false}
           color="text"
         >
-          <LogoWithText className="max-h-6 w-auto flex-auto sm:max-h-6" />
+          <LogoWithText
+            isAnimated
+            className="max-h-6 w-auto flex-auto sm:max-h-6"
+          />
         </Link>
       }
       selectedChoice={selectedChoice}

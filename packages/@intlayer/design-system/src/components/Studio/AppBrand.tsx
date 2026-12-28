@@ -12,7 +12,7 @@ type AppBrandProps = {
  */
 export const AppBrand: FC<AppBrandProps> = ({ name }) => (
   <span className="flex items-center gap-4">
-    <Logo className="size-5.5 shrink-0" />
+    <Logo className="size-5.5 shrink-0" isAnimated />
     {name && (
       <span className="truncate text-2xl font-semibold text-text">{name}</span>
     )}
