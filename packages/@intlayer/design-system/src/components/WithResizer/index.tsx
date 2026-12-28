@@ -56,7 +56,7 @@ type WithResizerProps = {
   onWidthChange?: (width: number) => void;
   /** Maximum allowed width in pixels (optional, no limit if not specified) */
   maxWidth?: number;
-  /** Minimum allowed width in pixels */
+  /** Minimum allowed width in pixels: the container stops shrinking there */
   minWidth?: number;
   /**
    * Position of the resize handle (default: 'right').
@@ -87,6 +87,24 @@ type WithResizerProps = {
   'aria-label'?: string;
   /** Called when the user starts to resize, by pointer or keyboard */
   onResizeStart?: () => void;
+  /** Called once the user stops resizing */
+  onResizeEnd?: () => void;
+  /**
+   * Width in pixels, below `minWidth`, under which a drag collapses the
+   * container. Between the two, it stays at `minWidth`.
+   * @default minWidth
+   */
+  collapseWidth?: number;
+  /**
+   * Makes the container collapsible, by dragging it under `collapseWidth` or
+   * double-clicking the handle. Dragging back, or double-clicking again, opens
+   * it. The parent applies the state through `isOpen` and `width`.
+   */
+  onCollapsedChange?: (isCollapsed: boolean) => void;
+  /** Extra classes of the invisible drag strip (`isHandleVisible` false) */
+  handleClassName?: string;
+  /** Extra classes of the content, clipped by default */
+  contentClassName?: string;
 };
 
 /**
@@ -214,6 +232,11 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   defaultOpenWidth,
   'aria-label': ariaLabel = 'Resizable component',
   onResizeStart,
+  onResizeEnd,
+  collapseWidth = minWidth,
+  onCollapsedChange,
+  handleClassName,
+  contentClassName,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   /** Last width above the minimum, restored when the panel opens again. */
@@ -241,10 +264,14 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   }
 
   const onWidthChangeRef = useRef(onWidthChange);
+  const onResizeEndRef = useRef(onResizeEnd);
+  const onCollapsedChangeRef = useRef(onCollapsedChange);
 
   useEffect(() => {
     onWidthChangeRef.current = onWidthChange;
-  }, [onWidthChange]);
+    onResizeEndRef.current = onResizeEnd;
+    onCollapsedChangeRef.current = onCollapsedChange;
+  }, [onWidthChange, onResizeEnd, onCollapsedChange]);
 
   /** Stable, so the window listeners added on drag start can be removed. */
   const setWidth = useCallback((nextWidth: number) => {
@@ -253,11 +280,18 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   }, []);
   const [isResizing, setIsResizing] = useState(false);
 
+  const isCollapsed = isOpen === false;
+  /** A collapsed container opens from its handle only when it is collapsible. */
+  const isHandleActive = !isCollapsed || onCollapsedChange !== undefined;
+
   const resizeState = useRef({
     startX: 0,
     startWidth: 0,
     factor: 1,
     isHandleOnPhysicalLeft: false,
+    isCollapsed: false,
+    /** Width restored when the container opens after collapsing. */
+    expandedWidth: 0,
   });
 
   // Shield against iframes swallowing pointer events while dragging (#524)
@@ -295,6 +329,22 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       const adjustedDelta = isHandleOnPhysicalLeft ? -delta : delta;
       const newWidth = startWidth + adjustedDelta;
 
+      if (onCollapsedChangeRef.current) {
+        const shouldCollapse = newWidth < collapseWidth;
+
+        if (shouldCollapse !== resizeState.current.isCollapsed) {
+          resizeState.current.isCollapsed = shouldCollapse;
+          onCollapsedChangeRef.current(shouldCollapse);
+          if (shouldCollapse) {
+            setWidth(resizeState.current.expandedWidth);
+            // The widths crossed while dragging are not the one to restore
+            setLastExpandedWidth(resizeState.current.expandedWidth);
+          }
+        }
+
+        if (shouldCollapse) return;
+      }
+
       const constrainedWidth = Math.max(
         Math.min(newWidth, maxWidth ?? Infinity),
         minWidth
@@ -302,7 +352,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
 
       setWidth(constrainedWidth);
     },
-    [maxWidth, minWidth, setWidth]
+    [collapseWidth, maxWidth, minWidth, setWidth]
   );
 
   // Handler to stop resizing
@@ -315,6 +365,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     window.removeEventListener('mouseup', stopResizing);
     window.removeEventListener('touchmove', resize);
     window.removeEventListener('touchend', stopResizing);
+    onResizeEndRef.current?.();
   }, [resize, restoreIframePointerEvents]);
 
   // Handler to start resizing
@@ -324,7 +375,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         | React.MouseEvent<HTMLDivElement>
         | React.TouchEvent<HTMLDivElement>
     ) => {
-      if (isOpen === false) return;
+      if (!isHandleActive) return;
       mouseDownEvent.preventDefault();
       const container = containerRef.current;
 
@@ -346,6 +397,8 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         startWidth: offsetWidth,
         factor,
         isHandleOnPhysicalLeft: getIsHandleOnPhysicalLeft(),
+        isCollapsed,
+        expandedWidth: isCollapsed ? lastExpandedWidth : offsetWidth,
       };
 
       // A CSS limit may keep the panel narrower than its state: start from there
@@ -362,7 +415,9 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       window.addEventListener('touchend', stopResizing);
     },
     [
-      isOpen,
+      isHandleActive,
+      isCollapsed,
+      lastExpandedWidth,
       resize,
       stopResizing,
       getIsHandleOnPhysicalLeft,
@@ -396,6 +451,11 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       event.preventDefault();
       event.stopPropagation();
 
+      if (onCollapsedChange) {
+        onCollapsedChange(!isCollapsed);
+        return;
+      }
+
       if (width > minWidth) {
         setWidth(minWidth);
         return;
@@ -407,7 +467,16 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       );
       setWidth(target);
     },
-    [getIsHandleOnPhysicalLeft, lastExpandedWidth, maxWidth, minWidth, width]
+    [
+      getIsHandleOnPhysicalLeft,
+      isCollapsed,
+      lastExpandedWidth,
+      maxWidth,
+      minWidth,
+      onCollapsedChange,
+      setWidth,
+      width,
+    ]
   );
 
   /** Arrow keys move the handle, Home and End reach the limits. */
@@ -430,6 +499,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     event.preventDefault();
     onResizeStart?.();
     setWidth(Math.max(Math.min(nextWidth, maxWidth ?? Infinity), minWidth));
+    onResizeEnd?.();
   };
 
   const handleProps = {
@@ -452,7 +522,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       {...handleProps}
       className={cn(
         'group relative z-10 flex shrink-0 touch-none items-center justify-center self-stretch transition-colors outline-none',
-        isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
+        isHandleActive ? 'cursor-ew-resize' : 'cursor-default',
         isThinHandle
           ? 'w-3'
           : [
@@ -511,7 +581,10 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
           {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div stops event propagation to prevent content clicks from triggering resize */}
           <div
             role="presentation"
-            className="absolute inset-s-0 top-0 size-full cursor-default overflow-hidden"
+            className={cn(
+              'absolute inset-s-0 top-0 size-full cursor-default overflow-hidden',
+              contentClassName
+            )}
             onMouseDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
           >
@@ -521,8 +594,9 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
             {...handleProps}
             className={cn(
               'absolute top-0 z-10 h-full w-3 outline-none focus-visible:bg-text/10',
-              isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
-              handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0'
+              isHandleActive ? 'cursor-ew-resize' : 'cursor-default',
+              handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0',
+              handleClassName
             )}
           />
         </>

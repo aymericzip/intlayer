@@ -30,7 +30,10 @@ export const getSidebarItemClassName = ({
       ? 'text-error/80 group-data-[active=true]/sidebar-item:text-error hover:text-error'
       : 'text-text/80 group-data-[active=true]/sidebar-item:text-text',
     className,
-    !isCollapsed && 'justify-start gap-3 px-4 md:py-1.5'
+    isCollapsed
+      ? // The hidden title would keep the gap of the link, off-centering the icon
+        'gap-0!'
+      : 'justify-start gap-3 px-4 md:py-1.5'
   );
 
 type SidebarTreeConnectorProps = {
