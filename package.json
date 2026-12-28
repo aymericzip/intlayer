@@ -125,6 +125,6 @@
     "url": "https://github.com/aymericzip/intlayer/issues"
   },
   "patchedDependencies": {
-    "@tanstack/redact@0.5.0": "patches/@tanstack%2Fredact@0.5.0.patch"
+    "@tanstack/redact@0.5.1": "patches/@tanstack%2Fredact@0.5.1.patch"
   }
 }

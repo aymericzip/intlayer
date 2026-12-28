@@ -65,7 +65,7 @@
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-start": "1.170.3",
-    "@tanstack/redact": "0.5.0",
+    "@tanstack/redact": "0.5.1",
     "@tanstack/start-static-server-functions": "1.167.47",
     "intlayer": "workspace:*",
     "nitro": "latest",
@@ -95,7 +95,7 @@
     "raw-loader": "^4.0.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vite-intlayer": "workspace:*",
     "workbox-build": "^7.4.1"
   },
