@@ -29,19 +29,6 @@ type SectionsContent = {
   logo: {
     label: string;
     url: string;
-    copied: string;
-    downloadSvg: {
-      label: string;
-    };
-    downloadPng: {
-      label: string;
-    };
-    copyAsSvg: {
-      label: string;
-    };
-    copyAsImage: {
-      label: string;
-    };
   };
   logout: {
     title: string;
@@ -152,119 +139,6 @@ export const navbarContent = {
       url: App_Auth_SignIn,
     },
     logo: {
-      copied: t({
-        en: 'Copied',
-        ar: 'تم النسخ',
-        de: 'Kopiert',
-        es: 'Copiado',
-        fr: 'Copié',
-        hi: 'कॉपी हो गया',
-        id: 'Tersalin',
-        it: 'Copiato',
-        ja: 'コピーしました',
-        ko: '복사됨',
-        pl: 'Skopiowano',
-        pt: 'Copiado',
-        ru: 'Скопировано',
-        tr: 'Kopyalandı',
-        uk: 'Скопійовано',
-        vi: 'Đã sao chép',
-        zh: '已复制',
-        'en-GB': 'Copied',
-        'he-IL': 'הועתק',
-      }),
-      copyAsImage: {
-        label: t({
-          en: 'Copy as image',
-          ar: 'نسخ كصورة',
-          de: 'Als Bild kopieren',
-          'en-GB': 'Copy as image',
-          es: 'Copiar como imagen',
-          fr: "Copier en tant qu'image",
-          'he-IL': 'העתקה כתמונה',
-          hi: 'छवि के रूप में कॉपी करें',
-          id: 'Salin sebagai gambar',
-          it: 'Copia come immagine',
-          ja: '画像としてコピー',
-          ko: '이미지로 복사',
-          pl: 'Kopiuj jako obraz',
-          pt: 'Copiar como imagem',
-          ru: 'Копировать как изображение',
-          tr: 'Görüntü olarak kopyala',
-          uk: 'Копіювати як зображення',
-          vi: 'Sao chép dưới dạng hình ảnh',
-          zh: '复制为图片',
-        }),
-      },
-      copyAsSvg: {
-        label: t({
-          en: 'Copy as SVG',
-          ar: 'نسخ بصيغة SVG',
-          de: 'Als SVG kopieren',
-          'en-GB': 'Copy as SVG',
-          es: 'Copiar como SVG',
-          fr: 'Copier en SVG',
-          'he-IL': 'העתקה כ-SVG',
-          hi: 'SVG के रूप में कॉपी करें',
-          id: 'Salin sebagai SVG',
-          it: 'Copia come SVG',
-          ja: 'SVGとしてコピー',
-          ko: 'SVG로 복사',
-          pl: 'Kopiuj jako SVG',
-          pt: 'Copiar como SVG',
-          ru: 'Копировать как SVG',
-          tr: 'SVG olarak kopyala',
-          uk: 'Копіювати як SVG',
-          vi: 'Sao chép dưới dạng SVG',
-          zh: '复制为 SVG',
-        }),
-      },
-      downloadPng: {
-        label: t({
-          en: 'Download PNG',
-          ar: 'تحميل PNG',
-          de: 'PNG herunterladen',
-          'en-GB': 'Download PNG',
-          es: 'Descargar PNG',
-          fr: 'Télécharger le PNG',
-          'he-IL': 'הורדת PNG',
-          hi: 'PNG डाउनलोड करें',
-          id: 'Unduh PNG',
-          it: 'Scarica PNG',
-          ja: 'PNGをダウンロード',
-          ko: 'PNG 다운로드',
-          pl: 'Pobierz PNG',
-          pt: 'Baixar PNG',
-          ru: 'Скачать PNG',
-          tr: 'PNG indir',
-          uk: 'Завантажити PNG',
-          vi: 'Tải PNG',
-          zh: '下载 PNG',
-        }),
-      },
-      downloadSvg: {
-        label: t({
-          en: 'Download SVG',
-          ar: 'تحميل SVG',
-          de: 'SVG herunterladen',
-          'en-GB': 'Download SVG',
-          es: 'Descargar SVG',
-          fr: 'Télécharger le SVG',
-          'he-IL': 'הורדת SVG',
-          hi: 'SVG डाउनलोड करें',
-          id: 'Unduh SVG',
-          it: 'Scarica SVG',
-          ja: 'SVGをダウンロード',
-          ko: 'SVG 다운로드',
-          pl: 'Pobierz SVG',
-          pt: 'Baixar SVG',
-          ru: 'Скачать SVG',
-          tr: 'SVG indir',
-          uk: 'Завантажити SVG',
-          vi: 'Tải SVG',
-          zh: '下载 SVG',
-        }),
-      },
       label: t({
         en: 'Company logo - Go to home page',
         ar: 'شعار الشركة - انتقل إلى الصفحة الرئيسية',

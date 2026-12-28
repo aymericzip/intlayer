@@ -2,10 +2,13 @@ import { getPathWithoutLocale } from '@intlayer/core/localization';
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
-import { DropDown } from '@intlayer/design-system/drop-down';
-import { useDevice, usePersistedStore } from '@intlayer/design-system/hooks';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { Star as StarIcon } from '@intlayer/design-system/icons';
 import { LogoWithText } from '@intlayer/design-system/logo';
+import {
+  LogoMenu,
+  logoMenuTriggerProps,
+} from '@intlayer/design-system/logo-menu';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import {
   App_Auth_Demo_Path,
@@ -20,7 +23,6 @@ import { Link } from '~/components/Link/Link';
 import { LocaleSwitcher } from '~/components/LocaleSwitcher/LocaleSwitcher';
 import { SwitchThemeSwitcher } from '~/components/ThemeSwitcherDropDown/SwitchThemeSwitcher';
 import { GithubStarCount } from './GithubStarCount';
-import { LogoMenu } from './LogoMenu';
 
 const getCleanChoice = (path?: string): string => {
   if (!path) return '';
@@ -54,7 +56,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   const { availableLocales } = useLocale();
   const { pathname } = useLocation();
   const pathWithoutLocale = getPathWithoutLocale(pathname, availableLocales);
-  const { isMobile } = useDevice();
   const router = useRouter();
   // Preserve the first-visit demo preference across the Studio rename.
   const [hasVisitedStudio, setHasVisitedStudio] = usePersistedStore<boolean>(
@@ -83,23 +84,19 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   return (
     <UINavBar
       logo={
-        <DropDown identifier="navbar-logo" className="flex items-center">
+        <LogoMenu>
           <Link
             to={logo.url.value}
             label={logo.label.value}
             color="neutral"
-            id="dropdown-trigger-navbar-logo"
-            aria-haspopup="true"
-            aria-controls="dropdown-panel-navbar-logo"
+            {...logoMenuTriggerProps}
           >
             <LogoWithText
               isAnimated
               className="max-h-5 w-auto flex-auto text-foreground lg:max-h-6"
             />
           </Link>
-
-          {!isMobile && <LogoMenu identifier="navbar-logo" />}
-        </DropDown>
+        </LogoMenu>
       }
       selectedChoice={selectedChoice}
       mobileRollable={mobileRollable}

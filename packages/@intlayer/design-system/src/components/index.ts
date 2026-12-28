@@ -41,6 +41,7 @@ export * from './LocaleSwitcherContentDropDown';
 export * from './LocaleNavigationSwitcher';
 export * from './LocaleSwitcherDropDown';
 export * from './Logo';
+export * from './LogoMenu';
 export * from './LongPressButton';
 export * from './MarkDownRender';
 export * from './MarkdownEditor';

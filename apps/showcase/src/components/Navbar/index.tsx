@@ -1,5 +1,9 @@
 import { Star as StarIcon } from '@intlayer/design-system/icons';
 import { LogoWithText } from '@intlayer/design-system/logo';
+import {
+  LogoMenu,
+  logoMenuTriggerProps,
+} from '@intlayer/design-system/logo-menu';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
@@ -55,17 +59,20 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   return (
     <UINavBar
       logo={
-        <Link
-          to={logo.url.value}
-          label={logo.label.value}
-          isExternalLink={false}
-          color="text"
-        >
-          <LogoWithText
-            isAnimated
-            className="max-h-6 w-auto flex-auto sm:max-h-6"
-          />
-        </Link>
+        <LogoMenu>
+          <Link
+            {...logoMenuTriggerProps}
+            to={logo.url.value}
+            label={logo.label.value}
+            isExternalLink={false}
+            color="text"
+          >
+            <LogoWithText
+              isAnimated
+              className="max-h-6 w-auto flex-auto sm:max-h-6"
+            />
+          </Link>
+        </LogoMenu>
       }
       selectedChoice={selectedChoice}
       mobileRollable={mobileRollable}

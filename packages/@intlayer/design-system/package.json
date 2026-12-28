@@ -338,6 +338,11 @@
       "import": "./dist/esm/components/Logo/index.mjs",
       "default": "./dist/esm/components/Logo/index.mjs"
     },
+    "./logo-menu": {
+      "types": "./dist/types/components/LogoMenu/index.d.ts",
+      "import": "./dist/esm/components/LogoMenu/index.mjs",
+      "default": "./dist/esm/components/LogoMenu/index.mjs"
+    },
     "./mark-down-render": {
       "types": "./dist/types/components/MarkDownRender/index.d.ts",
       "import": "./dist/esm/components/MarkDownRender/index.mjs",

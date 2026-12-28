@@ -1,16 +1,29 @@
-import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
-import { DropDown } from '@intlayer/design-system/drop-down';
+'use client';
+
 import {
   CopyCheck,
   Copy as CopyIcon,
   Download,
   type IconComponent,
-} from '@intlayer/design-system/icons';
-import { playSound } from '@intlayer/design-system/utils';
+} from '@components/Icons';
+import { useDevice } from '@hooks/useDevice';
+import { playSound } from '@utils/playSound';
 import { type FC, type ReactNode, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { Button } from '../Button';
+import { Container } from '../Container';
+import { DropDown } from '../DropDown';
 
+const MENU_IDENTIFIER = 'navbar-logo';
+
+/** Props of the link that holds the logo, to tie it to its menu. */
+export const logoMenuTriggerProps = {
+  id: `dropdown-trigger-${MENU_IDENTIFIER}`,
+  'aria-haspopup': true,
+  'aria-controls': `dropdown-panel-${MENU_IDENTIFIER}`,
+} as const;
+
+/** Files served by the `public` folder of every app. */
 const LOGO_SVG_URL = '/logo.svg';
 const LOGO_PNG_URL = '/android-chrome-512x512.png';
 const COPIED_FEEDBACK_DURATION = 1500;
@@ -86,14 +99,8 @@ const LogoMenuItem: FC<LogoMenuItemProps> = ({
   </Button>
 );
 
-type LogoMenuProps = {
-  /** Identifier of the parent `DropDown`. */
-  identifier: string;
-};
-
-/** Menu of the navbar logo: copy or download it, as SVG or PNG. */
-export const LogoMenu: FC<LogoMenuProps> = ({ identifier }) => {
-  const { logo } = useIntlayer('navbar');
+const LogoMenuPanel: FC = () => {
+  const content = useIntlayer('logo-menu');
   const [copiedFormat, setCopiedFormat] = useState<LogoFormat | null>(null);
 
   useEffect(() => {
@@ -118,19 +125,19 @@ export const LogoMenu: FC<LogoMenuProps> = ({ identifier }) => {
   };
 
   const copyItems = [
-    { format: 'svg', label: logo.copyAsSvg.label },
-    { format: 'png', label: logo.copyAsImage.label },
+    { format: 'svg', label: content.copyAsSvg },
+    { format: 'png', label: content.copyAsImage },
   ] as const;
 
   const downloadItems = [
-    { format: 'svg', label: logo.downloadSvg.label },
-    { format: 'png', label: logo.downloadPng.label },
+    { format: 'svg', label: content.downloadSvg },
+    { format: 'png', label: content.downloadPng },
   ] as const;
 
   return (
     <DropDown.Panel
       align="start"
-      identifier={identifier}
+      identifier={MENU_IDENTIFIER}
       isOverable
       // Opens for the keyboard only: a click on the logo must not leave it open
       className="group-has-focus-visible/dropdown:pointer-events-auto group-has-focus-visible/dropdown:visible group-has-focus-visible/dropdown:translate-y-0 group-has-focus-visible/dropdown:scale-100 group-has-focus-visible/dropdown:opacity-100"
@@ -152,7 +159,7 @@ export const LogoMenu: FC<LogoMenuProps> = ({ identifier }) => {
               Icon={isCopied ? CopyCheck : CopyIcon}
               onClick={() => handleCopy(format)}
             >
-              {isCopied ? logo.copied : label}
+              {isCopied ? content.copied : label}
             </LogoMenuItem>
           );
         })}
@@ -170,8 +177,28 @@ export const LogoMenu: FC<LogoMenuProps> = ({ identifier }) => {
           </LogoMenuItem>
         ))}
 
-        <output className="sr-only">{copiedFormat && logo.copied}</output>
+        <output className="sr-only">{copiedFormat && content.copied}</output>
       </Container>
     </DropDown.Panel>
+  );
+};
+
+type LogoMenuProps = {
+  /** Link that holds the logo. Give it the `logoMenuTriggerProps`. */
+  children: ReactNode;
+};
+
+/**
+ * Opens a menu when the navbar logo is hovered, to copy or download the
+ * Intlayer logo as SVG or PNG. Phones only get the logo.
+ */
+export const LogoMenu: FC<LogoMenuProps> = ({ children }) => {
+  const { isMobile } = useDevice();
+
+  return (
+    <DropDown identifier={MENU_IDENTIFIER} className="flex items-center">
+      {children}
+      {!isMobile && <LogoMenuPanel />}
+    </DropDown>
   );
 };
