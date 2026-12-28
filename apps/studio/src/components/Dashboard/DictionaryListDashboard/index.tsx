@@ -1,6 +1,5 @@
 import type { DictionaryAPI } from '@intlayer/backend-contract/dictionary';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
 import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
@@ -11,7 +10,7 @@ import {
   Pencil,
   Trash2,
 } from '@intlayer/design-system/icons';
-import { PopoverStatic } from '@intlayer/design-system/popover';
+import { PopoverHint } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { type FC, Suspense } from 'react';
@@ -287,7 +286,7 @@ export const DictionaryListDashboardContent: FC<
       header: content.tableHeaders.actions.value,
       cell: ({ row }) => (
         <div className="flex items-center gap-1">
-          <PopoverStatic identifier={`delete-${row.original.id}`}>
+          <PopoverHint hint={content.deleteButton.popover} xAlign="end">
             <Button
               variant="hoverable"
               color="error"
@@ -304,17 +303,9 @@ export const DictionaryListDashboardContent: FC<
               label={content.deleteButton.label.value}
               disabled={!access.canDelete}
             />
-            <PopoverStatic.Detail
-              xAlign="end"
-              identifier={`delete-${row.original.id}`}
-            >
-              <Container className="p-3" roundedSize="xl">
-                <p>{content.deleteButton.popover}</p>
-              </Container>
-            </PopoverStatic.Detail>
-          </PopoverStatic>
+          </PopoverHint>
 
-          <PopoverStatic identifier={`edit-${row.original.id}`}>
+          <PopoverHint hint={content.editButton.popover} xAlign="end">
             <Button
               variant="hoverable"
               color="text"
@@ -330,17 +321,9 @@ export const DictionaryListDashboardContent: FC<
               label={content.editButton.label.value}
               disabled={access.write === 'none'}
             />
-            <PopoverStatic.Detail
-              xAlign="end"
-              identifier={`edit-${row.original.id}`}
-            >
-              <Container className="p-3" roundedSize="xl">
-                <p>{content.editButton.popover}</p>
-              </Container>
-            </PopoverStatic.Detail>
-          </PopoverStatic>
+          </PopoverHint>
 
-          <PopoverStatic identifier={`view-${row.original.id}`}>
+          <PopoverHint hint={content.viewButton.popover} xAlign="end">
             <Button
               variant="hoverable"
               color="text"
@@ -364,15 +347,7 @@ export const DictionaryListDashboardContent: FC<
               Icon={ArrowRight}
               label={content.viewButton.label.value}
             />
-            <PopoverStatic.Detail
-              xAlign="end"
-              identifier={`view-${row.original.id}`}
-            >
-              <Container className="p-3" roundedSize="xl">
-                <p>{content.viewButton?.popover}</p>
-              </Container>
-            </PopoverStatic.Detail>
-          </PopoverStatic>
+          </PopoverHint>
         </div>
       ),
     },
