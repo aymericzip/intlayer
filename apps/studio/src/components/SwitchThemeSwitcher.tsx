@@ -12,6 +12,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 
+/** Theme switch sized like the `sm` locale switcher next to it. */
 export const SwitchThemeSwitcher: FC = () => {
   const { switchToLightMode, switchToDarkMode } = useIntlayer(
     'switch-theme-switcher'
@@ -27,7 +28,7 @@ export const SwitchThemeSwitcher: FC = () => {
     {
       content: (
         <SunIcon
-          size={13}
+          className="size-4"
           data-mode="light"
           aria-label={switchToLightMode.value}
         />
@@ -37,7 +38,7 @@ export const SwitchThemeSwitcher: FC = () => {
     {
       content: (
         <MoonIcon
-          size={13}
+          className="size-4"
           data-mode="dark"
           aria-label={switchToDarkMode.value}
         />
@@ -53,6 +54,8 @@ export const SwitchThemeSwitcher: FC = () => {
       onChange={setTheme}
       color="text"
       size="xs"
+      className="h-8 border-text/20 transition-colors duration-300 hover:border-text/40 motion-reduce:transition-none"
+      itemClassName="flex h-full items-center px-2.5 py-0"
     />
   );
 };
