@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { useClientValue } from '@intlayer/design-system/hooks';
 import { BookText, Container, Download } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
 import { PopoverStatic } from '@intlayer/design-system/popover';
@@ -62,11 +63,10 @@ export const AppDownloadButton = () => {
 
   const [os] = useState<OS>(detectOS);
   const [downloadUrl, setDownloadUrl] = useState(RELEASES_PAGE);
-  const [visible, setVisible] = useState(false);
+  const isVisible = useClientValue(() => !window.electron, false);
 
   useEffect(() => {
     if (window.electron) return;
-    setVisible(true);
 
     fetch(RELEASES_API)
       .then((r) => r.json())
@@ -77,7 +77,7 @@ export const AppDownloadButton = () => {
       .catch(() => setDownloadUrl(RELEASES_PAGE));
   }, [os]);
 
-  if (!visible) return null;
+  if (!isVisible) return null;
 
   const downloadLabel =
     os === 'mac'

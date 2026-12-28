@@ -195,11 +195,10 @@ export const SmartTable: FC<SmartTableProps> = ({
     }
   }, [isModalOpen, highlightedRowIndex]);
 
-  useEffect(() => {
-    if (!isModalOpen) {
-      setHighlightedRowIndex(null);
-    }
-  }, [isModalOpen]);
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setHighlightedRowIndex(null);
+  };
 
   const handleTableClick = (e: React.MouseEvent<HTMLTableElement>) => {
     if (displayModal) {
@@ -246,7 +245,7 @@ export const SmartTable: FC<SmartTableProps> = ({
 
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={closeModal}
         size="xl"
         hasCloseButton
         isScrollable

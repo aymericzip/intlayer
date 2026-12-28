@@ -31,7 +31,16 @@ export const LocalizationAnalyzer: FC = () => {
     auto_start: { type: 'boolean', fallbackValue: false },
     url: { type: 'string', fallbackValue: '' },
   });
-  const [invalidUrlMessage, setInvalidUrlMessage] = useState<string>();
+  // Page requested by the URL, before another scan was started from here
+  const [replacedAutoStartUrl, setReplacedAutoStartUrl] = useState<string>();
+  const autoStartUrl = isMounted && params.auto_start ? params.url : '';
+  const autoStart = autoStartUrl
+    ? urlSchema.safeParse({ url: autoStartUrl })
+    : undefined;
+  const invalidUrlMessage =
+    autoStart?.success === false && replacedAutoStartUrl !== autoStartUrl
+      ? autoStart.error.issues[0]?.message
+      : undefined;
   const autoStartedUrlRef = useRef<string | null>(null);
 
   // Lets a browser agent run the scanner the way a user would
@@ -40,7 +49,7 @@ export const LocalizationAnalyzer: FC = () => {
   );
 
   const scanUrl = (url: string) => {
-    setInvalidUrlMessage(undefined);
+    setReplacedAutoStartUrl(autoStartUrl);
     return scan(url);
   };
 
@@ -51,24 +60,13 @@ export const LocalizationAnalyzer: FC = () => {
 
   // A link from another page asks for a scan, unless its result is on screen.
   useEffect(() => {
-    if (
-      !isMounted ||
-      !params.auto_start ||
-      !params.url ||
-      autoStartedUrlRef.current === params.url
-    ) {
-      return;
-    }
-    autoStartedUrlRef.current = params.url;
+    if (!autoStartUrl || autoStartedUrlRef.current === autoStartUrl) return;
+    autoStartedUrlRef.current = autoStartUrl;
 
-    const parsed = urlSchema.safeParse({ url: params.url });
-
-    if (!parsed.success) {
-      setInvalidUrlMessage(parsed.error.issues[0]?.message);
-    } else if (parsed.data.url !== siteScan.result?.url) {
-      void scanUrl(parsed.data.url);
+    if (autoStart?.success && autoStart.data.url !== siteScan.result?.url) {
+      void scan(autoStart.data.url);
     }
-  }, [isMounted, params.auto_start, params.url]);
+  }, [autoStartUrl]);
 
   const displayedError: ScanError | null = invalidUrlMessage
     ? { origin: 'url', message: invalidUrlMessage }

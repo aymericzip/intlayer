@@ -1,11 +1,12 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
+import { useIsMounted } from '@intlayer/design-system/hooks';
 import { ArrowLeft } from '@intlayer/design-system/icons';
 import { Loader } from '@intlayer/design-system/loader';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import { useSearch } from '@tanstack/react-router';
-import { type FC, type FocusEvent, useEffect, useState } from 'react';
+import { type FC, type FocusEvent, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -15,7 +16,7 @@ import { useProjectSubmit } from './useProjectSubmit';
 import { useSubmitProjectFormSchema } from './useSubmitProjectFormSchema';
 
 export const SubmitProjectForm: FC = () => {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isHydrated = useIsMounted();
   const navigate = useLocalizedNavigate();
   const { session, revalidateSession } = useSession();
   const schema = useSubmitProjectFormSchema();
@@ -42,8 +43,6 @@ export const SubmitProjectForm: FC = () => {
 
   // Re-check auth when user returns to the page (e.g. after signing in in another tab/window)
   useEffect(() => {
-    setIsHydrated(true);
-
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         revalidateSession();

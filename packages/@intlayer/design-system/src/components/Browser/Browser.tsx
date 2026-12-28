@@ -76,9 +76,26 @@ const getUrlPath = (url: string) => {
 /** Normalizes a URL the way the `src` property of an iframe does. */
 const toAbsoluteUrl = (url: string): string => {
   try {
-    return new URL(url, window.location.href).href;
+    const base =
+      typeof window === 'undefined' ? undefined : window.location.href;
+
+    return new URL(url, base).href;
   } catch {
     return url;
+  }
+};
+
+/** URL of a path within the browsed origin, or null when it is invalid. */
+const getPathUrl = (
+  path: string | undefined,
+  baseUrl: string
+): string | null => {
+  if (!path) return null;
+
+  try {
+    return `${new URL(baseUrl).origin}${path}`;
+  } catch {
+    return null;
   }
 };
 
@@ -126,18 +143,29 @@ export const Browser = ({
    * Loads a URL in the frame. The `src` property is set directly: the frame may
    * have left the last requested URL on its own, which the state ignores.
    */
-  const navigateFrame = (url: string) => {
+  const loadFrame = (url: string) => {
     frameUrlRef.current = url;
-    setCurrentUrl(url);
 
     if (internalIframeRef.current) internalIframeRef.current.src = url;
   };
 
-  // --- Effects ---------------------------------------------------------------
+  const navigateFrame = (url: string) => {
+    loadFrame(url);
+    setCurrentUrl(url);
+  };
+
+  // --- Synchronization with the props ----------------------------------------
+
+  const requestedUrl = getPathUrl(path, domainRestriction ?? initialUrl);
+  const [syncedInitialUrl, setSyncedInitialUrl] = useState(initialUrl);
+  const [syncedRequestedUrl, setSyncedRequestedUrl] = useState<string | null>(
+    null
+  );
+  const hasInitialUrlChanged = syncedInitialUrl !== initialUrl;
 
   // Reset everything if initialUrl changes completely
-  useEffect(() => {
-    frameUrlRef.current = initialUrl;
+  if (hasInitialUrlChanged) {
+    setSyncedInitialUrl(initialUrl);
     setInputUrl(initialUrl);
     setCurrentUrl(initialUrl);
     setHistory([initialUrl]);
@@ -147,54 +175,54 @@ export const Browser = ({
     setSitemapOpen(false);
     setSitemapUrls([]);
     setSitemapSearch('');
-    isSitemapRequestedRef.current = false;
     setSitemapError(false);
+  }
+
+  // The address bar and the history follow the path, wherever the frame is
+  if (hasInitialUrlChanged || syncedRequestedUrl !== requestedUrl) {
+    setSyncedRequestedUrl(requestedUrl);
+
+    if (requestedUrl) {
+      const pastUrls = hasInitialUrlChanged
+        ? [initialUrl]
+        : history.slice(0, currentIndex + 1);
+
+      setInputUrl(requestedUrl);
+      setCurrentUrl(requestedUrl);
+      setError(null);
+
+      if (toAbsoluteUrl(pastUrls.at(-1) ?? '') !== requestedUrl) {
+        setHistory([...pastUrls, requestedUrl]);
+        setCurrentIndex(pastUrls.length);
+      }
+    }
+  }
+
+  useEffect(() => {
+    frameUrlRef.current = initialUrl;
+    isSitemapRequestedRef.current = false;
   }, [initialUrl]);
 
-  // Sync external path changes with the URL bar and History
+  // Load the requested path, unless the frame is already there
   useEffect(() => {
-    if (!path) return;
+    if (!requestedUrl) return;
 
-    try {
-      const baseOrigin = domainRestriction ?? initialUrl;
-      const origin = new URL(baseOrigin).origin;
-      const fullUrl = `${origin}${path}`;
-
-      // Update Input (Always update the visual bar)
-      setInputUrl(fullUrl);
-
-      if (path === framePath) {
-        frameUrlRef.current = fullUrl;
-      } else {
-        try {
-          const frameHref =
-            internalIframeRef.current?.contentWindow?.location.href;
-          if (frameHref) frameUrlRef.current = frameHref;
-        } catch {
-          // Cross-origin access ignored
-        }
+    if (path === framePath) {
+      frameUrlRef.current = requestedUrl;
+    } else {
+      try {
+        const frameHref =
+          internalIframeRef.current?.contentWindow?.location.href;
+        if (frameHref) frameUrlRef.current = frameHref;
+      } catch {
+        // Cross-origin access ignored
       }
-
-      // Update History Stack even when the frame is already there, so arrow navigation is always correct
-      if (toAbsoluteUrl(history[currentIndex] ?? '') !== fullUrl) {
-        setHistory((prev) => {
-          const newHistory = prev.slice(0, currentIndex + 1);
-          newHistory.push(fullUrl);
-          return newHistory;
-        });
-        setCurrentIndex((prev) => prev + 1);
-      }
-
-      // Navigate only if NOT already there to avoid refreshing on internal iframe navigation
-      if (toAbsoluteUrl(frameUrlRef.current) !== toAbsoluteUrl(fullUrl)) {
-        navigateFrame(fullUrl);
-      }
-
-      setError(null);
-    } catch {
-      // Ignore invalid paths
     }
-  }, [path, domainRestriction, initialUrl]); // Removed currentIndex dependency to prevent loops
+
+    if (toAbsoluteUrl(frameUrlRef.current) !== toAbsoluteUrl(requestedUrl)) {
+      loadFrame(requestedUrl);
+    }
+  }, [requestedUrl, initialUrl]);
 
   // --- Navigation Logic ------------------------------------------------------
 

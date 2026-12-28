@@ -25,6 +25,7 @@ import {
   type FormHTMLAttributes,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -120,7 +121,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   const { session } = useSession();
   const bearerAuth = useBearerAuth();
   // Push requested while signed out, sent once the sign-in lands
-  const [isPushAwaitingLogin, setIsPushAwaitingLogin] = useState(false);
+  const isPushAwaitingLoginRef = useRef(false);
 
   // A bearer token carries no permission list: the backend enforces it
   const hasBearerToken = Boolean(bearerAuth?.accessToken);
@@ -183,23 +184,23 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
   };
 
   const handleLoginToPush = () => {
-    setIsPushAwaitingLogin(true);
+    isPushAwaitingLoginRef.current = true;
     bearerAuth?.login?.();
   };
 
   const isLoggingIn = Boolean(bearerAuth?.isLoggingIn);
 
   useEffect(() => {
-    if (!isPushAwaitingLogin) return;
+    if (!isPushAwaitingLoginRef.current) return;
 
     if (isAuthenticated) {
-      setIsPushAwaitingLogin(false);
+      isPushAwaitingLoginRef.current = false;
       handlePushDictionary();
     } else if (!isLoggingIn) {
       // Sign-in abandoned: drop the push instead of firing it later
-      setIsPushAwaitingLogin(false);
+      isPushAwaitingLoginRef.current = false;
     }
-  }, [isPushAwaitingLogin, isAuthenticated, isLoggingIn]);
+  }, [isAuthenticated, isLoggingIn]);
 
   const handleDeleteDictionary = () => {
     if (!dictionary.id) return;
@@ -292,7 +293,7 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
               Icon={ArrowUpFromLine}
               color="text"
               className={ACTION_BUTTON_CLASS_NAME}
-              isLoading={isPushAwaitingLogin}
+              isLoading={isLoggingIn}
               onClick={handleLoginToPush}
             >
               {publishButton.text}

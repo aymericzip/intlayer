@@ -1,5 +1,6 @@
+import { useClientValue } from '@intlayer/design-system/hooks';
 import { isWebMCPAvailable } from '@intlayer/design-system/webmcp';
-import { type FC, lazy, Suspense, useEffect, useState } from 'react';
+import { type FC, lazy, Suspense } from 'react';
 
 const WebMCPToolsInner = lazy(() =>
   import('./WebMCPToolsInner').then((mod) => ({
@@ -19,11 +20,7 @@ const WebMCPToolsInner = lazy(() =>
  * Browsers without WebMCP never fetch the tools chunk.
  */
 export const WebMCPTools: FC = () => {
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    setShouldLoad(isWebMCPAvailable());
-  }, []);
+  const shouldLoad = useClientValue(isWebMCPAvailable, false);
 
   if (!shouldLoad) return null;
 

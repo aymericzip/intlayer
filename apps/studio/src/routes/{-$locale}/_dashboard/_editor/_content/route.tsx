@@ -13,7 +13,7 @@ import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data'
 import { cn } from '@intlayer/design-system/utils';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EditorConfigurationProvider } from '#components/Dashboard/ContentDashboard/ConfigurationProvider.tsx';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
@@ -82,11 +82,7 @@ function EditorLayout() {
   const [isEditorInitialized, setIsEditorInitialized] =
     useState(isEditorActive);
 
-  useEffect(() => {
-    if (isEditorActive) {
-      setIsEditorInitialized(true);
-    }
-  }, [isEditorActive]);
+  if (isEditorActive && !isEditorInitialized) setIsEditorInitialized(true);
 
   const isTagDetailPage = pathWithoutLocale.startsWith(
     `${App_Dashboard_Tags_Path}/`

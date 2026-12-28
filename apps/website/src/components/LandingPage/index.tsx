@@ -1,13 +1,10 @@
-import { useDevice } from '@intlayer/design-system/hooks';
+import { useDevice, useHasBecomeVisible } from '@intlayer/design-system/hooks';
 import {
   type FC,
   lazy,
   type PropsWithChildren,
   type ReactNode,
   Suspense,
-  useEffect,
-  useRef,
-  useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { BenchmarkComparison } from '~/components/I18nBenchmark/benchmarkComparison';
@@ -92,39 +89,18 @@ const InViewSection: FC<InViewSectionProps> = ({
   fallback,
   rootMargin = '300px',
 }) => {
-  const [isInView, setIsInView] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = containerRef.current;
-    if (!element) return;
-
-    if (!('IntersectionObserver' in window)) {
-      setIsInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [rootMargin]);
+  const { elementRef, hasBecomeVisible } =
+    useHasBecomeVisible<HTMLDivElement>(rootMargin);
 
   return (
     <div
-      ref={containerRef}
+      ref={elementRef}
       // Far from the viewport, a pulse would only cost frames
-      className={isInView ? undefined : '[&_.animate-pulse]:animate-none'}
+      className={
+        hasBecomeVisible ? undefined : '[&_.animate-pulse]:animate-none'
+      }
     >
-      {isInView ? (
+      {hasBecomeVisible ? (
         <Suspense fallback={fallback}>{children}</Suspense>
       ) : (
         fallback

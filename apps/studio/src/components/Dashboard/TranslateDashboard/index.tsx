@@ -441,7 +441,6 @@ const TranslateDashboardList: FC = () => {
   const { open: openDrawer } = useRightDrawer();
   const { mutateAsync: fillAll } = useFillAllTranslations();
   const { session } = useSession();
-  const [currentDictionaryKey, setCurrentDictionaryKey] = useState<string>('');
   const [dictionaryIdInView, setDictionaryIdInView] = useState<string>();
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
 
@@ -543,26 +542,6 @@ const TranslateDashboardList: FC = () => {
     filteredLocaleOnlyDicts
   );
 
-  /** Dictionaries sharing the key in view (variants, items), filled together */
-  const currentDictionaries = Object.values(allLoadedDictionaries).filter(
-    (dictionary) => dictionary.key === currentDictionaryKey
-  );
-
-  const handleTranslateCurrentDictionary = async () => {
-    const dictionaryIds = currentDictionaries.flatMap((dictionary) =>
-      dictionary.id ? [dictionary.id] : []
-    );
-
-    if (dictionaryIds.length > 0) {
-      openDrawer('translation-status');
-      await fillAll({
-        targetLocales,
-        mode: 'complete',
-        dictionaryIds,
-      });
-    }
-  };
-
   useEffect(() => {
     if (Object.keys(allLoadedDictionaries).length === 0) return;
 
@@ -606,6 +585,29 @@ const TranslateDashboardList: FC = () => {
     [flattenedNodes]
   );
 
+  const currentDictionaryKey =
+    mergedNodes[currentTopIndex]?.[0]?.dictionary.key ?? '';
+
+  /** Dictionaries sharing the key in view (variants, items), filled together */
+  const currentDictionaries = Object.values(allLoadedDictionaries).filter(
+    (dictionary) => dictionary.key === currentDictionaryKey
+  );
+
+  const handleTranslateCurrentDictionary = async () => {
+    const dictionaryIds = currentDictionaries.flatMap((dictionary) =>
+      dictionary.id ? [dictionary.id] : []
+    );
+
+    if (dictionaryIds.length > 0) {
+      openDrawer('translation-status');
+      await fillAll({
+        targetLocales,
+        mode: 'complete',
+        dictionaryIds,
+      });
+    }
+  };
+
   /** Dictionary at the top of the list, the only one shown in the toolbar */
   const dictionaryInView =
     currentDictionaries.find(
@@ -617,13 +619,6 @@ const TranslateDashboardList: FC = () => {
     localeOnlyForDisplay.length > 0 ||
     (pages?.some((page: any) => (page.data as Dictionary[]).length > 0) ??
       false);
-
-  // though the list usually handles this once it mounts.
-  useEffect(() => {
-    if (mergedNodes.length > 0 && currentTopIndex < mergedNodes.length) {
-      setCurrentDictionaryKey(mergedNodes[currentTopIndex][0]?.dictionary.key);
-    }
-  }, [mergedNodes, currentTopIndex]);
 
   /** Indices of the rows opening a parent group, which show the full path */
   const parentPathStartIndices = useMemo(

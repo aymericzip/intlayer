@@ -10,7 +10,7 @@
  * - The previous highlighted HTML stays visible while the new one loads (no white-text flash).
  */
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { CodeFormat } from './CodeContext';
 import { type CodeLanguage, resolveCodeLanguage } from './shikiLanguages';
 import { SHIKI_COLOR_REPLACEMENTS, SHIKI_THEMES } from './shikiThemes';
@@ -32,17 +32,15 @@ export const CodeBlockHighlight = ({
   targetFormat,
   initialHtml,
 }: Props) => {
-  const [html, setHtml] = useState<string | null>(initialHtml ?? null);
-  const prevHtml = useRef<string | null>(initialHtml ?? null);
+  // Kept while the next one loads: no white-text flash on format switches
+  const [html, setHtml] = useState<string | null>(null);
+  // The pre-highlighted markup already is the TypeScript rendering — no need
+  // to pull Shiki into the browser until another format is picked.
+  const isPreHighlighted =
+    Boolean(initialHtml) && targetFormat === 'typescript';
 
   useEffect(() => {
-    // The pre-highlighted markup already is the TypeScript rendering — no need
-    // to pull Shiki into the browser until another format is picked.
-    if (initialHtml && targetFormat === 'typescript') {
-      prevHtml.current = initialHtml;
-      setHtml(initialHtml);
-      return;
-    }
+    if (isPreHighlighted) return;
 
     let cancelled = false;
 
@@ -74,10 +72,7 @@ export const CodeBlockHighlight = ({
           transformers: [transformerDiffLanguage],
         });
 
-        if (!cancelled) {
-          prevHtml.current = out;
-          setHtml(out);
-        }
+        if (!cancelled) setHtml(out);
       } catch {
         // Shiki failed (unknown language, etc.) — fall through to plain-text.
         if (!cancelled) setHtml('');
@@ -87,11 +82,9 @@ export const CodeBlockHighlight = ({
     return () => {
       cancelled = true;
     };
-  }, [children, originalLang, targetFormat, initialHtml]);
+  }, [children, originalLang, targetFormat, isPreHighlighted]);
 
-  // Keep the previous highlighted output visible while the new one is loading.
-  // This prevents the white-text flash on format switches.
-  const display = html ?? prevHtml.current;
+  const display = isPreHighlighted ? initialHtml : (html ?? initialHtml);
 
   if (!display) {
     return (

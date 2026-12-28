@@ -4,6 +4,7 @@ import {
   type ItemSelectorOrientation,
   useItemSelector,
 } from '@hooks/useItemSelector';
+import { useSyncedState } from '@hooks/useSyncedState';
 import { playSound } from '@utils/playSound';
 import { squashIndicator } from '@utils/squashIndicator';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
@@ -20,8 +21,9 @@ export const useSwitchSelector = <T>(
   }: SwitchSelectorBaseProps<T>,
   orientation: ItemSelectorOrientation
 ) => {
-  const [valueState, setValue] = useState<T>(
-    value ?? defaultValue ?? choices[0]!.value
+  const [valueState, setValue] = useSyncedState<T>(
+    value,
+    defaultValue ?? choices[0]!.value
   );
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -90,11 +92,6 @@ export const useSwitchSelector = <T>(
     handleChange(choices[nextIndex]!.value);
     optionsRefs.current[nextIndex]?.focus();
   };
-
-  useEffect(() => {
-    if (value === undefined) return;
-    setValue(value);
-  }, [value]);
 
   // The position follows the index a frame later, and also changes on a resize
   useEffect(() => {

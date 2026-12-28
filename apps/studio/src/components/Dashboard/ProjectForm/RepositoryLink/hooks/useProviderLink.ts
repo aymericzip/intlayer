@@ -40,6 +40,32 @@ type UseProviderLinkOptions = {
   onProviderResolved?: (isLinked: boolean) => void;
 };
 
+type AccountLookup = {
+  isLinked: boolean;
+  /** An `Error` when the request failed, else the one of the response. */
+  error?: unknown;
+};
+
+/** Whether the user linked an account of the provider with enough scopes. */
+const lookUpAccount = async (
+  provider: RepositoryProvider
+): Promise<AccountLookup> => {
+  try {
+    const response = await getAuthAPI().listAccounts();
+
+    // A sign-in only account lacks the repository scopes: link it again
+    const isLinked = (response?.data ?? []).some(
+      (account: { providerId: string; scopes?: string[] }) =>
+        account.providerId === AUTH_PROVIDER_IDS[provider] &&
+        hasRequiredScopes(REQUIRED_LINK_SCOPES[provider] ?? [], account.scopes)
+    );
+
+    return { isLinked, error: response?.error };
+  } catch (error) {
+    return { isLinked: false, error };
+  }
+};
+
 export const useProviderLink = ({
   createProject,
   initialProvider,
@@ -59,7 +85,11 @@ export const useProviderLink = ({
     null
   );
   const [isLinking, setIsLinking] = useState(false);
-  const [isCheckingProvider, setIsCheckingProvider] = useState(false);
+  /** Last selection whose account was looked up, and for which user. */
+  const [checked, setChecked] = useState<{
+    selection: ProviderSelection;
+    userId: string;
+  }>();
   const [gitlabInstanceUrl, setGitlabInstanceUrl] = useState(
     initialGitlabInstanceUrl ?? 'https://gitlab.com'
   );
@@ -68,6 +98,9 @@ export const useProviderLink = ({
 
   const selectedProvider = selection?.provider ?? null;
   const userId = session?.user?.id;
+  const isCheckingProvider =
+    Boolean(selection && userId) &&
+    (checked?.selection !== selection || checked?.userId !== userId);
 
   const showLinkError = (title: string | undefined, description?: string) =>
     toast({
@@ -117,44 +150,22 @@ export const useProviderLink = ({
     return false;
   };
 
-  const resolveSelection = useEffectEvent(
+  const applyAccountLookup = useEffectEvent(
     async (
+      { isLinked, error }: AccountLookup,
       currentSelection: ProviderSelection,
+      checkedUserId: string,
       isOutdated: () => boolean
     ): Promise<void> => {
       const { provider, origin } = currentSelection;
-      let isLinked = false;
-      let hasCheckFailed = false;
 
-      setIsCheckingProvider(true);
+      if (error instanceof Error) showLinkError(undefined, error.message);
 
-      try {
-        const response = await getAuthAPI().listAccounts();
-
-        // A sign-in only account lacks the repository scopes: link it again
-        isLinked = (response?.data ?? []).some(
-          (account: { providerId: string; scopes?: string[] }) =>
-            account.providerId === AUTH_PROVIDER_IDS[provider] &&
-            hasRequiredScopes(
-              REQUIRED_LINK_SCOPES[provider] ?? [],
-              account.scopes
-            )
-        );
-        hasCheckFailed = Boolean(response?.error);
-      } catch (error) {
-        hasCheckFailed = true;
-        if (!isOutdated()) {
-          showLinkError(undefined, (error as Error).message);
-        }
-      }
-
-      if (isOutdated()) return;
-
-      setIsCheckingProvider(false);
+      setChecked({ selection: currentSelection, userId: checkedUserId });
 
       if (
         !isLinked &&
-        !hasCheckFailed &&
+        !error &&
         origin === 'click' &&
         connectedSelection.current !== currentSelection
       ) {
@@ -174,7 +185,12 @@ export const useProviderLink = ({
     if (!selection || !userId) return;
 
     let isOutdated = false;
-    void resolveSelection(selection, () => isOutdated);
+
+    void lookUpAccount(selection.provider).then((lookup) => {
+      if (isOutdated) return;
+
+      void applyAccountLookup(lookup, selection, userId, () => isOutdated);
+    });
 
     return () => {
       isOutdated = true;

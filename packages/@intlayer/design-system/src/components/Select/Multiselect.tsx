@@ -2,6 +2,7 @@
 
 import { Check, ChevronsUpDown } from '@components/Icons';
 import { inputVariants } from '@components/Input/Input';
+import { useSyncedState } from '@hooks/useSyncedState';
 import { cn } from '@utils/cn';
 import { playSound } from '@utils/playSound';
 import {
@@ -18,7 +19,6 @@ import {
   type SyntheticEvent,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -240,19 +240,16 @@ const MultiSelectRoot: FC<MultiSelectProps> = ({
   dir,
   ...props
 }) => {
-  const [value, setValue] = useState<string[]>(defaultValues ?? []);
+  const [value, setValue] = useSyncedState<string[]>(
+    valuesProp,
+    defaultValues ?? []
+  );
   const [inputValue, setInputValue] = useState('');
   const [open, setOpen] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isValueSelected, setIsValueSelected] = useState(false);
   const [selectedValue, setSelectedValue] = useState('');
-
-  useEffect(() => {
-    if (valuesProp) {
-      setValue(valuesProp);
-    }
-  }, [valuesProp]);
 
   const onValueChangeHandler = useCallback(
     (val: string) => {

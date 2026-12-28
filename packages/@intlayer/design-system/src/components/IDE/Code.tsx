@@ -154,27 +154,24 @@ export const Code: FC<CodeCompProps> = ({
   // We derive the displayed fileName so the header updates when format changes.
   // deriveFileName is tiny but it lives inside codeTransformer, which is only
   // imported when actually needed (non-TypeScript selection).
-  const [displayedFileName, setDisplayedFileName] = useState<
-    string | undefined
-  >(fileName);
+  const isTransformed = isMultiFormat && resolvedFormat !== 'typescript';
+  const [transformedFileName, setTransformedFileName] = useState<string>();
+  const displayedFileName =
+    isTransformed && fileName ? (transformedFileName ?? fileName) : fileName;
 
   useEffect(() => {
-    if (!isMultiFormat || resolvedFormat === 'typescript') {
-      setDisplayedFileName(fileName);
-      return;
-    }
-    if (!fileName) return;
+    if (!isTransformed || !fileName) return;
 
     let cancelled = false;
     (async () => {
       const { deriveFileName } = await import('./codeTransformer');
       if (!cancelled)
-        setDisplayedFileName(deriveFileName(fileName, resolvedFormat));
+        setTransformedFileName(deriveFileName(fileName, resolvedFormat));
     })();
     return () => {
       cancelled = true;
     };
-  }, [fileName, isMultiFormat, resolvedFormat]);
+  }, [fileName, isTransformed, resolvedFormat]);
 
   // ── Async copy text (transformed code for CopyCode) ───────────────────────
   const rawCode = useMemo(() => {
@@ -182,22 +179,22 @@ export const Code: FC<CodeCompProps> = ({
     return code.endsWith('\n') ? code.slice(0, -1) : code;
   }, [children]);
 
-  const [copyCode, setCopyCode] = useState<string>(rawCode);
+  const [transformedCode, setTransformedCode] = useState<string>();
+  const copyCode = isTransformed ? (transformedCode ?? rawCode) : rawCode;
 
   useEffect(() => {
-    if (!isMultiFormat || resolvedFormat === 'typescript') {
-      setCopyCode(rawCode);
-      return;
-    }
+    if (!isTransformed) return;
+
     let cancelled = false;
     (async () => {
       const { transformCode } = await import('./codeTransformer');
-      if (!cancelled) setCopyCode(transformCode(rawCode, resolvedFormat));
+      if (!cancelled)
+        setTransformedCode(transformCode(rawCode, resolvedFormat));
     })();
     return () => {
       cancelled = true;
     };
-  }, [rawCode, isMultiFormat, resolvedFormat]);
+  }, [rawCode, isTransformed, resolvedFormat]);
 
   const hadSelectInHeader =
     packageManager || rawCodeFormat || rawContentDeclarationFormat;

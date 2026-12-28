@@ -40,7 +40,8 @@ export const useTitlesTree = ({
   const [topLevelHeadings, setTopLevelHeadings] = useState<HTMLElement[]>([]);
   const [headingMap, setHeadingMap] = useState<HeadingChildren>(new Map());
   const [headingTexts, setHeadingTexts] = useState<HeadingTexts>(new Map());
-  const [isLoading, setIsLoading] = useState(true);
+  /** Content and levels of the last published tree. */
+  const [publishedKey, setPublishedKey] = useState<string>();
 
   /**
    * Headings of the last published tree, in document order.
@@ -53,6 +54,16 @@ export const useTitlesTree = ({
    */
   const publishedHeadingsRef = useRef<HTMLElement[]>([]);
   const publishedTextsRef = useRef<HeadingTexts>(new Map());
+
+  // Stabilize levels across renders even if caller passes a new array instance each time
+  const levelsKey = useMemo(
+    () =>
+      Array.isArray(levels) && levels.length > 0
+        ? levels.join(',')
+        : '2,3,4,5,6',
+    [levels]
+  );
+  const treeKey = `${contentId}:${levelsKey}`;
 
   const publishTree = useCallback(
     (
@@ -71,7 +82,7 @@ export const useTitlesTree = ({
             previousTexts.get(heading) === texts.get(heading)
         );
 
-      setIsLoading(false);
+      setPublishedKey(treeKey);
 
       if (isUnchanged) return;
 
@@ -81,16 +92,7 @@ export const useTitlesTree = ({
       setHeadingMap(childrenMap);
       setHeadingTexts(texts);
     },
-    []
-  );
-
-  // Stabilize levels across renders even if caller passes a new array instance each time
-  const levelsKey = useMemo(
-    () =>
-      Array.isArray(levels) && levels.length > 0
-        ? levels.join(',')
-        : '2,3,4,5,6',
-    [levels]
+    [treeKey]
   );
 
   const selectorLevels = useMemo(
@@ -160,8 +162,6 @@ export const useTitlesTree = ({
   }, [contentId, selectorLevels, publishTree]);
 
   useEffect(() => {
-    setIsLoading(true);
-
     // Observe content element for async population/changes; fallback to observing body until content exists
     let bodyObserver: MutationObserver | null = null;
     let contentObserver: MutationObserver | null = null;
@@ -210,6 +210,6 @@ export const useTitlesTree = ({
     topLevelHeadings,
     headingMap,
     headingTexts,
-    isLoading,
+    isLoading: publishedKey !== treeKey,
   };
 };

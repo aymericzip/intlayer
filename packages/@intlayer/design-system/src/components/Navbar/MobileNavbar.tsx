@@ -150,12 +150,10 @@ export const MobileNavbar = <T extends TabSelectorItemProps>({
    * — or while the menu is open — restores that state on the way back, and the
    * user returns to a navbar that is translated off screen.
    */
-  useEffect(() => {
-    if (isActive) return;
-
+  if (!isActive && (isHidden || isUnrolled)) {
     setIsHidden(false);
     setIsUnrolled(false);
-  }, [isActive]);
+  }
 
   /**
    * Measures the collapsed header so the rolled-down panel can size itself to

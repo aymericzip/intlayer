@@ -1,3 +1,4 @@
+import { useIsMounted } from '@intlayer/design-system/hooks';
 import { type RefObject, useEffect, useState } from 'react';
 import { useInView, useReducedMotion } from '~/motion';
 
@@ -26,33 +27,25 @@ export const usePlayback = ({
   const isMotionReduced = useReducedMotion();
   const isInView = useInView(elementRef, { once: true, amount: 0.3 });
   const [replayCount, setReplayCount] = useState(0);
-  const [step, setStep] = useState(stepCount);
+  const isMounted = useIsMounted();
+  const [progress, setProgress] = useState({ runKey: '', step: 0 });
+
+  const runKey = `${replayCount}:${stepCount}:${stepDuration}:${playbackKey}`;
+  const playedStep = progress.runKey === runKey ? progress.step : 0;
+  const step = !isMounted || isMotionReduced ? stepCount : playedStep;
 
   useEffect(() => {
-    if (isMotionReduced) {
-      setStep(stepCount);
-      return;
-    }
-
-    setStep(0);
-    if (!isInView) return;
+    if (isMotionReduced || !isInView) return;
 
     let currentStep = 0;
     const interval = window.setInterval(() => {
       currentStep += 1;
-      setStep(currentStep);
+      setProgress({ runKey, step: currentStep });
       if (currentStep >= stepCount) window.clearInterval(interval);
     }, stepDuration);
 
     return () => window.clearInterval(interval);
-  }, [
-    isInView,
-    isMotionReduced,
-    stepCount,
-    stepDuration,
-    playbackKey,
-    replayCount,
-  ]);
+  }, [isInView, isMotionReduced, stepCount, stepDuration, runKey]);
 
   return {
     step,

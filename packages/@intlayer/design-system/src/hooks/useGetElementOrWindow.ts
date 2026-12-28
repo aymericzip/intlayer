@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useClientValue } from './useClientValue';
 
-export const useGetElementOrWindow = (container?: HTMLElement) => {
-  const [containerElement, setContainerElement] = useState<
-    HTMLElement | undefined
-  >(container);
+/** The given container, or the document body, unknown to the server. */
+export const useGetElementOrWindow = (
+  container?: HTMLElement
+): HTMLElement | undefined => {
+  const body = useClientValue<HTMLElement | undefined>(
+    () => document.body,
+    undefined
+  );
 
-  // This useEffect avoids the error of not finding the container
-  useEffect(() => {
-    setContainerElement(container ?? window.document.body);
-  }, [container]);
-
-  return containerElement;
+  return container ?? body;
 };

@@ -1,16 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useClientValue } from './useClientValue';
 
-export const useGetElementById = (id: string) => {
-  const [element, setElement] = useState<HTMLElement | undefined | null>(
+/** The element with this id: `undefined` on the server, `null` if missing. */
+export const useGetElementById = (id: string) =>
+  useClientValue<HTMLElement | undefined | null>(
+    () => document.getElementById(id),
     undefined
   );
-
-  // This useEffect avoids the error of not finding the container
-  useEffect(() => {
-    setElement(document.getElementById(id));
-  }, [id]);
-
-  return element;
-};

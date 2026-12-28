@@ -10,7 +10,6 @@ import {
   type KeyboardEvent,
   type Ref,
   type RefObject,
-  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -166,19 +165,20 @@ export const useContentEditable = ({
 }: UseContentEditableOptions) => {
   const initialValue = value ?? defaultValue ?? '';
   const [lines, setLines] = useState<string[]>(() => splitLines(initialValue));
+  const [syncedValue, setSyncedValue] = useState(value);
+
+  // The lines follow a controlled value as soon as it changes
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    if (value !== undefined) setLines(splitLines(value));
+  }
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pendingCaretRef = useRef<CaretPosition | null>(null);
-  const isControlled = value !== undefined;
 
   // Keep a ref to the latest lines to avoid stale closures in rapid typing
   const linesRef = useRef(lines);
   linesRef.current = lines;
-
-  useEffect(() => {
-    if (isControlled && value !== undefined) {
-      setLines(splitLines(value));
-    }
-  }, [value, isControlled]);
 
   const getText = () => linesRef.current.join('\n');
 

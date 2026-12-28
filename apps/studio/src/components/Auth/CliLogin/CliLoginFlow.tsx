@@ -3,7 +3,7 @@ import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { SlideTransition } from '@intlayer/design-system/slide-transition';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
 import { ProjectList } from '#components/Dashboard/ProjectForm/ProjectList';
@@ -85,25 +85,21 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
     null
   );
 
-  useEffect(() => {
-    if (session !== undefined && hasLandedWithSession === null) {
-      setHasLandedWithSession(Boolean(session?.user));
-    }
-  }, [session, hasLandedWithSession]);
+  if (session !== undefined && hasLandedWithSession === null) {
+    setHasLandedWithSession(Boolean(session?.user));
+  }
 
   // A successful sign-in with another account is an explicit choice: skip the
   // account confirmation for it.
-  useEffect(() => {
-    if (
-      signInFromSessionId !== null &&
-      userId &&
-      sessionId &&
-      sessionId !== signInFromSessionId
-    ) {
-      setConfirmedUserId(userId);
-      setSignInFromSessionId(null);
-    }
-  }, [signInFromSessionId, sessionId, userId]);
+  if (
+    signInFromSessionId !== null &&
+    userId &&
+    sessionId &&
+    sessionId !== signInFromSessionId
+  ) {
+    setConfirmedUserId(userId);
+    setSignInFromSessionId(null);
+  }
 
   const callbackUrl = buildCallbackUrl({
     port,

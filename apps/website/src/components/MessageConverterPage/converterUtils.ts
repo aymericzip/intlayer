@@ -560,6 +560,23 @@ export const resolveIntlayerMessage = (
 };
 
 /**
+ * Completes the test variables with those the message reads and which have no
+ * value yet.
+ */
+export const fillMissingVariables = (
+  testVariables: Record<string, string>,
+  message: string,
+  getDefaultValue: (variableName: string) => string
+): Record<string, string> => ({
+  ...testVariables,
+  ...Object.fromEntries(
+    extractVariableNames(message)
+      .filter((variableName) => !(variableName in testVariables))
+      .map((variableName) => [variableName, getDefaultValue(variableName)])
+  ),
+});
+
+/**
  * The editors store every test variable as text; numeric strings are
  * evaluated as numbers so plural and number formats behave.
  */

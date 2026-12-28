@@ -136,11 +136,10 @@ export const RightDrawer: FC<RightDrawerProps> = ({
    */
   const [hasEnteredOpen, setHasEnteredOpen] = useState(false);
 
+  if (!isOpen && hasEnteredOpen) setHasEnteredOpen(false);
+
   useEffect(() => {
-    if (!isOpen) {
-      setHasEnteredOpen(false);
-      return;
-    }
+    if (!isOpen) return;
 
     let secondFrame = 0;
     const firstFrame = requestAnimationFrame(() => {

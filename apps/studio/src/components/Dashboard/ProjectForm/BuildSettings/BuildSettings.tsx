@@ -16,10 +16,11 @@ import {
   FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
+import { useSyncedState } from '@intlayer/design-system/hooks';
 import { Play, Plus } from '@intlayer/design-system/icons';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { useToast } from '@intlayer/design-system/toaster';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
@@ -67,7 +68,10 @@ export const BuildSettings: FC = () => {
 
   // We keep a local state for the webhooks list that syncs with DB
   const savedWebhooks: Webhook[] = project?.webhooks?.webhooks ?? [];
-  const [webhooksList, setWebhooksList] = useState<Webhook[]>([]);
+  const [webhooksList, setWebhooksList] = useSyncedState<Webhook[]>(
+    project?.webhooks?.webhooks,
+    []
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isCIModalOpen, setIsCIModalOpen] = useState(false);
@@ -80,13 +84,6 @@ export const BuildSettings: FC = () => {
   } = useGetCIConfig({
     enabled: false, // Only fetch when button clicked
   });
-
-  // Initialize from project data
-  useEffect(() => {
-    if (project?.webhooks?.webhooks) {
-      setWebhooksList(project.webhooks.webhooks as Webhook[]);
-    }
-  }, [project?.webhooks?.webhooks]);
 
   const defaultValues: BuildSettingsFormData = {
     autoTriggerBuilds: project?.webhooks?.autoTriggerBuilds ?? false,

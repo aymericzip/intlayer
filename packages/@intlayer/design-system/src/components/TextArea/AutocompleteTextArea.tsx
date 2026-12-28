@@ -1,11 +1,11 @@
 'use client';
 
+import { useSyncedState } from '@hooks/useSyncedState';
 import {
   type ChangeEvent,
   type FC,
   type KeyboardEvent,
   type RefObject,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -68,16 +68,14 @@ export const AutoCompleteTextarea: FC<AutocompleteTextAreaProps> = ({
   editorRef: editorRefProp,
   ...props
 }) => {
-  const defaultValue = String(props.value ?? props.defaultValue ?? '');
-  const [text, setText] = useState(defaultValue);
+  const initialText = String(props.value ?? props.defaultValue ?? '');
+  const [text, setText] = useSyncedState(
+    props.value === undefined ? undefined : initialText,
+    initialText
+  );
   const [suggestion, setSuggestion] = useState('');
   const internalEditorRef = useRef<ContentEditableTextAreaHandle>(null);
   const editorRef = editorRefProp ?? internalEditorRef;
-
-  useEffect(() => {
-    if (typeof props.value === 'undefined') return;
-    setText(String(props.value ?? props.defaultValue ?? ''));
-  }, [props.value, props.defaultValue]);
 
   const acceptSuggestion = () => {
     const active = suggestionProp ?? suggestion;

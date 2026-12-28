@@ -101,4 +101,24 @@ describe('WithResizer', () => {
     fireEvent.keyDown(getHandle(container), { key: 'End' });
     expect(handleWidthChange).toHaveBeenCalledWith(600);
   });
+
+  it('restores the last expanded width when opened again', () => {
+    const renderPanel = (isOpen: boolean) => (
+      <WithResizer initialWidth={0} defaultOpenWidth={360} isOpen={isOpen}>
+        <p>content</p>
+      </WithResizer>
+    );
+    const { container, rerender } = render(renderPanel(false));
+    const getWidth = () => getHandle(container).getAttribute('aria-valuenow');
+    expect(getWidth()).toBe('0');
+
+    rerender(renderPanel(true));
+    expect(getWidth()).toBe('360');
+
+    rerender(renderPanel(false));
+    expect(getWidth()).toBe('0');
+
+    rerender(renderPanel(true));
+    expect(getWidth()).toBe('360');
+  });
 });

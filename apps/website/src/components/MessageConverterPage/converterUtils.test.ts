@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   convertMessage,
   evaluateMessagePreview,
+  fillMissingVariables,
   extractVariableNames,
 } from './converterUtils';
 
@@ -167,5 +168,17 @@ describe('Message Converter Utilities', () => {
       );
       expect(pluralPreview).toBe('3 items');
     });
+  });
+});
+
+describe('fillMissingVariables', () => {
+  it('adds the variables of the message without changing the entered ones', () => {
+    expect(
+      fillMissingVariables(
+        { name: 'Ada' },
+        'Hi {name}, {count} messages',
+        (variableName) => `default ${variableName}`
+      )
+    ).toEqual({ name: 'Ada', count: 'default count' });
   });
 });

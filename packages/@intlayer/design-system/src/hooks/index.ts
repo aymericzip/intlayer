@@ -1,4 +1,5 @@
 export * from './useAreTransitionsReady';
+export * from './useClientValue';
 export * from './useDevice';
 export * from './useEasedLoopPause';
 export * from './useGetElementById';
@@ -24,6 +25,7 @@ export * from './useSearch';
 export * from './useSearchShortcut';
 export * from './useSortable';
 export * from './useStickToBottom';
+export * from './useSyncedState';
 export * from './useTableAnimation';
 export * from './useTrackedClick';
 export * from './useWebMCPTools';

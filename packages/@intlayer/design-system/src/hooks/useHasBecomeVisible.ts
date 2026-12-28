@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useClientValue } from './useClientValue';
 
 /**
  * Tracks whether an element has come close enough to the viewport to be worth
@@ -18,21 +19,22 @@ export const useHasBecomeVisible = <ElementType extends HTMLElement>(
   rootMargin = '200px'
 ) => {
   const elementRef = useRef<ElementType>(null);
-  const [hasBecomeVisible, setHasBecomeVisible] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  // Without the observer, the element is loaded right away
+  const isObserverSupported = useClientValue(
+    () => typeof IntersectionObserver !== 'undefined',
+    true
+  );
+  const hasBecomeVisible = hasIntersected || !isObserverSupported;
 
   useEffect(() => {
     const element = elementRef.current;
     if (!element || hasBecomeVisible) return;
 
-    if (typeof IntersectionObserver === 'undefined') {
-      setHasBecomeVisible(true);
-      return;
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setHasBecomeVisible(true);
+          setHasIntersected(true);
           observer.disconnect();
         }
       },

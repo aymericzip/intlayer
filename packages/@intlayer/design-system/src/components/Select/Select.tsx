@@ -7,6 +7,7 @@ import {
   ChevronUp as ChevronUpIcon,
 } from '@components/Icons';
 import { Input, inputVariants } from '@components/Input/Input';
+import { useClientValue } from '@hooks/useClientValue';
 import { useControllableState } from '@hooks/useControllableState';
 import { usePresence } from '@hooks/usePresence';
 import { cn } from '@utils/cn';
@@ -54,7 +55,20 @@ type Direction = 'ltr' | 'rtl';
 type SelectItemRecord = {
   label: ReactNode;
   textValue: string;
+  keywords: string[];
   disabled: boolean;
+};
+
+/** Whether the search typed in the open list finds an option. */
+const getMatchesSearch = (
+  searchQuery: string,
+  { textValue, keywords }: Pick<SelectItemRecord, 'textValue' | 'keywords'>
+): boolean => {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  return [textValue, ...keywords].some((text) =>
+    text.toLowerCase().includes(normalizedQuery)
+  );
 };
 
 /**
@@ -460,7 +474,18 @@ const SelectPopup: FC<SelectPopupProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hasMatches, setHasMatches] = useState(true);
+  const getHasMatches = () =>
+    context.itemStore
+      .entries()
+      .some(
+        ([, record]) =>
+          !record.disabled && getMatchesSearch(searchQuery, record)
+      );
+  const hasMatches = useSyncExternalStore(
+    context.itemStore.subscribe,
+    getHasMatches,
+    getHasMatches
+  );
   const isSearchable = searchPlaceholder !== undefined;
   const [position, setPosition] = useState<ContentPosition | null>(null);
   const [scrollState, setScrollState] = useState({
@@ -515,10 +540,7 @@ const SelectPopup: FC<SelectPopupProps> = ({
   }, [position === null]);
 
   useLayoutEffect(() => {
-    if (!isSearchable) return;
-
-    setHasMatches(getOptions().length > 0);
-    updateScrollState();
+    if (isSearchable) updateScrollState();
   }, [searchQuery, isSearchable]);
 
   // Hand focus back to the trigger when the list closes or unmounts.
@@ -759,12 +781,11 @@ export const SelectContent: FC<SelectContentProps> = ({
 }) => {
   const { open, triggerRef } = useSelectContext();
   const { isMounted, ref: presenceRef } = usePresence<HTMLDivElement>(open);
-  const [collectionFragment, setCollectionFragment] =
-    useState<DocumentFragment | null>(null);
-
-  useLayoutEffect(() => {
-    setCollectionFragment(document.createDocumentFragment());
-  }, []);
+  // The server cannot render a portal: hydrate without it
+  const isClient = useClientValue(() => true, false);
+  const [collectionFragment] = useState(() =>
+    typeof document === 'undefined' ? null : document.createDocumentFragment()
+  );
 
   if (isMounted) {
     return createPortal(
@@ -776,7 +797,7 @@ export const SelectContent: FC<SelectContentProps> = ({
     );
   }
 
-  if (!collectionFragment) return null;
+  if (!isClient || !collectionFragment) return null;
 
   return createPortal(
     <SelectCollectionContext.Provider value>
@@ -829,24 +850,24 @@ const SelectItem: FC<SelectItemProps> = ({
   const isInCollection = useContext(SelectCollectionContext);
   const textRef = useRef<HTMLSpanElement>(null);
   const isSelected = context.value === value;
-  const searchQuery = useContext(SelectSearchContext).trim().toLowerCase();
-  const isFiltered =
-    searchQuery !== '' &&
-    ![context.itemStore.get(value)?.textValue ?? '', ...keywords].some((text) =>
-      text.toLowerCase().includes(searchQuery)
-    );
+  const searchQuery = useContext(SelectSearchContext);
+  const isFiltered = !getMatchesSearch(searchQuery, {
+    textValue: context.itemStore.get(value)?.textValue ?? '',
+    keywords,
+  });
 
   useLayoutEffect(() => {
     const record: SelectItemRecord = {
       label: children,
       textValue: textValue ?? textRef.current?.textContent ?? '',
+      keywords,
       disabled,
     };
 
     context.itemStore.set(value, record);
 
     return () => context.itemStore.delete(value, record);
-  }, [value, children, textValue, disabled]);
+  }, [value, children, textValue, keywords.join('\n'), disabled]);
 
   if (isInCollection) return <span ref={textRef}>{children}</span>;
 

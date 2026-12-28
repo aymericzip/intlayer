@@ -48,14 +48,19 @@ export const I18nProvider = ({
   const [linguiContext, setLinguiContext] = useState(() => buildContext(i18n));
   const [locale, setLocale] = useState<string>(i18n.locale);
 
-  useEffect(() => {
+  const syncWithInstance = () => {
     setLinguiContext(buildContext(i18n));
     setLocale(i18n.locale);
+  };
 
-    return i18n.on('change', () => {
-      setLinguiContext(buildContext(i18n));
-      setLocale(i18n.locale);
-    });
+  if (linguiContext.i18n !== i18n) syncWithInstance();
+
+  useEffect(() => {
+    // A child effect may have activated a locale before the subscription
+    // oxlint-disable-next-line react/set-state-in-effect -- React 16/17 have no useSyncExternalStore
+    if (i18n.locale !== locale) syncWithInstance();
+
+    return i18n.on('change', syncWithInstance);
     // defaultComponent intentionally excluded — changes to it require remounting anyway
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i18n]);

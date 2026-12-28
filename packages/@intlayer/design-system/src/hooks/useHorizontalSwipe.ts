@@ -5,7 +5,6 @@ import {
   type PointerEvent,
   type PointerEventHandler,
   type RefObject,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -52,6 +51,15 @@ export const useHorizontalSwipe = (
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragDeltaPct, setDragDeltaPct] = useState(0);
+  const [draggedItemIndex, setDraggedItemIndex] = useState(itemIndex);
+
+  // Another item is shown: the drag of the previous one is over
+  if (draggedItemIndex !== itemIndex) {
+    setDraggedItemIndex(itemIndex);
+    setDragDeltaPct(0);
+    setIsDragging(false);
+  }
+
   const pointerStateRef = useRef<{
     pointerId: number | null;
     startX: number;
@@ -195,11 +203,6 @@ export const useHorizontalSwipe = (
     if (pointerStateRef.current.pointerId !== e.pointerId) return;
     endDrag(e);
   };
-
-  useEffect(() => {
-    setDragDeltaPct(0);
-    setIsDragging(false);
-  }, [itemIndex]);
 
   const style: CSSProperties = { touchAction };
 

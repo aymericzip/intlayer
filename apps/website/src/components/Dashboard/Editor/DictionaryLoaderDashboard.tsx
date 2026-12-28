@@ -1,19 +1,19 @@
 import { useGetDictionaries } from '@intlayer/design-system/api';
 import { useDictionariesRecord } from '@intlayer/design-system/editor';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useEffect, useRef } from 'react';
 
 export const DictionaryLoaderDashboard: FC = () => {
   // Will receive the locale dictionaries from the client, and will add remote dictionaries to the list
   const { localeDictionaries, setLocaleDictionaries } = useDictionariesRecord();
 
   const { data, isFetching } = useGetDictionaries();
-  const [isMerged, setIsMerged] = useState(false);
+  const isMergedRef = useRef(false);
 
   useEffect(() => {
     // Wait for the locale dictionaries to be loaded for security
     if (Object.keys(localeDictionaries ?? {}).length === 0) return;
-    if (isMerged) return;
+    if (isMergedRef.current) return;
     if (!data) return;
 
     const dictionariesList: Record<LocalDictionaryId, Dictionary> =
@@ -32,9 +32,8 @@ export const DictionaryLoaderDashboard: FC = () => {
         }).sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
       );
 
+    isMergedRef.current = true;
     setLocaleDictionaries(mergedDictionaries);
-
-    setIsMerged(true);
   }, [data, isFetching, localeDictionaries]);
 
   return <></>;

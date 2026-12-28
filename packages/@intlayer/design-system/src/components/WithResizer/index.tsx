@@ -216,8 +216,30 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   onResizeStart,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [internalWidth, setInternalWidth] = useState(initialWidth);
-  const width = controlledWidth ?? internalWidth;
+  /** Last width above the minimum, restored when the panel opens again. */
+  const [lastExpandedWidth, setLastExpandedWidth] = useState(initialWidth);
+  const openWidth = Math.max(
+    lastExpandedWidth > 0
+      ? lastExpandedWidth
+      : (defaultOpenWidth ?? initialWidth),
+    minWidth
+  );
+  const [internalWidth, setInternalWidth] = useState(
+    isOpen ? openWidth : initialWidth
+  );
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setInternalWidth(openWidth);
+  }
+
+  const width = controlledWidth ?? (isOpen === false ? 0 : internalWidth);
+
+  if (width > minWidth && width !== lastExpandedWidth) {
+    setLastExpandedWidth(width);
+  }
+
   const onWidthChangeRef = useRef(onWidthChange);
 
   useEffect(() => {
@@ -230,7 +252,6 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     onWidthChangeRef.current?.(nextWidth);
   }, []);
   const [isResizing, setIsResizing] = useState(false);
-  const lastExpandedWidthRef = useRef(initialWidth);
 
   const resizeState = useRef({
     startX: 0,
@@ -360,25 +381,6 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     };
   }, [resize, stopResizing, restoreIframePointerEvents]);
 
-  useEffect(() => {
-    if (width > minWidth) {
-      lastExpandedWidthRef.current = width;
-    }
-  }, [width, minWidth]);
-
-  useEffect(() => {
-    if (isOpen === undefined) return;
-    if (!isOpen) {
-      setInternalWidth(0);
-    } else {
-      const target =
-        lastExpandedWidthRef.current > 0
-          ? lastExpandedWidthRef.current
-          : (defaultOpenWidth ?? initialWidth);
-      setInternalWidth(Math.max(target, minWidth));
-    }
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const handleDoubleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       const el = containerRef.current;
@@ -400,12 +402,12 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       }
 
       const target = Math.min(
-        Math.max(lastExpandedWidthRef.current, minWidth),
+        Math.max(lastExpandedWidth, minWidth),
         maxWidth ?? Infinity
       );
       setWidth(target);
     },
-    [getIsHandleOnPhysicalLeft, maxWidth, minWidth, width]
+    [getIsHandleOnPhysicalLeft, lastExpandedWidth, maxWidth, minWidth, width]
   );
 
   /** Arrow keys move the handle, Home and End reach the limits. */

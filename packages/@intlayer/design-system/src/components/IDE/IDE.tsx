@@ -76,10 +76,19 @@ export const IDE: FC<IDEProps> = ({
   // The active tab is an index in `pages`, closed files included
   const firstTabIndex = pages.findIndex(({ isOpen }) => isOpen);
   const [activeTab, setActiveTab] = useState(defaultActiveTab ?? firstTabIndex);
+  const [syncedProps, setSyncedProps] = useState({
+    initialPages,
+    defaultActiveTab,
+  });
 
-  useEffect(() => {
+  // The props take over the tab picked by the visitor when they change
+  if (
+    syncedProps.initialPages !== initialPages ||
+    syncedProps.defaultActiveTab !== defaultActiveTab
+  ) {
+    setSyncedProps({ initialPages, defaultActiveTab });
     setActiveTab(defaultActiveTab ?? firstTabIndex);
-  }, [initialPages, defaultActiveTab]);
+  }
 
   const {
     content,

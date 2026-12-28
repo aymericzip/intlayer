@@ -25,14 +25,14 @@ import { Tag } from '@intlayer/design-system/tag';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { cn } from '@intlayer/design-system/utils';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { type FC, useEffect, useMemo, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
 import { DIALECT_OPTIONS, DIALECTS, PRESET_EXAMPLES } from './constants';
 import {
   convertMessage,
   evaluateMessagePreview,
-  extractVariableNames,
+  fillMissingVariables,
   parseTestVariables,
 } from './converterUtils';
 import type { MessageDialect, OutputViewMode, PresetExample } from './types';
@@ -60,6 +60,9 @@ const PRESET_ICONS: Record<string, FC<{ className?: string }>> = {
   'full-dictionary': FileCode,
 };
 
+const getDefaultVariable = (variableName: string): string =>
+  ['count', 'rank'].includes(variableName) ? '1' : 'Example';
+
 export const ConverterEditor: FC = () => {
   const content = useIntlayer('message-converter-page');
   const { track } = useTracker();
@@ -76,31 +79,21 @@ export const ConverterEditor: FC = () => {
     useState<OutputViewMode>('content_ts');
 
   // Test variables state
-  const [testVariables, setTestVariables] = useState<Record<string, string>>({
+  const [enteredVariables, setEnteredVariables] = useState<
+    Record<string, string>
+  >({
     count: '1',
   });
   const [testLocale, setTestLocale] = useState<LocalesValues>(
     'en' as LocalesValues
   );
 
-  // Auto-detect variables on input change
-  useEffect(() => {
-    const discoveredVars = extractVariableNames(inputContent);
-    if (discoveredVars.length > 0) {
-      setTestVariables((prev) => {
-        const nextVars: Record<string, string> = { ...prev };
-        for (const variableName of discoveredVars) {
-          if (!(variableName in nextVars)) {
-            nextVars[variableName] =
-              variableName === 'count' || variableName === 'rank'
-                ? '1'
-                : 'Example';
-          }
-        }
-        return nextVars;
-      });
-    }
-  }, [inputContent]);
+  // Auto-detect the variables of the message
+  const testVariables = useMemo(
+    () =>
+      fillMissingVariables(enteredVariables, inputContent, getDefaultVariable),
+    [enteredVariables, inputContent]
+  );
 
   // Perform conversion
   const conversionResult = useMemo(() => {
@@ -140,7 +133,7 @@ export const ConverterEditor: FC = () => {
     for (const [key, val] of Object.entries(preset.defaultVariables)) {
       initialVars[key] = String(val);
     }
-    setTestVariables(initialVars);
+    setEnteredVariables(initialVars);
     if (preset.defaultLocale) {
       setTestLocale(preset.defaultLocale);
     }
@@ -159,7 +152,7 @@ export const ConverterEditor: FC = () => {
         setSourceDialect(source);
         setTargetDialect(target);
         setInputContent(input);
-        setTestVariables(variables);
+        setEnteredVariables(variables);
         if (locale) {
           setTestLocale(locale);
         }
@@ -267,7 +260,7 @@ export const ConverterEditor: FC = () => {
               onClick={() => {
                 setActivePresetId('');
                 setInputContent('');
-                setTestVariables({});
+                setEnteredVariables({});
               }}
               className="text-xs text-muted-foreground hover:text-foreground hover:underline"
             >
@@ -568,10 +561,10 @@ export const ConverterEditor: FC = () => {
                     id={`var-${variableName}`}
                     value={val}
                     onChange={(e) =>
-                      setTestVariables((prev) => ({
-                        ...prev,
+                      setEnteredVariables({
+                        ...testVariables,
                         [variableName]: e.target.value,
-                      }))
+                      })
                     }
                     placeholder={content.variableValuePlaceholder.value}
                     className="h-8 rounded-md font-mono text-xs supports-[corner-shape:squircle]:rounded-lg"

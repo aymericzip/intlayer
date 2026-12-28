@@ -33,14 +33,7 @@ import { EmptyState } from '@intlayer/design-system/studio';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { useToast } from '@intlayer/design-system/toaster';
 import { cn } from '@intlayer/design-system/utils';
-import {
-  type FC,
-  memo,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { type FC, memo, type ReactNode, useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
@@ -552,10 +545,17 @@ export const TranslationStatusAside: FC = () => {
   const isOpen = checkIsOpen(DashboardRightPanelId.TranslationStatus);
   const portalTarget = useDashboardRightPanelContainer();
   const [lastSeenTimestamp, setLastSeenTimestamp] = useState(0);
+  const latestChangeTimestamp = Math.max(
+    0,
+    ...visibleJobs
+      .filter((job) => ['completed', 'failed'].includes(job.state))
+      .map((job) => job.updatedAt ?? 0),
+    ...databaseRecentJobs.map((job) => new Date(job.updatedAt).getTime())
+  );
+  const hasUnseenChanges = latestChangeTimestamp > lastSeenTimestamp;
 
-  useEffect(() => {
-    if (isOpen) setLastSeenTimestamp(Date.now());
-  }, [isOpen]);
+  // Everything finished while the panel is open has been seen
+  if (isOpen && hasUnseenChanges) setLastSeenTimestamp(latestChangeTimestamp);
 
   const { project } = session ?? {};
   const isProjectAdmin = isSettingsAdmin('project', session?.roles);
@@ -661,16 +661,6 @@ export const TranslationStatusAside: FC = () => {
   ]);
 
   // ── Derived data ──────────────────────────────────────────────────────────
-
-  const hasUnseenChanges =
-    visibleJobs.some(
-      (job) =>
-        ['completed', 'failed'].includes(job.state) &&
-        (job.updatedAt ?? 0) > lastSeenTimestamp
-    ) ||
-    databaseRecentJobs.some(
-      (job) => new Date(job.updatedAt).getTime() > lastSeenTimestamp
-    );
 
   const isProcessing = runningJobs.length > 0 || databaseRunningJobs.length > 0;
   const activeJobCount = runningJobs.length + databaseRunningJobs.length;

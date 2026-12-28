@@ -18,6 +18,7 @@ import {
   useFocusUnmergedDictionary,
 } from '@editor/index';
 import { usePersistedStore } from '@hooks/usePersistedStore';
+import { useSyncedState } from '@hooks/useSyncedState';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -188,13 +189,11 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
   };
 
   // Sibling selection (collection item / variant) applies to every view
-  const [activeDictionary, setActiveDictionary] =
-    useState<Dictionary>(dictionary);
-
-  // Follow the prop: after a save the query hands back fresh content
-  useEffect(() => {
-    setActiveDictionary(dictionary);
-  }, [dictionary]);
+  // and follows the prop: after a save the query hands back fresh content
+  const [activeDictionary, setActiveDictionary] = useSyncedState<Dictionary>(
+    dictionary,
+    dictionary
+  );
 
   const hasQualifier =
     dictionary.item !== undefined || dictionary.variant !== undefined;

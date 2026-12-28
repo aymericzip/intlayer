@@ -1,4 +1,4 @@
-import { type FC, useEffect, useRef, useState } from 'react';
+import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import type { ResponseData, ReviewerMessageAPI } from '#/types/reviewer';
@@ -43,15 +43,13 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   const [liveMessages, setLiveMessages] = useState<ReviewerMessageAPI[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const history = data?.data;
-
   // Merge the fetched history with locally known (SSE + optimistic) messages,
   // deduping by id and keeping chronological order. Never overwrite — the
   // stream may hold messages the history query has not caught up with yet.
-  useEffect(() => {
-    if (!history || history.length === 0) return;
-    setLiveMessages((prev) => mergeMessages(prev, history));
-  }, [history]);
+  const messages = useMemo(
+    () => mergeMessages(liveMessages, data?.data ?? []),
+    [liveMessages, data?.data]
+  );
 
   useEffect(() => {
     const eventSource = new EventSource(getChatStreamUrl(missionId));
@@ -79,7 +77,7 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   useEffect(() => {
     // Scrolls the list only: the page must not move
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [liveMessages.length]);
+  }, [messages.length]);
 
   const handleSend = () => {
     if (!content.trim()) return;
@@ -105,12 +103,12 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
         aria-live="polite"
         className="flex flex-1 flex-col gap-3 overflow-y-auto p-4"
       >
-        {liveMessages.length === 0 && (
+        {messages.length === 0 && (
           <p className="m-auto text-center text-sm text-balance text-muted-foreground">
             {sendAMessageToStart}
           </p>
         )}
-        {liveMessages.map((message) => (
+        {messages.map((message) => (
           <ChatBubble
             key={message.id}
             isMine={message.senderId === currentUserId}

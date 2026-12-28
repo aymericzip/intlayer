@@ -7,7 +7,7 @@ import { LongPressButton } from '@intlayer/design-system/long-press-button';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { cn } from '@intlayer/design-system/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { type FC, useEffect, useMemo, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DictionaryPreviewModal } from './DictionaryPreviewModal';
 
@@ -38,11 +38,17 @@ export const MergeDictionariesModal: FC<MergeDictionariesModalProps> = ({
   );
   const [previewDict, setPreviewDict] = useState<Dictionary | null>(null);
 
-  useEffect(() => {
+  /** Number of pairs the choices were made for, while the modal is open. */
+  const openPairCount = isOpen ? pairs.length : null;
+  const [syncedPairCount, setSyncedPairCount] = useState(openPairCount);
+
+  // Each opening starts from the default choices
+  if (syncedPairCount !== openPairCount) {
+    setSyncedPairCount(openPairCount);
     if (isOpen) {
       setPairStates(pairs.map(() => ({ swapped: false, selected: true })));
     }
-  }, [isOpen, pairs.length]);
+  }
 
   const allSelected = pairStates.every((s) => s.selected);
   const someSelected = pairStates.some((s) => s.selected);

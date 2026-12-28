@@ -2,7 +2,10 @@
 
 import { getPathWithoutLocale } from '@intlayer/core/localization';
 import { usePathname as useNextPathname } from 'next/navigation.js';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+
+const getSearch = () => window.location.search;
+const getServerSearch = () => '';
 
 /**
  * Next.js hook that returns the current pathname with the locale segment removed.
@@ -26,12 +29,21 @@ import { useEffect, useMemo, useState } from 'react';
  */
 export const usePathname = (): string => {
   const nextPathname = useNextPathname();
-  const [searchParams, setSearchParams] = useState<string>('');
+  // Next.js renders the new pathname before it updates `window.location`:
+  // subscribing again on each pathname reads the search after the navigation
+  const subscribe = useCallback(
+    (onSearchChange: () => void) => {
+      onSearchChange();
 
-  useEffect(() => {
-    const search = typeof window !== 'undefined' ? window.location.search : '';
-    setSearchParams(search);
-  }, [nextPathname]);
+      return () => {};
+    },
+    [nextPathname]
+  );
+  const searchParams = useSyncExternalStore(
+    subscribe,
+    getSearch,
+    getServerSearch
+  );
 
   const fullPath = searchParams
     ? `${nextPathname}${searchParams}`

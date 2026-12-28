@@ -28,6 +28,9 @@ export const useScrollDetection = (props?: useScrollDetectionProps) => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isScrollable, setIsScrollable] = useState<boolean>(false);
 
+  // Starts over at the top once enabled again
+  if (!isEnabled && isScrolled) setIsScrolled(false);
+
   const { isScrollBlocked } = useScrollBlockage();
   const containerElement = useGetElementOrWindow(element);
 
@@ -78,8 +81,6 @@ export const useScrollDetection = (props?: useScrollDetectionProps) => {
       containerElement?.addEventListener('touchstart', onMobileMove, {
         passive: true,
       });
-    } else {
-      setIsScrolled(false);
     }
 
     return () => {

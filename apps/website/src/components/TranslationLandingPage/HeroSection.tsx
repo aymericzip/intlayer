@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { useIsMounted } from '@intlayer/design-system/hooks';
 import { ArrowDown, Pause, Play } from '@intlayer/design-system/icons';
 import { Website_Doc_CLI_Fill_Path } from '@intlayer/design-system/routes';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
@@ -47,11 +48,10 @@ export const HeroSection: FC = () => {
   const isMotionReduced = useReducedMotion();
   const [activeLocale, setActiveLocale] = useState<string>(pageLocale);
   // Starts once mounted, so that the server markup matches
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  useEffect(() => {
-    setIsPlaying(!isMotionReduced);
-  }, [isMotionReduced]);
+  const isMounted = useIsMounted();
+  /** Choice of the visitor, over the motion preference. */
+  const [isPlayingChoice, setIsPlayingChoice] = useState<boolean>();
+  const isPlaying = isPlayingChoice ?? (isMounted && !isMotionReduced);
 
   const activeSentence =
     sentences.find(({ locale }) => locale === activeLocale) ?? sentences[0];
@@ -123,7 +123,7 @@ export const HeroSection: FC = () => {
             roundedSize="full"
             label={isPlaying ? pause.value : play.value}
             Icon={isPlaying ? Pause : Play}
-            onClick={() => setIsPlaying((wasPlaying) => !wasPlaying)}
+            onClick={() => setIsPlayingChoice(!isPlaying)}
           />
           <ChoiceTabs
             label={languages.value}
@@ -134,7 +134,7 @@ export const HeroSection: FC = () => {
             }))}
             selected={activeSentence.locale}
             onSelect={(locale) => {
-              setIsPlaying(false);
+              setIsPlayingChoice(false);
               setActiveLocale(locale);
             }}
           />

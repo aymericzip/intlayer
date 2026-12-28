@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 type ParamType = 'string' | 'number' | 'boolean';
 
@@ -103,30 +103,24 @@ export const useSearchParamState = <TConfig extends ConfigMap>(
     select: (location) => location.search as Record<string, SearchValue>,
   });
 
-  const computeInitialState = useCallback((): StateFromConfig<TConfig> => {
+  const computeInitialState = (): StateFromConfig<TConfig> => {
     const nextState: Record<string, unknown> = {};
     for (const [key, cfg] of Object.entries(config)) {
       nextState[key] = parseValueFromUrl(search[key], cfg);
     }
     return nextState as StateFromConfig<TConfig>;
-  }, [config, search]);
+  };
 
-  const [state, setState] =
-    useState<StateFromConfig<TConfig>>(computeInitialState);
+  const urlState = computeInitialState();
+  const urlStateKey = JSON.stringify(urlState);
+  const [state, setState] = useState<StateFromConfig<TConfig>>(urlState);
+  const [syncedUrlStateKey, setSyncedUrlStateKey] = useState(urlStateKey);
 
-  useEffect(() => {
-    setState((prev) => {
-      const next = computeInitialState();
-      let changed = false;
-      for (const key of Object.keys(next) as Array<keyof typeof next>) {
-        if (prev[key] !== next[key]) {
-          changed = true;
-          break;
-        }
-      }
-      return changed ? next : prev;
-    });
-  }, [computeInitialState]);
+  // The state is updated ahead of the navigation, then follows the URL
+  if (syncedUrlStateKey !== urlStateKey) {
+    setSyncedUrlStateKey(urlStateKey);
+    setState(urlState);
+  }
 
   const updateUrl = useCallback(
     (updates: SearchUpdates<TConfig>) => {

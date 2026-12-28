@@ -45,7 +45,7 @@ import { useTracker } from 'react-intlayer/analytics';
 import {
   convertMessage,
   evaluateMessagePreview,
-  extractVariableNames,
+  fillMissingVariables,
   parseTestVariables,
 } from '../MessageConverterPage/converterUtils';
 import { SNIPPETS_BY_DIALECT } from './snippets';
@@ -106,6 +106,22 @@ const COMMON_TEST_LOCALES: {
   { value: 'tr' as LocalesValues, label: 'Türkçe (tr)', flag: '🇹🇷' },
 ];
 
+/** Variables of the templates that hold a number. */
+const NUMERIC_VARIABLES = new Set([
+  'count',
+  'rank',
+  'score',
+  'diff',
+  'floor',
+  'step',
+  'views',
+  '0',
+  'n',
+]);
+
+const getDefaultVariable = (variableName: string): string =>
+  NUMERIC_VARIABLES.has(variableName) ? '3' : 'Example';
+
 export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
   dialect,
 }) => {
@@ -148,16 +164,26 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
   const insertMenuRef = useRef<HTMLDivElement>(null);
 
   // Test variables & locale
-  const [testVariables, setTestVariables] = useState<Record<string, string>>(
-    () => {
-      const init: Record<string, string> = {};
-      for (const [k, v] of Object.entries(
-        defaultTemplate.defaultVariables || {}
-      )) {
-        init[k] = String(v);
-      }
-      return init;
+  const [enteredVariables, setEnteredVariables] = useState<
+    Record<string, string>
+  >(() => {
+    const init: Record<string, string> = {};
+    for (const [k, v] of Object.entries(
+      defaultTemplate.defaultVariables || {}
+    )) {
+      init[k] = String(v);
     }
+    return init;
+  });
+  // Auto-discover the variables of the message
+  const testVariables = useMemo(
+    () =>
+      fillMissingVariables(
+        enteredVariables,
+        messageContent,
+        getDefaultVariable
+      ),
+    [enteredVariables, messageContent]
   );
   const [testLocale, setTestLocale] = useState<LocalesValues>(
     defaultTemplate.defaultLocale || ('en' as LocalesValues)
@@ -225,7 +251,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
     for (const [k, v] of Object.entries(template.defaultVariables || {})) {
       vars[k] = String(v);
     }
-    setTestVariables(vars);
+    setEnteredVariables(vars);
     if (template.defaultLocale) {
       setTestLocale(template.defaultLocale);
     }
@@ -239,7 +265,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
   ) => {
     setSelectedTemplateId('');
     updateMessage(message);
-    setTestVariables(variables);
+    setEnteredVariables(variables);
     if (locale) {
       setTestLocale(locale);
     }
@@ -254,33 +280,6 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
       applyMessage: applyAgentMessage,
     })
   );
-
-  // Auto-discover variables in messageContent
-  useEffect(() => {
-    const discovered = extractVariableNames(messageContent);
-    if (discovered.length > 0) {
-      setTestVariables((prev) => {
-        const nextVars: Record<string, string> = { ...prev };
-        for (const variableName of discovered) {
-          if (!(variableName in nextVars)) {
-            nextVars[variableName] =
-              variableName === 'count' ||
-              variableName === 'rank' ||
-              variableName === 'score' ||
-              variableName === 'diff' ||
-              variableName === 'floor' ||
-              variableName === 'step' ||
-              variableName === 'views' ||
-              variableName === '0' ||
-              variableName === 'n'
-                ? '3'
-                : 'Example';
-          }
-        }
-        return nextVars;
-      });
-    }
-  }, [messageContent]);
 
   // Syntax validation
   const validationResult = useMemo(() => {
@@ -719,12 +718,12 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  setTestVariables((prev) => ({
-                                    ...prev,
+                                  setEnteredVariables({
+                                    ...testVariables,
                                     [varName]: String(
-                                      Number(prev[varName] || 0) - 1
+                                      Number(testVariables[varName] || 0) - 1
                                     ),
-                                  }))
+                                  })
                                 }
                                 className="flex size-4 cursor-pointer items-center justify-center rounded bg-muted/60 text-[10px] font-bold text-foreground hover:bg-muted"
                               >
@@ -733,12 +732,12 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  setTestVariables((prev) => ({
-                                    ...prev,
+                                  setEnteredVariables({
+                                    ...testVariables,
                                     [varName]: String(
-                                      Number(prev[varName] || 0) + 1
+                                      Number(testVariables[varName] || 0) + 1
                                     ),
-                                  }))
+                                  })
                                 }
                                 className="flex size-4 cursor-pointer items-center justify-center rounded bg-muted/60 text-[10px] font-bold text-foreground hover:bg-muted"
                               >
@@ -751,10 +750,10 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                           id={`var-input-${varName}`}
                           value={val}
                           onChange={(e) =>
-                            setTestVariables((prev) => ({
-                              ...prev,
+                            setEnteredVariables({
+                              ...testVariables,
                               [varName]: e.target.value,
-                            }))
+                            })
                           }
                           className="h-7 rounded-md font-mono text-xs supports-[corner-shape:squircle]:rounded-lg"
                         />
