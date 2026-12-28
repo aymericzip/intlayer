@@ -9,27 +9,7 @@ import {
 } from '@intlayer/config/node';
 import type { DetectedGitRepository } from '../utils/detectGitRepository';
 import { openBrowser } from '../utils/openBrowser';
-
-/** Page shown once the browser handed the result back to the CLI. */
-const DONE_HTML = `<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intlayer CLI</title>
-    <style>
-      body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: rgb(23, 23, 23); color: rgb(255, 245, 237); }
-      p { color: rgb(160, 160, 160); font-size: 0.9rem; }
-    </style>
-  </head>
-  <body>
-    <div>
-      <h1>Repository setup complete</h1>
-      <p>You can now close this tab and return to your terminal.</p>
-    </div>
-    <script>window.close();</script>
-  </body>
-</html>`;
+import { buildCallbackPage } from './callbackPage';
 
 /**
  * Search params pre-filling the repository page with the local repository.
@@ -109,7 +89,14 @@ export const setupRepository = async (
         'Content-Type': 'text/html',
         Connection: 'close',
       });
-      response.end(DONE_HTML, () => {
+      const donePage = buildCallbackPage({
+        title: linkedRepository
+          ? 'Repository connected'
+          : 'Repository setup skipped',
+        message: 'You can close this tab and return to your terminal.',
+      });
+
+      response.end(donePage, () => {
         // Keep-alive sockets would otherwise hold the server open
         server.close();
         server.closeAllConnections();
