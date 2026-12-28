@@ -35,15 +35,12 @@
     </g>
     <path d="M83 58H145M169 58H214" stroke="#aaa" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M18 90H462M259 25V255" stroke="#555" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="41" y="122" width="196" height="61" rx="2" fill="#171717" stroke="#fff"/>
+    <rect x="68" y="129" width="142" height="48" rx="8" fill="none" stroke="#fff" stroke-width="2"/>
     <text x="139" y="163" font-size="31" fill="#fff" text-anchor="middle" font-weight="600" font-family="Geist, Arial, Helvetica, sans-serif">Bonjour</text>
     <path d="M64 208H212" stroke="#686868" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="37" y="118" width="8" height="8" rx="0" fill="#fff" stroke="#111"/>
-    <rect x="37" y="179" width="8" height="8" rx="0" fill="#fff" stroke="#111"/>
-    <rect x="233" y="118" width="8" height="8" rx="0" fill="#fff" stroke="#111"/>
-    <rect x="233" y="179" width="8" height="8" rx="0" fill="#fff" stroke="#111"/>
-    <g transform="translate(187 169) scale(1)">
-      <path d="M0 0L11 38L17 24L31 38L38 31L24 17L38 11Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(176 160) scale(1.6)" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 14.2V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82Z"/>
+      <path d="M10 9v3M14 10v2M18 11v1"/>
     </g>
     <text x="277" y="65" font-size="20" fill="#fff" text-anchor="start" font-weight="500">home.title</text>
     <g transform="translate(275 102) scale(1)">
