@@ -3,7 +3,7 @@ import {
   useGetAffiliate,
   useGetAffiliateInvitation,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { EmptyState } from '@intlayer/design-system/studio';
@@ -223,7 +223,7 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
           </p>
         )}
 
-        <Button
+        <MagneticButton
           label={content.acceptInvitationLabel.value}
           onClick={handleAccept}
           isLoading={isPending}
@@ -231,7 +231,7 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
           className="w-full"
         >
           {isPending ? content.accepting : content.acceptInvitation}
-        </Button>
+        </MagneticButton>
       </div>
     </Container>
   );
@@ -298,7 +298,7 @@ const AffiliateInvitationPending: FC<AffiliateInvitationPendingProps> = ({
           </div>
         )}
 
-        <Button
+        <MagneticButton
           label={content.refreshStatus.value}
           onClick={onRefresh}
           isLoading={isRefreshing}
@@ -306,7 +306,7 @@ const AffiliateInvitationPending: FC<AffiliateInvitationPendingProps> = ({
           className="self-start"
         >
           {content.refreshStatus}
-        </Button>
+        </MagneticButton>
       </div>
     </Container>
   );

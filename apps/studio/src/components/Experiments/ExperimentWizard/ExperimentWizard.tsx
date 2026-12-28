@@ -6,7 +6,7 @@ import {
   usePreflightExperiment,
   useTransitionExperiment,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import { ModalActions } from '@intlayer/design-system/modal';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
@@ -231,7 +231,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
           </Button>
         )}
         {step !== 'review' ? (
-          <Button
+          <MagneticButton
             type="submit"
             color="text"
             label={wizard.next.value}
@@ -239,7 +239,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
             disabled={flags.length === 0}
           >
             {wizard.next}
-          </Button>
+          </MagneticButton>
         ) : (
           <>
             <Button
@@ -252,7 +252,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
             >
               {wizard.saveDraft}
             </Button>
-            <Button
+            <MagneticButton
               color="text"
               label={wizard.launch.value}
               disabled={isSaving || !preflight || hasBlockingError}
@@ -260,7 +260,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
               onClick={() => save(true)}
             >
               {wizard.launch}
-            </Button>
+            </MagneticButton>
           </>
         )}
       </ModalActions>

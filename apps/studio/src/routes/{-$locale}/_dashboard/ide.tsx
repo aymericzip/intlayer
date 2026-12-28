@@ -20,7 +20,7 @@ import { useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import { Link } from '#components/Link/Link';
+import { MagneticLink } from '#components/Link/MagneticLink';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
   staticData: { accessRule: 'project-required' },
@@ -138,14 +138,14 @@ function IDEPage() {
             title={noGithubRepo}
             description={noGithubRepoDescription}
           >
-            <Link
+            <MagneticLink
               to={`${App_Dashboard_Projects_Path}#repository`}
               label={connectRepositoryLink.label.value}
               variant="button"
               color="text"
             >
               {connectRepositoryLink.text}
-            </Link>
+            </MagneticLink>
           </EmptyState>
         ) : (
           <Container

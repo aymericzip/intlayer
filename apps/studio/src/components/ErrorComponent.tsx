@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { RotateCw } from '@intlayer/design-system/icons';
 import { App_Home_Path } from '@intlayer/design-system/routes';
 import { UPPER_THIRD_CLASS_NAME } from '@intlayer/design-system/studio';
@@ -34,14 +34,14 @@ export const ErrorComponent = ({ title }: RouteErrorProps) => {
         </p>
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button
+        <MagneticButton
           onClick={() => window.location.reload()}
           color="text"
           Icon={RotateCw}
           label={reloadPage.value}
         >
           {reloadPage}
-        </Button>
+        </MagneticButton>
         <Link
           to={App_Home_Path}
           reloadDocument

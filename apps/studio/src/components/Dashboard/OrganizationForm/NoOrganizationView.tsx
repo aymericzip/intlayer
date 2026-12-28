@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { Plus } from '@intlayer/design-system/icons';
 import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
@@ -23,7 +23,7 @@ export const NoOrganizationView: FC<NoOrganizationViewProps> = ({
       title={createOrganizationTitle}
       description={createOrganizationDescription}
     >
-      <Button
+      <MagneticButton
         color="text"
         label={createOrganizationButton.ariaLabel.value}
         isFullWidth={false}
@@ -32,7 +32,7 @@ export const NoOrganizationView: FC<NoOrganizationViewProps> = ({
         Icon={Plus}
       >
         {createOrganizationButton.text}
-      </Button>
+      </MagneticButton>
     </EmptyState>
   );
 };

@@ -1,5 +1,5 @@
 import { useIntlayerOAuth } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -49,14 +49,14 @@ export const AffiliateOnboarding: FC = () => {
       <p className="text-sm text-neutral/60">
         {content.onceCompletedReturnHereAnd}
       </p>
-      <Button
+      <MagneticButton
         label={content.completeOnboardingOnStripe.value}
         onClick={handleClick}
         isLoading={isLoading}
         color="text"
       >
         {content.completeOnboardingOnStripe}
-      </Button>
+      </MagneticButton>
     </div>
   );
 };

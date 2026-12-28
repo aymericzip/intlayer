@@ -1,5 +1,5 @@
 import { useAskResetPassword, useUser } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { ModalActions } from '@intlayer/design-system/modal';
 import { App_Auth_ResetPassword_Path } from '@intlayer/design-system/routes';
 import { type FC, useState } from 'react';
@@ -43,14 +43,14 @@ export const SetPasswordByEmail: FC = () => {
     <div className="flex flex-col">
       <p className="text-sm text-neutral">{description({ email })}</p>
       <ModalActions>
-        <Button
+        <MagneticButton
           color="text"
           label={sendLink.value}
           isLoading={isPending}
           onClick={handleSend}
         >
           {sendLink}
-        </Button>
+        </MagneticButton>
       </ModalActions>
     </div>
   );

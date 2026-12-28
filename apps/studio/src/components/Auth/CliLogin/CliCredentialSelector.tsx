@@ -2,7 +2,7 @@ import { getIntlayerAPI } from '@intlayer/api';
 import type { OAuth2AccessAPI } from '@intlayer/backend-contract/project';
 import { studio } from '@intlayer/config/built';
 import { useSession } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { ChevronRight, KeyRound, Plus } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
@@ -195,7 +195,7 @@ const SessionAuthSelector: FC<{
           {error}
         </p>
       )}
-      <Button
+      <MagneticButton
         isFullWidth
         color="text"
         label={sessionAuthSelector.buttonLabel.value}
@@ -203,7 +203,7 @@ const SessionAuthSelector: FC<{
         isLoading={isLoading}
       >
         {sessionAuthSelector.buttonText}
-      </Button>
+      </MagneticButton>
     </div>
   );
 };

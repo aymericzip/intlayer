@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 
 /** Router error fallback; rendered inside the root document's `<main>`. */
 export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
@@ -21,9 +21,9 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
         >
           Try again
         </button>
-        <Link to="/" color="text" variant="button" label="Back to home">
+        <MagneticLink to="/" color="text" variant="button" label="Back to home">
           Back to home
-        </Link>
+        </MagneticLink>
       </div>
     </div>
   );

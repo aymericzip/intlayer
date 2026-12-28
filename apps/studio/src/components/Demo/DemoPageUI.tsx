@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   App_Auth_SignIn_Path,
@@ -71,14 +71,14 @@ export const DemoPageUI = ({ autoBootstrap }: DemoPageUIProps) => {
             : content.notSignedInPrompt
         }
       >
-        <Button
+        <MagneticButton
           onClick={() => navigate({ to: primaryAction.path })}
           color="text"
           isFullWidth
           label={primaryAction.label.value}
         >
           {primaryAction.label}
-        </Button>
+        </MagneticButton>
         <Button
           onClick={() => {
             track('demo_opened');

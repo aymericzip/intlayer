@@ -1,6 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Check } from '@intlayer/design-system/icons';
 import { EnterShortcutIcon } from '@intlayer/design-system/keyboard-shortcut';
@@ -164,7 +164,7 @@ export const CliAccountSelector: FC<CliAccountSelectorProps> = ({
         </ul>
       </Container>
 
-      <Button
+      <MagneticButton
         isFullWidth
         color="text"
         textAlign="center"
@@ -175,7 +175,7 @@ export const CliAccountSelector: FC<CliAccountSelectorProps> = ({
         disabled={!canConfirm}
       >
         {accountSelector.continueAs({ name: activeDisplayName })}
-      </Button>
+      </MagneticButton>
     </AuthPanel>
   );
 };

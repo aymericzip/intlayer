@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
@@ -14,7 +14,7 @@ export const NoTagView: FC<NoTagViewProps> = ({ onClickCreateTag }) => {
     <div className="flex size-full max-w-100 flex-1 flex-col items-center justify-center gap-3">
       <span className="font-bold">{createTagTitle}</span>
       <span className="mb-3 text-sm text-neutral">{createTagDescription}</span>
-      <Button
+      <MagneticButton
         color="text"
         label={createTagButton.ariaLabel.value}
         isFullWidth={false}
@@ -22,7 +22,7 @@ export const NoTagView: FC<NoTagViewProps> = ({ onClickCreateTag }) => {
         onClick={onClickCreateTag}
       >
         {createTagButton.text}
-      </Button>
+      </MagneticButton>
     </div>
   );
 };

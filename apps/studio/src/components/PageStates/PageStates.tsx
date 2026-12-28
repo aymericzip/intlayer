@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { RotateCcw } from '@intlayer/design-system/icons';
 import { EmptyState } from '@intlayer/design-system/studio';
 import type { ComponentProps, FC } from 'react';
@@ -27,7 +27,7 @@ export const PageError: FC<PageErrorProps> = ({ onRetry, size }) => {
       description={errorDescription}
     >
       {onRetry && (
-        <Button
+        <MagneticButton
           label={retry.value}
           variant="outline"
           color="text"
@@ -36,7 +36,7 @@ export const PageError: FC<PageErrorProps> = ({ onRetry, size }) => {
           onClick={onRetry}
         >
           {retry}
-        </Button>
+        </MagneticButton>
       )}
     </EmptyState>
   );

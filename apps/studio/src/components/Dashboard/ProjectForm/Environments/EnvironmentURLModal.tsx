@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { Input } from '@intlayer/design-system/input';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { type FC, type FormEvent, useId, useState } from 'react';
@@ -81,14 +81,14 @@ export const EnvironmentURLModal: FC<EnvironmentURLModalProps> = ({
           )}
         </div>
         <ModalActions>
-          <Button
+          <MagneticButton
             type="submit"
             color="text"
             label={saveUrl.value}
             isLoading={isSaving}
           >
             {saveUrl}
-          </Button>
+          </MagneticButton>
         </ModalActions>
       </form>
     </Modal>

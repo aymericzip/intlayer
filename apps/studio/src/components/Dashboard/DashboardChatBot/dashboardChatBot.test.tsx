@@ -31,13 +31,17 @@ vi.mock('@intlayer/design-system/api', () => ({
   useSession: () => ({ session: { user: { id: userId, name: userName } } }),
 }));
 
-vi.mock('@intlayer/design-system/button', () => ({
-  Button: ({ label, onClick }: { label: string; onClick: () => void }) => (
+vi.mock('@intlayer/design-system/button', () => {
+  const Button: FC<{ label: string; onClick: () => void }> = ({
+    label,
+    onClick,
+  }) => (
     <button type="button" onClick={onClick}>
       {label}
     </button>
-  ),
-}));
+  );
+  return { Button, MagneticButton: Button };
+});
 
 vi.mock('@intlayer/design-system/popover', () => {
   const PopoverStatic: FC<{ children: ReactNode }> & {

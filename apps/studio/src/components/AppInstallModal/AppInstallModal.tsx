@@ -4,6 +4,7 @@ import { Modal } from '@intlayer/design-system/modal';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
+import { MagneticLink } from '#components/Link/MagneticLink';
 
 const DISMISSED_KEY = 'app-install-modal-dismissed';
 const RELEASES_API =
@@ -100,8 +101,8 @@ export const AppInstallModal = () => {
     >
       <div className="flex flex-col gap-3">
         {os !== 'unknown' && (
-          <Link
-            href={downloadUrl}
+          <MagneticLink
+            to={downloadUrl}
             isExternalLink
             variant="button"
             color="text"
@@ -113,7 +114,7 @@ export const AppInstallModal = () => {
             }}
           >
             {downloadLabel}
-          </Link>
+          </MagneticLink>
         )}
         <Link
           href={RELEASES_PAGE}

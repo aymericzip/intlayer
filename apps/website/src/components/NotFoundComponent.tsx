@@ -1,7 +1,7 @@
 import { NotFound } from '@intlayer/design-system/not-found';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { Link } from '~/components/Link/Link';
+import { MagneticLink } from '~/components/Link/MagneticLink';
 
 export const NotFoundComponent: FC = () => {
   const { pageNotFound, thePageYoureLookingFor, backToHome } = useIntlayer(
@@ -10,9 +10,14 @@ export const NotFoundComponent: FC = () => {
 
   return (
     <NotFound title={pageNotFound} description={thePageYoureLookingFor}>
-      <Link to="/" color="text" variant="button" label={backToHome.value}>
+      <MagneticLink
+        to="/"
+        color="text"
+        variant="button"
+        label={backToHome.value}
+      >
         {backToHome}
-      </Link>
+      </MagneticLink>
     </NotFound>
   );
 };

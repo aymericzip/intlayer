@@ -1,4 +1,7 @@
-import type { ButtonProps } from '@intlayer/design-system/button';
+import {
+  type ButtonProps,
+  MagneticButton,
+} from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
 import { ChevronLeft, ChevronRight } from '@intlayer/design-system/icons';
 import type { FC, ReactNode } from 'react';
@@ -19,6 +22,8 @@ export const StepLayout: FC<StepLayoutProps> = ({
   ...props
 }) => {
   const { nextStepButton, previousStepButton } = useIntlayer('step-layout');
+  // The submit button of a form is already magnetic
+  const NextButton = onGoToNextStep ? MagneticButton : FormButton;
 
   return (
     <>
@@ -35,7 +40,7 @@ export const StepLayout: FC<StepLayoutProps> = ({
         >
           {previousStepButton.text}
         </FormButton>
-        <FormButton
+        <NextButton
           {...props}
           label={nextStepButton.label.value}
           onClick={onGoToNextStep}
@@ -46,7 +51,7 @@ export const StepLayout: FC<StepLayoutProps> = ({
           IconRight={ChevronRight}
         >
           {nextStepButton.text}
-        </FormButton>
+        </NextButton>
       </div>
     </>
   );

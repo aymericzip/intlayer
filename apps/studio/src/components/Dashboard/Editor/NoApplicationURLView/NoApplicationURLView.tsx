@@ -2,7 +2,7 @@ import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { Link } from '#components/Link/Link';
+import { MagneticLink } from '#components/Link/MagneticLink';
 
 export const NoApplicationURLView: FC = () => {
   const { title, description, documentationLink } = useIntlayer(
@@ -12,7 +12,7 @@ export const NoApplicationURLView: FC = () => {
   return (
     <div className="flex flex-1 items-center justify-center">
       <EmptyState glyph="globe" title={title} description={description}>
-        <Link
+        <MagneticLink
           label={documentationLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#configuration`}
           color="text"
@@ -20,7 +20,7 @@ export const NoApplicationURLView: FC = () => {
           isExternalLink
         >
           {documentationLink.text}
-        </Link>
+        </MagneticLink>
       </EmptyState>
     </div>
   );

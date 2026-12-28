@@ -3,7 +3,7 @@ import {
   useGetSubscription,
   useSession,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H3 } from '@intlayer/design-system/headers';
 import { ShoppingCart } from '@intlayer/design-system/icons';
@@ -333,14 +333,14 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
         title={title}
         description={incorrectProductMessage}
       >
-        <Button
+        <MagneticButton
           label={pickANewProductButton.label.value}
           color="text"
           isFullWidth
           onClick={() => navigate({ to: App_Pricing_Path })}
         >
           {pickANewProductButton.text}
-        </Button>
+        </MagneticButton>
       </AuthPanel>
     );
   }

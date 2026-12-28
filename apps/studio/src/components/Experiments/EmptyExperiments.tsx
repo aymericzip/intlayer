@@ -1,4 +1,4 @@
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { Plus } from '@intlayer/design-system/icons';
 import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
@@ -24,14 +24,14 @@ export const EmptyExperiments: FC<EmptyExperimentsProps> = ({
       description={list.emptyState.description}
     >
       {canWrite && (
-        <Button
+        <MagneticButton
           color="text"
           Icon={Plus}
           label={actions('create').value}
           onClick={onCreate}
         >
           {actions('create')}
-        </Button>
+        </MagneticButton>
       )}
     </EmptyState>
   );

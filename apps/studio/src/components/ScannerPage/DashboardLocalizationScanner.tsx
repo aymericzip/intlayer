@@ -15,7 +15,7 @@ import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { Link } from '#components/Link/Link';
+import { MagneticLink } from '#components/Link/MagneticLink';
 import { isLocalUrl } from './isLocalUrl';
 import { PageList } from './PageList';
 
@@ -45,7 +45,7 @@ const PublicUrlRequired: FC<{ url?: string }> = ({ url }) => {
           : noApplicationUrl
       }
     >
-      <Link
+      <MagneticLink
         to={App_Dashboard_Projects_Path}
         hash="configuration"
         color="text"
@@ -53,7 +53,7 @@ const PublicUrlRequired: FC<{ url?: string }> = ({ url }) => {
         label={goToProjectSettings.value}
       >
         {goToProjectSettings}
-      </Link>
+      </MagneticLink>
     </EmptyState>
   );
 };

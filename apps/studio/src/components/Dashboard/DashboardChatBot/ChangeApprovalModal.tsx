@@ -1,5 +1,5 @@
 import type { ChangeApproval } from '@intlayer/backend-contract/ai';
-import { Button } from '@intlayer/design-system/button';
+import { MagneticButton } from '@intlayer/design-system/button';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
@@ -109,9 +109,13 @@ export const ChangeApprovalModal: FC<ChangeApprovalModalProps> = ({
           {approval.diff && <DiffPreview diff={approval.diff} />}
           {approval.rows && <RowsPreview rows={approval.rows} />}
           <ModalActions cancelLabel={decline.value} className="mt-2">
-            <Button label={approve.value} onClick={onApprove} color="text">
+            <MagneticButton
+              label={approve.value}
+              onClick={onApprove}
+              color="text"
+            >
               {approve}
-            </Button>
+            </MagneticButton>
           </ModalActions>
         </div>
       )}
