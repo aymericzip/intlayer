@@ -71,9 +71,9 @@ export const formatAgentPrompt = ({
   };
 };
 
-/** Removes the code block some models wrap their JSON in. */
-const stripCodeBlock = (text: string): string =>
-  text.trim().replace(/^```\w*\n([\s\S]*?)\n?```$/, '$1');
+/** Drops the code block or the sentences some models put around their JSON. */
+export const stripTextAroundJson = (text: string): string =>
+  text.match(/[{[][\s\S]*[}\]]/)?.[0] ?? text;
 
 /**
  * Creates an AI SDK model answering through a coding agent CLI (Claude Code,
@@ -97,9 +97,19 @@ export const createLocalAgentModel = (
     modelId: model ?? agent.defaultModel ?? 'default',
     supportedUrls: {},
     doGenerate: async ({ prompt, responseFormat, abortSignal }) => {
+      const schema =
+        agent.supportsSchema && responseFormat?.type === 'json'
+          ? responseFormat.schema
+          : undefined;
+
       const { text, usage } = await runLocalAgent(agent, {
-        ...formatAgentPrompt({ prompt, responseFormat }),
+        ...formatAgentPrompt({
+          prompt,
+          // An enforced schema does not need to be described as well
+          responseFormat: schema ? { type: 'json' } : responseFormat,
+        }),
         model,
+        schema: schema && JSON.stringify(schema),
         abortSignal,
       });
 
@@ -107,7 +117,10 @@ export const createLocalAgentModel = (
         content: [
           {
             type: 'text',
-            text: responseFormat?.type === 'json' ? stripCodeBlock(text) : text,
+            text:
+              responseFormat?.type === 'json'
+                ? stripTextAroundJson(text)
+                : text,
           },
         ],
         finishReason: { unified: 'stop', raw: undefined },

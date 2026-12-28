@@ -14,11 +14,18 @@ export type RunLocalAgentOptions = {
   systemPrompt: string;
   prompt: string;
   model?: string;
+  /** JSON Schema of the answer, for the agents able to enforce one. */
+  schema?: string;
   abortSignal?: AbortSignal;
   timeout?: number;
 };
 
 export type LocalAgentAnswer = LocalAgentOutput & { text: string };
+
+type PromptFiles = {
+  systemPromptPath: string;
+  schemaPath?: string;
+};
 
 type ProcessResult = {
   stdout: string;
@@ -33,7 +40,7 @@ const getNotFoundMessage = ({ label, command, installUrl }: LocalAgent) =>
 const runProcess = (
   agent: LocalAgent,
   cwd: string,
-  systemPromptPath: string,
+  { systemPromptPath, schemaPath }: PromptFiles,
   {
     systemPrompt,
     prompt,
@@ -47,6 +54,7 @@ const runProcess = (
       model,
       systemPrompt,
       systemPromptPath,
+      schemaPath,
     });
     const child = spawnCommand(agent.command, args, {
       cwd,
@@ -123,10 +131,17 @@ export const runLocalAgent = async (
     const systemPromptPath = join(workingDirectory, 'system-prompt.md');
     await writeFile(systemPromptPath, options.systemPrompt);
 
+    const schemaPath = options.schema
+      ? join(workingDirectory, 'schema.json')
+      : undefined;
+    if (schemaPath && options.schema) {
+      await writeFile(schemaPath, options.schema);
+    }
+
     const { stdout, stderr, exitCode } = await runProcess(
       agent,
       workingDirectory,
-      systemPromptPath,
+      { systemPromptPath, schemaPath },
       options
     );
 

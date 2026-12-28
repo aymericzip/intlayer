@@ -19,6 +19,8 @@ type LocalAgentRunOptions = {
   systemPrompt: string;
   /** File holding `systemPrompt`, for the CLIs reading it from disk. */
   systemPromptPath: string;
+  /** File holding the JSON Schema of the answer, when one is enforced. */
+  schemaPath?: string;
 };
 
 type LocalAgentCommand = {
@@ -33,6 +35,8 @@ export type LocalAgent = {
   installUrl: string;
   /** Model used when none is configured; else the CLI picks its own. */
   defaultModel?: string;
+  /** Whether the CLI enforces a JSON Schema; else the prompt describes it. */
+  supportsSchema: boolean;
   /** Builds the command. The prompt itself always goes through stdin. */
   getCommand: (options: LocalAgentRunOptions) => LocalAgentCommand;
   parseOutput: (stdout: string) => LocalAgentOutput;
@@ -82,6 +86,8 @@ export const LOCAL_AGENTS: Record<LocalAgentProvider, LocalAgent> = {
     command: 'claude',
     installUrl: 'https://code.claude.com/docs/en/setup',
     defaultModel: 'haiku',
+    // `--json-schema` makes the model escape the text: `&` becomes `&amp;`
+    supportsSchema: false,
     getCommand: ({ model, systemPromptPath }) => ({
       args: [
         '--print',
@@ -125,7 +131,8 @@ export const LOCAL_AGENTS: Record<LocalAgentProvider, LocalAgent> = {
     label: 'Codex',
     command: 'codex',
     installUrl: 'https://developers.openai.com/codex/cli',
-    getCommand: ({ model, systemPromptPath }) => ({
+    supportsSchema: true,
+    getCommand: ({ model, systemPromptPath, schemaPath }) => ({
       args: [
         'exec',
         '--ephemeral',
@@ -154,6 +161,7 @@ export const LOCAL_AGENTS: Record<LocalAgentProvider, LocalAgent> = {
         'model_reasoning_effort=low',
         '-c',
         `model_instructions_file=${systemPromptPath}`,
+        ...(schemaPath ? ['--output-schema', schemaPath] : []),
         ...getModelArgs(model),
         '-',
       ],
@@ -180,6 +188,7 @@ export const LOCAL_AGENTS: Record<LocalAgentProvider, LocalAgent> = {
     label: 'OpenCode',
     command: 'opencode',
     installUrl: 'https://opencode.ai/docs',
+    supportsSchema: false,
     getCommand: ({ model, systemPrompt }) => ({
       args: [
         'run',

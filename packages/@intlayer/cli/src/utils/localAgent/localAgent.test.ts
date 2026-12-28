@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { formatAgentPrompt } from './createLocalAgentModel';
+import {
+  formatAgentPrompt,
+  stripTextAroundJson,
+} from './createLocalAgentModel';
 import { LOCAL_AGENTS, type LocalAgent } from './localAgents';
 import { runLocalAgent } from './runLocalAgent';
 
@@ -103,6 +106,34 @@ describe('parseOutput', () => {
   });
 });
 
+describe('getCommand', () => {
+  it('gives the schema file to Codex, only when there is one', () => {
+    const { getCommand } = LOCAL_AGENTS.codex;
+    const options = {
+      systemPrompt: 'Translate',
+      systemPromptPath: '/tmp/system-prompt.md',
+    };
+    const schemaPath = '/tmp/schema.json';
+    const { args } = getCommand({ ...options, schemaPath });
+
+    expect(args[args.indexOf('--output-schema') + 1]).toBe(schemaPath);
+    // Codex reads the prompt from stdin through a trailing dash
+    expect(args.at(-1)).toBe('-');
+    expect(getCommand(options).args).not.toContain('--output-schema');
+  });
+});
+
+describe('stripTextAroundJson', () => {
+  it('keeps the JSON only', () => {
+    const json = '{"list":["a"],"nested":{"b":"c"}}';
+
+    expect(stripTextAroundJson(json)).toBe(json);
+    expect(stripTextAroundJson(`\`\`\`json\n${json}\n\`\`\``)).toBe(json);
+    expect(stripTextAroundJson(`Here it is:\n${json}\nDone.`)).toBe(json);
+    expect(stripTextAroundJson('No JSON')).toBe('No JSON');
+  });
+});
+
 describe('formatAgentPrompt', () => {
   it('sends a single message as is', () => {
     expect(
@@ -161,6 +192,7 @@ describe.skipIf(process.platform === 'win32')('runLocalAgent', () => {
       label: 'Fake',
       command,
       installUrl: 'https://example.com',
+      supportsSchema: true,
       getCommand: ({ systemPromptPath }) => ({ args: [systemPromptPath] }),
       parseOutput: (stdout) => ({ text: stdout || undefined }),
     };
@@ -175,6 +207,20 @@ describe.skipIf(process.platform === 'win32')('runLocalAgent', () => {
         prompt: 'It\'s "$HOME"',
       })
     ).resolves.toEqual({ text: 'System. It\'s "$HOME"', usage: undefined });
+  });
+
+  it('writes the schema to a file', async () => {
+    const agent = await createAgent('schema', 'cat "$1"');
+
+    await expect(
+      runLocalAgent(
+        {
+          ...agent,
+          getCommand: ({ schemaPath = '' }) => ({ args: [schemaPath] }),
+        },
+        { systemPrompt: '', prompt: '', schema: '{"type":"object"}' }
+      )
+    ).resolves.toEqual({ text: '{"type":"object"}', usage: undefined });
   });
 
   it('reports the error output of a failed agent', async () => {
