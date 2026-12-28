@@ -738,9 +738,11 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
             }}
           />
         </div>
+        {/* Slot of the folded width: the label unfolds over the fields instead of
+            pushing them. Without hover, the label is always shown */}
         <PopoverStatic
           identifier="audit-dictionary-details"
-          className="shrink-0"
+          className="shrink-0 justify-end [@media(hover:hover)]:w-9"
         >
           <FormButton
             type="button"
