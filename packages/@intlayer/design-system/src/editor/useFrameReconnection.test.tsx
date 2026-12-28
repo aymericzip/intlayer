@@ -8,6 +8,7 @@ import { useFrameReconnection } from './useFrameReconnection';
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const INTERVAL_MS = 1_000;
+const RETRY_DELAY_MS = 5_000;
 
 let root: Root;
 let isReachable: boolean;
@@ -19,6 +20,7 @@ const Probe: FC<{ isDisconnected: boolean }> = ({ isDisconnected }) => {
     isDisconnected,
     reloadFrame,
     intervalMs: INTERVAL_MS,
+    retryDelayMs: RETRY_DELAY_MS,
   });
 
   return null;
@@ -27,11 +29,14 @@ const Probe: FC<{ isDisconnected: boolean }> = ({ isDisconnected }) => {
 const render = (isDisconnected: boolean) =>
   act(() => root.render(createElement(Probe, { isDisconnected })));
 
-/** Runs one probe interval and lets its fetch settle. */
-const nextProbe = () =>
-  act(async () => {
-    await vi.advanceTimersByTimeAsync(INTERVAL_MS);
-  });
+/** Runs the given number of probe intervals and lets their fetches settle. */
+const nextProbe = async (probeCount = 1) => {
+  for (let probeIndex = 0; probeIndex < probeCount; probeIndex++) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(INTERVAL_MS);
+    });
+  }
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -61,15 +66,40 @@ describe('useFrameReconnection', () => {
     expect(reloadFrame).not.toHaveBeenCalled();
   });
 
-  it('reloads a reachable application once', async () => {
+  it('waits for the retry delay before reloading a reachable application', async () => {
     render(true);
+    await nextProbe(4);
+
+    expect(reloadFrame).not.toHaveBeenCalled();
+
     await nextProbe();
-    await nextProbe();
+
+    expect(reloadFrame).toHaveBeenCalledTimes(1);
+
+    await nextProbe(4);
 
     expect(reloadFrame).toHaveBeenCalledTimes(1);
   });
 
-  it('reloads again once the application answers after being down', async () => {
+  it('waits for the retry delay again when a reloaded frame fails again', async () => {
+    render(true);
+    await nextProbe(5);
+
+    expect(reloadFrame).toHaveBeenCalledTimes(1);
+
+    // The frame `load` event hides the failure until the next timeout
+    render(false);
+    render(true);
+    await nextProbe(4);
+
+    expect(reloadFrame).toHaveBeenCalledTimes(1);
+
+    await nextProbe();
+
+    expect(reloadFrame).toHaveBeenCalledTimes(2);
+  });
+
+  it('reloads as soon as the application answers after being down', async () => {
     isReachable = false;
     render(true);
     await nextProbe();

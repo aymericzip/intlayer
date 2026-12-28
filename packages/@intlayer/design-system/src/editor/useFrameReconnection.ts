@@ -6,6 +6,12 @@ import { useEffect, useRef } from 'react';
 export const FRAME_RECONNECTION_INTERVAL_MS = 3_000;
 
 /**
+ * Delay before reloading a frame whose application answers but does not
+ * connect, so the connection error stays readable between two attempts.
+ */
+export const FRAME_RETRY_DELAY_MS = 15_000;
+
+/**
  * Whether the application answers. `no-cors` resolves on any HTTP answer and
  * only rejects on a network failure: the editor origin is rarely in the
  * application's CORS allowlist.
@@ -24,34 +30,31 @@ export type FrameReconnectionOptions = {
   /** Reloads the application frame. */
   reloadFrame: () => void;
   intervalMs?: number;
+  retryDelayMs?: number;
 };
 
 /**
- * Reconnects a disconnected application frame: the frame is reloaded once
- * when the application still answers (e.g. it reloaded while its dev server
- * restarted), then each time it answers again after being unreachable.
+ * Reconnects a disconnected application frame: the frame is reloaded as soon
+ * as the application answers again after being unreachable (e.g. its dev
+ * server restarted), otherwise every `retryDelayMs` while it stays
+ * disconnected.
  */
 export const useFrameReconnection = ({
   applicationURL,
   isDisconnected,
   reloadFrame,
   intervalMs = FRAME_RECONNECTION_INTERVAL_MS,
+  retryDelayMs = FRAME_RETRY_DELAY_MS,
 }: FrameReconnectionOptions): void => {
-  // Kept across probes: one reload per reachable period, so a frame that
-  // never connects (framing refused, editor disabled) is not reloaded forever
-  const hasReloadedRef = useRef(false);
   const reloadFrameRef = useRef(reloadFrame);
   reloadFrameRef.current = reloadFrame;
 
   useEffect(() => {
-    if (!isDisconnected) {
-      hasReloadedRef.current = false;
-      return;
-    }
-
-    if (!applicationURL) return;
+    if (!isDisconnected || !applicationURL) return;
 
     let isCancelled = false;
+    let wasUnreachable = false;
+    let lastAttemptAt = Date.now();
 
     const probe = async () => {
       const isReachable = await isApplicationReachable(applicationURL);
@@ -59,13 +62,16 @@ export const useFrameReconnection = ({
       if (isCancelled) return;
 
       if (!isReachable) {
-        hasReloadedRef.current = false;
+        wasUnreachable = true;
         return;
       }
 
-      if (hasReloadedRef.current) return;
+      const isRetryDue = Date.now() - lastAttemptAt >= retryDelayMs;
 
-      hasReloadedRef.current = true;
+      if (!wasUnreachable && !isRetryDue) return;
+
+      wasUnreachable = false;
+      lastAttemptAt = Date.now();
       reloadFrameRef.current();
     };
 
@@ -76,5 +82,5 @@ export const useFrameReconnection = ({
       isCancelled = true;
       clearInterval(interval);
     };
-  }, [applicationURL, isDisconnected, intervalMs]);
+  }, [applicationURL, isDisconnected, intervalMs, retryDelayMs]);
 };
