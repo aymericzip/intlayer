@@ -8,7 +8,7 @@
   <strong>Her framework için i18n katmanı</strong>
 </h1>
 <h2 align="center">
-  <strong>Bileşen bazlı veya merkezi içerik. i18next, next-intl ve vue-i18n API'leriyle uyumlu.</strong>
+  <strong>Scoped veya merkezi içerik. i18next, next-intl ve vue-i18n API'leriyle uyumlu.</strong>
 </h2>
 
 <br />

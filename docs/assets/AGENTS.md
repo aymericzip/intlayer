@@ -157,7 +157,7 @@ Compare a few still frames with the source before replacing a recording: look fo
 GitHub wording, same as the main README:
 
 - Title: The i18n layer for any framework
-- Subtitle: Per-component or centralized content. Works with your i18next, next-intl or vue-i18n API.
+- Subtitle: Scoped or centralized content. Works with your i18next, next-intl or vue-i18n API.
 
 Do not edit `social_preview.png` by hand. Change `packages/@intlayer/design-system/scripts/generateSocialPreviews.tsx`, then from `packages/@intlayer/design-system`:
 

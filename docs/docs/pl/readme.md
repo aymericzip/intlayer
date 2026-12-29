@@ -8,7 +8,7 @@
   <strong>Warstwa i18n dla każdego frameworka</strong>
 </h1>
 <h2 align="center">
-  <strong>Treści w komponentach lub scentralizowane. Zgodność z API i18next, next-intl i vue-i18n.</strong>
+  <strong>Treści scoped lub scentralizowane. Zgodność z API i18next, next-intl i vue-i18n.</strong>
 </h2>
 
 <br />

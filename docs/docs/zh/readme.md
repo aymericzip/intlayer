@@ -8,7 +8,7 @@
   <strong>适用于任何框架的 i18n 层</strong>
 </h1>
 <h2 align="center">
-  <strong>内容可按组件拆分，也可集中管理。兼容 i18next、next-intl 和 vue-i18n 的 API。</strong>
+  <strong>内容可按作用域拆分，也可集中管理。兼容 i18next、next-intl 和 vue-i18n 的 API。</strong>
 </h2>
 
 <br />

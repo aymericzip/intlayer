@@ -8,7 +8,7 @@
   <strong>Слой i18n для любого фреймворка</strong>
 </h1>
 <h2 align="center">
-  <strong>Контент в компонентах или централизованно. Совместимость с API i18next, next-intl и vue-i18n.</strong>
+  <strong>Scoped или централизованный контент. Совместимость с API i18next, next-intl и vue-i18n.</strong>
 </h2>
 
 <br />

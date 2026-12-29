@@ -8,7 +8,7 @@
   <strong>שכבת ה-i18n לכל framework</strong>
 </h1>
 <h2 align="center">
-  <strong>תוכן לפי קומפוננטה או תוכן מרוכז. תואם ל-API של i18next, next-intl ו-vue-i18n.</strong>
+  <strong>תוכן scoped או מרוכז. תואם ל-API של i18next, next-intl ו-vue-i18n.</strong>
 </h2>
 
 <br />

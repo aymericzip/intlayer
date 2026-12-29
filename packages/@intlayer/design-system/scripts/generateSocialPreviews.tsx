@@ -357,7 +357,7 @@ const githubPreview = await renderPreview(
       }}
     >
       {
-        'Per-component or centralized content.\nWorks with your i18next, next-intl\nor vue-i18n API.'
+        'Scoped or centralized content.\nWorks with your i18next, next-intl\nor vue-i18n API.'
       }
     </span>
   </div>

@@ -8,7 +8,7 @@
   <strong>La capa de i18n para cualquier framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Contenido por componente o centralizado. Compatible con la API de i18next, next-intl o vue-i18n.</strong>
+  <strong>Contenido scoped o centralizado. Compatible con la API de i18next, next-intl o vue-i18n.</strong>
 </h2>
 
 <br />

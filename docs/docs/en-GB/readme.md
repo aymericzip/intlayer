@@ -8,7 +8,7 @@
   <strong>The i18n layer for any framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Per-component or centralised content. Works with your i18next, next-intl or vue-i18n API.</strong>
+  <strong>Scoped or centralised content. Works with your i18next, next-intl or vue-i18n API.</strong>
 </h2>
 
 <br />

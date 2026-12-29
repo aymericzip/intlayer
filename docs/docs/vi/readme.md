@@ -8,7 +8,7 @@
   <strong>Lớp i18n cho mọi framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Nội dung theo từng component hoặc tập trung. Tương thích với API của i18next, next-intl hoặc vue-i18n.</strong>
+  <strong>Nội dung scoped hoặc tập trung. Tương thích với API của i18next, next-intl hoặc vue-i18n.</strong>
 </h2>
 
 <br />

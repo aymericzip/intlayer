@@ -8,7 +8,7 @@
   <strong>Шар i18n для будь-якого фреймворку</strong>
 </h1>
 <h2 align="center">
-  <strong>Контент у компонентах або централізовано. Сумісність з API i18next, next-intl та vue-i18n.</strong>
+  <strong>Scoped або централізований контент. Сумісність з API i18next, next-intl та vue-i18n.</strong>
 </h2>
 
 <br />

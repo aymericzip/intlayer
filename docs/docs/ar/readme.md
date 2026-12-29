@@ -8,7 +8,7 @@
   <strong>طبقة i18n لأي إطار عمل</strong>
 </h1>
 <h2 align="center">
-  <strong>محتوى لكل مكون أو محتوى مركزي. متوافق مع واجهات API الخاصة بـ i18next وnext-intl وvue-i18n.</strong>
+  <strong>محتوى محدد النطاق (scoped) أو مركزي. متوافق مع واجهات API الخاصة بـ i18next وnext-intl وvue-i18n.</strong>
 </h2>
 
 <br />

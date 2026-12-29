@@ -8,7 +8,7 @@
   <strong>Der i18n-Layer für jedes Framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Inhalte pro Komponente oder zentralisiert. Kompatibel mit der API von i18next, next-intl oder vue-i18n.</strong>
+  <strong>Inhalte scoped oder zentralisiert. Kompatibel mit der API von i18next, next-intl oder vue-i18n.</strong>
 </h2>
 
 <br />

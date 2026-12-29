@@ -8,7 +8,7 @@
   <strong>Layer i18n untuk framework apa pun</strong>
 </h1>
 <h2 align="center">
-  <strong>Konten per komponen atau terpusat. Kompatibel dengan API i18next, next-intl, atau vue-i18n.</strong>
+  <strong>Konten scoped atau terpusat. Kompatibel dengan API i18next, next-intl, atau vue-i18n.</strong>
 </h2>
 
 <br />

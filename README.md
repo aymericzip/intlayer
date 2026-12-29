@@ -9,7 +9,7 @@
 </h1>
 
 <h2 align="center">
-  <strong>Per-component or centralized content. Works with your i18next, next-intl or vue-i18n API.</strong>
+  <strong>Scoped or centralized content. Works with your i18next, next-intl or vue-i18n API.</strong>
 </h2>
 
 <br />
