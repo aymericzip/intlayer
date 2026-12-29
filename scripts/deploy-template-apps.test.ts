@@ -8,7 +8,8 @@ import {
   waitForLatest,
 } from './deploy-template-apps.ts';
 
-const hookUrl = 'https://api.vercel.com/v1/integrations/deploy/prj_test/token';
+const hookUrl =
+  'https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/hook_test';
 
 /** Builds a fetch double answering every request with the given response. */
 const respondWith = (createResponse: () => Response) =>
@@ -28,7 +29,7 @@ describe('parseDeployHooks', () => {
   });
 
   test('rejects lines without an https URL and never quotes them', () => {
-    const insecureLine = 'astro http://api.vercel.com/secret-token';
+    const insecureLine = 'astro http://api.cloudflare.com/secret-token';
     expect(() => parseDeployHooks(`astro ${hookUrl}\n${insecureLine}`)).toThrow(
       'line 2 must end with an https deploy hook URL'
     );
@@ -131,9 +132,9 @@ describe('waitForLatest', () => {
 });
 
 describe('triggerDeployHooks', () => {
-  test('posts every hook without the build cache', async () => {
+  test('posts every hook and reports its build', async () => {
     const fetchRequest = respondWith(() =>
-      Response.json({ job: { id: 'job_1', state: 'PENDING' } }, { status: 201 })
+      Response.json({ success: true, result: { build_uuid: 'build_1' } })
     );
     const results = await triggerDeployHooks(
       [{ name: 'astro', url: hookUrl }],
@@ -141,11 +142,27 @@ describe('triggerDeployHooks', () => {
     );
 
     expect(results).toEqual([
-      { name: 'astro', succeeded: true, detail: 'job job_1 PENDING' },
+      { name: 'astro', succeeded: true, detail: 'build build_1' },
     ]);
     const [url, options] = fetchRequest.mock.calls[0]!;
-    expect(url).toBe(`${hookUrl}?buildCache=false`);
+    expect(url).toBe(hookUrl);
     expect(options.method).toBe('POST');
+  });
+
+  test('reports a build that was already queued', async () => {
+    const fetchRequest = respondWith(() =>
+      Response.json({ result: { build_uuid: 'build_1', already_exists: true } })
+    );
+
+    expect(
+      await triggerDeployHooks([{ name: 'astro', url: hookUrl }], fetchRequest)
+    ).toEqual([
+      {
+        name: 'astro',
+        succeeded: true,
+        detail: 'build build_1 (already queued)',
+      },
+    ]);
   });
 
   test('reports refused and failed requests without stopping the others', async () => {
@@ -166,7 +183,7 @@ describe('triggerDeployHooks', () => {
     expect(results).toEqual([
       { name: 'refused', succeeded: false, detail: 'HTTP 404' },
       { name: 'offline', succeeded: false, detail: 'offline' },
-      { name: 'accepted', succeeded: true, detail: 'job unknown' },
+      { name: 'accepted', succeeded: true, detail: 'build unknown' },
     ]);
   });
 });
@@ -179,7 +196,7 @@ describe('deployTemplateApps', () => {
     const order: string[] = [];
     const fetchRequest = mock(async () => {
       order.push('deploy');
-      return Response.json({ job: { id: 'job_1', state: 'PENDING' } });
+      return Response.json({ result: { build_uuid: 'build_1' } });
     });
 
     const results = await deployTemplateApps({
@@ -221,7 +238,7 @@ describe('formatDeploySummary', () => {
   test('lists every template result', () => {
     expect(
       formatDeploySummary('9.0.0', [
-        { name: 'astro', succeeded: true, detail: 'job job_1 PENDING' },
+        { name: 'astro', succeeded: true, detail: 'build build_1' },
         { name: 'nuxt 4', succeeded: false, detail: 'HTTP 404' },
       ])
     ).toBe(
@@ -230,7 +247,7 @@ describe('formatDeploySummary', () => {
         '',
         '| Template | Result |',
         '| --- | --- |',
-        '| astro | ✅ job job_1 PENDING |',
+        '| astro | ✅ build build_1 |',
         '| nuxt 4 | ❌ HTTP 404 |',
         '',
       ].join('\n')

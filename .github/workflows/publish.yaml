@@ -58,10 +58,10 @@
 # packaged and uploaded (scripts/check-extension-releases.ts).
 #
 # After `promote`, the template apps (github.com/aymericzip/intlayer-*-template,
-# which install `latest` without a lockfile) are redeployed on Vercel once npm
-# serves the release as `latest` (scripts/deploy-template-apps.ts). Repository
-# secret, one `<name> <deploy hook URL>` per line:
-#   TEMPLATE_DEPLOY_HOOKS   Vercel → Project → Settings → Git → Deploy Hooks
+# which install `latest` without a lockfile) are rebuilt on Cloudflare once
+# npm serves the release as `latest` (scripts/deploy-template-apps.ts).
+# Repository secret, one `<name> <deploy hook URL>` per line:
+#   TEMPLATE_DEPLOY_HOOKS   Cloudflare → Worker → Settings → Builds → Deploy Hooks
 # Re-run the `deploy-templates` job to redeploy them for the same release.
 #
 # The self-host images (docker/selfhost/Dockerfile) go to GHCR

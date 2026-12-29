@@ -12,7 +12,7 @@ import type { PackageVersion, RegistryOptions } from './npm-release-utils.ts';
 
 type FetchRequest = NonNullable<RegistryOptions['fetchRequest']>;
 
-/** Vercel deploy hook of one template app. */
+/** Cloudflare Workers Builds deploy hook of one template app. */
 export type DeployHook = { name: string; url: string };
 
 /** Outcome of one deploy hook request. */
@@ -114,19 +114,19 @@ export const waitForLatest = async ({
   );
 };
 
-/**
- * Starts every deploy hook without the build cache, so each install resolves
- * `latest` again instead of reusing cached dependencies.
- */
+/** Response of a Cloudflare Workers Builds deploy hook. */
+type DeployHookResponse = {
+  result?: { build_uuid?: string; already_exists?: boolean };
+};
+
+/** Starts one Cloudflare build per deploy hook. */
 export const triggerDeployHooks = (
   hooks: DeployHook[],
   fetchRequest: FetchRequest = fetch
 ): Promise<DeployHookResult[]> =>
   mapConcurrent(hooks, async ({ name, url }) => {
-    const hookUrl = new URL(url);
-    hookUrl.searchParams.set('buildCache', 'false');
     try {
-      const response = await fetchRequest(hookUrl.toString(), {
+      const response = await fetchRequest(url, {
         method: 'POST',
         signal: AbortSignal.timeout(30_000),
       });
@@ -134,14 +134,13 @@ export const triggerDeployHooks = (
         await response.body?.cancel();
         return { name, succeeded: false, detail: `HTTP ${response.status}` };
       }
-      const body = (await response.json().catch(() => ({}))) as {
-        job?: { id?: string; state?: string };
-      };
+      const { result } = (await response
+        .json()
+        .catch(() => ({}))) as DeployHookResponse;
       return {
         name,
         succeeded: true,
-        detail:
-          `job ${body.job?.id ?? 'unknown'} ${body.job?.state ?? ''}`.trim(),
+        detail: `build ${result?.build_uuid ?? 'unknown'}${result?.already_exists ? ' (already queued)' : ''}`,
       };
     } catch (error) {
       return {
