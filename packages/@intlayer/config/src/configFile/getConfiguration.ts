@@ -9,6 +9,7 @@ import type { LoadExternalFileOptions } from '../loadExternalFile/loadExternalFi
 import type { SandBoxContextOptions } from '../loadExternalFile/parseFileContent';
 import { cacheMemory } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
+import { getStorageAttributes } from '../utils/getStorageAttributes';
 import { mergeDefaults } from '../utils/mergeDefaults';
 import {
   buildConfigurationFields,
@@ -168,6 +169,15 @@ export const getConfigurationAndFilePath = (
       override.system.baseDir ?? configWithProjectRequire.system.baseDir,
       { ...customConfiguration?.system, ...override.system }
     );
+  }
+
+  // The runtime reads the processed storage: a raw one would hold no cookie nor
+  // header, and lose the locale of the request
+  if (override.routing?.storage !== undefined) {
+    configuration.routing = {
+      ...configuration.routing,
+      storage: getStorageAttributes(override.routing.storage),
+    };
   }
 
   // `mergeDefaults` concatenates arrays, while overridden rules replace the others

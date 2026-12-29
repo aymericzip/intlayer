@@ -30,6 +30,30 @@ describe('getConfiguration override', () => {
     expect(system.mainDir).toBe(resolve(projectDir, 'build/intlayer/main'));
     expect(system.outputFormat).toEqual(['esm']);
   });
+
+  it('processes an overridden `routing.storage` as the one of the file', () => {
+    const { routing } = getConfiguration({
+      baseDir: projectDir,
+      override: {
+        routing: {
+          storage: [
+            { type: 'cookie', name: 'NEXT_LOCALE' },
+            { type: 'header', name: 'x-intlayer-locale' },
+          ],
+        },
+      },
+    });
+
+    expect(routing.storage).toEqual({
+      cookies: [
+        expect.objectContaining({
+          name: 'NEXT_LOCALE',
+          attributes: expect.objectContaining({ path: '/' }),
+        }),
+      ],
+      headers: [{ name: 'x-intlayer-locale' }],
+    });
+  });
 });
 
 describe('system.baseDir of the configuration file', () => {
