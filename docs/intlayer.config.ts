@@ -32,9 +32,9 @@ const config: Partial<CustomIntlayerConfig> = {
   },
 
   ai: {
-    provider: 'anthropic',
-    model: 'claude-haiku-5-5',
-    apiKey: process.env.ANTROPIC_API_KEY,
+    // Runs the signed-in Claude Code CLI, so no API key is needed
+    provider: 'claude-code',
+    model: 'haiku',
   },
 
   studio: {
