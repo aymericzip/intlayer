@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import type { ExampleServer } from './exampleApps.ts';
 import { spawnCommand } from './runCommand.ts';
 
+/** Time given to each of the two starts. */
 const READY_TIMEOUT_MILLISECONDS = 60_000;
 const POLL_INTERVAL_MILLISECONDS = 200;
 
@@ -52,18 +53,17 @@ const serveDirectory = (directory: string): StartedServer => {
   };
 };
 
-/** Starts the server of a built example and waits for its first response. */
-export const startExampleServer = async (
-  server: ExampleServer,
+/**
+ * Starts the server command once. Resolves with the error, instead of throwing
+ * it, when the command hangs without exiting: only then is a retry useful.
+ */
+const startCommand = async (
+  getCommand: (port: number) => string[],
   exampleDirectory: string
-): Promise<StartedServer> => {
-  if ('directory' in server) {
-    return serveDirectory(join(exampleDirectory, server.directory));
-  }
-
+): Promise<StartedServer | Error> => {
   const port = await getFreePort();
   const origin = `http://localhost:${port}`;
-  const command = server.getCommand(port);
+  const command = getCommand(port);
   const runningCommand = await spawnCommand({
     command,
     cwd: exampleDirectory,
@@ -74,7 +74,7 @@ export const startExampleServer = async (
   while (Date.now() < deadline && runningCommand.getExitCode() === null) {
     try {
       const response = await fetch(origin, {
-        signal: AbortSignal.timeout(READY_TIMEOUT_MILLISECONDS),
+        signal: AbortSignal.timeout(Math.max(deadline - Date.now(), 1)),
       });
       await response.body?.cancel();
       return { origin, stop: runningCommand.stop };
@@ -83,8 +83,36 @@ export const startExampleServer = async (
     }
   }
 
+  const hasExited = runningCommand.getExitCode() !== null;
   await runningCommand.stop();
-  throw new Error(
+  const error = new Error(
     `\`${command.join(' ')}\` never answered on ${origin}\n\n${await runningCommand.readLogTail()}`
   );
+
+  if (hasExited) throw error;
+  return error;
+};
+
+/**
+ * Starts the server of a built example and waits for its first response.
+ *
+ * A server that hangs is started a second time: on the Windows runners,
+ * `bun --bun vite preview` sometimes hangs before its first line of output.
+ */
+export const startExampleServer = async (
+  server: ExampleServer,
+  exampleDirectory: string
+): Promise<StartedServer> => {
+  if ('directory' in server) {
+    return serveDirectory(join(exampleDirectory, server.directory));
+  }
+
+  const firstStart = await startCommand(server.getCommand, exampleDirectory);
+  if (!(firstStart instanceof Error)) return firstStart;
+
+  console.warn(`${firstStart.message}\nStarting it a second time.`);
+
+  const secondStart = await startCommand(server.getCommand, exampleDirectory);
+  if (secondStart instanceof Error) throw secondStart;
+  return secondStart;
 };

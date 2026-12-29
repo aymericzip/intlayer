@@ -22,7 +22,8 @@ import { switchLocaleInBrowser } from './switchLocaleInBrowser.ts';
 const EXAMPLES_DIRECTORY = join(import.meta.dirname, '../../examples');
 
 const BUILD_TIMEOUT_MILLISECONDS = 10 * 60_000;
-const START_TIMEOUT_MILLISECONDS = 90_000;
+/** Two starts of 60 s, see `startExampleServer`. */
+const START_TIMEOUT_MILLISECONDS = 150_000;
 const REQUEST_TIMEOUT_MILLISECONDS = 30_000;
 const BROWSER_TIMEOUT_MILLISECONDS = 60_000;
 
