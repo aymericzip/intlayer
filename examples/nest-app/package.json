@@ -13,6 +13,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main",
+    "pretest": "intlayer build",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -58,6 +59,9 @@
       "json",
       "ts"
     ],
+    "moduleNameMapper": {
+      "^zod/v4/locales/en\\.js$": "zod/v4/locales/en.cjs"
+    },
     "rootDir": "src",
     "testEnvironment": "node",
     "testRegex": ".*\\.spec\\.ts$",

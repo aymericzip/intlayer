@@ -8,6 +8,10 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     strictMode: 'loose',
   },
+  build: {
+    // The content watcher would keep a single test run alive
+    watch: !process.argv.includes('--watch=false'),
+  },
   auth: {
     applicationURL: 'http://localhost:4200',
     clientId: process.env.INTLAYER_CLIENT_ID,

@@ -8,7 +8,7 @@
     "serve:ssr:angular-app-19": "node dist/angular-app-19/server/server.mjs",
     "start": "ng serve",
     "start:editor": "bun intlayer-editor start --with 'ng serve'",
-    "test": "ng test",
+    "test": "ng test --watch=false --browsers=ChromeHeadless",
     "watch": "ng build --watch --configuration development"
   },
   "dependencies": {
