@@ -2,6 +2,7 @@ import { window } from 'vscode';
 
 /** Identifiers of the views, as declared in package.json. */
 export const EXPLORER_VIEWS = {
+  projects: 'intlayer.projects',
   actions: 'intlayer.actions',
   activeFile: 'intlayer.activeFile',
   missingTranslations: 'intlayer.missingTranslations',

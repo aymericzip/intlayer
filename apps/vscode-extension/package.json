@@ -509,7 +509,7 @@
         },
         {
           "command": "intlayer.refreshDictionaries",
-          "when": "view =~ /^intlayer\\.(missingTranslations|dictionaries|notExtracted|unusedContent)$/",
+          "when": "view =~ /^intlayer\\.(projects|missingTranslations|dictionaries|notExtracted|unusedContent)$/",
           "group": "navigation@3"
         },
         {
@@ -623,6 +623,13 @@
     },
     "views": {
       "intlayer": [
+        {
+          "id": "intlayer.projects",
+          "name": "Projects",
+          "when": "intlayer.projectsListed",
+          "visibility": "visible",
+          "initialSize": 3
+        },
         {
           "id": "intlayer.actions",
           "name": "Actions",

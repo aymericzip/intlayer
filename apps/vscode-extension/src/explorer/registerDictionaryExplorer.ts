@@ -17,7 +17,6 @@ import {
 } from '../utils/cacheInvalidation';
 import { detectUnextractedContent } from '../utils/detectDocumentContent';
 import { getSelectedEnvironment } from '../utils/envStore';
-import { findProjectRoot } from '../utils/findProjectRoot';
 import { isContentDeclarationFile } from '../utils/intlayerCache';
 import { ACCOUNT_COMMAND, ActionsProvider } from './actionsProvider';
 import { ActiveFileProvider, OPEN_FIELD_COMMAND } from './activeFileProvider';
@@ -38,6 +37,7 @@ import {
   NotExtractedProvider,
 } from './notExtractedProvider';
 import { openField } from './openField';
+import { ProjectListProvider } from './projectListProvider';
 import { pullDictionary } from './pullDictionary';
 import { pushDictionary } from './pushDictionary';
 import { searchDictionaries } from './searchDictionaries';
@@ -56,12 +56,15 @@ const SESSION_FILE_GLOB = '**/.intlayer/**/cli-session.json';
 /** Context key selecting the welcome content of an empty tree. */
 const EMPTY_REASON_CONTEXT = 'intlayer.emptyExplorerReason';
 
+/** Context key showing the projects at the root of a monorepo. */
+const PROJECTS_LISTED_CONTEXT = 'intlayer.projectsListed';
+
 /**
- * The views of the Intlayer tab: actions, active file, missing translations
- * (counted in the section title), all dictionaries with their search,
- * components not extracted yet, and unused content. The active content file is
- * selected in the tree — right away when the tree is visible, else once it
- * becomes visible.
+ * The views of the Intlayer tab: projects at the root of a monorepo, actions,
+ * active file, missing translations (counted in the section title), all
+ * dictionaries with their search, components not extracted yet, and unused
+ * content. The active content file is selected in the tree — right away when
+ * the tree is visible, else once it becomes visible.
  */
 export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   const treeDataProvider = new DictionaryTreeDataProvider();
@@ -77,14 +80,16 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
 
   /** Project of the active file, else the only one of the workspace. */
   const getAccountProjectDir = async (): Promise<string | undefined> => {
-    const activeProjectDir = findProjectRoot();
+    const contextProjectDir = treeDataProvider.getContextProjectDir();
 
-    if (activeProjectDir) return activeProjectDir;
+    if (contextProjectDir) return contextProjectDir;
 
     const projectDirs = await treeDataProvider.getProjectDirs();
 
     return projectDirs.length === 1 ? projectDirs[0] : undefined;
   };
+
+  const projectListProvider = new ProjectListProvider(treeDataProvider);
 
   const actionsProvider = new ActionsProvider(async () =>
     getStudioAccount(await getAccountProjectDir())
@@ -236,6 +241,12 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   const followActiveEditor = (): void => {
     const document = window.activeTextEditor?.document;
 
+    // Every file closed: back to the root of the workspace
+    if (!document && window.tabGroups.all.every(({ tabs }) => !tabs.length)) {
+      treeDataProvider.followActiveFile(undefined);
+      return;
+    }
+
     // The last file stays while another kind of panel is focused
     if (document?.uri.scheme !== 'file') return;
 
@@ -255,6 +266,10 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   };
 
   context.subscriptions.push(
+    window.registerTreeDataProvider(
+      EXPLORER_VIEWS.projects,
+      projectListProvider
+    ),
     window.registerTreeDataProvider(EXPLORER_VIEWS.actions, actionsProvider),
     actionsProvider,
     sessionWatcher,
@@ -271,6 +286,14 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
     unusedContentView,
     notExtractedView,
     notExtractedProvider.onDidScan(showScanResult),
+    treeDataProvider.onDidChangeScope(({ isProjectListed }) => {
+      projectListProvider.refresh();
+      void commands.executeCommand(
+        'setContext',
+        PROJECTS_LISTED_CONTEXT,
+        isProjectListed
+      );
+    }),
     treeDataProvider.onDidLoad(updateViews),
     window.registerFileDecorationProvider(dictionaryDecorationProvider),
     // Also the manual escape hatch for changes no watcher sees

@@ -151,12 +151,14 @@ See which dictionaries miss translations, fill them, and search your content by 
 Use the side tab to browse and manage dictionaries:
 
 - Open the Intlayer icon in the Activity Bar.
+- **Projects** lists the Intlayer projects of a monorepo. It shows while the open file belongs to no project, for example at the root. Click a project to open its configuration: the other sections then follow it.
 - **Actions** starts with your Studio account: click it to log in, open Studio or log out. Below, it runs every Intlayer command: content (Fill, Review, Test, Build, Extract), Studio (Pull, Push), tools, and setup (AI provider, MCP server, agent skills, language server, lint rules, CI…).
 - **Active File** lists the dictionaries used or declared by the open file, with the text of each field. Click a field to open its declaration. When the file holds hard-coded texts, extract them from there.
 - **Missing Translations** lists the incomplete dictionaries and the locales they lack. A missing locale is a warning, or an error when it is one of your `requiredLocales`.
 - **All Dictionaries** lists every dictionary with its state. Hover a row to preview its translations, and click it to open the content file. The content file open in the editor is selected.
 - **Not Extracted** lists the components whose texts are still hard-coded. Unfold it to scan the project, then extract a component from its row.
 - **Unused Content** lists the dictionaries your code never uses. Unfold it to scan the project.
+- In a monorepo, the sections list only the content files covered by the `content` rules of the project of the open file. At the root, they list every project.
 - Use the magnifying glass of **All Dictionaries** (**Intlayer: Search Dictionaries**) to find a dictionary by key, or a field by the text your app displays.
 - Use the wand of a row to fill its missing translations. Right-click a row to pull or push it.
 

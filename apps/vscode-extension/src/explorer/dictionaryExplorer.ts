@@ -1,13 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import {
-  basename,
-  dirname,
-  extname,
-  join,
-  relative,
-  resolve,
-  sep,
-} from 'node:path';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { extractErrorMessage } from '@intlayer/config/utils';
 import { listProjects } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types';
@@ -26,9 +18,14 @@ import {
 } from 'vscode';
 import { getCmsDictionaryUrl } from '../utils/cmsDictionaryUrl';
 import { getSelectedEnvironment } from '../utils/envStore';
+import {
+  findContextProjectDir,
+  isContextFile,
+} from '../utils/findContextProjectDir';
 import { findProjectRoot } from '../utils/findProjectRoot';
 import { getCachedConfig, getCachedDictionary } from '../utils/intlayerCache';
 import { createRemoteDictionaryUri } from '../utils/remoteDictionaryDocument';
+import { type ContentScope, createContentScope } from './contentScope';
 import { collectContentTexts, getMatchExcerpt } from './contentTexts';
 import { createDictionaryRowUri } from './dictionaryDecorationProvider';
 import { getMissingLocales, type MissingLocales } from './missingLocales';
@@ -46,7 +43,7 @@ export type Project = {
   dictionaries: DictionaryNode[];
 };
 
-type ProjectNode = {
+export type ProjectNode = {
   type: 'project';
   label: string;
   projectDir: string;
@@ -83,6 +80,12 @@ export type ExplorerContent = {
   emptyReason: EmptyExplorerReason | undefined;
 };
 
+/** What the views list, known before the dictionaries are loaded. */
+export type ExplorerScope = {
+  /** Whether the user is at the root of a workspace holding projects. */
+  isProjectListed: boolean;
+};
+
 /** Whether the dictionary lacks any locale of the project. */
 export const isIncomplete = ({ missingLocales }: DictionaryNode): boolean =>
   missingLocales.all.length > 0;
@@ -109,7 +112,7 @@ const readDictionaryFileNames = async (
 };
 
 /** Name from the project's package.json, else its directory name. */
-const readProjectLabel = async (projectDir: string): Promise<string> => {
+export const readProjectLabel = async (projectDir: string): Promise<string> => {
   try {
     const { name } = JSON.parse(
       await readFile(join(projectDir, 'package.json'), 'utf8')
@@ -123,28 +126,22 @@ const readProjectLabel = async (projectDir: string): Promise<string> => {
   return basename(projectDir);
 };
 
-/** Whether one directory contains the other (or both are the same). */
-const isSameOrNested = (firstDir: string, secondDir: string): boolean => {
-  const first = resolve(firstDir);
-  const second = resolve(secondDir);
-
-  return (
-    first === second ||
-    first.startsWith(second + sep) ||
-    second.startsWith(first + sep)
-  );
-};
-
-/** Node of a built dictionary file, `undefined` when it cannot be read. */
+/**
+ * Node of a built dictionary file, `undefined` when it cannot be read or when
+ * the project does not cover its declarations.
+ */
 const loadDictionaryNode = async (
   projectDir: string,
   fileName: string,
-  { internationalization, system }: IntlayerConfig
+  { internationalization, system }: IntlayerConfig,
+  isInScope: ContentScope
 ): Promise<DictionaryNode | undefined> => {
   const jsonPath = join(system.unmergedDictionariesDir, fileName);
-  const dictionaries = await getCachedDictionary(jsonPath);
+  const dictionaries = (await getCachedDictionary(jsonPath))?.filter(
+    ({ filePath }) => isInScope(filePath)
+  );
 
-  if (!dictionaries) return undefined;
+  if (!dictionaries?.length) return undefined;
 
   // Only per-locale declarations are checked on the merged build
   const mergedDictionaries = dictionaries.some(({ locale }) => locale)
@@ -188,9 +185,10 @@ const loadProjects = async (projectDirs: string[]): Promise<Project[]> => {
       // Projects without any built dictionary are hidden
       if (fileNames.length === 0) continue;
 
+      const isInScope = await createContentScope(configuration);
       const dictionaries = await Promise.all(
         fileNames.map((fileName) =>
-          loadDictionaryNode(projectDir, fileName, configuration)
+          loadDictionaryNode(projectDir, fileName, configuration, isInScope)
         )
       );
 
@@ -212,6 +210,19 @@ const loadProjects = async (projectDirs: string[]): Promise<Project[]> => {
   }
 
   return projects;
+};
+
+const getWorkspaceFolderPaths = (): string[] =>
+  (workspace.workspaceFolders ?? []).map(({ uri }) => uri.fsPath);
+
+/** File open on startup, when it tells the project the user works on. */
+const getActiveContextFilePath = (): string | undefined => {
+  const uri = window.activeTextEditor?.document.uri;
+
+  return uri?.scheme === 'file' &&
+    isContextFile(uri.fsPath, getWorkspaceFolderPaths())
+    ? uri.fsPath
+    : undefined;
 };
 
 /** Every Intlayer project found in the workspace folders. */
@@ -346,19 +357,23 @@ export class DictionaryTreeDataProvider implements TreeDataProvider<IntlayerTree
     IntlayerTreeNode | undefined
   >();
   private readonly loadEmitter = new EventEmitter<ExplorerContent>();
+  private readonly scopeEmitter = new EventEmitter<ExplorerScope>();
 
   readonly onDidChangeTreeData: Event<IntlayerTreeNode | undefined> =
     this.changeEmitter.event;
   /** Fired with the listed projects each time they are loaded. */
   readonly onDidLoad: Event<ExplorerContent> = this.loadEmitter.event;
 
+  /** Fired at the start of each load. */
+  readonly onDidChangeScope: Event<ExplorerScope> = this.scopeEmitter.event;
+
   private cachedProjects: Project[] | undefined;
   /** Load shared by concurrent requests (tree views, reveal lookup). */
   private pendingContent: Promise<ExplorerContent> | undefined;
   /** Projects of the workspace, rescanned by a full refresh only. */
   private workspaceProjectDirs: Promise<string[]> | undefined;
-  /** Project of the active editor during the last load. */
-  private activeProjectDir: string | undefined;
+  /** Last active file of the workspace, which tells the project to list. */
+  private contextFilePath = getActiveContextFilePath();
 
   /** Reloads the dictionaries of the known projects. */
   refreshDictionaries(): void {
@@ -379,22 +394,39 @@ export class DictionaryTreeDataProvider implements TreeDataProvider<IntlayerTree
   }
 
   /**
-   * Lists the project of a newly active file, unless it already is. Each
-   * project is tried once: one without dictionaries is never listed.
+   * Lists the project of a newly active file, or every project when it belongs
+   * to none.
+   *
+   * @param filePath - `undefined` once every file is closed.
    */
-  followActiveFile(filePath: string): void {
-    const projectDir = findProjectRoot(filePath);
+  followActiveFile(filePath: string | undefined): void {
+    if (filePath && !isContextFile(filePath, getWorkspaceFolderPaths())) return;
 
-    if (!projectDir) return;
+    const previousProjectDir = this.getContextProjectDir();
 
-    if (!this.cachedProjects) {
-      void this.getProjects();
-    } else if (
-      projectDir !== this.activeProjectDir &&
-      !this.findProject(projectDir)
-    ) {
+    this.contextFilePath = filePath;
+
+    if (this.getContextProjectDir() !== previousProjectDir) {
       this.refreshDictionaries();
     }
+
+    if (filePath) void this.getProjects();
+  }
+
+  /** Project the user works on, `undefined` at the root of a monorepo. */
+  getContextProjectDir(): string | undefined {
+    return findContextProjectDir(
+      this.contextFilePath,
+      getWorkspaceFolderPaths(),
+      findProjectRoot
+    );
+  }
+
+  /** Every project of the workspace, scanned once until a full refresh. */
+  getWorkspaceProjectDirs(): Promise<string[]> {
+    this.workspaceProjectDirs ??= listWorkspaceProjectDirs();
+
+    return this.workspaceProjectDirs;
   }
 
   /** The listed projects, loaded once until the next refresh. */
@@ -431,45 +463,42 @@ export class DictionaryTreeDataProvider implements TreeDataProvider<IntlayerTree
     }
   }
 
-  /** The listed projects, else every project when none is built yet. */
+  /** The listed projects, else those to list once built. */
   async getProjectDirs(): Promise<string[]> {
     const projects = await this.getProjects();
 
-    return projects.length > 0
-      ? projects.map(({ projectDir }) => projectDir)
-      : ((await this.workspaceProjectDirs) ?? []);
+    if (projects.length > 0)
+      return projects.map(({ projectDir }) => projectDir);
+
+    const contextProjectDir = this.getContextProjectDir();
+
+    return contextProjectDir
+      ? [contextProjectDir]
+      : this.getWorkspaceProjectDirs();
   }
 
   /**
-   * With several projects, only those related to the active editor's project
-   * are listed (all of them when none matches).
+   * Loads the project the user works on only. Every project of the workspace
+   * is listed when there is none, at the root of a monorepo.
    */
   private async loadContent(): Promise<ExplorerContent> {
-    this.workspaceProjectDirs ??= listWorkspaceProjectDirs();
-    this.activeProjectDir = findProjectRoot();
+    const workspaceProjectDirs = await this.getWorkspaceProjectDirs();
+    const contextProjectDir = this.getContextProjectDir();
+    const projectDirs = contextProjectDir
+      ? [contextProjectDir]
+      : workspaceProjectDirs;
 
-    const { activeProjectDir } = this;
-    const allProjectDirs = await this.workspaceProjectDirs;
-    const activeProjectDirs =
-      activeProjectDir && allProjectDirs.length > 1
-        ? allProjectDirs.filter((projectDir) =>
-            isSameOrNested(projectDir, activeProjectDir)
-          )
-        : [];
+    this.scopeEmitter.fire({
+      isProjectListed: !contextProjectDir && workspaceProjectDirs.length > 0,
+    });
 
-    let projects = await loadProjects(
-      activeProjectDirs.length > 0 ? activeProjectDirs : allProjectDirs
-    );
-
-    if (projects.length === 0 && activeProjectDirs.length > 0) {
-      projects = await loadProjects(allProjectDirs);
-    }
+    const projects = await loadProjects(projectDirs);
 
     if (projects.length > 0) return { projects, emptyReason: undefined };
 
     return {
       projects,
-      emptyReason: allProjectDirs.length > 0 ? 'notBuilt' : 'noProject',
+      emptyReason: projectDirs.length > 0 ? 'notBuilt' : 'noProject',
     };
   }
 

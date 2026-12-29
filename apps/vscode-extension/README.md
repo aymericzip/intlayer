@@ -82,16 +82,19 @@ When you open a project that uses one of these libraries without Intlayer, the e
 
 ![Search a text of the app from the Intlayer tab](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-The Intlayer tab has six sections:
+The Intlayer tab has these sections:
 
 | Section                  | What it shows                                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Projects**             | The Intlayer projects of a monorepo, shown while no project is open. Click one to open it                            |
 | **Actions**              | Your Studio account and the Intlayer commands                                                                        |
 | **Active File**          | The dictionaries of the open file and the text of each field. Click a field to open it                               |
 | **Missing Translations** | The incomplete dictionaries and the locales they lack. Red when the locale is in `requiredLocales`, yellow otherwise |
 | **All Dictionaries**     | Every dictionary of the project. Hover a row to preview it, right-click it to pull or push it                        |
 | **Not Extracted**        | The components with hard-coded texts                                                                                 |
 | **Unused Content**       | The dictionaries your code never uses                                                                                |
+
+In a monorepo, the sections follow the project of the open file, and list only the content files covered by its [`content`](https://intlayer.org/doc/concept/configuration) rules.
 
 Saw a text in your app and want to edit it? Click the magnifying glass of **All Dictionaries** and type the text: the extension opens the field that declares it.
 
