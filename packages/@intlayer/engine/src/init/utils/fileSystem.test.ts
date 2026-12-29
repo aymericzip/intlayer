@@ -6,6 +6,7 @@ import {
   detectJsonLocalePattern,
   detectLinguiCatalogPattern,
   detectNextIntlMessagesPattern,
+  detectNextIntlRoutingOptions,
 } from './fileSystem';
 
 const REQUEST_FILE_CONTENT = (importPath: string) => `
@@ -239,5 +240,45 @@ describe('detectJsonLocalePattern', () => {
     expect((await detectJsonLocalePattern(rootDir))?.template).toBe(
       './locales/${locale}.json'
     );
+  });
+});
+
+describe('detectNextIntlRoutingOptions', () => {
+  let rootDir: string;
+
+  beforeEach(async () => {
+    rootDir = await mkdtemp(join(tmpdir(), 'intlayer-init-'));
+    await mkdir(join(rootDir, 'src/i18n'), { recursive: true });
+  });
+
+  afterEach(async () => {
+    await rm(rootDir, { recursive: true, force: true });
+  });
+
+  it('lists the options that decide the URLs', async () => {
+    await writeFile(
+      join(rootDir, 'src/i18n/routing.ts'),
+      `export const routing = defineRouting({
+  locales: ['en', 'de'],
+  localePrefix: 'always',
+  pathnames: { '/breakfast': { de: '/fruehstueck' } },
+});`
+    );
+
+    expect(await detectNextIntlRoutingOptions(rootDir)).toEqual([
+      'pathnames',
+      'localePrefix',
+    ]);
+  });
+
+  it('returns nothing for a default routing or without a routing file', async () => {
+    expect(await detectNextIntlRoutingOptions(rootDir)).toEqual([]);
+
+    await writeFile(
+      join(rootDir, 'src/i18n/routing.ts'),
+      `export const routing = defineRouting({ locales: ['en', 'de'] });`
+    );
+
+    expect(await detectNextIntlRoutingOptions(rootDir)).toEqual([]);
   });
 });

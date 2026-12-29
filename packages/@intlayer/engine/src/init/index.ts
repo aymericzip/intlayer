@@ -38,6 +38,7 @@ import {
   detectLinguiCatalogPattern,
   detectMissingIntlayerPackages,
   detectNextIntlMessagesPattern,
+  detectNextIntlRoutingOptions,
   detectPackageManager,
   ESLINT_FLAT_CONFIG_FILES,
   ensureDirectory,
@@ -909,27 +910,34 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
 
         if (compatVitePluginConfig) {
           const { replacesVitePlugin } = compatVitePluginConfig;
+          // Drop-in replacement: rewrite the original i18n vite plugin's import
+          // source, keeping its binding and call site (e.g. lingui).
+          const replacedContent = replacesVitePlugin
+            ? replaceViteConfigPluginImportSource(
+                content,
+                replacesVitePlugin.importName,
+                replacesVitePlugin.fromPackageSource,
+                compatVitePluginConfig.pluginPackageSource,
+                replacesVitePlugin.dropsOptions
+              )
+            : content;
 
           if (content.includes(compatVitePluginConfig.pluginPackageSource)) {
             logger(
               `${v} ${colorizePath(file)} already includes ${compatVitePluginConfig.pluginPackageSource}`
             );
-          } else if (
-            replacesVitePlugin &&
-            content.includes(replacesVitePlugin.fromPackageSource)
-          ) {
-            // Drop-in replacement: rewrite the original i18n vite plugin's import
-            // source, keeping its binding and call site (e.g. lingui).
-            const updatedContent = replaceViteConfigPluginImportSource(
-              content,
-              replacesVitePlugin.importName,
-              replacesVitePlugin.fromPackageSource,
-              compatVitePluginConfig.pluginPackageSource
-            );
-            await writeFileToRoot(rootDir, file, updatedContent);
+          } else if (replacedContent !== content) {
+            await writeFileToRoot(rootDir, file, replacedContent);
             logger(
-              `${v} Updated ${colorizePath(file)} to import ${replacesVitePlugin.importName} from ${compatVitePluginConfig.pluginPackageSource}`
+              `${v} Updated ${colorizePath(file)} to import ${compatVitePluginConfig.pluginFunctionName} from ${compatVitePluginConfig.pluginPackageSource}`
             );
+
+            if (compatVitePluginConfig.pluginFunctionName === 'vueI18n') {
+              logger(
+                `${x} The <i18n> blocks of the components are not read: move their messages to your message files.`,
+                { level: 'warn' }
+              );
+            }
           } else {
             const updatedContent = updateViteConfigForCompatPlugin(
               content,
@@ -1005,6 +1013,16 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
             );
           }
         } else if (allDeps['next-intl'] || allDeps['@intlayer/next-intl']) {
+          const ignoredRoutingOptions =
+            await detectNextIntlRoutingOptions(rootDir);
+
+          if (ignoredRoutingOptions.length > 0) {
+            logger(
+              `${x} The next-intl routing options ${ignoredRoutingOptions.join(', ')} are not read by Intlayer: declare them in ${colorizePath('intlayer.config')} (\`routing.rewrite\`, \`routing.mode\`), or your current URLs may return a 404.`,
+              { level: 'warn' }
+            );
+          }
+
           if (!content.includes('@intlayer/next-intl/plugin')) {
             const updatedContent = updateNextConfigForNextIntl(
               content,

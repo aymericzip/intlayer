@@ -367,6 +367,29 @@ export default defineConfig({
       );
     });
 
+    it('replaces a default import and empties its call', () => {
+      const content = `import vue from "@vitejs/plugin-vue";
+import vueI18n from "@intlify/unplugin-vue-i18n/vite";
+
+export default {
+  plugins: [vue({ isProduction: true }), vueI18n({ include: "./locales/**" })],
+};
+`;
+      const updated = replaceViteConfigPluginImportSource(
+        content,
+        'default',
+        '@intlify/unplugin-vue-i18n/vite',
+        '@intlayer/vue-i18n/plugin',
+        true
+      );
+
+      expect(updated).toContain(
+        'import vueI18n from "@intlayer/vue-i18n/plugin";'
+      );
+      expect(updated).not.toContain('@intlify/unplugin-vue-i18n');
+      expect(updated).toContain('vue({ isProduction: true }), vueI18n()');
+    });
+
     it('returns the content unchanged when no matching import is present', () => {
       const content = `import { defineConfig } from "vite";
 

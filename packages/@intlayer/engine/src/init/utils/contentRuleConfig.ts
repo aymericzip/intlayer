@@ -57,11 +57,17 @@ export const toCatalogContentRule = (
   const namesDictionary = getPatternVariables(content).some((variable) =>
     (KEY_SOURCE_VARIABLES as readonly string[]).includes(variable)
   );
-  const splitKeys = isPortableObject ? false : Boolean(syncConfig.splitKeys);
-  const conventionalSplitKeys =
+  const conventionalSplitKeys: SplitKeysMode =
     isPortableObject && !format
       ? false
       : CONTENT_FORMATS[format ?? 'intlayer'].splitKeys;
+  // The format of a library knows how the library names its messages
+  const isLibraryFormat =
+    format !== undefined && CONTENT_FORMATS[format].packages.length > 0;
+  const splitKeys: SplitKeysMode = isPortableObject
+    ? false
+    : (syncConfig.splitKeys ??
+      (isLibraryFormat ? conventionalSplitKeys : false));
 
   return {
     content,

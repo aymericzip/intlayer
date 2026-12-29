@@ -27,15 +27,34 @@ describe('toCatalogContentRule', () => {
     ).toEqual({ content: '/messages/{{locale}}.json', format: 'next-intl' });
   });
 
-  it('writes `splitKeys` when the format does not split by default', () => {
+  it('follows the convention of the library when `init` found none', () => {
     expect(
       toCatalogContentRule(
         { format: 'icu', sourceTemplate: './i18n/${locale}.json' },
         ['react-intl']
       )
+    ).toEqual({ content: '/i18n/{{locale}}.json', format: 'react-intl' });
+    expect(
+      toCatalogContentRule(
+        { format: 'vue-i18n', sourceTemplate: './locales/${locale}.json' },
+        ['vue-i18n']
+      )
+    ).toEqual({ content: '/locales/{{locale}}.json', format: 'vue-i18n' });
+  });
+
+  it('writes `splitKeys` when it differs from the convention', () => {
+    expect(
+      toCatalogContentRule(
+        {
+          format: 'icu',
+          sourceTemplate: './messages/${locale}.json',
+          splitKeys: false,
+        },
+        ['next-intl']
+      )
     ).toEqual({
-      content: '/i18n/{{locale}}.json',
-      format: 'react-intl',
+      content: '/messages/{{locale}}.json',
+      format: 'next-intl',
       splitKeys: false,
     });
   });

@@ -403,6 +403,35 @@ const findScriptTemplate = async (
     : `${directoryTemplate}/${BARREL_NAME}${extname(barrel)}`;
 };
 
+/** Routing options of next-intl that Intlayer reads from its own config. */
+const NEXT_INTL_ROUTING_OPTIONS = ['pathnames', 'localePrefix'] as const;
+
+/**
+ * Lists the options of the `next-intl` routing file (`i18n/routing.ts`) that
+ * the adapter ignores, and that decide the URLs of the app.
+ *
+ * @param rootDir - Project root directory.
+ */
+export const detectNextIntlRoutingOptions = async (
+  rootDir: string
+): Promise<string[]> => {
+  for (const directory of ['i18n', 'src/i18n']) {
+    for (const extension of ['ts', 'tsx', 'js', 'mjs']) {
+      const routingFile = `${directory}/routing.${extension}`;
+
+      if (!(await exists(rootDir, routingFile))) continue;
+
+      const content = await readFileFromRoot(rootDir, routingFile);
+
+      return NEXT_INTL_ROUTING_OPTIONS.filter((option) =>
+        new RegExp(`\\b${option}\\s*[:,}]`).test(content)
+      );
+    }
+  }
+
+  return [];
+};
+
 /**
  * Derives the messages source template from a `next-intl` `i18n/request.ts`
  * file, which is the authoritative location of the messages path in a next-intl

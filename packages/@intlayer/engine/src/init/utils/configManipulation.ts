@@ -875,34 +875,41 @@ export const updateViteConfigForCompatPlugin = (
  * `import { lingui } from "@intlayer/lingui/plugin"`, leaving `lingui()` in the
  * `plugins` array as-is. Returns the content unchanged when no matching import
  * is found.
+ *
+ * @param importName - Imported binding, `'default'` for a default import.
+ * @param dropsOptions - Empties the plugin call. Default: `false`.
  */
 export const replaceViteConfigPluginImportSource = (
   content: string,
   importName: string,
   fromPackageSource: string,
-  toPackageSource: string
+  toPackageSource: string,
+  dropsOptions = false
 ): string => {
   const ast = recast.parse(content, {
     parser: typescriptParser,
   });
 
   let changed = false;
+  let localName: unknown;
 
   recast.visit(ast, {
     visitImportDeclaration(path) {
       const { source, specifiers } = path.node;
-      const importsBinding = (specifiers ?? []).some(
-        (specifier) =>
-          n.ImportSpecifier.check(specifier) &&
-          specifier.imported.name === importName
+      const importedBinding = (specifiers ?? []).find((specifier) =>
+        n.ImportSpecifier.check(specifier)
+          ? specifier.imported.name === importName
+          : importName === 'default' &&
+            n.ImportDefaultSpecifier.check(specifier)
       );
 
       if (
         n.StringLiteral.check(source) &&
         source.value === fromPackageSource &&
-        importsBinding
+        importedBinding
       ) {
         source.value = toPackageSource;
+        localName = importedBinding.local?.name ?? importName;
         changed = true;
       }
 
@@ -911,6 +918,21 @@ export const replaceViteConfigPluginImportSource = (
   });
 
   if (!changed) return content;
+
+  if (dropsOptions) {
+    recast.visit(ast, {
+      visitCallExpression(path) {
+        const { callee } = path.node;
+
+        if (n.Identifier.check(callee) && callee.name === localName) {
+          path.node.arguments = [];
+        }
+
+        this.traverse(path);
+      },
+    });
+  }
+
   return recast.print(ast).code;
 };
 

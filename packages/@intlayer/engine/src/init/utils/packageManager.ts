@@ -59,10 +59,15 @@ export type CompatVitePluginConfig = {
    * injecting a second import and appending another plugin to the array.
    */
   replacesVitePlugin?: {
-    /** Imported binding to keep, e.g. `'lingui'`. */
+    /**
+     * Imported binding to keep, e.g. `'lingui'`, or `'default'` for a default
+     * import, whatever its local name.
+     */
     importName: string;
     /** Original package source to rewrite, e.g. `'@lingui/vite-plugin'`. */
     fromPackageSource: string;
+    /** Empties the plugin call, whose options the compat plugin does not take. */
+    dropsOptions?: boolean;
   };
 };
 
@@ -694,6 +699,12 @@ export const detectMissingIntlayerPackages = (
     compatVitePluginConfig ??= {
       pluginFunctionName: 'vueI18n',
       pluginPackageSource: '@intlayer/vue-i18n/plugin',
+      // Compiled messages of the original plugin render as `[object Object]`
+      replacesVitePlugin: {
+        importName: 'default',
+        fromPackageSource: '@intlify/unplugin-vue-i18n/vite',
+        dropsOptions: true,
+      },
     };
   }
 
