@@ -427,7 +427,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
     },
     async (props) => {
       try {
-        const rows = listContentDeclarationRows(props);
+        const rows = await listContentDeclarationRows(props);
         return {
           content: [
             {

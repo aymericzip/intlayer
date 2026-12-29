@@ -1,4 +1,4 @@
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import {
   colon,
   colorizeKey,
@@ -19,6 +19,12 @@ type ListContentDeclarationOptions = {
   absolute?: boolean;
 };
 
+/**
+ * Lists the content declarations of a project.
+ *
+ * @param options - Project configuration and format of the paths.
+ * @returns The key and the file path of each declaration, `Remote` without file.
+ */
 export const listContentDeclarationRows = async (
   options?: ListContentDeclarationOptions
 ) => {
@@ -28,14 +34,24 @@ export const listContentDeclarationRows = async (
 
   const unmergedDictionariesRecord = getUnmergedDictionaries(config);
 
+  const { baseDir } = config.system;
+
+  /** File paths are stored relative to the project, not to the process. */
+  const formatDeclarationPath = (filePath: string | undefined): string => {
+    if (!filePath) return 'Remote';
+
+    const absolutePath = resolve(baseDir, filePath);
+
+    return options?.absolute ? absolutePath : relative(baseDir, absolutePath);
+  };
+
   const rows = Object.values(unmergedDictionariesRecord)
     .flat()
     .map((dictionary) => ({
       key: dictionary.key ?? '',
-      path: options?.absolute
-        ? (dictionary.filePath ?? 'Remote')
-        : relative(config.system.baseDir, dictionary.filePath ?? 'Remote'),
+      path: formatDeclarationPath(dictionary.filePath),
     }));
+
   return rows;
 };
 
