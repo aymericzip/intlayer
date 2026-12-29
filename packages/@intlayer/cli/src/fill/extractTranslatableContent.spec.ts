@@ -5,6 +5,24 @@ import {
 } from './extractTranslatableContent';
 
 describe('extractTranslatableContent', () => {
+  it('leaves out the variable names and the references of the nodes', () => {
+    const { translatableDictionary } = extractTranslatableContent({
+      late: {
+        $plural: { one: 'One day late', other: '{{days}} days late' },
+        $variable: 'days',
+      },
+      footer: { $nest: 'shared-footer', $path: 'title' },
+      terms: { $file: './terms.md' },
+      variable: 'A field of the author',
+    });
+
+    expect(translatableDictionary).toEqual({
+      1: 'One day late',
+      2: '<1> days late',
+      3: 'A field of the author',
+    });
+  });
+
   it('should extract translatable string content from a varied dictionary', () => {
     const input = {
       myEntry: "content extractable because it's a string",

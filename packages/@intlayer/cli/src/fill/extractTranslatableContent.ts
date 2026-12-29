@@ -1,4 +1,10 @@
 import { replaceSecrets } from '@intlayer/engine/utils';
+import {
+  FILE,
+  getNodeKey,
+  isNodeAttributeKey,
+  NESTED,
+} from '@intlayer/types/nodeType';
 
 export type ExtractedContentProps = {
   index: number;
@@ -11,6 +17,19 @@ export type ExtractedContentResult = {
   extractedContent: ExtractedContentProps[];
   translatableDictionary: Record<number, string>;
 };
+
+/** Keys of the nodes holding a reference: a dictionary key, a file path. */
+const REFERENCE_NODE_KEYS: ReadonlySet<string> = new Set([
+  getNodeKey(NESTED),
+  getNodeKey(FILE),
+]);
+
+/**
+ * Whether the value of a key is read by the code, not by the visitor: the
+ * variable name of a plural (`$variable`), the target of a `$nest`…
+ */
+const isTechnicalKey = (key: string): boolean =>
+  isNodeAttributeKey(key) || REFERENCE_NODE_KEYS.has(key);
 
 export const extractTranslatableContent = (
   content: any,
@@ -60,7 +79,7 @@ export const extractTranslatableContent = (
     });
   } else if (typeof content === 'object' && content !== null) {
     for (const key in content) {
-      if (Object.hasOwn(content, key)) {
+      if (Object.hasOwn(content, key) && !isTechnicalKey(key)) {
         extractTranslatableContent(content[key], [...currentPath, key], state);
       }
     }

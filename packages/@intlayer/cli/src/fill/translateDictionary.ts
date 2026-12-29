@@ -119,6 +119,9 @@ export const translateDictionary = async (
     ...options,
   } as const;
 
+  const applicationContext =
+    aiOptions?.applicationContext ?? configuration.ai?.applicationContext;
+
   const notifySuccess = () => {
     followingErrors = 0;
     options?.onSuccess?.();
@@ -168,6 +171,7 @@ export const translateDictionary = async (
             const result = await aiClient.auditDictionaryMetadata({
               fileContent: JSON.stringify(defaultLocaleDictionary),
               aiConfig,
+              applicationContext,
             });
 
             return {
@@ -378,6 +382,7 @@ export const translateDictionary = async (
                       outputLocale: targetLocale,
                       mode,
                       aiConfig,
+                      applicationContext,
                       componentContext,
                     });
                   } else {
