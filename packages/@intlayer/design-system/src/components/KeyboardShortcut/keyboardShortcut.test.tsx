@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'bun:test';
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { KeyboardShortcut } from './KeyboardShortcut';
 
 // Mock useDevice hook
@@ -114,7 +114,9 @@ describe('KeyboardShortcut', () => {
     });
     const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
 
-    window.dispatchEvent(event);
+    act(() => {
+      window.dispatchEvent(event);
+    });
 
     expect(preventDefaultSpy).toHaveBeenCalled();
   });

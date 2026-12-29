@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import type { FC } from 'react';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 
@@ -18,7 +24,9 @@ const setSystemPreference = (isDark: boolean) => {
   const changeEvent = new Event('change');
 
   Object.defineProperty(changeEvent, 'matches', { value: isDark });
-  mediaQueryList.dispatchEvent(changeEvent);
+  act(() => {
+    mediaQueryList.dispatchEvent(changeEvent);
+  });
 };
 
 const getAppliedTheme = () =>

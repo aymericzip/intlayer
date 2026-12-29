@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import type { FC } from 'react';
 import { useScrollDetection } from './useScrollDetection';
 
@@ -32,11 +32,12 @@ const emitResize = () => {
 };
 
 /** Reports a resize, then the layout of the next frame, where it is measured. */
-const emitResizeAndLayout = async () => {
-  emitResize();
-  await new Promise((resolve) => requestAnimationFrame(resolve));
-  emitResize();
-};
+const emitResizeAndLayout = () =>
+  act(async () => {
+    emitResize();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    emitResize();
+  });
 
 describe('useScrollDetection', () => {
   beforeEach(() => {

@@ -26,14 +26,19 @@ vi.mock('@api/index', () => ({
 }));
 
 vi.mock('react-intlayer', () => {
-  /** Content where every field is its own name, callable as an insertion. */
+  const insertionFields = new Set<string>(['toggleCollapse']);
+
+  /** Renderable content where every field displays its own name. */
   const createContent = (name: string): unknown =>
-    new Proxy(() => createContent(name), {
-      get: (_target, field) => {
+    new Proxy([name], {
+      get: (target, field, receiver) => {
         if (field === 'value') return name;
-        if (field === Symbol.toPrimitive) return () => name;
-        if (typeof field === 'symbol' || field === '$$typeof') return undefined;
-        return createContent(field);
+        if (typeof field === 'symbol' || field in target) {
+          return Reflect.get(target, field, receiver);
+        }
+        return insertionFields.has(field)
+          ? () => createContent(field)
+          : createContent(field);
       },
     });
 

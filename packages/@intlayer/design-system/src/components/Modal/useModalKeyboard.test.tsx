@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -96,7 +97,7 @@ describe('useModalKeyboard', () => {
     focus.mockRestore();
   });
 
-  test('names the dialog, moves focus in, and gives it back on close', () => {
+  test('names the dialog, moves focus in, and gives it back on close', async () => {
     render(<ToggledModal />);
     const openButton = screen.getByText('open');
     openButton.focus();
@@ -107,6 +108,9 @@ describe('useModalKeyboard', () => {
 
     pressKey('Escape');
     expect(document.activeElement).toBe(openButton);
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   test('wraps Tab at both ends', () => {
@@ -164,6 +168,9 @@ describe('useModalKeyboard', () => {
     pressKey('Enter', { repeat: true });
     pressKey('Enter');
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   test('submits from the selected choice of a switch only', async () => {
@@ -181,6 +188,9 @@ describe('useModalKeyboard', () => {
     screen.getByRole('tab', { name: 'On' }).focus();
     expect(pressKey('Enter')).toBe(false);
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   test('ignores Enter for a sensitive modal', () => {

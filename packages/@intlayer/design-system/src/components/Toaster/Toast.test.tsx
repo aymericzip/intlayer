@@ -35,7 +35,7 @@ describe('Toast', () => {
     vi.useRealTimers();
   });
 
-  test('closes itself after its duration', () => {
+  test('closes itself after its duration', async () => {
     const onOpenChange = vi.fn();
     render(<Harness onOpenChange={onOpenChange} duration={1000} />);
 
@@ -48,9 +48,12 @@ describe('Toast', () => {
       vi.advanceTimersByTime(1);
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
-  test('pauses its timer while the viewport is hovered', () => {
+  test('pauses its timer while the viewport is hovered', async () => {
     const onOpenChange = vi.fn();
     const { container } = render(
       <ToastProvider duration={1000}>
@@ -77,9 +80,12 @@ describe('Toast', () => {
       vi.advanceTimersByTime(400);
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
-  test('closes from the close button, the action and Escape', () => {
+  test('closes from the close button, the action and Escape', async () => {
     const onOpenChange = vi.fn();
     const { unmount } = render(
       <Harness onOpenChange={onOpenChange} duration={Infinity} />
@@ -101,5 +107,8 @@ describe('Toast', () => {
     render(<Harness onOpenChange={onEscapeOpenChange} duration={Infinity} />);
     fireEvent.keyDown(screen.getByRole('listitem'), { key: 'Escape' });
     expect(onEscapeOpenChange).toHaveBeenLastCalledWith(false);
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 });

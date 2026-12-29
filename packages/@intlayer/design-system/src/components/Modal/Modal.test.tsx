@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { Modal } from './Modal';
 
 // The real packages load the config and dictionaries (and esbuild) at import
@@ -93,7 +93,7 @@ describe('Modal', () => {
     expect(screen.queryByText('Next title')).not.toBeNull();
   });
 
-  test('is inert once closed', () => {
+  test('is inert once closed', async () => {
     const { rerender } = render(
       <Modal isOpen aria-label="dialog">
         <p>content</p>
@@ -109,5 +109,8 @@ describe('Modal', () => {
       </Modal>
     );
     expect(overlay?.hasAttribute('inert')).toBe(true);
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 });

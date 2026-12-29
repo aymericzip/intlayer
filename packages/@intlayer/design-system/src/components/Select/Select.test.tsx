@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from 'bun:test';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { Select } from './Select';
 
 type HarnessProps = {
@@ -92,6 +98,9 @@ describe('Select', () => {
 
     fireEvent.keyDown(listbox, { key: 'Enter' });
     expect(onValueChange).toHaveBeenCalledWith('cherry');
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   test('closes on Escape and returns focus to the trigger', async () => {
@@ -168,6 +177,9 @@ describe('Select with a search field', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
 
     expect(onValueChange).toHaveBeenCalledWith('apple');
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   test('moves between the search field and the options', async () => {

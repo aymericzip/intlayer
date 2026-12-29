@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { DictionaryDetailsForm } from './DictionaryDetailsForm';
 
 const setEditedDictionary = vi.hoisted(() => vi.fn());
@@ -133,7 +139,7 @@ describe('DictionaryDetailsForm', () => {
     );
   });
 
-  it('changes the import mode from the menu of the edit button', () => {
+  it('changes the import mode from the menu of the edit button', async () => {
     renderForm(createDictionary());
     fireEvent.click(getAdvancedButton());
 
@@ -148,6 +154,9 @@ describe('DictionaryDetailsForm', () => {
     expect(setEditedDictionary).toHaveBeenLastCalledWith(
       expect.objectContaining({ importMode: 'dynamic' })
     );
+
+    // Lets the pending updates settle
+    await act(async () => {});
   });
 
   it('never makes a dictionary of the CMS local only', () => {
