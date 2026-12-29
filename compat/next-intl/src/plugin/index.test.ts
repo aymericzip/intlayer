@@ -1,12 +1,28 @@
 import { describe, expect, it, vi } from 'bun:test';
 import type { NextConfig } from 'next';
 
+let intlayerOptions: { override?: { routing?: { storage?: unknown } } } = {};
+let customConfiguration: { routing?: { storage?: string } } | undefined;
+
 vi.mock('next-intlayer/server', () => ({
-  withIntlayer: async (nextConfig: NextConfig) => nextConfig,
+  withIntlayer: async (
+    nextConfig: NextConfig,
+    options: typeof intlayerOptions
+  ) => {
+    intlayerOptions = options;
+    return nextConfig;
+  },
 }));
 
 vi.mock('@intlayer/config/node', () => ({
-  getConfiguration: () => ({ system: { baseDir: process.cwd() }, routing: {} }),
+  // The resolved configuration always holds a storage
+  getConfigurationAndFilePath: () => ({
+    configuration: {
+      system: { baseDir: process.cwd() },
+      routing: { storage: ['cookie', 'header'] },
+    },
+    customConfiguration,
+  }),
 }));
 
 vi.mock('@intlayer/config/logger', () => ({
@@ -32,6 +48,21 @@ const getWebpackAliases = (nextConfig: NextConfig): Record<string, string> => {
 };
 
 describe('createNextIntlPlugin', () => {
+  it('keeps the NEXT_LOCALE cookie unless the project sets a storage', async () => {
+    customConfiguration = { routing: {} };
+    await createNextIntlPlugin()({});
+
+    expect(intlayerOptions.override?.routing?.storage).toEqual([
+      { type: 'cookie', name: 'NEXT_LOCALE' },
+      { type: 'header', name: 'x-intlayer-locale' },
+    ]);
+
+    customConfiguration = { routing: { storage: 'cookie' } };
+    await createNextIntlPlugin()({});
+
+    expect(intlayerOptions.override).toBeUndefined();
+  });
+
   it('bundles next-intl and its compat so Pages Router does not externalize them', async () => {
     const nextConfig = await createNextIntlPlugin()({
       transpilePackages: ['some-package', 'next-intl'],

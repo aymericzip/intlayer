@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { NEXT_INTL_CALLERS } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
-import { getConfiguration } from '@intlayer/config/node';
+import { getConfigurationAndFilePath } from '@intlayer/config/node';
 import { runOnce } from '@intlayer/engine/utils';
 import type { NextConfig } from 'next';
 import { withIntlayer } from 'next-intlayer/server';
@@ -155,7 +155,8 @@ const toTurbopackAlias = (absolutePath: string): string =>
  */
 export const createNextIntl = (_i18nPath?: string) => {
   return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
-    const intlayerConfig = getConfiguration();
+    const { configuration: intlayerConfig, customConfiguration } =
+      getConfigurationAndFilePath();
     const appLogger = getAppLogger(intlayerConfig);
 
     runOnce(
@@ -261,16 +262,9 @@ export const createNextIntl = (_i18nPath?: string) => {
     // configured their own routing.storage in intlayer.config.ts.
     // This lets users override via intlayer.config.ts while keeping
     // next-intl compatibility (NEXT_LOCALE) as the default.
-    let hasUserDefinedStorage = false;
-    try {
-      hasUserDefinedStorage = !!(
-        intlayerConfig?.routing &&
-        'storage' in intlayerConfig.routing &&
-        intlayerConfig.routing.storage !== undefined
-      );
-    } catch {
-      // If the config file cannot be read, fall back to the NEXT_LOCALE default.
-    }
+    // Read from the file: the resolved configuration always holds a storage.
+    const hasUserDefinedStorage =
+      customConfiguration?.routing?.storage !== undefined;
 
     const configOptions = hasUserDefinedStorage
       ? { compatCallers: NEXT_INTL_CALLERS }
