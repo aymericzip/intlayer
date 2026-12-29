@@ -667,6 +667,31 @@ const blogDataContent: Dictionary = {
         uk: 'Гід',
       }),
       subSections: {
+        'how-to-translate-an-app': {
+          title: t({
+            en: 'How to translate your app',
+            'en-GB': 'How to translate your app',
+            fr: 'Comment traduire votre app',
+            es: 'Cómo traducir tu app',
+            de: 'So übersetzen Sie Ihre App',
+            ja: 'アプリを翻訳する方法',
+            ko: '앱을 번역하는 방법',
+            zh: '如何翻译你的应用',
+            it: 'Come tradurre la tua app',
+            pt: 'Como traduzir seu app',
+            hi: 'अपने ऐप का अनुवाद कैसे करें',
+            ar: 'كيف تترجم تطبيقك',
+            'he-IL': 'איך לתרגם את האפליקציה שלכם',
+            ru: 'Как перевести приложение',
+            tr: 'Uygulamanızı nasıl çevirirsiniz',
+            pl: 'Jak przetłumaczyć aplikację',
+            id: 'Cara menerjemahkan aplikasi Anda',
+            vi: 'Cách dịch ứng dụng của bạn',
+            uk: 'Як перекласти застосунок',
+          }),
+          default: getBlogMetadata('./blog/en/how_to_translate_an_app.md'),
+          frameworks: ['react', 'nextjs', 'vue', 'svelte', 'angular'],
+        },
         'nextjs-compiler': {
           title: t({
             en: 'Make existing Next.js app multilingual',
