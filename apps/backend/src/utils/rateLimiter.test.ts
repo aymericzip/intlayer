@@ -6,6 +6,7 @@ import type { Session } from '@/types/session.types';
 import {
   aiWritingLimiter,
   ipLimiter,
+  scanLimiter,
   sessionReadLimiter,
   unauthenticatedChatBotLimiter,
 } from './rateLimiter';
@@ -162,5 +163,58 @@ describe('AI limiters', () => {
 
   it('limits the chat of signed-out visitors', async () => {
     expect((await sendAIRequests(null)).chat).toEqual(LIMITED);
+  });
+});
+
+describe('scan limiter', () => {
+  /** Number of scans accepted out of 61 in a row, per session. */
+  const countAcceptedScans = async (
+    sessions: (Partial<Session> | null)[]
+  ): Promise<number[]> => {
+    const logError = spyOn(logger, 'error').mockImplementation(() => logger);
+    let currentSession: Partial<Session> | null = null;
+
+    try {
+      app = Fastify();
+      app.decorateRequest('session', null);
+      app.addHook('onRequest', async (request) => {
+        request.session = currentSession as Session | null;
+      });
+      await app.register(fastifyRateLimit, ipLimiter);
+      app.get('/scan', { config: { rateLimit: scanLimiter } }, async () => ({
+        ok: true,
+      }));
+
+      const acceptedCounts: number[] = [];
+
+      for (const session of sessions) {
+        currentSession = session;
+        let acceptedCount = 0;
+
+        for (let index = 0; index < 61; index += 1) {
+          const { statusCode } = await app.inject({
+            url: '/scan',
+            headers: CLIENT_HEADERS,
+          });
+          if (statusCode === 200) acceptedCount += 1;
+        }
+
+        acceptedCounts.push(acceptedCount);
+      }
+
+      return acceptedCounts;
+    } finally {
+      logError.mockRestore();
+    }
+  };
+
+  const user = { id: 'user-1' } as unknown as Session['user'];
+
+  it('lets a visitor past the limit scan once signed in', async () => {
+    expect(await countAcceptedScans([null, { user }])).toEqual([10, 60]);
+  });
+
+  it('limits the demo account like a visitor', async () => {
+    expect(await countAcceptedScans([{ user, isDemo: true }])).toEqual([10]);
   });
 });

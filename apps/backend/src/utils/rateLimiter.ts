@@ -153,6 +153,34 @@ export const analyticsSetupCheckLimiter: RateLimitOptions = {
   max: 5,
 };
 
+const ONE_HOUR_MS = 60 * ONE_MINUTE_MS;
+
+/** Scans per hour of a client address without a personal account. */
+const VISITOR_SCANS_PER_HOUR = 10;
+
+/** Scans per hour of a client address signed in to a personal account. */
+const ACCOUNT_SCANS_PER_HOUR = 60;
+
+/**
+ * Limiter for the routes starting a website scan: each one opens a headless
+ * browser or crawls a third-party site. Counted apart for visitors, so signing
+ * in lifts a reached limit.
+ */
+export const scanLimiter: RateLimitOptions = {
+  ...ipLimiter,
+  max: (request) =>
+    hasPersonalAccount(request)
+      ? ACCOUNT_SCANS_PER_HOUR
+      : VISITOR_SCANS_PER_HOUR,
+  timeWindow: ONE_HOUR_MS,
+  keyGenerator: (request) =>
+    `${hasPersonalAccount(request) ? '' : 'visitor-'}${getRequestRateLimitKey(request)}`,
+  errorResponseBuilder: createErrorResponseBuilder(
+    'RATE_LIMIT_EXCEEDED',
+    'hour'
+  ),
+};
+
 /**
  * Limiter for public blog comment submissions: each one emails the team, so
  * an IP may post 5 comments per 10 minutes.

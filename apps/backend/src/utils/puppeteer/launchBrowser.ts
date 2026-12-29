@@ -13,12 +13,65 @@ const defaultArgs = [
   '--disable-features=Translate,BackForwardCache',
 ];
 
-export const launchBrowser = (overrides?: LaunchOptions): Promise<Browser> =>
-  puppeteer.launch({
-    headless: true,
-    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-    args: defaultArgs,
-    pipe: false,
-    dumpio: false,
-    ...overrides,
+/** Browsers open at once in this process, whatever asked for them. */
+const MAX_OPEN_BROWSERS = 2;
+
+/** Launches waiting for a slot; beyond this, new ones are refused. */
+const MAX_WAITING_LAUNCHES = 20;
+
+let openBrowserCount = 0;
+const waitingLaunches: (() => void)[] = [];
+
+/** Resolves once a browser may open, or throws when too many are waiting. */
+const acquireBrowserSlot = async (): Promise<void> => {
+  if (openBrowserCount < MAX_OPEN_BROWSERS) {
+    openBrowserCount += 1;
+    return;
+  }
+
+  if (waitingLaunches.length >= MAX_WAITING_LAUNCHES) {
+    throw new Error('Too many scans are running. Try again in a few minutes.');
+  }
+
+  await new Promise<void>((resolve) => {
+    waitingLaunches.push(resolve);
   });
+};
+
+/** Hands the slot to the next waiting launch, or frees it. */
+const releaseBrowserSlot = (): void => {
+  const startNextLaunch = waitingLaunches.shift();
+
+  if (startNextLaunch) {
+    startNextLaunch();
+  } else {
+    openBrowserCount -= 1;
+  }
+};
+
+/**
+ * Opens a headless browser, waiting while too many are already open. The slot
+ * is freed once the browser closes or crashes.
+ */
+export const launchBrowser = async (
+  overrides?: LaunchOptions
+): Promise<Browser> => {
+  await acquireBrowserSlot();
+
+  try {
+    const browser = await puppeteer.launch({
+      headless: true,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+      args: defaultArgs,
+      pipe: false,
+      dumpio: false,
+      ...overrides,
+    });
+    browser.once('disconnected', releaseBrowserSlot);
+
+    return browser;
+  } catch (error) {
+    releaseBrowserSlot();
+    throw error;
+  }
+};
