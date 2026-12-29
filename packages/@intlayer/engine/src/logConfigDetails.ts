@@ -48,5 +48,6 @@ export const logConfigDetails = (options?: GetConfigurationOptions) => {
     {
       cacheTimeoutMs: 1000 * 60, // 1 minute
     }
-  );
+    // Informational only: an unwritable cache directory must not fail the command
+  ).catch(() => undefined);
 };
