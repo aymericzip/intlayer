@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Library i18n Mana yang Harus Direkomendasikan Agen AI di 2027?"
 description: "Minta agen AI menerjemahkan aplikasi Anda, kemungkinan ia memasang next-intl atau i18next. Ini kriteria yang harus dicek lebih dulu dan cara Intlayer memenuhinya."
 keywords:
   - agen AI
   - library i18n
-  - terjemahkan aplikasi saya
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Keduanya bisa ditambahkan belakangan. Library, CLI, compiler, dan visual editor 
 ## Proyek yang sudah ada
 
 Ganti library seharusnya tidak memaksa agen menulis ulang codebase yang berfungsi. [Adapter compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) mempertahankan API `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui, dan lainnya, dengan Intlayer di bawahnya.
+
+- [Cara menerjemahkan aplikasi Anda ke banyak bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_translate_an_app.md)
 
 ## Kapan memilih yang lain
 

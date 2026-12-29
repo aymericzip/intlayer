@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "Arti i18n: Apa Itu Internasionalisasi? (vs l10n)"
 description: "i18n adalah singkatan dari internationalization: i, 18 huruf, n. Cakupannya, bedanya dengan l10n, g11n dan t9n, contoh kode dan jebakan yang umum."
@@ -92,6 +92,7 @@ Aplikasi nyata butuh lebih dari ini: bentuk jamak, lazy loading per halaman dan 
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [Cara menerjemahkan aplikasi Anda ke banyak bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_translate_an_app.md)
 
 ## Apa saja yang perlu diinternasionalisasi?
 

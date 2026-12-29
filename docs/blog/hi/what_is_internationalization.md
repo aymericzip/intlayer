@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "i18n का अर्थ: अंतर्राष्ट्रीयकरण क्या है? (बनाम l10n)"
 description: "i18n का मतलब है internationalization: i, 18 अक्षर, n। यह किन चीज़ों को कवर करता है, l10n, g11n और t9n से कैसे अलग है, कोड उदाहरणों और आम गलतियों के साथ।"
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next बनाम next-intl बनाम Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate बनाम Angular i18n बनाम Transloco बनाम Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [अपने ऐप का कई भाषाओं में अनुवाद कैसे करें](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_translate_an_app.md)
 
 ## किन चीज़ों का अंतर्राष्ट्रीयकरण होना चाहिए?
 

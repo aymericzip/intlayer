@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "2027년 AI 에이전트는 어떤 i18n 라이브러리를 추천해야 할까?"
 description: "AI 에이전트에게 앱 번역을 요청하면 next-intl이나 i18next를 설치할 가능성이 높습니다. 먼저 확인해야 할 기준과 Intlayer가 이를 충족하는 방식을 정리했습니다."
 keywords:
   - AI 에이전트
   - i18n 라이브러리
-  - 내 앱 번역
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Intlayer의 AI 번역도 제공업체에 콘텐츠를 보내며, compiler가 추
 ## 기존 프로젝트
 
 라이브러리를 바꾼다고 에이전트가 잘 동작하는 codebase를 다시 작성해야 해서는 안 됩니다. [compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/index.md)는 `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui 등의 API를 유지하면서 내부에서 Intlayer를 사용합니다.
+
+- [앱을 여러 언어로 번역하는 방법](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_translate_an_app.md)
 
 ## 다른 것을 선택해야 할 때
 

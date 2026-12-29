@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "JavaScript 앱을 위한 소프트웨어 현지화 도구 (2027)"
 description: "JavaScript 앱에 필요한 현지화 도구: i18n 라이브러리, 문자열 추출, AI 번역 또는 기계 번역, TMS 또는 CMS, CI 검사와 SEO 감사."
@@ -169,6 +169,7 @@ AI는 번역 단계의 대부분을 대체하지만, 나머지는 대체하지 �
 ## 더 알아보기
 
 - [번역 관리 시스템이란](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/translation_management_system.md)
+- [앱을 여러 언어로 번역하는 방법](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_translate_an_app.md)
 - [Crowdin 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/crowdin.md)
 - [Lokalise 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/Lokalise.md)
 - [Phrase 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/phrase.md)

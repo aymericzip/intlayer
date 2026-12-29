@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Công cụ bản địa hóa phần mềm cho ứng dụng JavaScript (2027)"
 description: "Những công cụ bản địa hóa mà một ứng dụng JavaScript cần: thư viện i18n, trích xuất string, dịch AI hoặc dịch máy, TMS hoặc CMS, kiểm tra CI và kiểm tra SEO."
@@ -169,6 +169,7 @@ AI thay thế phần lớn bước dịch, không phải phần còn lại. Bạ
 ## Đọc thêm
 
 - [Hệ thống quản lý bản dịch là gì](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/translation_management_system.md)
+- [Cách dịch ứng dụng của bạn sang nhiều ngôn ngữ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_translate_an_app.md)
 - [Giải pháp thay thế Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/crowdin.md)
 - [Giải pháp thay thế Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/Lokalise.md)
 - [Giải pháp thay thế Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/phrase.md)

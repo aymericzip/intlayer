@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Biến ứng dụng Next.js hiện có thành đa ngôn ngữ"
 description: "Thêm i18n vào ứng dụng Next.js hiện có mà không viết lại: tự động trích xuất văn bản cố định, dịch bằng AI và thiết lập định tuyến bản địa hóa."
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[Hướng dẫn toàn diện dịch Next.js 16 với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md)**
 
 - [Hướng dẫn toàn diện dịch Next.js 16 với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md)
+- [Cách dịch ứng dụng của bạn sang nhiều ngôn ngữ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_translate_an_app.md)
 
 ## Câu hỏi thường gặp (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "تحويل تطبيق Next.js موجود إلى تطبيق متعدد اللغات"
 description: "أضف i18n إلى تطبيق Next.js موجود دون إعادة كتابته: استخرج النصوص الثابتة تلقائيًا، وترجمها بالذكاء الاصطناعي، واضبط التوجيه المترجم."
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[الدليل الكامل لترجمة Next.js 16 مع Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md)**
 
 - [الدليل الكامل لترجمة Next.js 16 مع Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md)
+- [كيف تترجم تطبيقك إلى عدة لغات](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_translate_an_app.md)
 
 ## الأسئلة الشائعة (FAQ)
 

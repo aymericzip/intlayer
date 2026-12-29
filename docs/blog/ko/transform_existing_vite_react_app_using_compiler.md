@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "기존 Vite + React 앱을 다국어로 만들기"
 description: "기존 Vite와 React 앱을 다시 작성하지 않고 i18n 추가: 하드코딩된 문자열을 자동 추출하고, AI로 번역하고, 번들을 작게 유지합니다."
@@ -331,6 +331,7 @@ console.log("SEO 파일이 성공적으로 생성되었습니다.");
 👉 **[Intlayer를 활용한 Vite 및 React 번역 전체 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)**
 
 - [Intlayer를 활용한 Vite 및 React 번역 전체 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
+- [앱을 여러 언어로 번역하는 방법](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_translate_an_app.md)
 
 ## 자주 묻는 질문 (FAQ)
 

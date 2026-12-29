@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Membuat aplikasi Next.js yang ada menjadi multibahasa"
 description: "Tambahkan i18n ke aplikasi Next.js yang ada tanpa menulis ulang: ekstrak teks hardcoded secara otomatis, terjemahkan dengan AI, dan atur routing terlokalisasi."
@@ -270,6 +270,7 @@ Untuk panduan teknis lengkap termasuk middleware, SSG (`generateStaticParams`), 
 👉 **[Panduan Lengkap Menerjemahkan Next.js 16 dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md)**
 
 - [Panduan Lengkap Menerjemahkan Next.js 16 dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md)
+- [Cara menerjemahkan aplikasi Anda ke banyak bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_translate_an_app.md)
 
 ## Pertanyaan yang Sering Diajukan (FAQ)
 

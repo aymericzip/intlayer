@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Rendre multilingue une app Next.js existante"
 description: "Ajoutez l'i18n à une app Next.js existante sans la réécrire : extraction automatique des textes en dur, traduction par IA et routage localisé."
@@ -271,6 +271,7 @@ Ce guide présente une vue d'ensemble des solutions pour adapter une application
 👉 **[Guide complet pour traduire Next.js 16 avec Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_nextjs_16.md)**
 
 - [Guide complet pour traduire Next.js 16 avec Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_nextjs_16.md)
+- [Comment traduire votre application en plusieurs langues](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/how_to_translate_an_app.md)
 
 ## Foire aux questions (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "JavaScript ऐप्स के लिए सॉफ़्टवेयर लोकलाइज़ेशन टूल (2027)"
 description: "एक JavaScript ऐप को जिन लोकलाइज़ेशन टूल्स की ज़रूरत होती है: i18n लाइब्रेरी, string एक्सट्रैक्शन, AI या मशीन ट्रांसलेशन, TMS या CMS, CI चेक और SEO ऑडिट।"
@@ -169,6 +169,7 @@ AI अनुवाद वाले चरण का ज़्यादातर 
 ## और पढ़ें
 
 - [ट्रांसलेशन मैनेजमेंट सिस्टम क्या है](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/translation_management_system.md)
+- [अपने ऐप का कई भाषाओं में अनुवाद कैसे करें](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_translate_an_app.md)
 - [Crowdin का विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/crowdin.md)
 - [Lokalise का विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/Lokalise.md)
 - [Phrase का विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/phrase.md)

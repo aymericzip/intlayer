@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "मौजूदा Vite + React ऐप को बहुभाषी बनाएँ"
 description: "मौजूदा Vite और React ऐप को दोबारा लिखे बिना i18n जोड़ें: हार्डकोडेड टेक्स्ट अपने आप निकालें, AI से अनुवाद करें और बंडल छोटे रखें।"
@@ -331,6 +331,7 @@ console.log("SEO फ़ाइलें सफलतापूर्वक उत�
 👉 **[Intlayer के साथ Vite और React का अनुवाद करने की संपूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md)**
 
 - [Intlayer के साथ Vite और React का अनुवाद करने की संपूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md)
+- [अपने ऐप का कई भाषाओं में अनुवाद कैसे करें](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_translate_an_app.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Как сделать существующее приложение Next.js многоязычным"
 description: "Добавьте i18n в существующее приложение Next.js без переписывания: автоматически извлеките жёстко заданные строки, переведите их с ИИ и настройте локализованную маршрутизацию."
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[Полное руководство по локализации Next.js 16 с Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_nextjs_16.md)**
 
 - [Полное руководство по локализации Next.js 16 с Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_nextjs_16.md)
+- [Как перевести приложение на несколько языков](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/how_to_translate_an_app.md)
 
 ## Часто задаваемые вопросы (FAQ)
 

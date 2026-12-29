@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "הפיכת אפליקציית Vite + React קיימת לרב-לשונית"
 description: "הוסיפו i18n לאפליקציית Vite ו-React קיימת מבלי לשכתב אותה: חלצו מחרוזות מקודדות אוטומטית, תרגמו אותן באמצעות AI ושמרו על גודל חבילה קטן."
@@ -345,6 +345,7 @@ console.log("קובצי ה-SEO נוצרו בהצלחה.");
 👉 **[מדריך מלא לתרגום Vite ו-React עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+react.md)**
 
 - [מדריך מלא לתרגום Vite ו-React עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+react.md)
+- [איך לתרגם את האפליקציה שלכם לכמה שפות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_translate_an_app.md)
 
 ## שאלות נפוצות (FAQ)
 

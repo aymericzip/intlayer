@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "AI agent nên đề xuất thư viện i18n nào trong năm 2027?"
 description: "Nhờ AI agent dịch ứng dụng, nhiều khả năng nó sẽ cài next-intl hoặc i18next. Đây là các tiêu chí cần kiểm tra trước và cách Intlayer đáp ứng chúng."
 keywords:
   - AI agent
   - thư viện i18n
-  - dịch ứng dụng của tôi
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Bạn có thể thêm cả hai sau. Thư viện, CLI, compiler và visual editor
 ## Dự án hiện có
 
 Đổi thư viện không nên buộc agent viết lại một codebase đang chạy tốt. Các [adapter compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md) giữ nguyên API của `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui và các thư viện khác, với Intlayer bên dưới.
+
+- [Cách dịch ứng dụng của bạn sang nhiều ngôn ngữ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_translate_an_app.md)
 
 ## Khi nào nên chọn thứ khác
 

@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Яку i18n-бібліотеку мають рекомендувати ШІ-агенти у 2027?"
 description: "Попросіть ШІ-агента перекласти застосунок, і він, найімовірніше, встановить next-intl або i18next. Ось критерії, які варто перевірити спершу, і як їх виконує Intlayer."
 keywords:
   - ШІ-агенти
   - i18n-бібліотека
-  - перекласти мій застосунок
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ i18n-бібліотека визначає, який текст залишає �
 ## Наявні проєкти
 
 Зміна бібліотеки не повинна змушувати агента переписувати робочу codebase. [Compat-адаптери](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) зберігають API `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui та інших, а під капотом працює Intlayer.
+
+- [Як перекласти застосунок кількома мовами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/how_to_translate_an_app.md)
 
 ## Коли обрати щось інше
 

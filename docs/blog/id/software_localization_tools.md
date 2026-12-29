@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Tool Lokalisasi Software untuk Aplikasi JavaScript (2027)"
 description: "Tool lokalisasi yang dibutuhkan aplikasi JavaScript: library i18n, ekstraksi string, terjemahan AI atau mesin, TMS atau CMS, pemeriksaan CI, dan audit SEO."
@@ -169,6 +169,7 @@ AI menggantikan sebagian besar langkah terjemahan, bukan sisanya. Anda tetap but
 ## Bacaan lanjutan
 
 - [Apa itu sistem manajemen terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/translation_management_system.md)
+- [Cara menerjemahkan aplikasi Anda ke banyak bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_translate_an_app.md)
 - [Alternatif Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/crowdin.md)
 - [Alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
 - [Alternatif Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/phrase.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "تحويل تطبيق Vite + React موجود إلى تطبيق متعدد اللغات"
 description: "أضف i18n إلى تطبيق Vite وReact موجود دون إعادة كتابته: استخرج النصوص الثابتة تلقائيًا، وترجمها بالذكاء الاصطناعي، وحافظ على صغر الحزم."
@@ -330,6 +330,7 @@ console.log("تم إنشاء ملفات SEO بنجاح.");
 👉 **[الدليل الكامل لترجمة Vite و React باستخدام Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)**
 
 - [الدليل الكامل لترجمة Vite و React باستخدام Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
+- [كيف تترجم تطبيقك إلى عدة لغات](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_translate_an_app.md)
 
 ## الأسئلة الشائعة (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Jak uczynić istniejącą aplikację Next.js wielojęzyczną"
 description: "Dodaj i18n do istniejącej aplikacji Next.js bez przepisywania: automatycznie wyodrębnij zakodowane teksty, przetłumacz je z AI i skonfiguruj lokalizowany routing."
@@ -270,6 +270,7 @@ Szczegółową instrukcję krok po kroku z obsługą middleware, SSG (`generateS
 👉 **[Kompletny przewodnik po tłumaczeniu Next.js 16 z Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_16.md)**
 
 - [Kompletny przewodnik po tłumaczeniu Next.js 16 z Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_nextjs_16.md)
+- [Jak przetłumaczyć aplikację na wiele języków](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_translate_an_app.md)
 
 ## Najczęściej zadawane pytania (FAQ)
 

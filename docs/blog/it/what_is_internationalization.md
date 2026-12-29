@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "Significato di i18n: cos'è l'internazionalizzazione? (vs l10n)"
 description: "i18n sta per internationalization (internazionalizzazione): i, 18 lettere, n. Cosa copre, come si differenzia da l10n, g11n e t9n, con esempi di codice ed errori comuni."
@@ -92,6 +92,7 @@ Le app reali hanno bisogno di altro: plurali, lazy loading per pagina e per loca
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [Come tradurre la tua app in più lingue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/how_to_translate_an_app.md)
 
 ## Cosa va internazionalizzato?
 

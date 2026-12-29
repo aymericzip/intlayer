@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Software Localisation Tools for JavaScript Apps (2027)"
 description: "The localisation tools a JavaScript app needs: i18n library, string extraction, AI or machine translation, TMS or CMS, CI checks and SEO audits."
@@ -169,6 +169,7 @@ AI replaces most of the translation step, not the rest. You still need a library
 ## Going further
 
 - [What is a translation management system](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/translation_management_system.md)
+- [How to translate your app into multiple languages](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/how_to_translate_an_app.md)
 - [Crowdin alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/l10n_platform_alternative/crowdin.md)
 - [Lokalise alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/l10n_platform_alternative/Lokalise.md)
 - [Phrase alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/l10n_platform_alternative/phrase.md)

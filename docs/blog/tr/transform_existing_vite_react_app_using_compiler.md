@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Mevcut bir Vite + React uygulamasını çok dilli yapmak"
 description: "Mevcut bir Vite ve React uygulamasına yeniden yazmadan i18n ekleyin: sabit metinleri otomatik çıkarın, yapay zekayla çevirin ve bundle'ları küçük tutun."
@@ -336,6 +336,7 @@ Eksiksiz TypeScript tip güvenliği, dinamik sözlükler ve görsel editör dahi
 👉 **[Intlayer ile Vite ve React Çevirisi İçin Tam Kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)**
 
 - [Intlayer ile Vite ve React Çevirisi İçin Tam Kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
+- [Uygulamanızı birden çok dile nasıl çevirirsiniz](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_translate_an_app.md)
 
 ## Sıkça Sorulan Sorular (FAQ)
 

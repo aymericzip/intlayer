@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "JavaScript アプリ向けソフトウェアローカライズツール（2027年版）"
 description: "JavaScript アプリに必要なローカライズツール：i18n ライブラリ、文字列の抽出、AI 翻訳と機械翻訳、TMS または CMS、CI チェック、SEO 監査。"
@@ -169,6 +169,7 @@ AI が置き換えるのは翻訳ステップの大部分で、それ以外で�
 ## さらに詳しく
 
 - [翻訳管理システムとは](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/translation_management_system.md)
+- [アプリを複数の言語に翻訳する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_translate_an_app.md)
 - [Crowdin の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/crowdin.md)
 - [Lokalise の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/Lokalise.md)
 - [Phrase の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/phrase.md)

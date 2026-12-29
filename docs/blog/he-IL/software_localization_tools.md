@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "כלי לוקליזציה לתוכנה עבור אפליקציות JavaScript ‏(2027)"
 description: "כלי הלוקליזציה שאפליקציית JavaScript צריכה: ספריית i18n, חילוץ סטרינגים, תרגום AI או תרגום מכונה, TMS או CMS, בדיקות CI וביקורת SEO."
@@ -169,6 +169,7 @@ AI מחליף את רוב שלב התרגום, לא את השאר. אתם עדי
 ## לקריאה נוספת
 
 - [מהי מערכת לניהול תרגומים](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/translation_management_system.md)
+- [איך לתרגם את האפליקציה שלכם לכמה שפות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_translate_an_app.md)
 - [חלופה ל-Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/crowdin.md)
 - [חלופה ל-Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/Lokalise.md)
 - [חלופה ל-Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/phrase.md)

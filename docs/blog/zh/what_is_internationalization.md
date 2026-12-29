@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "i18n 含义：什么是国际化？（与 l10n 的区别）"
 description: "i18n 是 internationalization（国际化）的缩写：首字母 i、中间 18 个字母、末字母 n。本文介绍它涵盖的范围、与 l10n、g11n 和 t9n 的区别，并附代码示例和常见陷阱。"
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_pick_solid_i18n_library.md)
 - [Next.js：next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular：ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [如何把应用翻译成多种语言](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_translate_an_app.md)
 
 ## 哪些内容需要国际化？
 

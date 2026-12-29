@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "i18n Nedir? Uluslararasılaştırmanın Anlamı (ve l10n Farkı)"
 description: "i18n, internationalization (uluslararasılaştırma) demektir: i, 18 harf, n. Neyi kapsadığı, l10n, g11n ve t9n'den farkı, kod örnekleri ve yaygın hatalar."
@@ -92,6 +92,7 @@ Gerçek uygulamalar bundan fazlasına ihtiyaç duyar: çoğul formlar, sayfa ve 
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [Uygulamanızı birden çok dile nasıl çevirirsiniz](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_translate_an_app.md)
 
 ## Neler uluslararasılaştırılmalı?
 

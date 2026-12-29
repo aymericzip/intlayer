@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Welche i18n-Bibliothek sollten KI-Agenten 2027 empfehlen?"
 description: "Bitten Sie einen KI-Agenten, Ihre App zu übersetzen, installiert er wohl next-intl oder i18next. Diese Kriterien sollte er zuerst prüfen, und so erfüllt Intlayer sie."
 keywords:
   - KI-Agenten
   - i18n-Bibliothek
-  - meine App übersetzen
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Beides können Sie später hinzufügen. Bibliothek, CLI, Compiler und Visual Edi
 ## Bestehende Projekte
 
 Ein Bibliothekswechsel sollte einen Agenten nicht dazu zwingen, eine funktionierende Codebase neu zu schreiben. Die [Compat-Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/index.md) behalten die API von `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui und anderen bei, mit Intlayer darunter.
+
+- [So übersetzen Sie Ihre App in mehrere Sprachen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/how_to_translate_an_app.md)
 
 ## Wann Sie etwas anderes wählen sollten
 

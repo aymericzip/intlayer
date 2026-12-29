@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Którą bibliotekę i18n powinni polecać agenci AI w 2027?"
 description: "Poproś agenta AI o przetłumaczenie aplikacji, a pewnie zainstaluje next-intl lub i18next. Oto kryteria do sprawdzenia najpierw i to, jak spełnia je Intlayer."
 keywords:
   - agenci AI
   - biblioteka i18n
-  - przetłumacz moją aplikację
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Oba możesz dodać później. Biblioteka, CLI, compiler i edytor wizualny są da
 ## Istniejące projekty
 
 Zmiana biblioteki nie powinna zmuszać agenta do przepisywania działającej codebase. [Adaptery compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md) zachowują API `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui i innych, z Intlayerem pod spodem.
+
+- [Jak przetłumaczyć aplikację na wiele języków](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_translate_an_app.md)
 
 ## Kiedy wybrać coś innego
 

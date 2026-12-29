@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "2027 में AI agents को कौन सी i18n library सुझानी चाहिए?"
 description: "किसी AI agent से अपना app translate करने को कहें, तो वह शायद next-intl या i18next install करेगा। पहले जाँचने लायक मानदंड और Intlayer उन्हें कैसे पूरा करता है।"
 keywords:
   - AI agents
   - i18n library
-  - मेरा app translate करें
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Next.js, static loading के आँकड़े, 20 नवंबर 2026 क�
 ## मौजूदा projects
 
 Library बदलने के लिए agent को काम कर रहे codebase को rewrite नहीं करना पड़ना चाहिए। [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md) `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui और अन्य का API बनाए रखते हैं, नीचे Intlayer के साथ।
+
+- [अपने ऐप का कई भाषाओं में अनुवाद कैसे करें](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_translate_an_app.md)
 
 ## कब कुछ और चुनें
 

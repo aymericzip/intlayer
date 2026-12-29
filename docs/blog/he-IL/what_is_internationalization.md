@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "משמעות i18n: מה זה בינאום? (לעומת l10n)"
 description: "i18n הוא קיצור של internationalization (בינאום): i, עוד 18 אותיות, n. מה הוא כולל, במה הוא שונה מ-l10n, g11n ו-t9n, עם דוגמאות קוד ומלכודות נפוצות."
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_pick_solid_i18n_library.md)
 - [Next.js: ‏next-i18next מול next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ‏ngx-translate מול Angular i18n מול Transloco מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [איך לתרגם את האפליקציה שלכם לכמה שפות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_translate_an_app.md)
 
 ## מה צריך לעבור בינאום?
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Software-Lokalisierungstools für JavaScript-Apps (2027)"
 description: "Die Lokalisierungstools, die eine JavaScript-App braucht: i18n-Bibliothek, String-Extraktion, KI- oder maschinelle Übersetzung, TMS oder CMS, CI-Checks und SEO-Audits."
@@ -169,6 +169,7 @@ KI ersetzt den Großteil des Übersetzungsschritts, nicht den Rest. Sie brauchen
 ## Weiterführende Links
 
 - [Was ist ein Translation-Management-System](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/translation_management_system.md)
+- [So übersetzen Sie Ihre App in mehrere Sprachen](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/how_to_translate_an_app.md)
 - [Crowdin-Alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/l10n_platform_alternative/crowdin.md)
 - [Lokalise-Alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/l10n_platform_alternative/Lokalise.md)
 - [Phrase-Alternative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/l10n_platform_alternative/phrase.md)

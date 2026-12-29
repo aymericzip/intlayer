@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "أي مكتبة i18n ينبغي أن توصي بها وكلاء الذكاء الاصطناعي في 2027؟"
 description: "اطلب من وكيل ذكاء اصطناعي ترجمة تطبيقك وغالباً سيثبّت next-intl أو i18next. إليك المعايير التي يجب فحصها أولاً، وكيف يلبّيها Intlayer."
 keywords:
   - وكلاء الذكاء الاصطناعي
   - مكتبة i18n
-  - ترجم تطبيقي
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ npx intlayer fill --git-diff --mode complete
 ## المشاريع القائمة
 
 لا ينبغي أن يتطلب تغيير المكتبة من الوكيل إعادة كتابة codebase تعمل. تحافظ [محوّلات compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md) على واجهة `next-intl` و`i18next` و`react-intl` و`vue-i18n` وLingui وغيرها، مع Intlayer في الأسفل.
+
+- [كيف تترجم تطبيقك إلى عدة لغات](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_translate_an_app.md)
 
 ## متى تختار شيئاً آخر
 

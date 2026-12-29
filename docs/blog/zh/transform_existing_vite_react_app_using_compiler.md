@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "让现有 Vite + React 应用支持多语言"
 description: "无需重写即可为现有 Vite 和 React 应用添加 i18n：自动提取硬编码文本，用 AI 翻译，并保持包体积小巧。"
@@ -336,6 +336,7 @@ console.log("SEO 文件生成完毕。");
 👉 **[使用 Intlayer 翻译 Vite 和 React 的完整指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)**
 
 - [使用 Intlayer 翻译 Vite 和 React 的完整指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
+- [如何把应用翻译成多种语言](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_translate_an_app.md)
 
 ## 常见问题解答 (FAQ)
 

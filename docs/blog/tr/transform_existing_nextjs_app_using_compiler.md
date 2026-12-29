@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Mevcut bir Next.js uygulamasını çok dilli yapmak"
 description: "Mevcut bir Next.js uygulamasına yeniden yazmadan i18n ekleyin: sabit metinleri otomatik çıkarın, yapay zekayla çevirin ve yerelleştirilmiş yönlendirmeyi kurun."
@@ -270,6 +270,7 @@ Mevcut Next.js uygulamanızı 2027'de dönüştürmenin temellerini öğrendiniz
 👉 **[Next.js 16 Çevirisi Tam Rehberi (Intlayer)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)**
 
 - [Next.js 16 Çevirisi Tam Rehberi (Intlayer)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)
+- [Uygulamanızı birden çok dile nasıl çevirirsiniz](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_translate_an_app.md)
 
 ## Sıkça Sorulan Sorular (FAQ)
 

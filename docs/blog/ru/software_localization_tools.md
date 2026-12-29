@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Инструменты локализации ПО для JavaScript-приложений (2027)"
 description: "Инструменты локализации, которые нужны JavaScript-приложению: i18n-библиотека, извлечение строк, перевод ИИ или машинный перевод, TMS или CMS, проверки в CI и SEO-аудит."
@@ -169,6 +169,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ## Что почитать дальше
 
 - [Что такое система управления переводами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/translation_management_system.md)
+- [Как перевести приложение на несколько языков](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/how_to_translate_an_app.md)
 - [Альтернатива Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/l10n_platform_alternative/crowdin.md)
 - [Альтернатива Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/l10n_platform_alternative/Lokalise.md)
 - [Альтернатива Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/l10n_platform_alternative/phrase.md)

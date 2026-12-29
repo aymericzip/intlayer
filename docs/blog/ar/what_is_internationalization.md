@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "معنى i18n: ما هو التدويل؟ (مقابل l10n)"
 description: "i18n اختصار لكلمة internationalization: الحرف i، ثم 18 حرفًا، ثم n. ما الذي يشمله، وكيف يختلف عن l10n وg11n وt9n، مع أمثلة كود وأخطاء شائعة."
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next مقابل next-intl مقابل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate مقابل Angular i18n مقابل Transloco مقابل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [كيف تترجم تطبيقك إلى عدة لغات](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_translate_an_app.md)
 
 ## ما الذي يجب تدويله؟
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Herramientas de localización de software para apps JavaScript (2027)"
 description: "Las herramientas de localización que necesita una app JavaScript: librería i18n, extracción de strings, traducción con IA o automática, TMS o CMS, checks en CI y auditorías SEO."
@@ -169,6 +169,7 @@ La IA reemplaza la mayor parte del paso de traducción, no el resto. Sigues nece
 ## Para ir más lejos
 
 - [Qué es un sistema de gestión de traducciones](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/translation_management_system.md)
+- [Cómo traducir tu app a varios idiomas](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/how_to_translate_an_app.md)
 - [Alternativa a Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/crowdin.md)
 - [Alternativa a Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/Lokalise.md)
 - [Alternativa a Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/phrase.md)

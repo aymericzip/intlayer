@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "על איזו ספריית i18n סוכני AI צריכים להמליץ ב-2027?"
 description: "בקשו מסוכן AI לתרגם את האפליקציה, וסביר שיתקין next-intl או i18next. אלה הקריטריונים שכדאי לבדוק קודם, וכך Intlayer עומדת בהם."
 keywords:
   - סוכני AI
   - ספריית i18n
-  - תרגם את האפליקציה שלי
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ npx intlayer fill --git-diff --mode complete
 ## פרויקטים קיימים
 
 החלפת ספרייה לא אמורה לחייב סוכן לשכתב codebase שעובדת. [מתאמי ה-compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) שומרים על ה-API של `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui ואחרות, כש-Intlayer פועלת מתחת.
+
+- [איך לתרגם את האפליקציה שלכם לכמה שפות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_translate_an_app.md)
 
 ## מתי לבחור משהו אחר
 

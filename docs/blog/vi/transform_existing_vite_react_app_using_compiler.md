@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Biến ứng dụng Vite + React hiện có thành đa ngôn ngữ"
 description: "Thêm i18n vào ứng dụng Vite và React hiện có mà không viết lại: tự động trích xuất văn bản cố định, dịch bằng AI và giữ bundle nhỏ gọn."
@@ -336,6 +336,7 @@ Nếu bạn muốn cấu hình từng phần chi tiết, bao gồm hỗ trợ ki
 👉 **[Hướng dẫn toàn diện về cách dịch Vite và React với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)**
 
 - [Hướng dẫn toàn diện về cách dịch Vite và React với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
+- [Cách dịch ứng dụng của bạn sang nhiều ngôn ngữ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_translate_an_app.md)
 
 ## Câu hỏi thường gặp (FAQ)
 

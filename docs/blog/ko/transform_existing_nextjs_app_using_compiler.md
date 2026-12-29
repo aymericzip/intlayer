@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "기존 Next.js 앱을 다국어로 만들기"
 description: "기존 Next.js 앱을 다시 작성하지 않고 i18n 추가: 하드코딩된 문자열을 자동 추출하고, AI로 번역하고, 현지화된 라우팅을 설정합니다."
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[Intlayer로 Next.js 16 번역하기 전체 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)**
 
 - [Intlayer로 Next.js 16 번역하기 전체 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)
+- [앱을 여러 언어로 번역하는 방법](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_translate_an_app.md)
 
 ## 자주 묻는 질문 (FAQ)
 

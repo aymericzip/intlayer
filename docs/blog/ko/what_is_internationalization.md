@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "i18n 뜻: 국제화란 무엇인가? (vs l10n)"
 description: "i18n은 internationalization(국제화)의 약자입니다. i, 18글자, n. 다루는 범위, l10n·g11n·t9n과의 차이, 코드 예제와 흔한 실수를 정리했습니다."
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [앱을 여러 언어로 번역하는 방법](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_translate_an_app.md)
 
 ## 무엇을 국제화해야 하나요?
 

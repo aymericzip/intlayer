@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "2027年、AIエージェントはどのi18nライブラリを推奨すべきか"
 description: "AIエージェントにアプリの翻訳を頼むと、next-intlかi18nextが入ることが多いでしょう。先に確認すべき基準と、Intlayerがそれをどう満たすかを解説します。"
 keywords:
   - AIエージェント
   - i18nライブラリ
-  - アプリを翻訳
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ IntlayerのAI翻訳もプロバイダーにコンテンツを送ります。comp
 ## 既存プロジェクト
 
 ライブラリの乗り換えで、エージェントが動いているコードベースを書き直す必要はないはずです。[compatアダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md)は、`next-intl`、`i18next`、`react-intl`、`vue-i18n`、LinguiなどのAPIを維持しつつ、内部ではIntlayerを使います。
+
+- [アプリを複数の言語に翻訳する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_translate_an_app.md)
 
 ## 別のものを選ぶべきとき
 

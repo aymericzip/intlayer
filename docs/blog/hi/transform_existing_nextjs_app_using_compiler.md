@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "मौजूदा Next.js ऐप को बहुभाषी बनाएँ"
 description: "मौजूदा Next.js ऐप को दोबारा लिखे बिना i18n जोड़ें: हार्डकोडेड टेक्स्ट अपने आप निकालें, AI से अनुवाद करें और स्थानीयकृत रूटिंग सेट करें।"
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[Intlayer के साथ Next.js 16 का अनुवाद करने की संपूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md)**
 
 - [Intlayer के साथ Next.js 16 का अनुवाद करने की संपूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md)
+- [अपने ऐप का कई भाषाओं में अनुवाद कैसे करें](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_translate_an_app.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न (FAQ)
 

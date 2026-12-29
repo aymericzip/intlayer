@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "أدوات توطين البرمجيات لتطبيقات JavaScript ‏(2027)"
 description: "أدوات التوطين التي يحتاجها تطبيق JavaScript: مكتبة i18n، واستخراج الـ strings، والترجمة بالذكاء الاصطناعي أو الآلية، وTMS أو CMS، وفحوصات CI، وتدقيق SEO."
@@ -169,6 +169,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ## لمعرفة المزيد
 
 - [ما هو نظام إدارة الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/translation_management_system.md)
+- [كيف تترجم تطبيقك إلى عدة لغات](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_translate_an_app.md)
 - [بديل Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/crowdin.md)
 - [بديل Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/Lokalise.md)
 - [بديل Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/phrase.md)

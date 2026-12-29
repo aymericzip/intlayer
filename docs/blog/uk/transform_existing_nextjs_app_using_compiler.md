@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Як зробити наявний застосунок Next.js багатомовним"
 description: "Додайте i18n до наявного застосунку Next.js без переписування: автоматично витягніть жорстко задані рядки, перекладіть їх за допомогою ШІ та налаштуйте локалізовану маршрутизацію."
@@ -270,6 +270,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[Повний посібник із перекладу Next.js 16 з Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_16.md)**
 
 - [Повний посібник із перекладу Next.js 16 з Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_16.md)
+- [Як перекласти застосунок кількома мовами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/how_to_translate_an_app.md)
 
 ## Часті запитання (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "i18nの意味とは？国際化とl10nの違い"
 description: "i18nはinternationalization（国際化）の略で、i、18文字、nを表します。対象となる範囲、l10n・g11n・t9nとの違いを、コード例とよくある落とし穴とともに解説します。"
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_solid_i18n_library.md)
 - [Next.js：next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular：ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [アプリを複数の言語に翻訳する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_translate_an_app.md)
 
 ## 何を国際化すべきか？
 

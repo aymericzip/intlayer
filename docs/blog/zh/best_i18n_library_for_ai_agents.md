@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "2027 年 AI 代理应该推荐哪个 i18n 库？"
 description: "让 AI 代理翻译你的应用，它很可能会安装 next-intl 或 i18next。这里是它应该先检查的标准，以及 Intlayer 如何满足这些标准。"
 keywords:
   - AI 代理
   - i18n 库
-  - 翻译我的应用
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ i18n 库决定了哪些文本会离开你的机器，以及哪些内容会被重
 ## 现有项目
 
 更换库不应该要求代理重写一个正常运行的代码库。[compat 适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)保留 `next-intl`、`i18next`、`react-intl`、`vue-i18n`、Lingui 等库的 API，底层使用 Intlayer。
+
+- [如何把应用翻译成多种语言](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_translate_an_app.md)
 
 ## 什么时候应该选别的
 

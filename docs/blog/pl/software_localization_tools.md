@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Narzędzia do lokalizacji oprogramowania dla aplikacji JavaScript (2027)"
 description: "Narzędzia do lokalizacji, których potrzebuje aplikacja JavaScript: biblioteka i18n, ekstrakcja stringów, tłumaczenie AI lub maszynowe, TMS lub CMS, checki w CI i audyty SEO."
@@ -169,6 +169,7 @@ AI zastępuje większość etapu tłumaczenia, ale nie resztę. Nadal potrzebuje
 ## Dalsza lektura
 
 - [Czym jest system zarządzania tłumaczeniami](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/translation_management_system.md)
+- [Jak przetłumaczyć aplikację na wiele języków](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/how_to_translate_an_app.md)
 - [Alternatywa dla Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/l10n_platform_alternative/crowdin.md)
 - [Alternatywa dla Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/l10n_platform_alternative/Lokalise.md)
 - [Alternatywa dla Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/l10n_platform_alternative/phrase.md)

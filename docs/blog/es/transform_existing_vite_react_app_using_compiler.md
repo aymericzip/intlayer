@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Hacer multilingüe una app Vite + React existente"
 description: "Añade i18n a una app Vite y React existente sin reescribirla: extrae automáticamente los textos fijos, tradúcelos con IA y mantén bundles pequeños."
@@ -331,6 +331,7 @@ Si estás listo para configurar cada parte de tu aplicación en detalle, incluye
 👉 **[Guía completa para traducir Vite y React con Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)**
 
 - [Guía completa para traducir Vite y React con Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)
+- [Cómo traducir tu app a varios idiomas](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/how_to_translate_an_app.md)
 
 ## Preguntas Frecuentes (FAQ)
 

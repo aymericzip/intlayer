@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-29
 priority: 9
 title: "Ý nghĩa i18n: Quốc tế hóa là gì? (so với l10n)"
 description: "i18n là viết tắt của internationalization (quốc tế hóa): i, 18 chữ cái, n. Phạm vi của nó, khác gì l10n, g11n và t9n, kèm ví dụ code và các lỗi thường gặp."
@@ -92,6 +92,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_pick_solid_i18n_library.md)
 - [Next.js: next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
 - [Angular: ngx-translate vs Angular i18n vs Transloco vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md)
+- [Cách dịch ứng dụng của bạn sang nhiều ngôn ngữ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_translate_an_app.md)
 
 ## Những gì cần được quốc tế hóa?
 

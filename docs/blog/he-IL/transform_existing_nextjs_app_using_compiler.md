@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "הפיכת אפליקציית Next.js קיימת לרב-לשונית"
 description: "הוסיפו i18n לאפליקציית Next.js קיימת מבלי לשכתב אותה: חלצו מחרוזות מקודדות אוטומטית, תרגמו אותן באמצעות AI והגדירו ניתוב רב-לשוני."
@@ -291,6 +291,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 👉 **[מדריך מלא לתרגום Next.js 16 עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)**
 
 - [מדריך מלא לתרגום Next.js 16 עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)
+- [איך לתרגם את האפליקציה שלכם לכמה שפות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_translate_an_app.md)
 
 ## שאלות נפוצות (FAQ)
 

@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "2027'de AI ajanları hangi i18n kütüphanesini önermeli?"
 description: "Bir AI ajanından uygulamanızı çevirmesini isteyin, büyük olasılıkla next-intl veya i18next kurar. Önce kontrol etmesi gereken kriterler ve Intlayer'ın bunları nasıl karşıladığı."
 keywords:
   - AI ajanları
   - i18n kütüphanesi
-  - uygulamamı çevir
   - next-intl
   - i18next
   - Intlayer
@@ -319,6 +318,8 @@ Er ya da geç bir pazarlamacı veya çevirmen bir cümleyi değiştirmek ister. 
 ## Mevcut projeler
 
 Kütüphane değiştirmek, bir ajanın çalışan bir codebase'i yeniden yazmasını gerektirmemelidir. [Compat adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md), altta Intlayer ile `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui ve diğerlerinin API'sini korur.
+
+- [Uygulamanızı birden çok dile nasıl çevirirsiniz](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_translate_an_app.md)
 
 ## Ne zaman başka bir şey seçmeli
 

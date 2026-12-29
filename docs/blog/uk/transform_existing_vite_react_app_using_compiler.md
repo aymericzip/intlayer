@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Як зробити застосунок Vite + React багатомовним"
 description: "Додайте i18n до наявного застосунку Vite і React без переписування: автоматично витягніть жорстко задані рядки, перекладіть їх за допомогою ШІ та збережіть малі бандли."
@@ -336,6 +336,7 @@ console.log("SEO-файли успішно згенеровано.");
 👉 **[Повний посібник з перекладу Vite і React з Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md)**
 
 - [Повний посібник з перекладу Vite і React з Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md)
+- [Як перекласти застосунок кількома мовами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/how_to_translate_an_app.md)
 
 ## Часті запитання (FAQ)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "既存の Vite + React アプリを多言語化する"
 description: "既存の Vite と React アプリを書き直さずに i18n 対応：ハードコードされた文字列を自動抽出し、AI で翻訳し、バンドルを小さく保つ。"
@@ -336,6 +336,7 @@ TypeScriptの厳格な型付け、動的辞書、ビジュアルエディタな�
 👉 **[IntlayerによるVite & React翻訳の完全ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)**
 
 - [IntlayerによるVite & React翻訳の完全ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
+- [アプリを複数の言語に翻訳する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_translate_an_app.md)
 
 ## よくある質問 (FAQ)
 

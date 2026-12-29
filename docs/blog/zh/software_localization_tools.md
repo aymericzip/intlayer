@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "面向 JavaScript 应用的软件本地化工具（2027）"
 description: "JavaScript 应用需要的本地化工具：i18n 库、字符串提取、AI 或机器翻译、TMS 或 CMS、CI 检查和 SEO 审计。"
@@ -169,6 +169,7 @@ AI 取代的是翻译步骤的大部分，而不是其余部分。你仍然需�
 ## 延伸阅读
 
 - [什么是翻译管理系统](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/translation_management_system.md)
+- [如何把应用翻译成多种语言](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_translate_an_app.md)
 - [Crowdin 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/crowdin.md)
 - [Lokalise 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/Lokalise.md)
 - [Phrase 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/phrase.md)

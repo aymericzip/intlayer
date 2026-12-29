@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "JavaScript Uygulamaları İçin Yazılım Yerelleştirme Araçları (2027)"
 description: "Bir JavaScript uygulamasının ihtiyaç duyduğu yerelleştirme araçları: i18n kütüphanesi, string çıkarma, AI veya makine çevirisi, TMS veya CMS, CI kontrolleri ve SEO denetimleri."
@@ -169,6 +169,7 @@ AI çeviri adımının büyük kısmının yerini alır, geri kalanının değil
 ## Daha fazlası
 
 - [Çeviri yönetim sistemi nedir](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/translation_management_system.md)
+- [Uygulamanızı birden çok dile nasıl çevirirsiniz](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_translate_an_app.md)
 - [Crowdin alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/crowdin.md)
 - [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
 - [Phrase alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/phrase.md)

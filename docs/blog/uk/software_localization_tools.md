@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-19
+updatedAt: 2026-12-29
 priority: 8
 title: "Інструменти локалізації ПЗ для JavaScript-застосунків (2027)"
 description: "Інструменти локалізації, потрібні JavaScript-застосунку: i18n-бібліотека, витягування рядків, переклад ШІ чи машинний переклад, TMS або CMS, перевірки в CI та SEO-аудит."
@@ -169,6 +169,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ## Що почитати далі
 
 - [Що таке система керування перекладами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/translation_management_system.md)
+- [Як перекласти застосунок кількома мовами](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/how_to_translate_an_app.md)
 - [Альтернатива Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/l10n_platform_alternative/crowdin.md)
 - [Альтернатива Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/l10n_platform_alternative/Lokalise.md)
 - [Альтернатива Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/l10n_platform_alternative/phrase.md)

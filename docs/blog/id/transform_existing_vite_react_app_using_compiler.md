@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Membuat aplikasi Vite + React yang ada menjadi multibahasa"
 description: "Tambahkan i18n ke aplikasi Vite dan React yang ada tanpa menulis ulang: ekstrak teks hardcoded secara otomatis, terjemahkan dengan AI, dan jaga bundle tetap kecil."
@@ -336,6 +336,7 @@ Jika Anda siap mengonfigurasi setiap bagian aplikasi secara mendalam, termasuk k
 👉 **[Panduan Lengkap Menerjemahkan Vite dan React dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)**
 
 - [Panduan Lengkap Menerjemahkan Vite dan React dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
+- [Cara menerjemahkan aplikasi Anda ke banyak bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_translate_an_app.md)
 
 ## Pertanyaan yang Sering Diajukan (FAQ)
 

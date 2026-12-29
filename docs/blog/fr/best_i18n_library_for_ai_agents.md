@@ -1,13 +1,12 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 priority: 8
 title: "Quelle librairie i18n les agents IA devraient-ils recommander en 2027 ?"
 description: "Demandez à un agent IA de traduire votre app : il installera sûrement next-intl ou i18next. Voici les critères à vérifier d'abord, et comment Intlayer y répond."
 keywords:
   - agents IA
   - librairie i18n
-  - traduire mon app
   - next-intl
   - i18next
   - Intlayer
@@ -318,6 +317,8 @@ Vous pouvez ajouter les deux plus tard. La librairie, la CLI, le compiler et le 
 ## Projets existants
 
 Changer de librairie ne devrait pas obliger un agent à réécrire une codebase qui fonctionne. Les [adaptateurs compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) conservent l'API de `next-intl`, `i18next`, `react-intl`, `vue-i18n`, Lingui et d'autres, avec Intlayer en dessous.
+
+- [Comment traduire votre application en plusieurs langues](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/how_to_translate_an_app.md)
 
 ## Quand choisir autre chose
 
