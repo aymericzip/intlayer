@@ -1,14 +1,8 @@
 'use client';
 
-import { Button } from '@components/Button';
-import { ChevronLeft, ChevronRight } from '@components/Icons';
-import { KeyboardShortcut } from '@components/KeyboardShortcut';
-import { Popover } from '@components/Popover';
 import { cn } from '@utils/cn';
-import { squashIndicator } from '@utils/squashIndicator';
 import {
   Children,
-  createContext,
   type FC,
   type HTMLAttributes,
   isValidElement,
@@ -16,12 +10,14 @@ import {
   type ReactElement,
   type ReactNode,
   type TouchEventHandler,
-  useContext,
   useEffect,
   useRef,
   useState,
 } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { CarouselArrow } from './CarouselArrow';
+import { CarouselContext } from './CarouselContext';
+import { CarouselDots } from './CarouselDots';
+import { CarouselIndicators } from './CarouselIndicators';
 
 // ------------------------------------------------------------------
 // Configuration
@@ -38,27 +34,6 @@ const CONTAINER_MIN_HEIGHT_PX = 400;
  */
 const getEntryBlockSize = (entry: ResizeObserverEntry): number =>
   entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-
-// ------------------------------------------------------------------
-// Context Definition
-// ------------------------------------------------------------------
-type CarouselContextValue = {
-  selectedIndex: number;
-  setSelectedIndex: (index: number) => void;
-  totalItems: number;
-  handlePrev: () => void;
-  handleNext: () => void;
-};
-
-const CarouselContext = createContext<CarouselContextValue | null>(null);
-
-const useCarousel = () => {
-  const context = useContext(CarouselContext);
-  if (!context) {
-    throw new Error('useCarousel must be used within a Carousel');
-  }
-  return context;
-};
 
 // ------------------------------------------------------------------
 // Helper Functions
@@ -121,158 +96,6 @@ const CarouselItem: FC<CarouselItemProps> & { isCarouselItem: true } =
     ),
     { isCarouselItem: true as const }
   );
-
-// ------------------------------------------------------------------
-// Sub-Component: Indicators (Controller)
-// ------------------------------------------------------------------
-type CarouselIndicatorsProps = HTMLAttributes<HTMLDivElement> & {
-  disableKeyboardShortcuts?: boolean;
-};
-
-const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
-  className,
-  disableKeyboardShortcuts = false,
-  ...props
-}) => {
-  const {
-    selectedIndex,
-    setSelectedIndex,
-    totalItems,
-    handlePrev,
-    handleNext,
-  } = useCarousel();
-  const { goToSlide, previousSlide, nextSlide } = useIntlayer('carousel');
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const previousIndexRef = useRef(selectedIndex);
-
-  useEffect(() => {
-    if (previousIndexRef.current === selectedIndex) return;
-
-    previousIndexRef.current = selectedIndex;
-    if (!indicatorRef.current) return;
-
-    const animation = squashIndicator(
-      indicatorRef.current,
-      'move',
-      'horizontal'
-    );
-
-    return () => animation?.cancel();
-  }, [selectedIndex]);
-
-  if (totalItems <= 1) return null;
-
-  return (
-    <div
-      className={cn(
-        'absolute bottom-0 left-1/2 z-50 flex -translate-x-1/2 flex-row items-center',
-        className
-      )}
-      // Slides and ←/→ shortcuts move physically, so the controls must too
-      dir="ltr"
-      {...props}
-    >
-      <Popover identifier="carousel-prev">
-        <Button
-          variant="hoverable"
-          color="foreground"
-          label={previousSlide.value}
-          roundedSize="full"
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePrev();
-          }}
-          Icon={ChevronLeft}
-          size="icon-md"
-          disabled={selectedIndex === 0}
-        />
-
-        <Popover.Detail identifier="carousel-prev">
-          <div className="flex items-center gap-2 p-2">
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
-              {previousSlide.value}
-            </span>
-            <KeyboardShortcut
-              shortcut="ArrowLeft"
-              disabled={disableKeyboardShortcuts}
-              size="sm"
-              onTriggered={handlePrev}
-            />
-          </div>
-        </Popover.Detail>
-      </Popover>
-
-      <div className="relative flex items-center">
-        {Array.from({ length: totalItems }).map((_, index) => {
-          const isActive = index === selectedIndex;
-          return (
-            <button
-              key={index}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedIndex(index);
-              }}
-              aria-label={goToSlide({ index: index + 1 }).value}
-              aria-current={isActive ? 'true' : undefined}
-              className={cn(
-                'group/dot flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[width] duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 motion-reduce:transition-none',
-                isActive ? 'w-8' : 'w-6'
-              )}
-            >
-              <span
-                className={cn(
-                  'size-2 rounded-full transition-colors duration-300 motion-reduce:transition-none',
-                  isActive
-                    ? 'bg-transparent'
-                    : 'bg-text/20 group-hover/dot:bg-text/40'
-                )}
-              />
-            </button>
-          );
-        })}
-        {/* Slides over the dots: each is 6 units wide, the selected one 8 */}
-        <span
-          ref={indicatorRef}
-          aria-hidden="true"
-          data-testid="carousel-indicator"
-          className="pointer-events-none absolute top-2 h-2 w-6 rounded-full bg-text transition-[left] duration-300 ease-in-out motion-reduce:transition-none"
-          style={{ left: `calc(var(--spacing) * ${selectedIndex * 6 + 1})` }}
-        />
-      </div>
-
-      <Popover identifier="carousel-next">
-        <Button
-          variant="hoverable"
-          color="foreground"
-          roundedSize="full"
-          label={nextSlide.value}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNext();
-          }}
-          Icon={ChevronRight}
-          size="icon-md"
-          disabled={selectedIndex === totalItems - 1}
-        />
-
-        <Popover.Detail identifier="carousel-next">
-          <div className="flex items-center gap-2 p-2">
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
-              {nextSlide.value}
-            </span>
-            <KeyboardShortcut
-              shortcut="ArrowRight"
-              size="sm"
-              onTriggered={handleNext}
-              disabled={disableKeyboardShortcuts}
-            />
-          </div>
-        </Popover.Detail>
-      </Popover>
-    </div>
-  );
-};
 
 // ------------------------------------------------------------------
 // Main Component: Carousel Root
@@ -557,4 +380,6 @@ const CarouselRoot: FC<CarouselProps> = ({
 export const Carousel = Object.assign(CarouselRoot, {
   Item: CarouselItem,
   Indicators: CarouselIndicators,
+  Arrow: CarouselArrow,
+  Dots: CarouselDots,
 });
