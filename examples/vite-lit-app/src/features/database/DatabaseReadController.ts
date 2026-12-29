@@ -30,7 +30,7 @@ export class DatabaseReadController<Result> implements ReactiveController {
    * `willUpdate`, with every input of the read in its key.
    *
    * @param readKey - Identifies the read, such as `post:${postId}:${locale}`.
-   * @param read - The read, such as `() => db.blogPost.get(postId, { locale })`.
+   * @param read - The read, such as `() => blogPost.get(postId, { locale })`.
    */
   run(readKey: string, read: () => Promise<Result>): void {
     if (isServer || readKey === this.readKey) return;

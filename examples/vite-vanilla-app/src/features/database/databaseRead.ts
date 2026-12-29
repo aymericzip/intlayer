@@ -14,7 +14,7 @@ const readStates = new Map<string, DatabaseReadState<unknown>>();
  * browser only: the build renders `loading`. `onSettled` renders the result.
  *
  * @param readKey - Identifies the read: every input of `read` must be in it.
- * @param read - The read, such as `() => db.blogPost.get(postId, { locale })`.
+ * @param read - The read, such as `() => blogPost.get(postId, { locale })`.
  */
 export const readDatabase = <Result>(
   readKey: string,

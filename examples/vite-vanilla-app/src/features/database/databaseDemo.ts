@@ -1,4 +1,5 @@
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -22,7 +23,6 @@ import {
   segmentedControl,
 } from '../../components/ui/segmentedControl';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../db';
 import { getPageLocation } from '../../router';
 import { readDatabase } from './databaseRead';
 import {
@@ -55,7 +55,7 @@ const getAbTestGroup = (): AbTestGroup => {
 
 /** The open post: an untrusted URL parameter becomes a typed id, or `null`. */
 const getSelectedPostId = (): Id<'blogPost'> | null =>
-  db.blogPost.normalizeId(
+  blogPost.normalizeId(
     new URLSearchParams(getPageLocation().search).get(POST_QUERY_PARAMETER)
   );
 
@@ -336,7 +336,8 @@ const GROUP_ACTION = defineChoiceAction(
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses. The reads run in the browser.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 export const renderDatabaseDemo = (): SafeHtml => {
   const { abTest } = useIntlayer('database-demo');

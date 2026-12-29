@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -19,7 +20,6 @@ import { SearchParamsBoundary } from '../../components/ui/SearchParamsBoundary';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useBrowserValue } from '../../components/ui/useBrowserValue';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../lib/db';
 import {
   AB_TEST_GROUPS,
   type AbTestGroup,
@@ -311,7 +311,8 @@ const PostDetailView: FC<{
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 export const DatabaseDemo: FC = () => {
   const { abTest, selectPost } = useIntlayer('database-demo');
@@ -342,9 +343,7 @@ export const DatabaseDemo: FC = () => {
       <SearchParamsBoundary>
         {(searchParams) => {
           // An untrusted URL parameter becomes a typed id, or `null`
-          const selectedPostId = db.blogPost.normalizeId(
-            searchParams.get('post')
-          );
+          const selectedPostId = blogPost.normalizeId(searchParams.get('post'));
 
           return (
             <div className="grid gap-4 lg:grid-cols-2">

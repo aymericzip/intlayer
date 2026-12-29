@@ -12,6 +12,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -24,7 +25,6 @@ import {
 } from 'angular-intlayer';
 import { useDate } from 'angular-intlayer/format';
 import { compileMarkdown } from 'angular-intlayer/markdown';
-import { db } from '../../../db';
 import { injectBrowserValue } from '../../components/ui/browserValue';
 import { Notice } from '../../components/ui/notice';
 import { Panel } from '../../components/ui/panel';
@@ -374,7 +374,8 @@ export class PostDetailView {
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 @Component({
   selector: 'app-database-demo',
@@ -450,7 +451,7 @@ export class DatabaseDemo {
 
   // An untrusted URL parameter becomes a typed id, or `null` when malformed
   protected readonly selectedPostId = computed(() =>
-    db.blogPost.normalizeId(this.queryParamMap()?.get('post') ?? null)
+    blogPost.normalizeId(this.queryParamMap()?.get('post') ?? null)
   );
 
   protected readonly groupOptions = computed(() => {

@@ -6,19 +6,27 @@
  * 1. `auth.clientId` in `intlayer.config.ts` and `INTLAYER_CLIENT_SECRET` in
  *    `.env`, for an access key allowed to write to the database.
  * 2. The tables pushed to the backend: `bun run db:push`.
+ * 3. The functions of the `.db.ts` files detected: `intlayer build`, or a dev
+ *    server started once.
  *
  * Run with `bun run db:seed`. Running it twice changes nothing.
  */
-import { isDatabaseError } from '@intlayer/db';
-import { db } from '../app/db';
-import { addComment, startTitleTest } from './blog/mutations';
-import { getPostBySlug } from './blog/queries';
+import {
+  author,
+  blogPost,
+  comment,
+  db,
+  isDatabaseError,
+  tag,
+} from '@intlayer/db';
 
 const WELCOME_POST_SLUG = 'hello-intlayer-database';
 
 const seed = async (): Promise<void> => {
   // `slug` is monolingual: no locale needed to find it.
-  const existingPost = await getPostBySlug({ slug: WELCOME_POST_SLUG });
+  const existingPost = await blogPost.getPostBySlug({
+    slug: WELCOME_POST_SLUG,
+  });
 
   if (existingPost) {
     console.info(`[db:seed] "${WELCOME_POST_SLUG}" exists, nothing to do.`);
@@ -27,20 +35,20 @@ const seed = async (): Promise<void> => {
 
   // Strings are written in English; Auto-fill translates the translatable
   // fields into French and Spanish after the write.
-  const authorInsert = db.author.insertOperation(
+  const authorInsert = author.insertOperation(
     {
       name: 'Ada Lovelace',
       bio: 'Writes about multilingual content and the tools that ship it.',
     },
     { locale: 'en' }
   );
-  const i18nTagInsert = db.tag.insertOperation(
+  const i18nTagInsert = tag.insertOperation(
     { label: 'Internationalization' },
     { locale: 'en' }
   );
   // Without `locale`, a translatable field takes one value per locale: these
   // translations are written by hand, Auto-fill leaves them alone.
-  const databaseTagInsert = db.tag.insertOperation({
+  const databaseTagInsert = tag.insertOperation({
     label: { en: 'Database', fr: 'Base de données', es: 'Base de datos' },
   });
 
@@ -50,7 +58,7 @@ const seed = async (): Promise<void> => {
     authorInsert,
     i18nTagInsert,
     databaseTagInsert,
-    db.blogPost.insertOperation(
+    blogPost.insertOperation(
       {
         slug: WELCOME_POST_SLUG,
         title: 'Hello, Intlayer Database',
@@ -71,7 +79,7 @@ const seed = async (): Promise<void> => {
       },
       { locale: 'en' }
     ),
-    db.blogPost.insertOperation(
+    blogPost.insertOperation(
       {
         slug: 'localized-slugs',
         title: 'Monolingual and multilingual fields',
@@ -87,23 +95,25 @@ const seed = async (): Promise<void> => {
     ),
   ]);
 
-  const welcomePost = await getPostBySlug({ slug: WELCOME_POST_SLUG });
+  const welcomePost = await blogPost.getPostBySlug({
+    slug: WELCOME_POST_SLUG,
+  });
 
   if (!welcomePost) return;
 
-  await addComment({
+  await comment.addComment({
     postId: welcomePost._id,
     authorName: 'Grace',
     body: 'Does `include` load the comments in the same request?',
   });
-  await addComment({
+  await comment.addComment({
     postId: welcomePost._id,
     authorName: 'Alan',
     body: 'Yes: one HTTP request, one `in` query per relation.',
   });
 
   // Group B of the A/B test: only the title changes.
-  await startTitleTest(
+  await blogPost.startTitleTest(
     {
       postId: welcomePost._id,
       shortTitle: 'Intlayer Database in 5 minutes',

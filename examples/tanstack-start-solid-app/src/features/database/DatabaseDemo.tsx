@@ -1,4 +1,5 @@
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -16,7 +17,6 @@ import { Panel } from '../../components/ui/Panel';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useBrowserValue } from '../../components/ui/useBrowserValue';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../db';
 import {
   AB_TEST_GROUPS,
   type AbTestGroup,
@@ -344,7 +344,8 @@ const PostDetailView: Component<{
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 export const DatabaseDemo: Component = () => {
   const content = useIntlayer('database-demo');
@@ -353,7 +354,7 @@ export const DatabaseDemo: Component = () => {
   const search = useSearch({ from: '/{-$locale}/' });
   const navigate = useNavigate({ from: '/{-$locale}/' });
   // An untrusted URL parameter becomes a typed id, or `null` when malformed
-  const selectedPostId = () => db.blogPost.normalizeId(search().post);
+  const selectedPostId = () => blogPost.normalizeId(search().post);
 
   /** Keeps the selected post in the URL, without scrolling to the top. */
   const selectPostInUrl = (postId: Id<'blogPost'> | undefined) =>

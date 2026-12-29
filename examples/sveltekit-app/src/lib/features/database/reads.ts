@@ -1,5 +1,4 @@
-import type { DatabaseLocale, Id } from '@intlayer/db';
-import { db } from '../../db';
+import { blogPost, type DatabaseLocale, type Id } from '@intlayer/db';
 
 /** Groups of the A/B test on post titles. `default` is the base record. */
 export const AB_TEST_GROUPS = ['default', 'short_title'] as const;
@@ -13,7 +12,7 @@ export type AbTestGroup = (typeof AB_TEST_GROUPS)[number];
  * back as strings in `locale`.
  */
 export const listLatestPosts = (locale: DatabaseLocale, group: AbTestGroup) =>
-  db.blogPost.list({
+  blogPost.list({
     locale,
     variant: group,
     select: ['slug', 'title', 'excerpt', 'publishedAt'],
@@ -40,7 +39,7 @@ export const getPostDetail = (
   locale: DatabaseLocale,
   group: AbTestGroup
 ) =>
-  db.blogPost.get(postId, {
+  blogPost.get(postId, {
     locale,
     variant: group,
     include: {
@@ -59,4 +58,4 @@ export type PostDetail = NonNullable<Awaited<ReturnType<typeof getPostDetail>>>;
  * value per locale (`{ en, fr, es }`); monolingual fields keep their type.
  */
 export const getPostTitles = (postId: Id<'blogPost'>) =>
-  db.blogPost.get(postId, { select: ['title'] });
+  blogPost.get(postId, { select: ['title'] });

@@ -4,16 +4,16 @@
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
-import type { Id } from '@intlayer/db';
+import { blogPost, type Id } from '@intlayer/db';
 import { computed, onMounted, ref } from 'vue';
 import { useIntlayer, useLocale } from 'vue-intlayer';
 import { useRoute, useRouter } from 'vue-router';
 import Panel from '../../components/ui/Panel.vue';
 import SegmentedControl from '../../components/ui/SegmentedControl.vue';
 import { useBrowserValue } from '../../components/ui/useBrowserValue';
-import { db } from '../../db';
 import LatestPosts from './LatestPosts.vue';
 import PostDetailView from './PostDetailView.vue';
 import { AB_TEST_GROUPS, type AbTestGroup } from './reads';
@@ -73,7 +73,7 @@ const selectedPostId = computed(() => {
   const postParameter = isMounted.value ? route.query.post : undefined;
 
   // An untrusted URL parameter becomes a typed id, or `null` when malformed
-  return db.blogPost.normalizeId(
+  return blogPost.normalizeId(
     typeof postParameter === 'string' ? postParameter : null
   );
 });

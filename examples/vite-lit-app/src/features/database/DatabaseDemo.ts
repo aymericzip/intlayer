@@ -1,4 +1,5 @@
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -17,7 +18,6 @@ import { panel } from '../../components/ui/Panel';
 import { segmentedControl } from '../../components/ui/SegmentedControl';
 import { ShowcaseElement } from '../../components/ui/ShowcaseElement';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../db';
 import { LocationController, navigate } from '../../routing';
 import { DatabaseReadController } from './DatabaseReadController';
 import {
@@ -60,7 +60,8 @@ const subTitle = (content: unknown): TemplateResult =>
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 @customElement('database-demo')
 export class DatabaseDemo extends ShowcaseElement {
@@ -119,7 +120,7 @@ export class DatabaseDemo extends ShowcaseElement {
   private getSelectedPostId(): Id<'blogPost'> | null {
     const searchParams = new URLSearchParams(this.location.location.search);
 
-    return db.blogPost.normalizeId(searchParams.get('post'));
+    return blogPost.normalizeId(searchParams.get('post'));
   }
 
   /** Moves to the URL of the post, or of the list with `null`. */

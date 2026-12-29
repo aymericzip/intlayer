@@ -1,4 +1,5 @@
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -18,7 +19,6 @@ import { Notice } from '../../components/ui/Notice';
 import { Panel } from '../../components/ui/Panel';
 import { cn } from '../../components/ui/public/cn';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../db';
 import { routes } from '../../routes';
 import { getDemoFrameUrl } from '../../utils/demoFrameUrl';
 import {
@@ -74,7 +74,7 @@ export const readDatabase = async (
   const groupParameter = searchParams.get('group');
   const group = isAbTestGroup(groupParameter) ? groupParameter : 'default';
   // An untrusted URL parameter becomes a typed id, or `null` when malformed
-  const selectedPostId = db.blogPost.normalizeId(searchParams.get('post'));
+  const selectedPostId = blogPost.normalizeId(searchParams.get('post'));
   const [latestPosts, postDetail, postTitles] = await Promise.all([
     read(() => listLatestPosts(locale, group)),
     selectedPostId
@@ -396,7 +396,7 @@ export const DatabaseResults =
 /**
  * Intlayer Database from Remix: every read runs on the server, in the locale
  * of the request, inside the route of a `<Frame>`. Writes and functions run
- * on the server too: see `db/seed.ts` and `db/blog/*`.
+ * on the server too: see `db/seed.ts` and the `*.db.ts` files next to this one.
  */
 export const DatabaseDemo = (_handle: Handle) => () => {
   const { loading } = useIntlayer('database-demo');

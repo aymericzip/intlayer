@@ -11,7 +11,7 @@ export type DatabaseReadState<Result> =
  * arrives after the key changed is dropped.
  *
  * @param readKey - Identifies the read: every input of `read` must be in it.
- * @param read - The read, such as `() => db.blogPost.get(postId, { locale })`.
+ * @param read - The read, such as `() => blogPost.get(postId, { locale })`.
  */
 export const useDatabaseRead = <Result>(
   readKey: string,

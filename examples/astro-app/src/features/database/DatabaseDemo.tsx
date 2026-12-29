@@ -1,4 +1,5 @@
 import {
+  blogPost,
   type DatabaseLocale,
   type Id,
   isDatabaseError,
@@ -19,7 +20,6 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useBrowserValue } from '../../components/ui/useBrowserValue';
 import { useSearchParameter } from '../../components/ui/useSearchParameter';
 import { getVisibleLocales } from '../../components/ui/visibleLocales';
-import { db } from '../../db';
 import {
   AB_TEST_GROUPS,
   type AbTestGroup,
@@ -311,7 +311,8 @@ const PostDetailView: FC<{
  * current locale, `include` of related tables, an A/B test on record
  * variants and translation statuses.
  *
- * Writes and functions run on the server: see `db/seed.ts` and `db/blog/*`.
+ * Writes and functions run on the server: see `db/seed.ts` and the `*.db.ts`
+ * files next to this one.
  */
 const DatabaseDemoContent: FC = () => {
   const { abTest, selectPost } = useIntlayer('database-demo');
@@ -319,7 +320,7 @@ const DatabaseDemoContent: FC = () => {
   const [group, setGroup] = useAbTestGroup();
   const [postParameter, setPostParameter] = useSearchParameter('post');
   // An untrusted URL parameter becomes a typed id, or `null` when malformed
-  const selectedPostId = db.blogPost.normalizeId(postParameter);
+  const selectedPostId = blogPost.normalizeId(postParameter);
   const groupLabels: Record<AbTestGroup, ReactNode> = {
     default: abTest.groupA,
     short_title: abTest.groupB,

@@ -1,11 +1,11 @@
 <script lang="ts">
+import { blogPost } from '@intlayer/db';
 import ContentNode from '../../components/ui/ContentNode.svelte';
 import { useIntlayer } from 'svelte-intlayer';
 import { useLocale } from 'svelte-intlayer';
 import Panel from '../../components/ui/Panel.svelte';
 import SegmentedControl from '../../components/ui/SegmentedControl.svelte';
 import { useBrowserValue } from '../../components/ui/useBrowserValue';
-import { db } from '../../db';
 import { AB_TEST_GROUPS } from './reads';
 import { type AbTestGroup } from './reads';
 import LatestPosts from './LatestPosts.svelte';
@@ -48,7 +48,7 @@ const { abTest, selectPost } = $derived($dictionary);
     window.addEventListener('popstate',update);
     return ()=>window.removeEventListener('popstate',update);
   });
-  const selectedPostId=$derived(db.blogPost.normalizeId($post ?? undefined));
+  const selectedPostId=$derived(blogPost.normalizeId($post ?? undefined));
   const selectPostId=(id:string|null)=>{
     const url=new URL(location.href);
     if(id) url.searchParams.set('post',id);
