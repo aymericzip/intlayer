@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
-import { cacheDisk } from '@intlayer/config/utils';
+import { cacheDisk, extractErrorMessage } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { assertV10Project } from './assertV10Project';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
@@ -28,6 +28,11 @@ import {
   isDatabaseRegistryUpToDate,
   isFlagRegistryUpToDate,
 } from './createType/index';
+import { listDatabaseFunctions } from './databaseFunctions/databaseFunctions';
+import {
+  ensureDatabaseHandler,
+  isDatabaseServedByLive,
+} from './databaseFunctions/ensureDatabaseHandler';
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
 import { loadRemoteFlags } from './remoteFlags/remoteFlags';
@@ -91,10 +96,34 @@ export const prepareIntlayer = async (
     outputVersion === undefined || outputVersion === packageJson.version;
 
   const isConfigSimilar = await isCachedConfigurationUpToDate(configuration);
-  // A table added to `database.tables`, or a field made `translatable()`,
-  // leaves the built configuration unchanged: compare the generated types.
-  const isDatabaseRegistrySimilar =
-    await isDatabaseRegistryUpToDate(configuration);
+  // A table added to `database.tables`, a field made `translatable()` or a new
+  // `.db` file leaves the built configuration unchanged: compare the generated
+  // types.
+  const databaseFunctions = await listDatabaseFunctions(configuration);
+  const isDatabaseRegistrySimilar = await isDatabaseRegistryUpToDate(
+    configuration,
+    databaseFunctions
+  );
+
+  /** Functions `intlayer live` runs, bundled for a container without sources. */
+  const prepareDatabaseHandler = async (): Promise<void> => {
+    if (
+      databaseFunctions.length === 0 ||
+      !isDatabaseServedByLive(configuration)
+    ) {
+      return;
+    }
+
+    try {
+      await ensureDatabaseHandler(configuration);
+    } catch (error) {
+      appLogger(
+        `Failed to bundle the database functions for intlayer live: ${extractErrorMessage(error)}`,
+        { level: 'error' }
+      );
+    }
+  };
+
   // Same for a flag added to `flags`, or a value added to a string flag.
   const isFlagRegistrySimilar = await isFlagRegistryUpToDate(configuration);
 
@@ -305,7 +334,16 @@ export const prepareIntlayer = async (
 
       await createDictionaryEntryPoint(configuration, {
         formats: options?.format,
+        databaseFunctions,
       });
+
+      // `intlayer live` may serve these to any visitor: never expose one silently
+      if (databaseFunctions.length > 0) {
+        appLogger([
+          'Database functions:',
+          databaseFunctions.map(({ key, name }) => `${key}.${name}`).join(', '),
+        ]);
+      }
 
       const dictionariesBuiltTime = Date.now();
 
@@ -317,7 +355,7 @@ export const prepareIntlayer = async (
         ),
       ]);
 
-      await createModuleAugmentation(configuration);
+      await createModuleAugmentation(configuration, databaseFunctions);
 
       const moduleAugmentationBuiltTime = Date.now();
 
@@ -333,6 +371,8 @@ export const prepareIntlayer = async (
           isVerbose: true,
         }
       );
+
+      await prepareDatabaseHandler();
 
       await runAfterBuild(dictionariesOutput, configuration);
 
@@ -351,6 +391,8 @@ export const prepareIntlayer = async (
         // A changed flag `default` leaves the configuration and the types as
         // they were: the values entry is checked anyway (written if changed)
         await writeFlags(configuration, { formats: options?.format });
+        // Nor does the built configuration hold `exposeFunctions`
+        await prepareDatabaseHandler();
         await onIsCached?.();
       },
       cacheTimeoutMs,

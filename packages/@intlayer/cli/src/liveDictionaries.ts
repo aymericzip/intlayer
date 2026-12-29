@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { basename, extname, resolve } from 'node:path';
 import { assertPathWithin } from '@intlayer/config/utils';
+import { LIVE_DATABASE_HEADER } from '@intlayer/core/live';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import { getDictionaryRevision } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -16,9 +17,9 @@ const DICTIONARIES_ROUTE = 'dictionaries';
 /** CORS headers of every live route. */
 export const LIVE_CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, If-None-Match',
-  'Access-Control-Expose-Headers': 'ETag',
+  'Access-Control-Expose-Headers': `ETag, ${LIVE_DATABASE_HEADER}`,
 } as const;
 
 /** A dictionary at a revision never changes. */

@@ -10,10 +10,57 @@ export type GetAliasOptions = {
 };
 
 /**
- * Generated entry of `.intlayer/main` that re-exports the module of
- * `database.functions`, resolved through `@intlayer/entry/db-functions`.
+ * Generated entry of `.intlayer/main` that loads the `.db`
+ * files (`database.functions`), resolved through `@intlayer/entry/db-functions`.
  */
 export const DATABASE_FUNCTIONS_ENTRY_FILE_NAME = 'database_functions';
+
+/**
+ * Generated entry of `.intlayer/main` that exports the database tables and
+ * the keys of the `.db` functions,
+ * resolved through `@intlayer/entry/db-tables`.
+ */
+export const DATABASE_TABLES_ENTRY_FILE_NAME = 'database_tables';
+
+/**
+ * Runtime exports of `@intlayer/db` itself: no table nor key of a `.db` function
+ * can take these names. Checked against the package by its tests.
+ */
+export const RESERVED_DATABASE_EXPORT_NAMES: readonly string[] = [
+  'DatabaseError',
+  'configureDB',
+  'configureDBFunctions',
+  'createDB',
+  'createEndUserAuth',
+  'createIntlayerAdapter',
+  'createServerConnection',
+  'db',
+  'isDatabaseError',
+  'mutation',
+  'pushDatabaseTables',
+  'query',
+];
+
+/**
+ * Operations of a table: a `.db` function defined on a table cannot take these
+ * names. Checked against `@intlayer/db` by its tests.
+ */
+export const DATABASE_TABLE_OPERATION_NAMES: readonly string[] = [
+  'get',
+  'list',
+  'normalizeId',
+  'insert',
+  'insertMany',
+  'update',
+  'delete',
+  'insertOperation',
+  'updateOperation',
+  'deleteOperation',
+  'listVariants',
+  'upsertVariant',
+  'promoteVariant',
+  'deleteVariant',
+];
 
 /**
  * Generated entry of `.intlayer/main` that exports the current feature flag
@@ -35,6 +82,7 @@ const ENTRY_SUBPATH_FILES = {
   dynamic: 'dynamic_dictionaries',
   fetch: 'fetch_dictionaries',
   'db-functions': DATABASE_FUNCTIONS_ENTRY_FILE_NAME,
+  'db-tables': DATABASE_TABLES_ENTRY_FILE_NAME,
   flags: FLAGS_ENTRY_FILE_NAME,
 } as const;
 

@@ -9,6 +9,7 @@ const fakeClient = { fake: true } as unknown as DBClient;
 const mutation = createFunctionFactory<DBClient>('mutation', () => fakeClient);
 
 const addToCart = mutation({
+  key: 'cartLine',
   validation: { quantity: z.number().int().min(1).default(1) },
   handler: async ({ request, locale }, { quantity }) => ({
     quantity,
@@ -18,6 +19,7 @@ const addToCart = mutation({
 });
 
 const failing = mutation({
+  key: 'cartLine',
   validation: {},
   handler: async () => {
     throw new DatabaseError('UNAUTHORIZED', {}, 'Sign in first.');
@@ -26,7 +28,7 @@ const failing = mutation({
 
 // A functions module, as `import * as cartFunctions` sees it
 const handler = createDBHandler({
-  functions: { addToCart, failing, CART_LIMIT: 20 },
+  functions: { cartLine: { addToCart, failing, CART_LIMIT: 20 } },
 });
 
 /** Posts a call to the handler. */
@@ -42,7 +44,7 @@ const call = (body: unknown, headers: Record<string, string> = {}) =>
 describe('createDBHandler', () => {
   it('runs a function with the request and the locale', async () => {
     const response = await call(
-      { name: 'addToCart', arguments: {}, locale: 'fr' },
+      { name: 'cartLine.addToCart', arguments: {}, locale: 'fr' },
       { Authorization: 'Bearer app-token' }
     );
 
@@ -66,17 +68,24 @@ describe('createDBHandler', () => {
   });
 
   it('serves the functions given only, by name', async () => {
-    expect((await call({ name: 'CART_LIMIT' })).status).toBe(404);
-    expect((await call({ name: 'toString' })).status).toBe(404);
-    expect((await call({ name: 'unknown' })).status).toBe(404);
+    for (const name of [
+      'cartLine.CART_LIMIT',
+      'cartLine.toString',
+      'cartLine.unknown',
+      'cartLine',
+      'unknown.addToCart',
+      'constructor.name',
+    ]) {
+      expect((await call({ name })).status).toBe(404);
+    }
   });
 
   it('answers the error of a function with its code', async () => {
     const invalid = await call({
-      name: 'addToCart',
+      name: 'cartLine.addToCart',
       arguments: { quantity: 0 },
     });
-    const unauthorized = await call({ name: 'failing' });
+    const unauthorized = await call({ name: 'cartLine.failing' });
 
     expect(invalid.status).toBe(400);
     expect(unauthorized.status).toBe(401);
@@ -86,9 +95,11 @@ describe('createDBHandler', () => {
     });
   });
 
-  it('serves the database.functions module by default', async () => {
+  it('serves the .db files by default', async () => {
     vi.doMock('@intlayer/entry/db-functions', () => ({
-      getDatabaseFunctions: () => ({ addToCart }),
+      getDatabaseFunctions: () => ({
+        cartLine: { addToCart: async () => addToCart },
+      }),
     }));
     const { createDBHandler: createDefaultHandler } =
       await import('./createDBHandler');
@@ -96,7 +107,10 @@ describe('createDBHandler', () => {
       new Request('https://app.example.com/api/intlayer-db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'addToCart', arguments: { quantity: 2 } }),
+        body: JSON.stringify({
+          name: 'cartLine.addToCart',
+          arguments: { quantity: 2 },
+        }),
       })
     );
 
@@ -109,6 +123,7 @@ describe('createDBHandler', () => {
 
   it('hides the message of an unexpected error', async () => {
     const crashing = mutation({
+      key: 'cartLine',
       validation: {},
       handler: async () => {
         throw new Error('database password is hunter2');
@@ -117,11 +132,13 @@ describe('createDBHandler', () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
-    const response = await createDBHandler({ functions: { crash: crashing } })(
+    const response = await createDBHandler({
+      functions: { cartLine: { crash: crashing } },
+    })(
       new Request('https://app.example.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'crash' }),
+        body: JSON.stringify({ name: 'cartLine.crash' }),
       })
     );
 

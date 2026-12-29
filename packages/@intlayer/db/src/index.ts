@@ -2,34 +2,30 @@
  * `@intlayer/db`, server implementation (Node, edge, React Server Components).
  * Client bundles resolve `./index.browser.ts` through the `browser` condition.
  */
-import { createDB } from './client/createDB';
 import { createFunctionFactory } from './client/functions';
 import type { DBClient, ReadonlyDBClient } from './client/types';
+import { db } from './table';
 
-/** Default client of `query` and `mutation`, created on first call. */
-let defaultClient: DBClient | undefined;
-
-const getDefaultClient = (): DBClient => {
-  defaultClient ??= createDB();
-
-  return defaultClient;
-};
+/** One export per table and per key of the `.db` functions. */
+export * from '@intlayer/entry/db-tables';
 
 /**
  * Declares a read-only function: its handler receives a `db` without writes.
+ * `key` is the export it is called on: `cartLine.getCart()`.
  *
  * @example
  * ```ts
  * export const getCart = query({
+ *   key: 'cartLine',
  *   validation: { ownerId: z.string() },
  *   handler: async ({ db, locale }, { ownerId }) =>
  *     db.cartLine.list({ where: { ownerId }, locale }),
  * });
  * ```
  */
-export const query = createFunctionFactory<ReadonlyDBClient>(
+export const query = createFunctionFactory<ReadonlyDBClient, 'query'>(
   'query',
-  getDefaultClient
+  () => db
 );
 
 /**
@@ -39,15 +35,16 @@ export const query = createFunctionFactory<ReadonlyDBClient>(
  * @example
  * ```ts
  * export const addToCart = mutation({
+ *   key: 'cartLine',
  *   validation: { ownerId: z.string(), itemId: id('item'), quantity: z.number().int().min(1).default(1) },
  *   handler: async ({ db }, { ownerId, itemId, quantity }) =>
  *     db.cartLine.insert({ ownerId, itemId, quantity }),
  * });
  * ```
  */
-export const mutation = createFunctionFactory<DBClient>(
+export const mutation = createFunctionFactory<DBClient, 'mutation'>(
   'mutation',
-  getDefaultClient
+  () => db
 );
 
 export { createIntlayerAdapter } from './adapters/createIntlayerAdapter';
@@ -62,11 +59,11 @@ export {
   type ServerConnection,
   type ServerConnectionOptions,
 } from './client/createDB';
-export type {
-  DatabaseFunctions,
-  DBFunctionsOptions,
-} from './client/functionsProxy';
-export { configureDBFunctions, functions } from './client/serverFunctions';
+export { configureDB } from './client/defaultClient';
+export type { DBFunctionsOptions } from './client/functionsProxy';
+export { configureDBFunctions } from './client/serverFunctions';
+export type { DatabaseExport } from './client/table';
+export { db };
 export {
   createEndUserAuth,
   type EndUserAuth,

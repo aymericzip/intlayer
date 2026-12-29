@@ -35,7 +35,9 @@
     "./dist",
     "./package.json"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/*/register.*"
+  ],
   "main": "dist/cjs/index.cjs",
   "module": "dist/esm/index.mjs",
   "types": "dist/types/index.d.ts",
@@ -49,6 +51,12 @@
       ],
       "handler": [
         "./dist/types/handler/index.d.ts"
+      ],
+      "table": [
+        "./dist/types/table/index.d.ts"
+      ],
+      "register": [
+        "./dist/types/register.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -83,6 +91,24 @@
       "types": "./dist/types/handler/index.d.ts",
       "require": "./dist/cjs/handler/index.cjs",
       "import": "./dist/esm/handler/index.mjs"
+    },
+    "./table": {
+      "types": "./dist/types/table/index.d.ts",
+      "browser": {
+        "require": "./dist/cjs/table/index.browser.cjs",
+        "import": "./dist/esm/table/index.browser.mjs"
+      },
+      "react-native": {
+        "require": "./dist/cjs/table/index.browser.cjs",
+        "import": "./dist/esm/table/index.browser.mjs"
+      },
+      "require": "./dist/cjs/table/index.cjs",
+      "import": "./dist/esm/table/index.mjs"
+    },
+    "./register": {
+      "types": "./dist/types/register.d.ts",
+      "require": "./dist/cjs/register.cjs",
+      "import": "./dist/esm/register.mjs"
     },
     "./package.json": "./package.json"
   },

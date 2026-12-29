@@ -42,6 +42,7 @@ export const RECOMMENDED_RULES: Partial<
   'no-raw-text': 'warn',
   'static-dictionary-key': 'error',
   'no-dynamic-field-access': 'error',
+  'no-direct-database-import': 'error',
   'no-node-as-string': 'warn',
 };
 

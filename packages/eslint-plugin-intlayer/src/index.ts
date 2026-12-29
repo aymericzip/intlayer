@@ -5,6 +5,7 @@ import {
   RECOMMENDED_RULES,
 } from './preset';
 import { enforceAdapterImport } from './rules/enforceAdapterImport';
+import { noDirectDatabaseImport } from './rules/noDirectDatabaseImport';
 import { noDynamicFieldAccess } from './rules/noDynamicFieldAccess';
 import { noNodeAsString } from './rules/noNodeAsString';
 import { noRawText } from './rules/noRawText';
@@ -15,12 +16,14 @@ import { getReactVersion } from './utils/reactVersion';
 /**
  * Every rule this plugin ships, keyed by the name used in configuration.
  *
- * The rules split into three families:
+ * The rules split into families:
  * - **Coverage** (`no-raw-text`) — user-facing copy that never reached a
  *   dictionary. Nothing else in the toolchain reports it.
  * - **Compiler contract** (`static-dictionary-key`, `no-dynamic-field-access`)
  *   — call shapes that type-check and run, but that the Babel/SWC passes cannot
  *   analyse, so they silently lose the optimize pass or read a purged field.
+ * - **Server code** (`no-direct-database-import`) — a `.db` file imported by
+ *   the code calling its functions, which a client bundle cannot run.
  * - **Editor-safe types** (`no-node-as-string`) — an Intlayer node read as a
  *   string, which stops type-checking once `editor.enabled` is `true`.
  *   Autofixed by appending `.value`.
@@ -37,6 +40,7 @@ export const rules = {
   'no-raw-text': noRawText,
   'static-dictionary-key': staticDictionaryKey,
   'no-dynamic-field-access': noDynamicFieldAccess,
+  'no-direct-database-import': noDirectDatabaseImport,
   'enforce-adapter-import': enforceAdapterImport,
   'no-node-as-string': noNodeAsString,
   'no-unused-content': noUnusedContent,
@@ -119,12 +123,14 @@ export const configs: Record<IntlayerConfigName, Linter.Config[]> = {
     'no-raw-text': ['error', { includeStringLiterals: true }],
     'static-dictionary-key': 'error',
     'no-dynamic-field-access': 'error',
+    'no-direct-database-import': 'error',
     'enforce-adapter-import': 'error',
     'no-node-as-string': 'error',
   }),
   'contract-only': createConfig('contract-only', {
     'static-dictionary-key': 'error',
     'no-dynamic-field-access': 'error',
+    'no-direct-database-import': 'error',
   }),
 };
 

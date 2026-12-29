@@ -1,23 +1,46 @@
 import { DatabaseError } from '../core/DatabaseError';
 import { isDatabaseFunction } from './functions';
-import {
-  createFunctionsProxy,
-  type DBFunctionsOptions,
-  type DatabaseFunctions,
-} from './functionsProxy';
+import type { DBFunctionsOptions, FunctionCaller } from './functionsProxy';
+
+/** Functions by key, then by name: `{ comment: { addComment } }`. */
+type FunctionsByKey<Value> = Record<string, Record<string, Value>>;
 
 /**
- * Exports of the `database.functions` module, through
- * `@intlayer/entry/db-functions` (aliased by the bundler to the generated
- * entry). Imported on first call: the module imports `@intlayer/db` itself,
- * so a static import would form a cycle.
+ * Reads a function by qualified name.
+ *
+ * @param functions - Functions, or their loaders, by key then by name.
+ * @param qualifiedName - `<key>.<name>`, possibly sent by a visitor: only own
+ * properties are read.
  */
-export const loadFunctionsModule = async (): Promise<
-  Record<string, unknown>
-> => {
+export const getOwnFunction = <Value>(
+  functions: FunctionsByKey<Value>,
+  qualifiedName: string
+): Value | undefined => {
+  const [key, name, ...rest] = qualifiedName.split('.');
+
+  if (!key || !name || rest.length > 0) return undefined;
+  if (!Object.hasOwn(functions, key)) return undefined;
+
+  const functionsOfKey = functions[key]!;
+
+  return Object.hasOwn(functionsOfKey, name) ? functionsOfKey[name] : undefined;
+};
+
+/**
+ * Loads a function of the `.db` files, `undefined` when none has this name.
+ * Through `@intlayer/entry/db-functions`, which the bundler aliases to the
+ * generated entry. Only the file of the function is evaluated, on call: these
+ * files import `@intlayer/db` themselves, so a static import would form a
+ * cycle.
+ *
+ * @param qualifiedName - `<key>.<name>`: `comment.addComment`.
+ */
+export const loadDatabaseFunction = async (
+  qualifiedName: string
+): Promise<unknown> => {
   const { getDatabaseFunctions } = await import('@intlayer/entry/db-functions');
 
-  return getDatabaseFunctions();
+  return getOwnFunction(getDatabaseFunctions(), qualifiedName)?.();
 };
 
 /**
@@ -30,24 +53,26 @@ export const configureDBFunctions = (_options: DBFunctionsOptions): void =>
   undefined;
 
 /**
- * Functions of `database.functions`, server build: each call runs the
- * handler in the process.
+ * Runs the handler of a function in the process.
  *
- * @throws DatabaseError `FUNCTION_NOT_FOUND` when the module exports no
- * `query` or `mutation` of that name.
+ * @throws DatabaseError `FUNCTION_NOT_FOUND` when no `.db` file defines it.
  */
-export const functions: DatabaseFunctions = createFunctionsProxy(
-  async (name, callArguments, options) => {
-    const databaseFunction = (await loadFunctionsModule())[name];
+export const callLocalFunction: FunctionCaller = async (
+  qualifiedName,
+  callArguments,
+  options
+) => {
+  const databaseFunction = await loadDatabaseFunction(qualifiedName);
 
-    if (!isDatabaseFunction(databaseFunction)) {
-      throw new DatabaseError(
-        'FUNCTION_NOT_FOUND',
-        { functionName: name },
-        `No function is named "${name}": export it from the module of \`database.functions\`, then run \`intlayer build\`.`
-      );
-    }
+  if (!isDatabaseFunction(databaseFunction)) {
+    const [key, name] = qualifiedName.split('.');
 
-    return databaseFunction(callArguments ?? {}, options);
+    throw new DatabaseError(
+      'FUNCTION_NOT_FOUND',
+      { functionName: qualifiedName },
+      `${qualifiedName}() does not exist: write \`export const ${name} = query({ key: '${key}', … })\`, or \`mutation\`, in a \`.db\` file (\`.db.ts\`, \`.db.js\`…), then run \`intlayer build\`.`
+    );
   }
-);
+
+  return databaseFunction(callArguments ?? {}, options);
+};

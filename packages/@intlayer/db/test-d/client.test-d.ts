@@ -233,6 +233,7 @@ describe('writes', () => {
 describe('query and mutation', () => {
   it('types arguments: defaulted ones become optional', () => {
     const addToCart = mutation({
+      key: 'cartLine',
       validation: {
         ownerId: z.string(),
         itemId: id('blogPost'),
@@ -254,6 +255,7 @@ describe('query and mutation', () => {
     >();
 
     const listPosts = query({
+      key: 'blogPost',
       validation: {},
       handler: async ({ db: client }) => {
         expectTypeOf(client.blogPost).not.toHaveProperty('insert');

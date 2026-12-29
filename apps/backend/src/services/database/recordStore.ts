@@ -1,3 +1,4 @@
+import { sendDatabaseUpdate } from '@controllers/eventListener.controller';
 import { logger } from '@logger';
 // Default import: Bun does not expose `connection` as a named export of the
 // CommonJS build of Mongoose
@@ -996,32 +997,102 @@ export type RecordStore = ReturnType<typeof createRecordOperations> & {
   ) => Promise<Result>;
 };
 
+type RecordOperations = ReturnType<typeof createRecordOperations>;
+
+/** Tells which tables of a scope changed. */
+const notifyTables = (scope: DatabaseScope, tables: Iterable<string>): void =>
+  sendDatabaseUpdate({
+    projectId: String(scope.projectId),
+    environmentId: scope.environmentId ? String(scope.environmentId) : null,
+    tables,
+  });
+
+/**
+ * Reports the tables each write touches, once written. The operations that
+ * change nothing a reader sees (references, unique values) are left as is.
+ */
+const withWriteListener = (
+  operations: RecordOperations,
+  onWrite: (tables: Iterable<string>) => void
+): RecordOperations => {
+  /** Reports `getTables(...)` after the operation, even when it failed. */
+  const listen =
+    <Parameters extends unknown[], Result>(
+      operation: (...parameters: Parameters) => Promise<Result>,
+      getTables: (...parameters: Parameters) => Iterable<string>
+    ) =>
+    async (...parameters: Parameters): Promise<Result> => {
+      try {
+        return await operation(...parameters);
+      } finally {
+        // `insertMany` keeps the documents written before an error
+        onWrite(getTables(...parameters));
+      }
+    };
+  const getFirstParameter = (table: string): string[] => [table];
+
+  return {
+    ...operations,
+    insertRecords: listen(operations.insertRecords, (records) =>
+      records.map(({ table }) => table)
+    ),
+    insertVariant: listen(operations.insertVariant, ({ table }) => [table]),
+    replaceRecordFields: listen(
+      operations.replaceRecordFields,
+      getFirstParameter
+    ),
+    deleteRecords: listen(operations.deleteRecords, getFirstParameter),
+    deleteVariant: listen(operations.deleteVariant, getFirstParameter),
+    deleteTableVariants: listen(
+      operations.deleteTableVariants,
+      getFirstParameter
+    ),
+    setMissingValue: listen(operations.setMissingValue, getFirstParameter),
+    markSchemaValidity: listen(
+      operations.markSchemaValidity,
+      getFirstParameter
+    ),
+    clearTable: listen(operations.clearTable, getFirstParameter),
+  };
+};
+
 /**
  * Creates the data plane of one scope (spec §6.1). Built by the controllers
  * from the session; `session` joins every call to a transaction.
  *
  * @param scope - Project and environment of the session.
  * @param session - Transaction of {@link RecordStore.withTransaction}.
+ * @param onWrite - Receives the tables written. Default: tells the live servers.
  */
 export const createRecordStore = (
   scope: DatabaseScope,
-  session?: mongo.ClientSession
+  session?: mongo.ClientSession,
+  onWrite: (tables: Iterable<string>) => void = (tables) =>
+    notifyTables(scope, tables)
 ): RecordStore => ({
-  ...createRecordOperations(scope, session),
+  ...withWriteListener(createRecordOperations(scope, session), onWrite),
   supportsTransactions,
   withTransaction: async (work) => {
     if (session || !(await supportsTransactions())) {
-      return work(createRecordStore(scope, session));
+      return work(createRecordStore(scope, session, onWrite));
     }
 
     const transactionSession = mongoose.connection.getClient().startSession();
+    // Told once committed: a reader would cache the previous records otherwise
+    const writtenTables = new Set<string>();
+    const collectTables = (tables: Iterable<string>): void => {
+      for (const table of tables) writtenTables.add(table);
+    };
 
     try {
       let result: Awaited<ReturnType<typeof work>> | undefined;
 
       await transactionSession.withTransaction(async () => {
-        result = await work(createRecordStore(scope, transactionSession));
+        result = await work(
+          createRecordStore(scope, transactionSession, collectTables)
+        );
       });
+      onWrite(writtenTables);
 
       return result as Awaited<ReturnType<typeof work>>;
     } finally {

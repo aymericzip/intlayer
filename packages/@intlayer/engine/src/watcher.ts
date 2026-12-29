@@ -14,11 +14,21 @@ import {
   clearAllCache,
   clearDiskCacheMemory,
   clearModuleCache,
+  DATABASE_FUNCTIONS_ENTRY_FILE_NAME,
+  DATABASE_TABLES_ENTRY_FILE_NAME,
   normalizePath,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { getContentFileMatcher } from './contentFiles';
+import {
+  getClosestExistingDirectory,
+  getContentFileMatcher,
+} from './contentFiles';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
+import {
+  getDatabaseFunctionSources,
+  isDatabaseFunctionFile,
+} from './databaseFunctions/databaseFunctionFiles';
+import { updateDatabaseFunctions } from './databaseFunctions/updateDatabaseFunctions';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
 import { prepareIntlayer } from './prepareIntlayer';
 import {
@@ -145,6 +155,9 @@ export const watch = async (options?: WatchOptions) => {
   // Content described by the rules, updated with the configuration
   let contentFileMatcher = await getContentFileMatcher(configuration);
 
+  // Where the `query` / `mutation` files are, updated with the configuration
+  let databaseFunctionSources = getDatabaseFunctionSources(configuration);
+
   // The configuration file and its presets: a change to any reloads the configuration
   const normalizedConfigPaths = new Set(
     [configurationFilePath, ...configResult.presetFilePaths]
@@ -211,6 +224,20 @@ export const watch = async (options?: WatchOptions) => {
     });
   }, STABILITY_THRESHOLD);
 
+  const scheduleDatabaseFunctionsChange = createBatchDebounce<string>(() => {
+    if (isClosed) return;
+
+    processEvent(async () => {
+      try {
+        await updateDatabaseFunctions(configuration);
+      } catch (error) {
+        appLogger(error instanceof Error ? error.message : String(error), {
+          level: 'error',
+        });
+      }
+    });
+  }, STABILITY_THRESHOLD);
+
   const scheduleConfigurationChange = createBatchDebounce<string>(
     (filePaths) => {
       if (isClosed) return;
@@ -228,6 +255,7 @@ export const watch = async (options?: WatchOptions) => {
         await prepareIntlayer(configuration, { clean: false });
 
         contentFileMatcher = await getContentFileMatcher(configuration);
+        databaseFunctionSources = getDatabaseFunctionSources(configuration);
         await watchContentDirectories();
       });
     },
@@ -249,7 +277,15 @@ export const watch = async (options?: WatchOptions) => {
         // their deletion must not trigger a clean rebuild.
         if (rel.endsWith('.tmp')) continue;
 
+        // Imports the code of the application, which only its bundler resolves
+        const isDatabaseEntry = [
+          DATABASE_FUNCTIONS_ENTRY_FILE_NAME,
+          DATABASE_TABLES_ENTRY_FILE_NAME,
+        ].some((fileName) => rel.startsWith(`${fileName}.`));
+
         if (event.type === 'update') {
+          if (isDatabaseEntry) continue;
+
           processEvent(async () => {
             try {
               // Validate that the regenerated entry point — and the relative
@@ -374,6 +410,13 @@ export const watch = async (options?: WatchOptions) => {
 
       if (isOwnFile || path === normalizedIntlayerDir) continue;
 
+      if (
+        isDatabaseFunctionFile(path, databaseFunctionSources, configuration)
+      ) {
+        scheduleDatabaseFunctionsChange(filePath);
+        continue;
+      }
+
       if (contentFileMatcher.getFileType(path)) {
         if (event.type === 'create') createdPaths.add(filePath);
       } else if (
@@ -382,6 +425,11 @@ export const watch = async (options?: WatchOptions) => {
         event.type === 'delete' ? !extname(path) : isDirectory(filePath)
       ) {
         changedDirectories.add(filePath);
+
+        // It may hold functions, or have held some
+        if (databaseFunctionSources.length > 0) {
+          scheduleDatabaseFunctionsChange(filePath);
+        }
       } else {
         continue;
       }
@@ -404,6 +452,9 @@ export const watch = async (options?: WatchOptions) => {
       removeCoveredDirectories(
         [
           ...contentDirectories,
+          ...databaseFunctionSources.map(({ directory }) =>
+            normalizePath(getClosestExistingDirectory(directory))
+          ),
           ...[...normalizedConfigPaths].map((configPath) =>
             normalizePath(dirname(configPath))
           ),

@@ -15,6 +15,15 @@ export const LIVE_EVENTS_PATH = '/events';
 
 export const LIVE_DICTIONARIES_PATH = '/dictionaries';
 
+/** Runs the functions of the `.db` files (`POST`). */
+export const LIVE_DATABASE_FUNCTIONS_PATH = '/db';
+
+/** Reads of the public tables: the path of the backend, after the prefix. */
+export const LIVE_DATABASE_READS_PATH = '/api/public/database';
+
+/** Set on the reads `intlayer live` answers: anything else is another server. */
+export const LIVE_DATABASE_HEADER = 'X-Intlayer-Database';
+
 const trimTrailingSlashes = (url: string): string => url.replace(/\/+$/, '');
 
 /**

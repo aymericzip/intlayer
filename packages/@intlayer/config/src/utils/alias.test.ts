@@ -19,6 +19,7 @@ describe('getAlias', () => {
       '@intlayer/entry/dynamic': '.intlayer/main/dynamic_dictionaries.mjs',
       '@intlayer/entry/fetch': '.intlayer/main/fetch_dictionaries.mjs',
       '@intlayer/entry/db-functions': '.intlayer/main/database_functions.mjs',
+      '@intlayer/entry/db-tables': '.intlayer/main/database_tables.mjs',
       '@intlayer/entry/flags': '.intlayer/main/flags.mjs',
       '@intlayer/entry': '.intlayer/main/dictionaries.mjs',
       '@intlayer/config/built': '.intlayer/config/configuration.mjs',
@@ -51,7 +52,7 @@ describe('getAlias', () => {
       .filter((key) => key.startsWith('@intlayer/entry/'))
       .map((key) => keys.indexOf(key));
 
-    expect(subpathIndexes).toHaveLength(6);
+    expect(subpathIndexes).toHaveLength(7);
     expect(Math.max(...subpathIndexes)).toBeLessThan(rootIndex);
   });
 

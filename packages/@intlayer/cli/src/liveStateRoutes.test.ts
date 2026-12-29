@@ -53,7 +53,7 @@ describe('createLiveStateRoutes', () => {
       200,
       expect.objectContaining({
         ETag: '"tag-1"',
-        'Access-Control-Expose-Headers': 'ETag',
+        'Access-Control-Expose-Headers': 'ETag, X-Intlayer-Database',
       })
     );
     expect(JSON.parse(first.response.end.mock.calls[0]?.[0])).toEqual({

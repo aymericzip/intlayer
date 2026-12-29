@@ -89,21 +89,37 @@ export const module: NuxtModule<NuxtIntlayerModuleOptions> =
 
       // Server routes and middleware read the built configuration, as the
       // pages do: unaliased, Nitro would bundle the configuration loader
-      const builtConfigurationPath = getAlias({
+      const generatedAlias = getAlias({
         configuration,
         formatter: (aliasPath) =>
           resolve(configuration.system.baseDir, aliasPath),
-      })['@intlayer/config/built'];
+      });
+      const hasDatabase = Boolean(configuration.database);
 
       // Typed without `nitropack`, which the module does not depend on
       const nitroOptions = nuxt.options.nitro as {
         alias?: Record<string, string>;
+        externals?: { inline?: (string | RegExp)[] };
       };
 
       nitroOptions.alias = {
-        '@intlayer/config/built': builtConfigurationPath,
+        '@intlayer/config/built': generatedAlias['@intlayer/config/built'],
+        // Server routes import the tables from `@intlayer/db`
+        ...(hasDatabase ? generatedAlias : {}),
         ...nitroOptions.alias,
       };
+
+      if (hasDatabase) {
+        nitroOptions.externals = {
+          ...nitroOptions.externals,
+          // Loaded by Node, `@intlayer/db` would not see the aliases
+          inline: [
+            ...(nitroOptions.externals?.inline ?? []),
+            '@intlayer/db',
+            '@intlayer/entry',
+          ],
+        };
+      }
 
       // Locale detection, redirects and rewrites of the production server.
       // The dev server runs the Vite proxy plugin registered below.

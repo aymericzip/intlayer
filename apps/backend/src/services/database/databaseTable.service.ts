@@ -1,3 +1,4 @@
+import { sendDatabaseUpdate } from '@controllers/eventListener.controller';
 import {
   type PushedMigrationAPI,
   RESERVED_TABLE_NAMES,
@@ -714,6 +715,13 @@ export const pushTables = async ({
       }
     );
   }
+
+  // `publicRead` may have changed too: the cached reads are dropped
+  sendDatabaseUpdate({
+    projectId: String(scope.projectId),
+    environmentId: scope.environmentId ? String(scope.environmentId) : null,
+    tables: [...tables, ...archivedTables].map(({ name }) => name),
+  });
 
   const functionMigrations = functionMigrationIds.length
     ? await DatabaseMigrationModel.find({

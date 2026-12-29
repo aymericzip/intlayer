@@ -1,22 +1,23 @@
+import {
+  getLiveSyncBaseURL,
+  LIVE_DATABASE_FUNCTIONS_PATH,
+} from '@intlayer/core/live';
 import { toDatabaseError } from '../adapters/wire';
 import { DatabaseError } from '../core/DatabaseError';
-import type { FunctionCallOptions } from './functions';
-import {
-  createFunctionsProxy,
-  type DBFunctionsOptions,
-  DEFAULT_FUNCTIONS_URL,
-  type DatabaseFunctions,
-  type FunctionRequestBody,
+import type {
+  DBFunctionsOptions,
+  FunctionCaller,
+  FunctionRequestBody,
 } from './functionsProxy';
 
 /** Transport set by {@link configureDBFunctions}. */
 let transport: DBFunctionsOptions = {};
 
 /**
- * Sets the transport of `functions` in a browser or a native app: endpoint of
- * `createDBHandler` and headers of each call. Optional on a web page served
- * with the endpoint (`/api/intlayer-db`). Has no effect on the server, where
- * the functions run in the process.
+ * Sets the transport of the functions of the `.db` files in a browser or a
+ * native app. Only needed to add headers to each call, or to run the functions
+ * on a server of yours (`createDBHandler`) instead of `intlayer live`. Has no
+ * effect on the server, where the functions run in the process.
  *
  * @param options - Endpoint, headers and `fetch` of the calls.
  */
@@ -24,32 +25,77 @@ export const configureDBFunctions = (options: DBFunctionsOptions): void => {
   transport = options;
 };
 
+/** Envelope of an answer, as `createDBHandler` and the backend write it. */
+type FunctionEnvelope = {
+  success?: boolean;
+  data?: unknown;
+  error?: Parameters<typeof toDatabaseError>[1];
+};
+
 /**
- * Posts one call to the endpoint of `createDBHandler`: `POST` of
- * `{ name, arguments, locale }` as JSON, with the headers of the transport.
+ * Reads the answer of a call.
  *
- * @throws DatabaseError `MISSING_BACKEND` without endpoint outside a page,
- * or the error the handler answered.
+ * @throws DatabaseError The error of the function, or `MISSING_BACKEND` when
+ * something else answered: the page of a static host, the 404 of the framework.
  */
-const callRemoteFunction = async (
+const readAnswer = (
   name: string,
-  callArguments: unknown,
-  { locale, signal }: FunctionCallOptions
-): Promise<unknown> => {
-  const hasOrigin = Boolean(
-    (globalThis as { location?: { origin?: string } }).location?.origin
+  url: string,
+  status: number,
+  body: string
+): unknown => {
+  let envelope: FunctionEnvelope | null = null;
+
+  try {
+    envelope = JSON.parse(body) as FunctionEnvelope | null;
+  } catch {
+    // Not an answer of the functions, reported below
+  }
+
+  if (envelope?.success === true) return envelope.data;
+  if (envelope?.error) throw toDatabaseError(status, envelope.error);
+
+  throw new DatabaseError(
+    'MISSING_BACKEND',
+    { functionName: name, status },
+    `${name}() runs on a server, and ${url} did not answer (HTTP ${status}). Start the application with intlayer live, or call ${name}() from a server function of your framework.`
   );
-  const url = transport.url ?? (hasOrigin ? DEFAULT_FUNCTIONS_URL : undefined);
+};
+
+/** Endpoint of `intlayer live`, `undefined` when Live Content is off. */
+const getLiveFunctionsURL = (): string | undefined => {
+  const baseURL =
+    process.env.INTLAYER_LIVE_SYNC === 'false'
+      ? undefined
+      : getLiveSyncBaseURL();
+
+  return baseURL && `${baseURL}${LIVE_DATABASE_FUNCTIONS_PATH}`;
+};
+
+/**
+ * Runs a function on the server, with a `POST` of
+ * `{ name, arguments, locale }` as JSON to `intlayer live`, or to the endpoint
+ * of `configureDBFunctions`.
+ *
+ * @throws DatabaseError `MISSING_BACKEND` when no server runs the functions, or
+ * the error the function raised.
+ */
+export const callRemoteFunction: FunctionCaller = async (
+  name,
+  callArguments,
+  { locale, signal }
+) => {
+  const url = transport.url ?? getLiveFunctionsURL();
 
   if (!url) {
     throw new DatabaseError(
       'MISSING_BACKEND',
       { functionName: name },
-      'Call configureDBFunctions({ url }): there is no page origin to call /api/intlayer-db on.'
+      `${name}() runs on a server. Call it from a server function of your framework, or turn on liveContent and database.exposeFunctions to call it from the browser.`
     );
   }
 
-  const body: FunctionRequestBody = {
+  const call: FunctionRequestBody = {
     name,
     arguments: callArguments ?? {},
     ...(locale ? { locale } : {}),
@@ -60,25 +106,9 @@ const callRemoteFunction = async (
       'Content-Type': 'application/json',
       ...(await transport.headers?.()),
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(call),
     ...(signal ? { signal } : {}),
   });
-  const envelope = (await response.json().catch(() => ({}))) as {
-    success?: boolean;
-    data?: unknown;
-    error?: Parameters<typeof toDatabaseError>[1];
-  };
 
-  if (!response.ok || envelope.success === false) {
-    throw toDatabaseError(response.status, envelope.error);
-  }
-
-  return envelope.data;
+  return readAnswer(name, url, response.status, await response.text());
 };
-
-/**
- * Functions of `database.functions`, browser and native build: each call is
- * a request to `createDBHandler`. Their code never enters the bundle.
- */
-export const functions: DatabaseFunctions =
-  createFunctionsProxy(callRemoteFunction);

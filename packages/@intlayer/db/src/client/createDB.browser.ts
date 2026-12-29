@@ -6,6 +6,7 @@ import {
   END_USER_TOKEN_HEADER,
   type IntlayerAdapterOptions,
 } from '../adapters/createBackendRequester';
+import { createLiveRecordReaders } from '../adapters/createLiveRecordReaders';
 import {
   createRecordReaders,
   type RecordReaders,
@@ -21,6 +22,8 @@ import type { DBClient } from './types';
  * with the public token, exchanged for the public `auth.clientId`: no secret
  * ever enters the bundle.
  *
+ * - With Live Content, anonymous reads go through `intlayer live`, which caches
+ *   them, or to the backend when it does not answer.
  * - Without `auth`, writes raise `SERVER_ONLY` before any request.
  * - With `auth` (`createEndUserAuth()`), each request also carries the
  *   end-user token: the client reads the user's own records and writes them,
@@ -70,9 +73,22 @@ export const createDB = (options: CreateDBOptions = {}): DBClient => {
   };
 
   const getRecordReaders = (): RecordReaders => {
-    recordReaders ??= createRecordReaders(
+    if (recordReaders) return recordReaders;
+
+    const backendReaders = createRecordReaders(
       createBackendRequester(getRequesterOptions())
     );
+
+    // Another backend or `fetch` than those of the configuration: used as is
+    recordReaders =
+      process.env.INTLAYER_LIVE_SYNC === 'false' ||
+      options.backendURL ||
+      options.clientId ||
+      options.fetch
+        ? backendReaders
+        : createLiveRecordReaders(backendReaders, async () =>
+            Boolean(await auth?.getToken())
+          );
 
     return recordReaders;
   };

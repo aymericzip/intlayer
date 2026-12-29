@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { getConfiguration } from '@intlayer/config/node';
 import { parallelize } from '@intlayer/config/utils';
+import type { DatabaseFunctionDeclaration } from '../databaseFunctions/readDatabaseFunctions';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 import { generateDictionaryListContent } from './generateDictionaryListContent';
 import { getBuiltDictionariesPath } from './getBuiltDictionariesPath';
@@ -9,7 +10,7 @@ import { getBuiltDynamicDictionariesPath } from './getBuiltDynamicDictionariesPa
 import { getBuiltFetchDictionariesPath } from './getBuiltFetchDictionariesPath';
 import { getBuiltRemoteDictionariesPath } from './getBuiltRemoteDictionariesPath';
 import { getBuiltUnmergedDictionariesPath } from './getBuiltUnmergedDictionariesPath';
-import { writeDatabaseFunctionsEntry } from './writeDatabaseFunctionsEntry';
+import { writeDatabaseEntries } from './writeDatabaseEntries';
 import { writeFlags } from './writeFlags';
 
 const writeDictionaryFiles = async (
@@ -42,6 +43,8 @@ const writeDictionaryFiles = async (
 export type CreateDictionaryEntryPointOptions = {
   formats?: ('cjs' | 'esm')[];
   excludeKeys?: string[];
+  /** Functions of the `.db` files. Default: searched. */
+  databaseFunctions?: DatabaseFunctionDeclaration[];
 };
 
 /**
@@ -51,7 +54,7 @@ export const createDictionaryEntryPoint = async (
   configuration = getConfiguration(),
   options: CreateDictionaryEntryPointOptions = {}
 ) => {
-  const { formats, excludeKeys = [] } = options;
+  const { formats, excludeKeys = [], databaseFunctions } = options;
   const outputFormats = formats ?? configuration.system.outputFormat;
   const { mainDir } = configuration.system;
 
@@ -131,8 +134,8 @@ export const createDictionaryEntryPoint = async (
       )
   );
 
-  // Entry of the Intlayer Database functions, next to the dictionaries
-  await writeDatabaseFunctionsEntry(configuration, outputFormats);
+  // Tables and functions of Intlayer Database, next to the dictionaries
+  await writeDatabaseEntries(configuration, outputFormats, databaseFunctions);
 
   // Current feature flag values and their entry
   await writeFlags(configuration, { formats: outputFormats });

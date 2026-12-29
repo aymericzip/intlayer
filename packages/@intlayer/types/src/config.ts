@@ -1227,13 +1227,29 @@ export type DatabaseConfig = {
    */
   migrationsDir?: string;
   /**
-   * Module exporting the `query` and `mutation` functions, relative to the
-   * project root. They are called with `functions.<name>()` of
-   * `@intlayer/db`, on the server and in the browser alike.
+   * Files exporting the `query` and `mutation` functions: paths or globs,
+   * relative to the project root. `@intlayer/db` exports the key each function
+   * is defined with: `export const addComment = mutation({ key: 'comment', … })`
+   * is called with `comment.addComment()`, on the server and in the browser alike.
+   *
+   * The paths of `content.exclude` are left out. `[]` turns the detection off.
+   *
+   * Default: every `.db` file, `'**\/*.db.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'`
    *
    * Example: `'./src/db/functions.ts'`
    */
-  functions?: string;
+  functions?: string | string[];
+  /**
+   * Lets the browser call the functions, through `intlayer live` (requires
+   * `liveContent`). Any visitor can then call them: check the session in each
+   * handler.
+   *
+   * Without it, they run on the server only: call them from a server function
+   * of your framework.
+   *
+   * Default: `false`
+   */
+  exposeFunctions?: boolean;
 };
 
 export type CustomIntlayerConfig = {

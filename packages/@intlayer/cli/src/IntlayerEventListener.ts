@@ -86,6 +86,11 @@ export class IntlayerEventListener {
   public onLiveCheck?: (checkId: string) => void;
 
   /**
+   * Callback triggered when records of these tables change.
+   */
+  public onDatabaseChange?: (tables: string[]) => void;
+
+  /**
    * Callback triggered when connection is established or re-established.
    */
   public onConnectionOpen?: () => any;
@@ -258,6 +263,9 @@ export class IntlayerEventListener {
             break;
           case 'LIVE_CHECK':
             this.onLiveCheck?.(dataEl.data.id);
+            break;
+          case 'DATABASE':
+            this.onDatabaseChange?.(dataEl.data.tables);
             break;
           default:
             this.appLogger(

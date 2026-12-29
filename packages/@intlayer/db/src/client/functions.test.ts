@@ -15,6 +15,7 @@ describe('query and mutation', () => {
   it('parses the arguments, applies defaults and passes the context', async () => {
     const handler = vi.fn(async () => 'cart_1');
     const addToCart = mutation({
+      key: 'cartLine',
       validation: {
         ownerId: z.string(),
         itemId: id('item'),
@@ -40,6 +41,7 @@ describe('query and mutation', () => {
   it('raises INVALID_ARGUMENTS with the issues of each argument', async () => {
     const handler = vi.fn();
     const addToCart = mutation({
+      key: 'cartLine',
       validation: { quantity: z.number().int().min(1) },
       handler,
     });
@@ -56,6 +58,7 @@ describe('query and mutation', () => {
 
     expect(() =>
       browserMutation({
+        key: 'cartLine',
         validation: { quantity: z.number() },
         handler,
       })

@@ -37,21 +37,52 @@ Then `npx intlayer config push`. Only `translatable()` fields go to the AI: keep
 
 ## Read and write
 
-```ts fileName="src/db.ts"
-export const db = createDB(); // same file on server, browser and React Native
-```
+Each table is a typed export of `@intlayer/db`, the same on server, browser and React Native:
 
 ```ts
-const { items, cursor } = await db.product.list({
+import { product } from "@intlayer/db";
+
+const { items, cursor } = await product.list({
   where: { price: { lte: 50 } },
   locale: "fr",
   include: { category: true },
 });
-const productId = await db.product.insert({ ...product }, { locale: "en" }); // `locale` = source language
+const productId = await product.insert({ ...data }, { locale: "en" }); // `locale` = source language
 ```
 
 - The server (access key) reads and writes every table. Never expose `INTLAYER_CLIENT_SECRET` to the browser.
-- The browser reads `publicRead` tables, plus the user's own records with auth (below). Other writes and variants fail with `SERVER_ONLY`, and so does defining a `query` or a `mutation`: import those files from server code only.
+- The browser reads `publicRead` tables, plus the user's own records with auth (below). Other writes and variants fail with `SERVER_ONLY`.
+
+## Server functions
+
+Declare `query` / `mutation` in `.db.ts` files (or `.db.js`, `.db.jsx`…) next to the component using them. Intlayer finds them at build time, like `.content` files.
+
+```ts fileName="src/comments/comments.db.ts"
+export const addComment = mutation({
+  key: "comment", // called on this export; a table or any other name
+  validation: { postId: id("blogPost"), body: z.string().max(2000) },
+  handler: async ({ db, request }, { postId, body }) => {
+    const user = await getAppUser(request); // your own auth
+    if (!user) throw new DatabaseError("UNAUTHORIZED");
+
+    return db.comment.insert({ postId, body, authorId: user.id });
+  },
+});
+```
+
+```ts
+import { comment } from "@intlayer/db";
+
+await comment.addComment({ postId, body }); // same call on server and client
+```
+
+- Never import a `.db` file to call its functions: it raises `SERVER_ONLY` in the browser. Import its `key` from `@intlayer/db`.
+- `key` is a string literal, read at build time. A name is unique per `key`, and can't be a table operation (`list`, `insert`…).
+- `db.batch([...])` runs `comment.insertOperation(…)` and the like in one transaction: `import { db } from "@intlayer/db"`.
+- Scripts run by Node.js without a bundler need `node --import @intlayer/db/register`; Bun needs nothing.
+- Functions run on the server only by default. To call them from the browser, either wrap the call in a server function of the framework (Next.js Server Action, SvelteKit form action, TanStack Start `createServerFn`…), or let Intlayer Live run them: `liveContent.enabled: true` and `database.exposeFunctions: true`, with the app started by `intlayer live`. With `exposeFunctions`, any visitor can call every one of them: check the session in each handler first.
+- To run them on another server (Hono, Express…), mount `createDBHandler()` (`@intlayer/db/handler`, `(request: Request) => Promise<Response>`) on a `POST` route and set its URL with `configureDBFunctions({ url })`.
+- Call them from an event, an effect (`useQuery`) or server code, not while a component renders in the browser.
 
 ## Auth: users editing their own records
 
@@ -76,8 +107,8 @@ database: {
 },
 ```
 
-```ts fileName="src/db.ts"
-export const db = createDB({
+```ts fileName="src/main.ts"
+configureDB({
   auth: createEndUserAuth({ getToken: () => authClient.getToken() }), // JWT or null
 });
 ```

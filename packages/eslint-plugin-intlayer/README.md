@@ -53,6 +53,7 @@ export default [
       "intlayer/no-raw-text": ["warn", { includeStringLiterals: false }],
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
     },
   },
@@ -61,11 +62,11 @@ export default [
 
 ### Configs
 
-| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                       | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ non-JSX literals) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                        | error                   | error                     | off                 | off                      | off                 |
+| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | -------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                       | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ non-JSX literals) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                        | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` keeps `no-raw-text` at `warn` on purpose: pointing it at an
 existing codebase surfaces every untranslated string at once, which should not
@@ -313,6 +314,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) receive the node
 It also removes `.value` from a JSX child: `<h1>{content.title.value}</h1>` becomes `<h1>{content.title}</h1>`, so the visual editor can select the text. This applies to React, Next.js, Preact, Solid and React Native.
 
 Covers React, Next.js, Preact, Solid, React Native, Vue (script and `:attr` bindings), Svelte (script and markup `$content` reads), Angular (`content().title`), Lit, vanilla and Astro. `getIntlayer` from `intlayer` and the server adapters return plain strings and are not checked.
+
+### no-direct-database-import
+
+Reports the import of a query or a mutation from its `.db` file. In a client bundle, this import fails with `SERVER_ONLY` and may ship server code. Import the `key` of the function from `@intlayer/db` instead, on the server too. Type imports are allowed.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### enforce-adapter-import
 

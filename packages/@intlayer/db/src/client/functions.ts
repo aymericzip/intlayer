@@ -1,4 +1,5 @@
 import type { Locale } from '@intlayer/types/allLocales';
+import type { DatabaseTableName } from '@intlayer/types/module_augmentation';
 import { DatabaseError } from '../core/DatabaseError';
 import type { PlainObject } from '../core/paths';
 import type { DBClient, ReadonlyDBClient } from './types';
@@ -39,6 +40,9 @@ export type ParsedArguments<Validation extends ArgumentsValidation> = {
   [Name in keyof Validation]: Validation[Name]['_zod']['output'];
 };
 
+/** What a function does: read, or read and write. */
+export type FunctionKind = 'query' | 'mutation';
+
 /** Options of a call. */
 export type FunctionCallOptions = {
   /** Locale of the request, forwarded to the handler. */
@@ -58,12 +62,21 @@ export type FunctionContext<Client> = {
   request?: Request;
 };
 
+/** Name of a table (completed by editors), or any other name. */
+export type FunctionKey = DatabaseTableName | (string & {});
+
 /** Definition shared by `query` and `mutation`. */
 export type FunctionDefinition<
   Validation extends ArgumentsValidation,
   Client,
   Result,
 > = {
+  /**
+   * Export of `@intlayer/db` the function is called on: a table, or any other
+   * name. `key: 'blog'` on `getComments` gives `blog.getComments()`. A string
+   * literal: `intlayer build` reads it in the source.
+   */
+  key: FunctionKey;
   /** Zod schemas of the arguments, parsed before the handler. */
   validation: Validation;
   handler: (
@@ -72,18 +85,28 @@ export type FunctionDefinition<
   ) => Promise<Result>;
 };
 
+/** `query` or `mutation`. */
+export type FunctionFactory<Client, Kind extends FunctionKind> = <
+  Validation extends ArgumentsValidation,
+  Result,
+>(
+  definition: FunctionDefinition<Validation, Client, Result>
+) => DatabaseFunction<Validation, Result, Kind>;
+
 /**
  * A function built by `query` or `mutation`, callable like any async function
- * on the server. Clients call it through `createDBFunctions` (spec §9.2).
+ * on the server. Applications call it with `<key>.<name>()`, from the export
+ * `<key>` of `@intlayer/db` (spec §9.2).
  */
 export type DatabaseFunction<
   Validation extends ArgumentsValidation,
   Result,
+  Kind extends FunctionKind = FunctionKind,
 > = ((
   callArguments: FunctionArguments<Validation>,
   options?: FunctionCallOptions
 ) => Promise<Result>) & {
-  readonly kind: 'query' | 'mutation';
+  readonly kind: Kind;
 };
 
 /**
@@ -116,19 +139,20 @@ const parseArguments = <Validation extends ArgumentsValidation>(
   return parsedArguments as ParsedArguments<Validation>;
 };
 
-/** Builds a query or a mutation on top of a client factory. */
+/** Builds `query` or `mutation` on top of a client factory. */
 export const createFunctionFactory =
-  <Client>(kind: 'query' | 'mutation', getDefaultClient: () => Client) =>
-  <Validation extends ArgumentsValidation, Result>(
-    definition: FunctionDefinition<Validation, Client, Result>
-  ): DatabaseFunction<Validation, Result> => {
+  <Client, Kind extends FunctionKind = FunctionKind>(
+    kind: Kind,
+    getDefaultClient: () => Client
+  ): FunctionFactory<Client, Kind> =>
+  (definition) => {
     const call = async (
-      callArguments: FunctionArguments<Validation>,
+      callArguments: PlainObject = {},
       options: FunctionCallOptions = {}
-    ): Promise<Result> => {
+    ) => {
       const parsedArguments = parseArguments(
         definition.validation,
-        (callArguments ?? {}) as PlainObject
+        callArguments
       );
 
       return definition.handler(
@@ -150,7 +174,7 @@ export const isDatabaseFunction = (
 ): value is ((
   callArguments: unknown,
   options?: FunctionCallOptions
-) => Promise<unknown>) & { readonly kind: 'query' | 'mutation' } =>
+) => Promise<unknown>) & { readonly kind: FunctionKind } =>
   typeof value === 'function' &&
   ((value as { kind?: unknown }).kind === 'query' ||
     (value as { kind?: unknown }).kind === 'mutation');

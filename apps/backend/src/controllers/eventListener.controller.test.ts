@@ -5,6 +5,7 @@ import {
   listenChangeSSE,
   MAX_SSE_CONNECTIONS_PER_PROJECT,
   type SendDictionaryUpdateArg,
+  sendDatabaseUpdate,
   sendDictionaryUpdate,
   sendFlagUpdate,
 } from './eventListener.controller';
@@ -251,5 +252,66 @@ describe('sendDictionaryUpdate', () => {
         },
       ]);
     }
+  });
+});
+
+describe('sendDatabaseUpdate', () => {
+  const readsDatabase = createSession({
+    permissions: ['databaseRecord:read'],
+  });
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+  it('sends the first change at once, then groups the next ones', async () => {
+    const client = await connect(readsDatabase);
+    const send = (tables: string[]) =>
+      sendDatabaseUpdate({
+        projectId: 'project-a',
+        environmentId: null,
+        tables,
+      });
+
+    send(['blogPost']);
+    const first = await client.getMessages();
+    send(['comment']);
+    send(['comment', 'author']);
+    await wait();
+    const all = await client.getMessages();
+    await wait();
+
+    expect(JSON.stringify(first)).toContain('blogPost');
+    expect(JSON.stringify(first)).not.toContain('comment');
+    expect(JSON.stringify(all).split('author')).toHaveLength(2);
+  });
+
+  it('reaches only the clients that can read the records of this environment', async () => {
+    const clients = await Promise.all([
+      connect(createSession({ permissions: ['dictionary:read'] })),
+      connect(
+        createSession({
+          projectId: 'project-b',
+          permissions: ['databaseRecord:read'],
+        })
+      ),
+      connect(
+        createSession({
+          environmentId: 'staging',
+          permissions: ['databaseRecord:read'],
+        })
+      ),
+      connect(readsDatabase, { 'x-intlayer-version': '9.0.0' }),
+    ]);
+
+    sendDatabaseUpdate({
+      projectId: 'project-a',
+      environmentId: null,
+      tables: ['secretTable'],
+    });
+
+    for (const client of clients) {
+      expect(JSON.stringify(await client.getMessages())).not.toContain(
+        'secretTable'
+      );
+    }
+    await wait();
   });
 });

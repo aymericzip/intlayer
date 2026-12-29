@@ -21,8 +21,8 @@ export const eventListenerContract = defineRouteGroup({
 export type EventListenerRoutes = (typeof eventListenerContract)['routes'];
 
 /**
- * Message pushed on the change stream: a dictionary, a feature flag, or the
- * check id of a connection test.
+ * Message pushed on the change stream: a dictionary, a feature flag, the
+ * check id of a connection test, or the names of changed database tables.
  */
 export type MessageEventData =
   | {
@@ -39,4 +39,10 @@ export type MessageEventData =
       object: 'LIVE_CHECK';
       status: 'CREATED';
       data: { id: string };
+    }
+  | {
+      /** Tables of Intlayer Database whose records or rules changed. */
+      object: 'DATABASE';
+      status: 'UPDATED';
+      data: { tables: string[] };
     };

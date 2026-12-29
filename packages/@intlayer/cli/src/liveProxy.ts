@@ -128,7 +128,10 @@ export const getLiveRoutePath = (
     : undefined;
 };
 
-const getForwardedHeaders = (request: IncomingMessage): IncomingHttpHeaders => {
+/** Headers of a request, with the address the visitor reached. */
+export const getForwardedHeaders = (
+  request: IncomingMessage
+): IncomingHttpHeaders => {
   const remoteAddress = request.socket.remoteAddress ?? '';
   const forwardedFor = request.headers['x-forwarded-for'];
   const isEncrypted = Boolean(

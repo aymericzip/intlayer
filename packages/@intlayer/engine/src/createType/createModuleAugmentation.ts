@@ -9,7 +9,13 @@ import {
 } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig, RoutingConfig } from '@intlayer/types/config';
-import { getDatabaseFunctionsSpecifier } from '../createDictionaryEntryPoint/writeDatabaseFunctionsEntry';
+import { getDatabaseFunctionsSpecifier } from '../createDictionaryEntryPoint/writeDatabaseEntries';
+import {
+  getDatabaseExports,
+  groupDatabaseFunctions,
+  listDatabaseFunctions,
+} from '../databaseFunctions/databaseFunctions';
+import type { DatabaseFunctionDeclaration } from '../databaseFunctions/readDatabaseFunctions';
 import { getPathHash } from '../utils';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 import { formatDatabaseRegistry } from './formatDatabaseRegistry';
@@ -103,37 +109,67 @@ const MODULE_AUGMENTATION_FILE_NAME = 'intlayer.d.ts';
 /** TypeScript source extensions, dropped from a type import specifier. */
 const TYPESCRIPT_EXTENSION_REGEX = /\.(?:ts|tsx)$/;
 
+/** Specifier of a file in a type: without TypeScript extension. */
+const getTypeSpecifier = (filePath: string, fromDir: string): string =>
+  getDatabaseFunctionsSpecifier(filePath, fromDir)
+    .replace(TYPESCRIPT_EXTENSION_REGEX, '')
+    .replace(/\.mts$/, '.mjs')
+    .replace(/\.cts$/, '.cjs');
+
 /**
- * `__DatabaseFunctionsRegistry` block: the type of the `database.functions`
- * module, so `functions.<name>()` of `@intlayer/db` is typed. Type only: the
- * module is never imported at runtime from here.
+ * `__DatabaseFunctionsRegistry` block: the functions of the `.db` files, by key
+ * then by name. Type only: the files are never imported at runtime from here.
  */
 const formatDatabaseFunctionsRegistryInterface = (
-  configuration: IntlayerConfig
+  databaseFunctions: DatabaseFunctionDeclaration[],
+  moduleAugmentationDir: string
 ): string => {
-  const specifier = getDatabaseFunctionsSpecifier(
-    configuration,
-    configuration.system.moduleAugmentationDir
+  const keys = [...groupDatabaseFunctions(databaseFunctions)].map(
+    ([key, functionsOfKey]) => {
+      const functionTypes = functionsOfKey.map(
+        ({ name, filePath }) =>
+          `      ${name}: typeof import(${JSON.stringify(
+            getTypeSpecifier(filePath, moduleAugmentationDir)
+          )}).${name};\n`
+      );
+
+      return `    ${key}: {\n${functionTypes.join('')}    };\n`;
+    }
   );
 
-  if (!specifier) return `  interface __DatabaseFunctionsRegistry {}\n\n`;
-
-  return `  interface __DatabaseFunctionsRegistry {\n    module: typeof import(${JSON.stringify(
-    specifier
-      .replace(TYPESCRIPT_EXTENSION_REGEX, '')
-      .replace(/\.mts$/, '.mjs')
-      .replace(/\.cts$/, '.cjs')
-  )});\n  }\n\n`;
+  return `  interface __DatabaseFunctionsRegistry {\n${keys.join('')}  }\n\n`;
 };
 
 /** `__DatabaseRegistry` and `__DatabaseFunctionsRegistry` blocks. */
 const formatDatabaseRegistryInterface = (
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  databaseFunctions: DatabaseFunctionDeclaration[]
 ): string =>
   `  interface __DatabaseRegistry {\n${formatDatabaseRegistry(
     configuration.schemas,
     configuration.database
-  )}\n  }\n\n${formatDatabaseFunctionsRegistryInterface(configuration)}`;
+  )}\n  }\n\n${formatDatabaseFunctionsRegistryInterface(
+    databaseFunctions,
+    configuration.system.moduleAugmentationDir
+  )}`;
+
+/**
+ * Types the exports `@intlayer/db` takes from the project. Empty without any:
+ * the package may not be installed.
+ */
+const formatDatabaseExports = (
+  configuration: IntlayerConfig,
+  databaseFunctions: DatabaseFunctionDeclaration[]
+): string => {
+  const exportLines = getDatabaseExports(configuration, databaseFunctions).map(
+    ({ key }) =>
+      `  export const ${key}: import('@intlayer/db/table').DatabaseExport<'${key}'>;\n`
+  );
+
+  return exportLines.length > 0
+    ? `\ndeclare module '@intlayer/db' {\n${exportLines.join('')}}\n`
+    : '';
+};
 
 /**
  * `__FlagRegistry` block: the value type of each flag of `flags`, so
@@ -186,14 +222,19 @@ export const isFlagRegistryUpToDate = async (
 
 /**
  * Whether the written module augmentation types the tables of the
- * configuration as they are now. The built configuration cannot tell: it holds
+ * configuration, and the files holding its functions, as they are now. The built configuration cannot tell: it holds
  * neither `database` nor the `translatable()` / `id()` metadata of schemas.
  *
  * @param configuration - The resolved Intlayer configuration.
+ * @param databaseFunctions - Functions of the `.db` files. Default: searched.
  */
 export const isDatabaseRegistryUpToDate = async (
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  databaseFunctions?: DatabaseFunctionDeclaration[]
 ): Promise<boolean> => {
+  const functions =
+    databaseFunctions ?? (await listDatabaseFunctions(configuration));
+
   try {
     const writtenContent = await readFile(
       join(
@@ -203,8 +244,11 @@ export const isDatabaseRegistryUpToDate = async (
       'utf8'
     );
 
-    return writtenContent.includes(
-      formatDatabaseRegistryInterface(configuration)
+    return (
+      writtenContent.includes(
+        formatDatabaseRegistryInterface(configuration, functions)
+      ) &&
+      writtenContent.endsWith(formatDatabaseExports(configuration, functions))
     );
   } catch {
     // Not written yet
@@ -214,7 +258,8 @@ export const isDatabaseRegistryUpToDate = async (
 
 const generateTypeIndexContent = (
   typeFiles: string[],
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  databaseFunctions: DatabaseFunctionDeclaration[]
 ): string => {
   const { internationalization, system, editor, routing } = configuration;
   const { moduleAugmentationDir } = system;
@@ -285,8 +330,11 @@ const generateTypeIndexContent = (
   fileContent += `  interface __RequiredLocalesRegistry {\n${formattedRequiredLocales}\n  }\n\n`;
   // Schema registry
   fileContent += `  interface __SchemaRegistry {\n${formattedSchemas}\n  }\n\n`;
-  // Database registry (tables of `database.tables`)
-  fileContent += formatDatabaseRegistryInterface(configuration);
+  // Database registry (tables of `database.tables`, exports of `.db` files)
+  fileContent += formatDatabaseRegistryInterface(
+    configuration,
+    databaseFunctions
+  );
   // Feature flag registry (value type of each flag of `flags`)
   fileContent += formatFlagRegistryInterface(configuration);
   // Resolved strict mode (narrow the literal at build time)
@@ -301,13 +349,21 @@ const generateTypeIndexContent = (
   const formattedBasePath = formatBasePath(routing?.basePath);
   fileContent += `  interface __RoutingRegistry { mode: '${routingMode}'; defaultLocale: '${defaultLocale}'${formattedRewriteRules}${formattedDomains}${formattedBasePath} }\n`;
   fileContent += `}\n`;
+  // Named exports of `@intlayer/db`, one per table and per key of the functions
+  fileContent += formatDatabaseExports(configuration, databaseFunctions);
 
   return fileContent;
 };
 
-/** Generate the index file merging all the types */
+/**
+ * Generate the index file merging all the types
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ * @param databaseFunctions - Functions of the `.db` files. Default: searched.
+ */
 export const createModuleAugmentation = async (
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  databaseFunctions?: DatabaseFunctionDeclaration[]
 ) => {
   const { moduleAugmentationDir } = configuration.system;
 
@@ -317,7 +373,8 @@ export const createModuleAugmentation = async (
 
   const tsContent = generateTypeIndexContent(
     dictionariesTypesDefinitions,
-    configuration
+    configuration,
+    databaseFunctions ?? (await listDatabaseFunctions(configuration))
   );
 
   const tsFilePath = join(moduleAugmentationDir, MODULE_AUGMENTATION_FILE_NAME);

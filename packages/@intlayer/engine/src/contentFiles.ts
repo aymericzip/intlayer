@@ -31,7 +31,8 @@ export type ContentFileMatcher = {
   getFileType: (filePath: string) => ContentFileType | undefined;
 };
 
-const getClosestExistingDirectory = (directory: string): string => {
+/** The directory itself, or its closest parent that exists. */
+export const getClosestExistingDirectory = (directory: string): string => {
   const parentDirectory = dirname(directory);
 
   return existsSync(directory) || parentDirectory === directory

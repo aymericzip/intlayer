@@ -115,6 +115,7 @@ describe('isDatabaseRegistryUpToDate', () => {
       editor: { enabled: false },
       routing: { mode: 'prefix-no-default' },
       system: {
+        baseDir: outputDir,
         moduleAugmentationDir: join(outputDir, 'types'),
         typesDir: join(outputDir, 'dictionaryTypes'),
       },
@@ -163,6 +164,39 @@ describe('isDatabaseRegistryUpToDate', () => {
     expect(
       await isDatabaseRegistryUpToDate(
         createConfiguration({ item: translatableItem }, { item: {} })
+      )
+    ).toBe(false);
+  });
+
+  it('follows the functions of the .db files', async () => {
+    const configuration = createConfiguration({ item }, { item: {} });
+    const databaseFunctions = [
+      { key: 'blog', name: 'add', filePath: join(outputDir, 'src/a.db.ts') },
+      { key: 'item', name: 'buy', filePath: join(outputDir, 'src/b.db.mts') },
+    ];
+
+    await createModuleAugmentation(configuration, databaseFunctions);
+
+    const types = await readFile(
+      join(outputDir, 'types', 'intlayer.d.ts'),
+      'utf8'
+    );
+
+    expect(types).toContain('add: typeof import("../src/a.db").add;');
+    expect(types).toContain('buy: typeof import("../src/b.db.mjs").buy;');
+    expect(types).toContain(
+      [
+        "  export const blog: import('@intlayer/db/table').DatabaseExport<'blog'>;",
+        "  export const item: import('@intlayer/db/table').DatabaseExport<'item'>;",
+      ].join('\n')
+    );
+    expect(
+      await isDatabaseRegistryUpToDate(configuration, databaseFunctions)
+    ).toBe(true);
+    expect(
+      await isDatabaseRegistryUpToDate(
+        configuration,
+        databaseFunctions.slice(0, 1)
       )
     ).toBe(false);
   });

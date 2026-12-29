@@ -21,6 +21,8 @@ import {
 import { loadRemoteDictionaries } from '@intlayer/engine/build';
 import { type ParallelHandle, runParallel } from '@intlayer/engine/utils';
 import { IntlayerEventListener } from './IntlayerEventListener';
+import { createLiveDatabaseFunctions } from './liveDatabaseFunctions';
+import { createLiveDatabaseReads } from './liveDatabaseReads';
 import {
   createLiveDictionaryRoutes,
   LIVE_CORS_HEADERS,
@@ -114,6 +116,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     liveServerState
   );
   const liveStateRoutes = createLiveStateRoutes(liveServerState);
+  const liveDatabaseFunctions = createLiveDatabaseFunctions(configuration);
+  const liveDatabaseReads = createLiveDatabaseReads(configuration);
   const liveProxy = proxyPorts
     ? createLiveProxy(proxyPorts.applicationPort)
     : undefined;
@@ -154,7 +158,15 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     }
 
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, LIVE_CORS_HEADERS);
+      const requestedHeaders = req.headers['access-control-request-headers'];
+
+      res.writeHead(204, {
+        ...LIVE_CORS_HEADERS,
+        // Those of `configureDBFunctions({ headers })`
+        ...(requestedHeaders && {
+          'Access-Control-Allow-Headers': requestedHeaders,
+        }),
+      });
       res.end();
       return;
     }
@@ -175,6 +187,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
     if (liveStateRoutes.handleRequest(req, res)) return;
     if (liveDictionaryRoutes.handleRequest(req, res)) return;
+    if (liveDatabaseFunctions.handleRequest(req, res)) return;
+    if (liveDatabaseReads.handleRequest(req, res)) return;
 
     if (req.url === '/configuration') {
       res.writeHead(200, {
@@ -422,9 +436,11 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     eventListener = new IntlayerEventListener(configuration);
 
     eventListener.onLiveCheck = liveHealthMonitor.setLastCheckId;
+    eventListener.onDatabaseChange = liveDatabaseReads.invalidate;
 
     eventListener.onConnectionOpen = () => {
       liveHealthMonitor.setStudioConnected(true);
+      liveDatabaseReads.setConnected(true);
       appLogger(
         `Live sync connection ${colorize('established', ANSIColors.GREEN)}`
       );
@@ -440,6 +456,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
     eventListener.onConnectionError = (error) => {
       liveHealthMonitor.setStudioConnected(false);
+      liveDatabaseReads.setConnected(false);
       const message = (error as { message?: string }).message;
 
       appLogger(`Live sync connection error: ${message ?? 'Unknown error'}`, {

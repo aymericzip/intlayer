@@ -67,15 +67,11 @@ export type DatabaseRegistry = [keyof __DatabaseRegistry] extends [never]
   ? Record<string, DatabaseTableDescriptor>
   : __DatabaseRegistry;
 
-/**
- * Module of `database.functions` (its `query` and `mutation` exports), or any
- * module when the types were not generated.
- */
-export type DatabaseFunctionsModule = __DatabaseFunctionsRegistry extends {
-  module: infer FunctionsModule;
-}
-  ? FunctionsModule
-  : Record<string, unknown>;
+/** Functions of the `.db` files defined with a key, by name. */
+export type DatabaseFunctionsOf<Key extends string> =
+  Key extends keyof __DatabaseFunctionsRegistry
+    ? __DatabaseFunctionsRegistry[Key]
+    : {};
 
 /** Name of a table of the project. */
 export type DatabaseTableName = [keyof __DatabaseRegistry] extends [never]

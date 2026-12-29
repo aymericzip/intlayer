@@ -13,7 +13,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { DictionaryAPI } from '@/types/dictionary.types';
 import type { FlagAPI } from '@/types/flag.types';
 
-export type Object = 'DICTIONARY' | 'FLAG' | 'LIVE_CHECK';
+export type Object = 'DICTIONARY' | 'FLAG' | 'LIVE_CHECK' | 'DATABASE';
 export type Status = 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
 
 export type MessageEventData = {
@@ -30,6 +30,8 @@ type EventListenerClient = {
   canReadDictionaries: boolean;
   /** Whether the session may receive flag values (`flag:read`). */
   canReadFlags: boolean;
+  /** Whether the session may know which tables change (`databaseRecord:read`). */
+  canReadDatabase: boolean;
   /** Content syntax the client reads (v9 clients get `nodeType` nodes). */
   contentSyntax: ContentSyntax;
   stream: FastifyReply['raw'];
@@ -142,6 +144,70 @@ export const sendFlagUpdate = ({ flags, status }: SendFlagUpdateArg) => {
   });
 };
 
+/** Delay grouping the writes that follow a first one (an import). */
+const DATABASE_UPDATE_DELAY_MS = 20;
+
+/** Tables changed since the last message, by project and environment. */
+const pendingDatabaseUpdates = new Map<string, Set<string>>();
+
+export type SendDatabaseUpdateArg = {
+  projectId: string;
+  /** `null` for production. */
+  environmentId: string | null;
+  tables: Iterable<string>;
+};
+
+/**
+ * Tells the `intlayer live` servers of a project environment which tables
+ * changed, so that they drop the reads they cached. No record is sent.
+ *
+ * The first change leaves at once, before the writer gets its answer: a page
+ * that reads again after its own write finds it. The next ones are grouped.
+ */
+export const sendDatabaseUpdate = ({
+  projectId,
+  environmentId,
+  tables,
+}: SendDatabaseUpdateArg): void => {
+  const scopeKey = `${projectId}:${environmentId ?? ''}`;
+  const pendingTables = pendingDatabaseUpdates.get(scopeKey);
+
+  if (pendingTables) {
+    for (const table of tables) pendingTables.add(table);
+    return;
+  }
+
+  const changedTables = [...new Set(tables)];
+
+  if (changedTables.length === 0) return;
+
+  for (const client of clients) {
+    if (
+      client.canReadDatabase &&
+      // v9 clients log an error for each message they do not know
+      client.contentSyntax !== 'v9' &&
+      client.projectId === projectId &&
+      client.environmentIds.includes(environmentId)
+    ) {
+      sendMessage(client, [
+        {
+          object: 'DATABASE',
+          status: 'UPDATED',
+          data: { tables: changedTables },
+        },
+      ]);
+    }
+  }
+
+  const nextTables = new Set<string>();
+  pendingDatabaseUpdates.set(scopeKey, nextTables);
+
+  setTimeout(() => {
+    pendingDatabaseUpdates.delete(scopeKey);
+    sendDatabaseUpdate({ projectId, environmentId, tables: nextTables });
+  }, DATABASE_UPDATE_DELAY_MS);
+};
+
 /**
  * Sends a check id to the `intlayer live` servers of a project environment.
  *
@@ -212,7 +278,11 @@ export const listenChangeSSE = async (
     hasPermission(roles ?? [], 'flag:read')(requestSession)
   );
 
-  if (!canReadDictionaries && !canReadFlags) {
+  const canReadDatabase = Boolean(
+    hasPermission(roles ?? [], 'databaseRecord:read')(requestSession)
+  );
+
+  if (!canReadDictionaries && !canReadFlags && !canReadDatabase) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
@@ -259,6 +329,7 @@ export const listenChangeSSE = async (
       : (requestSession.allowedEnvironmentIds ?? []),
     canReadDictionaries,
     canReadFlags,
+    canReadDatabase,
     contentSyntax: getClientContentSyntax(request.headers),
     stream: reply.raw,
   };

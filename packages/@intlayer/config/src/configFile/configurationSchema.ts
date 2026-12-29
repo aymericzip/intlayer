@@ -747,7 +747,13 @@ export const databaseSchema = z.object({
     })
   ),
   migrationsDir: z.optional(z.string()),
-  functions: z.optional(z.string().check(z.minLength(1))),
+  functions: z.optional(
+    z.union([
+      z.string().check(z.minLength(1)),
+      z.array(z.string().check(z.minLength(1))),
+    ])
+  ),
+  exposeFunctions: z.optional(z.boolean()),
 });
 
 export const intlayerConfigSchema = z
