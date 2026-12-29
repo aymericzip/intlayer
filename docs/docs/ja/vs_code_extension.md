@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: 公式 VS Code 拡張機能
 description: VS Code で Intlayer 拡張機能を使用して開発ワークフローを強化する方法を学びます。ローカライズされたコンテンツ間を素早く移動し、辞書を効率的に管理できます。
@@ -150,7 +150,7 @@ React / Vue / Svelte / Angular コンポーネントからコンテンツを抽�
 
 サイドタブを使って辞書を閲覧・管理します：
 
-- アクティビティバーの Intlayer アイコンを開きます。バッジには、翻訳が不足している辞書の数が表示されます。
+- アクティビティバーの Intlayer アイコンを開きます。
 - **Actions** の先頭には Studio アカウントがあり、クリックするとログイン、Studio の表示、ログアウトができます。その下からは、すべての Intlayer コマンドを実行できます。コンテンツ（Fill、Review、Test、Build、Extract）、Studio（Pull、Push）、ツール、セットアップ（AI プロバイダー、MCP サーバー、agent skills、言語サーバー、lint ルール、CI など）があります。
 - **Active File** には、開いているファイルが使用または宣言している辞書と、各フィールドのテキストが表示されます。フィールドをクリックすると宣言が開きます。ハードコードされたテキストがある場合は、ここから抽出できます。
 - **Missing Translations** には、不完全な辞書と不足している言語が表示されます。不足している言語は警告として、`requiredLocales` に含まれる場合はエラーとして表示されます。
@@ -208,7 +208,7 @@ AI の API キーと、Intlayer のクライアント ID およびシークレ�
 
 <Question title="VS Code で不足している翻訳を見つけるにはどうすればよいですか？">
 
-Activity Bar の Intlayer アイコンを開きます。バッジは不完全な辞書の数を示し、**Missing Translations** には各辞書と不足しているロケールが一覧表示されます。`requiredLocales` に指定されたロケールはエラー、その他は警告として表示されます。行の杖アイコンは AI で不足分を補います。
+Activity Bar の Intlayer アイコンを開きます。**Missing Translations** には不完全な各辞書と不足しているロケールが一覧表示されます。`requiredLocales` に指定されたロケールはエラー、その他は警告として表示されます。行の杖アイコンは AI で不足分を補います。
 
 </Question>
 

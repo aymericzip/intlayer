@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Extension officielle VS Code
 description: Apprenez à utiliser l'extension Intlayer dans VS Code pour améliorer votre flux de travail de développement. Naviguez rapidement entre les contenus localisés et gérez efficacement vos dictionnaires.
@@ -150,7 +150,7 @@ Voyez quels dictionnaires ont des traductions manquantes, remplissez-les et rech
 
 Utilisez l'onglet latéral pour parcourir et gérer les dictionnaires :
 
-- Ouvrez l'icône Intlayer dans la Barre d'activité. Son badge compte les dictionnaires dont des traductions manquent.
+- Ouvrez l'icône Intlayer dans la Barre d'activité.
 - **Actions** commence par votre compte Studio : cliquez dessus pour vous connecter, ouvrir Studio ou vous déconnecter. En dessous se trouvent toutes les commandes Intlayer : contenu (Fill, Review, Test, Build, Extract), Studio (Pull, Push), outils et configuration (fournisseur d'IA, serveur MCP, agent skills, serveur de langage, règles de lint, CI…).
 - **Active File** liste les dictionnaires utilisés ou déclarés par le fichier ouvert, avec le texte de chaque champ. Cliquez sur un champ pour ouvrir sa déclaration. Si le fichier contient des textes codés en dur, extrayez-les depuis cette section.
 - **Missing Translations** liste les dictionnaires incomplets et les langues qui leur manquent. Une langue manquante est un avertissement, ou une erreur si elle fait partie de vos `requiredLocales`.
@@ -208,7 +208,7 @@ Ouvrez la Palette de commandes et exécutez `Intlayer: Select Environment`, puis
 
 <Question title="Comment trouver les traductions manquantes dans VS Code ?">
 
-Ouvrez l'icône Intlayer dans l'Activity Bar. Le badge compte les dictionnaires incomplets, et **Missing Translations** liste chacun d'eux avec les locales qui lui manquent. Les locales listées dans `requiredLocales` s'affichent comme des erreurs, les autres comme des warnings. La baguette sur une ligne comble les manques avec l'IA.
+Ouvrez l'icône Intlayer dans l'Activity Bar. **Missing Translations** liste chaque dictionnaire incomplet avec les locales qui lui manquent. Les locales listées dans `requiredLocales` s'affichent comme des erreurs, les autres comme des warnings. La baguette sur une ligne comble les manques avec l'IA.
 
 </Question>
 

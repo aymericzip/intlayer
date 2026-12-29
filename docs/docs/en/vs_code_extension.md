@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Official VS Code Extension
 description: Learn how to use the Intlayer extension in VS Code to enhance your development workflow. Quickly navigate between localized content and manage your dictionaries efficiently.
@@ -150,7 +150,7 @@ See which dictionaries miss translations, fill them, and search your content by 
 
 Use the side tab to browse and manage dictionaries:
 
-- Open the Intlayer icon in the Activity Bar. Its badge counts the dictionaries with missing translations.
+- Open the Intlayer icon in the Activity Bar.
 - **Actions** starts with your Studio account: click it to log in, open Studio or log out. Below, it runs every Intlayer command: content (Fill, Review, Test, Build, Extract), Studio (Pull, Push), tools, and setup (AI provider, MCP server, agent skills, language server, lint rules, CI…).
 - **Active File** lists the dictionaries used or declared by the open file, with the text of each field. Click a field to open its declaration. When the file holds hard-coded texts, extract them from there.
 - **Missing Translations** lists the incomplete dictionaries and the locales they lack. A missing locale is a warning, or an error when it is one of your `requiredLocales`.
@@ -208,7 +208,7 @@ Open the Command Palette and run `Intlayer: Select Environment`, then choose the
 
 <Question title="How do I find missing translations in VS Code?">
 
-Open the Intlayer icon in the Activity Bar. The badge counts the incomplete dictionaries, and **Missing Translations** lists each one with the locales it lacks. Locales listed in `requiredLocales` show as errors, the others as warnings. The wand on a row fills the gaps with AI.
+Open the Intlayer icon in the Activity Bar. **Missing Translations** lists each incomplete dictionary with the locales it lacks. Locales listed in `requiredLocales` show as errors, the others as warnings. The wand on a row fills the gaps with AI.
 
 </Question>
 

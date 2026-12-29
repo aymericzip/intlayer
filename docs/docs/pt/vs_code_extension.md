@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Extensão Oficial do VS Code
 description: Aprenda a usar a extensão Intlayer no VS Code para melhorar seu fluxo de trabalho de desenvolvimento. Navegue rapidamente entre conteúdos localizados e gerencie seus dicionários de forma eficiente.
@@ -150,7 +150,7 @@ Veja quais dicionários têm traduções em falta, preencha-os e busque seu cont
 
 Use a aba lateral para navegar e gerenciar dicionários:
 
-- Abra o ícone do Intlayer na Barra de Atividades. Seu badge conta os dicionários com traduções em falta.
+- Abra o ícone do Intlayer na Barra de Atividades.
 - **Actions** começa com sua conta do Studio: clique nela para entrar, abrir o Studio ou sair. Abaixo ficam todos os comandos do Intlayer: conteúdo (Fill, Review, Test, Build, Extract), Studio (Pull, Push), ferramentas e configuração (provedor de IA, servidor MCP, agent skills, language server, regras de lint, CI…).
 - **Active File** lista os dicionários usados ou declarados pelo arquivo aberto, com o texto de cada campo. Clique em um campo para abrir sua declaração. Quando o arquivo tem textos hardcoded, extraia-os por ali.
 - **Missing Translations** lista os dicionários incompletos e os idiomas que faltam. Um idioma em falta é um aviso, ou um erro quando está nos seus `requiredLocales`.
@@ -208,7 +208,7 @@ Abra a Paleta de Comandos e execute `Intlayer: Select Environment`, depois escol
 
 <Question title="Como encontrar traduções faltando no VS Code?">
 
-Abra o ícone do Intlayer na Activity Bar. O badge conta os dicionários incompletos, e **Missing Translations** lista cada um com os locales que faltam. Os locales listados em `requiredLocales` aparecem como erros, os demais como avisos. A varinha em uma linha preenche as lacunas com IA.
+Abra o ícone do Intlayer na Activity Bar. **Missing Translations** lista cada dicionário incompleto com os locales que faltam. Os locales listados em `requiredLocales` aparecem como erros, os demais como avisos. A varinha em uma linha preenche as lacunas com IA.
 
 </Question>
 

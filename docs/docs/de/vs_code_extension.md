@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Offizielle VS Code Erweiterung
 description: Erfahren Sie, wie Sie die Intlayer-Erweiterung in VS Code verwenden, um Ihren Entwicklungsworkflow zu verbessern. Navigieren Sie schnell zwischen lokalisierten Inhalten und verwalten Sie Ihre Wörterbücher effizient.
@@ -150,7 +150,7 @@ Sehen Sie, in welchen Wörterbüchern Übersetzungen fehlen, füllen Sie diese u
 
 Verwenden Sie den Seiten-Tab, um Wörterbücher zu durchsuchen und zu verwalten:
 
-- Öffnen Sie das Intlayer-Symbol in der Aktivitätsleiste. Sein Badge zählt die Wörterbücher mit fehlenden Übersetzungen.
+- Öffnen Sie das Intlayer-Symbol in der Aktivitätsleiste.
 - **Actions** beginnt mit Ihrem Studio-Konto: Klicken Sie darauf, um sich anzumelden, Studio zu öffnen oder sich abzumelden. Darunter stehen alle Intlayer-Befehle: Inhalte (Fill, Review, Test, Build, Extract), Studio (Pull, Push), Tools und Einrichtung (KI-Anbieter, MCP-Server, Agent Skills, Language Server, Lint-Regeln, CI…).
 - **Active File** listet die Wörterbücher auf, die die geöffnete Datei verwendet oder deklariert, mit dem Text jedes Feldes. Klicken Sie auf ein Feld, um seine Deklaration zu öffnen. Enthält die Datei hartcodierte Texte, können Sie diese dort extrahieren.
 - **Missing Translations** listet die unvollständigen Wörterbücher und die fehlenden Sprachen auf. Eine fehlende Sprache ist eine Warnung, oder ein Fehler, wenn sie zu Ihren `requiredLocales` gehört.
@@ -208,7 +208,7 @@ Wenn `intlayer.config` `process.env` liest, lädt die Erweiterung die erste in I
 
 <Question title="Wie finde ich fehlende Übersetzungen in VS Code?">
 
-Öffnen Sie das Intlayer-Icon in der Activity Bar. Das Badge zählt die unvollständigen Dictionaries, und **Missing Translations** listet jedes mit den fehlenden Locales auf. In `requiredLocales` aufgeführte Locales erscheinen als Fehler, die anderen als Warnungen. Der Zauberstab in einer Zeile füllt die Lücken mit AI.
+Öffnen Sie das Intlayer-Icon in der Activity Bar. **Missing Translations** listet jedes unvollständige Dictionary mit den fehlenden Locales auf. In `requiredLocales` aufgeführte Locales erscheinen als Fehler, die anderen als Warnungen. Der Zauberstab in einer Zeile füllt die Lücken mit AI.
 
 </Question>
 

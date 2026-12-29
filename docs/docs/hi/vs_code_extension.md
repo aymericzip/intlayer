@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: आधिकारिक VS कोड एक्सटेंशन
 description: अपने विकास वर्कफ़्लो को बेहतर बनाने के लिए VS कोड में Intlayer एक्सटेंशन का उपयोग कैसे करें, यह जानें। स्थानीयकृत सामग्री के बीच तेजी से नेविगेट करें और अपनी शब्दकोशों का कुशलतापूर्वक प्रबंधन करें।
@@ -150,7 +150,7 @@ author: aymericzip
 
 शब्दकोशों को ब्राउज़ और प्रबंधित करने के लिए साइड टैब का उपयोग करें:
 
-- गतिविधि बार में Intlayer आइकन खोलें। इसका बैज लापता अनुवाद वाले शब्दकोशों की संख्या दिखाता है।
+- गतिविधि बार में Intlayer आइकन खोलें।
 - **Actions** की शुरुआत आपके Studio खाते से होती है: लॉग इन करने, Studio खोलने या लॉग आउट करने के लिए उस पर क्लिक करें। उसके नीचे सभी Intlayer कमांड हैं: सामग्री (Fill, Review, Test, Build, Extract), Studio (Pull, Push), टूल्स और सेटअप (AI प्रोवाइडर, MCP सर्वर, agent skills, लैंग्वेज सर्वर, lint नियम, CI…)।
 - **Active File** खुली हुई फ़ाइल में उपयोग या घोषित किए गए शब्दकोश, हर फ़ील्ड के टेक्स्ट के साथ दिखाता है। किसी फ़ील्ड की घोषणा खोलने के लिए उस पर क्लिक करें। अगर फ़ाइल में हार्ड-कोडेड टेक्स्ट हैं, तो उन्हें वहीं से निकालें।
 - **Missing Translations** अधूरे शब्दकोश और उनमें लापता भाषाएँ दिखाता है। लापता भाषा एक चेतावनी है, या त्रुटि अगर वह आपके `requiredLocales` में है।
@@ -208,7 +208,7 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 <Question title="VS Code में missing translations कैसे ढूँढें?">
 
-Activity Bar में Intlayer icon खोलें। badge incomplete dictionaries की गिनती दिखाता है, और **Missing Translations** हर एक को उन locales के साथ list करता है जो उसमें नहीं हैं। `requiredLocales` में list किए locales errors के रूप में दिखते हैं, बाकी warnings के रूप में। किसी row पर wand AI से gaps भर देता है।
+Activity Bar में Intlayer icon खोलें। **Missing Translations** हर incomplete dictionary को उन locales के साथ list करता है जो उसमें नहीं हैं। `requiredLocales` में list किए locales errors के रूप में दिखते हैं, बाकी warnings के रूप में। किसी row पर wand AI से gaps भर देता है।
 
 </Question>
 

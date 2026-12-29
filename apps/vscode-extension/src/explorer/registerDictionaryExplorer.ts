@@ -57,10 +57,11 @@ const SESSION_FILE_GLOB = '**/.intlayer/**/cli-session.json';
 const EMPTY_REASON_CONTEXT = 'intlayer.emptyExplorerReason';
 
 /**
- * The views of the Intlayer tab: actions, active file, missing translations (counted by
- * the badge), all dictionaries with their search, components not extracted yet,
- * and unused content. The active content file is selected in the tree — right away
- * when the tree is visible, else once it becomes visible.
+ * The views of the Intlayer tab: actions, active file, missing translations
+ * (counted in the section title), all dictionaries with their search,
+ * components not extracted yet, and unused content. The active content file is
+ * selected in the tree — right away when the tree is visible, else once it
+ * becomes visible.
  */
 export const registerDictionaryExplorer = (context: ExtensionContext): void => {
   const treeDataProvider = new DictionaryTreeDataProvider();
@@ -188,14 +189,6 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
       project &&
       (environment ? `${project.label} [${environment}]` : project.label);
 
-    // The badge of the Intlayer icon
-    missingTranslationsView.badge =
-      incompleteCount > 0
-        ? {
-            value: incompleteCount,
-            tooltip: `Dictionaries with missing translations: ${incompleteCount}`,
-          }
-        : undefined;
     // In the title, the count stays visible when the section is folded
     missingTranslationsView.title =
       incompleteCount > 0
@@ -322,6 +315,6 @@ export const registerDictionaryExplorer = (context: ExtensionContext): void => {
     { dispose: () => clearTimeout(followTimeout) }
   );
 
-  // Fills the badge for the file already open on startup
+  // Fills the views for the file already open on startup
   scheduleFollow();
 };

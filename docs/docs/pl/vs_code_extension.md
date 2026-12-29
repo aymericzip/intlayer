@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Oficjalne rozszerzenie VS Code
 description: Dowiedz się, jak korzystać z rozszerzenia Intlayer w VS Code, aby usprawnić swój proces tworzenia oprogramowania. Szybko nawiguj między zlokalizowanymi treściami i efektywnie zarządzaj swoimi słownikami.
@@ -150,7 +150,7 @@ Zobacz, w których słownikach brakuje tłumaczeń, uzupełnij je i wyszukuj tre
 
 Użyj bocznej zakładki do przeglądania i zarządzania słownikami:
 
-- Otwórz ikonę Intlayer na pasku aktywności. Jej plakietka pokazuje liczbę słowników z brakującymi tłumaczeniami.
+- Otwórz ikonę Intlayer na pasku aktywności.
 - **Actions** zaczyna się od Twojego konta Studio: kliknij je, aby się zalogować, otworzyć Studio lub się wylogować. Poniżej znajdują się wszystkie polecenia Intlayer: treść (Fill, Review, Test, Build, Extract), Studio (Pull, Push), narzędzia i konfiguracja (dostawca AI, serwer MCP, agent skills, serwer języka, reguły lintera, CI…).
 - **Active File** pokazuje słowniki używane lub deklarowane przez otwarty plik, wraz z tekstem każdego pola. Kliknij pole, aby otworzyć jego deklarację. Jeśli plik zawiera zahardkodowane teksty, wyodrębnij je z tego miejsca.
 - **Missing Translations** pokazuje niekompletne słowniki i języki, których w nich brakuje. Brakujący język to ostrzeżenie albo błąd, jeśli należy do Twoich `requiredLocales`.
@@ -208,7 +208,7 @@ Otwórz paletę poleceń i uruchom `Intlayer: Select Environment`, a następnie 
 
 <Question title="Jak znaleźć brakujące tłumaczenia w VS Code?">
 
-Otwórz ikonę Intlayer na pasku aktywności. Plakietka liczy niekompletne słowniki, a **Missing Translations** wymienia każdy z brakującymi locales. Locales z `requiredLocales` są pokazywane jako błędy, pozostałe jako ostrzeżenia. Różdżka w wierszu uzupełnia braki przez AI.
+Otwórz ikonę Intlayer na pasku aktywności. **Missing Translations** wymienia każdy niekompletny słownik z brakującymi locales. Locales z `requiredLocales` są pokazywane jako błędy, pozostałe jako ostrzeżenia. Różdżka w wierszu uzupełnia braki przez AI.
 
 </Question>
 

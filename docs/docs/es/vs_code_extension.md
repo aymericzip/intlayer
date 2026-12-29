@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Extensión Oficial para VS Code
 description: Aprende a usar la extensión Intlayer en VS Code para mejorar tu flujo de trabajo de desarrollo. Navega rápidamente entre contenido localizado y gestiona tus diccionarios de manera eficiente.
@@ -150,7 +150,7 @@ Consulta qué diccionarios tienen traducciones faltantes, rellénalos y busca tu
 
 Usa la pestaña lateral para navegar y gestionar diccionarios:
 
-- Abre el ícono de Intlayer en la Barra de Actividad. Su insignia cuenta los diccionarios con traducciones faltantes.
+- Abre el ícono de Intlayer en la Barra de Actividad.
 - **Actions** empieza con tu cuenta de Studio: haz clic en ella para iniciar sesión, abrir Studio o cerrar sesión. Debajo están todos los comandos de Intlayer: contenido (Fill, Review, Test, Build, Extract), Studio (Pull, Push), herramientas y configuración (proveedor de IA, servidor MCP, agent skills, servidor de lenguaje, reglas de lint, CI…).
 - **Active File** lista los diccionarios usados o declarados por el archivo abierto, con el texto de cada campo. Haz clic en un campo para abrir su declaración. Si el archivo contiene textos hardcodeados, extráelos desde ahí.
 - **Missing Translations** lista los diccionarios incompletos y los idiomas que les faltan. Un idioma que falta es una advertencia, o un error si está en tus `requiredLocales`.
@@ -208,7 +208,7 @@ Abre la Paleta de Comandos y ejecuta `Intlayer: Select Environment`, luego elige
 
 <Question title="¿Cómo encuentro las traducciones que faltan en VS Code?">
 
-Abre el icono de Intlayer en la Activity Bar. La insignia cuenta los diccionarios incompletos, y **Missing Translations** lista cada uno con los idiomas que le faltan. Los idiomas listados en `requiredLocales` aparecen como errores y los demás como advertencias. La varita de una fila completa los huecos con IA.
+Abre el icono de Intlayer en la Activity Bar. **Missing Translations** lista cada diccionario incompleto con los idiomas que le faltan. Los idiomas listados en `requiredLocales` aparecen como errores y los demás como advertencias. La varita de una fila completa los huecos con IA.
 
 </Question>
 

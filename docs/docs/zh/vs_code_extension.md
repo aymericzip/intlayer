@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: 官方 VS Code 扩展
 description: 学习如何在 VS Code 中使用 Intlayer 扩展以提升您的开发工作流程。快速在本地化内容之间导航并高效管理您的词典。
@@ -150,7 +150,7 @@ author: aymericzip
 
 使用侧边栏浏览和管理字典：
 
-- 打开活动栏中的 Intlayer 图标。图标上的徽标显示缺少翻译的词典数量。
+- 打开活动栏中的 Intlayer 图标。
 - **Actions** 的顶部是您的 Studio 账户：点击即可登录、打开 Studio 或退出登录。下方可运行所有 Intlayer 命令：内容（Fill、Review、Test、Build、Extract）、Studio（Pull、Push）、工具和设置（AI 提供商、MCP 服务器、agent skills、语言服务器、lint 规则、CI 等）。
 - **Active File** 列出当前文件使用或声明的词典，以及每个字段的文本。点击字段即可打开其声明。如果文件中包含硬编码文本，可以在这里提取。
 - **Missing Translations** 列出不完整的词典及其缺少的语言。缺少的语言显示为警告；如果该语言属于 `requiredLocales`，则显示为错误。
@@ -208,7 +208,7 @@ Cmd + Shift + P（macOS）/ Ctrl + Shift + P（Windows/Linux）
 
 <Question title="如何在 VS Code 中查找缺失的翻译？">
 
-打开 Activity Bar 中的 Intlayer 图标。徽标显示不完整字典的数量，**Missing Translations** 逐个列出它们缺少的 locale。`requiredLocales` 中的 locale 显示为错误，其他显示为警告。某一行上的魔棒图标用 AI 补齐缺口。
+打开 Activity Bar 中的 Intlayer 图标。**Missing Translations** 逐个列出不完整的字典及其缺少的 locale。`requiredLocales` 中的 locale 显示为错误，其他显示为警告。某一行上的魔棒图标用 AI 补齐缺口。
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Ekstensi VS Code Resmi
 description: Pelajari cara menggunakan ekstensi Intlayer di VS Code untuk meningkatkan alur kerja pengembangan Anda. Navigasi cepat antar konten yang dilokalisasi dan kelola kamus Anda dengan efisien.
@@ -150,7 +150,7 @@ Lihat kamus mana yang terjemahannya belum lengkap, isi, dan cari konten Anda ber
 
 Gunakan tab samping untuk menjelajahi dan mengelola kamus:
 
-- Buka ikon Intlayer di Activity Bar. Badge-nya menghitung kamus yang terjemahannya belum lengkap.
+- Buka ikon Intlayer di Activity Bar.
 - **Actions** diawali dengan akun Studio Anda: klik untuk masuk, membuka Studio, atau keluar. Di bawahnya terdapat semua perintah Intlayer: konten (Fill, Review, Test, Build, Extract), Studio (Pull, Push), alat, dan penyiapan (penyedia AI, server MCP, agent skills, language server, aturan lint, CI…).
 - **Active File** menampilkan kamus yang digunakan atau dideklarasikan oleh file yang terbuka, beserta teks setiap field. Klik sebuah field untuk membuka deklarasinya. Jika file berisi teks yang di-hardcode, ekstrak dari sana.
 - **Missing Translations** menampilkan kamus yang belum lengkap dan bahasa yang belum ada. Bahasa yang belum ada adalah peringatan, atau error jika termasuk dalam `requiredLocales` Anda.
@@ -208,7 +208,7 @@ Buka Command Palette dan jalankan `Intlayer: Select Environment`, lalu pilih env
 
 <Question title="Bagaimana cara menemukan terjemahan yang hilang di VS Code?">
 
-Buka ikon Intlayer di Activity Bar. Badge-nya menghitung dictionary yang belum lengkap, dan **Missing Translations** mencantumkan masing-masing beserta locale yang kurang. Locale yang tercantum di `requiredLocales` tampil sebagai error, lainnya sebagai warning. Ikon tongkat pada sebuah baris mengisi celahnya dengan AI.
+Buka ikon Intlayer di Activity Bar. **Missing Translations** mencantumkan setiap dictionary yang belum lengkap beserta locale yang kurang. Locale yang tercantum di `requiredLocales` tampil sebagai error, lainnya sebagai warning. Ikon tongkat pada sebuah baris mengisi celahnya dengan AI.
 
 </Question>
 

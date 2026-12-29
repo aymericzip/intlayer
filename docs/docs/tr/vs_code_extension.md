@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Resmi VS Code Eklentisi
 description: Geliştirme iş akışınızı geliştirmek için VS Code'da Intlayer eklentisinin nasıl kullanılacağını öğrenin. Yerelleştirilmiş içerikler arasında hızlıca gezin ve sözlüklerinizi verimli bir şekilde yönetin.
@@ -150,7 +150,7 @@ Hangi sözlüklerde çeviri eksik olduğunu görün, bunları doldurun ve içeri
 
 Yan sekmeyi kullanarak sözlüklerde gezinin ve yönetin:
 
-- Aktivite Çubuğu'ndaki Intlayer simgesini açın. Rozeti, çevirisi eksik olan sözlüklerin sayısını gösterir.
+- Aktivite Çubuğu'ndaki Intlayer simgesini açın.
 - **Actions**, Studio hesabınızla başlar: oturum açmak, Studio'yu açmak veya oturumu kapatmak için tıklayın. Altında tüm Intlayer komutları bulunur: içerik (Fill, Review, Test, Build, Extract), Studio (Pull, Push), araçlar ve kurulum (yapay zeka sağlayıcısı, MCP sunucusu, agent skills, dil sunucusu, lint kuralları, CI…).
 - **Active File**, açık dosyanın kullandığı veya bildirdiği sözlükleri her alanın metniyle birlikte listeler. Bildirimini açmak için bir alana tıklayın. Dosyada hardcoded metinler varsa bunları buradan çıkarın.
 - **Missing Translations**, tamamlanmamış sözlükleri ve eksik dillerini listeler. Eksik bir dil uyarı olarak, `requiredLocales` içindeyse hata olarak gösterilir.
@@ -208,7 +208,7 @@ Komut Paleti'ni açıp `Intlayer: Select Environment` komutunu çalıştırın, 
 
 <Question title="VS Code'da eksik çeviriler nasıl bulunur?">
 
-Activity Bar'daki Intlayer ikonunu açın. Rozet eksik dictionary'leri sayar ve **Missing Translations** her birini eksik olan locale'lerle listeler. `requiredLocales` içindeki locale'ler hata, diğerleri uyarı olarak görünür. Satırdaki sihirli değnek boşlukları AI ile doldurur.
+Activity Bar'daki Intlayer ikonunu açın. **Missing Translations** her eksik dictionary'yi eksik olan locale'lerle listeler. `requiredLocales` içindeki locale'ler hata, diğerleri uyarı olarak görünür. Satırdaki sihirli değnek boşlukları AI ile doldurur.
 
 </Question>
 

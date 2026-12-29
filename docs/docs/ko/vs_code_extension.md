@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: 공식 VS 코드 확장
 description: VS 코드에서 Intlayer 확장을 사용하여 개발 워크플로우를 향상시키는 방법을 알아보세요. 현지화된 콘텐츠 간 빠른 탐색과 사전 관리를 효율적으로 수행할 수 있습니다.
@@ -150,7 +150,7 @@ React / Vue / Svelte / Angular 컴포넌트에서 콘텐츠를 추출합니다. 
 
 사이드 탭을 사용하여 사전을 탐색하고 관리하세요:
 
-- 활동 표시줄에서 Intlayer 아이콘을 엽니다. 배지는 번역이 누락된 사전의 수를 표시합니다.
+- 활동 표시줄에서 Intlayer 아이콘을 엽니다.
 - **Actions**의 맨 위에는 Studio 계정이 있습니다. 클릭하여 로그인하거나, Studio를 열거나, 로그아웃할 수 있습니다. 그 아래에서 모든 Intlayer 명령어를 실행할 수 있습니다: 콘텐츠(Fill, Review, Test, Build, Extract), Studio(Pull, Push), 도구, 설정(AI 제공자, MCP 서버, agent skills, 언어 서버, lint 규칙, CI 등).
 - **Active File**은 열린 파일이 사용하거나 선언한 사전과 각 필드의 텍스트를 나열합니다. 필드를 클릭하면 선언이 열립니다. 파일에 하드코딩된 텍스트가 있으면 여기에서 추출할 수 있습니다.
 - **Missing Translations**는 불완전한 사전과 누락된 언어를 나열합니다. 누락된 언어는 경고로 표시되며, `requiredLocales`에 포함된 언어이면 오류로 표시됩니다.
@@ -208,7 +208,7 @@ AI API 키와 Intlayer 클라이언트 ID 및 시크릿을 환경 변수에 저�
 
 <Question title="VS Code에서 누락된 번역은 어떻게 찾나요?">
 
-Activity Bar의 Intlayer 아이콘을 여세요. 배지는 불완전한 dictionary 수를 표시하고, **Missing Translations**는 각 dictionary와 누락된 locale을 나열합니다. `requiredLocales`에 있는 locale은 오류로, 나머지는 경고로 표시됩니다. 행의 마법봉 아이콘을 누르면 AI가 누락 부분을 채웁니다.
+Activity Bar의 Intlayer 아이콘을 여세요. **Missing Translations**는 불완전한 각 dictionary와 누락된 locale을 나열합니다. `requiredLocales`에 있는 locale은 오류로, 나머지는 경고로 표시됩니다. 행의 마법봉 아이콘을 누르면 AI가 누락 부분을 채웁니다.
 
 </Question>
 

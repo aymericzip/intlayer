@@ -353,7 +353,7 @@ export class DictionaryTreeDataProvider implements TreeDataProvider<IntlayerTree
   readonly onDidLoad: Event<ExplorerContent> = this.loadEmitter.event;
 
   private cachedProjects: Project[] | undefined;
-  /** Load shared by concurrent requests (tree view, badge, reveal lookup). */
+  /** Load shared by concurrent requests (tree views, reveal lookup). */
   private pendingContent: Promise<ExplorerContent> | undefined;
   /** Projects of the workspace, rescanned by a full refresh only. */
   private workspaceProjectDirs: Promise<string[]> | undefined;
@@ -368,7 +368,7 @@ export class DictionaryTreeDataProvider implements TreeDataProvider<IntlayerTree
     this.pendingContent = undefined;
     this.changeEmitter.fire(undefined);
 
-    // A hidden tree requests nothing, while the badge stays visible
+    // A hidden tree requests nothing, while the counts in the titles need it
     if (isLoaded) void this.getProjects();
   }
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Estensione Ufficiale per VS Code
 description: Scopri come utilizzare l'estensione Intlayer in VS Code per migliorare il tuo flusso di lavoro di sviluppo. Naviga rapidamente tra i contenuti localizzati e gestisci i tuoi dizionari in modo efficiente.
@@ -150,7 +150,7 @@ Scopri quali dizionari hanno traduzioni mancanti, completali e cerca i tuoi cont
 
 Usa la scheda laterale per navigare e gestire i dizionari:
 
-- Apri l'icona Intlayer nella Barra delle attività. Il suo badge conta i dizionari con traduzioni mancanti.
+- Apri l'icona Intlayer nella Barra delle attività.
 - **Actions** inizia con il tuo account Studio: fai clic per accedere, aprire Studio o disconnetterti. Sotto trovi tutti i comandi Intlayer: contenuto (Fill, Review, Test, Build, Extract), Studio (Pull, Push), strumenti e configurazione (provider IA, server MCP, agent skills, language server, regole di lint, CI…).
 - **Active File** elenca i dizionari usati o dichiarati dal file aperto, con il testo di ogni campo. Fai clic su un campo per aprirne la dichiarazione. Se il file contiene testi hardcoded, estraili da lì.
 - **Missing Translations** elenca i dizionari incompleti e le lingue mancanti. Una lingua mancante è un avviso, o un errore se è tra le tue `requiredLocales`.
@@ -208,7 +208,7 @@ Apri la Palette dei comandi ed esegui `Intlayer: Select Environment`, poi scegli
 
 <Question title="Come trovo le traduzioni mancanti in VS Code?">
 
-Apri l'icona di Intlayer nella Activity Bar. Il badge conta i dizionari incompleti, e **Missing Translations** elenca ciascuno con le locale che gli mancano. Le locale elencate in `requiredLocales` compaiono come errori, le altre come warning. La bacchetta su una riga colma le lacune con l'AI.
+Apri l'icona di Intlayer nella Activity Bar. **Missing Translations** elenca ogni dizionario incompleto con le locale che gli mancano. Le locale elencate in `requiredLocales` compaiono come errori, le altre come warning. La bacchetta su una riga colma le lacune con l'AI.
 
 </Question>
 

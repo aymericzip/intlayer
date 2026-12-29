@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: Tiện ích mở rộng chính thức cho VS Code
 description: Tìm hiểu cách sử dụng tiện ích mở rộng Intlayer trong VS Code để nâng cao quy trình phát triển của bạn. Dễ dàng điều hướng giữa các nội dung được bản địa hóa và quản lý từ điển của bạn một cách hiệu quả.
@@ -150,7 +150,7 @@ Xem từ điển nào còn thiếu bản dịch, điền các bản dịch đó 
 
 Sử dụng tab bên để duyệt và quản lý từ điển:
 
-- Mở biểu tượng Intlayer trên Thanh hoạt động. Huy hiệu của biểu tượng cho biết số từ điển còn thiếu bản dịch.
+- Mở biểu tượng Intlayer trên Thanh hoạt động.
 - **Actions** bắt đầu bằng tài khoản Studio của bạn: nhấp vào đó để đăng nhập, mở Studio hoặc đăng xuất. Bên dưới là mọi lệnh Intlayer: nội dung (Fill, Review, Test, Build, Extract), Studio (Pull, Push), công cụ và thiết lập (nhà cung cấp AI, máy chủ MCP, agent skills, language server, quy tắc lint, CI…).
 - **Active File** liệt kê các từ điển mà tệp đang mở sử dụng hoặc khai báo, kèm văn bản của từng trường. Nhấp vào một trường để mở khai báo của nó. Nếu tệp có văn bản bị hardcode, hãy trích xuất chúng từ đó.
 - **Missing Translations** liệt kê các từ điển chưa hoàn chỉnh và các ngôn ngữ còn thiếu. Ngôn ngữ còn thiếu là một cảnh báo, hoặc là lỗi nếu nằm trong `requiredLocales` của bạn.
@@ -208,7 +208,7 @@ Mở Bảng lệnh và chạy `Intlayer: Select Environment`, sau đó chọn m�
 
 <Question title="Làm thế nào để tìm bản dịch còn thiếu trong VS Code?">
 
-Mở biểu tượng Intlayer trên Activity Bar. Huy hiệu đếm số từ điển chưa đầy đủ, và **Missing Translations** liệt kê từng cái cùng các locale còn thiếu. Locale trong `requiredLocales` hiện dạng lỗi, các locale khác dạng cảnh báo. Cây đũa phép trên một dòng sẽ lấp chỗ thiếu bằng AI.
+Mở biểu tượng Intlayer trên Activity Bar. **Missing Translations** liệt kê từng từ điển chưa đầy đủ cùng các locale còn thiếu. Locale trong `requiredLocales` hiện dạng lỗi, các locale khác dạng cảnh báo. Cây đũa phép trên một dòng sẽ lấp chỗ thiếu bằng AI.
 
 </Question>
 

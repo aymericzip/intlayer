@@ -82,7 +82,7 @@ When you open a project that uses one of these libraries without Intlayer, the e
 
 ![Search a text of the app from the Intlayer tab](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
-The badge of the Intlayer icon counts the dictionaries with missing translations. The tab has six sections:
+The Intlayer tab has six sections:
 
 | Section                  | What it shows                                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |

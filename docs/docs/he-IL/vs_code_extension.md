@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-12-26
+updatedAt: 2026-12-29
 priority: 6
 title: הרחבה רשמית ל-VS Code
 description: למד כיצד להשתמש בהרחבת Intlayer ב-VS Code כדי לשפר את תהליך הפיתוח שלך. נווט במהירות בין תוכן מתורגם ונהל את המילונים שלך ביעילות.
@@ -153,7 +153,7 @@ author: aymericzip
 
 השתמש בלשונית הצדדית כדי לעיין ולנהל מילונים:
 
-- פתחו את סמל Intlayer בסרגל הפעילות. התג שלו מציג את מספר המילונים שחסרים בהם תרגומים.
+- פתחו את סמל Intlayer בסרגל הפעילות.
 - **Actions** מתחיל בחשבון Studio שלכם: לחצו עליו כדי להתחבר, לפתוח את Studio או להתנתק. מתחתיו נמצאות כל הפקודות של Intlayer: תוכן (Fill, Review, Test, Build, Extract), Studio (Pull, Push), כלים והגדרה (ספק AI, שרת MCP, agent skills, שרת שפה, כללי lint, CI…).
 - **Active File** מציג את המילונים שהקובץ הפתוח משתמש בהם או מצהיר עליהם, עם הטקסט של כל שדה. לחצו על שדה כדי לפתוח את ההצהרה שלו. אם יש בקובץ טקסטים שהם hard-coded, אפשר לחלץ אותם משם.
 - **Missing Translations** מציג את המילונים שאינם שלמים ואת השפות שחסרות בהם. שפה חסרה היא אזהרה, או שגיאה אם היא אחת מה-`requiredLocales` שלכם.
@@ -211,7 +211,7 @@ Cmd + Shift + P (macOS) / Ctrl + Shift + P (Windows/Linux)
 
 <Question title="איך מוצאים תרגומים חסרים ב-VS Code?">
 
-פתחו את אייקון Intlayer ב-Activity Bar. התג סופר את המילונים הלא שלמים, ו-**Missing Translations** מפרט כל אחד עם ה-locales שחסרים לו. locales שמפורטים ב-`requiredLocales` מוצגים כשגיאות, והאחרים כאזהרות. ה-wand בשורה ממלא את הפערים עם AI.
+פתחו את אייקון Intlayer ב-Activity Bar. **Missing Translations** מפרט כל מילון לא שלם עם ה-locales שחסרים לו. locales שמפורטים ב-`requiredLocales` מוצגים כשגיאות, והאחרים כאזהרות. ה-wand בשורה ממלא את הפערים עם AI.
 
 </Question>
 
