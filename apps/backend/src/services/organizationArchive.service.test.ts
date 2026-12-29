@@ -1,4 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { gunzipSync } from 'node:zlib';
+import { decryptArchive } from '@utils/archiveEncryption';
+import { isPublicS3Key } from '@utils/s3/s3Url';
 import { Types } from 'mongoose';
 
 const sendMock = vi.fn();
@@ -13,16 +16,29 @@ vi.mock('@schemas/tag.schema', () => ({ TagModel: {} }));
 vi.mock('@schemas/discussion.schema', () => ({ DiscussionModel: {} }));
 vi.mock('@schemas/asset.schema', () => ({ AssetModel: {} }));
 
+const [
+  { OrganizationModel },
+  { ProjectModel },
+  { DictionaryModel },
+  { TagModel },
+  { DiscussionModel },
+  { AssetModel },
+] = await Promise.all([
+  import('@schemas/organization.schema'),
+  import('@schemas/project.schema'),
+  import('@schemas/dictionary.schema'),
+  import('@schemas/tag.schema'),
+  import('@schemas/discussion.schema'),
+  import('@schemas/asset.schema'),
+]);
 const {
   archiveOrganization,
   getOrganizationArchivePrefix,
   removeProjectSecrets,
 } = await import('./organizationArchive.service');
 
-const originalArchiveBucketName = process.env.S3_ARCHIVE_BUCKET_NAME;
-
 afterEach(() => {
-  process.env.S3_ARCHIVE_BUCKET_NAME = originalArchiveBucketName;
+  vi.unstubAllEnvs();
   sendMock.mockReset();
 });
 
@@ -84,10 +100,47 @@ describe('getOrganizationArchivePrefix', () => {
 });
 
 describe('archiveOrganization', () => {
-  it('refuses to archive without a private archive bucket', async () => {
-    delete process.env.S3_ARCHIVE_BUCKET_NAME;
+  /** Query answering the given documents. */
+  const findDocuments = (documents: unknown) => () => ({
+    lean: async () => documents,
+  });
 
-    await expect(archiveOrganization(new Types.ObjectId())).rejects.toThrow();
+  beforeEach(() => {
+    vi.stubEnv('S3_BUCKET_NAME', 'intlayer');
+    vi.stubEnv('BETTER_AUTH_SECRET', 'secret');
+    Object.assign(OrganizationModel, {
+      findById: findDocuments({ name: 'Acme' }),
+    });
+    for (const model of [
+      ProjectModel,
+      DictionaryModel,
+      TagModel,
+      DiscussionModel,
+      AssetModel,
+    ]) {
+      Object.assign(model, { find: findDocuments([]) });
+    }
+  });
+
+  it('writes an encrypted archive outside the public folders of the bucket', async () => {
+    const archivePrefix = await archiveOrganization(new Types.ObjectId());
+    const { Bucket, Key, Body } = sendMock.mock.calls[0]![0].input;
+
+    expect(Bucket).toBe('intlayer');
+    expect(Key).toBe(`${archivePrefix}/data.json.gz.enc`);
+    expect(isPublicS3Key(Key)).toBe(false);
+    expect(() => gunzipSync(Body)).toThrow();
+    expect(
+      JSON.parse(gunzipSync(decryptArchive(Body)).toString())
+    ).toMatchObject({ organization: { name: 'Acme' } });
+  });
+
+  it('uploads nothing when it cannot encrypt', async () => {
+    vi.stubEnv('BETTER_AUTH_SECRET', '');
+
+    await expect(
+      archiveOrganization(new Types.ObjectId())
+    ).rejects.toMatchObject({ errorKey: 'ORGANIZATION_ARCHIVE_FAILED' });
     expect(sendMock).not.toHaveBeenCalled();
   });
 });

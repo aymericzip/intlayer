@@ -96,12 +96,12 @@ export const deleteOrganizationData = async (
 };
 
 /**
- * Archives an organization to the private archive bucket (see
+ * Archives an organization to the `archives/` folder of the bucket (see
  * `archiveOrganization`), then permanently deletes it with its projects (see
  * `deleteProjectsAndData`) and its own data. Cancels its Stripe subscription.
  *
  * @param organization - The organization to delete.
- * @returns The archive folder in the archive bucket.
+ * @returns The archive folder in the bucket.
  * @throws GenericError `ORGANIZATION_ARCHIVE_FAILED` before deleting anything
  *   when the archive cannot be written.
  */

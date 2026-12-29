@@ -6,21 +6,18 @@ import { DiscussionModel } from '@schemas/discussion.schema';
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { TagModel } from '@schemas/tag.schema';
+import { encryptArchive } from '@utils/archiveEncryption';
 import { getAssetS3Keys } from '@utils/asset/assetFiles';
 import { GenericError } from '@utils/errors';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import { getS3Client } from '@utils/s3/s3Client';
 import { mongo, type Types } from 'mongoose';
 
-/** Prefix of every organization archive in the archive bucket. */
-export const ORGANIZATION_ARCHIVE_PREFIX = 'archives/organizations';
-
 /**
- * Private bucket holding organization archives. Kept apart from
- * `S3_BUCKET_NAME`, whose objects are served publicly.
+ * Folder of the organization archives, in the bucket of the assets. The `/s3`
+ * route does not serve it, but the bucket may be public: data is encrypted.
  */
-export const getArchiveBucketName = (): string | undefined =>
-  process.env.S3_ARCHIVE_BUCKET_NAME || undefined;
+export const ORGANIZATION_ARCHIVE_PREFIX = 'archives/organizations';
 
 /** Folder of one organization archive, e.g. `archives/organizations/<id>/<date>`. */
 export const getOrganizationArchivePrefix = (
@@ -98,9 +95,11 @@ export const removeProjectSecrets = <Project extends ProjectDocument>(
 });
 
 /**
- * Archives an organization to the private archive bucket before its deletion:
- * one gzipped Extended JSON file (organization, projects, dictionaries, tags,
- * discussions, asset records) and a copy of every asset file under `assets/`.
+ * Archives an organization before its deletion: one gzipped and encrypted
+ * Extended JSON file (organization, projects, dictionaries, tags, discussions,
+ * asset records), read with `scripts/read-organization-archive.ts`, and a copy
+ * of every asset file under `assets/`. The copies are not encrypted, as the
+ * assets were already public.
  *
  * Secrets are left out (mailer credentials, access key secrets and tokens,
  * repository token, AI provider keys, webhook secrets). Analytics, AI credit
@@ -108,23 +107,14 @@ export const removeProjectSecrets = <Project extends ProjectDocument>(
  *
  * @param organizationId - The organization to archive.
  * @param archivedAt - Archive date, part of the archive path.
- * @returns The archive folder in the archive bucket.
- * @throws GenericError `ORGANIZATION_ARCHIVE_FAILED` when no archive bucket is
- *   configured or an upload fails, so the caller never deletes unarchived data.
+ * @returns The archive folder in the bucket.
+ * @throws GenericError `ORGANIZATION_ARCHIVE_FAILED` when the encryption or an
+ *   upload fails, so the caller never deletes unarchived data.
  */
 export const archiveOrganization = async (
   organizationId: Types.ObjectId,
   archivedAt: Date = new Date()
 ): Promise<string> => {
-  const archiveBucketName = getArchiveBucketName();
-
-  if (!archiveBucketName) {
-    throw new GenericError('ORGANIZATION_ARCHIVE_FAILED', {
-      organizationId,
-      reason: 'S3_ARCHIVE_BUCKET_NAME is not set',
-    });
-  }
-
   const organization = await OrganizationModel.findById(organizationId, {
     mailerConfig: 0,
   }).lean();
@@ -164,18 +154,19 @@ export const archiveOrganization = async (
   try {
     await s3Client.send(
       new PutObjectCommand({
-        Bucket: archiveBucketName,
-        Key: `${archivePrefix}/data.json.gz`,
-        Body: gzipSync(mongo.BSON.EJSON.stringify(archive, { relaxed: true })),
-        ContentType: 'application/json',
-        ContentEncoding: 'gzip',
+        Bucket: process.env.S3_BUCKET_NAME,
+        Key: `${archivePrefix}/data.json.gz.enc`,
+        Body: encryptArchive(
+          gzipSync(mongo.BSON.EJSON.stringify(archive, { relaxed: true }))
+        ),
+        ContentType: 'application/octet-stream',
       })
     );
 
     for (const s3Key of assets.flatMap(getAssetS3Keys)) {
       await s3Client.send(
         new CopyObjectCommand({
-          Bucket: archiveBucketName,
+          Bucket: process.env.S3_BUCKET_NAME,
           Key: `${archivePrefix}/${s3Key}`,
           CopySource: encodeURI(`${process.env.S3_BUCKET_NAME}/${s3Key}`),
         })
