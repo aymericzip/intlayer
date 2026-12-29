@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
 import {
   LINGUI_CALLERS,
+  REACT_I18NEXT_CALLERS as REAL_REACT_I18NEXT_CALLERS,
   REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS,
 } from '@intlayer/config/callers';
 import {
@@ -1174,6 +1175,21 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
         const usage = ctx.dictionaryKeyToFieldUsageMap.get('about');
         expect(usage as Set<string>).toContain('counter');
+      });
+
+      it('matches the next-i18next/pages import source', () => {
+        const ctx = analyze(
+          `
+          import { useTranslation } from 'next-i18next/pages';
+          const { t } = useTranslation('about');
+          t('hero.title');
+        `,
+          undefined,
+          REAL_REACT_I18NEXT_CALLERS
+        );
+
+        const usage = ctx.dictionaryKeyToFieldUsageMap.get('about');
+        expect(usage as Set<string>).toContain('hero');
       });
 
       it('matches the next-i18next import source', () => {

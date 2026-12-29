@@ -15,8 +15,10 @@ export const REACT_I18NEXT_CALLERS: CallerDescriptor[] = [
     importSources: [
       'react-i18next',
       'next-i18next',
+      'next-i18next/pages',
       '@intlayer/react-i18next',
       '@intlayer/next-i18next',
+      '@intlayer/next-i18next/pages',
     ],
     namespaceSources: [{ from: 'argument', index: 0 }],
     keyPrefixSources: [
@@ -35,8 +37,10 @@ export const REACT_I18NEXT_CALLERS: CallerDescriptor[] = [
     importSources: [
       'react-i18next',
       'next-i18next',
+      'next-i18next/pages',
       '@intlayer/react-i18next',
       '@intlayer/next-i18next',
+      '@intlayer/next-i18next/pages',
     ],
     // <Trans ns="home" i18nKey="richText" /> — the namespace attribute is
     // optional; without it the analyser falls back to the single translator
