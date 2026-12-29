@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -1068,12 +1068,13 @@ database: {
 },
 ```
 
-| 필드            | 설명                                                                                 | 타입                                  | 기본값              | 참고                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| `tables`        | 생성할 테이블. `schemas`의 스키마 이름을 키로 사용합니다.                            | `Record<string, DatabaseTableConfig>` | `undefined`         | 아래의 테이블 옵션을 참고하세요.                                                         |
-| `auth`          | 최종 사용자 토큰의 발급자(`{ jwt: { jwksURL, issuer, audience } }`). `owner` 규칙용. | `DatabaseAuthConfig`                  | `undefined`         | 인증 공급자를 바꾸는 동안에는 배열로 여러 발급자를 지정할 수 있습니다.                   |
-| `migrationsDir` | 마이그레이션 파일의 디렉터리. 프로젝트 루트 기준 상대 경로.                          | `string`                              | `'./db/migrations'` |                                                                                          |
-| `functions`     | `query`와 `mutation` 함수를 내보내는 모듈. 프로젝트 루트 기준 상대 경로.             | `string`                              | `undefined`         | `@intlayer/db`의 `functions.<name>()`으로 호출하며, 서버와 브라우저에서 모두 동작합니다. |
+| 필드              | 설명                                                                                                  | 타입                                  | 기본값              | 참고                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
+| `tables`          | 생성할 테이블. `schemas`의 스키마 이름을 키로 사용합니다.                                             | `Record<string, DatabaseTableConfig>` | `undefined`         | 아래의 테이블 옵션을 참고하세요.                                                  |
+| `auth`            | 최종 사용자 토큰의 발급자(`{ jwt: { jwksURL, issuer, audience } }`). `owner` 규칙용.                  | `DatabaseAuthConfig`                  | `undefined`         | 인증 공급자를 바꾸는 동안에는 배열로 여러 발급자를 지정할 수 있습니다.            |
+| `migrationsDir`   | 마이그레이션 파일의 디렉터리. 프로젝트 루트 기준 상대 경로.                                           | `string`                              | `'./db/migrations'` |                                                                                   |
+| `functions`       | `query`와 `mutation` 함수를 export하는 파일. 프로젝트 루트 기준 경로 또는 glob. `[]`는 감지를 끕니다. | `string \| string[]`                  | `'**/*.db.*'`       | `comment.addComment()`처럼 `key`로 호출하며, 서버와 브라우저에서 모두 동작합니다. |
+| `exposeFunctions` | 브라우저가 `intlayer live`를 통해 함수를 호출할 수 있게 합니다(`liveContent` 필요).                   | `boolean`                             | `false`             | 모든 방문자가 호출할 수 있으므로 각 핸들러에서 세션을 확인하세요.                 |
 
 테이블 옵션 (`database.tables.<name>`):
 

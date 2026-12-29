@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | 재빌드 없이 프로덕션 앱의 콘텐츠 업데이트
 description: 실행 중인 애플리케이션의 콘텐츠를 프로덕션에서도 Intlayer Studio나 비주얼 에디터에서 재빌드나 재배포 없이 업데이트하세요.
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Content가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 Studio의 flag 값과 실험을 포함합니다.
 
+## Intlayer Database와 함께 사용하기
+
+`intlayer live`는 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md)도 처리합니다:
+
+- 브라우저가 `publicRead` 테이블을 읽은 결과는 해당 테이블 중 하나가 바뀔 때까지, 최대 60초 동안 메모리에 보관됩니다. `intlayer live`가 응답하지 않으면 브라우저가 Intlayer 백엔드에 요청합니다.
+- `database.exposeFunctions: true`로 설정하면 브라우저가 `.db` 파일의 [`query` 및 `mutation` 함수](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md#서버에서-내-코드-실행하기)를 호출할 수 있습니다. 함수는 `intlayer live` 안에서 그 환경 변수와 `.env` 파일을 사용해 실행됩니다.
+
 ## Live Content 배포하기
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - `liveContent.url`이 사이트와 다른 origin에 있으면 `auth.applicationURL` 도메인의 페이지와 로컬 페이지만 live 라우트를 읽을 수 있습니다. 다른 origin은 `403`을 받습니다.
 - 사이트와 다른 origin에 있는 `liveContent.url`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
 - `intlayer live`에 연결할 수 없으면 열려 있는 페이지는 마지막으로 받은 콘텐츠를 유지하고 스스로 다시 연결합니다.
-- `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 Studio에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
+- `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 단, `database.exposeFunctions`를 켰을 때 `.db` 파일의 함수는 예외입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 Studio에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
 - 방문자는 제공되는 모든 flag와 사전을 읽을 수 있습니다. 비밀 정보를 절대 넣지 말고, 권한은 flag가 아니라 서버에서 확인하세요.
 
 ## FAQ

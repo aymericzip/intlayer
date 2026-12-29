@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: Плагін ESLint | Правила лінтингу для Intlayer
 description: "Знаходьте жорстко задані рядки, динамічні виклики, які компілятор Intlayer не може оптимізувати, і невикористаний контент за допомогою eslint-plugin-intlayer для ESLint і oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access повідомляє про вкладені поля та пропонує select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access повідомляє про вкладені поля та пропонує select(). Додано правило no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Додано правило no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### Конфігурації (Configs)
 
-| Конфігурація    | `no-raw-text`                       | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                                | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ рядкові літерали поза JSX) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                                 | error                   | error                     | off                 | off                      | off                 |
+| Конфігурація    | `no-raw-text`                       | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                                | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ рядкові літерали поза JSX) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                                 | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` навмисно залишає `no-raw-text` зі статусом `warn`: застосування правила до наявної кодової бази виявить усі неперекладені рядки одночасно, що не повинно ламати збірку з першого ж дня.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) отримують в
 Також прибирає `.value` з дочірнього елемента JSX: `<h1>{content.title.value}</h1>` стає `<h1>{content.title}</h1>`, щоб візуальний редактор міг виділити текст. Стосується React, Next.js, Preact, Solid і React Native.
 
 Охоплює React, Next.js, Preact, Solid, React Native, Vue (script і прив'язки `:attr`), Svelte (script і читання `$content` у розмітці), Angular (`content().title`), Lit, vanilla та Astro. `getIntlayer` з `intlayer` і серверні адаптери повертають звичайні рядки й не перевіряються.
+
+### `no-direct-database-import`
+
+Повідомляє про імпорт query або mutation з файлу `.db`. У клієнтському бандлі такий імпорт завершується помилкою `SERVER_ONLY` і може додати серверний код. Викликайте функцію через її `key`, імпортований з `@intlayer/db`, зокрема й на сервері. Імпорт типів дозволено.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

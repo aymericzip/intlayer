@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
 description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organize it with tags, collections and variants."
@@ -136,7 +136,7 @@ Creating and editing dictionaries needs the **Admin** or **Member** role on the 
 </Question>
 <Question title="Should I use a dictionary or a database table?">
 
-Use dictionaries for the texts of your interface, and [tables](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md#dictionary-or-table) for your data, such as products or articles.
+Use dictionaries for the texts of your interface, and [tables](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md#dictionary-or-table?) for your data, such as products or articles.
 
 </Question>
 

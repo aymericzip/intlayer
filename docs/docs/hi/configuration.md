@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)"
 description: जानें कि अपने एप्लिकेशन के लिए Intlayer को कैसे कॉन्फ़िगर करें। Intlayer को अपनी आवश्यकताओं के अनुसार अनुकूलित करने के लिए उपलब्ध विभिन्न सेटिंग्स और विकल्पों को समझें।
@@ -1065,12 +1065,13 @@ database: {
 },
 ```
 
-| Field           | विवरण                                                                                      | टाइप                                  | डिफ़ॉल्ट              | टिप्पणी                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
-| `tables`        | बनाई जाने वाली tables, `schemas` में उनके schema के नाम से key की गई।                            | `Record<string, DatabaseTableConfig>` | `undefined`         | नीचे table विकल्प देखें।                                                           |
-| `auth`          | end-user tokens का issuer (`{ jwt: { jwksURL, issuer, audience } }`), `owner` rules के लिए। | `DatabaseAuthConfig`                  | `undefined`         | authentication provider बदलते समय array में कई issuers।                          |
-| `migrationsDir` | migration फ़ाइलों की डायरेक्टरी, प्रोजेक्ट रूट के सापेक्ष।                                            | `string`                              | `'./db/migrations'` |                                                                               |
-| `functions`     | वह मॉड्यूल जो `query` और `mutation` फ़ंक्शन export करता है, प्रोजेक्ट रूट के सापेक्ष।                   | `string`                              | `undefined`         | `@intlayer/db` के `functions.<name>()` से कॉल किए जाते हैं, सर्वर और ब्राउज़र दोनों में। |
+| Field             | विवरण                                                                                                             | टाइप                                  | डिफ़ॉल्ट              | टिप्पणी                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------ |
+| `tables`          | बनाई जाने वाली tables, `schemas` में उनके schema के नाम से key की गई।                                                   | `Record<string, DatabaseTableConfig>` | `undefined`         | नीचे table विकल्प देखें।                                                            |
+| `auth`            | end-user tokens का issuer (`{ jwt: { jwksURL, issuer, audience } }`), `owner` rules के लिए।                        | `DatabaseAuthConfig`                  | `undefined`         | authentication provider बदलते समय array में कई issuers।                           |
+| `migrationsDir`   | migration फ़ाइलों की डायरेक्टरी, प्रोजेक्ट रूट के सापेक्ष।                                                                   | `string`                              | `'./db/migrations'` |                                                                                |
+| `functions`       | `query` और `mutation` functions export करने वाली फ़ाइलें: प्रोजेक्ट रूट के सापेक्ष paths या globs। `[]` detection बंद करता है। | `string \| string[]`                  | `'**/*.db.*'`       | अपनी `key` पर कॉल किए जाते हैं, जैसे `comment.addComment()`, सर्वर और ब्राउज़र दोनों में। |
+| `exposeFunctions` | Browser को `intlayer live` के ज़रिए functions call करने देता है (`liveContent` ज़रूरी है)।                                | `boolean`                             | `false`             | कोई भी visitor इन्हें कॉल कर सकता है: हर handler में session जाँचें।                    |
 
 Table विकल्प (`database.tables.<name>`):
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Оновлюйте контент застосунку в продакшені без пересборки
 description: Оновлюйте контент запущеного застосунку, зокрема в продакшені, з Intlayer Studio або візуального редактора, без пересборки та повторного розгортання.
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) використовують те саме з'єднання. Без Live Content `intlayer build` включає значення флагів і експерименти з Studio, якщо налаштовано ключ доступу.
 
+## З Intlayer Database
+
+`intlayer live` обслуговує також [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_database.md):
+
+- Читання таблиць `publicRead` із браузера зберігаються в пам'яті, доки не зміниться одна з цих таблиць, але не довше 60 секунд. Якщо `intlayer live` не відповідає, браузер звертається до бекенду Intlayer.
+- З `database.exposeFunctions: true` браузер може викликати [функції `query` і `mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_database.md#власнии-код-на-сервері) із ваших файлів `.db`. Вони виконуються в `intlayer live`, з його змінними середовища та вашими файлами `.env`.
+
 ## Деплой Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Якщо `liveContent.url` вказує на інший origin, ніж ваш сайт, читати live-маршрути можуть лише сторінки доменів з `auth.applicationURL` і локальні сторінки. Інші origin отримують `403`.
 - `liveContent.url` на іншому origin, ніж ваш сайт, потрібно дозволити в `connect-src` вашої політики безпеки (CSP).
 - Якщо `intlayer live` недоступний, відкриті сторінки зберігають останній отриманий контент і перепідключаються самі.
-- Маршрути `/_intlayer` публічні й доступні лише для читання. Контент і прапорці змінюються тільки в Studio, з акаунтом або ключем доступу, що має право запису. `clientSecret` ніколи не потрапляє в браузер.
+- Маршрути `/_intlayer` публічні й доступні лише для читання. Виняток: функції з ваших файлів `.db`, якщо ввімкнено `database.exposeFunctions`. Контент і прапорці змінюються тільки в Studio, з акаунтом або ключем доступу, що має право запису. `clientSecret` ніколи не потрапляє в браузер.
 - Відвідувачі можуть прочитати будь-який прапорець і словник, що віддається. Ніколи не зберігайте в них секрети й перевіряйте права на своєму сервері, а не за допомогою прапорця.
 
 ## FAQ

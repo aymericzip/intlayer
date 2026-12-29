@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Database: Tabel multibahasa dengan terjemahan AI"
-description: "Simpan produk, artikel, dan konten pengguna dalam tabel bertipe yang dideklarasikan dengan Zod. Auto Fill menerjemahkan kolom multibahasa dan setiap pengguna bisa mengedit data miliknya dari browser atau aplikasi React Native."
+description: "Simpan artikel, produk, dan komentar dalam tabel bertipe yang dideklarasikan dengan zod. Auto Fill menerjemahkannya, dan pengguna Anda bisa menulis data mereka sendiri dari browser atau aplikasi React Native."
 keywords:
   - Basis data
   - Basis data multibahasa
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "Versi awal"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database menyimpan data aplikasi Anda (produk, artikel, halaman restoran) dalam tabel bertipe. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) menerjemahkan kolom multibahasa. Deklarasikan tabel dengan Zod di `intlayer.config.ts`, gunakan klien `@intlayer/db` untuk membaca dan menulis data, lalu edit data di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
+Intlayer Database menyimpan konten yang berubah setiap hari: artikel, produk, komentar. Anda menulis data dalam satu bahasa, lalu [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) menerjemahkannya ke bahasa lain.
 
-> Intlayer Database masih dalam tahap pratinjau. `@intlayer/db` baru dirilis sebagai versi canary 10.0.0 dan API-nya masih dapat berubah.
+Contoh lengkap, dari tabel sampai komentar:
 
-## Daftar isi
+- [Membuat blog multibahasa dengan komentar di Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/multilingual_blog_nextjs.md)
+
+> `@intlayer/db` masih dalam pratinjau: hanya diterbitkan sebagai canary 10.0.0, dan API-nya masih bisa berubah.
+
+## Daftar Isi
 
 <TOC />
 
-<StudioView page="database" />
-
-## Mengapa menggunakan Intlayer Database?
-
-<AccordionGroup>
-<Accordion header="Kelola konten dan data di satu tempat">
-
-Teks antarmuka dideklarasikan di dalam kode sebagai [kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md). Data seperti produk, artikel, dan postingan pengguna berubah setiap hari sehingga kurang cocok disimpan dalam kode. Biasanya data tersebut disimpan di Studio kedua atau basis data sendiri dengan alur penerjemahan tersendiri.
-
-Dengan Intlayer Database, keduanya berada dalam satu proyek dan menggunakan locale, Studio, Auto Fill, serta kunci akses yang sama.
-
-</Accordion>
-<Accordion header="Terjemahan otomatis">
-
-Tulis satu baris data dalam satu bahasa. Beberapa detik kemudian, Auto Fill menerjemahkan kolom multibahasa ke locale lain dalam proyek tanpa perlu memanggil API terjemahan. Terjemahan yang Anda tulis sendiri tetap dipertahankan. Jika teks sumber berubah, sistem menerjemahkannya kembali.
-
-</Accordion>
-<Accordion header="Contoh penggunaan">
-
-- Pada halaman produk, penjual menulis deskripsi dalam bahasa Prancis dan pelanggan membacanya dalam bahasa Inggris, Spanyol, atau Jerman.
-- Di forum komunitas seperti Reddit, setiap postingan dan komentar muncul dalam bahasa pengunjung.
-- Untuk artikel dan halaman promosi, editor menulis dalam satu bahasa dan menerbitkannya dalam semua locale.
-- Pengguna dapat membuat profil restoran, iklan properti sewaan, atau lowongan pekerjaan dari situs web atau aplikasi React Native Anda (lihat [Data milik pengguna](#data-milik-pengguna)).
-
-</Accordion>
-</AccordionGroup>
-
 ## Kamus atau tabel?
 
-| Pilihan                                                                                           | Kegunaan                                                                                                 |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md) | Teks antarmuka yang dideklarasikan di dekat komponen                                                     |
-| Tabel                                                                                             | Data yang dibuat, ditampilkan dalam daftar, dan diedit secara massal seperti produk, artikel, dan ulasan |
+Teks tombol disimpan dalam [kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), di samping komponen Anda. Artikel blog disimpan dalam tabel: artikel punya id, dan Anda bisa memfilter, mengurutkan, serta mengeditnya secara massal.
 
-Setiap baris memiliki ID. Gunakan `list` untuk memfilter, mengurutkan, dan membagi hasil ke dalam halaman. Untuk membaca tabel, gunakan `db.<table>` sebagai pengganti `useIntlayer`.
-
-## Penyiapan
+## Memulai
 
 <Steps>
 <Step number={1} title="Instal paket">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="Deklarasikan tabel">
+<Step number={2} title="Atur kunci akses">
 
-Definisikan struktur data di `schemas`. Cantumkan skema yang akan dijadikan tabel beserta opsinya di `database.tables`.
+Buat kunci akses di [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) dan tambahkan ke `.env`:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+Secret tetap berada di server. Browser hanya menerima `clientId`, yang bersifat publik.
+
+</Step>
+<Step number={3} title="Deklarasikan tabel artikel">
+
+`schemas` mendeskripsikan artikel, `database.tables` menyimpannya:
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -139,18 +116,6 @@ const config: IntlayerConfig = {
 
 export default config;
 ```
-
-</Step>
-<Step number={3} title="Atur kunci akses">
-
-Buat kunci akses di [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) lalu tambahkan ke berkas `.env`.
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-Simpan kunci rahasia di server. Browser hanya menerima `clientId` yang bersifat publik.
 
 </Step>
 <Step number={4} title="Kirim tabel">
@@ -171,515 +136,776 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Tambahkan `--dry-run` untuk meninjau perubahan tanpa menerapkannya. Setiap lingkungan Studio memiliki tabel dan data sendiri.
+</Step>
+<Step number={5} title="Tulis artikel di Studio">
+
+Buka halaman **Database** di [Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) dan tambahkan artikel dalam bahasa Inggris. Bahasa lain menyusul beberapa detik kemudian.
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="Buat klien">
+<Step number={6} title="Tampilkan artikel">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+Setiap tabel adalah export dari `@intlayer/db`, dengan tipe dari konfigurasi Anda:
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-Impor berkas ini di server, browser, dan React Native. Tipe `db.<table>` ditentukan berdasarkan konfigurasi Anda.
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## Deklarasi tabel
+## Membaca
 
-- Nama tabel adalah kuncinya di `schemas`. Nama diawali satu huruf, diikuti maksimal 63 karakter berupa huruf, angka, atau `_`.
-- Akar skema tabel berupa `z.object`. Nama kolom tidak boleh diawali `_` atau mengandung `.` maupun `$`.
-- Tipe yang didukung meliputi `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` bertingkat, `optional`, `nullable`, `default`, serta `id()` dan `translatable()`.
-- Backend tidak memeriksa `refine` dan `transform`. Hanya klien server yang dibuat dengan `createDB({ schemas })` yang memeriksanya.
-- Tambahkan `.describe('…')` pada skema atau kolom untuk memberi konteks kepada AI yang menerjemahkannya.
+Ubah kuerinya untuk melihat hasilnya:
 
-Berikut opsi tabel di `database.tables`.
+<DatabaseView view="query" />
 
-| Opsi         | Nilai bawaan | Fungsi                                                                                                                                                                        |
-| ------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | Tidak ada    | `['price']` atau `{ fields: ['slug'], unique: true }`. Indeks unik pada kolom yang dapat diterjemahkan berlaku per locale.                                                    |
-| `autoFill`   | `false`      | Menerjemahkan kolom multibahasa setelah setiap penulisan. Menerima `{ locales, mode, overwriteManual }` dengan nilai `mode` berupa `'complete'` atau `'review'`.              |
-| `publicRead` | `false`      | Nilai `true` mengizinkan browser membaca tabel. Gunakan `{ where, fields }` untuk membatasi baris dan kolom yang terlihat. Lihat [Data milik pengguna](#data-milik-pengguna). |
-| `owner`      | Tidak ada    | Mengizinkan pengguna mengedit data miliknya dari browser. Lihat [Data milik pengguna](#data-milik-pengguna).                                                                  |
-| `relations`  | Tidak ada    | Relasi bernama yang dapat dimuat dengan `include`. Lihat [Relasi](#relasi).                                                                                                   |
-| `variants`   | `false`      | Mengizinkan varian baris data. Lihat [Varian baris data](#varian-baris-data).                                                                                                 |
-
-## Membaca data
+Untuk membaca satu data, gunakan `get`. Hasilnya `null` jika data tidak ada:
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="Filter dan paginasi">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- `select` hanya mengembalikan kolom yang ditentukan dan tipe hasilnya menyesuaikan pilihan tersebut.
-- Nilai bawaan `limit` adalah 20 dan batasnya 100. Pada halaman terakhir, `cursor` bernilai `null`.
-- Setiap baris memiliki `_id`, `_createdAt`, dan `_updatedAt`.
+Operator: `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (tidak membedakan huruf besar/kecil), `has` (array berisi nilai tersebut), `and`, `or`.
 
-Operator filter meliputi `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (tidak membedakan huruf besar dan kecil), `has` (array memuat nilai tersebut), `and`, dan `or`.
+Setiap data memiliki `_id`, `_createdAt`, dan `_updatedAt`.
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-Gunakan `normalizeId` untuk mengubah string dari sumber yang belum tepercaya, seperti parameter URL, menjadi ID. Untuk menentukan tipe baris data dalam komponen, gunakan `TableRecord`.
+</Accordion>
+<Accordion header="Tipe dan id dari URL">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## Menulis data
+</Accordion>
+</AccordionGroup>
+
+## Menulis
+
+Server Anda bisa menulis ke semua tabel:
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- `insertMany` menyisipkan beberapa baris dalam satu permintaan.
-- `update` mengembalikan baris yang telah diperbarui. Sertakan `expectedUpdatedAt` agar pembaruan ditolak jika orang lain sudah mengubah baris tersebut sejak Anda membacanya.
+<AccordionGroup>
+<Accordion header="Beberapa penulisan sekaligus">
 
-`db.batch` menjalankan hingga 500 operasi penulisan dalam satu transaksi. Operasi berikutnya dalam batch yang sama dapat menggunakan `id` hasil penyisipan.
+`insertMany` menyisipkan beberapa data ke satu tabel. `db.batch` menjalankan hingga 500 penulisan dalam satu transaksi, di tabel mana pun:
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## Server dan browser
+</Accordion>
+<Accordion header="Mencegah perubahan orang lain tertimpa">
 
-`createDB()` memiliki API yang sama di semua lingkungan. Operasi yang diizinkan bergantung pada tempat kode dijalankan.
+Berikan `_updatedAt` yang Anda baca sebagai `expectedUpdatedAt`: pembaruan gagal jika data sudah berubah sejak saat itu.
 
-|                      | Server (Node, Bun, edge, komponen server) | Browser dan React Native                                              |
-| -------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| Baca                 | Semua tabel                               | Tabel dengan `publicRead` serta data milik pengguna yang sedang masuk |
-| Tulis                | Semua tabel                               | Data milik pengguna yang sedang masuk pada tabel dengan `owner`       |
-| Metode varian        | Ya                                        | Tidak, operasi gagal dengan kesalahan `SERVER_ONLY`                   |
-| `functions.<name>()` | Menjalankan handler                       | Memanggil endpoint Anda                                               |
+</Accordion>
+</AccordionGroup>
 
-Penulisan lain dari browser gagal dengan kesalahan `SERVER_ONLY` sebelum permintaan dikirim. Saat melakukan rendering di sisi server, baca tabel privat di loader, komponen server, atau rute API lalu teruskan datanya melalui props.
+## Terjemahan
 
-Berikut opsi `createDB`.
+Bungkus kolom dengan `translatable()` untuk menyimpan satu nilai per bahasa. Kolom lain, seperti slug atau harga, hanya punya satu nilai dan tidak pernah dikirim ke AI.
 
-| Opsi                       | Fungsi                                                                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `variant`                  | Varian bawaan untuk setiap pembacaan (lihat [Varian baris data](#varian-baris-data))                                 |
-| `schemas`                  | Skema Zod Anda. Penulisan dari server divalidasi secara lokal terlebih dahulu, termasuk `refine` dan `transform`     |
-| `auth`                     | Pengguna yang sedang masuk, diperoleh dari `createEndUserAuth()` (lihat [Data milik pengguna](#data-milik-pengguna)) |
-| `backendURL`               | URL backend, secara bawaan menggunakan `studio.backendURL`                                                           |
-| `clientId`, `clientSecret` | Kunci akses, secara bawaan menggunakan `auth.clientId` dan `INTLAYER_CLIENT_SECRET`                                  |
+<DatabaseView view="languages" />
 
-## Data milik pengguna
+- Nilai yang Anda tulis dengan `locale` adalah sumbernya. Saat nilai itu berubah, Auto Fill menerjemahkannya lagi.
+- Terjemahan yang ditulis tangan tetap dipertahankan, dan ditandai `stale` saat sumbernya berubah.
+- Jika terjemahan tidak ada, yang dipakai adalah `fallbackLocale`, lalu bahasa default, lalu sumbernya.
 
-Jika setiap baris memiliki satu pemilik, seperti halaman restoran, profil, atau iklan, Anda dapat mengizinkan pengguna membuat, mengedit, dan menghapus data mereka sendiri dari situs web dan aplikasi React Native tanpa membuat API sendiri.
+<AccordionGroup>
+<Accordion header="Membaca atau menulis semua bahasa sekaligus">
 
-Penyedia autentikasi menangani proses masuk pengguna dan Intlayer memverifikasi token yang diterbitkannya. Anda dapat memakai penyedia apa pun yang menandatangani JWT dengan `RS256`, `ES256`, atau `EdDSA` dan menerbitkan kunci publiknya. Contohnya Better Auth dengan plugin `jwt`, Clerk, Firebase Auth, Supabase Auth, dan Auth0. Nilai `sub` dalam token adalah ID pengguna.
+Jangan sertakan `locale`:
 
-<Steps>
-<Step number={1} title="Hubungkan penyedia autentikasi">
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="Opsi translatable()">
+
+| Opsi                                            | Efek                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `format`: `'text'`, `'markdown'`, atau `'html'` | Editor yang dipakai di Studio, dan instruksi untuk AI        |
+| `autoFill: false`                               | Hanya ditulis tangan, untuk slug yang berbeda di tiap bahasa |
+
+</Accordion>
+<Accordion header="Status setiap terjemahan">
+
+Baca dengan `withTranslationStatus: true`. `_translation` lalu berisi `source`, `manual`, `auto`, `pending`, `stale`, `failed`, atau `missing` untuk setiap kolom.
+
+</Accordion>
+</AccordionGroup>
+
+## Mengizinkan pengguna menulis data mereka sendiri
+
+Server Anda bisa menulis apa saja. Browser dan aplikasi React Native hanya bisa membaca tabel `publicRead`, sampai Anda menentukan kolom mana yang menyimpan pemilik data.
+
+Dengan aturan di bawah ini, pengguna yang sudah masuk bisa menambah, mengedit, dan menghapus komentar mereka sendiri, dan hanya miliknya:
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-`issuer` dan `audience` harus sama persis dengan nilai dalam token. Saat beralih penyedia, Anda juga bisa memberikan array ke `jwt`.
-
-</Step>
-<Step number={2} title="Tentukan pemilik setiap baris">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- `field` adalah kolom `z.string()` berindeks yang menyimpan ID pengguna.
-- `writableFields` mencantumkan kolom yang boleh ditulis pengguna. Hanya server yang dapat menulis kolom lainnya (`ownerId` dan `status`), misalnya melalui `mutation` yang menerbitkan halaman restoran setelah moderasi.
+Berikan token pengguna ke klien satu kali, saat aplikasi dimulai:
 
-</Step>
-<Step number={3} title="Teruskan token pengguna ke klien">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-Klien menyimpan token hingga kedaluwarsa. Di server, `auth` diabaikan karena kunci akses sudah memiliki semua izin.
-
-</Step>
-</Steps>
+Lalu tulis dari komponen mana pun:
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- `ownerId` diambil dari token saat baris disisipkan dan tidak pernah berubah.
-- Operasi apa pun pada baris milik pengguna lain akan mengembalikan `RECORD_NOT_FOUND`.
-- Menulis ke kolom di luar `writableFields` akan gagal dengan kesalahan `PERMISSION_DENIED`.
-- Saat membaca data publik, `where` dan `orderBy` hanya boleh menggunakan kolom publik.
-- Jika layanan autentikasi tidak tersedia, token yang sudah diterbitkan tetap berlaku hingga kedaluwarsa, paling lama 24 jam.
+<AccordionGroup>
+<Accordion header="Penyedia autentikasi mana yang didukung?">
 
-## Kolom multibahasa dan Auto Fill
+Semua penyedia yang menandatangani JWT dengan `RS256`, `ES256`, atau `EdDSA` dan menerbitkan kunci publiknya: Better Auth dengan plugin `jwt`, Clerk, Firebase Auth, Supabase Auth, Auth0, dan lainnya. `issuer` dan `audience` harus sama persis dengan token, dan `sub` adalah id pengguna.
 
-Secara bawaan, setiap kolom memiliki satu nilai yang sama untuk semua locale. Bungkus kolom dengan `translatable()` untuk menyimpan satu nilai per locale dan membiarkan Auto Fill menerjemahkannya. Slug, harga, dan tanggal tidak dikirim ke AI sehingga tidak menghabiskan kredit AI.
+`jwt` juga menerima array, untuk pindah dari satu penyedia ke penyedia lain. Jika penyedia Anda sedang mati, token yang sudah diterbitkan tetap berlaku sampai kedaluwarsa, paling lama 24 jam.
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="Error">
 
-| Opsi `translatable()`                                       | Fungsi                                                                              |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `format` dapat berupa `'text'`, `'markdown'`, atau `'html'` | Menentukan editor dalam Studio dan instruksi untuk AI                               |
-| `autoFill: false`                                           | Satu nilai per locale yang hanya diisi secara manual, misalnya slug yang dilokalkan |
+- `RECORD_NOT_FOUND`: data itu milik pengguna lain.
+- `PERMISSION_DENIED`: kolom itu tidak ada di `writableFields`.
+- `SERVER_ONLY`: tabel tidak punya aturan `owner`, jadi hanya server Anda yang bisa menulisnya.
 
-Jika `locale` ditentukan, kolom yang dapat diterjemahkan bertipe `string`. Jika dihilangkan, hasilnya berupa objek dengan satu nilai per locale.
+Pembacaan publik hanya bisa memfilter dan mengurutkan berdasarkan kolom publik.
+
+</Accordion>
+<Accordion header="Meninjau komentar sebelum dipublikasikan">
+
+Tambahkan kolom `status`, jangan masukkan ke `writableFields`, dan tampilkan hanya yang sudah dipublikasikan:
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- String yang ditulis dengan `locale` menjadi nilai sumber. Jika `autoFill` diaktifkan pada tabel, terjemahan untuk locale lain tersedia beberapa detik kemudian.
-- Nilai yang ditulis dalam locale lain dianggap sebagai terjemahan manual. Auto Fill hanya akan menimpanya jika tabel menggunakan `overwriteManual: true`.
-- Saat sumber berubah, Auto Fill memperbarui terjemahan otomatis dan menandai terjemahan manual sebagai `stale`.
-- Jika pembacaan dengan `locale` tidak menemukan nilai, sistem mencoba `fallbackLocale`, lalu locale bawaan, kemudian locale sumber.
-
-Sertakan `withTranslationStatus: true` untuk memperoleh status setiap kolom yang dapat diterjemahkan di `_translation`. Statusnya dapat berupa `source`, `manual`, `auto`, `pending`, `stale` (sumber sudah berubah), `failed`, atau `missing`.
-
-## Relasi
-
-`id('table')` mendeklarasikan referensi ke baris di tabel lain atau tabel yang sama. Setiap penulisan memeriksa keberadaan baris yang dirujuk.
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-Saat baris yang dirujuk dihapus, aturan `onDelete` berlaku.
+Ubah statusnya di Studio, atau dari server Anda.
 
-| `onDelete`            | Fungsi                                                   |
-| --------------------- | -------------------------------------------------------- |
-| `'restrict'` (bawaan) | Penghapusan gagal selama masih ada baris yang merujuknya |
-| `'cascade'`           | Semua baris yang merujuknya ikut dihapus                 |
-| `'unlink'`            | Kolom opsional dihapus atau ID dikeluarkan dari array    |
+</Accordion>
+</AccordionGroup>
 
-`include` memuat relasi dalam permintaan yang sama dengan locale dan varian yang sama.
+## Menjalankan kode Anda sendiri di server
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+Untuk memeriksa sesi Anda sendiri, mengirim email, atau menerapkan aturan moderasi, penulisan harus melewati server.
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- Untuk relasi terbalik, `get` mengembalikan satu halaman `{ items, cursor }`. Gunakan `{ count: true }` saat memanggil `list` untuk memperoleh jumlah baris.
-- Setiap permintaan mendukung hingga 5 relasi dengan kedalaman 2 tingkat.
-- Di browser, tabel yang dimuat bersama juga harus dapat dibaca (`publicRead` atau `owner`).
+[Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) menjalankan fungsi Anda, apa pun framework-nya. Tulis satu fungsi di file `.db.ts`:
 
-## Varian baris data
-
-Seperti [varian kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/variants.md), sebuah baris dapat memiliki varian yang mengganti beberapa kolomnya. Varian paling sering dipakai untuk pengujian A/B pada judul atau deskripsi.
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- Varian hanya menyimpan kolom yang diganti. Kolom lainnya diambil dari baris asli.
-- Jika varian yang diminta tidak tersedia, sistem mengembalikan baris asli.
-- `variant` juga menerima objek (`{ tenant: 'school1' }`) atau daftar menurut urutan preferensi (`['black_friday', 'short_title']`). Untuk menulis varian berbentuk objek, atur `variants: { objects: true }`.
-- `createDB({ variant: { blogPost: 'short_title' } })` menetapkan varian bawaan untuk setiap pembacaan.
-
-Untuk mengakhiri pengujian, gunakan `promoteVariant(postId, 'short_title')` untuk mempertahankan pemenangnya atau `deleteVariant` untuk menghapus varian.
-
-## Fungsi query dan mutation
-
-`query` dan `mutation` membungkus logika server dengan argumen yang divalidasi oleh Zod. Deklarasikan dalam satu modul lalu cantumkan modul tersebut di konfigurasi:
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-Panggil dengan cara yang sama di mana saja: komponen server, rute API, komponen klien, dan React Native:
+Aktifkan, lalu jalankan aplikasi dengan [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md#mengaktifkan-live-content), saat pengembangan maupun di production:
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+Lalu panggil dari komponen mana pun, dengan `key` miliknya:
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- Di server, handler berjalan di dalam proses. Di browser dan React Native, pemanggilan berupa `POST` ke aplikasi Anda: handler, skema Zod, dan impornya tidak pernah masuk ke bundle klien.
-- `intlayer build` membuat tipe `functions` dari modul Anda.
-- Handler menerima `{ db, locale, request }`. Di server, sertakan `request` dalam opsi pemanggilan untuk memeriksa sesi Anda sendiri.
-- Handler `query` menerima klien tanpa akses tulis. Gunakan `db.batch` untuk penulisan atomik.
+> Dengan `exposeFunctions`, semua pengunjung bisa memanggil setiap fungsi di file `.db` Anda. Periksa sesi di masing-masing fungsi.
 
-Layani pemanggilan dari browser melalui satu endpoint:
+<AccordionGroup>
+<Accordion header="Cara kerja file .db">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` adalah nama tabel atau nama lain: `key: "blog"` menghasilkan `blog.addComment()`. Tulis sebagai string biasa, karena dibaca saat build.
+- Gunakan `query`, bukan `mutation`, untuk fungsi yang hanya membaca.
+- Kode file ini tidak pernah sampai ke browser. Jangan mengimpornya: impor `key` miliknya dari `@intlayer/db`.
+- Di server Anda, `comment.addComment()` berfungsi tanpa Intlayer Live. Berikan `request` untuk memeriksa sesi.
+- Skrip yang dijalankan Node.js tanpa bundler harus dimulai dengan `node --import @intlayer/db/register`.
+
+</Accordion>
+<Accordion header="Batasan">
+
+- Fungsi berjalan di luar framework Anda: `cookies()` atau `revalidateTag()` dari Next.js tidak berfungsi di sana. Baca `request` sebagai gantinya.
+- Jawaban dikirim sebagai JSON: `Date` tiba sebagai string.
+- Jika `liveContent.url` berada di origin yang berbeda dari situs Anda, browser tidak mengirim cookie. Kirim token dengan `configureDBFunctions({ headers })`.
+
+</Accordion>
+<Accordion header="Menggunakan server Anda sendiri">
+
+`createDBHandler()` menerima `Request` standar dan mengembalikan `Response`:
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- Siapa pun dapat memanggil fungsi ini, jadi periksa sesi di dalam handler.
-- React Native tidak memiliki origin halaman. Atur endpoint satu kali: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
-- Di server, pemanggilan mengembalikan nilai dari handler apa adanya. Dari browser, nilainya melewati JSON: `Date` diterima sebagai string.
-- Mengimpor `src/db/functions.ts` itu sendiri dari kode klien gagal dengan `SERVER_ONLY`, sehingga handler tidak ikut terkirim ke klien tanpa disadari.
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## Perubahan skema dan migrasi
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-`intlayer config push` membandingkan setiap tabel dengan versi yang terakhir dikirim.
+</Accordion>
+</AccordionGroup>
 
-- Tabel baru, kolom opsional baru, kolom dengan `default`, dan pelonggaran batasan langsung diterapkan.
-- Saat kolom diubah menjadi `translatable`, nilai sebelumnya dipertahankan sebagai nilai locale bawaan.
-- Tabel yang dikeluarkan dari konfigurasi diarsipkan dan tidak pernah dihapus.
-- Perubahan lain seperti penambahan kolom wajib atau perubahan tipe hanya diterapkan jika semua baris tetap lolos validasi. Jika tidak, Anda akan diminta melakukan migrasi saat mengirim perubahan.
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-Berkas migrasi berada di `db/migrations` dan disertakan dalam commit bersama kode Anda.
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+Dengan React Query atau SWR, berikan panggilan ini apa adanya, dan simpan bahasanya di key:
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## Relasi
+
+`id("author")` merujuk ke data di tabel lain. Beri nama relasinya di tabel agar bisa dimuat bersama artikel:
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="Saat data yang dirujuk dihapus">
+
+| `onDelete` pada `id()` | Efek                                                      |
+| ---------------------- | --------------------------------------------------------- |
+| `'restrict'`, default  | Penghapusan gagal selama masih ada data yang merujuknya   |
+| `'cascade'`            | Data yang merujuknya ikut dihapus                         |
+| `'unlink'`             | Kolom opsionalnya dihapus, atau id-nya dihapus dari array |
+
+</Accordion>
+<Accordion header="Beberapa tag per artikel">
+
+Gunakan array id: `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)`, lalu `relations: { tags: { field: "tagIds" } }`.
+
+</Accordion>
+<Accordion header="Batasan">
+
+- 5 relasi per permintaan, sedalam 2 tingkat.
+- Dengan `list`, relasi seperti `comments` hanya bisa dihitung: `comments: { count: true }`.
+- Di browser, tabel yang disertakan juga harus bisa dibaca.
+- Anda tidak bisa memfilter berdasarkan kolom tabel terkait. Baca id-nya dulu, lalu filter dengan `in`.
+
+</Accordion>
+</AccordionGroup>
+
+## Varian data
+
+Varian mengganti beberapa kolom data, misalnya untuk uji A/B sebuah judul. Deklarasikan dengan `variants: { names: ["short_title"] }` di tabel, lalu:
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+Kolom lain diambil dari data aslinya. Untuk mengakhiri uji, panggil `promoteVariant` untuk mempertahankan varian, atau `deleteVariant`.
+
+<Accordion header="Varian berdasarkan objek, atau default">
+
+- `variant` juga menerima objek, `{ tenant: "school1" }`, dengan `variants: { objects: true }` di tabel.
+- Array, `["black_friday", "short_title"]`, menyajikan varian pertama yang ada.
+- `configureDB({ variant: { blogPost: "short_title" } })` berlaku untuk semua pembacaan.
+
+</Accordion>
+
+## Mengubah tabel
+
+Edit skema lalu push lagi. Tabel baru, kolom opsional, dan kolom dengan `default` langsung diterapkan. Tabel yang dihilangkan akan diarsipkan, tidak dihapus.
+
+Jika data yang ada tidak lagi cocok, misalnya setelah penggantian nama, push akan meminta migrasi:
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-Langkah yang tersedia meliputi `rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum`, dan `drop`. Jika perubahan memerlukan kode khusus, tulis fungsi `up: (record) => newRecord` sebagai pengganti `steps`.
+<Accordion header="Langkah migrasi">
 
-## Pertanyaan umum
+`rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum`, dan `drop`. Untuk hal lain, tulis `up: (record) => newRecord`, bukan `steps`.
+
+</Accordion>
+
+## Opsi
+
+Opsi tabel, di `database.tables`:
+
+| Opsi         | Default | Efek                                                                                                                                                        |
+| ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexes`    | none    | `['price']`, atau `{ fields: ['slug'], unique: true }`. Indeks unik pada kolom yang bisa diterjemahkan berlaku per bahasa.                                  |
+| `autoFill`   | `false` | Menerjemahkan kolom multibahasa setelah setiap penulisan. Menerima `{ locales, mode, overwriteManual }`, dengan `mode` berupa `'complete'` atau `'review'`. |
+| `publicRead` | `false` | `true` mengizinkan browser membaca tabel. `{ where, fields }` membatasi data dan kolom yang terlihat.                                                       |
+| `owner`      | none    | Mengizinkan setiap pengguna mengedit data mereka sendiri dari browser.                                                                                      |
+| `relations`  | none    | Relasi bernama yang bisa dimuat `include`. Lihat [Relasi](#relasi).                                                                                         |
+| `variants`   | `false` | Mengizinkan varian data. Lihat [Varian data](#varian-data).                                                                                                 |
+
+<AccordionGroup>
+<Accordion header="Tipe kolom yang didukung">
+
+`string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, `object` bersarang, `optional`, `nullable`, `default`, serta `id()` dan `translatable()`.
+
+- Nama tabel diawali huruf, dan berisi maksimal 64 huruf, angka, atau `_`.
+- Nama kolom tidak boleh diawali `_` atau mengandung `.` maupun `$`.
+- `refine` dan `transform` hanya berjalan di server Anda, dengan `configureDB({ schemas })`.
+- `.describe("…")` memberi konteks kepada AI yang menerjemahkan kolom itu.
+
+</Accordion>
+<Accordion header="Opsi configureDB()">
+
+| Opsi                       | Efek                                                                       |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `auth`                     | Pengguna yang sudah masuk, dari `createEndUserAuth()`                      |
+| `variant`                  | Varian default semua pembacaan                                             |
+| `schemas`                  | Skema zod Anda, untuk memvalidasi penulisan server secara lokal lebih dulu |
+| `backendURL`               | URL backend, default-nya `studio.backendURL`                               |
+| `clientId`, `clientSecret` | Kunci akses, default-nya `auth.clientId` dan `INTLAYER_CLIENT_SECRET`      |
+
+</Accordion>
+</AccordionGroup>
+
+## FAQ
 
 <FAQ>
 
-<Question title="Di mana tabel disimpan? Bisakah saya memakai basis data sendiri?">
+<Question title="Di mana tabel disimpan? Bisakah saya memakai database sendiri?">
 
-Backend Intlayer menyimpan tabel di cloud Intlayer atau di server Anda jika Anda [menjalankan Intlayer di server sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md). Dukungan untuk menghubungkan basis data SQL sendiri (PostgreSQL, MySQL, SQLite) masih direncanakan.
-
-</Question>
-<Question title="Berapa biaya penerjemahan?">
-
-Auto Fill memakai kredit AI dari paket Anda. Hanya kolom yang dibungkus `translatable()` yang dikirim ke AI sehingga slug, harga, dan tanggal tidak dikenai biaya. Untuk menghemat biaya, batasi locale tujuan dengan `autoFill: { locales }` atau tetapkan `autoFill: false` pada kolom yang diterjemahkan secara manual. Jika menjalankan Intlayer di server sendiri, gunakan kunci AI Anda sendiri.
+Backend Intlayer yang menyimpannya, di cloud Intlayer atau di server Anda sendiri jika Anda [meng-host Intlayer sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md). Koneksi ke database SQL milik Anda (PostgreSQL, MySQL, SQLite) sedang direncanakan.
 
 </Question>
-<Question title="Berapa banyak data yang dapat disimpan?">
+<Question title="Berapa biaya terjemahannya?">
 
-Kuota bergantung pada paket dan dipakai bersama oleh semua proyek dan lingkungan dalam organisasi Anda. Paket gratis menyediakan 100 MB, Premium 500 MB, sedangkan Enterprise dan instalasi di server sendiri tidak dibatasi. Artikel 10 KB dalam 5 bahasa memerlukan sekitar 50 KB, jadi 100 MB dapat menampung sekitar 2.000 artikel.
-
-</Question>
-<Question title="Apakah Intlayer menangani login pengguna?">
-
-Tidak. Penyedia autentikasi menangani login dan Intlayer memverifikasi token yang diterbitkannya. Lihat [Data milik pengguna](#data-milik-pengguna).
+Auto Fill memakai kredit AI dari paket Anda. Hanya kolom yang dibungkus `translatable()` yang dikirim ke AI: slug, harga, dan tanggal tidak dikenai biaya. Untuk berhemat, batasi bahasa target dengan `autoFill: { locales }`, atau atur `autoFill: false` pada kolom yang Anda terjemahkan sendiri. Instansi self-hosted memakai kunci AI Anda sendiri.
 
 </Question>
-<Question title="Bisakah beberapa pengguna mengedit baris yang sama?">
+<Question title="Berapa banyak data yang bisa saya simpan?">
 
-Tidak dari browser karena setiap baris hanya punya satu pemilik. Untuk penyuntingan bersama, kuota, atau aturan lain, tulis `mutation` dan panggil dari server yang kunci aksesnya bisa menulis ke semua baris.
-
-</Question>
-<Question title="Bagaimana cara meninjau kiriman pengguna sebelum diterbitkan?">
-
-Kecualikan kolom `status` dari `writableFields` lalu gunakan kolom itu untuk memfilter `publicRead` seperti pada [contoh restoran](#data-milik-pengguna). Baris baru tidak terlihat oleh pengunjung hingga server menetapkan `status: 'published'`.
+Kuotanya bergantung pada paket Anda dan dipakai bersama oleh semua proyek dan environment di organisasi Anda: 100 MB di paket gratis, 500 MB di Premium, tanpa batas di Enterprise dan di instansi self-hosted. Sebagai gambaran, artikel 10 KB dalam 5 bahasa memakan sekitar 50 KB, jadi 100 MB memuat sekitar 2.000 artikel.
 
 </Question>
-<Question title="Bisakah saya memfilter berdasarkan kolom tabel terkait?">
+<Question title="Apakah pembaruan real-time, pencarian teks lengkap, dan agregasi didukung?">
 
-Tidak. Lakukan dua kali pembacaan. Ambil ID dari tabel terkait terlebih dahulu, lalu gunakan `in` untuk memfilter hasil.
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
+Tidak. `contains` mencari potongan teks tanpa membedakan huruf besar/kecil, dan `{ count: true }` menghitung data dari relasi balik.
 
 </Question>
-<Question title="Apakah pembaruan waktu nyata, pencarian teks lengkap, dan agregasi didukung?">
+<Question title="Apakah saya butuh Intlayer Live untuk memakai database ini?">
 
-Tidak. `contains` mencari substring tanpa membedakan huruf besar dan kecil, sedangkan `{ count: true }` menghitung jumlah baris dalam relasi terbalik.
-
-</Question>
-<Question title="Apa saja batas permintaan?">
-
-- Maksimal 100 baris per halaman, dengan nilai bawaan 20.
-- 500 operasi per batch.
-- 5 relasi per permintaan dengan kedalaman 2 tingkat.
-
-</Question>
-<Question title="Apakah @intlayer/db memperbesar bundle browser?">
-
-Pengaruhnya kecil. Ukuran klien browser kurang dari 3 KB setelah dikompresi dengan gzip. Dengan `createEndUserAuth`, kode untuk menulis data baru diunduh saat penulisan pertama.
+Tidak. Anda hanya membutuhkannya untuk memanggil fungsi di file `.db` dari browser. Intlayer Live juga menyimpan pembacaan publik di memori sampai tabelnya berubah.
 
 </Question>
 

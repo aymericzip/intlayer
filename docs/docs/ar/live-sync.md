@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | حدّث محتوى تطبيقك في الإنتاج دون إعادة بناء
 description: حدّث محتوى تطبيق قيد التشغيل، في الإنتاج أيضًا، من Intlayer Studio أو المحرر المرئي، دون إعادة البناء أو إعادة النشر.
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Content، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ Studio عند إعداد مفتاح وصول.
 
+## مع Intlayer Database
+
+يخدم `intlayer live` أيضًا [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_database.md):
+
+- تبقى قراءات المتصفحات لجداول `publicRead` في الذاكرة حتى يتغير أحد هذه الجداول، ولمدة 60 ثانية على الأكثر. إذا لم يستجب `intlayer live`، يسأل المتصفح الـ backend الخاص بـ Intlayer.
+- مع `database.exposeFunctions: true`، يستطيع المتصفح استدعاء [دوال `query` و`mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_database.md#تشغيل-كودك-على-الخادم) في ملفات `.db` لديك. تعمل هذه الدوال داخل `intlayer live`، مع متغيرات البيئة الخاصة به وملفات `.env` لديك.
+
 ## نشر Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - عندما يكون `liveContent.url` على origin مختلف عن موقعك، لا يمكن قراءة مسارات live إلا من صفحات نطاقات `auth.applicationURL` والصفحات المحلية. تتلقى الـ origins الأخرى `403`.
 - يجب السماح بـ `liveContent.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
 - إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
-- مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ Studio، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
+- مسارات `/_intlayer` عامة وللقراءة فقط. والاستثناء هو دوال ملفات `.db` لديك عند تفعيل `database.exposeFunctions`. لا يتغيّر المحتوى والـ flags إلا في الـ Studio، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
 - يمكن للزوار قراءة كل flag وقاموس يُقدَّم. لا تضع فيها أسرارًا أبدًا، وتحقّق من الصلاحيات على خادمك، لا باستخدام flag.
 
 ## FAQ

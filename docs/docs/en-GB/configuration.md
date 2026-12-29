@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Configuration (intlayer.config.ts)"
 description: Learn how to configure Intlayer for your application. Understand the various settings and options available to customize Intlayer to your needs.
@@ -1085,12 +1085,13 @@ database: {
 },
 ```
 
-| Field           | Description                                                                                  | Type                                  | Default             | Note                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
-| `tables`        | Tables to create, keyed by their schema name in `schemas`.                                   | `Record<string, DatabaseTableConfig>` | `undefined`         | See the table options below.                                                                |
-| `auth`          | Issuer of the end-user tokens (`{ jwt: { jwksURL, issuer, audience } }`), for `owner` rules. | `DatabaseAuthConfig`                  | `undefined`         | Several issuers in an array while changing authentication provider.                         |
-| `migrationsDir` | Directory of the migration files, relative to the project root.                              | `string`                              | `'./db/migrations'` |                                                                                             |
-| `functions`     | Module exporting the `query` and `mutation` functions, relative to the project root.         | `string`                              | `undefined`         | Called with `functions.<name>()` of `@intlayer/db`, on the server and in the browser alike. |
+| Field             | Description                                                                                                                       | Type                                  | Default             | Note                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| `tables`          | Tables to create, keyed by their schema name in `schemas`.                                                                        | `Record<string, DatabaseTableConfig>` | `undefined`         | See the table options below.                                                                 |
+| `auth`            | Issuer of the end-user tokens (`{ jwt: { jwksURL, issuer, audience } }`), for `owner` rules.                                      | `DatabaseAuthConfig`                  | `undefined`         | Several issuers in an array while changing authentication provider.                          |
+| `migrationsDir`   | Directory of the migration files, relative to the project root.                                                                   | `string`                              | `'./db/migrations'` |                                                                                              |
+| `functions`       | Files exporting the `query` and `mutation` functions: paths or globs, relative to the project root. `[]` turns the detection off. | `string \| string[]`                  | `'**/*.db.*'`       | Called on their `key`, as in `comment.addComment()`, on the server and in the browser alike. |
+| `exposeFunctions` | Lets the browser call the functions, through `intlayer live` (requires `liveContent`).                                            | `boolean`                             | `false`             | Any visitor can call them: check the session in each handler.                                |
 
 Table options (`database.tables.<name>`):
 

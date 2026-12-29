@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Aktualizuj treści aplikacji na produkcji bez rebuildu
 description: Aktualizuj treści działającej aplikacji, także na produkcji, z Intlayer Studio lub edytora wizualnego, bez przebudowy i ponownego wdrożenia.
@@ -231,6 +231,13 @@ Po zmianie otwarte strony Next.js odświeżają Server Components w losowym mome
 
 [Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia. Bez Live Content `intlayer build` dołącza wartości flag i eksperymenty z Studio, gdy skonfigurowany jest klucz dostępu.
 
+## Z Intlayer Database
+
+`intlayer live` obsługuje też [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_database.md):
+
+- Odczyty tabel `publicRead` z przeglądarek są trzymane w pamięci, dopóki jedna z tych tabel się nie zmieni, najwyżej przez 60 sekund. Jeśli `intlayer live` nie odpowiada, przeglądarka pyta backend Intlayer.
+- Z `database.exposeFunctions: true` przeglądarka może wywoływać [funkcje `query` i `mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_database.md#własny-kod-na-serwerze) z Twoich plików `.db`. Działają one w `intlayer live`, z jego zmiennymi środowiskowymi i Twoimi plikami `.env`.
+
 ## Wdrażanie Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Gdy `liveContent.url` wskazuje inny origin niż Twoja strona, trasy live mogą czytać tylko strony z domen `auth.applicationURL` oraz strony lokalne. Inne originy otrzymują `403`.
 - `liveContent.url` na innym origin niż Twoja witryna musi być dozwolony w `connect-src` Twojej polityki bezpieczeństwa (CSP).
 - Jeśli `intlayer live` jest niedostępny, otwarte strony zachowują ostatnio otrzymaną treść i łączą się ponownie same.
-- Trasy `/_intlayer` są publiczne i tylko do odczytu. Treść i flagi zmieniają się wyłącznie w Studio, z konta lub klucza dostępu z prawem zapisu. `clientSecret` nigdy nie trafia do przeglądarki.
+- Trasy `/_intlayer` są publiczne i tylko do odczytu. Wyjątkiem są funkcje z Twoich plików `.db`, gdy włączone jest `database.exposeFunctions`. Treść i flagi zmieniają się wyłącznie w Studio, z konta lub klucza dostępu z prawem zapisu. `clientSecret` nigdy nie trafia do przeglądarki.
 - Odwiedzający mogą odczytać każdą serwowaną flagę i każdy serwowany słownik. Nigdy nie umieszczaj w nich sekretów, a uprawnienia sprawdzaj na swoim serwerze, nie za pomocą flagi.
 
 ## FAQ

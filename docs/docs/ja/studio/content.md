@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "Intlayer Studio でコンテンツを管理する：辞書と翻訳"
 description: "Intlayer Studio で辞書を作成、編集、翻訳、マージ、削除し、サイト上でコンテンツを編集して、タグ、コレクション、バリアントで整理する方法を説明します。"
@@ -136,7 +136,7 @@ Studio で辞書を削除しても、コード内の `.content` ファイルは�
 </Question>
 <Question title="辞書とデータベーステーブルのどちらを使うべきですか？">
 
-インターフェースのテキストには辞書を、製品や記事などのデータには[テーブル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md#辞書とテーブルの使い分け)を使います。
+インターフェースのテキストには辞書を、製品や記事などのデータには[テーブル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md#辞書とテーブルのどちらを使う？)を使います。
 
 </Question>
 

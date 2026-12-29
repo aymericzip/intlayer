@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: "תוסף ESLint | כללי Lint עבור Intlayer"
 description: "תפוס מחרוזות מקודדות (hardcoded), קריאות דינמיות שהמהדר של Intlayer אינו יכול לבצע להן אופטימיזציה ותוכן שאינו בשימוש באמצעות eslint-plugin-intlayer, עבור ESLint ו-oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access מדווח גם על שדות מקוננים ומציע select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access מדווח גם על שדות מקוננים ומציע select(). נוסף הכלל no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "נוסף הכלל no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### תצורות (Configs)
 
-| תצורה           | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                       | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ non-JSX literals) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                        | error                   | error                     | off                 | off                      | off                 |
+| תצורה           | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | -------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                       | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ non-JSX literals) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                        | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` שומר על `no-raw-text` ברמת `warn` בכוונה: הפעלתו על בסיס קוד קיים מציפה את כל המחרוזות הלא מתורגמות בבת אחת, מה שלא אמור לשבור את תהליך הבנייה שלך ביום הראשון.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) מקבלים את ה-
 בנוסף, מוסר `.value` מילד JSX: `<h1>{content.title.value}</h1>` הופך ל-`<h1>{content.title}</h1>`, כדי שהעורך הוויזואלי יוכל לבחור את הטקסט. חל על React, Next.js, Preact, Solid ו-React Native.
 
 מכסה את React, Next.js, Preact, Solid, React Native, Vue (סקריפט ו-bindings של `:attr`), Svelte (סקריפט וקריאות `$content` ב-markup), Angular (`content().title`), Lit, vanilla ו-Astro. `getIntlayer` מ-`intlayer` ומתאמי השרת מחזירים מחרוזות רגילות ואינם נבדקים.
+
+### `no-direct-database-import`
+
+מדווח על ייבוא של query או mutation מקובץ ה-`.db` שלה. ב-bundle של הלקוח הייבוא נכשל עם `SERVER_ONLY` ועלול לכלול קוד שרת. קראו לפונקציה דרך ה-`key` שלה, המיובא מ-`@intlayer/db`, גם בשרת. ייבוא טיפוסים מותר.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

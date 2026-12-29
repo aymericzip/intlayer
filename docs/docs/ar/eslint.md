@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: إضافة ESLint | قواعد الفحص (Lint) لـ Intlayer
 description: "اكتشف النصوص الثابتة، والاستدعاءات الديناميكية التي لا يستطيع مترجم Intlayer تحسينها، والمحتوى غير المستخدم باستخدام eslint-plugin-intlayer لـ ESLint وoxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "تبلّغ no-dynamic-field-access عن الحقول المتداخلة وتقترح select()"
+    date: 2026-12-28
+    changes: "تبلّغ no-dynamic-field-access عن الحقول المتداخلة وتقترح select(). إضافة قاعدة no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "إضافة القاعدة no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### الإعدادات المسبقة (Configs)
 
-| الإعداد          | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                    | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ نصوص خارج JSX) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                     | error                   | error                     | off                 | off                      | off                 |
+| الإعداد          | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                    | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ نصوص خارج JSX) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                     | error                   | error                     | error                       | off                 | off                      | off                 |
 
 يحتفظ `recommended` بـ `no-raw-text` عند مستوى `warn` عمدًا: توجيهه إلى قاعدة تعليمات برمجية حالية يُظهر جميع النصوص غير المترجمة دفعة واحدة، وهو ما لا ينبغي أن يعطل عملية البناء من اليوم الأول.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // القوالب الموسومة (Lit) تست
 كما تزيل `.value` من عنصر JSX ابن: يصبح `<h1>{content.title.value}</h1>` هو `<h1>{content.title}</h1>`، ليتمكن المحرر المرئي من تحديد النص. ينطبق ذلك على React وNext.js وPreact وSolid وReact Native.
 
 تغطي React وNext.js وPreact وSolid وReact Native وVue (السكربت وروابط `:attr`) وSvelte (السكربت وقراءات `$content` في الترميز) وAngular (`content().title`) وLit وvanilla وAstro. تُرجع `getIntlayer` من `intlayer` ومحوّلات الخادم نصوصًا عادية، فلا يتم فحصها.
+
+### `no-direct-database-import`
+
+تبلّغ عن استيراد query أو mutation من ملف `.db` الخاص بها. في حزمة العميل يفشل هذا الاستيراد بالخطأ `SERVER_ONLY` وقد ينقل كود الخادم. استدعِ الدالة عبر `key` الخاص بها والمستورد من `@intlayer/db` بدلًا من ذلك، على الخادم أيضًا. استيراد الأنواع مسموح.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

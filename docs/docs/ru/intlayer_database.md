@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Database: многоязычные таблицы с переводом на базе ИИ"
-description: "Храните товары, статьи и пользовательский контент в типизированных таблицах, описанных с помощью Zod. Auto Fill переводит многоязычные поля, а пользователи могут редактировать свои записи в браузере или приложении React Native."
+description: "Храните статьи, товары и комментарии в типизированных таблицах, описанных с помощью zod. Auto Fill переводит их, а пользователи могут создавать свои записи из браузера или приложения React Native."
 keywords:
   - База данных
   - Многоязычная база данных
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "Первая версия"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database хранит данные приложения (товары, статьи, страницы ресторанов) в типизированных таблицах. Многоязычные поля переводит [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md). Опишите таблицы с помощью Zod в `intlayer.config.ts`, читайте и записывайте данные через клиент `@intlayer/db` и редактируйте их в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
+Intlayer Database хранит контент, который меняется каждый день: статьи, товары, комментарии. Вы пишете запись на одном языке, а [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md) переводит её на остальные.
 
-> Intlayer Database находится в предварительной версии: `@intlayer/db` опубликован только как canary 10.0.0, а его API ещё может измениться.
+Полный пример, от таблицы до комментариев:
+
+- [Многоязычный блог с комментариями на Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/multilingual_blog_nextjs.md)
+
+> `@intlayer/db` доступен в предварительной версии: он публикуется только как canary 10.0.0, и его API ещё может измениться.
 
 ## Содержание
 
 <TOC />
 
-<StudioView page="database" />
-
-## Зачем использовать Intlayer Database?
-
-<AccordionGroup>
-<Accordion header="Контент и данные в одном месте">
-
-Тексты интерфейса вы объявляете в коде в виде [словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md). Товары, статьи и публикации пользователей меняются каждый день, поэтому хранить их в коде неудобно. Обычно для них используют отдельную Studio или собственную базу данных со своим процессом перевода.
-
-В Intlayer Database и то и другое находится в одном проекте с общими локалями, Studio, Auto Fill и ключом доступа.
-
-</Accordion>
-<Accordion header="Автоматический перевод">
-
-Создайте запись на одном языке. Через несколько секунд Auto Fill переведёт её многоязычные поля на остальные языки проекта. Вызывать API перевода не нужно. Ручные переводы сохраняются, а при изменении исходного текста автоматический перевод выполняется заново.
-
-</Accordion>
-<Accordion header="Примеры использования">
-
-- В карточке товара продавец пишет описание по-французски, а покупатели читают его на английском, испанском или немецком.
-- На форумах вроде Reddit посты и комментарии отображаются на языке посетителя.
-- Редакторы пишут статьи и тексты лендингов на одном языке и публикуют их во всех локалях.
-- Пользователи создают страницы ресторанов, профили, объявления об аренде и вакансии на сайте или в приложении React Native (см. [Записи пользователей](#записи-пользователеи)).
-
-</Accordion>
-</AccordionGroup>
-
 ## Словарь или таблица?
 
-| Что выбрать                                                                                         | Для каких данных                                                                                 |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Словарь](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md) | Тексты интерфейса, объявленные рядом с компонентами                                              |
-| Таблица                                                                                             | Данные, которые создают, выводят списком и редактируют массово, например товары, статьи и отзывы |
+Текст кнопки хранится в [словаре](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md) рядом с компонентом. Статья блога хранится в таблице: у неё есть id, её можно фильтровать, сортировать и редактировать вместе с другими.
 
-У каждой записи есть идентификатор. Метод `list` поддерживает фильтрацию, сортировку и пагинацию. Для чтения таблиц используйте `db.<table>` вместо `useIntlayer`.
-
-## Настройка
+## Начало работы
 
 <Steps>
 <Step number={1} title="Установите пакет">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="Объявите таблицы">
+<Step number={2} title="Укажите ключ доступа">
 
-Опишите структуру данных в `schemas`. В `database.tables` укажите, какие схемы станут таблицами, и задайте их параметры.
+Создайте ключ доступа в [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) и добавьте его в `.env`:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+Секрет остаётся на сервере. Браузер получает только `clientId`, который является публичным.
+
+</Step>
+<Step number={3} title="Опишите таблицу статей">
+
+`schemas` описывает статью, `database.tables` хранит её:
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -141,19 +118,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Настройте ключ доступа">
-
-Создайте ключ доступа в [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) и добавьте его в файл `.env`.
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-Секрет остаётся на сервере. Браузер получает только публичный `clientId`.
-
-</Step>
-<Step number={4} title="Отправьте таблицы на сервер">
+<Step number={4} title="Отправьте таблицу">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -171,515 +136,776 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Добавьте `--dry-run`, чтобы просмотреть изменения без их применения. У каждого окружения Studio свои таблицы и данные.
+</Step>
+<Step number={5} title="Напишите статью в Studio">
+
+Откройте страницу **Database** в [Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) и добавьте статью на английском. Остальные языки появятся через несколько секунд.
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="Создайте клиент">
+<Step number={6} title="Покажите статьи">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+Каждая таблица экспортируется из `@intlayer/db`, а её типы берутся из вашей конфигурации:
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-Импортируйте этот файл на сервере, в браузере и в React Native. Тип `db.<table>` определяется по вашей конфигурации.
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## Объявление таблиц
+## Чтение
 
-- Имя таблицы совпадает с её ключом в `schemas`. Первый символ должен быть буквой, за ним могут идти ещё до 63 символов (буквы, цифры или `_`).
-- Корневой элемент схемы таблицы должен быть `z.object`. Имена полей не могут начинаться с `_` или содержать `.` либо `$`.
-- Поддерживаются типы `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, вложенный `object`, `optional`, `nullable`, `default`, а также `id()` и `translatable()`.
-- Бэкенд не проверяет `refine` и `transform`. Это делает только серверный клиент, созданный с `createDB({ schemas })`.
-- Добавьте `.describe('…')` к схеме или полю, чтобы дать ИИ контекст для перевода.
+Измените запрос и посмотрите, что он возвращает:
 
-Параметры таблицы в `database.tables`
+<DatabaseView view="query" />
 
-| Параметр     | По умолчанию | Действие                                                                                                                                                                    |
-| ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | нет          | `['price']` или `{ fields: ['slug'], unique: true }`. Уникальность значения переводимого поля проверяется отдельно для каждой локали.                                       |
-| `autoFill`   | `false`      | Переводит многоязычные поля после каждой записи данных. Принимает `{ locales, mode, overwriteManual }`, где `mode` имеет значение `'complete'` или `'review'`.              |
-| `publicRead` | `false`      | Значение `true` открывает доступ на чтение из браузера. Параметр `{ where, fields }` ограничивает видимые записи и поля. См. [Записи пользователей](#записи-пользователеи). |
-| `owner`      | нет          | Позволяет каждому пользователю редактировать свои записи в браузере. См. [Записи пользователей](#записи-пользователеи).                                                     |
-| `relations`  | нет          | Именованные связи, которые можно загрузить через `include`. См. [Связи](#связи).                                                                                            |
-| `variants`   | `false`      | Разрешает создавать варианты записей. См. [Варианты записей](#варианты-записеи).                                                                                            |
-
-## Чтение записей
+Чтобы прочитать одну запись, используйте `get`. Если записи нет, он вернёт `null`:
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="Фильтры и пагинация">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- `select` возвращает только указанные поля. Тип результата соответствует выборке.
-- Значение `limit` по умолчанию равно 20, максимум составляет 100. На последней странице `cursor` равен `null`.
-- Каждая запись содержит `_id`, `_createdAt` и `_updatedAt`.
+Операторы: `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (без учёта регистра), `has` (массив содержит значение), `and`, `or`.
 
-Для фильтрации доступны операторы `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (без учёта регистра), `has` (массив содержит значение), `and`, `or`.
+В каждой записи есть `_id`, `_createdAt` и `_updatedAt`.
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-Используйте `normalizeId`, чтобы преобразовать строку из ненадёжного источника, например параметр URL, в идентификатор. Для типизации записи в компонентах используйте `TableRecord`.
+</Accordion>
+<Accordion header="Типы и id из URL">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## Запись данных
+</Accordion>
+</AccordionGroup>
+
+## Запись
+
+Ваш сервер может писать в любую таблицу:
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- `insertMany` добавляет несколько записей за один запрос.
-- `update` возвращает обновлённую запись. Передайте `expectedUpdatedAt`, чтобы отклонить обновление, если кто-то успел изменить запись.
+<AccordionGroup>
+<Accordion header="Несколько операций записи сразу">
 
-`db.batch` выполняет до 500 операций записи в одной транзакции. Полученный при вставке `id` можно использовать в следующих операциях того же пакета.
+`insertMany` вставляет несколько записей одной таблицы. `db.batch` выполняет до 500 операций записи в одной транзакции, в любых таблицах:
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## Сервер и браузер
+</Accordion>
+<Accordion header="Как не перезаписать чужое изменение">
 
-У `createDB()` везде один и тот же API. Набор доступных операций зависит от среды выполнения.
+Передайте прочитанное значение `_updatedAt` как `expectedUpdatedAt`: если запись с тех пор изменилась, обновление завершится ошибкой.
 
-|                      | Сервер (Node, Bun, edge, серверные компоненты) | Браузер и React Native                                                       |
-| -------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| Чтение               | Все таблицы                                    | Таблицы с `publicRead` и собственные записи вошедшего в систему пользователя |
-| Запись               | Все таблицы                                    | Собственные записи вошедшего в систему пользователя в таблицах с `owner`     |
-| Методы вариантов     | Да                                             | Нет, возвращается ошибка `SERVER_ONLY`                                       |
-| `functions.<name>()` | Выполняет обработчик                           | Вызывает ваш эндпоинт                                                        |
+</Accordion>
+</AccordionGroup>
 
-Остальные операции записи из браузера завершаются ошибкой `SERVER_ONLY` ещё до отправки запроса. При серверном рендеринге читайте закрытые таблицы в загрузчике, серверном компоненте или обработчике маршрута API и передавайте данные через пропсы.
+## Переводы
 
-Параметры `createDB`
+Оберните поле в `translatable()`, чтобы хранить по одному значению на локаль. У остальных полей, например slug или цены, одно значение, и они никогда не отправляются ИИ.
 
-| Параметр                   | Действие                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `variant`                  | Вариант по умолчанию для всех операций чтения (см. [Варианты записей](#варианты-записеи))         |
-| `schemas`                  | Ваши схемы zod: записи с сервера сначала проверяются локально, включая `refine` и `transform`     |
-| `auth`                     | Текущий пользователь из `createEndUserAuth()` (см. [Записи пользователей](#записи-пользователеи)) |
-| `backendURL`               | URL бэкенда, по умолчанию `studio.backendURL`                                                     |
-| `clientId`, `clientSecret` | Ключ доступа, по умолчанию `auth.clientId` и `INTLAYER_CLIENT_SECRET`                             |
+<DatabaseView view="languages" />
+
+- Значение, записанное с `locale`, считается исходным. Когда оно меняется, Auto Fill переводит его заново.
+- Перевод, написанный вручную, сохраняется и получает статус `stale`, когда меняется исходный текст.
+- Если перевода нет, берётся `fallbackLocale`, затем локаль по умолчанию, затем исходный текст.
+
+<AccordionGroup>
+<Accordion header="Чтение и запись всех языков сразу">
+
+Не указывайте `locale`:
+
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="Параметры translatable()">
+
+| Параметр                                      | Что делает                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| `format`: `'text'`, `'markdown'` или `'html'` | Редактор в Studio и инструкция для ИИ                                     |
+| `autoFill: false`                             | Заполняется только вручную, например если slug отличается в разных языках |
+
+</Accordion>
+<Accordion header="Статус каждого перевода">
+
+Читайте с `withTranslationStatus: true`. Тогда `_translation` содержит для каждого поля `source`, `manual`, `auto`, `pending`, `stale`, `failed` или `missing`.
+
+</Accordion>
+</AccordionGroup>
 
 ## Записи пользователей
 
-Если у каждой записи (страницы ресторана, профиля или объявления) есть владелец, пользователи могут создавать, менять и удалять свои записи на сайте и в приложении React Native. Разрабатывать собственный API не нужно.
+Ваш сервер может записывать всё. Браузер и приложения React Native могут только читать таблицы с `publicRead`, пока вы не укажете, в каком поле хранится владелец записи.
 
-За вход отвечает ваш провайдер аутентификации. Intlayer проверяет выданный им токен. Подойдёт любой провайдер, который подписывает JWT с помощью `RS256`, `ES256` или `EdDSA` и публикует открытые ключи, например Better Auth с плагином `jwt`, Clerk, Firebase Auth, Supabase Auth или Auth0. Поле `sub` токена содержит идентификатор пользователя.
-
-<Steps>
-<Step number={1} title="Подключите провайдера аутентификации">
+С правилом ниже вошедший пользователь добавляет, изменяет и удаляет свои комментарии, и только свои:
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-Значения `issuer` и `audience` должны точно совпадать с данными токенов. Для перехода с одного провайдера на другой в `jwt` можно передать массив.
-
-</Step>
-<Step number={2} title="Укажите владельца каждой записи">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- `field` указывает на индексированное поле `z.string()` с идентификатором пользователя.
-- В `writableFields` перечислены поля, доступные пользователям для записи. Остальные поля (`ownerId` и `status`) изменяет только сервер, например через `mutation`, которая публикует страницу ресторана после модерации.
+Один раз передайте клиенту токен пользователя при запуске приложения:
 
-</Step>
-<Step number={3} title="Передайте токен пользователя клиенту">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-Клиент хранит токен до истечения срока действия. Сервер игнорирует `auth`, поскольку ключ доступа уже даёт все права.
-
-</Step>
-</Steps>
+Затем пишите из любого компонента:
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- `ownerId` задаётся при вставке на основе токена и больше не меняется.
-- Любая операция с чужой записью возвращает `RECORD_NOT_FOUND`.
-- Попытка записать поле вне `writableFields` вызывает ошибку `PERMISSION_DENIED`.
-- При публичном чтении в `where` и `orderBy` можно использовать только публичные поля.
-- Если провайдер аутентификации недоступен, выпущенные токены работают до истечения срока действия, но не дольше 24 часов.
+<AccordionGroup>
+<Accordion header="Какие провайдеры аутентификации подходят?">
 
-## Многоязычные поля и Auto Fill
+Любой провайдер, который подписывает JWT с помощью `RS256`, `ES256` или `EdDSA` и публикует свои открытые ключи: Better Auth с плагином `jwt`, Clerk, Firebase Auth, Supabase Auth, Auth0 и т. д. `issuer` и `audience` должны точно совпадать с токенами, а `sub` содержит id пользователя.
 
-По умолчанию значение поля общее для всех локалей. Оберните поле в `translatable()`, чтобы хранить отдельное значение для каждой локали и переводить его с помощью Auto Fill. Слаги, цены и даты не передаются ИИ и не расходуют ИИ-кредиты.
+`jwt` принимает и массив, чтобы перейти с одного провайдера на другой. Если провайдер недоступен, выданные токены работают до истечения срока, но не дольше 24 часов.
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="Ошибки">
 
-| Параметр `translatable()`                                 | Действие                                                                                      |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `format` со значением `'text'`, `'markdown'` или `'html'` | Определяет редактор в Studio и инструкцию для ИИ                                              |
-| `autoFill: false`                                         | Отдельное значение для каждой локали, вводимое только вручную (например, локализованный слаг) |
+- `RECORD_NOT_FOUND`: запись принадлежит другому пользователю.
+- `PERMISSION_DENIED`: поля нет в `writableFields`.
+- `SERVER_ONLY`: у таблицы нет правила `owner`, поэтому писать в неё может только ваш сервер.
 
-Если указан `locale`, переводимое поле имеет тип `string`. В противном случае это объект со значением для каждой локали.
+Публичное чтение может фильтровать и сортировать только по публичным полям.
+
+</Accordion>
+<Accordion header="Проверка комментариев перед публикацией">
+
+Добавьте поле `status`, не включайте его в `writableFields` и показывайте только опубликованные комментарии:
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- Строка, записанная с параметром `locale`, становится исходным значением. Если для таблицы включён `autoFill`, через несколько секунд появляются переводы для остальных локалей.
-- Значение, записанное в другой локали, считается ручным переводом. Auto Fill перезапишет его только при настройке `overwriteManual: true` в таблице.
-- При изменении оригинала Auto Fill обновляет свои переводы, а ручные получают пометку `stale`.
-- Если при чтении с `locale` перевод отсутствует, проверяется `fallbackLocale`, затем локаль по умолчанию и в конце исходная локаль.
-
-Передайте `withTranslationStatus: true`, чтобы получить в `_translation` статус каждого переводимого поля. Возможные значения включают `source`, `manual`, `auto`, `pending`, `stale` (оригинал изменился), `failed` и `missing`.
-
-## Связи
-
-`id('table')` объявляет ссылку на запись в другой или той же таблице. При каждой записи данных проверяется существование целевой записи.
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-Параметр `onDelete` определяет, что происходит при удалении записи, на которую ссылаются другие записи.
+Меняйте статус в Studio или с вашего сервера.
 
-| `onDelete`                 | Действие                                                        |
-| -------------------------- | --------------------------------------------------------------- |
-| `'restrict'`, по умолчанию | Удаление невозможно, пока на запись есть ссылки                 |
-| `'cascade'`                | Вместе с записью удаляются все записи, которые на неё ссылаются |
-| `'unlink'`                 | Удаляется необязательное поле или идентификатор из массива      |
+</Accordion>
+</AccordionGroup>
 
-`include` загружает связанные данные в том же запросе, с той же локалью и тем же вариантом.
+## Свой код на сервере
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+Чтобы проверить собственную сессию, отправить письмо или применить правило модерации, запись должна пройти через сервер.
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- Для обратной связи результатом будет страница `{ items, cursor }` при вызове `get`, а параметр `{ count: true }` возвращает количество записей при вызове `list`.
-- Один запрос поддерживает до 5 связей и 2 уровней вложенности.
-- В браузере связанная таблица тоже должна быть доступна для чтения (`publicRead` или `owner`).
+[Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) выполняет ваши функции с любым фреймворком. Напишите функцию в файле `.db.ts`:
 
-## Варианты записей
-
-Как и [варианты словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/variants.md), варианты записей переопределяют отдельные поля. Обычно их используют для A/B-тестирования заголовка или описания.
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- Вариант хранит только изменённые поля. Остальные берутся из базовой записи.
-- Если запрошенного варианта нет, возвращается базовая запись.
-- `variant` также принимает объект (`{ tenant: 'school1' }`) или список в порядке предпочтения (`['black_friday', 'short_title']`). Чтобы записывать варианты в виде объектов, задайте `variants: { objects: true }`.
-- `createDB({ variant: { blogPost: 'short_title' } })` задаёт вариант по умолчанию для всех операций чтения.
-
-Чтобы завершить тест, сохраните победивший вариант с помощью `promoteVariant(postId, 'short_title')` или удалите его через `deleteVariant`.
-
-## Функции query и mutation
-
-`query` и `mutation` оборачивают серверную логику в функции, аргументы которых проверяет Zod. Объявите их в одном модуле и укажите его в конфигурации:
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-Вызываются они везде одинаково: в серверных компонентах, API-маршрутах, клиентских компонентах и React Native:
+Включите его и запускайте приложение через [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#включение-live-content), и в разработке, и в продакшене:
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+Затем вызывайте функцию из любого компонента по её `key`:
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- На сервере обработчик выполняется в том же процессе. В браузере и React Native вызов — это `POST` к вашему приложению: обработчики, их схемы zod и импорты никогда не попадают в клиентский бандл.
-- `intlayer build` типизирует `functions` по вашему модулю.
-- Обработчик получает `{ db, locale, request }`. На сервере передайте `request` в параметрах вызова, чтобы проверить собственную сессию.
-- Обработчик `query` получает клиент без прав на запись. Для атомарной записи используйте `db.batch`.
+> С `exposeFunctions` любой посетитель может вызвать любую функцию из ваших файлов `.db`. Проверяйте сессию в каждой.
 
-Обслуживайте вызовы из браузера одним эндпоинтом:
+<AccordionGroup>
+<Accordion header="Как устроены файлы .db">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` может быть именем таблицы или любым другим: `key: "blog"` даёт `blog.addComment()`. Пишите его обычной строкой, потому что он читается при сборке.
+- Используйте `query` вместо `mutation` для функции, которая только читает.
+- Код этих файлов никогда не попадает в браузер. Не импортируйте их: импортируйте их `key` из `@intlayer/db`.
+- На вашем сервере `comment.addComment()` работает без Intlayer Live. Передайте `request`, чтобы проверить сессию.
+- Скрипт, который Node.js выполняет без бандлера, запускайте через `node --import @intlayer/db/register`.
+
+</Accordion>
+<Accordion header="Ограничения">
+
+- Функция выполняется вне вашего фреймворка: `cookies()` и `revalidateTag()` из Next.js там не работают. Вместо них читайте `request`.
+- Ответ отправляется как JSON: `Date` приходит строкой.
+- Если `liveContent.url` находится на другом origin, чем сайт, браузер не отправляет cookies. Отправляйте токен через `configureDBFunctions({ headers })`.
+
+</Accordion>
+<Accordion header="Использовать свой сервер">
+
+`createDBHandler()` принимает стандартный `Request` и возвращает `Response`:
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- Вызвать эти функции может кто угодно: проверяйте сессию в обработчике.
-- В React Native нет origin страницы. Задайте эндпоинт один раз: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
-- На сервере вызов возвращает значение обработчика как есть. Из браузера оно проходит через JSON: `Date` приходит строкой.
-- Импорт самого `src/db/functions.ts` из клиентского кода завершается ошибкой `SERVER_ONLY`, поэтому обработчик не попадёт в клиент незаметно.
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## Изменения схемы и миграции
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-`intlayer config push` сравнивает каждую таблицу с ранее отправленной версией.
+</Accordion>
+</AccordionGroup>
 
-- Новые таблицы, новые необязательные поля, поля с `default` и менее строгие ограничения применяются сразу.
-- Если поле становится `translatable`, его значение сохраняется для локали по умолчанию.
-- Убранные из конфигурации таблицы архивируются и никогда не удаляются.
-- Остальные изменения (новое обязательное поле, смена типа) применяются, только если все записи по-прежнему проходят проверку. Иначе при отправке потребуется миграция.
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-Файлы миграций находятся в `db/migrations`. Добавляйте их в репозиторий вместе с кодом.
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+С React Query или SWR передавайте эти вызовы как есть и указывайте локаль в ключе:
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## Связи
+
+`id("author")` ссылается на запись другой таблицы. Дайте связи имя в таблице, чтобы загружать её вместе со статьёй:
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="Когда удаляется запись, на которую ссылаются">
+
+| `onDelete` у `id()`        | Что делает                                                 |
+| -------------------------- | ---------------------------------------------------------- |
+| `'restrict'`, по умолчанию | Удаление невозможно, пока на запись кто-то ссылается       |
+| `'cascade'`                | Записи, которые на неё ссылаются, тоже удаляются           |
+| `'unlink'`                 | Необязательное поле очищается, или id убирается из массива |
+
+</Accordion>
+<Accordion header="Несколько тегов у статьи">
+
+Используйте массив id: `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)`, затем `relations: { tags: { field: "tagIds" } }`.
+
+</Accordion>
+<Accordion header="Ограничения">
+
+- До 5 связей на запрос, до 2 уровней вложенности.
+- В `list` связь вроде `comments` можно только посчитать: `comments: { count: true }`.
+- В браузере подключаемая таблица тоже должна быть доступна для чтения.
+- Фильтровать по полям связанной таблицы нельзя. Сначала прочитайте id, затем отфильтруйте с `in`.
+
+</Accordion>
+</AccordionGroup>
+
+## Варианты записей
+
+Вариант заменяет некоторые поля записи, например для A/B-теста заголовка. Объявите его в таблице через `variants: { names: ["short_title"] }`, затем:
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+Остальные поля берутся из записи. Чтобы завершить тест, вызовите `promoteVariant`, если хотите оставить вариант, или `deleteVariant`.
+
+<Accordion header="Варианты по объекту или по умолчанию">
+
+- `variant` принимает и объект, `{ tenant: "school1" }`, если в таблице указано `variants: { objects: true }`.
+- Для массива `["black_friday", "short_title"]` возвращается первый существующий вариант.
+- `configureDB({ variant: { blogPost: "short_title" } })` действует на все чтения.
+
+</Accordion>
+
+## Изменение таблицы
+
+Измените схему и снова выполните push. Новые таблицы, необязательные поля и поля с `default` применяются сразу. Удалённая из схемы таблица архивируется, а не стирается.
+
+Если существующие записи больше не подходят, например после переименования, push запросит миграцию:
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-Доступны шаги `rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum`, `drop`. Если нужен собственный код, напишите функцию `up: (record) => newRecord` вместо `steps`.
+<Accordion header="Шаги миграции">
 
-## Частые вопросы
+`rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum` и `drop`. Для всего остального пишите `up: (record) => newRecord` вместо `steps`.
+
+</Accordion>
+
+## Параметры
+
+Параметры таблицы в `database.tables`:
+
+| Параметр     | По умолчанию | Что делает                                                                                                                                     |
+| ------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexes`    | none         | `['price']` или `{ fields: ['slug'], unique: true }`. Уникальный индекс по переводимому полю действует отдельно для каждой локали.             |
+| `autoFill`   | `false`      | Переводит многоязычные поля после каждой записи. Принимает `{ locales, mode, overwriteManual }`, где `mode` равен `'complete'` или `'review'`. |
+| `publicRead` | `false`      | `true` разрешает браузеру читать таблицу. `{ where, fields }` ограничивает видимые записи и поля.                                              |
+| `owner`      | none         | Позволяет каждому пользователю менять свои записи из браузера.                                                                                 |
+| `relations`  | none         | Именованные связи, которые может загрузить `include`. См. [Связи](#связи).                                                                     |
+| `variants`   | `false`      | Разрешает варианты записей. См. [Варианты записей](#варианты-записеи).                                                                         |
+
+<AccordionGroup>
+<Accordion header="Поддерживаемые типы полей">
+
+`string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, вложенный `object`, `optional`, `nullable`, `default`, а также `id()` и `translatable()`.
+
+- Имя таблицы начинается с буквы и содержит до 64 букв, цифр или `_`.
+- Имя поля не может начинаться с `_` и содержать `.` или `$`.
+- `refine` и `transform` выполняются только на вашем сервере, с `configureDB({ schemas })`.
+- `.describe("…")` даёт контекст ИИ, который переводит поле.
+
+</Accordion>
+<Accordion header="Параметры configureDB()">
+
+| Параметр                   | Что делает                                                            |
+| -------------------------- | --------------------------------------------------------------------- |
+| `auth`                     | Вошедший пользователь, из `createEndUserAuth()`                       |
+| `variant`                  | Вариант по умолчанию для всех чтений                                  |
+| `schemas`                  | Ваши схемы zod, чтобы сначала локально проверять записи сервера       |
+| `backendURL`               | URL бэкенда, по умолчанию `studio.backendURL`                         |
+| `clientId`, `clientSecret` | Ключ доступа, по умолчанию `auth.clientId` и `INTLAYER_CLIENT_SECRET` |
+
+</Accordion>
+</AccordionGroup>
+
+## FAQ
 
 <FAQ>
 
-<Question title="Где хранятся таблицы? Можно ли подключить свою базу данных?">
+<Question title="Где хранятся таблицы? Можно ли использовать свою базу данных?">
 
-Бэкенд Intlayer хранит их в облаке Intlayer или на вашем сервере, если вы [развернули Intlayer самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md). Поддержка собственных баз SQL (PostgreSQL, MySQL, SQLite) запланирована.
+Их хранит бэкенд Intlayer, в облаке Intlayer или на вашем сервере, если вы [размещаете Intlayer самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md). Подключение собственной SQL-базы (PostgreSQL, MySQL, SQLite) запланировано.
 
 </Question>
 <Question title="Сколько стоит перевод?">
 
-Auto Fill расходует ИИ-кредиты вашего тарифа. ИИ получает только поля в `translatable()`, поэтому слаги, цены и даты ничего не стоят. Чтобы сократить расходы, ограничьте целевые локали с помощью `autoFill: { locales }` или задайте `autoFill: false` для полей, которые переводите вручную. При самостоятельном размещении используется ваш ключ ИИ.
+Auto Fill расходует ИИ-кредиты вашего тарифа. ИИ получает только поля, обёрнутые в `translatable()`: slug, цены и даты ничего не стоят. Чтобы тратить меньше, ограничьте целевые локали через `autoFill: { locales }` или задайте `autoFill: false` для полей, которые переводите вручную. Self-hosted установка использует ваш собственный ключ ИИ.
 
 </Question>
 <Question title="Сколько данных можно хранить?">
 
-Квота зависит от тарифа и распределяется между всеми проектами и окружениями организации. На бесплатном тарифе доступно 100 МБ, на Premium 500 МБ, а на Enterprise и при самостоятельном размещении ограничений нет. Статья размером 10 КБ на 5 языках занимает около 50 КБ. В 100 МБ поместится примерно 2 000 статей.
-
-</Question>
-<Question title="Отвечает ли Intlayer за вход пользователей?">
-
-Нет. Вход обеспечивает ваш провайдер аутентификации, а Intlayer проверяет выданные им токены. См. [Записи пользователей](#записи-пользователеи).
-
-</Question>
-<Question title="Могут ли несколько пользователей редактировать одну запись?">
-
-В браузере нет, поскольку у записи один владелец. Для совместного редактирования, квот и других правил напишите `mutation` и вызывайте её на сервере, где ключ доступа даёт право изменять любые записи.
-
-</Question>
-<Question title="Как проверять материалы пользователей перед публикацией?">
-
-Не включайте `status` в `writableFields` и фильтруйте `publicRead` по этому полю, как в [примере с ресторанами](#записи-пользователеи). Новые записи скрыты от посетителей, пока сервер не установит `status: 'published'`.
-
-</Question>
-<Question title="Можно ли фильтровать по полям связанной таблицы?">
-
-Нет. Выполните два запроса. Сначала получите идентификаторы из связанной таблицы, затем примените фильтр `in`.
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
+Квота зависит от тарифа и общая для всех проектов и окружений организации: 100 МБ на бесплатном тарифе, 500 МБ на Premium, без ограничений на Enterprise и при self-hosted установке. Для ориентира: статья на 10 КБ на 5 языках занимает около 50 КБ, то есть в 100 МБ помещается около 2000 статей.
 
 </Question>
 <Question title="Поддерживаются ли обновления в реальном времени, полнотекстовый поиск и агрегации?">
 
-Нет. `contains` ищет подстроку без учёта регистра, а `{ count: true }` подсчитывает записи по обратной связи.
+Нет. `contains` ищет подстроку без учёта регистра, а `{ count: true }` считает записи обратной связи.
 
 </Question>
-<Question title="Какие ограничения действуют для запросов?">
+<Question title="Нужен ли Intlayer Live, чтобы пользоваться базой данных?">
 
-- До 100 записей на странице, по умолчанию 20.
-- До 500 операций в пакете.
-- До 5 связей на запрос и 2 уровней вложенности.
-
-</Question>
-<Question title="Насколько @intlayer/db увеличивает размер браузерного бандла?">
-
-Незначительно. После сжатия gzip клиент для браузера занимает менее 3 КБ. При использовании `createEndUserAuth` код для записи загружается только при первой операции записи.
+Нет. Он нужен, только чтобы вызывать функции из файлов `.db` в браузере. Ещё он держит публичные чтения в памяти, пока их таблица не изменится.
 
 </Question>
 

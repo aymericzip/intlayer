@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Configurazione di Intlayer (intlayer.config.ts)"
 description: Scopri come configurare Intlayer per la tua applicazione. Comprendi le diverse impostazioni e opzioni disponibili per personalizzare Intlayer secondo le tue necessità.
@@ -1075,12 +1075,13 @@ database: {
 },
 ```
 
-| Campo           | Descrizione                                                                                                | Tipo                                  | Predefinito         | Commenti                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------ |
-| `tables`        | Tabelle da creare, indicizzate per il nome del loro schema in `schemas`.                                   | `Record<string, DatabaseTableConfig>` | `undefined`         | Vedi le opzioni di tabella qui sotto.                                                |
-| `auth`          | Emittente dei token degli utenti finali (`{ jwt: { jwksURL, issuer, audience } }`), per le regole `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Più emittenti in un array durante il cambio di provider di autenticazione.           |
-| `migrationsDir` | Directory dei file di migrazione, relativa alla radice del progetto.                                       | `string`                              | `'./db/migrations'` |                                                                                      |
-| `functions`     | Modulo che esporta le funzioni `query` e `mutation`, relativo alla radice del progetto.                    | `string`                              | `undefined`         | Chiamate con `functions.<name>()` di `@intlayer/db`, sia sul server sia nel browser. |
+| Campo             | Descrizione                                                                                                                             | Tipo                                  | Predefinito         | Commenti                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| `tables`          | Tabelle da creare, indicizzate per il nome del loro schema in `schemas`.                                                                | `Record<string, DatabaseTableConfig>` | `undefined`         | Vedi le opzioni di tabella qui sotto.                                                   |
+| `auth`            | Emittente dei token degli utenti finali (`{ jwt: { jwksURL, issuer, audience } }`), per le regole `owner`.                              | `DatabaseAuthConfig`                  | `undefined`         | Più emittenti in un array durante il cambio di provider di autenticazione.              |
+| `migrationsDir`   | Directory dei file di migrazione, relativa alla radice del progetto.                                                                    | `string`                              | `'./db/migrations'` |                                                                                         |
+| `functions`       | File che esportano le funzioni `query` e `mutation`: percorsi o glob, relativi alla radice del progetto. `[]` disattiva il rilevamento. | `string \| string[]`                  | `'**/*.db.*'`       | Chiamate sulla loro `key`, come `comment.addComment()`, sia sul server sia nel browser. |
+| `exposeFunctions` | Permette al browser di chiamare le funzioni, tramite `intlayer live` (richiede `liveContent`).                                          | `boolean`                             | `false`             | Qualsiasi visitatore può chiamarle: controlla la sessione in ogni handler.              |
 
 Opzioni di tabella (`database.tables.<name>`):
 

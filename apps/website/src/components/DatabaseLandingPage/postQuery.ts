@@ -46,7 +46,7 @@ export const sortPosts = (
 };
 
 /**
- * Runs a query on the sample records, as `db.blogPost.list` does: a filter on
+ * Runs a query on the sample records, as `blogPost.list` does: a filter on
  * a translatable field reads the requested locale.
  *
  * @param posts - Records of the table.
@@ -77,7 +77,7 @@ const toStringLiteral = (text: string): string =>
   `'${text.replace(/[\\']/g, '\\$&')}'`;
 
 /**
- * Writes the `db.blogPost.list` call of a query.
+ * Writes the `blogPost.list` call of a query.
  *
  * @param query - Query to write.
  * @param hasCursor - Whether the call reads a following page.
@@ -94,7 +94,7 @@ export const buildQueryCode = (
   ].filter(Boolean);
 
   return [
-    'const { items, cursor } = await db.blogPost.list({',
+    'const { items, cursor } = await blogPost.list({',
     ...(conditions.length > 0 ? ['  where: {', ...conditions, '  },'] : []),
     `  orderBy: { ${sort.field}: '${sort.direction}' },`,
     `  limit: ${limit},`,

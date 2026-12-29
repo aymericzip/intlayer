@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint Eklentisi | Intlayer için Lint Kuralları
 description: "eslint-plugin-intlayer ile sabit metinleri, Intlayer derleyicisinin optimize edemediği dinamik çağrıları ve kullanılmayan içeriği yakalayın; ESLint ve oxlint için."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access iç içe alanları bildirir ve select() önerir"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access iç içe alanları bildirir ve select() önerir. no-direct-database-import kuralı eklendi"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string kuralı eklendi"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, pars
 
 ### Yapılandırmalar (Configs)
 
-| Yapılandırma    | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                       | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ JSX dışı dizeler) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                        | error                   | error                     | off                 | off                      | off                 |
+| Yapılandırma    | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | -------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                       | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ JSX dışı dizeler) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                        | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended`, `no-raw-text` kuralını kasıtlı olarak `warn` seviyesinde tutar: bunu mevcut bir kod tabanına yöneltmek tüm çevrilmemiş dizeleri aynı anda ortaya çıkarır ve bu durum derlemenizi ilk günden bozmamalıdır.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged template'ler (Lit) node'u alır
 Ayrıca bir JSX child'ından `.value` kaldırılır: `<h1>{content.title.value}</h1>`, `<h1>{content.title}</h1>` olur; böylece görsel editör metni seçebilir. React, Next.js, Preact, Solid ve React Native için geçerlidir.
 
 React, Next.js, Preact, Solid, React Native, Vue (script ve `:attr` binding'leri), Svelte (script ve markup'taki `$content` okumaları), Angular (`content().title`), Lit, vanilla ve Astro desteklenir. `intlayer` paketinin `getIntlayer` fonksiyonu ve sunucu adaptörleri düz string döndürür, kontrol edilmez.
+
+### `no-direct-database-import`
+
+Bir query veya mutation'ın kendi `.db` dosyasından import edilmesini bildirir. İstemci bundle'ında bu import `SERVER_ONLY` hatası verir ve sunucu kodunu istemciye taşıyabilir. Fonksiyonu sunucuda da `@intlayer/db`'den import edilen `key` üzerinden çağırın. Tip import'larına izin verilir.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

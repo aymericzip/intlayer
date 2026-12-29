@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Configuration d'Intlayer (intlayer.config.ts)"
 description: Apprenez à configurer Intlayer pour votre application. Comprenez les différents paramètres et options disponibles pour personnaliser Intlayer selon vos besoins.
@@ -1075,12 +1075,13 @@ database: {
 },
 ```
 
-| Champ           | Description                                                                                                      | Type                                  | Par défaut          | Note                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| `tables`        | Tables à créer, indexées par le nom de leur schéma dans `schemas`.                                               | `Record<string, DatabaseTableConfig>` | `undefined`         | Voir les options de table ci-dessous.                                                        |
-| `auth`          | Émetteur des jetons des utilisateurs finaux (`{ jwt: { jwksURL, issuer, audience } }`), pour les règles `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Plusieurs émetteurs dans un tableau pendant un changement de fournisseur d'authentification. |
-| `migrationsDir` | Répertoire des fichiers de migration, relatif à la racine du projet.                                             | `string`                              | `'./db/migrations'` |                                                                                              |
-| `functions`     | Module exportant les fonctions `query` et `mutation`, relatif à la racine du projet.                             | `string`                              | `undefined`         | Appelées avec `functions.<name>()` de `@intlayer/db`, côté serveur comme dans le navigateur. |
+| Champ             | Description                                                                                                                             | Type                                  | Par défaut          | Note                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
+| `tables`          | Tables à créer, indexées par le nom de leur schéma dans `schemas`.                                                                      | `Record<string, DatabaseTableConfig>` | `undefined`         | Voir les options de table ci-dessous.                                                         |
+| `auth`            | Émetteur des jetons des utilisateurs finaux (`{ jwt: { jwksURL, issuer, audience } }`), pour les règles `owner`.                        | `DatabaseAuthConfig`                  | `undefined`         | Plusieurs émetteurs dans un tableau pendant un changement de fournisseur d'authentification.  |
+| `migrationsDir`   | Répertoire des fichiers de migration, relatif à la racine du projet.                                                                    | `string`                              | `'./db/migrations'` |                                                                                               |
+| `functions`       | Fichiers exportant les fonctions `query` et `mutation` : chemins ou globs, relatifs à la racine du projet. `[]` désactive la détection. | `string \| string[]`                  | `'**/*.db.*'`       | Appelées sur leur `key`, comme `comment.addComment()`, côté serveur comme dans le navigateur. |
+| `exposeFunctions` | Permet au navigateur d'appeler les fonctions, via `intlayer live` (nécessite `liveContent`).                                            | `boolean`                             | `false`             | Tout visiteur peut les appeler : vérifiez la session dans chaque handler.                     |
 
 Options de table (`database.tables.<name>`) :
 

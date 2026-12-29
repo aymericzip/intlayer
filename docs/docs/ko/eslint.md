@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint 플러그인 | Intlayer 린트 규칙
 description: "eslint-plugin-intlayer로 하드코딩된 문자열, Intlayer 컴파일러가 최적화할 수 없는 동적 호출, 사용되지 않는 콘텐츠를 찾습니다. ESLint와 oxlint 지원."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access가 중첩 필드도 보고하고 select()를 제안"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access가 중첩 필드도 보고하고 select()를 제안. no-direct-database-import 규칙 추가"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string 규칙 추가"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### 설정 (Configs)
 
-| 설정            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                    | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ 비 JSX 리터럴) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                     | error                   | error                     | off                 | off                      | off                 |
+| 설정            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                    | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ 비 JSX 리터럴) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                     | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended`는 의도적으로 `no-raw-text`를 `warn`으로 유지합니다. 기존 코드베이스에 적용했을 때 번역되지 않은 모든 문자열이 한 번에 보고되어 첫날부터 빌드가 중단되는 것을 방지하기 위함입니다.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // 태그드 템플릿(Lit)은 노드를 받음
 JSX 자식에서는 `.value`를 제거합니다. `<h1>{content.title.value}</h1>`는 `<h1>{content.title}</h1>`가 되어 비주얼 에디터에서 텍스트를 선택할 수 있습니다. React, Next.js, Preact, Solid, React Native에 적용됩니다.
 
 React, Next.js, Preact, Solid, React Native, Vue(script와 `:attr` 바인딩), Svelte(script와 마크업의 `$content` 읽기), Angular(`content().title`), Lit, vanilla, Astro를 지원합니다. `intlayer`의 `getIntlayer`와 서버 어댑터는 일반 문자열을 반환하므로 검사하지 않습니다.
+
+### `no-direct-database-import`
+
+query나 mutation을 `.db` 파일에서 직접 import하면 보고합니다. 클라이언트 번들에서 이 import는 `SERVER_ONLY`로 실패하며 서버 코드가 포함될 수 있습니다. 서버에서도 `@intlayer/db`에서 가져온 `key`를 통해 함수를 호출하세요. 타입 import는 허용됩니다.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

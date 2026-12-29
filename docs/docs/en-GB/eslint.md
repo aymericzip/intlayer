@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint Plugin | Lint rules for Intlayer
 description: "Catch hardcoded strings, dynamic calls the Intlayer compiler cannot optimise and unused content with eslint-plugin-intlayer, for ESLint and oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access reports nested fields and suggests select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access reports nested fields and suggests select(). Add the no-direct-database-import rule"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Add no-node-as-string rule"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ Two caveats: oxlint's JS plugin support is still alpha, and oxlint does not supp
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ If `package.json` has a `lint` script, `bun lint` runs that script instead. Set 
 
 ### Configs
 
-| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                       | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ non-JSX literals) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                        | error                   | error                     | off                 | off                      | off                 |
+| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | -------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                       | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ non-JSX literals) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                        | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` keeps `no-raw-text` at `warn` on purpose: pointing it at an existing codebase surfaces every untranslated string at once, which should not break your build on day one.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) receive the node
 It also removes `.value` from a JSX child: `<h1>{content.title.value}</h1>` becomes `<h1>{content.title}</h1>`, so the visual editor can select the text. This applies to React, Next.js, Preact, Solid and React Native.
 
 Covers React, Next.js, Preact, Solid, React Native, Vue (script and `:attr` bindings), Svelte (script and markup `$content` reads), Angular (`content().title`), Lit, vanilla and Astro. `getIntlayer` from `intlayer` and the server adapters return plain strings and are not checked.
+
+### `no-direct-database-import`
+
+Reports the import of a query or a mutation from its `.db` file. In a client bundle, this import fails with `SERVER_ONLY` and may ship server code. Call the function through its `key`, imported from `@intlayer/db`, on the server too. Type imports are allowed.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

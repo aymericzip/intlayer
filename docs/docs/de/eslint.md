@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint Plugin | Linting-Regeln für Intlayer
 description: "Finden Sie fest codierte Texte, dynamische Aufrufe, die der Intlayer-Compiler nicht optimieren kann, und ungenutzte Inhalte mit eslint-plugin-intlayer, für ESLint und oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access meldet verschachtelte Felder und schlägt select() vor"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access meldet verschachtelte Felder und schlägt select() vor. Regel no-direct-database-import hinzugefügt"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Regel no-node-as-string hinzugefügt"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ Zwei Hinweise: Die JS-Plugin-Unterstützung von oxlint befindet sich noch im Alp
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ Hat die `package.json` ein `lint`-Script, führt `bun lint` stattdessen dieses S
 
 ### Konfigurationen
 
-| Konfiguration   | `no-raw-text`                     | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | --------------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                              | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ Nicht-JSX-Zeichenfolgen) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                               | error                   | error                     | off                 | off                      | off                 |
+| Konfiguration   | `no-raw-text`                     | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | --------------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                              | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ Nicht-JSX-Zeichenfolgen) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                               | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` belässt `no-raw-text` absichtlich bei `warn`: Bei Anwendung auf eine bestehende Codebasis werden alle unübersetzten Zeichenfolgen auf einmal gemeldet, was Ihren Build nicht von Tag eins an blockieren sollte.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // Tagged Templates (Lit) erhalten den Knoten
 Außerdem wird `.value` aus einem JSX-Child entfernt: `<h1>{content.title.value}</h1>` wird zu `<h1>{content.title}</h1>`, damit der visuelle Editor den Text auswählen kann. Gilt für React, Next.js, Preact, Solid und React Native.
 
 Abgedeckt sind React, Next.js, Preact, Solid, React Native, Vue (Script und `:attr`-Bindings), Svelte (Script und `$content`-Zugriffe im Markup), Angular (`content().title`), Lit, Vanilla und Astro. `getIntlayer` aus `intlayer` und die Server-Adapter liefern einfache Strings und werden nicht geprüft.
+
+### `no-direct-database-import`
+
+Meldet den Import einer Query oder Mutation aus ihrer `.db`-Datei. In einem Client-Bundle schlägt dieser Import mit `SERVER_ONLY` fehl und kann Servercode ausliefern. Rufe die Funktion stattdessen über ihren `key` aus `@intlayer/db` auf, auch auf dem Server. Typ-Importe sind erlaubt.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

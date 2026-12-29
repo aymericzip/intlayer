@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Konfiguracja Intlayer (intlayer.config.ts)"
 description: Dowiedz się, jak skonfigurować Intlayer dla swojej aplikacji. Zrozum różne ustawienia i opcje dostępne do dostosowania Intlayer do Twoich potrzeb.
@@ -1071,12 +1071,13 @@ database: {
 },
 ```
 
-| Pole            | Opis                                                                                                   | Typ                                   | Domyślnie           | Uwagi                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `tables`        | Tabele do utworzenia, według nazwy ich schematu w `schemas`.                                           | `Record<string, DatabaseTableConfig>` | `undefined`         | Zobacz opcje tabeli poniżej.                                                                       |
-| `auth`          | Wystawca tokenów użytkowników końcowych (`{ jwt: { jwksURL, issuer, audience } }`), dla reguł `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Kilku wystawców w tablicy na czas zmiany dostawcy uwierzytelniania.                                |
-| `migrationsDir` | Katalog plików migracji, względem katalogu głównego projektu.                                          | `string`                              | `'./db/migrations'` |                                                                                                    |
-| `functions`     | Moduł eksportujący funkcje `query` i `mutation`, względem katalogu głównego projektu.                  | `string`                              | `undefined`         | Wywoływane przez `functions.<name>()` z `@intlayer/db`, zarówno na serwerze, jak i w przeglądarce. |
+| Pole              | Opis                                                                                                                                   | Typ                                   | Domyślnie           | Uwagi                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `tables`          | Tabele do utworzenia, według nazwy ich schematu w `schemas`.                                                                           | `Record<string, DatabaseTableConfig>` | `undefined`         | Zobacz opcje tabeli poniżej.                                                                      |
+| `auth`            | Wystawca tokenów użytkowników końcowych (`{ jwt: { jwksURL, issuer, audience } }`), dla reguł `owner`.                                 | `DatabaseAuthConfig`                  | `undefined`         | Kilku wystawców w tablicy na czas zmiany dostawcy uwierzytelniania.                               |
+| `migrationsDir`   | Katalog plików migracji, względem katalogu głównego projektu.                                                                          | `string`                              | `'./db/migrations'` |                                                                                                   |
+| `functions`       | Pliki eksportujące funkcje `query` i `mutation`: ścieżki lub wzorce glob względem katalogu głównego projektu. `[]` wyłącza wykrywanie. | `string \| string[]`                  | `'**/*.db.*'`       | Wywoływane na swoim `key`, np. `comment.addComment()`, zarówno na serwerze, jak i w przeglądarce. |
+| `exposeFunctions` | Pozwala przeglądarce wywoływać funkcje przez `intlayer live` (wymaga `liveContent`).                                                   | `boolean`                             | `false`             | Może je wywołać każdy odwiedzający: sprawdzaj sesję w każdej funkcji obsługi.                     |
 
 Opcje tabeli (`database.tables.<name>`):
 

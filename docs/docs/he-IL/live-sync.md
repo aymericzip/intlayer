@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | עדכנו את תוכן האפליקציה בפרודקשן בלי rebuild
 description: עדכנו את התוכן של אפליקציה שרצה, גם בפרודקשן, מתוך Intlayer Studio או מהעורך החזותי, בלי בנייה מחדש ובלי פריסה מחדש.
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור. בלי Live Content, `intlayer build` כולל את ערכי ה-flags והניסויים מה-Studio כשמוגדר מפתח גישה.
 
+## עם Intlayer Database
+
+‏`intlayer live` משרת גם את [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_database.md):
+
+- קריאות של דפדפנים מטבלאות `publicRead` נשמרות בזיכרון עד שאחת הטבלאות משתנה, למשך 60 שניות לכל היותר. אם `intlayer live` לא עונה, הדפדפן פונה ל-backend של Intlayer.
+- עם `database.exposeFunctions: true`, הדפדפן יכול לקרוא ל[פונקציות `query` ו-`mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_database.md#הרצת-קוד-משלכם-בשרת) בקובצי `.db` שלכם. הן רצות בתוך `intlayer live`, עם משתני הסביבה שלו וקובצי `.env` שלכם.
+
 ## פריסת Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - כאשר `liveContent.url` נמצא ב-origin שונה מזה של האתר, רק דפים מהדומיינים של `auth.applicationURL` ודפים מקומיים יכולים לקרוא את נתיבי ה-live. מקורות אחרים מקבלים `403`.
 - `liveContent.url` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
 - אם אי אפשר להגיע ל-`intlayer live`, דפים פתוחים שומרים את התוכן האחרון שקיבלו ומתחברים מחדש מעצמם.
-- ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. תוכן ו-flags משתנים רק ב-Studio, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.
+- ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. היוצא מן הכלל הוא הפונקציות בקובצי `.db` שלכם, כש-`database.exposeFunctions` מופעל. תוכן ו-flags משתנים רק ב-Studio, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.
 - מבקרים יכולים לקרוא כל flag ומילון שמוגשים. אף פעם אל תשימו בהם סוד, ובדקו הרשאות בשרת שלכם, לא עם flag.
 
 ## FAQ

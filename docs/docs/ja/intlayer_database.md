@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Database：AI が翻訳する多言語テーブル"
-description: "Zod で宣言した型付きテーブルに商品、記事、ユーザー投稿を保存できます。Auto Fill が多言語フィールドを翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを編集できます。"
+description: "zod で宣言した型付きテーブルに、記事、商品、コメントを保存できます。Auto Fill が翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを書き込めます。"
 keywords:
   - データベース
   - 多言語データベース
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "初版"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database は、商品や記事、レストランのページといったアプリのデータを型付きテーブルに保存します。多言語フィールドは [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md) が翻訳します。`intlayer.config.ts` に Zod でテーブルを宣言し、`@intlayer/db` クライアントで読み書きします。[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) からも編集できます。
+Intlayer Database は、記事、商品、コメントなど毎日変わるコンテンツを保存します。1 つの言語でレコードを書くと、[Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md) が他の言語に翻訳します。
 
-> Intlayer Database はプレビュー版です。`@intlayer/db` は 10.0.0 の canary 版のみ公開されており、API は今後変わる可能性があります。
+テーブルからコメントまでの完全な例：
+
+- [Next.js でコメント付きの多言語ブログを作る](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/multilingual_blog_nextjs.md)
+
+> `@intlayer/db` はプレビュー版です。10.0.0 の canary としてのみ公開されており、API は今後変わる可能性があります。
 
 ## 目次
 
 <TOC />
 
-<StudioView page="database" />
+## 辞書とテーブルのどちらを使う？
 
-## Intlayer Database を使う理由
+ボタンの文言は、コンポーネントの隣の[辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)に置きます。ブログ記事はテーブルに置きます。記事には id があり、絞り込み、並べ替え、一括編集ができます。
 
-<AccordionGroup>
-<Accordion header="コンテンツとデータを一元管理">
-
-UI の文言はコード内で[辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)として宣言します。一方、商品や記事、ユーザーの投稿は日々変わるため、コードに書くのには向きません。通常は別の Studio や独自のデータベースに保存し、翻訳の手順も別途用意します。
-
-Intlayer Database を使えば、両方を同じプロジェクトで管理し、ロケール、Studio、Auto Fill、アクセスキーを共有できます。
-
-</Accordion>
-<Accordion header="自動翻訳">
-
-1 つの言語でレコードを書き込むと、数秒後に Auto Fill が多言語フィールドをプロジェクト内の他のロケールに翻訳します。翻訳 API を呼び出す必要はありません。手動の訳は上書きされず、原文を変更すると再翻訳されます。
-
-</Accordion>
-<Accordion header="使用例">
-
-- 商品ページでは、販売者がフランス語で書いた説明を顧客が英語、スペイン語、ドイツ語で読めます。
-- Reddit のようなフォーラムでは、投稿とコメントが閲覧者の言語で表示されます。
-- 記事やランディングページは、編集者が 1 つの言語で執筆して全ロケールで公開できます。
-- 店舗情報やプロフィール、賃貸物件、求人などをユーザーがウェブサイトや React Native アプリから登録できます（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照）。
-
-</Accordion>
-</AccordionGroup>
-
-## 辞書とテーブルの使い分け
-
-| 種類                                                                                             | 用途                                                           |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md) | コンポーネントのそばで宣言する UI の文言                       |
-| テーブル                                                                                         | 商品、記事、レビューなど、一括で作成、一覧表示、編集するデータ |
-
-各レコードに ID があり、`list` で絞り込み、並べ替え、ページ分割ができます。テーブルは `db.<table>` で読み取ります。`useIntlayer` は使いません。
-
-## セットアップ
+## はじめに
 
 <Steps>
 <Step number={1} title="パッケージをインストールする">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="テーブルを宣言する">
+<Step number={2} title="アクセスキーを設定する">
 
-`schemas` にデータ構造を定義します。`database.tables` にはテーブルとして使うスキーマとそのオプションを指定します。
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) でアクセスキーを作成し、`.env` に追加します：
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+シークレットはサーバーにとどまります。ブラウザが受け取るのは、公開情報である `clientId` だけです。
+
+</Step>
+<Step number={3} title="記事のテーブルを宣言する">
+
+`schemas` が記事の形を定義し、`database.tables` が保存します：
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -141,19 +118,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="アクセスキーを設定する">
-
-[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) でアクセスキーを作成し、`.env` に追加します。
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-シークレットはサーバーで保管します。ブラウザには公開用の `clientId` だけを渡します。
-
-</Step>
-<Step number={4} title="テーブルをプッシュする">
+<Step number={4} title="プッシュする">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -171,515 +136,776 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-`--dry-run` を付けると、変更を適用せずに内容を確認できます。Studio の環境ごとにテーブルとデータは独立しています。
+</Step>
+<Step number={5} title="Studio で記事を書く">
+
+[Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) の **Database** ページを開き、英語で記事を追加します。数秒後に他の言語も揃います。
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="クライアントを作成する">
+<Step number={6} title="記事を表示する">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+各テーブルは `@intlayer/db` からエクスポートされ、設定に基づいて型が付きます：
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-サーバー、ブラウザ、React Native のどこでもこのファイルをインポートできます。`db.<table>` の型は設定から推論されます。
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## テーブルの宣言
+## 読み取り
 
-- テーブル名は `schemas` のキーです。先頭は英字で、その後に英数字または `_` を最大 63 文字続けられます。
-- テーブルスキーマのルートは `z.object` です。フィールド名の先頭に `_` は使えず、`.` と `$` も含められません。
-- 対応する型は `string`、`number`、`boolean`、`date`、`enum`、`literal`、`array`、ネストした `object`、`optional`、`nullable`、`default`、および `id()` と `translatable()` です。
-- バックエンドは `refine` と `transform` を検証しません。検証するのは `createDB({ schemas })` で作成したサーバークライアントだけです。
-- スキーマやフィールドに `.describe('…')` を追加すると、翻訳する AI に文脈を伝えられます。
+クエリを変更して、返ってくる結果を確認してみましょう：
 
-`database.tables` ではテーブルごとに次のオプションを指定できます。
+<DatabaseView view="query" />
 
-| オプション   | 既定値  | 動作                                                                                                                                                                                         |
-| ------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | なし    | `['price']` または `{ fields: ['slug'], unique: true }` を指定します。翻訳可能なフィールドの一意性はロケールごとに保証されます。                                                             |
-| `autoFill`   | `false` | 書き込みのたびに多言語フィールドを翻訳します。`{ locales, mode, overwriteManual }` を指定でき、`mode` は `'complete'` または `'review'` です。                                               |
-| `publicRead` | `false` | `true` にするとブラウザからテーブルを読み取れます。`{ where, fields }` で公開するレコードとフィールドを制限します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。 |
-| `owner`      | なし    | ユーザーが自分のレコードをブラウザで編集できます。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。                                                                  |
-| `relations`  | なし    | `include` で読み込める名前付きのリレーションです。「[リレーション](#リレーション)」を参照してください。                                                                                      |
-| `variants`   | `false` | レコードのバリアントを有効にします。「[レコードのバリアント](#レコードのバリアント)」を参照してください。                                                                                    |
-
-## レコードの読み取り
+1 件のレコードを読むには `get` を使います。レコードがない場合は `null` を返します：
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="フィルターとページネーション">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- `select` は指定されたフィールドだけを返し、戻り値の型もそれに応じて変わります。
-- `limit` の既定値は 20、上限は 100 です。最後のページでは `cursor` が `null` になります。
-- すべてのレコードに `_id`、`_createdAt`、`_updatedAt` が含まれます。
+演算子：`eq`、`ne`、`in`、`nin`、`gt`、`gte`、`lt`、`lte`、`exists`、`contains`（大文字と小文字を区別しない）、`has`（配列が値を含む）、`and`、`or`。
 
-絞り込みには `eq`、`ne`、`in`、`nin`、`gt`、`gte`、`lt`、`lte`、`exists`、`contains`（大文字と小文字を区別しない）、`has`（配列に値が含まれる）、`and`、`or` を使えます。
+すべてのレコードに `_id`、`_createdAt`、`_updatedAt` が付きます。
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-URL パラメーターなど信頼できない文字列を ID に変換するには `normalizeId` を使います。コンポーネントでレコードの型を指定するには `TableRecord` を使います。
+</Accordion>
+<Accordion header="型と、URL から受け取る id">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## レコードの書き込み
+</Accordion>
+</AccordionGroup>
+
+## 書き込み
+
+サーバーからはすべてのテーブルに書き込めます：
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- `insertMany` は 1 回のリクエストで複数のレコードを挿入します。
-- `update` は更新後のレコードを返します。`expectedUpdatedAt` を渡すと、その間に別の人がレコードを変更した場合に更新を拒否できます。
+<AccordionGroup>
+<Accordion header="複数の書き込みをまとめて行う">
 
-`db.batch` は 1 トランザクションで最大 500 件の書き込みを実行します。挿入時の `id` は同じバッチ内の後続の操作で使えます。
+`insertMany` は 1 つのテーブルに複数のレコードを挿入します。`db.batch` は任意のテーブルに対する最大 500 件の書き込みを、1 つのトランザクションで実行します：
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## サーバーとブラウザ
+</Accordion>
+<Accordion header="他の人の変更を上書きしない">
 
-`createDB()` の API はどの環境でも同じですが、実行できる操作は環境によって異なります。
+読み取った `_updatedAt` を `expectedUpdatedAt` として渡します。その後レコードが変更されていれば、更新は失敗します。
 
-|                      | サーバー（Node、Bun、エッジ、サーバーコンポーネント） | ブラウザと React Native                                             |
-| -------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
-| 読み取り             | 全テーブル                                            | `publicRead` を設定したテーブルとログイン中のユーザー自身のレコード |
-| 書き込み             | 全テーブル                                            | `owner` を設定したテーブルでログイン中のユーザーが所有するレコード  |
-| バリアントのメソッド | 利用可                                                | 利用不可。`SERVER_ONLY` エラーになります                            |
-| `functions.<name>()` | ハンドラーを実行                                      | エンドポイントを呼び出す                                            |
+</Accordion>
+</AccordionGroup>
 
-ブラウザからのそれ以外の書き込みは、リクエストを送る前に `SERVER_ONLY` で失敗します。サーバーサイドレンダリングでは、ローダー、サーバーコンポーネント、API ルートのいずれかで非公開テーブルを読み、データを props として渡します。
+## 翻訳
 
-`createDB` には次のオプションがあります。
+フィールドを `translatable()` で囲むと、言語ごとに値を保存します。slug や価格などの他のフィールドは値が 1 つだけで、AI に送信されることはありません。
 
-| オプション                 | 動作                                                                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
-| `schemas`                  | zod スキーマ。サーバーからの書き込みは、`refine` と `transform` を含めてまずローカルで検証されます                    |
-| `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
-| `backendURL`               | バックエンドの URL。既定値は `studio.backendURL`                                                                      |
-| `clientId`、`clientSecret` | アクセスキー。既定では `auth.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                             |
+<DatabaseView view="languages" />
 
-## ユーザー所有のレコード
+- `locale` を付けて書いた値が原文です。原文が変わると、Auto Fill が再翻訳します。
+- 手動で書いた翻訳は保持され、原文が変わると `stale` と表示されます。
+- 翻訳がない場合は、`fallbackLocale`、デフォルトの言語、原文の順に使われます。
 
-レストランのページ、プロフィール、募集情報など、各レコードに所有者がいる場合は、独自の API を用意せずに、ユーザーがサイトや React Native アプリから自分のレコードを作成、編集、削除できるように設定できます。
+<AccordionGroup>
+<Accordion header="すべての言語を一度に読み書きする">
 
-ログインは認証プロバイダーが担当し、Intlayer はプロバイダーが発行したトークンを検証します。`RS256`、`ES256`、`EdDSA` のいずれかで JWT に署名し、公開鍵を公開するプロバイダーに対応しています。たとえば `jwt` プラグインを使う Better Auth、Clerk、Firebase Auth、Supabase Auth、Auth0 などです。トークンの `sub` がユーザー ID です。
+`locale` を省略します：
 
-<Steps>
-<Step number={1} title="認証プロバイダーを接続する">
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="translatable() のオプション">
+
+| オプション                                 | 効果                                             |
+| ------------------------------------------ | ------------------------------------------------ |
+| `format`：`'text'`、`'markdown'`、`'html'` | Studio で使うエディターと、AI への指示           |
+| `autoFill: false`                          | 手動でのみ入力。言語ごとに異なる slug などに使用 |
+
+</Accordion>
+<Accordion header="各翻訳のステータス">
+
+`withTranslationStatus: true` を付けて読み取ると、`_translation` に各フィールドの状態として `source`、`manual`、`auto`、`pending`、`stale`、`failed`、`missing` のいずれかが入ります。
+
+</Accordion>
+</AccordionGroup>
+
+## ユーザーに自分のレコードを書き込ませる
+
+サーバーは何でも書き込めます。ブラウザと React Native アプリは、レコードの所有者を保持するフィールドを指定するまで、`publicRead` のテーブルを読むことしかできません。
+
+次のルールを設定すると、ログイン中のユーザーは自分のコメントだけを追加、編集、削除できます：
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-`issuer` と `audience` はトークンの値と完全に一致する必要があります。プロバイダーを移行する際には `jwt` に配列も渡せます。
-
-</Step>
-<Step number={2} title="レコードの所有者を指定する">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- `field` はユーザー ID を保持する、インデックス付きの `z.string()` フィールドです。
-- `writableFields` にはユーザーが書き込めるフィールドを列挙します。その他のフィールド（`ownerId`、`status`）はサーバーだけが書き込めます。たとえば、審査後にレストランを公開する `mutation` で更新します。
+アプリの起動時に、ユーザーのトークンを一度だけクライアントに渡します：
 
-</Step>
-<Step number={3} title="ユーザーのトークンをクライアントに渡す">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-クライアントは有効期限までトークンを保持します。サーバーではアクセスキーにすべての権限があるため、`auth` は無視されます。
-
-</Step>
-</Steps>
+あとは、どのコンポーネントからでも書き込めます：
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- `ownerId` は挿入時にトークンから設定され、その後は変わりません。
-- 他のユーザーのレコードに対する操作はすべて `RECORD_NOT_FOUND` を返します。
-- `writableFields` にないフィールドに書き込むと `PERMISSION_DENIED` で失敗します。
-- 公開データの読み取りでは、`where` と `orderBy` には公開フィールドだけを使えます。
-- 認証プロバイダーが停止していても、発行済みのトークンは有効期限まで(最長 24 時間)使えます。
+<AccordionGroup>
+<Accordion header="どの認証プロバイダーが使えますか？">
 
-## 多言語フィールドと Auto Fill
+`RS256`、`ES256`、`EdDSA` のいずれかで JWT に署名し、公開鍵を公開しているプロバイダーなら使えます。`jwt` プラグインを入れた Better Auth、Clerk、Firebase Auth、Supabase Auth、Auth0 などです。`issuer` と `audience` はトークンと完全に一致する必要があり、`sub` がユーザー id になります。
 
-既定では、すべてのロケールでフィールドの値を共有します。フィールドを `translatable()` で囲むと、ロケールごとに値を保存し、Auto Fill で翻訳できます。スラッグ、価格、日付は AI に送信されず、AI クレジットを消費しません。
+`jwt` には配列も渡せるので、プロバイダーの移行に使えます。プロバイダーが停止していても、発行済みのトークンは期限が切れるまで、最長 24 時間使えます。
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="エラー">
 
-| `translatable()` のオプション                                 | 動作                                                             |
-| ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `format` に `'text'`、`'markdown'`、`'html'` のいずれかを指定 | Studio のエディターと AI への指示を決定                          |
-| `autoFill: false`                                             | ロケールごとに手動でのみ値を入力（ローカライズしたスラッグなど） |
+- `RECORD_NOT_FOUND`：レコードが他のユーザーのものです。
+- `PERMISSION_DENIED`：フィールドが `writableFields` に含まれていません。
+- `SERVER_ONLY`：テーブルに `owner` ルールがないため、サーバーからしか書き込めません。
 
-`locale` を指定すると翻訳可能なフィールドの型は `string` になります。省略するとロケールごとの値を持つオブジェクトになります。
+公開の読み取りでは、公開フィールドでのみ絞り込みと並べ替えができます。
+
+</Accordion>
+<Accordion header="公開前にコメントを確認する">
+
+`status` フィールドを追加し、`writableFields` には含めず、公開済みのものだけを表示します：
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- `locale` を指定して書き込んだ文字列が原文になります。テーブルで `autoFill` を有効にすると、数秒後に他のロケールに翻訳されます。
-- 別のロケールで書き込んだ値は手動の翻訳です。テーブルに `overwriteManual: true` を設定しない限り、Auto Fill は上書きしません。
-- 原文が変わると Auto Fill は自動翻訳をやり直し、手動の訳には `stale` が付きます。
-- `locale` で指定した値が見つからない場合、`fallbackLocale`、既定のロケール、原文のロケールの順に探します。
-
-`withTranslationStatus: true` を渡すと、翻訳可能な各フィールドの状態が `_translation` に入ります。状態は `source`、`manual`、`auto`、`pending`、`stale`（原文が変更済み）、`failed`、`missing` のいずれかです。
-
-## リレーション
-
-`id('table')` で別のテーブルまたは同じテーブルのレコードへの参照を宣言します。書き込みのたびに参照先が存在するか確認されます。
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-参照先のレコードが削除される際の動作を `onDelete` で指定します。
+ステータスは Studio またはサーバーから変更します。
 
-| `onDelete`             | 動作                                                 |
-| ---------------------- | ---------------------------------------------------- |
-| `'restrict'`（既定値） | 参照しているレコードがある限り削除に失敗             |
-| `'cascade'`            | 参照元のレコードも削除                               |
-| `'unlink'`             | 省略可能なフィールドを削除するか、配列から ID を削除 |
+</Accordion>
+</AccordionGroup>
 
-`include` は同じリクエスト内で同じロケールとバリアントを使ってリレーションを読み込みます。
+## サーバーで独自のコードを実行する
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+独自のセッションの確認、メールの送信、モデレーションルールの適用を行うには、書き込みがサーバーを経由する必要があります。
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- 逆方向のリレーションでは `get` が 1 ページ分の `{ items, cursor }` を返します。`list` で `{ count: true }` を指定すると件数を取得できます。
-- 1 リクエストにつき最大 5 件、深さは 2 階層までです。
-- ブラウザでは、含めるテーブルにも読み取り権限（`publicRead` または `owner`）が必要です。
+[Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md) は、どのフレームワークでも関数を実行できます。`.db.ts` ファイルに関数を書きます：
 
-## レコードのバリアント
-
-[辞書のバリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/variants.md)と同様に、レコードにも一部のフィールドを上書きするバリアントを用意できます。主な用途はタイトルや説明文の A/B テストです。
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- バリアントには上書きしたフィールドだけを保存し、残りは元のレコードから取得します。
-- 指定したバリアントがない場合は元のレコードを返します。
-- `variant` にはオブジェクト（`{ tenant: 'school1' }`）や優先順位を示す配列（`['black_friday', 'short_title']`）も渡せます。オブジェクト形式のバリアントを書き込むには、`variants: { objects: true }` を設定します。
-- `createDB({ variant: { blogPost: 'short_title' } })` で読み取り時の既定のバリアントを指定できます。
-
-テスト終了時には `promoteVariant(postId, 'short_title')` で勝ったバリアントを採用するか、`deleteVariant` で削除します。
-
-## query 関数と mutation 関数
-
-`query` と `mutation` はサーバーの処理をまとめ、引数を Zod で検証します。1 つのモジュールで宣言し、そのモジュールを設定に指定します。
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-サーバーコンポーネント、API ルート、クライアントコンポーネント、React Native のどこからでも同じように呼び出せます。
+有効にして、開発環境でも本番環境でも [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md#live-contentを有効にする) でアプリを起動します：
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+あとは、どのコンポーネントからでも `key` の名前で呼び出せます：
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- サーバーではハンドラーが同じプロセス内で実行されます。ブラウザと React Native では、呼び出しはアプリへの `POST` になります。ハンドラーやその zod スキーマ、インポートがクライアントバンドルに含まれることはありません。
-- `intlayer build` がモジュールから `functions` の型を生成します。
-- ハンドラーは `{ db, locale, request }` を受け取ります。サーバーでは、呼び出しオプションに `request` を渡して独自のセッションを確認します。
-- `query` のハンドラーは読み取り専用のクライアントを受け取ります。アトミックな書き込みには `db.batch` を使います。
+> `exposeFunctions` を有効にすると、どの訪問者も `.db` ファイルのすべての関数を呼び出せます。それぞれの関数でセッションを確認してください。
 
-ブラウザからの呼び出しは 1 つのエンドポイントで受けます。
+<AccordionGroup>
+<Accordion header=".db ファイルの仕組み">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` はテーブル名でも、それ以外の名前でもかまいません。`key: "blog"` とすると `blog.addComment()` になります。ビルド時に読み取られるため、単純な文字列で書いてください。
+- 読み取りだけの関数には、`mutation` の代わりに `query` を使います。
+- これらのファイルのコードがブラウザに届くことはありません。直接インポートせず、`@intlayer/db` から `key` をインポートしてください。
+- サーバーでは、`comment.addComment()` は Intlayer Live なしで動作します。セッションを確認するには `request` を渡します。
+- バンドラーなしで Node.js が実行するスクリプトは、`node --import @intlayer/db/register` で起動します。
+
+</Accordion>
+<Accordion header="制限">
+
+- 関数はフレームワークの外で実行されるため、Next.js の `cookies()` や `revalidateTag()` は動作しません。代わりに `request` を読み取ってください。
+- レスポンスは JSON で送信されるため、`Date` は文字列として届きます。
+- `liveContent.url` がサイトと別のオリジンにある場合、ブラウザは Cookie を送信しません。`configureDBFunctions({ headers })` でトークンを送信してください。
+
+</Accordion>
+<Accordion header="代わりに自分のサーバーを使う">
+
+`createDBHandler()` は標準の `Request` を受け取り、`Response` を返します：
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- これらの関数は誰でも呼び出せるため、ハンドラー内でセッションを確認してください。
-- React Native にはページのオリジンがありません。エンドポイントを一度設定します。`configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`
-- サーバーでは、呼び出しはハンドラーの値をそのまま返します。ブラウザからは JSON を経由するため、`Date` は文字列で届きます。
-- クライアントコードから `src/db/functions.ts` 自体をインポートすると `SERVER_ONLY` で失敗するため、ハンドラーが気付かないうちにクライアントへ配信されることはありません。
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## スキーマの変更とマイグレーション
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-`intlayer config push` は各テーブルを前回プッシュしたバージョンと比較します。
+</Accordion>
+</AccordionGroup>
 
-- テーブルの追加、省略可能なフィールドや `default` を持つフィールドの追加、制約の緩和はそのまま適用されます。
-- フィールドを `translatable` に変更すると、既存の値は既定のロケールの値として残ります。
-- 取り除いたテーブルは削除されず、アーカイブされます。
-- 必須フィールドの追加や型の変更などは、全レコードが引き続き検証に通る場合のみ適用されます。通らない場合はプッシュ時にマイグレーションを求められます。
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-マイグレーションは `db/migrations` 内のファイルで、コードと一緒にコミットします。
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+React Query や SWR では、これらの呼び出しをそのまま渡し、キーに言語を含めます：
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## リレーション
+
+`id("author")` は別のテーブルのレコードを参照します。テーブルでリレーションに名前を付けると、記事と一緒に読み込めます：
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="参照先のレコードが削除されたとき">
+
+| `id()` の `onDelete`       | 効果                                                     |
+| -------------------------- | -------------------------------------------------------- |
+| `'restrict'`（デフォルト） | 参照しているレコードがある間は、削除が失敗する           |
+| `'cascade'`                | 参照しているレコードも削除される                         |
+| `'unlink'`                 | 任意フィールドが削除されるか、配列から id が取り除かれる |
+
+</Accordion>
+<Accordion header="1 つの記事に複数のタグ">
+
+id の配列 `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)` を使い、続いて `relations: { tags: { field: "tagIds" } }` を指定します。
+
+</Accordion>
+<Accordion header="制限">
+
+- 1 リクエストにつきリレーションは 5 つ、深さは 2 階層までです。
+- `list` では、`comments` のようなリレーションは件数の取得だけができます：`comments: { count: true }`。
+- ブラウザでは、含めるテーブルも読み取り可能である必要があります。
+- 関連テーブルのフィールドでは絞り込めません。先に id を読み取り、`in` で絞り込んでください。
+
+</Accordion>
+</AccordionGroup>
+
+## レコードのバリアント
+
+バリアントは、タイトルの A/B テストなどのために、レコードの一部のフィールドを置き換えます。テーブルに `variants: { names: ["short_title"] }` と宣言してから、次のように使います：
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+他のフィールドは元のレコードから取得されます。テストを終えるときは、バリアントを採用するなら `promoteVariant`、しないなら `deleteVariant` を呼び出します。
+
+<Accordion header="オブジェクトによるバリアントとデフォルトのバリアント">
+
+- テーブルに `variants: { objects: true }` があれば、`variant` には `{ tenant: "school1" }` のようなオブジェクトも渡せます。
+- `["black_friday", "short_title"]` のような配列を渡すと、最初に見つかったバリアントが使われます。
+- `configureDB({ variant: { blogPost: "short_title" } })` はすべての読み取りに適用されます。
+
+</Accordion>
+
+## テーブルを変更する
+
+スキーマを編集して、もう一度プッシュします。新しいテーブル、任意フィールド、`default` のあるフィールドはそのまま適用されます。取り除いたテーブルは削除されず、アーカイブされます。
+
+名前の変更などで既存のレコードが合わなくなると、プッシュ時にマイグレーションを求められます：
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-使用できるステップは `rename`、`wrap`、`unwrap`、`toArray`、`cast`、`toTranslatable`、`fromTranslatable`、`setDefault`、`mapEnum`、`drop` です。独自の処理が必要なら、`up: (record) => newRecord` 関数を `steps` の代わりに記述します。
+<Accordion header="マイグレーションのステップ">
 
-## よくある質問
+`rename`、`wrap`、`unwrap`、`toArray`、`cast`、`toTranslatable`、`fromTranslatable`、`setDefault`、`mapEnum`、`drop` があります。それ以外の処理には、`steps` の代わりに `up: (record) => newRecord` を書きます。
+
+</Accordion>
+
+## オプション
+
+`database.tables` に書くテーブルのオプション：
+
+| オプション   | デフォルト | 効果                                                                                                                                       |
+| ------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `indexes`    | none       | `['price']`、または `{ fields: ['slug'], unique: true }`。翻訳可能なフィールドのユニークインデックスは、言語ごとに適用されます。           |
+| `autoFill`   | `false`    | 書き込みのたびに多言語フィールドを翻訳します。`{ locales, mode, overwriteManual }` も指定でき、`mode` は `'complete'` か `'review'` です。 |
+| `publicRead` | `false`    | `true` にすると、ブラウザからテーブルを読めます。`{ where, fields }` で、見えるレコードとフィールドを制限します。                          |
+| `owner`      | none       | 各ユーザーがブラウザから自分のレコードを編集できるようにします。                                                                           |
+| `relations`  | none       | `include` で読み込める名前付きリレーション。[リレーション](#リレーション)を参照してください。                                              |
+| `variants`   | `false`    | レコードのバリアントを許可します。[レコードのバリアント](#レコードのバリアント)を参照してください。                                        |
+
+<AccordionGroup>
+<Accordion header="対応しているフィールドの型">
+
+`string`、`number`、`boolean`、`date`、`enum`、`literal`、`array`、ネストした `object`、`optional`、`nullable`、`default`、そして `id()` と `translatable()`。
+
+- テーブル名は英字で始まり、英数字または `_` を使って 64 文字以内にします。
+- フィールド名は `_` で始めることができず、`.` や `$` を含めることもできません。
+- `refine` と `transform` は、`configureDB({ schemas })` を設定したサーバーでのみ実行されます。
+- `.describe("…")` は、フィールドを翻訳する AI に文脈を伝えます。
+
+</Accordion>
+<Accordion header="configureDB() のオプション">
+
+| オプション                 | 効果                                                                   |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `auth`                     | `createEndUserAuth()` から取得した、ログイン中のユーザー               |
+| `variant`                  | すべての読み取りで使うデフォルトのバリアント                           |
+| `schemas`                  | サーバーの書き込みを先にローカルで検証するための zod スキーマ          |
+| `backendURL`               | バックエンドの URL。デフォルトは `studio.backendURL`                   |
+| `clientId`, `clientSecret` | アクセスキー。デフォルトは `auth.clientId` と `INTLAYER_CLIENT_SECRET` |
+
+</Accordion>
+</AccordionGroup>
+
+## FAQ
 
 <FAQ>
 
-<Question title="テーブルの保存先はどこですか？自分のデータベースは使えますか？">
+<Question title="テーブルはどこに保存されますか？自分のデータベースを使えますか？">
 
-Intlayer のバックエンドが Intlayer クラウドに保存します。[Intlayer をセルフホストする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)場合は自分のサーバーに保存されます。独自の SQL データベース（PostgreSQL、MySQL、SQLite）への接続は今後対応予定です。
+Intlayer のバックエンドが保存します。場所は Intlayer のクラウド、または [Intlayer をセルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)している場合は自分のサーバーです。自前の SQL データベース（PostgreSQL、MySQL、SQLite）への接続は計画中です。
 
 </Question>
-<Question title="翻訳料金はいくらですか？">
+<Question title="翻訳にはいくらかかりますか？">
 
-Auto Fill はプランの AI クレジットを使用します。AI に送られるのは `translatable()` で囲んだフィールドだけで、スラッグ、価格、日付は無料です。`autoFill: { locales }` で対象ロケールを絞るか、手動翻訳するフィールドに `autoFill: false` を指定すると費用を抑えられます。セルフホストでは自分の AI キーを使います。
+Auto Fill はプランの AI クレジットを使います。AI に送信されるのは `translatable()` で囲んだフィールドだけで、slug、価格、日付には費用がかかりません。費用を抑えるには、`autoFill: { locales }` で対象の言語を絞るか、手動で翻訳するフィールドに `autoFill: false` を設定します。セルフホスト環境では、自分の AI キーを使います。
 
 </Question>
 <Question title="どれくらいのデータを保存できますか？">
 
-容量はプランごとに決まり、組織内の全プロジェクトと全環境で共有します。無料プランは 100 MB、Premium は 500 MB、Enterprise とセルフホストは無制限です。10 KB の記事を 5 言語で保存すると約 50 KB なので、100 MB で約 2,000 本保存できます。
+容量はプランによって異なり、組織のすべてのプロジェクトと環境で共有されます。無料プランは 100 MB、Premium は 500 MB、Enterprise とセルフホスト環境は無制限です。目安として、10 KB の記事を 5 言語で保存すると約 50 KB になるので、100 MB には約 2,000 件の記事が入ります。
 
 </Question>
-<Question title="Intlayer がユーザーのログインを処理しますか？">
+<Question title="リアルタイム更新、全文検索、集計には対応していますか？">
 
-いいえ。認証プロバイダーがログインを処理し、Intlayer は発行されたトークンを検証します。「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照してください。
-
-</Question>
-<Question title="複数人で同じレコードを編集できますか？">
-
-ブラウザではできません。所有者は 1 レコードにつき 1 人です。共同編集や利用上限などのルールは `mutation` に実装し、アクセスキーで全レコードに書き込めるサーバーから呼び出してください。
+いいえ。`contains` は大文字と小文字を区別せずに部分文字列を検索し、`{ count: true }` は逆方向のリレーションのレコード数を数えます。
 
 </Question>
-<Question title="公開前にユーザーの投稿を確認するには？">
+<Question title="データベースを使うのに Intlayer Live は必要ですか？">
 
-[レストランの例](#ユーザー所有のレコード)のように `status` を `writableFields` から除外し、その値で `publicRead` を絞り込みます。サーバーが `status: 'published'` を設定するまで新しいレコードは訪問者に表示されません。
-
-</Question>
-<Question title="関連テーブルのフィールドで絞り込めますか？">
-
-いいえ。まず関連テーブルから ID を取得し、次に `in` で絞り込むという 2 回の読み取りが必要です。
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
-
-</Question>
-<Question title="リアルタイム更新、全文検索、集計に対応していますか？">
-
-いいえ。`contains` で大文字と小文字を区別せず部分文字列を検索でき、`{ count: true }` で逆方向のリレーションのレコード数を取得できます。
-
-</Question>
-<Question title="リクエストの上限は？">
-
-- 1 ページあたり最大 100 件、既定では 20 件です。
-- 1 バッチあたり 500 操作までです。
-- 1 リクエストあたりリレーションは 5 件、深さは 2 階層までです。
-
-</Question>
-<Question title="@intlayer/db でブラウザ用バンドルが重くなりますか？">
-
-影響はわずかです。ブラウザ用クライアントは gzip 圧縮後で 3 KB 未満です。`createEndUserAuth` を使う場合、書き込み用コードは初回の書き込み時にだけダウンロードされます。
+いいえ。必要なのは、`.db` ファイルの関数をブラウザから呼び出すときだけです。Intlayer Live は、公開の読み取り結果をテーブルが変わるまでメモリに保持する役割も担います。
 
 </Question>
 

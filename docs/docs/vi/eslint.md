@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: Plugin ESLint | Quy tắc Lint cho Intlayer
 description: "Phát hiện văn bản cố định, lệnh gọi động mà trình biên dịch Intlayer không tối ưu được và nội dung không dùng bằng eslint-plugin-intlayer, cho ESLint và oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access báo cáo cả các trường lồng nhau và gợi ý select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access báo cáo cả các trường lồng nhau và gợi ý select(). Thêm quy tắc no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Thêm quy tắc no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ Hai lưu ý: hỗ trợ plugin JS của oxlint vẫn đang ở giai đoạn alph
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ Nếu `package.json` có script `lint`, `bun lint` sẽ chạy script đó thay 
 
 ### Cấu hình (Configs)
 
-| Cấu hình        | `no-raw-text`             | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                      | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ chuỗi ngoài JSX) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                       | error                   | error                     | off                 | off                      | off                 |
+| Cấu hình        | `no-raw-text`             | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                      | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ chuỗi ngoài JSX) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                       | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` cố ý giữ `no-raw-text` ở mức `warn`: việc áp dụng quy tắc này vào một codebase hiện có sẽ hiển thị tất cả các chuỗi chưa được dịch cùng một lúc, điều này không nên làm gián đoạn bản build của bạn ngay từ ngày đầu tiên.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged template (Lit) nhận node
 Đồng thời bỏ `.value` khỏi child JSX: `<h1>{content.title.value}</h1>` trở thành `<h1>{content.title}</h1>`, để trình chỉnh sửa trực quan có thể chọn văn bản. Áp dụng cho React, Next.js, Preact, Solid và React Native.
 
 Hỗ trợ React, Next.js, Preact, Solid, React Native, Vue (script và binding `:attr`), Svelte (script và các lần đọc `$content` trong markup), Angular (`content().title`), Lit, vanilla và Astro. `getIntlayer` từ `intlayer` và các adapter phía server trả về chuỗi thường nên không được kiểm tra.
+
+### `no-direct-database-import`
+
+Báo lỗi khi import một query hoặc mutation từ file `.db` của nó. Trong bundle phía client, import này thất bại với `SERVER_ONLY` và có thể đưa mã máy chủ lên client. Hãy gọi hàm qua `key` của nó, được import từ `@intlayer/db`, kể cả trên máy chủ. Được phép import kiểu.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | 无需 rebuild，即可更新生产环境中应用的内容
 description: 从 Intlayer Studio 或可视化编辑器更新正在运行的应用的内容（包括生产环境），无需重新构建或重新部署。
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) 使用同一个连接。 不使用 Live Content 时，只要配置了访问密钥，`intlayer build` 也会包含 Studio 中的 flag 值和实验。
 
+## 与 Intlayer Database 配合
+
+`intlayer live` 也为 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md) 提供服务：
+
+- 浏览器对 `publicRead` 表的读取会保存在内存中，直到其中一张表发生变化，最长 60 秒。如果 `intlayer live` 没有响应，浏览器会改为请求 Intlayer 后端。
+- 设置 `database.exposeFunctions: true` 后，浏览器可以调用 `.db` 文件中的 [`query` 和 `mutation` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md#在服务器上运行自己的代码)。它们在 `intlayer live` 中运行，使用其环境变量和你的 `.env` 文件。
+
 ## 部署 Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - 当 `liveContent.url` 与您的网站不同源时，只有 `auth.applicationURL` 域名下的页面和本地页面可以读取 live 路由。其他源会收到 `403`。
 - 位于与你的站点不同 origin 上的 `liveContent.url`，必须在安全策略（CSP）的 `connect-src` 中被允许。
 - 如果无法访问 `intlayer live`，已打开的页面会保留它们最后收到的内容，并自行重新连接。
-- `/_intlayer` 路由是公开且只读的。内容和 flags 只能在 Studio 中更改，并且需要具有写入权限的账户或访问密钥。`clientSecret` 绝不会到达浏览器。
+- `/_intlayer` 路由是公开且只读的。唯一的例外是启用 `database.exposeFunctions` 后 `.db` 文件中的函数。内容和 flags 只能在 Studio 中更改，并且需要具有写入权限的账户或访问密钥。`clientSecret` 绝不会到达浏览器。
 - 访客可以读取所有提供的 flag 和字典。切勿在其中放置密钥，并在你的服务器上检查权限，而不是用 flag。
 
 ## FAQ

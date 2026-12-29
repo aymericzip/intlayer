@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Actualiza el contenido de tu app en producción sin rebuild
 description: Actualiza el contenido de una aplicación en ejecución, también en producción, desde Intlayer Studio o el editor visual, sin reconstruirla ni volver a desplegarla.
@@ -231,6 +231,13 @@ Tras un cambio, las páginas Next.js abiertas actualizan sus Server Components e
 
 Los [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/feature_flags.md) usan la misma conexión. Sin Live Content, `intlayer build` incluye los valores de los flags y los experimentos de Studio cuando hay una clave de acceso configurada.
 
+## Con Intlayer Database
+
+`intlayer live` también sirve [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_database.md):
+
+- Las lecturas que hacen los navegadores en las tablas `publicRead` se guardan en memoria hasta que cambia una de sus tablas, durante 60 segundos como máximo. Si `intlayer live` no responde, el navegador consulta el backend de Intlayer.
+- Con `database.exposeFunctions: true`, el navegador puede llamar a las [funciones `query` y `mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_database.md#ejecutar-tu-propio-codigo-en-el-servidor) de tus archivos `.db`. Se ejecutan en `intlayer live`, con sus variables de entorno y tus archivos `.env`.
+
 ## Desplegar Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Con una `liveContent.url` en un origen distinto al de tu sitio, solo las páginas de los dominios de `auth.applicationURL` y las páginas locales pueden leer las rutas live. Los demás orígenes reciben un `403`.
 - Una `liveContent.url` en un origen distinto al de tu sitio debe permitirse en el `connect-src` de tu política de seguridad (CSP).
 - Si no se puede alcanzar `intlayer live`, las páginas abiertas conservan el último contenido recibido y se reconectan por sí solas.
-- Las rutas `/_intlayer` son públicas y de solo lectura. El contenido y los flags solo cambian en Studio, con una cuenta o una clave de acceso con permiso de escritura. `clientSecret` nunca llega al navegador.
+- Las rutas `/_intlayer` son públicas y de solo lectura. La única excepción son las funciones de tus archivos `.db`, cuando `database.exposeFunctions` está activado. El contenido y los flags solo cambian en Studio, con una cuenta o una clave de acceso con permiso de escritura. `clientSecret` nunca llega al navegador.
 - Los visitantes pueden leer todos los flags y diccionarios servidos. Nunca pongas un secreto en ellos y comprueba los permisos en tu servidor, no con un flag.
 
 ## FAQ

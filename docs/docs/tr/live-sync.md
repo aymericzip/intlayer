@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Uygulamanızın içeriğini yeniden derleme olmadan canlıda güncelleyin
 description: Çalışan bir uygulamanın içeriğini, canlı ortamda da, Intlayer Studio veya görsel editörden yeniden derleme ve yeniden dağıtım olmadan güncelleyin.
@@ -231,6 +231,13 @@ Bir değişiklikten sonra açık Next.js sayfaları, sunucunuza aynı anda ulaş
 
 [Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Content olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` Studio'deki flag değerlerini ve deneyleri dahil eder.
 
+## Intlayer Database ile
+
+`intlayer live` şunu da sunar: [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md).
+
+- Tarayıcıların `publicRead` tablolarında yaptığı okumalar, bu tablolardan biri değişene kadar, en fazla 60 saniye bellekte tutulur. `intlayer live` yanıt vermezse tarayıcı Intlayer backend'ine sorar.
+- `database.exposeFunctions: true` ile tarayıcı, `.db` dosyalarınızdaki [`query` ve `mutation` fonksiyonlarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md#sunucuda-kendi-kodunuzu-calıstırma) çağırabilir. Bunlar `intlayer live` içinde, onun ortam değişkenleri ve `.env` dosyalarınızla çalışır.
+
 ## Live Content'i deploy etme
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - `liveContent.url` sitenizden farklı bir origin'deyse live route'larını yalnızca `auth.applicationURL` alan adlarının sayfaları ve yerel sayfalar okuyabilir. Diğer origin'ler `403` alır.
 - Sitenizden farklı bir origin'deki `liveContent.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
-- `/_intlayer` route'ları herkese açık ve salt okunurdur. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.
+- `/_intlayer` route'ları herkese açık ve salt okunurdur. Tek istisna, `database.exposeFunctions` açıkken `.db` dosyalarınızdaki fonksiyonlardır. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.
 - Ziyaretçiler sunulan her flag'i ve sözlüğü okuyabilir. Bunlara asla gizli bilgi koymayın ve izinleri bir flag ile değil, sunucunuzda kontrol edin.
 
 ## FAQ

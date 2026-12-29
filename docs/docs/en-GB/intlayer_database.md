@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
-description: "Store products, articles and user content in typed tables declared in zod. Multilingual fields are translated by Auto Fill, and each user can edit their own records from the browser or a React Native app."
+description: "Store articles, products and comments in typed tables declared with zod. Auto Fill translates them, and your users can write their own records from the browser or a React Native app."
 keywords:
   - Database
   - Multilingual Database
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "Initial version"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database stores your app data (products, articles, restaurant pages) in typed tables, with multilingual fields translated by [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md). You declare the tables in zod in `intlayer.config.ts`, read and write them with the `@intlayer/db` client, and edit them in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
+Intlayer Database stores the content that changes every day: articles, products, comments. You write a record in one language, and [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md) translates it into the others.
 
-> Intlayer Database is in preview: `@intlayer/db` is only published as a 10.0.0 canary, and its API can still change.
+A complete example, from the table to the comments:
+
+- [Build a multilingual blog with comments in Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/multilingual_blog_nextjs.md)
+
+> `@intlayer/db` is in preview: it is only published as a 10.0.0 canary, and its API can still change.
 
 ## Table of Contents
 
 <TOC />
 
-<StudioView page="database" />
-
-## Why use Intlayer Database?
-
-<AccordionGroup>
-<Accordion header="Your content and your data in one place">
-
-The texts of your interface are declared in your codebase, as [dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md). Your data (products, articles, posts written by your users) changes every day and doesn't belong in the code. Usually, it goes into a second Studio or a database of your own, with its own translation workflow.
-
-With Intlayer Database, both live in the same project: same locales, same Studio, same Auto Fill, same access key.
-
-</Accordion>
-<Accordion header="Translated automatically">
-
-Write a record in one language: Auto Fill translates its multilingual fields into the other locales of your project a few seconds later, without a translation API to call. Translations you write yourself are never overwritten, and a changed source is translated again.
-
-</Accordion>
-<Accordion header="Use cases">
-
-- Product sheets: a merchant writes the description in French, customers read it in English, Spanish or German.
-- Community posts: on a forum like Reddit, each post and comment is shown in the visitor's language.
-- Articles and landing pages: editors write in one language and publish in every locale.
-- Listings and profiles: restaurants, rentals or job offers created by your users from your website or React Native app (see [User-owned records](#user-owned-records)).
-
-</Accordion>
-</AccordionGroup>
-
 ## Dictionary or table?
 
-| Use                                                                                                         | For                                                                  |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| A [dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md) | The texts of your interface, declared next to your components        |
-| A table                                                                                                     | Data created, listed and edited in bulk: products, articles, reviews |
+A button label goes in a [dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md), next to your component. A blog post goes in a table: it has an id, and you can filter, sort and edit it in bulk.
 
-Each record has an id, and `list` filters, sorts and paginates. Tables are read with `db.<table>`, not with `useIntlayer`.
-
-## Setup
+## Get started
 
 <Steps>
 <Step number={1} title="Install the package">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="Declare your tables">
+<Step number={2} title="Set your access key">
 
-Shapes go in `schemas`. `database.tables` lists which schemas become tables, with their options.
+Create an access key in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) and add it to your `.env`:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+The secret stays on the server. The browser only receives the `clientId`, which is public.
+
+</Step>
+<Step number={3} title="Declare the table of posts">
+
+`schemas` describes a post, `database.tables` stores it:
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -141,19 +118,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Set your access key">
-
-Create an access key in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) and add it to your `.env`:
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-The secret stays on the server. The browser only receives the public `clientId`.
-
-</Step>
-<Step number={4} title="Push the tables">
+<Step number={4} title="Push it">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -171,452 +136,748 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Add `--dry-run` to see the changes without applying them. Each Studio environment has its own tables and data.
+</Step>
+<Step number={5} title="Write a post in Studio">
+
+Open the **Database** page of [Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) and add a post in English. The other languages follow a few seconds later.
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="Create the client">
+<Step number={6} title="Show the posts">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+Each table is an export of `@intlayer/db`, typed from your configuration:
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-Import this file everywhere: server, browser and React Native. `db.<table>` is typed from your configuration.
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## Declaring tables
+## Read
 
-- The table name is its key in `schemas`: a letter, then up to 63 letters, digits or `_`.
-- The root of a table schema is a `z.object`. Field names can't start with `_` or contain `.` or `$`.
-- Supported types: `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, nested `object`, `optional`, `nullable`, `default`, plus `id()` and `translatable()`.
-- The backend doesn't check `refine` and `transform`. Only a server client created with `createDB({ schemas })` does.
-- Add `.describe('…')` to a schema or a field to give context to the AI that translates it.
+Change the query to see what it returns:
 
-Options of a table in `database.tables`:
+<DatabaseView view="query" />
 
-| Option       | Default | Effect                                                                                                                                            |
-| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | none    | `['price']`, or `{ fields: ['slug'], unique: true }`. A unique index on a translatable field applies per locale.                                  |
-| `autoFill`   | `false` | Translates the multilingual fields after each write. Accepts `{ locales, mode, overwriteManual }`, `mode` being `'complete'` or `'review'`.       |
-| `publicRead` | `false` | `true` lets the browser read the table. `{ where, fields }` limits the records and fields it sees. See [User-owned records](#user-owned-records). |
-| `owner`      | none    | Lets each user edit their own records from the browser. See [User-owned records](#user-owned-records).                                            |
-| `relations`  | none    | Named relations that `include` can load. See [Relations](#relations).                                                                             |
-| `variants`   | `false` | Allows record variants. See [Record variants](#record-variants).                                                                                  |
-
-## Reading records
+To read one record, use `get`. It returns `null` when the record doesn't exist:
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="Filters and pagination">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- `select` returns only the listed fields, and the result type follows it.
-- `limit` is 20 by default and 100 at most. `cursor` is `null` on the last page.
-- Every record carries `_id`, `_createdAt` and `_updatedAt`.
+Operators: `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (case-insensitive), `has` (an array contains the value), `and`, `or`.
 
-Filter operators: `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (case-insensitive), `has` (an array contains the value), `and`, `or`.
+Every record carries `_id`, `_createdAt` and `_updatedAt`.
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-To turn an untrusted string, such as a URL parameter, into an id, use `normalizeId`. To type a record in your components, use `TableRecord`:
+</Accordion>
+<Accordion header="Types and ids from a URL">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## Writing records
+</Accordion>
+</AccordionGroup>
+
+## Write
+
+Your server can write every table:
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- `insertMany` inserts several records in one request.
-- `update` returns the updated record. Pass `expectedUpdatedAt` to refuse the update when someone changed the record in the meantime.
+<AccordionGroup>
+<Accordion header="Several writes at once">
 
-`db.batch` runs up to 500 writes in one transaction. An insertion's `id` can be used by the next operations of the same batch:
+`insertMany` inserts several records of a table. `db.batch` runs up to 500 writes in one transaction, on any table:
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## Server and browser
+</Accordion>
+<Accordion header="Avoid overwriting someone else's change">
 
-`createDB()` has the same API everywhere. What it can do depends on where it runs:
+Pass the `_updatedAt` you read as `expectedUpdatedAt`: the update fails if the record changed since.
 
-|                      | Server (Node, Bun, edge, server components) | Browser and React Native                                   |
-| -------------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| Reads                | Every table                                 | `publicRead` tables, plus the signed-in user's own records |
-| Writes               | Every table                                 | The signed-in user's own records, on tables with `owner`   |
-| Variant methods      | Yes                                         | No, they fail with `SERVER_ONLY`                           |
-| `functions.<name>()` | Runs the handler                            | Calls your endpoint                                        |
+</Accordion>
+</AccordionGroup>
 
-Other writes from the browser fail with `SERVER_ONLY` before any request. With server-side rendering, read private tables in a loader, a server component or an API route, and pass the data as props.
+## Translations
 
-`createDB` options:
+Wrap a field in `translatable()` to store one value per locale. The other fields, such as a slug or a price, have a single value and are never sent to the AI.
 
-| Option                     | Effect                                                                                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `variant`                  | Default variant of every read (see [Record variants](#record-variants))                        |
-| `schemas`                  | Your zod schemas: server writes are validated locally first, `refine` and `transform` included |
-| `auth`                     | The signed-in user, from `createEndUserAuth()` (see [User-owned records](#user-owned-records)) |
-| `backendURL`               | Backend URL, `studio.backendURL` by default                                                    |
-| `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default                            |
+<DatabaseView view="languages" />
 
-## User-owned records
+- The value you write with `locale` is the source. When it changes, Auto Fill translates it again.
+- A translation written by hand is kept, and marked `stale` when the source changes.
+- A missing translation falls back to `fallbackLocale`, then the default locale, then the source.
 
-When each record belongs to a user (a restaurant page, a profile, a listing), your website and your React Native app can let users create, edit and delete their own records, without an API of your own.
+<AccordionGroup>
+<Accordion header="Read or write every language at once">
 
-Intlayer doesn't sign users in. It verifies the token issued by your auth provider: any provider that signs JWTs with `RS256`, `ES256` or `EdDSA` and publishes its public keys (Better Auth with the `jwt` plugin, Clerk, Firebase Auth, Supabase Auth, Auth0…). The token's `sub` is the user id.
+Leave `locale` out:
 
-<Steps>
-<Step number={1} title="Connect your auth provider">
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="Options of translatable()">
+
+| Option                                       | Effect                                                    |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `format`: `'text'`, `'markdown'` or `'html'` | Editor used in Studio, and instruction given to the AI    |
+| `autoFill: false`                            | Written by hand only, for a slug that differs by language |
+
+</Accordion>
+<Accordion header="Status of each translation">
+
+Read with `withTranslationStatus: true`. `_translation` then gives `source`, `manual`, `auto`, `pending`, `stale`, `failed` or `missing` for each field.
+
+</Accordion>
+</AccordionGroup>
+
+## Let users write their own records
+
+Your server can write everything. The browser and React Native apps can only read `publicRead` tables, until you say which field holds the owner of a record.
+
+With the rule below, a signed-in user adds, edits and deletes their own comments, and only theirs:
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-`issuer` and `audience` must match the tokens exactly. `jwt` also accepts an array, to move from one provider to another.
-
-</Step>
-<Step number={2} title="Declare who owns each record">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- `field` is an indexed `z.string()` field holding the user id.
-- `writableFields` lists the fields users can write. The others (`ownerId`, `status`) are only written by your server, for example by a `mutation` that publishes a restaurant after moderation.
+Give the client the token of the user once, when your app starts:
 
-</Step>
-<Step number={3} title="Pass the user's token to the client">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-The client keeps the token until it expires. On the server, `auth` is ignored: the access key already has every right.
-
-</Step>
-</Steps>
+Then write from any component:
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- `ownerId` is set from the token on insertion and never changes.
-- Another user's record answers `RECORD_NOT_FOUND`, whatever the operation.
-- A field outside `writableFields` fails with `PERMISSION_DENIED`.
-- In a public read, `where` and `orderBy` can only use public fields.
-- If your auth provider is down, issued tokens keep working until they expire, for 24 hours at most.
+<AccordionGroup>
+<Accordion header="Which auth providers work?">
 
-## Multilingual fields and Auto Fill
+Any provider that signs JWTs with `RS256`, `ES256` or `EdDSA` and publishes its public keys: Better Auth with the `jwt` plugin, Clerk, Firebase Auth, Supabase Auth, Auth0, etc. `issuer` and `audience` must match the tokens exactly, and `sub` is the user id.
 
-Fields have one value for every locale by default. Wrap a field in `translatable()` to store one value per locale and let Auto Fill translate it. Slugs, prices and dates stay out of the AI and cost no AI credits.
+`jwt` also accepts an array, to move from one provider to another. If your provider is down, issued tokens keep working until they expire, for 24 hours at most.
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="Errors">
 
-| Option of `translatable()`                   | Effect                                                       |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| `format`: `'text'`, `'markdown'` or `'html'` | Editor used in Studio, and instruction given to the AI       |
-| `autoFill: false`                            | One value per locale, written by hand only (localised slugs) |
+- `RECORD_NOT_FOUND`: the record belongs to another user.
+- `PERMISSION_DENIED`: the field isn't in `writableFields`.
+- `SERVER_ONLY`: the table has no `owner` rule, so only your server can write it.
 
-With `locale`, a translatable field is a `string`. Without it, it is an object with one value per locale:
+A public read can only filter and sort on public fields.
+
+</Accordion>
+<Accordion header="Review comments before they are published">
+
+Add a `status` field, leave it out of `writableFields`, and show only the published ones:
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- A string written with `locale` is the source value. With `autoFill` on the table, the other locales are translated a few seconds later.
-- A value written in another locale is a manual translation: Auto Fill never overwrites it, unless the table sets `overwriteManual: true`.
-- When the source changes, Auto Fill redoes its translations, and manual ones are marked `stale`.
-- A read with `locale` falls back to `fallbackLocale`, then to the default locale, then to the source locale.
-
-Pass `withTranslationStatus: true` to get the status of each translatable field in `_translation`: `source`, `manual`, `auto`, `pending`, `stale` (the source changed since), `failed` or `missing`.
-
-## Relations
-
-`id('table')` declares a reference to a record of another table, or of the same one. Every write checks that the referenced record exists.
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-`onDelete` applies when the referenced record is deleted:
+Change the status in Studio, or from your server.
 
-| `onDelete`            | Effect                                                             |
-| --------------------- | ------------------------------------------------------------------ |
-| `'restrict'`, default | The deletion fails while a record references it                    |
-| `'cascade'`           | The records that reference it are deleted too                      |
-| `'unlink'`            | The optional field is removed, or the id is removed from the array |
+</Accordion>
+</AccordionGroup>
 
-`include` loads the relations in the same request, in the same locale and variant:
+## Run your own code on the server
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+To check your own session, send an email or apply a moderation rule, the write has to go through a server.
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- An inverse relation returns a page `{ items, cursor }` on `get`, and `{ count: true }` gives a count on `list`.
-- Up to 5 relations per request, 2 levels deep.
-- In the browser, an included table must be readable too (`publicRead` or `owner`).
+[Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md) runs your functions, whatever your framework. Write one in a `.db.ts` file:
 
-## Record variants
-
-A record can have variants that override some of its fields, like [dictionary variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/variants.md). The main use is an A/B test on a title or a description.
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- A variant stores only the fields it overrides. The other fields come from the base record.
-- A record without the requested variant serves its base record.
-- `variant` also accepts an object (`{ tenant: 'school1' }`) or a preference chain (`['black_friday', 'short_title']`). To write object variants, set `variants: { objects: true }`.
-- `createDB({ variant: { blogPost: 'short_title' } })` sets a default variant for every read.
-
-To end a test, keep the winner with `promoteVariant(postId, 'short_title')`, or drop it with `deleteVariant`.
-
-## Query and mutation functions
-
-`query` and `mutation` wrap server logic with arguments validated by zod. Declare them in one module and list it in the configuration:
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-Call them the same way everywhere: server components, API routes, client components, React Native:
+Turn it on, and start your app with [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md#enabling-live-content), in development and in production:
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+Then call it from any component, under its `key`:
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- On the server, the handler runs in the process. In the browser and in React Native, the call is a `POST` to your app: the handlers, their zod schemas and their imports never reach the client bundle.
-- `functions` is typed from your module by `intlayer build`.
-- The handler receives `{ db, locale, request }`. On the server, pass `request` in the call options to check your own session.
-- A `query` handler receives a client without writes. Use `db.batch` for atomic writes.
+> With `exposeFunctions`, any visitor can call every function of your `.db` files. Check the session in each one.
 
-Serve the browser calls from one endpoint:
+<AccordionGroup>
+<Accordion header="How .db files work">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` is a table, or any other name: `key: "blog"` gives `blog.addComment()`. Write it as a plain string, because it is read at build time.
+- Use `query` instead of `mutation` for a function that only reads.
+- The code of these files never reaches the browser. Don't import them: import their `key` from `@intlayer/db`.
+- On your server, `comment.addComment()` works without Intlayer Live. Pass it `request` to check the session.
+- In a script run by Node.js without a bundler, start it with `node --import @intlayer/db/register`.
+
+</Accordion>
+<Accordion header="Limits">
+
+- The function runs outside your framework: `cookies()` or `revalidateTag()` of Next.js don't work there. Read `request` instead.
+- The answer is sent as JSON: a `Date` arrives as a string.
+- If `liveContent.url` is on another origin than your site, the browser sends no cookies. Send a token with `configureDBFunctions({ headers })`.
+
+</Accordion>
+<Accordion header="Use a server of yours instead">
+
+`createDBHandler()` takes a standard `Request` and returns a `Response`:
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- Anyone can call these functions: check the session in the handler.
-- In React Native, there is no page origin. Set the endpoint once: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
-- On the server, a call returns the handler's value as it is. From the browser, it goes through JSON: a `Date` arrives as a string.
-- Importing `src/db/functions.ts` itself from client code fails with `SERVER_ONLY`, so a handler never ships to the client unnoticed.
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## Schema changes and migrations
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-`intlayer config push` compares each table with its pushed version:
+</Accordion>
+</AccordionGroup>
 
-- New tables, new optional fields, fields with a `default` and wider constraints are applied directly.
-- A field that becomes `translatable` keeps its value as the default locale's value.
-- Removed tables are archived, never deleted.
-- Other changes (a new required field, a changed type) are applied only if every record still passes. Otherwise, the push asks for a migration.
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-Migrations are files in `db/migrations`, committed with your code:
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+With React Query or SWR, pass these calls as they are, and keep the locale in the key:
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## Relations
+
+`id("author")` references a record of another table. Name the relation in the table to load it with the post:
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="When the referenced record is deleted">
+
+| `onDelete` of `id()`  | Effect                                                             |
+| --------------------- | ------------------------------------------------------------------ |
+| `'restrict'`, default | The deletion fails while a record references it                    |
+| `'cascade'`           | The records that reference it are deleted too                      |
+| `'unlink'`            | The optional field is removed, or the id is removed from the array |
+
+</Accordion>
+<Accordion header="Several tags per post">
+
+Use an array of ids: `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)`, then `relations: { tags: { field: "tagIds" } }`.
+
+</Accordion>
+<Accordion header="Limits">
+
+- 5 relations per request, 2 levels deep.
+- With `list`, a relation such as `comments` can only be counted: `comments: { count: true }`.
+- In the browser, the included table must be readable too.
+- You can't filter on the fields of a related table. Read the ids first, then filter with `in`.
+
+</Accordion>
+</AccordionGroup>
+
+## Record variants
+
+A variant replaces some fields of a record, for example to A/B test a title. Declare it with `variants: { names: ["short_title"] }` in the table, then:
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+The other fields come from the record. To end the test, call `promoteVariant` to keep the variant, or `deleteVariant`.
+
+<Accordion header="Variants by object, or by default">
+
+- `variant` also accepts an object, `{ tenant: "school1" }`, with `variants: { objects: true }` in the table.
+- An array, `["black_friday", "short_title"]`, serves the first one that exists.
+- `configureDB({ variant: { blogPost: "short_title" } })` applies to every read.
+
+</Accordion>
+
+## Change a table
+
+Edit the schema and push again. New tables, optional fields and fields with a `default` are applied directly. A removed table is archived, not deleted.
+
+When existing records no longer fit, for example after a rename, the push asks for a migration:
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-Steps: `rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum`, `drop`. When the change needs your own code, write an `up: (record) => newRecord` function instead of `steps`.
+<Accordion header="Steps of a migration">
+
+`rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum` and `drop`. For anything else, write `up: (record) => newRecord` instead of `steps`.
+
+</Accordion>
+
+## Options
+
+Options of a table, in `database.tables`:
+
+| Option       | Default | Effect                                                                                                                                      |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexes`    | none    | `['price']`, or `{ fields: ['slug'], unique: true }`. A unique index on a translatable field applies per locale.                            |
+| `autoFill`   | `false` | Translates the multilingual fields after each write. Accepts `{ locales, mode, overwriteManual }`, `mode` being `'complete'` or `'review'`. |
+| `publicRead` | `false` | `true` lets the browser read the table. `{ where, fields }` limits the records and fields it sees.                                          |
+| `owner`      | none    | Lets each user edit their own records from the browser.                                                                                     |
+| `relations`  | none    | Named relations that `include` can load. See [Relations](#relations).                                                                       |
+| `variants`   | `false` | Allows record variants. See [Record variants](#record-variants).                                                                            |
+
+<AccordionGroup>
+<Accordion header="Supported field types">
+
+`string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, nested `object`, `optional`, `nullable`, `default`, plus `id()` and `translatable()`.
+
+- A table name starts with a letter, and has up to 64 letters, digits or `_`.
+- A field name can't start with `_` or contain `.` or `$`.
+- `refine` and `transform` only run on your server, with `configureDB({ schemas })`.
+- `.describe("…")` gives context to the AI that translates the field.
+
+</Accordion>
+<Accordion header="Options of configureDB()">
+
+| Option                     | Effect                                                              |
+| -------------------------- | ------------------------------------------------------------------- |
+| `auth`                     | The signed-in user, from `createEndUserAuth()`                      |
+| `variant`                  | Default variant of every read                                       |
+| `schemas`                  | Your zod schemas, to validate server writes locally first           |
+| `backendURL`               | Backend URL, `studio.backendURL` by default                         |
+| `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default |
+
+</Accordion>
+</AccordionGroup>
 
 ## FAQ
 
@@ -637,49 +898,14 @@ Auto Fill uses the AI credits of your plan. Only the fields wrapped in `translat
 The quota depends on your plan and is shared by every project and environment of your organisation: 100 MB on the free plan, 500 MB on Premium, unlimited on Enterprise and on a self-hosted instance. As a guide, a 10 KB article in 5 languages takes about 50 KB, so 100 MB holds about 2,000 articles.
 
 </Question>
-<Question title="Does Intlayer sign my users in?">
-
-No. Your auth provider signs users in, and Intlayer verifies the tokens it issues. See [User-owned records](#user-owned-records).
-
-</Question>
-<Question title="Can several users edit the same record?">
-
-Not from the browser: a record has one owner. For shared editing, quotas or any other rule, write a `mutation` and call it from your server, where the access key can write every record.
-
-</Question>
-<Question title="How do I review what users publish before it goes live?">
-
-Keep a `status` field out of `writableFields` and filter `publicRead` on it, as in the [restaurant example](#user-owned-records). New records stay hidden from visitors until your server sets `status: 'published'`.
-
-</Question>
-<Question title="Can I filter on the fields of a related table?">
-
-No. Run two reads: get the ids from the related table first, then filter with `in`.
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
-
-</Question>
 <Question title="Are real-time updates, full-text search and aggregations supported?">
 
 No. `contains` finds a substring, case-insensitive, and `{ count: true }` counts the records of an inverse relation.
 
 </Question>
-<Question title="What are the request limits?">
+<Question title="Do I need Intlayer Live to use the database?">
 
-- 100 records per page, 20 by default.
-- 500 operations per batch.
-- 5 relations per request, 2 levels deep.
-
-</Question>
-<Question title="Does @intlayer/db make my browser bundle heavier?">
-
-Barely: the browser client weighs under 3 KB gzipped. With `createEndUserAuth`, the code for writes is downloaded on the first write only.
+No. You only need it to call the functions of your `.db` files from the browser. It also keeps public reads in memory until their table changes.
 
 </Question>
 

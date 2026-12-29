@@ -40,6 +40,7 @@ import {
 import { splitCommaList } from '~/utils/monthlySeries';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
+import type { DatabaseViewProps } from './DatabaseView';
 import { DocHeader, type DocHeaderProps } from './DocHeader/DocHeader';
 import { FAQ, Question } from './FAQ';
 import { LinkPreviewCard } from './LinkPreviewCard';
@@ -65,6 +66,11 @@ const I18nBenchmark = lazy(() =>
 /** Loaded only by the articles holding a `<StudioView>` tag. */
 const StudioView = lazy(() =>
   import('./StudioView').then((mod) => ({ default: mod.StudioView }))
+);
+
+/** Loaded only by the articles holding a `<DatabaseView>` tag. */
+const DatabaseView = lazy(() =>
+  import('./DatabaseView').then((mod) => ({ default: mod.DatabaseView }))
 );
 
 /**
@@ -571,6 +577,12 @@ const StudioViewRenderer: FC<StudioViewProps> = (props) => (
   </Suspense>
 );
 
+const DatabaseViewRenderer: FC<DatabaseViewProps> = (props) => (
+  <Suspense fallback={<div aria-hidden className="my-4 min-h-120 w-full" />}>
+    <DatabaseView {...props} />
+  </Suspense>
+);
+
 const documentationComponents = {
   h1: ArticleTitle,
   h2: SectionTitle,
@@ -586,6 +598,7 @@ const documentationComponents = {
   NpmDownloads: NpmDownloadsRenderer,
   Sponsor,
   StudioView: StudioViewRenderer,
+  DatabaseView: DatabaseViewRenderer,
   img: ImageRenderer,
   iframe: IframeRenderer,
   ClickToOpenIframe: ClickToOpenIframeRenderer,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Perbarui konten aplikasi Anda di produksi tanpa rebuild
 description: Perbarui konten aplikasi yang sedang berjalan, termasuk di produksi, dari Intlayer Studio atau visual editor, tanpa build ulang atau deploy ulang.
@@ -231,6 +231,13 @@ Setelah perubahan, halaman Next.js yang terbuka menyegarkan Server Components pa
 
 [Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Content, `intlayer build` menyertakan nilai flag dan eksperimen dari Studio saat access key dikonfigurasi.
 
+## Dengan Intlayer Database
+
+`intlayer live` juga melayani [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_database.md):
+
+- Pembacaan tabel `publicRead` dari browser disimpan di memori sampai salah satu tabelnya berubah, paling lama 60 detik. Jika `intlayer live` tidak menjawab, browser bertanya ke backend Intlayer.
+- Dengan `database.exposeFunctions: true`, browser bisa memanggil [fungsi `query` dan `mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_database.md#menjalankan-kode-anda-sendiri-di-server) di file `.db` Anda. Fungsi itu berjalan di `intlayer live`, dengan environment variable miliknya dan file `.env` Anda.
+
 ## Men-deploy Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Jika `liveContent.url` berada di origin yang berbeda dari situs Anda, hanya halaman dari domain `auth.applicationURL` dan halaman lokal yang dapat membaca route live. Origin lain mendapat `403`.
 - `liveContent.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
-- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di Studio, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
+- Route `/_intlayer` bersifat publik dan hanya-baca. Pengecualiannya adalah fungsi di file `.db` Anda, saat `database.exposeFunctions` aktif. Konten dan flag hanya berubah di Studio, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
 - Pengunjung dapat membaca semua flag dan kamus yang disajikan. Jangan pernah menaruh secret di dalamnya, dan periksa izin di server Anda, bukan dengan flag.
 
 ## FAQ

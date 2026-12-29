@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer yapılandırması (intlayer.config.ts)"
 description: Uygulamanız için Intlayer'ı nasıl yapılandıracağınızı öğrenin. Intlayer'ı ihtiyaçlarınıza göre özelleştirmek için çeşitli ayarları ve seçenekleri anlayın.
@@ -1070,12 +1070,13 @@ database: {
 },
 ```
 
-| Alan            | Açıklama                                                                                               | Tür                                   | Varsayılan          | Not                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| `tables`        | Oluşturulacak tablolar, `schemas` içindeki şema adlarına göre anahtarlanır.                            | `Record<string, DatabaseTableConfig>` | `undefined`         | Aşağıdaki tablo seçeneklerine bakın.                                                    |
-| `auth`          | Son kullanıcı token'larının vereni (`{ jwt: { jwksURL, issuer, audience } }`), `owner` kuralları için. | `DatabaseAuthConfig`                  | `undefined`         | Kimlik doğrulama sağlayıcısını değiştirirken bir dizide birden fazla veren.             |
-| `migrationsDir` | Migrasyon dosyalarının dizini, proje köküne göre.                                                      | `string`                              | `'./db/migrations'` |                                                                                         |
-| `functions`     | `query` ve `mutation` fonksiyonlarını dışa aktaran modül, proje köküne göre.                           | `string`                              | `undefined`         | `@intlayer/db` içindeki `functions.<name>()` ile çağrılır, hem sunucuda hem tarayıcıda. |
+| Alan              | Açıklama                                                                                                                     | Tür                                   | Varsayılan          | Not                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
+| `tables`          | Oluşturulacak tablolar, `schemas` içindeki şema adlarına göre anahtarlanır.                                                  | `Record<string, DatabaseTableConfig>` | `undefined`         | Aşağıdaki tablo seçeneklerine bakın.                                                                |
+| `auth`            | Son kullanıcı token'larının vereni (`{ jwt: { jwksURL, issuer, audience } }`), `owner` kuralları için.                       | `DatabaseAuthConfig`                  | `undefined`         | Kimlik doğrulama sağlayıcısını değiştirirken bir dizide birden fazla veren.                         |
+| `migrationsDir`   | Migrasyon dosyalarının dizini, proje köküne göre.                                                                            | `string`                              | `'./db/migrations'` |                                                                                                     |
+| `functions`       | `query` ve `mutation` fonksiyonlarını export eden dosyalar: proje köküne göre yollar veya glob'lar. `[]` algılamayı kapatır. | `string \| string[]`                  | `'**/*.db.*'`       | `comment.addComment()` gibi, kendi `key` değerleri üzerinden çağrılır, hem sunucuda hem tarayıcıda. |
+| `exposeFunctions` | Tarayıcının fonksiyonları `intlayer live` üzerinden çağırmasını sağlar (`liveContent` gerektirir).                           | `boolean`                             | `false`             | Her ziyaretçi onları çağırabilir: her handler'da oturumu kontrol edin.                              |
 
 Tablo seçenekleri (`database.tables.<name>`):
 

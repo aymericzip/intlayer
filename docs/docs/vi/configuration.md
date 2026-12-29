@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -1069,12 +1069,13 @@ database: {
 },
 ```
 
-| Trường          | Mô tả                                                                                                     | Kiểu dữ liệu                          | Mặc định            | Nhận xét                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| `tables`        | Các bảng cần tạo, theo tên schema của chúng trong `schemas`.                                              | `Record<string, DatabaseTableConfig>` | `undefined`         | Xem các tùy chọn bảng bên dưới.                                                              |
-| `auth`          | Bên phát hành token của người dùng cuối (`{ jwt: { jwksURL, issuer, audience } }`), cho các rule `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Nhiều bên phát hành trong một mảng khi đang đổi nhà cung cấp xác thực.                       |
-| `migrationsDir` | Thư mục chứa các file migration, tính từ gốc dự án.                                                       | `string`                              | `'./db/migrations'` |                                                                                              |
-| `functions`     | Module export các hàm `query` và `mutation`, tính từ gốc dự án.                                           | `string`                              | `undefined`         | Được gọi bằng `functions.<name>()` của `@intlayer/db`, cả trên server lẫn trong trình duyệt. |
+| Trường            | Mô tả                                                                                                            | Kiểu dữ liệu                          | Mặc định            | Nhận xét                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `tables`          | Các bảng cần tạo, theo tên schema của chúng trong `schemas`.                                                     | `Record<string, DatabaseTableConfig>` | `undefined`         | Xem các tùy chọn bảng bên dưới.                                                                  |
+| `auth`            | Bên phát hành token của người dùng cuối (`{ jwt: { jwksURL, issuer, audience } }`), cho các rule `owner`.        | `DatabaseAuthConfig`                  | `undefined`         | Nhiều bên phát hành trong một mảng khi đang đổi nhà cung cấp xác thực.                           |
+| `migrationsDir`   | Thư mục chứa các file migration, tính từ gốc dự án.                                                              | `string`                              | `'./db/migrations'` |                                                                                                  |
+| `functions`       | Các file export hàm `query` và `mutation`: đường dẫn hoặc glob, tính từ gốc dự án. `[]` tắt tính năng phát hiện. | `string \| string[]`                  | `'**/*.db.*'`       | Được gọi trên `key` của chúng, như `comment.addComment()`, cả trên server lẫn trong trình duyệt. |
+| `exposeFunctions` | Cho phép trình duyệt gọi các hàm qua `intlayer live` (cần `liveContent`).                                        | `boolean`                             | `false`             | Mọi khách truy cập đều gọi được: hãy kiểm tra phiên trong từng handler.                          |
 
 Các tùy chọn bảng (`database.tables.<name>`):
 

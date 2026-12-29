@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -1068,12 +1068,13 @@ database: {
 },
 ```
 
-| 字段            | 说明                                                                                  | 类型                                  | 默认值              | 备注                                                                     |
-| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------ |
-| `tables`        | 要创建的表，以其在 `schemas` 中的 schema 名称为键。                                   | `Record<string, DatabaseTableConfig>` | `undefined`         | 参见下面的表选项。                                                       |
-| `auth`          | 终端用户令牌的签发方（`{ jwt: { jwksURL, issuer, audience } }`），用于 `owner` 规则。 | `DatabaseAuthConfig`                  | `undefined`         | 更换认证提供者期间，可以用数组指定多个签发方。                           |
-| `migrationsDir` | 迁移文件的目录，相对于项目根目录。                                                    | `string`                              | `'./db/migrations'` |                                                                          |
-| `functions`     | 导出 `query` 和 `mutation` 函数的模块，相对于项目根目录。                             | `string`                              | `undefined`         | 通过 `@intlayer/db` 的 `functions.<name>()` 调用，服务器和浏览器中均可。 |
+| 字段              | 说明                                                                                    | 类型                                  | 默认值              | 备注                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------- |
+| `tables`          | 要创建的表，以其在 `schemas` 中的 schema 名称为键。                                     | `Record<string, DatabaseTableConfig>` | `undefined`         | 参见下面的表选项。                                                         |
+| `auth`            | 终端用户令牌的签发方（`{ jwt: { jwksURL, issuer, audience } }`），用于 `owner` 规则。   | `DatabaseAuthConfig`                  | `undefined`         | 更换认证提供者期间，可以用数组指定多个签发方。                             |
+| `migrationsDir`   | 迁移文件的目录，相对于项目根目录。                                                      | `string`                              | `'./db/migrations'` |                                                                            |
+| `functions`       | 导出 `query` 和 `mutation` 函数的文件：路径或 glob，相对于项目根目录。`[]` 会关闭检测。 | `string \| string[]`                  | `'**/*.db.*'`       | 通过各自的 `key` 调用，例如 `comment.addComment()`，服务器和浏览器中均可。 |
+| `exposeFunctions` | 允许浏览器通过 `intlayer live` 调用这些函数（需要 `liveContent`）。                     | `boolean`                             | `false`             | 任何访客都可以调用：请在每个 handler 中检查会话。                          |
 
 表选项（`database.tables.<name>`）：
 

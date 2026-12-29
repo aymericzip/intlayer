@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from '@intlayer/design-system/icons';
 import { cn } from '@intlayer/design-system/utils';
-import { type FC, useEffect, useReducer, useRef } from 'react';
+import { type FC, type RefObject, useEffect, useReducer, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleKey } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
@@ -53,11 +53,16 @@ const FILLED_LOCALE_COUNT = RECORD_LOCALES.filter(
 /** Time before Auto Fill writes the first language, then each other one. */
 const FILL_DELAY = { first: 1200, next: 350 } as const;
 
-/** The same record in every language, side by side. */
-export const RecordLanguages: FC = () => {
+type RecordLanguagesPanelProps = {
+  /** Set to the scrolled list, to move it from outside. */
+  scrollerRef?: RefObject<HTMLElement | null>;
+};
+
+/** The same record in every language, side by side: Auto Fill translates it. */
+export const RecordLanguagesPanel: FC<RecordLanguagesPanelProps> = ({
+  scrollerRef,
+}) => {
   const { record } = useIntlayer('database-page');
-  const scrollerRef = useRef<HTMLElement>(null);
-  const isMotionReduced = useReducedMotion();
   const [translations, dispatch] = useReducer(
     translationsReducer,
     INITIAL_TRANSLATIONS
@@ -80,56 +85,11 @@ export const RecordLanguages: FC = () => {
     return () => clearTimeout(timer);
   }, [nextLocale, pendingCount, sourceTitleKey]);
 
-  /** Moves by one column, in the reading direction. */
-  const scrollByColumn = (step: 1 | -1) => {
-    const scroller = scrollerRef.current;
-    const column = scroller?.querySelector('li');
-    if (!scroller || !column) return;
-
-    const direction = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1;
-
-    scroller.scrollBy({
-      left: step * direction * column.offsetWidth,
-      behavior: isMotionReduced ? 'instant' : 'smooth',
-    });
-  };
-
   return (
-    <section className="border-b border-neutral pt-20 md:pt-32">
-      <Reveal className="flex items-end justify-between gap-6 px-4 sm:px-6 md:px-12">
-        <div>
-          <h2 className="max-w-3xl text-4xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
-            {record.title}
-          </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            {record.description}
-          </p>
-        </div>
-        <div className="hidden shrink-0 gap-2 md:flex">
-          <Button
-            label={record.previous.value}
-            Icon={ArrowLeft}
-            variant="outline"
-            color="text"
-            size="icon-lg"
-            iconClassName="rtl:rotate-180"
-            onClick={() => scrollByColumn(-1)}
-          />
-          <Button
-            label={record.next.value}
-            Icon={ArrowRight}
-            variant="outline"
-            color="text"
-            size="icon-lg"
-            iconClassName="rtl:rotate-180"
-            onClick={() => scrollByColumn(1)}
-          />
-        </div>
-      </Reveal>
-
+    <div className="@container">
       <fieldset
         aria-label={record.titleChoice.value}
-        className="m-0 mt-10 grid min-w-0 grid-cols-1 divide-y divide-text/15 border-0 border-t border-text/15 p-0 md:mt-14 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:divide-x-reverse"
+        className="m-0 grid min-w-0 grid-cols-1 divide-y divide-text/15 border-0 border-t border-text/15 p-0 @3xl:grid-cols-3 @3xl:divide-x @3xl:divide-y-0 rtl:divide-x-reverse"
       >
         {TITLE_KEYS.map((titleKey) => {
           const isSelected = titleKey === sourceTitleKey;
@@ -234,9 +194,66 @@ export const RecordLanguages: FC = () => {
           })}
         </ul>
       </section>
-      <p className="px-4 py-6 text-sm text-muted-foreground sm:px-6 md:px-12">
+      <p className="px-4 py-6 text-sm text-muted-foreground md:px-6 @3xl:px-12">
         {record.note}
       </p>
+    </div>
+  );
+};
+
+/** Section of the landing page about translations. */
+export const RecordLanguages: FC = () => {
+  const { record } = useIntlayer('database-page');
+  const scrollerRef = useRef<HTMLElement>(null);
+  const isMotionReduced = useReducedMotion();
+
+  /** Moves by one column, in the reading direction. */
+  const scrollByColumn = (step: 1 | -1) => {
+    const scroller = scrollerRef.current;
+    const column = scroller?.querySelector('li');
+    if (!scroller || !column) return;
+
+    const direction = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1;
+
+    scroller.scrollBy({
+      left: step * direction * column.offsetWidth,
+      behavior: isMotionReduced ? 'instant' : 'smooth',
+    });
+  };
+
+  return (
+    <section className="border-b border-neutral pt-20 md:pt-32">
+      <Reveal className="mb-10 flex items-end justify-between gap-6 px-4 sm:px-6 md:mb-14 md:px-12">
+        <div>
+          <h2 className="max-w-3xl text-4xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
+            {record.title}
+          </h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            {record.description}
+          </p>
+        </div>
+        <div className="hidden shrink-0 gap-2 md:flex">
+          <Button
+            label={record.previous.value}
+            Icon={ArrowLeft}
+            variant="outline"
+            color="text"
+            size="icon-lg"
+            iconClassName="rtl:rotate-180"
+            onClick={() => scrollByColumn(-1)}
+          />
+          <Button
+            label={record.next.value}
+            Icon={ArrowRight}
+            variant="outline"
+            color="text"
+            size="icon-lg"
+            iconClassName="rtl:rotate-180"
+            onClick={() => scrollByColumn(1)}
+          />
+        </div>
+      </Reveal>
+      <RecordLanguagesPanel scrollerRef={scrollerRef} />
     </section>
   );
 };

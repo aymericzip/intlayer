@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "在 Intlayer Studio 中管理内容：字典与翻译"
 description: "在 Intlayer Studio 中创建、编辑、翻译、合并和删除字典，在网站上直接编辑内容，并用标签、集合和变体进行整理。"
@@ -136,7 +136,7 @@ AI 翻译使用组织的 [AI 额度](https://github.com/aymericzip/intlayer/blob
 </Question>
 <Question title="应该使用字典还是数据库表？">
 
-界面文本请使用字典，产品、文章等数据请使用[表](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md#选字典还是表？)。
+界面文本请使用字典，产品、文章等数据请使用[表](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md#字典还是数据表？)。
 
 </Question>
 

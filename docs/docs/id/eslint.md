@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: Plugin ESLint | Aturan Lint untuk Intlayer
 description: "Temukan teks hardcoded, panggilan dinamis yang tidak bisa dioptimalkan compiler Intlayer, dan konten tak terpakai dengan eslint-plugin-intlayer, untuk ESLint dan oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access melaporkan field bersarang dan menyarankan select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access melaporkan field bersarang dan menyarankan select(). Menambahkan aturan no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Menambahkan aturan no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ Dua catatan: dukungan plugin JS di oxlint masih berstatus alfa, dan oxlint tidak
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ Jika `package.json` memiliki script `lint`, `bun lint` menjalankan script itu se
 
 ### Konfigurasi
 
-| Konfigurasi     | `no-raw-text`             | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                      | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ literal non-JSX) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                       | error                   | error                     | off                 | off                      | off                 |
+| Konfigurasi     | `no-raw-text`             | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ------------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                      | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ literal non-JSX) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                       | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` sengaja menetapkan `no-raw-text` pada `warn`: menerapkannya pada codebase yang ada akan menampilkan semua string yang belum diterjemahkan sekaligus, yang seharusnya tidak merusak proses build Anda pada hari pertama.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged template (Lit) menerima node
 Juga menghapus `.value` dari child JSX: `<h1>{content.title.value}</h1>` menjadi `<h1>{content.title}</h1>`, sehingga editor visual dapat memilih teksnya. Berlaku untuk React, Next.js, Preact, Solid, dan React Native.
 
 Mencakup React, Next.js, Preact, Solid, React Native, Vue (script dan binding `:attr`), Svelte (script dan pembacaan `$content` di markup), Angular (`content().title`), Lit, vanilla, dan Astro. `getIntlayer` dari `intlayer` dan adapter server mengembalikan string biasa sehingga tidak diperiksa.
+
+### `no-direct-database-import`
+
+Melaporkan import query atau mutation dari file `.db`-nya. Dalam bundle klien, import ini gagal dengan `SERVER_ONLY` dan dapat membawa kode server. Panggil fungsinya melalui `key`-nya yang diimpor dari `@intlayer/db`, juga di server. Import tipe diperbolehkan.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

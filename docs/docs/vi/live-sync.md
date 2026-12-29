@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Cập nhật nội dung ứng dụng trên production mà không cần rebuild
 description: Cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, từ Intlayer Studio hoặc trình chỉnh sửa trực quan, không cần build lại hay deploy lại.
@@ -231,6 +231,13 @@ Sau một thay đổi, các trang Next.js đang mở làm mới Server Component
 
 [Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) dùng cùng kết nối này. Không có Live Content, `intlayer build` sẽ đưa giá trị flag và các thử nghiệm từ Studio vào khi đã cấu hình access key.
 
+## Với Intlayer Database
+
+`intlayer live` cũng phục vụ [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md):
+
+- Các lần đọc bảng `publicRead` từ trình duyệt được giữ trong bộ nhớ cho đến khi một trong các bảng đó thay đổi, tối đa 60 giây. Nếu `intlayer live` không phản hồi, trình duyệt sẽ hỏi backend của Intlayer.
+- Với `database.exposeFunctions: true`, trình duyệt có thể gọi các [hàm `query` và `mutation`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md#chay-code-cua-ban-tren-server) trong các file `.db` của bạn. Chúng chạy trong `intlayer live`, với các biến môi trường của nó và các file `.env` của bạn.
+
 ## Deploy Live Content
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Khi `liveContent.url` nằm trên origin khác với trang của bạn, chỉ các trang thuộc tên miền của `auth.applicationURL` và các trang cục bộ mới đọc được các route live. Các origin khác nhận `403`.
 - Một `liveContent.url` ở origin khác với site của bạn phải được cho phép trong `connect-src` của chính sách bảo mật (CSP).
 - Nếu không thể truy cập `intlayer live`, các trang đang mở giữ nội dung nhận được gần nhất và tự kết nối lại.
-- Các route `/_intlayer` là công khai và chỉ đọc. Nội dung và flag chỉ thay đổi trong Studio, bằng tài khoản hoặc access key có quyền ghi. `clientSecret` không bao giờ đến trình duyệt.
+- Các route `/_intlayer` là công khai và chỉ đọc. Ngoại lệ là các hàm trong file `.db` của bạn, khi bật `database.exposeFunctions`. Nội dung và flag chỉ thay đổi trong Studio, bằng tài khoản hoặc access key có quyền ghi. `clientSecret` không bao giờ đến trình duyệt.
 - Khách truy cập có thể đọc mọi flag và dictionary được phục vụ. Đừng bao giờ đặt secret trong đó, và hãy kiểm tra quyền trên server của bạn, không phải bằng flag.
 
 ## FAQ

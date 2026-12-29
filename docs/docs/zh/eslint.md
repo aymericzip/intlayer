@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint 插件 | Intlayer 的 Lint 规则
 description: "使用 eslint-plugin-intlayer 发现硬编码文本、Intlayer 编译器无法优化的动态调用以及未使用的内容，支持 ESLint 和 oxlint。"
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access 会报告嵌套字段并建议使用 select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access 会报告嵌套字段并建议使用 select()。新增 no-direct-database-import 规则"
   - version: 9.8.5
     date: 2026-11-22
     changes: "新增 no-node-as-string 规则"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### 预设配置
 
-| 配置            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                    | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ 非 JSX 字面量) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                     | error                   | error                     | off                 | off                      | off                 |
+| 配置            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                    | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ 非 JSX 字面量) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                     | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` 特意将 `no-raw-text` 设为 `warn`：将其指向现有代码库会一次性暴露所有未翻译的字符串，这不应该在第一天就导致构建中断。
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // 标签模板（Lit）接收节点
 同时会移除 JSX 子元素中的 `.value`：`<h1>{content.title.value}</h1>` 会变为 `<h1>{content.title}</h1>`，以便可视化编辑器选中该文本。适用于 React、Next.js、Preact、Solid 和 React Native。
 
 支持 React、Next.js、Preact、Solid、React Native、Vue（script 与 `:attr` 绑定）、Svelte（script 与标记中的 `$content` 读取）、Angular（`content().title`）、Lit、vanilla 和 Astro。`intlayer` 的 `getIntlayer` 和服务端适配器返回普通字符串，不做检查。
+
+### `no-direct-database-import`
+
+报告从 `.db` 文件直接导入 query 或 mutation 的情况。在客户端 bundle 中，这种导入会以 `SERVER_ONLY` 失败，并可能带入服务器代码。请通过从 `@intlayer/db` 导入的 `key` 调用函数，在服务器上也是如此。允许导入类型。
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

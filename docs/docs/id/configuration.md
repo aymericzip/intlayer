@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -1072,12 +1072,13 @@ database: {
 },
 ```
 
-| Field           | Deskripsi                                                                                       | Tipe                                  | Default             | Catatan                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| `tables`        | Tabel yang akan dibuat, dengan key berupa nama skemanya di `schemas`.                           | `Record<string, DatabaseTableConfig>` | `undefined`         | Lihat opsi tabel di bawah.                                                                   |
-| `auth`          | Penerbit token pengguna akhir (`{ jwt: { jwksURL, issuer, audience } }`), untuk aturan `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Beberapa penerbit dalam array saat mengganti penyedia autentikasi.                           |
-| `migrationsDir` | Direktori file migrasi, relatif terhadap root proyek.                                           | `string`                              | `'./db/migrations'` |                                                                                              |
-| `functions`     | Modul yang mengekspor fungsi `query` dan `mutation`, relatif terhadap root proyek.              | `string`                              | `undefined`         | Dipanggil dengan `functions.<name>()` dari `@intlayer/db`, baik di server maupun di browser. |
+| Field             | Deskripsi                                                                                                                 | Tipe                                  | Default             | Catatan                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| `tables`          | Tabel yang akan dibuat, dengan key berupa nama skemanya di `schemas`.                                                     | `Record<string, DatabaseTableConfig>` | `undefined`         | Lihat opsi tabel di bawah.                                                                   |
+| `auth`            | Penerbit token pengguna akhir (`{ jwt: { jwksURL, issuer, audience } }`), untuk aturan `owner`.                           | `DatabaseAuthConfig`                  | `undefined`         | Beberapa penerbit dalam array saat mengganti penyedia autentikasi.                           |
+| `migrationsDir`   | Direktori file migrasi, relatif terhadap root proyek.                                                                     | `string`                              | `'./db/migrations'` |                                                                                              |
+| `functions`       | File yang mengekspor fungsi `query` dan `mutation`: path atau glob, relatif terhadap root proyek. `[]` mematikan deteksi. | `string \| string[]`                  | `'**/*.db.*'`       | Dipanggil lewat `key`-nya, seperti `comment.addComment()`, baik di server maupun di browser. |
+| `exposeFunctions` | Memungkinkan browser memanggil fungsi melalui `intlayer live` (memerlukan `liveContent`).                                 | `boolean`                             | `false`             | Setiap pengunjung dapat memanggilnya: periksa sesi di setiap handler.                        |
 
 Opsi tabel (`database.tables.<name>`):
 

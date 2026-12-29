@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "Quản lý nội dung trong Intlayer Studio: từ điển và bản dịch"
 description: "Tạo, chỉnh sửa, dịch, hợp nhất và xóa từ điển trong Intlayer Studio, chỉnh sửa nội dung trên trang của bạn và sắp xếp bằng thẻ, bộ sưu tập và biến thể."
@@ -136,7 +136,7 @@ Tạo và chỉnh sửa từ điển cần vai trò **Admin** hoặc **Thành vi
 </Question>
 <Question title="Tôi nên dùng từ điển hay bảng cơ sở dữ liệu?">
 
-Dùng từ điển cho văn bản giao diện, và [bảng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md#nen-dung-tu-đien-hay-bang?) cho dữ liệu của bạn, như sản phẩm hoặc bài viết.
+Dùng từ điển cho văn bản giao diện, và [bảng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md#tu-đien-hay-bang?) cho dữ liệu của bạn, như sản phẩm hoặc bài viết.
 
 </Question>
 

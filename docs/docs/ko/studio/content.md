@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "Intlayer Studio에서 콘텐츠 관리: 사전과 번역"
 description: "Intlayer Studio에서 사전을 생성, 편집, 번역, 병합, 삭제하고, 사이트에서 콘텐츠를 편집하며, 태그, 컬렉션, 변형으로 정리하세요."
@@ -136,7 +136,7 @@ Studio에서 사전을 삭제해도 코드의 `.content` 파일은 삭제되지 
 </Question>
 <Question title="사전과 데이터베이스 테이블 중 무엇을 사용해야 하나요?">
 
-인터페이스의 텍스트에는 사전을, 상품이나 글 같은 데이터에는 [테이블](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md#사전과-테이블의-차이)을 사용하세요.
+인터페이스의 텍스트에는 사전을, 상품이나 글 같은 데이터에는 [테이블](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md#사전과-테이블-중-무엇을-쓸까요?)을 사용하세요.
 
 </Question>
 

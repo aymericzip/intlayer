@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint プラグイン | Intlayer 用 Lint ルール
 description: "eslint-plugin-intlayer で、ハードコードされた文字列、Intlayer コンパイラが最適化できない動的呼び出し、未使用のコンテンツを検出。ESLint と oxlint に対応。"
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access がネストされたフィールドも報告し、select() を提案"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access がネストされたフィールドも報告し、select() を提案。no-direct-database-import ルールを追加"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string ルールを追加"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### プリセット設定
 
-| 設定            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                    | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ 非JSXリテラル) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                     | error                   | error                     | off                 | off                      | off                 |
+| 設定            | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                    | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ 非JSXリテラル) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                     | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` では意図的に `no-raw-text` を `warn` に設定しています: 既存のコードベースに適用した際にすべての未翻訳文字列が一斉に検出され、初日からビルドが失敗するのを防ぐためです。
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // タグ付きテンプレート (Lit) はノ�
 JSX の子要素からは `.value` を取り除きます。`<h1>{content.title.value}</h1>` は `<h1>{content.title}</h1>` になり、ビジュアルエディターでテキストを選択できるようになります。React、Next.js、Preact、Solid、React Native が対象です。
 
 React、Next.js、Preact、Solid、React Native、Vue (script と `:attr` バインディング)、Svelte (script とマークアップ内の `$content`)、Angular (`content().title`)、Lit、vanilla、Astro に対応します。`intlayer` の `getIntlayer` とサーバーアダプターはプレーンな文字列を返すため、チェック対象外です。
+
+### `no-direct-database-import`
+
+query や mutation を `.db` ファイルから直接インポートすると報告します。クライアントバンドルではこのインポートは `SERVER_ONLY` で失敗し、サーバーのコードが含まれる可能性があります。サーバー側でも `@intlayer/db` からインポートした `key` 経由で関数を呼び出してください。型のインポートは許可されます。
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

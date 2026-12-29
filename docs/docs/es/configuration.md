@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-27
+updatedAt: 2026-12-28
 priority: 8
 title: "Configuración de Intlayer (intlayer.config.ts)"
 description: Aprenda a configure Intlayer para su aplicación. Entienda los diversos ajustes y opciones disponibles para personalizar Intlayer según sus necesidades.
@@ -1075,12 +1075,13 @@ database: {
 },
 ```
 
-| Campo           | Descripción                                                                                                       | Tipo                                  | Por defecto         | Nota                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
-| `tables`        | Tablas a crear, indexadas por el nombre de su esquema en `schemas`.                                               | `Record<string, DatabaseTableConfig>` | `undefined`         | Consulta las opciones de tabla más abajo.                                                        |
-| `auth`          | Emisor de los tokens de los usuarios finales (`{ jwt: { jwksURL, issuer, audience } }`), para las reglas `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Varios emisores en un array mientras cambias de proveedor de autenticación.                      |
-| `migrationsDir` | Directorio de los archivos de migración, relativo a la raíz del proyecto.                                         | `string`                              | `'./db/migrations'` |                                                                                                  |
-| `functions`     | Módulo que exporta las funciones `query` y `mutation`, relativo a la raíz del proyecto.                           | `string`                              | `undefined`         | Se llaman con `functions.<name>()` de `@intlayer/db`, tanto en el servidor como en el navegador. |
+| Campo             | Descripción                                                                                                                             | Tipo                                  | Por defecto         | Nota                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `tables`          | Tablas a crear, indexadas por el nombre de su esquema en `schemas`.                                                                     | `Record<string, DatabaseTableConfig>` | `undefined`         | Consulta las opciones de tabla más abajo.                                                         |
+| `auth`            | Emisor de los tokens de los usuarios finales (`{ jwt: { jwksURL, issuer, audience } }`), para las reglas `owner`.                       | `DatabaseAuthConfig`                  | `undefined`         | Varios emisores en un array mientras cambias de proveedor de autenticación.                       |
+| `migrationsDir`   | Directorio de los archivos de migración, relativo a la raíz del proyecto.                                                               | `string`                              | `'./db/migrations'` |                                                                                                   |
+| `functions`       | Archivos que exportan las funciones `query` y `mutation`: rutas o globs, relativos a la raíz del proyecto. `[]` desactiva la detección. | `string \| string[]`                  | `'**/*.db.*'`       | Se llaman sobre su `key`, como `comment.addComment()`, tanto en el servidor como en el navegador. |
+| `exposeFunctions` | Permite que el navegador llame a las funciones, a través de `intlayer live` (requiere `liveContent`).                                   | `boolean`                             | `false`             | Cualquier visitante puede llamarlas: comprueba la sesión en cada handler.                         |
 
 Opciones de tabla (`database.tables.<name>`):
 

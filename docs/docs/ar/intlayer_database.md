@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
-title: "Intlayer Database وجداول متعددة اللغات يترجمها الذكاء الاصطناعي"
-description: "خزّن المنتجات والمقالات ومحتوى المستخدمين في جداول ذات أنواع محددة تعرّفها باستخدام Zod. تترجم Auto Fill الحقول متعددة اللغات ويستطيع كل مستخدم تعديل سجلاته من المتصفح أو تطبيق React Native."
+title: "Intlayer Database: جداول متعددة اللغات يترجمها الذكاء الاصطناعي"
+description: "خزّن المقالات والمنتجات والتعليقات في جداول ذات أنواع محددة تعرّفها باستخدام zod. يترجمها Auto Fill، ويستطيع المستخدمون كتابة سجلاتهم من المتصفح أو من تطبيق React Native."
 keywords:
   - قاعدة بيانات
   - قاعدة بيانات متعددة اللغات
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "الإصدار الأول"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-تخزّن Intlayer Database بيانات تطبيقك كالمنتجات والمقالات وصفحات المطاعم في جداول ذات أنواع محددة. تترجم [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) الحقول متعددة اللغات. عرّف الجداول باستخدام Zod في `intlayer.config.ts` واقرأ بياناتها واكتبها باستخدام العميل `@intlayer/db` وعدّلها في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
+يخزّن Intlayer Database المحتوى الذي يتغير كل يوم: المقالات والمنتجات والتعليقات. تكتب السجل بلغة واحدة، ويترجمه [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) إلى باقي اللغات.
 
-> ‏Intlayer Database في مرحلة المعاينة: الحزمة `@intlayer/db` منشورة فقط بإصدار canary ‏10.0.0 وقد تتغير واجهتها البرمجية.
+مثال كامل، من الجدول إلى التعليقات:
 
-## المحتويات
+- [إنشاء مدونة متعددة اللغات مع تعليقات في Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/multilingual_blog_nextjs.md)
+
+> حزمة `@intlayer/db` في مرحلة المعاينة: تُنشر فقط كإصدار canary 10.0.0، وقد تتغير واجهتها البرمجية.
+
+## جدول المحتويات
 
 <TOC />
 
-<StudioView page="database" />
-
-## لماذا تستخدم Intlayer Database؟
-
-<AccordionGroup>
-<Accordion header="المحتوى والبيانات في مكان واحد">
-
-تعرّف نصوص الواجهة في الكود على هيئة [قواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md). أما المنتجات والمقالات ومنشورات المستخدمين فتتغير يوميًا ولا يناسبها التخزين في الكود. عادةً ما تحتاج إلى نظام إدارة محتوى آخر أو قاعدة بيانات خاصة بمسار ترجمة مستقل.
-
-تجمع Intlayer Database الاثنين في مشروع واحد يشتركان فيه في اللغات ونظام إدارة المحتوى وميزة Auto Fill ومفتاح الوصول.
-
-</Accordion>
-<Accordion header="ترجمة تلقائية">
-
-اكتب سجلًا بلغة واحدة وستترجم Auto Fill حقوله متعددة اللغات إلى لغات المشروع الأخرى بعد ثوانٍ دون استدعاء واجهة ترجمة. تحافظ على ترجماتك اليدوية وتعيد الترجمة عند تغيّر المصدر.
-
-</Accordion>
-<Accordion header="أمثلة على الاستخدام">
-
-- يكتب التاجر وصف المنتج بالفرنسية ويقرؤه العملاء بالإنجليزية أو الإسبانية أو الألمانية.
-- في منتدى مثل Reddit يرى الزائر كل منشور وتعليق بلغته.
-- يكتب المحررون المقالات وصفحات الهبوط بلغة واحدة وينشرونها بكل اللغات.
-- ينشئ المستخدمون ملفات تعريف وإعلانات لمطاعم أو عقارات للإيجار أو وظائف من موقعك أو تطبيق React Native (راجع [سجلات المستخدمين](#سجلات-المستخدمين)).
-
-</Accordion>
-</AccordionGroup>
-
 ## قاموس أم جدول؟
 
-| الأداة                                                                                             | الاستخدام                                                                  |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [قاموس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md) | نصوص الواجهة التي تعرّفها بجوار المكوّنات                                   |
-| جدول                                                                                              | البيانات التي تنشئها وتعرضها وتعدّلها جماعيًا كالمنتجات والمقالات والمراجعات |
+يوضع نص الزر في [قاموس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md) بجانب المكوّن. أما مقال المدونة فيوضع في جدول: له معرّف id، ويمكنك تصفيته وترتيبه وتعديله مع غيره دفعة واحدة.
 
-لكل سجل معرّف. تدعم `list` التصفية والترتيب وتقسيم النتائج إلى صفحات. استخدم `db.<table>` لقراءة الجداول بدلًا من `useIntlayer`.
-
-## الإعداد
+## البدء
 
 <Steps>
 <Step number={1} title="ثبّت الحزمة">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="عرّف الجداول">
+<Step number={2} title="اضبط مفتاح الوصول">
 
-ضع بُنى البيانات في `schemas` وحدد في `database.tables` المخططات التي ستصبح جداول وخياراتها.
+أنشئ مفتاح وصول في [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) وأضفه إلى ملف `.env`:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+يبقى السر على الخادم. لا يتلقى المتصفح سوى `clientId`، وهو قيمة عامة.
+
+</Step>
+<Step number={3} title="عرّف جدول المقالات">
+
+يصف `schemas` المقال، ويخزّنه `database.tables`:
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -141,19 +118,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="اضبط مفتاح الوصول">
-
-أنشئ مفتاح وصول في [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) وأضفه إلى `.env`.
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-يبقى السر على الخادم ولا يتلقى المتصفح سوى `clientId` العام.
-
-</Step>
-<Step number={4} title="ارفع الجداول">
+<Step number={4} title="أرسل الجدول">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -171,515 +136,776 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-أضف `--dry-run` لمعاينة التغييرات دون تطبيقها. لكل بيئة في نظام إدارة المحتوى جداولها وبياناتها الخاصة.
+</Step>
+<Step number={5} title="اكتب مقالًا في Studio">
+
+افتح صفحة **Database** في [Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) وأضف مقالًا بالإنجليزية. تصل باقي اللغات بعد ثوانٍ.
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="أنشئ العميل">
+<Step number={6} title="اعرض المقالات">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+كل جدول هو export من `@intlayer/db`، وتأتي أنواعه من إعداداتك:
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-استورد الملف على الخادم وفي المتصفح وفي React Native. تُستنتج أنواع `db.<table>` من إعداداتك.
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## تعريف الجداول
+## القراءة
 
-- اسم الجدول هو مفتاحه في `schemas`. يبدأ بحرف يتبعه حتى 63 حرفًا أو رقمًا أو علامة `_`.
-- جذر مخطط الجدول هو `z.object`. لا يجوز أن يبدأ اسم الحقل بـ `_` أو يتضمن `.` أو `$`.
-- تشمل الأنواع المدعومة `string` و`number` و`boolean` و`date` و`enum` و`literal` و`array` و`object` متداخلًا و`optional` و`nullable` و`default` إضافةً إلى `id()` و`translatable()`.
-- لا يتحقق الخادم الخلفي من `refine` و`transform`. يقوم بذلك فقط عميل الخادم المنشأ عبر `createDB({ schemas })`.
-- أضف `.describe('…')` إلى المخطط أو الحقل لتزويد الذكاء الاصطناعي بسياق الترجمة.
+غيّر الاستعلام لترى ما يعيده:
 
-خيارات الجدول في `database.tables`
+<DatabaseView view="query" />
 
-| الخيار       | القيمة الافتراضية | التأثير                                                                                                                                 |
-| ------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | لا يوجد           | `['price']` أو `{ fields: ['slug'], unique: true }`. يُطبّق شرط التفرد في فهرس الحقل القابل للترجمة لكل لغة على حدة.                      |
-| `autoFill`   | `false`          | يترجم الحقول متعددة اللغات بعد كل كتابة. يقبل `{ locales, mode, overwriteManual }` حيث تكون قيمة `mode` إما `'complete'` أو `'review'`. |
-| `publicRead` | `false`          | يتيح `true` للمتصفح قراءة الجدول. يحدّ `{ where, fields }` من السجلات والحقول الظاهرة. راجع [سجلات المستخدمين](#سجلات-المستخدمين).          |
-| `owner`      | لا يوجد           | يتيح لكل مستخدم تعديل سجلاته من المتصفح. راجع [سجلات المستخدمين](#سجلات-المستخدمين).                                                       |
-| `relations`  | لا يوجد           | علاقات مسمّاة يمكن تحميلها باستخدام `include`. راجع [العلاقات](#العلاقات).                                                                  |
-| `variants`   | `false`          | يسمح بإنشاء نسخ مختلفة للسجل. راجع [نسخ السجلات](#نسخ-السجلات).                                                                           |
-
-## قراءة السجلات
+لقراءة سجل واحد، استخدم `get`. يعيد `null` إذا لم يكن السجل موجودًا:
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="التصفية وتقسيم الصفحات">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- تُرجع `select` الحقول المحددة فقط ويتوافق نوع النتيجة معها.
-- القيمة الافتراضية لـ `limit` هي 20 والحد الأقصى 100. في الصفحة الأخيرة تكون قيمة `cursor` هي `null`.
-- يتضمن كل سجل `_id` و`_createdAt` و`_updatedAt`.
+المعاملات: `eq`، `ne`، `in`، `nin`، `gt`، `gte`، `lt`، `lte`، `exists`، `contains` (دون تمييز حالة الأحرف)، `has` (المصفوفة تحتوي على القيمة)، `and`، `or`.
 
-عوامل التصفية هي `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (دون تمييز حالة الأحرف) و`has` (المصفوفة تحتوي على القيمة) و`and` و`or`.
+يحمل كل سجل `_id` و`_createdAt` و`_updatedAt`.
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-استخدم `normalizeId` لتحويل نص غير موثوق مثل معامل URL إلى معرّف. استخدم `TableRecord` لتحديد نوع السجل في مكوّناتك.
+</Accordion>
+<Accordion header="الأنواع والمعرّفات القادمة من عنوان URL">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## كتابة السجلات
+</Accordion>
+</AccordionGroup>
+
+## الكتابة
+
+يستطيع خادمك الكتابة في كل الجداول:
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- تدرج `insertMany` عدة سجلات بطلب واحد.
-- تُرجع `update` السجل المحدّث. مرّر `expectedUpdatedAt` لرفض التحديث إذا عدّل شخص آخر السجل في هذه الأثناء.
+<AccordionGroup>
+<Accordion header="عدة عمليات كتابة معًا">
 
-تنفّذ `db.batch` حتى 500 عملية كتابة في معاملة واحدة. يمكن للعمليات اللاحقة في الدفعة نفسها استخدام `id` الناتج عن الإدراج.
+يُدرج `insertMany` عدة سجلات في جدول واحد. وينفّذ `db.batch` حتى 500 عملية كتابة في معاملة واحدة، على أي جدول:
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## الخادم والمتصفح
+</Accordion>
+<Accordion header="تجنّب الكتابة فوق تعديل شخص آخر">
 
-توفّر `createDB()` واجهة API نفسها في كل مكان. تعتمد العمليات المتاحة على بيئة التشغيل.
+مرّر قيمة `_updatedAt` التي قرأتها في `expectedUpdatedAt`: يفشل التحديث إذا تغيّر السجل منذ ذلك الحين.
 
-|                      | الخادم (Node وBun وبيئات الحافة ومكوّنات الخادم) | المتصفح وReact Native                                   |
-| -------------------- | ----------------------------------------------- | ------------------------------------------------------- |
-| القراءة              | كل الجداول                                      | جداول `publicRead` وسجلات المستخدم المسجّل دخوله          |
-| الكتابة              | كل الجداول                                      | سجلات المستخدم المسجّل دخوله في الجداول التي تضبط `owner` |
-| دوال النسخ           | نعم                                             | لا، تفشل بالخطأ `SERVER_ONLY`                            |
-| `functions.<name>()` | يشغّل المعالج                                    | يستدعي نقطة النهاية الخاصة بك                           |
+</Accordion>
+</AccordionGroup>
 
-تفشل بقية عمليات الكتابة من المتصفح بالخطأ `SERVER_ONLY` قبل إرسال أي طلب. عند التصيير على الخادم اقرأ الجداول الخاصة في loader أو مكوّن خادم أو مسار API ومرّر البيانات كخصائص للمكوّنات.
+## الترجمات
 
-خيارات `createDB`
+غلّف الحقل بـ `translatable()` لتخزين قيمة لكل لغة. الحقول الأخرى، مثل slug أو السعر، لها قيمة واحدة ولا تُرسل أبدًا إلى الذكاء الاصطناعي.
 
-| الخيار                     | التأثير                                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                         |
-| `schemas`                  | مخططات zod الخاصة بك: يُتحقق من عمليات الكتابة على الخادم محليًا أولًا بما في ذلك `refine` و`transform` |
-| `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين))          |
-| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `studio.backendURL`                                            |
-| `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                          |
+<DatabaseView view="languages" />
 
-## سجلات المستخدمين
+- القيمة التي تكتبها مع `locale` هي المصدر. عندما تتغير، يعيد Auto Fill ترجمتها.
+- تبقى الترجمة المكتوبة يدويًا كما هي، وتُعلَّم بـ `stale` عندما يتغير المصدر.
+- عند غياب الترجمة يُستخدم `fallbackLocale`، ثم اللغة الافتراضية، ثم المصدر.
 
-عندما يكون لكل سجل مالك واحد، كصفحة مطعم أو ملف شخصي أو إعلان، يمكن لموقعك وتطبيق React Native السماح للمستخدمين بإنشاء سجلاتهم وتعديلها وحذفها دون بناء API خاص بك.
+<AccordionGroup>
+<Accordion header="قراءة كل اللغات أو كتابتها دفعة واحدة">
 
-لا تتولى Intlayer تسجيل الدخول. تتحقق من الرمز الذي يصدره مزوّد المصادقة لديك. يمكنك استخدام أي مزوّد يوقّع رموز JWT باستخدام `RS256` أو `ES256` أو `EdDSA` وينشر مفاتيحه العامة، مثل Better Auth مع إضافة `jwt` أو Clerk أو Firebase Auth أو Supabase Auth أو Auth0. يمثّل `sub` في الرمز معرّف المستخدم.
+لا تمرّر `locale`:
 
-<Steps>
-<Step number={1} title="اربط مزوّد المصادقة">
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="خيارات translatable()">
+
+| الخيار                                         | الأثر                                                              |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| `format`: `'text'` أو `'markdown'` أو `'html'` | المحرر المستخدم في Studio، والتعليمات المرسلة إلى الذكاء الاصطناعي |
+| `autoFill: false`                              | يُكتب يدويًا فقط، لـ slug يختلف حسب اللغة                           |
+
+</Accordion>
+<Accordion header="حالة كل ترجمة">
+
+اقرأ مع `withTranslationStatus: true`. عندها يعطي `_translation` لكل حقل `source`، `manual`، `auto`، `pending`، `stale`، `failed` أو `missing`.
+
+</Accordion>
+</AccordionGroup>
+
+## السماح للمستخدمين بكتابة سجلاتهم
+
+يستطيع خادمك كتابة كل شيء. أما المتصفح وتطبيقات React Native فتقرأ جداول `publicRead` فقط، إلى أن تحدد الحقل الذي يحمل مالك السجل.
+
+بالقاعدة التالية، يضيف المستخدم المسجّل دخوله تعليقاته ويعدّلها ويحذفها، وتعليقاته هو فقط:
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-يجب أن يطابق `issuer` و`audience` قيم الرموز تمامًا. يقبل `jwt` أيضًا مصفوفة للانتقال بين مزوّدين.
-
-</Step>
-<Step number={2} title="حدّد مالك كل سجل">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- يشير `field` إلى حقل `z.string()` مفهرس يحمل معرّف المستخدم.
-- يحدّد `writableFields` الحقول التي يمكن للمستخدمين الكتابة فيها. يكتب الخادم وحده الحقول المتبقية (`ownerId` و`status`) مثلًا عبر `mutation` تنشر صفحة مطعم بعد مراجعتها.
+أعطِ العميل token المستخدم مرة واحدة عند بدء التطبيق:
 
-</Step>
-<Step number={3} title="مرّر رمز المستخدم إلى العميل">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-يحتفظ العميل بالرمز حتى انتهاء صلاحيته. يتجاهل الخادم `auth` لأن مفتاح الوصول يمنح جميع الصلاحيات.
-
-</Step>
-</Steps>
+ثم اكتب من أي مكوّن:
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- يُضبط `ownerId` من الرمز عند الإدراج ولا يتغير أبدًا.
-- تُرجع أي عملية على سجل مستخدم آخر الخطأ `RECORD_NOT_FOUND`.
-- تفشل الكتابة في حقل خارج `writableFields` بالخطأ `PERMISSION_DENIED`.
-- في القراءة العامة لا يمكن لـ `where` و`orderBy` استخدام سوى الحقول العامة.
-- إذا تعطل مزوّد المصادقة تظل الرموز الصادرة صالحة حتى انتهاء صلاحيتها ولمدة 24 ساعة على الأكثر.
+<AccordionGroup>
+<Accordion header="ما مزوّدو المصادقة المدعومون؟">
 
-## الحقول متعددة اللغات وميزة Auto Fill
+أي مزوّد يوقّع رموز JWT باستخدام `RS256` أو `ES256` أو `EdDSA` وينشر مفاتيحه العامة: Better Auth مع إضافة `jwt`، وClerk، وFirebase Auth، وSupabase Auth، وAuth0 وغيرها. يجب أن يطابق `issuer` و`audience` الرموز تمامًا، و`sub` هو معرّف المستخدم.
 
-لكل حقل افتراضيًا قيمة مشتركة بين اللغات. غلّف الحقل بـ `translatable()` لحفظ قيمة لكل لغة وترجمتها عبر Auto Fill. لا تُرسل معرّفات الروابط والأسعار والتواريخ إلى الذكاء الاصطناعي ولا تستهلك رصيدًا.
+يقبل `jwt` مصفوفة أيضًا، للانتقال من مزوّد إلى آخر. وإذا تعطل المزوّد، تبقى الرموز الصادرة صالحة حتى انتهاء مدتها، ولمدة 24 ساعة على الأكثر.
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="الأخطاء">
 
-| خيار `translatable()`                               | التأثير                                                                      |
-| --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `format` بقيمة `'text'` أو `'markdown'` أو `'html'` | المحرّر المستخدم في نظام إدارة المحتوى والتعليمات المقدّمة إلى الذكاء الاصطناعي |
-| `autoFill: false`                                   | قيمة لكل لغة تُكتب يدويًا فقط، مثل معرّفات الروابط المترجمة                     |
+- `RECORD_NOT_FOUND`: السجل يخص مستخدمًا آخر.
+- `PERMISSION_DENIED`: الحقل غير موجود في `writableFields`.
+- `SERVER_ONLY`: لا يحتوي الجدول على قاعدة `owner`، لذا لا يستطيع الكتابة فيه سوى خادمك.
 
-عند تحديد `locale` تكون قيمة الحقل القابل للترجمة من نوع `string`. عند إغفاله تحصل على كائن بقيمة لكل لغة.
+لا يمكن للقراءة العامة التصفية والترتيب إلا حسب الحقول العامة.
+
+</Accordion>
+<Accordion header="مراجعة التعليقات قبل نشرها">
+
+أضف حقل `status`، ولا تضعه في `writableFields`، واعرض التعليقات المنشورة فقط:
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- النص المكتوب مع `locale` هو القيمة المصدر. عند تفعيل `autoFill` للجدول تُترجم القيمة إلى بقية اللغات بعد ثوانٍ.
-- القيمة المكتوبة بلغة أخرى ترجمة يدوية لا تستبدلها Auto Fill إلا إذا ضُبط `overwriteManual: true` في الجدول.
-- عند تغيّر المصدر تعيد Auto Fill ترجماتها وتُوسَم الترجمات اليدوية بالحالة `stale`.
-- عند القراءة باستخدام `locale` يكون البديل الأول `fallbackLocale` ثم اللغة الافتراضية ثم لغة المصدر.
-
-مرّر `withTranslationStatus: true` للحصول في `_translation` على حالة كل حقل قابل للترجمة. القيم الممكنة هي `source` و`manual` و`auto` و`pending` و`stale` (تغيّر المصدر منذ الترجمة) و`failed` و`missing`.
-
-## العلاقات
-
-يعرّف `id('table')` مرجعًا إلى سجل في الجدول نفسه أو في جدول آخر. تتحقق كل عملية كتابة من وجود السجل المشار إليه.
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-يسري `onDelete` عند حذف السجل المشار إليه.
+غيّر الحالة في Studio أو من خادمك.
 
-| `onDelete`             | التأثير                                        |
-| ---------------------- | ---------------------------------------------- |
-| `'restrict'` (افتراضي) | يفشل الحذف ما دام هناك سجل يشير إليه           |
-| `'cascade'`            | تُحذف السجلات التي تشير إليه أيضًا                |
-| `'unlink'`             | يُزال الحقل الاختياري أو يُزال المعرّف من المصفوفة |
+</Accordion>
+</AccordionGroup>
 
-يحمّل `include` العلاقات في الطلب نفسه وباللغة والنسخة نفسيهما.
+## تشغيل كودك على الخادم
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+للتحقق من جلستك الخاصة أو إرسال بريد أو تطبيق قاعدة إشراف، يجب أن تمر الكتابة عبر خادم.
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- تُرجع العلاقة العكسية صفحة `{ items, cursor }` عند استخدام `get` ويعطي `{ count: true }` عدد السجلات مع `list`.
-- الحد الأقصى 5 علاقات في الطلب بعمق مستويين.
-- في المتصفح يجب أيضًا السماح بقراءة الجدول المضمّن (`publicRead` أو `owner`).
+يشغّل [Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) دوالك مهما كان إطار العمل. اكتب دالة في ملف `.db.ts`:
 
-## نسخ السجلات
-
-قد تكون للسجل نسخ تستبدل بعض حقوله، مثل [نسخ القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md). الاستخدام الأشيع هو اختبار A/B لعنوان أو وصف.
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- تخزّن النسخة الحقول التي تستبدلها فقط. تأتي بقية الحقول من السجل الأساسي.
-- إذا لم تتوفّر النسخة المطلوبة يُعاد السجل الأساسي.
-- يقبل `variant` أيضًا كائنًا (`{ tenant: 'school1' }`) أو سلسلة تفضيلات (`['black_friday', 'short_title']`). لكتابة نسخ على شكل كائنات اضبط `variants: { objects: true }`.
-- يحدّد `createDB({ variant: { blogPost: 'short_title' } })` النسخة الافتراضية لكل قراءة.
-
-لإنهاء الاختبار اعتمد النسخة الفائزة باستخدام `promoteVariant(postId, 'short_title')` أو احذفها باستخدام `deleteVariant`.
-
-## دالتا query وmutation
-
-تغلّف `query` و`mutation` منطق الخادم بمعاملات يتحقق منها Zod. عرّفها في وحدة واحدة واذكر هذه الوحدة في الإعدادات:
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-استدعها بالطريقة نفسها في كل مكان: مكوّنات الخادم ومسارات API ومكوّنات العميل وReact Native:
+فعّله، وشغّل تطبيقك بواسطة [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md#تفعيل-live-content) في التطوير وفي الإنتاج:
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+ثم استدعِ الدالة من أي مكوّن عبر `key` الخاص بها:
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- على الخادم يعمل المعالج داخل العملية نفسها. في المتصفح وReact Native يكون الاستدعاء طلب `POST` إلى تطبيقك: لا تصل المعالجات ولا مخططات zod ولا استيراداتها إلى حزمة العميل أبدًا.
-- يولّد `intlayer build` أنواع `functions` من وحدتك.
-- يتلقى المعالج `{ db, locale, request }`. على الخادم مرّر `request` ضمن خيارات الاستدعاء للتحقق من جلستك.
-- يتلقى معالج `query` عميلًا لا يدعم الكتابة. استخدم `db.batch` لعمليات الكتابة الذرية.
+> مع `exposeFunctions`، يستطيع أي زائر استدعاء كل دوال ملفات `.db` لديك. تحقق من الجلسة في كل دالة.
 
-استقبل استدعاءات المتصفح من نقطة نهاية واحدة:
+<AccordionGroup>
+<Accordion header="كيف تعمل ملفات .db">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` هو اسم جدول أو أي اسم آخر: `key: "blog"` يعطي `blog.addComment()`. اكتبه كـ string بسيط، لأنه يُقرأ أثناء الـ build.
+- استخدم `query` بدلًا من `mutation` للدالة التي تقرأ فقط.
+- لا يصل كود هذه الملفات إلى المتصفح أبدًا. لا تستوردها، بل استورد `key` الخاص بها من `@intlayer/db`.
+- على خادمك، يعمل `comment.addComment()` دون Intlayer Live. مرّر له `request` للتحقق من الجلسة.
+- السكربت الذي يشغّله Node.js دون bundler يبدأ بـ `node --import @intlayer/db/register`.
+
+</Accordion>
+<Accordion header="الحدود">
+
+- تعمل الدالة خارج إطار العمل: لا يعمل `cookies()` أو `revalidateTag()` من Next.js هناك. اقرأ `request` بدلًا منهما.
+- تُرسل الاستجابة بصيغة JSON: يصل `Date` كـ string.
+- إذا كان `liveContent.url` على origin مختلف عن موقعك، فلا يرسل المتصفح ملفات تعريف الارتباط. أرسل token باستخدام `configureDBFunctions({ headers })`.
+
+</Accordion>
+<Accordion header="استخدام خادمك الخاص بدلًا من ذلك">
+
+يأخذ `createDBHandler()` كائن `Request` القياسي ويعيد `Response`:
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- يمكن لأي شخص استدعاء هذه الدوال: تحقق من الجلسة داخل المعالج.
-- لا يوجد في React Native أصل للصفحة. اضبط نقطة النهاية مرة واحدة: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
-- على الخادم يُرجع الاستدعاء قيمة المعالج كما هي. من المتصفح تمر القيمة عبر JSON: تصل `Date` على شكل نص.
-- استيراد `src/db/functions.ts` نفسه من كود العميل يفشل بالخطأ `SERVER_ONLY` حتى لا ينتقل أي معالج إلى العميل دون علمك.
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## تغييرات المخطط وترحيل البيانات
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-يقارن `intlayer config push` كل جدول بنسخته المرفوعة سابقًا.
+</Accordion>
+</AccordionGroup>
 
-- تُطبّق مباشرةً الجداول الجديدة والحقول الاختيارية الجديدة والحقول ذات القيمة `default` وتخفيف القيود.
-- عندما يصبح الحقل `translatable` تُحفظ قيمته للغة الافتراضية.
-- تُؤرشف الجداول المُزالة ولا تُحذف أبدًا.
-- لا تُطبّق التغييرات الأخرى مثل إضافة حقل إلزامي أو تغيير نوع إلا إذا بقيت كل السجلات صالحة. وإلا طُلِب ترحيل البيانات عند الرفع.
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-احفظ ملفات الترحيل في `db/migrations` وأدرجها مع الكود في نظام إدارة الإصدارات.
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+مع React Query أو SWR، مرّر هذه الاستدعاءات كما هي، وأبقِ اللغة في المفتاح:
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## العلاقات
+
+يشير `id("author")` إلى سجل في جدول آخر. سمِّ العلاقة في الجدول لتحميلها مع المقال:
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="عند حذف السجل المشار إليه">
+
+| `onDelete` في `id()`   | الأثر                                            |
+| ---------------------- | ----------------------------------------------- |
+| `'restrict'`، الافتراضي | يفشل الحذف ما دام هناك سجل يشير إليه            |
+| `'cascade'`            | تُحذف أيضًا السجلات التي تشير إليه                 |
+| `'unlink'`             | يُزال الحقل الاختياري، أو يُزال المعرّف من المصفوفة |
+
+</Accordion>
+<Accordion header="عدة وسوم لكل مقال">
+
+استخدم مصفوفة من المعرّفات: `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)`، ثم `relations: { tags: { field: "tagIds" } }`.
+
+</Accordion>
+<Accordion header="الحدود">
+
+- 5 علاقات لكل طلب، بعمق مستويين.
+- مع `list`، لا يمكن سوى عدّ علاقة مثل `comments`: `comments: { count: true }`.
+- في المتصفح، يجب أن يكون الجدول المضمَّن قابلًا للقراءة أيضًا.
+- لا يمكنك التصفية حسب حقول جدول مرتبط. اقرأ المعرّفات أولًا، ثم صفِّ باستخدام `in`.
+
+</Accordion>
+</AccordionGroup>
+
+## متغيرات السجل
+
+يستبدل المتغير بعض حقول السجل، لاختبار A/B لعنوان مثلًا. عرّفه في الجدول بـ `variants: { names: ["short_title"] }`، ثم:
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+تأتي الحقول الأخرى من السجل. لإنهاء الاختبار، استدعِ `promoteVariant` للاحتفاظ بالمتغير، أو `deleteVariant`.
+
+<Accordion header="متغيرات حسب كائن، أو افتراضية">
+
+- يقبل `variant` كائنًا أيضًا، `{ tenant: "school1" }`، مع `variants: { objects: true }` في الجدول.
+- المصفوفة `["black_friday", "short_title"]` تعيد أول متغير موجود.
+- يُطبَّق `configureDB({ variant: { blogPost: "short_title" } })` على كل عمليات القراءة.
+
+</Accordion>
+
+## تغيير جدول
+
+عدّل المخطط ثم نفّذ push مرة أخرى. تُطبَّق مباشرة الجداول الجديدة والحقول الاختيارية والحقول التي لها `default`. أما الجدول المُزال فيُؤرشف ولا يُحذف.
+
+عندما لا تعود السجلات الحالية مناسبة، بعد إعادة تسمية مثلًا، يطلب الـ push عملية migration:
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-خطوات الترحيل المتاحة هي `rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum`, `drop`. إذا احتجت إلى كود مخصص فاكتب دالة `up: (record) => newRecord` بدلًا من `steps`.
+<Accordion header="خطوات الـ migration">
 
-## الأسئلة الشائعة
+`rename`، `wrap`، `unwrap`، `toArray`، `cast`، `toTranslatable`، `fromTranslatable`، `setDefault`، `mapEnum` و`drop`. لأي شيء آخر، اكتب `up: (record) => newRecord` بدلًا من `steps`.
+
+</Accordion>
+
+## الخيارات
+
+خيارات الجدول، في `database.tables`:
+
+| الخيار       | القيمة الافتراضية | الأثر                                                                                                                                  |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexes`    | none             | `['price']`، أو `{ fields: ['slug'], unique: true }`. يُطبَّق الفهرس الفريد على حقل قابل للترجمة لكل لغة على حدة.                        |
+| `autoFill`   | `false`          | يترجم الحقول متعددة اللغات بعد كل كتابة. يقبل `{ locales, mode, overwriteManual }`، وتكون قيمة `mode` إما `'complete'` أو `'review'`. |
+| `publicRead` | `false`          | `true` يسمح للمتصفح بقراءة الجدول. و`{ where, fields }` يحدّ السجلات والحقول التي يراها.                                                |
+| `owner`      | none             | يسمح لكل مستخدم بتعديل سجلاته من المتصفح.                                                                                              |
+| `relations`  | none             | العلاقات المسمّاة التي يستطيع `include` تحميلها. راجع [العلاقات](#العلاقات).                                                              |
+| `variants`   | `false`          | يسمح بمتغيرات السجل. راجع [متغيرات السجل](#متغيرات-السجل).                                                                            |
+
+<AccordionGroup>
+<Accordion header="أنواع الحقول المدعومة">
+
+`string`، `number`، `boolean`، `date`، `enum`، `literal`، `array`، و`object` المتداخل، و`optional`، `nullable`، `default`، إضافة إلى `id()` و`translatable()`.
+
+- يبدأ اسم الجدول بحرف، ويتكون من 64 حرفًا أو رقمًا أو `_` على الأكثر.
+- لا يمكن أن يبدأ اسم الحقل بـ `_` أو أن يحتوي على `.` أو `$`.
+- لا يعمل `refine` و`transform` إلا على خادمك، مع `configureDB({ schemas })`.
+- يمنح `.describe("…")` سياقًا للذكاء الاصطناعي الذي يترجم الحقل.
+
+</Accordion>
+<Accordion header="خيارات configureDB()">
+
+| الخيار                     | الأثر                                                              |
+| -------------------------- | ----------------------------------------------------------------- |
+| `auth`                     | المستخدم المسجّل دخوله، من `createEndUserAuth()`                   |
+| `variant`                  | المتغير الافتراضي لكل عمليات القراءة                               |
+| `schemas`                  | مخططات zod الخاصة بك، للتحقق محليًا أولًا مما يكتبه الخادم           |
+| `backendURL`               | عنوان الـ backend، والافتراضي `studio.backendURL`                  |
+| `clientId`, `clientSecret` | مفتاح الوصول، والافتراضي `auth.clientId` و`INTLAYER_CLIENT_SECRET` |
+
+</Accordion>
+</AccordionGroup>
+
+## FAQ
 
 <FAQ>
 
-<Question title="أين تُخزّن الجداول؟ هل يمكنني استخدام قاعدة بياناتي الخاصة؟">
+<Question title="أين تُخزَّن الجداول؟ هل يمكنني استخدام قاعدة بياناتي؟">
 
-يخزّنها خادم Intlayer الخلفي على سحابة Intlayer أو على خادمك إذا كنت [تستضيف Intlayer بنفسك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md). من المخطط دعم ربط قاعدة SQL خاصة بك مثل PostgreSQL أو MySQL أو SQLite.
-
-</Question>
-<Question title="ما تكلفة الترجمة؟">
-
-تستخدم Auto Fill رصيد الذكاء الاصطناعي في خطتك. لا تُرسل إلا الحقول المغلّفة بـ `translatable()`، فلا تكلفة لمعرّفات الروابط والأسعار والتواريخ. لتقليل التكلفة حدّد اللغات المستهدفة باستخدام `autoFill: { locales }` أو اضبط `autoFill: false` للحقول المترجمة يدويًا. في الاستضافة الذاتية تستخدم مفتاح الذكاء الاصطناعي الخاص بك.
+يخزّنها الـ backend الخاص بـ Intlayer، على سحابة Intlayer أو على خادمك إذا كنت [تستضيف Intlayer بنفسك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md). ربط قاعدة بيانات SQL خاصة بك (PostgreSQL أو MySQL أو SQLite) مخطط له.
 
 </Question>
-<Question title="ما حجم البيانات الذي يمكنني تخزينه؟">
+<Question title="كم تكلّف الترجمة؟">
 
-تعتمد الحصة على خطتك وتتشاركها كل مشاريع مؤسستك وبيئاتها. تبلغ 100 ميغابايت للخطة المجانية و500 ميغابايت لخطة Premium وهي غير محدودة لخطة Enterprise والاستضافة الذاتية. تشغل مقالة بحجم 10 كيلوبايت بخمس لغات نحو 50 كيلوبايت، لذا تكفي 100 ميغابايت لنحو 2000 مقالة.
-
-</Question>
-<Question title="هل تتولى Intlayer تسجيل دخول المستخدمين؟">
-
-لا. يتولى مزوّد المصادقة تسجيل الدخول وتتحقق Intlayer من الرموز التي يصدرها. راجع [سجلات المستخدمين](#سجلات-المستخدمين).
+يستخدم Auto Fill رصيد الذكاء الاصطناعي في خطتك. لا يُرسل إلى الذكاء الاصطناعي سوى الحقول المغلّفة بـ `translatable()`: لا تكلّف قيم slug والأسعار والتواريخ شيئًا. لتقليل الإنفاق، حدّد اللغات المستهدفة بـ `autoFill: { locales }`، أو اضبط `autoFill: false` على الحقول التي تترجمها يدويًا. وتستخدم النسخة المستضافة ذاتيًا مفتاح الذكاء الاصطناعي الخاص بك.
 
 </Question>
-<Question title="هل يستطيع عدة مستخدمين تعديل السجل نفسه؟">
+<Question title="كم من البيانات يمكنني تخزينه؟">
 
-لا يمكن ذلك من المتصفح لأن السجل له مالك واحد. للتحرير المشترك أو فرض الحصص أو أي قواعد أخرى اكتب `mutation` واستدعها من الخادم حيث يمنح مفتاح الوصول حق الكتابة في كل السجلات.
-
-</Question>
-<Question title="كيف أراجع منشورات المستخدمين قبل إتاحتها للجمهور؟">
-
-استبعد حقل `status` من `writableFields` واستخدمه لتصفية `publicRead` كما في [مثال المطاعم](#سجلات-المستخدمين). تظل السجلات الجديدة مخفية عن الزوار حتى يضبط الخادم `status: 'published'`.
+تعتمد الحصة على خطتك وتتشاركها كل مشاريع مؤسستك وبيئاتها: 100 ميغابايت في الخطة المجانية، و500 ميغابايت في Premium، وغير محدودة في Enterprise وفي النسخة المستضافة ذاتيًا. للتقدير، يشغل مقال حجمه 10 كيلوبايت بخمس لغات نحو 50 كيلوبايت، أي أن 100 ميغابايت تتسع لنحو 2000 مقال.
 
 </Question>
-<Question title="هل يمكنني التصفية حسب حقول جدول مرتبط؟">
+<Question title="هل التحديثات الفورية والبحث في النص الكامل والتجميعات مدعومة؟">
 
-لا. نفّذ عمليتي قراءة. اجلب المعرّفات من الجدول المرتبط أولًا ثم صفِّ النتائج باستخدام `in`.
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
+لا. يبحث `contains` عن جزء من النص دون تمييز حالة الأحرف، ويعدّ `{ count: true }` سجلات العلاقة العكسية.
 
 </Question>
-<Question title="هل تتوفر تحديثات فورية وبحث في النص الكامل وعمليات تجميع؟">
+<Question title="هل أحتاج إلى Intlayer Live لاستخدام قاعدة البيانات؟">
 
-لا. يبحث `contains` عن جزء من النص دون تمييز حالة الأحرف ويحسب `{ count: true }` سجلات العلاقة العكسية.
-
-</Question>
-<Question title="ما حدود الطلبات؟">
-
-- 100 سجل لكل صفحة، والعدد الافتراضي 20.
-- 500 عملية في الدفعة الواحدة.
-- 5 علاقات في الطلب بعمق مستويين.
-
-</Question>
-<Question title="هل يزيد @intlayer/db حجم حزمة المتصفح؟">
-
-بقدر ضئيل جدًا. يقل حجم عميل المتصفح عن 3 كيلوبايت بعد ضغط gzip. مع `createEndUserAuth` لا يُنزّل كود الكتابة إلا عند أول عملية كتابة.
+لا. تحتاج إليه فقط لاستدعاء دوال ملفات `.db` من المتصفح. كما أنه يحتفظ بالقراءات العامة في الذاكرة حتى يتغير جدولها.
 
 </Question>
 

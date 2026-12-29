@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 6
 title: "Gerencie conteúdo no Intlayer Studio: dicionários e traduções"
 description: "Crie, edite, traduza, mescle e exclua dicionários no Intlayer Studio, edite conteúdo no seu site e organize-o com tags, coleções e variantes."
@@ -136,7 +136,7 @@ Criar e editar dicionários exige a função **Administrador** ou **Membro** no 
 </Question>
 <Question title="Devo usar um dicionário ou uma tabela de banco de dados?">
 
-Use dicionários para os textos da sua interface e [tabelas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_database.md#dicionario-ou-tabela) para seus dados, como produtos ou artigos.
+Use dicionários para os textos da sua interface e [tabelas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_database.md#dicionario-ou-tabela?) para seus dados, como produtos ou artigos.
 
 </Question>
 

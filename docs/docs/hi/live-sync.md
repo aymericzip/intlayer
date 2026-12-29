@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Rebuild के बिना production में ऐप का content अपडेट करें
 description: चल रहे ऐप का content, production में भी, Intlayer Studio या visual editor से बिना दोबारा बिल्ड या redeploy किए अपडेट करें।
@@ -231,6 +231,13 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) भी इसी कनेक्शन का उपयोग करते हैं। Live Content के बिना, access key कॉन्फ़िगर होने पर `intlayer build` Studio की flag values और experiments शामिल करता है।
 
+## Intlayer Database के साथ
+
+`intlayer live` [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md) को भी सर्व करता है:
+
+- ब्राउज़र `publicRead` टेबल से जो पढ़ते हैं, वह उनकी किसी टेबल के बदलने तक मेमोरी में रहता है, ज़्यादा से ज़्यादा 60 सेकंड। अगर `intlayer live` जवाब नहीं देता, तो ब्राउज़र Intlayer के बैकएंड से पूछता है।
+- `database.exposeFunctions: true` के साथ ब्राउज़र आपकी `.db` फ़ाइलों के [`query` और `mutation` फ़ंक्शन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md#सर्वर-पर-अपना-कोड-चलाएँ) कॉल कर सकता है। वे `intlayer live` में, उसके environment variables और आपकी `.env` फ़ाइलों के साथ चलते हैं।
+
 ## Live Content को deploy करना
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - अगर `liveContent.url` आपकी साइट से अलग origin पर है, तो केवल `auth.applicationURL` के डोमेन के पेज और local पेज live routes पढ़ सकते हैं। बाकी origins को `403` मिलता है।
 - आपकी साइट से अलग origin पर मौजूद `liveContent.url` को आपकी सुरक्षा नीति (CSP) के `connect-src` में अनुमति देनी होगी।
 - अगर `intlayer live` तक पहुँचा न जा सके, तो खुले पेज अंतिम प्राप्त कंटेंट रखते हैं और अपने आप दोबारा जुड़ जाते हैं।
-- `/_intlayer` routes सार्वजनिक और read-only हैं। कंटेंट और flags सिर्फ़ Studio में बदलते हैं, ऐसे account या access key से जिसे लिखने की अनुमति हो। `clientSecret` कभी ब्राउज़र तक नहीं पहुँचता।
+- `/_intlayer` routes सार्वजनिक और read-only हैं। `database.exposeFunctions` चालू होने पर आपकी `.db` फ़ाइलों के फ़ंक्शन इसका अपवाद हैं। कंटेंट और flags सिर्फ़ Studio में बदलते हैं, ऐसे account या access key से जिसे लिखने की अनुमति हो। `clientSecret` कभी ब्राउज़र तक नहीं पहुँचता।
 - विज़िटर परोसे गए सभी flags और dictionaries पढ़ सकते हैं। उनमें कभी कोई secret न रखें, और permissions की जाँच flag से नहीं, अपने सर्वर पर करें।
 
 ## FAQ

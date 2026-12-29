@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: ESLint प्लगइन | Intlayer के लिए लिंट नियम
 description: "eslint-plugin-intlayer से हार्डकोडेड टेक्स्ट, ऐसे डायनेमिक कॉल जिन्हें Intlayer कंपाइलर ऑप्टिमाइज़ नहीं कर सकता, और अप्रयुक्त कंटेंट पकड़ें, ESLint और oxlint के लिए।"
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access अब नेस्टेड फ़ील्ड्स को रिपोर्ट करता है और select() सुझाता है"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access अब नेस्टेड फ़ील्ड्स को रिपोर्ट करता है और select() सुझाता है। no-direct-database-import नियम जोड़ा गया"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string नियम जोड़ा गया"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### कॉन्फ़िग्स
 
-| कॉन्फ़िग          | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ----------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                    | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ गैर-JSX लिटरल्स) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                     | error                   | error                     | off                 | off                      | off                 |
+| कॉन्फ़िग          | `no-raw-text`           | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ----------------------- | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                    | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ गैर-JSX लिटरल्स) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                     | error                   | error                     | error                       | off                 | off                      | off                 |
 
 `recommended` जानबूझकर `no-raw-text` को `warn` पर रखता है: इसे किसी मौजूदा कोडबेस पर लागू करने से सभी अनुवादित न किए गए स्ट्रिंग्स एक साथ सामने आ जाते हैं, जिससे पहले दिन ही आपका बिल्ड टूटना नहीं चाहिए।
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) नोड पात�
 यह JSX child से `.value` भी हटाता है: `<h1>{content.title.value}</h1>` बन जाता है `<h1>{content.title}</h1>`, ताकि विज़ुअल एडिटर टेक्स्ट चुन सके। यह React, Next.js, Preact, Solid और React Native पर लागू होता है।
 
 React, Next.js, Preact, Solid, React Native, Vue (script और `:attr` bindings), Svelte (script और markup में `$content` रीड), Angular (`content().title`), Lit, vanilla और Astro को कवर करता है। `intlayer` का `getIntlayer` और सर्वर एडेप्टर सामान्य स्ट्रिंग लौटाते हैं, इसलिए उनकी जाँच नहीं होती।
+
+### `no-direct-database-import`
+
+किसी query या mutation को उसकी `.db` फ़ाइल से import करने पर रिपोर्ट करता है। Client bundle में यह import `SERVER_ONLY` के साथ fail होता है और server code साथ ला सकता है। Function को `@intlayer/db` से import की गई उसकी `key` से call करें, server पर भी। Type imports की अनुमति है।
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 priority: 6
 title: Плагин ESLint | Правила линтинга для Intlayer
 description: "Находите жёстко заданные строки, динамические вызовы, которые компилятор Intlayer не может оптимизировать, и неиспользуемый контент с eslint-plugin-intlayer для ESLint и oxlint."
@@ -25,8 +25,8 @@ slugs:
   - eslint
 history:
   - version: 10.0.0
-    date: 2026-12-18
-    changes: "no-dynamic-field-access сообщает о вложенных полях и предлагает select()"
+    date: 2026-12-28
+    changes: "no-dynamic-field-access сообщает о вложенных полях и предлагает select(). Добавлено правило no-direct-database-import"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Добавлено правило no-node-as-string"
@@ -92,6 +92,7 @@ export default [
       "intlayer/no-raw-text": "warn",
       "intlayer/static-dictionary-key": "error",
       "intlayer/no-dynamic-field-access": "error",
+      "intlayer/no-direct-database-import": "error",
       "intlayer/enforce-adapter-import": "warn",
       "intlayer/no-unused-content": "warn",
     },
@@ -109,6 +110,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn"
   }
@@ -131,6 +133,7 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
+    "intlayer/no-direct-database-import": "error",
     "intlayer/enforce-adapter-import": "warn",
     "intlayer/no-node-as-string": "warn",
     "intlayer/no-unused-content": "warn"
@@ -152,11 +155,11 @@ bun lint --fix
 
 ### Пресеты конфигураций
 
-| Конфигурация    | `no-raw-text`                        | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | ------------------------------------ | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                                 | error                   | error                     | warn                | off                      | off                 |
-| `strict`        | error (+ строковые литералы вне JSX) | error                   | error                     | error               | error                    | off                 |
-| `contract-only` | off                                  | error                   | error                     | off                 | off                      | off                 |
+| Конфигурация    | `no-raw-text`                        | `static-dictionary-key` | `no-dynamic-field-access` | `no-direct-database-import` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | ------------------------------------ | ----------------------- | ------------------------- | --------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                                 | error                   | error                     | error                       | warn                | off                      | off                 |
+| `strict`        | error (+ строковые литералы вне JSX) | error                   | error                     | error                       | error               | error                    | off                 |
+| `contract-only` | off                                  | error                   | error                     | error                       | off                 | off                      | off                 |
 
 Пресет `recommended` намеренно оставляет `no-raw-text` со статусом `warn`: применение правила к существующей кодовой базе покажет сразу все непереведенные строки, что не должно ломать сборку с первого же дня.
 
@@ -301,6 +304,20 @@ html`<h1>${content.title}</h1>`; // tagged templates (Lit) получают уз
 Также удаляет `.value` у дочернего элемента JSX: `<h1>{content.title.value}</h1>` становится `<h1>{content.title}</h1>`, чтобы визуальный редактор мог выделить текст. Относится к React, Next.js, Preact, Solid и React Native.
 
 Охватывает React, Next.js, Preact, Solid, React Native, Vue (script и привязки `:attr`), Svelte (script и чтения `$content` в разметке), Angular (`content().title`), Lit, vanilla и Astro. `getIntlayer` из `intlayer` и серверные адаптеры возвращают обычные строки и не проверяются.
+
+### `no-direct-database-import`
+
+Сообщает об импорте query или mutation из файла `.db`. В клиентском бандле такой импорт завершается ошибкой `SERVER_ONLY` и может включить серверный код. Вызывайте функцию через её `key`, импортированный из `@intlayer/db`, в том числе на сервере. Импорт типов разрешён.
+
+```typescript
+// ✗
+import { addComment } from "./comments.db";
+
+// ✓
+import { comment } from "@intlayer/db"; // key: "comment"
+
+await comment.addComment({ postId, body });
+```
 
 ### `enforce-adapter-import`
 

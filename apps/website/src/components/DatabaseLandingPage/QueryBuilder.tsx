@@ -48,7 +48,7 @@ const QueryControl: FC<QueryControlProps> = ({
   <div
     className={cn(
       'flex flex-col gap-2.5 border-b border-text/15 px-4 py-4 md:px-6',
-      !isHalf && 'max-lg:col-span-2'
+      !isHalf && '@max-5xl:col-span-2'
     )}
   >
     <span aria-hidden className="text-xs text-muted-foreground">
@@ -58,8 +58,11 @@ const QueryControl: FC<QueryControlProps> = ({
   </div>
 );
 
-/** Query written with controls: they change the code and the rows it returns. */
-export const QueryBuilder: FC = () => {
+/**
+ * Query written with controls: they change the code and the rows it returns.
+ * Laid out on the width of its container, narrow in an article.
+ */
+export const QueryBuilderPanel: FC = () => {
   const { query: content } = useIntlayer('database-page');
   const { locale: pageLocale } = useLocale();
   const titleFilterId = useId();
@@ -87,18 +90,9 @@ export const QueryBuilder: FC = () => {
   };
 
   return (
-    <section className="border-b border-neutral pt-20 md:pt-32">
-      <Reveal className="px-4 sm:px-6 md:px-12">
-        <h2 className="max-w-3xl text-4xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
-          {content.title}
-        </h2>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-          {content.description}
-        </p>
-      </Reveal>
-
-      <div className="mt-10 grid grid-cols-1 border-t border-text/15 md:mt-14 lg:grid-cols-12">
-        <div className="grid grid-cols-2 content-start border-text/15 lg:col-span-4 lg:grid-cols-1 lg:border-e lg:[&>:last-child]:border-b-0">
+    <div className="@container">
+      <div className="grid grid-cols-1 border-t border-text/15 @5xl:grid-cols-12">
+        <div className="grid grid-cols-2 content-start border-text/15 @5xl:col-span-4 @5xl:grid-cols-1 @5xl:border-e @5xl:[&>:last-child]:border-b-0">
           <QueryControl
             label={<label htmlFor={titleFilterId}>{content.titleFilter}</label>}
           >
@@ -168,7 +162,7 @@ export const QueryBuilder: FC = () => {
           </QueryControl>
         </div>
 
-        <div className="flex min-w-0 flex-col lg:col-span-8">
+        <div className="flex min-w-0 flex-col @5xl:col-span-8">
           {/* Tall enough for the longest query, so that the rows stay in place */}
           <div
             dir="ltr"
@@ -232,6 +226,25 @@ export const QueryBuilder: FC = () => {
           </div>
         </div>
       </div>
+    </div>
+  );
+};
+
+/** Section of the landing page about queries. */
+export const QueryBuilder: FC = () => {
+  const { query: content } = useIntlayer('database-page');
+
+  return (
+    <section className="border-b border-neutral pt-20 md:pt-32">
+      <Reveal className="mb-10 px-4 sm:px-6 md:mb-14 md:px-12">
+        <h2 className="max-w-3xl text-4xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl">
+          {content.title}
+        </h2>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          {content.description}
+        </p>
+      </Reveal>
+      <QueryBuilderPanel />
     </section>
   );
 };

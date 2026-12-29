@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 priority: 8
 title: Live Content | Inhalte Ihrer App in Produktion ohne Rebuild aktualisieren
 description: Aktualisieren Sie die Inhalte einer laufenden Anwendung, auch in Produktion, über Intlayer Studio oder den visuellen Editor, ohne sie neu zu bauen oder neu zu deployen.
@@ -231,6 +231,13 @@ Nach einer Änderung aktualisieren offene Next.js-Seiten ihre Server Components 
 
 [Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md) nutzen dieselbe Verbindung. Ohne Live Content übernimmt `intlayer build` die Flag-Werte und Experimente aus Studio, wenn ein Access Key konfiguriert ist.
 
+## Mit Intlayer Database
+
+`intlayer live` bedient auch [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_database.md):
+
+- Lesezugriffe von Browsern auf `publicRead`-Tabellen bleiben im Speicher, bis sich eine ihrer Tabellen ändert, höchstens 60 Sekunden. Antwortet `intlayer live` nicht, fragt der Browser das Intlayer-Backend.
+- Mit `database.exposeFunctions: true` kann der Browser die [`query`- und `mutation`-Funktionen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_database.md#eigenen-code-auf-dem-server-ausfuhren) deiner `.db`-Dateien aufrufen. Sie laufen in `intlayer live`, mit dessen Umgebungsvariablen und deinen `.env`-Dateien.
+
 ## Live Content deployen
 
 <Steps>
@@ -317,7 +324,7 @@ curl https://example.com/_intlayer/health
 - Liegt `liveContent.url` auf einem anderen Origin als Ihre Website, können nur Seiten der Domains von `auth.applicationURL` und lokale Seiten die Live-Routen lesen. Andere Origins erhalten einen `403`.
 - Eine `liveContent.url` auf einem anderen Origin als Ihre Website muss im `connect-src` Ihrer Sicherheitsrichtlinie (CSP) erlaubt sein.
 - Ist `intlayer live` nicht erreichbar, behalten geöffnete Seiten den zuletzt empfangenen Inhalt und verbinden sich von selbst neu.
-- Die `/_intlayer`-Routen sind öffentlich und schreibgeschützt. Content und Flags ändern sich nur in Studio, mit einem Konto oder Access Key mit Schreibrechten. `clientSecret` gelangt nie in den Browser.
+- Die `/_intlayer`-Routen sind öffentlich und schreibgeschützt. Ausnahme sind die Funktionen deiner `.db`-Dateien, wenn `database.exposeFunctions` aktiviert ist. Content und Flags ändern sich nur in Studio, mit einem Konto oder Access Key mit Schreibrechten. `clientSecret` gelangt nie in den Browser.
 - Besucher können alle ausgelieferten Flags und Dictionarys lesen. Legen Sie dort nie ein Secret ab, und prüfen Sie Berechtigungen auf Ihrem Server, nicht mit einem Flag.
 
 ## FAQ

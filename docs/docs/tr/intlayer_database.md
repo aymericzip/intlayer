@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-23
+updatedAt: 2026-12-28
 priority: 8
 title: "Intlayer Database: yapay zekâ ile çevrilen çok dilli tablolar"
-description: "Ürünleri, makaleleri ve kullanıcı içeriklerini Zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill çok dilli alanları çevirir. Kullanıcılar kendi kayıtlarını tarayıcıdan veya React Native uygulamasından düzenleyebilir."
+description: "Makaleleri, ürünleri ve yorumları zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill bunları çevirir, kullanıcılarınız da tarayıcıdan veya React Native uygulamasından kendi kayıtlarını yazabilir."
 keywords:
   - Veritabanı
   - Çok dilli veritabanı
@@ -19,7 +19,7 @@ slugs:
   - concept
   - database
 history:
-  - version: 9.12.0
+  - version: 10.0.0
     date: 2026-12-13
     changes: "İlk sürüm"
 author: aymericzip
@@ -27,51 +27,23 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database, uygulamanızın verilerini (ürünler, makaleler, restoran sayfaları) tipli tablolarda saklar. Çok dilli alanları [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) çevirir. Tabloları `intlayer.config.ts` dosyasında Zod ile tanımlayabilir, `@intlayer/db` istemcisiyle veri okuyup yazabilir ve kayıtları [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden düzenleyebilirsiniz.
+Intlayer Database her gün değişen içeriği saklar: makaleler, ürünler, yorumlar. Kaydı bir dilde yazarsınız, [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) onu diğer dillere çevirir.
 
-> Intlayer Database önizleme aşamasındadır: `@intlayer/db` yalnızca 10.0.0 canary sürümü olarak yayımlandı ve API'si hâlâ değişebilir.
+Tablodan yorumlara kadar eksiksiz bir örnek:
+
+- [Next.js ile yorumlu, çok dilli bir blog oluşturma](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/multilingual_blog_nextjs.md)
+
+> `@intlayer/db` önizleme aşamasındadır: yalnızca 10.0.0 canary olarak yayımlanır ve API'si hâlâ değişebilir.
 
 ## İçindekiler
 
 <TOC />
 
-<StudioView page="database" />
-
-## Neden Intlayer Database kullanmalısınız?
-
-<AccordionGroup>
-<Accordion header="İçerikleriniz ve verileriniz aynı yerde">
-
-Arayüz metinlerini kodunuzda [sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) olarak tanımlarsınız. Ürünler, makaleler ve kullanıcıların yazdığı gönderiler ise her gün değişir. Bu verileri kodun dışında tutmak için genellikle ikinci bir Studio veya kendi veritabanınızı kullanır ve ayrı bir çeviri süreci yürütürsünüz.
-
-Intlayer Database ile her ikisini de aynı projede yönetirsiniz. Dil seçenekleri, Studio, Auto Fill ve erişim anahtarı ortaktır.
-
-</Accordion>
-<Accordion header="Otomatik çeviri">
-
-Kaydı bir dilde yazın. Auto Fill birkaç saniye içinde çok dilli alanları projenin diğer dillerine çevirir. Çeviri API'sine ayrıca istek göndermeniz gerekmez. Elle yaptığınız çeviriler korunur ve kaynak metin değiştiğinde otomatik çeviriler yenilenir.
-
-</Accordion>
-<Accordion header="Kullanım örnekleri">
-
-- Satıcı ürün açıklamasını Fransızca yazar. Müşteriler açıklamayı İngilizce, İspanyolca veya Almanca okur.
-- Reddit gibi bir forumda ziyaretçiler her gönderiyi ve yorumu kendi dilinde görür.
-- Editörler makaleleri ve açılış sayfalarını bir dilde yazıp tüm dillerde yayımlar.
-- Kullanıcılar web sitenizden veya React Native uygulamanızdan restoran profilleri, kiralık ev ilanları ya da iş ilanları oluşturur (bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları)).
-
-</Accordion>
-</AccordionGroup>
-
 ## Sözlük mü, tablo mu?
 
-| Araç                                                                                               | Kullanım alanı                                                                                       |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [Sözlük](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) | Bileşenlerin yanında tanımladığınız arayüz metinleri                                                 |
-| Tablo                                                                                              | Toplu olarak oluşturduğunuz, listelediğiniz ve düzenlediğiniz ürünler, makaleler ve değerlendirmeler |
+Bir düğmenin metni, bileşeninizin yanındaki bir [sözlüğe](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) yazılır. Bir blog yazısı ise tabloya yazılır: bir id'si vardır, onu filtreleyebilir, sıralayabilir ve toplu düzenleyebilirsiniz.
 
-Her kaydın bir kimliği vardır. `list` ile sonuçları filtreleyebilir, sıralayabilir ve sayfalara ayırabilirsiniz. Tabloları okumak için `useIntlayer` yerine `db.<table>` kullanın.
-
-## Kurulum
+## Başlangıç
 
 <Steps>
 <Step number={1} title="Paketi yükleyin">
@@ -93,12 +65,24 @@ bun add @intlayer/db zod
 ```
 
 </Step>
-<Step number={2} title="Tabloları tanımlayın">
+<Step number={2} title="Erişim anahtarınızı ayarlayın">
 
-Veri yapılarını `schemas` içinde tanımlayın. Hangi şemaların tabloya dönüşeceğini ve tablo seçeneklerini `database.tables` içinde belirtin.
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) içinde bir erişim anahtarı oluşturun ve `.env` dosyanıza ekleyin:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+Gizli anahtar sunucuda kalır. Tarayıcı yalnızca herkese açık olan `clientId` değerini alır.
+
+</Step>
+<Step number={3} title="Yazı tablosunu tanımlayın">
+
+`schemas` bir yazıyı tanımlar, `database.tables` onu saklar:
 
 ```ts fileName="intlayer.config.ts"
-import { id, translatable } from "@intlayer/db/schema";
+import { translatable } from "@intlayer/db/schema";
 import { type IntlayerConfig, Locales } from "intlayer";
 import { z } from "zod";
 
@@ -108,30 +92,23 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
+    applicationURL: process.env.APPLICATION_URL, // e.g. https://my-app.com
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   schemas: {
-    author: z.object({
-      name: z.string().max(80),
-      bio: translatable(z.string().max(500)),
-    }),
     blogPost: z.object({
       slug: z.string().regex(/^[a-z0-9-]+$/),
       title: translatable(z.string().max(120)),
       content: translatable(z.string(), { format: "markdown" }),
-      authorId: id("author"),
-      publishedAt: z.date(),
     }),
   },
   database: {
     tables: {
-      author: { autoFill: true },
       blogPost: {
-        autoFill: true,
-        publicRead: true,
-        indexes: [{ fields: ["slug"], unique: true }, ["publishedAt"]],
-        relations: { author: { field: "authorId" } },
+        autoFill: true, // translates the `translatable()` fields
+        publicRead: true, // lets the browser read the posts
+        indexes: [{ fields: ["slug"], unique: true }],
       },
     },
   },
@@ -141,19 +118,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Erişim anahtarını ayarlayın">
-
-[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) üzerinden bir erişim anahtarı oluşturup `.env` dosyanıza ekleyin.
-
-```bash fileName=".env"
-INTLAYER_CLIENT_ID=your-client-id
-INTLAYER_CLIENT_SECRET=your-client-secret
-```
-
-Gizli anahtar sunucuda kalır. Tarayıcıya yalnızca herkese açık `clientId` gönderilir.
-
-</Step>
-<Step number={4} title="Tabloları gönderin">
+<Step number={4} title="Tabloyu gönderin">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -171,515 +136,776 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Değişiklikleri uygulamadan görmek için `--dry-run` ekleyin. Her Studio ortamının kendi tabloları ve verileri vardır.
+</Step>
+<Step number={5} title="Studio'da bir yazı yazın">
+
+[Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) içindeki **Database** sayfasını açın ve İngilizce bir yazı ekleyin. Diğer diller birkaç saniye sonra gelir.
+
+<StudioView page="database" />
 
 </Step>
-<Step number={5} title="İstemciyi oluşturun">
+<Step number={6} title="Yazıları gösterin">
 
-```ts fileName="src/db.ts"
-import { createDB } from "@intlayer/db";
+Her tablo `@intlayer/db` paketinden export edilir ve tipleri yapılandırmanızdan gelir:
 
-export const db = createDB();
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
+
+```tsx fileName="src/app/[locale]/blog/page.tsx"
+import { blogPost } from "@intlayer/db";
+
+const BlogPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale } = await params;
+  const { items } = await blogPost.list({ locale });
+
+  return (
+    <ul>
+      {items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+
+export default BlogPage;
 ```
 
-Bu dosyayı sunucuda, tarayıcıda ve React Native'de içe aktarın. `db.<table>` tipi yapılandırmanızdan çıkarılır.
+  </Tab>
+  <Tab label="React" value="react">
+
+```tsx fileName="src/blog/BlogPosts.tsx"
+import { blogPost } from "@intlayer/db";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "react-intlayer";
+
+export const BlogPosts = () => {
+  const { locale } = useLocale();
+  const { data } = useQuery({
+    queryKey: ["blogPost", locale],
+    queryFn: () => blogPost.list({ locale }),
+  });
+
+  return (
+    <ul>
+      {data?.items.map(({ _id, title }) => (
+        <li key={_id}>{title}</li>
+      ))}
+    </ul>
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Vue" value="vue">
+
+```vue fileName="src/blog/BlogPosts.vue"
+<script setup lang="ts">
+import { blogPost } from "@intlayer/db";
+import { shallowRef, watchEffect } from "vue";
+import { useLocale } from "vue-intlayer";
+
+const { locale } = useLocale();
+const posts = shallowRef<{ _id: string; title?: string }[]>([]);
+
+watchEffect(async () => {
+  const { items } = await blogPost.list({ locale: locale.value });
+  posts.value = items;
+});
+</script>
+
+<template>
+  <ul>
+    <li v-for="post in posts" :key="post._id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+
+```svelte fileName="src/blog/BlogPosts.svelte"
+<script lang="ts">
+  import { blogPost } from "@intlayer/db";
+  import { useLocale } from "svelte-intlayer";
+
+  const { locale } = useLocale();
+</script>
+
+{#await blogPost.list({ locale: $locale }) then { items }}
+  <ul>
+    {#each items as post (post._id)}
+      <li>{post.title}</li>
+    {/each}
+  </ul>
+{/await}
+```
+
+  </Tab>
+</Tabs>
 
 </Step>
 </Steps>
 
-## Tablo tanımlama
+## Okuma
 
-- Tablonun adı, `schemas` içindeki anahtarıdır. Bir harfle başlar ve ardından en fazla 63 harf, rakam veya `_` gelebilir.
-- Tablo şemasının kökünde bir `z.object` bulunur. Alan adları `_` ile başlayamaz, `.` veya `$` içeremez.
-- Desteklenen tipler arasında `string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, iç içe `object`, `optional`, `nullable` ve `default` bulunur. Ayrıca `id()` ve `translatable()` kullanabilirsiniz.
-- Backend `refine` ve `transform` kontrollerini yapmaz. Bunu yalnızca `createDB({ schemas })` ile oluşturulan bir sunucu istemcisi yapar.
-- Çeviri yapan yapay zekâya bağlam sağlamak için bir şemaya veya alana `.describe('…')` ekleyin.
+Sorguyu değiştirip ne döndürdüğünü görün:
 
-`database.tables` içindeki tablo seçenekleri
+<DatabaseView view="query" />
 
-| Seçenek      | Varsayılan | İşlev                                                                                                                                                                         |
-| ------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indexes`    | yok        | `['price']` veya `{ fields: ['slug'], unique: true }` kullanabilirsiniz. Çevrilebilir alanlardaki benzersiz indeksler her locale için ayrı ayrı uygulanır.                    |
-| `autoFill`   | `false`    | Her yazma işleminden sonra çok dilli alanları çevirir. `{ locales, mode, overwriteManual }` kabul eder. `mode` değeri `'complete'` veya `'review'` olabilir.                  |
-| `publicRead` | `false`    | `true` tarayıcının tabloyu okumasına izin verir. `{ where, fields }` ile görünen kayıtları ve alanları sınırlayabilirsiniz. Bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları). |
-| `owner`      | yok        | Kullanıcıların kendi kayıtlarını tarayıcıdan düzenlemesine izin verir. Bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları).                                                      |
-| `relations`  | yok        | `include` ile yüklenebilen adlandırılmış ilişkileri tanımlar. Bkz. [Tablo ilişkileri](#tablo-iliskileri).                                                                     |
-| `variants`   | `false`    | [Kayıt varyantlarına](#kayıt-varyantları) izin verir.                                                                                                                         |
-
-## Kayıtları okuma
+Tek bir kayıt okumak için `get` kullanın. Kayıt yoksa `null` döndürür:
 
 ```ts
-const post = await db.blogPost.get(postId, { locale: "fr" }); // null when not found
+const post = await blogPost.get(postId, { locale: "fr" });
+```
 
-const { items, cursor } = await db.blogPost.list({
-  where: { publishedAt: { gte: new Date("2026-01-01") } },
-  orderBy: { publishedAt: "desc" },
-  limit: 20,
-  cursor: previousCursor,
+<AccordionGroup>
+<Accordion header="Filtreler ve sayfalama">
+
+```ts
+const { items, cursor } = await blogPost.list({
+  where: {
+    title: { contains: "train" }, // searched in `locale`
+    or: [{ slug: "night-trains" }, { slug: "slow-bread" }],
+  },
+  limit: 20, // 20 by default, 100 at most
+  cursor: previousCursor, // `null` on the last page
   locale: "fr",
-  select: ["slug", "title"],
 });
 ```
 
-- `select` yalnızca belirtilen alanları döndürür. Sonucun tipi de seçilen alanlara göre belirlenir.
-- `limit` varsayılan olarak 20, en fazla 100 olabilir. Son sayfada `cursor` değeri `null` olur.
-- Her kayıtta `_id`, `_createdAt` ve `_updatedAt` bulunur.
+Operatörler: `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (büyük/küçük harfe duyarsız), `has` (dizi değeri içerir), `and`, `or`.
 
-Filtreleme için `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `exists`, `contains` (büyük/küçük harfe duyarsız), `has` (dizinin değeri içerip içermediğini kontrol eder), `and` ve `or` operatörlerini kullanabilirsiniz.
+Her kayıtta `_id`, `_createdAt` ve `_updatedAt` bulunur.
 
-```ts
-where: {
-  title: { contains: 'intlayer' }, // translatable: searched in `locale`
-  or: [{ slug: 'hello' }, { slug: 'welcome' }],
-}
-```
-
-URL parametresi gibi güvenilmeyen bir kaynaktan gelen metni kimliğe dönüştürmek için `normalizeId` kullanın. Bileşenlerinizde kaydın tipini `TableRecord` ile belirtin.
+</Accordion>
+<Accordion header="Tipler ve URL'den gelen id'ler">
 
 ```tsx
-import type { TableRecord } from "@intlayer/db";
+import { blogPost, type TableRecord } from "@intlayer/db";
 
-const postId = db.blogPost.normalizeId(searchParams.get("post")); // Id<'blogPost'> | null
+const postId = blogPost.normalizeId(searchParams.get("post")); // null when invalid
 
 const PostTitle = ({ post }: { post: TableRecord<"blogPost"> }) => (
   <h1>{post.title}</h1>
 );
 ```
 
-## Kayıt yazma
+</Accordion>
+</AccordionGroup>
+
+## Yazma
+
+Sunucunuz her tabloya yazabilir:
 
 ```ts
-const postId = await db.blogPost.insert(
-  {
-    slug: "hello-world",
-    title: "Hello world",
-    content: "# Hello",
-    authorId,
-    publishedAt: new Date(),
-  },
-  { locale: "en" } // applies to the translatable fields only
+const postId = await blogPost.insert(
+  { slug: "hello-world", title: "Hello world", content: "# Hello" },
+  { locale: "en" }
 );
 
-await db.blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
-await db.blogPost.delete(postId);
+await blogPost.update(postId, { title: "Hello, world" }, { locale: "en" });
+await blogPost.delete(postId);
 ```
 
-- `insertMany` tek istekte birden fazla kayıt ekler.
-- `update` güncellenen kaydı döndürür. Bu sırada başka biri kaydı değiştirdiyse güncellemeyi reddetmek için `expectedUpdatedAt` parametresini geçin.
+<AccordionGroup>
+<Accordion header="Aynı anda birden çok yazma">
 
-`db.batch` tek bir transaction içinde 500'e kadar yazma işlemi gerçekleştirir. Eklenen kaydın `id` değerini aynı gruptaki sonraki işlemlerde kullanabilirsiniz.
+`insertMany` bir tabloya birden çok kayıt ekler. `db.batch` herhangi bir tabloda, tek bir işlemde (transaction) en fazla 500 yazma çalıştırır:
 
 ```ts
-const authorInsert = db.author.insertOperation(
-  { name: "Ada", bio: "Writes about i18n." },
+import { blogPost, comment, db } from "@intlayer/db";
+
+const post = blogPost.insertOperation(
+  { slug: "first-post", title: "First post", content: "…" },
   { locale: "en" }
 );
 
 await db.batch([
-  authorInsert,
-  db.blogPost.insertOperation(
-    {
-      slug: "first-post",
-      title: "First post",
-      content: "…",
-      authorId: authorInsert.id,
-      publishedAt: new Date(),
-    },
+  post,
+  comment.insertOperation(
+    { postId: post.id, body: "First!", authorId },
     { locale: "en" }
   ),
 ]);
 ```
 
-## Sunucu ve tarayıcı
+</Accordion>
+<Accordion header="Başkasının değişikliğinin üzerine yazmamak">
 
-`createDB()` her ortamda aynı API'yi sunar. Hangi işlemlere izin verileceği kodun çalıştığı ortama bağlıdır.
+Okuduğunuz `_updatedAt` değerini `expectedUpdatedAt` olarak verin: kayıt o zamandan beri değiştiyse güncelleme başarısız olur.
 
-| İşlem                | Sunucu (Node, Bun, edge, sunucu bileşenleri) | Tarayıcı ve React Native                                                 |
-| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
-| Okuma                | Tüm tablolar                                 | `publicRead` etkin tablolar ve oturum açmış kullanıcının kendi kayıtları |
-| Yazma                | Tüm tablolar                                 | `owner` tanımlı tablolarda oturum açmış kullanıcının kendi kayıtları     |
-| Varyant metotları    | Evet                                         | Hayır, `SERVER_ONLY` hatası verir                                        |
-| `functions.<name>()` | Handler'ı çalıştırır                         | Endpoint'inizi çağırır                                                   |
+</Accordion>
+</AccordionGroup>
 
-Tarayıcıdaki diğer yazma işlemleri henüz istek gönderilmeden `SERVER_ONLY` hatası verir. Sunucu tarafında render yaparken özel tabloları bir loader, sunucu bileşeni veya API rotasında okuyun ve verileri props olarak aktarın.
+## Çeviriler
 
-`createDB` seçenekleri
+Dil başına bir değer saklamak için alanı `translatable()` ile sarın. Slug veya fiyat gibi diğer alanların tek bir değeri vardır ve bunlar yapay zekâya hiç gönderilmez.
 
-| Seçenek                    | İşlev                                                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `variant`                  | Tüm okumalarda kullanılan varsayılan varyant (bkz. [Kayıt varyantları](#kayıt-varyantları))                 |
-| `schemas`                  | Zod şemalarınız: sunucudaki yazmalar önce yerel olarak doğrulanır, `refine` ve `transform` dahil            |
-| `auth`                     | `createEndUserAuth()` ile alınan, oturum açmış kullanıcı (bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları)) |
-| `backendURL`               | Backend URL'si, varsayılan olarak `studio.backendURL`                                                       |
-| `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET`                              |
+<DatabaseView view="languages" />
 
-## Kullanıcı kayıtları
+- `locale` ile yazdığınız değer kaynaktır. Değiştiğinde Auto Fill onu yeniden çevirir.
+- Elle yazılan çeviri korunur ve kaynak değiştiğinde `stale` olarak işaretlenir.
+- Çeviri eksikse önce `fallbackLocale`, sonra varsayılan dil, sonra kaynak kullanılır.
 
-Restoran sayfası, profil veya ilan gibi her kaydın bir kullanıcıya ait olduğu durumlarda kullanıcılar kendi kayıtlarını web sitenizden ve React Native uygulamanızdan oluşturabilir, düzenleyebilir ve silebilir. Bunun için ayrı bir API geliştirmeniz gerekmez.
+<AccordionGroup>
+<Accordion header="Tüm dilleri aynı anda okuma veya yazma">
 
-Kullanıcıların oturum açmasını kimlik doğrulama sağlayıcınız yönetir. Intlayer, sağlayıcının verdiği token'ı doğrular. JWT'leri `RS256`, `ES256` veya `EdDSA` ile imzalayan ve açık anahtarlarını yayımlayan her sağlayıcıyı kullanabilirsiniz. Bunlar arasında `jwt` eklentisiyle Better Auth, Clerk, Firebase Auth, Supabase Auth ve Auth0 bulunur. Token'daki `sub` alanı kullanıcı kimliğidir.
+`locale` belirtmeyin:
 
-<Steps>
-<Step number={1} title="Kimlik doğrulama sağlayıcınızı bağlayın">
+```ts
+await blogPost.insert({
+  slug: "hello-world",
+  title: { en: "Hello world", fr: "Bonjour le monde" },
+  content: { en: "# Hello", fr: "# Bonjour" },
+});
+
+const post = await blogPost.get(postId);
+post?.title; // { en: 'Hello world', fr: 'Bonjour le monde' }
+```
+
+</Accordion>
+<Accordion header="translatable() seçenekleri">
+
+| Seçenek                                        | Etki                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| `format`: `'text'`, `'markdown'` veya `'html'` | Studio'da kullanılan editör ve yapay zekâya verilen talimat |
+| `autoFill: false`                              | Yalnızca elle yazılır, dile göre değişen bir slug için      |
+
+</Accordion>
+<Accordion header="Her çevirinin durumu">
+
+`withTranslationStatus: true` ile okuyun. `_translation` bu durumda her alan için `source`, `manual`, `auto`, `pending`, `stale`, `failed` veya `missing` değerini verir.
+
+</Accordion>
+</AccordionGroup>
+
+## Kullanıcıların kendi kayıtlarını yazması
+
+Sunucunuz her şeyi yazabilir. Tarayıcı ve React Native uygulamaları ise, kaydın sahibini hangi alanın tuttuğunu belirtene kadar `publicRead` tablolarını yalnızca okuyabilir.
+
+Aşağıdaki kuralla, oturum açmış bir kullanıcı yalnızca kendi yorumlarını ekler, düzenler ve siler:
 
 ```ts fileName="intlayer.config.ts"
+schemas: {
+  // ...blogPost
+  comment: z.object({
+    postId: id("blogPost", { onDelete: "cascade" }), // deleted with its post
+    body: translatable(z.string().min(1).max(2000)),
+    authorId: z.string(),
+  }),
+},
 database: {
   auth: {
     jwt: {
-      jwksURL: 'https://my-app.com/api/auth/jwks', // public keys of your provider
-      issuer: 'https://my-app.com', // `iss` of the tokens
-      audience: 'intlayer', // `aud` of the tokens
+      jwksURL: "https://my-app.com/api/auth/jwks", // public keys of your auth provider
+      issuer: "https://my-app.com",
+      audience: "intlayer",
     },
   },
-},
-```
-
-`issuer` ve `audience` değerleri token'lardaki değerlerle tam olarak eşleşmelidir. Bir sağlayıcıdan diğerine geçiş yaparken `jwt` için bir dizi de verebilirsiniz.
-
-</Step>
-<Step number={2} title="Her kaydın sahibini belirleyin">
-
-```ts fileName="intlayer.config.ts"
-schemas: {
-  restaurant: z.object({
-    name: z.string().max(80),
-    description: translatable(z.string().max(2000)),
-    city: z.string().max(80),
-    ownerId: z.string(),
-    status: z.enum(['draft', 'published']).default('draft'),
-  }),
-},
-database: {
   tables: {
-    restaurant: {
+    // ...blogPost
+    comment: {
       autoFill: true,
-      indexes: [['ownerId'], ['status']],
-      // Visitors see the published restaurants, without ownerId and status
-      publicRead: {
-        where: { status: 'published' },
-        fields: ['name', 'description', 'city'],
-      },
+      indexes: [["postId"], ["authorId"]],
+      publicRead: { fields: ["postId", "body"] }, // hides `authorId`
       owner: {
-        field: 'ownerId',
-        allow: ['read', 'insert', 'update', 'delete'],
-        writableFields: ['name', 'description', 'city'],
+        field: "authorId", // user id, set from the token
+        allow: ["read", "insert", "update", "delete"],
+        writableFields: ["postId", "body"],
       },
     },
   },
 },
 ```
 
-- `field`, kullanıcı kimliğini saklayan indekslenmiş bir `z.string()` alanını belirtir.
-- `writableFields` kullanıcıların yazabileceği alanları listeler. Diğer alanlara (`ownerId`, `status`) yalnızca sunucunuz yazabilir. Örneğin, incelemeden sonra restoran sayfasını yayımlayan bir `mutation` bu alanları güncelleyebilir.
+Uygulamanız başlarken kullanıcının token'ını istemciye bir kez verin:
 
-</Step>
-<Step number={3} title="Kullanıcının token'ını istemciye aktarın">
+```ts fileName="src/main.ts"
+import { configureDB, createEndUserAuth } from "@intlayer/db";
 
-```ts fileName="src/db.ts"
-import { createDB, createEndUserAuth } from "@intlayer/db";
-
-export const db = createDB({
+configureDB({
   auth: createEndUserAuth({
-    getToken: () => authClient.getToken(), // JWT of the signed-in user, or null
+    getToken: () => authClient.getToken(), // JWT, or null when signed out
   }),
 });
 ```
 
-İstemci token'ı süresi dolana kadar saklar. Sunucuda erişim anahtarı zaten tüm yetkilere sahip olduğu için `auth` dikkate alınmaz.
-
-</Step>
-</Steps>
+Ardından herhangi bir bileşenden yazın:
 
 ```ts
-// Visitors: published restaurants, public fields only
-const { items } = await db.restaurant.list({ locale: "es" });
-
-// The signed-in user: their restaurants, every field
-const myRestaurants = await db.restaurant.list({
-  where: { ownerId: userId },
-});
-
-const restaurantId = await db.restaurant.insert(
-  { name: "Casa Pepe", description: "Tapas", city: "Madrid" },
-  { locale: "es" } // Auto Fill translates the description
-);
-
-await db.restaurant.update(restaurantId, { description: "Tapas y vinos" });
+await comment.insert({ postId, body }, { locale });
 ```
 
-- `ownerId` kayıt eklenirken token'dan alınır ve bir daha değişmez.
-- Başka bir kullanıcının kaydında yapılan her işlem `RECORD_NOT_FOUND` döndürür.
-- `writableFields` dışındaki bir alana yazmaya çalışırsanız `PERMISSION_DENIED` hatası alırsınız.
-- Herkese açık okumalarda `where` ve `orderBy` yalnızca herkese açık alanları kullanabilir.
-- Kimlik doğrulama sağlayıcınız erişilemez olduğunda verilmiş token'lar süreleri dolana kadar, en fazla 24 saat çalışmaya devam eder.
+<AccordionGroup>
+<Accordion header="Hangi kimlik doğrulama sağlayıcıları çalışır?">
 
-## Çok dilli alanlar ve Auto Fill
+JWT'leri `RS256`, `ES256` veya `EdDSA` ile imzalayan ve açık anahtarlarını yayımlayan her sağlayıcı: `jwt` eklentisiyle Better Auth, Clerk, Firebase Auth, Supabase Auth, Auth0 vb. `issuer` ve `audience` token'larla tam olarak eşleşmelidir, `sub` ise kullanıcının id'sidir.
 
-Varsayılan olarak bir alanın tüm locale'ler için tek bir ortak değeri vardır. Her locale için ayrı bir değer saklamak ve çeviriyi Auto Fill'e bırakmak için alanı `translatable()` içine alın. Slug'lar, fiyatlar ve tarihler yapay zekâya gönderilmez ve yapay zekâ kredisi tüketmez.
+`jwt`, bir sağlayıcıdan diğerine geçmek için dizi de kabul eder. Sağlayıcınız çökerse, verilmiş token'lar süreleri dolana kadar, en fazla 24 saat çalışmaya devam eder.
 
-```ts
-title: translatable(z.string().max(120)),
-content: translatable(z.string(), { format: 'markdown' }),
-slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
-```
+</Accordion>
+<Accordion header="Hatalar">
 
-| `translatable()` seçeneği                          | İşlev                                                                                      |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `format` için `'text'`, `'markdown'` veya `'html'` | Studio'de kullanılan editörü ve yapay zekâya verilen talimatı belirler                     |
-| `autoFill: false`                                  | Her locale için yalnızca elle girilen bir değer saklar (örneğin yerelleştirilmiş slug'lar) |
+- `RECORD_NOT_FOUND`: kayıt başka bir kullanıcıya ait.
+- `PERMISSION_DENIED`: alan `writableFields` içinde değil.
+- `SERVER_ONLY`: tablonun `owner` kuralı yok, bu yüzden ona yalnızca sunucunuz yazabilir.
 
-`locale` belirtildiğinde çevrilebilir alanın tipi `string` olur. Belirtilmediğinde alan, her locale için bir değer içeren nesnedir.
+Herkese açık bir okuma yalnızca herkese açık alanlara göre filtreleyip sıralayabilir.
+
+</Accordion>
+<Accordion header="Yorumları yayımlanmadan önce inceleme">
+
+Bir `status` alanı ekleyin, onu `writableFields` dışında bırakın ve yalnızca yayımlananları gösterin:
 
 ```ts
-// Hand-written translations, in one write
-await db.tag.insert({ label: { en: "Database", fr: "Base de données" } });
-
-// Every locale of the title
-const post = await db.blogPost.get(postId, { select: ["title"] });
-post?.title; // { en: 'Hello world', fr: 'Bonjour le monde', es: '…' }
-```
-
-- `locale` ile yazılan metin kaynak değerdir. Tabloda `autoFill` etkinse birkaç saniye içinde diğer dillere çevrilir.
-- Başka bir locale için girilen değer elle yapılmış çeviri sayılır. Auto Fill bu değeri yalnızca tabloda `overwriteManual: true` ayarlanmışsa değiştirir.
-- Kaynak değiştiğinde Auto Fill kendi çevirilerini yeniler. Elle yapılan çeviriler `stale` olarak işaretlenir.
-- `locale` ile okurken istenen değer yoksa sırasıyla `fallbackLocale`, varsayılan locale ve kaynak locale denenir.
-
-Çevrilebilir her alanın durumunu `_translation` içinde almak için `withTranslationStatus: true` geçin. Olası durumlar `source`, `manual`, `auto`, `pending`, `stale` (çeviriden sonra kaynak değişti), `failed` ve `missing` değerleridir.
-
-## Tablo ilişkileri
-
-`id('table')` ile aynı tablodaki veya başka bir tablodaki bir kayda referans tanımlayabilirsiniz. Her yazma işleminde referans verilen kaydın varlığı kontrol edilir.
-
-```ts
-schemas: {
-  tag: z.object({ label: translatable(z.string().max(40)) }),
-  blogPost: z.object({
-    title: translatable(z.string().max(120)),
-    authorId: id('author'), // many to one
-    tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20), // many to many
-  }),
-  comment: z.object({
-    postId: id('blogPost', { onDelete: 'cascade' }),
-    body: z.string().max(2000),
-    authorId: z.string(), // user id of your auth
-  }),
-},
-database: {
-  tables: {
-    tag: {},
-    comment: {},
-    blogPost: {
-      relations: {
-        author: { field: 'authorId' }, // direct
-        tags: { field: 'tagIds' }, // direct, an array
-        comments: { table: 'comment', field: 'postId' }, // inverse
-      },
-    },
-  },
+comment: {
+  // status: z.enum(['pending', 'published']).default('pending') in the schema
+  publicRead: { where: { status: 'published' }, fields: ['postId', 'body'] },
+  owner: { field: 'authorId', allow: ['insert'], writableFields: ['postId', 'body'] },
 },
 ```
 
-Referans verilen kayıt silindiğinde ne olacağını `onDelete` belirler.
+Durumu Studio'dan veya sunucunuzdan değiştirin.
 
-| `onDelete`                | İşlev                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `'restrict'` (varsayılan) | Başka bir kayıt bu kayda referans verdiği sürece silme işlemi başarısız olur |
-| `'cascade'`               | Bu kayda referans veren kayıtlar da silinir                                  |
-| `'unlink'`                | İsteğe bağlı alan kaldırılır veya kimlik diziden çıkarılır                   |
+</Accordion>
+</AccordionGroup>
 
-`include` ilişkileri aynı istekte, aynı locale ve varyantla yükler.
+## Sunucuda kendi kodunuzu çalıştırma
 
-```ts
-const post = await db.blogPost.get(postId, {
-  locale: "fr",
-  include: {
-    author: { select: ["name"] },
-    tags: true,
-    comments: { orderBy: { _createdAt: "desc" }, limit: 10 },
-  },
-});
+Kendi oturumunuzu kontrol etmek, e-posta göndermek veya bir moderasyon kuralı uygulamak için yazmanın bir sunucudan geçmesi gerekir.
 
-post?.author?.name;
-post?.comments.items; // 10 comments, post.comments.cursor for the next ones
-```
+<Tabs group="database-functions">
+  <Tab label="Intlayer Live" value="live">
 
-- Ters ilişkilerde `get` bir `{ items, cursor }` sayfası döndürür. `list` ile `{ count: true }` kullanarak kayıt sayısını alabilirsiniz.
-- Her istekte en fazla 5 ilişkiyi 2 seviye derinliğe kadar yükleyebilirsiniz.
-- Tarayıcıda dahil edilen tablonun da okunabilir olması gerekir (`publicRead` veya `owner`).
+[Intlayer Live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md), framework'ünüz ne olursa olsun fonksiyonlarınızı çalıştırır. Bir `.db.ts` dosyasında bir fonksiyon yazın:
 
-## Kayıt varyantları
-
-Bir kaydın, [sözlük varyantları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md) gibi bazı alanları değiştiren varyantları olabilir. En yaygın kullanım alanı bir başlık veya açıklama için A/B testi yapmaktır.
-
-```ts fileName="intlayer.config.ts"
-database: {
-  tables: {
-    blogPost: { variants: { names: ['short_title'] } },
-  },
-},
-```
-
-```ts
-// Group B only overrides the title. Auto Fill translates it.
-await db.blogPost.upsertVariant(
-  postId,
-  "short_title",
-  { title: "Intlayer in 5 minutes" },
-  { locale: "en" }
-);
-
-// Your app picks the group of the visitor: a cookie, a feature flag
-const post = await db.blogPost.get(postId, { locale: "fr", variant: group }); // 'default' or 'short_title'
-```
-
-- Varyant yalnızca değiştirdiği alanları saklar. Diğer alanlar ana kayıttan gelir.
-- İstenen varyant yoksa ana kayıt döndürülür.
-- `variant` bir nesne (`{ tenant: 'school1' }`) veya tercih sırasına göre düzenlenmiş bir liste (`['black_friday', 'short_title']`) de kabul eder. Nesne varyantları yazmak için `variants: { objects: true }` ayarlayın.
-- `createDB({ variant: { blogPost: 'short_title' } })` tüm okumalar için varsayılan varyantı belirler.
-
-Testi bitirirken kazanan varyantı korumak için `promoteVariant(postId, 'short_title')`, silmek için `deleteVariant` kullanın.
-
-## Query ve mutation fonksiyonları
-
-`query` ve `mutation` sunucu mantığını bir fonksiyonda toplar. Fonksiyona iletilen argümanları Zod doğrular. Bunları tek bir modülde tanımlayın ve yapılandırmada bu modülü belirtin:
-
-```ts fileName="intlayer.config.ts"
-database: {
-  functions: "./src/db/functions.ts",
-  tables: { /* … */ },
-},
-```
-
-```ts fileName="src/db/functions.ts"
+```ts fileName="src/comments/comments.db.ts"
 import { DatabaseError, mutation } from "@intlayer/db";
 import { id } from "@intlayer/db/schema";
 import { z } from "zod";
 
 export const addComment = mutation({
+  key: "comment",
   validation: {
     postId: id("blogPost"),
     body: z.string().min(1).max(2000),
   },
-  handler: async ({ db, request }, { postId, body }) => {
-    const user = await getAppUser(request); // your own auth
+  handler: async ({ db, request, locale }, { postId, body }) => {
+    const user = await getAppUser(request); // your own session
     if (!user) throw new DatabaseError("UNAUTHORIZED");
 
-    return db.comment.insert({ postId, body, authorId: user.id });
+    return db.comment.insert({ postId, body, authorId: user.id }, { locale });
   },
 });
 ```
 
-Her yerde aynı şekilde çağırın: sunucu bileşenleri, API rotaları, istemci bileşenleri, React Native:
+Etkinleştirin ve uygulamanızı hem geliştirmede hem production'da [`intlayer live`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md#live-content'i-etkinlestirme) ile başlatın:
+
+```ts fileName="intlayer.config.ts"
+liveContent: { enabled: true },
+database: { exposeFunctions: true /* ... */ },
+```
+
+Ardından onu herhangi bir bileşenden, `key` adıyla çağırın:
 
 ```ts
-import { functions } from "@intlayer/db";
+import { comment } from "@intlayer/db";
 
-await functions.addComment({ postId, body: "Great post!" }, { locale: "en" });
+await comment.addComment({ postId, body }, { locale });
 ```
 
-- Sunucuda handler aynı süreç içinde çalışır. Tarayıcıda ve React Native'de çağrı, uygulamanıza yapılan bir `POST` isteğidir: handler'lar, zod şemaları ve import'ları istemci bundle'ına hiç girmez.
-- `intlayer build`, `functions` tiplerini modülünüzden üretir.
-- Handler `{ db, locale, request }` alır. Sunucuda kendi oturumunuzu kontrol etmek için `request` nesnesini çağrı seçeneklerinde geçirin.
-- Bir `query` handler'ı yalnızca okuma yetkisi olan bir istemci alır. Atomik yazma işlemleri için `db.batch` kullanın.
+> `exposeFunctions` ile her ziyaretçi `.db` dosyalarınızdaki tüm fonksiyonları çağırabilir. Oturumu her birinde kontrol edin.
 
-Tarayıcı çağrılarını tek bir endpoint'ten karşılayın:
+<AccordionGroup>
+<Accordion header=".db dosyaları nasıl çalışır">
 
-```ts fileName="app/api/intlayer-db/route.ts"
+- `key` bir tablo veya başka herhangi bir addır: `key: "blog"` yazarsanız `blog.addComment()` elde edersiniz. Build sırasında okunduğu için düz bir string olarak yazın.
+- Yalnızca okuyan bir fonksiyon için `mutation` yerine `query` kullanın.
+- Bu dosyaların kodu tarayıcıya hiç ulaşmaz. Onları import etmeyin: `key` değerlerini `@intlayer/db` paketinden import edin.
+- Sunucunuzda `comment.addComment()`, Intlayer Live olmadan çalışır. Oturumu kontrol etmek için ona `request` verin.
+- Node.js'in bundler olmadan çalıştırdığı bir script'i `node --import @intlayer/db/register` ile başlatın.
+
+</Accordion>
+<Accordion header="Sınırlar">
+
+- Fonksiyon framework'ünüzün dışında çalışır: Next.js'in `cookies()` veya `revalidateTag()` fonksiyonları orada çalışmaz. Bunun yerine `request` okuyun.
+- Yanıt JSON olarak gönderilir: bir `Date` string olarak gelir.
+- `liveContent.url` sitenizden farklı bir origin'deyse tarayıcı çerez göndermez. `configureDBFunctions({ headers })` ile bir token gönderin.
+
+</Accordion>
+<Accordion header="Bunun yerine kendi sunucunuzu kullanma">
+
+`createDBHandler()` standart bir `Request` alır ve bir `Response` döndürür:
+
+```ts fileName="server.ts"
 import { createDBHandler } from "@intlayer/db/handler";
 
-export const POST = createDBHandler();
+const handler = createDBHandler();
+
+app.post("/api/intlayer-db", (context) => handler(context.req.raw)); // Hono
 ```
 
-- Bu fonksiyonları herkes çağırabilir: oturumu handler içinde kontrol edin.
-- React Native'de sayfa origin'i yoktur. Endpoint'i bir kez ayarlayın: `configureDBFunctions({ url: "https://myapp.com/api/intlayer-db", headers: async () => ({ Authorization: `Bearer ${token}` }) })`.
-- Sunucuda çağrı, handler'ın değerini olduğu gibi döndürür. Tarayıcıdan yapılan çağrıda değer JSON'dan geçer: bir `Date` string olarak gelir.
-- `src/db/functions.ts` dosyasının kendisini istemci kodundan import etmek `SERVER_ONLY` hatasıyla sonuçlanır, böylece bir handler fark edilmeden istemciye gitmez.
+```ts fileName="src/main.ts"
+import { configureDBFunctions } from "@intlayer/db";
 
-## Şema değişiklikleri ve veri geçişleri
+configureDBFunctions({ url: "https://my-app.com/api/intlayer-db" });
+```
 
-`intlayer config push` her tabloyu en son gönderilen sürümüyle karşılaştırır.
+</Accordion>
+</AccordionGroup>
 
-- Yeni tablolar, yeni isteğe bağlı alanlar, `default` değeri olan alanlar ve esnetilen kısıtlamalar doğrudan uygulanır.
-- Bir alan `translatable` olduğunda mevcut değeri varsayılan locale için korunur.
-- Kaldırılan tablolar arşivlenir ve hiçbir zaman silinmez.
-- Yeni bir zorunlu alan veya tip değişikliği gibi diğer değişiklikler yalnızca tüm kayıtlar hâlâ geçerliyse uygulanır. Aksi takdirde komut bir veri geçişi ister.
+  </Tab>
+  <Tab label="Framework server functions" value="framework">
 
-Geçiş dosyalarını `db/migrations` dizininde tutun ve kodunuzla birlikte sürüm kontrolüne ekleyin.
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
-```ts fileName="db/migrations/20261213_rename_published_at.ts"
+```ts fileName="src/comments/addComment.ts"
+"use server";
+
+import { comment, type Id } from "@intlayer/db";
+import { getLocale } from "next-intlayer/server";
+
+export const addComment = async (postId: Id<"blogPost">, body: string) => {
+  const user = await getUser(); // your own session
+  if (!user) throw new Error("Unauthorized");
+
+  return comment.insert(
+    { postId, body, authorId: user.id },
+    { locale: await getLocale() }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="TanStack Start" value="tanstackstart">
+
+```ts fileName="src/comments/addComment.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+export const addComment = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ postId: id("blogPost"), body: z.string(), locale: z.string() })
+  )
+  .handler(async ({ data: { locale, ...values } }) => {
+    const user = await getUser(); // your own session
+    if (!user) throw new Error("Unauthorized");
+
+    return comment.insert({ ...values, authorId: user.id }, { locale });
+  });
+```
+
+  </Tab>
+  <Tab label="React Router" value="reactrouter">
+
+```ts fileName="app/routes/post.ts"
+import { blogPost, comment } from "@intlayer/db";
+import type { ActionFunctionArgs } from "react-router";
+
+export const action = async ({ request, params }: ActionFunctionArgs) => {
+  const user = await getUser(request); // your own session
+  const postId = blogPost.normalizeId(params.postId);
+  if (!user || !postId) throw new Response("Unauthorized", { status: 401 });
+
+  const formData = await request.formData();
+
+  return comment.insert(
+    { postId, body: String(formData.get("body")), authorId: user.id },
+    { locale: params.locale }
+  );
+};
+```
+
+  </Tab>
+  <Tab label="Nuxt" value="nuxt">
+
+```ts fileName="server/api/comments.post.ts"
+import { blogPost, comment } from "@intlayer/db";
+
+export default defineEventHandler(async (event) => {
+  const user = await getUser(event); // your own session
+  const { postId, body, locale } = await readBody(event);
+  const id = blogPost.normalizeId(postId);
+  if (!user || !id) throw createError({ statusCode: 401 });
+
+  return comment.insert({ postId: id, body, authorId: user.id }, { locale });
+});
+```
+
+  </Tab>
+  <Tab label="SvelteKit" value="sveltekit">
+
+```ts fileName="src/routes/[locale]/blog/[postId]/+page.server.ts"
+import { blogPost, comment } from "@intlayer/db";
+import { error } from "@sveltejs/kit";
+import type { Actions } from "./$types";
+
+export const actions: Actions = {
+  addComment: async ({ request, params, locals }) => {
+    const postId = blogPost.normalizeId(params.postId);
+    if (!locals.user || !postId) error(401); // your own session
+
+    const formData = await request.formData();
+
+    await comment.insert(
+      { postId, body: String(formData.get("body")), authorId: locals.user.id },
+      { locale: params.locale }
+    );
+  },
+};
+```
+
+  </Tab>
+  <Tab label="Astro" value="astro">
+
+```ts fileName="src/actions/index.ts"
+import { comment } from "@intlayer/db";
+import { id } from "@intlayer/db/schema";
+import { ActionError, defineAction } from "astro:actions";
+import { z } from "astro/zod";
+
+export const server = {
+  addComment: defineAction({
+    input: z.object({
+      postId: id("blogPost"),
+      body: z.string(),
+      locale: z.string(),
+    }),
+    handler: async ({ locale, ...values }, { locals }) => {
+      if (!locals.user) throw new ActionError({ code: "UNAUTHORIZED" });
+
+      return comment.insert(
+        { ...values, authorId: locals.user.id },
+        { locale }
+      );
+    },
+  }),
+};
+```
+
+  </Tab>
+</Tabs>
+
+  </Tab>
+</Tabs>
+
+React Query veya SWR ile bu çağrıları olduğu gibi verin ve dili anahtarda tutun:
+
+<Tabs group="data-fetching">
+  <Tab label="React Query" value="react-query">
+
+```tsx
+const queryKey = ["comment", postId, locale];
+
+const { data } = useQuery({
+  queryKey,
+  queryFn: () => comment.list({ where: { postId }, locale }),
+});
+
+const { mutate } = useMutation({
+  mutationFn: (body: string) =>
+    comment.addComment({ postId, body }, { locale }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+});
+```
+
+  </Tab>
+  <Tab label="SWR" value="swr">
+
+```tsx
+const key = ["comment", postId, locale];
+
+const { data } = useSWR(key, () => comment.list({ where: { postId }, locale }));
+
+const { trigger } = useSWRMutation(
+  key,
+  (_key, { arg: body }: { arg: string }) =>
+    comment.addComment({ postId, body }, { locale })
+);
+```
+
+  </Tab>
+</Tabs>
+
+## İlişkiler
+
+`id("author")` başka bir tablonun kaydına referans verir. Onu yazıyla birlikte yüklemek için ilişkiye tabloda bir ad verin:
+
+```ts fileName="intlayer.config.ts"
+schemas: {
+  author: z.object({ name: z.string().max(80) }),
+  blogPost: z.object({
+    // ...slug, title, content
+    authorId: id("author"),
+  }),
+},
+database: {
+  tables: {
+    author: { publicRead: true },
+    blogPost: {
+      relations: {
+        author: { field: "authorId" },
+        comments: { table: "comment", field: "postId" }, // the other way round
+      },
+    },
+  },
+},
+```
+
+```ts
+const post = await blogPost.get(postId, {
+  locale: "fr",
+  include: { author: true, comments: { limit: 10 } },
+});
+
+post?.author?.name;
+post?.comments.items;
+```
+
+<AccordionGroup>
+<Accordion header="Referans verilen kayıt silindiğinde">
+
+| `id()` için `onDelete`   | Etki                                                       |
+| ------------------------ | ---------------------------------------------------------- |
+| `'restrict'`, varsayılan | Bir kayıt ona referans verdiği sürece silme başarısız olur |
+| `'cascade'`              | Ona referans veren kayıtlar da silinir                     |
+| `'unlink'`               | İsteğe bağlı alan veya dizideki id kaldırılır              |
+
+</Accordion>
+<Accordion header="Yazı başına birden çok etiket">
+
+Bir id dizisi kullanın: `tagIds: z.array(id("tag", { onDelete: "unlink" })).max(20)`, ardından `relations: { tags: { field: "tagIds" } }`.
+
+</Accordion>
+<Accordion header="Sınırlar">
+
+- İstek başına 5 ilişki, 2 seviye derinlik.
+- `list` ile `comments` gibi bir ilişki yalnızca sayılabilir: `comments: { count: true }`.
+- Tarayıcıda dahil edilen tablo da okunabilir olmalıdır.
+- İlişkili bir tablonun alanlarına göre filtreleyemezsiniz. Önce id'leri okuyun, sonra `in` ile filtreleyin.
+
+</Accordion>
+</AccordionGroup>
+
+## Kayıt varyantları
+
+Bir varyant, örneğin bir başlığın A/B testi için kaydın bazı alanlarını değiştirir. Tabloda `variants: { names: ["short_title"] }` ile tanımlayın, ardından:
+
+```ts
+await blogPost.upsertVariant(
+  postId,
+  "short_title",
+  { title: "Night trains" },
+  { locale: "en" }
+);
+
+// Your app picks the group of the visitor
+const post = await blogPost.get(postId, { locale, variant: "short_title" });
+```
+
+Diğer alanlar kayıttan gelir. Testi bitirmek için varyantı korumak istiyorsanız `promoteVariant`, istemiyorsanız `deleteVariant` çağırın.
+
+<Accordion header="Nesneye göre veya varsayılan varyantlar">
+
+- `variant`, tabloda `variants: { objects: true }` varsa `{ tenant: "school1" }` gibi bir nesne de kabul eder.
+- `["black_friday", "short_title"]` gibi bir dizi, var olan ilk varyantı sunar.
+- `configureDB({ variant: { blogPost: "short_title" } })` tüm okumalara uygulanır.
+
+</Accordion>
+
+## Tabloyu değiştirme
+
+Şemayı düzenleyip yeniden push yapın. Yeni tablolar, isteğe bağlı alanlar ve `default` değeri olan alanlar doğrudan uygulanır. Kaldırılan tablo silinmez, arşivlenir.
+
+Mevcut kayıtlar artık uymadığında, örneğin bir yeniden adlandırmadan sonra, push bir migration ister:
+
+```ts fileName="db/migrations/20261213_rename_slug.ts"
 import { defineMigration, transform } from "@intlayer/db/schema";
 
 export default defineMigration({
   table: "blogPost",
-  description: "publishedAt is renamed publishedOn",
-  steps: [transform.rename("publishedAt", "publishedOn")],
+  description: "slug is renamed path",
+  steps: [transform.rename("slug", "path")],
 });
 ```
 
-Kullanabileceğiniz adımlar `rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum` ve `drop` adımlarıdır. Değişiklik için kendi kodunuz gerekiyorsa `steps` yerine bir `up: (record) => newRecord` fonksiyonu yazın.
+<Accordion header="Bir migration'ın adımları">
 
-## Sık sorulan sorular
+`rename`, `wrap`, `unwrap`, `toArray`, `cast`, `toTranslatable`, `fromTranslatable`, `setDefault`, `mapEnum` ve `drop`. Diğer her şey için `steps` yerine `up: (record) => newRecord` yazın.
+
+</Accordion>
+
+## Seçenekler
+
+`database.tables` içindeki tablo seçenekleri:
+
+| Seçenek      | Varsayılan | Etki                                                                                                                                          |
+| ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexes`    | none       | `['price']` veya `{ fields: ['slug'], unique: true }`. Çevrilebilir bir alandaki benzersiz indeks dil başına uygulanır.                       |
+| `autoFill`   | `false`    | Her yazmadan sonra çok dilli alanları çevirir. `{ locales, mode, overwriteManual }` kabul eder, `mode` ise `'complete'` veya `'review'` olur. |
+| `publicRead` | `false`    | `true` tarayıcının tabloyu okumasını sağlar. `{ where, fields }` gördüğü kayıtları ve alanları sınırlar.                                      |
+| `owner`      | none       | Her kullanıcının kendi kayıtlarını tarayıcıdan düzenlemesini sağlar.                                                                          |
+| `relations`  | none       | `include` ile yüklenebilen adlandırılmış ilişkiler. Bkz. [İlişkiler](#iliskiler).                                                             |
+| `variants`   | `false`    | Kayıt varyantlarına izin verir. Bkz. [Kayıt varyantları](#kayıt-varyantları).                                                                 |
+
+<AccordionGroup>
+<Accordion header="Desteklenen alan tipleri">
+
+`string`, `number`, `boolean`, `date`, `enum`, `literal`, `array`, iç içe `object`, `optional`, `nullable`, `default`, ayrıca `id()` ve `translatable()`.
+
+- Tablo adı bir harfle başlar ve en fazla 64 harf, rakam veya `_` içerir.
+- Alan adı `_` ile başlayamaz, `.` veya `$` içeremez.
+- `refine` ve `transform` yalnızca sunucunuzda, `configureDB({ schemas })` ile çalışır.
+- `.describe("…")`, alanı çeviren yapay zekâya bağlam verir.
+
+</Accordion>
+<Accordion header="configureDB() seçenekleri">
+
+| Seçenek                    | Etki                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| `auth`                     | `createEndUserAuth()` ile elde edilen, oturum açmış kullanıcı                  |
+| `variant`                  | Tüm okumaların varsayılan varyantı                                             |
+| `schemas`                  | Sunucu yazmalarını önce yerelde doğrulamak için zod şemalarınız                |
+| `backendURL`               | Backend URL'si, varsayılan olarak `studio.backendURL`                          |
+| `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET` |
+
+</Accordion>
+</AccordionGroup>
+
+## FAQ
 
 <FAQ>
 
 <Question title="Tablolar nerede saklanır? Kendi veritabanımı kullanabilir miyim?">
 
-Intlayer backend'i tabloları Intlayer bulutunda veya [Intlayer'ı kendiniz barındırıyorsanız](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) kendi sunucunuzda saklar. Kendi SQL veritabanınızı (PostgreSQL, MySQL veya SQLite) bağlama desteği planlanıyor.
+Tabloları Intlayer backend'i saklar: Intlayer'ın bulutunda veya [Intlayer'ı kendiniz barındırıyorsanız](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) kendi sunucunuzda. Kendi SQL veritabanınızı (PostgreSQL, MySQL, SQLite) bağlama özelliği planlanıyor.
 
 </Question>
-<Question title="Çevirinin maliyeti nedir?">
+<Question title="Çeviri ne kadara mal olur?">
 
-Auto Fill planınızdaki yapay zekâ kredilerini kullanır. Yalnızca `translatable()` içine alınan alanlar yapay zekâya gönderilir. Slug'lar, fiyatlar ve tarihler için ücret ödemezsiniz. Maliyeti düşürmek için `autoFill: { locales }` ile hedef dilleri sınırlayın veya elle çevirdiğiniz alanlarda `autoFill: false` ayarlayın. Intlayer'ı kendiniz barındırıyorsanız kendi yapay zekâ anahtarınızı kullanırsınız.
+Auto Fill, planınızdaki yapay zekâ kredilerini kullanır. Yapay zekâya yalnızca `translatable()` ile sarılan alanlar gönderilir: slug'lar, fiyatlar ve tarihler ücretsizdir. Daha az harcamak için hedef dilleri `autoFill: { locales }` ile sınırlayın veya elle çevirdiğiniz alanlarda `autoFill: false` ayarlayın. Self-hosted bir kurulum kendi yapay zekâ anahtarınızı kullanır.
 
 </Question>
 <Question title="Ne kadar veri saklayabilirim?">
 
-Planınızın kotasını kuruluşunuzdaki tüm projeler ve ortamlar paylaşır. Ücretsiz planda 100 MB, Premium'da 500 MB alan vardır. Enterprise'da ve kendi sunucunuzda depolama alanı sınırsızdır. Örneğin 10 KB boyutundaki bir makale 5 dilde yaklaşık 50 KB yer kaplar. Böylece 100 MB alana yaklaşık 2.000 makale sığar.
+Kota planınıza bağlıdır ve kuruluşunuzun tüm projeleri ve ortamları arasında paylaşılır: ücretsiz planda 100 MB, Premium'da 500 MB, Enterprise'da ve self-hosted kurulumda sınırsız. Fikir vermesi için: 5 dilde 10 KB'lık bir makale yaklaşık 50 KB yer kaplar, yani 100 MB yaklaşık 2.000 makale alır.
 
 </Question>
-<Question title="Kullanıcılarımın oturumunu Intlayer mı açar?">
+<Question title="Gerçek zamanlı güncellemeler, tam metin arama ve toplama işlemleri destekleniyor mu?">
 
-Hayır. Kullanıcıların oturumunu kimlik doğrulama sağlayıcınız açar. Intlayer bu sağlayıcının verdiği token'ları doğrular. Bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları).
-
-</Question>
-<Question title="Birden fazla kullanıcı aynı kaydı düzenleyebilir mi?">
-
-Tarayıcıdan düzenleyemez. Her kaydın tek sahibi vardır. Ortak düzenleme, kotalar veya başka kurallar için bir `mutation` yazıp sunucunuzdan çağırın. Sunucudaki erişim anahtarı tüm kayıtlara yazabilir.
+Hayır. `contains` büyük/küçük harfe duyarsız olarak bir alt metin bulur, `{ count: true }` ise ters ilişkinin kayıtlarını sayar.
 
 </Question>
-<Question title="Kullanıcıların içeriklerini yayımlanmadan önce nasıl inceleyebilirim?">
+<Question title="Veritabanını kullanmak için Intlayer Live gerekli mi?">
 
-[Restoran örneğindeki](#kullanıcı-kayıtları) gibi `status` alanını `writableFields` dışında bırakın ve `publicRead` için bu alana göre filtreleme yapın. Sunucunuz `status: 'published'` değerini ayarlayana kadar ziyaretçiler yeni kayıtları göremez.
-
-</Question>
-<Question title="İlişkili tablonun alanlarına göre filtreleme yapabilir miyim?">
-
-Hayır. İki okuma yapın. Önce ilişkili tablodan kimlikleri alın, ardından `in` ile filtreleyin.
-
-```ts
-const { items: authors } = await db.author.list({ where: { name: "Ada" } });
-
-const { items: posts } = await db.blogPost.list({
-  where: { authorId: { in: authors.map((author) => author._id) } },
-});
-```
-
-</Question>
-<Question title="Gerçek zamanlı güncellemeler, tam metin araması ve toplulaştırma destekleniyor mu?">
-
-Hayır. `contains` büyük/küçük harf ayrımı yapmadan metin içinde arama yapar. `{ count: true }` ise ters ilişkideki kayıtları sayar.
-
-</Question>
-<Question title="İstek sınırları nelerdir?">
-
-- Sayfa başına en fazla 100, varsayılan olarak 20 kayıt.
-- Toplu işlem başına en fazla 500 işlem.
-- İstek başına en fazla 5 ilişki ve 2 seviye derinlik.
-
-</Question>
-<Question title="@intlayer/db tarayıcı paketimin boyutunu artırır mı?">
-
-Çok az. Tarayıcı istemcisinin gzip ile sıkıştırılmış boyutu 3 KB'tan küçüktür. `createEndUserAuth` ile yazma kodu yalnızca ilk yazma işleminde indirilir.
+Hayır. Yalnızca `.db` dosyalarınızdaki fonksiyonları tarayıcıdan çağırmak için gerekir. Ayrıca herkese açık okumaları, tabloları değişene kadar bellekte tutar.
 
 </Question>
 
