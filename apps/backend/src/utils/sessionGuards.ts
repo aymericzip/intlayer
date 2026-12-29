@@ -104,3 +104,19 @@ export const assertAdmin = (session: Session | null | undefined): void => {
     throw new GenericError('PERMISSION_DENIED');
   }
 };
+
+/**
+ * Checks that an Intlayer admin is signed in themselves: a leaked access key
+ * must not give access to the accounts of the users.
+ *
+ * @throws GenericError `PERMISSION_DENIED`.
+ */
+export const assertAdminSignedIn = (
+  session: Session | null | undefined
+): void => {
+  assertAdmin(session);
+
+  if (session?.accessKeyId || session?.authType === 'oauth2') {
+    throw new GenericError('PERMISSION_DENIED');
+  }
+};

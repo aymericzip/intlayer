@@ -40,11 +40,10 @@ describe('Intlayer Database tools', () => {
   it.each([true, false])(
     'publishes schemas and annotations (local: %s)',
     async (isLocal) => {
-      const { result } = await loadServer({ isLocal }).handleMessage({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/list',
-      });
+      const { result } = await loadServer({ isLocal }).handleMessage(
+        { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+        { accessToken: 'clisession_token' }
+      );
       const tools = result.tools as {
         name: string;
         inputSchema: {

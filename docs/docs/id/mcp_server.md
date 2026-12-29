@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Server MCP Intlayer untuk asisten AI"
 description: "Hubungkan server MCP Intlayer ke Cursor, VS Code, atau Claude Desktop agar asisten AI Anda membaca dokumentasi dan membantu menyiapkan Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Tool Studio hanya ditampilkan setelah terhubung ke Intlayer Studio. Menambahkan tool admin platform"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Menambahkan tool login sesi, access key, dan push konfigurasi"
@@ -317,7 +320,29 @@ Organisasi, proyek, dan environment yang dipilih dengan cara ini hanya berlaku u
 
 > Sesi memiliki hak yang sama dengan akun Anda, kecuali menghapus proyek dan organisasi.
 
+### Tool mana yang ditampilkan
+
+Agar konteks asisten Anda tetap kecil, server hanya menampilkan tool yang dapat digunakannya:
+
+- **Tidak terhubung ke Studio**: dokumentasi, tool CLI lokal, dan `intlayer-login` pada server lokal.
+- **Terhubung** dengan sesi atau access key: juga konten, proyek, access key, analitik, database, feature flag, `intlayer-push`, dan `intlayer-pull`.
+
+Daftar diperbarui setelah Anda masuk atau keluar. Jika client Anda tidak menampilkan tool baru, hubungkan ulang server MCP.
+
 Pada server jarak jauh, `intlayer-login` tidak tersedia. Kirim token sesi sebagai header `Authorization: Bearer <session-token>`, atau gunakan access key. `intlayer-access-key-create` lalu mengembalikan secret di dalam percakapan.
+
+## Tool admin platform
+
+Tool ini ditujukan untuk admin platform, misalnya pada instance self-hosted. Tool ini hanya ditampilkan pada server lokal, setelah admin masuk dengan `intlayer-login`. Access key tidak dapat menggunakannya.
+
+| Tool                                  | Kegunaan                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Menampilkan daftar akun, pendaftaran terbaru lebih dulu                                |
+| `intlayer-admin-user-deletion-impact` | Melihat sesi, workspace, dan proyek yang dihapus bersama sebuah akun                   |
+| `intlayer-admin-user-sessions-revoke` | Mengeluarkan akun dari semua browser dan CLI                                           |
+| `intlayer-admin-user-delete`          | Menghapus permanen sebuah akun, sesinya, dan workspace yang tidak digunakan orang lain |
+
+Menutup sesi dan menghapus akun memerlukan email akun dan alasan. Server mencatatnya bersama admin yang memintanya. Akun Anda sendiri, admin lain, dan akun dengan langganan aktif tidak dapat dihapus dengan cara ini.
 
 ## Tool analitik
 

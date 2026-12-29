@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Server MCP di Intlayer per assistenti IA"
 description: "Collega il server MCP di Intlayer a Cursor, VS Code o Claude Desktop perché il tuo assistente IA legga la documentazione e aiuti a configurare Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Gli strumenti di Studio sono elencati solo dopo la connessione a Intlayer Studio. Aggiunti gli strumenti di amministrazione della piattaforma"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Aggiunti gli strumenti di login di sessione, chiavi di accesso e push della configurazione"
@@ -317,7 +320,29 @@ L'organizzazione, il progetto e l'ambiente selezionati in questo modo valgono so
 
 > La sessione ha gli stessi diritti del tuo account, tranne l'eliminazione di progetti e organizzazioni.
 
+### Quali strumenti sono elencati
+
+Per non appesantire il contesto del tuo assistente, il server elenca solo gli strumenti che può usare:
+
+- **Non connesso a Studio**: documentazione, strumenti CLI locali e `intlayer-login` sul server locale.
+- **Connesso** con una sessione o una chiave di accesso: anche contenuti, progetti, chiavi di accesso, analytics, database, feature flag, `intlayer-push` e `intlayer-pull`.
+
+L'elenco si aggiorna dopo l'accesso o la disconnessione. Se il tuo client non mostra i nuovi strumenti, riconnetti il server MCP.
+
 Sul server remoto, `intlayer-login` non è disponibile. Invia il token di sessione come header `Authorization: Bearer <session-token>`, oppure usa una chiave di accesso. `intlayer-access-key-create` restituisce allora il secret nella conversazione.
+
+## Strumenti di amministrazione della piattaforma
+
+Questi strumenti sono per gli admin della piattaforma, per esempio su un'istanza self-hosted. Sono elencati solo sul server locale, dopo che un admin ha effettuato l'accesso con `intlayer-login`. Le chiavi di accesso non possono usarli.
+
+| Strumento                             | A cosa serve                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Elencare gli account, dalle iscrizioni più recenti                                       |
+| `intlayer-admin-user-deletion-impact` | Vedere le sessioni, i workspace e i progetti rimossi con un account                      |
+| `intlayer-admin-user-sessions-revoke` | Disconnettere un account da tutti i browser e le CLI                                     |
+| `intlayer-admin-user-delete`          | Eliminare definitivamente un account, le sue sessioni e i workspace che nessun altro usa |
+
+Per chiudere le sessioni o eliminare un account servono l'e-mail dell'account e un motivo. Il server li registra insieme all'admin che ha fatto la richiesta. Il tuo account, gli altri admin e gli account con un abbonamento attivo non possono essere eliminati in questo modo.
 
 ## Strumenti di analytics
 

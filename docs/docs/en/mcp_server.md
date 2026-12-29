@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "List the Studio tools only once connected to Intlayer Studio. Add platform admin tools"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Add session login, access key and configuration push tools"
@@ -317,7 +320,29 @@ The organization, project and environment selected this way only apply to the se
 
 > The session has the same rights as your account, except deleting projects and organizations.
 
+### Which tools are listed
+
+To keep the context of your assistant small, the server only lists the tools it can use:
+
+- **Not connected to Studio**: documentation, local CLI tools, and `intlayer-login` on the local server.
+- **Connected** with a session or an access key: content, projects, access keys, analytics, database, feature flags, `intlayer-push` and `intlayer-pull` as well.
+
+The list updates after you sign in or out. If your client does not show the new tools, reconnect the MCP server.
+
 On the remote server, `intlayer-login` is not available. Send the session token as an `Authorization: Bearer <session-token>` header, or use an access key. `intlayer-access-key-create` then returns the secret in the conversation.
+
+## Platform admin tools
+
+These tools are for the admins of the platform, for example on a self-hosted instance. They are only listed on the local server, once an admin has signed in with `intlayer-login`. Access keys cannot use them.
+
+| Tool                                  | Use it for                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | List the accounts, latest sign-ups first                                         |
+| `intlayer-admin-user-deletion-impact` | See the sessions, workspaces and projects removed with an account                |
+| `intlayer-admin-user-sessions-revoke` | Sign an account out of every browser and CLI                                     |
+| `intlayer-admin-user-delete`          | Delete an account, its sessions and the workspaces nobody else uses, permanently |
+
+Closing sessions and deleting an account need the email of the account and a reason. The server records them with the admin who asked. Your own account, other admins and accounts with an active subscription cannot be deleted this way.
 
 ## Analytics tools
 

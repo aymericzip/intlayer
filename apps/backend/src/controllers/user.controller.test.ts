@@ -3,14 +3,20 @@ import type { UserRoutes } from '@intlayer/backend-contract/user';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import type { FastifyReply } from 'fastify';
 
-const { userServiceMock, sendVerificationEmailMock } = vi.hoisted(() => ({
-  userServiceMock: {
-    getUserById: vi.fn(),
-    getUserByEmail: vi.fn(),
-    updateUserById: vi.fn(),
-  },
-  sendVerificationEmailMock: vi.fn(),
-}));
+const { userAccountServiceMock, userServiceMock, sendVerificationEmailMock } =
+  vi.hoisted(() => ({
+    userAccountServiceMock: {
+      deleteUserAccount: vi.fn(),
+      getUserDeletionImpact: vi.fn(),
+      revokeUserSessionsAsAdmin: vi.fn(),
+    },
+    userServiceMock: {
+      getUserById: vi.fn(),
+      getUserByEmail: vi.fn(),
+      updateUserById: vi.fn(),
+    },
+    sendVerificationEmailMock: vi.fn(),
+  }));
 
 vi.mock('@services/user.service', () => userServiceMock);
 vi.mock('@services/email.service', () => ({ sendEmail: vi.fn() }));
@@ -28,7 +34,14 @@ vi.mock('@logger', () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
 }));
 
-const { updateUser } = await import('./user.controller');
+vi.mock('@services/user/userAccount.service', () => userAccountServiceMock);
+
+const {
+  deleteUserAccount,
+  getUserDeletionImpact,
+  revokeUserSessions,
+  updateUser,
+} = await import('./user.controller');
 
 type UpdateUserRequest = ContractRequest<UserRoutes['updateUser']>;
 type UpdateUserBody = UpdateUserRequest['body'];
@@ -187,5 +200,64 @@ describe('updateUser email changes', () => {
       name: 'Self',
     });
     expect(userServiceMock.getUserByEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('admin actions on an account', () => {
+  const createAccountRequest = (session: object) => ({
+    params: { userId: targetUserId },
+    body: { email: targetUser.email, reason: 'Probe', organizationIds: [] },
+    session: {
+      user: { id: adminUserId, email: 'admin@example.org' },
+      ...session,
+    },
+  });
+
+  it.each([
+    ['getUserDeletionImpact', getUserDeletionImpact],
+    ['revokeUserSessions', revokeUserSessions],
+    ['deleteUserAccount', deleteUserAccount],
+  ])(
+    '%s refuses users and the access keys of admins',
+    async (_name, handler) => {
+      vi.clearAllMocks();
+
+      for (const session of [
+        { roles: ['user'] },
+        { roles: ['admin'], accessKeyId: 'client' },
+      ]) {
+        const reply = createReply();
+        await handler(
+          createAccountRequest(session) as never,
+          reply as unknown as FastifyReply
+        );
+        expect(reply.statusCode).toBe(403);
+      }
+
+      for (const serviceFunction of Object.values(userAccountServiceMock)) {
+        expect(serviceFunction).not.toHaveBeenCalled();
+      }
+    }
+  );
+
+  it('acts as the signed-in admin', async () => {
+    userAccountServiceMock.deleteUserAccount.mockResolvedValue([]);
+    const reply = createReply();
+
+    await deleteUserAccount(
+      createAccountRequest({ roles: ['admin'] }) as never,
+      reply as unknown as FastifyReply
+    );
+
+    expect(reply.statusCode).toBe(200);
+    expect(userAccountServiceMock.deleteUserAccount).toHaveBeenCalledWith(
+      targetUserId,
+      [],
+      {
+        admin: { id: adminUserId, email: 'admin@example.org' },
+        confirmedEmail: targetUser.email,
+        reason: 'Probe',
+      }
+    );
   });
 });

@@ -1,4 +1,5 @@
 export { loadAccessKeyTools } from './accessKeys';
+export { loadAdminTools } from './admin';
 export { loadAnalyticsTools } from './analytics';
 export { loadAPITools } from './api';
 export { loadCLITools } from './cli';

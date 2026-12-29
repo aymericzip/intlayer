@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "AI 어시스턴트를 위한 Intlayer MCP 서버"
 description: "Intlayer MCP 서버를 Cursor, VS Code, Claude Desktop에 연결해 AI 어시스턴트가 문서를 읽고 Intlayer 설정을 도울 수 있게 하세요."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Intlayer Studio에 연결된 경우에만 Studio 도구 표시. 플랫폼 관리자 도구 추가"
   - version: 9.13.0
     date: 2026-12-22
     changes: "세션 로그인, 액세스 키, 설정 푸시 도구 추가"
@@ -317,7 +320,29 @@ npx @intlayer/mcp
 
 > 세션은 프로젝트와 조직 삭제를 제외하고 계정과 동일한 권한을 가집니다.
 
+### 표시되는 도구
+
+어시스턴트의 컨텍스트를 작게 유지하기 위해 서버는 사용할 수 있는 도구만 표시합니다.
+
+- **Studio에 연결되지 않음**: 문서, 로컬 CLI 도구, 그리고 로컬 서버의 `intlayer-login`.
+- 세션 또는 액세스 키로 **연결됨**: 콘텐츠, 프로젝트, 액세스 키, 분석, 데이터베이스, feature flag, `intlayer-push`, `intlayer-pull`도 표시됩니다.
+
+목록은 로그인하거나 로그아웃한 후 업데이트됩니다. 클라이언트에 새 도구가 표시되지 않으면 MCP 서버를 다시 연결하세요.
+
 원격 서버에서는 `intlayer-login`을 사용할 수 없습니다. 세션 토큰을 `Authorization: Bearer <session-token>` 헤더로 보내거나 액세스 키를 사용하세요. 이 경우 `intlayer-access-key-create`는 시크릿을 대화에 반환합니다.
+
+## 플랫폼 관리자 도구
+
+이 도구는 셀프 호스팅 인스턴스 등의 플랫폼 관리자를 위한 것입니다. 관리자가 `intlayer-login`으로 로그인한 후 로컬 서버에서만 표시됩니다. 액세스 키로는 사용할 수 없습니다.
+
+| 도구                                  | 용도                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | 최근 가입 순으로 계정을 나열합니다                                         |
+| `intlayer-admin-user-deletion-impact` | 계정과 함께 삭제되는 세션, 워크스페이스, 프로젝트를 확인합니다             |
+| `intlayer-admin-user-sessions-revoke` | 모든 브라우저와 CLI에서 계정을 로그아웃합니다                              |
+| `intlayer-admin-user-delete`          | 계정과 해당 세션, 다른 사람이 사용하지 않는 워크스페이스를 영구 삭제합니다 |
+
+세션을 종료하거나 계정을 삭제하려면 계정의 이메일과 사유가 필요합니다. 서버는 요청한 관리자와 함께 이를 기록합니다. 본인 계정, 다른 관리자, 활성 구독이 있는 계정은 이 방법으로 삭제할 수 없습니다.
 
 ## 분석 도구
 

@@ -35,17 +35,27 @@ const logCleanupFailure =
     );
   };
 
+/** Whether Stripe can still bill the subscription of an organization. */
+export const hasBillableSubscription = ({
+  plan,
+}: Pick<Organization, 'plan'>): boolean =>
+  Boolean(
+    plan?.subscriptionId &&
+    plan.status &&
+    BILLABLE_SUBSCRIPTION_STATUSES.has(plan.status)
+  );
+
 /** Cancels the organization subscription so Stripe stops billing it. */
 const cancelOrganizationSubscription = async (
   organization: Pick<Organization, 'plan'>
 ): Promise<void> => {
-  const { plan } = organization;
+  const subscriptionId = organization.plan?.subscriptionId;
 
-  if (!plan?.subscriptionId || !process.env.STRIPE_SECRET_KEY) return;
-  if (!BILLABLE_SUBSCRIPTION_STATUSES.has(plan.status)) return;
+  if (!subscriptionId || !process.env.STRIPE_SECRET_KEY) return;
+  if (!hasBillableSubscription(organization)) return;
 
   await new Stripe(process.env.STRIPE_SECRET_KEY).subscriptions
-    .cancel(plan.subscriptionId)
+    .cancel(subscriptionId)
     .catch(logCleanupFailure('Stripe subscription cancellation'));
 };
 

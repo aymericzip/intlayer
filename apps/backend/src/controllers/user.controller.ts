@@ -1,5 +1,7 @@
 import type {
+  DeleteUserAccountResult,
   GetUserActivityResult,
+  RevokeUserSessionsResult,
   UserRoutes,
 } from '@intlayer/backend-contract/user';
 import { logger } from '@logger';
@@ -10,6 +12,7 @@ import {
   uploadUserAvatar,
   validateAvatarUpload,
 } from '@services/user/avatarUpload.service';
+import * as userAccountService from '@services/user/userAccount.service';
 import { getUserActivity as findUserActivity } from '@services/user/userActivity.service';
 import { mapActivityToAPI } from '@utils/activity';
 import { getAuthSingleton } from '@utils/auth/getAuth';
@@ -31,6 +34,7 @@ import {
   type ResponseData,
 } from '@utils/responseData';
 import { beginServerSentEventStream } from '@utils/serverSentEvents';
+import { assertAdminSignedIn, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { User, UserAPI } from '@/types/user.types';
@@ -482,6 +486,84 @@ export const deleteUser = async (
         'he-IL': 'המשתמש נמחק',
       }),
       data: formattedUser,
+    });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * What the deletion of an account removes, for the admins.
+ */
+export const getUserDeletionImpact = async (
+  request: ContractRequest<UserRoutes['getUserDeletionImpact']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    assertAdminSignedIn(request.session);
+
+    const { user: admin } = requireSession(request, 'user');
+    const { user, impact } = await userAccountService.getUserDeletionImpact(
+      request.params.userId,
+      admin.id
+    );
+
+    return reply.send(
+      formatResponse({ data: { user: mapUserToAPI(user), ...impact } })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Closes every session of a user, for the admins.
+ */
+export const revokeUserSessions = async (
+  request: ContractRequest<UserRoutes['revokeUserSessions']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    assertAdminSignedIn(request.session);
+
+    const { user: admin } = requireSession(request, 'user');
+    const { email, reason } = request.body;
+    const revokedSessionCount =
+      await userAccountService.revokeUserSessionsAsAdmin(
+        request.params.userId,
+        { admin, confirmedEmail: email, reason }
+      );
+    const responseData: RevokeUserSessionsResult = formatResponse({
+      data: { revokedSessionCount },
+    });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Deletes a user with their sessions and own workspaces, for the admins.
+ */
+export const deleteUserAccount = async (
+  request: ContractRequest<UserRoutes['deleteUserAccount']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    assertAdminSignedIn(request.session);
+
+    const { user: admin } = requireSession(request, 'user');
+    const { email, reason, organizationIds } = request.body;
+    const deletedOrganizationIds = await userAccountService.deleteUserAccount(
+      request.params.userId,
+      organizationIds,
+      { admin, confirmedEmail: email, reason }
+    );
+    const responseData: DeleteUserAccountResult = formatResponse({
+      data: { deletedOrganizationIds },
     });
 
     return reply.send(responseData);

@@ -66,6 +66,37 @@ export const userActivitySchema = z.object({
 
 export type UserActivityAPI = z.output<typeof userActivitySchema>;
 
+/** What the deletion of an account removes, for the admins. */
+export const userDeletionImpactSchema = z.object({
+  user: userSchema,
+  /** Reasons why the account cannot be deleted; empty when it can. */
+  protections: z.array(z.enum(['self', 'admin', 'demo', 'subscription'])),
+  activeSessionCount: z.number(),
+  lastActiveAt: z.nullable(dateTimeSchema),
+  workspaces: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      memberCount: z.number(),
+      /** Nobody else uses it: deleted with the account. */
+      isDeletedWithAccount: z.boolean(),
+      /** Shared workspace left without any admin by the deletion. */
+      isLeftWithoutAdmin: z.boolean(),
+      projectNames: z.array(z.string()),
+      dictionaryCount: z.number(),
+    })
+  ),
+});
+
+export type UserDeletionImpactAPI = z.output<typeof userDeletionImpactSchema>;
+
+/** Confirmation of an admin action on an account, kept in the audit log. */
+const adminActionShape = {
+  /** Email of the target account, to confirm it. */
+  email: z.string().check(z.minLength(1)),
+  reason: z.string().check(z.trim(), z.minLength(3), z.maxLength(500)),
+};
+
 const userIdParamsSchema = z.object({ userId: objectIdSchema });
 
 /** REST contract of the `/api/user` routes. */
@@ -176,6 +207,48 @@ export const userContract = defineRouteGroup({
         response: { 200: responseDataSchema(userSchema) },
       },
     }),
+    getUserDeletionImpact: defineRoute({
+      method: 'GET',
+      path: '/:userId/deletion-impact',
+      summary: 'Signed-in admin only: what the deletion of an account removes',
+      schemas: {
+        params: userIdParamsSchema,
+        response: { 200: responseDataSchema(userDeletionImpactSchema) },
+      },
+    }),
+    revokeUserSessions: defineRoute({
+      method: 'POST',
+      path: '/:userId/revoke-sessions',
+      summary: 'Signed-in admin only: close every session of a user',
+      schemas: {
+        params: userIdParamsSchema,
+        body: z.object(adminActionShape),
+        response: {
+          200: responseDataSchema(
+            z.object({ revokedSessionCount: z.number() })
+          ),
+        },
+      },
+    }),
+    deleteUserAccount: defineRoute({
+      method: 'POST',
+      path: '/:userId/delete-account',
+      summary:
+        'Signed-in admin only: delete a user with their sessions and the workspaces nobody else uses',
+      schemas: {
+        params: userIdParamsSchema,
+        body: z.object({
+          ...adminActionShape,
+          /** Exactly the workspaces deleted with the account. */
+          organizationIds: z.array(objectIdSchema),
+        }),
+        response: {
+          200: responseDataSchema(
+            z.object({ deletedOrganizationIds: z.array(z.string()) })
+          ),
+        },
+      },
+    }),
     verifyEmailStatusSSE: defineRoute({
       method: 'GET',
       path: '/verify-email-status/:userId',
@@ -212,4 +285,17 @@ export type GetUserByEmailParams = RouteParams<UserRoutes['getUserByEmail']>;
 export type GetUserByEmailResult = ResponseData<UserAPI>;
 export type DeleteUserParams = RouteParams<UserRoutes['deleteUser']>;
 export type DeleteUserResult = ResponseData<UserAPI>;
+export type GetUserDeletionImpactResult = ResponseData<UserDeletionImpactAPI>;
+export type RevokeUserSessionsBody = RouteBodyInput<
+  UserRoutes['revokeUserSessions']
+>;
+export type RevokeUserSessionsResult = ResponseData<{
+  revokedSessionCount: number;
+}>;
+export type DeleteUserAccountBody = RouteBodyInput<
+  UserRoutes['deleteUserAccount']
+>;
+export type DeleteUserAccountResult = ResponseData<{
+  deletedOrganizationIds: string[];
+}>;
 export type UploadUserAvatarResult = ResponseData<UserAPI>;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Intlayer MCP-Server für KI-Assistenten"
 description: "Verbinden Sie den Intlayer MCP-Server mit Cursor, VS Code oder Claude Desktop, damit Ihr KI-Assistent die Doku liest und bei der Einrichtung hilft."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Studio-Tools werden erst nach der Verbindung mit Intlayer Studio aufgelistet. Admin-Tools für die Plattform hinzugefügt"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Tools für Session-Login, Access Keys und Konfigurations-Push hinzugefügt"
@@ -316,7 +319,29 @@ Die so ausgewählte Organisation, das Projekt und die Umgebung gelten nur für d
 
 > Die Sitzung hat dieselben Rechte wie Ihr Konto, außer dem Löschen von Projekten und Organisationen.
 
+### Welche Tools aufgelistet werden
+
+Um den Kontext Ihres Assistenten klein zu halten, listet der Server nur die Tools auf, die er verwenden kann:
+
+- **Nicht mit Studio verbunden**: Dokumentation, lokale CLI-Tools und auf dem lokalen Server `intlayer-login`.
+- **Verbunden** über eine Sitzung oder einen Access Key: zusätzlich Inhalte, Projekte, Access Keys, Analytics, Datenbank, Feature Flags, `intlayer-push` und `intlayer-pull`.
+
+Die Liste wird nach dem An- oder Abmelden aktualisiert. Zeigt Ihr Client die neuen Tools nicht an, verbinden Sie den MCP-Server erneut.
+
 Auf dem Remote-Server ist `intlayer-login` nicht verfügbar. Senden Sie das Session-Token als Header `Authorization: Bearer <session-token>` oder verwenden Sie einen Access Key. `intlayer-access-key-create` gibt das Secret dann in der Unterhaltung zurück.
+
+## Admin-Tools für die Plattform
+
+Diese Tools sind für die Admins der Plattform gedacht, zum Beispiel auf einer selbst gehosteten Instanz. Sie werden nur auf dem lokalen Server aufgelistet, sobald sich ein Admin mit `intlayer-login` angemeldet hat. Access Keys können sie nicht verwenden.
+
+| Tool                                  | Verwendung                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Konten auflisten, neueste Registrierungen zuerst                                              |
+| `intlayer-admin-user-deletion-impact` | Sitzungen, Workspaces und Projekte anzeigen, die mit einem Konto entfernt werden              |
+| `intlayer-admin-user-sessions-revoke` | Ein Konto in allen Browsern und CLIs abmelden                                                 |
+| `intlayer-admin-user-delete`          | Ein Konto, seine Sitzungen und die von niemand anderem genutzten Workspaces endgültig löschen |
+
+Zum Beenden von Sitzungen und Löschen eines Kontos sind die E-Mail des Kontos und ein Grund nötig. Der Server protokolliert beides zusammen mit dem Admin, der es angefordert hat. Ihr eigenes Konto, andere Admins und Konten mit aktivem Abonnement können so nicht gelöscht werden.
 
 ## Analytics-Tools
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Máy chủ MCP Intlayer cho trợ lý AI"
 description: "Kết nối máy chủ MCP Intlayer với Cursor, VS Code hoặc Claude Desktop để trợ lý AI đọc tài liệu và hỗ trợ thiết lập Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Chỉ liệt kê công cụ Studio khi đã kết nối với Intlayer Studio. Thêm công cụ quản trị nền tảng"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Thêm công cụ đăng nhập theo phiên, access key và đẩy cấu hình"
@@ -317,7 +320,29 @@ Tổ chức, dự án và môi trường chọn theo cách này chỉ áp dụng
 
 > Phiên có cùng quyền với tài khoản của bạn, trừ việc xóa dự án và tổ chức.
 
+### Những công cụ nào được liệt kê
+
+Để ngữ cảnh của trợ lý luôn gọn, máy chủ chỉ liệt kê những công cụ có thể dùng được:
+
+- **Chưa kết nối với Studio**: tài liệu, các công cụ CLI cục bộ và `intlayer-login` trên máy chủ cục bộ.
+- **Đã kết nối** bằng phiên hoặc access key: thêm nội dung, dự án, access key, analytics, cơ sở dữ liệu, feature flag, `intlayer-push` và `intlayer-pull`.
+
+Danh sách được cập nhật sau khi bạn đăng nhập hoặc đăng xuất. Nếu client không hiển thị công cụ mới, hãy kết nối lại máy chủ MCP.
+
 Trên máy chủ từ xa, `intlayer-login` không khả dụng. Gửi session token trong header `Authorization: Bearer <session-token>`, hoặc dùng access key. Khi đó `intlayer-access-key-create` trả về secret ngay trong cuộc trò chuyện.
+
+## Công cụ quản trị nền tảng
+
+Các công cụ này dành cho admin của nền tảng, ví dụ trên một instance self-hosted. Chúng chỉ được liệt kê trên máy chủ cục bộ, sau khi admin đăng nhập bằng `intlayer-login`. Access key không thể dùng chúng.
+
+| Công cụ                               | Dùng để                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Liệt kê các tài khoản, đăng ký mới nhất trước                                                 |
+| `intlayer-admin-user-deletion-impact` | Xem các phiên, workspace và dự án bị xóa cùng với một tài khoản                               |
+| `intlayer-admin-user-sessions-revoke` | Đăng xuất một tài khoản khỏi mọi trình duyệt và CLI                                           |
+| `intlayer-admin-user-delete`          | Xóa vĩnh viễn một tài khoản, các phiên của tài khoản đó và những workspace không ai khác dùng |
+
+Việc đóng phiên và xóa tài khoản cần email của tài khoản và một lý do. Máy chủ ghi lại cùng với admin đã yêu cầu. Không thể xóa theo cách này tài khoản của chính bạn, các admin khác và tài khoản có gói đăng ký đang hoạt động.
 
 ## Công cụ analytics
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "AI असिस्टेंट के लिए Intlayer MCP सर्वर"
 description: "Intlayer MCP सर्वर को Cursor, VS Code या Claude Desktop से जोड़ें, ताकि आपका AI असिस्टेंट डॉक्स पढ़े और Intlayer सेटअप में मदद करे।"
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Studio tools अब सिर्फ़ Intlayer Studio से कनेक्ट होने पर दिखते हैं। Platform admin tools जोड़े गए"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Session login, access key और configuration push tools जोड़े गए"
@@ -317,7 +320,29 @@ npx @intlayer/mcp
 
 > Session के पास आपके account जैसे ही अधिकार होते हैं, projects और organizations हटाने को छोड़कर।
 
+### कौन से टूल दिखते हैं
+
+आपके assistant का context छोटा रखने के लिए सर्वर सिर्फ़ वही टूल दिखाता है जिन्हें वह इस्तेमाल कर सकता है:
+
+- **Studio से कनेक्ट नहीं**: documentation, लोकल CLI टूल, और लोकल सर्वर पर `intlayer-login`।
+- Session या access key से **कनेक्टेड**: साथ में content, projects, access keys, analytics, database, feature flags, `intlayer-push` और `intlayer-pull` भी।
+
+साइन इन या साइन आउट करने के बाद सूची अपडेट होती है। अगर आपका client नए टूल नहीं दिखाता, तो MCP सर्वर को फिर से कनेक्ट करें।
+
 रिमोट सर्वर पर `intlayer-login` उपलब्ध नहीं है। Session token को `Authorization: Bearer <session-token>` header के रूप में भेजें, या access key का उपयोग करें। तब `intlayer-access-key-create` secret बातचीत में लौटाता है।
+
+## Platform admin टूल
+
+ये टूल platform के admins के लिए हैं, जैसे किसी self-hosted instance पर। ये सिर्फ़ लोकल सर्वर पर दिखते हैं, जब कोई admin `intlayer-login` से साइन इन कर चुका हो। Access keys इन्हें इस्तेमाल नहीं कर सकतीं।
+
+| टूल                                    | उपयोग                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Accounts की सूची दिखाएँ, सबसे नए sign-ups पहले                                        |
+| `intlayer-admin-user-deletion-impact` | देखें कि account के साथ कौन से sessions, workspaces और projects हटेंगे                    |
+| `intlayer-admin-user-sessions-revoke` | Account को हर ब्राउज़र और CLI से साइन आउट करें                                         |
+| `intlayer-admin-user-delete`          | Account, उसके sessions और वे workspaces हमेशा के लिए हटाएँ जिन्हें कोई और इस्तेमाल नहीं करता |
+
+Sessions बंद करने और account हटाने के लिए account का email और एक कारण ज़रूरी है। सर्वर इन्हें अनुरोध करने वाले admin के साथ दर्ज करता है। आपका अपना account, दूसरे admins और सक्रिय subscription वाले accounts इस तरीके से नहीं हटाए जा सकते।
 
 ## Analytics टूल
 

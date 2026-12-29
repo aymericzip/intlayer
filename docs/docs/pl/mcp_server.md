@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Serwer MCP Intlayer dla asystentów AI"
 description: "Podłącz serwer MCP Intlayer do Cursor, VS Code lub Claude Desktop, aby asystent AI czytał dokumentację i pomagał skonfigurować Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Narzędzia Studio są wyświetlane dopiero po połączeniu z Intlayer Studio. Dodano narzędzia administratora platformy"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Dodano narzędzia logowania sesją, kluczy dostępu i publikacji konfiguracji"
@@ -317,7 +320,29 @@ Tak wybrane organizacja, projekt i środowisko dotyczą tylko sesji: Twój dashb
 
 > Sesja ma te same uprawnienia co Twoje konto, z wyjątkiem usuwania projektów i organizacji.
 
+### Które narzędzia są wyświetlane
+
+Aby nie obciążać kontekstu asystenta, serwer wyświetla tylko narzędzia, których może użyć:
+
+- **Bez połączenia ze Studio**: dokumentacja, lokalne narzędzia CLI oraz `intlayer-login` na serwerze lokalnym.
+- **Po połączeniu** przez sesję lub klucz dostępu: także treści, projekty, klucze dostępu, analityka, baza danych, feature flags, `intlayer-push` i `intlayer-pull`.
+
+Lista aktualizuje się po zalogowaniu lub wylogowaniu. Jeśli klient nie pokazuje nowych narzędzi, połącz ponownie serwer MCP.
+
 Na serwerze zdalnym `intlayer-login` nie jest dostępne. Wyślij token sesji w nagłówku `Authorization: Bearer <session-token>` lub użyj klucza dostępu. `intlayer-access-key-create` zwraca wtedy secret w rozmowie.
+
+## Narzędzia administratora platformy
+
+Te narzędzia są przeznaczone dla administratorów platformy, na przykład w instancji self-hosted. Są wyświetlane tylko na serwerze lokalnym, gdy administrator zaloguje się przez `intlayer-login`. Klucze dostępu nie mogą ich używać.
+
+| Narzędzie                             | Do czego służy                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Lista kont, od najnowszych rejestracji                                                       |
+| `intlayer-admin-user-deletion-impact` | Podgląd sesji, przestrzeni roboczych i projektów usuwanych razem z kontem                    |
+| `intlayer-admin-user-sessions-revoke` | Wylogowanie konta ze wszystkich przeglądarek i CLI                                           |
+| `intlayer-admin-user-delete`          | Trwałe usunięcie konta, jego sesji i przestrzeni roboczych, z których nikt inny nie korzysta |
+
+Zamknięcie sesji i usunięcie konta wymagają adresu e-mail konta i powodu. Serwer zapisuje je razem z administratorem, który o to poprosił. Własnego konta, innych administratorów i kont z aktywną subskrypcją nie można usunąć w ten sposób.
 
 ## Narzędzia analityczne
 

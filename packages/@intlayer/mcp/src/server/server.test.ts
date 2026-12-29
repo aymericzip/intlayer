@@ -35,10 +35,10 @@ describe('McpServer', () => {
   });
 
   it('describes the arguments of every hosted tool', async () => {
-    const { result } = await loadServer({ isLocal: false }).handleMessage({
-      id: 1,
-      method: 'tools/list',
-    });
+    const { result } = await loadServer({ isLocal: false }).handleMessage(
+      { id: 1, method: 'tools/list' },
+      { accessToken: 'clisession_token' }
+    );
     const [deleteTool] = result.tools.filter(
       ({ name }: { name: string }) => name === 'intlayer-dictionary-delete'
     );

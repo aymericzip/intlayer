@@ -32,9 +32,13 @@ let pendingLoginController: AbortController | undefined;
  * user has confirmed: MCP clients time out long before that.
  *
  * @param projectRoot - Root directory of the project.
+ * @param onSignedIn - Called once the session is stored.
  * @returns The URL to confirm the login at.
  */
-const startBrowserLogin = (projectRoot: string): Promise<string> => {
+const startBrowserLogin = (
+  projectRoot: string,
+  onSignedIn?: () => void
+): Promise<string> => {
   pendingLoginController?.abort();
 
   const loginController = new AbortController();
@@ -52,6 +56,7 @@ const startBrowserLogin = (projectRoot: string): Promise<string> => {
       onCredentials: (credentials) =>
         setupStudioCredentials(projectRoot, credentials),
     })
+      .then(onSignedIn)
       .catch(reject)
       .finally(() => {
         clearTimeout(timeout);
@@ -101,14 +106,19 @@ const storeSessionToken = async (
  * server only: a hosted one gets the token from the request headers.
  *
  * @param server - MCP server.
+ * @param onSignedIn - Called once the user has confirmed in the browser, long
+ *   after the tool answered.
  */
-export const loadLoginTools = (server: McpServer): void => {
+export const loadLoginTools = (
+  server: McpServer,
+  onSignedIn?: () => void
+): void => {
   server.registerTool(
     'intlayer-login',
     {
       title: 'Sign in to Intlayer Studio',
       description:
-        'Sign in to Intlayer Studio with a 2h session token carrying the rights of the user. Opens the browser and returns immediately with the login URL: show it to the user, wait for them to confirm, then check with intlayer-session-get. The session is shared with the CLI. Next steps to set up an application: select or create the project (intlayer-cms-project-*), create an access key (intlayer-access-key-create), then publish with intlayer-config-push and intlayer-push.',
+        'Sign in to Intlayer Studio with a 2h session token carrying the rights of the user. Opens the browser and returns immediately with the login URL: show it to the user, wait for them to confirm, then check with intlayer-session-get. The other Studio tools are listed once signed in: if they are missing, the user has to reconnect the MCP server. The session is shared with the CLI. Next steps to set up an application: select or create the project (intlayer-cms-project-*), create an access key (intlayer-access-key-create), then publish with intlayer-config-push and intlayer-push.',
       inputSchema: {
         projectRoot: projectRootSchema,
         sessionToken: z.optional(z.string()).register(z.globalRegistry, {
@@ -129,7 +139,7 @@ export const loadLoginTools = (server: McpServer): void => {
           return ok({ status: 'signed-in', projectRoot: root });
         }
 
-        const loginUrl = await startBrowserLogin(root);
+        const loginUrl = await startBrowserLogin(root, onSignedIn);
         setActiveProjectRoot(root);
 
         return ok({
@@ -147,6 +157,7 @@ export const loadLoginTools = (server: McpServer): void => {
   server.registerTool(
     'intlayer-logout',
     {
+      access: 'studio',
       title: 'Sign out of Intlayer Studio',
       description:
         'Remove the session token stored on this machine, for the CLI too. Access keys in the environment file stay in use.',

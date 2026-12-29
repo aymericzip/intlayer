@@ -33,6 +33,8 @@ class StdioTransport implements McpTransport {
       writeToClient(`${JSON.stringify(message)}\n`);
     };
 
+    server.setNotifier(send);
+
     rl.on('line', async (line) => {
       const trimmed = line.trim();
       if (!trimmed) return;
@@ -41,6 +43,10 @@ class StdioTransport implements McpTransport {
         const response = await server.handleMessage(message);
         if (response !== null && response !== undefined) {
           send(response);
+        }
+        // Signing in or out changes the tools worth listing
+        if (message.method === 'tools/call') {
+          server.refreshTools().catch(console.error);
         }
       } catch {
         send({

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Yapay zeka asistanları için Intlayer MCP sunucusu"
 description: "Intlayer MCP sunucusunu Cursor, VS Code veya Claude Desktop'a bağlayın; yapay zeka asistanınız dokümanları okuyup Intlayer kurulumuna yardım etsin."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "Studio araçları yalnızca Intlayer Studio'ya bağlanınca listelenir. Platform yönetici araçları eklendi"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Oturumla giriş, erişim anahtarı ve yapılandırma gönderme araçları eklendi"
@@ -317,7 +320,29 @@ Bu şekilde seçilen organizasyon, proje ve ortam yalnızca oturum için geçerl
 
 > Oturum, proje ve organizasyon silme dışında hesabınızla aynı haklara sahiptir.
 
+### Hangi araçlar listelenir
+
+Asistanınızın bağlamını küçük tutmak için sunucu yalnızca kullanabileceği araçları listeler:
+
+- **Studio'ya bağlı değilken**: dokümantasyon, yerel CLI araçları ve yerel sunucuda `intlayer-login`.
+- Oturum veya erişim anahtarıyla **bağlıyken**: ayrıca içerik, projeler, erişim anahtarları, analitik, veritabanı, feature flag'ler, `intlayer-push` ve `intlayer-pull`.
+
+Liste, oturum açtıktan veya kapattıktan sonra güncellenir. İstemciniz yeni araçları göstermiyorsa MCP sunucusunu yeniden bağlayın.
+
 Uzak sunucuda `intlayer-login` kullanılamaz. Oturum token'ını `Authorization: Bearer <session-token>` header'ı olarak gönderin veya bir erişim anahtarı kullanın. Bu durumda `intlayer-access-key-create` secret'ı sohbette döndürür.
+
+## Platform yönetici araçları
+
+Bu araçlar platform yöneticileri içindir, örneğin self-hosted bir kurulumda. Yalnızca yerel sunucuda, bir yönetici `intlayer-login` ile oturum açtıktan sonra listelenir. Erişim anahtarları bu araçları kullanamaz.
+
+| Araç                                  | Ne için kullanılır                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `intlayer-admin-users-list`           | Hesapları en yeni kayıtlardan başlayarak listeler                                              |
+| `intlayer-admin-user-deletion-impact` | Bir hesapla birlikte silinecek oturumları, çalışma alanlarını ve projeleri gösterir            |
+| `intlayer-admin-user-sessions-revoke` | Bir hesabın tüm tarayıcı ve CLI oturumlarını kapatır                                           |
+| `intlayer-admin-user-delete`          | Bir hesabı, oturumlarını ve başka kimsenin kullanmadığı çalışma alanlarını kalıcı olarak siler |
+
+Oturumları kapatmak ve bir hesabı silmek için hesabın e-postası ve bir neden gerekir. Sunucu bunları, isteği yapan yöneticiyle birlikte kaydeder. Kendi hesabınız, diğer yöneticiler ve etkin aboneliği olan hesaplar bu yolla silinemez.
 
 ## Analitik araçları
 

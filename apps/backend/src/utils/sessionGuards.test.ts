@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { Session } from '@/types/session.types';
 import {
+  assertAdminSignedIn,
   assertPermission,
   assertProjectInOrganization,
   requireSession,
@@ -123,5 +124,23 @@ describe('assertPermission', () => {
     const checkWithoutTargets = () => assertPermission(null, 'project:write');
 
     expect(getRefusal(checkWithoutTargets)?.errorKey).toBe('PERMISSION_DENIED');
+  });
+});
+
+describe('assertAdminSignedIn', () => {
+  it('accepts the session of an admin only, never an access key', () => {
+    const getCode = (session: object) =>
+      getRefusal(() => assertAdminSignedIn(createSession(session)))?.errorKey;
+
+    expect(getCode({ roles: ['admin'], authType: 'session' })).toBeUndefined();
+    expect(getCode({ roles: ['org_admin'], authType: 'session' })).toBe(
+      'PERMISSION_DENIED'
+    );
+    expect(getCode({ roles: ['admin'], accessKeyId: 'client' })).toBe(
+      'PERMISSION_DENIED'
+    );
+    expect(getCode({ roles: ['admin'], authType: 'oauth2' })).toBe(
+      'PERMISSION_DENIED'
+    );
   });
 });

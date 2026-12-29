@@ -61,11 +61,10 @@ afterEach(() => {
 
 describe('flag and experiment tools', () => {
   it('publishes the fields and the behavior of each tool', async () => {
-    const { result } = await server.handleMessage({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'tools/list',
-    });
+    const { result } = await server.handleMessage(
+      { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+      { accessToken: 'clisession_token' }
+    );
     const tools = (
       result.tools as {
         name: string;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "面向 AI 助手的 Intlayer MCP 服务器"
 description: "将 Intlayer MCP 服务器连接到 Cursor、VS Code 或 Claude Desktop，让 AI 助手阅读文档并协助配置 Intlayer。"
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "仅在连接到 Intlayer Studio 后列出 Studio 工具。新增平台管理员工具"
   - version: 9.13.0
     date: 2026-12-22
     changes: "新增会话登录、访问密钥和配置推送工具"
@@ -317,7 +320,29 @@ npx @intlayer/mcp
 
 > 除删除项目和组织外，会话拥有与您账户相同的权限。
 
+### 会列出哪些工具
+
+为了减少助手的上下文占用，服务器只列出可以使用的工具：
+
+- **未连接到 Studio**：文档、本地 CLI 工具，以及本地服务器上的 `intlayer-login`。
+- 通过会话或访问密钥**已连接**：还包括内容、项目、访问密钥、分析、数据库、feature flag、`intlayer-push` 和 `intlayer-pull`。
+
+登录或退出后，列表会更新。如果您的客户端没有显示新工具，请重新连接 MCP 服务器。
+
 在远程服务器上无法使用 `intlayer-login`。请以 `Authorization: Bearer <session-token>` 请求头发送会话令牌，或使用访问密钥。此时 `intlayer-access-key-create` 会在对话中返回 secret。
+
+## 平台管理员工具
+
+这些工具供平台管理员使用，例如在自托管实例上。只有管理员通过 `intlayer-login` 登录后，它们才会在本地服务器上列出。访问密钥无法使用这些工具。
+
+| 工具                                  | 用途                                           |
+| ------------------------------------- | ---------------------------------------------- |
+| `intlayer-admin-users-list`           | 列出账户，最新注册的排在最前                   |
+| `intlayer-admin-user-deletion-impact` | 查看随账户一起删除的会话、工作区和项目         |
+| `intlayer-admin-user-sessions-revoke` | 让账户从所有浏览器和 CLI 中退出登录            |
+| `intlayer-admin-user-delete`          | 永久删除账户、其会话以及没有其他人使用的工作区 |
+
+关闭会话和删除账户需要提供该账户的电子邮件和原因。服务器会将其与发起请求的管理员一并记录。您自己的账户、其他管理员以及有有效订阅的账户无法通过这种方式删除。
 
 ## 分析工具
 

@@ -304,6 +304,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
     'intlayer-push',
     {
       title: 'Push Dictionaries',
+      access: 'studio',
       description: 'Push local dictionaries to the server',
       inputSchema: {
         deleteLocaleDictionary: z
@@ -353,6 +354,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
     'intlayer-config-push',
     {
       title: 'Push Configuration',
+      access: 'studio',
       description:
         'Push the local Intlayer configuration (locales, editor, feature flags, database tables) to the selected Intlayer Studio project, replacing the configuration it has. Run it after creating the project and whenever intlayer.config changes.',
       inputSchema: { configOptions: configOptionsSchema },
@@ -375,6 +377,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
     'intlayer-pull',
     {
       title: 'Pull Dictionaries',
+      access: 'studio',
       description: 'Pull dictionaries from Intlayer Studio',
       inputSchema: {
         dictionaries: z

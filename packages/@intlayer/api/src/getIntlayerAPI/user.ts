@@ -4,13 +4,18 @@ import type { ResponseData } from '@intlayer/backend-contract/responseData';
 import type {
   CreateUserBody,
   CreateUserResult,
+  DeleteUserAccountBody,
+  DeleteUserAccountResult,
   GetUserActivityResult,
   GetUserByEmailParams,
   GetUserByEmailResult,
   GetUserByIdParams,
   GetUserByIdResult,
+  GetUserDeletionImpactResult,
   GetUsersParams,
   GetUsersResult,
+  RevokeUserSessionsBody,
+  RevokeUserSessionsResult,
   UpdateUserBody,
   UpdateUserResult,
   UploadUserAvatarResult,
@@ -48,6 +53,9 @@ const userEndpoints = {
   getUserActivity: { method: 'GET', path: '/:userId/activity' },
   getUserByEmail: { method: 'GET', path: '/email/:email' },
   deleteUser: { method: 'DELETE', path: '/:userId' },
+  getUserDeletionImpact: { method: 'GET', path: '/:userId/deletion-impact' },
+  revokeUserSessions: { method: 'POST', path: '/:userId/revoke-sessions' },
+  deleteUserAccount: { method: 'POST', path: '/:userId/delete-account' },
   verifyEmailStatusSSE: { method: 'GET', path: '/verify-email-status/:userId' },
   uploadAvatar: { method: 'POST', path: '/avatar' },
 } as const satisfies RouteEndpoints<UserRoutes>;
@@ -200,6 +208,71 @@ export const getUserAPI = (
     );
 
   /**
+   * Retrieves what the deletion of an account removes. Signed-in admins only.
+   * @param userId - User ID.
+   */
+  const getUserDeletionImpact = async (
+    userId: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetUserDeletionImpactResult>(
+      buildRouteURL(
+        backendURL,
+        userGroup,
+        userEndpoints.getUserDeletionImpact,
+        { userId }
+      ),
+      authAPIOptions,
+      otherOptions,
+      { cache: 'no-store' }
+    );
+
+  /**
+   * Closes every session of a user. Signed-in admins only.
+   * @param userId - User ID.
+   * @param confirmation - Email of the user and reason, kept in the audit log.
+   */
+  const revokeUserSessions = async (
+    userId: string,
+    confirmation: RevokeUserSessionsBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<RevokeUserSessionsResult>(
+      buildRouteURL(backendURL, userGroup, userEndpoints.revokeUserSessions, {
+        userId,
+      }),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: userEndpoints.revokeUserSessions.method,
+        body: confirmation,
+      }
+    );
+
+  /**
+   * Deletes a user with their sessions and the workspaces nobody else uses.
+   * Signed-in admins only.
+   * @param userId - User ID.
+   * @param confirmation - Email, workspaces and reason.
+   */
+  const deleteUserAccount = async (
+    userId: string,
+    confirmation: DeleteUserAccountBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteUserAccountResult>(
+      buildRouteURL(backendURL, userGroup, userEndpoints.deleteUserAccount, {
+        userId,
+      }),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: userEndpoints.deleteUserAccount.method,
+        body: confirmation,
+      }
+    );
+
+  /**
    * Uploads a new avatar for the authenticated user.
    * @param file - The image File object to upload.
    * @returns Updated user object.
@@ -255,6 +328,9 @@ export const getUserAPI = (
     getUserByEmail,
     updateUser,
     deleteUser,
+    getUserDeletionImpact,
+    revokeUserSessions,
+    deleteUserAccount,
     uploadAvatar,
     getVerifyEmailStatusURL,
   };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-27
+updatedAt: 2026-12-29
 priority: 6
 title: "Servidor MCP do Intlayer para assistentes de IA"
 description: "Conecte o servidor MCP do Intlayer ao Cursor, VS Code ou Claude Desktop para que seu assistente de IA leia a documentação e ajude a configurar o Intlayer."
@@ -16,6 +16,9 @@ slugs:
   - doc
   - mcp-server
 history:
+  - version: 10.0.0
+    date: 2026-12-29
+    changes: "As ferramentas do Studio só são listadas após a conexão ao Intlayer Studio. Adicionadas ferramentas de administração da plataforma"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Adicionadas ferramentas de login por sessão, chaves de acesso e envio da configuração"
@@ -317,7 +320,29 @@ A organização, o projeto e o ambiente selecionados assim valem apenas para a s
 
 > A sessão tem os mesmos direitos da sua conta, exceto excluir projetos e organizações.
 
+### Quais ferramentas são listadas
+
+Para manter pequeno o contexto do seu assistente, o servidor lista apenas as ferramentas que ele pode usar:
+
+- **Sem conexão com o Studio**: documentação, ferramentas CLI locais e `intlayer-login` no servidor local.
+- **Conectado** com uma sessão ou uma chave de acesso: também conteúdo, projetos, chaves de acesso, analytics, banco de dados, feature flags, `intlayer-push` e `intlayer-pull`.
+
+A lista é atualizada depois que você entra ou sai. Se o seu client não mostrar as novas ferramentas, reconecte o servidor MCP.
+
 No servidor remoto, `intlayer-login` não está disponível. Envie o token de sessão em um header `Authorization: Bearer <session-token>` ou use uma chave de acesso. `intlayer-access-key-create` então retorna o secret na conversa.
+
+## Ferramentas de administração da plataforma
+
+Estas ferramentas são para os admins da plataforma, por exemplo em uma instância self-hosted. Elas só são listadas no servidor local, depois que um admin faz login com `intlayer-login`. As chaves de acesso não podem usá-las.
+
+| Ferramenta                            | Para que serve                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `intlayer-admin-users-list`           | Listar as contas, com os cadastros mais recentes primeiro                            |
+| `intlayer-admin-user-deletion-impact` | Ver as sessões, os workspaces e os projetos removidos com uma conta                  |
+| `intlayer-admin-user-sessions-revoke` | Desconectar uma conta de todos os navegadores e CLIs                                 |
+| `intlayer-admin-user-delete`          | Excluir definitivamente uma conta, suas sessões e os workspaces que ninguém mais usa |
+
+Encerrar sessões e excluir uma conta exigem o e-mail da conta e um motivo. O servidor registra ambos com o admin que fez o pedido. A sua própria conta, outros admins e contas com uma assinatura ativa não podem ser excluídos dessa forma.
 
 ## Ferramentas de analytics
 

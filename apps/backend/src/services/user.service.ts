@@ -1,6 +1,7 @@
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { UserModel } from '@schemas/user.schema';
+import { deleteUserCredentials } from '@services/user/userCredentials.service';
 import { GenericError } from '@utils/errors';
 import type { UserFilters } from '@utils/filtersAndPagination/getUserFiltersAndPagination';
 import {
@@ -148,8 +149,9 @@ export const updateUserById = async (
 };
 
 /**
- * Deletes a user from the database and detaches them from every
- * organization and project so no orphaned member id remains.
+ * Deletes a user from the database with their sessions and credentials, and
+ * detaches them from every organization and project so no orphaned member id
+ * remains.
  * @param userId - The user id.
  * @returns The deleted user.
  */
@@ -165,6 +167,7 @@ export const deleteUser = async (
   }
 
   await Promise.all([
+    deleteUserCredentials(user._id),
     OrganizationModel.updateMany(
       { $or: [{ membersIds: user._id }, { adminsIds: user._id }] },
       { $pull: { membersIds: user._id, adminsIds: user._id } }
