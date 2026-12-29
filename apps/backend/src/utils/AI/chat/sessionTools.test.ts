@@ -98,7 +98,8 @@ vi.mock('@controllers/databaseRecord.controller', () => ({
 vi.mock('@controllers/eventListener.controller', () => ({ sendFlagUpdate }));
 vi.mock('@intlayer/mcp/tools', () => ({ EXPERIMENT_FIELDS_GUIDE: '' }));
 
-const { getChatSession } = await import('./chatAccess');
+const { getChatSession, getDiscussionFilter, getDiscussionSession } =
+  await import('./chatAccess');
 const { applyApprovedChange, createSessionTools } =
   await import('./sessionTools');
 
@@ -234,6 +235,28 @@ describe('access of the chat', () => {
     expect(
       session.permissions.every((permission) => permission.endsWith(':read'))
     ).toBe(true);
+  });
+
+  it('records the discussions of the demo account as signed out', () => {
+    const discussionSession = getDiscussionSession(
+      createSession('reviewer', { isDemo: true })
+    );
+
+    expect(discussionSession).toBeNull();
+    expect(getDiscussionFilter('discussion', discussionSession)).toEqual({
+      discussionId: 'discussion',
+      userId: null,
+    });
+  });
+
+  it('records the discussions of a personal account for its user', () => {
+    const session = createSession('member');
+
+    expect(getDiscussionSession(session)).toBe(session);
+    expect(getDiscussionFilter('discussion', session)).toEqual({
+      discussionId: 'discussion',
+      userId: { $in: [userId, null] },
+    });
   });
 
   it('never proposes a change the user could not make', async () => {

@@ -37,7 +37,11 @@ import * as auditContentDeclarationMetadataUtil from '@utils/AI/auditDictionaryM
 import * as auditTagUtil from '@utils/AI/auditTag';
 import * as autocompleteUtil from '@utils/AI/autocomplete';
 import * as chatUtil from '@utils/AI/chat';
-import { getChatSession } from '@utils/AI/chat/chatAccess';
+import {
+  getChatSession,
+  getDiscussionFilter,
+  getDiscussionSession,
+} from '@utils/AI/chat/chatAccess';
 import {
   applyApprovedChange,
   type ClientAction,
@@ -687,7 +691,8 @@ export const askDocQuestion = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { messages = [], discussionId, pageUrl } = request.body;
-  const { user, project, organization } = request.session || {};
+  const session = getDiscussionSession(request.session);
+  const { user, project, organization } = session ?? {};
 
   // Hijack response
   reply.hijack();
@@ -800,12 +805,7 @@ export const askDocQuestion = async (
       if (organization?.id) updatePayload.organizationId = organization.id;
 
       await DiscussionModel.findOneAndUpdate(
-        // The id comes from the client: never overwrite another user's
-        // discussion. One started signed out is kept after the sign-in.
-        {
-          discussionId: String(discussionId),
-          userId: user?.id ? { $in: [user.id, null] } : null,
-        },
+        getDiscussionFilter(discussionId, session),
         { $set: updatePayload },
         { upsert: true, returnDocument: 'after' }
       ).catch((error) => {
@@ -865,6 +865,7 @@ export const chat = async (
   const { messages = [], discussionId, approvedChange } = request.body;
   // The assistant never reaches further than the session allows
   const session = getChatSession(request.session);
+  const discussionSession = getDiscussionSession(session);
   const { user, project, organization } = session ?? {};
 
   reply.hijack();
@@ -992,16 +993,19 @@ export const chat = async (
         ],
       };
 
-      if (user?.id) updatePayload.userId = user.id;
-      if (project?.id) updatePayload.projectId = project.id;
-      if (organization?.id) updatePayload.organizationId = organization.id;
+      if (discussionSession) {
+        const { user, project, organization } = discussionSession;
+
+        updatePayload.userId = user.id;
+        if (project?.id) updatePayload.projectId = project.id;
+        if (organization?.id) updatePayload.organizationId = organization.id;
+      }
       if (fullResponse.tokenUsage)
         updatePayload.tokenUsage = fullResponse.tokenUsage;
       if (fullResponse.aiModel) updatePayload.aiModel = fullResponse.aiModel;
 
       await DiscussionModel.findOneAndUpdate(
-        // The id comes from the client: never overwrite another user's discussion
-        { discussionId: String(discussionId), userId: user?.id },
+        getDiscussionFilter(discussionId, discussionSession),
         { $set: updatePayload },
         { upsert: true, returnDocument: 'after' }
       );

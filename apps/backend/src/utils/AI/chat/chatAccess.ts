@@ -58,6 +58,30 @@ export const getChatSession = (session: Session | null): Session | null => {
   };
 };
 
+/**
+ * Session a discussion is recorded for. The demo account is shared by every
+ * visitor: its discussions are saved like those of a signed-out visitor.
+ */
+export const getDiscussionSession = (
+  session: Session | null | undefined
+): Session | null => (!session || session.isDemo ? null : session);
+
+/**
+ * Selects the discussion to update. Its id comes from the client: never match
+ * the one of another user. One started signed out is kept after the sign-in.
+ */
+export const getDiscussionFilter = (
+  discussionId: string,
+  discussionSession: Session | null
+) => {
+  const userId = discussionSession?.user?.id;
+
+  return {
+    discussionId: String(discussionId),
+    userId: userId ? { $in: [userId, null] } : null,
+  };
+};
+
 /** All environment-bound tools share the API scope, including production as null. */
 export const getChatProjectContext = (session: Session) => {
   const context = getDatabaseRequestContext({ session });
