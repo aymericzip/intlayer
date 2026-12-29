@@ -70,6 +70,11 @@
 #   cms-frontend  dashboard only                                  (--target app)
 #   cms-backend   API only, with Chromium                     (--target backend)
 #   cms-all       app + backend + MongoDB + Redis + MinIO  (--target all-in-one)
+# Tags: `latest` and the version (X.Y.Z, vX.Y.Z), no per-commit tag: the commit
+# is in the `org.opencontainers.image.revision` label.
+# Their Docker Hub pages come from docker/selfhost/docker-hub/<name>.md
+# (scripts/update-docker-hub-pages.ts). Docker Hub only accepts the update from
+# a DOCKERHUB_TOKEN with the "Read, Write, Delete" scope.
 # Their browser-facing VITE_* URLs keep the localhost defaults, so they are
 # reached on http://localhost:3000 (docs/docs/en/self_hosting.md).
 #
@@ -1253,7 +1258,6 @@ jobs:
             type=raw,value=${{ env.IMAGE_TAG }},enable=${{ env.IMAGE_TAG != '' }}
             type=raw,value=${{ env.IMAGE_VERSION }},enable=${{ env.IMAGE_TAG == '' && env.IMAGE_VERSION != '' }}
             type=raw,value=v${{ env.IMAGE_VERSION }},enable=${{ env.IMAGE_TAG == '' && env.IMAGE_VERSION != '' }}
-            type=sha,format=short
 
       # Every per-platform digest was pushed to every registry, so the manifest
       # list can be assembled from the GHCR copies and tagged into each of them.
@@ -1270,6 +1274,30 @@ jobs:
         env:
           GHCR_IMAGE: ${{ steps.registries.outputs.ghcr_image }}
         run: docker buildx imagetools inspect "${GHCR_IMAGE}:latest"
+
+  # Publishes docker/selfhost/docker-hub/<name>.md as the Docker Hub pages.
+  selfhost-docker-hub-pages:
+    needs: selfhost-manifest
+    name: 📝 Update Docker Hub pages
+    runs-on: ubuntu-latest
+    # The images are already out: a refused page must not fail the release.
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@v4
+
+      - name: 🥡 Setup bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: 📝 Update the pages
+        run: bun scripts/update-docker-hub-pages.ts
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Deletes this run's package archives once every job reading them is done.
   # Kept after a failure, so "Re-run failed jobs" can still restore them.

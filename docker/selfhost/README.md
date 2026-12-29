@@ -13,6 +13,10 @@ Published on every version bump to Docker Hub as `intlayer/<name>` (mirrored on
 GHCR as `ghcr.io/aymericzip/intlayer/<name>`) by the
 `selfhost-*` jobs of `.github/workflows/publish.yaml`.
 
+Their Docker Hub pages are the files of [`docker-hub/`](docker-hub), uploaded
+after each release by `scripts/update-docker-hub-pages.ts`. Edit them there: a
+change made on Docker Hub is overwritten.
+
 Users install either shape through `https://intlayer.org/install.sh` (macOS /
 Linux), `install.ps1` (Windows) or `npx intlayer init infra`; both installers
 fetch `docker-compose.yml` and `.env.template` from this directory on `main`.
