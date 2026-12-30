@@ -895,7 +895,7 @@ Auto Fill dùng credit AI trong gói của bạn. Chỉ những trường bọc 
 </Question>
 <Question title="Tôi có thể lưu bao nhiêu dữ liệu?">
 
-Hạn mức phụ thuộc vào gói của bạn và dùng chung cho mọi dự án và môi trường trong tổ chức: 100 MB với gói miễn phí, 500 MB với Premium, không giới hạn với Enterprise và bản tự host. Để dễ hình dung, một bài viết 10 KB bằng 5 ngôn ngữ chiếm khoảng 50 KB, nên 100 MB chứa được khoảng 2.000 bài viết.
+Hạn mức phụ thuộc vào gói của bạn và dùng chung cho mọi dự án và môi trường trong tổ chức: 50 MB với gói miễn phí, 500 MB với Premium, 10 GB với Business và Trọn đời, không giới hạn với bản tự host. Để dễ hình dung, một bài viết 10 KB bằng 5 ngôn ngữ chiếm khoảng 50 KB, nên 50 MB chứa được khoảng 1.000 bài viết.
 
 </Question>
 <Question title="Có hỗ trợ cập nhật thời gian thực, tìm kiếm toàn văn và tổng hợp dữ liệu không?">

@@ -47,7 +47,7 @@ export const PlanPage: FC = () => {
           {arePlansShown && (
             <span className="flex gap-2" dir="ltr">
               <Tag>Premium</Tag>
-              <Tag>Enterprise</Tag>
+              <Tag>Business</Tag>
             </span>
           )}
         </div>

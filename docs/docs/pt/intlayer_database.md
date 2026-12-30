@@ -895,7 +895,7 @@ O Auto Fill usa os créditos de IA do seu plano. Só os campos envolvidos em `tr
 </Question>
 <Question title="Quantos dados posso armazenar?">
 
-A cota depende do seu plano e é compartilhada por todos os projetos e ambientes da sua organização: 100 MB no plano gratuito, 500 MB no Premium, ilimitada no Enterprise e em uma instância auto-hospedada. Como referência, um artigo de 10 KB em 5 idiomas ocupa cerca de 50 KB, então 100 MB comportam cerca de 2.000 artigos.
+A cota depende do seu plano e é compartilhada por todos os projetos e ambientes da sua organização: 50 MB no plano gratuito, 500 MB no Premium, 10 GB no Business e no Vitalício, ilimitada em uma instância auto-hospedada. Como referência, um artigo de 10 KB em 5 idiomas ocupa cerca de 50 KB, então 50 MB comportam cerca de 1.000 artigos.
 
 </Question>
 <Question title="Há suporte a tempo real, busca de texto completo e agregações?">

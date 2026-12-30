@@ -1,6 +1,6 @@
 import type { Locale } from '@intlayer/types/allLocales';
 import { logger } from '@logger';
-import { ErrorHandler } from '@utils/errors';
+import { ErrorHandler, GenericError } from '@utils/errors';
 import {
   getLifetimePrice,
   getMppx,
@@ -136,6 +136,10 @@ export const purchaseLifetimePlan = async (
       )
     );
   } catch (error) {
+    if (error instanceof GenericError) {
+      return ErrorHandler.handleAppErrorResponse(reply, error);
+    }
+
     logger.error('[machine-payment] lifetime purchase failed', error);
 
     return ErrorHandler.handleGenericErrorResponse(
@@ -213,6 +217,10 @@ export const getMachinePaymentDiscovery = async (
         security: [{ accessKey: [] }],
       });
   } catch (error) {
+    if (error instanceof GenericError) {
+      return ErrorHandler.handleAppErrorResponse(reply, error);
+    }
+
     logger.error('[machine-payment] discovery failed', error);
 
     return ErrorHandler.handleGenericErrorResponse(

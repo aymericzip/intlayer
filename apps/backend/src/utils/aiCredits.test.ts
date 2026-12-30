@@ -79,7 +79,7 @@ describe('getMonthlyAITokenAllowance', () => {
   it('grants the plan allowance to an active plan', () => {
     expect(
       getMonthlyAITokenAllowance({ type: 'PREMIUM', status: 'active' })
-    ).toBe(2_000 * TOKENS_PER_AI_CREDIT);
+    ).toBe(10_000 * TOKENS_PER_AI_CREDIT);
   });
 
   it('falls back to the FREE allowance for inactive or missing plans', () => {

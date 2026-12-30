@@ -2,7 +2,13 @@ import { Check, Minus } from '@intlayer/design-system/icons';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, Fragment, type ReactNode } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import {
+  formatPlanLimit,
+  getPlanLimits,
+  PLAN_LIMIT_KEYS,
+  type PlanLimitKey,
+} from './planPoints';
 
 const PLAN_KEYS = ['free', 'premium', 'enterprise', 'lifetime'] as const;
 
@@ -51,8 +57,23 @@ const Cell: FC<{ value: CellValue }> = ({ value }) => {
 };
 
 export const PricingComparisonTable: FC = () => {
+  const { locale } = useLocale();
   const { comparisonTable } = useIntlayer('pricing');
   const { title, categories, features, planNames } = comparisonTable;
+
+  const getLimitFeature = (key: PlanLimitKey): Feature => {
+    const getValue = (plan: PlanKey): ReactNode =>
+      formatPlanLimit(plan, key, locale) ?? features.unlimited;
+
+    return {
+      key,
+      label: features[key],
+      free: getValue('free'),
+      premium: getValue('premium'),
+      enterprise: getValue('enterprise'),
+      lifetime: getValue('lifetime'),
+    };
+  };
 
   const tableCategories: Category[] = [
     {
@@ -76,56 +97,29 @@ export const PricingComparisonTable: FC = () => {
           lifetime: true,
         },
         {
-          key: 'hotReloading',
-          label: features.hotReloading,
-          free: false,
-          premium: false,
-          enterprise: true,
-          lifetime: true,
+          key: 'wordsAndLanguages',
+          label: features.wordsAndLanguages,
+          free: features.unlimited,
+          premium: features.unlimited,
+          enterprise: features.unlimited,
+          lifetime: features.unlimited,
         },
       ],
     },
     {
       key: 'limits',
       label: categories.limits,
-      features: [
-        {
-          key: 'storage',
-          label: features.storage,
-          free: '100 MB',
-          premium: '500 MB',
-          enterprise: '2+ GB',
-          lifetime: '2+ GB',
-        },
-        {
-          key: 'projects',
-          label: features.projects,
-          free: '2',
-          premium: '10',
-          enterprise: features.unlimited,
-          lifetime: features.unlimited,
-        },
-        {
-          key: 'users',
-          label: features.users,
-          free: '2',
-          premium: '20',
-          enterprise: features.unlimited,
-          lifetime: features.unlimited,
-        },
-      ],
+      features: PLAN_LIMIT_KEYS.filter((key) => key !== 'aiCredits').map(
+        getLimitFeature
+      ),
     },
     {
       key: 'ai',
       label: categories.ai,
       features: [
         {
-          key: 'aiContentGeneration',
-          label: features.aiContentGeneration,
-          free: comparisonTable.ownAIProvider,
-          premium: true,
-          enterprise: true,
-          lifetime: true,
+          ...getLimitFeature('aiCredits'),
+          lifetime: comparisonTable.ownAIProvider,
         },
       ],
     },
@@ -133,6 +127,14 @@ export const PricingComparisonTable: FC = () => {
       key: 'support',
       label: categories.support,
       features: [
+        {
+          key: 'singleSignOn',
+          label: features.singleSignOn,
+          free: getPlanLimits('free').hasSSO,
+          premium: getPlanLimits('premium').hasSSO,
+          enterprise: getPlanLimits('enterprise').hasSSO,
+          lifetime: getPlanLimits('lifetime').hasSSO,
+        },
         {
           key: 'premiumSupport',
           label: features.premiumSupport,

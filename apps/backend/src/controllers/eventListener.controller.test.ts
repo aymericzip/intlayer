@@ -146,6 +146,31 @@ describe('listenChangeSSE', () => {
   });
 });
 
+describe('live servers of the plan', () => {
+  const liveServer = createSession({ accessKeyId: 'key' });
+
+  it('refuses one more server than the free plan has, until one stops', async () => {
+    const connection = await connect(liveServer);
+
+    expect(await connect(liveServer)).toMatchObject({
+      isOpen: false,
+      status: 429,
+    });
+
+    connection.close();
+    expect((await connect(liveServer)).isOpen).toBe(true);
+  });
+
+  it('counts neither the code editors nor Studio', async () => {
+    await connect(liveServer);
+
+    expect((await connect()).isOpen).toBe(true);
+    expect(
+      (await connect(liveServer, { 'x-intlayer-client': 'editor' })).isOpen
+    ).toBe(true);
+  });
+});
+
 describe('sendDictionaryUpdate', () => {
   it('sends each project its own dictionaries only', async () => {
     const projectA = await connect();

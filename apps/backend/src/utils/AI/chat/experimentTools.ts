@@ -195,6 +195,11 @@ export const createExperimentTools = ({
             }),
           },
           apply: async () => {
+            await experimentService.assertExperimentAllowance(
+              session.organization,
+              transition
+            );
+
             const { experiment, changedFlag } =
               await experimentService.transitionExperiment(
                 scope,

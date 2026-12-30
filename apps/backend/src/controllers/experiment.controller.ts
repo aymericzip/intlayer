@@ -196,6 +196,10 @@ export const transitionExperiment = async (
     const context = getDatabaseRequestContext(request);
 
     context.assertPermission('experiment:write');
+    await experimentService.assertExperimentAllowance(
+      context.session.organization,
+      request.params.transition
+    );
 
     const { experiment, changedFlag } =
       await experimentService.transitionExperiment(

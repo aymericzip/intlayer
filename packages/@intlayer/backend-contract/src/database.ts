@@ -451,7 +451,7 @@ export const organizationStorageSchema = z.object({
   assetsBytes: z.optional(z.number()),
   /** Size of the assets of the session project alone. */
   projectAssetsBytes: z.optional(z.number()),
-  /** `null`: unlimited (ENTERPRISE, LIFETIME, self-hosted). */
+  /** `null`: unlimited (self-hosted). */
   limitBytes: z.nullable(z.number()),
   breakdown: z.array(
     z.object({

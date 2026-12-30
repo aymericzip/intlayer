@@ -5,7 +5,7 @@ import type {
 } from '@/types/promoCode.types';
 
 const toJSONTransform = (_doc: any, ret: any) => {
-  const { _id, ...rest } = ret;
+  const { _id, redeemedPaymentIds: _redeemedPaymentIds, ...rest } = ret;
   return { ...rest, id: _id.toString() };
 };
 
@@ -39,7 +39,20 @@ export const promoCodeSchema = new Schema<PromoCodeSchema>(
     currency: { type: String, required: false },
     maxRedemptions: { type: Number, required: false },
     timesRedeemed: { type: Number, default: 0 },
+    redeemedPaymentIds: { type: [String], default: undefined },
     active: { type: Boolean, default: true },
+    isPublic: { type: Boolean, default: false },
+    plans: {
+      type: [String],
+      enum: ['premium', 'enterprise', 'lifetime'],
+      default: undefined,
+    },
+    periods: {
+      type: [String],
+      enum: ['monthly', 'yearly', 'lifetime'],
+      default: undefined,
+    },
+    startsAt: { type: Date, required: false },
     expiresAt: { type: Date, required: false },
   },
   {

@@ -6,6 +6,7 @@ const { experimentModel, dictionaryModel, flagService } = vi.hoisted(() => ({
     find: vi.fn(),
     findOne: vi.fn(),
     exists: vi.fn(),
+    countDocuments: vi.fn(),
     create: vi.fn(),
   },
   dictionaryModel: { find: vi.fn() },
@@ -39,6 +40,7 @@ vi.mock('@services/flag.service', async () => ({
 }));
 
 const {
+  assertExperimentAllowance,
   createExperiment,
   deleteExperiment,
   getContentRevisions,
@@ -294,5 +296,35 @@ describe('deleteExperiment', () => {
     await deleteExperiment(scope, 'cta-copy');
 
     expect(draft.deleteOne).toHaveBeenCalledOnce();
+  });
+});
+
+describe('assertExperimentAllowance', () => {
+  const createOrganization = (type: 'FREE' | 'ENTERPRISE') =>
+    ({
+      id: new Types.ObjectId(),
+      plan: { type, status: 'active' },
+    }) as Parameters<typeof assertExperimentAllowance>[0];
+
+  beforeEach(() => {
+    experimentModel.countDocuments.mockReset().mockResolvedValue(1);
+  });
+
+  it('refuses to run more tests than the plan allows', async () => {
+    const organization = createOrganization('FREE');
+
+    for (const transition of ['start', 'resume'] as const) {
+      await expect(
+        assertExperimentAllowance(organization, transition)
+      ).rejects.toMatchObject({ errorKey: 'PLAN_EXPERIMENT_LIMIT_REACHED' });
+    }
+
+    await assertExperimentAllowance(organization, 'complete');
+  });
+
+  it('never counts the tests of an unlimited plan', async () => {
+    await assertExperimentAllowance(createOrganization('ENTERPRISE'), 'start');
+
+    expect(experimentModel.countDocuments).not.toHaveBeenCalled();
   });
 });

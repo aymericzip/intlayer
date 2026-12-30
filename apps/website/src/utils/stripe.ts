@@ -36,7 +36,7 @@ export const formatStructuredDataOffers = (pricings: any) => {
       ([_, pricing]: [string, any]) => {
         let category = 'Premium Plan';
         if (pricing.planType === 'enterprise') {
-          category = 'Enterprise Plan';
+          category = 'Business Plan';
         } else if (pricing.planType === 'one_time') {
           category = 'Lifetime Plan';
         }

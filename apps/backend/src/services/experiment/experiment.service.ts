@@ -16,6 +16,7 @@ import {
 } from '@services/flag.service';
 import { GenericError } from '@utils/errors';
 import { escapeRegularExpression } from '@utils/escapeRegularExpression';
+import { getPlanDetails } from '@utils/plan';
 import type { Types } from 'mongoose';
 import type {
   ExperimentArmData,
@@ -25,6 +26,7 @@ import type {
   ExperimentStatus,
 } from '@/types/experiment.types';
 import type { Flag, FlagAudienceData, FlagDocument } from '@/types/flag.types';
+import type { Organization } from '@/types/organization.types';
 
 /** Editable fields of an experiment. */
 export type ExperimentInput = {
@@ -474,6 +476,35 @@ export const assertFlagAvailable = async (
       flagKey: experiment.flagKey,
       experimentKey: runningExperiment.key,
     });
+  }
+};
+
+/**
+ * Throws when an organization runs as many A/B tests as its plan allows.
+ * Pausing or completing one frees its place.
+ *
+ * @param organization - Organization of the session.
+ * @param transition - Transition about to run: only `start` and `resume` count.
+ * @throws GenericError `PLAN_EXPERIMENT_LIMIT_REACHED`.
+ */
+export const assertExperimentAllowance = async (
+  organization: Pick<Organization, 'id' | 'plan'> | null | undefined,
+  transition: ExperimentTransition
+): Promise<void> => {
+  if (!organization || TRANSITIONS[transition].to !== 'running') return;
+
+  const { numberOfActiveExperiments: limit } = getPlanDetails(
+    organization.plan
+  );
+  if (limit === undefined) return;
+
+  const runningExperimentCount = await ExperimentModel.countDocuments({
+    organizationId: organization.id,
+    status: 'running',
+  });
+
+  if (runningExperimentCount >= limit) {
+    throw new GenericError('PLAN_EXPERIMENT_LIMIT_REACHED', { limit });
   }
 };
 

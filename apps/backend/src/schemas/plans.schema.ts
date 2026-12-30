@@ -6,12 +6,12 @@ export const planSchema = new Schema<PlanSchema>(
     type: {
       type: String,
       required: true,
-      enum: ['PREMIUM', 'ENTERPRISE'],
+      enum: ['FREE', 'PREMIUM', 'ENTERPRISE', 'LIFETIME'],
     },
     period: {
       type: String,
       required: true,
-      enum: ['MONTHLY', 'YEARLY'],
+      enum: ['MONTHLY', 'YEARLY', 'LIFETIME'],
       default: 'MONTHLY',
     },
     creatorId: {

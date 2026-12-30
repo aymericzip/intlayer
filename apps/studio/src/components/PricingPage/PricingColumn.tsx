@@ -17,6 +17,8 @@ type PricingColumnProps = {
   isPriceLoading: boolean;
   unit: string;
   period: ReactNode;
+  /** Conditions of the price: end of a promotion, licenses left. */
+  priceNotes: string[];
   description: ReactNode;
   checkPoints: string[];
   /** Points of the plan below: the ones already in it are toned down. */
@@ -41,6 +43,7 @@ export const PricingColumn: FC<PricingColumnProps> = ({
   isPriceLoading,
   unit,
   period,
+  priceNotes,
   description,
   checkPoints,
   previousCheckPoints = [],
@@ -95,6 +98,13 @@ export const PricingColumn: FC<PricingColumnProps> = ({
                 unit={unit}
               />
               <span className="text-neutral">{period}</span>
+              {priceNotes.length > 0 && (
+                <ul className="flex flex-col gap-1 text-sm">
+                  {priceNotes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              )}
             </>
           )}
         </Loader>

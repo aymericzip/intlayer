@@ -8,7 +8,7 @@ export const STORAGE_WARNING_RATIO = 0.8;
 
 /**
  * Level of the organization storage: orange from 80 %, red from 100 %,
- * `unlimited` without a limit (ENTERPRISE, LIFETIME, self-hosted).
+ * `unlimited` without a limit (self-hosted).
  *
  * @param usedBytes - Storage used.
  * @param limitBytes - Limit of the plan, `null` when unlimited.
@@ -35,7 +35,7 @@ export const getCountedStorageBytes = (storage: {
   assetsBytes?: number;
 }): number => storage.usedBytes + (storage.assetsBytes ?? 0);
 
-/** Units of {@link formatBytes}, base 1000 like the pricing page (« 100 Mb »). */
+/** Units of {@link formatBytes}, base 1000 like the pricing page (« 50 MB »). */
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
 /**

@@ -895,7 +895,7 @@ Auto Fill utilise les crédits IA de votre offre. Seuls les champs entourés de 
 </Question>
 <Question title="Combien de données puis-je stocker ?">
 
-Le quota dépend de votre offre et est partagé par tous les projets et environnements de votre organisation : 100 Mo avec l'offre gratuite, 500 Mo avec Premium, illimité avec Enterprise et sur une instance auto-hébergée. À titre indicatif, un article de 10 Ko en 5 langues occupe environ 50 Ko : 100 Mo contiennent donc environ 2 000 articles.
+Le quota dépend de votre offre et est partagé par tous les projets et environnements de votre organisation : 50 Mo avec l'offre gratuite, 500 Mo avec Premium, 10 Go avec Business et À vie, illimité sur une instance auto-hébergée. À titre indicatif, un article de 10 Ko en 5 langues occupe environ 50 Ko : 50 Mo contiennent donc environ 1 000 articles.
 
 </Question>
 <Question title="Le temps réel, la recherche plein texte et les agrégations sont-ils pris en charge ?">

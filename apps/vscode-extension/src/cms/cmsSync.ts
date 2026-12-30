@@ -216,7 +216,8 @@ const startProjectSync = async (
   };
 
   const eventListener = new IntlayerEventListener(
-    getListenerConfiguration(configuration)
+    getListenerConfiguration(configuration),
+    'editor'
   );
 
   const onRemoteDictionaryChange = ({ key }: DictionaryAPI) =>

@@ -16,22 +16,49 @@ export const toSmallestCurrencyUnit = (
   return Math.round(amount * 10 ** maximumFractionDigits);
 };
 
-/** Whether a promo code can be used: enabled and not expired. */
+/** Whether a promo code can be used: enabled, in its dates, with uses left. */
 export const isPromoCodeUsable = (
-  { active, expiresAt }: Pick<PromoCodeData, 'active' | 'expiresAt'>,
+  {
+    active,
+    startsAt,
+    expiresAt,
+    maxRedemptions,
+    timesRedeemed = 0,
+  }: Pick<
+    PromoCodeData,
+    'active' | 'startsAt' | 'expiresAt' | 'maxRedemptions'
+  > &
+    Partial<Pick<PromoCodeData, 'timesRedeemed'>>,
   now = new Date()
-): boolean => active && (!expiresAt || expiresAt > now);
+): boolean =>
+  active &&
+  (!startsAt || startsAt <= now) &&
+  (!expiresAt || expiresAt > now) &&
+  (!maxRedemptions || timesRedeemed < maxRedemptions);
 
-export const createPromoCode = async (body: {
-  code: string;
-  discountType: 'percentage' | 'amount';
-  /** Percentage, or amount in the main unit of the currency (10 = $10). */
-  discountValue: number;
-  currency?: string;
-  affiliateId?: string;
-  maxRedemptions?: number;
-  expiresAt?: Date;
-}): Promise<PromoCodeDocument> => {
+/** Fields of a promo code that change without a new Stripe coupon. */
+type PromoCodeScope = Partial<
+  Pick<
+    PromoCodeData,
+    | 'isPublic'
+    | 'plans'
+    | 'periods'
+    | 'maxRedemptions'
+    | 'startsAt'
+    | 'expiresAt'
+  >
+>;
+
+export const createPromoCode = async (
+  body: {
+    code: string;
+    discountType: 'percentage' | 'amount';
+    /** Percentage, or amount in the main unit of the currency (10 = $10). */
+    discountValue: number;
+    currency?: string;
+    affiliateId?: string;
+  } & PromoCodeScope
+): Promise<PromoCodeDocument> => {
   const {
     code,
     discountType,
@@ -39,6 +66,10 @@ export const createPromoCode = async (body: {
     currency = 'usd',
     affiliateId,
     maxRedemptions,
+    isPublic,
+    plans,
+    periods,
+    startsAt,
     expiresAt,
   } = body;
 
@@ -54,7 +85,7 @@ export const createPromoCode = async (body: {
         }),
     duration: 'once',
   };
-  if (maxRedemptions) couponPayload.max_redemptions = maxRedemptions;
+  // The maximum of uses stays on our side: Stripe counts abandoned checkouts
   const coupon = await stripe.coupons.create(couponPayload);
 
   const promoPayload: Stripe.PromotionCodeCreateParams = {
@@ -64,7 +95,6 @@ export const createPromoCode = async (body: {
     },
     code: code.toUpperCase(),
   };
-  if (maxRedemptions) promoPayload.max_redemptions = maxRedemptions;
   if (expiresAt)
     promoPayload.expires_at = Math.floor(expiresAt.getTime() / 1000);
   const promotionCode = await stripe.promotionCodes.create(promoPayload);
@@ -80,6 +110,10 @@ export const createPromoCode = async (body: {
     maxRedemptions,
     timesRedeemed: 0,
     active: true,
+    isPublic,
+    plans,
+    periods,
+    startsAt,
     expiresAt,
   });
 
@@ -136,11 +170,12 @@ export const updatePromoCode = async (
   update: {
     affiliateId?: string | null;
     active?: boolean;
-    maxRedemptions?: number;
-    expiresAt?: Date;
-  }
+  } & PromoCodeScope
 ): Promise<PromoCodeDocument | null> => {
-  const $set: Record<string, unknown> = {};
+  const { affiliateId: _affiliateId, ...fields } = update;
+  const $set: Record<string, unknown> = Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined)
+  );
   const $unset: Record<string, unknown> = {};
 
   if (update.affiliateId === null) {
@@ -148,10 +183,6 @@ export const updatePromoCode = async (
   } else if (update.affiliateId !== undefined) {
     $set.affiliateId = update.affiliateId;
   }
-  if (update.active !== undefined) $set.active = update.active;
-  if (update.maxRedemptions !== undefined)
-    $set.maxRedemptions = update.maxRedemptions;
-  if (update.expiresAt !== undefined) $set.expiresAt = update.expiresAt;
 
   const op: Record<string, unknown> = {};
   if (Object.keys($set).length > 0) op.$set = $set;

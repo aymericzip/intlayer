@@ -91,6 +91,9 @@
       "pageFlow": [
         "./dist/types/pageFlow.d.ts"
       ],
+      "plans": [
+        "./dist/types/plans.d.ts"
+      ],
       "project": [
         "./dist/types/project.d.ts"
       ],
@@ -231,6 +234,11 @@
       "types": "./dist/types/pageFlow.d.ts",
       "require": "./dist/cjs/pageFlow.cjs",
       "import": "./dist/esm/pageFlow.mjs"
+    },
+    "./plans": {
+      "types": "./dist/types/plans.d.ts",
+      "require": "./dist/cjs/plans.cjs",
+      "import": "./dist/esm/plans.mjs"
     },
     "./project": {
       "types": "./dist/types/project.d.ts",

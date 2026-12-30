@@ -1,3 +1,4 @@
+import { PLAN_LIMITS } from '@intlayer/backend-contract/plans';
 import { auth } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import {
@@ -14,10 +15,13 @@ import {
   useForm,
   useWatch,
 } from '@intlayer/design-system/form';
+import { App_Pricing_Path } from '@intlayer/design-system/routes';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
+import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   SettingsActions,
   SettingsCollapse,
@@ -188,6 +192,8 @@ export const SSOSettings: FC = () => {
     domainsPlaceholder,
     domainsDescription,
     saveButton,
+    planRequired,
+    seePlans,
   } = useIntlayer('sso-settings');
 
   // Get existing SSO provider for this organization
@@ -197,6 +203,12 @@ export const SSOSettings: FC = () => {
 
   // Derive state from form values instead of using effects
   const formValues = useWatch({ form });
+  const { plan } = organization ?? {};
+  // A provider registered before stays editable, so that it can be removed
+  const isSSOAvailable =
+    IS_SELF_HOSTED ||
+    PLAN_LIMITS[plan?.status === 'active' ? plan.type : 'FREE'].hasSSO ||
+    Boolean(existingProvider);
   const isSsoEnabled = Boolean(formValues.enabled);
 
   const providerType = (formValues.providerType as 'saml' | 'oidc') ?? 'oidc';
@@ -291,6 +303,15 @@ export const SSOSettings: FC = () => {
     <div className="flex flex-col gap-6">
       <SettingsHeader title={title} description={description} />
 
+      {!isSSOAvailable && !isLoadingProviders && (
+        <p className="text-sm text-neutral">
+          {planRequired}{' '}
+          <Link to={App_Pricing_Path} label={seePlans.value} color="text">
+            {seePlans}
+          </Link>
+        </p>
+      )}
+
       <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
         <SettingsRows>
           <SettingsRow
@@ -304,7 +325,7 @@ export const SSOSettings: FC = () => {
                   aria-label={enabledLabel.value}
                   color="text"
                   size="sm"
-                  disabled={!isOrganizationAdmin}
+                  disabled={!isOrganizationAdmin || !isSSOAvailable}
                 />
               )
             }
@@ -356,7 +377,9 @@ export const SSOSettings: FC = () => {
             <FormButton
               type="submit"
               color="text"
-              disabled={!isOrganizationAdmin || isLoadingProviders}
+              disabled={
+                !isOrganizationAdmin || isLoadingProviders || !isSSOAvailable
+              }
               isLoading={isPendingRegisterSSO}
               label={saveButton.ariaLabel.value}
             >

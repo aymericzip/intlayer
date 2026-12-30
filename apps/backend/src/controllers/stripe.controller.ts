@@ -1,8 +1,10 @@
+import type { OfferPeriod, OfferPlan } from '@intlayer/backend-contract/stripe';
 import type { Locale } from '@intlayer/types/allLocales';
 import * as affiliateService from '@services/affiliate.service';
 import * as affiliateCommissionService from '@services/affiliateCommission.service';
 import * as emailService from '@services/email.service';
 import { updatePlan } from '@services/organization.service';
+import * as pricingService from '@services/pricing/pricing.service';
 import * as promoCodeService from '@services/promoCode.service';
 import * as subscriptionService from '@services/subscription.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
@@ -11,7 +13,8 @@ import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
 } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
-import { isLifetimePriceId, retrievePlanInformation } from '@utils/plan';
+import { getPlanOfOffer } from '@utils/offers';
+import { getPlanName } from '@utils/plan';
 import {
   formatPaginatedResponse,
   formatResponse,
@@ -32,39 +35,35 @@ import type { Organization } from '@/types/organization.types';
 import type { PromoCodeAPI } from '@/types/promoCode.types';
 
 export type GetPricingBody = {
-  priceIds?: string[];
   promoCode?: string;
 };
 
-export type GetPricingResult = ResponseData<subscriptionService.PricingResult>;
+export type GetPricingResult = ResponseData<pricingService.PricingResult>;
 
 /**
- * Simulate pricing for a given set of prices and a promotion code.
+ * Prices of the offers on sale, with an optional promotion code.
  *
- * @param request - The request object containing the price IDs and promotion code.
+ * @param request - The request object containing the promotion code.
  * @param reply - The response object to send the simulated pricing result.
  */
 export const getPricing = async (
   request: FastifyRequest<{ Body: GetPricingBody }>,
   reply: FastifyReply
 ) => {
-  const { priceIds, promoCode } = request.body;
+  const { promoCode } = request.body;
 
-  const pricingResult = await subscriptionService.getPricing(
-    priceIds,
-    promoCode
-  );
+  const pricingResult = await pricingService.getPricing(promoCode);
 
-  const formattedPricingResult =
-    formatResponse<subscriptionService.PricingResult>({
-      data: pricingResult,
-    });
+  const formattedPricingResult = formatResponse<pricingService.PricingResult>({
+    data: pricingResult,
+  });
 
   reply.code(200).send(formattedPricingResult);
 };
 
 export type GetCheckoutSessionBody = {
-  priceId: string;
+  plan: OfferPlan;
+  period: OfferPeriod;
   promoCode?: string;
   referralCode?: string;
 };
@@ -87,7 +86,12 @@ export const getSubscription = async (
 
     // Extract organization and user from request locals (set by authentication middleware)
     const { organization, user } = request.session || {};
-    const { priceId, promoCode, referralCode } = request.body;
+    const {
+      plan: requestedPlan,
+      period: requestedPeriod,
+      promoCode,
+      referralCode,
+    } = request.body;
 
     // Validate that the organization exists
     if (!organization) {
@@ -106,7 +110,14 @@ export const getSubscription = async (
       targetOrganizations: [organization],
     });
 
-    const { period, type } = retrievePlanInformation(priceId);
+    const { offer, appliedPromotion, finalAmount } =
+      await pricingService.getCheckoutQuote(
+        stripe,
+        { plan: requestedPlan, period: requestedPeriod },
+        promoCode
+      );
+    const { priceId } = offer;
+    const { period, type } = getPlanOfOffer(offer);
 
     if (
       organization.plan?.subscriptionId &&
@@ -148,9 +159,11 @@ export const getSubscription = async (
       );
     }
 
-    const { couponId: promoCodeId, affiliateId: promoAffiliateId } = promoCode
-      ? await subscriptionService.getCouponId(promoCode)
-      : { couponId: null, affiliateId: undefined };
+    const {
+      couponId = null,
+      promoCodeId,
+      affiliateId: promoAffiliateId,
+    } = appliedPromotion?.promotion ?? {};
 
     let referralCodeToUse = referralCode;
     if (!referralCodeToUse && promoAffiliateId) {
@@ -163,45 +176,26 @@ export const getSubscription = async (
 
     // Lifetime / one-time payment — handled with a PaymentIntent rather than a
     // recurring subscription so the price is charged once.
-    if (isLifetimePriceId(priceId)) {
-      const price = await stripe.prices.retrieve(priceId);
-
-      if (!price.unit_amount) {
-        return ErrorHandler.handleGenericErrorResponse(
-          reply,
-          'SUBSCRIPTION_CREATION_FAILED',
-          { user, organization, priceId }
-        );
-      }
-
-      let amount = price.unit_amount;
-
-      if (promoCodeId) {
-        const coupon = await stripe.coupons.retrieve(promoCodeId);
-        if (coupon.percent_off) {
-          amount = Math.round(amount * (1 - coupon.percent_off / 100));
-        } else if (coupon.amount_off) {
-          amount = Math.max(0, amount - coupon.amount_off);
-        }
-      }
-
+    if (offer.plan === 'lifetime') {
       const paymentIntent =
         (await subscriptionService.reusePendingLifetimePaymentIntent(
           stripe,
           customerId,
           priceId,
-          amount
+          finalAmount,
+          promoCodeId
         )) ??
         (await stripe.paymentIntents.create({
           customer: customerId,
-          amount,
-          currency: price.currency,
+          amount: finalAmount,
+          currency: offer.currency,
           allowed_payment_method_types: ['card'],
           metadata: {
             organizationId: String(organization.id),
             userId: String(user.id),
             priceId,
             purchaseType: 'lifetime',
+            ...(promoCodeId ? { promoCodeId } : {}),
           },
         }));
 
@@ -233,8 +227,8 @@ export const getSubscription = async (
       );
     }
 
-    const discounts: Stripe.SubscriptionCreateParams.Discount[] = promoCodeId
-      ? [{ coupon: promoCodeId }]
+    const discounts: Stripe.SubscriptionCreateParams.Discount[] = couponId
+      ? [{ coupon: couponId }]
       : [];
 
     // Reuse the pending checkout for this price/coupon, otherwise create one
@@ -243,7 +237,7 @@ export const getSubscription = async (
         stripe,
         customerId,
         priceId,
-        promoCodeId
+        couponId
       )) ??
       (await stripe.subscriptions.create({
         customer: customerId,
@@ -256,7 +250,11 @@ export const getSubscription = async (
         payment_behavior: 'default_incomplete',
         discounts,
         // Lets `reusePendingSubscription` match a later checkout for the same offer
-        metadata: { priceId, couponId: promoCodeId ?? '' },
+        metadata: {
+          priceId,
+          couponId: couponId ?? '',
+          ...(promoCodeId ? { promoCodeId } : {}),
+        },
       }));
 
     // Handle subscription creation failure
@@ -413,7 +411,7 @@ export const cancelSubscription = async (
       reactivateLink: `${process.env.STUDIO_URL}/pricing`,
       username: user.name,
       organizationName: organization.name,
-      planName: plan.type,
+      planName: getPlanName(plan),
     });
   } catch (error) {
     // Handle any errors that occur during the cancellation process
@@ -1215,6 +1213,10 @@ export type CreatePromoCodeBody = {
   currency?: string;
   affiliateId?: string;
   maxRedemptions?: number;
+  isPublic?: boolean;
+  plans?: OfferPlan[];
+  periods?: OfferPeriod[];
+  startsAt?: string;
   expiresAt?: string;
 };
 export type CreatePromoCodeResult = ResponseData<PromoCodeAPI>;
@@ -1237,6 +1239,10 @@ export const createPromoCode = async (
       currency,
       affiliateId,
       maxRedemptions,
+      isPublic,
+      plans,
+      periods,
+      startsAt,
       expiresAt,
     } = request.body;
 
@@ -1247,6 +1253,10 @@ export const createPromoCode = async (
       currency,
       affiliateId,
       maxRedemptions,
+      isPublic,
+      plans,
+      periods,
+      startsAt: startsAt ? new Date(startsAt) : undefined,
       expiresAt: expiresAt ? new Date(expiresAt) : undefined,
     });
 
@@ -1264,6 +1274,10 @@ export type UpdatePromoCodeBody = {
   affiliateId?: string | null;
   active?: boolean;
   maxRedemptions?: number;
+  isPublic?: boolean;
+  plans?: OfferPlan[];
+  periods?: OfferPeriod[];
+  startsAt?: string;
   expiresAt?: string;
 };
 export type UpdatePromoCodeResult = ResponseData<PromoCodeAPI>;
@@ -1283,12 +1297,11 @@ export const updatePromoCode = async (
     }
 
     const { id } = request.params;
-    const { affiliateId, active, maxRedemptions, expiresAt } = request.body;
+    const { startsAt, expiresAt, ...update } = request.body;
 
     const updated = await promoCodeService.updatePromoCode(id, {
-      affiliateId,
-      active,
-      maxRedemptions,
+      ...update,
+      startsAt: startsAt ? new Date(startsAt) : undefined,
       expiresAt: expiresAt ? new Date(expiresAt) : undefined,
     });
 

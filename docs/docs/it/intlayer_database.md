@@ -895,7 +895,7 @@ Auto Fill usa i crediti IA del tuo piano. Solo i campi racchiusi in `translatabl
 </Question>
 <Question title="Quanti dati posso salvare?">
 
-La quota dipende dal tuo piano ed è condivisa da tutti i progetti e gli ambienti della tua organizzazione: 100 MB nel piano gratuito, 500 MB in Premium, illimitata in Enterprise e su un'istanza self-hosted. Come riferimento, un articolo di 10 KB in 5 lingue occupa circa 50 KB, quindi 100 MB contengono circa 2.000 articoli.
+La quota dipende dal tuo piano ed è condivisa da tutti i progetti e gli ambienti della tua organizzazione: 50 MB nel piano gratuito, 500 MB in Premium, 10 GB in Business e A vita, illimitata su un'istanza self-hosted. Come riferimento, un articolo di 10 KB in 5 lingue occupa circa 50 KB, quindi 50 MB contengono circa 1.000 articoli.
 
 </Question>
 <Question title="Sono supportati tempo reale, ricerca full-text e aggregazioni?">

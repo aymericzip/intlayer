@@ -895,7 +895,7 @@ Auto Fill 使用你套餐中的 AI 额度。只有用 `translatable()` 包裹的
 </Question>
 <Question title="可以存储多少数据？">
 
-配额取决于你的套餐，由组织内所有项目和环境共享：免费版 100 MB，Premium 500 MB，Enterprise 和自托管实例不限。作为参考，一篇 10 KB 的文章翻译成 5 种语言约占 50 KB，因此 100 MB 大约能存 2000 篇文章。
+配额取决于你的套餐，由组织内所有项目和环境共享：免费版 50 MB，Premium 500 MB，Business 和终身套餐 10 GB，自托管实例不限。作为参考，一篇 10 KB 的文章翻译成 5 种语言约占 50 KB，因此 50 MB 大约能存 1000 篇文章。
 
 </Question>
 <Question title="支持实时更新、全文搜索和聚合吗？">

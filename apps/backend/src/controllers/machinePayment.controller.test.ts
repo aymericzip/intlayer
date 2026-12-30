@@ -1,13 +1,19 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-const { stripeMock } = vi.hoisted(() => ({
+const { stripeMock, countOrganizations } = vi.hoisted(() => ({
+  countOrganizations: vi.fn(async () => 0),
   stripeMock: {
     prices: {
-      retrieve: vi.fn(async (priceId: string) => ({
-        id: priceId,
-        unit_amount: 4900,
-        currency: 'usd',
+      list: vi.fn(async () => ({
+        data: [
+          {
+            id: 'price_lifetime',
+            lookup_key: 'intlayer_lifetime_1',
+            unit_amount: 4900,
+            currency: 'usd',
+          },
+        ],
       })),
     },
     customers: { create: vi.fn(async () => ({ id: 'cus_new' })) },
@@ -19,6 +25,12 @@ vi.mock('stripe', () => ({
     return stripeMock;
   }),
 }));
+vi.mock('@schemas/organization.schema', () => ({
+  OrganizationModel: { countDocuments: countOrganizations },
+}));
+vi.mock('@schemas/promoCode.schema', () => ({
+  PromoCodeModel: { find: async () => [] },
+}));
 vi.mock('@logger', () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
 }));
@@ -26,7 +38,6 @@ vi.mock('@logger', () => ({
 beforeAll(() => {
   process.env.STRIPE_SECRET_KEY = 'sk_test_machine_payment';
   process.env.STRIPE_PROFILE_ID = 'profile_test_intlayer';
-  process.env.STRIPE_ONE_TIME_PAYMENT_PRICE_ID = 'price_lifetime';
   process.env.BACKEND_URL = 'https://back.intlayer.org';
 });
 
@@ -128,6 +139,15 @@ describe('purchaseLifetimePlan', () => {
     expect(challenge).toContain('method="stripe"');
     expect(challenge).toContain('intent="charge"');
     expect(challenge).toContain('realm="back.intlayer.org"');
+  });
+
+  it('sells no more license than the pricing page', async () => {
+    countOrganizations.mockResolvedValueOnce(50);
+    const reply = createReply();
+
+    await purchaseLifetimePlan(createRequest(), asReply(reply));
+
+    expect(reply.statusCode).toBe(410);
   });
 
   it('creates no Stripe customer for an unpaid challenge', async () => {

@@ -1,13 +1,12 @@
 import { logger } from '@logger';
-import { PromoCodeModel } from '@schemas/promoCode.schema';
 import { GenericError } from '@utils/errors';
-import { retrievePlanInformation } from '@utils/plan';
+import { getPlanName } from '@utils/plan';
 import Stripe from 'stripe';
 import type { Organization } from '@/types/organization.types';
 import type { Plan } from '@/types/plan.types';
 import { sendEmail } from './email.service';
 import { getOrganizationById, updatePlan } from './organization.service';
-import { isPromoCodeUsable } from './promoCode.service';
+import { getPlanOfPrice } from './pricing/priceCatalog.service';
 import { getUserById } from './user.service';
 
 export const addOrUpdateSubscription = async (
@@ -32,7 +31,7 @@ export const addOrUpdateSubscription = async (
     await user.save();
   }
 
-  const planInfo = retrievePlanInformation(priceId);
+  const planInfo = await getPlanOfPrice(stripe, priceId);
 
   const subscriptions = await stripe.subscriptions.list({
     customer: customerId,
@@ -147,14 +146,15 @@ export const reusePendingSubscription = async (
 
 /**
  * Lifetime counterpart of `reusePendingSubscription`: reuses the customer's
- * unpaid lifetime PaymentIntent for the same price and amount, and cancels the
- * other unpaid ones.
+ * unpaid lifetime PaymentIntent for the same price, amount and promo code, and
+ * cancels the other unpaid ones.
  */
 export const reusePendingLifetimePaymentIntent = async (
   stripe: Stripe,
   customerId: string,
   priceId: string,
-  amount: number
+  amount: number,
+  promoCodeId?: string
 ): Promise<Stripe.PaymentIntent | null> => {
   const paymentIntents = await stripe.paymentIntents.list({
     customer: customerId,
@@ -174,6 +174,7 @@ export const reusePendingLifetimePaymentIntent = async (
       !reusablePaymentIntent &&
       paymentIntent.metadata?.priceId === priceId &&
       paymentIntent.amount === amount &&
+      (paymentIntent.metadata?.promoCodeId ?? '') === (promoCodeId ?? '') &&
       Boolean(paymentIntent.client_secret);
 
     if (isSameCheckout) {
@@ -299,8 +300,7 @@ export const changeSubscriptionStatus = async (
     to: user.email,
     username: user.name,
     email: user.email,
-    planName:
-      updatedOrganization?.plan?.type ?? organization.plan?.type ?? 'Unknown',
+    planName: getPlanName(updatedOrganization.plan ?? organization.plan),
     date: new Date().toLocaleDateString(),
     link: `${process.env.STUDIO_URL}/dashboard`,
     billingLink: `${process.env.STUDIO_URL}/organization`,
@@ -342,173 +342,4 @@ export const changeSubscriptionStatus = async (
   }
 
   return updatedOrganization.plan ?? null;
-};
-
-export const getCouponId = async (
-  promoCode: string
-): Promise<{ couponId: string | null; affiliateId?: string }> => {
-  if (!promoCode) return { couponId: null };
-
-  try {
-    // 1. Check our DB first
-    const dbCode = await PromoCodeModel.findOne({
-      code: promoCode.trim().toUpperCase(),
-    });
-    if (dbCode) {
-      // Must not reach the Stripe lookup: the coupon has the name of the code
-      if (!isPromoCodeUsable(dbCode)) return { couponId: null };
-
-      return {
-        couponId: dbCode.stripeCouponId,
-        affiliateId: dbCode.affiliateId
-          ? String(dbCode.affiliateId)
-          : undefined,
-      };
-    }
-
-    // 2. Fall back to direct Stripe lookup (backwards compat)
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-    const coupons = await stripe.coupons.list();
-    const match = coupons.data.find((c) => c.name === promoCode);
-    return { couponId: match ? match.id : null };
-  } catch (error) {
-    logger.error('Error retrieving coupon:', error);
-    return { couponId: null };
-  }
-};
-
-export type PricingResult = Record<
-  string,
-  {
-    originalTotal: number;
-    discountApplied: number;
-    discountType: 'amount' | 'percentage' | null;
-    finalTotal: number;
-    currency: string;
-    planType: 'premium' | 'enterprise' | 'one_time' | 'unknown';
-    period: 'monthly' | 'yearly' | 'one_time' | 'unknown';
-  }
->;
-
-export const getPricing = async (
-  priceIds?: string[],
-  promoCode?: string
-): Promise<PricingResult> => {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
-  try {
-    const idsToFetch =
-      priceIds && priceIds.length > 0
-        ? priceIds
-        : ([
-            process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID,
-            process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID,
-            process.env.STRIPE_ENTERPRISE_YEARLY_PRICE_ID,
-            process.env.STRIPE_ENTERPRISE_MONTHLY_PRICE_ID,
-            process.env.STRIPE_ONE_TIME_PAYMENT_PRICE_ID,
-          ].filter(Boolean) as string[]);
-
-    // Fetch all price objects, skipping any that fail (e.g. unset / invalid
-    // env IDs). One bad ID should not break pricing for the entire page.
-    const priceResults = await Promise.allSettled(
-      idsToFetch.map((priceId) => stripe.prices.retrieve(priceId))
-    );
-
-    const prices = priceResults
-      .map((result, index) => {
-        if (result.status === 'fulfilled') return result.value;
-        logger.warn(
-          `Skipping price ${idsToFetch[index]} — retrieval failed: ${
-            (result.reason as Error)?.message ?? 'unknown error'
-          }`
-        );
-        return null;
-      })
-      .filter((price): price is NonNullable<typeof price> => price !== null);
-
-    // Retrieve the discount (if promo code is provided)
-    let discountAmount = 0;
-    let discountType: 'amount' | 'percentage' | null = null;
-
-    if (promoCode) {
-      const { couponId } = await getCouponId(promoCode);
-      if (couponId) {
-        try {
-          const coupon = await stripe.coupons.retrieve(couponId);
-          if (coupon.amount_off) {
-            discountAmount = coupon.amount_off;
-            discountType = 'amount';
-          } else if (coupon.percent_off) {
-            discountAmount = coupon.percent_off;
-            discountType = 'percentage';
-          }
-        } catch (err) {
-          logger.warn(`Failed to retrieve coupon ${couponId}: ${err}`);
-        }
-      }
-    }
-
-    // Build the result for each priceId
-    const results: PricingResult = {};
-
-    for (const price of prices) {
-      if (!price?.id || !price?.unit_amount) {
-        continue; // Skip any invalid price
-      }
-
-      const originalTotal = price?.unit_amount;
-      let appliedDiscount = 0;
-      let finalTotal = originalTotal;
-
-      // Apply discount based on the discount type
-      if (discountType === 'percentage' && discountAmount > 0) {
-        // percentage-based discount
-        appliedDiscount = (originalTotal * discountAmount) / 100;
-        finalTotal = originalTotal - appliedDiscount;
-      } else if (discountType === 'amount' && discountAmount > 0) {
-        // The prices are alternatives: each one gets the whole discount
-        appliedDiscount = Math.min(discountAmount, originalTotal);
-        finalTotal = originalTotal - appliedDiscount;
-      }
-
-      // Prevent final total from going negative due to rounding
-      finalTotal = Math.max(finalTotal, 0);
-
-      let planType: 'premium' | 'enterprise' | 'one_time' | 'unknown' =
-        'unknown';
-      let period: 'monthly' | 'yearly' | 'one_time' | 'unknown' = 'unknown';
-
-      if (price.id === process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID) {
-        planType = 'premium';
-        period = 'yearly';
-      } else if (price.id === process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID) {
-        planType = 'premium';
-        period = 'monthly';
-      } else if (price.id === process.env.STRIPE_ENTERPRISE_YEARLY_PRICE_ID) {
-        planType = 'enterprise';
-        period = 'yearly';
-      } else if (price.id === process.env.STRIPE_ENTERPRISE_MONTHLY_PRICE_ID) {
-        planType = 'enterprise';
-        period = 'monthly';
-      } else if (price.id === process.env.STRIPE_ONE_TIME_PAYMENT_PRICE_ID) {
-        planType = 'one_time';
-        period = 'one_time';
-      }
-
-      results[price.id] = {
-        originalTotal: originalTotal,
-        discountApplied: appliedDiscount,
-        discountType,
-        finalTotal: finalTotal,
-        currency: price.currency,
-        planType,
-        period,
-      };
-    }
-
-    return results;
-  } catch (error) {
-    logger.error('Error calculating pricing per priceId:', error);
-    throw new Error('Failed to calculate pricing breakdown.');
-  }
 };

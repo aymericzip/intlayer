@@ -20,7 +20,6 @@ const createApp = () => {
 const configureStripe = () => {
   vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_machine_payment');
   vi.stubEnv('STRIPE_PROFILE_ID', 'profile_test_intlayer');
-  vi.stubEnv('STRIPE_ONE_TIME_PAYMENT_PRICE_ID', 'price_lifetime');
 };
 
 describe('registerMachinePaymentRoutes', () => {

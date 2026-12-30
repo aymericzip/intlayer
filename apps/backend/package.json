@@ -51,6 +51,7 @@
     "lint:fix": "bun lint --fix",
     "start": "NODE_ENV=production node dist/esm/index.mjs",
     "start:stripe": "stripe listen --forward-to localhost:3100/webhook/stripe",
+    "stripe:sync-prices": "bun scripts/sync-stripe-prices.ts",
     "test": "bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "typecheck": "bun check --noEmit --project tsconfig.types.json"

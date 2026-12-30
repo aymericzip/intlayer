@@ -1,9 +1,11 @@
+import { PLAN_NAMES } from '@intlayer/backend-contract/plans';
 import { useCreatePromoCode } from '@intlayer/design-system/api';
 import {
   Form,
   FormButton,
   FormInput,
   FormSelect,
+  FormSwitchSelector,
   useForm,
 } from '@intlayer/design-system/form';
 import { ModalActions } from '@intlayer/design-system/modal';
@@ -59,7 +61,13 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
     useState<ExpirationPreset>('none');
 
   const form = useForm(schema, {
-    defaultValues: { discountType: 'percentage', discountValue: 10 },
+    defaultValues: {
+      discountType: 'percentage',
+      discountValue: 10,
+      plan: 'all',
+      period: 'all',
+      isPublic: false,
+    },
   });
 
   const { mutateAsync: createPromoCode, isPending } = useCreatePromoCode();
@@ -89,6 +97,11 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
       discountType: data.discountType as 'amount' | 'percentage',
       discountValue: data.discountValue,
       affiliateId,
+      plans: data.plan === 'all' ? undefined : [data.plan],
+      periods: data.period === 'all' ? undefined : [data.period],
+      maxRedemptions: data.maxRedemptions,
+      isPublic: data.isPublic,
+      startsAt: data.startsAt ? `${data.startsAt}T00:00:00.000Z` : undefined,
       // The code stays valid until the end of the chosen day
       expiresAt: data.expiresAt ? `${data.expiresAt}T23:59:59.999Z` : undefined,
     });
@@ -137,6 +150,44 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
         isRequired
       />
 
+      <FormSelect name="plan" label={content.plansLabel.value}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Item value="all">{content.everyPlan.value}</Select.Item>
+          <Select.Item value="premium">{PLAN_NAMES.PREMIUM}</Select.Item>
+          <Select.Item value="enterprise">{PLAN_NAMES.ENTERPRISE}</Select.Item>
+          <Select.Item value="lifetime">{PLAN_NAMES.LIFETIME}</Select.Item>
+        </Select.Content>
+      </FormSelect>
+
+      <FormSelect name="period" label={content.periodsLabel.value}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Item value="all">{content.everyPeriod.value}</Select.Item>
+          <Select.Item value="monthly">{content.monthly.value}</Select.Item>
+          <Select.Item value="yearly">{content.yearly.value}</Select.Item>
+        </Select.Content>
+      </FormSelect>
+
+      <FormInput
+        name="maxRedemptions"
+        toolParamDescription="Maximum number of paid uses, empty for no maximum."
+        type="number"
+        min={1}
+        label={content.maxRedemptionsLabel.value}
+      />
+
+      <FormInput
+        name="startsAt"
+        toolParamDescription="Date from which the promo code can be used, empty for now."
+        type="date"
+        label={content.startsAtLabel.value}
+      />
+
       <div className="flex w-full flex-col gap-1 px-1">
         <span className="ms-1 mb-1 text-sm leading-none font-bold select-none">
           {content.expiresAtLabel.value}
@@ -163,6 +214,14 @@ export const CreatePromoCodeForm: FC<CreatePromoCodeFormProps> = ({
           min={new Date().toISOString().slice(0, 10)}
         />
       )}
+
+      <FormSwitchSelector
+        name="isPublic"
+        label={content.publicLabel}
+        description={content.publicDescription.value}
+        color="text"
+        size="sm"
+      />
 
       <ModalActions>
         <FormButton

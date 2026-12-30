@@ -54,6 +54,7 @@ import { isDemoUserEmail } from './isDemoUser';
 import { assertMailerConfiguredForAuthPath } from './mailerGuard';
 import { normalizeSessionId } from './normalizeSessionId';
 import { assertOAuthProviderConfiguredForAuthPath } from './oAuthProviderGuard';
+import { assertSSOAllowedForAuthPath } from './ssoGuard';
 
 export type Auth = ReturnType<typeof betterAuth>;
 
@@ -189,6 +190,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
       before: createAuthMiddleware(async (ctx) => {
         assertMailerConfiguredForAuthPath(ctx.path);
         assertOAuthProviderConfiguredForAuthPath(ctx.path, ctx.body);
+        await assertSSOAllowedForAuthPath(ctx.path, ctx.body);
       }),
       after: createAuthMiddleware(async (ctx) => {
         const { path, context } = ctx;

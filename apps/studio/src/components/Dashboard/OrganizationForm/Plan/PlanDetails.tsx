@@ -1,4 +1,5 @@
 import type { PlanAPI } from '@intlayer/backend-contract/organization';
+import { PLAN_NAMES } from '@intlayer/backend-contract/plans';
 import { useCancelSubscription, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
@@ -89,7 +90,7 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
           tag={
             <>
               <Tag color={getTypeTagColor(plan)} size="xs" border="none">
-                {plan?.type ?? 'FREE'}
+                {PLAN_NAMES[plan?.type ?? 'FREE'].toUpperCase()}
               </Tag>
               {plan?.period && (
                 <Tag color="text" size="xs" border="none">

@@ -11,7 +11,7 @@ const BYTES_PER_MEGABYTE = 1_000_000;
 
 /**
  * Storage limit of an organization (spec §6.6), `null` when unlimited
- * (ENTERPRISE, LIFETIME, self-hosted).
+ * (self-hosted).
  *
  * @param organization - Organization of the session.
  */

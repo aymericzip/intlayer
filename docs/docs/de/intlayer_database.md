@@ -895,7 +895,7 @@ Auto Fill nutzt die KI-Credits deines Tarifs. Nur mit `translatable()` umschloss
 </Question>
 <Question title="Wie viele Daten kann ich speichern?">
 
-Das Kontingent hängt von deinem Tarif ab und gilt für alle Projekte und Umgebungen deiner Organisation zusammen: 100 MB im kostenlosen Tarif, 500 MB in Premium, unbegrenzt in Enterprise und auf einer selbst gehosteten Instanz. Zur Orientierung: Ein Artikel mit 10 KB in 5 Sprachen belegt etwa 50 KB, 100 MB fassen also rund 2.000 Artikel.
+Das Kontingent hängt von deinem Tarif ab und gilt für alle Projekte und Umgebungen deiner Organisation zusammen: 50 MB im kostenlosen Tarif, 500 MB in Premium, 10 GB in Business und Lifetime, unbegrenzt auf einer selbst gehosteten Instanz. Zur Orientierung: Ein Artikel mit 10 KB in 5 Sprachen belegt etwa 50 KB, 50 MB fassen also rund 1.000 Artikel.
 
 </Question>
 <Question title="Werden Echtzeit-Updates, Volltextsuche und Aggregationen unterstützt?">

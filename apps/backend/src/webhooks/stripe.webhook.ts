@@ -11,6 +11,7 @@ import {
 } from '@services/affiliateCommission.service';
 import * as emailService from '@services/email.service';
 import { getOrganizationById } from '@services/organization.service';
+import { recordRedemption } from '@services/pricing/promotion.service';
 import {
   addOrUpdateSubscription,
   cancelSubscription,
@@ -19,6 +20,7 @@ import {
 } from '@services/subscription.service';
 import { getUserById } from '@services/user.service';
 import { GenericError } from '@utils/errors';
+import { getPlanName } from '@utils/plan';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Stripe from 'stripe';
 import type { Plan } from '@/types/plan.types';
@@ -230,7 +232,7 @@ export const stripeWebhook = async (
         manageSubscriptionLink: `${process.env.STUDIO_URL}/organization`,
         username: user.name,
         organizationName: organization.name,
-        planName: updatedPlan?.type ?? 'Unknown',
+        planName: getPlanName(updatedPlan),
         billingLink: `${process.env.STUDIO_URL}/organization`,
       });
       await emailService.sendEmail({
@@ -241,7 +243,7 @@ export const stripeWebhook = async (
         manageSubscriptionLink: `${process.env.STUDIO_URL}/organization`,
         username: user.name,
         organizationName: organization.name,
-        planName: updatedPlan?.type ?? 'Unknown',
+        planName: getPlanName(updatedPlan),
         billingLink: `${process.env.STUDIO_URL}/organization`,
       });
     }
@@ -259,7 +261,7 @@ export const stripeWebhook = async (
         reactivateLink: `${process.env.STUDIO_URL}/pricing`,
         username: user.name,
         organizationName: organization.name,
-        planName: updatedPlan?.type ?? 'Unknown',
+        planName: getPlanName(updatedPlan),
         billingLink: `${process.env.STUDIO_URL}/organization`,
       });
     }
@@ -332,7 +334,19 @@ export const stripeWebhook = async (
       organizationId
     );
 
-    // 4. Pay the commission of the affiliate who referred the organization
+    // 4. Count the use of the promo code, on the first payment only
+    const promoCodeId =
+      invoice.parent?.subscription_details?.metadata?.promoCodeId;
+
+    if (
+      status === 'active' &&
+      promoCodeId &&
+      invoice.billing_reason === 'subscription_create'
+    ) {
+      await recordRedemption(promoCodeId, subscriptionId);
+    }
+
+    // 5. Pay the commission of the affiliate who referred the organization
     if (status === 'active' && invoice.id) {
       await handleReferredPayment(organization.name, {
         organizationId,
@@ -353,7 +367,8 @@ export const stripeWebhook = async (
       return;
     }
 
-    const { organizationId, userId, priceId, purchaseType } = metadata || {};
+    const { organizationId, userId, priceId, purchaseType, promoCodeId } =
+      metadata || {};
 
     if (purchaseType === 'lifetime' && organizationId && userId && priceId) {
       const customerId = customer as string;
@@ -402,7 +417,7 @@ export const stripeWebhook = async (
           manageSubscriptionLink: `${studioUrl}/organization`,
           username: user.name,
           organizationName: organization.name,
-          planName: updatedPlan?.type ?? 'Unknown',
+          planName: getPlanName(updatedPlan),
           billingLink: `${studioUrl}/organization`,
           locale,
         });
@@ -414,7 +429,7 @@ export const stripeWebhook = async (
           manageSubscriptionLink: `${studioUrl}/organization`,
           username: user.name,
           organizationName: organization.name,
-          planName: updatedPlan?.type ?? 'Unknown',
+          planName: getPlanName(updatedPlan),
           billingLink: `${studioUrl}/organization`,
           locale,
         });
@@ -422,6 +437,8 @@ export const stripeWebhook = async (
 
       // Matches the payment intent stored when the checkout started
       const paymentId = (charge.payment_intent as string | null) ?? charge.id;
+
+      if (promoCodeId) await recordRedemption(promoCodeId, paymentId);
 
       await handleReferredPayment(organization.name, {
         organizationId,

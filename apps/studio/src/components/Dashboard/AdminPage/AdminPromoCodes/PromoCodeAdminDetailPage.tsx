@@ -1,4 +1,8 @@
-import type { PromoCodeAPI } from '@intlayer/backend-contract/stripe';
+import { PLAN_NAMES } from '@intlayer/backend-contract/plans';
+import type {
+  OfferPlan,
+  PromoCodeAPI,
+} from '@intlayer/backend-contract/stripe';
 import {
   useDeletePromoCode,
   useGetPromoCodeById,
@@ -23,6 +27,12 @@ import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { useFormatDiscount } from './useFormatDiscount';
+
+const OFFER_PLAN_NAMES = {
+  premium: PLAN_NAMES.PREMIUM,
+  enterprise: PLAN_NAMES.ENTERPRISE,
+  lifetime: PLAN_NAMES.LIFETIME,
+} as const satisfies Record<OfferPlan, string>;
 
 export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   promoCodeId,
@@ -148,6 +158,28 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
             </span>
           </AdminField>
 
+          <AdminField label={content.plansLabel.value}>
+            {promoCode.plans?.length
+              ? promoCode.plans.map((plan) => OFFER_PLAN_NAMES[plan]).join(', ')
+              : content.everyPlan}
+          </AdminField>
+
+          <AdminField label={content.periodsLabel.value}>
+            {promoCode.periods?.length
+              ? promoCode.periods
+                  .map((period) =>
+                    period === 'lifetime'
+                      ? PLAN_NAMES.LIFETIME
+                      : content[period].value
+                  )
+                  .join(', ')
+              : content.everyPeriod}
+          </AdminField>
+
+          <AdminField label={content.startsAtLabel.value}>
+            {promoCode.startsAt ? formatDate(promoCode.startsAt) : '—'}
+          </AdminField>
+
           <AdminField label={content.expiresAtLabel.value}>
             {promoCode.expiresAt ? formatDate(promoCode.expiresAt) : '—'}
           </AdminField>
@@ -160,6 +192,34 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
             {promoCode.updatedAt ? formatDate(promoCode.updatedAt) : '—'}
           </AdminField>
         </div>
+      </Container>
+
+      <Container
+        roundedSize="3xl"
+        padding="xl"
+        border
+        borderColor="neutral"
+        className="w-full"
+      >
+        <AdminField label={content.publicLabel.value}>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-neutral">
+              {promoCode.expiresAt
+                ? content.publicDescription
+                : content.publicNeedsEndError}
+            </span>
+            <SwitchSelector
+              color="text"
+              size="sm"
+              aria-label={content.publicLabel.value}
+              value={Boolean(promoCode.isPublic)}
+              disabled={isUpdating || !promoCode.expiresAt}
+              onChange={(isPublic) =>
+                updatePromoCode({ id: promoCodeId, isPublic })
+              }
+            />
+          </div>
+        </AdminField>
       </Container>
 
       {(promoCode.stripeCouponId || promoCode.stripePromotionCodeId) && (

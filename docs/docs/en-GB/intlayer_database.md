@@ -895,7 +895,7 @@ Auto Fill uses the AI credits of your plan. Only the fields wrapped in `translat
 </Question>
 <Question title="How much data can I store?">
 
-The quota depends on your plan and is shared by every project and environment of your organisation: 100 MB on the free plan, 500 MB on Premium, unlimited on Enterprise and on a self-hosted instance. As a guide, a 10 KB article in 5 languages takes about 50 KB, so 100 MB holds about 2,000 articles.
+The quota depends on your plan and is shared by every project and environment of your organisation: 50 MB on the free plan, 500 MB on Premium, 10 GB on Business and Lifetime, unlimited on a self-hosted instance. As a guide, a 10 KB article in 5 languages takes about 50 KB, so 50 MB holds about 1,000 articles.
 
 </Question>
 <Question title="Are real-time updates, full-text search and aggregations supported?">

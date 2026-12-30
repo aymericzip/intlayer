@@ -895,7 +895,7 @@ Auto Fill usa los créditos de IA de tu plan. Solo se envían a la IA los campos
 </Question>
 <Question title="¿Cuántos datos puedo guardar?">
 
-La cuota depende de tu plan y la comparten todos los proyectos y entornos de tu organización: 100 MB en el plan gratuito, 500 MB en Premium, sin límite en Enterprise y en una instancia autoalojada. Como referencia, un artículo de 10 KB en 5 idiomas ocupa unos 50 KB, así que en 100 MB caben unos 2000 artículos.
+La cuota depende de tu plan y la comparten todos los proyectos y entornos de tu organización: 50 MB en el plan gratuito, 500 MB en Premium, 10 GB en Business y De por vida, sin límite en una instancia autoalojada. Como referencia, un artículo de 10 KB en 5 idiomas ocupa unos 50 KB, así que en 50 MB caben unos 1000 artículos.
 
 </Question>
 <Question title="¿Se admiten tiempo real, búsqueda de texto completo y agregaciones?">

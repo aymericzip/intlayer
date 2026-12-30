@@ -75,7 +75,7 @@ import type { BitbucketRepository } from '@services/bitbucket.service';
 import type { ExperimentPreflightData } from '@services/experiment/experimentPreflight.service';
 import type { GitHubRepository } from '@services/github.service';
 import type { GitLabProject } from '@services/gitlab.service';
-import type { PricingResult } from '@services/subscription.service';
+import type { PricingResult } from '@services/pricing/pricing.service';
 import type {
   AffiliateAPI,
   AffiliatePayout,

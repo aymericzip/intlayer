@@ -6,12 +6,24 @@ import {
 } from '@intlayer/design-system/api';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { type FC, useEffect } from 'react';
-import { type IntlayerNode, useIntlayer } from 'react-intlayer';
+import { type IntlayerNode, useIntlayer, useLocale } from 'react-intlayer';
+import { useDate, useNumber } from 'react-intlayer/format';
 import { formatOnboardUrl } from '#components/OnboardPage/formatOnboardUrl';
 import { Steps } from '#components/OnboardPage/steps';
 import { Period, Plans } from './data.content';
 import { PlanCarousel } from './PlanCarousel';
-import { getDisplayedPrice } from './pricingCarousel.utils';
+import {
+  formatPlanLimit,
+  getPlanLimits,
+  type LimitedPlan,
+  PLAN_LIMIT_KEYS,
+} from './planPoints';
+import {
+  findPlanPricing,
+  getAnnualSaving,
+  getDisplayedPrice,
+  type PlanPricing,
+} from './pricingCarousel.utils';
 import { PricingColumn } from './PricingColumn';
 
 type PricingCarouselProps = {
@@ -23,9 +35,8 @@ type PlanContent = {
   title: IntlayerNode<string>;
   badge?: IntlayerNode<string>;
   description: IntlayerNode<string>;
-  priceId?: IntlayerNode<string>;
   priceLabel?: IntlayerNode<string>;
-  checkPoint: IntlayerNode<string>[];
+  checkPoint?: IntlayerNode<string>[];
   callToAction: {
     label: IntlayerNode<string>;
     text: IntlayerNode<string>;
@@ -42,15 +53,33 @@ const LIFETIME_PLANS: Plans[] = [Plans.Free, Plans.Lifetime, Plans.Custom];
 /** The middle plan faces the reader first. */
 const DEFAULT_PLAN_INDEX = 1;
 
-const EXPERT_MEETING_URL = 'https://calendly.com/ay-pineau/new-meeting';
+export const EXPERT_MEETING_URL = 'https://calendly.com/ay-pineau/new-meeting';
 
-const PRICE_IDS: string[] = [
-  import.meta.env.VITE_STRIPE_PREMIUM_YEARLY_PRICE_ID!,
-  import.meta.env.VITE_STRIPE_PREMIUM_MONTHLY_PRICE_ID!,
-  import.meta.env.VITE_STRIPE_ENTERPRISE_YEARLY_PRICE_ID!,
-  import.meta.env.VITE_STRIPE_ENTERPRISE_MONTHLY_PRICE_ID!,
-  import.meta.env.VITE_STRIPE_ONE_TIME_PAYMENT_PRICE_ID!,
-];
+/** Plans that only the page itself stops from being bought. */
+const PAID_PLANS: Plans[] = [Plans.Premium, Plans.Enterprise, Plans.Lifetime];
+
+/** Limits of a plan, then what else it includes. */
+const usePlanCheckPoints = (): ((plan: LimitedPlan) => string[]) => {
+  const { locale } = useLocale();
+  const { checkPoints, comparisonTable } = useIntlayer('pricing');
+  const { features } = comparisonTable;
+
+  return (plan) => [
+    ...(plan === 'lifetime' ? [checkPoints.lifetimeAccess.value] : []),
+    checkPoints.packages.value,
+    checkPoints.visualEditor.value,
+    checkPoints.distantDictionaries.value,
+    ...PLAN_LIMIT_KEYS.flatMap((key) =>
+      key === 'aiCredits' && getPlanLimits(plan).monthlyAICredits === 0
+        ? [checkPoints.ownAIKey.value]
+        : [
+            `${features[key].value}: ${formatPlanLimit(plan, key, locale) ?? features.unlimited.value}`,
+          ]
+    ),
+    ...(getPlanLimits(plan).hasSSO ? [features.singleSignOn.value] : []),
+    ...(plan === 'free' ? [] : [checkPoints.premiumSupport.value]),
+  ];
+};
 
 /** Plans of the selected period, with the prices of the promo code if any. */
 export const PricingCarousel: FC<PricingCarouselProps> = ({
@@ -60,7 +89,20 @@ export const PricingCarousel: FC<PricingCarouselProps> = ({
   const { user } = useUser();
   const searchParams = useSearch({ strict: false });
   const navigate = useNavigate();
-  const { pricing, priceFrequency, recommended } = useIntlayer('pricing');
+  const formatDate = useDate();
+  const formatNumber = useNumber();
+  const getCheckPoints = usePlanCheckPoints();
+  const {
+    pricing,
+    priceFrequency,
+    recommended,
+    annualSaving,
+    firstPayment,
+    promotionEnds,
+    promotionUsesLeft,
+    licensesLeft,
+    nextPrice,
+  } = useIntlayer('pricing');
 
   const referralCode = searchParams.ref
     ? String(searchParams.ref).trim().toUpperCase()
@@ -86,7 +128,7 @@ export const PricingCarousel: FC<PricingCarouselProps> = ({
 
   const { data: discountedPricings, isFetching: isPriceLoading } =
     useGetPricing(
-      { priceIds: PRICE_IDS, promoCode: searchParams.promoCode },
+      { promoCode: searchParams.promoCode },
       { enabled: Boolean(searchParams.promoCode) }
     );
 
@@ -95,15 +137,63 @@ export const PricingCarousel: FC<PricingCarouselProps> = ({
     Record<Plans, PlanContent>
   >;
 
+  const currentPricings = discountedPricings?.data ?? pricings;
+
+  const formatAmount = (cents: number, currency: string): string =>
+    formatNumber(cents / 100, {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    });
+
+  /** What a customer should know of a price: its end, and what follows. */
+  const getPriceNotes = (price: PlanPricing | undefined): string[] => {
+    if (!price) return [];
+
+    const { promotion, remainingLicenses, nextTotal, currency } = price;
+    const notes: string[] = [];
+
+    if (promotion && !isLifetime) {
+      notes.push(
+        firstPayment({ price: formatAmount(price.finalTotal, currency) }).value
+      );
+    }
+    if (promotion?.expiresAt) {
+      notes.push(
+        promotionEnds({
+          date: formatDate(promotion.expiresAt, { dateStyle: 'long' }),
+        }).value
+      );
+    }
+    if (promotion?.remainingRedemptions !== undefined) {
+      notes.push(
+        promotionUsesLeft({ count: promotion.remainingRedemptions }).value
+      );
+    }
+    if (remainingLicenses !== undefined) {
+      notes.push(licensesLeft({ count: remainingLicenses }).value);
+    }
+    if (nextTotal !== undefined) {
+      notes.push(nextPrice({ price: formatAmount(nextTotal, currency) }).value);
+    }
+
+    return notes;
+  };
+
   const plans = (isLifetime ? LIFETIME_PLANS : SUBSCRIPTION_PLANS).flatMap(
     (plan) => {
       const content = planContents[plan];
       if (!content) return [];
 
-      const priceId = content.priceId?.value;
-      const price = priceId
-        ? (discountedPricings?.data?.[priceId] ?? pricings?.[priceId])
-        : undefined;
+      const price = findPlanPricing(currentPricings, plan, focusedPeriod);
+
+      // Not on sale: every lifetime license is sold, for example
+      if (!price && PAID_PLANS.includes(plan)) return [];
+
+      const saving =
+        focusedPeriod === Period.Yearly
+          ? getAnnualSaving(currentPricings, plan)
+          : 0;
 
       return [
         {
@@ -115,7 +205,13 @@ export const PricingCarousel: FC<PricingCarouselProps> = ({
             price?.originalTotal ?? 0,
             focusedPeriod
           ),
-          checkPoints: content.checkPoint.map(({ value }) => value),
+          badge:
+            saving > 0 ? annualSaving({ percentage: saving }) : content.badge,
+          priceNotes: getPriceNotes(price),
+          checkPoints:
+            plan === Plans.Custom
+              ? (content.checkPoint ?? []).map(({ value }) => value)
+              : getCheckPoints(plan),
           url:
             plan === Plans.Custom
               ? EXPERT_MEETING_URL
@@ -140,11 +236,12 @@ export const PricingCarousel: FC<PricingCarouselProps> = ({
         <PricingColumn
           title={plan.title}
           highlight={plan.key === Plans.Premium ? recommended : undefined}
-          badge={plan.content.badge}
+          badge={plan.badge}
           totalPrice={plan.totalPrice}
           basePrice={plan.basePrice}
           isPriceLoading={isPriceLoading}
           unit="$"
+          priceNotes={plan.priceNotes}
           period={priceFrequency[focusedPeriod]}
           description={plan.content.description}
           checkPoints={plan.checkPoints}

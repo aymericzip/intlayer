@@ -6,6 +6,7 @@ import { useIntlayer } from 'react-intlayer';
 import { Period } from './data.content';
 import { PricingCarousel } from './PricingCarousel';
 import { PricingComparisonTable } from './PricingComparisonTable';
+import { PricingServices } from './PricingServices';
 
 const GRID_SIZE = 70;
 
@@ -62,6 +63,7 @@ export const PricingPage: FC<PricingPageProps> = ({ pricings }) => {
         )}
       </div>
       <PricingComparisonTable />
+      <PricingServices />
     </>
   );
 };

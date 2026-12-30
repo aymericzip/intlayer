@@ -895,7 +895,7 @@ Auto Fill korzysta z kredytów AI w Twoim planie. Do AI trafiają tylko pola owi
 </Question>
 <Question title="Ile danych mogę przechowywać?">
 
-Limit zależy od planu i jest wspólny dla wszystkich projektów i środowisk organizacji: 100 MB w planie darmowym, 500 MB w Premium, bez limitu w Enterprise i na instancji self-hosted. Dla orientacji: artykuł o rozmiarze 10 KB w 5 językach zajmuje około 50 KB, więc 100 MB mieści około 2000 artykułów.
+Limit zależy od planu i jest wspólny dla wszystkich projektów i środowisk organizacji: 50 MB w planie darmowym, 500 MB w Premium, 10 GB w Business i Dożywotnim, bez limitu na instancji self-hosted. Dla orientacji: artykuł o rozmiarze 10 KB w 5 językach zajmuje około 50 KB, więc 50 MB mieści około 1000 artykułów.
 
 </Question>
 <Question title="Czy działają aktualizacje w czasie rzeczywistym, wyszukiwanie pełnotekstowe i agregacje?">

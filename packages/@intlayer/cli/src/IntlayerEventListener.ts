@@ -104,7 +104,9 @@ export class IntlayerEventListener {
     private intlayerConfig: Pick<IntlayerConfig, 'log' | 'auth'> = {
       log,
       auth,
-    }
+    },
+    /** `editor` for a code editor: it takes no live server of the plan. */
+    private clientType: 'live' | 'editor' = 'live'
   ) {
     this.appLogger = getAppLogger(this.intlayerConfig);
   }
@@ -153,6 +155,7 @@ export class IntlayerEventListener {
               ...(init?.headers ?? {}),
               // A client sending no version (or 9.x) receives v9-shaped content
               ...intlayerVersionHeaders,
+              'x-intlayer-client': this.clientType,
               Authorization: `Bearer ${accessToken.data?.accessToken}`,
             },
           }),

@@ -8,6 +8,7 @@ import { isEnvironmentAllowed } from '@utils/environmentAccess';
 import { ErrorHandler } from '@utils/errors';
 import { HttpStatusCodes } from '@utils/httpStatusCodes';
 import { hasPermission, isProductionEnvironment } from '@utils/permissions';
+import { getPlanDetails } from '@utils/plan';
 import { beginServerSentEventStream } from '@utils/serverSentEvents';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { DictionaryAPI } from '@/types/dictionary.types';
@@ -34,6 +35,8 @@ type EventListenerClient = {
   canReadDatabase: boolean;
   /** Content syntax the client reads (v9 clients get `nodeType` nodes). */
   contentSyntax: ContentSyntax;
+  /** Whether it counts in the live servers of the plan. */
+  isLiveServer: boolean;
   stream: FastifyReply['raw'];
 };
 
@@ -42,6 +45,9 @@ const MAX_SSE_CONNECTIONS = 1000;
 
 /** Connections of one project: it never takes the place of the others. */
 export const MAX_SSE_CONNECTIONS_PER_PROJECT = 50;
+
+/** Header the code editors send: they are not `intlayer live` servers. */
+const CLIENT_HEADER = 'x-intlayer-client';
 
 /** Interval between two keep-alive comments (proxies close idle streams). */
 const HEARTBEAT_INTERVAL_MS = 25_000;
@@ -259,7 +265,7 @@ export const listenChangeSSE = async (
     );
   }
 
-  const { project, session, environment, roles } = requestSession;
+  const { project, session, environment, roles, organization } = requestSession;
 
   if (!project) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -304,19 +310,39 @@ export const listenChangeSSE = async (
   }
 
   const projectId = String(project.id);
-  const projectConnectionCount = [...clients].filter(
+  const projectClients = [...clients].filter(
     (client) => client.projectId === projectId
-  ).length;
+  );
 
   if (
     clients.size >= MAX_SSE_CONNECTIONS ||
-    projectConnectionCount >= MAX_SSE_CONNECTIONS_PER_PROJECT
+    projectClients.length >= MAX_SSE_CONNECTIONS_PER_PROJECT
   ) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'TOO_MANY_CONNECTIONS',
       undefined,
       HttpStatusCodes.TOO_MANY_REQUESTS_429
+    );
+  }
+
+  const isLiveServer =
+    Boolean(requestSession.accessKeyId) &&
+    request.headers[CLIENT_HEADER] !== 'editor';
+  const { numberOfLiveServers = Number.POSITIVE_INFINITY } = getPlanDetails(
+    organization?.plan
+  );
+
+  // 429: a server started while the previous one stops connects a bit later
+  if (
+    isLiveServer &&
+    projectClients.filter((client) => client.isLiveServer).length >=
+      numberOfLiveServers
+  ) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'PLAN_LIVE_SERVER_LIMIT_REACHED',
+      { limit: numberOfLiveServers }
     );
   }
 
@@ -331,6 +357,7 @@ export const listenChangeSSE = async (
     canReadFlags,
     canReadDatabase,
     contentSyntax: getClientContentSyntax(request.headers),
+    isLiveServer,
     stream: reply.raw,
   };
   clients.add(client);

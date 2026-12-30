@@ -44,7 +44,22 @@ export const stripePaymentMethodSchema = z.looseObject({
   ),
 });
 
-/** Price of each Stripe price id, after the promo code. */
+/** Plans on sale, as named in the pricing and onboarding URLs. */
+export const offerPlanSchema = z.enum(['premium', 'enterprise', 'lifetime']);
+
+export const offerPeriodSchema = z.enum(['monthly', 'yearly', 'lifetime']);
+
+/** Discount applied to a price: typed code, or public promotion. */
+export const pricePromotionSchema = z.object({
+  code: z.string(),
+  /** Whether it applies to every visitor, without typing the code. */
+  isPublic: z.boolean(),
+  expiresAt: z.optional(dateTimeSchema),
+  /** Uses left, for a promotion with a maximum. */
+  remainingRedemptions: z.optional(z.number()),
+});
+
+/** Price of each Stripe price id, after the best discount. */
 export const pricingResultSchema = z.record(
   z.string(),
   z.object({
@@ -55,6 +70,11 @@ export const pricingResultSchema = z.record(
     currency: z.string(),
     planType: z.enum(['premium', 'enterprise', 'one_time', 'unknown']),
     period: z.enum(['monthly', 'yearly', 'one_time', 'unknown']),
+    promotion: z.optional(pricePromotionSchema),
+    /** Licenses left at this price, for the lifetime plan. */
+    remainingLicenses: z.optional(z.number()),
+    /** Price once they are sold, in cents. */
+    nextTotal: z.optional(z.number()),
   })
 );
 
@@ -142,6 +162,13 @@ export const promoCodeSchema = z.looseObject({
   maxRedemptions: z.optional(z.number()),
   timesRedeemed: z.number(),
   active: z.boolean(),
+  /** Shown on the pricing page and applied without typing the code. */
+  isPublic: z.optional(z.boolean()),
+  /** Plans it applies to, all of them when empty. */
+  plans: z.optional(z.array(offerPlanSchema)),
+  /** Billing periods it applies to, all of them when empty. */
+  periods: z.optional(z.array(offerPeriodSchema)),
+  startsAt: z.optional(dateTimeSchema),
   expiresAt: z.optional(dateTimeSchema),
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema,
@@ -173,7 +200,6 @@ export const stripeContract = defineRouteGroup({
       summary: 'Prices of the plans, with an optional promo code',
       schemas: {
         body: z.object({
-          priceIds: z.optional(z.array(z.string())),
           promoCode: z.optional(z.string()),
         }),
         response: { 200: responseDataSchema(pricingResultSchema) },
@@ -185,7 +211,8 @@ export const stripeContract = defineRouteGroup({
       summary: 'Start a subscription checkout for the selected organization',
       schemas: {
         body: z.object({
-          priceId: z.string(),
+          plan: offerPlanSchema,
+          period: offerPeriodSchema,
           promoCode: z.optional(z.string()),
           referralCode: z.optional(z.string()),
         }),
@@ -408,6 +435,11 @@ export const stripeContract = defineRouteGroup({
           currency: z.optional(z.string()),
           affiliateId: z.optional(z.string()),
           maxRedemptions: z.optional(z.number()),
+          isPublic: z.optional(z.boolean()),
+          plans: z.optional(z.array(offerPlanSchema)),
+          periods: z.optional(z.array(offerPeriodSchema)),
+          /** ISO date. */
+          startsAt: z.optional(z.string()),
           /** ISO date. */
           expiresAt: z.optional(z.string()),
         }),
@@ -424,6 +456,11 @@ export const stripeContract = defineRouteGroup({
           affiliateId: z.optional(z.nullable(z.string())),
           active: z.optional(z.boolean()),
           maxRedemptions: z.optional(z.number()),
+          isPublic: z.optional(z.boolean()),
+          plans: z.optional(z.array(offerPlanSchema)),
+          periods: z.optional(z.array(offerPeriodSchema)),
+          /** ISO date. */
+          startsAt: z.optional(z.string()),
           /** ISO date. */
           expiresAt: z.optional(z.string()),
         }),
@@ -459,6 +496,9 @@ export type StripeRoutes = (typeof stripeContract)['routes'];
 export type StripeInvoice = z.output<typeof stripeInvoiceSchema>;
 export type StripePaymentMethod = z.output<typeof stripePaymentMethodSchema>;
 export type PricingResult = z.output<typeof pricingResultSchema>;
+export type PricePromotion = z.output<typeof pricePromotionSchema>;
+export type OfferPlan = z.output<typeof offerPlanSchema>;
+export type OfferPeriod = z.output<typeof offerPeriodSchema>;
 export type CommissionType = z.output<typeof commissionTypeSchema>;
 export type AffiliateAPI = z.output<typeof affiliateSchema>;
 export type AffiliateStats = z.output<typeof affiliateStatsSchema>;

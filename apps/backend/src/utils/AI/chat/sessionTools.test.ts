@@ -46,6 +46,7 @@ const {
     createExperiment: vi.fn(),
     updateExperiment: vi.fn(),
     transitionExperiment: vi.fn(),
+    assertExperimentAllowance: vi.fn(),
   },
   organizationService: {
     findOrganizations: vi.fn(),

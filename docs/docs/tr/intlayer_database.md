@@ -895,7 +895,7 @@ Auto Fill, planınızdaki yapay zekâ kredilerini kullanır. Yapay zekâya yaln�
 </Question>
 <Question title="Ne kadar veri saklayabilirim?">
 
-Kota planınıza bağlıdır ve kuruluşunuzun tüm projeleri ve ortamları arasında paylaşılır: ücretsiz planda 100 MB, Premium'da 500 MB, Enterprise'da ve self-hosted kurulumda sınırsız. Fikir vermesi için: 5 dilde 10 KB'lık bir makale yaklaşık 50 KB yer kaplar, yani 100 MB yaklaşık 2.000 makale alır.
+Kota planınıza bağlıdır ve kuruluşunuzun tüm projeleri ve ortamları arasında paylaşılır: ücretsiz planda 50 MB, Premium'da 500 MB, Business ve Ömür Boyu planlarında 10 GB, self-hosted kurulumda sınırsız. Fikir vermesi için: 5 dilde 10 KB'lık bir makale yaklaşık 50 KB yer kaplar, yani 50 MB yaklaşık 1.000 makale alır.
 
 </Question>
 <Question title="Gerçek zamanlı güncellemeler, tam metin arama ve toplama işlemleri destekleniyor mu?">

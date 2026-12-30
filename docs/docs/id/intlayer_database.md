@@ -895,7 +895,7 @@ Auto Fill memakai kredit AI dari paket Anda. Hanya kolom yang dibungkus `transla
 </Question>
 <Question title="Berapa banyak data yang bisa saya simpan?">
 
-Kuotanya bergantung pada paket Anda dan dipakai bersama oleh semua proyek dan environment di organisasi Anda: 100 MB di paket gratis, 500 MB di Premium, tanpa batas di Enterprise dan di instansi self-hosted. Sebagai gambaran, artikel 10 KB dalam 5 bahasa memakan sekitar 50 KB, jadi 100 MB memuat sekitar 2.000 artikel.
+Kuotanya bergantung pada paket Anda dan dipakai bersama oleh semua proyek dan environment di organisasi Anda: 50 MB di paket gratis, 500 MB di Premium, 10 GB di Business dan Seumur Hidup, tanpa batas di instansi self-hosted. Sebagai gambaran, artikel 10 KB dalam 5 bahasa memakan sekitar 50 KB, jadi 50 MB memuat sekitar 1.000 artikel.
 
 </Question>
 <Question title="Apakah pembaruan real-time, pencarian teks lengkap, dan agregasi didukung?">

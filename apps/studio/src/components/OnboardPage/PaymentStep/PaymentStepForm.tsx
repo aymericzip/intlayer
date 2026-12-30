@@ -1,3 +1,4 @@
+import type { OfferPlan } from '@intlayer/backend-contract/stripe';
 import {
   useGetAffiliatePromoCode,
   useGetSubscription,
@@ -25,9 +26,8 @@ import { useTracker } from 'react-intlayer/analytics';
 import type Stripe from 'stripe';
 import { useTheme } from '#/providers/ThemeProvider';
 import { AuthPanel } from '#components/Auth/AuthPanel';
-import type { Period, Plans } from '#components/PricingPage/data.content';
+import { type Period, Plans } from '#components/PricingPage/data.content';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import { retrievePriceId } from '../retrievePriceId';
 import { StepLayout } from '../StepLayout';
 import { Steps } from '../steps';
 import { useStep } from '../useStep';
@@ -267,6 +267,10 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY!);
 
+/** Plans paid online, by their name in the URL. */
+const isOfferPlan = (plan: Plans): plan is Plans & OfferPlan =>
+  plan !== Plans.Free && plan !== Plans.Custom;
+
 type PaymentStepContentProps = {
   plan: Plans;
   period: Period;
@@ -314,19 +318,20 @@ export const PaymentStepForm: FC<PaymentStepContentProps> = ({
     }
   }, [affiliatePromo, promoCode, routerNavigate]);
 
-  const priceId = retrievePriceId(plan, period);
+  const offerPlan = isOfferPlan(plan) ? plan : undefined;
 
   const { data, isLoading: isSubscriptionLoading } = useGetSubscription(
     {
-      priceId: priceId!,
+      plan: offerPlan!,
+      period,
       promoCode,
       referralCode,
     },
-    { enabled: Boolean(priceId) && !isWaitingForAffiliatePromo }
+    { enabled: Boolean(offerPlan) && !isWaitingForAffiliatePromo }
   );
   const isLoading = isSubscriptionLoading || isWaitingForAffiliatePromo;
 
-  if (!priceId) {
+  if (!offerPlan) {
     return (
       <AuthPanel
         glyph="card"
