@@ -35,7 +35,7 @@ export type LongPressButtonProps = Omit<
  * confirms. Releasing early, or outside of the button, cancels.
  *
  * In a `<Modal>`, holding Enter anywhere fills it. The instruction is a sibling
- * of the button, placed at the start of a flex row such as `ModalActions`.
+ * of the button, on its own line under a wrapping row such as `ModalActions`.
  */
 export const LongPressButton: FC<LongPressButtonProps> = ({
   label,
@@ -131,7 +131,9 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
         className={
           isHintHidden
             ? 'sr-only'
-            : 'order-first me-auto text-xs text-neutral max-sm:mx-auto'
+            : // A line of its own, so its length never wraps the buttons. On a
+              // phone the row is a reversed column: it sits above the button.
+              'order-last basis-full text-end text-xs text-neutral max-sm:basis-auto max-sm:text-center'
         }
       >
         {hints[phase]}
