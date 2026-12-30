@@ -63,6 +63,7 @@ const titleSnippet = [
     <div class="mt-8 flex flex-wrap gap-3">
       <a
         href="#locale"
+        data-signal="features_browse_click"
         class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
       >
         <ContentNode node={hero.browse} />
@@ -75,6 +76,7 @@ const titleSnippet = [
         )}
         target="_blank"
         rel="noopener"
+        data-signal="documentation_click"
         class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
       >
         <ContentNode node={header.documentation} />
@@ -117,3 +119,19 @@ const titleSnippet = [
     </div>
   </figure>
 </section>
+
+<script>
+  import { useTracker } from 'react-intlayer/analytics';
+
+  const { track } = useTracker();
+
+  // On the document: the links are replaced on each view transition
+  document.addEventListener('click', ({ target }) => {
+    if (!(target instanceof Element)) return;
+
+    const signal =
+      target.closest<HTMLElement>('[data-signal]')?.dataset.signal;
+
+    if (signal) track(signal);
+  });
+</script>

@@ -6,6 +6,7 @@ import {
 } from 'intlayer';
 import type { FC } from 'react';
 import { getIntlayer, useIntlayer, useLocale } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { cn } from '../ui/cn';
 import { CodeBlock } from '../ui/CodeBlock';
 import { ArrowRightIcon, ArrowUpRightIcon } from '../ui/icons';
@@ -89,6 +90,7 @@ const TitleSnippet: FC = () => {
 export const Hero: FC<{ featureCount: number }> = ({ featureCount }) => {
   const { hero, header } = useIntlayer('showcase');
   const { locale } = useLocale();
+  const { track } = useTracker();
 
   return (
     <section
@@ -110,6 +112,7 @@ export const Hero: FC<{ featureCount: number }> = ({ featureCount }) => {
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             href="#locale"
+            onClick={() => track('features_browse_click')}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >
             {hero.browse}
@@ -122,6 +125,7 @@ export const Hero: FC<{ featureCount: number }> = ({ featureCount }) => {
             )}
             target="_blank"
             rel="noopener"
+            onClick={() => track('documentation_click')}
             className="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >
             {header.documentation}

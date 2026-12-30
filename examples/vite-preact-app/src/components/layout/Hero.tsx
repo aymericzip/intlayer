@@ -6,6 +6,7 @@ import {
 } from 'intlayer';
 import type { FunctionComponent } from 'preact';
 import { getIntlayer, useIntlayer, useLocale } from 'preact-intlayer';
+import { useTracker } from 'preact-intlayer/analytics';
 import { cn } from '../ui/cn';
 import { CodeBlock } from '../ui/CodeBlock';
 import { ArrowRightIcon, ArrowUpRightIcon } from '../ui/icons';
@@ -91,6 +92,7 @@ export const Hero: FunctionComponent<{ featureCount: number }> = ({
 }) => {
   const { hero, header } = useIntlayer('showcase');
   const { locale } = useLocale();
+  const { track } = useTracker();
 
   return (
     <section
@@ -112,6 +114,7 @@ export const Hero: FunctionComponent<{ featureCount: number }> = ({
         <div className="mt-8 flex flex-wrap gap-3">
           <a
             href="#locale"
+            onClick={() => track('features_browse_click')}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >
             {hero.browse}
@@ -124,6 +127,7 @@ export const Hero: FunctionComponent<{ featureCount: number }> = ({
             )}
             target="_blank"
             rel="noopener"
+            onClick={() => track('documentation_click')}
             className="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >
             {header.documentation}

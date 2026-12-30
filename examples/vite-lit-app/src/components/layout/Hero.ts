@@ -7,6 +7,7 @@ import {
 } from 'intlayer';
 import { html, type TemplateResult } from 'lit';
 import { useIntlayer, useLocale } from 'lit-intlayer';
+import { useTracker } from 'lit-intlayer/analytics';
 import { customElement, property } from 'lit/decorators.js';
 import '../ui/CodeBlock';
 import { cn } from '../ui/cn';
@@ -54,6 +55,8 @@ export class ShowcaseHero extends ShowcaseElement {
   private readonly content = useIntlayer('showcase').observe(this);
 
   private readonly locale = useLocale(this);
+
+  private readonly tracker = useTracker();
 
   private renderTitleSnippet(): TemplateResult {
     const { hero } = this.content;
@@ -121,6 +124,7 @@ export class ShowcaseHero extends ShowcaseElement {
         <div class="mt-8 flex flex-wrap gap-3">
           <a
             href="#locale"
+            @click=${() => this.tracker.track('features_browse_click')}
             class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >
             ${hero.browse} ${arrowRightIcon()}
@@ -129,6 +133,7 @@ export class ShowcaseHero extends ShowcaseElement {
             href=${getLocalizedUrl(DOCS_URL, this.locale.locale)}
             target="_blank"
             rel="noopener"
+            @click=${() => this.tracker.track('documentation_click')}
             class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >
             ${header.documentation} ${arrowUpRightIcon()}

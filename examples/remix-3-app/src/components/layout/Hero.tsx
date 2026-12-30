@@ -8,9 +8,9 @@ import { useIntlayer, useLocale } from 'remix-intlayer';
 import { type Handle, unsafeHTML } from 'remix/component';
 import { CodeBlock } from '../ui/CodeBlock';
 import { cn } from '../ui/public/cn';
-import { ArrowRightIcon, ArrowUpRightIcon } from '../ui/public/icons';
 import { getVisibleLocales } from '../ui/visibleLocales';
 import { REMIX_GUIDE_URL } from './Header';
+import { HeroLink } from './public/HeroLink';
 
 /** Value of `{{framework}}` in the title: the name, in the accent color. */
 const FRAMEWORK_NAME = '<span class="text-accent">Remix 3</span>';
@@ -115,22 +115,19 @@ export const Hero = (handle: Handle<{ featureCount: number }>) => () => {
           {hero.description}
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a
+          <HeroLink
             href="#locale"
+            label={hero.browse}
+            signal="features_browse_click"
             class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
-          >
-            {hero.browse}
-            <ArrowRightIcon />
-          </a>
-          <a
+          />
+          <HeroLink
             href={getLocalizedUrl(REMIX_GUIDE_URL, locale)}
-            target="_blank"
-            rel="noopener"
+            label={header.documentation}
+            signal="documentation_click"
+            isExternal
             class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
-          >
-            {header.documentation}
-            <ArrowUpRightIcon />
-          </a>
+          />
         </div>
       </div>
 

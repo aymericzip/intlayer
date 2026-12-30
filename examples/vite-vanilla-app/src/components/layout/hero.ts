@@ -5,7 +5,9 @@ import {
   localeMap,
 } from 'intlayer';
 import { useIntlayer, useLocale } from 'vanilla-intlayer';
+import { track } from '../../analytics';
 import { codeBlock } from '../ui/codeBlock';
+import { defineAction } from '../ui/dom';
 import { cn, html, type SafeHtml } from '../ui/html';
 import { arrowRightIcon, arrowUpRightIcon } from '../ui/icons';
 import { getVisibleLocales } from '../ui/visibleLocales';
@@ -85,6 +87,14 @@ const titleSnippet = (): SafeHtml => {
   </figure>`;
 };
 
+const BROWSE_ACTION = defineAction('hero:browse', () =>
+  track('features_browse_click')
+);
+
+const DOCUMENTATION_ACTION = defineAction('hero:documentation', () =>
+  track('documentation_click')
+);
+
 /** Title of the page, its two actions, and the content file behind it. */
 export const hero = (featureCount: number): SafeHtml => {
   const { hero: heroContent, header } = useIntlayer('showcase');
@@ -110,6 +120,7 @@ export const hero = (featureCount: number): SafeHtml => {
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           href="#locale"
+          data-click="${BROWSE_ACTION}"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >${heroContent.browse}${arrowRightIcon()}</a
         >
@@ -117,6 +128,7 @@ export const hero = (featureCount: number): SafeHtml => {
           href="${getLocalizedUrl(DOCUMENTATION_URL, locale)}"
           target="_blank"
           rel="noopener"
+          data-click="${DOCUMENTATION_ACTION}"
           class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >${header.documentation}${arrowUpRightIcon()}</a
         >

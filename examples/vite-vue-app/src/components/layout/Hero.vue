@@ -3,6 +3,7 @@
 import { getLocalizedUrl } from 'intlayer';
 import { computed, h } from 'vue';
 import { useIntlayer, useLocale } from 'vue-intlayer';
+import { useTracker } from 'vue-intlayer/analytics';
 import Icon from '../ui/Icon.vue';
 import TitleSnippet from './TitleSnippet.vue';
 
@@ -11,6 +12,7 @@ defineProps<{ featureCount: number }>();
 const content = useIntlayer('showcase');
 const frameworkName = h('span', { class: 'text-accent' }, 'Vue');
 const { locale } = useLocale();
+const { track } = useTracker();
 
 const documentationUrl = computed(() =>
   getLocalizedUrl(
@@ -41,6 +43,7 @@ const documentationUrl = computed(() =>
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           href="#locale"
+          @click="track('features_browse_click')"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
         >
           <content.hero.browse />
@@ -50,6 +53,7 @@ const documentationUrl = computed(() =>
           :href="documentationUrl"
           target="_blank"
           rel="noopener"
+          @click="track('documentation_click')"
           class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
         >
           <content.header.documentation />

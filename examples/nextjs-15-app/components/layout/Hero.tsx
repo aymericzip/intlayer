@@ -2,6 +2,7 @@ import { getLocalizedUrl } from 'intlayer';
 import { useIntlayer, useLocale } from 'next-intlayer';
 import type { FC } from 'react';
 import { ArrowRightIcon, ArrowUpRightIcon } from '../ui/icons';
+import { TrackedLink } from '../ui/TrackedLink';
 import { TitleSnippet } from './TitleSnippet';
 
 /** Title of the page, its two actions, and the content file behind it. */
@@ -27,25 +28,27 @@ export const Hero: FC<{ featureCount: number }> = ({ featureCount }) => {
           {hero.description}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a
+          <TrackedLink
             href="#locale"
+            signal="features_browse_click"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >
             {hero.browse}
             <ArrowRightIcon />
-          </a>
-          <a
+          </TrackedLink>
+          <TrackedLink
             href={getLocalizedUrl(
               'https://intlayer.org/doc/environment/nextjs/15',
               locale
             )}
             target="_blank"
             rel="noopener"
+            signal="documentation_click"
             className="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >
             {header.documentation}
             <ArrowUpRightIcon />
-          </a>
+          </TrackedLink>
         </div>
       </div>
 

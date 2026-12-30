@@ -5,6 +5,7 @@ import {
   localeMap,
 } from 'intlayer';
 import { getIntlayer, useIntlayer, useLocale } from 'solid-intlayer';
+import { useTracker } from 'solid-intlayer/analytics';
 import { type Component, createMemo } from 'solid-js';
 import { cn } from '../ui/cn';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -96,6 +97,7 @@ const TitleSnippet: Component = () => {
 export const Hero: Component<{ featureCount: number }> = (props) => {
   const content = useIntlayer('showcase');
   const { locale } = useLocale();
+  const { track } = useTracker();
 
   return (
     <section
@@ -118,6 +120,7 @@ export const Hero: Component<{ featureCount: number }> = (props) => {
         <div class="mt-8 flex flex-wrap gap-3">
           <a
             href="#locale"
+            onClick={() => track('features_browse_click')}
             class="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
           >
             {content.hero.browse}
@@ -130,6 +133,7 @@ export const Hero: Component<{ featureCount: number }> = (props) => {
             )}
             target="_blank"
             rel="noopener"
+            onClick={() => track('documentation_click')}
             class="inline-flex h-11 items-center gap-2 rounded-full border border-foreground/20 px-5 text-sm font-medium transition-colors hover:bg-card-hover active:scale-[0.98]"
           >
             {content.header.documentation}
