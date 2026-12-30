@@ -477,7 +477,13 @@ Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer
 
 ### Huniler
 
-Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi alt alta gösteren [Huniler sekmesini](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Yeni huni** düğmesine, yeniden adlandırmak için huninin başlığına tıklayın. Adsız bir huni, `/pricing → signup` gibi ilk ve son adımının adını alır. Her huni **Sonuçlar** ve **Düzenle** arasında geçiş yapar.
+Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi bir ızgarada gösteren [Huniler sekmesini](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Oluştur** düğmesine tıklayın.
+
+- Bir huniyi adına ya da adımlarındaki bir sayfaya veya hedefe göre arayın. Filtreler, seçilen sinyalleri veya sayfaları kullanan hunileri bırakır.
+- Izgarayı düzenlemek için bir kartı tutamacından sürükleyin veya tutamaca odaklanıp ok tuşlarına basın. Sıralama tarayıcınızda saklanır.
+- Ayrıntıları görmek için bir kartta **Genişlet** düğmesine tıklayın veya her huniyi tam genişlikte göstermek için listeye geçin.
+
+Açık bir huni **Sonuçlar** ve **Düzenle** arasında geçiş yapar. Adını **Düzenle** bölümünde değiştirin. Adsız bir huni, `/pricing → signup` gibi ilk ve son adımının adını alır.
 
 **Düzenle** görünümünde adımları oluşturun:
 

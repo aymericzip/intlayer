@@ -477,7 +477,13 @@ Une fois que votre projet a collecté des événements, la page **Analytics** da
 
 ### Funnels
 
-Un funnel est une liste ordonnée d'étapes, comme page d'accueil, tarifs, inscription, achat. Ouvrez l'[onglet Funnels](https://studio.intlayer.org/analytics#funnels), qui affiche tous vos funnels les uns sous les autres. Cliquez sur **Nouveau funnel** pour en ajouter un, ou sur son titre pour le renommer. Un funnel sans nom prend celui de sa première et de sa dernière étape, comme `/pricing → signup`. Chaque funnel bascule entre **Résultats** et **Modifier**.
+Un funnel est une liste ordonnée d'étapes, comme page d'accueil, tarifs, inscription, achat. Ouvrez l'[onglet Funnels](https://studio.intlayer.org/analytics#funnels), qui affiche tous vos funnels dans une grille. Cliquez sur **Créer** pour en ajouter un.
+
+- Recherchez un funnel par son nom, ou par une page ou un objectif de ses étapes. Les filtres gardent les funnels qui utilisent les signaux ou les pages sélectionnés.
+- Glissez une carte par sa poignée pour arranger la grille, ou placez le focus sur la poignée et appuyez sur les flèches du clavier. L'ordre est enregistré dans votre navigateur.
+- Cliquez sur **Agrandir** sur une carte pour voir les détails, ou passez à la liste pour afficher chaque funnel en pleine largeur.
+
+Un funnel ouvert bascule entre **Résultats** et **Modifier**. Changez son nom dans **Modifier**. Un funnel sans nom prend celui de sa première et de sa dernière étape, comme `/pricing → signup`.
 
 Dans **Modifier**, construisez les étapes :
 

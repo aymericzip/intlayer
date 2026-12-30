@@ -477,7 +477,13 @@ Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics
 
 ### Phễu
 
-Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [tab Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn, cái này dưới cái kia. Nhấp **Phễu mới** để thêm phễu, hoặc nhấp vào tiêu đề để đổi tên. Phễu chưa đặt tên sẽ lấy tên của bước đầu và bước cuối, chẳng hạn `/pricing → signup`. Mỗi phễu chuyển đổi giữa **Kết quả** và **Chỉnh sửa**.
+Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [tab Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn trong một lưới. Nhấp **Tạo** để thêm phễu.
+
+- Tìm phễu theo tên, hoặc theo một trang hay mục tiêu trong các bước của phễu. Bộ lọc giữ lại những phễu dùng tín hiệu hoặc trang đã chọn.
+- Kéo thẻ bằng tay nắm để sắp xếp lưới, hoặc đặt tiêu điểm vào tay nắm rồi nhấn các phím mũi tên. Thứ tự được lưu trong trình duyệt của bạn.
+- Nhấp **Mở rộng** trên một thẻ để xem chi tiết, hoặc chuyển sang danh sách để hiển thị mỗi phễu ở toàn bộ chiều rộng.
+
+Phễu đang mở chuyển đổi giữa **Kết quả** và **Chỉnh sửa**. Đổi tên phễu trong **Chỉnh sửa**. Phễu chưa đặt tên sẽ lấy tên của bước đầu và bước cuối, chẳng hạn `/pricing → signup`.
 
 Trong **Chỉnh sửa**, hãy tạo các bước:
 

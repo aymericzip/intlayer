@@ -477,7 +477,13 @@ Depois que seu projeto coletar eventos, a página **Analytics** no [Intlayer Stu
 
 ### Funis
 
-Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [aba Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis um abaixo do outro. Clique em **Novo funil** para adicionar um, ou no título para renomeá-lo. Um funil sem nome recebe o da primeira e da última etapa, como `/pricing → signup`. Cada funil alterna entre **Resultados** e **Editar**.
+Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [aba Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis em uma grade. Clique em **Criar** para adicionar um.
+
+- Pesquise um funil pelo nome, ou por uma página ou um objetivo de suas etapas. Os filtros mantêm os funis que usam os sinais ou as páginas selecionados.
+- Arraste um cartão pela alça para organizar a grade, ou coloque o foco na alça e pressione as setas do teclado. A ordem é salva no seu navegador.
+- Clique em **Expandir** em um cartão para ver os detalhes, ou mude para a lista para mostrar cada funil em largura total.
+
+Um funil aberto alterna entre **Resultados** e **Editar**. Altere o nome dele em **Editar**. Um funil sem nome recebe o da primeira e da última etapa, como `/pricing → signup`.
 
 Em **Editar**, monte as etapas:
 

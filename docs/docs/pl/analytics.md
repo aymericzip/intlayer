@@ -477,7 +477,13 @@ Gdy projekt zbierze zdarzenia, strona **Analytics** w [Intlayer Studio](https://
 
 ### Lejki
 
-Lejek to uporządkowana lista kroków, na przykład strona główna, cennik, rejestracja, zakup. Otwórz [kartę Lejki](https://studio.intlayer.org/analytics#funnels), która pokazuje wszystkie Twoje lejki jeden pod drugim. Kliknij **Nowy lejek**, aby dodać kolejny, albo tytuł lejka, aby zmienić jego nazwę. Lejek bez nazwy przyjmuje nazwę pierwszego i ostatniego kroku, na przykład `/pricing → signup`. Każdy lejek przełącza się między widokami **Wyniki** i **Edytuj**.
+Lejek to uporządkowana lista kroków, na przykład strona główna, cennik, rejestracja, zakup. Otwórz [kartę Lejki](https://studio.intlayer.org/analytics#funnels), która pokazuje wszystkie Twoje lejki w siatce. Kliknij **Utwórz**, aby dodać kolejny.
+
+- Wyszukaj lejek po nazwie albo po stronie lub celu z jego kroków. Filtry zostawiają lejki, które używają wybranych sygnałów lub stron.
+- Przeciągnij kartę za uchwyt, aby ułożyć siatkę, albo ustaw fokus na uchwycie i naciśnij klawisze strzałek. Kolejność jest zapisywana w Twojej przeglądarce.
+- Kliknij **Powiększ** na karcie, aby zobaczyć szczegóły, albo przełącz na listę, aby wyświetlić każdy lejek na pełną szerokość.
+
+Otwarty lejek przełącza się między widokami **Wyniki** i **Edytuj**. Jego nazwę zmienisz w widoku **Edytuj**. Lejek bez nazwy przyjmuje nazwę pierwszego i ostatniego kroku, na przykład `/pricing → signup`.
 
 W widoku **Edytuj** zbuduj kroki:
 

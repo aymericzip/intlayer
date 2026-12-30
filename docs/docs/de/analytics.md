@@ -477,7 +477,13 @@ Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [I
 
 ### Funnels
 
-Ein Funnel ist eine geordnete Liste von Schritten, etwa Startseite, Preise, Registrierung, Kauf. Öffnen Sie den [Tab „Funnels“](https://studio.intlayer.org/analytics#funnels), der alle Ihre Funnels untereinander zeigt. Klicken Sie auf **Neuer Funnel**, um einen hinzuzufügen, oder auf den Titel, um ihn umzubenennen. Ein Funnel ohne Namen heißt nach seinem ersten und letzten Schritt, zum Beispiel `/pricing → signup`. Jeder Funnel wechselt zwischen **Ergebnisse** und **Bearbeiten**.
+Ein Funnel ist eine geordnete Liste von Schritten, etwa Startseite, Preise, Registrierung, Kauf. Öffnen Sie den [Tab „Funnels“](https://studio.intlayer.org/analytics#funnels), der alle Ihre Funnels in einem Raster zeigt. Klicken Sie auf **Erstellen**, um einen hinzuzufügen.
+
+- Suchen Sie einen Funnel nach seinem Namen oder nach einer Seite oder einem Ziel seiner Schritte. Die Filter behalten die Funnels, die die ausgewählten Signale oder Seiten verwenden.
+- Ziehen Sie eine Karte an ihrem Griff, um das Raster anzuordnen, oder fokussieren Sie den Griff und drücken Sie die Pfeiltasten. Die Reihenfolge wird in Ihrem Browser gespeichert.
+- Klicken Sie auf einer Karte auf **Vergrößern**, um die Details zu sehen, oder wechseln Sie zur Liste, um jeden Funnel in voller Breite anzuzeigen.
+
+Ein geöffneter Funnel wechselt zwischen **Ergebnisse** und **Bearbeiten**. Seinen Namen ändern Sie unter **Bearbeiten**. Ein Funnel ohne Namen heißt nach seinem ersten und letzten Schritt, zum Beispiel `/pricing → signup`.
 
 Unter **Bearbeiten** bauen Sie die Schritte auf:
 

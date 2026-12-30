@@ -477,7 +477,13 @@ Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en 
 
 ### Embudos
 
-Un embudo es una lista ordenada de pasos, como página de inicio, precios, registro, compra. Abre la [pestaña Embudos](https://studio.intlayer.org/analytics#funnels), que muestra todos tus embudos uno debajo de otro. Haz clic en **Nuevo embudo** para añadir uno, o en su título para renombrarlo. Un embudo sin nombre toma el de su primer y su último paso, como `/pricing → signup`. Cada embudo alterna entre **Resultados** y **Editar**.
+Un embudo es una lista ordenada de pasos, como página de inicio, precios, registro, compra. Abre la [pestaña Embudos](https://studio.intlayer.org/analytics#funnels), que muestra todos tus embudos en una cuadrícula. Haz clic en **Crear** para añadir uno.
+
+- Busca un embudo por su nombre, o por una página o un objetivo de sus pasos. Los filtros conservan los embudos que usan las señales o páginas seleccionadas.
+- Arrastra una tarjeta por su tirador para organizar la cuadrícula, o enfoca el tirador y pulsa las flechas del teclado. El orden se guarda en tu navegador.
+- Haz clic en **Ampliar** en una tarjeta para ver los detalles, o cambia a la lista para mostrar cada embudo a todo el ancho.
+
+Un embudo abierto alterna entre **Resultados** y **Editar**. Cambia su nombre en **Editar**. Un embudo sin nombre toma el de su primer y su último paso, como `/pricing → signup`.
 
 En **Editar**, construye los pasos:
 

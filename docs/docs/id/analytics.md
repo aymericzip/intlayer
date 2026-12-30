@@ -477,7 +477,13 @@ Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studi
 
 ### Funnel
 
-Funnel adalah daftar langkah yang berurutan, misalnya halaman utama, harga, pendaftaran, pembelian. Buka [tab Funnel](https://studio.intlayer.org/analytics#funnels), yang menampilkan semua funnel Anda dari atas ke bawah. Klik **Funnel baru** untuk menambahkan funnel, atau judulnya untuk mengganti nama. Funnel tanpa nama memakai nama langkah pertama dan terakhirnya, misalnya `/pricing → signup`. Setiap funnel dapat beralih antara **Hasil** dan **Edit**.
+Funnel adalah daftar langkah yang berurutan, misalnya halaman utama, harga, pendaftaran, pembelian. Buka [tab Funnel](https://studio.intlayer.org/analytics#funnels), yang menampilkan semua funnel Anda dalam grid. Klik **Buat** untuk menambahkan funnel.
+
+- Cari funnel berdasarkan namanya, atau berdasarkan halaman atau tujuan pada langkah-langkahnya. Filter hanya menyisakan funnel yang memakai sinyal atau halaman yang dipilih.
+- Seret kartu pada gagangnya untuk menata grid, atau fokuskan gagangnya lalu tekan tombol panah. Urutannya disimpan di browser Anda.
+- Klik **Perbesar** pada kartu untuk melihat detailnya, atau beralih ke daftar untuk menampilkan setiap funnel selebar halaman.
+
+Funnel yang terbuka dapat beralih antara **Hasil** dan **Edit**. Ubah namanya di **Edit**. Funnel tanpa nama memakai nama langkah pertama dan terakhirnya, misalnya `/pricing → signup`.
 
 Di **Edit**, susun langkah-langkahnya:
 
