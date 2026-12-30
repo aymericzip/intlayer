@@ -11,6 +11,7 @@ import { experimentErrors } from './experiment.errors';
 import { flagErrors } from './flag.errors';
 import { funnelErrors } from './funnel.errors';
 import { gitErrors } from './git.errors';
+import { glossaryErrors } from './glossary.errors';
 import { organizationErrors } from './organization.errors';
 import { projectErrors } from './project.errors';
 import { scanErrors } from './scan.errors';
@@ -32,6 +33,7 @@ export const errorData = {
   ...dictionaryErrors,
   ...billingErrors,
   ...tagErrors,
+  ...glossaryErrors,
   ...flagErrors,
   ...experimentErrors,
   ...funnelErrors,

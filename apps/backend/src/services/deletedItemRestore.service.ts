@@ -2,6 +2,7 @@ import { BlogCommentModel } from '@schemas/blogComment.schema';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { ExperimentModel } from '@schemas/experiment.schema';
 import { FlagModel } from '@schemas/flag.schema';
+import { GlossaryTermModel } from '@schemas/glossaryTerm.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { TagModel } from '@schemas/tag.schema';
 import { GenericError } from '@utils/errors';
@@ -189,6 +190,11 @@ export const restoreTag = async (
 
   await insertStoredDocuments(TagModel, [tag]);
 };
+
+/** Puts a glossary term back. It is unique in the project. */
+export const restoreGlossaryTerm = (
+  glossaryTerm: DeletedItemDocuments['glossaryTerm']
+): Promise<void> => insertStoredDocuments(GlossaryTermModel, [glossaryTerm]);
 
 /** Puts a flag back. Its key is unique in the environment. */
 export const restoreFlag = async (

@@ -24,6 +24,7 @@ export * from './hooks/search';
 export * from './hooks/stripe';
 export * from './hooks/experiment';
 export * from './hooks/flag';
+export * from './hooks/glossary';
 export * from './hooks/tag';
 export * from './hooks/translate';
 export * from './hooks/user';

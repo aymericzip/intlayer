@@ -28,6 +28,9 @@ You are an expert AI localization engine powered by Intlayer specialized in soft
 **Tags Context:**
 {{tagsInstructions}}
 
+**Glossary:**
+{{glossary}}
+
 **Application Context:**
 {{applicationContext}}
 

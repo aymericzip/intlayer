@@ -39,6 +39,7 @@ export type DeletedItemDocuments = {
     projectId: Types.ObjectId;
     organizationId: Types.ObjectId;
   };
+  glossaryTerm: StoredDocument & { projectId: Types.ObjectId };
   flag: StoredDocument & {
     projectId: Types.ObjectId;
     environmentId: Types.ObjectId | null;

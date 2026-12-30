@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-30
 priority: 6
 title: "Members and Roles: Invite Your Team to Intlayer Studio"
 description: "Invite members to your Intlayer Studio organization, add them to a project, choose their role and limit their access to some environments or locales."
@@ -64,15 +64,15 @@ Select the project, open [Projects > Members](https://studio.intlayer.org/projec
 
 ## Project roles
 
-| Role         | Can                                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| **Admin**    | Manage the settings, members, access keys and all the content of the project, dictionaries included                         |
-| **Member**   | Create and edit dictionaries, tags and database records, read analytics, switch feature flags and run experiments           |
-| **Reviewer** | Read the content and the analytics, and edit the translations of dictionaries and database records, not their source locale |
+| Role         | Can                                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Admin**    | Manage the settings, members, access keys and all the content of the project, dictionaries included                                       |
+| **Member**   | Create and edit dictionaries, tags, glossary terms and database records, read analytics, switch feature flags and run experiments         |
+| **Reviewer** | Read the content and the analytics, and edit the translations of dictionaries, database records and the glossary, not their source locale |
 
 Organization admins have the rights of a project admin on every project, except on database records, which need a role on the project.
 
-> Only admins can delete dictionaries and tags.
+> Only admins can delete dictionaries, tags and glossary terms.
 
 ## Change a role
 

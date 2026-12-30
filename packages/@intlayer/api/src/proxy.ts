@@ -22,6 +22,7 @@ import { getFlagAPI } from './getIntlayerAPI/flag';
 import { getGiteeAPI } from './getIntlayerAPI/gitee';
 import { getGithubAPI } from './getIntlayerAPI/github';
 import { getGitlabAPI } from './getIntlayerAPI/gitlab';
+import { getGlossaryAPI } from './getIntlayerAPI/glossary';
 import type { IntlayerAPI } from './getIntlayerAPI/index';
 import { getNewsletterAPI } from './getIntlayerAPI/newsletter';
 import { getOAuthAPI } from './getIntlayerAPI/oAuth';
@@ -64,6 +65,7 @@ const sectionFactories: SectionFactories = {
   audit: getAuditAPI,
   blogComment: getBlogCommentAPI,
   tag: getTagAPI,
+  glossary: getGlossaryAPI,
   experiment: getExperimentAPI,
   flag: getFlagAPI,
   database: getDatabaseAPI,

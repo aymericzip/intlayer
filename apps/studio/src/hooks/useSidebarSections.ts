@@ -16,6 +16,7 @@ type ProjectSetupSections = {
   assets: boolean;
   collections: boolean;
   tags: boolean;
+  glossary: boolean;
 };
 type SidebarPreferences = Partial<SidebarDefaults & ProjectSetupSections>;
 export type SidebarSection = Exclude<keyof SidebarPreferences, 'pushId'>;
@@ -64,6 +65,10 @@ export const useSidebarSections = () => {
     assets: overrides.assets ?? usage.assets,
     collections: overrides.collections ?? usage.collections,
     tags: overrides.tags ?? usage.tags,
+    // Hidden until the user asks for it
+    glossary: session?.permissions?.includes('glossary:read')
+      ? (overrides.glossary ?? false)
+      : undefined,
     ide: overrides.ide ?? project?.repository?.provider === 'github',
     database: session?.permissions?.includes('databaseSchema:read')
       ? (overrides.database ?? defaults?.database ?? false)

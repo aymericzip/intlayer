@@ -14,6 +14,7 @@ import type { ContentNode } from '@intlayer/types/dictionary';
 import { logger } from '@logger';
 import { createComponentContextLoader } from '@services/componentContext.service';
 import * as dictionaryService from '@services/dictionary.service';
+import { getProjectGlossary } from '@services/glossary.service';
 import * as projectService from '@services/project.service';
 import { scheduleDictionarySourceSync } from '@services/sourceSync/sourceSyncQueue';
 import * as userService from '@services/user.service';
@@ -168,6 +169,7 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
     chargeAICredits(creditMeter, [usage], aiConfig);
 
   const applicationContext = project.configuration?.ai?.applicationContext;
+  const glossary = await getProjectGlossary(project);
   const loadComponentContext = createComponentContextLoader(project, userId);
 
   const sourceLocale = (project.configuration?.internationalization
@@ -349,6 +351,7 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
         mode: translationMode,
         dictionaryDescription: dictionary.description,
         applicationContext,
+        glossary,
         componentContext: await loadComponentContext(dictionary),
         shouldStop,
         onChunkStart,

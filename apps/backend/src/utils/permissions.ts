@@ -5,6 +5,7 @@ import type { AnalyticsRollup } from '@/types/analytics.types';
 import type { Dictionary, DictionaryAPI } from '@/types/dictionary.types';
 import type { Experiment } from '@/types/experiment.types';
 import type { Flag } from '@/types/flag.types';
+import type { GlossaryTermAPI } from '@/types/glossary.types';
 import type { Organization, OrganizationAPI } from '@/types/organization.types';
 import type {
   EnvironmentAPI,
@@ -46,6 +47,8 @@ export type Resource = {
   project: Project;
   dictionary: Dictionary;
   tag: Tag;
+  /** Terms the AI translations of the session project follow. */
+  glossary: GlossaryTermAPI;
   /** Feature flags of the session project environment. */
   flag: Flag;
   /** Experiments (A/B tests) of the session project environment. */
@@ -123,8 +126,8 @@ export type DatabaseTranslationOnlyTarget = {
 };
 
 /**
- * Target of a `dictionary:write` check: the write only touches translations,
- * in the given locales. Absent for any other write (creation, structure,
+ * Target of a `dictionary:write` or `glossary:write` check: the write only
+ * touches translations, in the given locales. Absent for any other write (creation, structure,
  * metadata). Computed by the controller.
  */
 export type DictionaryTranslationsTarget = {
@@ -142,6 +145,18 @@ const isWithinAllowedLocales = ({
       allowedLocales.includes(locale as Locale)
     )
   );
+
+/** Whether a reviewer only writes translations of the locales they are given. */
+const isReviewerTranslation = (
+  context: SessionContext & DictionaryTranslationsTarget
+): boolean =>
+  !context.isDemo &&
+  isSessionProjectViewer(context) &&
+  Boolean(context.translatedLocales) &&
+  !context.translatedLocales?.includes(
+    getProjectLocales(context).defaultLocale
+  ) &&
+  isWithinAllowedLocales(context);
 
 export const ROLE_POLICY = {
   admin: {
@@ -165,6 +180,7 @@ export const ROLE_POLICY = {
     'databaseSchema:read': () => true,
     // Read only: switching a customer flag is never a support action
     'flag:read': () => true,
+    'glossary:read': () => true,
     'experiment:read': () => true,
   },
   user: {
@@ -255,6 +271,10 @@ export const ROLE_POLICY = {
     'dictionary:read': isSessionProjectInOrganization,
     'dictionary:write': isSessionProjectInOrganization,
     'dictionary:admin': isSessionProjectInOrganization,
+
+    'glossary:read': isSessionProjectInOrganization,
+    'glossary:write': isSessionProjectInOrganization,
+    'glossary:admin': isSessionProjectInOrganization,
 
     // Frees the storage quota of the organization without reading records
     'databaseSchema:read': isSessionProjectInOrganization,
@@ -379,6 +399,10 @@ export const ROLE_POLICY = {
     'databaseRecord:write': isSessionProjectAdmin,
     'databaseRecord:admin': isSessionProjectAdmin,
 
+    'glossary:read': isSessionProjectAdmin,
+    'glossary:write': isSessionProjectAdmin,
+    'glossary:admin': isSessionProjectAdmin,
+
     'flag:read': isSessionProjectAdmin,
     'flag:write': isSessionProjectAdmin,
     'flag:admin': isSessionProjectAdmin,
@@ -406,6 +430,11 @@ export const ROLE_POLICY = {
       ),
     // Limited to some locales, a member only writes their translations
     'dictionary:write': (
+      context: SessionContext & DictionaryTranslationsTarget
+    ) => isSessionProjectMember(context) && isWithinAllowedLocales(context),
+
+    'glossary:read': isSessionProjectMember,
+    'glossary:write': (
       context: SessionContext & DictionaryTranslationsTarget
     ) => isSessionProjectMember(context) && isWithinAllowedLocales(context),
 
@@ -463,16 +492,9 @@ export const ROLE_POLICY = {
     'dictionary:read': ({ user, project }: SessionContext) =>
       (project as any)?.viewersIds?.map(String).includes(String(user?.id)),
     // Translations only, never the source locale
-    'dictionary:write': (
-      context: SessionContext & DictionaryTranslationsTarget
-    ) =>
-      !context.isDemo &&
-      isSessionProjectViewer(context) &&
-      Boolean(context.translatedLocales) &&
-      !context.translatedLocales?.includes(
-        getProjectLocales(context).defaultLocale
-      ) &&
-      isWithinAllowedLocales(context),
+    'dictionary:write': isReviewerTranslation,
+    'glossary:read': isSessionProjectViewer,
+    'glossary:write': isReviewerTranslation,
     'tag:read': () => true,
     // Read-only demo / reviewer access includes the audience dashboard.
     'analytics:read': ({ user, project }: SessionContext) =>
@@ -650,9 +672,17 @@ export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
       permission !== 'user:admin'
   );
 
+/** Rights that write every locale, refused to a key limited to some. */
+const LOCALE_WIDE_PERMISSIONS: readonly Permission[] = [
+  'dictionary:write',
+  'dictionary:admin',
+  'glossary:write',
+  'glossary:admin',
+];
+
 /**
- * Removes the dictionary write access of an access key limited to some
- * locales: a key pushes whole dictionaries, so it needs every locale.
+ * Removes the dictionary and glossary write access of an access key limited
+ * to some locales: a key pushes whole dictionaries, so it needs every locale.
  *
  * @param permissions - Permissions or grants of the key.
  * @param allowedLocales - Locales of the key, `null` when unrestricted.
@@ -663,8 +693,7 @@ export const restrictAccessKeyPermissions = (
 ): Permission[] =>
   allowedLocales
     ? permissions.filter(
-        (permission) =>
-          permission !== 'dictionary:write' && permission !== 'dictionary:admin'
+        (permission) => !LOCALE_WIDE_PERMISSIONS.includes(permission)
       )
     : permissions;
 

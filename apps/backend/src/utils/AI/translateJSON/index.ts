@@ -7,6 +7,7 @@ import {
   translateJSON as translateJSONAI,
 } from '@intlayer/ai';
 import type { Locale } from '@intlayer/types/allLocales';
+import type { GlossaryTerm } from '@intlayer/types/config';
 import { logger } from '@logger';
 import type { Tag } from '@/types/tag.types';
 
@@ -22,6 +23,8 @@ export type TranslateJSONOptions<T = JSON> = {
   applicationContext?: string;
   /** Component the content was extracted from, used as translation context. */
   componentContext?: ComponentContext;
+  /** Terms to follow: only those the content uses are sent. */
+  glossary?: readonly GlossaryTerm[];
 };
 
 export { AIProvider, type TranslateJSONResultData };

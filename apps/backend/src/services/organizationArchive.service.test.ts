@@ -13,6 +13,7 @@ vi.mock('@schemas/organization.schema', () => ({ OrganizationModel: {} }));
 vi.mock('@schemas/project.schema', () => ({ ProjectModel: {} }));
 vi.mock('@schemas/dictionary.schema', () => ({ DictionaryModel: {} }));
 vi.mock('@schemas/tag.schema', () => ({ TagModel: {} }));
+vi.mock('@schemas/glossaryTerm.schema', () => ({ GlossaryTermModel: {} }));
 vi.mock('@schemas/discussion.schema', () => ({ DiscussionModel: {} }));
 vi.mock('@schemas/asset.schema', () => ({ AssetModel: {} }));
 
@@ -21,6 +22,7 @@ const [
   { ProjectModel },
   { DictionaryModel },
   { TagModel },
+  { GlossaryTermModel },
   { DiscussionModel },
   { AssetModel },
 ] = await Promise.all([
@@ -28,6 +30,7 @@ const [
   import('@schemas/project.schema'),
   import('@schemas/dictionary.schema'),
   import('@schemas/tag.schema'),
+  import('@schemas/glossaryTerm.schema'),
   import('@schemas/discussion.schema'),
   import('@schemas/asset.schema'),
 ]);
@@ -115,6 +118,7 @@ describe('archiveOrganization', () => {
       ProjectModel,
       DictionaryModel,
       TagModel,
+      GlossaryTermModel,
       DiscussionModel,
       AssetModel,
     ]) {

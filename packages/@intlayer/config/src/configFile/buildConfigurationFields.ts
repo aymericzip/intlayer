@@ -158,6 +158,15 @@ const buildAiFields = (customConfiguration?: Partial<AiConfig>): AiConfig => ({
   applicationContext: customConfiguration?.applicationContext,
 
   /**
+   * Terms the AI translates in a given way, or leaves as they are
+   *
+   * Default: undefined
+   *
+   * Example: `[{ term: 'codebase', translate: false }]`
+   */
+  glossary: customConfiguration?.glossary,
+
+  /**
    * Base URL for the AI API
    *
    * Default: undefined

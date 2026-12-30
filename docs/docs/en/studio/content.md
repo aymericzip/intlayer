@@ -73,6 +73,27 @@ AI translation uses the [AI credits](https://github.com/aymericzip/intlayer/blob
 
 <StudioView page="translate" />
 
+## Set the glossary
+
+Open [/glossary](https://studio.intlayer.org/glossary) to choose how the AI translates your product names and key terms. The page is hidden from the sidebar until you check **Glossary** in **Visible sections**.
+
+Click **Add a term**, then enter its translation in each language. Check **Do not translate** for a term to keep as it is, such as a brand name. **Meaning** helps the AI when a word has several meanings.
+
+| Source            | Where to edit it                                                                                                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Studio**        | On this page                                                                                                                                                                                          |
+| **Configuration** | In [`ai.glossary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#ai-configuration) of `intlayer.config.ts`, then run `npx intlayer config push`. Read only in Studio |
+
+If both declare the same term, the configuration wins.
+
+- **Admins** add, edit and delete terms.
+- **Members** add and edit terms. A member limited to some locales has the rights of a reviewer on these.
+- **Reviewers** edit the translations of their languages, except the source locale. They can also add a term for these languages.
+
+> The terms added in Studio apply to the translations made by Intlayer: auto-fill, and `intlayer fill` with your Intlayer account. If you run `fill` with `@intlayer/ai` and your own key, only the glossary of your configuration applies.
+
+A new term does not change the existing translations.
+
 ## Edit content on your site
 
 Open [/editor](https://studio.intlayer.org/editor). Studio displays your application: long press a text, or `Ctrl`/`⌘` + click it, to edit its dictionary.
@@ -96,7 +117,7 @@ If two dictionaries share the same key, a **Merge** button appears above [the li
 
 | Page                                                  | Use it to                                                                                                                                                   |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [/tags](https://studio.intlayer.org/tags)             | Group dictionaries and give the AI instructions, such as a tone or a glossary                                                                               |
+| [/tags](https://studio.intlayer.org/tags)             | Group dictionaries and give the AI instructions, such as a tone                                                                                             |
 | [/collection](https://studio.intlayer.org/collection) | Manage lists of items sharing one key. See [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/collections.md) |
 | [/variants](https://studio.intlayer.org/variants)     | Manage several versions of the same content. See [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/variants.md) |
 

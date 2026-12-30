@@ -101,6 +101,7 @@ See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/do
 | Manage collections                          | [/collection](https://studio.intlayer.org/collection)   |
 | Manage variants                             | [/variants](https://studio.intlayer.org/variants)       |
 | Give the AI instructions with tags          | [/tags](https://studio.intlayer.org/tags)               |
+| Set the glossary followed by the AI         | [/glossary](https://studio.intlayer.org/glossary)       |
 | Upload images                               | [/assets](https://studio.intlayer.org/assets)           |
 | Browse tables and records                   | [/database](https://studio.intlayer.org/database)       |
 | Import or export records                    | `/database/<table>`                                     |
@@ -154,6 +155,7 @@ Hidden by default:
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Database, Variants, Feature flags, Experiments | Shown once declared in your pushed configuration. To show them earlier, click the settings icon (**Visible sections**).                                               |
 | Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, use **Visible sections**.                                                                                    |
+| Glossary                                       | Always hidden at first. To show it, use **Visible sections**.                                                                                                         |
 | Editor                                         | Shown once `editor.enabled` is `true` in your pushed configuration. To show it earlier, use **Visible sections**.                                                     |
 | IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
 | Assets                                         | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |

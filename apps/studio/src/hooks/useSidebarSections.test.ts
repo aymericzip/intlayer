@@ -14,7 +14,7 @@ const session = {
   } as Pick<ProjectAPI, 'sidebarSections' | 'configuration' | 'repository'> & {
     id: string;
   },
-  permissions: ['flag:read', 'databaseSchema:read'],
+  permissions: ['flag:read', 'databaseSchema:read', 'glossary:read'],
 };
 
 vi.mock('@intlayer/design-system/api', () => ({
@@ -61,13 +61,14 @@ const allHidden = {
   assets: false,
   collections: false,
   tags: false,
+  glossary: false,
 };
 
 describe('useSidebarSections', () => {
   beforeEach(() => {
     session.project = { id: 'first', sidebarSections: undefined };
     session.user.id = 'member';
-    session.permissions = ['flag:read', 'databaseSchema:read'];
+    session.permissions = ['flag:read', 'databaseSchema:read', 'glossary:read'];
   });
 
   it('persists manual choices per user and project until the next push', () => {
@@ -123,6 +124,7 @@ describe('useSidebarSections', () => {
     const result = renderSections();
     expect(result.current.sections.database).toBeUndefined();
     expect(result.current.sections.flags).toBeUndefined();
+    expect(result.current.sections.glossary).toBeUndefined();
     expect(result.current.sections.experiments).toBeUndefined();
     expect(result.current.sections.variants).toBe(true);
   });
@@ -215,6 +217,14 @@ describe('useSidebarSections', () => {
       usage.analytics = false;
     });
     expect(renderSections().current.sections.analytics).toBe(true);
+  });
+
+  it('shows the glossary once the user asks for it', () => {
+    session.project = { id: 'glossary' };
+    const result = renderSections();
+    expect(result.current.sections.glossary).toBe(false);
+    flushSync(() => result.current.setSection('glossary', true));
+    expect(result.current.sections.glossary).toBe(true);
   });
 
   it('hides the scanner for a local application URL', () => {

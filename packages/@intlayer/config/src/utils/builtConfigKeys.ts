@@ -52,7 +52,8 @@ export type BuiltConfiguration = Omit<
   'auth' | 'ai'
 > & {
   auth: Omit<IntlayerConfig['auth'], 'clientSecret'>;
-  ai?: Omit<Partial<AiConfig>, 'apiKey'>;
+  /** Without `glossary`, which only the translations read. */
+  ai?: Omit<Partial<AiConfig>, 'apiKey' | 'glossary'>;
 };
 
 /**
@@ -77,7 +78,11 @@ export const toBuiltConfiguration = (
   configuration: IntlayerConfig
 ): BuiltConfiguration => {
   const { clientSecret: _clientSecret, ...auth } = configuration.auth ?? {};
-  const { apiKey: _apiKey, ...ai } = configuration.ai ?? {};
+  const {
+    apiKey: _apiKey,
+    glossary: _glossary,
+    ...ai
+  } = configuration.ai ?? {};
 
   const sections = Object.fromEntries(
     BUILT_CONFIG_KEYS.map((key) => [key, configuration[key]])

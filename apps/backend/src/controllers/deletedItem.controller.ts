@@ -16,6 +16,7 @@ import {
   restoreEnvironment,
   restoreExperiment,
   restoreFlag,
+  restoreGlossaryTerm,
   restoreTag,
 } from '@services/deletedItemRestore.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
@@ -169,6 +170,19 @@ const restorers: { [Kind in DeletedItemKind]: Restorer<Kind> } = {
     });
 
     return () => restoreTag(tag);
+  },
+
+  glossaryTerm: ({ request, documents }) => {
+    const { project } = requireSession(request, 'project');
+    const glossaryTerm = getFirstDocument(documents);
+
+    if (String(project.id) !== String(glossaryTerm.projectId)) {
+      return throwOutOfScope();
+    }
+
+    assertPermission(request.session, 'glossary:admin');
+
+    return () => restoreGlossaryTerm(glossaryTerm);
   },
 
   flag: ({ request, documents }) => {

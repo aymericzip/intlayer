@@ -23,6 +23,7 @@ import { getFlagAPI } from '@intlayer/api/flag';
 import { getGiteeAPI } from '@intlayer/api/gitee';
 import { getGithubAPI } from '@intlayer/api/github';
 import { getGitlabAPI } from '@intlayer/api/gitlab';
+import { getGlossaryAPI } from '@intlayer/api/glossary';
 import { getNewsletterAPI } from '@intlayer/api/newsletter';
 import { getOAuthAPI } from '@intlayer/api/oAuth';
 import { getOrganizationAPI } from '@intlayer/api/organization';
@@ -196,6 +197,13 @@ export const useTagAPI = (
 ): ReturnType<typeof getTagAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getTagAPI(options, resolvedConfig);
+};
+
+export const useGlossaryAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getGlossaryAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getGlossaryAPI(options, resolvedConfig);
 };
 
 export const useSearchAPI = (

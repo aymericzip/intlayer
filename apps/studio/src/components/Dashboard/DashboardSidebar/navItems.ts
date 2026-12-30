@@ -1,6 +1,7 @@
 import {
   ChartColumn as BarChart3,
   Book,
+  BookText,
   Building2,
   Database,
   Flag,
@@ -28,6 +29,7 @@ import {
   App_Dashboard_Editor_Path,
   App_Dashboard_Experiments_Path,
   App_Dashboard_Flags_Path,
+  App_Dashboard_Glossary_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Organization_Path,
   App_Dashboard_Projects_Path,
@@ -54,6 +56,7 @@ export type NavItemLabelKey =
   | 'collections'
   | 'variants'
   | 'tags'
+  | 'glossary'
   | 'assets'
   | 'database'
   | 'flags'
@@ -156,6 +159,14 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Tags,
         href: App_Dashboard_Tags_Path,
         requires: ['organization', 'project'],
+        isOptional: true,
+      },
+      {
+        id: 'glossary',
+        labelKey: 'glossary',
+        icon: BookText,
+        href: App_Dashboard_Glossary_Path,
+        requires: ['project'],
         isOptional: true,
       },
       {

@@ -17,5 +17,6 @@ export {
   type TranslateJSONResultData,
   translateJSON,
 } from './translateJSON';
+export { getGlossaryTermKey, mergeGlossaries } from './translateJSON/glossary';
 export { extractJson } from './utils/extractJSON';
 export { type AITokenUsage, toAITokenUsage } from './utils/tokenUsage';

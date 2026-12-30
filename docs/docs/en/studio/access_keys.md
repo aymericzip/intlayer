@@ -88,16 +88,17 @@ export default config;
 
 You can only give a key the rights you have yourself.
 
-A key limited to some locales can read dictionaries but not write them, because `intlayer push` sends every locale at once. This also applies to the keys of a member who is limited to some locales.
+A key limited to some locales can read dictionaries and the glossary but not write them, because `intlayer push` sends every locale at once. This also applies to the keys of a member who is limited to some locales.
 
-| Category    | Right             | Checked by default     | Needed to                                                                                                                          |
-| ----------- | ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Content     | **Dictionaries**  | Yes                    | Push and pull dictionaries                                                                                                         |
-| Database    | **Tables**        | No                     | Read or push the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md) |
-| Database    | **Records**       | No                     | Read or write records                                                                                                              |
-| Development | **Feature flags** | **Read** and **Write** | Read and push [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                      |
-| Insights    | **Analytics**     | No                     | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
-| Settings    | **Project**       | Yes                    | Push your configuration                                                                                                            |
+| Category    | Right             | Checked by default     | Needed to                                                                                                                                   |
+| ----------- | ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Content     | **Dictionaries**  | Yes                    | Push and pull dictionaries                                                                                                                  |
+| Content     | **Glossary**      | No                     | Read or write the [glossary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md#set-the-glossary) with the API |
+| Database    | **Tables**        | No                     | Read or push the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md)          |
+| Database    | **Records**       | No                     | Read or write records                                                                                                                       |
+| Development | **Feature flags** | **Read** and **Write** | Read and push [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                               |
+| Insights    | **Analytics**     | No                     | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example              |
+| Settings    | **Project**       | Yes                    | Push your configuration                                                                                                                     |
 
 The **Database**, **Development** and **Insights** categories follow the sidebar: if the section is hidden there, click **See more options** to display its rights. The rights already checked in a hidden category are listed under the button.
 

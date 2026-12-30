@@ -24,6 +24,7 @@ import {
   findDictionaries,
   getDictionariesByTags,
 } from '@services/dictionary.service';
+import { getProjectGlossary } from '@services/glossary.service';
 import * as tagService from '@services/tag.service';
 import { getTagsByKeys } from '@services/tag.service';
 import {
@@ -225,8 +226,14 @@ export const translateJSON = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { project, user, organization } = request.session || {};
-  const { aiOptions, tagsKeys, dictionaryId, componentContext, ...rest } =
-    request.body;
+  const {
+    aiOptions,
+    tagsKeys,
+    dictionaryId,
+    componentContext,
+    glossary,
+    ...rest
+  } = request.body;
 
   const projectAIOptions = await getProjectAIOptions(project);
 
@@ -280,6 +287,9 @@ export const translateJSON = async (
         componentContext ??
         (await getDictionaryComponentContext(request.session, dictionaryId)),
       tags,
+      glossary: project
+        ? await getProjectGlossary(project, glossary)
+        : glossary,
     });
 
     await chargeAICredits(

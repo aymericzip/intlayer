@@ -331,6 +331,45 @@ describe('dictionary:write', () => {
     );
   });
 
+  it('applies the same rules to the glossary, deleted by an admin only', () => {
+    const can = (
+      action: 'write' | 'admin',
+      project: Record<string, unknown>,
+      context: Record<string, unknown> = {}
+    ): boolean => {
+      const session = { ...createSession(project), ...context };
+
+      return Boolean(
+        hasPermission(
+          getSessionRoles(session as never),
+          `glossary:${action}`
+        )(session as never)
+      );
+    };
+    const limitedToFrench = { allowedLocales: ['fr'] };
+
+    expect(can('write', member)).toBe(true);
+    expect(can('admin', member)).toBe(false);
+    expect(can('write', reviewer)).toBe(false);
+    expect(
+      can('write', reviewer, { ...limitedToFrench, translatedLocales: ['fr'] })
+    ).toBe(true);
+    expect(
+      can('write', reviewer, { ...limitedToFrench, translatedLocales: ['es'] })
+    ).toBe(false);
+    expect(can('write', reviewer, { translatedLocales: ['en'] })).toBe(false);
+    expect(
+      can('write', reviewer, { translatedLocales: ['fr'], isDemo: true })
+    ).toBe(false);
+    expect(can('admin', reviewer)).toBe(false);
+    expect(
+      restrictAccessKeyPermissions(
+        ['glossary:read', 'glossary:write', 'glossary:admin'],
+        ['fr' as never]
+      )
+    ).toEqual(['glossary:read']);
+  });
+
   it('lets an organization admin manage the dictionaries of a project', () => {
     const session = createSession({ membersIds: [] });
     const roles = getSessionRoles({

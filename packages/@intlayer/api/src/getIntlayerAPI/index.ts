@@ -22,6 +22,7 @@ import { getFlagAPI } from './flag';
 import { getGiteeAPI } from './gitee';
 import { getGithubAPI } from './github';
 import { getGitlabAPI } from './gitlab';
+import { getGlossaryAPI } from './glossary';
 import { getNewsletterAPI } from './newsletter';
 import { getOAuthAPI } from './oAuth';
 import { getOrganizationAPI } from './organization';
@@ -49,6 +50,7 @@ interface IntlayerAPIReturn {
   audit: ReturnType<typeof getAuditAPI>;
   blogComment: ReturnType<typeof getBlogCommentAPI>;
   tag: ReturnType<typeof getTagAPI>;
+  glossary: ReturnType<typeof getGlossaryAPI>;
   experiment: ReturnType<typeof getExperimentAPI>;
   flag: ReturnType<typeof getFlagAPI>;
   database: ReturnType<typeof getDatabaseAPI>;
@@ -90,6 +92,7 @@ export const getIntlayerAPI = (
     audit: getAuditAPI(authAPIOptions, resolvedConfig),
     blogComment: getBlogCommentAPI(authAPIOptions, resolvedConfig),
     tag: getTagAPI(authAPIOptions, resolvedConfig),
+    glossary: getGlossaryAPI(authAPIOptions, resolvedConfig),
     experiment: getExperimentAPI(authAPIOptions, resolvedConfig),
     flag: getFlagAPI(authAPIOptions, resolvedConfig),
     database: getDatabaseAPI(authAPIOptions, resolvedConfig),

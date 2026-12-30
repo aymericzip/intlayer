@@ -16,6 +16,7 @@ import {
   type RouteBodyInput,
   type RouteQuerystring,
 } from './defineRoute';
+import { glossaryTermSchema } from './glossary';
 import {
   type PaginatedResponse,
   paginatedResponseSchema,
@@ -335,6 +336,11 @@ export const aiContract = defineRouteGroup({
           outputLocale: localeSchema,
           mode: z.enum(['complete', 'review']),
           applicationContext: z.optional(z.string()),
+          /**
+           * Terms to follow. Replaces the glossary of the pushed
+           * configuration, completed by the terms added in Studio.
+           */
+          glossary: z.optional(z.array(glossaryTermSchema)),
           componentContext: z.optional(componentContextSchema),
           /**
            * Dictionary of the content. Without `componentContext`, its source

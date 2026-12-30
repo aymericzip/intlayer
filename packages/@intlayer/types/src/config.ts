@@ -673,6 +673,18 @@ export const isLocalAgentProvider = (
 ): provider is LocalAgentProvider =>
   LOCAL_AGENT_PROVIDERS.some((agentProvider) => agentProvider === provider);
 
+/** Term of the glossary followed by the AI translations. */
+export type GlossaryTerm = {
+  /** Text of the term, in the source locale. */
+  term: string;
+  /** `false` keeps the term as it is in every locale. Default: `true`. */
+  translate?: boolean;
+  /** Expected translation of each locale. */
+  translations?: Partial<Record<Locale, string>>;
+  /** Meaning of the term, or when to use it. */
+  description?: string;
+};
+
 export type CommonAiConfig = {
   /**
    *  temperature
@@ -702,6 +714,22 @@ export type CommonAiConfig = {
    * Example: 'This is a website for a company that sells products online.'
    */
   applicationContext?: string;
+
+  /**
+   * Glossary
+   *
+   * Terms the AI must translate in a given way, or leave as they are. Shown
+   * read-only in Intlayer Studio, where translators can add their own terms.
+   *
+   * Example:
+   * ```ts
+   * [
+   *   { term: 'codebase', translate: false },
+   *   { term: 'Tags', translations: { fr: 'Étiquettes' } },
+   * ]
+   * ```
+   */
+  glossary?: GlossaryTerm[];
 
   /**
    * Base URL

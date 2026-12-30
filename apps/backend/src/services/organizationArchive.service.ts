@@ -3,6 +3,7 @@ import { CopyObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { AssetModel } from '@schemas/asset.schema';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { DiscussionModel } from '@schemas/discussion.schema';
+import { GlossaryTermModel } from '@schemas/glossaryTerm.schema';
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { TagModel } from '@schemas/tag.schema';
@@ -96,7 +97,7 @@ export const removeProjectSecrets = <Project extends ProjectDocument>(
 
 /**
  * Archives an organization before its deletion: one gzipped and encrypted
- * Extended JSON file (organization, projects, dictionaries, tags, discussions,
+ * Extended JSON file (organization, projects, dictionaries, tags, glossary, discussions,
  * asset records), read with `scripts/read-organization-archive.ts`, and a copy
  * of every asset file under `assets/`. The copies are not encrypted, as the
  * assets were already public.
@@ -121,16 +122,18 @@ export const archiveOrganization = async (
   const projects = await ProjectModel.find({ organizationId }).lean();
   const projectIds = projects.map((project) => project._id);
 
-  const [dictionaries, tags, discussions, assets] = await Promise.all([
-    DictionaryModel.find({ projectIds: { $in: projectIds } }).lean(),
-    TagModel.find({
-      $or: [{ organizationId }, { projectId: { $in: projectIds } }],
-    }).lean(),
-    DiscussionModel.find({
-      $or: [{ organizationId }, { projectId: { $in: projectIds } }],
-    }).lean(),
-    AssetModel.find({ projectId: { $in: projectIds } }).lean(),
-  ]);
+  const [dictionaries, tags, glossaryTerms, discussions, assets] =
+    await Promise.all([
+      DictionaryModel.find({ projectIds: { $in: projectIds } }).lean(),
+      TagModel.find({
+        $or: [{ organizationId }, { projectId: { $in: projectIds } }],
+      }).lean(),
+      GlossaryTermModel.find({ projectId: { $in: projectIds } }).lean(),
+      DiscussionModel.find({
+        $or: [{ organizationId }, { projectId: { $in: projectIds } }],
+      }).lean(),
+      AssetModel.find({ projectId: { $in: projectIds } }).lean(),
+    ]);
 
   const archivePrefix = getOrganizationArchivePrefix(
     organizationId,
@@ -147,6 +150,7 @@ export const archiveOrganization = async (
     ),
     dictionaries,
     tags,
+    glossaryTerms,
     discussions,
     assets,
   };

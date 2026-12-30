@@ -33,6 +33,7 @@ import type {
   GitHubRepository as ContractGitHubRepository,
   GitLabProject as ContractGitLabProject,
 } from '@intlayer/backend-contract/gitProviders';
+import type { GlossaryTermAPI as ContractGlossaryTermAPI } from '@intlayer/backend-contract/glossary';
 import type {
   OrganizationAPI as ContractOrganizationAPI,
   PlanAPI as ContractPlanAPI,
@@ -103,6 +104,7 @@ import type {
   ExperimentHistoryEntryData,
 } from '@/types/experiment.types';
 import type { FlagAPI } from '@/types/flag.types';
+import type { GlossaryTermAPI } from '@/types/glossary.types';
 import type { OrganizationAPI } from '@/types/organization.types';
 import type { PlanAPI } from '@/types/plan.types';
 import type {
@@ -154,6 +156,7 @@ export type WireCompatibility = [
   >,
   AssertWire<ContractExperimentPreflight, Serialized<ExperimentPreflightData>>,
   AssertWire<ContractTagAPI, Serialized<TagAPI>>,
+  AssertWire<ContractGlossaryTermAPI, Serialized<GlossaryTermAPI>>,
   AssertWire<ContractUserAPI, Serialized<UserAPI>>,
   AssertWire<ContractBlogCommentAPI, Serialized<BlogCommentAPI>>,
   AssertWire<ContractOrganizationAPI, Serialized<OrganizationAPI>>,

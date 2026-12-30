@@ -92,6 +92,11 @@ const projectConfigSchema = new Schema<Project['configuration']>(
       applicationContext: {
         type: String,
       },
+      // Terms of the configuration: read only in Studio
+      glossary: {
+        type: [Schema.Types.Mixed],
+        default: undefined,
+      },
       baseURL: {
         type: String,
       },

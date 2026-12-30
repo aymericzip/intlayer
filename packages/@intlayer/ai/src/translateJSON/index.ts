@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
+import type { GlossaryTerm } from '@intlayer/types/config';
 import { decode, encode } from '@toon-format/toon';
 import { generateText, Output } from 'ai';
 import { readAsset } from 'utils:asset';
@@ -14,6 +15,7 @@ import {
   formatComponentContext,
   formatComponentSource,
 } from './formatComponentContext';
+import { formatGlossary } from './glossary';
 
 export type { ComponentContext } from './formatComponentContext';
 
@@ -34,6 +36,8 @@ export type TranslateJSONOptions<T = JSON> = {
   applicationContext?: string;
   /** Component the content was extracted from, used as translation context. */
   componentContext?: ComponentContext;
+  /** Terms to follow: only those the content uses are sent. */
+  glossary?: readonly GlossaryTerm[];
 };
 
 export type TranslateJSONResultData<T = JSON> = {
@@ -145,6 +149,7 @@ export const translateJSON = async <T>({
   mode,
   applicationContext,
   componentContext,
+  glossary,
 }: TranslateJSONOptions<T>): Promise<
   TranslateJSONResultData<T> | undefined
 > => {
@@ -176,6 +181,7 @@ export const translateJSON = async <T>({
     tagsInstructions: formatTagInstructions(tags ?? []),
     modeInstructions: getModeInstructions(mode),
     componentContext: formatComponentContext(componentContext),
+    glossary: formatGlossary(glossary, entryFileContent, outputLocale),
   });
 
   // Untrusted code goes in the user message, never in the system prompt

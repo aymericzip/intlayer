@@ -29,6 +29,7 @@ export const usePermissionLabels = () => {
   const resourceLabels: Partial<Record<string, string>> = {
     dictionary: navigation.dictionaries.title.value,
     tag: navigation.tags.title.value,
+    glossary: navigation.glossary.title.value,
     databaseSchema: resources.databaseSchema.value,
     databaseRecord: resources.databaseRecord.value,
     flag: navigation.flags.title.value,

@@ -15,7 +15,7 @@ type PermissionCategoryDefinition = {
 
 /** Resources an access key gives rights to, grouped like the sidebar. */
 const PERMISSION_CATEGORIES = [
-  { id: 'content', resources: ['dictionary', 'tag'] },
+  { id: 'content', resources: ['dictionary', 'tag', 'glossary'] },
   {
     id: 'database',
     resources: ['databaseSchema', 'databaseRecord'],
@@ -91,9 +91,17 @@ export const groupPermissions = (
   ).filter((category) => category.resources.length > 0);
 };
 
+/** Rights a key limited to some locales never gets. */
+const LOCALE_WIDE_PERMISSIONS: readonly string[] = [
+  'dictionary:write',
+  'dictionary:admin',
+  'glossary:write',
+  'glossary:admin',
+];
+
 /**
  * Permissions a key can get. A key limited to some locales never writes the
- * dictionaries: it pushes them whole.
+ * dictionaries nor the glossary: it pushes them whole.
  *
  * @param permissions - Permissions of the member creating the key.
  * @param isLocaleRestricted - Whether the key is limited to some locales.
@@ -104,8 +112,7 @@ export const getGrantablePermissions = (
 ): string[] =>
   permissions.filter(
     (permission) =>
-      !isLocaleRestricted ||
-      (permission !== 'dictionary:write' && permission !== 'dictionary:admin')
+      !isLocaleRestricted || !LOCALE_WIDE_PERMISSIONS.includes(permission)
   );
 
 /** Rights each project feature needs: never `admin`, which deletes data. */

@@ -34,6 +34,7 @@ import { DiscussionModel } from '@schemas/discussion.schema';
 import { ExperimentModel } from '@schemas/experiment.schema';
 import { FlagModel } from '@schemas/flag.schema';
 import { GitHubAppLinkModel } from '@schemas/githubAppLink.schema';
+import { GlossaryTermModel } from '@schemas/glossaryTerm.schema';
 import { OAuth2AccessTokenModel } from '@schemas/oAuth2.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { SessionModel } from '@schemas/session.schema';
@@ -170,7 +171,7 @@ const deleteProjectDictionaries = async (
 
 /**
  * Permanently deletes projects (with their environments, webhooks and access
- * keys) and everything attached to them: dictionaries, tags, assets and
+ * keys) and everything attached to them: dictionaries, tags, glossary, assets and
  * screenshots (S3 files included), databases, feature flags, experiments,
  * discussions, analytics, AI usage logs and OAuth2 tokens. Dictionaries shared
  * with other projects are only detached. Users are kept: the sessions and
@@ -222,6 +223,7 @@ export const deleteProjectsAndData = async (
   await Promise.all([
     TagModel.deleteMany(filter),
     DiscussionModel.deleteMany(filter),
+    GlossaryTermModel.deleteMany(filter),
     FlagModel.deleteMany(filter),
     ExperimentModel.deleteMany(filter),
     GitHubAppLinkModel.deleteMany(filter),

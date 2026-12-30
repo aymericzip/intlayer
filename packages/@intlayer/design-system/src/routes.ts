@@ -66,6 +66,7 @@ export const App_Dashboard_Collections_Path = '/collection' as const;
 export const App_Dashboard_Variants_Path = '/variants' as const;
 export const App_Dashboard_Projects_Path = '/projects' as const;
 export const App_Dashboard_Tags_Path = '/tags' as const;
+export const App_Dashboard_Glossary_Path = '/glossary' as const;
 export const App_Dashboard_Flags_Path = '/flags' as const;
 export const App_Dashboard_Experiments_Path = '/experiments' as const;
 export const App_Dashboard_Experiments_New_Path = '/experiments/new' as const;
@@ -180,6 +181,8 @@ export const App_Dashboard_Projects =
   `${Studio_Origin}${App_Dashboard_Projects_Path}` as const;
 export const App_Dashboard_Tags =
   `${Studio_Origin}${App_Dashboard_Tags_Path}` as const;
+export const App_Dashboard_Glossary =
+  `${Studio_Origin}${App_Dashboard_Glossary_Path}` as const;
 export const App_Dashboard_Flags =
   `${Studio_Origin}${App_Dashboard_Flags_Path}` as const;
 export const App_Dashboard_Experiments =

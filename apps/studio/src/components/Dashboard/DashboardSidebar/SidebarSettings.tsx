@@ -25,6 +25,7 @@ export const SidebarSettings = () => {
     database: navigation.database.title,
     collections: navigation.collections.title,
     tags: navigation.tags.title,
+    glossary: navigation.glossary.title,
     variants: (
       <span>
         {navigation.variants.title} <bdi dir="ltr">(A/B)</bdi>

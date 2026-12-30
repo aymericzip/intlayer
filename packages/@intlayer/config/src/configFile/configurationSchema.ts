@@ -378,12 +378,20 @@ export const logSchema = z.object({
   warn: z.optional(z.function()),
 });
 
+export const glossaryTermSchema = z.object({
+  term: z.string().check(z.trim(), z.minLength(1)),
+  translate: z.optional(z.boolean()),
+  translations: z.optional(z.record(z.string(), z.string())),
+  description: z.optional(z.string()),
+});
+
 export const aiSchema = z.object({
   provider: z.optional(z.enum(AiProviders)),
   apiKey: z.optional(z.string()),
   model: z.optional(z.string()),
   temperature: z.optional(z.number().check(z.minimum(0), z.maximum(2))),
   applicationContext: z.optional(z.string()),
+  glossary: z.optional(z.array(glossaryTermSchema)),
   baseURL: z.optional(z.url()),
   dataSerialization: z.optional(z.enum(['json', 'toon'])),
 });

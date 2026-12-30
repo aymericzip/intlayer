@@ -79,6 +79,9 @@
       "gitProviders": [
         "./dist/types/gitProviders.d.ts"
       ],
+      "glossary": [
+        "./dist/types/glossary.d.ts"
+      ],
       "newsletter": [
         "./dist/types/newsletter.d.ts"
       ],
@@ -214,6 +217,11 @@
       "types": "./dist/types/gitProviders.d.ts",
       "require": "./dist/cjs/gitProviders.cjs",
       "import": "./dist/esm/gitProviders.mjs"
+    },
+    "./glossary": {
+      "types": "./dist/types/glossary.d.ts",
+      "require": "./dist/cjs/glossary.cjs",
+      "import": "./dist/esm/glossary.mjs"
     },
     "./newsletter": {
       "types": "./dist/types/newsletter.d.ts",

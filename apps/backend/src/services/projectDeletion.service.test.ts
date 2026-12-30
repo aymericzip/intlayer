@@ -82,6 +82,7 @@ mockSchema('dictionary', createModels('DictionaryModel'));
 mockSchema('discussion', createModels('DiscussionModel'));
 mockSchema('experiment', createModels('ExperimentModel'));
 mockSchema('flag', createModels('FlagModel'));
+mockSchema('glossaryTerm', createModels('GlossaryTermModel'));
 mockSchema('githubAppLink', createModels('GitHubAppLinkModel'));
 mockSchema('oAuth2', createModels('OAuth2AccessTokenModel'));
 mockSchema('project', {
@@ -172,6 +173,7 @@ describe('deleteProjectAndData', () => {
       expect.arrayContaining([
         'TagModel.deleteMany',
         'DatabaseTableModel.deleteMany',
+        'GlossaryTermModel.deleteMany',
         'FlagModel.deleteMany',
         'ExperimentModel.deleteMany',
         'OAuth2AccessTokenModel.deleteMany',

@@ -18,6 +18,7 @@ export * from './getIntlayerAPI/forge';
 export * from './getIntlayerAPI/gitee';
 export * from './getIntlayerAPI/github';
 export * from './getIntlayerAPI/gitlab';
+export * from './getIntlayerAPI/glossary';
 export * from './getIntlayerAPI/newsletter';
 export * from './getIntlayerAPI/oAuth';
 export * from './getIntlayerAPI/organization';

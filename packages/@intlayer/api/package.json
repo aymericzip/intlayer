@@ -47,6 +47,9 @@
       "analytics": [
         "./dist/types/getIntlayerAPI/analytics.d.ts"
       ],
+      "glossary": [
+        "./dist/types/getIntlayerAPI/glossary.d.ts"
+      ],
       "public": [
         "./dist/types/public/index.d.ts"
       ],
@@ -151,6 +154,11 @@
       "types": "./dist/types/getIntlayerAPI/analytics.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/analytics.cjs",
       "import": "./dist/esm/getIntlayerAPI/analytics.mjs"
+    },
+    "./glossary": {
+      "types": "./dist/types/getIntlayerAPI/glossary.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/glossary.cjs",
+      "import": "./dist/esm/getIntlayerAPI/glossary.mjs"
     },
     "./public": {
       "types": "./dist/types/public/index.d.ts",

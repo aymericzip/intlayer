@@ -62,6 +62,7 @@ import { flagRoute, flagRouter } from '@routes/flag.routes';
 import { giteeRoute, giteeRouter } from '@routes/gitee.routes';
 import { githubRoute, githubRouter } from '@routes/github.routes';
 import { gitlabRoute, gitlabRouter } from '@routes/gitlab.routes';
+import { glossaryRoute, glossaryRouter } from '@routes/glossary.routes';
 import { instanceRoute, instanceRouter } from '@routes/instance.routes';
 import { newsletterRoute, newsletterRouter } from '@routes/newsletter.routes';
 import {
@@ -415,6 +416,7 @@ const startServer = async () => {
   await app.register(projectRouter, { prefix: projectRoute });
   await app.register(environmentRouter, { prefix: environmentRoute });
   await app.register(tagRouter, { prefix: tagRoute });
+  await app.register(glossaryRouter, { prefix: glossaryRoute });
   await app.register(flagRouter, { prefix: flagRoute });
   await app.register(experimentRouter, { prefix: experimentRoute });
   await app.register(dictionaryRouter, { prefix: dictionaryRoute });

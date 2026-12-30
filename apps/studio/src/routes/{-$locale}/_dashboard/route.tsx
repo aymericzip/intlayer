@@ -14,6 +14,7 @@ import {
   App_Dashboard_Editor_Path,
   App_Dashboard_Experiments_Path,
   App_Dashboard_Flags_Path,
+  App_Dashboard_Glossary_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Organization_Path,
   App_Dashboard_Projects_Path,
@@ -369,6 +370,18 @@ function DashboardLayout() {
                   label: tagKey,
                   title: tagKey,
                 })),
+              },
+            ]
+          : []),
+        ...(sections.glossary
+          ? [
+              {
+                key: 'glossary',
+                href: App_Dashboard_Glossary_Path,
+                icon: 'BookText',
+                label: navigation.glossary.label.value,
+                title: navigation.glossary.title.value,
+                description: navigation.glossary.description.value,
               },
             ]
           : []),

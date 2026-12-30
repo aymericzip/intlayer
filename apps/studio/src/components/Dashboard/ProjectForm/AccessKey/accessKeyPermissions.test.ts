@@ -58,11 +58,12 @@ it('keeps the permissions of an unknown resource', () => {
 });
 
 describe('getGrantablePermissions', () => {
-  it('removes the dictionary write rights of a key limited to some locales', () => {
+  it('removes the dictionary and glossary write rights of a key limited to some locales', () => {
     const permissions = [
       'dictionary:read',
       'dictionary:write',
       'dictionary:admin',
+      'glossary:write',
       'tag:write',
     ];
 

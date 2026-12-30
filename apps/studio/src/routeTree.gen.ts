@@ -30,6 +30,7 @@ import { Route as Char123LocaleChar125DashboardAssetsRouteImport } from './route
 import { Route as Char123LocaleChar125DashboardDatabaseRouteRouteImport } from './routes/{-$locale}/_dashboard/database/route'
 import { Route as Char123LocaleChar125DashboardExperimentsRouteRouteImport } from './routes/{-$locale}/_dashboard/experiments/route'
 import { Route as Char123LocaleChar125DashboardFlagsRouteImport } from './routes/{-$locale}/_dashboard/flags'
+import { Route as Char123LocaleChar125DashboardGlossaryRouteImport } from './routes/{-$locale}/_dashboard/glossary'
 import { Route as Char123LocaleChar125DashboardIdeRouteImport } from './routes/{-$locale}/_dashboard/ide'
 import { Route as Char123LocaleChar125DashboardOrganizationRouteImport } from './routes/{-$locale}/_dashboard/organization'
 import { Route as Char123LocaleChar125DashboardProfileRouteImport } from './routes/{-$locale}/_dashboard/profile'
@@ -206,6 +207,12 @@ const Char123LocaleChar125DashboardFlagsRoute =
   Char123LocaleChar125DashboardFlagsRouteImport.update({
     id: '/flags',
     path: '/flags',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardGlossaryRoute =
+  Char123LocaleChar125DashboardGlossaryRouteImport.update({
+    id: '/glossary',
+    path: '/glossary',
     getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardIdeRoute =
@@ -612,6 +619,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/analytics': typeof Char123LocaleChar125DashboardAnalyticsRoute
   '/{-$locale}/assets': typeof Char123LocaleChar125DashboardAssetsRoute
   '/{-$locale}/flags': typeof Char123LocaleChar125DashboardFlagsRoute
+  '/{-$locale}/glossary': typeof Char123LocaleChar125DashboardGlossaryRoute
   '/{-$locale}/ide': typeof Char123LocaleChar125DashboardIdeRoute
   '/{-$locale}/organization': typeof Char123LocaleChar125DashboardOrganizationRoute
   '/{-$locale}/profile': typeof Char123LocaleChar125DashboardProfileRoute
@@ -688,6 +696,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/analytics': typeof Char123LocaleChar125DashboardAnalyticsRoute
   '/{-$locale}/assets': typeof Char123LocaleChar125DashboardAssetsRoute
   '/{-$locale}/flags': typeof Char123LocaleChar125DashboardFlagsRoute
+  '/{-$locale}/glossary': typeof Char123LocaleChar125DashboardGlossaryRoute
   '/{-$locale}/ide': typeof Char123LocaleChar125DashboardIdeRoute
   '/{-$locale}/organization': typeof Char123LocaleChar125DashboardOrganizationRoute
   '/{-$locale}/profile': typeof Char123LocaleChar125DashboardProfileRoute
@@ -764,6 +773,7 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/analytics': typeof Char123LocaleChar125DashboardAnalyticsRoute
   '/{-$locale}/_dashboard/assets': typeof Char123LocaleChar125DashboardAssetsRoute
   '/{-$locale}/_dashboard/flags': typeof Char123LocaleChar125DashboardFlagsRoute
+  '/{-$locale}/_dashboard/glossary': typeof Char123LocaleChar125DashboardGlossaryRoute
   '/{-$locale}/_dashboard/ide': typeof Char123LocaleChar125DashboardIdeRoute
   '/{-$locale}/_dashboard/organization': typeof Char123LocaleChar125DashboardOrganizationRoute
   '/{-$locale}/_dashboard/profile': typeof Char123LocaleChar125DashboardProfileRoute
@@ -846,6 +856,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/analytics'
     | '/{-$locale}/assets'
     | '/{-$locale}/flags'
+    | '/{-$locale}/glossary'
     | '/{-$locale}/ide'
     | '/{-$locale}/organization'
     | '/{-$locale}/profile'
@@ -922,6 +933,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/analytics'
     | '/{-$locale}/assets'
     | '/{-$locale}/flags'
+    | '/{-$locale}/glossary'
     | '/{-$locale}/ide'
     | '/{-$locale}/organization'
     | '/{-$locale}/profile'
@@ -997,6 +1009,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/analytics'
     | '/{-$locale}/_dashboard/assets'
     | '/{-$locale}/_dashboard/flags'
+    | '/{-$locale}/_dashboard/glossary'
     | '/{-$locale}/_dashboard/ide'
     | '/{-$locale}/_dashboard/organization'
     | '/{-$locale}/_dashboard/profile'
@@ -1217,6 +1230,13 @@ declare module '@tanstack/react-router' {
       path: '/flags'
       fullPath: '/{-$locale}/flags'
       preLoaderRoute: typeof Char123LocaleChar125DashboardFlagsRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
+    '/{-$locale}/_dashboard/glossary': {
+      id: '/{-$locale}/_dashboard/glossary'
+      path: '/glossary'
+      fullPath: '/{-$locale}/glossary'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardGlossaryRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
     }
     '/{-$locale}/_dashboard/ide': {
@@ -1875,6 +1895,7 @@ interface Char123LocaleChar125DashboardRouteRouteChildren {
   Char123LocaleChar125DashboardAnalyticsRoute: typeof Char123LocaleChar125DashboardAnalyticsRoute
   Char123LocaleChar125DashboardAssetsRoute: typeof Char123LocaleChar125DashboardAssetsRoute
   Char123LocaleChar125DashboardFlagsRoute: typeof Char123LocaleChar125DashboardFlagsRoute
+  Char123LocaleChar125DashboardGlossaryRoute: typeof Char123LocaleChar125DashboardGlossaryRoute
   Char123LocaleChar125DashboardIdeRoute: typeof Char123LocaleChar125DashboardIdeRoute
   Char123LocaleChar125DashboardOrganizationRoute: typeof Char123LocaleChar125DashboardOrganizationRoute
   Char123LocaleChar125DashboardProfileRoute: typeof Char123LocaleChar125DashboardProfileRoute
@@ -1900,6 +1921,8 @@ const Char123LocaleChar125DashboardRouteRouteChildren: Char123LocaleChar125Dashb
       Char123LocaleChar125DashboardAssetsRoute,
     Char123LocaleChar125DashboardFlagsRoute:
       Char123LocaleChar125DashboardFlagsRoute,
+    Char123LocaleChar125DashboardGlossaryRoute:
+      Char123LocaleChar125DashboardGlossaryRoute,
     Char123LocaleChar125DashboardIdeRoute:
       Char123LocaleChar125DashboardIdeRoute,
     Char123LocaleChar125DashboardOrganizationRoute:

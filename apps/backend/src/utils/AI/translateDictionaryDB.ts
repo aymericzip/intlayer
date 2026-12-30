@@ -8,6 +8,7 @@ import {
   verifyIdenticObjectFormat,
 } from '@intlayer/engine/utils';
 import type { Locale } from '@intlayer/types/allLocales';
+import type { GlossaryTerm } from '@intlayer/types/config';
 import { logger } from '@logger';
 import { translateJSON } from './translateJSON';
 
@@ -47,6 +48,8 @@ export type TranslateDictionaryDBOptions = {
   applicationContext?: string;
   /** Component the content was extracted from, used as translation context. */
   componentContext?: ComponentContext;
+  /** Terms of the project to follow. */
+  glossary?: readonly GlossaryTerm[];
   /** Called between chunks. Return true to abort the translation. */
   shouldStop?: () => Promise<boolean> | boolean;
   /** Called just before each chunk starts translating. */
@@ -72,6 +75,7 @@ export const translateDictionaryDB = async ({
   dictionaryDescription,
   applicationContext,
   componentContext,
+  glossary,
   shouldStop,
   onChunkStart,
   onTokensUsed,
@@ -127,6 +131,7 @@ export const translateDictionaryDB = async ({
           dictionaryDescription,
           applicationContext,
           componentContext,
+          glossary,
           tags: [], // Tags handling could be added if needed
         });
 

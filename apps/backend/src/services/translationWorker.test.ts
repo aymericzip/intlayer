@@ -27,6 +27,9 @@ vi.mock('@services/componentContext.service', () => ({
   createComponentContextLoader: () => loadComponentContext,
 }));
 
+vi.mock('@services/glossary.service', () => ({
+  getProjectGlossary: vi.fn(async () => []),
+}));
 vi.mock('@services/user.service', () => ({
   getUserById: vi.fn(),
 }));

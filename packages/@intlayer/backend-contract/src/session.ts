@@ -23,6 +23,7 @@ type Resource =
   | 'project'
   | 'dictionary'
   | 'tag'
+  | 'glossary'
   | 'flag'
   | 'experiment'
   | 'user'
