@@ -434,9 +434,10 @@ Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjun
 
 - **Anonim sejak desain**: sesi diidentifikasi dengan id yang berotasi; backend hanya menyimpan **hash SHA-256** dari id tersebut, tidak pernah id mentahnya, tidak pernah alamat IP.
 - **Eksperimen**: id `INTLAYER_VISITOR` hanya dikirim bersama exposure dan goal eksperimen, sehingga setiap pengunjung dihitung sekali.
-- **Lokasi**: statistik harian hanya menyimpan kode negara. Tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Keduanya berasal dari header geolokasi CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jika header tersebut tidak berisi koordinat, backend mencari IP di database lokal lalu membuangnya (`GEOIP_DISABLED=true` mematikannya saat self-hosting).
+- **Kunjungan**: untuk menghitung [funnel](#funnel), halaman dan tujuan setiap sesi disimpan secara berurutan selama 91 hari, bersama id sesi yang di-hash, locale, dan kode negara.
+- **Lokasi**: statistik harian dan kunjungan hanya menyimpan kode negara. Tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Keduanya berasal dari header geolokasi CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jika header tersebut tidak berisi koordinat, backend mencari IP di database lokal lalu membuangnya (`GEOIP_DISABLED=true` mematikannya saat self-hosting).
 - **URL tidak menyertakan search params** secara default, sehingga query string tidak pernah direkam.
-- **Sampling**: `sampleRate` hanya merekam sebagian sesi pada aplikasi dengan trafik tinggi. Goal dan exposure eksperimen selalu direkam.
+- **Sampling**: `sampleRate` hanya merekam sebagian sesi pada aplikasi dengan trafik tinggi. Goal dan exposure eksperimen selalu direkam. Dengan nilai di bawah `1`, funnel yang menggabungkan halaman dan tujuan tidak menghitung kunjungan yang dilewatkan.
 - **Batched**: satu request kira-kira setiap 20 detik (`flushInterval`), atau lebih cepat begitu 500 event tertampung. Hanya goal `track()` yang langsung dikirim.
 
 ### Nol-biaya saat tidak diinstal (Zero-cost when not installed)
@@ -469,9 +470,31 @@ Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studi
 - **Page view** pada rentang yang dipilih.
 - **Grafik perkembangan** pengunjung unik harian.
 - Tab rincian **Locales**, **Lokasi (Location)**, dan **Halaman**, yang memeringkat audiens menurut locale, negara, dan halaman.
-- **Sinyal**: setiap tujuan yang dikirim dengan `track()`, per hari, dan eksperimen yang menghitungnya.
+- **Sinyal**: satu grafik untuk setiap tujuan yang dikirim dengan `track()`, per hari, dengan eksperimen yang menghitungnya.
+- **Funnel**: porsi kunjungan yang berlanjut dari satu langkah ke langkah berikutnya, per locale dan negara.
 
 <StudioView page="analytics" />
+
+### Funnel
+
+Funnel adalah daftar langkah yang berurutan, misalnya halaman utama, harga, pendaftaran, pembelian. Buka [tab Funnel](https://studio.intlayer.org/analytics#funnels), yang menampilkan semua funnel Anda dari atas ke bawah. Klik **Funnel baru** untuk menambahkan funnel, atau judulnya untuk mengganti nama. Funnel tanpa nama memakai nama langkah pertama dan terakhirnya, misalnya `/pricing → signup`. Setiap funnel dapat beralih antara **Hasil** dan **Edit**.
+
+Di **Edit**, susun langkah-langkahnya:
+
+- Seret halaman atau tujuan ke antara dua langkah untuk menyisipkannya, atau klik untuk menambahkannya di akhir.
+- Lepaskan di atas sebuah langkah agar salah satunya diterima. Gunakan ini untuk path terjemahan, seperti `/pricing` atau `/tarifs`.
+- Seret langkah untuk mengubah urutannya, atau fokuskan pegangannya lalu tekan tombol panah atas dan bawah.
+- Ketik path dengan `*` di kolom pencarian untuk mencocokkan beberapa halaman, seperti `/blog/*`.
+
+**Hasil** menggambar funnel: bentuknya menyempit saat kunjungan hilang. Di bawah setiap langkah, lihat berapa kunjungan yang hilang, ke mana mereka pergi, dan waktu median ke langkah berikutnya. Buka **Bandingkan** untuk mengurutkan setiap locale atau negara, dan melihat langkah saat salah satunya jelas di bawah yang lain.
+
+Cara kunjungan dihitung:
+
+- Satu kunjungan adalah satu tab browser. Pengunjung dapat membuka halaman lain di antara dua langkah.
+- Prefiks locale diabaikan: `/fr/pricing` dihitung sebagai `/pricing`.
+- Rentangnya 7, 30, atau 90 hari. Kunjungan sebelum funnel dirilis tidak disertakan.
+
+Anggota proyek dapat menyimpan funnel. Reviewer dapat menyusun dan menjelajahi funnel, tetapi tidak dapat menyimpannya.
 
 ## Pertanyaan yang Sering Diajukan
 

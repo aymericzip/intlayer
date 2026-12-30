@@ -434,9 +434,10 @@ Each goal appears in the **Signals** section of the Analytics page. When the vis
 
 - **Anonymous by design**: sessions are identified by a rotating id; the backend only ever stores a **SHA-256 hash** of that id - never the raw id, never an IP address.
 - **Experiments**: the `INTLAYER_VISITOR` id is sent only with experiment exposures and goals, so each visitor counts once.
-- **Location**: daily statistics keep a country code only. The live view also keeps the city and coordinates rounded to about 1 km, for one hour. Both come from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …). Without coordinates in those headers, the backend looks the IP up in a local database, then discards it (`GEOIP_DISABLED=true` turns this off when self-hosting).
+- **Visits**: to compute [funnels](#funnels), the ordered pages and goals of each session are kept for 91 days, with the hashed session id, the locale and the country code.
+- **Location**: daily statistics and visits keep a country code only. The live view also keeps the city and coordinates rounded to about 1 km, for one hour. Both come from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …). Without coordinates in those headers, the backend looks the IP up in a local database, then discards it (`GEOIP_DISABLED=true` turns this off when self-hosting).
 - **URLs exclude search params** by default, so query strings are never captured.
-- **Sampling**: `sampleRate` records only a fraction of sessions on high-traffic apps. Goals and experiment exposures are always recorded.
+- **Sampling**: `sampleRate` records only a fraction of sessions on high-traffic apps. Goals and experiment exposures are always recorded. With a value below `1`, a funnel that mixes pages and goals misses the visits left out.
 - **Batched**: one request roughly every 20 seconds (`flushInterval`), or earlier once 500 events are buffered. Only a `track()` goal is sent at once.
 
 ### Zero-cost when not installed
@@ -469,9 +470,31 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - **Page views** over the selected window.
 - An **evolution graph** of daily distinct visitors.
 - **Locales**, **Location** and **Pages** breakdown tabs, ranking your audience by locale, by country and by page.
-- **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
+- **Signals**: one graph per goal sent with `track()`, by day, with the experiments that counted it.
+- **Funnels**: the share of visits that go from one step to the next, by locale and country.
 
 <StudioView page="analytics" />
+
+### Funnels
+
+A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels one below the other. Click **New funnel** to add one, or its title to rename it. An unnamed funnel takes the name of its first and last steps, such as `/pricing → signup`. Each funnel switches between **Results** and **Edit**.
+
+In **Edit**, build the steps:
+
+- Drag a page or a goal between two steps to insert it, or click it to add it at the end.
+- Drop it on a step to accept either one. Use this for translated paths, such as `/pricing` or `/tarifs`.
+- Drag a step to reorder it, or focus its handle and press the up and down arrow keys.
+- Type a path with `*` in the search field to match several pages, such as `/blog/*`.
+
+**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. Unfold **Compare** to rank each locale or country, and see the steps where one falls clearly below the others.
+
+How visits are counted:
+
+- One visit is one browser tab. Visitors can open other pages between two steps.
+- Locale prefixes are ignored: `/fr/pricing` counts as `/pricing`.
+- Ranges are 7, 30 or 90 days. Visits that took place before funnels were released are not included.
+
+Project members can save funnels. Reviewers can build and explore one, but not save it.
 
 ## Frequently Asked Questions
 

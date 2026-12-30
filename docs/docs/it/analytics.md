@@ -434,9 +434,10 @@ Ogni obiettivo compare nella sezione **Segnali** della pagina Analytics. Se il v
 
 - **Anonimo by design**: le sessioni sono identificate da un id a rotazione; il backend memorizza sempre e solo un **hash SHA-256** di quell'id, mai l'id non elaborato, mai un indirizzo IP.
 - **Esperimenti**: l'id `INTLAYER_VISITOR` viene inviato solo con le esposizioni e gli obiettivi degli esperimenti, così ogni visitatore conta una sola volta.
-- **Posizione**: le statistiche giornaliere conservano solo un codice paese. La vista live conserva anche la città e le coordinate arrotondate a circa 1 km, per un'ora. Entrambi derivano dalle intestazioni di geolocalizzazione della CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se queste intestazioni non contengono coordinate, il backend cerca l'IP in un database locale e poi lo scarta (`GEOIP_DISABLED=true` disattiva la ricerca in self-hosting).
+- **Visite**: per calcolare i [funnel](#funnel), le pagine e gli obiettivi di ogni sessione vengono conservati in ordine per 91 giorni, con l'id di sessione in forma di hash, il locale e il codice paese.
+- **Posizione**: le statistiche giornaliere e le visite conservano solo un codice paese. La vista live conserva anche la città e le coordinate arrotondate a circa 1 km, per un'ora. Entrambi derivano dalle intestazioni di geolocalizzazione della CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se queste intestazioni non contengono coordinate, il backend cerca l'IP in un database locale e poi lo scarta (`GEOIP_DISABLED=true` disattiva la ricerca in self-hosting).
 - **Gli URL escludono i parametri di ricerca** per impostazione predefinita, quindi le query string non vengono mai catturate.
-- **Campionamento (sampling)**: `sampleRate` registra solo una frazione delle sessioni nelle app ad alto traffico. Obiettivi ed esposizioni degli esperimenti sono sempre registrati.
+- **Campionamento (sampling)**: `sampleRate` registra solo una frazione delle sessioni nelle app ad alto traffico. Obiettivi ed esposizioni degli esperimenti sono sempre registrati. Con un valore inferiore a `1`, un funnel che combina pagine e obiettivi non conta le visite escluse.
 - **In batch**: una richiesta circa ogni 20 secondi (`flushInterval`), o prima quando nel buffer ci sono 500 eventi. Solo un obiettivo `track()` viene inviato subito.
 
 ### Costo zero quando non installato
@@ -469,9 +470,31 @@ Una volta che il tuo progetto ha raccolto eventi, la pagina **Analytics** nell[I
 - **Visualizzazioni di pagina** nella finestra selezionata.
 - Un **grafico di evoluzione** dei visitatori distinti giornalieri.
 - Schede di ripartizione per **Locales**, **Posizione (Location)** e **Pagine**, che classificano il tuo pubblico per locale, per paese e per pagina.
-- **Segnali**: ogni obiettivo inviato con `track()`, per giorno, e gli esperimenti che lo hanno conteggiato.
+- **Segnali**: un grafico per ogni obiettivo inviato con `track()`, per giorno, con gli esperimenti che lo hanno conteggiato.
+- **Funnel**: la quota di visite che passano da un passaggio al successivo, per locale e per paese.
 
 <StudioView page="analytics" />
+
+### Funnel
+
+Un funnel è un elenco ordinato di passaggi, come home page, prezzi, registrazione, acquisto. Apri la [scheda Funnel](https://studio.intlayer.org/analytics#funnels), che mostra tutti i tuoi funnel uno sotto l'altro. Fai clic su **Nuovo funnel** per aggiungerne uno, o sul titolo per rinominarlo. Un funnel senza nome prende quello del primo e dell'ultimo passaggio, come `/pricing → signup`. Ogni funnel passa da **Risultati** a **Modifica** e viceversa.
+
+In **Modifica**, costruisci i passaggi:
+
+- Trascina una pagina o un obiettivo tra due passaggi per inserirlo, oppure fai clic per aggiungerlo alla fine.
+- Rilascialo su un passaggio per accettare l'uno o l'altro. È utile per i percorsi tradotti, come `/pricing` o `/tarifs`.
+- Trascina un passaggio per riordinarlo, oppure metti il focus sulla maniglia e premi le frecce su e giù.
+- Scrivi un percorso con `*` nel campo di ricerca per includere più pagine, come `/blog/*`.
+
+**Risultati** disegna il funnel: si restringe man mano che le visite si perdono. Sotto ogni passaggio leggi quante se ne sono perse, dove sono andate dopo e il tempo mediano fino al passaggio seguente. Espandi **Confronta** per classificare ogni locale o paese, e vedere i passaggi in cui uno è nettamente sotto gli altri.
+
+Come vengono contate le visite:
+
+- Una visita corrisponde a una scheda del browser. I visitatori possono aprire altre pagine tra due passaggi.
+- I prefissi di locale vengono ignorati: `/fr/pricing` conta come `/pricing`.
+- I periodi sono di 7, 30 o 90 giorni. Le visite precedenti al rilascio dei funnel non sono incluse.
+
+I membri del progetto possono salvare i funnel. I reviewer possono costruirne uno ed esplorarlo, ma non salvarlo.
 
 ## Domande frequenti
 

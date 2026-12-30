@@ -434,9 +434,10 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 
 - **Tasarım gereği anonim**: Oturumlar dönen (rotating) bir id ile tanımlanır; arka uç (backend) yalnızca o kimliğin bir **SHA-256 karmasını (hash)** saklar, asla ham id'yi ve asla bir IP adresini saklamaz.
 - **Deneyler**: `INTLAYER_VISITOR` kimliği yalnızca deney gösterimleri ve hedefleriyle gönderilir, böylece her ziyaretçi bir kez sayılır.
-- **Konum**: günlük istatistikler yalnızca ülke kodunu tutar. Canlı görünüm şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. İkisi de CDN coğrafi konum header'larından (`cf-ipcountry`, `x-vercel-ip-country`, …) gelir. Bu header'larda koordinat yoksa backend IP'yi yerel bir veritabanında arar ve sonra atar (self-hosting yaparken `GEOIP_DISABLED=true` bunu kapatır).
+- **Ziyaretler**: [hunileri](#huniler) hesaplamak için her oturumun sayfaları ve hedefleri, hash'lenmiş oturum kimliği, locale ve ülke koduyla birlikte 91 gün boyunca sırayla saklanır.
+- **Konum**: günlük istatistikler ve ziyaretler yalnızca ülke kodunu tutar. Canlı görünüm şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. İkisi de CDN coğrafi konum header'larından (`cf-ipcountry`, `x-vercel-ip-country`, …) gelir. Bu header'larda koordinat yoksa backend IP'yi yerel bir veritabanında arar ve sonra atar (self-hosting yaparken `GEOIP_DISABLED=true` bunu kapatır).
 - **URL'ler arama parametrelerini varsayılan olarak hariç tutar**, bu nedenle sorgu dizeleri (query strings) asla yakalanmaz.
-- **Sampling**: `sampleRate`, trafiği yüksek uygulamalarda oturumların yalnızca bir kısmını kaydeder. Hedefler ve deney gösterimleri her zaman kaydedilir.
+- **Sampling**: `sampleRate`, trafiği yüksek uygulamalarda oturumların yalnızca bir kısmını kaydeder. Hedefler ve deney gösterimleri her zaman kaydedilir. `1`'in altındaki bir değerde, sayfaları ve hedefleri birlikte kullanan bir huni dışarıda bırakılan ziyaretleri saymaz.
 - **Toplu gönderim (batched)**: yaklaşık her 20 saniyede bir istek (`flushInterval`) veya buffer'da 500 event biriktiğinde daha erken. Yalnızca bir `track()` hedefi hemen gönderilir.
 
 ### Kurulmadığında sıfır maliyet (Zero-cost when not installed)
@@ -469,9 +470,31 @@ Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer
 - Seçili pencere boyunca **Sayfa görüntülemeleri (Page views)**.
 - Günlük tekil ziyaretçilerin bir **gelişim grafiği (evolution graph)**.
 - Hedef kitlenizi locale, ülke ve sayfaya göre sıralayan **Locales**, **Konum (Location)** ve **Sayfalar** döküm sekmeleri.
-- **Sinyaller**: `track()` ile gönderilen her hedef, gün bazında, ve onu sayan deneyler.
+- **Sinyaller**: `track()` ile gönderilen her hedef için gün bazında bir grafik ve onu sayan deneyler.
+- **Huniler**: bir adımdan sonrakine geçen ziyaretlerin oranı, locale ve ülke bazında.
 
 <StudioView page="analytics" />
+
+### Huniler
+
+Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi alt alta gösteren [Huniler sekmesini](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Yeni huni** düğmesine, yeniden adlandırmak için huninin başlığına tıklayın. Adsız bir huni, `/pricing → signup` gibi ilk ve son adımının adını alır. Her huni **Sonuçlar** ve **Düzenle** arasında geçiş yapar.
+
+**Düzenle** görünümünde adımları oluşturun:
+
+- Bir sayfayı veya hedefi eklemek için iki adımın arasına sürükleyin ya da sona eklemek için tıklayın.
+- İkisinden herhangi birini kabul etmek için bir adımın üzerine bırakın. Bunu `/pricing` veya `/tarifs` gibi çevrilmiş yollar için kullanın.
+- Sırasını değiştirmek için bir adımı sürükleyin ya da tutamacına odaklanıp yukarı ve aşağı ok tuşlarına basın.
+- `/blog/*` gibi birden fazla sayfayı eşleştirmek için arama alanına `*` içeren bir yol yazın.
+
+**Sonuçlar** huniyi çizer: ziyaretler kayboldukça huni daralır. Her adımın altında kaç ziyaretin kaybedildiğini, sonra nereye gittiklerini ve sonraki adıma kadar geçen medyan süreyi görürsünüz. Her locale'i veya ülkeyi sıralamak ve birinin diğerlerinin belirgin şekilde altında kaldığı adımları görmek için **Karşılaştır** bölümünü açın.
+
+Ziyaretler nasıl sayılır:
+
+- Bir ziyaret, bir tarayıcı sekmesidir. Ziyaretçiler iki adım arasında başka sayfalar açabilir.
+- Locale önekleri yok sayılır: `/fr/pricing`, `/pricing` olarak sayılır.
+- Aralıklar 7, 30 veya 90 gündür. Huniler yayınlanmadan önceki ziyaretler dahil değildir.
+
+Proje üyeleri hunileri kaydedebilir. Reviewer'lar bir huni oluşturup inceleyebilir ama kaydedemez.
 
 ## Sıkça Sorulan Sorular
 

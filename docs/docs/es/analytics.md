@@ -434,9 +434,10 @@ Cada objetivo aparece en la sección **Señales** de la página Analytics. Si el
 
 - **Anónimo por diseño**: las sesiones se identifican mediante una ID rotatoria; el backend solo almacena un **hash SHA-256** de esa ID, nunca la ID en crudo, nunca una dirección IP.
 - **Experimentos**: el id `INTLAYER_VISITOR` solo se envía con las exposiciones y los objetivos de los experimentos, para que cada visitante cuente una sola vez.
-- **Ubicación**: las estadísticas diarias conservan solo un código de país. La vista en vivo conserva además la ciudad y coordenadas redondeadas a cerca de 1 km, durante una hora. Ambos vienen de las cabeceras de geolocalización del CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Si esas cabeceras no traen coordenadas, el backend busca la IP en una base de datos local y luego la descarta (`GEOIP_DISABLED=true` lo desactiva al autoalojar).
+- **Visitas**: para calcular los [embudos](#embudos), las páginas y los objetivos de cada sesión se conservan en orden durante 91 días, con el id de sesión hasheado, el locale y el código de país.
+- **Ubicación**: las estadísticas diarias y las visitas conservan solo un código de país. La vista en vivo conserva además la ciudad y coordenadas redondeadas a cerca de 1 km, durante una hora. Ambos vienen de las cabeceras de geolocalización del CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Si esas cabeceras no traen coordenadas, el backend busca la IP en una base de datos local y luego la descarta (`GEOIP_DISABLED=true` lo desactiva al autoalojar).
 - **Las URLs excluyen los parámetros de búsqueda** por defecto, por lo que las cadenas de consulta nunca se capturan.
-- **Muestreo**: `sampleRate` registra solo una fracción de las sesiones en aplicaciones con mucho tráfico. Los objetivos y las exposiciones de experimentos se registran siempre.
+- **Muestreo**: `sampleRate` registra solo una fracción de las sesiones en aplicaciones con mucho tráfico. Los objetivos y las exposiciones de experimentos se registran siempre. Con un valor inferior a `1`, un embudo que mezcla páginas y objetivos no cuenta las visitas descartadas.
 - **Por lotes**: una solicitud aproximadamente cada 20 segundos (`flushInterval`), o antes cuando hay 500 eventos en el búfer. Solo un objetivo `track()` se envía de inmediato.
 
 ### Costo cero cuando no está instalado
@@ -469,9 +470,31 @@ Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en 
 - **Vistas de página** durante el período seleccionado.
 - Un **gráfico de evolución** de visitantes únicos diarios.
 - Pestañas de desglose por **Locales**, **Ubicación** y **Páginas**, clasificando tu audiencia por locale, por país y por página.
-- **Señales**: cada objetivo enviado con `track()`, por día, y los experimentos que lo contaron.
+- **Señales**: un gráfico por cada objetivo enviado con `track()`, por día, con los experimentos que lo contaron.
+- **Embudos**: la proporción de visitas que pasan de un paso al siguiente, por locale y por país.
 
 <StudioView page="analytics" />
+
+### Embudos
+
+Un embudo es una lista ordenada de pasos, como página de inicio, precios, registro, compra. Abre la [pestaña Embudos](https://studio.intlayer.org/analytics#funnels), que muestra todos tus embudos uno debajo de otro. Haz clic en **Nuevo embudo** para añadir uno, o en su título para renombrarlo. Un embudo sin nombre toma el de su primer y su último paso, como `/pricing → signup`. Cada embudo alterna entre **Resultados** y **Editar**.
+
+En **Editar**, construye los pasos:
+
+- Arrastra una página o un objetivo entre dos pasos para insertarlo, o haz clic en él para añadirlo al final.
+- Suéltalo sobre un paso para aceptar cualquiera de los dos. Úsalo para rutas traducidas, como `/pricing` o `/tarifs`.
+- Arrastra un paso para reordenarlo, o enfoca su control y pulsa las flechas arriba y abajo.
+- Escribe una ruta con `*` en el campo de búsqueda para abarcar varias páginas, como `/blog/*`.
+
+**Resultados** dibuja el embudo: se estrecha a medida que se pierden visitas. Debajo de cada paso puedes ver cuántas se perdieron, adónde fueron después y el tiempo mediano hasta el paso siguiente. Despliega **Comparar** para clasificar cada locale o país, y ver los pasos en los que alguno queda claramente por debajo del resto.
+
+Cómo se cuentan las visitas:
+
+- Una visita es una pestaña del navegador. Los visitantes pueden abrir otras páginas entre dos pasos.
+- Los prefijos de locale se ignoran: `/fr/pricing` cuenta como `/pricing`.
+- Los periodos son de 7, 30 o 90 días. No se incluyen las visitas anteriores al lanzamiento de los embudos.
+
+Los miembros del proyecto pueden guardar embudos. Los reviewers pueden construir uno y explorarlo, pero no guardarlo.
 
 ## Preguntas frecuentes
 

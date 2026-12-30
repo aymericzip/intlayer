@@ -434,9 +434,10 @@ Cada objetivo aparece na seção **Sinais** da página Analytics. Se o visitante
 
 - **Anônimo por design (Anonymous by design)**: as sessões são identificadas por um id rotativo; o backend apenas armazena um **hash SHA-256** desse id, nunca o id bruto, nunca um endereço IP.
 - **Experimentos**: o id `INTLAYER_VISITOR` só é enviado com as exposições e os objetivos dos experimentos, para que cada visitante conte uma única vez.
-- **Localização**: as estatísticas diárias guardam apenas um código de país. A visão ao vivo guarda também a cidade e coordenadas arredondadas a cerca de 1 km, por uma hora. Ambos vêm dos cabeçalhos de geolocalização do CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se esses cabeçalhos não tiverem coordenadas, o backend procura o IP numa base de dados local e depois o descarta (`GEOIP_DISABLED=true` desativa isso no self-hosting).
+- **Visitas**: para calcular os [funis](#funis), as páginas e os objetivos de cada sessão são guardados em ordem por 91 dias, com o id de sessão em hash, o locale e o código de país.
+- **Localização**: as estatísticas diárias e as visitas guardam apenas um código de país. A visão ao vivo guarda também a cidade e coordenadas arredondadas a cerca de 1 km, por uma hora. Ambos vêm dos cabeçalhos de geolocalização do CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se esses cabeçalhos não tiverem coordenadas, o backend procura o IP numa base de dados local e depois o descarta (`GEOIP_DISABLED=true` desativa isso no self-hosting).
 - **URLs excluem parâmetros de busca** por padrão, então strings de query (query strings) nunca são capturadas.
-- **Amostragem (sampling)**: `sampleRate` registra apenas uma fração das sessões em aplicativos de alto tráfego. Objetivos e exposições de experimentos são sempre registrados.
+- **Amostragem (sampling)**: `sampleRate` registra apenas uma fração das sessões em aplicativos de alto tráfego. Objetivos e exposições de experimentos são sempre registrados. Com um valor abaixo de `1`, um funil que mistura páginas e objetivos não conta as visitas deixadas de fora.
 - **Em lotes (batched)**: uma requisição aproximadamente a cada 20 segundos (`flushInterval`), ou antes quando há 500 eventos no buffer. Só um objetivo `track()` é enviado de imediato.
 
 ### Custo zero quando não instalado
@@ -469,9 +470,31 @@ Depois que seu projeto coletar eventos, a página **Analytics** no [Intlayer Stu
 - **Visualizações de página** na janela selecionada.
 - Um **gráfico de evolução** de visitantes distintos diários.
 - Abas de detalhamento por **Locales**, **Localização (Location)** e **Páginas**, classificando seu público por locale, por país e por página.
-- **Sinais**: cada objetivo enviado com `track()`, por dia, e os experimentos que o contaram.
+- **Sinais**: um gráfico por objetivo enviado com `track()`, por dia, com os experimentos que o contaram.
+- **Funis**: a parcela das visitas que passam de uma etapa para a seguinte, por locale e por país.
 
 <StudioView page="analytics" />
+
+### Funis
+
+Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [aba Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis um abaixo do outro. Clique em **Novo funil** para adicionar um, ou no título para renomeá-lo. Um funil sem nome recebe o da primeira e da última etapa, como `/pricing → signup`. Cada funil alterna entre **Resultados** e **Editar**.
+
+Em **Editar**, monte as etapas:
+
+- Arraste uma página ou um objetivo entre duas etapas para inseri-lo, ou clique nele para adicioná-lo no final.
+- Solte-o sobre uma etapa para aceitar qualquer um dos dois. Use isso para caminhos traduzidos, como `/pricing` ou `/tarifs`.
+- Arraste uma etapa para reordená-la, ou coloque o foco na alça dela e pressione as setas para cima e para baixo.
+- Digite um caminho com `*` no campo de busca para abranger várias páginas, como `/blog/*`.
+
+**Resultados** desenha o funil: ele se estreita à medida que visitas são perdidas. Abaixo de cada etapa, veja quantas foram perdidas, para onde foram depois e o tempo mediano até a etapa seguinte. Expanda **Comparar** para classificar cada locale ou país, e ver as etapas em que um deles fica claramente abaixo dos outros.
+
+Como as visitas são contadas:
+
+- Uma visita é uma aba do navegador. Os visitantes podem abrir outras páginas entre duas etapas.
+- Os prefixos de locale são ignorados: `/fr/pricing` conta como `/pricing`.
+- Os períodos são de 7, 30 ou 90 dias. As visitas anteriores ao lançamento dos funis não são incluídas.
+
+Os membros do projeto podem salvar funis. Os reviewers podem montar e explorar um, mas não salvá-lo.
 
 ## Perguntas Frequentes
 

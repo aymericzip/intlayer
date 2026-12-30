@@ -123,7 +123,7 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Die Installation des Pakets schaltet Analytics ein, sobald `auth.clientId` gesetzt ist: `analytics.enabled` ist standardmäßig `true`, und `@intlayer/config` setzt es auf `false`, sobald das Paket in Ihrem Projekt nicht gefunden wird. Wenn Sie es nicht installieren, wird jeder Integrationspunkt in ein No-Op aufgelöst, siehe [Keine Kosten, wenn nicht installiert](#keine-kosten-wenn-nicht-installiert) unten.
+Die Installation des Pakets schaltet Analytics ein, sobald `auth.clientId` gesetzt ist: `analytics.enabled` ist standardmäßig `true`, und `@intlayer/config` setzt es auf `false`, sobald das Paket in Ihrem Projekt nicht gefunden wird. Wenn Sie es nicht installieren, wird jeder Integrationspunkt in ein No-Op aufgelöst, siehe [Keine Kosten, wenn nicht installiert](#keine-kosten,-wenn-nicht-installiert) unten.
 
 ## Konfiguration
 
@@ -434,9 +434,10 @@ Jedes Ziel erscheint im Bereich **Signale** der Analytics-Seite. Nimmt der Besuc
 
 - **Anonym durch Design**: Sitzungen werden durch eine rotierende ID identifiziert; das Backend speichert nur einen **SHA-256-Hash** dieser ID, niemals die rohe ID, niemals eine IP-Adresse.
 - **Experimente**: Die ID `INTLAYER_VISITOR` wird nur mit Expositionen und Zielen von Experimenten gesendet, sodass jeder Besucher nur einmal zählt.
-- **Standort**: Die Tagesstatistiken behalten nur einen Ländercode. Die Live-Ansicht behält außerdem eine Stunde lang die Stadt und auf etwa 1 km gerundete Koordinaten. Beides stammt aus den Geolokalisierungs-Headern des CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Enthalten diese keine Koordinaten, schlägt das Backend die IP in einer lokalen Datenbank nach und verwirft sie danach (`GEOIP_DISABLED=true` schaltet das beim Selbsthosting ab).
+- **Besuche**: Um [Funnels](#funnels) zu berechnen, werden die Seiten und Ziele jeder Session in ihrer Reihenfolge 91 Tage lang gespeichert, zusammen mit der gehashten Session-ID, der Locale und dem Ländercode.
+- **Standort**: Die Tagesstatistiken und Besuche behalten nur einen Ländercode. Die Live-Ansicht behält außerdem eine Stunde lang die Stadt und auf etwa 1 km gerundete Koordinaten. Beides stammt aus den Geolokalisierungs-Headern des CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Enthalten diese keine Koordinaten, schlägt das Backend die IP in einer lokalen Datenbank nach und verwirft sie danach (`GEOIP_DISABLED=true` schaltet das beim Selbsthosting ab).
 - **URLs schließen Suchparameter aus**: standardmäßig werden Query-Strings nie erfasst.
-- **Sampling**: `sampleRate` erfasst bei Traffic-starken Apps nur einen Bruchteil der Sessions. Ziele und Experiment-Expositionen werden immer erfasst.
+- **Sampling**: `sampleRate` erfasst bei Traffic-starken Apps nur einen Bruchteil der Sessions. Ziele und Experiment-Expositionen werden immer erfasst. Bei einem Wert unter `1` fehlen einem Funnel, der Seiten und Ziele mischt, die ausgelassenen Besuche.
 - **Gebündelt**: eine Anfrage etwa alle 20 Sekunden (`flushInterval`), oder früher, sobald 500 Ereignisse im Puffer liegen. Nur ein `track()`-Ziel wird sofort gesendet.
 
 ### Keine Kosten, wenn nicht installiert
@@ -469,9 +470,31 @@ Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [I
 - **Seitenaufrufe** über das ausgewählte Zeitfenster.
 - Ein **Verlaufsdiagramm** der täglichen eindeutigen Besucher.
 - Registerkarten für die Aufschlüsselung nach **Locales**, **Standort** und **Seiten**, die Ihre Zielgruppe nach Locale, Land und Seite einordnen.
-- **Signale**: jedes mit `track()` gesendete Ziel, pro Tag, und die Experimente, die es gezählt haben.
+- **Signale**: ein Diagramm pro mit `track()` gesendetem Ziel, nach Tag, mit den Experimenten, die es gezählt haben.
+- **Funnels**: der Anteil der Besuche, die von einem Schritt zum nächsten gelangen, nach Locale und Land.
 
 <StudioView page="analytics" />
+
+### Funnels
+
+Ein Funnel ist eine geordnete Liste von Schritten, etwa Startseite, Preise, Registrierung, Kauf. Öffnen Sie den [Tab „Funnels“](https://studio.intlayer.org/analytics#funnels), der alle Ihre Funnels untereinander zeigt. Klicken Sie auf **Neuer Funnel**, um einen hinzuzufügen, oder auf den Titel, um ihn umzubenennen. Ein Funnel ohne Namen heißt nach seinem ersten und letzten Schritt, zum Beispiel `/pricing → signup`. Jeder Funnel wechselt zwischen **Ergebnisse** und **Bearbeiten**.
+
+Unter **Bearbeiten** bauen Sie die Schritte auf:
+
+- Ziehen Sie eine Seite oder ein Ziel zwischen zwei Schritte, um sie einzufügen, oder klicken Sie darauf, um sie am Ende anzuhängen.
+- Legen Sie sie auf einem Schritt ab, damit beide zählen. Das ist nützlich für übersetzte Pfade wie `/pricing` oder `/tarifs`.
+- Ziehen Sie einen Schritt, um ihn zu verschieben, oder fokussieren Sie seinen Griff und drücken Sie die Pfeiltasten nach oben und unten.
+- Geben Sie im Suchfeld einen Pfad mit `*` ein, um mehrere Seiten zu erfassen, zum Beispiel `/blog/*`.
+
+**Ergebnisse** zeichnet den Funnel: Er wird schmaler, je mehr Besuche verloren gehen. Unter jedem Schritt sehen Sie, wie viele verloren gingen, wohin sie danach gingen und die mediane Zeit bis zum folgenden Schritt. Klappen Sie **Vergleichen** auf, um jede Locale oder jedes Land einzuordnen und die Schritte zu sehen, bei denen eines deutlich unter den anderen liegt.
+
+So werden Besuche gezählt:
+
+- Ein Besuch ist ein Browser-Tab. Besucher können zwischen zwei Schritten andere Seiten öffnen.
+- Locale-Präfixe werden ignoriert: `/fr/pricing` zählt als `/pricing`.
+- Die Zeiträume sind 7, 30 oder 90 Tage. Besuche vor der Einführung der Funnels sind nicht enthalten.
+
+Projektmitglieder können Funnels speichern. Reviewer können einen Funnel erstellen und erkunden, aber nicht speichern.
 
 ## Häufig gestellte Fragen
 

@@ -434,9 +434,10 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 
 - **Ẩn danh theo thiết kế (Anonymous by design)**: các phiên được xác định bằng một id xoay vòng (rotating id); máy chủ (backend) chỉ lưu trữ **mã băm SHA-256** của id đó, không bao giờ lưu trữ id thô và không bao giờ lưu trữ địa chỉ IP.
 - **Thử nghiệm**: id `INTLAYER_VISITOR` chỉ được gửi cùng các lượt hiển thị và mục tiêu của thử nghiệm, nên mỗi khách truy cập chỉ được tính một lần.
-- **Vị trí**: thống kê hàng ngày chỉ giữ mã quốc gia. Chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Cả hai lấy từ các header định vị địa lý của CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Nếu các header đó không có tọa độ, backend tra IP trong cơ sở dữ liệu cục bộ rồi bỏ đi (`GEOIP_DISABLED=true` tắt việc này khi self-host).
+- **Lượt truy cập**: để tính [phễu](#pheu), các trang và mục tiêu của mỗi phiên được lưu theo thứ tự trong 91 ngày, cùng với id phiên đã hash, locale và mã quốc gia.
+- **Vị trí**: thống kê hàng ngày và lượt truy cập chỉ giữ mã quốc gia. Chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Cả hai lấy từ các header định vị địa lý của CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Nếu các header đó không có tọa độ, backend tra IP trong cơ sở dữ liệu cục bộ rồi bỏ đi (`GEOIP_DISABLED=true` tắt việc này khi self-host).
 - **URL loại trừ tham số tìm kiếm (search params)** theo mặc định, do đó các chuỗi truy vấn (query strings) không bao giờ bị thu thập.
-- **Lấy mẫu (sampling)**: `sampleRate` chỉ ghi lại một phần các phiên trên ứng dụng lưu lượng cao. Mục tiêu và lượt hiển thị thử nghiệm luôn được ghi.
+- **Lấy mẫu (sampling)**: `sampleRate` chỉ ghi lại một phần các phiên trên ứng dụng lưu lượng cao. Mục tiêu và lượt hiển thị thử nghiệm luôn được ghi. Với giá trị dưới `1`, phễu kết hợp trang và mục tiêu sẽ thiếu các lượt truy cập bị bỏ qua.
 - **Gửi theo batch**: khoảng 20 giây một yêu cầu (`flushInterval`), hoặc sớm hơn khi bộ đệm có 500 sự kiện. Chỉ mục tiêu `track()` được gửi ngay.
 
 ### Không tốn phí khi không được cài đặt
@@ -469,9 +470,31 @@ Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics
 - **Lượt xem trang (Page views)** trong khoảng thời gian đã chọn.
 - Một **biểu đồ diễn biến (evolution graph)** của số khách truy cập duy nhất hàng ngày.
 - Các tab phân tích theo **Ngôn ngữ (Locales)**, **Vị trí (Location)** và **Trang**, xếp hạng khán giả theo locale, quốc gia và trang.
-- **Tín hiệu**: mỗi mục tiêu gửi bằng `track()`, theo ngày, và các thử nghiệm đã tính nó.
+- **Tín hiệu**: một biểu đồ cho mỗi mục tiêu gửi bằng `track()`, theo ngày, kèm các thử nghiệm đã tính nó.
+- **Phễu**: tỷ lệ lượt truy cập đi từ bước này sang bước tiếp theo, theo locale và quốc gia.
 
 <StudioView page="analytics" />
+
+### Phễu
+
+Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [tab Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn, cái này dưới cái kia. Nhấp **Phễu mới** để thêm phễu, hoặc nhấp vào tiêu đề để đổi tên. Phễu chưa đặt tên sẽ lấy tên của bước đầu và bước cuối, chẳng hạn `/pricing → signup`. Mỗi phễu chuyển đổi giữa **Kết quả** và **Chỉnh sửa**.
+
+Trong **Chỉnh sửa**, hãy tạo các bước:
+
+- Kéo một trang hoặc mục tiêu vào giữa hai bước để chèn, hoặc nhấp vào để thêm ở cuối.
+- Thả lên một bước để chấp nhận một trong hai. Dùng cách này cho các đường dẫn đã dịch, chẳng hạn `/pricing` hoặc `/tarifs`.
+- Kéo một bước để đổi thứ tự, hoặc focus vào tay nắm của nó rồi nhấn phím mũi tên lên và xuống.
+- Nhập đường dẫn có `*` vào ô tìm kiếm để khớp nhiều trang, chẳng hạn `/blog/*`.
+
+**Kết quả** vẽ phễu: phễu hẹp dần khi lượt truy cập bị mất. Dưới mỗi bước, bạn thấy bao nhiêu lượt đã mất, họ đi đâu tiếp theo và thời gian trung vị đến bước sau. Mở **So sánh** để xếp hạng từng locale hoặc quốc gia, và xem các bước mà một trong số đó thấp hơn hẳn phần còn lại.
+
+Cách tính lượt truy cập:
+
+- Một lượt truy cập là một tab trình duyệt. Khách truy cập có thể mở các trang khác giữa hai bước.
+- Tiền tố locale được bỏ qua: `/fr/pricing` được tính là `/pricing`.
+- Khoảng thời gian là 7, 30 hoặc 90 ngày. Không bao gồm các lượt truy cập trước khi phễu được phát hành.
+
+Thành viên dự án có thể lưu phễu. Reviewer có thể tạo và khám phá phễu, nhưng không thể lưu.
 
 ## Các Câu Hỏi Thường Gặp
 

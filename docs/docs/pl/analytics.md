@@ -123,7 +123,7 @@ pnpm add @intlayer/analytics
 bun add @intlayer/analytics
 ```
 
-Instalacja pakietu włącza analitykę, gdy ustawisz `auth.clientId`: `analytics.enabled` domyślnie wynosi `true`, a `@intlayer/config` ustawia je na `false`, gdy pakietu nie da się znaleźć w projekcie. Jeśli nie ją zainstalujesz, każdy punkt integracyjny sprowadza się do pustej operacji (no-op), zobacz [Zerowy koszt, gdy nie zainstalowano](#zerowy-koszt-gdy-nie-zainstalowano) poniżej.
+Instalacja pakietu włącza analitykę, gdy ustawisz `auth.clientId`: `analytics.enabled` domyślnie wynosi `true`, a `@intlayer/config` ustawia je na `false`, gdy pakietu nie da się znaleźć w projekcie. Jeśli nie ją zainstalujesz, każdy punkt integracyjny sprowadza się do pustej operacji (no-op), zobacz [Zerowy koszt, gdy nie zainstalowano](#zerowy-koszt,-gdy-nie-zainstalowano) poniżej.
 
 ## Konfiguracja
 
@@ -434,9 +434,10 @@ Każdy cel pojawia się w sekcji **Sygnały** strony Analytics. Gdy odwiedzając
 
 - **Anonimowość z założenia**: sesje są identyfikowane przez rotowany id; backend przechowuje tylko **hash SHA-256** tego id, nigdy sam id ani adres IP.
 - **Eksperymenty**: id `INTLAYER_VISITOR` jest wysyłany tylko z wyświetleniami i celami eksperymentów, więc każdy odwiedzający liczy się raz.
-- **Lokalizacja**: statystyki dzienne zachowują tylko kod kraju. Widok na żywo przez godzinę zachowuje też miasto i współrzędne zaokrąglone do około 1 km. Dane pochodzą z nagłówków geolokalizacji CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jeśli nie ma w nich współrzędnych, backend wyszukuje IP w lokalnej bazie, a potem je odrzuca (`GEOIP_DISABLED=true` wyłącza to przy self-hostingu).
+- **Wizyty**: aby obliczyć [lejki](#lejki), strony i cele każdej sesji są przechowywane w kolejności przez 91 dni, razem z hashem id sesji, locale i kodem kraju.
+- **Lokalizacja**: statystyki dzienne i wizyty zachowują tylko kod kraju. Widok na żywo przez godzinę zachowuje też miasto i współrzędne zaokrąglone do około 1 km. Dane pochodzą z nagłówków geolokalizacji CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jeśli nie ma w nich współrzędnych, backend wyszukuje IP w lokalnej bazie, a potem je odrzuca (`GEOIP_DISABLED=true` wyłącza to przy self-hostingu).
 - **URL-e nie zawierają search params** domyślnie, więc query stringi nigdy nie są przechwytywane.
-- **Sampling**: `sampleRate` rejestruje tylko część sesji w aplikacjach o dużym ruchu. Cele i ekspozycje eksperymentów są rejestrowane zawsze.
+- **Sampling**: `sampleRate` rejestruje tylko część sesji w aplikacjach o dużym ruchu. Cele i ekspozycje eksperymentów są rejestrowane zawsze. Przy wartości poniżej `1` lejek łączący strony i cele nie uwzględnia pominiętych wizyt.
 - **Wysyłka wsadowa (batched)**: jedno żądanie mniej więcej co 20 sekund (`flushInterval`) lub wcześniej, gdy w buforze jest 500 zdarzeń. Tylko cel `track()` jest wysyłany od razu.
 
 ### Zerowy koszt, gdy nie zainstalowano
@@ -469,9 +470,31 @@ Gdy projekt zbierze zdarzenia, strona **Analytics** w [Intlayer Studio](https://
 - **Odsłony** w wybranym oknie.
 - **Wykres zmian** dziennej liczby unikalnych odwiedzających.
 - Zakładki z podziałem na **Locale**, **Lokalizację** i **Strony**, które porządkują odbiorców według locale, kraju i strony.
-- **Sygnały**: każdy cel wysłany przez `track()`, dziennie, oraz eksperymenty, które go policzyły.
+- **Sygnały**: jeden wykres na każdy cel wysłany przez `track()`, według dni, z eksperymentami, które go policzyły.
+- **Lejki**: odsetek wizyt, które przechodzą z jednego kroku do następnego, według locale i kraju.
 
 <StudioView page="analytics" />
+
+### Lejki
+
+Lejek to uporządkowana lista kroków, na przykład strona główna, cennik, rejestracja, zakup. Otwórz [kartę Lejki](https://studio.intlayer.org/analytics#funnels), która pokazuje wszystkie Twoje lejki jeden pod drugim. Kliknij **Nowy lejek**, aby dodać kolejny, albo tytuł lejka, aby zmienić jego nazwę. Lejek bez nazwy przyjmuje nazwę pierwszego i ostatniego kroku, na przykład `/pricing → signup`. Każdy lejek przełącza się między widokami **Wyniki** i **Edytuj**.
+
+W widoku **Edytuj** zbuduj kroki:
+
+- Przeciągnij stronę lub cel między dwa kroki, aby je wstawić, albo kliknij, aby dodać na końcu.
+- Upuść na kroku, aby akceptował jedno lub drugie. Przydaje się to przy przetłumaczonych ścieżkach, takich jak `/pricing` lub `/tarifs`.
+- Przeciągnij krok, aby zmienić kolejność, albo ustaw focus na jego uchwycie i naciśnij strzałki w górę i w dół.
+- Wpisz ścieżkę z `*` w polu wyszukiwania, aby objąć kilka stron, na przykład `/blog/*`.
+
+**Wyniki** rysują lejek: zwęża się wraz z utratą wizyt. Pod każdym krokiem widać, ile wizyt utracono, dokąd przeszły i medianę czasu do następnego kroku. Rozwiń **Porównanie**, aby uszeregować locale lub kraje i zobaczyć kroki, w których któreś wypada wyraźnie poniżej pozostałych.
+
+Jak liczone są wizyty:
+
+- Jedna wizyta to jedna karta przeglądarki. Odwiedzający mogą otwierać inne strony między dwoma krokami.
+- Prefiksy locale są ignorowane: `/fr/pricing` liczy się jako `/pricing`.
+- Zakresy to 7, 30 lub 90 dni. Wizyty sprzed wprowadzenia lejków nie są uwzględniane.
+
+Członkowie projektu mogą zapisywać lejki. Reviewerzy mogą zbudować lejek i go przeglądać, ale nie mogą go zapisać.
 
 ## Często Zadawane Pytania
 
