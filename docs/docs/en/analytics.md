@@ -477,7 +477,13 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 
 ### Funnels
 
-A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels one below the other. Click **New funnel** to add one, or its title to rename it. An unnamed funnel takes the name of its first and last steps, such as `/pricing → signup`. Each funnel switches between **Results** and **Edit**.
+A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels in a grid. Click **Create** to add one.
+
+- Search a funnel by its name, or by a page or goal of its steps. The filters keep the funnels that use the selected signals or pages.
+- Drag a card by its handle to arrange the grid, or focus the handle and press the arrow keys. The order is saved in your browser.
+- Click **Expand** on a card to see the details, or switch to the list to show every funnel at full width.
+
+An open funnel switches between **Results** and **Edit**. Change its name in **Edit**. An unnamed funnel takes the name of its first and last steps, such as `/pricing → signup`.
 
 In **Edit**, build the steps:
 

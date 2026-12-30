@@ -19,7 +19,15 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
 import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
-import { Save, Trash2, Undo2, X } from '@intlayer/design-system/icons';
+import {
+  GripVertical,
+  Maximize2,
+  Minimize2,
+  Save,
+  Trash2,
+  Undo2,
+  X,
+} from '@intlayer/design-system/icons';
 import { Input } from '@intlayer/design-system/input';
 import {
   INSIGHTS_SECTION_CLASS_NAME,
@@ -40,6 +48,11 @@ import { FunnelChart } from './FunnelChart';
 import { FunnelPalette } from './FunnelPalette';
 import { applyDrop, getDefaultFunnelName, getRate } from './funnelUtils';
 import { useFunnelDrag } from './useFunnelDrag';
+import type { GridHandleProps, GridItemProps } from './useGridReorder';
+
+/** Card of the grid, over the others while it is dragged. */
+const CARD_CLASS_NAME =
+  'flex min-w-0 flex-col gap-6 rounded-2xl border border-neutral/20 bg-background p-5 data-dragging:z-10 data-dragging:shadow-lg';
 
 /** Reading the graph, or changing the steps. */
 type FunnelMode = 'results' | 'edit';
@@ -61,6 +74,14 @@ type FunnelItemProps = {
   isBreakdownOpen: boolean;
   /** Closes a new funnel, once saved or given up. */
   onClose?: () => void;
+  /** Whether it is a card of the grid, folded to its graph. */
+  isCard?: boolean;
+  /** Left out by the search or filters: hidden, to keep its unsaved changes. */
+  isHidden?: boolean;
+  /** Props of the element placed in the grid. */
+  itemProps?: GridItemProps;
+  /** Props of the button that moves the card. */
+  handleProps?: GridHandleProps;
 };
 
 /**
@@ -74,6 +95,10 @@ export const FunnelItem: FC<FunnelItemProps> = ({
   isLoadingOptions,
   isBreakdownOpen,
   onClose,
+  isCard = false,
+  isHidden = false,
+  itemProps,
+  handleProps,
 }) => {
   const content = useIntlayer('analytics-funnels');
   const { locale } = useLocale();
@@ -84,6 +109,7 @@ export const FunnelItem: FC<FunnelItemProps> = ({
   const [mode, setMode] = useState<FunnelMode>(
     savedFunnel ? 'results' : 'edit'
   );
+  const [isExpanded, setIsExpanded] = useState(false);
   const [segment, setSegment] = useState<FunnelSegment | undefined>();
   /** Unsaved changes. */
   const [changedFunnel, setChangedFunnel] = useState<FunnelInput | undefined>();
@@ -100,6 +126,8 @@ export const FunnelItem: FC<FunnelItemProps> = ({
   const { steps } = draft;
   const defaultName = getDefaultFunnelName(steps) || content.newFunnel.value;
   const isEditing = mode === 'edit';
+  const isCompact = isCard && !isExpanded;
+  const isNameEditable = canWrite && isEditing;
   const hasChanges = !hasSameContent(draft, savedFunnel ?? EMPTY_FUNNEL);
   const isReportNeeded = !isEditing && hasBecomeVisible;
 
@@ -123,6 +151,11 @@ export const FunnelItem: FC<FunnelItemProps> = ({
   const selectMode = (nextMode: FunnelMode) => {
     setMode(nextMode);
     setChoiceStepId(null);
+  };
+  const toggleExpanded = () => {
+    setIsExpanded(!isExpanded);
+    // The steps need the full width to be edited
+    if (isExpanded) selectMode('results');
   };
   const discardChanges = () => {
     setChangedFunnel(undefined);
@@ -181,20 +214,45 @@ export const FunnelItem: FC<FunnelItemProps> = ({
 
   return (
     <section
+      {...itemProps}
       ref={elementRef}
-      className={cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')}
+      hidden={isHidden}
+      className={
+        isCard
+          ? cn(CARD_CLASS_NAME, isExpanded && 'col-span-full')
+          : cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div
+        className={cn(
+          'flex items-center justify-between gap-y-3',
+          isCard ? 'gap-x-2' : 'gap-x-6',
+          !isCompact && 'flex-wrap'
+        )}
+      >
+        {isCard && (
+          <Button
+            {...handleProps}
+            label={
+              content.moveFunnel({ name: draft.name || defaultName }).value
+            }
+            title={content.moveFunnelHint.value}
+            Icon={GripVertical}
+            variant="hoverable"
+            size="icon-sm"
+            className="cursor-grab touch-none active:cursor-grabbing"
+          />
+        )}
         <h3
           className={cn(
-            'min-w-0 truncate text-lg font-medium text-text',
-            canWrite && 'sr-only'
+            'min-w-0 flex-1 truncate text-lg font-medium text-text',
+            isNameEditable && 'sr-only'
           )}
         >
           {draft.name || defaultName}
         </h3>
-        {/* The title is the name field: renaming needs no other view */}
-        {canWrite && (
+        {/* While editing, the name field stands for the title */}
+        {isNameEditable && (
           <div className="w-80 max-w-full">
             <Input
               value={draft.name}
@@ -206,13 +264,28 @@ export const FunnelItem: FC<FunnelItemProps> = ({
             />
           </div>
         )}
-        <SwitchSelector
-          choices={modeChoices}
-          value={mode}
-          onChange={selectMode}
-          shape="squircle"
-          size="sm"
-        />
+        <div className="ms-auto flex items-center gap-2">
+          {!isCompact && (
+            <SwitchSelector
+              choices={modeChoices}
+              value={mode}
+              onChange={selectMode}
+              shape="squircle"
+              size="sm"
+            />
+          )}
+          {isCard && (
+            <Button
+              label={(isExpanded ? content.collapse : content.expand).value}
+              title={(isExpanded ? content.collapse : content.expand).value}
+              Icon={isExpanded ? Minimize2 : Maximize2}
+              variant="hoverable"
+              size="icon-md"
+              aria-expanded={isExpanded}
+              onClick={toggleExpanded}
+            />
+          )}
+        </div>
       </div>
 
       {((canWrite && isEditing) || hasChanges || onClose) && (
@@ -282,17 +355,23 @@ export const FunnelItem: FC<FunnelItemProps> = ({
               {content.noStep}
             </p>
           )}
-          {steps.length > 0 && !report && <Skeleton className="h-96 w-full" />}
+          {steps.length > 0 && !report && (
+            <Skeleton className={cn('w-full', isCompact ? 'h-72' : 'h-96')} />
+          )}
           {report && enteredVisits > 0 && (
             <dl className="flex flex-wrap gap-y-6">
-              <Stat
-                label={content.enteredLabel}
-                value={formatNumber(enteredVisits)}
-              />
-              <Stat
-                label={content.convertedLabel}
-                value={formatNumber(convertedVisits)}
-              />
+              {!isCompact && (
+                <>
+                  <Stat
+                    label={content.enteredLabel}
+                    value={formatNumber(enteredVisits)}
+                  />
+                  <Stat
+                    label={content.convertedLabel}
+                    value={formatNumber(convertedVisits)}
+                  />
+                </>
+              )}
               <Stat
                 label={content.conversionLabel}
                 value={
@@ -325,6 +404,7 @@ export const FunnelItem: FC<FunnelItemProps> = ({
               steps={steps}
               results={report.steps}
               isStale={isPlaceholderData}
+              isCompact={isCompact}
               emptyMessage={
                 <>
                   <p className="font-medium text-text">{content.noVisit}</p>
@@ -337,7 +417,7 @@ export const FunnelItem: FC<FunnelItemProps> = ({
               }
             />
           )}
-          {report && enteredVisits > 0 && (
+          {!isCompact && report && enteredVisits > 0 && (
             <div className="flex flex-col gap-1 text-xs text-neutral">
               {startDate && <p>{content.dataSince({ date: startDate })}</p>}
               {report.isTruncated && <p>{content.truncated}</p>}
@@ -346,14 +426,17 @@ export const FunnelItem: FC<FunnelItemProps> = ({
         </div>
       )}
 
-      {report && report.steps.length > 1 && report.byLocale.length > 0 && (
-        <FunnelBreakdown
-          report={report}
-          segment={segment}
-          onSegmentChange={setSegment}
-          defaultIsOpen={isBreakdownOpen}
-        />
-      )}
+      {!isCompact &&
+        report &&
+        report.steps.length > 1 &&
+        report.byLocale.length > 0 && (
+          <FunnelBreakdown
+            report={report}
+            segment={segment}
+            onSegmentChange={setSegment}
+            defaultIsOpen={isBreakdownOpen || isCard}
+          />
+        )}
 
       <ConfirmModal
         isOpen={isDeleting}

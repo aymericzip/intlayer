@@ -7,6 +7,7 @@ import {
   applyDrop,
   buildFlowPath,
   findBiggestLoss,
+  findCardAt,
   findWeakSteps,
   formatDuration,
   getDefaultFunnelName,
@@ -18,6 +19,19 @@ const page = (value: string): FunnelTarget => ({ type: 'page', value });
 const step = (id: string): FunnelStep => ({ id, targets: [page(`/${id}`)] });
 const STEPS = [step('a'), step('b'), step('c')];
 const ids = (steps: FunnelStep[]) => steps.map(({ id }) => id).join('');
+
+it('finds the card under a point, none between two cards', () => {
+  const size = { top: 0, width: 100, height: 50 };
+  const cards = [
+    { itemId: 'a', left: 0, ...size },
+    { itemId: 'b', left: 120, ...size },
+  ];
+
+  expect(findCardAt(cards, 99, 10)).toBe('a');
+  expect(findCardAt(cards, 120, 0)).toBe('b');
+  expect(findCardAt(cards, 110, 10)).toBeUndefined();
+  expect(findCardAt(cards, 10, 50)).toBeUndefined();
+});
 
 describe('applyDrop', () => {
   const move = (stepId: string, index: number) =>

@@ -141,6 +141,8 @@ type FunnelChartProps = {
   isStale: boolean;
   /** Shown over the outline while no visit entered the funnel. */
   emptyMessage: ReactNode;
+  /** Shorter graph, without the detail of the losses. */
+  isCompact?: boolean;
 };
 
 /** Read-only graph of a funnel: the visits left and lost at each step. */
@@ -149,6 +151,7 @@ export const FunnelChart: FC<FunnelChartProps> = ({
   results,
   isStale,
   emptyMessage,
+  isCompact = false,
 }) => {
   const content = useIntlayer('analytics-funnels');
   const formatNumber = useNumber();
@@ -157,6 +160,7 @@ export const FunnelChart: FC<FunnelChartProps> = ({
   const enteredVisits = visits[0] ?? 0;
   const isEmpty = enteredVisits === 0;
   const biggestLoss = findBiggestLoss(visits);
+  const flowHeightClassName = isCompact ? 'h-40' : 'h-56';
   const shares = visits.map((count, index) =>
     isEmpty ? PLACEHOLDER_RATIO ** index : count / enteredVisits
   );
@@ -166,11 +170,12 @@ export const FunnelChart: FC<FunnelChartProps> = ({
       <ScrollFade orientation="horizontal">
         <div
           className={cn('relative transition-opacity', isStale && 'opacity-60')}
-          style={{ minWidth: `${steps.length * 11}rem` }}
+          style={{ minWidth: `${steps.length * (isCompact ? 8 : 11)}rem` }}
         >
           <div
             className={cn(
-              'absolute inset-x-0 h-56',
+              'absolute inset-x-0',
+              flowHeightClassName,
               isEmpty ? 'top-10' : 'top-28'
             )}
           >
@@ -229,8 +234,8 @@ export const FunnelChart: FC<FunnelChartProps> = ({
                       </Fragment>
                     )}
                   </div>
-                  <div className="h-56" aria-hidden />
-                  {!isEmpty && result && nextResult && (
+                  <div className={flowHeightClassName} aria-hidden />
+                  {!isCompact && !isEmpty && result && nextResult && (
                     <div className="px-4 pt-4 pb-2">
                       <StepLoss
                         current={result}
@@ -246,7 +251,12 @@ export const FunnelChart: FC<FunnelChartProps> = ({
         </div>
       </ScrollFade>
       {isEmpty && !isStale && (
-        <div className="pointer-events-none absolute inset-x-0 top-10 flex h-56 items-center justify-center p-4">
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-x-0 top-10 flex items-center justify-center p-4',
+            flowHeightClassName
+          )}
+        >
           <div className="flex max-w-md flex-col gap-1 rounded-xl border border-neutral/20 bg-background p-4 text-center text-sm text-neutral">
             {emptyMessage}
           </div>

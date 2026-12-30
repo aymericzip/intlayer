@@ -137,6 +137,33 @@ export const parseTypedPage = (text: string): FunnelTarget | null => {
   };
 };
 
+/** Place of a card in its grid, in pixels. */
+export type CardBounds = {
+  itemId: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+/**
+ * Card under a point of the grid.
+ *
+ * @param cards - Places of the cards.
+ * @param x - Horizontal position in the grid.
+ * @param y - Vertical position in the grid.
+ * @returns Its id, `undefined` between two cards.
+ */
+export const findCardAt = (
+  cards: CardBounds[],
+  x: number,
+  y: number
+): string | undefined =>
+  cards.find(
+    ({ left, top, width, height }) =>
+      x >= left && x < left + width && y >= top && y < top + height
+  )?.itemId;
+
 /** Ratio of two counts, `null` without any visit to divide by. */
 export const getRate = (part: number, total: number): number | null =>
   total > 0 ? part / total : null;
