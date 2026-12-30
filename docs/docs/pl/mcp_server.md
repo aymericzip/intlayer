@@ -333,7 +333,7 @@ Na serwerze zdalnym `intlayer-login` nie jest dostępne. Wyślij token sesji w n
 
 ## Narzędzia administratora platformy
 
-Te narzędzia są przeznaczone dla administratorów platformy, na przykład w instancji self-hosted. Są wyświetlane tylko na serwerze lokalnym, gdy administrator zaloguje się przez `intlayer-login`. Klucze dostępu nie mogą ich używać.
+Te narzędzia są przeznaczone dla administratorów platformy, na przykład w instancji self-hosted. Są wyświetlane tylko na serwerze lokalnym, gdy administrator zaloguje się przez `intlayer-login`. Działa też klucz dostępu administratora, jeśli ma uprawnienie `user:admin`.
 
 | Narzędzie                             | Do czego służy                                                                               |
 | ------------------------------------- | -------------------------------------------------------------------------------------------- |

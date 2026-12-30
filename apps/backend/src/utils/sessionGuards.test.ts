@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { Session } from '@/types/session.types';
 import {
-  assertAdminSignedIn,
+  assertAccountAdmin,
   assertPermission,
   assertProjectInOrganization,
   requireSession,
@@ -127,28 +127,30 @@ describe('assertPermission', () => {
   });
 });
 
-describe('assertAdminSignedIn', () => {
-  it('accepts the session of an admin only, never an access key', () => {
+describe('assertAccountAdmin', () => {
+  it('accepts admins, and their access keys with the explicit grant', () => {
     const getCode = (session: object) =>
-      getRefusal(() => assertAdminSignedIn(createSession(session)))?.errorKey;
+      getRefusal(() => assertAccountAdmin(createSession(session)))?.errorKey;
 
-    expect(getCode({ roles: ['admin'], authType: 'session' })).toBeUndefined();
-    expect(getCode({ roles: ['org_admin'], authType: 'session' })).toBe(
-      'PERMISSION_DENIED'
-    );
-    expect(getCode({ roles: ['admin'], accessKeyId: 'client' })).toBe(
-      'PERMISSION_DENIED'
-    );
-    expect(getCode({ roles: ['admin'], authType: 'oauth2' })).toBe(
-      'PERMISSION_DENIED'
-    );
-    // `intlayer login`, used by the CLI and the MCP server
+    expect(
+      getCode({ roles: ['admin'], permissions: ['user:admin'] })
+    ).toBeUndefined();
     expect(
       getCode({
         roles: ['admin'],
-        authType: 'oauth2',
-        session: { isCliSession: true },
+        permissions: ['user:admin'],
+        accessKeyId: 'client',
       })
     ).toBeUndefined();
+    expect(
+      getCode({
+        roles: ['admin'],
+        permissions: ['dictionary:write'],
+        accessKeyId: 'client',
+      })
+    ).toBe('PERMISSION_DENIED');
+    expect(getCode({ roles: ['org_admin'], permissions: ['user:admin'] })).toBe(
+      'PERMISSION_DENIED'
+    );
   });
 });

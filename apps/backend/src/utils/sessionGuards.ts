@@ -106,21 +106,18 @@ export const assertAdmin = (session: Session | null | undefined): void => {
 };
 
 /**
- * Checks that an Intlayer admin is signed in themselves, in the browser or
- * with `intlayer login` (CLI and MCP): a leaked access key must not give
- * access to the accounts of the users.
+ * Checks that an admin may act on the accounts of the users. An access key of
+ * an admin needs the `user:admin` grant, given to it explicitly: a leaked
+ * project key must not open the accounts.
  *
  * @throws GenericError `PERMISSION_DENIED`.
  */
-export const assertAdminSignedIn = (
+export const assertAccountAdmin = (
   session: Session | null | undefined
 ): void => {
   assertAdmin(session);
 
-  const isSignedIn =
-    session?.authType === 'session' || session?.session?.isCliSession === true;
-
-  if (session?.accessKeyId || !isSignedIn) {
+  if (!session?.permissions?.includes('user:admin')) {
     throw new GenericError('PERMISSION_DENIED');
   }
 };

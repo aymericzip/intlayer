@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import { dateTimeSchema } from './common';
+import { dateTimeSchema, typedStringSchema } from './common';
 import { defineRoute, defineRouteGroup } from './defineRoute';
 import { type OrganizationAPI, organizationSchema } from './organization';
 import {
@@ -9,6 +9,7 @@ import {
   projectSchema,
 } from './project';
 import { type ResponseData, responseDataSchema } from './responseData';
+import type { Permission } from './session';
 import { type UserAPI, userSchema } from './user';
 
 /** REST contract of the CLI session routes (`intlayer login`). */
@@ -43,6 +44,8 @@ export const cliSessionTokenContract = defineRouteGroup({
               organization: z.optional(z.nullable(organizationSchema)),
               /** Selected environment; backends before 9.13 do not return it. */
               environment: z.optional(z.nullable(environmentSchema)),
+              /** Of the session or access key; missing on older backends. */
+              permissions: z.optional(z.array(typedStringSchema<Permission>())),
             })
           ),
         },
@@ -63,4 +66,5 @@ export type GetCliSessionMeResult = ResponseData<{
   user?: UserAPI | null;
   organization?: OrganizationAPI | null;
   environment?: EnvironmentAPI | null;
+  permissions?: Permission[];
 }>;

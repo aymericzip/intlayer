@@ -333,7 +333,7 @@ Trên máy chủ từ xa, `intlayer-login` không khả dụng. Gửi session to
 
 ## Công cụ quản trị nền tảng
 
-Các công cụ này dành cho admin của nền tảng, ví dụ trên một instance self-hosted. Chúng chỉ được liệt kê trên máy chủ cục bộ, sau khi admin đăng nhập bằng `intlayer-login`. Access key không thể dùng chúng.
+Các công cụ này dành cho admin của nền tảng, ví dụ trên một instance self-hosted. Chúng chỉ được liệt kê trên máy chủ cục bộ, sau khi admin đăng nhập bằng `intlayer-login`. Access key của admin cũng dùng được nếu có quyền `user:admin`.
 
 | Công cụ                               | Dùng để                                                                                       |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |

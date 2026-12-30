@@ -24,8 +24,8 @@ const confirmationFields = {
 
 /**
  * Registers the tools of the platform admins: recent sign-ups, sessions and
- * deletion of an account. The backend refuses them to access keys, and records
- * who closed or deleted what, and why.
+ * deletion of an account. An access key needs the `user:admin` grant. The
+ * backend records who closed or deleted what, and why.
  *
  * @param server - MCP server.
  * @param options - Tool loader options.

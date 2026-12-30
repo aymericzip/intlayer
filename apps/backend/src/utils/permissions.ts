@@ -584,12 +584,15 @@ export const isDatabasePermission = (permission: Permission): boolean =>
 /**
  * Permissions of an access key created before grants were enforced: its
  * creator's permissions, without database or experiment access (spec
- * §10.2.1, finding 3). Those go to keys whose grants list them explicitly.
+ * §10.2.1, finding 3) nor the accounts of the users. Those go to keys whose
+ * grants list them explicitly.
  */
 export const LEGACY_ACCESS_KEY_PERMISSIONS: Permission[] =
   ALL_PERMISSIONS.filter(
     (permission) =>
-      !isDatabasePermission(permission) && !permission.startsWith('experiment:')
+      !isDatabasePermission(permission) &&
+      !permission.startsWith('experiment:') &&
+      permission !== 'user:admin'
   );
 
 /**

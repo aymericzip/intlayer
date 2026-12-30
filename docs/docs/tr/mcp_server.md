@@ -333,7 +333,7 @@ Uzak sunucuda `intlayer-login` kullanılamaz. Oturum token'ını `Authorization:
 
 ## Platform yönetici araçları
 
-Bu araçlar platform yöneticileri içindir, örneğin self-hosted bir kurulumda. Yalnızca yerel sunucuda, bir yönetici `intlayer-login` ile oturum açtıktan sonra listelenir. Erişim anahtarları bu araçları kullanamaz.
+Bu araçlar platform yöneticileri içindir, örneğin self-hosted bir kurulumda. Yalnızca yerel sunucuda, bir yönetici `intlayer-login` ile oturum açtıktan sonra listelenir. Bir yöneticinin erişim anahtarı da `user:admin` iznine sahipse çalışır.
 
 | Araç                                  | Ne için kullanılır                                                                             |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------- |

@@ -333,7 +333,7 @@ On the remote server, `intlayer-login` is not available. Send the session token 
 
 ## Platform admin tools
 
-These tools are for the admins of the platform, for example on a self-hosted instance. They are only listed on the local server, once an admin has signed in with `intlayer-login`. Access keys cannot use them.
+These tools are for the admins of the platform, for example on a self-hosted instance. They are only listed on the local server, once an admin has signed in with `intlayer-login`. The access key of an admin also works when it has the `user:admin` permission.
 
 | Tool                                  | Use it for                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------- |

@@ -332,7 +332,7 @@ Auf dem Remote-Server ist `intlayer-login` nicht verfügbar. Senden Sie das Sess
 
 ## Admin-Tools für die Plattform
 
-Diese Tools sind für die Admins der Plattform gedacht, zum Beispiel auf einer selbst gehosteten Instanz. Sie werden nur auf dem lokalen Server aufgelistet, sobald sich ein Admin mit `intlayer-login` angemeldet hat. Access Keys können sie nicht verwenden.
+Diese Tools sind für die Admins der Plattform gedacht, zum Beispiel auf einer selbst gehosteten Instanz. Sie werden nur auf dem lokalen Server aufgelistet, sobald sich ein Admin mit `intlayer-login` angemeldet hat. Der Access Key eines Admins funktioniert ebenfalls, wenn er die Berechtigung `user:admin` hat.
 
 | Tool                                  | Verwendung                                                                                    |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |

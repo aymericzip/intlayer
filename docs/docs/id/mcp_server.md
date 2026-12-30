@@ -333,7 +333,7 @@ Pada server jarak jauh, `intlayer-login` tidak tersedia. Kirim token sesi sebaga
 
 ## Tool admin platform
 
-Tool ini ditujukan untuk admin platform, misalnya pada instance self-hosted. Tool ini hanya ditampilkan pada server lokal, setelah admin masuk dengan `intlayer-login`. Access key tidak dapat menggunakannya.
+Tool ini ditujukan untuk admin platform, misalnya pada instance self-hosted. Tool ini hanya ditampilkan pada server lokal, setelah admin masuk dengan `intlayer-login`. Access key milik admin juga dapat digunakan jika memiliki izin `user:admin`.
 
 | Tool                                  | Kegunaan                                                                               |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |

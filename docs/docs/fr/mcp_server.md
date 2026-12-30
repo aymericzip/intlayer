@@ -333,7 +333,7 @@ Sur le serveur distant, `intlayer-login` n'est pas disponible. Envoyez le jeton 
 
 ## Outils d'administration de la plateforme
 
-Ces outils sont destinés aux admins de la plateforme, par exemple sur une instance auto-hébergée. Ils ne sont listés que sur le serveur local, une fois qu'un admin s'est connecté avec `intlayer-login`. Les clés d'accès ne peuvent pas les utiliser.
+Ces outils sont destinés aux admins de la plateforme, par exemple sur une instance auto-hébergée. Ils ne sont listés que sur le serveur local, une fois qu'un admin s'est connecté avec `intlayer-login`. La clé d'accès d'un admin fonctionne aussi si elle a la permission `user:admin`.
 
 | Outil                                 | Utilité                                                                                                   |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |

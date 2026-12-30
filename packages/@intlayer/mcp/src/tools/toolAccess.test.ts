@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { auth } from '@intlayer/config/built';
 import { loadServer, McpServer } from '../server/server';
 import { loadAdminTools } from './admin';
-import type { APIToolsOptions, LocalSession } from './apiAuth';
+import {
+  type APIToolsOptions,
+  clearAccessTokenCache,
+  type LocalSession,
+} from './apiAuth';
 import {
   getToolAccess,
   requireToolAccess,
@@ -82,6 +87,35 @@ describe('getToolAccess', () => {
 
     request.mockRejectedValueOnce(new Error('offline'));
     expect(await getToolAccess(signedInWith('clisession_offline'))).toEqual([
+      'studio',
+    ]);
+  });
+});
+
+describe('getToolAccess with an access key', () => {
+  const initialClientId = auth.clientId;
+
+  afterEach(() => {
+    auth.clientId = initialClientId;
+    vi.unstubAllEnvs();
+  });
+
+  const getKeyAccess = async (clientId: string, permissions: string[]) => {
+    auth.clientId = clientId;
+    vi.stubEnv('INTLAYER_CLIENT_SECRET', 'secret');
+    clearAccessTokenCache();
+    respond({ accessToken: 'token' });
+    respond({ project: {}, user: { role: 'admin' }, permissions });
+
+    return await getToolAccess({ allowEnvironmentCredentials: true });
+  };
+
+  it('needs the user:admin grant for the admin tools', async () => {
+    expect(await getKeyAccess('granted', ['user:admin'])).toEqual([
+      'studio',
+      'admin',
+    ]);
+    expect(await getKeyAccess('project', ['dictionary:write'])).toEqual([
       'studio',
     ]);
   });

@@ -333,7 +333,7 @@ En el servidor remoto, `intlayer-login` no está disponible. Envía el token de 
 
 ## Herramientas de administración de la plataforma
 
-Estas herramientas son para los administradores de la plataforma, por ejemplo en una instancia autoalojada. Solo se listan en el servidor local, cuando un administrador ha iniciado sesión con `intlayer-login`. Las claves de acceso no pueden usarlas.
+Estas herramientas son para los administradores de la plataforma, por ejemplo en una instancia autoalojada. Solo se listan en el servidor local, cuando un administrador ha iniciado sesión con `intlayer-login`. La clave de acceso de un administrador también sirve si tiene el permiso `user:admin`.
 
 | Herramienta                           | Para qué sirve                                                                                |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |

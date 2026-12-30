@@ -321,12 +321,10 @@ export const loadServer: LoadServer = ({ isLocal }) => {
     console.error('Error loading flag and experiment tools:', error);
   }
 
-  // Not on the hosted server: an admin session has no reason to transit there
+  // Not on the hosted server: admin credentials have no reason to transit there
   if (isLocal) {
     try {
-      loadAdminTools(requireToolAccess(server, 'admin'), {
-        getLocalSession,
-      });
+      loadAdminTools(requireToolAccess(server, 'admin'), apiToolsOptions);
     } catch (error) {
       console.error('Error loading admin tools:', error);
     }

@@ -4,6 +4,7 @@ import { type AppError, ErrorHandler } from '@utils/errors';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
+import type { Permission } from '@utils/permissions';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { OrganizationAPI } from '@/types/organization.types';
@@ -20,6 +21,7 @@ type CliSessionMe = {
   user: UserAPI | null;
   organization: OrganizationAPI | null;
   environment: EnvironmentAPI | null;
+  permissions?: Permission[];
 };
 
 export type GetCliSessionMeResult = ResponseData<CliSessionMe>;
@@ -85,7 +87,8 @@ export const getCliSessionMeHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, organization, environment } = request.session || {};
+  const { project, user, organization, environment, permissions } =
+    request.session || {};
 
   if (!project) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -111,6 +114,7 @@ export const getCliSessionMeHandler = async (
           user: mapUserToAPI(user ?? null),
           organization: mapOrganizationToAPI(organization ?? null),
           environment: environment ?? null,
+          permissions,
         },
       })
     );

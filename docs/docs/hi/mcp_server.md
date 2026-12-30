@@ -333,7 +333,7 @@ npx @intlayer/mcp
 
 ## Platform admin टूल
 
-ये टूल platform के admins के लिए हैं, जैसे किसी self-hosted instance पर। ये सिर्फ़ लोकल सर्वर पर दिखते हैं, जब कोई admin `intlayer-login` से साइन इन कर चुका हो। Access keys इन्हें इस्तेमाल नहीं कर सकतीं।
+ये टूल platform के admins के लिए हैं, जैसे किसी self-hosted instance पर। ये सिर्फ़ लोकल सर्वर पर दिखते हैं, जब कोई admin `intlayer-login` से साइन इन कर चुका हो। किसी admin की access key भी काम करती है, अगर उसके पास `user:admin` permission हो।
 
 | टूल                                    | उपयोग                                                                             |
 | ------------------------------------- | --------------------------------------------------------------------------------- |

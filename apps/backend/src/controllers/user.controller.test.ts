@@ -241,13 +241,13 @@ describe('admin actions on an account', () => {
     ['revokeUserSessions', revokeUserSessions],
     ['deleteUserAccount', deleteUserAccount],
   ])(
-    '%s refuses users and the access keys of admins',
+    '%s refuses users and access keys without the grant',
     async (_name, handler) => {
       vi.clearAllMocks();
 
       for (const session of [
         { roles: ['user'] },
-        { roles: ['admin'], accessKeyId: 'client' },
+        { roles: ['admin'], permissions: [], accessKeyId: 'client' },
       ]) {
         const reply = createReply();
         await handler(
@@ -268,7 +268,10 @@ describe('admin actions on an account', () => {
     const reply = createReply();
 
     await deleteUserAccount(
-      createAccountRequest({ roles: ['admin'], authType: 'session' }) as never,
+      createAccountRequest({
+        roles: ['admin'],
+        permissions: ['user:admin'],
+      }) as never,
       reply as unknown as FastifyReply
     );
 

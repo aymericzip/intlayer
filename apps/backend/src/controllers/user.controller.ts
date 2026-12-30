@@ -34,7 +34,7 @@ import {
   type ResponseData,
 } from '@utils/responseData';
 import { beginServerSentEventStream } from '@utils/serverSentEvents';
-import { assertAdminSignedIn, requireSession } from '@utils/sessionGuards';
+import { assertAccountAdmin, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { User, UserAPI } from '@/types/user.types';
@@ -507,7 +507,7 @@ export const getUserDeletionImpact = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    assertAdminSignedIn(request.session);
+    assertAccountAdmin(request.session);
 
     const { user: admin } = requireSession(request, 'user');
     const { user, impact } = await userAccountService.getUserDeletionImpact(
@@ -531,7 +531,7 @@ export const revokeUserSessions = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    assertAdminSignedIn(request.session);
+    assertAccountAdmin(request.session);
 
     const { user: admin } = requireSession(request, 'user');
     const { email, reason } = request.body;
@@ -558,7 +558,7 @@ export const deleteUserAccount = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    assertAdminSignedIn(request.session);
+    assertAccountAdmin(request.session);
 
     const { user: admin } = requireSession(request, 'user');
     const { email, reason, organizationIds } = request.body;

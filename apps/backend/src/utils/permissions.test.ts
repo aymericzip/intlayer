@@ -256,6 +256,11 @@ describe('database permissions (spec §10.2.3)', () => {
     );
     expect(ALL_PERMISSIONS.filter(isDatabasePermission)).toHaveLength(6);
   });
+
+  it('keeps the accounts of the users out of legacy access keys', () => {
+    expect(ALL_PERMISSIONS).toContain('user:admin');
+    expect(LEGACY_ACCESS_KEY_PERMISSIONS).not.toContain('user:admin');
+  });
 });
 
 describe('dictionary:write', () => {

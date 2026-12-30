@@ -333,7 +333,7 @@ Sul server remoto, `intlayer-login` non è disponibile. Invia il token di sessio
 
 ## Strumenti di amministrazione della piattaforma
 
-Questi strumenti sono per gli admin della piattaforma, per esempio su un'istanza self-hosted. Sono elencati solo sul server locale, dopo che un admin ha effettuato l'accesso con `intlayer-login`. Le chiavi di accesso non possono usarli.
+Questi strumenti sono per gli admin della piattaforma, per esempio su un'istanza self-hosted. Sono elencati solo sul server locale, dopo che un admin ha effettuato l'accesso con `intlayer-login`. Funziona anche la chiave di accesso di un admin, se ha il permesso `user:admin`.
 
 | Strumento                             | A cosa serve                                                                             |
 | ------------------------------------- | ---------------------------------------------------------------------------------------- |
