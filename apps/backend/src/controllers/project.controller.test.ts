@@ -10,7 +10,11 @@ import {
   updateProjectMembers,
 } from './project.controller';
 
-const project = { id: 'project', organizationId: 'organization' };
+const project: {
+  id: string;
+  organizationId: string;
+  sidebarSections?: Record<string, boolean | string>;
+} = { id: 'project', organizationId: 'organization' };
 const updateProjectById = vi.fn(async (_projectId: string, update: object) => ({
   ...project,
   ...update,
@@ -105,6 +109,40 @@ describe('pushProjectConfiguration', () => {
         data: expect.objectContaining({ sidebarSections: savedSections }),
       })
     );
+  });
+
+  it('keeps the push ID until a section default changes', async () => {
+    const sidebarSections = {
+      database: false,
+      variants: false,
+      flags: true,
+      experiments: false,
+      editor: true,
+      analytics: false,
+    };
+    project.sidebarSections = { ...sidebarSections, pushId: 'stored' };
+    updateProjectById.mockClear();
+
+    try {
+      await push({ ...configuration, sidebarSections });
+      expect(updateProjectById).toHaveBeenLastCalledWith(project.id, {
+        configuration,
+        sidebarSections: { ...sidebarSections, pushId: 'stored' },
+      });
+
+      await push({
+        ...configuration,
+        sidebarSections: { ...sidebarSections, analytics: true },
+      });
+      const [, update] = updateProjectById.mock.lastCall as [
+        string,
+        { sidebarSections: { analytics: boolean; pushId: string } },
+      ];
+      expect(update.sidebarSections.analytics).toBe(true);
+      expect(update.sidebarSections.pushId).not.toBe('stored');
+    } finally {
+      delete project.sidebarSections;
+    }
   });
 
   it('stores the detected framework on the project, not in its configuration', async () => {

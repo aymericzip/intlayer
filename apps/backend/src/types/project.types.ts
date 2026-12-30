@@ -140,6 +140,10 @@ export type ProjectData = {
     database: boolean;
     variants: boolean;
     flags: boolean;
+    experiments?: boolean;
+    editor?: boolean;
+    analytics?: boolean;
+    /** Changes with the values: Studio then drops the choices of the users. */
     pushId: string;
   };
   /** Framework read by the last CLI push, or detected on the application URL. */

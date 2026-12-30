@@ -6,8 +6,27 @@ import type {
 import { pushConfig } from './pushConfig';
 
 let configuration: Partial<
-  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio' | 'system'>
+  Pick<
+    IntlayerConfig,
+    | 'database'
+    | 'flags'
+    | 'experiments'
+    | 'editor'
+    | 'analytics'
+    | 'auth'
+    | 'studio'
+    | 'system'
+  >
 >;
+
+const noSections = {
+  database: false,
+  variants: false,
+  flags: false,
+  experiments: false,
+  editor: false,
+  analytics: false,
+};
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
 const updateEnvironment = vi.fn(async () => ({ data: [] }));
 const selectEnvironment = vi.fn(async () => ({}));
@@ -62,7 +81,7 @@ describe('config push sidebar defaults', () => {
     await pushConfig();
     expect(pushProjectConfiguration).toHaveBeenCalledWith(
       expect.objectContaining({
-        sidebarSections: { database: false, variants: false, flags: false },
+        sidebarSections: noSections,
       })
     );
   });
@@ -73,7 +92,7 @@ describe('config push sidebar defaults', () => {
     expect(pushProjectConfiguration).toHaveBeenCalledWith(
       expect.objectContaining({
         ...configuration,
-        sidebarSections: { database: false, variants: false, flags: true },
+        sidebarSections: { ...noSections, flags: true },
       })
     );
   });
@@ -89,10 +108,38 @@ describe('config push sidebar defaults', () => {
       expect.objectContaining({
         ...configuration,
         sidebarSections: {
+          ...noSections,
           database: true,
           variants: Boolean(variants),
-          flags: false,
         },
+      })
+    );
+  });
+
+  it.each([true, false])(
+    'follows the editor and the analytics set to %j',
+    async (enabled) => {
+      configuration.editor = { enabled, port: 8000 };
+      configuration.analytics = { enabled, flushInterval: 0, sampleRate: 1 };
+      await pushConfig();
+      expect(pushProjectConfiguration).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sidebarSections: {
+            ...noSections,
+            editor: enabled,
+            analytics: enabled,
+          },
+        })
+      );
+    }
+  );
+
+  it('enables the experiments once declared', async () => {
+    configuration.experiments = {};
+    await pushConfig();
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sidebarSections: { ...noSections, experiments: true },
       })
     );
   });

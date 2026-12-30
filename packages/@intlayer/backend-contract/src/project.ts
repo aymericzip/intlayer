@@ -204,6 +204,10 @@ const sidebarSectionsSchema = z.object({
   database: z.boolean(),
   variants: z.boolean(),
   flags: z.boolean(),
+  // Missing from the pushes of an older CLI
+  experiments: z.optional(z.boolean()),
+  editor: z.optional(z.boolean()),
+  analytics: z.optional(z.boolean()),
 });
 
 /**

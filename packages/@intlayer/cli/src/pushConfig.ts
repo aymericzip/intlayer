@@ -57,6 +57,10 @@ const pushProjectConfiguration = async (
           Boolean(table.variants)
         ),
         flags: config.flags !== undefined,
+        experiments: config.experiments !== undefined,
+        editor: config.editor?.enabled === true,
+        // Already `false` when `@intlayer/analytics` is not installed
+        analytics: config.analytics?.enabled === true,
       },
       framework: getProjectFramework(config.system.baseDir),
     });

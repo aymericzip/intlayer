@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-27
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio Navigation: Where to Find Every Page and Setting"
 description: "Find the right Intlayer Studio URL for each task: create an access key, add members, manage dictionaries, switch environment, change plan or delete your account."
@@ -152,17 +152,17 @@ Hidden by default:
 
 | Section                                        | How to show it                                                                                                                                                        |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database, Variants, Feature flags, Experiments | Click the settings icon at the top of the sidebar (**Visible sections**). **Feature flags** also shows Experiments.                                                   |
-| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, open [/dictionary](https://studio.intlayer.org/dictionary), then **Columns** > **Dictionary sections**.      |
-| Editor                                         | Shown once the project has an application URL. To show it earlier, use **Visible sections**.                                                                          |
+| Database, Variants, Feature flags, Experiments | Shown once declared in your pushed configuration. To show them earlier, click the settings icon (**Visible sections**).                                               |
+| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, use **Visible sections**.                                                                                    |
+| Editor                                         | Shown once `editor.enabled` is `true` in your pushed configuration. To show it earlier, use **Visible sections**.                                                     |
 | IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
 | Assets                                         | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
 | Scanner                                        | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
-| Analytics                                      | Shown once visits are collected with `@intlayer/analytics`. To show it earlier, use **Visible sections**.                                                             |
+| Analytics                                      | Shown once `@intlayer/analytics` is enabled in your pushed configuration, or visits are collected. To show it earlier, use **Visible sections**.                      |
 
-`npx intlayer config push` also shows Database and Feature flags when your `intlayer.config.ts` declares tables or flags.
+Run `npx intlayer config push` to update these defaults from your `intlayer.config.ts`. You can still check or uncheck any section in **Visible sections**: your browser remembers your choices, until a push changes the defaults.
 
-Your role can also hide a section: Database and Feature flags need the matching read permission.
+Your role can also hide a section: Database, Feature flags and Experiments need the matching read permission.
 
 ## Frequently Asked Questions
 

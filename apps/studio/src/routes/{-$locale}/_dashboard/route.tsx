@@ -60,7 +60,6 @@ import {
 } from '#hooks/useDashboardRightPanel';
 import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
-import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
 import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
 import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
@@ -208,7 +207,6 @@ function DashboardLayout() {
     trackVisitTag(currentTagKey);
   }, [currentTagKey, trackVisitTag]);
 
-  const { showCollections, showTags } = useDynamicDictionarySections();
   const { sections } = useSidebarSections();
   const { navigation } = useIntlayer('dashboard-sidebar');
   const { footerLinks } = useIntlayer('dashboard-footer-content');
@@ -331,7 +329,7 @@ function DashboardLayout() {
             title: formatFieldLabel(dictionaryKey),
           })),
         },
-        ...(showCollections
+        ...(sections.collections
           ? [
               {
                 key: 'collections',
@@ -355,7 +353,7 @@ function DashboardLayout() {
               },
             ]
           : []),
-        ...(showTags
+        ...(sections.tags
           ? [
               {
                 key: 'tags',
@@ -403,6 +401,10 @@ function DashboardLayout() {
             title: navigation.flags.title.value,
             description: navigation.flags.description.value,
           },
+        ]
+      : []),
+    ...(sections.experiments
+      ? [
           {
             key: 'experiments',
             href: App_Dashboard_Experiments_Path,

@@ -661,6 +661,29 @@ export type PushProjectConfigurationBody = RouteBody<
 >;
 export type PushProjectConfigurationResult = ResponseData<ProjectAPI>;
 
+type SidebarSections = NonNullable<
+  PushProjectConfigurationBody['sidebarSections']
+>;
+
+/**
+ * Pushed section defaults, with an id that only changes with them: pushing the
+ * same configuration again keeps the sections the users chose in Studio.
+ */
+const identifySidebarSections = (
+  pushed: SidebarSections,
+  stored: Project['sidebarSections']
+): NonNullable<Project['sidebarSections']> => {
+  const sectionNames = Object.keys(pushed) as (keyof SidebarSections)[];
+  const isUnchanged = sectionNames.every(
+    (section) => stored?.[section] === pushed[section]
+  );
+
+  return {
+    ...pushed,
+    pushId: (isUnchanged && stored?.pushId) || randomUUID(),
+  };
+};
+
 /**
  * Pushes a project configuration to the database.
  */
@@ -698,7 +721,10 @@ export const pushProjectConfiguration = async (
         projectObject.configuration
       ),
       ...(sidebarSections && {
-        sidebarSections: { ...sidebarSections, pushId: randomUUID() },
+        sidebarSections: identifySidebarSections(
+          sidebarSections,
+          projectObject.sidebarSections
+        ),
       }),
       ...(framework && { framework, isFrameworkDeclared: true }),
     });

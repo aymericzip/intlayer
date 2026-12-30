@@ -23,12 +23,15 @@ export const SidebarSettings = () => {
     editor: navigation.editor.title,
     ide: navigation.ide.title,
     database: navigation.database.title,
+    collections: navigation.collections.title,
+    tags: navigation.tags.title,
     variants: (
       <span>
         {navigation.variants.title} <bdi dir="ltr">(A/B)</bdi>
       </span>
     ),
     flags: navigation.flags.title,
+    experiments: navigation.experiments.title,
     assets: navigation.assets.title,
     scanner: navigation.scanner.title,
     analytics: navigation.analytics.title,
