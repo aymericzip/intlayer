@@ -300,7 +300,7 @@ With [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 **Permissive open-source license:**
 
-The entire toolkit is Apache 2.0.
+The entire toolkit is Apache 2.0 (CMS: Commons Clause).
 
 ## When vue-i18n is Still the Right Choice
 

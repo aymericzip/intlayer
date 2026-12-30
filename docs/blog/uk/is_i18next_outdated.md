@@ -276,7 +276,7 @@ Intlayer використовує відкритий підхід:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md) доповнює відсутні переклади в терміналі або в CI за допомогою ваших власних API-ключів OpenAI, Anthropic, Mistral або Gemini.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) має відкритий вихідний код і розгортається локально через Docker Compose.
-- Компілятор, CLI, редактор і CMS ліцензовані під Apache 2.0.
+- Компілятор, CLI, редактор і CMS ліцензовані під Apache 2.0 (CMS: Commons Clause).
 
 ## Де i18next все ще актуальний?
 

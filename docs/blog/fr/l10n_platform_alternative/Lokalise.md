@@ -70,7 +70,7 @@ Intlayer garde la boucle dans votre repo et votre CI :
 - Chaque composant a un fichier `.content.ts` ou JSON avec toutes les locales. Les types sont générés : `tsc` repère une clé manquante et le build repère une locale manquante.
 - `npx intlayer fill` n'envoie que les champs nouveaux ou modifiés à votre fournisseur (OpenAI, Anthropic, Mistral, Gemini) ou à un modèle local via Ollama ou LM Studio. Un fichier journal garde la trace de ce qui est déjà traduit, donc un texte inchangé n'est jamais envoyé deux fois.
 - Les non-développeurs modifient le texte dans l'éditeur visuel, qui tourne par-dessus votre app et réécrit les changements dans les fichiers de contenu. Le CMS gère le contenu qui doit changer sans déploiement.
-- Vous pouvez utiliser le cloud Intlayer, ou héberger vous-même le CMS et l'éditeur avec Docker. La version auto-hébergée est sous Apache-2.0, sans limite de sièges, de mots ni de projets.
+- Vous pouvez utiliser le cloud Intlayer, ou héberger vous-même le CMS et l'éditeur avec Docker. La version auto-hébergée est sous Apache-2.0 + Commons Clause, sans limite de sièges, de mots ni de projets.
 - `intlayer scan` audite une page déployée : `hreflang`, liens canoniques, `<html lang>` et contenu d'autres locales qui fuit dans le bundle JavaScript, ce qu'un TMS ne vérifie pas.
 
 - [commande fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer garde la boucle dans votre repo et votre CI :
 
 |                   | Lokalise                                  | Intlayer                                     |
 | :---------------- | :---------------------------------------- | :------------------------------------------- |
-| Licence           | Propriétaire                              | Apache-2.0, CMS et éditeur inclus            |
+| Licence           | Propriétaire                              | Apache-2.0 (CMS: Commons Clause)             |
 | Hébergement       | Cloud Lokalise                            | Auto-hébergé gratuitement, ou cloud Intlayer |
 | Facturation       | Mots traités, selon l'offre               | Gratuit en auto-hébergé, facture du modèle   |
 | Traduction IA     | Intégrée, comptée en mots traités         | Votre propre clé ou un modèle local          |

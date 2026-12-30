@@ -70,7 +70,7 @@ Intlayer trzyma pętlę w Twoim repo i CI:
 - Każdy komponent ma plik `.content.ts` lub JSON ze wszystkimi locale. Typy są generowane, więc `tsc` wyłapie brakujący klucz, a build brakujący locale.
 - `npx intlayer fill` wysyła tylko nowe lub zmienione pola do Twojego dostawcy (OpenAI, Anthropic, Mistral, Gemini) albo do lokalnego modelu przez Ollama lub LM Studio. Plik journal zapisuje, co już przetłumaczono, więc niezmieniony tekst nigdy nie jest wysyłany dwa razy.
 - Osoby, które nie programują, edytują tekst w edytorze wizualnym, który działa na Twojej aplikacji i zapisuje zmiany w plikach treści. CMS obsługuje treści, które muszą się zmieniać bez deployu.
-- Możesz korzystać z chmury Intlayer albo hostować CMS i edytor samodzielnie przez Dockera. Wersja self-hosted jest na Apache-2.0, bez limitu stanowisk, słów i projektów.
+- Możesz korzystać z chmury Intlayer albo hostować CMS i edytor samodzielnie przez Dockera. Wersja self-hosted jest na Apache-2.0 + Commons Clause, bez limitu stanowisk, słów i projektów.
 - `intlayer scan` audytuje wdrożoną stronę: `hreflang`, linki kanoniczne, `<html lang>` i treści innych locale wyciekające do bundla JavaScript. TMS tego nie sprawdza.
 
 - [komenda fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer trzyma pętlę w Twoim repo i CI:
 
 |                      | Lokalise                                | Intlayer                                 |
 | :------------------- | :-------------------------------------- | :--------------------------------------- |
-| Licencja             | Własnościowa                            | Apache-2.0, łącznie z CMS i edytorem     |
+| Licencja             | Własnościowa                            | Apache-2.0 (CMS: Commons Clause)         |
 | Hosting              | Chmura Lokalise                         | Darmowy self-hosting lub chmura Intlayer |
 | Rozliczenie          | Processed words, według planu           | Darmowy self-hosting, rachunek za model  |
 | Tłumaczenie AI       | Wbudowane, liczone jako processed words | Twój klucz lub lokalny model             |

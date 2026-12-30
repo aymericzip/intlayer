@@ -276,7 +276,7 @@ export const Hero = () => {
 
 - أمر [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) يتكفل بملء الترجمات الناقصة في الطرفية أو أدوات CI باستخدام مفاتيحك الخاصة من OpenAI أو Anthropic أو Mistral أو Gemini.
 - [نظام Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) مفتوح المصدر ويمكن استضافته ذاتياً عبر Docker Compose.
-- المترجم، والـ CLI، والمحرر، ونظام إدارة المحتوى جميعها مرخصة تحت رخصة Apache 2.0.
+- المترجم، والـ CLI، والمحرر، ونظام إدارة المحتوى جميعها مرخصة تحت رخصة Apache 2.0 (CMS: Commons Clause).
 
 ## متى تظل i18next خياراً ملائماً؟
 

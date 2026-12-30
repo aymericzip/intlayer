@@ -82,7 +82,7 @@ Intlayer khởi đầu là một thư viện i18n, rồi một CMS phát triển
 
 - Mỗi component khai báo nội dung trong một tệp `.content.ts` hoặc JSON nằm cạnh nó. Kiểu được sinh ra từ nội dung đó, nên thiếu một locale sẽ làm build thất bại, và không có dự án từ xa nào cần đồng bộ.
 - `npx intlayer fill` dịch các trường mới hoặc đã thay đổi bằng khóa OpenAI, Anthropic, Mistral hoặc Gemini của bạn, hoặc bằng mô hình cục bộ qua Ollama hay LM Studio. Bạn trả tiền trực tiếp cho nhà cung cấp.
-- CMS và trình chỉnh sửa trực quan được phát hành dưới dạng image Docker, một container all-in-one hoặc một stack Compose. Tất cả đều Apache-2.0, không giới hạn số ghế, số từ hay số dự án.
+- CMS và trình chỉnh sửa trực quan được phát hành dưới dạng image Docker, một container all-in-one hoặc một stack Compose. Tất cả đều Apache-2.0 + Commons Clause, không giới hạn số ghế, số từ hay số dự án.
 - Trong trình chỉnh sửa trực quan, bạn nhấp vào một đoạn văn bản trong ứng dụng đang chạy và sửa nó. Thay đổi được ghi lại vào đúng tệp nội dung và đi qua quy trình review thông thường.
 - Trong CI, `intlayer test` liệt kê các bản dịch còn thiếu, còn `intlayer scan` kiểm tra một trang đã deploy: `hreflang`, liên kết canonical, `<html lang>`, và lượng nội dung của các locale khác bị đóng gói vào JavaScript.
 - Các adapter tương thích giữ nguyên API của `next-intl`, `vue-i18n`, Lingui, `react-i18next` và `react-intl`, và các tệp JSON hoặc PO của bạn vẫn ở nguyên chỗ cũ.
@@ -96,7 +96,7 @@ Intlayer khởi đầu là một thư viện i18n, rồi một CMS phát triển
 
 |                          | Crowdin                                           | Intlayer                                  |
 | :----------------------- | :------------------------------------------------ | :---------------------------------------- |
-| Giấy phép                | Nền tảng độc quyền, CLI và SDK mã nguồn mở        | Apache-2.0, gồm cả CMS và trình chỉnh sửa |
+| Giấy phép                | Nền tảng độc quyền, CLI và SDK mã nguồn mở        | Apache-2.0 (CMS: Commons Clause)          |
 | Hosting                  | Cloud của Crowdin                                 | Tự host miễn phí, hoặc cloud của Intlayer |
 | Tính phí                 | Hosted words, theo gói                            | Miễn phí khi tự host, chỉ trả phí mô hình |
 | Dịch bằng AI             | Tích hợp sẵn, theo gói của Crowdin                | Khóa của bạn hoặc mô hình cục bộ          |

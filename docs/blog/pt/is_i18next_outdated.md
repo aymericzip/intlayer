@@ -276,7 +276,7 @@ O Intlayer apoia um formato aberto:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/autoFill.md) preenche traduções pendentes no terminal ou em pipelines de CI usando suas próprias chaves de API da OpenAI, Anthropic, Mistral ou Gemini.
 - O [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) é código aberto e pode ser hospedado via Docker Compose.
-- Compilador, CLI, editor e CMS são distribuídos sob a licença Apache 2.0.
+- Compilador, CLI, editor e CMS são distribuídos sob a licença Apache 2.0 (CMS: Commons Clause).
 
 ## Em quais cenários o i18next ainda faz sentido?
 

@@ -316,6 +316,10 @@ To add new documentation files to the translation system:
    bun run test
    ```
 
+## License of your contribution
+
+A contribution is published under the license of the folder that it changes: Apache 2.0 with the [Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) for `apps/studio` and `apps/backend`, the [Apache License 2.0](https://github.com/aymericzip/intlayer/blob/main/LICENSE) for the rest.
+
 ## Support the project
 
 [![GitHub Stars Counter](https://img.shields.io/github/stars/aymericzip/intlayer?style=social)](https://github.com/aymericzip/intlayer)

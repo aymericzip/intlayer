@@ -70,7 +70,7 @@ Intlayer keeps the loop inside your repo and your CI:
 - Each component has a `.content.ts` or JSON file with every locale. Types are generated, so `tsc` catches a missing key and the build catches a missing locale.
 - `npx intlayer fill` sends only new or changed fields to your provider (OpenAI, Anthropic, Mistral, Gemini) or to a local model through Ollama or LM Studio. A journal file records what was already translated, so unchanged text is never sent twice.
 - Non-developers edit text in the visual editor, which runs on top of your app and writes changes back to the content files. The CMS handles content that must change without a deploy.
-- You can use Intlayer cloud, or self-host the CMS and editor with Docker. The self-hosted version is Apache-2.0 and has no seat, word or project limit.
+- You can use Intlayer cloud, or self-host the CMS and editor with Docker. The self-hosted version is Apache-2.0 + Commons Clause and has no seat, word or project limit.
 - `intlayer scan` audits a deployed page for `hreflang`, canonical links, `<html lang>` and content of other locales leaking into the JavaScript bundle, which a TMS does not check.
 
 - [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer keeps the loop inside your repo and your CI:
 
 |                    | Lokalise                               | Intlayer                                |
 | :----------------- | :------------------------------------- | :-------------------------------------- |
-| Licence            | Proprietary                            | Apache-2.0, CMS and editor included     |
+| Licence            | Proprietary                            | Apache-2.0 (CMS: Commons Clause)        |
 | Hosting            | Lokalise cloud                         | Self-hosted for free, or Intlayer cloud |
 | Billing            | Processed words, by plan               | Free when self-hosted, your model bill  |
 | AI translation     | Built in, counted as processed words   | Your own key or a local model           |

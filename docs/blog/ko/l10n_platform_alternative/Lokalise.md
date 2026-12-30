@@ -70,7 +70,7 @@ Intlayer는 이 흐름을 저장소와 CI 안에 둡니다.
 - 각 컴포넌트에는 모든 로케일을 담은 `.content.ts` 또는 JSON 파일이 있습니다. 타입이 생성되므로 빠진 키는 `tsc`가, 빠진 로케일은 빌드가 잡아냅니다.
 - `npx intlayer fill`은 새로 추가되거나 바뀐 필드만 제공자(OpenAI, Anthropic, Mistral, Gemini)나 Ollama, LM Studio를 통한 로컬 모델로 보냅니다. 이미 번역한 내용은 저널 파일에 기록되므로, 바뀌지 않은 텍스트는 두 번 전송되지 않습니다.
 - 개발자가 아닌 사람은 앱 위에서 동작하는 비주얼 에디터에서 텍스트를 편집하고, 변경 사항은 콘텐츠 파일에 다시 기록됩니다. 배포 없이 바뀌어야 하는 콘텐츠는 CMS가 맡습니다.
-- Intlayer 클라우드를 쓰거나, CMS와 에디터를 Docker로 셀프 호스팅할 수 있습니다. 셀프 호스팅 버전은 Apache-2.0이며 좌석·단어·프로젝트 제한이 없습니다.
+- Intlayer 클라우드를 쓰거나, CMS와 에디터를 Docker로 셀프 호스팅할 수 있습니다. 셀프 호스팅 버전은 Apache-2.0 + Commons Clause이며 좌석·단어·프로젝트 제한이 없습니다.
 - `intlayer scan`은 배포된 페이지에서 `hreflang`, canonical 링크, `<html lang>`, 그리고 다른 로케일의 콘텐츠가 JavaScript 번들로 새어 들어가는지를 감사합니다. TMS는 이것을 확인하지 않습니다.
 
 - [fill 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer는 이 흐름을 저장소와 CI 안에 둡니다.
 
 |                  | Lokalise                              | Intlayer                                |
 | :--------------- | :------------------------------------ | :-------------------------------------- |
-| 라이선스         | 독점                                  | Apache-2.0, CMS와 에디터 포함           |
+| 라이선스         | 독점                                  | Apache-2.0 (CMS: Commons Clause)        |
 | 호스팅           | Lokalise 클라우드                     | 무료 셀프 호스팅 또는 Intlayer 클라우드 |
 | 과금             | Processed words, 플랜별               | 셀프 호스팅 시 무료, 모델 비용만        |
 | AI 번역          | 내장, processed words로 집계          | 자신의 키 또는 로컬 모델                |

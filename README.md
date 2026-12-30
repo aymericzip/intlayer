@@ -349,6 +349,12 @@ For more detailed guidelines on contributing to this project, please refer to th
 
 Contribute on [GitHub](https://github.com/aymericzip/intlayer), [GitLab](https://gitlab.com/ay.pineau/intlayer), or [Bitbucket](https://bitbucket.org/intlayer/intlayer/).
 
+### License
+
+Intlayer is under the [Apache License 2.0](https://github.com/aymericzip/intlayer/blob/main/LICENSE).
+
+[Studio](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) and its [backend](https://github.com/aymericzip/intlayer/blob/main/apps/backend/LICENSE.md) add the [Commons Clause](https://commonsclause.com/) to it: you can read, review, edit, share and self-host their code for free, inside your company too, but you cannot sell them, nor a service built on them. What was published before December 30, 2026 stays under the Apache License 2.0 alone.
+
 ### Thank You for the Support
 
 If you like Intlayer, give us a ⭐ on GitHub. It helps others discover the project!

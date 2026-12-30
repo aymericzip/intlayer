@@ -276,7 +276,7 @@ Intlayer 则采用开放的方案：
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 允许你在终端或 CI 中使用自己的 OpenAI、Anthropic、Mistral 或 Gemini API 密钥自动补齐缺失的翻译。
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 完全开源，支持通过 Docker Compose 自主部署。
-- 编译器、CLI、编辑器和 CMS 均在 Apache 2.0 协议下完全开源。
+- 编译器、CLI、编辑器和 CMS 均在 Apache 2.0 (CMS: Commons Clause) 协议下完全开源。
 
 ## 何时继续选择 i18next 依然合理？
 

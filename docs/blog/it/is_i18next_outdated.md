@@ -276,7 +276,7 @@ Intlayer sceglie una visione aperta:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md) completa le traduzioni mancanti nel terminale o in CI tramite chiavi API proprietarie (OpenAI, Anthropic, Mistral, Gemini).
 - Il [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) è open source e avviabile con Docker Compose.
-- Compilatore, CLI, editor e CMS sono tutti con licenza Apache 2.0.
+- Compilatore, CLI, editor e CMS sono tutti con licenza Apache 2.0 (CMS: Commons Clause).
 
 ## In quali casi i18next è ancora adatto?
 

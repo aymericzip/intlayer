@@ -325,7 +325,7 @@ Intlayer предлагает эти решения из коробки:
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
-**Лицензия Apache 2.0:**
+**Лицензия Apache 2.0 (CMS: Commons Clause):**
 
 Все компоненты экосистемы полностью открыты.
 

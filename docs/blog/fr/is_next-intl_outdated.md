@@ -327,7 +327,7 @@ Utilisez [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs
 
 **Licence open source permissive :**
 
-L'ensemble de l'écosystème est sous licence Apache 2.0.
+L'ensemble de l'écosystème est sous licence Apache 2.0 (CMS: Commons Clause).
 
 ## Dans quels cas next-intl reste-t-il adapté ?
 

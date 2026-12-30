@@ -70,7 +70,7 @@ Intlayer משאירה את המחזור בתוך ה-repo וה-CI שלכם:
 - לכל קומפוננטה יש קובץ `.content.ts` או JSON עם כל ה-locales. הטיפוסים נוצרים אוטומטית, כך ש-`tsc` תופס מפתח חסר וה-build תופס locale חסר.
 - `npx intlayer fill` שולח רק שדות חדשים או ששונו לספק שלכם (OpenAI, Anthropic, Mistral, Gemini) או למודל מקומי דרך Ollama או LM Studio. קובץ journal רושם מה כבר תורגם, כך שטקסט שלא השתנה לעולם לא נשלח פעמיים.
 - מי שלא מפתח עורך טקסט בעורך הוויזואלי, שרץ מעל האפליקציה שלכם וכותב את השינויים בחזרה לקובצי התוכן. ה-CMS מטפל בתוכן שצריך להשתנות בלי deploy.
-- אפשר להשתמש בענן של Intlayer, או לארח בעצמכם את ה-CMS והעורך עם Docker. הגרסה באירוח עצמי היא Apache-2.0, בלי מגבלת מושבים, מילים או פרויקטים.
+- אפשר להשתמש בענן של Intlayer, או לארח בעצמכם את ה-CMS והעורך עם Docker. הגרסה באירוח עצמי היא Apache-2.0 + Commons Clause, בלי מגבלת מושבים, מילים או פרויקטים.
 - `intlayer scan` בודק עמוד שפורסם: `hreflang`, קישורי canonical, `<html lang>` ותוכן של locales אחרים שדולף ל-bundle של ה-JavaScript. TMS לא בודק את זה.
 
 - [הפקודה fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer משאירה את המחזור בתוך ה-repo וה-CI שלכם:
 
 |                  | Lokalise                           | Intlayer                              |
 | :--------------- | :--------------------------------- | :------------------------------------ |
-| רישיון           | קנייני                             | Apache-2.0, כולל CMS ועורך            |
+| רישיון           | קנייני                             | Apache-2.0 (CMS: Commons Clause)      |
 | אירוח            | הענן של Lokalise                   | אירוח עצמי בחינם, או הענן של Intlayer |
 | חיוב             | Processed words, לפי תוכנית        | חינם באירוח עצמי, רק חשבון המודל      |
 | תרגום AI         | מובנה, נספר כ-processed words      | המפתח שלכם או מודל מקומי              |

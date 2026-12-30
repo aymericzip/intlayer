@@ -70,7 +70,7 @@ Intlayer giữ vòng lặp bên trong repo và CI của bạn:
 - Mỗi component có một tệp `.content.ts` hoặc JSON chứa tất cả locale. Kiểu được sinh tự động, nên `tsc` bắt được key thiếu và build bắt được locale thiếu.
 - `npx intlayer fill` chỉ gửi các trường mới hoặc đã thay đổi tới nhà cung cấp của bạn (OpenAI, Anthropic, Mistral, Gemini) hoặc tới mô hình cục bộ qua Ollama hay LM Studio. Một tệp journal ghi lại những gì đã được dịch, nên văn bản không đổi sẽ không bao giờ bị gửi hai lần.
 - Người không lập trình sửa văn bản trong trình chỉnh sửa trực quan, chạy ngay trên ứng dụng của bạn và ghi thay đổi lại vào tệp nội dung. CMS lo phần nội dung cần thay đổi mà không phải deploy.
-- Bạn có thể dùng cloud của Intlayer, hoặc tự host CMS và trình chỉnh sửa bằng Docker. Bản tự host dùng Apache-2.0, không giới hạn số ghế, số từ hay số dự án.
+- Bạn có thể dùng cloud của Intlayer, hoặc tự host CMS và trình chỉnh sửa bằng Docker. Bản tự host dùng Apache-2.0 + Commons Clause, không giới hạn số ghế, số từ hay số dự án.
 - `intlayer scan` kiểm tra một trang đã deploy: `hreflang`, liên kết canonical, `<html lang>` và nội dung của các locale khác bị lọt vào bundle JavaScript. TMS không kiểm tra những điều này.
 
 - [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer giữ vòng lặp bên trong repo và CI của bạn:
 
 |                      | Lokalise                              | Intlayer                                  |
 | :------------------- | :------------------------------------ | :---------------------------------------- |
-| Giấy phép            | Độc quyền                             | Apache-2.0, gồm cả CMS và trình chỉnh sửa |
+| Giấy phép            | Độc quyền                             | Apache-2.0 (CMS: Commons Clause)          |
 | Hosting              | Cloud của Lokalise                    | Tự host miễn phí, hoặc cloud của Intlayer |
 | Tính phí             | Processed words, theo gói             | Miễn phí khi tự host, chỉ trả phí mô hình |
 | Dịch bằng AI         | Tích hợp sẵn, tính là processed words | Khóa của bạn hoặc mô hình cục bộ          |

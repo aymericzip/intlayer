@@ -70,7 +70,7 @@ Intlayer tiene il ciclo dentro il vostro repo e la vostra CI:
 - Ogni componente ha un file `.content.ts` o JSON con tutti i locale. I tipi sono generati: `tsc` trova una chiave mancante e la build trova un locale mancante.
 - `npx intlayer fill` invia solo i campi nuovi o modificati al vostro provider (OpenAI, Anthropic, Mistral, Gemini) o a un modello locale tramite Ollama o LM Studio. Un file journal registra cosa è già tradotto, quindi un testo invariato non viene mai inviato due volte.
 - Chi non sviluppa modifica il testo nel visual editor, che gira sopra la vostra app e riscrive le modifiche nei file di contenuto. Il CMS gestisce i contenuti che devono cambiare senza deploy.
-- Potete usare il cloud Intlayer, oppure fare self-hosting del CMS e dell'editor con Docker. La versione self-hosted è Apache-2.0, senza limiti di posti, parole o progetti.
+- Potete usare il cloud Intlayer, oppure fare self-hosting del CMS e dell'editor con Docker. La versione self-hosted è Apache-2.0 + Commons Clause, senza limiti di posti, parole o progetti.
 - `intlayer scan` analizza una pagina deployata: `hreflang`, link canonici, `<html lang>` e contenuti di altri locale che finiscono nel bundle JavaScript, cosa che un TMS non controlla.
 
 - [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer tiene il ciclo dentro il vostro repo e la vostra CI:
 
 |                     | Lokalise                                     | Intlayer                                  |
 | :------------------ | :------------------------------------------- | :---------------------------------------- |
-| Licenza             | Proprietaria                                 | Apache-2.0, CMS ed editor inclusi         |
+| Licenza             | Proprietaria                                 | Apache-2.0 (CMS: Commons Clause)          |
 | Hosting             | Cloud Lokalise                               | Self-hosted gratis, oppure cloud Intlayer |
 | Fatturazione        | Parole elaborate, in base al piano           | Gratis in self-hosting, costo del modello |
 | Traduzione AI       | Integrata, conteggiata come parole elaborate | La vostra chiave o un modello locale      |

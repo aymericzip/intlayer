@@ -70,7 +70,7 @@ Intlayer döngüyü repo'nuzun ve CI'ınızın içinde tutar:
 - Her bileşenin tüm locale'leri içeren bir `.content.ts` veya JSON dosyası vardır. Tipler üretilir, böylece eksik bir key'i `tsc`, eksik bir locale'i build yakalar.
 - `npx intlayer fill` yalnızca yeni veya değişen alanları sağlayıcınıza (OpenAI, Anthropic, Mistral, Gemini) ya da Ollama veya LM Studio üzerinden yerel bir modele gönderir. Bir journal dosyası nelerin zaten çevrildiğini kaydeder, böylece değişmeyen metin asla iki kez gönderilmez.
 - Geliştirici olmayanlar metni, uygulamanızın üzerinde çalışan ve değişiklikleri içerik dosyalarına geri yazan görsel düzenleyicide düzenler. Deploy olmadan değişmesi gereken içerikle CMS ilgilenir.
-- Intlayer bulutunu kullanabilir ya da CMS ile editörü Docker ile self-host edebilirsiniz. Self-host sürümü Apache-2.0'dır; koltuk, kelime veya proje sınırı yoktur.
+- Intlayer bulutunu kullanabilir ya da CMS ile editörü Docker ile self-host edebilirsiniz. Self-host sürümü Apache-2.0 + Commons Clause'dır; koltuk, kelime veya proje sınırı yoktur.
 - `intlayer scan`, yayındaki bir sayfayı `hreflang`, canonical bağlantılar, `<html lang>` ve JavaScript bundle'ına sızan diğer locale içerikleri açısından denetler. Bir TMS bunu kontrol etmez.
 
 - [fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer döngüyü repo'nuzun ve CI'ınızın içinde tutar:
 
 |                      | Lokalise                                 | Intlayer                                |
 | :------------------- | :--------------------------------------- | :-------------------------------------- |
-| Lisans               | Tescilli                                 | Apache-2.0, CMS ve editör dahil         |
+| Lisans               | Tescilli                                 | Apache-2.0 (CMS: Commons Clause)        |
 | Barındırma           | Lokalise bulutu                          | Ücretsiz self-host veya Intlayer bulutu |
 | Faturalandırma       | Processed words, plana göre              | Self-host'ta ücretsiz, model faturanız  |
 | AI çevirisi          | Yerleşik, processed words olarak sayılır | Kendi anahtarınız veya yerel model      |

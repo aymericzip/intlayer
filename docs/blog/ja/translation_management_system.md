@@ -66,7 +66,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 | Locize   | プロプライエタリ、i18next チームが開発  | 不可             | 単語数と言語数、無料プランの後は月7ドルから           |
 | Tolgee   | オープンコア：Apache-2.0＋EE ライセンス | 可               | クラウドは月59ユーロから（年払い）、EE ライセンスキー |
 | Weblate  | GPL-3.0                                 | 可               | セルフホストは無料、ホスティングは有料                |
-| Intlayer | Apache-2.0、CMS とエディターを含む      | 可、利用制限なし | セルフホストは無料、クラウドプラン                    |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)        | 可、利用制限なし | セルフホストは無料、クラウドプラン                    |
 
 TMS ベンダーの中には i18n ライブラリに資金を出しているところもあります。i18next の README は Locize を作者たちの公式サービスとして紹介しています。Crowdin は `next-intl`、Lingui、`vue-i18n` をスポンサーしてきました。Paraglide は2026年11月に General Translation に加わりました。単語単位で課金するプラットフォームから資金を受けるライブラリには、リポジトリ内の翻訳を無料にする理由がほとんどありません。
 
@@ -76,7 +76,7 @@ TMS ベンダーの中には i18n ライブラリに資金を出していると�
 
 - Weblate は GPL の完全なオープンソースで、ほとんどのファイル形式を読み込めます。翻訳メモリを含め、従来型のホスト型 TMS に最も近いオープンソースの選択肢です。
 - Tolgee はオープンコアです。コードの大部分は Apache-2.0 ですが、公式バイナリには別ライセンスのエンタープライズモジュールが含まれ、キーで有効化されます。
-- Intlayer はライブラリ、CLI、ビジュアルエディター、CMS のバックエンド、ダッシュボードまですべて Apache-2.0 です。セルフホストではバックエンドにシート数、単語数、プロジェクト数の制限がなく、AI は自分のプロバイダーで動きます。対象は JavaScript フレームワークのみで、翻訳メモリはありません。
+- Intlayer はライブラリ、CLI、ビジュアルエディター、CMS のバックエンド、ダッシュボードまですべて Apache-2.0 (CMS: Commons Clause) です。セルフホストではバックエンドにシート数、単語数、プロジェクト数の制限がなく、AI は自分のプロバイダーで動きます。対象は JavaScript フレームワークのみで、翻訳メモリはありません。
 
 - [Intlayer セルフホストガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 

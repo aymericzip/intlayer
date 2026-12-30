@@ -82,7 +82,7 @@ Intlayer empezó como biblioteca i18n y fue creciendo con un CMS alrededor. Las 
 
 - Cada componente declara su contenido en un archivo `.content.ts` o JSON junto a él. Los tipos se generan a partir de ese contenido, así que un locale que falta rompe el build, y no hay ningún proyecto remoto que sincronizar.
 - `npx intlayer fill` traduce los campos nuevos o modificados con tu propia clave de OpenAI, Anthropic, Mistral o Gemini, o con un modelo local mediante Ollama o LM Studio. Pagas directamente al proveedor.
-- El CMS y el editor visual se distribuyen como imágenes Docker, ya sea un contenedor todo en uno o un stack de Compose. Todo está bajo Apache-2.0, sin límite de asientos, palabras ni proyectos.
+- El CMS y el editor visual se distribuyen como imágenes Docker, ya sea un contenedor todo en uno o un stack de Compose. Todo está bajo Apache-2.0 + Commons Clause, sin límite de asientos, palabras ni proyectos.
 - En el editor visual haces clic en un texto de tu app en ejecución y lo editas. El cambio se escribe en el archivo de contenido correcto y pasa por tu revisión habitual.
 - En CI, `intlayer test` lista las traducciones que faltan, e `intlayer scan` audita una página desplegada: `hreflang`, enlaces canónicos, `<html lang>` y cuánto contenido de otros locales viaja en el JavaScript.
 - Los adaptadores de compatibilidad mantienen las API de `next-intl`, `vue-i18n`, Lingui, `react-i18next` y `react-intl`, y tus archivos JSON o PO se quedan donde están.
@@ -96,7 +96,7 @@ Intlayer empezó como biblioteca i18n y fue creciendo con un CMS alrededor. Las 
 
 |                      | Crowdin                                         | Intlayer                                 |
 | :------------------- | :---------------------------------------------- | :--------------------------------------- |
-| Licencia             | Plataforma propietaria, CLI y SDK open source   | Apache-2.0, CMS y editor incluidos       |
+| Licencia             | Plataforma propietaria, CLI y SDK open source   | Apache-2.0 (CMS: Commons Clause)         |
 | Alojamiento          | Cloud de Crowdin                                | Autoalojado gratis, o cloud de Intlayer  |
 | Facturación          | Hosted words, según el plan                     | Gratis autoalojado, factura de tu modelo |
 | Traducción con IA    | Integrada, según los planes de Crowdin          | Tu propia clave o un modelo local        |

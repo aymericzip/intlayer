@@ -66,7 +66,7 @@ Harga diambil dari halaman harga setiap vendor pada 10 Desember 2026.
 | Locize   | Proprietary, dibuat oleh tim i18next  | Tidak                      | Kata dan bahasa, paket gratis lalu mulai $7/bulan |
 | Tolgee   | Open core: Apache-2.0 plus lisensi EE | Ya                         | Cloud mulai €59/bulan (tahunan), license key EE   |
 | Weblate  | GPL-3.0                               | Ya                         | Self-hosted gratis, hosting berbayar              |
-| Intlayer | Apache-2.0, termasuk CMS dan editor   | Ya, tanpa batas penggunaan | Self-hosted gratis, paket cloud                   |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)      | Ya, tanpa batas penggunaan | Self-hosted gratis, paket cloud                   |
 
 Beberapa vendor TMS juga mendanai library i18n. README i18next menyebut Locize sebagai layanan resmi para pembuatnya. Crowdin pernah mensponsori `next-intl`, Lingui, dan `vue-i18n`. Paraglide bergabung dengan General Translation pada November 2026. Library yang didanai oleh platform yang menagih per kata punya sedikit alasan untuk membuat terjemahan gratis di dalam repo Anda.
 
@@ -76,7 +76,7 @@ Jika Anda perlu memiliki platformnya sendiri, lihat tiga ini:
 
 - Weblate sepenuhnya open source di bawah GPL dan membaca sebagian besar format file. Ini padanan open source yang paling dekat dengan TMS hosted klasik, termasuk translation memory.
 - Tolgee bersifat open core. Sebagian besar kodenya Apache-2.0, tetapi binary resminya menyertakan modul enterprise dengan lisensi terpisah yang dibuka dengan sebuah key.
-- Intlayer berlisensi Apache-2.0 dari ujung ke ujung: library, CLI, editor visual, backend CMS, dan dashboard. Dalam mode self-hosted, backend tidak punya batas kursi, kata, atau proyek, dan AI berjalan di penyedia Anda sendiri. Intlayer hanya menargetkan framework JavaScript dan tidak punya translation memory.
+- Intlayer berlisensi Apache-2.0 (CMS: Commons Clause) dari ujung ke ujung: library, CLI, editor visual, backend CMS, dan dashboard. Dalam mode self-hosted, backend tidak punya batas kursi, kata, atau proyek, dan AI berjalan di penyedia Anda sendiri. Intlayer hanya menargetkan framework JavaScript dan tidak punya translation memory.
 
 - [Panduan self-hosting Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 

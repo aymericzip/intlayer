@@ -81,7 +81,7 @@ With no sync step, the repo and the platform cannot conflict, and nobody blocks 
 |                        | Phrase Strings                              | Intlayer                                 |
 | :--------------------- | :------------------------------------------ | :--------------------------------------- |
 | Built for              | Localization teams, agencies, enterprises   | Developers shipping JavaScript apps      |
-| License                | Proprietary                                 | Apache-2.0, CMS and editor included      |
+| License                | Proprietary                                 | Apache-2.0 (CMS: Commons Clause)         |
 | Hosting                | Phrase cloud                                | Self-hosted for free, or Intlayer cloud  |
 | AI translation         | Built in, on Phrase's plans                 | Your own key or a local model            |
 | Human translation      | Sold on the platform, from US$0.06 per word | Your own reviewers                       |
@@ -102,7 +102,7 @@ With no sync step, the repo and the platform cannot conflict, and nobody blocks 
 
 ## What "free" covers
 
-The library, CLI, visual editor, CMS backend and dashboard are all Apache-2.0. In self-hosted mode, the backend turns billing off: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
+The library, CLI, visual editor, CMS backend and dashboard are all Apache-2.0 (CMS: Commons Clause). In self-hosted mode, the backend turns billing off: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
 
 You still pay for two things: the machine it runs on, and the tokens your model consumes.
 
@@ -120,7 +120,7 @@ Memsource bought Phrase in January 2021, and the two brands merged in September 
 
 <Question title="Is there an open-source alternative to Phrase?">
 
-For JavaScript apps, Intlayer replaces Phrase Strings and can be self-hosted under Apache-2.0. For document translation and classic TMS workflows, Weblate is fully open source under the GPL. Tolgee is open core: most of the code is Apache-2.0, and enterprise features need a license key.
+For JavaScript apps, Intlayer replaces Phrase Strings and can be self-hosted under Apache-2.0 + Commons Clause. For document translation and classic TMS workflows, Weblate is fully open source under the GPL. Tolgee is open core: most of the code is Apache-2.0, and enterprise features need a license key.
 
 </Question>
 

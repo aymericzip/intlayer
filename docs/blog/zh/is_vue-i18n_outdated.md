@@ -300,7 +300,7 @@ Intlayer 提供了开箱即用的闭环工作流：
 
 **开源宽松授权：**
 
-全套组件均基于 Apache 2.0 协议发布。
+全套组件均基于 Apache 2.0 (CMS: Commons Clause) 协议发布。
 
 ## 什么时候选用 vue-i18n 依然合适？
 

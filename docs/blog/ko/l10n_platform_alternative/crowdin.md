@@ -82,7 +82,7 @@ Intlayer는 i18n 라이브러리로 시작했고, 그 주변에 CMS가 자라났
 
 - 각 컴포넌트는 옆에 있는 `.content.ts` 또는 JSON 파일에 콘텐츠를 선언합니다. 타입이 이 콘텐츠에서 생성되므로 로케일이 빠지면 빌드가 실패하고, 동기화할 원격 프로젝트도 없습니다.
 - `npx intlayer fill`은 새로 추가되거나 바뀐 필드를 OpenAI, Anthropic, Mistral, Gemini의 여러분 키로, 또는 Ollama나 LM Studio를 통한 로컬 모델로 번역합니다. 비용은 제공자에게 직접 냅니다.
-- CMS와 비주얼 에디터는 Docker 이미지로 제공됩니다. 올인원 컨테이너 하나 또는 Compose 스택입니다. 모두 Apache-2.0이며, 좌석·단어·프로젝트 수 제한이 없습니다.
+- CMS와 비주얼 에디터는 Docker 이미지로 제공됩니다. 올인원 컨테이너 하나 또는 Compose 스택입니다. 모두 Apache-2.0 + Commons Clause이며, 좌석·단어·프로젝트 수 제한이 없습니다.
 - 비주얼 에디터에서는 실행 중인 앱의 텍스트를 클릭해 바로 수정합니다. 변경 사항은 올바른 콘텐츠 파일에 다시 기록되고 평소의 리뷰를 거칩니다.
 - CI에서는 `intlayer test`가 누락된 번역을 나열하고, `intlayer scan`이 배포된 페이지를 감사합니다. `hreflang`, canonical 링크, `<html lang>`, 그리고 JavaScript에 다른 로케일 콘텐츠가 얼마나 실려 가는지 확인합니다.
 - 호환 어댑터는 `next-intl`, `vue-i18n`, Lingui, `react-i18next`, `react-intl`의 API를 그대로 유지하고, JSON이나 PO 파일도 지금 위치에 둡니다.
@@ -96,7 +96,7 @@ Intlayer는 i18n 라이브러리로 시작했고, 그 주변에 CMS가 자라났
 
 |                  | Crowdin                                           | Intlayer                                |
 | :--------------- | :------------------------------------------------ | :-------------------------------------- |
-| 라이선스         | 독점 플랫폼, CLI와 SDK는 오픈소스                 | Apache-2.0, CMS와 에디터 포함           |
+| 라이선스         | 독점 플랫폼, CLI와 SDK는 오픈소스                 | Apache-2.0 (CMS: Commons Clause)        |
 | 호스팅           | Crowdin 클라우드                                  | 무료 셀프 호스팅 또는 Intlayer 클라우드 |
 | 과금             | Hosted words, 플랜별                              | 셀프 호스팅 시 무료, 모델 비용만        |
 | AI 번역          | 내장, Crowdin 플랜 기준                           | 자신의 키 또는 로컬 모델                |

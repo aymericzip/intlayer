@@ -82,7 +82,7 @@ Intlayer bir i18n kütüphanesi olarak başladı ve etrafında bir CMS gelişti.
 
 - Her bileşen içeriğini yanındaki bir `.content.ts` veya JSON dosyasında tanımlar. Tipler bu içerikten üretilir, bu yüzden eksik bir locale build'i kırar ve senkronize tutulacak uzak bir proje yoktur.
 - `npx intlayer fill`, yeni veya değişen alanları kendi OpenAI, Anthropic, Mistral veya Gemini anahtarınızla ya da Ollama veya LM Studio üzerinden yerel bir modelle çevirir. Sağlayıcıya doğrudan ödersiniz.
-- CMS ve görsel düzenleyici Docker imajları olarak gelir: tek bir all-in-one container veya bir Compose stack. Hepsi Apache-2.0 lisanslıdır; koltuk, kelime veya proje sınırı yoktur.
+- CMS ve görsel düzenleyici Docker imajları olarak gelir: tek bir all-in-one container veya bir Compose stack. Hepsi Apache-2.0 + Commons Clause lisanslıdır; koltuk, kelime veya proje sınırı yoktur.
 - Görsel düzenleyicide çalışan uygulamanızdaki bir metne tıklayıp düzenlersiniz. Değişiklik doğru içerik dosyasına geri yazılır ve olağan review sürecinizden geçer.
 - CI'da `intlayer test` eksik çevirileri listeler, `intlayer scan` ise yayındaki bir sayfayı denetler: `hreflang`, canonical bağlantılar, `<html lang>` ve JavaScript'te diğer locale'lerden ne kadar içerik taşındığı.
 - Uyumluluk adaptörleri `next-intl`, `vue-i18n`, Lingui, `react-i18next` ve `react-intl` API'lerini korur, JSON veya PO dosyalarınız da yerinde kalır.
@@ -96,7 +96,7 @@ Intlayer bir i18n kütüphanesi olarak başladı ve etrafında bir CMS gelişti.
 
 |                      | Crowdin                                         | Intlayer                                |
 | :------------------- | :---------------------------------------------- | :-------------------------------------- |
-| Lisans               | Tescilli platform, açık kaynak CLI ve SDK'lar   | Apache-2.0, CMS ve editör dahil         |
+| Lisans               | Tescilli platform, açık kaynak CLI ve SDK'lar   | Apache-2.0 (CMS: Commons Clause)        |
 | Barındırma           | Crowdin bulutu                                  | Ücretsiz self-host veya Intlayer bulutu |
 | Faturalandırma       | Hosted words, plana göre                        | Self-host'ta ücretsiz, model faturanız  |
 | AI çevirisi          | Yerleşik, Crowdin planlarıyla                   | Kendi anahtarınız veya yerel model      |

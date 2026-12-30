@@ -327,7 +327,7 @@ Utiliza el [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/do
 
 **Licencia de código abierto permisiva:**
 
-Todo el código se distribuye bajo licencia Apache 2.0.
+Todo el código se distribuye bajo licencia Apache 2.0 (CMS: Commons Clause).
 
 ## ¿En qué escenarios sigue encajando next-intl?
 

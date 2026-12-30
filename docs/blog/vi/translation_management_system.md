@@ -58,15 +58,15 @@ Ngoài nền tảng, một số nhà cung cấp còn bán dịch thuật bởi c
 
 Giá lấy từ trang giá của từng nhà cung cấp vào ngày 10 tháng 12 năm 2026.
 
-| TMS      | Giấy phép                                 | Tự host                    | Cơ sở tính phí                                       |
-| :------- | :---------------------------------------- | :------------------------- | :--------------------------------------------------- |
-| Crowdin  | Độc quyền                                 | Không                      | Hosted words, Pro từ $75/tháng (trả theo năm)        |
-| Lokalise | Độc quyền                                 | Không                      | Processed words, từ $149/tháng                       |
-| Phrase   | Độc quyền                                 | Không                      | Gói nền tảng, cộng dịch thuật theo từ                |
-| Locize   | Độc quyền, do đội i18next phát triển      | Không                      | Số từ và ngôn ngữ, gói miễn phí rồi từ $7/tháng      |
-| Tolgee   | Open core: Apache-2.0 cộng giấy phép EE   | Có                         | Cloud từ €59/tháng (trả theo năm), khóa giấy phép EE |
-| Weblate  | GPL-3.0                                   | Có                         | Tự host miễn phí, hosting trả phí                    |
-| Intlayer | Apache-2.0, gồm cả CMS và trình chỉnh sửa | Có, không giới hạn sử dụng | Tự host miễn phí, các gói cloud                      |
+| TMS      | Giấy phép                               | Tự host                    | Cơ sở tính phí                                       |
+| :------- | :-------------------------------------- | :------------------------- | :--------------------------------------------------- |
+| Crowdin  | Độc quyền                               | Không                      | Hosted words, Pro từ $75/tháng (trả theo năm)        |
+| Lokalise | Độc quyền                               | Không                      | Processed words, từ $149/tháng                       |
+| Phrase   | Độc quyền                               | Không                      | Gói nền tảng, cộng dịch thuật theo từ                |
+| Locize   | Độc quyền, do đội i18next phát triển    | Không                      | Số từ và ngôn ngữ, gói miễn phí rồi từ $7/tháng      |
+| Tolgee   | Open core: Apache-2.0 cộng giấy phép EE | Có                         | Cloud từ €59/tháng (trả theo năm), khóa giấy phép EE |
+| Weblate  | GPL-3.0                                 | Có                         | Tự host miễn phí, hosting trả phí                    |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)        | Có, không giới hạn sử dụng | Tự host miễn phí, các gói cloud                      |
 
 Một số nhà cung cấp TMS cũng tài trợ cho các thư viện i18n. README của i18next giới thiệu Locize là dịch vụ chính thức của những người tạo ra nó. Crowdin đã tài trợ `next-intl`, Lingui và `vue-i18n`. Paraglide gia nhập General Translation vào tháng 11 năm 2026. Một thư viện được tài trợ bởi nền tảng tính phí theo từ có rất ít lý do để làm cho việc dịch trong repo của bạn trở thành miễn phí.
 
@@ -76,7 +76,7 @@ Nếu bạn cần sở hữu nền tảng, hãy xem ba cái tên này:
 
 - Weblate hoàn toàn mã nguồn mở theo GPL và đọc được hầu hết các định dạng tệp. Đây là phương án mã nguồn mở gần nhất với một TMS được host kiểu truyền thống, có cả bộ nhớ dịch.
 - Tolgee theo mô hình open core. Phần lớn code dùng Apache-2.0, nhưng các binary chính thức có kèm module enterprise theo giấy phép riêng, được mở khóa bằng một key.
-- Intlayer dùng Apache-2.0 từ đầu đến cuối: thư viện, CLI, trình chỉnh sửa trực quan, backend CMS và dashboard. Ở chế độ tự host, backend không giới hạn số ghế, số từ hay số dự án, và AI chạy qua nhà cung cấp của chính bạn. Nó chỉ nhắm đến các framework JavaScript và không có bộ nhớ dịch.
+- Intlayer dùng Apache-2.0 (CMS: Commons Clause) từ đầu đến cuối: thư viện, CLI, trình chỉnh sửa trực quan, backend CMS và dashboard. Ở chế độ tự host, backend không giới hạn số ghế, số từ hay số dự án, và AI chạy qua nhà cung cấp của chính bạn. Nó chỉ nhắm đến các framework JavaScript và không có bộ nhớ dịch.
 
 - [Hướng dẫn tự host Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

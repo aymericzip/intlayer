@@ -82,7 +82,7 @@ Intlayer berawal sebagai library i18n, lalu tumbuh CMS di sekitarnya. Bagian yan
 
 - Setiap komponen mendeklarasikan kontennya dalam file `.content.ts` atau JSON di sebelahnya. Tipe dihasilkan dari konten tersebut, jadi locale yang hilang membuat build gagal, dan tidak ada proyek jarak jauh yang perlu disinkronkan.
 - `npx intlayer fill` menerjemahkan field baru atau yang berubah dengan key OpenAI, Anthropic, Mistral, atau Gemini milik Anda, atau dengan model lokal lewat Ollama atau LM Studio. Anda membayar penyedia secara langsung.
-- CMS dan editor visual dikirim sebagai image Docker, baik satu container all-in-one maupun stack Compose. Semuanya Apache-2.0, tanpa batas kursi, kata, atau proyek.
+- CMS dan editor visual dikirim sebagai image Docker, baik satu container all-in-one maupun stack Compose. Semuanya Apache-2.0 + Commons Clause, tanpa batas kursi, kata, atau proyek.
 - Di editor visual, Anda mengklik teks di aplikasi yang sedang berjalan lalu mengeditnya. Perubahan ditulis kembali ke file konten yang tepat dan melewati review seperti biasa.
 - Di CI, `intlayer test` menampilkan terjemahan yang hilang, dan `intlayer scan` mengaudit halaman yang sudah di-deploy: `hreflang`, link canonical, `<html lang>`, dan berapa banyak konten locale lain yang ikut terkirim di JavaScript.
 - Adaptor kompatibilitas mempertahankan API `next-intl`, `vue-i18n`, Lingui, `react-i18next`, dan `react-intl`, dan file JSON atau PO Anda tetap di tempatnya.
@@ -96,7 +96,7 @@ Intlayer berawal sebagai library i18n, lalu tumbuh CMS di sekitarnya. Bagian yan
 
 |                    | Crowdin                                         | Intlayer                                 |
 | :----------------- | :---------------------------------------------- | :--------------------------------------- |
-| Lisensi            | Platform proprietary, CLI dan SDK open source   | Apache-2.0, termasuk CMS dan editor      |
+| Lisensi            | Platform proprietary, CLI dan SDK open source   | Apache-2.0 (CMS: Commons Clause)         |
 | Hosting            | Cloud Crowdin                                   | Self-host gratis, atau cloud Intlayer    |
 | Penagihan          | Hosted words, per paket                         | Gratis jika self-host, hanya biaya model |
 | Terjemahan AI      | Bawaan, dalam paket Crowdin                     | Key Anda sendiri atau model lokal        |

@@ -82,7 +82,7 @@ Intlayer 最初是一个 i18n 库，后来围绕它发展出了 CMS。可以替�
 
 - 每个组件在旁边的 `.content.ts` 或 JSON 文件中声明自己的内容。类型由这些内容生成，因此缺少某个语言环境会导致构建失败，也不存在需要同步的远程项目。
 - `npx intlayer fill` 使用你自己的 OpenAI、Anthropic、Mistral 或 Gemini 密钥，或通过 Ollama、LM Studio 使用本地模型，翻译新增或修改的字段。费用直接付给提供商。
-- CMS 和可视化编辑器以 Docker 镜像形式提供，可以是一个一体化容器，也可以是一个 Compose 栈。全部采用 Apache-2.0，没有席位、词数或项目数量的限制。
+- CMS 和可视化编辑器以 Docker 镜像形式提供，可以是一个一体化容器，也可以是一个 Compose 栈。全部采用 Apache-2.0 + Commons Clause，没有席位、词数或项目数量的限制。
 - 在可视化编辑器中，你点击正在运行的应用里的文本即可编辑。修改会写回正确的内容文件，并走你平常的审核流程。
 - 在 CI 中，`intlayer test` 列出缺失的翻译，`intlayer scan` 审计已部署的页面：`hreflang`、canonical 链接、`<html lang>`，以及 JavaScript 中携带了多少其他语言环境的内容。
 - 兼容适配器保留了 `next-intl`、`vue-i18n`、Lingui、`react-i18next` 和 `react-intl` 的 API，你的 JSON 或 PO 文件也留在原处。
@@ -96,7 +96,7 @@ Intlayer 最初是一个 i18n 库，后来围绕它发展出了 CMS。可以替�
 
 |                  | Crowdin                                        | Intlayer                          |
 | :--------------- | :--------------------------------------------- | :-------------------------------- |
-| 许可证           | 专有平台，CLI 和 SDK 开源                      | Apache-2.0，包括 CMS 和编辑器     |
+| 许可证           | 专有平台，CLI 和 SDK 开源                      | Apache-2.0 (CMS: Commons Clause)  |
 | 托管             | Crowdin 云                                     | 免费自托管，或 Intlayer 云        |
 | 计费             | Hosted words，按计划                           | 自托管免费，只付模型费用          |
 | AI 翻译          | 内置，按 Crowdin 计划                          | 你自己的密钥或本地模型            |

@@ -82,7 +82,7 @@ Intlayer è nato come libreria i18n e attorno è cresciuto un CMS. Le parti che 
 
 - Ogni componente dichiara i suoi contenuti in un file `.content.ts` o JSON accanto a sé. I tipi sono generati da quei contenuti: un locale mancante fa fallire la build, e non c'è nessun progetto remoto da tenere sincronizzato.
 - `npx intlayer fill` traduce i campi nuovi o modificati con la vostra chiave OpenAI, Anthropic, Mistral o Gemini, oppure con un modello locale tramite Ollama o LM Studio. Pagate direttamente il provider.
-- Il CMS e il visual editor sono distribuiti come immagini Docker, un container all-in-one oppure uno stack Compose. Tutto è Apache-2.0, senza limiti di posti, parole o progetti.
+- Il CMS e il visual editor sono distribuiti come immagini Docker, un container all-in-one oppure uno stack Compose. Tutto è Apache-2.0 + Commons Clause, senza limiti di posti, parole o progetti.
 - Nel visual editor cliccate su un testo della vostra app in esecuzione e lo modificate. La modifica viene riscritta nel file di contenuto giusto e passa dalla vostra review abituale.
 - In CI, `intlayer test` elenca le traduzioni mancanti, e `intlayer scan` analizza una pagina deployata: `hreflang`, link canonici, `<html lang>` e quanto contenuto di altri locale finisce nel JavaScript.
 - Gli adapter di compatibilità mantengono le API di `next-intl`, `vue-i18n`, Lingui, `react-i18next` e `react-intl`, e i vostri file JSON o PO restano dove sono.
@@ -96,7 +96,7 @@ Intlayer è nato come libreria i18n e attorno è cresciuto un CMS. Le parti che 
 
 |                      | Crowdin                                         | Intlayer                                  |
 | :------------------- | :---------------------------------------------- | :---------------------------------------- |
-| Licenza              | Piattaforma proprietaria, CLI e SDK open source | Apache-2.0, CMS ed editor inclusi         |
+| Licenza              | Piattaforma proprietaria, CLI e SDK open source | Apache-2.0 (CMS: Commons Clause)          |
 | Hosting              | Cloud Crowdin                                   | Self-hosted gratis, oppure cloud Intlayer |
 | Fatturazione         | Hosted words, in base al piano                  | Gratis in self-hosting, costo del modello |
 | Traduzione AI        | Integrata, nei piani Crowdin                    | La vostra chiave o un modello locale      |

@@ -64,6 +64,8 @@ RUN bun run build && bun scripts/generate-sw.ts
 # Runner — use oven/bun base image to avoid npm install overhead
 FROM oven/bun:1.5.0-alpine AS runner
 
+LABEL org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
+
 WORKDIR /app
 
 ENV NODE_ENV=production

@@ -70,7 +70,7 @@ Intlayer menjaga siklusnya tetap di dalam repo dan CI Anda:
 - Setiap komponen punya file `.content.ts` atau JSON berisi semua locale. Tipe dihasilkan otomatis, jadi `tsc` menangkap key yang hilang dan build menangkap locale yang hilang.
 - `npx intlayer fill` hanya mengirim field baru atau yang berubah ke penyedia Anda (OpenAI, Anthropic, Mistral, Gemini) atau ke model lokal lewat Ollama atau LM Studio. File journal mencatat apa yang sudah diterjemahkan, sehingga teks yang tidak berubah tidak pernah dikirim dua kali.
 - Non-developer mengedit teks di editor visual, yang berjalan di atas aplikasi Anda dan menulis perubahan kembali ke file konten. CMS menangani konten yang harus berubah tanpa deploy.
-- Anda bisa memakai cloud Intlayer, atau self-host CMS dan editor dengan Docker. Versi self-hosted berlisensi Apache-2.0, tanpa batas kursi, kata, atau proyek.
+- Anda bisa memakai cloud Intlayer, atau self-host CMS dan editor dengan Docker. Versi self-hosted berlisensi Apache-2.0 + Commons Clause, tanpa batas kursi, kata, atau proyek.
 - `intlayer scan` mengaudit halaman yang sudah di-deploy: `hreflang`, link canonical, `<html lang>`, dan konten locale lain yang bocor ke bundle JavaScript. TMS tidak memeriksa hal ini.
 
 - [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer menjaga siklusnya tetap di dalam repo dan CI Anda:
 
 |                    | Lokalise                                  | Intlayer                                 |
 | :----------------- | :---------------------------------------- | :--------------------------------------- |
-| Lisensi            | Proprietary                               | Apache-2.0, termasuk CMS dan editor      |
+| Lisensi            | Proprietary                               | Apache-2.0 (CMS: Commons Clause)         |
 | Hosting            | Cloud Lokalise                            | Self-host gratis, atau cloud Intlayer    |
 | Penagihan          | Processed words, per paket                | Gratis jika self-host, hanya biaya model |
 | Terjemahan AI      | Bawaan, dihitung sebagai processed words  | Key Anda sendiri atau model lokal        |

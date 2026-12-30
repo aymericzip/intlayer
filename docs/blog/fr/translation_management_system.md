@@ -66,7 +66,7 @@ Prix relevés sur la page de prix de chaque éditeur le 10 décembre 2026.
 | Locize   | Propriétaire, conçu par l'équipe i18next   | Non                      | Mots et langues, offre gratuite puis dès 7 $/mois |
 | Tolgee   | Open core : Apache-2.0 plus une licence EE | Oui                      | Cloud dès 59 €/mois (annuel), clé de licence EE   |
 | Weblate  | GPL-3.0                                    | Oui                      | Auto-hébergé gratuit, hébergement payant          |
-| Intlayer | Apache-2.0, CMS et éditeur inclus          | Oui, sans limite d'usage | Auto-hébergé gratuit, offres cloud                |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)           | Oui, sans limite d'usage | Auto-hébergé gratuit, offres cloud                |
 
 Plusieurs éditeurs de TMS financent aussi des bibliothèques i18n. Le README d'i18next présente Locize comme le service officiel de ses créateurs. Crowdin a sponsorisé `next-intl`, Lingui et `vue-i18n`. Paraglide a rejoint General Translation en novembre 2026. Une bibliothèque financée par une plateforme facturée au mot a peu de raisons de rendre la traduction gratuite dans votre repo.
 
@@ -76,7 +76,7 @@ Si vous devez être propriétaire de la plateforme, regardez ces trois-là :
 
 - Weblate est entièrement open source sous GPL et lit la plupart des formats de fichiers. C'est l'équivalent open source le plus proche d'un TMS hébergé classique, mémoire de traduction comprise.
 - Tolgee est open core. L'essentiel du code est sous Apache-2.0, mais les binaires officiels incluent des modules enterprise sous une licence distincte, débloqués par une clé.
-- Intlayer est sous Apache-2.0 de bout en bout : bibliothèque, CLI, éditeur visuel, backend du CMS et dashboard. En mode auto-hébergé, le backend n'a aucune limite de sièges, de mots ni de projets, et l'IA tourne sur votre propre fournisseur. Il ne vise que les frameworks JavaScript, et n'a pas de mémoire de traduction.
+- Intlayer est sous Apache-2.0 (CMS: Commons Clause) de bout en bout : bibliothèque, CLI, éditeur visuel, backend du CMS et dashboard. En mode auto-hébergé, le backend n'a aucune limite de sièges, de mots ni de projets, et l'IA tourne sur votre propre fournisseur. Il ne vise que les frameworks JavaScript, et n'a pas de mémoire de traduction.
 
 - [Guide de self-hosting d'Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md)
 

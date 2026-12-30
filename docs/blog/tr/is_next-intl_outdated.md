@@ -327,7 +327,7 @@ Teknik olmayan ekiplerin Git ile entegre biçimde metin düzenlemesi için [Intl
 
 **Özgür Açık Kaynak Lisansı:**
 
-Tüm araçlar Apache 2.0 lisansı altındadır.
+Tüm araçlar Apache 2.0 (CMS: Commons Clause) lisansı altındadır.
 
 ## next-intl Hangi Durumlarda Halen Tercih Edilebilir?
 

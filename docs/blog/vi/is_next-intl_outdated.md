@@ -327,7 +327,7 @@ Sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/d
 
 **Bản Quyền Mã Nguồn Mở Tự Do:**
 
-Toàn bộ hệ thống được cấp phép theo Apache 2.0.
+Toàn bộ hệ thống được cấp phép theo Apache 2.0 (CMS: Commons Clause).
 
 ## Khi Nào next-intl Vẫn Là Lựa Chọn Thích Hợp?
 

@@ -195,6 +195,8 @@ RUN bun run build && bun scripts/generate-sw.ts
 # ---------------------------------------------------------------------------
 FROM oven/bun:1.5.0-alpine AS backend
 
+LABEL org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
+
 # System deps for headless Chromium (Puppeteer screenshots)
 RUN apk add --no-cache \
   chromium \
@@ -238,6 +240,8 @@ CMD ["bun", "dist/esm/index.mjs"]
 # ---------------------------------------------------------------------------
 FROM oven/bun:1.5.0-alpine AS app
 
+LABEL org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
+
 ENV NODE_ENV=production \
     PORT=3000 \
     VITE_SELF_HOSTED=true
@@ -262,6 +266,8 @@ CMD ["bun", "run", ".output/server/index.mjs"]
 # Last stage, so it is what `docker build` produces without `--target`.
 # ---------------------------------------------------------------------------
 FROM debian:bookworm-slim AS all-in-one
+
+LABEL org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
 
 ENV DEBIAN_FRONTEND=noninteractive
 

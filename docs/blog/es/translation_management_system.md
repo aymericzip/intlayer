@@ -66,7 +66,7 @@ Precios tomados de la página de precios de cada proveedor el 10 de diciembre de
 | Locize   | Propietaria, del equipo de i18next        | No                    | Palabras e idiomas, plan gratis y luego desde 7 $/mes |
 | Tolgee   | Open core: Apache-2.0 más una licencia EE | Sí                    | Cloud desde 59 €/mes (anual), clave de licencia EE    |
 | Weblate  | GPL-3.0                                   | Sí                    | Self-hosted gratis, hosting de pago                   |
-| Intlayer | Apache-2.0, CMS y editor incluidos        | Sí, sin límite de uso | Self-hosted gratis, planes cloud                      |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)          | Sí, sin límite de uso | Self-hosted gratis, planes cloud                      |
 
 Varios proveedores de TMS también financian librerías i18n. El README de i18next presenta a Locize como el servicio oficial de sus creadores. Crowdin ha patrocinado `next-intl`, Lingui y `vue-i18n`. Paraglide se unió a General Translation en noviembre de 2026. Una librería financiada por una plataforma que cobra por palabra tiene pocos motivos para hacer gratis la traducción dentro de tu repo.
 
@@ -76,7 +76,7 @@ Si necesitas ser dueño de la plataforma, mira estos tres:
 
 - Weblate es totalmente open source bajo GPL y lee la mayoría de formatos de archivo. Es el equivalente open source más cercano a un TMS alojado clásico, memoria de traducción incluida.
 - Tolgee es open core. La mayor parte del código es Apache-2.0, pero los binarios oficiales incluyen módulos enterprise bajo una licencia aparte, que se desbloquean con una clave.
-- Intlayer es Apache-2.0 de principio a fin: librería, CLI, editor visual, backend del CMS y dashboard. En modo self-hosted el backend no tiene límite de asientos, palabras ni proyectos, y la IA funciona con tu propio proveedor. Solo apunta a frameworks JavaScript y no tiene memoria de traducción.
+- Intlayer es Apache-2.0 (CMS: Commons Clause) de principio a fin: librería, CLI, editor visual, backend del CMS y dashboard. En modo self-hosted el backend no tiene límite de asientos, palabras ni proyectos, y la IA funciona con tu propio proveedor. Solo apunta a frameworks JavaScript y no tiene memoria de traducción.
 
 - [Guía de self-hosting de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
 

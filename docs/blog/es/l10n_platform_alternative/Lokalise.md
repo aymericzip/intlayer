@@ -70,7 +70,7 @@ Intlayer mantiene el ciclo dentro de tu repo y tu CI:
 - Cada componente tiene un archivo `.content.ts` o JSON con todos los locales. Los tipos se generan, así que `tsc` detecta una clave que falta y el build detecta un locale que falta.
 - `npx intlayer fill` envía solo los campos nuevos o modificados a tu proveedor (OpenAI, Anthropic, Mistral, Gemini) o a un modelo local mediante Ollama o LM Studio. Un archivo de journal registra lo que ya está traducido, así que un texto sin cambios nunca se envía dos veces.
 - Quienes no programan editan el texto en el editor visual, que funciona sobre tu app y escribe los cambios en los archivos de contenido. El CMS gestiona el contenido que debe cambiar sin deploy.
-- Puedes usar el cloud de Intlayer, o alojar tú mismo el CMS y el editor con Docker. La versión self-hosted es Apache-2.0, sin límite de asientos, palabras ni proyectos.
+- Puedes usar el cloud de Intlayer, o alojar tú mismo el CMS y el editor con Docker. La versión self-hosted es Apache-2.0 + Commons Clause, sin límite de asientos, palabras ni proyectos.
 - `intlayer scan` audita una página desplegada: `hreflang`, enlaces canónicos, `<html lang>` y contenido de otros locales que se cuela en el bundle JavaScript, algo que un TMS no revisa.
 
 - [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer mantiene el ciclo dentro de tu repo y tu CI:
 
 |                        | Lokalise                                       | Intlayer                                    |
 | :--------------------- | :--------------------------------------------- | :------------------------------------------ |
-| Licencia               | Propietaria                                    | Apache-2.0, CMS y editor incluidos          |
+| Licencia               | Propietaria                                    | Apache-2.0 (CMS: Commons Clause)            |
 | Alojamiento            | Cloud de Lokalise                              | Self-hosted gratis, o cloud de Intlayer     |
 | Facturación            | Palabras procesadas, según el plan             | Gratis en self-hosted, factura de tu modelo |
 | Traducción con IA      | Integrada, cuenta como palabras procesadas     | Tu propia clave o un modelo local           |

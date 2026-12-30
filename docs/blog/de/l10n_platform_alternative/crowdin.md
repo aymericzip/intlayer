@@ -82,7 +82,7 @@ Intlayer begann als i18n-Bibliothek, um die herum ein CMS entstanden ist. Die Te
 
 - Jede Komponente deklariert ihre Inhalte in einer `.content.ts`- oder JSON-Datei direkt daneben. Die Typen werden aus diesen Inhalten generiert, sodass eine fehlende Locale den Build fehlschlagen lässt, und es gibt kein entferntes Projekt, das synchron gehalten werden muss.
 - `npx intlayer fill` übersetzt neue oder geänderte Felder mit Ihrem eigenen Key für OpenAI, Anthropic, Mistral oder Gemini, oder mit einem lokalen Modell über Ollama oder LM Studio. Sie bezahlen den Anbieter direkt.
-- CMS und Visual Editor werden als Docker-Images ausgeliefert, entweder als All-in-one-Container oder als Compose-Stack. Alles steht unter Apache-2.0, ohne Limit bei Seats, Wörtern oder Projekten.
+- CMS und Visual Editor werden als Docker-Images ausgeliefert, entweder als All-in-one-Container oder als Compose-Stack. Alles steht unter Apache-2.0 + Commons Clause, ohne Limit bei Seats, Wörtern oder Projekten.
 - Im Visual Editor klicken Sie in Ihrer laufenden App auf einen Text und bearbeiten ihn. Die Änderung wird in die richtige Content-Datei zurückgeschrieben und durchläuft Ihr übliches Review.
 - In der CI listet `intlayer test` fehlende Übersetzungen auf, und `intlayer scan` prüft eine deployte Seite: `hreflang`, Canonical-Links, `<html lang>` und wie viel Inhalt anderer Locales im JavaScript mitgeliefert wird.
 - Compat-Adapter behalten die APIs von `next-intl`, `vue-i18n`, Lingui, `react-i18next` und `react-intl` bei, und Ihre JSON- oder PO-Dateien bleiben, wo sie sind.
@@ -96,7 +96,7 @@ Intlayer begann als i18n-Bibliothek, um die herum ein CMS entstanden ist. Die Te
 
 |                        | Crowdin                                          | Intlayer                                      |
 | :--------------------- | :----------------------------------------------- | :-------------------------------------------- |
-| Lizenz                 | Proprietäre Plattform, Open-Source-CLI und -SDKs | Apache-2.0, CMS und Editor inklusive          |
+| Lizenz                 | Proprietäre Plattform, Open-Source-CLI und -SDKs | Apache-2.0 (CMS: Commons Clause)              |
 | Hosting                | Crowdin-Cloud                                    | Kostenlos selbst gehostet oder Intlayer-Cloud |
 | Abrechnung             | Hosted Words, je nach Plan                       | Kostenlos selbst gehostet, Ihre Modellkosten  |
 | KI-Übersetzung         | Integriert, über die Crowdin-Pläne               | Ihr eigener Key oder ein lokales Modell       |

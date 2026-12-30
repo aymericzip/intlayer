@@ -82,7 +82,7 @@ Intlayer est né comme bibliothèque i18n, puis un CMS s'est construit autour. L
 
 - Chaque composant déclare son contenu dans un fichier `.content.ts` ou JSON placé à côté de lui. Les types sont générés à partir de ce contenu : une locale manquante fait échouer le build, et il n'y a aucun projet distant à synchroniser.
 - `npx intlayer fill` traduit les champs nouveaux ou modifiés avec votre propre clé OpenAI, Anthropic, Mistral ou Gemini, ou avec un modèle local via Ollama ou LM Studio. Vous payez directement le fournisseur.
-- Le CMS et le visual editor sont livrés en images Docker, soit un conteneur tout-en-un, soit une stack Compose. Tout est sous Apache-2.0, sans limite de sièges, de mots ou de projets.
+- Le CMS et le visual editor sont livrés en images Docker, soit un conteneur tout-en-un, soit une stack Compose. Tout est sous Apache-2.0 + Commons Clause, sans limite de sièges, de mots ou de projets.
 - Dans le visual editor, vous cliquez sur un texte de votre app en cours d'exécution et vous le modifiez. Le changement est réécrit dans le bon fichier de contenu et passe par votre relecture habituelle.
 - En CI, `intlayer test` liste les traductions manquantes, et `intlayer scan` audite une page déployée : `hreflang`, liens canoniques, `<html lang>`, et quantité de contenu d'autres locales embarquée dans le JavaScript.
 - Les adaptateurs de compatibilité conservent les API de `next-intl`, `vue-i18n`, Lingui, `react-i18next` et `react-intl`, et vos fichiers JSON ou PO restent où ils sont.
@@ -96,7 +96,7 @@ Intlayer est né comme bibliothèque i18n, puis un CMS s'est construit autour. L
 
 |                     | Crowdin                                               | Intlayer                                     |
 | :------------------ | :---------------------------------------------------- | :------------------------------------------- |
-| Licence             | Plateforme propriétaire, CLI et SDK open source       | Apache-2.0, CMS et éditeur inclus            |
+| Licence             | Plateforme propriétaire, CLI et SDK open source       | Apache-2.0 (CMS: Commons Clause)             |
 | Hébergement         | Cloud Crowdin                                         | Auto-hébergé gratuitement, ou cloud Intlayer |
 | Facturation         | Hosted words, selon le plan                           | Gratuit en auto-hébergé, facture du modèle   |
 | Traduction IA       | Intégrée, selon les plans Crowdin                     | Votre propre clé ou un modèle local          |

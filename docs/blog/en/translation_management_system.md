@@ -66,7 +66,7 @@ Prices from each vendor's pricing page on December 10, 2026.
 | Locize   | Proprietary, made by the i18next team    | No                       | Words and languages, free plan then from $7/month |
 | Tolgee   | Open core: Apache-2.0 plus an EE license | Yes                      | Cloud from €59/month (annual), EE license key     |
 | Weblate  | GPL-3.0                                  | Yes                      | Free self-hosted, paid hosting                    |
-| Intlayer | Apache-2.0, CMS and editor included      | Yes, with no usage limit | Free self-hosted, cloud plans                     |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)         | Yes, with no usage limit | Free self-hosted, cloud plans                     |
 
 Several TMS vendors also fund i18n libraries. i18next's README presents Locize as the official service of its creators. Crowdin has sponsored `next-intl`, Lingui and `vue-i18n`. Paraglide joined General Translation in November 2026. A library funded by a per-word platform has little reason to make translation free in your repo.
 
@@ -76,7 +76,7 @@ To own the platform, look at these three:
 
 - Weblate is fully GPL and reads most file formats. It is the closest open-source match for a classic hosted TMS, translation memory included.
 - Tolgee is open core. Most of the code is Apache-2.0, but the official binaries include enterprise modules under a separate license, unlocked by a key.
-- Intlayer is Apache-2.0 end to end: library, CLI, visual editor, CMS backend and dashboard. In self-hosted mode the backend has no seat, word or project limit, and AI runs on your own provider. It only targets JavaScript frameworks, and it has no translation memory.
+- Intlayer is Apache-2.0 (CMS: Commons Clause) end to end: library, CLI, visual editor, CMS backend and dashboard. In self-hosted mode the backend has no seat, word or project limit, and AI runs on your own provider. It only targets JavaScript frameworks, and it has no translation memory.
 
 - [Intlayer self-hosting guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 

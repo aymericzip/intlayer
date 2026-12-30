@@ -66,7 +66,7 @@ Preços tirados da página de preços de cada fornecedor em 10 de dezembro de 20
 | Locize   | Proprietária, feita pelo time do i18next  | Não                    | Palavras e idiomas, plano grátis e depois a partir de US$ 7/mês |
 | Tolgee   | Open core: Apache-2.0 mais uma licença EE | Sim                    | Cloud a partir de 59 €/mês (anual), chave de licença EE         |
 | Weblate  | GPL-3.0                                   | Sim                    | Auto-hospedado grátis, hospedagem paga                          |
-| Intlayer | Apache-2.0, CMS e editor incluídos        | Sim, sem limite de uso | Auto-hospedado grátis, planos cloud                             |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)          | Sim, sem limite de uso | Auto-hospedado grátis, planos cloud                             |
 
 Vários fornecedores de TMS também financiam bibliotecas de i18n. O README do i18next apresenta o Locize como o serviço oficial dos seus criadores. O Crowdin já patrocinou `next-intl`, Lingui e `vue-i18n`. O Paraglide entrou para a General Translation em novembro de 2026. Uma biblioteca financiada por uma plataforma que cobra por palavra tem pouco motivo para tornar a tradução gratuita dentro do seu repo.
 
@@ -76,7 +76,7 @@ Se você precisa ser dono da plataforma, olhe estes três:
 
 - O Weblate é totalmente open source sob GPL e lê a maioria dos formatos de arquivo. É o equivalente open source mais próximo de um TMS hospedado clássico, com memória de tradução.
 - O Tolgee é open core. A maior parte do código é Apache-2.0, mas os binários oficiais incluem módulos enterprise sob uma licença separada, liberados por uma chave.
-- O Intlayer é Apache-2.0 de ponta a ponta: biblioteca, CLI, visual editor, backend do CMS e dashboard. No modo auto-hospedado, o backend não tem limite de assentos, palavras ou projetos, e a IA roda com o seu próprio provedor. Ele só atende frameworks JavaScript e não tem memória de tradução.
+- O Intlayer é Apache-2.0 (CMS: Commons Clause) de ponta a ponta: biblioteca, CLI, visual editor, backend do CMS e dashboard. No modo auto-hospedado, o backend não tem limite de assentos, palavras ou projetos, e a IA roda com o seu próprio provedor. Ele só atende frameworks JavaScript e não tem memória de tradução.
 
 - [Guia de auto-hospedagem do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 

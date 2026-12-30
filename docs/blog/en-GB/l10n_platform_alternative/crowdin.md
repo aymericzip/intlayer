@@ -82,7 +82,7 @@ Intlayer started as an i18n library and grew a CMS around it. The parts that rep
 
 - Each component declares its content in a `.content.ts` or JSON file next to it. Types are generated from that content, so a missing locale fails the build, and there is no remote project to keep in sync.
 - `npx intlayer fill` translates new or changed fields with your own key for OpenAI, Anthropic, Mistral or Gemini, or with a local model through Ollama or LM Studio. You pay the provider directly.
-- The CMS and the visual editor ship as Docker images, either one all-in-one container or a Compose stack. Everything is Apache-2.0, with no seat, word or project limit.
+- The CMS and the visual editor ship as Docker images, either one all-in-one container or a Compose stack. Everything is Apache-2.0 + Commons Clause, with no seat, word or project limit.
 - In the visual editor, you click a text in your running app and edit it. The change is written back to the right content file and goes through your usual review.
 - In CI, `intlayer test` lists missing translations, and `intlayer scan` audits a deployed page: `hreflang`, canonical links, `<html lang>`, and how much content of other locales ships in the JavaScript.
 - Compat adapters keep the `next-intl`, `vue-i18n`, Lingui, `react-i18next` and `react-intl` APIs, and your JSON or PO files stay where they are.
@@ -96,7 +96,7 @@ Intlayer started as an i18n library and grew a CMS around it. The parts that rep
 
 |                    | Crowdin                                        | Intlayer                                |
 | :----------------- | :--------------------------------------------- | :-------------------------------------- |
-| Licence            | Proprietary platform, open-source CLI and SDKs | Apache-2.0, CMS and editor included     |
+| Licence            | Proprietary platform, open-source CLI and SDKs | Apache-2.0 (CMS: Commons Clause)        |
 | Hosting            | Crowdin cloud                                  | Self-hosted for free, or Intlayer cloud |
 | Billing            | Hosted words, by plan                          | Free when self-hosted, your model bill  |
 | AI translation     | Built in, on Crowdin's plans                   | Your own key or local model             |

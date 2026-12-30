@@ -70,7 +70,7 @@ Intlayer 把这个流程留在你的仓库和 CI 中：
 - 每个组件都有一个包含所有语言环境的 `.content.ts` 或 JSON 文件。类型是生成的，所以 `tsc` 能发现缺失的 key，构建能发现缺失的语言环境。
 - `npx intlayer fill` 只把新增或修改的字段发送给你的提供商（OpenAI、Anthropic、Mistral、Gemini），或通过 Ollama、LM Studio 发送给本地模型。一个 journal 文件记录已经翻译过的内容，所以未改动的文本绝不会被发送两次。
 - 非开发人员在可视化编辑器中编辑文本，它运行在你的应用之上，并把修改写回内容文件。需要无需部署就能变更的内容由 CMS 处理。
-- 你可以使用 Intlayer 云，也可以用 Docker 自托管 CMS 和编辑器。自托管版本采用 Apache-2.0，没有席位、词数或项目数量的限制。
+- 你可以使用 Intlayer 云，也可以用 Docker 自托管 CMS 和编辑器。自托管版本采用 Apache-2.0 + Commons Clause，没有席位、词数或项目数量的限制。
 - `intlayer scan` 审计已部署的页面：`hreflang`、canonical 链接、`<html lang>`，以及其他语言环境的内容是否泄漏到 JavaScript bundle 中。TMS 不会检查这些。
 
 - [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)
@@ -80,18 +80,18 @@ Intlayer 把这个流程留在你的仓库和 CI 中：
 
 ## 对比
 
-|                  | Lokalise                         | Intlayer                      |
-| :--------------- | :------------------------------- | :---------------------------- |
-| 许可证           | 专有                             | Apache-2.0，包括 CMS 和编辑器 |
-| 托管             | Lokalise 云                      | 免费自托管，或 Intlayer 云    |
-| 计费             | Processed words，按计划          | 自托管免费，只付模型费用      |
-| AI 翻译          | 内置，计为 processed words       | 你自己的密钥或本地模型        |
-| 单一事实来源     | 与仓库同步的 Lokalise 项目       | 仓库，可选 CMS                |
-| 类型安全         | 取决于你的 i18n 库               | 由内容生成                    |
-| 设计工具         | Figma 插件                       | 无                            |
-| 移动端           | iOS 和 Android SDK，over-the-air | 仅 React Native 和 Expo       |
-| 平台             | 全部                             | 仅 JavaScript 框架            |
-| i18n 与 SEO 审计 | 无                               | `intlayer scan`、Chrome 扩展  |
+|                  | Lokalise                         | Intlayer                         |
+| :--------------- | :------------------------------- | :------------------------------- |
+| 许可证           | 专有                             | Apache-2.0 (CMS: Commons Clause) |
+| 托管             | Lokalise 云                      | 免费自托管，或 Intlayer 云       |
+| 计费             | Processed words，按计划          | 自托管免费，只付模型费用         |
+| AI 翻译          | 内置，计为 processed words       | 你自己的密钥或本地模型           |
+| 单一事实来源     | 与仓库同步的 Lokalise 项目       | 仓库，可选 CMS                   |
+| 类型安全         | 取决于你的 i18n 库               | 由内容生成                       |
+| 设计工具         | Figma 插件                       | 无                               |
+| 移动端           | iOS 和 Android SDK，over-the-air | 仅 React Native 和 Expo          |
+| 平台             | 全部                             | 仅 JavaScript 框架               |
+| i18n 与 SEO 审计 | 无                               | `intlayer scan`、Chrome 扩展     |
 
 ## Intlayer 的不足
 

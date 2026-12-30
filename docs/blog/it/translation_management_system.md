@@ -66,7 +66,7 @@ Prezzi rilevati sulla pagina prezzi di ciascun fornitore il 10 dicembre 2026.
 | Locize   | Proprietaria, creata dal team di i18next | No                     | Parole e lingue, piano gratuito poi da 7 $/mese    |
 | Tolgee   | Open core: Apache-2.0 più una licenza EE | Sì                     | Cloud da 59 €/mese (annuale), chiave di licenza EE |
 | Weblate  | GPL-3.0                                  | Sì                     | Self-hosted gratis, hosting a pagamento            |
-| Intlayer | Apache-2.0, CMS ed editor inclusi        | Sì, senza limiti d'uso | Self-hosted gratis, piani cloud                    |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)         | Sì, senza limiti d'uso | Self-hosted gratis, piani cloud                    |
 
 Diversi fornitori di TMS finanziano anche librerie i18n. Il README di i18next presenta Locize come il servizio ufficiale dei suoi creatori. Crowdin ha sponsorizzato `next-intl`, Lingui e `vue-i18n`. Paraglide è entrato in General Translation a novembre 2026. Una libreria finanziata da una piattaforma che fattura a parola ha pochi motivi per rendere gratuita la traduzione dentro il vostro repo.
 
@@ -76,7 +76,7 @@ Se dovete possedere la piattaforma, guardate questi tre:
 
 - Weblate è completamente open source sotto GPL e legge la maggior parte dei formati di file. È l'equivalente open source più vicino a un TMS in hosting classico, memoria di traduzione inclusa.
 - Tolgee è open core. La maggior parte del codice è Apache-2.0, ma i binari ufficiali includono moduli enterprise con una licenza separata, sbloccati da una chiave.
-- Intlayer è Apache-2.0 dall'inizio alla fine: libreria, CLI, visual editor, backend del CMS e dashboard. In modalità self-hosted il backend non ha limiti di posti, parole o progetti, e l'AI gira con il vostro provider. Si rivolge solo ai framework JavaScript e non ha memoria di traduzione.
+- Intlayer è Apache-2.0 (CMS: Commons Clause) dall'inizio alla fine: libreria, CLI, visual editor, backend del CMS e dashboard. In modalità self-hosted il backend non ha limiti di posti, parole o progetti, e l'AI gira con il vostro provider. Si rivolge solo ai framework JavaScript e non ha memoria di traduzione.
 
 - [Guida al self-hosting di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md)
 

@@ -327,7 +327,7 @@ Gunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/
 
 **Lisensi Terbuka:**
 
-Seluruh ekosistem dilindungi oleh lisensi Apache 2.0.
+Seluruh ekosistem dilindungi oleh lisensi Apache 2.0 (CMS: Commons Clause).
 
 ## Kapan next-intl Masih Menjadi Pilihan Tepat?
 

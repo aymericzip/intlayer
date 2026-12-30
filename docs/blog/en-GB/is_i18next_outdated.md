@@ -276,7 +276,7 @@ Intlayer takes an open approach:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md) fills missing translations in your terminal or CI using your own OpenAI, Anthropic, Mistral, or Gemini API keys.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) is open source and self-hostable via Docker Compose.
-- The compiler, CLI, editor, and CMS are all Apache 2.0.
+- The compiler, CLI, editor, and CMS are all Apache 2.0 (CMS: Commons Clause).
 
 ## Where i18next Still Fits
 

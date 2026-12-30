@@ -81,7 +81,7 @@ Phrase 按三条产品线销售计划：企业、开发者与设计师、自由�
 |                  | Phrase Strings                 | Intlayer                                |
 | :--------------- | :----------------------------- | :-------------------------------------- |
 | 面向             | 本地化团队、翻译公司、大企业   | 发布 JavaScript 应用的开发者            |
-| 许可证           | 专有                           | Apache-2.0，包括 CMS 和编辑器           |
+| 许可证           | 专有                           | Apache-2.0 (CMS: Commons Clause)        |
 | 托管             | Phrase 云                      | 免费自托管，或 Intlayer 云              |
 | AI 翻译          | 内置，按 Phrase 计划           | 你自己的密钥或本地模型                  |
 | 人工翻译         | 在平台上销售，每词 0.06 美元起 | 你自己的审核人员                        |
@@ -102,7 +102,7 @@ Phrase 按三条产品线销售计划：企业、开发者与设计师、自由�
 
 ## "免费"包括什么
 
-Intlayer 从头到尾都是 Apache-2.0：库、CLI、可视化编辑器、CMS 后端和控制台。在自托管模式下，后端会完全关闭计费：没有席位、项目或存储限制，AI 使用你自己的提供商配置运行。托管的 Intlayer 云为不想维护服务器的团队提供付费计划。
+Intlayer 从头到尾都是 Apache-2.0 (CMS: Commons Clause)：库、CLI、可视化编辑器、CMS 后端和控制台。在自托管模式下，后端会完全关闭计费：没有席位、项目或存储限制，AI 使用你自己的提供商配置运行。托管的 Intlayer 云为不想维护服务器的团队提供付费计划。
 
 你仍然要为两样东西付费：运行它的机器，以及模型消耗的 token。
 
@@ -120,7 +120,7 @@ Memsource 在 2021 年 1 月收购了 Phrase，两个品牌在 2022 年 9 月合
 
 <Question title="有 Phrase 的开源替代方案吗？">
 
-对于 JavaScript 应用，Intlayer 可以替代 Phrase Strings，并可在 Apache-2.0 下自托管。对于文档翻译和传统 TMS 工作流，Weblate 是基于 GPL 的完全开源方案。Tolgee 是开放核心模式：大部分代码采用 Apache-2.0，企业功能需要许可证密钥。
+对于 JavaScript 应用，Intlayer 可以替代 Phrase Strings，并可在 Apache-2.0 + Commons Clause 下自托管。对于文档翻译和传统 TMS 工作流，Weblate 是基于 GPL 的完全开源方案。Tolgee 是开放核心模式：大部分代码采用 Apache-2.0，企业功能需要许可证密钥。
 
 </Question>
 

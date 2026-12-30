@@ -70,7 +70,7 @@ Intlayer hält den Ablauf in Ihrem Repo und Ihrer CI:
 - Jede Komponente hat eine `.content.ts`- oder JSON-Datei mit allen Locales. Die Typen werden generiert: `tsc` findet einen fehlenden Key, der Build eine fehlende Locale.
 - `npx intlayer fill` schickt nur neue oder geänderte Felder an Ihren Anbieter (OpenAI, Anthropic, Mistral, Gemini) oder an ein lokales Modell über Ollama oder LM Studio. Eine Journal-Datei hält fest, was schon übersetzt ist, sodass unveränderter Text nie zweimal gesendet wird.
 - Nicht-Entwickler bearbeiten Texte im Visual Editor, der über Ihrer App läuft und Änderungen in die Content-Dateien zurückschreibt. Das CMS übernimmt Inhalte, die sich ohne Deploy ändern müssen.
-- Sie können die Intlayer-Cloud nutzen oder CMS und Editor mit Docker selbst hosten. Die selbst gehostete Version steht unter Apache-2.0, ohne Limit bei Seats, Wörtern oder Projekten.
+- Sie können die Intlayer-Cloud nutzen oder CMS und Editor mit Docker selbst hosten. Die selbst gehostete Version steht unter Apache-2.0 + Commons Clause, ohne Limit bei Seats, Wörtern oder Projekten.
 - `intlayer scan` prüft eine deployte Seite auf `hreflang`, Canonical-Links, `<html lang>` und Inhalte anderer Locales, die ins JavaScript-Bundle gelangen. Ein TMS prüft das nicht.
 
 - [fill-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/fill.md)
@@ -82,7 +82,7 @@ Intlayer hält den Ablauf in Ihrem Repo und Ihrer CI:
 
 |                     | Lokalise                                      | Intlayer                                      |
 | :------------------ | :-------------------------------------------- | :-------------------------------------------- |
-| Lizenz              | Proprietär                                    | Apache-2.0, CMS und Editor inklusive          |
+| Lizenz              | Proprietär                                    | Apache-2.0 (CMS: Commons Clause)              |
 | Hosting             | Lokalise-Cloud                                | Kostenlos selbst gehostet oder Intlayer-Cloud |
 | Abrechnung          | Processed Words, je nach Plan                 | Kostenlos selbst gehostet, Ihre Modellkosten  |
 | KI-Übersetzung      | Integriert, zählt als Processed Words         | Ihr eigener Key oder ein lokales Modell       |

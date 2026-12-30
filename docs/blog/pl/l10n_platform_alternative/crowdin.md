@@ -82,7 +82,7 @@ Intlayer zaczynał jako biblioteka i18n, wokół której wyrósł CMS. Elementy,
 
 - Każdy komponent deklaruje swoje treści w pliku `.content.ts` lub JSON obok siebie. Typy są generowane z tych treści, więc brakujący locale wywala build i nie ma żadnego zdalnego projektu do synchronizowania.
 - `npx intlayer fill` tłumaczy nowe lub zmienione pola Twoim kluczem OpenAI, Anthropic, Mistral lub Gemini albo lokalnym modelem przez Ollama lub LM Studio. Płacisz dostawcy bezpośrednio.
-- CMS i edytor wizualny są dostarczane jako obrazy Dockera: jeden kontener all-in-one albo stack Compose. Wszystko na Apache-2.0, bez limitu stanowisk, słów ani projektów.
+- CMS i edytor wizualny są dostarczane jako obrazy Dockera: jeden kontener all-in-one albo stack Compose. Wszystko na Apache-2.0 + Commons Clause, bez limitu stanowisk, słów ani projektów.
 - W edytorze wizualnym klikasz tekst w działającej aplikacji i go edytujesz. Zmiana jest zapisywana we właściwym pliku treści i przechodzi przez Twoje zwykłe review.
 - W CI `intlayer test` wypisuje brakujące tłumaczenia, a `intlayer scan` audytuje wdrożoną stronę: `hreflang`, linki kanoniczne, `<html lang>` i ile treści innych locale trafia do JavaScriptu.
 - Adaptery kompatybilności zachowują API `next-intl`, `vue-i18n`, Lingui, `react-i18next` i `react-intl`, a Twoje pliki JSON lub PO zostają na miejscu.
@@ -96,7 +96,7 @@ Intlayer zaczynał jako biblioteka i18n, wokół której wyrósł CMS. Elementy,
 
 |                      | Crowdin                                            | Intlayer                                 |
 | :------------------- | :------------------------------------------------- | :--------------------------------------- |
-| Licencja             | Platforma własnościowa, CLI i SDK open source      | Apache-2.0, łącznie z CMS i edytorem     |
+| Licencja             | Platforma własnościowa, CLI i SDK open source      | Apache-2.0 (CMS: Commons Clause)         |
 | Hosting              | Chmura Crowdin                                     | Darmowy self-hosting lub chmura Intlayer |
 | Rozliczenie          | Hosted words, według planu                         | Darmowy self-hosting, rachunek za model  |
 | Tłumaczenie AI       | Wbudowane, w ramach planów Crowdin                 | Twój klucz lub lokalny model             |

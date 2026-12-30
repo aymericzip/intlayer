@@ -66,7 +66,7 @@ Ceny z cenników poszczególnych dostawców na 10 grudnia 2026.
 | Locize   | Własnościowa, od zespołu i18next       | Nie                     | Słowa i języki, plan darmowy, potem od 7 $/mies.  |
 | Tolgee   | Open core: Apache-2.0 plus licencja EE | Tak                     | Chmura od 59 €/mies. (rocznie), klucz licencji EE |
 | Weblate  | GPL-3.0                                | Tak                     | Darmowy self-hosting, płatny hosting              |
-| Intlayer | Apache-2.0, łącznie z CMS i edytorem   | Tak, bez limitów użycia | Darmowy self-hosting, plany chmurowe              |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)       | Tak, bez limitów użycia | Darmowy self-hosting, plany chmurowe              |
 
 Kilku dostawców TMS finansuje też biblioteki i18n. README i18next przedstawia Locize jako oficjalną usługę jego twórców. Crowdin sponsorował `next-intl`, Lingui i `vue-i18n`. Paraglide dołączył do General Translation w listopadzie 2026. Biblioteka finansowana przez platformę rozliczającą się za słowo ma mało powodów, by tłumaczenie w Twoim repo było darmowe.
 
@@ -76,7 +76,7 @@ Jeśli platforma musi należeć do Ciebie, przyjrzyj się tym trzem:
 
 - Weblate jest w pełni open source na licencji GPL i czyta większość formatów plików. To najbliższy open-source'owy odpowiednik klasycznego hostowanego TMS, z pamięcią tłumaczeń.
 - Tolgee jest open core. Większość kodu jest na Apache-2.0, ale oficjalne binaria zawierają moduły enterprise na osobnej licencji, odblokowywane kluczem.
-- Intlayer jest w całości na Apache-2.0: biblioteka, CLI, edytor wizualny, backend CMS i dashboard. W trybie self-hosted backend nie ma limitu stanowisk, słów ani projektów, a AI działa przez Twojego własnego dostawcę. Obsługuje tylko frameworki JavaScript i nie ma pamięci tłumaczeń.
+- Intlayer jest w całości na Apache-2.0 (CMS: Commons Clause): biblioteka, CLI, edytor wizualny, backend CMS i dashboard. W trybie self-hosted backend nie ma limitu stanowisk, słów ani projektów, a AI działa przez Twojego własnego dostawcę. Obsługuje tylko frameworki JavaScript i nie ma pamięci tłumaczeń.
 
 - [Przewodnik po self-hostingu Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)
 

@@ -70,7 +70,7 @@ O Intlayer mantém o ciclo dentro do seu repo e da sua CI:
 - Cada componente tem um arquivo `.content.ts` ou JSON com todos os locales. Os tipos são gerados: o `tsc` acusa uma chave faltando e o build acusa um locale faltando.
 - `npx intlayer fill` envia só os campos novos ou alterados para o seu provedor (OpenAI, Anthropic, Mistral, Gemini) ou para um modelo local via Ollama ou LM Studio. Um arquivo de journal registra o que já foi traduzido, então um texto sem mudança nunca é enviado duas vezes.
 - Quem não programa edita o texto no visual editor, que roda sobre o seu app e grava as mudanças nos arquivos de conteúdo. O CMS cuida do conteúdo que precisa mudar sem deploy.
-- Você pode usar a cloud do Intlayer, ou auto-hospedar o CMS e o editor com Docker. A versão auto-hospedada é Apache-2.0, sem limite de assentos, palavras ou projetos.
+- Você pode usar a cloud do Intlayer, ou auto-hospedar o CMS e o editor com Docker. A versão auto-hospedada é Apache-2.0 + Commons Clause, sem limite de assentos, palavras ou projetos.
 - `intlayer scan` audita uma página publicada: `hreflang`, links canônicos, `<html lang>` e conteúdo de outros locales vazando para o bundle JavaScript, algo que um TMS não verifica.
 
 - [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/fill.md)
@@ -82,7 +82,7 @@ O Intlayer mantém o ciclo dentro do seu repo e da sua CI:
 
 |                         | Lokalise                                     | Intlayer                                      |
 | :---------------------- | :------------------------------------------- | :-------------------------------------------- |
-| Licença                 | Proprietária                                 | Apache-2.0, CMS e editor incluídos            |
+| Licença                 | Proprietária                                 | Apache-2.0 (CMS: Commons Clause)              |
 | Hospedagem              | Cloud do Lokalise                            | Auto-hospedado de graça, ou cloud do Intlayer |
 | Cobrança                | Palavras processadas, por plano              | Grátis auto-hospedado, custo do seu modelo    |
 | Tradução com IA         | Integrada, conta como palavras processadas   | Sua própria chave ou um modelo local          |

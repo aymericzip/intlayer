@@ -327,7 +327,7 @@ Use o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/do
 
 **Licença de código aberto permissiva:**
 
-Todo o pacote opera sob licença Apache 2.0.
+Todo o pacote opera sob licença Apache 2.0 (CMS: Commons Clause).
 
 ## Em quais situações o next-intl ainda é aplicável?
 

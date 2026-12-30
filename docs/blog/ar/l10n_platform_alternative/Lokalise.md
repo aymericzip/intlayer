@@ -70,7 +70,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 - لكل مكوّن ملف `.content.ts` أو JSON يحتوي كل اللغات. تُولَّد الأنواع، فيكتشف `tsc` المفتاح الناقص ويكتشف الـ build اللغة الناقصة.
 - يرسل `npx intlayer fill` الحقول الجديدة أو المعدلة فقط إلى مزودك (OpenAI أو Anthropic أو Mistral أو Gemini) أو إلى نموذج محلي عبر Ollama أو LM Studio. يسجل ملف journal ما تُرجم سابقًا، فلا يُرسل نص لم يتغير مرتين أبدًا.
 - يعدّل غير المطورين النص في المحرر المرئي، الذي يعمل فوق تطبيقك ويكتب التغييرات في ملفات المحتوى. ويتولى CMS المحتوى الذي يجب أن يتغير دون deploy.
-- يمكنك استخدام سحابة Intlayer، أو استضافة CMS والمحرر ذاتيًا باستخدام Docker. النسخة المستضافة ذاتيًا بترخيص Apache-2.0، دون حد للمقاعد أو الكلمات أو المشاريع.
+- يمكنك استخدام سحابة Intlayer، أو استضافة CMS والمحرر ذاتيًا باستخدام Docker. النسخة المستضافة ذاتيًا بترخيص Apache-2.0 + Commons Clause، دون حد للمقاعد أو الكلمات أو المشاريع.
 - يفحص `intlayer scan` صفحة منشورة بحثًا عن `hreflang` والروابط canonical و`<html lang>` ومحتوى لغات أخرى يتسرب إلى bundle الـ JavaScript، وهذا ما لا يتحقق منه أي TMS.
 
 - [أمر fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/fill.md)
@@ -82,7 +82,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 
 |                          | Lokalise                          | Intlayer                                   |
 | :----------------------- | :-------------------------------- | :----------------------------------------- |
-| الترخيص                  | مملوك                             | Apache-2.0، بما في ذلك CMS والمحرر         |
+| الترخيص                  | مملوك                             | Apache-2.0 (CMS: Commons Clause)           |
 | الاستضافة                 | سحابة Lokalise                    | استضافة ذاتية مجانية، أو سحابة Intlayer    |
 | الفوترة                  | Processed words حسب الخطة         | مجاني عند الاستضافة الذاتية، فاتورة النموذج |
 | الترجمة بالذكاء الاصطناعي | مدمجة، تُحسب كـ processed words    | مفتاحك الخاص أو نموذج محلي                 |

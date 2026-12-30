@@ -66,7 +66,7 @@ Preise von der Preisseite des jeweiligen Anbieters am 10. Dezember 2026.
 | Locize   | Proprietär, vom i18next-Team              | Nein                   | Wörter und Sprachen, Free-Plan, dann ab 7 $/Monat    |
 | Tolgee   | Open Core: Apache-2.0 plus eine EE-Lizenz | Ja                     | Cloud ab 59 €/Monat (jährlich), EE-Lizenzschlüssel   |
 | Weblate  | GPL-3.0                                   | Ja                     | Kostenlos selbst gehostet, kostenpflichtiges Hosting |
-| Intlayer | Apache-2.0, CMS und Editor inklusive      | Ja, ohne Nutzungslimit | Kostenlos selbst gehostet, Cloud-Pläne               |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)          | Ja, ohne Nutzungslimit | Kostenlos selbst gehostet, Cloud-Pläne               |
 
 Mehrere TMS-Anbieter finanzieren auch i18n-Bibliotheken. Die README von i18next stellt Locize als offiziellen Dienst seiner Macher vor. Crowdin hat `next-intl`, Lingui und `vue-i18n` gesponsert. Paraglide ist im November 2026 zu General Translation gewechselt. Eine Bibliothek, die von einer Plattform mit Wortabrechnung finanziert wird, hat wenig Grund, Übersetzung in Ihrem Repo kostenlos zu machen.
 
@@ -76,7 +76,7 @@ Wenn Ihnen die Plattform selbst gehören muss, schauen Sie sich diese drei an:
 
 - Weblate ist vollständig quelloffen unter der GPL und liest die meisten Dateiformate. Es kommt einem klassischen gehosteten TMS als Open-Source-Lösung am nächsten, Translation Memory inklusive.
 - Tolgee ist Open Core. Der Großteil des Codes steht unter Apache-2.0, aber die offiziellen Binaries enthalten Enterprise-Module unter einer eigenen Lizenz, die per Schlüssel freigeschaltet werden.
-- Intlayer steht durchgehend unter Apache-2.0: Bibliothek, CLI, Visual Editor, CMS-Backend und Dashboard. Im selbst gehosteten Modus hat das Backend kein Limit bei Seats, Wörtern oder Projekten, und die KI läuft über Ihren eigenen Anbieter. Es zielt nur auf JavaScript-Frameworks und hat kein Translation Memory.
+- Intlayer steht durchgehend unter Apache-2.0 (CMS: Commons Clause): Bibliothek, CLI, Visual Editor, CMS-Backend und Dashboard. Im selbst gehosteten Modus hat das Backend kein Limit bei Seats, Wörtern oder Projekten, und die KI läuft über Ihren eigenen Anbieter. Es zielt nur auf JavaScript-Frameworks und hat kein Translation Memory.
 
 - [Self-Hosting-Anleitung für Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)
 

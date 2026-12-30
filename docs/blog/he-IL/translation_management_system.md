@@ -66,7 +66,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 | Locize   | קנייני, מבית צוות i18next            | לא                  | מילים ושפות, תוכנית חינמית ואז מ-7$ לחודש  |
 | Tolgee   | Open core: ‏Apache-2.0 ועוד רישיון EE | כן                  | ענן מ-59 אירו לחודש (שנתי), מפתח רישיון EE |
 | Weblate  | GPL-3.0                              | כן                  | אירוח עצמי בחינם, אירוח מנוהל בתשלום       |
-| Intlayer | Apache-2.0, כולל CMS ועורך           | כן, ללא מגבלת שימוש | אירוח עצמי בחינם, תוכניות ענן              |
+| Intlayer | Apache-2.0 (CMS: Commons Clause)     | כן, ללא מגבלת שימוש | אירוח עצמי בחינם, תוכניות ענן              |
 
 כמה ספקי TMS מממנים גם ספריות i18n. ה-README של i18next מציג את Locize כשירות הרשמי של יוצריו. Crowdin נתנה חסות ל-`next-intl`, ל-Lingui ול-`vue-i18n`. Paraglide הצטרפה ל-General Translation בנובמבר 2026. לספרייה שממומנת על ידי פלטפורמה שגובה לפי מילה אין הרבה סיבות להפוך את התרגום בתוך ה-repo שלכם לחינמי.
 
@@ -76,7 +76,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 - Weblate היא קוד פתוח מלא תחת GPL וקוראת את רוב פורמטי הקבצים. זו החלופה בקוד פתוח הקרובה ביותר ל-TMS מתארח קלאסי, כולל זיכרון תרגום.
 - Tolgee בנויה במודל open core. רוב הקוד תחת Apache-2.0, אבל הבינאריים הרשמיים כוללים מודולי enterprise ברישיון נפרד, שנפתחים באמצעות מפתח.
-- Intlayer תחת Apache-2.0 מקצה לקצה: ספרייה, CLI, עורך ויזואלי, backend של ה-CMS ודשבורד. במצב אירוח עצמי אין ל-backend מגבלת מושבים, מילים או פרויקטים, וה-AI רץ דרך הספק שלכם. היא מכוונת רק ל-frameworks של JavaScript, ואין בה זיכרון תרגום.
+- Intlayer תחת Apache-2.0 (CMS: Commons Clause) מקצה לקצה: ספרייה, CLI, עורך ויזואלי, backend של ה-CMS ודשבורד. במצב אירוח עצמי אין ל-backend מגבלת מושבים, מילים או פרויקטים, וה-AI רץ דרך הספק שלכם. היא מכוונת רק ל-frameworks של JavaScript, ואין בה זיכרון תרגום.
 
 - [מדריך האירוח העצמי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

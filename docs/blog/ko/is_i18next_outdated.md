@@ -276,7 +276,7 @@ Intlayer는 개방형 방식을 지향합니다.
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)은 본인의 OpenAI, Anthropic, Mistral, Gemini API 키를 활용해 터미널이나 CI에서 누락된 번역을 자동으로 채워줍니다.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 오픈소스로 제공되며 Docker Compose를 통해 자체 호스팅할 수 있습니다.
-- 컴파일러, CLI, 에디터, CMS 모두 Apache 2.0 라이선스로 배포됩니다.
+- 컴파일러, CLI, 에디터, CMS 모두 Apache 2.0 (CMS: Commons Clause) 라이선스로 배포됩니다.
 
 ## 지금도 i18next가 유효한 경우는?
 

@@ -81,7 +81,7 @@ Senkronizasyon adımı olmaması, repo ile platform arasında çakışma olmamas
 |                      | Phrase Strings                                    | Intlayer                                        |
 | :------------------- | :------------------------------------------------ | :---------------------------------------------- |
 | Kimin için           | Yerelleştirme ekipleri, ajanslar, büyük şirketler | JavaScript uygulaması yayınlayan geliştiriciler |
-| Lisans               | Tescilli                                          | Apache-2.0, CMS ve editör dahil                 |
+| Lisans               | Tescilli                                          | Apache-2.0 (CMS: Commons Clause)                |
 | Barındırma           | Phrase bulutu                                     | Ücretsiz self-host veya Intlayer bulutu         |
 | AI çevirisi          | Yerleşik, Phrase planlarıyla                      | Kendi anahtarınız veya yerel model              |
 | İnsan çevirisi       | Platformda satılır, kelime başına 0,06 $'dan      | Kendi gözden geçirenleriniz                     |
@@ -102,7 +102,7 @@ Senkronizasyon adımı olmaması, repo ile platform arasında çakışma olmamas
 
 ## "Ücretsiz" neleri kapsıyor
 
-Intlayer baştan sona Apache-2.0'dır: kütüphane, CLI, görsel düzenleyici, CMS backend'i ve dashboard. Self-host modunda backend faturalandırmayı tamamen kapatır: koltuk, proje veya depolama sınırı yoktur ve AI kendi sağlayıcı yapılandırmanızla çalışır. Barındırılan Intlayer bulutunda sunucu yönetmek istemeyen ekipler için ücretli planlar vardır.
+Intlayer baştan sona Apache-2.0 (CMS: Commons Clause)'dır: kütüphane, CLI, görsel düzenleyici, CMS backend'i ve dashboard. Self-host modunda backend faturalandırmayı tamamen kapatır: koltuk, proje veya depolama sınırı yoktur ve AI kendi sağlayıcı yapılandırmanızla çalışır. Barındırılan Intlayer bulutunda sunucu yönetmek istemeyen ekipler için ücretli planlar vardır.
 
 Yine de iki şey için ödeme yaparsınız: çalıştığı makine ve modelinizin tükettiği token'lar.
 
@@ -120,7 +120,7 @@ Memsource, Ocak 2021'de Phrase'i satın aldı ve iki marka Eylül 2022'de birle�
 
 <Question title="Phrase'in açık kaynak bir alternatifi var mı?">
 
-JavaScript uygulamaları için Intlayer, Phrase Strings'in yerini tutar ve Apache-2.0 altında self-host edilebilir. Belge çevirisi ve klasik TMS iş akışları için Weblate, GPL altında tamamen açık kaynaktır. Tolgee open core'dur: kodun çoğu Apache-2.0'dır, kurumsal özellikler bir lisans anahtarı gerektirir.
+JavaScript uygulamaları için Intlayer, Phrase Strings'in yerini tutar ve Apache-2.0 + Commons Clause altında self-host edilebilir. Belge çevirisi ve klasik TMS iş akışları için Weblate, GPL altında tamamen açık kaynaktır. Tolgee open core'dur: kodun çoğu Apache-2.0'dır, kurumsal özellikler bir lisans anahtarı gerektirir.
 
 </Question>
 
