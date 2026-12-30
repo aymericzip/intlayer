@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CliLoginFlow } from '#components/Auth/CliLogin/CliLoginFlow';
+import { parseProjectFeatures } from '#components/Dashboard/ProjectForm/AccessKey/accessKeyPermissions';
 
 export const Route = createFileRoute('/{-$locale}/_other/auth/cli-login')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -16,12 +17,13 @@ export const Route = createFileRoute('/{-$locale}/_other/auth/cli-login')({
       typeof search.projectName === 'string' && search.projectName.trim()
         ? search.projectName
         : undefined,
+    features: typeof search.features === 'string' ? search.features : undefined,
   }),
   component: CliLoginPage,
 });
 
 function CliLoginPage() {
-  const { port, state, backendUrl, projectName } = Route.useSearch();
+  const { port, state, backendUrl, projectName, features } = Route.useSearch();
 
   return (
     <CliLoginFlow
@@ -29,6 +31,7 @@ function CliLoginPage() {
       state={state}
       backendUrl={backendUrl}
       projectName={projectName}
+      features={parseProjectFeatures(features)}
     />
   );
 }

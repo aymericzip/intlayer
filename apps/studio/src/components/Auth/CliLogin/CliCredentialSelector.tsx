@@ -11,6 +11,7 @@ import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AccessKeyCreationForm } from '#components/Dashboard/ProjectForm/AccessKey/AccessKeyCreationForm';
+import type { ProjectFeature } from '#components/Dashboard/ProjectForm/AccessKey/accessKeyPermissions';
 import { Separator } from '../Separator';
 
 /**
@@ -39,7 +40,8 @@ const isAccessKeySecretMasked = (accessKey: OAuth2AccessAPI): boolean =>
 
 const AccessKeySelector: FC<{
   onSelect: (accessKey: OAuth2AccessAPI) => void;
-}> = ({ onSelect }) => {
+  features?: readonly ProjectFeature[];
+}> = ({ onSelect, features }) => {
   const { session } = useSession();
   const { project } = session ?? {};
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
@@ -61,6 +63,7 @@ const AccessKeySelector: FC<{
         title={createAccessKey.label}
       >
         <AccessKeyCreationForm
+          features={features}
           onAccessKeyCreated={(response) => {
             if (!response.data) {
               return;
@@ -237,6 +240,8 @@ type CliCredentialSelectorProps = {
   port: string;
   state?: string;
   backendUrl?: string;
+  /** Features the CLI detected in the local project */
+  features?: readonly ProjectFeature[];
 };
 
 /**
@@ -247,6 +252,7 @@ export const CliCredentialSelector: FC<CliCredentialSelectorProps> = ({
   port,
   state,
   backendUrl,
+  features,
 }) => {
   const { session } = useSession();
   const projectConfiguration = session?.project?.configuration;
@@ -271,7 +277,7 @@ export const CliCredentialSelector: FC<CliCredentialSelectorProps> = ({
         shouldPushConfiguration={shouldPushConfiguration}
       />
       <Separator />
-      <AccessKeySelector onSelect={handleKeySelect} />
+      <AccessKeySelector onSelect={handleKeySelect} features={features} />
     </>
   );
 };

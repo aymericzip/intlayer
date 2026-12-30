@@ -15,7 +15,12 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
-import { getGrantablePermissions } from './accessKeyPermissions';
+import {
+  getDeclaredFeatures,
+  getFeaturePermissions,
+  getGrantablePermissions,
+  type ProjectFeature,
+} from './accessKeyPermissions';
 import { AccessKeyPermissionTable } from './AccessKeyPermissionTable';
 import { parseIpRanges } from './allowedIpAddresses';
 import {
@@ -25,6 +30,8 @@ import {
 
 type AccessKeyCreationFormProps = {
   onAccessKeyCreated: (response: AddNewAccessKeyResponse) => void;
+  /** Features the project uses: the rights they need are checked. */
+  features?: readonly ProjectFeature[];
 };
 
 /** Grants checked by default: what `intlayer` CLI commands need. */
@@ -34,9 +41,15 @@ const isDefaultGrant = (permission: string) =>
   permission === 'flag:read' ||
   permission === 'flag:write';
 
-const getDefaultGrants = (permissions: string[]) =>
+const getDefaultGrants = (
+  permissions: string[],
+  suggestedPermissions: string[]
+) =>
   Object.fromEntries(
-    permissions.map((permission) => [permission, isDefaultGrant(permission)])
+    permissions.map((permission) => [
+      permission,
+      isDefaultGrant(permission) || suggestedPermissions.includes(permission),
+    ])
   );
 
 type ExpirationPreset =
@@ -83,6 +96,7 @@ const computeExpiresAt = (preset: ExpirationPreset): string | undefined => {
 
 export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
   onAccessKeyCreated,
+  features = [],
 }) => {
   const { session } = useSession();
   const [expirationPreset, setExpirationPreset] =
@@ -95,6 +109,13 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
   const [selectedLocales, setSelectedLocales] = useState<Locale[]>([]);
 
   const permissions = session?.permissions ?? [];
+  const suggestedPermissions = getFeaturePermissions(features);
+  const usedPermissions = [
+    ...suggestedPermissions,
+    ...getFeaturePermissions(
+      getDeclaredFeatures(session?.project?.sidebarSections)
+    ),
+  ];
   const { mutate: addNewAccessKey, isPending } = useAddNewAccessKey();
   const {
     nameInput,
@@ -125,7 +146,9 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
 
   const AccessKeyCreationSchema = useAccessKeyCreationSchema(permissions);
   const form = useForm(AccessKeyCreationSchema, {
-    defaultValues: { grants: getDefaultGrants(permissions) },
+    defaultValues: {
+      grants: getDefaultGrants(permissions, suggestedPermissions),
+    },
   });
 
   if (!session) return null;
@@ -241,7 +264,10 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         <FormLabel className="w-full" isRequired>
           {rights.label}
         </FormLabel>
-        <AccessKeyPermissionTable permissions={grantablePermissions} />
+        <AccessKeyPermissionTable
+          permissions={grantablePermissions}
+          usedPermissions={usedPermissions}
+        />
       </div>
       {/* Environment scope */}
       {hasMultipleEnvs && (

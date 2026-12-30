@@ -13,6 +13,8 @@ vi.mock('@intlayer/config/node', () => ({
     system: { baseDir: tempDir, tempDir },
     auth: { backendURL: 'https://back.test' },
     studio: { url: 'https://studio.test' },
+    database: {},
+    flags: {},
   }),
 }));
 vi.mock('@intlayer/engine/cli', () => ({ logConfigDetails: vi.fn() }));
@@ -25,6 +27,11 @@ const focusTerminal = vi.fn();
 vi.mock('../utils/focusTerminal', () => ({ focusTerminal }));
 vi.mock('../utils/detectGitRepository', () => ({
   detectGitRepository: () => null,
+}));
+
+const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
+vi.mock('@intlayer/api', () => ({
+  getIntlayerAPIProxy: () => ({ project: { pushProjectConfiguration } }),
 }));
 
 const { login } = await import('./login');
@@ -71,6 +78,7 @@ const startLogin = async (options: Parameters<typeof login>[0] = {}) => {
     loginDone,
     port: searchParams.get('port')!,
     state: searchParams.get('state')!,
+    features: searchParams.get('features'),
   };
 };
 
@@ -99,6 +107,33 @@ describe('login', () => {
     await loginDone;
     expect((await readSession())?.token).toBe('token');
     expect(focusTerminal).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the login page which features the project uses', async () => {
+    const { loginDone, port, state, features } = await startLogin();
+
+    expect(features).toBe('database,flags');
+
+    await callBack(port, state, accessKey);
+    await loginDone;
+  });
+
+  it('shows the sections in use in a project that was just created', async () => {
+    const { loginDone, port, state } = await startLogin();
+
+    await callBack(port, state, { ...accessKey, pushConfiguration: 'true' });
+    await loginDone;
+
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        framework: 'nextjs',
+        sidebarSections: expect.objectContaining({
+          database: true,
+          flags: true,
+          analytics: false,
+        }),
+      })
+    );
   });
 
   it('keeps the browser in front while the access key is to be copied', async () => {

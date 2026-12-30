@@ -7,6 +7,7 @@ import { useHydrated } from '@tanstack/react-router';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
+import type { ProjectFeature } from '#components/Dashboard/ProjectForm/AccessKey/accessKeyPermissions';
 import { ProjectList } from '#components/Dashboard/ProjectForm/ProjectList';
 import { AuthLayout, AuthPanel } from '../AuthPanel';
 import { SignInForm } from '../SignIn';
@@ -25,6 +26,8 @@ type CliLoginFlowProps = {
   backendUrl?: string;
   /** Project name suggested by the CLI for the folder it runs in */
   projectName?: string;
+  /** Features the CLI detected: their rights are checked on a new access key */
+  features?: readonly ProjectFeature[];
 };
 
 const CLI_LOGIN_STEPS = ['login', 'account', 'org', 'project', 'key'] as const;
@@ -40,6 +43,7 @@ const buildCallbackUrl = ({
   state,
   backendUrl,
   projectName,
+  features,
 }: CliLoginFlowProps): string | undefined => {
   if (typeof window === 'undefined') return undefined;
 
@@ -48,6 +52,7 @@ const buildCallbackUrl = ({
   if (state) searchParams.set('state', state);
   if (backendUrl) searchParams.set('backendUrl', backendUrl);
   if (projectName) searchParams.set('projectName', projectName);
+  if (features?.length) searchParams.set('features', features.join(','));
 
   return `${window.location.pathname}?${searchParams.toString()}`;
 };
@@ -57,6 +62,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
   state,
   backendUrl,
   projectName,
+  features,
 }) => {
   const isHydrated = useHydrated();
   const { session } = useSession();
@@ -108,6 +114,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
     state,
     backendUrl,
     projectName,
+    features,
   });
 
   // The server already knows the session: without the loader, the buttons show
@@ -208,6 +215,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
                 port={port}
                 state={state}
                 backendUrl={backendUrl}
+                features={features}
               />
             </AuthPanel>
           )}

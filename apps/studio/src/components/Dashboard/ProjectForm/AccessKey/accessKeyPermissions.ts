@@ -1,3 +1,4 @@
+import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import type { SidebarSection } from '#hooks/useSidebarSections';
 
 /** Actions of a permission, from the weakest to the strongest. */
@@ -106,3 +107,55 @@ export const getGrantablePermissions = (
       !isLocaleRestricted ||
       (permission !== 'dictionary:write' && permission !== 'dictionary:admin')
   );
+
+/** Rights each project feature needs: never `admin`, which deletes data. */
+const FEATURE_PERMISSIONS = {
+  database: [
+    'databaseSchema:read',
+    'databaseSchema:write',
+    'databaseRecord:read',
+    'databaseRecord:write',
+  ],
+  flags: ['flag:read', 'flag:write'],
+  experiments: ['experiment:read', 'experiment:write'],
+  // The events of the visitors need no right, only the reports do
+  analytics: ['analytics:read'],
+} as const satisfies Partial<Record<SidebarSection, readonly string[]>>;
+
+/** Feature of a project that needs its own access key rights. */
+export type ProjectFeature = keyof typeof FEATURE_PERMISSIONS;
+
+/**
+ * Reads the features sent by `intlayer login`. Unknown ones are left out: the
+ * CLI may be more recent than Studio.
+ *
+ * @param features - Comma-separated features, ex: `'database,flags'`.
+ */
+export const parseProjectFeatures = (
+  features: string | undefined
+): ProjectFeature[] =>
+  (features?.split(',') ?? []).filter((feature): feature is ProjectFeature =>
+    Object.hasOwn(FEATURE_PERMISSIONS, feature)
+  );
+
+/**
+ * Features active in the pushed configuration, whatever the user shows in the
+ * sidebar.
+ *
+ * @param sidebarSections - Sections declared by the pushed configuration.
+ */
+export const getDeclaredFeatures = (
+  sidebarSections: ProjectAPI['sidebarSections']
+): ProjectFeature[] =>
+  (Object.keys(FEATURE_PERMISSIONS) as ProjectFeature[]).filter(
+    (feature) => sidebarSections?.[feature]
+  );
+
+/**
+ * Rights an access key needs for the given features.
+ *
+ * @param features - Features the project uses.
+ */
+export const getFeaturePermissions = (
+  features: readonly ProjectFeature[]
+): string[] => features.flatMap((feature) => FEATURE_PERMISSIONS[feature]);

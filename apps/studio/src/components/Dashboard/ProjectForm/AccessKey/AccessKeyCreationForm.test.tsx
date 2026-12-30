@@ -5,10 +5,16 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
+import type { ProjectFeature } from './accessKeyPermissions';
 
 const addNewAccessKey = vi.fn();
 const session = {
-  permissions: ['dictionary:read'],
+  permissions: [
+    'dictionary:read',
+    'databaseSchema:read',
+    'databaseSchema:admin',
+    'analytics:read',
+  ],
   project: { id: 'project', oAuth2Access: [] },
 };
 
@@ -25,7 +31,10 @@ beforeEach(() => {
 });
 
 /** Fills the form in, then submits it. */
-const submitForm = (allowedIpAddresses?: string): HTMLElement => {
+const submitForm = (
+  allowedIpAddresses?: string,
+  features?: ProjectFeature[]
+): HTMLElement => {
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
   onTestFinished(() => {
@@ -35,7 +44,10 @@ const submitForm = (allowedIpAddresses?: string): HTMLElement => {
   flushSync(() =>
     root.render(
       <IntlayerProvider locale="en">
-        <AccessKeyCreationForm onAccessKeyCreated={vi.fn()} />
+        <AccessKeyCreationForm
+          onAccessKeyCreated={vi.fn()}
+          features={features}
+        />
       </IntlayerProvider>
     )
   );
@@ -86,3 +98,16 @@ it('refuses an invalid address', async () => {
   );
   expect(addNewAccessKey).not.toHaveBeenCalled();
 });
+
+it.each<[ProjectFeature[] | undefined, string[]]>([
+  [undefined, ['dictionary:read']],
+  [['database'], ['dictionary:read', 'databaseSchema:read']],
+])(
+  'checks the rights the project features need (%p)',
+  async (features, grants) => {
+    submitForm(undefined, features);
+
+    await waitFor(() => expect(addNewAccessKey).toHaveBeenCalledTimes(1));
+    expect(addNewAccessKey.mock.calls[0]?.[0].grants).toEqual(grants);
+  }
+);

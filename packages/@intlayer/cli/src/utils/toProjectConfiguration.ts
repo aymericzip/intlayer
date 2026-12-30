@@ -1,5 +1,7 @@
 import type { getProjectAPI } from '@intlayer/api';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { detectSidebarSections } from './detectProjectFeatures';
+import { getProjectFramework } from './getProjectFramework';
 
 /** Body of `PUT /api/project/configuration`. */
 type PushProjectConfigurationBody = Parameters<
@@ -34,3 +36,17 @@ export const toProjectConfiguration = (
     studio: { backendURL: auth?.backendURL },
   } as Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'>;
 };
+
+/**
+ * Whole body of a project configuration push: the settings, the sidebar
+ * sections they declare and the framework.
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ */
+export const toProjectConfigurationPush = (
+  configuration: IntlayerConfig
+): PushProjectConfigurationBody => ({
+  ...toProjectConfiguration(configuration),
+  sidebarSections: detectSidebarSections(configuration),
+  framework: getProjectFramework(configuration.system.baseDir),
+});

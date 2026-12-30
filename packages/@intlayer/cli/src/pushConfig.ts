@@ -16,14 +16,16 @@ import {
   findFlagContentConflicts,
   getFlagContentBindings,
 } from './utils/flagContentBindings';
-import { getProjectFramework } from './utils/getProjectFramework';
 import {
   hasDatabaseTables,
   type PushDatabaseSchemasOptions,
   pushDatabaseSchemas,
 } from './utils/pushDatabaseSchemas';
 import { selectCmsEnvironment } from './utils/selectCmsEnvironment';
-import { toProjectConfiguration } from './utils/toProjectConfiguration';
+import {
+  toProjectConfiguration,
+  toProjectConfigurationPush,
+} from './utils/toProjectConfiguration';
 
 type PushOptions = PushDatabaseSchemasOptions & {
   configOptions?: GetConfigurationOptions;
@@ -49,21 +51,9 @@ const pushProjectConfiguration = async (
   const appLogger = getAppLogger(config);
 
   const pushConfigurationResult =
-    await intlayerAPI.project.pushProjectConfiguration({
-      ...toProjectConfiguration(config),
-      sidebarSections: {
-        database: config.database !== undefined,
-        variants: Object.values(config.database?.tables ?? {}).some((table) =>
-          Boolean(table.variants)
-        ),
-        flags: config.flags !== undefined,
-        experiments: config.experiments !== undefined,
-        editor: config.editor?.enabled === true,
-        // Already `false` when `@intlayer/analytics` is not installed
-        analytics: config.analytics?.enabled === true,
-      },
-      framework: getProjectFramework(config.system.baseDir),
-    });
+    await intlayerAPI.project.pushProjectConfiguration(
+      toProjectConfigurationPush(config)
+    );
 
   if (!pushConfigurationResult.data) {
     appLogger(

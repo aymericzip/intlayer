@@ -11,11 +11,11 @@ import {
 import { logConfigDetails } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { detectGitRepository } from '../utils/detectGitRepository';
+import { detectProjectFeatures } from '../utils/detectProjectFeatures';
 import { focusTerminal } from '../utils/focusTerminal';
 import { getLocalProjectName } from '../utils/getLocalProjectName';
-import { getProjectFramework } from '../utils/getProjectFramework';
 import { openBrowser } from '../utils/openBrowser';
-import { toProjectConfiguration } from '../utils/toProjectConfiguration';
+import { toProjectConfigurationPush } from '../utils/toProjectConfiguration';
 import { buildCallbackPage, type CallbackPageOptions } from './callbackPage';
 import { writeCliSessionToken } from './sessionToken';
 import { getRepositorySearchParams } from './setupRepository';
@@ -91,10 +91,9 @@ const pushLocalConfiguration = async (
             },
           });
 
-    const result = await intlayerAPI.project.pushProjectConfiguration({
-      ...toProjectConfiguration(configuration),
-      framework: getProjectFramework(configuration.system.baseDir),
-    });
+    const result = await intlayerAPI.project.pushProjectConfiguration(
+      toProjectConfigurationPush(configuration)
+    );
 
     if (!result.data) throw new Error('empty response');
 
@@ -361,6 +360,12 @@ export const login = async (options: LoginOptions = {}) => {
         'projectName',
         getLocalProjectName(baseDir, detectedRepository?.repository)
       );
+
+      // Rights the page checks when an access key is created
+      const features = detectProjectFeatures(configuration);
+      if (features.length > 0) {
+        searchParams.set('features', features.join(','));
+      }
 
       const loginUrl = `${websiteUrl}/auth/cli-login?${searchParams.toString()}`;
 

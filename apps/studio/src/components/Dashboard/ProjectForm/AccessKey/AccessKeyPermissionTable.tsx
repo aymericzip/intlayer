@@ -30,6 +30,8 @@ const ResourceInformation: FC<ResourceInformationProps> = ({ information }) => (
 type AccessKeyPermissionTableProps = {
   /** Permissions the user can give to the key. */
   permissions: readonly string[];
+  /** Permissions the project uses: their categories are never hidden. */
+  usedPermissions?: readonly string[];
 };
 
 /**
@@ -39,6 +41,7 @@ type AccessKeyPermissionTableProps = {
  */
 export const AccessKeyPermissionTable: FC<AccessKeyPermissionTableProps> = ({
   permissions,
+  usedPermissions = [],
 }) => {
   const { seeMoreOptions } = useIntlayer('access-key-permissions');
   const {
@@ -55,7 +58,14 @@ export const AccessKeyPermissionTable: FC<AccessKeyPermissionTableProps> = ({
 
   const categories = groupPermissions(permissions);
   const hiddenCategories = categories.filter(
-    ({ sidebarSection }) => sidebarSection && !sections[sidebarSection]
+    ({ sidebarSection, resources }) =>
+      sidebarSection &&
+      !sections[sidebarSection] &&
+      !resources.some((resource) =>
+        Object.values(resource.permissions).some((permission) =>
+          usedPermissions.includes(permission)
+        )
+      )
   );
   const displayedCategories = isShowingAll
     ? categories

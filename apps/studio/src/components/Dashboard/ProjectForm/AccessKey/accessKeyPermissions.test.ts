@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  getDeclaredFeatures,
+  getFeaturePermissions,
   getGrantablePermissions,
   groupPermissions,
+  parseProjectFeatures,
 } from './accessKeyPermissions';
 
 it('groups permissions by category and resource, in the sidebar order', () => {
@@ -68,5 +71,43 @@ describe('getGrantablePermissions', () => {
       'dictionary:read',
       'tag:write',
     ]);
+  });
+});
+
+describe('project features', () => {
+  it('leaves out the unknown features', () => {
+    expect(parseProjectFeatures('database,unknown,toString,flags')).toEqual([
+      'database',
+      'flags',
+    ]);
+    expect(parseProjectFeatures(undefined)).toEqual([]);
+  });
+
+  it('reads the features active in the pushed configuration', () => {
+    expect(
+      getDeclaredFeatures({
+        database: true,
+        variants: true,
+        flags: false,
+        experiments: true,
+        pushId: 'push-1',
+      })
+    ).toEqual(['database', 'experiments']);
+    expect(getDeclaredFeatures(undefined)).toEqual([]);
+  });
+
+  it('never suggests an admin right', () => {
+    const permissions = getFeaturePermissions([
+      'database',
+      'flags',
+      'experiments',
+      'analytics',
+    ]);
+
+    expect(permissions).toContain('databaseSchema:write');
+    expect(permissions).toContain('analytics:read');
+    expect(
+      permissions.filter((permission) => permission.endsWith(':admin'))
+    ).toEqual([]);
   });
 });

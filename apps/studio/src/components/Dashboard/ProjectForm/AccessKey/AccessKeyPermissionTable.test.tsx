@@ -2,6 +2,7 @@
 import { expect, it, onTestFinished, vi } from 'bun:test';
 import { Form, useForm } from '@intlayer/design-system/form';
 import { fireEvent, screen } from '@testing-library/dom';
+import type { FC } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { z } from 'zod/mini';
@@ -24,7 +25,9 @@ vi.mock('./usePermissionLabels', () => ({
 
 const permissions = ['dictionary:read', 'flag:read', 'flag:write'];
 
-const PermissionForm = () => {
+const PermissionForm: FC<{ usedPermissions?: string[] }> = ({
+  usedPermissions,
+}) => {
   const form = useForm(
     z.object({ grants: z.record(z.string(), z.boolean()) }),
     {
@@ -34,19 +37,24 @@ const PermissionForm = () => {
 
   return (
     <Form form={form}>
-      <AccessKeyPermissionTable permissions={permissions} />
+      <AccessKeyPermissionTable
+        permissions={permissions}
+        usedPermissions={usedPermissions}
+      />
     </Form>
   );
 };
 
-const renderForm = () => {
+const renderForm = (usedPermissions?: string[]) => {
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
   onTestFinished(() => {
     root.unmount();
     container.remove();
   });
-  flushSync(() => root.render(<PermissionForm />));
+  flushSync(() =>
+    root.render(<PermissionForm usedPermissions={usedPermissions} />)
+  );
 
   return container;
 };
@@ -83,6 +91,14 @@ it('keeps the categories hidden from the sidebar behind a button', () => {
 it('shows every category enabled in the sidebar', () => {
   isFlagsVisible = true;
   const container = renderForm();
+
+  screen.getByText('Development');
+  expect(container.querySelector('button[aria-expanded]')).toBeNull();
+});
+
+it('shows a category the project uses, even hidden from the sidebar', () => {
+  isFlagsVisible = false;
+  const container = renderForm(['flag:read']);
 
   screen.getByText('Development');
   expect(container.querySelector('button[aria-expanded]')).toBeNull();
