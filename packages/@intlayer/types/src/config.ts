@@ -1558,6 +1558,14 @@ export type DictionaryConfig = {
    */
   contentAutoTransformation?: ContentAutoTransformation;
   /**
+   * File where `intlayer fill` keeps the state of the translated texts, to
+   * translate again those whose source changed. Commit it. `false` turns it
+   * off.
+   *
+   * Default: `'intlayer.journal.json'`
+   */
+  fillJournal?: string | false;
+  /**
    * Indicates the priority of the dictionary.
    * In the case of conflicts, the dictionary with the highest priority will override the other dictionaries.
    */

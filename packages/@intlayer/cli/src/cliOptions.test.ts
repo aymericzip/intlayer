@@ -41,6 +41,20 @@ describe('command options', () => {
     });
   });
 
+  it('turns the memory and the journal of the fill off on demand', async () => {
+    await run('fill');
+    expect(fill.mock.calls[0]?.[0]).toMatchObject({
+      memory: true,
+      journal: true,
+    });
+
+    await run('fill', '--no-memory', '--no-journal');
+    expect(fill.mock.calls[1]?.[0]).toMatchObject({
+      memory: false,
+      journal: false,
+    });
+  });
+
   it('drops the configured model when --provider switches to a coding agent', async () => {
     await run('fill', '--provider', 'claude-code');
     expect(fill.mock.calls[0]?.[0].aiOptions).toEqual({

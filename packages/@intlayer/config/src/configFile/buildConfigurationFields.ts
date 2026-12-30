@@ -400,6 +400,13 @@ const buildDictionaryFields = (
         : contentAutoTransformation,
 
     /**
+     * File where `intlayer fill` keeps the state of the translated texts.
+     *
+     * Default: `'intlayer.journal.json'`
+     */
+    fillJournal: customConfiguration?.fillJournal,
+
+    /**
      * The location of the dictionary.
      *
      * Default: `"hybrid"`

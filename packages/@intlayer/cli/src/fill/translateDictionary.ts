@@ -38,9 +38,22 @@ import {
 } from './extractTranslatableContent';
 import { getComponentContext } from './getComponentContext';
 import type { TranslationTask } from './listTranslationsTasks';
+import type { TranslationMemory } from './translationMemory';
+import { formatTextPath, getDeclaredText, pickTexts } from './translationTexts';
 
 type TranslateDictionaryResult = TranslationTask & {
   dictionaryOutput: Dictionary | null;
+  textCounts?: TextCounts;
+};
+
+/** Where the translations of a fill come from, in number of texts. */
+export type TextCounts = {
+  /** Missing texts translated by the AI. */
+  translated: number;
+  /** Texts translated again by the AI: their source changed. */
+  refreshed: number;
+  /** Texts whose translation was already in the project. */
+  reused: number;
 };
 
 type TranslateDictionaryOptions = {
@@ -57,6 +70,8 @@ type TranslateDictionaryOptions = {
   getAbortError?: () => Error | null;
   aiClient?: AIClient;
   aiConfig?: AIConfig;
+  /** Translations of the project to use again instead of asking the AI. */
+  memory?: TranslationMemory;
 };
 
 const createChunkPreset = (chunkIndex: number, totalChunks: number) => {
@@ -112,6 +127,7 @@ export const translateDictionary = async (
     includeComponentContext,
     aiClient,
     aiConfig,
+    memory,
   } = {
     mode: 'complete',
     fillMetadata: true,
@@ -121,6 +137,7 @@ export const translateDictionary = async (
 
   const applicationContext =
     aiOptions?.applicationContext ?? configuration.ai?.applicationContext;
+  const glossary = configuration.ai?.glossary;
 
   const notifySuccess = () => {
     followingErrors = 0;
@@ -221,6 +238,8 @@ export const translateDictionary = async (
         );
       }
 
+      const textCounts: TextCounts = { translated: 0, refreshed: 0, reused: 0 };
+
       const translatedContentResults = await Promise.all(
         task.targetLocales.map(async (targetLocale) => {
           /**
@@ -300,14 +319,32 @@ export const translateDictionary = async (
           // Filter to only untranslated fields, preserving explicit null values as
           // default-locale fallback markers. Applied after both paths converge so
           // the same logic covers per-locale and multilingual dictionaries.
+          const stalePaths = new Set(
+            mode === 'complete' ? task.stalePaths?.[targetLocale] : undefined
+          );
+
           if (mode === 'complete') {
+            const missingContent =
+              excludeObjectFormat(
+                dictionaryToProcess.content,
+                targetLocaleDictionary.content
+              ) ?? {};
+            const sourceContent = baseUnmergedDictionary.locale
+              ? baseUnmergedDictionary.content
+              : getPerLocaleDictionary(
+                  baseUnmergedDictionary,
+                  task.sourceLocale
+                ).content;
+
             dictionaryToProcess = {
               ...dictionaryToProcess,
               content:
-                excludeObjectFormat(
-                  dictionaryToProcess.content,
-                  targetLocaleDictionary.content
-                ) ?? {},
+                stalePaths.size > 0
+                  ? deepMergeContent<Dictionary['content']>(
+                      missingContent,
+                      pickTexts(sourceContent, [...stalePaths])
+                    )
+                  : missingContent,
             };
           }
 
@@ -361,8 +398,64 @@ export const translateDictionary = async (
             const reconstructedChunk = reconstructFromSingleChunk(chunk);
             const {
               extractedContent: chunkExtractedContent,
-              translatableDictionary: chunkTranslatableDictionary,
+              translatableDictionary: chunkTexts,
             } = extractTranslatableContent(reconstructedChunk);
+
+            const reusedTranslations: Record<number, string> = {};
+
+            for (const extracted of chunkExtractedContent) {
+              const translation = memory?.find({
+                localId: task.dictionaryLocalId,
+                locale: targetLocale,
+                path: formatTextPath(extracted.path),
+                text: getDeclaredText(extracted),
+              });
+
+              if (translation === undefined) continue;
+
+              reusedTranslations[extracted.index] = translation;
+            }
+
+            const chunkTranslatableDictionary: Record<number, string> =
+              Object.fromEntries(
+                Object.entries(chunkTexts).filter(
+                  ([index]) => !(index in reusedTranslations)
+                )
+              );
+
+            const reusedContent = chunkExtractedContent.filter(
+              ({ index }) => index in reusedTranslations
+            );
+            const refreshedCount = chunkExtractedContent.filter(
+              ({ index, path }) =>
+                !(index in reusedTranslations) &&
+                stalePaths.has(formatTextPath(path))
+            ).length;
+
+            textCounts.reused += reusedContent.length;
+            textCounts.refreshed += refreshedCount;
+            textCounts.translated +=
+              chunkExtractedContent.length -
+              reusedContent.length -
+              refreshedCount;
+
+            // The known translations already hold their variables
+            const chunkContent = reinsertTranslatedContent(
+              reconstructedChunk,
+              reusedContent.map(({ index, path, value }) => ({
+                index,
+                path,
+                value,
+              })),
+              reusedTranslations
+            );
+
+            if (
+              reusedContent.length > 0 &&
+              reusedContent.length === chunkExtractedContent.length
+            ) {
+              return { chunk, result: chunkContent };
+            }
 
             const executeTranslation = async () => {
               return await retryManager(
@@ -384,6 +477,7 @@ export const translateDictionary = async (
                       aiConfig,
                       applicationContext,
                       componentContext,
+                      glossary,
                     });
                   } else {
                     translationResult = await intlayerAPI.ai
@@ -399,6 +493,7 @@ export const translateDictionary = async (
                         mode,
                         aiOptions,
                         componentContext,
+                        glossary,
                       })
                       .then((result) => result.data);
                   }
@@ -420,7 +515,7 @@ export const translateDictionary = async (
 
                   notifySuccess();
                   return reinsertTranslatedContent(
-                    reconstructedChunk,
+                    chunkContent,
                     chunkExtractedContent,
                     translationResult.fileContent as Record<number, string>
                   );
@@ -528,6 +623,7 @@ export const translateDictionary = async (
       return {
         ...task,
         dictionaryOutput,
+        textCounts,
       };
     },
     {

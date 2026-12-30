@@ -456,6 +456,7 @@ export const dictionarySchema = z
         }),
       ])
     ),
+    fillJournal: z.optional(z.union([z.string(), z.literal(false)])),
     location: z.optional(z.string()),
     locale: z.optional(z.string()),
     title: z.optional(z.string()),

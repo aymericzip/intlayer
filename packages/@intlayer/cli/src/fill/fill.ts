@@ -4,6 +4,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import {
   colorize,
   colorizeKey,
+  colorizeNumber,
   colorizePath,
   getAppLogger,
   x,
@@ -29,11 +30,12 @@ import {
   getTargetUnmergedDictionaries,
 } from '../getTargetDictionary';
 import { setupAI } from '../utils/setupAI';
+import { createFillState } from './fillState';
 import {
   listTranslationsTasks,
   type TranslationTask,
 } from './listTranslationsTasks';
-import { translateDictionary } from './translateDictionary';
+import { type TextCounts, translateDictionary } from './translateDictionary';
 import { writeFill } from './writeFill';
 
 const NB_CONCURRENT_TRANSLATIONS = 7;
@@ -58,6 +60,16 @@ export type FillOptions = {
    * translation context. Defaults to `true`.
    */
   componentContext?: boolean;
+  /**
+   * Use again the translations the project already has for the same text.
+   * Defaults to `true`; ignored by the `review` mode.
+   */
+  memory?: boolean;
+  /**
+   * Translate again the texts whose source changed, from the journal file.
+   * Defaults to `true`.
+   */
+  journal?: boolean;
 } & GetTargetDictionaryOptions;
 
 /** Outcome of a {@link fill} run. */
@@ -80,6 +92,8 @@ export type FillResult =
       taskCount: number;
       /** Tasks whose translation was written. */
       writtenCount: number;
+      /** Where the written translations come from. */
+      textCounts: TextCounts;
     };
 
 /**
@@ -181,19 +195,32 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
 
   if (keysToProcess.length === 0) return { status: 'no-dictionaries' };
 
+  const fillState = await createFillState(
+    targetUnmergedDictionaries,
+    baseLocale,
+    configuration,
+    {
+      // The journal compares the texts of the default locale
+      hasJournal: options?.journal !== false && baseLocale === defaultLocale,
+      hasMemory: options?.memory !== false && mode === 'complete',
+    }
+  );
+
   /**
    * List the translations tasks
    *
    * Create a list of per-locale dictionaries to translate
    *
-   * In 'complete' mode, filter only the missing locales to translate
+   * In 'complete' mode, filter only the locales with a missing translation, or
+   * one whose source changed
    */
   const translationTasks: TranslationTask[] = listTranslationsTasks(
     targetUnmergedDictionaries.map((dictionary) => dictionary.localId!),
     outputLocales,
     mode,
     baseLocale,
-    configuration
+    configuration,
+    fillState.stalePathsByDictionary
   );
 
   // AI calls in flight at once (translateJSON + metadata audit)
@@ -218,6 +245,7 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
   const taskLimiter = getTaskLimiter(nbConcurrentTasks);
 
   let writtenCount = 0;
+  const textCounts: TextCounts = { translated: 0, refreshed: 0, reused: 0 };
 
   const runners = translationTasks.map((task) =>
     taskLimiter(async () => {
@@ -271,6 +299,9 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
           onHandle: globalLimiter,
           aiClient,
           aiConfig,
+          // The memory holds the translations of the base locale
+          memory:
+            task.sourceLocale === baseLocale ? fillState.memory : undefined,
         }
       );
 
@@ -283,17 +314,42 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
         configuration
       );
 
-      if (isWritten) writtenCount++;
+      if (!isWritten) return;
+
+      writtenCount++;
+      fillState.markFilled(
+        task.dictionaryLocalId,
+        translationTaskResult.dictionaryOutput,
+        targetLocales
+      );
+
+      const taskCounts = translationTaskResult.textCounts;
+
+      textCounts.translated += taskCounts?.translated ?? 0;
+      textCounts.refreshed += taskCounts?.refreshed ?? 0;
+      textCounts.reused += taskCounts?.reused ?? 0;
     })
   );
 
   await Promise.all(runners);
   await globalLimiter.onIdle();
+  await fillState.writeJournal();
+
+  if (writtenCount > 0) {
+    appLogger(
+      [
+        `${colorizeNumber(textCounts.translated)} text(s) translated by the AI`,
+        `${colorizeNumber(textCounts.refreshed)} translated again (source changed)`,
+        `${colorizeNumber(textCounts.reused)} reused from the project`,
+      ].join(', ')
+    );
+  }
 
   return {
     status: 'completed',
     dictionaryKeys: keysToProcess,
     taskCount: translationTasks.length,
     writtenCount,
+    textCounts,
   };
 };

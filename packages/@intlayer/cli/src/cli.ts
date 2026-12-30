@@ -1288,6 +1288,14 @@ export const createProgram = (): Command => {
     .option(
       '--no-component-context',
       'Do not send the source component of compiler-extracted dictionaries to the AI as translation context'
+    )
+    .option(
+      '--no-memory',
+      'Ask the AI for every text, instead of using again the translations the project already has'
+    )
+    .option(
+      '--no-journal',
+      'Do not translate again the texts whose source changed, and leave the journal file as it is'
     );
 
   applyConfigOptions(fillProgram);

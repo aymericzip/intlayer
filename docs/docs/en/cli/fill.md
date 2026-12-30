@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-27
+updatedAt: 2026-12-30
 priority: 5
 title: "intlayer fill: Translate Dictionaries with AI"
 description: "Fill missing translations, audit existing ones and translate your Intlayer dictionaries with AI from the CLI, locally or in CI."
@@ -49,8 +49,35 @@ bun x intlayer fill
 - Retries translation if the output format is incorrect.
 - Incorporates application and file-specific context for improved translation accuracy.
 - For content extracted by the compiler, sends the source component along with the strings, so each one is translated knowing where it is displayed (button, heading, placeholder…).
-- In `complete` mode, never overwrites existing translations.
+- In `complete` mode, only translates the missing texts and [those whose source changed](#texts-whose-source-changed).
+- Reuses the translations your project already has. See [Translation memory](#translation-memory).
+- Follows the [glossary](#glossary) of your project.
 - Processes files, chunks, and locales in parallel using a queue system to increase speed.
+
+## Texts whose source changed
+
+`fill` keeps the state of your translations in `intlayer.journal.json`, at the root of your project. When you edit a source text, the next `fill` translates it again in the other languages.
+
+- Commit the file, so that your team and your CI share it.
+- The first run only creates it: your existing translations are trusted.
+- If you edited the source **and** its translation, your translation is kept.
+- The journal is not used with a `--source-locale` other than your default locale.
+
+To turn it off, pass `--no-journal`, or set [`dictionary.fillJournal`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#dictionary-configuration) to `false`.
+
+## Translation memory
+
+In `complete` mode, a text already translated elsewhere in your project takes the same translation, without calling the AI. The texts must be identical.
+
+The AI still translates a text when your project translates it in several ways (_Open_ can be a verb or a status), or when the known translation does not follow the glossary of your configuration.
+
+At the end, the command shows how many texts were translated, translated again and reused. Pass `--no-memory` to send every text to the AI.
+
+## Glossary
+
+Declare in [`ai.glossary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#ai-configuration) the terms the AI must always translate the same way.
+
+Your translators can add terms on the [Glossary page of Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md#set-the-glossary). These terms only apply when `fill` runs through your Intlayer account, not with `@intlayer/ai` and your own key.
 
 ## Aliases:
 
@@ -176,6 +203,10 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--skip-metadata`**: Skip filling missing metadata (description, title, tags) for dictionaries.
 
 - **`--no-component-context`**: Do not send the source component of compiler-extracted dictionaries to the AI. By default, the component code (truncated to 30,000 characters) is attached to the translation request as context. Studio does the same for its own translations when a Git repository is [connected to the project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md).
+
+- **`--no-memory`**: Send every text to the AI, instead of reusing the [translations your project already has](#translation-memory).
+
+- **`--no-journal`**: Do not translate again the [texts whose source changed](#texts-whose-source-changed), and leave the journal file as it is.
 
 **Log options:**
 

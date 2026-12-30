@@ -23,14 +23,23 @@ export type TranslationTask = {
   targetLocales: Locale[];
   dictionaryPreset: string;
   dictionaryFilePath: string;
+  /** Texts to translate again by locale: their source changed. */
+  stalePaths?: Partial<Record<Locale, string[]>>;
 };
+
+/** Texts to translate again, by local id of the dictionary, then by locale. */
+export type StalePathsByDictionary = ReadonlyMap<
+  string,
+  Partial<Record<Locale, string[]>>
+>;
 
 export const listTranslationsTasks = (
   localIds: LocalDictionaryId[],
   outputLocales: Locale[],
   mode: 'complete' | 'review',
   baseLocale: Locale,
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  stalePathsByDictionary: StalePathsByDictionary = new Map()
 ): TranslationTask[] => {
   const appLogger = getAppLogger(configuration);
 
@@ -112,19 +121,24 @@ export const listTranslationsTasks = (
     }
 
     /**
-     * In 'complete' mode, filter only the missing locales to translate
+     * In 'complete' mode, filter only the locales with a missing translation,
+     * or one whose source changed
      *
-     * Skip the dictionary if there are no missing locales to translate
+     * Skip the dictionary if there are none
      */
     let outputLocalesList: Locale[] = outputLocales as Locale[];
+    const stalePaths = stalePathsByDictionary.get(dictionaryLocalId);
 
     if (mode === 'complete') {
-      outputLocalesList =
-        missingTranslations
-          .find(
-            (missingTranslation) => missingTranslation.key === dictionaryKey
-          )
-          ?.locales.filter((locale) => outputLocales.includes(locale)) ?? [];
+      const missingLocales =
+        missingTranslations.find(
+          (missingTranslation) => missingTranslation.key === dictionaryKey
+        )?.locales ?? [];
+
+      outputLocalesList = outputLocales.filter(
+        (locale) =>
+          missingLocales.includes(locale) || stalePaths?.[locale]?.length
+      );
     }
 
     if (outputLocalesList.length === 0) {
@@ -144,6 +158,7 @@ export const listTranslationsTasks = (
       targetLocales: outputLocalesList,
       dictionaryPreset,
       dictionaryFilePath: targetUnmergedDictionary.filePath,
+      stalePaths,
     });
   }
 
