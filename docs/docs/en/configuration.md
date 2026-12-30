@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Add `analytics.deviceSignature` and `analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "Add the `claude-code`, `codex` and `opencode` AI providers. Move `studio.backendURL` to `auth.backendURL`, the old key still works"
@@ -417,6 +420,28 @@ const config: IntlayerConfig = {
      * Default: 1
      */
     sampleRate: 1,
+
+    /**
+     * Whether to read traits of the device (screen, processor cores, platform…) to recognize the members of the project.
+     * Never read while `isCookieEnabled` is `false` on the Intlayer provider.
+     * Default: false
+     */
+    deviceSignature: false,
+
+    /**
+     * Signed-in users of the app, given to `identify()`.
+     */
+    auth: {
+      /**
+       * Trusted issuers of the user JWT.
+       * Default: the issuers of `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -731,11 +756,13 @@ Analytics is opt-out: it is enabled by default, and starts collecting as soon as
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)
 
-| Field           | Description                                                               | Type      | Default | Example | Note                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Enables analytics collection (page views, content exposures, A/B events). | `boolean` | `true`  | `false` | Requires `@intlayer/analytics` to be installed and `auth.clientId` to be set for attribution; otherwise analytics stays disabled even if `enabled` is `true`. |
-| `flushInterval` | Milliseconds between automatic batched flushes to the backend.            | `number`  | `20000` | `10000` |                                                                                                                                                               |
-| `sampleRate`    | Fraction of sessions to record, from `0` (none) to `1` (all).             | `number`  | `1`     | `0.5`   | Sampling is deterministic per session, so a recorded session reports all of its events (no partial funnels).                                                  |
+| Field             | Description                                                                                                                                                                                                                         | Type                                                                        | Default                            | Example | Note                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | Enables analytics collection (page views, content exposures, A/B events).                                                                                                                                                           | `boolean`                                                                   | `true`                             | `false` | Requires `@intlayer/analytics` to be installed and `auth.clientId` to be set for attribution; otherwise analytics stays disabled even if `enabled` is `true`. |
+| `flushInterval`   | Milliseconds between automatic batched flushes to the backend.                                                                                                                                                                      | `number`                                                                    | `20000`                            | `10000` |                                                                                                                                                               |
+| `sampleRate`      | Fraction of sessions to record, from `0` (none) to `1` (all).                                                                                                                                                                       | `number`                                                                    | `1`                                | `0.5`   | Sampling is deterministic per session, so a recorded session reports all of its events (no partial funnels).                                                  |
+| `deviceSignature` | Reads traits of the device (screen, processor cores, platform, touch points, time zone, languages) to recognize [the members of the project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#your-team). | `boolean`                                                                   | `false`                            | `true`  | Never read while the `isCookieEnabled` option of the Intlayer provider is `false`.                                                                            |
+| `auth.jwt`        | Trusted issuers of the JWT given to `identify()`.                                                                                                                                                                                   | `{ jwksURL: string; issuer: string; audience: string }` or an array of them | The issuers of `database.auth.jwt` |         | Run `npx intlayer config push` after changing it. Never included in the browser bundle.                                                                       |
 
 ### Routing Configuration
 

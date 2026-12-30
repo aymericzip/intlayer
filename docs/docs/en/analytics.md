@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Signed-in users and their attributes with `identify()`, filters by identity and attribute in Studio, team visits left out of the reports, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` replaces `useConversion()` and `useExperiment()`: experiments come from flags, goals are attributed automatically. Analytics exports moved to the `/analytics` entry point (e.g. `react-intlayer/analytics`) and removed from the package root"
@@ -68,7 +71,7 @@ Google Analytics counts traffic. Intlayer Analytics also tells you which content
 <AccordionGroup>
 <Accordion header="Lightweight">
 
-The client weighs **about 3.5 KB gzipped**, is loaded lazily from your own bundle, and sends **one batched request every ~20 seconds**. Google Analytics loads `gtag.js` from a third-party domain: about 150 KB compressed, 450 KB of JavaScript to parse (measured in December 2026).
+The client weighs **about 4 KB gzipped**, is loaded lazily from your own bundle, and sends **one batched request every ~20 seconds**. Google Analytics loads `gtag.js` from a third-party domain: about 150 KB compressed, 450 KB of JavaScript to parse (measured in December 2026).
 
 </Accordion>
 <Accordion header="All-in-one platform">
@@ -430,9 +433,104 @@ Each goal appears in the **Signals** section of the Analytics page. When the vis
 
 - [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)
 
+### Signed-in users
+
+`identify()` tells Intlayer which user is visiting, with the JWT your app already gives them. A user then counts once a day, even on several devices. You can also describe the user, to compare groups in the reports.
+
+Declare who signs the tokens, then run `npx intlayer config push`. Skip this step if you already set `database.auth.jwt` for [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md): analytics uses the same issuers by default.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+Call `identify()` when a user signs in, and `identify(null)` when they sign out:
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // Your authentication library
+
+  const token: string = getToken(); // The JWT of the user
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // Optional: what you know about the user
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` returns `identify` in every framework package. Call it again when your authentication library renews the token, as the effect above does. With an expired token, the next events are counted without a user.
+
+- The Intlayer server verifies the signature of the token. A refused token does not block anything: the visit is counted as anonymous.
+- `session` takes any attribute your app knows, such as `plan` or `company_size`. None is required: leave out the ones you do not have, even for some users only.
+- It keeps 20 attributes at most, 2 KB in total. A name starts with a letter and holds letters, digits, `_` or `-`. The values are text, numbers or booleans. Names and values have 64 characters at most. The others are ignored.
+- The server turns `age` into a bracket, such as `25-34`, and does not keep the exact age.
+- The attributes appear in the audience, under **Signed-in users**, in the **Compare** section of the [funnels](#funnels), and in the [filters](#filter-the-visitors).
+- They apply to new visits only. Past statistics do not change.
+
+> Never send an attribute that identifies a person, such as an email or a name. Age and gender are personal data: tell your visitors that you collect them.
+
+### Your team
+
+The visits of the members of your project have the `team` profile, which the reports leave out unless you select it. They are also left out of the results of experiments. A visit belongs to the team in either of these cases:
+
+- **Same device as Studio**: a member opened Studio with the same network and the same browser in the last 30 days.
+- **Same email**: the JWT given to `identify()` holds the email of a member, with the `email_verified` claim set to `true`.
+
+A member who visits your site from a network they never opened Studio on is counted as a visitor. Conversely, a visitor who shares the network and the exact browser version of a member, for example in the same office, is taken for the team. Turn on `deviceSignature` to tell them apart:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // Default: false
+  },
+};
+
+export default config;
+```
+
+The SDK then also compares the screen size, the number of processor cores, the platform, the touch points, the time zone and the languages of the device.
+
+> Reading these traits is a form of fingerprinting, which requires the consent of the visitor in the European Union. The SDK does not read them while the `isCookieEnabled` option of the Intlayer provider is `false`. This option is `true` by default: if your site has a consent banner, pass `false` until the visitor accepts.
+
 ## Privacy & performance
 
 - **Anonymous by design**: sessions are identified by a rotating id; the backend only ever stores a **SHA-256 hash** of that id, never the raw id, never an IP address.
+- **Signed-in users**: with [`identify()`](#signed-in-users), the data becomes pseudonymous. The backend stores a keyed hash of the user id, different in each project, and the attributes of `session`. It never stores the token or the email. Mention it in your privacy policy.
+- **Team devices**: only the devices of members who open Studio are stored, as keyed hashes, for 30 days. The hash of a visitor is compared with them, then discarded.
 - **Experiments**: the `INTLAYER_VISITOR` id is sent only with experiment exposures and goals, so each visitor counts once.
 - **Visits**: to compute [funnels](#funnels), the ordered pages and goals of each session are kept for 91 days, with the hashed session id, the locale and the country code.
 - **Location**: daily statistics and visits keep a country code only. The live view also keeps the city and coordinates rounded to about 1 km, for one hour. Both come from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …). Without coordinates in those headers, the backend looks the IP up in a local database, then discards it (`GEOIP_DISABLED=true` turns this off when self-hosting).
@@ -473,7 +571,24 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - **Signals**: one graph per goal sent with `track()`, by day, with the experiments that counted it.
 - **Funnels**: the share of visits that go from one step to the next, by locale and country.
 
+By default, every visitor is counted except [your team](#your-team).
+
 <StudioView page="analytics" />
+
+### Filter the visitors
+
+The filter button at the top of the page applies to the audience, the signals and the funnels:
+
+- **Identity**: the [signed-in users](#signed-in-users), the anonymous visitors, or [your team](#your-team).
+- **Attributes**: one section for each attribute your app sent to `identify()` in the last 90 days, with its 50 most frequent values. **Not provided** selects the signed-in users without this attribute.
+
+Several values of one attribute add up. Several attributes narrow the selection: `plan: pro` and `region: Brittany` keep the users who match both.
+
+Except for your team, a filtered report is computed from the visits, which are kept for 91 days:
+
+- The ranges longer than 90 days are not available.
+- `/fr/pricing` counts as `/pricing`, and a page reloaded in a row counts once, so page views can be lower than without a filter.
+- The signals do not show the experiments that counted them.
 
 ### Funnels
 
@@ -492,7 +607,7 @@ In **Edit**, build the steps:
 - Drag a step to reorder it, or focus its handle and press the up and down arrow keys.
 - Type a path with `*` in the search field to match several pages, such as `/blog/*`.
 
-**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. Unfold **Compare** to rank each locale or country, and see the steps where one falls clearly below the others.
+**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. Unfold **Compare** to rank each locale, country or attribute of your [signed-in users](#signed-in-users), and see the steps where one falls clearly below the others.
 
 How visits are counted:
 
