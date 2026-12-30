@@ -19,6 +19,9 @@ vi.mock('../utils/getProjectFramework', () => ({
   getProjectFramework: () => 'nextjs',
 }));
 vi.mock('../utils/openBrowser', () => ({ openBrowser: vi.fn() }));
+
+const focusTerminal = vi.fn();
+vi.mock('../utils/focusTerminal', () => ({ focusTerminal }));
 vi.mock('../utils/detectGitRepository', () => ({
   detectGitRepository: () => null,
 }));
@@ -30,11 +33,14 @@ const readSession = () =>
   readCliSessionToken({ system: { tempDir } } as IntlayerConfig);
 
 /** Answers the login as the Studio page does, and returns the HTTP status. */
-const callBack = (port: string, state: string, sessionToken: string) =>
+const callBack = (
+  port: string,
+  state: string,
+  credentials: Record<string, string>
+) =>
   new Promise<number | undefined>((resolve, reject) => {
     const searchParams = new URLSearchParams({
-      sessionToken,
-      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      ...credentials,
       state,
     });
 
@@ -46,8 +52,30 @@ const callBack = (port: string, state: string, sessionToken: string) =>
       .on('error', reject);
   });
 
+const getSessionCredentials = (sessionToken: string) => ({
+  sessionToken,
+  expiresAt: new Date(Date.now() + 60_000).toISOString(),
+});
+
+const accessKey = { clientId: 'id', clientSecret: 'secret' };
+
+/** Starts a login and returns what its callback needs. */
+const startLogin = async (options: Parameters<typeof login>[0] = {}) => {
+  const { promise: loginUrl, resolve: onLoginUrl } =
+    Promise.withResolvers<string>();
+  const loginDone = login({ ...options, exitAfter: false, onLoginUrl });
+  const { searchParams } = new URL(await loginUrl);
+
+  return {
+    loginDone,
+    port: searchParams.get('port')!,
+    state: searchParams.get('state')!,
+  };
+};
+
 describe('login', () => {
   beforeEach(async () => {
+    focusTerminal.mockClear();
     tempDir = await mkdtemp(join(tmpdir(), 'intlayer-login-'));
   });
 
@@ -56,18 +84,37 @@ describe('login', () => {
   });
 
   it('refuses a callback that does not answer the login it started', async () => {
-    const { promise: loginUrl, resolve: onLoginUrl } =
-      Promise.withResolvers<string>();
-    const loginDone = login({ exitAfter: false, onLoginUrl });
-    const { searchParams } = new URL(await loginUrl);
-    const port = searchParams.get('port')!;
+    const { loginDone, port, state } = await startLogin();
+    const foreignCredentials = getSessionCredentials('token-of-someone-else');
 
-    expect(await callBack(port, '', 'token-of-someone-else')).toBe(400);
-    expect(await callBack(port, 'guess', 'token-of-someone-else')).toBe(400);
+    expect(await callBack(port, '', foreignCredentials)).toBe(400);
+    expect(await callBack(port, 'guess', foreignCredentials)).toBe(400);
     expect(await readSession()).toBeNull();
+    expect(focusTerminal).not.toHaveBeenCalled();
 
-    expect(await callBack(port, searchParams.get('state')!, 'token')).toBe(200);
+    expect(await callBack(port, state, getSessionCredentials('token'))).toBe(
+      200
+    );
     await loginDone;
     expect((await readSession())?.token).toBe('token');
+    expect(focusTerminal).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the browser in front while the access key is to be copied', async () => {
+    const { loginDone, port, state } = await startLogin();
+
+    expect(await callBack(port, state, accessKey)).toBe(200);
+    await loginDone;
+    expect(focusTerminal).not.toHaveBeenCalled();
+  });
+
+  it('focuses the terminal when the caller stores the access key', async () => {
+    const onCredentials = vi.fn();
+    const { loginDone, port, state } = await startLogin({ onCredentials });
+
+    expect(await callBack(port, state, accessKey)).toBe(200);
+    await loginDone;
+    expect(onCredentials).toHaveBeenCalledWith(accessKey);
+    expect(focusTerminal).toHaveBeenCalledTimes(1);
   });
 });

@@ -11,6 +11,7 @@ import {
 import { logConfigDetails } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { detectGitRepository } from '../utils/detectGitRepository';
+import { focusTerminal } from '../utils/focusTerminal';
 import { getLocalProjectName } from '../utils/getLocalProjectName';
 import { getProjectFramework } from '../utils/getProjectFramework';
 import { openBrowser } from '../utils/openBrowser';
@@ -135,9 +136,13 @@ export const login = async (options: LoginOptions = {}) => {
       });
       response.end(
         buildCallbackPage({ title: 'Login successful', ...pageOptions }),
-        () => {
+        async () => {
           server.close();
           server.closeAllConnections();
+
+          // The page still has an access key to copy: leave it in front
+          if (!pageOptions.envFileContent) await focusTerminal();
+
           resolve();
 
           if (options.exitAfter !== false) {

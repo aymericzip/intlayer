@@ -36,9 +36,11 @@ describe('buildCallbackPage', () => {
     expect(page).toContain('&quot;quoted&quot;');
   });
 
-  it('loads nothing from the network', () => {
+  it('loads nothing from the network but the favicon', () => {
+    const favicon = 'href="https://intlayer.org/favicon.ico"';
     const page = buildCallbackPage({ title: 'Done', message: 'Go back.' });
 
-    expect(page).not.toMatch(/https?:|src=|@import/);
+    expect(page).toContain(favicon);
+    expect(page.replace(favicon, '')).not.toMatch(/https?:|src=|@import/);
   });
 });

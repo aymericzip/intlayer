@@ -1,7 +1,7 @@
 /**
  * Pages served by the local callback servers of the CLI. They follow the
- * authentication pages of Studio (`AuthLayout`, `AuthPanel`), but are fully
- * self-contained: the server stops as soon as the page is sent.
+ * authentication pages of Studio (`AuthLayout`, `AuthPanel`), but are
+ * self-contained, favicon aside: the server stops as soon as the page is sent.
  */
 
 /** Same drawing as the `check` glyph of the design system. */
@@ -34,6 +34,9 @@ const SQUARE_DENSITY = 0.14;
 
 const LOGO_PATH =
   'M50 1a45 45 0 0 0 0 90h245a45 45 0 0 0 0-90zM50 176a45 45 0 0 0 0 90h380a45 45 0 0 0 0-90zM50 349a45 45 0 0 0 0 90h180a45 45 0 0 0 0-90z';
+
+/** Loaded by the browser, so the CLI has no icon to serve. */
+const FAVICON_URL = 'https://intlayer.org/favicon.ico';
 
 /** Escapes text inserted into the page. */
 const escapeHtml = (text: string): string =>
@@ -265,6 +268,7 @@ export const buildCallbackPage = ({
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(title)} - Intlayer CLI</title>
+    <link rel="icon" href="${FAVICON_URL}" referrerpolicy="no-referrer">
     <style>${PAGE_STYLES}
     </style>
   </head>
