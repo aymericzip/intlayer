@@ -190,20 +190,17 @@ export const TagList: FC = () => {
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
       <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
-        <div className="flex max-w-md flex-1 items-center gap-4 max-lg:contents">
-          <div className="w-full">
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              name="search"
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-            />
-          </div>
-          <ViewModeToggle value={viewMode} onChange={setViewMode} />
+        <div className="w-full max-w-md max-lg:max-w-none">
+          <SearchInput
+            placeholder={searchPlaceholder.value}
+            name="search"
+            value={params.search}
+            onChange={(event) =>
+              setParams({ search: event.target.value, page: 1 })
+            }
+          />
         </div>
-        <div className="flex items-center gap-2 max-lg:ms-auto">
+        <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
           {selectedCount > 0 && (
             <Button
               color="error"
@@ -221,6 +218,7 @@ export const TagList: FC = () => {
               {deleteSelectedButton.text} ({selectedCount})
             </Button>
           )}
+          <ViewModeToggle value={viewMode} onChange={setViewMode} />
           <Button
             Icon={Plus}
             isExpanding

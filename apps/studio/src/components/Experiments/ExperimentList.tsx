@@ -367,20 +367,22 @@ export const ExperimentList: FC<ExperimentListProps> = ({
               }
               onReorder={onReorder}
             />
-            <ViewModeToggle value={viewMode} onChange={setViewMode} />
           </div>
         </div>
-        {canWrite && (
-          <Button
-            color="text"
-            Icon={Plus}
-            isExpanding
-            label={actions('create').value}
-            onClick={onCreate}
-          >
-            {actions('create')}
-          </Button>
-        )}
+        <div className="flex items-center gap-2 max-lg:ms-auto">
+          <ViewModeToggle value={viewMode} onChange={setViewMode} />
+          {canWrite && (
+            <Button
+              color="text"
+              Icon={Plus}
+              isExpanding
+              label={actions('create').value}
+              onClick={onCreate}
+            >
+              {actions('create')}
+            </Button>
+          )}
+        </div>
       </div>
 
       {matches.length === 0 ? (

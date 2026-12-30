@@ -564,7 +564,7 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <FilterMenu
               appliedCount={countTableFilters(filters)}
               onClear={() => setFilters(EMPTY_TABLE_FILTERS)}
@@ -595,27 +595,29 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
                 onReorder={onReorder}
               />
             )}
-            <ViewSwitch<TableListView>
-              label={views.label.value}
-              options={[
-                { value: 'list', label: views.list.value, Icon: List },
-                {
-                  value: 'diagram',
-                  label: views.diagram.value,
-                  Icon: Workflow,
-                },
-              ]}
-              value={view}
-              onChange={setView}
-            />
           </div>
         </div>
-        {!isDiagram && (
-          <TableBulkActions
-            tables={selectedTables}
-            onDone={() => setRowSelection({})}
+        <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
+          {!isDiagram && (
+            <TableBulkActions
+              tables={selectedTables}
+              onDone={() => setRowSelection({})}
+            />
+          )}
+          <ViewSwitch<TableListView>
+            label={views.label.value}
+            options={[
+              { value: 'list', label: views.list.value, Icon: List },
+              {
+                value: 'diagram',
+                label: views.diagram.value,
+                Icon: Workflow,
+              },
+            ]}
+            value={view}
+            onChange={setView}
           />
-        )}
+        </div>
       </div>
       {(isDiagram ? diagramTables : matches).length === 0 && (
         <NoResults

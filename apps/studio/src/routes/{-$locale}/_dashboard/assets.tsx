@@ -191,10 +191,11 @@ function AssetsPage() {
               onChange={handleFileChange}
             />
             <Button
-              variant="default"
-              size="md"
+              color="text"
+              isExpanding
               onClick={() => fileInputRef.current?.click()}
-              disabled={!canEditAssets || uploadMutation.isPending}
+              disabled={!canEditAssets}
+              isLoading={uploadMutation.isPending}
               label={
                 uploadMutation.isPending
                   ? String(uploading)

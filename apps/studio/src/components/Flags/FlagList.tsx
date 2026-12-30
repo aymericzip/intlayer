@@ -499,23 +499,27 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
-      <div className="flex items-center gap-4 px-4 max-md:flex-wrap max-md:gap-y-3 md:px-10">
-        <div className="w-full max-w-md max-md:max-w-none">
-          <SearchInput
-            name="flags"
-            aria-label={content.list.searchPlaceholder.value}
-            placeholder={content.list.searchPlaceholder.value}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+      <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+        <div className="flex flex-1 items-center gap-4 max-lg:contents">
+          <div className="w-full max-w-md max-lg:max-w-none">
+            <SearchInput
+              name="flags"
+              aria-label={content.list.searchPlaceholder.value}
+              placeholder={content.list.searchPlaceholder.value}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <FilterMenu
+              appliedCount={countFlagFilters(filters)}
+              onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
+            >
+              <FlagFiltersPanel filters={filters} onChange={setFilters} />
+            </FilterMenu>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <FilterMenu
-            appliedCount={countFlagFilters(filters)}
-            onClear={() => setFilters(EMPTY_FLAG_FILTERS)}
-          >
-            <FlagFiltersPanel filters={filters} onChange={setFilters} />
-          </FilterMenu>
+        <div className="flex items-center gap-2 max-lg:ms-auto">
           <ViewModeToggle value={viewMode} onChange={setViewMode} />
         </div>
       </div>

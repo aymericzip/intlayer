@@ -753,11 +753,9 @@ const TranslateDashboardList: FC = () => {
             <Button
               label={fillAllContent.value}
               variant="outline-subtle"
-              size="custom"
               roundedSize="sm"
-              className="h-9 px-3 text-sm"
+              isExpanding
               Icon={WandSparkles}
-              iconClassName="me-2 size-4"
               disabled={access.write === 'none' || targetLocales.length === 0}
               onClick={handleTranslateCurrentDictionary}
             >
