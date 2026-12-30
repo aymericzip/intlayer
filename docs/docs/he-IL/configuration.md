@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "הגדרות Intlayer (intlayer.config.ts)"
 description: למדו כיצד להגדיר את Intlayer עבור האפליקציה שלכם. הבינו את ההגדרות והאפשרויות השונות הזמינות להתאמת Intlayer לצרכים שלכם.
@@ -16,8 +16,8 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
-    date: 2026-12-27
-    changes: "נוספו ספקי ה-AI `claude-code`, `codex` ו-`opencode`"
+    date: 2026-12-30
+    changes: "נוספו ספקי ה-AI `claude-code`, `codex` ו-`opencode`. העברת `studio.backendURL` אל `auth.backendURL`, המפתח הישן עדיין עובד"
   - version: 10.0.0
     date: 2026-12-21
     changes: "החלפת תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) ב-`system.dir`: כל תיקייה שנוצרת נגזרת ממנו. הריצו `npx intlayer config migrate` כדי לעדכן קובץ תצורה. החלפת `system.codeDir` ו-`system.excludedPath` ב-`code` וב-`exclude` של כללי התוכן. העברת `codeDir`, ‏`excludedPath` ו-`outputFormat` אל `system`, ושינוי שם `liveSync` ל-`liveContent`. `excludedPath` מוציא כברירת מחדל את `out` ושאר פלטי ה-build, קורא שמות כמו `.gitignore` וחל גם על החילוץ. תיעוד של `flags`, ‏`experiments` ו-`database`. החלפת `content.contentDir`, ‏`content.fileExtensions`, ‏`compiler.output`, ‏`compiler.noMetadata`, ‏`compiler.dictionaryKeyPrefix`, ‏`dictionary.fill` ותוספי הסנכרון בכללי תוכן. `codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`. `editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveContent`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveContent`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות. `liveSyncURL` הוא אופציונלי ומקבל origin בלבד: נתיבי ה-live נמצאים תחת `/_intlayer`, על ה-origin של העמוד כשלא מוגדר. ברירת המחדל של `liveSyncPort` היא ה-port של `liveSyncURL`"
@@ -318,6 +318,12 @@ const config: IntlayerConfig = {
      * ברירת מחדל: undefined
      */
     applicationURL: "http://localhost:3000",
+
+    /**
+     * כתובת URL של ה-API ב-backend.
+     * ברירת מחדל: "https://back.intlayer.org"
+     */
+    backendURL: "https://back.intlayer.org",
   },
 
   /**
@@ -358,12 +364,6 @@ const config: IntlayerConfig = {
      * ברירת מחדל: "https://studio.intlayer.org"
      */
     url: "https://studio.intlayer.org",
-
-    /**
-     * כתובת URL של ה-API ב-backend.
-     * ברירת מחדל: "https://back.intlayer.org"
-     */
-    backendURL: "https://back.intlayer.org",
 
     /**
      * איזה צד גובר כשמילון קיים גם מקומית וגם ב-Studio.
@@ -662,11 +662,12 @@ export default config;
 
 מגדיר את פרטי ההתחברות שמחברים את הפרויקט לפלטפורמת Intlayer (Studio, Live Content, Intlayer Database, feature flags, analytics) ואת כתובת ה-URL של האפליקציה.
 
-| שדה              | תיאור                                                                                                                                         | טיפוס                             | ברירת מחדל  | דוגמה                                                   | הערה                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `clientId`       | מאפשר לחבילות intlayer להזדהות מול ה-backend באמצעות oAuth2. לקבלת טוקן גישה, גשו אל [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                         | יש לשמור בסוד; אחסנו במשתני סביבה.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `clientSecret`   | מאפשר לחבילות intlayer להזדהות מול ה-backend באמצעות oAuth2. לקבלת טוקן גישה, גשו אל [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                         | יש לשמור בסוד; אחסנו במשתני סביבה.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `applicationURL` | כתובת ה-URL של האפליקציה, שהעורך החזותי ו-Studio פותחים.                                                                                      | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` | • חובה יחד עם `clientId`. רק דפים מהדומיין הזה ומתת-הדומיינים שלו יכולים להשתמש במפתח הציבורי: אנליטיקה, Live Content ב-origin אחר ו-Intlayer Database. הריצו `npx intlayer config push` לאחר שינוי.<br/>• לכל [סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/projects.md#use-environments) יכולה להיות כתובת משלה, בכל דומיין: `npx intlayer config push --env staging`.<br/>• השתמשו בפרויקט אחד לכל אפליקציה. פרויקטים יכולים [לשתף מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#projectids-string). |
+| שדה              | תיאור                                                                                                                                         | טיפוס                             | ברירת מחדל                  | דוגמה                                                   | הערה                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | מאפשר לחבילות intlayer להזדהות מול ה-backend באמצעות oAuth2. לקבלת טוקן גישה, גשו אל [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | יש לשמור בסוד; אחסנו במשתני סביבה.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `clientSecret`   | מאפשר לחבילות intlayer להזדהות מול ה-backend באמצעות oAuth2. לקבלת טוקן גישה, גשו אל [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | יש לשמור בסוד; אחסנו במשתני סביבה.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `applicationURL` | כתובת ה-URL של האפליקציה, שהעורך החזותי ו-Studio פותחים.                                                                                      | `string`                          | `undefined`                 | `'http://localhost:3000'` <br/> `'https://example.com'` | • חובה יחד עם `clientId`. רק דפים מהדומיין הזה ומתת-הדומיינים שלו יכולים להשתמש במפתח הציבורי: אנליטיקה, Live Content ב-origin אחר ו-Intlayer Database. הריצו `npx intlayer config push` לאחר שינוי.<br/>• לכל [סביבה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/projects.md#use-environments) יכולה להיות כתובת משלה, בכל דומיין: `npx intlayer config push --env staging`.<br/>• השתמשו בפרויקט אחד לכל אפליקציה. פרויקטים יכולים [לשתף מילונים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#projectids-string). |
+| `backendURL`     | כתובת ה-URL של שרת ה-backend.                                                                                                                 | `string`                          | `https://back.intlayer.org` | `http://localhost:4000`                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ### הגדרות עורך (Editor)
 
@@ -686,7 +687,6 @@ export default config;
 | ---------------------------- | ------------------------------------------------------------------ | --------- | ------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `enabled`                    | טוען את המילונים של ה-Studio בזמן ה-build.                         | `boolean` | `true`                          | `false`                         | דורש `auth.clientId` ו-`auth.clientSecret`.                                                     |
 | `url`                        | כתובת ה-URL של ה-Studio של Intlayer.                               | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                 |
-| `backendURL`                 | כתובת ה-URL של שרת ה-backend.                                      | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                 |
 | `dictionaryPriorityStrategy` | אסטרטגיית תעדוף מילונים כאשר קיימים מילונים מקומיים ומרוחקים כאחד. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: מתעדף מרוחק על פני מקומי.<br/>• `'local_first'`: מתעדף מקומי על פני מרוחק. |
 
 ### הגדרות Live Content (Live Content)

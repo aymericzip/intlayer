@@ -9,6 +9,7 @@ import {
 import { colorizePath, logger } from '../logger';
 import { configESMxCJSRequire } from '../utils/ESMxCJSHelpers';
 import { mergeDefaultsReplacingArrays } from '../utils/mergeDefaults';
+import { syncBackendURL } from '../utils/syncBackendURL';
 import { withNormalizedContentRules } from './normalizeContentRules';
 
 type LoadConfigurationFileOptions = Omit<
@@ -63,7 +64,7 @@ const loadConfigurationWithPresets = (
   options: LoadConfigurationFileOptions | undefined,
   loadedFilePaths: Set<string>
 ): CustomIntlayerConfig | undefined => {
-  const configuration: CustomIntlayerConfig | undefined =
+  const loadedConfiguration: CustomIntlayerConfig | undefined =
     withNormalizedContentRules(
       loadExternalFileSync(configFilePath, {
         ...options,
@@ -71,7 +72,11 @@ const loadConfigurationWithPresets = (
       })
     );
 
-  if (!configuration?.preset) return configuration;
+  if (!loadedConfiguration) return undefined;
+
+  const configuration = syncBackendURL(loadedConfiguration);
+
+  if (!configuration.preset) return configuration;
 
   const { preset, ...ownConfiguration } = configuration;
 

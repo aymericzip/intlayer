@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Perbarui konten aplikasi Anda di produksi tanpa rebuild
 description: Perbarui konten aplikasi yang sedang berjalan, termasuk di produksi, dari Intlayer Studio atau visual editor, tanpa build ulang atau deploy ulang.
@@ -253,7 +253,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 </Step>
 <Step number={3} title="Izinkan akses ke backend Intlayer">
 
-`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `studio.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `auth.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
 
 </Step>
 <Step number={4} title="Restart tanpa Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio mengirim tes ke `intlayer live`, dan ekstensi memeriksa apakah halaman An
 
 | Sambungan                           | Jika gagal                                                                                                                                       |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Studio ke `intlayer live`           | Pastikan `intlayer live` berjalan, access key-nya milik proyek dan environment ini, serta bisa menjangkau `studio.backendURL`.                   |
+| Studio ke `intlayer live`           | Pastikan `intlayer live` berjalan, access key-nya milik proyek dan environment ini, serta bisa menjangkau `auth.backendURL`.                     |
 | `intlayer live` dan web server Anda | Proxy: aplikasi harus mendengarkan di port kedua. Port sendiri: hanya peringatan, karena situs statis tidak punya server yang membaca perubahan. |
 | `intlayer live` ke browser          | Periksa `liveContent.url`, `connect-src` CSP, `auth.applicationURL`, dan pastikan tidak ada reverse proxy yang mem-buffer `/_intlayer/events`.   |
 

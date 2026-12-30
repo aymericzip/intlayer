@@ -88,7 +88,7 @@ const storeSessionToken = async (
 
   await getIntlayerAPI(
     { headers: { Authorization: `Bearer ${sessionToken}` } },
-    { studio: configuration.studio }
+    { auth: { backendURL: configuration.auth.backendURL } }
   ).oAuth.getCliSessionMe();
 
   pendingLoginController?.abort();

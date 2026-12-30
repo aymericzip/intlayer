@@ -11,7 +11,8 @@ vi.mock('@intlayer/config/node', () => ({
   getConfiguration: () => ({
     log: { mode: 'disabled' },
     system: { baseDir: tempDir, tempDir },
-    studio: { url: 'https://studio.test', backendURL: 'https://back.test' },
+    auth: { backendURL: 'https://back.test' },
+    studio: { url: 'https://studio.test' },
   }),
 }));
 vi.mock('@intlayer/engine/cli', () => ({ logConfigDetails: vi.fn() }));

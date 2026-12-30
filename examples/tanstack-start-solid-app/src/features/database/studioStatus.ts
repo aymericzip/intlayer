@@ -6,7 +6,7 @@ import intlayerConfig from '../../../intlayer.config';
  * server: when the backend is down, the browser makes no failing request.
  */
 export const getStudioStatus = createServerFn().handler(async () => {
-  const backendURL = intlayerConfig.studio?.backendURL;
+  const backendURL = intlayerConfig.auth?.backendURL;
 
   if (!backendURL) return { available: false };
 

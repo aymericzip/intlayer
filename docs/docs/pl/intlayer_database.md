@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: wielojęzyczne tabele tłumaczone przez AI"
 description: "Przechowuj artykuły, produkty i komentarze w typowanych tabelach zadeklarowanych w zod. Auto Fill je tłumaczy, a użytkownicy mogą zapisywać własne rekordy z przeglądarki lub aplikacji React Native."
@@ -873,7 +873,7 @@ Opcje tabeli, w `database.tables`:
 | `auth`                     | Zalogowany użytkownik, z `createEndUserAuth()`                      |
 | `variant`                  | Domyślny wariant wszystkich odczytów                                |
 | `schemas`                  | Twoje schematy zod, aby najpierw lokalnie sprawdzać zapisy serwera  |
-| `backendURL`               | URL backendu, domyślnie `studio.backendURL`                         |
+| `backendURL`               | URL backendu, domyślnie `auth.backendURL`                           |
 | `clientId`, `clientSecret` | Klucz dostępu, domyślnie `auth.clientId` i `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

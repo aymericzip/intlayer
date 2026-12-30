@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: покази контенту та A/B-тести"
 description: Дізнайтеся, як @intlayer/analytics відстежує перегляди сторінок/локалей та покази контенту, і як використовувати це для проведення A/B-тестування вашого контенту в Intlayer.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Лише цей домен може надсилати події
     clientId: "your-client-id", // Також використовується як ключ проекту аналітики
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Також використовується як кінцева точка для збору аналітики
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **публічний** ключ проєкту. Він ідентифікує проєкт, коли SDK запитує токен для прийому подій, і служить **перемикачем увімкнення**: аналітика залишається повністю вимкненою (і видаляється при tree-shaking, див. нижче), доки `clientId` не налаштовано.
 - `auth.clientSecret`: **ніколи не використовується аналітикою і ніколи не надсилається в браузер.** Це суто серверний секрет.
 
@@ -158,7 +156,7 @@ export default config;
 
 Якщо ключ доступу відхилено, SDK пише помилку в консоль браузера. Або такого ключа немає (перевірте `auth.clientId`), або сторінка не на домені з `auth.applicationURL`.
 
-Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `studio.backendURL`.
+Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `auth.backendURL`.
 
 ### Як вимкнути
 

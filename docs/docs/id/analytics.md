@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Hanya domain ini yang dapat mengirim event
     clientId: "your-client-id", // Juga dipakai pada fungsi kunci proyek analytics / analytics project key
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Turut dipakai pula untuk keperluan analytics (berfungsi selaku analytics ingestion endpoint)
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: merupakan dasar (base) rujukan / acuan bagi URL saat peristiwa (event) analytics diantarkan ke sana (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: kunci proyek **publik**. Kunci ini mengidentifikasi proyek saat SDK meminta token ingest, dan berfungsi sebagai **sakelar aktivasi**: analitik tetap nonaktif sepenuhnya (dan dibuang lewat tree-shaking, lihat di bawah) sampai `clientId` dikonfigurasi.
 - `auth.clientSecret`: **tidak pernah dipakai analitik dan tidak pernah dikirim ke browser.** Ini kredensial khusus server.
 
@@ -158,7 +156,7 @@ Gunakan satu proyek per aplikasi: laporan sebuah proyek kemudian menggambarkan s
 
 Jika access key ditolak, SDK mencatat error di konsol browser. Bisa jadi kuncinya tidak ada (periksa `auth.clientId`), atau halaman tidak berada di domain `auth.applicationURL`.
 
-Jika Anda melakukan self-host Intlayer, analitik otomatis mengarah ke instance Anda sendiri karena berbagi `studio.backendURL`.
+Jika Anda melakukan self-host Intlayer, analitik otomatis mengarah ke instance Anda sendiri karena berbagi `auth.backendURL`.
 
 ### Menonaktifkan (opt-out)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
 description: "Store articles, products and comments in typed tables declared with zod. Auto Fill translates them, and your users can write their own records from the browser or a React Native app."
@@ -873,7 +873,7 @@ Options of a table, in `database.tables`:
 | `auth`                     | The signed-in user, from `createEndUserAuth()`                      |
 | `variant`                  | Default variant of every read                                       |
 | `schemas`                  | Your zod schemas, to validate server writes locally first           |
-| `backendURL`               | Backend URL, `studio.backendURL` by default                         |
+| `backendURL`               | Backend URL, `auth.backendURL` by default                           |
 | `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default |
 
 </Accordion>

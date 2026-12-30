@@ -89,10 +89,10 @@ const config: IntlayerConfig = {
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+    backendURL: "http://localhost:3100",
   },
   studio: {
     url: "http://localhost:3000",
-    backendURL: "http://localhost:3100",
   },
 };
 

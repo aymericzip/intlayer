@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Rebuild के बिना production में ऐप का content अपडेट करें
 description: चल रहे ऐप का content, production में भी, Intlayer Studio या visual editor से बिना दोबारा बिल्ड या redeploy किए अपडेट करें।
@@ -253,7 +253,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 </Step>
 <Step number={3} title="इसे Intlayer backend तक पहुँचने दें">
 
-`intlayer live` Studio के बदलाव पाने के लिए `studio.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
+`intlayer live` Studio के बदलाव पाने के लिए `auth.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
 
 </Step>
 <Step number={4} title="Studio के बिना restart" isOptional={true}>
@@ -288,7 +288,7 @@ Studio `intlayer live` को एक test भेजता है, और extensi
 
 | कड़ी                                | विफल होने पर                                                                                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Studio से `intlayer live`           | जाँचें कि `intlayer live` चल रहा है, उसकी access key इसी प्रोजेक्ट और environment की है, और वह `studio.backendURL` तक पहुँच सकता है।          |
+| Studio से `intlayer live`           | जाँचें कि `intlayer live` चल रहा है, उसकी access key इसी प्रोजेक्ट और environment की है, और वह `auth.backendURL` तक पहुँच सकता है।            |
 | `intlayer live` और आपका web server | Proxy: ऐप को दूसरे port पर सुनना चाहिए। अपना port: केवल चेतावनी, क्योंकि static साइट में बदलाव पढ़ने वाला server नहीं होता।                    |
 | `intlayer live` से browser          | `liveContent.url`, CSP का `connect-src`, `auth.applicationURL` जाँचें, और देखें कि कोई reverse proxy `/_intlayer/events` को buffer न करे। |
 

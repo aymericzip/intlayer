@@ -1,5 +1,9 @@
 import { auth, studio } from '@intlayer/config/built';
-import { mergeDefaults } from '@intlayer/config/client';
+import {
+  mergeDefaults,
+  readBackendURL,
+  syncBackendURL,
+} from '@intlayer/config/client';
 import { getClientSecret } from '@intlayer/config/secrets';
 import type {
   CustomIntlayerConfig,
@@ -66,7 +70,7 @@ const getAccessTokenState = (
   intlayerConfig: Pick<CustomIntlayerConfig, 'auth' | 'studio'> | undefined
 ): AccessTokenState => {
   const stateKey = [
-    intlayerConfig?.studio?.backendURL,
+    readBackendURL(intlayerConfig),
     intlayerConfig?.auth?.clientId,
     intlayerConfig?.auth?.clientSecret,
   ].join('\0');
@@ -222,8 +226,7 @@ export type AuthManager = {
  * state, so a process never exchanges credentials more than needed.
  *
  * @param intlayerConfig - Intlayer configuration carrying the `auth`
- * credentials and the `studio` backend URL. Defaults to the build-time
- * configuration.
+ * credentials and backend URL. Defaults to the build-time configuration.
  * @param options - Optional session token and base fetcher options.
  */
 export const createAuthManager = (
@@ -244,7 +247,7 @@ export const createAuthManager = (
   // Only consulted when the configuration declares a `clientId`, so a project
   // that comments its credentials out stays uncredentialed even with the
   // environment variables still defined.
-  const resolvedConfig = mergeDefaults(intlayerConfig ?? {}, {
+  const resolvedConfig = mergeDefaults(syncBackendURL(intlayerConfig ?? {}), {
     auth: {
       ...auth,
       clientSecret: auth?.clientId ? getClientSecret() : undefined,

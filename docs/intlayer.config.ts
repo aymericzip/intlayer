@@ -37,7 +37,7 @@ const config: Partial<CustomIntlayerConfig> = {
     model: 'haiku',
   },
 
-  studio: {
+  auth: {
     backendURL: process.env.BACKEND_URL,
   },
 };

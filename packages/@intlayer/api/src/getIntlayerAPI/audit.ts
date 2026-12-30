@@ -93,7 +93,7 @@ const scanEndpoints = {
 
 export const getAuditAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Pick<CustomIntlayerConfig, 'studio'>
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio'>
 ) => {
   const backendURL = getBackendURL(intlayerConfig);
 

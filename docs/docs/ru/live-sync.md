@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Обновляйте контент приложения в продакшене без пересборки
 description: Обновляйте контент работающего приложения, в том числе в продакшене, из Intlayer Studio или визуального редактора, без пересборки и повторного развёртывания.
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="Разрешите доступ к бэкенду Intlayer">
 
-`intlayer live` держит открытым HTTPS-соединение с `studio.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из Studio. Разрешите это исходящее соединение.
+`intlayer live` держит открытым HTTPS-соединение с `auth.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из Studio. Разрешите это исходящее соединение.
 
 </Step>
 <Step number={4} title="Перезапуск без Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio отправляет тест в `intlayer live`, а расширение
 
 | Звено                        | Если не работает                                                                                                                                     |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio → `intlayer live`     | Проверьте, что `intlayer live` запущен, что его ключ доступа принадлежит этому проекту и окружению и что ему доступен `studio.backendURL`.           |
+| Studio → `intlayer live`     | Проверьте, что `intlayer live` запущен, что его ключ доступа принадлежит этому проекту и окружению и что ему доступен `auth.backendURL`.             |
 | `intlayer live` и веб-сервер | Прокси: приложение должно слушать второй порт. Отдельный порт: только предупреждение, так как у статического сайта нет сервера, читающего изменения. |
 | `intlayer live` → браузер    | Проверьте `liveContent.url`, `connect-src` вашей CSP, `auth.applicationURL` и что reverse proxy не буферизует `/_intlayer/events`.                   |
 

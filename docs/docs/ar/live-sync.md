@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | حدّث محتوى تطبيقك في الإنتاج دون إعادة بناء
 description: حدّث محتوى تطبيق قيد التشغيل، في الإنتاج أيضًا، من Intlayer Studio أو المحرر المرئي، دون إعادة البناء أو إعادة النشر.
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="اسمح له بالوصول إلى الـ backend الخاص بـ Intlayer">
 
-يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `studio.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
+يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `auth.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
 
 </Step>
 <Step number={4} title="إعادة التشغيل دون Studio" isOptional={true}>
@@ -288,7 +288,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 
 | الوصلة                         | عند الفشل                                                                                                                         |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| من Studio إلى `intlayer live`  | تحقق من أن `intlayer live` يعمل، وأن مفتاح وصوله يخص هذا المشروع وهذه البيئة، وأنه يصل إلى `studio.backendURL`.                   |
+| من Studio إلى `intlayer live`  | تحقق من أن `intlayer live` يعمل، وأن مفتاح وصوله يخص هذا المشروع وهذه البيئة، وأنه يصل إلى `auth.backendURL`.                     |
 | `intlayer live` وخادم الويب    | الوكيل: يجب أن يستمع تطبيقك على المنفذ الثاني. المنفذ الخاص: تحذير فقط، لأن الموقع الثابت لا يملك خادمًا يقرأ التغييرات.             |
 | من `intlayer live` إلى المتصفح | تحقق من `liveContent.url` و`connect-src` في CSP و`auth.applicationURL`، ومن أن أي reverse proxy لا يخزّن `/_intlayer/events` مؤقتًا. |
 

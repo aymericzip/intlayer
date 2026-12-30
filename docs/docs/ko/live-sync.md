@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | 재빌드 없이 프로덕션 앱의 콘텐츠 업데이트
 description: 실행 중인 애플리케이션의 콘텐츠를 프로덕션에서도 Intlayer Studio나 비주얼 에디터에서 재빌드나 재배포 없이 업데이트하세요.
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="Intlayer 백엔드에 접근할 수 있게 하기">
 
-`intlayer live`는 Studio 변경 사항을 받기 위해 `studio.backendURL`(기본값 `https://back.intlayer.org`)에 대한 HTTPS 연결을 열어 둡니다. 이 아웃바운드 연결을 허용하세요.
+`intlayer live`는 Studio 변경 사항을 받기 위해 `auth.backendURL`(기본값 `https://back.intlayer.org`)에 대한 HTTPS 연결을 열어 둡니다. 이 아웃바운드 연결을 허용하세요.
 
 </Step>
 <Step number={4} title="Studio 없이 재시작" isOptional={true}>
@@ -288,7 +288,7 @@ Studio가 `intlayer live`에 테스트를 보내고, 확장 프로그램은 페�
 
 | 연결                       | 실패하면                                                                                                                                  |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio → `intlayer live`   | `intlayer live`가 실행 중인지, 액세스 키가 이 프로젝트와 환경의 것인지, `studio.backendURL`에 접근할 수 있는지 확인합니다.                |
+| Studio → `intlayer live`   | `intlayer live`가 실행 중인지, 액세스 키가 이 프로젝트와 환경의 것인지, `auth.backendURL`에 접근할 수 있는지 확인합니다.                  |
 | `intlayer live`와 웹 서버  | 프록시: 앱이 두 번째 포트에서 수신해야 합니다. 자체 포트: 정적 사이트에는 변경 사항을 읽는 서버가 없으므로 경고일 뿐입니다.               |
 | `intlayer live` → 브라우저 | `liveContent.url`, CSP의 `connect-src`, `auth.applicationURL`, 그리고 리버스 프록시가 `/_intlayer/events`를 버퍼링하지 않는지 확인합니다. |
 

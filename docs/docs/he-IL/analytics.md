@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // רק הדומיין הזה יכול לשלוח אירועים
     clientId: "your-client-id", // משמש גם כמפתח פרויקט האנליטיקה
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // משמש גם כנקודת קליטת האנליטיקה (ingestion endpoint)
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
 - `auth.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
 
@@ -158,7 +156,7 @@ export default config;
 
 אם ה-access key נדחה, ה-SDK רושם שגיאה בקונסול של הדפדפן. או שהמפתח אינו קיים (בדקו את `auth.clientId`), או שהדף אינו נמצא בדומיין של `auth.applicationURL`.
 
-אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `studio.backendURL`.
+אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `auth.backendURL`.
 
 ### ביטול הצטרפות (Opting out)
 

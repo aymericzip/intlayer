@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Inhalte Ihrer App in Produktion ohne Rebuild aktualisieren
 description: Aktualisieren Sie die Inhalte einer laufenden Anwendung, auch in Produktion, über Intlayer Studio oder den visuellen Editor, ohne sie neu zu bauen oder neu zu deployen.
@@ -253,7 +253,7 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 </Step>
 <Step number={3} title="Zugriff auf das Intlayer-Backend erlauben">
 
-`intlayer live` hält eine HTTPS-Verbindung zu `studio.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
+`intlayer live` hält eine HTTPS-Verbindung zu `auth.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
 
 </Step>
 <Step number={4} title="Ohne Studio neu starten" isOptional={true}>
@@ -288,7 +288,7 @@ Studio sendet einen Test an `intlayer live`, und die Erweiterung prüft, ob Ihre
 
 | Verbindung                        | Wenn sie fehlschlägt                                                                                                                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio zu `intlayer live`         | Prüfen Sie, ob `intlayer live` läuft, ob sein Zugriffsschlüssel zu diesem Projekt und dieser Umgebung gehört und ob es `studio.backendURL` erreicht.       |
+| Studio zu `intlayer live`         | Prüfen Sie, ob `intlayer live` läuft, ob sein Zugriffsschlüssel zu diesem Projekt und dieser Umgebung gehört und ob es `auth.backendURL` erreicht.         |
 | `intlayer live` und Ihr Webserver | Proxy: Ihre App muss auf dem zweiten Port lauschen. Eigener Port: nur eine Warnung, da eine statische Website keinen Server hat, der die Änderungen liest. |
 | `intlayer live` zum Browser       | Prüfen Sie `liveContent.url`, das `connect-src` Ihrer CSP, `auth.applicationURL` und ob kein Reverse Proxy `/_intlayer/events` puffert.                    |
 

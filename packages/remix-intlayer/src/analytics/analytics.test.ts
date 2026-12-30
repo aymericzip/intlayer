@@ -12,8 +12,7 @@ vi.mock('@intlayer/entry', () => ({ getDictionaries: () => ({}) }));
 
 const enabledConfiguration = {
   analytics: { enabled: true, flushInterval: 5000, sampleRate: 0.5 },
-  auth: { clientId: 'client-id' },
-  studio: { backendURL: 'https://back.example.com' },
+  auth: { clientId: 'client-id', backendURL: 'https://back.example.com' },
 };
 
 describe('getAnalyticsSettings', () => {

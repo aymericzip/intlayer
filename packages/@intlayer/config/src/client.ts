@@ -12,3 +12,4 @@ export { parallelize } from './utils/parallelize';
 export { pLimit } from './utils/pLimit';
 export * from './utils/setIntlayerIdentifier';
 export * from './utils/stringFormatter';
+export { readBackendURL, syncBackendURL } from './utils/syncBackendURL';

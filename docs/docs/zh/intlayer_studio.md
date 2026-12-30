@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | 翻译、数据库与分析"
 description: "在 Intlayer Studio 中管理翻译和数据库，查看项目分析数据。"
@@ -189,6 +189,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * 可选
+     *
+     * 如果您自行托管 Intlayer Studio，您可以设置后端的 URL。
+     *
+     * 后端的 URL。
+     * 默认情况下，设置为 https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -209,16 +219,6 @@ const config: IntlayerConfig = {
      * 默认情况下，设置为 https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * 可选
-     *
-     * 如果您自行托管 Intlayer Studio，您可以设置后端的 URL。
-     *
-     * 后端的 URL。
-     * 默认情况下，设置为 https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -375,8 +375,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // 可选的，用于自托管后端：
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

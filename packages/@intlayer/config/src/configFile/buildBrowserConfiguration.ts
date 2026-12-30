@@ -17,7 +17,7 @@ import {
   ANALYTICS_FLUSH_INTERVAL,
   ANALYTICS_SAMPLE_RATE,
 } from '../defaultValues/analytics';
-import { APPLICATION_URL } from '../defaultValues/auth';
+import { APPLICATION_URL, BACKEND_URL } from '../defaultValues/auth';
 import { EDITOR_URL, IS_ENABLED, PORT } from '../defaultValues/editor';
 import {
   DEFAULT_LOCALE,
@@ -34,12 +34,12 @@ import {
   STORAGE,
 } from '../defaultValues/routing';
 import {
-  BACKEND_URL,
   STUDIO_ENABLED,
   STUDIO_URL,
   DICTIONARY_PRIORITY_STRATEGY,
 } from '../defaultValues/studio';
 import { getStorageAttributes } from '../utils/getStorageAttributes';
+import { syncBackendURL } from '../utils/syncBackendURL';
 
 // ---------------------------------------------------------------------------
 // Type
@@ -308,6 +308,7 @@ export const buildAuthFields = (
   clientId: customConfiguration?.clientId,
   clientSecret: customConfiguration?.clientSecret,
   applicationURL: customConfiguration?.applicationURL || APPLICATION_URL,
+  backendURL: customConfiguration?.backendURL || BACKEND_URL,
 });
 
 /**
@@ -487,6 +488,10 @@ export const buildLogFields = (
 export const buildBrowserConfiguration = (
   customConfig?: CustomIntlayerConfig
 ): BrowserIntlayerConfig => {
+  const { auth, studio } = syncBackendURL({
+    auth: customConfig?.auth,
+    studio: customConfig?.studio,
+  });
   const { locales, defaultLocale } = buildInternationalizationFields(
     customConfig?.internationalization
   );
@@ -497,9 +502,9 @@ export const buildBrowserConfiguration = (
   return {
     internationalization: { locales, defaultLocale },
     routing,
-    auth: toPublicAuthConfig(buildAuthFields(customConfig?.auth)),
+    auth: toPublicAuthConfig(buildAuthFields(auth)),
     editor: buildEditorFields(customConfig?.editor),
-    studio: buildStudioFields(customConfig?.studio),
+    studio: buildStudioFields(studio),
     liveContent: buildLiveContentFields(customConfig?.liveContent),
     analytics,
     log: { mode, prefix },

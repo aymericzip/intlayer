@@ -14,7 +14,6 @@ vi.mock('@intlayer/api', () => ({
 
 vi.mock('@intlayer/config/built', () => ({
   auth: { clientId: 'env-client-id' },
-  studio: {},
 }));
 
 vi.mock('@intlayer/config/secrets', () => ({
@@ -136,7 +135,7 @@ describe('getAuthenticatedAPI', () => {
       allowEnvironmentCredentials: true,
       getLocalSession: async () => ({
         sessionToken: 'clisession_local',
-        studio: { backendURL: 'https://self-hosted.example' },
+        backendURL: 'https://self-hosted.example',
       }),
     } as APIToolsOptions;
 
@@ -145,7 +144,7 @@ describe('getAuthenticatedAPI', () => {
 
       expect(getIntlayerAPI).toHaveBeenCalledExactlyOnceWith(
         { headers: { Authorization: 'Bearer clisession_local' } },
-        { studio: { backendURL: 'https://self-hosted.example' } }
+        { auth: { backendURL: 'https://self-hosted.example' } }
       );
     });
 

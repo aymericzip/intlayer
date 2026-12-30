@@ -50,7 +50,7 @@ Manages how and where your translation files are handled.
 
 ### Studio, Live Content, flags, experiments and database
 
-- **`studio`**: connection to Intlayer Studio (`url`, `backendURL`, `dictionaryPriorityStrategy`); `auth.clientId` / `auth.clientSecret` hold the credentials.
+- **`studio`**: connection to Intlayer Studio (`url`, `dictionaryPriorityStrategy`); `auth` holds the credentials (`clientId`, `clientSecret`) and the `backendURL` that issued them.
 - **`liveContent`**: updates the content of a running application, in production too, without rebuilding or redeploying.
 - **`flags`** and **`experiments`**: feature flags read with `useFlag`, and the A/B tests that set them.
 - **`database`**: turns `schemas` into Intlayer Database tables.

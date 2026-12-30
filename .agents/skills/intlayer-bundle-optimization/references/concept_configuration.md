@@ -324,6 +324,12 @@ const config: IntlayerConfig = {
      * Default: ""
      */
     applicationURL: "http://localhost:3000",
+
+    /**
+     * Backend API URL.
+     * Default: "https://back.intlayer.org"
+     */
+    backendURL: "https://back.intlayer.org",
   },
 
   /**
@@ -364,12 +370,6 @@ const config: IntlayerConfig = {
      * Default: "https://studio.intlayer.org"
      */
     url: "https://studio.intlayer.org",
-
-    /**
-     * Backend API URL.
-     * Default: "https://back.intlayer.org"
-     */
-    backendURL: "https://back.intlayer.org",
 
     /**
      * Which side wins when a dictionary exists locally and in Studio.
@@ -672,11 +672,12 @@ Defines settings related to internationalization, including available locales an
 
 Defines the credentials connecting the project to the Intlayer platform (Studio, Live Content, Intlayer Database, feature flags, analytics) and the URL of the application.
 
-| Field            | Description                                                                                                                                                    | Type                              | Default     | Example                                                                                         | Note                                                                                                                               |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `clientId`       | Allows intlayer packages to authenticate with the backend using oAuth2. To get an access token, go to [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Keep secret; store in environment variables.                                                                                       |
-| `clientSecret`   | Allows intlayer packages to authenticate with the backend using oAuth2. To get an access token, go to [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Keep secret; store in environment variables.                                                                                       |
-| `applicationURL` | The URL of the application.                                                                                                                                    | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Used to restrict the origin of the editor for security reasons.<br/>• If set to `'*'`, the editor is accessible from any origin. |
+| Field            | Description                                                                                                                                                    | Type                              | Default                     | Example                                                                                         | Note                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Allows intlayer packages to authenticate with the backend using oAuth2. To get an access token, go to [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`                 |                                                                                                 | Keep secret; store in environment variables.                                                                                       |
+| `clientSecret`   | Allows intlayer packages to authenticate with the backend using oAuth2. To get an access token, go to [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`                 |                                                                                                 | Keep secret; store in environment variables.                                                                                       |
+| `applicationURL` | The URL of the application.                                                                                                                                    | `string`                          | `undefined`                 | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Used to restrict the origin of the editor for security reasons.<br/>• If set to `'*'`, the editor is accessible from any origin. |
+| `backendURL`     | The URL of the backend server.                                                                                                                                 | `string`                          | `https://back.intlayer.org` | `http://localhost:4000`                                                                         |                                                                                                                                    |
 
 ### Editor Configuration
 
@@ -696,7 +697,6 @@ Defines where Intlayer Studio runs and how its dictionaries merge with the local
 | ---------------------------- | ---------------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `enabled`                    | Loads the dictionaries of Studio at build time.                              | `boolean` | `true`                          | `false`                         | Needs `auth.clientId` and `auth.clientSecret`.                                                              |
 | `url`                        | The URL of Intlayer Studio.                                                  | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                             |
-| `backendURL`                 | The URL of the backend server.                                               | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                             |
 | `dictionaryPriorityStrategy` | Strategy to prioritize dictionaries when both local and distant are present. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: prioritizes distant over local.<br/>• `'local_first'`: prioritizes local over distant. |
 
 ### Live Content Configuration

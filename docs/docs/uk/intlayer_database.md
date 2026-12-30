@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: багатомовні таблиці з перекладом за допомогою ШІ"
 description: "Зберігайте статті, товари й коментарі в типізованих таблицях, описаних за допомогою zod. Auto Fill перекладає їх, а користувачі можуть створювати власні записи з браузера або застосунку React Native."
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | Користувач, який увійшов, з `createEndUserAuth()`                         |
 | `variant`                  | Варіант за замовчуванням для всіх читань                                  |
 | `schemas`                  | Ваші схеми zod, щоб спершу локально перевіряти записи сервера             |
-| `backendURL`               | URL бекенду, за замовчуванням `studio.backendURL`                         |
+| `backendURL`               | URL бекенду, за замовчуванням `auth.backendURL`                           |
 | `clientId`, `clientSecret` | Ключ доступу, за замовчуванням `auth.clientId` і `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

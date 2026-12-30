@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Yalnızca bu alan adı olay gönderebilir
     clientId: "your-client-id", // Analytics proje anahtarı olarak da kullanılır
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **genel (public)** proje anahtarı. SDK bir ingest token istediğinde projeyi tanımlar ve **etkinleştirme anahtarı** görevi görür: `clientId` yapılandırılana kadar analitik tamamen devre dışı kalır (ve tree-shaking ile atılır, aşağıya bakın).
 - `auth.clientSecret`: **analitik tarafından asla kullanılmaz ve tarayıcıya asla gönderilmez.** Yalnızca sunucuya ait bir kimlik bilgisidir.
 
@@ -158,7 +156,7 @@ Her uygulama için ayrı bir proje kullanın: böylece bir projenin raporları t
 
 Access key reddedilirse SDK tarayıcı konsoluna bir hata yazar. Ya anahtar yoktur (`auth.clientId` değerini kontrol edin) ya da sayfa, `auth.applicationURL` içindeki bir alan adında değildir.
 
-Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `studio.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
+Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `auth.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
 ### Devre dışı bırakma
 

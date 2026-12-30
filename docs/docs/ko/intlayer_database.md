@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: AI가 번역하는 다국어 테이블"
 description: "zod로 선언한 타입이 있는 테이블에 글, 상품, 댓글을 저장하세요. Auto Fill이 번역하고, 사용자는 브라우저나 React Native 앱에서 자신의 레코드를 작성할 수 있습니다."
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | `createEndUserAuth()`에서 가져온 로그인한 사용자               |
 | `variant`                  | 모든 읽기의 기본 변형                                          |
 | `schemas`                  | 서버 쓰기를 먼저 로컬에서 검증하기 위한 zod 스키마             |
-| `backendURL`               | 백엔드 URL, 기본값은 `studio.backendURL`                       |
+| `backendURL`               | 백엔드 URL, 기본값은 `auth.backendURL`                         |
 | `clientId`, `clientSecret` | 액세스 키, 기본값은 `auth.clientId`와 `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -16,8 +16,8 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
-    date: 2026-12-27
-    changes: "新增 AI provider `claude-code`、`codex` 和 `opencode`"
+    date: 2026-12-30
+    changes: "新增 AI provider `claude-code`、`codex` 和 `opencode`。将 `studio.backendURL` 移至 `auth.backendURL`，旧键仍然可用"
   - version: 10.0.0
     date: 2026-12-21
     changes: "用 `system.dir` 替换 `system` 的各个文件夹（`dictionariesDir`、`mainDir`、`cacheDir`…）：所有生成的文件夹都由它派生。运行 `npx intlayer config migrate` 以更新配置文件。用内容规则的 `code` 和 `exclude` 取代 `system.codeDir` 和 `system.excludedPath`。将 `codeDir`、`excludedPath` 和 `outputFormat` 移到 `system`，将 `liveSync` 重命名为 `liveContent`。`excludedPath` 默认排除 `out` 和其他构建输出，像 `.gitignore` 一样解析名称，并同样适用于提取。补充 `flags`、`experiments` 和 `database` 的文档。用内容规则替换 `content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` 和同步插件。`codeDir` 和 `excludedPath` 移到 `system`，`watch` 和 `formatCommand` 移到 `build`。`editor` 拆分为 `auth`、`editor`、`studio` 和 `liveContent`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `studio`，`liveSync*` 字段移至 `liveContent`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件。`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
@@ -316,6 +316,12 @@ const config: IntlayerConfig = {
      * 默认值：undefined
      */
     applicationURL: "http://localhost:3000",
+
+    /**
+     * 后端 API 服务器的 URL。
+     * 默认值："https://back.intlayer.org"
+     */
+    backendURL: "https://back.intlayer.org",
   },
 
   /**
@@ -356,12 +362,6 @@ const config: IntlayerConfig = {
      * 默认值："https://studio.intlayer.org"
      */
     url: "https://studio.intlayer.org",
-
-    /**
-     * 后端 API 服务器的 URL。
-     * 默认值："https://back.intlayer.org"
-     */
-    backendURL: "https://back.intlayer.org",
 
     /**
      * 词典同时存在于本地和 Studio 时，哪一方优先。
@@ -656,11 +656,12 @@ export default config;
 
 定义将项目连接到 Intlayer 平台（Studio、Live Content、Intlayer Database、feature flag、analytics）的凭据，以及应用的 URL。
 
-| 字段             | 说明                                                                                                                            | 类型                              | 默认值      | 示例                                                    | 备注                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `clientId`       | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 应保持私密；使用环境变量。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `clientSecret`   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 应保持私密；使用环境变量。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `applicationURL` | 应用程序的 URL，由可视化编辑器和 Studio 打开。                                                                                  | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` | • 设置 `clientId` 时必填。只有该域名及其子域名的页面才能使用公钥：分析、位于其他源的 Live Content 以及 Intlayer Database。修改后请运行 `npx intlayer config push`。<br/>• 每个[环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md#use-environments)都可以有自己的 URL，域名不限：`npx intlayer config push --env staging`。<br/>• 每个应用程序使用一个项目。项目之间可以[共享字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#projectids-string)。 |
+| 字段             | 说明                                                                                                                            | 类型                              | 默认值                      | 示例                                                    | 备注                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 应保持私密；使用环境变量。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `clientSecret`   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 应保持私密；使用环境变量。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `applicationURL` | 应用程序的 URL，由可视化编辑器和 Studio 打开。                                                                                  | `string`                          | `undefined`                 | `'http://localhost:3000'` <br/> `'https://example.com'` | • 设置 `clientId` 时必填。只有该域名及其子域名的页面才能使用公钥：分析、位于其他源的 Live Content 以及 Intlayer Database。修改后请运行 `npx intlayer config push`。<br/>• 每个[环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md#use-environments)都可以有自己的 URL，域名不限：`npx intlayer config push --env staging`。<br/>• 每个应用程序使用一个项目。项目之间可以[共享字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#projectids-string)。 |
+| `backendURL`     | 后端服务器的 URL。                                                                                                              | `string`                          | `https://back.intlayer.org` | `http://localhost:4000`                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 编辑器配置 (Editor)
 
@@ -680,7 +681,6 @@ export default config;
 | ---------------------------- | -------------------------------------------- | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
 | `enabled`                    | 在 build 时加载 Studio 的字典。              | `boolean` | `true`                          | `false`                         | 需要 `auth.clientId` 和 `auth.clientSecret`。                                                 |
 | `url`                        | Intlayer Studio 的 URL。                     | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                               |
-| `backendURL`                 | 后端服务器的 URL。                           | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                               |
 | `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。 | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。 |
 
 ### Live Content 配置 (Live Content)

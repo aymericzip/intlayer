@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Aktualizuj treści aplikacji na produkcji bez rebuildu
 description: Aktualizuj treści działającej aplikacji, także na produkcji, z Intlayer Studio lub edytora wizualnego, bez przebudowy i ponownego wdrożenia.
@@ -253,7 +253,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 </Step>
 <Step number={3} title="Pozwól mu połączyć się z backendem Intlayer">
 
-`intlayer live` utrzymuje otwarte połączenie HTTPS z `studio.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z Studio. Zezwól na to połączenie wychodzące.
+`intlayer live` utrzymuje otwarte połączenie HTTPS z `auth.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z Studio. Zezwól na to połączenie wychodzące.
 
 </Step>
 <Step number={4} title="Restart bez Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio wysyła test do `intlayer live`, a rozszerzenie sprawdza, czy strona moż
 
 | Połączenie                      | Gdy zawodzi                                                                                                                                |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Studio do `intlayer live`       | Sprawdź, czy `intlayer live` działa, czy jego klucz dostępu należy do tego projektu i środowiska oraz czy osiąga `studio.backendURL`.      |
+| Studio do `intlayer live`       | Sprawdź, czy `intlayer live` działa, czy jego klucz dostępu należy do tego projektu i środowiska oraz czy osiąga `auth.backendURL`.        |
 | `intlayer live` i serwer WWW    | Proxy: aplikacja musi nasłuchiwać na drugim porcie. Własny port: tylko ostrzeżenie, bo strona statyczna nie ma serwera czytającego zmiany. |
 | `intlayer live` do przeglądarki | Sprawdź `liveContent.url`, `connect-src` w CSP, `auth.applicationURL` i czy żaden reverse proxy nie buforuje `/_intlayer/events`.          |
 

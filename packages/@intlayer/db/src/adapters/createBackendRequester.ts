@@ -5,7 +5,7 @@ export type AuthorizationHeaders = Record<string, string>;
 
 /** Options of the HTTP adapter of the Intlayer backend. */
 export type IntlayerAdapterOptions = {
-  /** Origin of the Intlayer backend (`studio.backendURL`). */
+  /** Origin of the Intlayer backend (`auth.backendURL`). */
   backendURL: string;
   /**
    * - `server`: authenticated routes, every operation.

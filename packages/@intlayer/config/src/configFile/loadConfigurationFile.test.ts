@@ -73,6 +73,21 @@ describe('loadConfigurationFile presets', () => {
     expect(presetFilePaths).toEqual([presetPath]);
   });
 
+  it('lets a former studio.backendURL override the auth.backendURL of a preset', () => {
+    writeTypeScriptConfig('backend/preset.ts', {
+      auth: { backendURL: 'https://preset.example' },
+    });
+    const configPath = writeTypeScriptConfig('backend/intlayer.config.ts', {
+      preset: './preset.ts',
+      studio: { backendURL: 'https://app.example' },
+    });
+
+    expect(loadConfigurationFile(configPath).configuration).toEqual({
+      auth: { backendURL: 'https://app.example' },
+      studio: { backendURL: 'https://app.example' },
+    });
+  });
+
   it('replaces the content rules of the preset', () => {
     writeFixture('rules/package.json', '{}');
     writeTypeScriptConfig('rules/preset.ts', {

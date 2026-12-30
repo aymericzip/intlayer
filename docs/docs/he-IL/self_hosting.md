@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-27
+updatedAt: 2026-12-30
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -591,6 +591,12 @@ const config: IntlayerConfig = {
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * כתובת ה-API של ה-backend באירוח עצמי.
+     * ברירת מחדל: https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL, // לדוגמה http://localhost:3100
   },
   studio: {
     /**
@@ -598,12 +604,6 @@ const config: IntlayerConfig = {
      * ברירת מחדל: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // לדוגמה http://localhost:3000
-
-    /**
-     * כתובת ה-API של ה-backend באירוח עצמי.
-     * ברירת מחדל: https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL, // לדוגמה http://localhost:3100
   },
 };
 
@@ -633,8 +633,6 @@ const cms = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });

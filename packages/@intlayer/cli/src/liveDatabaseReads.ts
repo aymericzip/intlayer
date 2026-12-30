@@ -93,15 +93,17 @@ const hasInclude = (url: string): boolean => {
  * @param options - Replacements for tests.
  */
 export const createLiveDatabaseReads = (
-  { auth, studio }: Pick<IntlayerConfig, 'auth' | 'studio'>,
+  { auth }: Pick<IntlayerConfig, 'auth'>,
   options: LiveDatabaseReadsOptions = {}
 ): LiveDatabaseReads => {
-  const backendURL = studio.backendURL?.replace(/\/+$/, '');
+  const backendURL = auth.backendURL?.replace(/\/+$/, '');
   const fetchBackend = options.fetch ?? fetch;
   const createClient = () =>
     options.publicClient ??
     createPublicClient({
-      intlayerConfig: { auth: { clientId: auth.clientId }, studio },
+      intlayerConfig: {
+        auth: { clientId: auth.clientId, backendURL: auth.backendURL },
+      },
     });
   let publicClient = createClient();
 

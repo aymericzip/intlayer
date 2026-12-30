@@ -50,7 +50,24 @@ describe('editor and studio fields', () => {
       extractBrowserConfiguration(configuration),
     ]) {
       expect(resolved.studio).toEqual(studio);
+      // Deprecated `studio.backendURL`, read when `auth` has none
+      expect(resolved.auth.backendURL).toBe(studio.backendURL);
       expect(resolved).not.toHaveProperty('cms');
+    }
+  });
+
+  it('prefers auth.backendURL and mirrors it in the Studio section', () => {
+    const customConfiguration = {
+      auth: { backendURL: 'https://auth.example.com' },
+      studio: { backendURL: 'https://studio.example.com' },
+    } as const;
+
+    for (const { auth, studio } of [
+      buildConfigurationFields(customConfiguration),
+      buildBrowserConfiguration(customConfiguration),
+    ]) {
+      expect(auth.backendURL).toBe('https://auth.example.com');
+      expect(studio.backendURL).toBe('https://auth.example.com');
     }
   });
 

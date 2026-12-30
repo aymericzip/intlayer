@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: Tabel multibahasa dengan terjemahan AI"
 description: "Simpan artikel, produk, dan komentar dalam tabel bertipe yang dideklarasikan dengan zod. Auto Fill menerjemahkannya, dan pengguna Anda bisa menulis data mereka sendiri dari browser atau aplikasi React Native."
@@ -873,7 +873,7 @@ Opsi tabel, di `database.tables`:
 | `auth`                     | Pengguna yang sudah masuk, dari `createEndUserAuth()`                      |
 | `variant`                  | Varian default semua pembacaan                                             |
 | `schemas`                  | Skema zod Anda, untuk memvalidasi penulisan server secara lokal lebih dulu |
-| `backendURL`               | URL backend, default-nya `studio.backendURL`                               |
+| `backendURL`               | URL backend, default-nya `auth.backendURL`                                 |
 | `clientId`, `clientSecret` | Kunci akses, default-nya `auth.clientId` dan `INTLAYER_CLIENT_SECRET`      |
 
 </Accordion>

@@ -20,7 +20,7 @@ export const MOVED_EDITOR_KEYS = {
   clientSecret: ['auth', 'clientSecret'],
   editorURL: ['editor', 'url'],
   cmsURL: ['studio', 'url'],
-  backendURL: ['studio', 'backendURL'],
+  backendURL: ['auth', 'backendURL'],
   dictionaryPriorityStrategy: ['studio', 'dictionaryPriorityStrategy'],
   liveSync: ['liveContent', 'enabled'],
   liveSyncURL: ['liveContent', 'url'],

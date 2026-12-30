@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database：用 AI 翻译的多语言数据表"
 description: "用 zod 声明带类型的数据表，存储文章、商品和评论。Auto Fill 自动翻译，用户还可以在浏览器或 React Native 应用中写入自己的记录。"
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | 已登录用户，来自 `createEndUserAuth()`                       |
 | `variant`                  | 所有读取的默认变体                                           |
 | `schemas`                  | 你的 zod schema，用于先在本地校验服务器写入                  |
-| `backendURL`               | 后端 URL，默认为 `studio.backendURL`                         |
+| `backendURL`               | 后端 URL，默认为 `auth.backendURL`                           |
 | `clientId`, `clientSecret` | 访问密钥，默认为 `auth.clientId` 和 `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

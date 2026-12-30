@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Update your app's content in production without a rebuild
 description: Update the content of a running application, in production too, from Intlayer Studio or the visual editor, without rebuilding or redeploying it.
@@ -253,7 +253,7 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 </Step>
 <Step number={3} title="Let it reach the Intlayer backend">
 
-`intlayer live` keeps an HTTPS connection open to `studio.backendURL` (`https://back.intlayer.org` by default) to receive Studio changes. Allow this outbound connection.
+`intlayer live` keeps an HTTPS connection open to `auth.backendURL` (`https://back.intlayer.org` by default) to receive Studio changes. Allow this outbound connection.
 
 </Step>
 <Step number={4} title="Restart without Studio" isOptional={true}>
@@ -286,11 +286,11 @@ The [Intlayer extension](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 Studio sends a test to `intlayer live`, and the extension checks that your page can read it:
 
-| Link                                | When it fails                                                                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio to `intlayer live`           | Check that `intlayer live` runs, that its access key belongs to this project and environment, and that it can reach `studio.backendURL`. |
-| `intlayer live` and your web server | Proxy: your app must listen on the second port. Own port: a warning only, since a static site has no server reading the changes.         |
-| `intlayer live` to the browser      | Check `liveContent.url`, the `connect-src` of your CSP, `auth.applicationURL`, and that no reverse proxy buffers `/_intlayer/events`.    |
+| Link                                | When it fails                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio to `intlayer live`           | Check that `intlayer live` runs, that its access key belongs to this project and environment, and that it can reach `auth.backendURL`. |
+| `intlayer live` and your web server | Proxy: your app must listen on the second port. Own port: a warning only, since a static site has no server reading the changes.       |
+| `intlayer live` to the browser      | Check `liveContent.url`, the `connect-src` of your CSP, `auth.applicationURL`, and that no reverse proxy buffers `/_intlayer/events`.  |
 
 ### With a request
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-27
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Only this domain can send events
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Also used as the analytics ingestion endpoint
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: the base URL analytics events are sent to (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: the base URL analytics events are sent to (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: the **public** project key. It identifies the project when the SDK requests an ingest token, and acts as an **enable switch**: analytics stays fully disabled (and tree-shaken, see below) until `clientId` is configured.
 - `auth.clientSecret`: **never used by analytics, and never sent to the browser.** It is a server-only credential.
 
@@ -158,7 +156,7 @@ Use one project per app: the reports of a project then describe a single audienc
 
 If the access key is refused, the SDK logs an error in the browser console. Either the key does not exist, so check `auth.clientId`, or the page is not on a domain of `auth.applicationURL`.
 
-If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
+If you self-host Intlayer, analytics automatically points at your own instance since it shares `auth.backendURL`.
 
 ### Opting out
 

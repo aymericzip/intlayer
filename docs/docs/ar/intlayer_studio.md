@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | الترجمات وقواعد البيانات والتحليلات"
 description: "أدِر الترجمات وقواعد البيانات وتابع تحليلات مشاريعك في Intlayer Studio."
@@ -188,6 +188,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * اختياري
+     *
+     * في حال كنت تستضيف نظام إدارة المحتوى Intlayer بنفسك، يمكنك تعيين عنوان URL الخاص بالواجهة الخلفية.
+     *
+     * عنوان URL الخاص بالواجهة الخلفية.
+     * بشكل افتراضي، يتم تعيينه إلى https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -208,16 +218,6 @@ const config: IntlayerConfig = {
      * بشكل افتراضي، يتم تعيينه إلى https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * اختياري
-     *
-     * في حال كنت تستضيف نظام إدارة المحتوى Intlayer بنفسك، يمكنك تعيين عنوان URL الخاص بالواجهة الخلفية.
-     *
-     * عنوان URL الخاص بالواجهة الخلفية.
-     * بشكل افتراضي، يتم تعيينه إلى https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -374,8 +374,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // اختياري، للخوادم الذاتية الاستضافة:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

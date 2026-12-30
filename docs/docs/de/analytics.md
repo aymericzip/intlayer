@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: Content-Exposition und A/B-Tests"
 description: Erfahren Sie, wie @intlayer/analytics Seiten-/Gebietsschema-Aufrufe und die Anzeige von Inhalten nachverfolgt und wie Sie damit A/B-Tests für Ihre Intlayer-Inhalte durchführen können.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Nur diese Domain kann Events senden
     clientId: "your-client-id", // Wird auch als Analytics-Projektschlüssel verwendet
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Wird auch als Analytics-Ingestion-Endpunkt verwendet
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: die Basis-URL, an die Analytics-Ereignisse gesendet werden (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: die Basis-URL, an die Analytics-Ereignisse gesendet werden (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: der **öffentliche** Projektschlüssel. Er identifiziert das Projekt, wenn das SDK ein Ingest-Token anfordert, und dient als **Aktivierungsschalter**: Analytics bleibt vollständig deaktiviert (und per Tree-Shaking entfernt, siehe unten), bis `clientId` konfiguriert ist.
 - `auth.clientSecret`: **wird von Analytics nie verwendet und nie an den Browser gesendet.** Es ist ein reines Server-Credential.
 
@@ -158,7 +156,7 @@ Verwenden Sie ein Projekt pro App: Die Berichte eines Projekts beschreiben dann 
 
 Wird der Access Key abgelehnt, protokolliert das SDK einen Fehler in der Browserkonsole. Entweder existiert der Schlüssel nicht (prüfen Sie `auth.clientId`), oder die Seite liegt nicht auf einer Domain von `auth.applicationURL`.
 
-Wenn Sie Intlayer selbst hosten, verweist die Analytik automatisch auf Ihre eigene Instanz, da sie `studio.backendURL` teilt.
+Wenn Sie Intlayer selbst hosten, verweist die Analytik automatisch auf Ihre eigene Instanz, da sie `auth.backendURL` teilt.
 
 ### Deaktivieren (Opt-out)
 

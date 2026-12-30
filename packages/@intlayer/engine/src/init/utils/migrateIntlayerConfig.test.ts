@@ -49,6 +49,7 @@ describe('migrateIntlayerConfig', () => {
     expect(content).toContain(
       `  auth: {
     applicationURL: 'http://localhost:3000',
+    backendURL: 'https://api.example.com',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },`
@@ -324,10 +325,65 @@ export default { editor: { liveSyncURL } };
     );
 
     expect(JSON.parse(content)).toEqual({
-      studio: { enabled: false, backendURL: 'https://api.example.com' },
+      auth: { backendURL: 'https://api.example.com' },
+      studio: { enabled: false },
     });
     expect(movedKeys).toContainEqual({ from: 'cms', to: 'studio' });
     expect(migrateIntlayerConfig(content, 'json').content).toBe(content);
+  });
+
+  it('moves studio.backendURL to auth, value and comment kept as written', () => {
+    const { content, movedKeys, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  auth: {
+    clientId: process.env.INTLAYER_CLIENT_ID,
+  },
+  studio: {
+    url: 'https://studio.example.com',
+    // Self-hosted backend
+    backendURL: process.env.INTLAYER_BACKEND_URL,
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  auth: {
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    // Self-hosted backend
+    backendURL: process.env.INTLAYER_BACKEND_URL,
+  },
+  studio: {
+    url: 'https://studio.example.com',
+  },
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'studio.backendURL', to: 'auth.backendURL' },
+    ]);
+    expect(skippedKeys).toEqual([]);
+    expect(migrateIntlayerConfig(content, 'ts').movedKeys).toEqual([]);
+  });
+
+  it('moves the backendURL of a cms section and drops the emptied studio', () => {
+    const { content } = migrateIntlayerConfig(
+      '{"cms":{"backendURL":"https://api.example.com"}}',
+      'json'
+    );
+
+    expect(JSON.parse(content)).toEqual({
+      auth: { backendURL: 'https://api.example.com' },
+    });
+  });
+
+  it('keeps studio.backendURL when auth.backendURL is already set', () => {
+    const source =
+      "export default { auth: { backendURL: 'a' }, studio: { backendURL: 'b' } };";
+    const { content, skippedKeys } = migrateIntlayerConfig(source, 'ts');
+
+    expect(content).toBe(source);
+    expect(skippedKeys[0]?.path).toBe('studio.backendURL');
   });
 
   it('preserves the value of a shorthand cms property', () => {

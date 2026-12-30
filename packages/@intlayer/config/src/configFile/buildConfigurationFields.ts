@@ -575,7 +575,10 @@ export const buildConfigurationFields = (
     routing: browserConfig.routing,
     // Full (extended) shared fields
     internationalization: internationalizationConfig,
-    auth: buildAuthFields(customConfiguration?.auth),
+    auth: buildAuthFields({
+      ...customConfiguration?.auth,
+      backendURL: browserConfig.auth.backendURL,
+    }),
     editor: browserConfig.editor,
     studio: browserConfig.studio,
     liveContent: browserConfig.liveContent,

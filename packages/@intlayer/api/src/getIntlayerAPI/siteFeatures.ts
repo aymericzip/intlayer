@@ -46,7 +46,7 @@ export type SiteScope = {
 /** Requests testing the Intlayer features of a site (browser extension). */
 export const getSiteFeaturesAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Pick<CustomIntlayerConfig, 'studio'>
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio'>
 ) => {
   const backendURL = getBackendURL(intlayerConfig);
 

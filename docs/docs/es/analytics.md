@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: exposición de contenido y tests A/B"
 description: Descubre cómo @intlayer/analytics rastrea las vistas de páginas/configuraciones regionales y la exposición del contenido, y cómo usarlo para ejecutar pruebas A/B en tu contenido de Intlayer.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Solo este dominio puede enviar eventos
     clientId: "your-client-id", // También usado como clave de proyecto de analíticas
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // También usado como endpoint de ingesta de analíticas
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: la clave **pública** del proyecto. Identifica el proyecto cuando el SDK solicita un token de ingesta y actúa como **interruptor de encendido**: las analíticas permanecen totalmente desactivadas (y eliminadas por tree-shaking, ver más abajo) hasta que se configura `clientId`.
 - `auth.clientSecret`: **las analíticas nunca lo usan y nunca se envía al navegador.** Es una credencial solo de servidor.
 
@@ -158,7 +156,7 @@ Usa un proyecto por app: así los informes de un proyecto describen una sola aud
 
 Si la clave de acceso es rechazada, el SDK registra un error en la consola del navegador. O bien la clave no existe (revisa `auth.clientId`), o bien la página no está en un dominio de `auth.applicationURL`.
 
-Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `studio.backendURL`.
+Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `auth.backendURL`.
 
 ### Cómo desactivarlas
 

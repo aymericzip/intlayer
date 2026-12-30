@@ -15,8 +15,8 @@ export type MigrateConfigOptions = {
 /**
  * `intlayer config migrate`: moves the v9 keys of the configuration file to
  * their v10 place (`editor` → `auth`, `studio`, `liveContent`, content sources →
- * content rules). Without `file`, the configuration files of the workspaces
- * below the project are migrated too.
+ * content rules), and `studio.backendURL` to `auth.backendURL`. Without `file`,
+ * the configuration files of the workspaces below the project are migrated too.
  */
 export const migrateConfig = async ({
   file,

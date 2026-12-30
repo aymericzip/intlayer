@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: جداول متعددة اللغات يترجمها الذكاء الاصطناعي"
 description: "خزّن المقالات والمنتجات والتعليقات في جداول ذات أنواع محددة تعرّفها باستخدام zod. يترجمها Auto Fill، ويستطيع المستخدمون كتابة سجلاتهم من المتصفح أو من تطبيق React Native."
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | المستخدم المسجّل دخوله، من `createEndUserAuth()`                   |
 | `variant`                  | المتغير الافتراضي لكل عمليات القراءة                               |
 | `schemas`                  | مخططات zod الخاصة بك، للتحقق محليًا أولًا مما يكتبه الخادم           |
-| `backendURL`               | عنوان الـ backend، والافتراضي `studio.backendURL`                  |
+| `backendURL`               | عنوان الـ backend، والافتراضي `auth.backendURL`                    |
 | `clientId`, `clientSecret` | مفتاح الوصول، والافتراضي `auth.clientId` و`INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

@@ -1,4 +1,4 @@
-import { analytics, auth, log, studio } from '@intlayer/config/built';
+import { analytics, auth, log } from '@intlayer/config/built';
 import {
   getExperimentParticipations,
   getFlagContext,
@@ -21,8 +21,7 @@ export type AnalyticsConfiguration = {
     flushInterval?: number;
     sampleRate?: number;
   };
-  auth?: { clientId?: string };
-  studio?: { backendURL?: string };
+  auth?: { clientId?: string; backendURL?: string };
   log?: LogConfig;
 };
 
@@ -34,7 +33,7 @@ export type AnalyticsConfiguration = {
  * @param configuration - Built configuration (default `@intlayer/config/built`).
  */
 export const getAnalyticsSettings = (
-  configuration: AnalyticsConfiguration = { analytics, auth, studio, log }
+  configuration: AnalyticsConfiguration = { analytics, auth, log }
 ): AnalyticsSettings | undefined => {
   const clientId = configuration.auth?.clientId;
 
@@ -47,7 +46,7 @@ export const getAnalyticsSettings = (
   }
 
   return {
-    backendURL: configuration.studio?.backendURL ?? '',
+    backendURL: configuration.auth?.backendURL ?? '',
     clientId,
     flushInterval:
       configuration.analytics.flushInterval ?? DEFAULT_FLUSH_INTERVAL,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | תרגומים, מסדי נתונים וניתוח נתונים"
 description: "נהלו תרגומים ומסדי נתונים ועקבו אחר נתוני השימוש בפרויקטים שלכם ב־Intlayer Studio."
@@ -188,6 +188,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * אופציונלי
+     *
+     * במקרה שבו אתם מארחים את Intlayer Studio בעצמכם, תוכלו להגדיר את כתובת ה-URL של ה-backend.
+     *
+     * כתובת ה-URL של ה-backend.
+     * כברירת מחדל, מוגדר ל-https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -208,16 +218,6 @@ const config: IntlayerConfig = {
      * כברירת מחדל, מוגדר ל-https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * אופציונלי
-     *
-     * במקרה שבו אתם מארחים את Intlayer Studio בעצמכם, תוכלו להגדיר את כתובת ה-URL של ה-backend.
-     *
-     * כתובת ה-URL של ה-backend.
-     * כברירת מחדל, מוגדר ל-https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -374,8 +374,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // אופציונלי, עבור backends באירוח עצמי:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

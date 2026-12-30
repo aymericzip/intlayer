@@ -1,3 +1,4 @@
+import { readBackendURL } from '@intlayer/config/client';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createBackendRequester } from '../adapters/createBackendRequester';
 import { normalizeDatabaseAuth } from '../core/accessRules';
@@ -24,8 +25,8 @@ export type PushedTableReport = {
 /** Options of {@link pushDatabaseTables}. */
 export type PushDatabaseTablesOptions = ServerConnectionOptions & {
   /**
-   * Configuration with `schemas`, `database` and the locales; its `studio` and
-   * `auth` give the default backend URL and access key id.
+   * Configuration with `schemas`, `database` and the locales; its `auth`
+   * gives the default backend URL and access key id.
    *
    * Default: `intlayer.config.ts` of the working directory.
    */
@@ -86,8 +87,7 @@ export const pushDatabaseTables = async ({
   const requester = createBackendRequester({
     ...createServerConnection({
       ...connectionOptions,
-      backendURL:
-        connectionOptions.backendURL ?? configuration.studio?.backendURL,
+      backendURL: connectionOptions.backendURL ?? readBackendURL(configuration),
       clientId: connectionOptions.clientId ?? configuration.auth?.clientId,
     }),
     access: 'server',

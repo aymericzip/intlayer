@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: yapay zekâ ile çevrilen çok dilli tablolar"
 description: "Makaleleri, ürünleri ve yorumları zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill bunları çevirir, kullanıcılarınız da tarayıcıdan veya React Native uygulamasından kendi kayıtlarını yazabilir."
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | `createEndUserAuth()` ile elde edilen, oturum açmış kullanıcı                  |
 | `variant`                  | Tüm okumaların varsayılan varyantı                                             |
 | `schemas`                  | Sunucu yazmalarını önce yerelde doğrulamak için zod şemalarınız                |
-| `backendURL`               | Backend URL'si, varsayılan olarak `studio.backendURL`                          |
+| `backendURL`               | Backend URL'si, varsayılan olarak `auth.backendURL`                            |
 | `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

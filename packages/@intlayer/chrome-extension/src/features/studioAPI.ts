@@ -8,4 +8,4 @@ import { getSiteFeaturesAPI } from '@intlayer/api/siteFeatures';
 export const getStudioAPI = (
   backendUrl: string
 ): ReturnType<typeof getSiteFeaturesAPI> =>
-  getSiteFeaturesAPI({}, { studio: { backendURL: backendUrl } });
+  getSiteFeaturesAPI({}, { auth: { backendURL: backendUrl } });

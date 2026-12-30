@@ -42,8 +42,7 @@ export type IntlayerCMS = AuthManager;
  * > `clientSecret` to the browser.
  *
  * @param intlayerConfig - Intlayer configuration carrying the `auth`
- * credentials and the `studio` backend URL. Defaults to the build-time
- * configuration.
+ * credentials and backend URL. Defaults to the build-time configuration.
  * @param options - Optional CLI session token and base fetcher options.
  *
  * @example

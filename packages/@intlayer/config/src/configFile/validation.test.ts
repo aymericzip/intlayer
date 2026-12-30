@@ -219,18 +219,20 @@ describe('Configuration Validation', () => {
     }
   });
 
-  it('reports invalid Studio URLs and the removed cms section', async () => {
+  it('reports invalid backend and Studio URLs and the removed cms section', async () => {
     const issues = await validateConfiguration({
+      auth: { backendURL: 'invalid' },
       studio: { url: 'invalid', backendURL: 'invalid' },
       cms: { enabled: true },
     });
 
     expect(issues.map(({ path }) => path)).toEqual([
+      'auth.backendURL',
       'studio.url',
       'studio.backendURL',
       'cms',
     ]);
-    expect(issues[2]?.message).toContain('npx intlayer upgrade');
+    expect(issues[3]?.message).toContain('npx intlayer upgrade');
   });
 
   it('should reject the v9 editor keys with their new path', async () => {

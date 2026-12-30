@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics：内容曝光与 A/B 测试"
 description: 探索 @intlayer/analytics 如何跟踪页面/区域设置浏览量和内容曝光，以及如何使用它对您的 Intlayer 内容运行 A/B 测试。
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // 只有该域名可以发送事件
     clientId: "your-client-id", // 也用作分析项目密钥
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // 也用作分析数据摄取端点
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/public/events`)。
+- `auth.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/public/events`)。
 - `auth.clientId`：**公开的**项目密钥。当 SDK 请求 ingest token 时用它识别项目，它同时也是**启用开关**：在配置 `clientId` 之前，分析功能保持完全禁用（并通过 tree-shaking 移除，见下文）。
 - `auth.clientSecret`：**分析功能从不使用它，也绝不会发送到浏览器。** 它是仅限服务器端的凭据。
 
@@ -158,7 +156,7 @@ export default config;
 
 如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面不在 `auth.applicationURL` 的域名上。
 
-如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `studio.backendURL`。
+如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `auth.backendURL`。
 
 ### 如何关闭
 

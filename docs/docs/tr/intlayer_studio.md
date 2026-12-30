@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | Çeviriler, veritabanları ve analizler"
 description: "Intlayer Studio’da çevirileri ve veritabanlarını yönetin, proje istatistiklerini takip edin."
@@ -189,6 +189,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * Opsiyonel
+     *
+     * Intlayer Studio'yi kendi sunucunuzda barındırıyorsanız, backend'in URL'sini ayarlayabilirsiniz.
+     *
+     * Backend'in URL'si.
+     * Varsayılan olarak https://back.intlayer.org olarak ayarlanmıştır.
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -209,16 +219,6 @@ const config: IntlayerConfig = {
      * Varsayılan olarak https://studio.intlayer.org olarak ayarlanmıştır.
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * Opsiyonel
-     *
-     * Intlayer Studio'yi kendi sunucunuzda barındırıyorsanız, backend'in URL'sini ayarlayabilirsiniz.
-     *
-     * Backend'in URL'si.
-     * Varsayılan olarak https://back.intlayer.org olarak ayarlanmıştır.
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -375,8 +375,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // İsteğe bağlı, kendi barındırılan arka uçlar için:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

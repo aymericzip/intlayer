@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // このドメインだけがイベントを送信できます
     clientId: "your-client-id", // アナリティクスプロジェクトキーとしても使用されます
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // アナリティクスデータ収集エンドポイントとしても使用されます
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/public/events`）。
+- `auth.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/public/events`）。
 - `auth.clientId`：**公開**プロジェクトキー。SDK が ingest token をリクエストするときにプロジェクトを識別し、**有効化スイッチ**としても機能します。`clientId` を設定するまで、アナリティクスは完全に無効のままです（後述のとおりツリーシェイキングで削除されます）。
 - `auth.clientSecret`：**アナリティクスでは一切使用されず、ブラウザに送られることもありません。** サーバー専用の認証情報です。
 
@@ -158,7 +156,7 @@ export default config;
 
 アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページが `auth.applicationURL` のドメイン上にないかのいずれかです。
 
-Intlayerをセルフホスト（self-host）している場合、`studio.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
+Intlayerをセルフホスト（self-host）している場合、`auth.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 
 ### オプトアウトする
 

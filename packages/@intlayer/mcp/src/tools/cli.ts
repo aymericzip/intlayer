@@ -43,10 +43,6 @@ const configOptionsSchema = z
                   .register(z.globalRegistry, {
                     description: 'Intlayer Studio client secret',
                   }),
-              })
-            ),
-            studio: z.optional(
-              z.object({
                 backendURL: z.optional(z.string()).register(z.globalRegistry, {
                   description: 'Intlayer Studio backend URL',
                 }),

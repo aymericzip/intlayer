@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getIntlayerAPI } from '@intlayer/api';
-import { auth, studio } from '@intlayer/config/built';
+import { auth } from '@intlayer/config/built';
 import { getClientSecret } from '@intlayer/config/secrets';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
@@ -11,8 +11,8 @@ import {
 /** Session of the user signed in on this machine (`intlayer login`). */
 export type LocalSession = {
   sessionToken: string;
-  /** Studio the token belongs to, which may not be the default one. */
-  studio: IntlayerConfig['studio'];
+  /** Backend that issued the token, which may not be the default one. */
+  backendURL: IntlayerConfig['auth']['backendURL'];
 };
 
 /** Options shared by the API-backed tool loaders. */
@@ -108,7 +108,7 @@ export const getAccessToken = async (
 
   const tokenResult = await getIntlayerAPI(
     {},
-    { auth: credentials, studio }
+    { auth: { ...credentials, backendURL: auth.backendURL } }
   ).oAuth.getOAuth2AccessToken();
 
   const accessToken = tokenResult?.data?.accessToken;
@@ -161,7 +161,7 @@ export const getAuthenticatedAPI = async (
     if (localSession) {
       return getIntlayerAPI(
         { headers: { Authorization: `Bearer ${localSession.sessionToken}` } },
-        { studio: localSession.studio }
+        { auth: { backendURL: localSession.backendURL } }
       );
     }
   }
@@ -182,6 +182,6 @@ export const getAuthenticatedAPI = async (
 
   return getIntlayerAPI(
     { headers: { Authorization: `Bearer ${accessToken}` } },
-    { studio }
+    { auth: { backendURL: auth.backendURL } }
   );
 };

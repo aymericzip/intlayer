@@ -1,5 +1,5 @@
 import { createPublicClient } from '@intlayer/api/public';
-import { auth as authConfiguration, studio } from '@intlayer/config/built';
+import { auth as authConfiguration } from '@intlayer/config/built';
 import {
   type AuthorizationHeaders,
   createBackendRequester,
@@ -42,11 +42,14 @@ export const createDB = (options: CreateDBOptions = {}): DBClient => {
   const getRequesterOptions = (): IntlayerAdapterOptions => {
     if (requesterOptions) return requesterOptions;
 
-    const backendURL = options.backendURL ?? studio?.backendURL ?? '';
+    const backendURL =
+      options.backendURL ?? authConfiguration?.backendURL ?? '';
     const publicClient = createPublicClient({
       intlayerConfig: {
-        auth: { clientId: options.clientId ?? authConfiguration?.clientId },
-        studio: { backendURL },
+        auth: {
+          clientId: options.clientId ?? authConfiguration?.clientId,
+          backendURL,
+        },
       },
     });
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: Mehrsprachige Tabellen, von KI übersetzt"
 description: "Speichere Artikel, Produkte und Kommentare in typisierten, mit zod deklarierten Tabellen. Auto Fill übersetzt sie, und deine Nutzer können eigene Datensätze aus dem Browser oder einer React-Native-App schreiben."
@@ -873,7 +873,7 @@ Optionen einer Tabelle, in `database.tables`:
 | `auth`                     | Der angemeldete Nutzer, aus `createEndUserAuth()`                             |
 | `variant`                  | Standardvariante jedes Lesevorgangs                                           |
 | `schemas`                  | Deine zod-Schemas, um Schreibvorgänge des Servers zuerst lokal zu prüfen      |
-| `backendURL`               | Backend-URL, standardmäßig `studio.backendURL`                                |
+| `backendURL`               | Backend-URL, standardmäßig `auth.backendURL`                                  |
 | `clientId`, `clientSecret` | Zugriffsschlüssel, standardmäßig `auth.clientId` und `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

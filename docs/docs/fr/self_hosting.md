@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-27
+updatedAt: 2026-12-30
 priority: 8
 title: "Auto-héberger Intlayer avec Docker"
 description: "Exécutez Intlayer sur votre propre infrastructure : application desktop, conteneur Docker tout-en-un ou stack Docker Compose, sans compte cloud."
@@ -590,6 +590,12 @@ const config: IntlayerConfig = {
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * URL de l'API backend auto-hébergée.
+     * Par défaut : https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL, // ex. http://localhost:3100
   },
   studio: {
     /**
@@ -597,12 +603,6 @@ const config: IntlayerConfig = {
      * Par défaut : https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // ex. http://localhost:3000
-
-    /**
-     * URL de l'API backend auto-hébergée.
-     * Par défaut : https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL, // ex. http://localhost:3100
   },
 };
 
@@ -632,8 +632,6 @@ const cms = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });

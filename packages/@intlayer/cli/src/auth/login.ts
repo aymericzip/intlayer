@@ -351,7 +351,7 @@ export const login = async (options: LoginOptions = {}) => {
 
       const websiteUrl =
         studioUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
-      const backendUrl = configuration.studio.backendURL ?? '';
+      const backendUrl = configuration.auth.backendURL ?? '';
       // Lets the page offer a one-click project for this local repository
       const { baseDir } = configuration.system;
       const detectedRepository = detectGitRepository(baseDir);

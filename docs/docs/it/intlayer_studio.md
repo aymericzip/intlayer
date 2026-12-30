@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | Traduzioni, database e analisi"
 description: "Gestisci traduzioni e database e consulta le statistiche dei tuoi progetti in Intlayer Studio."
@@ -189,6 +189,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * Opzionale
+     *
+     * Nel caso in cui stiate ospitando autonomamente l'Intlayer Studio, potete impostare l'URL del backend.
+     *
+     * L'URL del backend.
+     * Di default, è impostato su https://back.intlayer.org
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -209,16 +219,6 @@ const config: IntlayerConfig = {
      * Di default, è impostato su https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * Opzionale
-     *
-     * Nel caso in cui stiate ospitando autonomamente l'Intlayer Studio, potete impostare l'URL del backend.
-     *
-     * L'URL del backend.
-     * Di default, è impostato su https://back.intlayer.org
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -375,8 +375,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // Opzionale, per backend self-hosted:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

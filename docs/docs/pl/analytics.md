@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: ekspozycja treści i testy A/B"
 description: Dowiedz się, w jaki sposób @intlayer/analytics śledzi wyświetlenia stron/języków i ekspozycję treści oraz jak z niego korzystać do przeprowadzania testów A/B zawartości Intlayer.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Tylko ta domena może wysyłać zdarzenia
     clientId: "your-client-id", // Wykorzystywane również jako klucz projektu analityki
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Wykorzystywane również jako punkt końcowy przyswajania analityki
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: podstawowy URL, do którego przesyłane są zdarzenia analityki (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: podstawowy URL, do którego przesyłane są zdarzenia analityki (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **publiczny** klucz projektu. Identyfikuje projekt, gdy SDK prosi o token do przyjmowania zdarzeń, i działa jako **przełącznik aktywacji**: analityka pozostaje całkowicie wyłączona (i usuwana przez tree-shaking, patrz niżej), dopóki `clientId` nie zostanie skonfigurowany.
 - `auth.clientSecret`: **analityka nigdy go nie używa i nigdy nie trafia on do przeglądarki.** To poświadczenie wyłącznie po stronie serwera.
 
@@ -158,7 +156,7 @@ Używaj jednego projektu na aplikację: raporty projektu opisują wtedy jedną g
 
 Jeśli klucz dostępu zostanie odrzucony, SDK zapisuje błąd w konsoli przeglądarki. Albo klucz nie istnieje (sprawdź `auth.clientId`), albo strona nie jest w domenie z `auth.applicationURL`.
 
-Jeśli hostujesz sam Intlayer (self-host), analityka automatycznie wskazuje na twoją własną instancję, jako że współdzieli parametr `studio.backendURL`.
+Jeśli hostujesz sam Intlayer (self-host), analityka automatycznie wskazuje na twoją własną instancję, jako że współdzieli parametr `auth.backendURL`.
 
 ### Rezygnacja (opt-out)
 

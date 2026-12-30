@@ -3,7 +3,7 @@ import type { LogConfig } from '@intlayer/types/config';
 
 /** Settings of the analytics client, read on the server from the config. */
 export type AnalyticsSettings = {
-  /** Base URL of the Intlayer backend (`studio.backendURL`). */
+  /** Base URL of the Intlayer backend (`auth.backendURL`). */
   backendURL: string;
   /** Public project key (`auth.clientId`). */
   clientId: string;

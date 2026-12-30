@@ -295,6 +295,7 @@ export const authSchema = z
     clientId: z.optional(z.string()),
     clientSecret: z.optional(z.string()),
     applicationURL: optionalURLSchema,
+    backendURL: optionalURLSchema,
   })
   .check(
     z.superRefine(({ clientId, applicationURL }, context) => {
@@ -338,6 +339,7 @@ export const editorSchema = z
 export const studioSchema = z.object({
   enabled: z.optional(z.boolean()),
   url: optionalURLSchema,
+  /** @deprecated Read when `auth.backendURL` is not set. */
   backendURL: optionalURLSchema,
   dictionaryPriorityStrategy: z.optional(
     z.enum(['local_first', 'distant_first'])

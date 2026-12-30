@@ -7,8 +7,10 @@ const COMMENTS_URL = '/api/public/database/comment/records?limit=10';
 const POSTS_WITH_COMMENTS_URL = `/api/public/database/blogPost/records?query=${encodeURIComponent(JSON.stringify({ include: { comments: true } }))}`;
 
 const configuration = {
-  auth: { clientId: 'client-id' },
-  studio: { backendURL: 'https://backend.example.com/' },
+  auth: {
+    clientId: 'client-id',
+    backendURL: 'https://backend.example.com/',
+  },
 } as unknown as Parameters<typeof createLiveDatabaseReads>[0];
 
 let answer: () => Promise<Response>;

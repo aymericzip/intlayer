@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Aggiorna i contenuti della tua app in produzione senza rebuild
 description: Aggiorna i contenuti di un'applicazione in esecuzione, anche in produzione, da Intlayer Studio o dall'editor visuale, senza ricompilarla né ridistribuirla.
@@ -253,7 +253,7 @@ In modalità proxy, la tua app e le route live condividono la porta pubblica (`3
 </Step>
 <Step number={3} title="Fai in modo che raggiunga il backend di Intlayer">
 
-`intlayer live` mantiene aperta una connessione HTTPS verso `studio.backendURL` (`https://back.intlayer.org` per impostazione predefinita) per ricevere le modifiche di Studio. Consenti questa connessione in uscita.
+`intlayer live` mantiene aperta una connessione HTTPS verso `auth.backendURL` (`https://back.intlayer.org` per impostazione predefinita) per ricevere le modifiche di Studio. Consenti questa connessione in uscita.
 
 </Step>
 <Step number={4} title="Riavviare senza Studio" isOptional={true}>
@@ -286,11 +286,11 @@ L'[estensione Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/do
 
 Studio invia un test a `intlayer live`, e l'estensione verifica che la tua pagina possa leggerlo:
 
-| Collegamento                        | Quando fallisce                                                                                                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Da Studio a `intlayer live`         | Verifica che `intlayer live` sia in esecuzione, che la sua chiave di accesso appartenga a questo progetto e ambiente, e che raggiunga `studio.backendURL`. |
-| `intlayer live` e il tuo server web | Proxy: la tua app deve ascoltare sulla seconda porta. Porta separata: solo un avviso, perché un sito statico non ha un server che legga le modifiche.      |
-| Da `intlayer live` al browser       | Controlla `liveContent.url`, il `connect-src` della CSP, `auth.applicationURL` e che nessun reverse proxy metta in buffer `/_intlayer/events`.             |
+| Collegamento                        | Quando fallisce                                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Da Studio a `intlayer live`         | Verifica che `intlayer live` sia in esecuzione, che la sua chiave di accesso appartenga a questo progetto e ambiente, e che raggiunga `auth.backendURL`. |
+| `intlayer live` e il tuo server web | Proxy: la tua app deve ascoltare sulla seconda porta. Porta separata: solo un avviso, perché un sito statico non ha un server che legga le modifiche.    |
+| Da `intlayer live` al browser       | Controlla `liveContent.url`, il `connect-src` della CSP, `auth.applicationURL` e che nessun reverse proxy metta in buffer `/_intlayer/events`.           |
 
 ### Con una richiesta
 

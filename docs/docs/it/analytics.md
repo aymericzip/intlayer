@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: esposizione dei contenuti e test A/B"
 description: Scopri come @intlayer/analytics traccia le visualizzazioni di pagine/lingue e l'esposizione dei contenuti, e come usarlo per eseguire test A/B sui tuoi contenuti Intlayer.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Solo questo dominio può inviare eventi
     clientId: "your-client-id", // Utilizzato anche come chiave progetto analytics
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Utilizzato anche come endpoint di acquisizione analytics
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: l'URL base a cui vengono inviati gli eventi analytics (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: l'URL base a cui vengono inviati gli eventi analytics (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: la chiave **pubblica** del progetto. Identifica il progetto quando l'SDK richiede un token di ingestione e funge da **interruttore di abilitazione**: gli analytics restano completamente disabilitati (e rimossi dal tree-shaking, vedi sotto) finché `clientId` non è configurato.
 - `auth.clientSecret`: **mai usato dagli analytics e mai inviato al browser.** È una credenziale solo server.
 
@@ -158,7 +156,7 @@ Usa un progetto per app: i report di un progetto descrivono così un solo pubbli
 
 Se la access key viene rifiutata, l'SDK registra un errore nella console del browser. O la chiave non esiste (controlla `auth.clientId`), oppure la pagina non è su un dominio di `auth.applicationURL`.
 
-Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `studio.backendURL`.
+Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `auth.backendURL`.
 
 ### Come disattivarli
 

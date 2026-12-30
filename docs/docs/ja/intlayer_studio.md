@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | 翻訳、データベース、分析"
 description: "Intlayer Studio で翻訳とデータベースを管理し、プロジェクトの分析データを確認できます。"
@@ -189,6 +189,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * オプション
+     *
+     * Intlayer Studioをセルフホスティングしている場合、バックエンドのURLを設定できます。
+     *
+     * バックエンドの URL。
+     * デフォルトでは https://back.intlayer.org に設定されています。
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -209,16 +219,6 @@ const config: IntlayerConfig = {
      * デフォルトでは https://studio.intlayer.org に設定されています。
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * オプション
-     *
-     * Intlayer Studioをセルフホスティングしている場合、バックエンドのURLを設定できます。
-     *
-     * バックエンドの URL。
-     * デフォルトでは https://back.intlayer.org に設定されています。
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -375,8 +375,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // オプション、セルフホスティングされたバックエンドの場合:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: Bảng đa ngôn ngữ được dịch bằng AI"
 description: "Lưu bài viết, sản phẩm và bình luận trong các bảng có kiểu dữ liệu khai báo bằng zod. Auto Fill dịch chúng, và người dùng có thể tự ghi bản ghi của mình từ trình duyệt hoặc ứng dụng React Native."
@@ -873,7 +873,7 @@ Tùy chọn của bảng, trong `database.tables`:
 | `auth`                     | Người dùng đã đăng nhập, từ `createEndUserAuth()`                         |
 | `variant`                  | Biến thể mặc định của mọi lần đọc                                         |
 | `schemas`                  | Các schema zod của bạn, để kiểm tra thao tác ghi của server ở local trước |
-| `backendURL`               | URL của backend, mặc định là `studio.backendURL`                          |
+| `backendURL`               | URL của backend, mặc định là `auth.backendURL`                            |
 | `clientId`, `clientSecret` | Khóa truy cập, mặc định là `auth.clientId` và `INTLAYER_CLIENT_SECRET`    |
 
 </Accordion>

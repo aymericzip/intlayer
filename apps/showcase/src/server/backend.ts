@@ -152,7 +152,7 @@ export const auditWebsite = async (
         origin: new URL(Showcase_Root).origin,
       },
     },
-    { studio: { backendURL: getBackendUrl() } }
+    { auth: { backendURL: getBackendUrl() } }
   );
 
   await auditAPI.scanUrl(

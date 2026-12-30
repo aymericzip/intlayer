@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Actualiza el contenido de tu app en producción sin rebuild
 description: Actualiza el contenido de una aplicación en ejecución, también en producción, desde Intlayer Studio o el editor visual, sin reconstruirla ni volver a desplegarla.
@@ -253,7 +253,7 @@ En modo proxy, tu aplicación y las rutas live comparten el puerto público (`30
 </Step>
 <Step number={3} title="Permite que llegue al backend de Intlayer">
 
-`intlayer live` mantiene abierta una conexión HTTPS con `studio.backendURL` (`https://back.intlayer.org` por defecto) para recibir los cambios de Studio. Permite esta conexión saliente.
+`intlayer live` mantiene abierta una conexión HTTPS con `auth.backendURL` (`https://back.intlayer.org` por defecto) para recibir los cambios de Studio. Permite esta conexión saliente.
 
 </Step>
 <Step number={4} title="Reiniciar sin Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio envía una prueba a `intlayer live` y la extensión comprueba que tu pág
 
 | Enlace                            | Cuando falla                                                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio a `intlayer live`          | Comprueba que `intlayer live` está en ejecución, que su clave de acceso pertenece a este proyecto y entorno, y que puede llegar a `studio.backendURL`.        |
+| Studio a `intlayer live`          | Comprueba que `intlayer live` está en ejecución, que su clave de acceso pertenece a este proyecto y entorno, y que puede llegar a `auth.backendURL`.          |
 | `intlayer live` y tu servidor web | Proxy: tu aplicación debe escuchar en el segundo puerto. Puerto propio: solo una advertencia, ya que un sitio estático no tiene servidor que lea los cambios. |
 | `intlayer live` al navegador      | Comprueba `liveContent.url`, el `connect-src` de tu CSP, `auth.applicationURL` y que ningún reverse proxy almacene en búfer `/_intlayer/events`.              |
 

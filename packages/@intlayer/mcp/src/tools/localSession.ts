@@ -40,6 +40,9 @@ export const getLocalSession = async (): Promise<LocalSession | undefined> => {
   const session = await readCliSessionToken(configuration);
 
   return session
-    ? { sessionToken: session.token, studio: configuration.studio }
+    ? {
+        sessionToken: session.token,
+        backendURL: configuration.auth.backendURL,
+      }
     : undefined;
 };

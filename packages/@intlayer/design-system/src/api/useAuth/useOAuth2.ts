@@ -4,7 +4,7 @@ import { useConfiguration } from '@editor/index';
 import { getOAuthAPI } from '@intlayer/api';
 import type { OAuth2Token } from '@intlayer/backend-contract/oAuth2';
 import { auth, studio } from '@intlayer/config/built';
-import { mergeDefaults } from '@intlayer/config/client';
+import { mergeDefaults, syncBackendURL } from '@intlayer/config/client';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import { useIsAuthFetchEnabled } from '../../providers/DeferredAuthProvider';
@@ -24,10 +24,11 @@ export const useOAuth2 = (
   intlayerConfiguration?: Partial<Pick<IntlayerConfig, 'auth' | 'studio'>>
 ): UseOAuth2Result => {
   const configuration = useConfiguration();
-  const config = mergeDefaults(intlayerConfiguration, configuration, {
-    auth,
-    studio,
-  }) as IntlayerConfig;
+  const config = mergeDefaults(
+    syncBackendURL(intlayerConfiguration ?? {}),
+    syncBackendURL(configuration ?? {}),
+    { auth, studio }
+  ) as IntlayerConfig;
 
   const intlayerAPI = getOAuthAPI(undefined, config);
   const isAuthFetchEnabled = useIsAuthFetchEnabled();

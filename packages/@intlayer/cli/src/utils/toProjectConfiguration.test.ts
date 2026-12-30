@@ -9,12 +9,12 @@ describe('toProjectConfiguration', () => {
       clientId: 'client-id',
       clientSecret: 'client-secret',
       applicationURL: 'http://localhost:3000',
+      backendURL: 'https://back.example.com',
     },
     editor: { enabled: true, url: 'http://localhost:8000', port: 8000 },
     studio: {
       enabled: true,
       url: 'https://cms.example.com',
-      backendURL: 'https://back.example.com',
     },
     liveContent: { enabled: true },
   } as unknown as IntlayerConfig;

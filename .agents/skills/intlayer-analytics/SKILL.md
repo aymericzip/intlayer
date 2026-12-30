@@ -28,8 +28,6 @@ Events are batched into one request about every 20 seconds. No cookies, no IP st
 ```ts fileName="intlayer.config.ts"
 auth: {
   clientId: process.env.INTLAYER_CLIENT_ID, // public project key: analytics stays off without it
-},
-studio: {
   // backendURL: ingestion endpoint, already points at a self-hosted instance
 },
 analytics: {

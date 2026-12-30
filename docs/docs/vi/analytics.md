@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Chỉ tên miền này có thể gửi sự kiện
     clientId: "your-client-id", // Cũng được sử dụng làm khóa dự án analytics
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Cũng được sử dụng làm điểm cuối nhận dữ liệu (ingestion endpoint) cho analytics
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: URL cơ sở mà các sự kiện analytics được gửi đến (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: khóa dự án **công khai**. Nó định danh dự án khi SDK yêu cầu ingest token, và đóng vai trò **công tắc bật**: analytics bị tắt hoàn toàn (và được loại bỏ bằng tree-shaking, xem bên dưới) cho đến khi `clientId` được cấu hình.
 - `auth.clientSecret`: **analytics không bao giờ dùng và không bao giờ gửi tới trình duyệt.** Đây là thông tin xác thực chỉ dành cho server.
 
@@ -158,7 +156,7 @@ Dùng một dự án cho mỗi ứng dụng: khi đó báo cáo của dự án m
 
 Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang không nằm trên tên miền của `auth.applicationURL`.
 
-Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `studio.backendURL`.
+Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `auth.backendURL`.
 
 ### Cách tắt (opt-out)
 

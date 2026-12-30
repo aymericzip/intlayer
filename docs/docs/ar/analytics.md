@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: ظهور المحتوى واختبارات A/B"
 description: اكتشف كيف يقوم @intlayer/analytics بتتبع مشاهدات الصفحات/اللغات وعرض المحتوى، وكيفية استخدامه لإجراء اختبارات A/B على محتوى Intlayer الخاص بك.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // هذا النطاق فقط يمكنه إرسال الأحداث
     clientId: "your-client-id", // يستخدم أيضًا كمفتاح مشروع التحليلات
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // يستخدم أيضًا كنقطة نهاية لاستيعاب أحداث التحليلات
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: عنوان URL الأساسي الذي يتم إرسال أحداث التحليلات إليه (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: عنوان URL الأساسي الذي يتم إرسال أحداث التحليلات إليه (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: مفتاح المشروع **العام**. يعرّف المشروع عندما يطلب الـ SDK رمز ingest، ويعمل كـ **مفتاح تفعيل**: تظل التحليلات معطلة تمامًا (وتُحذف بواسطة tree-shaking، انظر أدناه) حتى يتم ضبط `clientId`.
 - `auth.clientSecret`: **لا تستخدمه التحليلات أبدًا، ولا يُرسَل إلى المتصفح.** إنه اعتماد خاص بالخادم فقط.
 
@@ -158,7 +156,7 @@ export default config;
 
 إذا رُفض مفتاح الوصول، يسجّل الـ SDK خطأً في console المتصفح. إمّا أن المفتاح غير موجود (تحقّق من `auth.clientId`)، أو أن الصفحة ليست على أحد نطاقات `auth.applicationURL`.
 
-إذا قمت بالاستضافة الذاتية لـ Intlayer (self-host)، فإن التحليلات تشير تلقائيًا إلى النسخة الخاصة بك لأنها تتشارك `studio.backendURL`.
+إذا قمت بالاستضافة الذاتية لـ Intlayer (self-host)، فإن التحليلات تشير تلقائيًا إلى النسخة الخاصة بك لأنها تتشارك `auth.backendURL`.
 
 ### إلغاء الاشتراك (Opt-out)
 

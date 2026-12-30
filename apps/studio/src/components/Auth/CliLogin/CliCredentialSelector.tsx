@@ -1,6 +1,6 @@
 import { getIntlayerAPI } from '@intlayer/api';
 import type { OAuth2AccessAPI } from '@intlayer/backend-contract/project';
-import { studio } from '@intlayer/config/built';
+import { auth } from '@intlayer/config/built';
 import { useSession } from '@intlayer/design-system/api';
 import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -151,7 +151,7 @@ const SessionAuthSelector: FC<{
     setError(null);
     try {
       const resolvedConfig = {
-        studio: { ...studio, backendURL: backendUrl ?? studio.backendURL },
+        auth: { ...auth, backendURL: backendUrl ?? auth.backendURL },
       };
 
       const result = await getIntlayerAPI(

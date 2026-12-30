@@ -82,7 +82,7 @@ const writeStoredToken = (cached: CachedToken): void => {
 
 /** Options accepted by {@link createPublicClient}. */
 export type PublicClientOptions = {
-  /** Overrides the build-time `auth` and `studio` configuration. */
+  /** Overrides the build-time `auth` configuration. */
   intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio'>;
 };
 

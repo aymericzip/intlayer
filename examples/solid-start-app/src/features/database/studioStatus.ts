@@ -13,7 +13,7 @@ export const getStudioStatus = query(async () => {
   'use server';
 
   const { default: config } = await import('../../../intlayer.config');
-  const backendURL = config.studio?.backendURL;
+  const backendURL = config.auth?.backendURL;
 
   if (!backendURL) return { isAvailable: false };
 

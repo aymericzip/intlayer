@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -16,8 +16,8 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
-    date: 2026-12-27
-    changes: "AI provider `claude-code`, `codex`, `opencode` 추가"
+    date: 2026-12-30
+    changes: "AI provider `claude-code`, `codex`, `opencode` 추가. `studio.backendURL`을 `auth.backendURL`로 이동, 이전 키도 계속 동작"
   - version: 10.0.0
     date: 2026-12-21
     changes: "`system` 폴더(`dictionariesDir`, `mainDir`, `cacheDir`…)를 `system.dir`로 대체: 생성되는 모든 폴더가 여기서 파생됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요. `system.codeDir`와 `system.excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 대체. `codeDir`, `excludedPath`, `outputFormat`을 `system`으로 이동하고 `liveSync`를 `liveContent`로 이름 변경. `excludedPath`는 기본적으로 `out`과 다른 빌드 출력을 제외하고, `.gitignore`처럼 이름을 해석하며 추출에도 적용됩니다. `flags`, `experiments`, `database` 문서화. `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` 및 sync 플러그인을 콘텐츠 규칙으로 교체. `codeDir`와 `excludedPath`는 `system`으로, `watch`와 `formatCommand`는 `build`로 이동. `editor`가 `auth`, `editor`, `studio`, `liveContent`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveContent`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요. `liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
@@ -317,6 +317,12 @@ const config: IntlayerConfig = {
      * 기본값: undefined
      */
     applicationURL: "http://localhost:3000",
+
+    /**
+     * 백엔드 API 서버 URL.
+     * 기본값: "https://back.intlayer.org"
+     */
+    backendURL: "https://back.intlayer.org",
   },
 
   /**
@@ -357,12 +363,6 @@ const config: IntlayerConfig = {
      * 기본값: "https://studio.intlayer.org"
      */
     url: "https://studio.intlayer.org",
-
-    /**
-     * 백엔드 API 서버 URL.
-     * 기본값: "https://back.intlayer.org"
-     */
-    backendURL: "https://back.intlayer.org",
 
     /**
      * 딕셔너리가 로컬과 Studio에 모두 있을 때 우선하는 쪽.
@@ -656,11 +656,12 @@ export default config;
 
 프로젝트를 Intlayer 플랫폼(Studio, Live Content, Intlayer Database, feature flag, analytics)에 연결하는 자격 증명과 애플리케이션의 URL을 정의합니다.
 
-| 필드             | 설명                                                                                                                                                             | 타입                              | 기본값      | 예시                                                    | 참고                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `clientId`       | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [Intlayer Studio](https://studio.intlayer.org/projects)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `clientSecret`   | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [Intlayer Studio](https://studio.intlayer.org/projects)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `applicationURL` | 애플리케이션의 URL. 비주얼 에디터와 Studio가 이 URL을 엽니다.                                                                                                    | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` | • `clientId`와 함께 필수입니다. 이 도메인과 하위 도메인의 페이지만 공개 키를 사용할 수 있습니다: 애널리틱스, 다른 origin의 Live Content, Intlayer Database. 변경한 뒤 `npx intlayer config push`를 실행하세요.<br/>• [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md#use-environments)마다 어떤 도메인이든 자체 URL을 가질 수 있습니다: `npx intlayer config push --env staging`.<br/>• 애플리케이션마다 프로젝트를 하나씩 사용하세요. 프로젝트끼리 [사전을 공유](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#projectids-string)할 수 있습니다. |
+| 필드             | 설명                                                                                                                                                             | 타입                              | 기본값                      | 예시                                                    | 참고                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [Intlayer Studio](https://studio.intlayer.org/projects)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `clientSecret`   | oAuth2를 통해 백엔드에서 intlayer 패키지가 인증할 수 있도록 합니다. 액세스 토큰을 받으려면 [Intlayer Studio](https://studio.intlayer.org/projects)로 이동하세요. | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 비밀로 유지해야 하며 환경 변수를 사용하세요.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `applicationURL` | 애플리케이션의 URL. 비주얼 에디터와 Studio가 이 URL을 엽니다.                                                                                                    | `string`                          | `undefined`                 | `'http://localhost:3000'` <br/> `'https://example.com'` | • `clientId`와 함께 필수입니다. 이 도메인과 하위 도메인의 페이지만 공개 키를 사용할 수 있습니다: 애널리틱스, 다른 origin의 Live Content, Intlayer Database. 변경한 뒤 `npx intlayer config push`를 실행하세요.<br/>• [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md#use-environments)마다 어떤 도메인이든 자체 URL을 가질 수 있습니다: `npx intlayer config push --env staging`.<br/>• 애플리케이션마다 프로젝트를 하나씩 사용하세요. 프로젝트끼리 [사전을 공유](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#projectids-string)할 수 있습니다. |
+| `backendURL`     | 백엔드 서버 URL.                                                                                                                                                 | `string`                          | `https://back.intlayer.org` | `http://localhost:4000`                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 에디터 구성 (Editor)
 
@@ -680,7 +681,6 @@ Intlayer Studio가 실행되는 위치와 그 사전이 로컬 사전과 병합�
 | ---------------------------- | ------------------------------------------------------------ | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `enabled`                    | build 시 Studio의 사전을 불러옵니다.                         | `boolean` | `true`                          | `false`                         | `auth.clientId`와 `auth.clientSecret`이 필요합니다.                                                                   |
 | `url`                        | Intlayer Studio URL.                                         | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                       |
-| `backendURL`                 | 백엔드 서버 URL.                                             | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                       |
 | `dictionaryPriorityStrategy` | 로컬 및 원격 딕셔너리가 모두 있을 때 딕셔너리 우선순위 전략. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: 원격 딕셔너리가 로컬보다 우선합니다.<br/>• `'local_first'`: 로컬 딕셔너리가 원격보다 우선합니다. |
 
 ### Live Content 구성 (Live Content)

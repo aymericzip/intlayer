@@ -42,12 +42,15 @@ const preset: IntlayerConfig = {
   routing: {
     mode: 'prefix-no-default',
   },
+  auth: {
+    backendURL: process.env.VITE_BACKEND_URL,
+  },
   editor: {
     enabled: process.env.NODE_ENV === 'development',
   },
   studio: {
     dictionaryPriorityStrategy: 'local_first',
-    backendURL: process.env.VITE_BACKEND_URL,
+    url: process.env.VITE_STUDIO_URL,
   },
   liveContent: {
     enabled: false,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Uygulamanızın içeriğini yeniden derleme olmadan canlıda güncelleyin
 description: Çalışan bir uygulamanın içeriğini, canlı ortamda da, Intlayer Studio veya görsel editörden yeniden derleme ve yeniden dağıtım olmadan güncelleyin.
@@ -253,7 +253,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 </Step>
 <Step number={3} title="Intlayer backend'ine ulaşmasına izin verin">
 
-`intlayer live`, Studio değişikliklerini almak için `studio.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
+`intlayer live`, Studio değişikliklerini almak için `auth.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
 
 </Step>
 <Step number={4} title="Studio olmadan yeniden başlatma" isOptional={true}>
@@ -288,7 +288,7 @@ Studio `intlayer live`'a bir test gönderir ve eklenti sayfanızın onu okuyabil
 
 | Bağlantı                         | Başarısız olduğunda                                                                                                                                      |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio → `intlayer live`         | `intlayer live`'ın çalıştığını, erişim anahtarının bu projeye ve ortama ait olduğunu ve `studio.backendURL` adresine ulaşabildiğini kontrol edin.        |
+| Studio → `intlayer live`         | `intlayer live`'ın çalıştığını, erişim anahtarının bu projeye ve ortama ait olduğunu ve `auth.backendURL` adresine ulaşabildiğini kontrol edin.          |
 | `intlayer live` ve web sunucunuz | Proxy: uygulamanız ikinci portu dinlemeli. Ayrı port: yalnızca uyarı, çünkü statik sitede değişiklikleri okuyan sunucu yoktur.                           |
 | `intlayer live` → tarayıcı       | `liveContent.url`, CSP `connect-src`, `auth.applicationURL` değerlerini ve hiçbir reverse proxy'nin `/_intlayer/events`'i tamponlamadığını kontrol edin. |
 

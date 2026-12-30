@@ -89,14 +89,14 @@ const config: CustomIntlayerConfig = {
     applicationURL: import.meta.env.VITE_WEBSITE_URL,
     clientId: import.meta.env.INTLAYER_CLIENT_ID,
     clientSecret: import.meta.env.INTLAYER_CLIENT_SECRET,
+    backendURL: import.meta.env.VITE_BACKEND_URL,
+  },
+  studio: {
+    url: import.meta.env.VITE_STUDIO_URL,
   },
   editor: {
     enabled: true,
     url: import.meta.env.VITE_EDITOR_URL,
-  },
-  studio: {
-    url: import.meta.env.VITE_STUDIO_URL,
-    backendURL: import.meta.env.VITE_BACKEND_URL,
   },
   // ai: {
   //   provider: 'openai',

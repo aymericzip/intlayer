@@ -278,7 +278,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
   const canReachCMS = Boolean(
     configuration.liveContent.enabled &&
-    configuration.studio.backendURL &&
+    configuration.auth.backendURL &&
     configuration.auth.clientId &&
     configuration.auth.clientSecret
   );
@@ -531,7 +531,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       Live routes:                     \x1b[90mhttp://localhost:${proxyPorts.publicPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
           : `Live routes:                     \x1b[90mhttp://localhost:${liveSyncPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
       }
-      - Backend URL:                   \x1b[90m${configuration.studio.backendURL ?? '-'}\x1b[0m
+      - Backend URL:                   \x1b[90m${configuration.auth.backendURL ?? '-'}\x1b[0m
       - Live sync:                     ${getLiveSyncParam()}
       - Dictionaries:                  ${dictionaryCount || '-'}
       - Feature flags:                 ${Object.keys(liveFlagSync.getValues()).length || '-'}

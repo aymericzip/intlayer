@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: 콘텐츠 노출과 A/B 테스트"
 description: "@intlayer/analytics가 페이지/로케일 뷰와 콘텐츠 노출을 추적하는 방법, 그리고 이를 활용해 Intlayer 콘텐츠에서 A/B 테스트를 실행하는 방법을 알아보세요."
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // 이 도메인만 이벤트를 보낼 수 있습니다
     clientId: "your-client-id", // Analytics 프로젝트 키로도 사용됨
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Analytics 이벤트 수집 엔드포인트로도 사용됨
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/public/events`).
 - `auth.clientId`: **퍼블릭** 프로젝트 키. SDK가 ingest token을 요청할 때 프로젝트를 식별하며 **활성화 스위치** 역할도 합니다: `clientId`가 구성될 때까지 애널리틱스는 완전히 비활성화됩니다(아래 설명처럼 tree-shake 됨).
 - `auth.clientSecret`: **애널리틱스에서는 절대 사용하지 않으며 브라우저로 전송되지도 않습니다.** 서버 전용 자격 증명입니다.
 
@@ -158,7 +156,7 @@ export default config;
 
 액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 `auth.applicationURL`의 도메인에 있지 않은 경우입니다.
 
-직접 Intlayer를 호스팅(self-host)하는 경우, `studio.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
+직접 Intlayer를 호스팅(self-host)하는 경우, `auth.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 
 ### 옵트아웃하기
 

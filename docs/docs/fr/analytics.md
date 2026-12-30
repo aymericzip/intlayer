@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics : exposition du contenu et tests A/B"
 description: Découvrez comment @intlayer/analytics suit les vues de pages/locales et l'exposition du contenu, et comment l'utiliser pour exécuter des tests A/B sur votre contenu Intlayer.
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // Seul ce domaine peut envoyer des événements
     clientId: "your-client-id", // Aussi utilisé comme clé de projet analytique
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // Également utilisé comme endpoint d'ingestion d'analytique
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/public/events`).
+- `auth.backendURL`: l'URL de base vers laquelle les événements analytiques sont envoyés (`POST {backendURL}/api/public/events`).
 - `auth.clientId` : la clé de projet **publique**. Elle identifie le projet quand le SDK demande un token d'ingestion, et sert d'**interrupteur d'activation** : l'analytique reste complètement désactivée (et éliminée par tree-shaking, voir ci-dessous) tant que `clientId` n'est pas configuré.
 - `auth.clientSecret` : **jamais utilisé par l'analytique, et jamais envoyé au navigateur.** C'est un identifiant réservé au serveur.
 
@@ -158,7 +156,7 @@ Utilisez un projet par application : les rapports d'un projet décrivent alors u
 
 Si la clé d'accès est refusée, le SDK écrit une erreur dans la console du navigateur. Soit la clé n'existe pas (vérifiez `auth.clientId`), soit la page n'est pas sur un domaine de `auth.applicationURL`.
 
-Si vous auto-hébergez (self-host) Intlayer, l'analytique pointe automatiquement vers votre propre instance puisqu'elle partage `studio.backendURL`.
+Si vous auto-hébergez (self-host) Intlayer, l'analytique pointe automatiquement vers votre propre instance puisqu'elle partage `auth.backendURL`.
 
 ### Désactiver l'analytique
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer の設定（intlayer.config.ts）"
 description: アプリケーションにIntlayerを設定する方法について説明します。ニーズに合わせてIntlayerをカスタマイズするためのさまざまな設定とオプションを理解してください。
@@ -16,8 +16,8 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
-    date: 2026-12-27
-    changes: "AIプロバイダー`claude-code`、`codex`、`opencode`を追加"
+    date: 2026-12-30
+    changes: "AIプロバイダー`claude-code`、`codex`、`opencode`を追加。`studio.backendURL` を `auth.backendURL` に移動（以前のキーも引き続き使えます）"
   - version: 10.0.0
     date: 2026-12-21
     changes: "`system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）を `system.dir` に置き換え：生成されるすべてのフォルダはそこから導出されます。設定ファイルを更新するには `npx intlayer config migrate` を実行してください。`system.codeDir` と `system.excludedPath` をコンテンツルールの `code` と `exclude` に置き換え。`codeDir`、`excludedPath`、`outputFormat` を `system` に移動し、`liveSync` を `liveContent` に名前変更。`excludedPath` はデフォルトで `out` などのビルド出力を除外し、`.gitignore` のように名前を解釈し、抽出にも適用される。`flags`、`experiments`、`database` を文書化。`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` と同期プラグインをコンテンツルールに置き換え。`codeDir` と `excludedPath` は `system` に、`watch` と `formatCommand` は `build` に移動。`editor` を `auth`、`editor`、`studio`、`liveContent` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveContent` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください。`liveSyncURL` は任意で、origin のみを受け付けます。live ルートは `/_intlayer` 以下にあり、未設定の場合はページの origin 上になります。`liveSyncPort` のデフォルトは `liveSyncURL` のポートです"
@@ -317,6 +317,12 @@ const config: IntlayerConfig = {
      * デフォルト: undefined
      */
     applicationURL: "http://localhost:3000",
+
+    /**
+     * バックエンド API の URL。
+     * デフォルト: "https://back.intlayer.org"
+     */
+    backendURL: "https://back.intlayer.org",
   },
 
   /**
@@ -357,12 +363,6 @@ const config: IntlayerConfig = {
      * デフォルト: "https://studio.intlayer.org"
      */
     url: "https://studio.intlayer.org",
-
-    /**
-     * バックエンド API の URL。
-     * デフォルト: "https://back.intlayer.org"
-     */
-    backendURL: "https://back.intlayer.org",
 
     /**
      * 辞書がローカルと Studio の両方にある場合に優先される側。
@@ -655,11 +655,12 @@ export default config;
 
 プロジェクトを Intlayer プラットフォーム（Studio、Live Content、Intlayer Database、feature flag、analytics）に接続する認証情報と、アプリケーションの URL を定義します。
 
-| フィールド       | 説明                                                                                                                                                                                        | 型                                | デフォルト  | 例                                                      | 備考                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `clientId`       | intlayer パッケージが oAuth2 を介してバックエンドで認証できるようにします。アクセストークンを取得するには、[Intlayer Studio](https://studio.intlayer.org/projects) にアクセスしてください。 | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 秘密にする必要があるため、環境変数に保存してください。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `clientSecret`   | intlayer パッケージが oAuth2 を介してバックエンドで認証できるようにします。アクセストークンを取得するには、[Intlayer Studio](https://studio.intlayer.org/projects) にアクセスしてください。 | `string` &#124; <br/> `undefined` | `undefined` |                                                         | 秘密にする必要があるため、環境変数に保存してください。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `applicationURL` | アプリケーションの URL。ビジュアルエディタと Studio が開きます。                                                                                                                            | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` | • `clientId` を設定する場合は必須です。公開キーを使えるのは、このドメインとそのサブドメインのページだけです（アナリティクス、別オリジンの Live Content、Intlayer Database）。変更後は `npx intlayer config push` を実行してください。<br/>• [環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md#use-environments)ごとに、任意のドメインの URL を設定できます: `npx intlayer config push --env staging`。<br/>• アプリケーションごとに 1 つのプロジェクトを使用してください。プロジェクト間で[辞書を共有](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#projectids-string)できます。 |
+| フィールド       | 説明                                                                                                                                                                                        | 型                                | デフォルト                  | 例                                                      | 備考                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | intlayer パッケージが oAuth2 を介してバックエンドで認証できるようにします。アクセストークンを取得するには、[Intlayer Studio](https://studio.intlayer.org/projects) にアクセスしてください。 | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 秘密にする必要があるため、環境変数に保存してください。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `clientSecret`   | intlayer パッケージが oAuth2 を介してバックエンドで認証できるようにします。アクセストークンを取得するには、[Intlayer Studio](https://studio.intlayer.org/projects) にアクセスしてください。 | `string` &#124; <br/> `undefined` | `undefined`                 |                                                         | 秘密にする必要があるため、環境変数に保存してください。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `applicationURL` | アプリケーションの URL。ビジュアルエディタと Studio が開きます。                                                                                                                            | `string`                          | `undefined`                 | `'http://localhost:3000'` <br/> `'https://example.com'` | • `clientId` を設定する場合は必須です。公開キーを使えるのは、このドメインとそのサブドメインのページだけです（アナリティクス、別オリジンの Live Content、Intlayer Database）。変更後は `npx intlayer config push` を実行してください。<br/>• [環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md#use-environments)ごとに、任意のドメインの URL を設定できます: `npx intlayer config push --env staging`。<br/>• アプリケーションごとに 1 つのプロジェクトを使用してください。プロジェクト間で[辞書を共有](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#projectids-string)できます。 |
+| `backendURL`     | バックエンドサーバーの URL。                                                                                                                                                                | `string`                          | `https://back.intlayer.org` | `http://localhost:4000`                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### エディタ設定 (Editor)
 
@@ -679,7 +680,6 @@ Intlayer Studio の実行場所と、その辞書をローカルの辞書とマ�
 | ---------------------------- | ---------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `enabled`                    | build 時に Studio の辞書を読み込みます。                               | `boolean` | `true`                          | `false`                         | `auth.clientId` と `auth.clientSecret` が必要です。                                                                   |
 | `url`                        | Intlayer Studio の URL。                                               | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                       |
-| `backendURL`                 | バックエンドサーバーの URL。                                           | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                       |
 | `dictionaryPriorityStrategy` | ローカル辞書とリモート辞書の両方が存在する場合の、辞書の優先順位戦略。 | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: ローカルよりもリモートを優先します。<br/>• `'local_first'`: リモートよりもローカルを優先します。 |
 
 ### Live Content 設定 (Live Content)

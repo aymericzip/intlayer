@@ -1,5 +1,5 @@
 import { createAuthManager } from '@intlayer/api/cms';
-import { auth, studio } from '@intlayer/config/built';
+import { auth } from '@intlayer/config/built';
 import { getClientSecret } from '@intlayer/config/secrets';
 import type {
   AuthorizationHeaders,
@@ -28,7 +28,7 @@ export type CreateDBOptions = {
    * map keyed by table name (`{ item: 'school1', default: 'base' }`).
    */
   variant?: DefaultVariantOption;
-  /** Backend URL. Default: `studio.backendURL`. */
+  /** Backend URL. Default: `auth.backendURL`. */
   backendURL?: string;
   /** Access key id. Default: `auth.clientId`. */
   clientId?: string;
@@ -90,7 +90,7 @@ export type ServerConnection = Pick<
 
 /**
  * Resolves the backend and the project access key of the server: the options
- * first, then `studio.backendURL`, `auth.clientId` and
+ * first, then `auth.backendURL`, `auth.clientId` and
  * `INTLAYER_CLIENT_SECRET`.
  *
  * @param options - Backend URL and credentials.
@@ -99,7 +99,7 @@ export type ServerConnection = Pick<
 export const createServerConnection = (
   options: ServerConnectionOptions = {}
 ): ServerConnection => {
-  const backendURL = options.backendURL ?? studio?.backendURL;
+  const backendURL = options.backendURL ?? auth?.backendURL;
   const clientId = options.clientId ?? auth?.clientId;
   const clientSecret =
     options.clientSecret ?? (clientId ? getClientSecret() : undefined);
@@ -108,15 +108,12 @@ export const createServerConnection = (
     throw new DatabaseError(
       'MISSING_BACKEND',
       {},
-      'Set studio.backendURL in intlayer.config.ts to use Intlayer Database.'
+      'Set auth.backendURL in intlayer.config.ts to use Intlayer Database.'
     );
   }
 
   const authManager = createAuthManager(
-    {
-      auth: { clientId, clientSecret },
-      studio: { backendURL },
-    },
+    { auth: { clientId, clientSecret, backendURL } },
     options.sessionToken ? { sessionToken: options.sessionToken } : {}
   );
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Cập nhật nội dung ứng dụng trên production mà không cần rebuild
 description: Cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, từ Intlayer Studio hoặc trình chỉnh sửa trực quan, không cần build lại hay deploy lại.
@@ -253,7 +253,7 @@ Sau một thay đổi, các trang Next.js đang mở làm mới Server Component
 </Step>
 <Step number={3} title="Cho phép nó truy cập backend của Intlayer">
 
-`intlayer live` giữ một kết nối HTTPS mở tới `studio.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
+`intlayer live` giữ một kết nối HTTPS mở tới `auth.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
 
 </Step>
 <Step number={4} title="Khởi động lại không cần Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio gửi một bài kiểm tra tới `intlayer live`, và tiện ích xác n
 
 | Liên kết                        | Khi thất bại                                                                                                                     |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Studio tới `intlayer live`      | Kiểm tra `intlayer live` đang chạy, access key thuộc đúng dự án và môi trường này, và nó truy cập được `studio.backendURL`.      |
+| Studio tới `intlayer live`      | Kiểm tra `intlayer live` đang chạy, access key thuộc đúng dự án và môi trường này, và nó truy cập được `auth.backendURL`.        |
 | `intlayer live` và web server   | Proxy: ứng dụng phải lắng nghe ở cổng thứ hai. Cổng riêng: chỉ là cảnh báo, vì trang tĩnh không có server đọc thay đổi.          |
 | `intlayer live` tới trình duyệt | Kiểm tra `liveContent.url`, `connect-src` của CSP, `auth.applicationURL`, và không reverse proxy nào buffer `/_intlayer/events`. |
 

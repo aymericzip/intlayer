@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | Mettez à jour le contenu de votre app en production sans rebuild
 description: Mettez à jour le contenu d'une application en cours d'exécution, en production aussi, depuis Intlayer Studio ou l'éditeur visuel, sans la reconstruire ni la redéployer.
@@ -253,7 +253,7 @@ En mode proxy, votre application et les routes live partagent le port public (`3
 </Step>
 <Step number={3} title="Laissez-le joindre le backend Intlayer">
 
-`intlayer live` garde une connexion HTTPS ouverte vers `studio.backendURL` (`https://back.intlayer.org` par défaut) pour recevoir les changements de Studio. Autorisez cette connexion sortante.
+`intlayer live` garde une connexion HTTPS ouverte vers `auth.backendURL` (`https://back.intlayer.org` par défaut) pour recevoir les changements de Studio. Autorisez cette connexion sortante.
 
 </Step>
 <Step number={4} title="Redémarrer sans Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio envoie un test à `intlayer live`, et l'extension vérifie que votre page
 
 | Lien                                 | Quand il échoue                                                                                                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Studio vers `intlayer live`          | Vérifiez que `intlayer live` tourne, que sa clé d'accès appartient à ce projet et cet environnement, et qu'il peut joindre `studio.backendURL`.                 |
+| Studio vers `intlayer live`          | Vérifiez que `intlayer live` tourne, que sa clé d'accès appartient à ce projet et cet environnement, et qu'il peut joindre `auth.backendURL`.                   |
 | `intlayer live` et votre serveur web | Proxy : votre application doit écouter sur le second port. Port séparé : simple avertissement, car un site statique n'a pas de serveur qui lit les changements. |
 | `intlayer live` vers le navigateur   | Vérifiez `liveContent.url`, le `connect-src` de votre CSP, `auth.applicationURL`, et qu'aucun reverse proxy ne met `/_intlayer/events` en buffer.               |
 

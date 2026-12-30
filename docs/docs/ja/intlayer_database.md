@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database：AI が翻訳する多言語テーブル"
 description: "zod で宣言した型付きテーブルに、記事、商品、コメントを保存できます。Auto Fill が翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを書き込めます。"
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | `createEndUserAuth()` から取得した、ログイン中のユーザー               |
 | `variant`                  | すべての読み取りで使うデフォルトのバリアント                           |
 | `schemas`                  | サーバーの書き込みを先にローカルで検証するための zod スキーマ          |
-| `backendURL`               | バックエンドの URL。デフォルトは `studio.backendURL`                   |
+| `backendURL`               | バックエンドの URL。デフォルトは `auth.backendURL`                     |
 | `clientId`, `clientSecret` | アクセスキー。デフォルトは `auth.clientId` と `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

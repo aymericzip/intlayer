@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | 无需 rebuild，即可更新生产环境中应用的内容
 description: 从 Intlayer Studio 或可视化编辑器更新正在运行的应用的内容（包括生产环境），无需重新构建或重新部署。
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="允许它访问 Intlayer 后端">
 
-`intlayer live` 会保持一个到 `studio.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 Studio 的变更。请允许这一出站连接。
+`intlayer live` 会保持一个到 `auth.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 Studio 的变更。请允许这一出站连接。
 
 </Step>
 <Step number={4} title="在没有 Studio 的情况下重启" isOptional={true}>
@@ -288,7 +288,7 @@ Studio 向 `intlayer live` 发送测试，扩展检查你的页面能否读取�
 
 | 链路                          | 失败时                                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Studio 到 `intlayer live`     | 检查 `intlayer live` 是否在运行、访问密钥是否属于此项目和环境，以及能否访问 `studio.backendURL`。                 |
+| Studio 到 `intlayer live`     | 检查 `intlayer live` 是否在运行、访问密钥是否属于此项目和环境，以及能否访问 `auth.backendURL`。                   |
 | `intlayer live` 与 Web 服务器 | 代理：应用必须监听第二个端口。独立端口：仅为警告，因为静态站点没有读取变更的服务器。                              |
 | `intlayer live` 到浏览器      | 检查 `liveContent.url`、CSP 的 `connect-src`、`auth.applicationURL`，并确保没有反向代理缓冲 `/_intlayer/events`。 |
 

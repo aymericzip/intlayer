@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: AI से अनुवादित बहुभाषी टेबल"
 description: "zod में परिभाषित टाइप वाली टेबल में लेख, प्रोडक्ट और टिप्पणियाँ रखें। Auto Fill उनका अनुवाद करता है, और आपके उपयोगकर्ता ब्राउज़र या React Native ऐप से अपने रिकॉर्ड लिख सकते हैं।"
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | साइन इन किया हुआ उपयोगकर्ता, `createEndUserAuth()` से           |
 | `variant`                  | हर रीड का डिफ़ॉल्ट वेरिएंट                                       |
 | `schemas`                  | आपके zod स्कीमा, ताकि सर्वर के राइट पहले लोकल में जाँचे जाएँ           |
-| `backendURL`               | बैकएंड का URL, डिफ़ॉल्ट `studio.backendURL`                      |
+| `backendURL`               | बैकएंड का URL, डिफ़ॉल्ट `auth.backendURL`                        |
 | `clientId`, `clientSecret` | ऐक्सेस कुंजी, डिफ़ॉल्ट `auth.clientId` और `INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

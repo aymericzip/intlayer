@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -137,8 +137,6 @@ const config: IntlayerConfig = {
     applicationURL: "https://example.com", // केवल यह डोमेन events भेज सकता है
     clientId: "your-client-id", // एनालिटिक्स प्रोजेक्ट कुंजी के रूप में भी उपयोग किया जाता है
     clientSecret: "your-client-secret",
-  },
-  studio: {
     backendURL: "https://back.intlayer.org", // एनालिटिक्स घटनाओं के लिए अंतर्ग्रहण (ingestion) एंडपॉइंट के रूप में भी उपयोग किया जाता है
   },
 };
@@ -146,7 +144,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `studio.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/public/events`)।
+- `auth.backendURL`: वह बेस URL जहाँ एनालिटिक्स घटनाएँ भेजी जाती हैं (`POST {backendURL}/api/public/events`)।
 - `auth.clientId`: **सार्वजनिक** project key। जब SDK ingest token माँगता है तो यह project की पहचान करती है, और **enable switch** का काम करती है: `clientId` कॉन्फ़िगर होने तक एनालिटिक्स पूरी तरह बंद रहता है (और tree-shake हो जाता है, नीचे देखें)।
 - `auth.clientSecret`: **एनालिटिक्स इसे कभी उपयोग नहीं करता और यह कभी browser को नहीं भेजा जाता।** यह केवल server का credential है।
 
@@ -158,7 +156,7 @@ Events भेजने के लिए access key को किसी विश
 
 अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page `auth.applicationURL` के किसी डोमेन पर नहीं है।
 
-यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `studio.backendURL` साझा करता है।
+यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `auth.backendURL` साझा करता है।
 
 ### ऑप्ट-आउट कैसे करें
 

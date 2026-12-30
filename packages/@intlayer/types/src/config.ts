@@ -461,6 +461,14 @@ export type AuthConfig = {
    * Default: `undefined`
    */
   applicationURL?: URLType;
+
+  /**
+   * URL of the Intlayer backend API, which issued `clientId` and
+   * `clientSecret`. Change it when you self-host Studio.
+   *
+   * Default: `'https://back.intlayer.org'`
+   */
+  backendURL?: URLType;
 };
 
 /**
@@ -523,9 +531,10 @@ export type StudioConfig = {
   url?: URLType;
 
   /**
-   * URL of the Intlayer backend API. Change it when you self-host Studio.
+   * URL of the Intlayer backend API. Read when `auth.backendURL` is not set.
    *
-   * Default: `'https://back.intlayer.org'`
+   * @deprecated Use `auth.backendURL`. Run `npx intlayer config migrate` to
+   * move it.
    */
   backendURL?: URLType;
 

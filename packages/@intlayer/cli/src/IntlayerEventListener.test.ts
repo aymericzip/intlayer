@@ -29,8 +29,7 @@ const { IntlayerEventListener } = await import('./IntlayerEventListener');
 const createListener = () =>
   new IntlayerEventListener({
     log: { mode: 'disabled' },
-    studio: { backendURL: 'http://localhost' },
-    auth: {},
+    auth: { backendURL: 'http://localhost' },
   } as unknown as IntlayerConfig);
 
 /** Runs the pending timers, then the connection they start. */

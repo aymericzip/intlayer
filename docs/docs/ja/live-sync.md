@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | 再ビルドなしで本番アプリのコンテンツを更新
 description: 実行中のアプリケーションのコンテンツを、本番環境でも、Intlayer Studio やビジュアルエディターから再ビルドや再デプロイなしで更新します。
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="Intlayerのバックエンドに接続できるようにする">
 
-`intlayer live`は、Studioの変更を受け取るために`studio.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
+`intlayer live`は、Studioの変更を受け取るために`auth.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
 
 </Step>
 <Step number={4} title="Studioなしで再起動する" isOptional={true}>
@@ -288,7 +288,7 @@ Studioが`intlayer live`にテストを送り、拡張機能がページから�
 
 | 経路                         | 失敗した場合                                                                                                                              |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Studioから`intlayer live`    | `intlayer live`が起動しているか、アクセスキーがこのプロジェクトと環境のものか、`studio.backendURL`に到達できるか確認します。              |
+| Studioから`intlayer live`    | `intlayer live`が起動しているか、アクセスキーがこのプロジェクトと環境のものか、`auth.backendURL`に到達できるか確認します。                |
 | `intlayer live`とWebサーバー | プロキシ：アプリは2つ目のポートで待ち受ける必要があります。専用ポート：静的サイトには変更を読むサーバーがないため、警告のみです。         |
 | `intlayer live`からブラウザ  | `liveContent.url`、CSPの`connect-src`、`auth.applicationURL`、リバースプロキシが`/_intlayer/events`をバッファしていないことを確認します。 |
 

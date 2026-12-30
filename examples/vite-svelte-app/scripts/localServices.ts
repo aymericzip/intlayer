@@ -14,7 +14,7 @@ const configureServices = ({
 
   // Check connectivity from the dev server before asking for a public token.
   middlewares.use('/__showcase/studio', async (_request, response) => {
-    const backendURL = config.studio?.backendURL;
+    const backendURL = config.auth?.backendURL;
     const available =
       Boolean(backendURL) &&
       (await fetch(`${backendURL}/health`, {

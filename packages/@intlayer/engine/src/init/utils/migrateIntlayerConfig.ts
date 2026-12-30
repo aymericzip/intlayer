@@ -367,8 +367,67 @@ const migrateSystemFolders = (
 };
 
 /**
- * Renames `cms` to `studio` and `liveSync` to `liveContent`, moves the v9
- * editor fields to their v10 sections and the `build` paths to `system`.
+ * Moves `studio.backendURL` to `auth.backendURL`, with the credentials it
+ * issued, and drops `studio` once emptied.
+ */
+const moveStudioBackendURL = (
+  configObject: ObjectExpression,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const studioProperty = findProperty(configObject, 'studio');
+
+  if (
+    !studioProperty ||
+    !('value' in studioProperty) ||
+    !n.ObjectExpression.check(studioProperty.value)
+  ) {
+    return;
+  }
+
+  const studioObject = studioProperty.value;
+  const backendURLProperty = findProperty(studioObject, 'backendURL');
+
+  if (!backendURLProperty) return;
+
+  const authObject = ensureSectionObject(configObject, 'auth', isJSON);
+
+  if (!authObject || findProperty(authObject, 'backendURL')) {
+    result.skippedKeys.push({
+      path: 'studio.backendURL',
+      reason: authObject
+        ? '`auth.backendURL` is already set and wins: remove this one'
+        : '`auth` is not an object literal',
+    });
+    return;
+  }
+
+  studioObject.properties.splice(
+    studioObject.properties.indexOf(backendURLProperty),
+    1
+  );
+  authObject.properties.push(backendURLProperty);
+  result.movedKeys.push({
+    from: 'studio.backendURL',
+    to: 'auth.backendURL',
+  });
+
+  const hasComments = Boolean(
+    (studioProperty as { comments?: unknown[] }).comments?.length
+  );
+
+  if (studioObject.properties.length === 0 && !hasComments) {
+    configObject.properties.splice(
+      configObject.properties.indexOf(studioProperty),
+      1
+    );
+  }
+};
+
+/**
+ * Renames `cms` to `studio` and `liveSync` to `liveContent`, moves
+ * `studio.backendURL` to `auth`, the v9 editor fields to their v10 sections and
+ * the `build` paths to `system`.
  * Keeps each value node and its comments as written.
  */
 const migrateConfigObject = (
@@ -380,6 +439,7 @@ const migrateConfigObject = (
     renameSection(configObject, from, to, isJSON, result);
   }
 
+  moveStudioBackendURL(configObject, isJSON, result);
   moveBuildKeys(configObject, isJSON, result);
   migrateSystemFolders(configObject, isJSON, result);
 
@@ -542,7 +602,8 @@ const removeInsertedBlankLines = (source: string, output: string): string => {
 
 /**
  * Migrates an Intlayer configuration file from v9 to v10: moves the keys of
- * `editor` that now live in `auth`, `studio` and `liveContent`, renames
+ * `editor` that now live in `auth`, `studio` and `liveContent`, and
+ * `studio.backendURL` to `auth.backendURL`, renames
  * `editor.editorURL` to `editor.url`, and turns `content`, `compiler.output`,
  * `dictionary.fill` and the sync plugins into content rules. Running it again
  * changes nothing.

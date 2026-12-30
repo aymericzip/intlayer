@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Database: טבלאות רב־לשוניות בתרגום בינה מלאכותית"
 description: "שמרו מאמרים, מוצרים ותגובות בטבלאות עם טיפוסים שמוגדרים ב־zod. ‏Auto Fill מתרגם אותם, והמשתמשים יכולים לכתוב רשומות משלהם מהדפדפן או מאפליקציית React Native."
@@ -873,7 +873,7 @@ export default defineMigration({
 | `auth`                     | המשתמש המחובר, מ־`createEndUserAuth()`                             |
 | `variant`                  | וריאנט ברירת המחדל של כל הקריאות                                   |
 | `schemas`                  | סכמות ה־zod שלכם, לבדיקה מקומית של כתיבות השרת לפני השליחה         |
-| `backendURL`               | כתובת ה־backend, כברירת מחדל `studio.backendURL`                   |
+| `backendURL`               | כתובת ה־backend, כברירת מחדל `auth.backendURL`                     |
 | `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `auth.clientId` ו־`INTLAYER_CLIENT_SECRET` |
 
 </Accordion>

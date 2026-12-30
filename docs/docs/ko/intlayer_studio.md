@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-26
+updatedAt: 2026-12-30
 priority: 8
 title: "Intlayer Studio | 번역, 데이터베이스 및 분석"
 description: "Intlayer Studio에서 번역과 데이터베이스를 관리하고 프로젝트 분석 데이터를 확인하세요."
@@ -189,6 +189,16 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
+     * 선택 사항
+     *
+     * Intlayer Studio를 자체 호스팅하는 경우, 백엔드의 URL을 설정할 수 있습니다.
+     *
+     * 백엔드의 URL입니다.
+     * 기본값은 https://back.intlayer.org 로 설정되어 있습니다.
+     */
+    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
   editor: {
     /**
@@ -209,16 +219,6 @@ const config: IntlayerConfig = {
      * 기본값은 https://studio.intlayer.org 로 설정되어 있습니다.
      */
     url: process.env.INTLAYER_CMS_URL,
-
-    /**
-     * 선택 사항
-     *
-     * Intlayer Studio를 자체 호스팅하는 경우, 백엔드의 URL을 설정할 수 있습니다.
-     *
-     * 백엔드의 URL입니다.
-     * 기본값은 https://back.intlayer.org 로 설정되어 있습니다.
-     */
-    backendURL: process.env.INTLAYER_BACKEND_URL,
   },
 };
 
@@ -375,8 +375,6 @@ export const cmsAuthenticator = createIntlayerCMS({
   auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-  },
-  studio: {
     // 선택 사항, 자체 호스팅 백엔드의 경우:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

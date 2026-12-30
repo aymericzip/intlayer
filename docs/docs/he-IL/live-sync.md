@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 8
 title: Live Content | עדכנו את תוכן האפליקציה בפרודקשן בלי rebuild
 description: עדכנו את התוכן של אפליקציה שרצה, גם בפרודקשן, מתוך Intlayer Studio או מהעורך החזותי, בלי בנייה מחדש ובלי פריסה מחדש.
@@ -253,7 +253,7 @@ export const handle = sequence(handleLiveContent, handleLocale);
 </Step>
 <Step number={3} title="אפשרו לו להגיע ל-backend של Intlayer">
 
-`intlayer live` שומר חיבור HTTPS פתוח אל `studio.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
+`intlayer live` שומר חיבור HTTPS פתוח אל `auth.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
 
 </Step>
 <Step number={4} title="הפעלה מחדש ללא Studio" isOptional={true}>
@@ -288,7 +288,7 @@ Studio שולח בדיקה ל-`intlayer live`, והתוסף מוודא שהדף 
 
 | חוליה                      | כשהיא נכשלת                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Studio אל `intlayer live`  | ודאו ש-`intlayer live` רץ, שמפתח הגישה שלו שייך לפרויקט ולסביבה האלה, ושהוא מגיע אל `studio.backendURL`.                        |
+| Studio אל `intlayer live`  | ודאו ש-`intlayer live` רץ, שמפתח הגישה שלו שייך לפרויקט ולסביבה האלה, ושהוא מגיע אל `auth.backendURL`.                          |
 | `intlayer live` ושרת ה-web | Proxy: האפליקציה חייבת להאזין בפורט השני. פורט משלו: אזהרה בלבד, כי לאתר סטטי אין שרת שקורא את השינויים.                        |
 | `intlayer live` אל הדפדפן  | בדקו את `liveContent.url`, את `connect-src` ב-CSP, את `auth.applicationURL`, ושאף reverse proxy לא אוגר את `/_intlayer/events`. |
 

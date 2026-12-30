@@ -1001,7 +1001,7 @@ export const createProgram = (): Command => {
   const configMigrateCmd = configurationProgram
     .command('migrate')
     .description(
-      'Move the v9 keys of the configuration file to their v10 place (editor, content, compiler, sync plugins)'
+      'Move the former keys of the configuration file to their current place (editor, studio.backendURL, content, compiler, sync plugins)'
     )
     .option(
       '--file <file>',

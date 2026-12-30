@@ -11,6 +11,7 @@ import { cacheMemory } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
 import { getStorageAttributes } from '../utils/getStorageAttributes';
 import { mergeDefaults } from '../utils/mergeDefaults';
+import { syncBackendURL } from '../utils/syncBackendURL';
 import {
   buildConfigurationFields,
   buildSystemFields,
@@ -155,7 +156,9 @@ export const getConfigurationAndFilePath = (
     storedConfiguration
   ) as IntlayerConfig;
 
-  const { content: overriddenContent, ...override } = options?.override ?? {};
+  const { content: overriddenContent, ...override } = syncBackendURL(
+    options?.override ?? {}
+  );
 
   const configuration = mergeDefaults(
     override,

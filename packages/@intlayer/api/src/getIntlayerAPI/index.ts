@@ -1,5 +1,5 @@
 import { auth, studio, editor } from '@intlayer/config/built';
-import { mergeDefaults } from '@intlayer/config/client';
+import { mergeDefaults, syncBackendURL } from '@intlayer/config/client';
 import type {
   CustomIntlayerConfig,
   IntlayerConfig,
@@ -69,7 +69,7 @@ export const getIntlayerAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio' | 'editor'>
 ): IntlayerAPIReturn => {
-  const resolvedConfig = mergeDefaults(intlayerConfig ?? {}, {
+  const resolvedConfig = mergeDefaults(syncBackendURL(intlayerConfig ?? {}), {
     auth,
     studio,
     editor,

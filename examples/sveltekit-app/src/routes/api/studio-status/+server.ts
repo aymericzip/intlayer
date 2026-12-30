@@ -1,4 +1,4 @@
-import { studio } from '@intlayer/config/built';
+import { auth } from '@intlayer/config/built';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -11,7 +11,7 @@ const HEALTH_CHECK_TIMEOUT = 1500;
  * shows its offline notice instead of a failed request.
  */
 export const GET: RequestHandler = async ({ fetch }) => {
-  const backendURL = studio?.backendURL;
+  const backendURL = auth?.backendURL;
   const available =
     Boolean(backendURL) &&
     (await fetch(`${backendURL}/health`, {
