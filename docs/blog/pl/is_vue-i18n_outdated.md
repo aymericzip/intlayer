@@ -300,7 +300,7 @@ Zainstaluj [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/do
 
 **Licencja open source:**
 
-Całe oprogramowanie jest dostępne na licencji Apache 2.0 (CMS: Commons Clause).
+Całe oprogramowanie jest dostępne na licencji MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Kiedy vue-i18n wciąż ma sens?
 

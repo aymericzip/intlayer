@@ -276,7 +276,7 @@ Intlayer memilih pendekatan terbuka:
 
 - Perintah [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) melengkapi terjemahan yang hilang di terminal atau CI memakai API key OpenAI, Anthropic, Mistral, atau Gemini milik Anda sendiri.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) bersifat open source dan dapat di-hosting mandiri melalui Docker Compose.
-- Kompiler, CLI, editor, dan CMS dirilis di bawah lisensi Apache 2.0 (CMS: Commons Clause).
+- Kompiler, CLI, editor, dan CMS dirilis di bawah lisensi MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Kapan i18next Masih Menjadi Pilihan Tepat?
 

@@ -1097,7 +1097,7 @@ Exécutez `npx intlayer test` en CI. Le build échoue lorsqu'une locale déclar�
 </Question>
 <Question title="Intlayer est-il gratuit et open source ?">
 
-Oui. Intlayer est open source sous licence Apache 2.0, et la bibliothèque, la CLI, l'éditeur visuel et le compilateur sont gratuits, y compris pour un usage commercial. Studio hébergé est un service payant optionnel, et il peut aussi être [auto-hébergé](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md).
+Oui. Intlayer est open source sous licence MIT, et la bibliothèque, la CLI, l'éditeur visuel et le compilateur sont gratuits, y compris pour un usage commercial. Studio hébergé est un service payant optionnel, et il peut aussi être [auto-hébergé](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md).
 
 - [Auto-hébergé](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/self_hosting.md)
 

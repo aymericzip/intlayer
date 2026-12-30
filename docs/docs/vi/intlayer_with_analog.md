@@ -594,7 +594,7 @@ Thông qua [trình chỉnh sửa trực quan](https://github.com/aymericzip/intl
 </Question>
 <Question title="Intlayer có phải là mã nguồn mở và miễn phí không?">
 
-Có, theo giấy phép Apache 2.0, bao gồm cả mục đích thương mại. Studio được host là một dịch vụ trả phí tùy chọn và cũng có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có, theo giấy phép MIT, bao gồm cả mục đích thương mại. Studio được host là một dịch vụ trả phí tùy chọn và cũng có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
 - [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

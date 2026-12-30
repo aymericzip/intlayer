@@ -907,7 +907,7 @@ Intlayerの[ビジュアルエディター](https://github.com/aymericzip/intlay
 </Question>
 <Question title="Intlayer は無料でオープンソースですか？">
 
-はい、Apache 2.0 license の下で、商用利用を含め無料でオープンソースです。ホスト型 Studio はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md) することも可能です。
+はい、MIT license の下で、商用利用を含め無料でオープンソースです。ホスト型 Studio はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md) することも可能です。
 
 - [セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 

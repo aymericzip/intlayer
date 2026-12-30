@@ -1101,7 +1101,7 @@ vinext це open source плагін Vite, який підтримує Cloudflar
 </Question>
 <Question title="Чи Intlayer безкоштовний і з відкритим кодом?">
 
-Так. Intlayer має відкритий код за ліцензією Apache 2.0, а бібліотека, CLI, візуальний редактор і компілятор безкоштовні, зокрема для комерційного використання. Розміщена Studio це необов'язковий платний сервіс, і її також можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Так. Intlayer має відкритий код за ліцензією MIT, а бібліотека, CLI, візуальний редактор і компілятор безкоштовні, зокрема для комерційного використання. Розміщена Studio це необов'язковий платний сервіс, і її також можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
 - [Самостійний хостинг](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 

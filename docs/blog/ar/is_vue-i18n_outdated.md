@@ -300,7 +300,7 @@ const { title } = useIntlayer("hero");
 
 **ترخيص مفتوح:**
 
-كافة الأدوات والمكونات متاحة تحت رخصة Apache 2.0 (CMS: Commons Clause).
+كافة الأدوات والمكونات متاحة تحت رخصة MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## متى تظل vue-i18n ملائمة؟
 

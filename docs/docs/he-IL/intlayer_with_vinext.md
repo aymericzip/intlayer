@@ -1101,7 +1101,7 @@ vinext הוא תוסף Vite בקוד פתוח, בתחזוקת Cloudflare, שממ
 </Question>
 <Question title="האם Intlayer חינמי ובקוד פתוח?">
 
-כן. Intlayer הוא בקוד פתוח ברישיון Apache 2.0, והספרייה, ה-CLI, העורך הוויזואלי והקומפיילר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות בתשלום אופציונלי, וניתן גם [לאחסן אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. Intlayer הוא בקוד פתוח ברישיון MIT, והספרייה, ה-CLI, העורך הוויזואלי והקומפיילר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות בתשלום אופציונלי, וניתן גם [לאחסן אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

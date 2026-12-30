@@ -4,7 +4,7 @@ description: Stores app data (products, articles, user posts, listings) in typed
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [i18n, database, cms, auto-fill, zod]
   documentation: https://intlayer.org/doc/concept/database

@@ -339,7 +339,7 @@ Ngay cả khi được bật, chi phí cũng cực kỳ nhẹ (+5 KB, chỉ tả
 </Question>
 <Question title="Visual editor có miễn phí không?">
 
-Có. Visual editor là một phần của dự án mã nguồn mở theo giấy phép Apache 2.0, bao gồm cả mục đích thương mại. Chỉ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) được host là dịch vụ trả phí, và nó cũng có thể được [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có. Visual editor là một phần của dự án mã nguồn mở theo giấy phép MIT, bao gồm cả mục đích thương mại. Chỉ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) được host là dịch vụ trả phí, và nó cũng có thể được [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)

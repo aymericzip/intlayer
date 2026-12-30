@@ -281,7 +281,7 @@ Fügen Sie einen Sprachumschalter hinzu, geben Sie jeder Sprache eine eigene URL
 
 <Question title="Wie kann ich meine App kostenlos übersetzen?">
 
-Nutzen Sie eine Open-Source-i18n-Bibliothek und schreiben Sie die Übersetzungen selbst, oder überlassen Sie sie einem Coding-Agent, den Sie bereits bezahlen, oder einem lokalen Modell. Die Bibliothek und die CLI von Intlayer sind unter Apache 2.0 kostenlos, und `intlayer fill` funktioniert mit Ollama. So können Sie übersetzen, ohne für eine API zu zahlen.
+Nutzen Sie eine Open-Source-i18n-Bibliothek und schreiben Sie die Übersetzungen selbst, oder überlassen Sie sie einem Coding-Agent, den Sie bereits bezahlen, oder einem lokalen Modell. Die Bibliothek und die CLI von Intlayer sind unter MIT kostenlos, und `intlayer fill` funktioniert mit Ollama. So können Sie übersetzen, ohne für eine API zu zahlen.
 
 </Question>
 <Question title="Kann ich meine App übersetzen, ohne den Code umzuschreiben?">

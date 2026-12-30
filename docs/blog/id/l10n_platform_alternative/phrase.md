@@ -81,7 +81,7 @@ Tanpa langkah sinkronisasi, tidak ada konflik antara repo dan platform, dan tida
 |                        | Phrase Strings                             | Intlayer                                   |
 | :--------------------- | :----------------------------------------- | :----------------------------------------- |
 | Dibuat untuk           | Tim lokalisasi, agensi, perusahaan besar   | Developer yang merilis aplikasi JavaScript |
-| Lisensi                | Proprietary                                | Apache-2.0 (CMS: Commons Clause)           |
+| Lisensi                | Proprietary                                | MIT (Studio: Apache 2.0 + Commons Clause)  |
 | Hosting                | Cloud Phrase                               | Self-host gratis, atau cloud Intlayer      |
 | Terjemahan AI          | Bawaan, dalam paket Phrase                 | Key Anda sendiri atau model lokal          |
 | Terjemahan manusia     | Dijual di platform, mulai US$0,06 per kata | Reviewer Anda sendiri                      |
@@ -102,7 +102,7 @@ Tanpa langkah sinkronisasi, tidak ada konflik antara repo dan platform, dan tida
 
 ## Apa saja yang termasuk "gratis"
 
-Intlayer berlisensi Apache-2.0 (CMS: Commons Clause) dari ujung ke ujung: library, CLI, editor visual, backend CMS, dan dashboard. Dalam mode self-hosted, backend mematikan penagihan sepenuhnya: tanpa batas kursi, proyek, atau penyimpanan, dan AI berjalan dengan konfigurasi penyedia Anda sendiri. Cloud Intlayer yang di-host punya paket berbayar untuk tim yang tidak mau mengelola server.
+Intlayer berlisensi MIT (Studio: Apache 2.0 + Commons Clause) dari ujung ke ujung: library, CLI, editor visual, backend CMS, dan dashboard. Dalam mode self-hosted, backend mematikan penagihan sepenuhnya: tanpa batas kursi, proyek, atau penyimpanan, dan AI berjalan dengan konfigurasi penyedia Anda sendiri. Cloud Intlayer yang di-host punya paket berbayar untuk tim yang tidak mau mengelola server.
 
 Anda tetap membayar dua hal: mesin tempat ia berjalan, dan token yang dipakai model Anda.
 

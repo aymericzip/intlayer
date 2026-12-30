@@ -276,7 +276,7 @@ Intlayer एक खुला दृष्टिकोण अपनाता ह�
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) आपकी अपनी OpenAI, Anthropic, Mistral या Gemini API कीज का उपयोग करके टर्मिनल या CI में छूटे हुए ट्रांसलेशन भरता है।
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) ओपन सोर्स है और इसे Docker Compose से सेल्फ-होस्ट किया जा सकता है।
-- कंपाइलर, सीएलआई, एडिटर और सीएमएस पूरी तरह Apache 2.0 (CMS: Commons Clause) लाइसेंस के तहत उपलब्ध हैं।
+- कंपाइलर, सीएलआई, एडिटर और सीएमएस पूरी तरह MIT (Studio: Apache 2.0 + Commons Clause) लाइसेंस के तहत उपलब्ध हैं।
 
 ## i18next किन परिस्थितियों में आज भी उपयुक्त है?
 

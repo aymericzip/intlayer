@@ -4,7 +4,7 @@ description: Declares typed feature flags in `intlayer.config.ts` and reads them
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [feature-flags, feature-toggles, kill-switch, live-sync, cms]
   documentation: https://intlayer.org/doc/concept/feature-flags

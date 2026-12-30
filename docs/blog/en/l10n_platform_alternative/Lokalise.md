@@ -80,18 +80,18 @@ Intlayer keeps the loop inside your repo and your CI:
 
 ## Side by side
 
-|                    | Lokalise                               | Intlayer                                |
-| :----------------- | :------------------------------------- | :-------------------------------------- |
-| License            | Proprietary                            | Apache-2.0 (CMS: Commons Clause)        |
-| Hosting            | Lokalise cloud                         | Self-hosted for free, or Intlayer cloud |
-| Billing            | Processed words, by plan               | Free when self-hosted, your model bill  |
-| AI translation     | Built in, counted as processed words   | Your own key or a local model           |
-| Source of truth    | Lokalise project, synced with the repo | The repo, optionally the CMS            |
-| Type safety        | Depends on your i18n library           | Generated from the content              |
-| Design tools       | Figma plugin                           | None                                    |
-| Mobile             | iOS and Android SDKs, over-the-air     | React Native, Expo and Lynx only        |
-| Platforms          | Any                                    | JavaScript frameworks only              |
-| i18n and SEO audit | No                                     | `intlayer scan`, Chrome extension       |
+|                    | Lokalise                               | Intlayer                                  |
+| :----------------- | :------------------------------------- | :---------------------------------------- |
+| License            | Proprietary                            | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting            | Lokalise cloud                         | Self-hosted for free, or Intlayer cloud   |
+| Billing            | Processed words, by plan               | Free when self-hosted, your model bill    |
+| AI translation     | Built in, counted as processed words   | Your own key or a local model             |
+| Source of truth    | Lokalise project, synced with the repo | The repo, optionally the CMS              |
+| Type safety        | Depends on your i18n library           | Generated from the content                |
+| Design tools       | Figma plugin                           | None                                      |
+| Mobile             | iOS and Android SDKs, over-the-air     | React Native, Expo and Lynx only          |
+| Platforms          | Any                                    | JavaScript frameworks only                |
+| i18n and SEO audit | No                                     | `intlayer scan`, Chrome extension         |
 
 ## Where Intlayer falls short
 

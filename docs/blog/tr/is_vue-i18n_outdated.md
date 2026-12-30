@@ -300,7 +300,7 @@ Eksik anahtarları kendi OpenAI, Anthropic, Mistral veya Gemini anahtarlarınız
 
 **Açık Kaynak Lisansı:**
 
-Tüm araç seti Apache 2.0 (CMS: Commons Clause) lisansına sahiptir.
+Tüm araç seti MIT (Studio: Apache 2.0 + Commons Clause) lisansına sahiptir.
 
 ## vue-i18n Hangi Koşullarda Halen Uygundur?
 

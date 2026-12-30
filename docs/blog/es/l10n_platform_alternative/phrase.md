@@ -81,7 +81,7 @@ Sin paso de sincronización no hay conflictos entre el repo y la plataforma, ni 
 |                           | Phrase Strings                                       | Intlayer                                     |
 | :------------------------ | :--------------------------------------------------- | :------------------------------------------- |
 | Pensado para              | Equipos de localización, agencias, empresas          | Desarrolladores que publican apps JavaScript |
-| Licencia                  | Propietaria                                          | Apache-2.0 (CMS: Commons Clause)             |
+| Licencia                  | Propietaria                                          | MIT (Studio: Apache 2.0 + Commons Clause)    |
 | Alojamiento               | Cloud de Phrase                                      | Self-hosted gratis, o cloud de Intlayer      |
 | Traducción con IA         | Integrada, según los planes de Phrase                | Tu propia clave o un modelo local            |
 | Traducción humana         | Vendida en la plataforma, desde 0,06 US$ por palabra | Tus propios revisores                        |
@@ -102,7 +102,7 @@ Sin paso de sincronización no hay conflictos entre el repo y la plataforma, ni 
 
 ## Qué cubre «gratis»
 
-Intlayer es Apache-2.0 (CMS: Commons Clause) de principio a fin: la librería, la CLI, el editor visual, el backend del CMS y el dashboard. En modo self-hosted, el backend desactiva la facturación por completo: sin límite de asientos, proyectos ni almacenamiento, y la IA funciona con la configuración de tu propio proveedor. El cloud alojado de Intlayer tiene planes de pago para equipos que prefieren no gestionar servidores.
+Intlayer es MIT (Studio: Apache 2.0 + Commons Clause) de principio a fin: la librería, la CLI, el editor visual, el backend del CMS y el dashboard. En modo self-hosted, el backend desactiva la facturación por completo: sin límite de asientos, proyectos ni almacenamiento, y la IA funciona con la configuración de tu propio proveedor. El cloud alojado de Intlayer tiene planes de pago para equipos que prefieren no gestionar servidores.
 
 Sigues pagando dos cosas: la máquina donde corre y los tokens que consume tu modelo.
 

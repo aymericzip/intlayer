@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Intlayer 服务条款
 description: 了解 Intlayer 如何处理通过我们的网站和 CMS 收集的信息。请参阅文档以了解不同的格式和使用案例。
@@ -30,11 +30,17 @@ author: aymericzip
 
 ## 2. 许可
 
-Intlayer 采用 **Apache 2.0 许可证** 进行分发，该许可证允许在开源和商业项目中使用、修改和分发代码。用户被允许根据我们[贡献指南](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)中制定的规则修改源代码并通过拉取请求提交贡献。严禁为商业用途盗用代码。
+Intlayer 的各个包以 [MIT 许可证](https://github.com/aymericzip/intlayer/blob/main/LICENSE)发布。您可以在开源和商业项目中免费使用、修改和分发它们。
+
+Intlayer Studio、其后端、GitHub App 和 marketplace 以[附加 Commons Clause 的 Apache 2.0 许可证](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md)发布。您可以免费阅读、修改、分享和自托管它们，包括在公司内部使用。
+
+欢迎贡献代码，请遵循我们的[贡献指南](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)。
 
 ## 3. 商业使用
 
-您被允许将 Intlayer 用于商业项目。然而，禁止在未进行重大改造或实质性增值的情况下，直接复用代码以创建基于 Intlayer 的竞争工具。
+您可以在商业项目中使用 Intlayer，并出售用它构建的应用。
+
+未经我们书面同意，您不得出售 Studio、其后端、GitHub App 或 marketplace，也不得出售价值全部或主要来自它们的服务。如需商业许可，请联系 [contact@intlayer.org](mailto:contact@intlayer.org)。
 
 ## 4. 责任
 
@@ -50,7 +56,7 @@ Intlayer 不会收集或存储任何用户的个人数据。
 
 ## 7. 归属
 
-任何为扩展或利用 Intlayer 代码而开发的工具，必须明确标注 Intlayer 作为代码的基础。此归属必须在源代码中以及任何用户或宣传文档中可见。
+如果您再分发 Intlayer 的代码，请保留其版权和许可证声明。这些许可证不授予对 Intlayer 名称和徽标的任何权利。
 
 ## 8. 条款修改
 

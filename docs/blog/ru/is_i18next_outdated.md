@@ -276,7 +276,7 @@ Intlayer предлагает открытое решение:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md) дополняет недостающие переводы в консоли или CI с помощью ваших собственных ключей OpenAI, Anthropic, Mistral или Gemini.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) имеет открытый исходный код и запускается локально через Docker Compose.
-- Компилятор, CLI, редактор и CMS распространяются под лицензией Apache 2.0 (CMS: Commons Clause).
+- Компилятор, CLI, редактор и CMS распространяются под лицензией MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Когда i18next по-прежнему актуален?
 

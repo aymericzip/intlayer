@@ -300,7 +300,7 @@ Terapkan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs
 
 **Lisensi Open Source:**
 
-Seluruh komponen didistribusikan di bawah lisensi Apache 2.0 (CMS: Commons Clause).
+Seluruh komponen didistribusikan di bawah lisensi MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Kapan vue-i18n Masih Menjadi Pilihan Tepat?
 

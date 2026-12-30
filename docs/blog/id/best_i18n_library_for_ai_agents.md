@@ -313,7 +313,7 @@ Aplikasi yang menjadi multibahasa juga membutuhkan:
 
 Cepat atau lambat, orang marketing atau penerjemah ingin mengubah kalimat. [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) memungkinkan mereka mengklik teks di aplikasi yang berjalan dan mengeditnya. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) mengelola konten dari jarak jauh dan bisa memublikasikannya tanpa deploy ulang.
 
-Keduanya bisa ditambahkan belakangan. Library, CLI, compiler, dan visual editor gratis di bawah Apache 2.0. CMS yang di-hosting punya paket berbayar dan bisa [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Keduanya bisa ditambahkan belakangan. Library, CLI, compiler, dan visual editor gratis di bawah MIT. CMS yang di-hosting punya paket berbayar dan bisa [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 ## Proyek yang sudah ada
 

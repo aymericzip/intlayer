@@ -82,7 +82,7 @@ Intlayer hält den Ablauf in Ihrem Repo und Ihrer CI:
 
 |                     | Lokalise                                      | Intlayer                                      |
 | :------------------ | :-------------------------------------------- | :-------------------------------------------- |
-| Lizenz              | Proprietär                                    | Apache-2.0 (CMS: Commons Clause)              |
+| Lizenz              | Proprietär                                    | MIT (Studio: Apache 2.0 + Commons Clause)     |
 | Hosting             | Lokalise-Cloud                                | Kostenlos selbst gehostet oder Intlayer-Cloud |
 | Abrechnung          | Processed Words, je nach Plan                 | Kostenlos selbst gehostet, Ihre Modellkosten  |
 | KI-Übersetzung      | Integriert, zählt als Processed Words         | Ihr eigener Key oder ein lokales Modell       |

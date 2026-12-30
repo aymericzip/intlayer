@@ -4,7 +4,7 @@ description: Tracks page views, content exposure and A/B test conversions with I
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [i18n, analytics, ab-testing, conversions, privacy]
   documentation: https://intlayer.org/doc/concept/analytics

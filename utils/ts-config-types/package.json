@@ -3,7 +3,7 @@
   "version": "1.0.4",
   "private": true,
   "description": "",
-  "license": "ISC",
+  "license": "MIT",
   "author": "",
   "sideEffects": false,
   "main": "./tsconfig.json",

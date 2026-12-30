@@ -68,4 +68,4 @@ Images are built for `linux/amd64` and `linux/arm64`, and mirrored on GHCR as `g
 - [Self-hosting guide](https://intlayer.org/doc/self-hosting): environment variables, custom domain, backups
 - [Dockerfile and Compose files](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost)
 - [Report an issue](https://github.com/aymericzip/intlayer/issues)
-- [License (Apache 2.0 with Commons Clause)](https://github.com/aymericzip/intlayer/blob/main/apps/backend/LICENSE.md): free to self-host, selling it is not allowed
+- [License (Apache 2.0 with Commons Clause)](https://github.com/aymericzip/intlayer/blob/main/apps/backend/LICENSE.md): free to self-host, selling it needs a commercial license (contact@intlayer.org)

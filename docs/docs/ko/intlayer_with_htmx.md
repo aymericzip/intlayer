@@ -770,7 +770,7 @@ locale 접두사(`/fr/cart`) 아래에서 페이지를 제공하세요. 전체 �
 </Question>
 <Question title="Intlayer는 무료이고 오픈 소스입니까?">
 
-네, Apache 2.0 라이선스 하에서 상용 사용이 포함됩니다. 호스팅된 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 선택적 유료 서비스이며 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)할 수도 있습니다.
+네, MIT 라이선스 하에서 상용 사용이 포함됩니다. 호스팅된 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 선택적 유료 서비스이며 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)할 수도 있습니다.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)

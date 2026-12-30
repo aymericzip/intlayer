@@ -313,7 +313,7 @@ Yayımlanmış güvenlik uyarılarıyla ayrıntılar [i18n güvenliği](https://
 
 Er ya da geç bir pazarlamacı veya çevirmen bir cümleyi değiştirmek ister. [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md), çalışan uygulamadaki bir metne tıklayıp düzenlemelerini sağlar. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) içeriği uzaktan yönetir ve yeniden deploy etmeden yayımlayabilir.
 
-İkisini de sonra ekleyebilirsiniz. Kütüphane, CLI, compiler ve görsel editör Apache 2.0 altında ücretsizdir. Barındırılan CMS'in ücretli planları vardır ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
+İkisini de sonra ekleyebilirsiniz. Kütüphane, CLI, compiler ve görsel editör MIT altında ücretsizdir. Barındırılan CMS'in ücretli planları vardır ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 
 ## Mevcut projeler
 

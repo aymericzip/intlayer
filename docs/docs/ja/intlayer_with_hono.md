@@ -450,7 +450,7 @@ Honoには独自のi18nレイヤーがないため、選択肢としては、`i1
 </Question>
 <Question title="Intlayerは無料でオープンソースですか？">
 
-はい、`Apache 2.0 license`の下で、商用利用を含め無料でオープンソースです。ホスト型[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
+はい、`MIT license`の下で、商用利用を含め無料でオープンソースです。ホスト型[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)

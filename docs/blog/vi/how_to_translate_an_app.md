@@ -281,7 +281,7 @@ Thêm bộ chuyển ngôn ngữ, cho mỗi ngôn ngữ một URL riêng và khai
 
 <Question title="Làm sao để dịch ứng dụng của tôi miễn phí?">
 
-Hãy dùng một thư viện i18n open source và tự viết bản dịch, hoặc giao cho coding agent bạn đang trả phí hay một mô hình cục bộ. Thư viện và CLI của Intlayer miễn phí theo giấy phép Apache 2.0, và `intlayer fill` chạy được với Ollama, nên bạn có thể dịch mà không phải trả tiền API.
+Hãy dùng một thư viện i18n open source và tự viết bản dịch, hoặc giao cho coding agent bạn đang trả phí hay một mô hình cục bộ. Thư viện và CLI của Intlayer miễn phí theo giấy phép MIT, và `intlayer fill` chạy được với Ollama, nên bạn có thể dịch mà không phải trả tiền API.
 
 </Question>
 <Question title="Tôi có thể dịch ứng dụng mà không viết lại code không?">

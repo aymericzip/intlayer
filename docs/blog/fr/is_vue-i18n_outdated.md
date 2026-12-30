@@ -300,7 +300,7 @@ Déployez [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/doc
 
 **Licence libre et ouverte :**
 
-L'ensemble de la suite est sous licence Apache 2.0 (CMS: Commons Clause).
+L'ensemble de la suite est sous licence MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Dans quels cas vue-i18n reste-t-il pertinent ?
 

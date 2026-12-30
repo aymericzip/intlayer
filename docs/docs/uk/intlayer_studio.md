@@ -609,7 +609,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="Чи є Studio безкоштовною?">
 
-Бібліотека Intlayer, CLI, компілятор та візуальний редактор безкоштовні та з відкритим кодом під ліцензією Apache 2.0. Хмарна Studio є необов'язковою платною послугою, і натомість її можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Бібліотека Intlayer, CLI, компілятор та візуальний редактор безкоштовні та з відкритим кодом під ліцензією MIT. Хмарна Studio є необов'язковою платною послугою, і натомість її можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
 - [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 

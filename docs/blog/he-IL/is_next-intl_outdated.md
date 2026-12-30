@@ -329,7 +329,7 @@ Intlayer מספקת כלים מובנים:
 
 **רישיון קוד פתוח מתירני:**
 
-כל המערכת מופצת תחת רישיון Apache 2.0 (CMS: Commons Clause).
+כל המערכת מופצת תחת רישיון MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## היכן next-intl עדיין מתאימה
 

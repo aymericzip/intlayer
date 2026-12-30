@@ -944,7 +944,7 @@ Attraverso l'[editor visivo](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Intlayer è gratuito e open source?">
 
-Sì, sotto licenza Apache 2.0, uso commerciale incluso. Studio ospitato è un servizio a pagamento opzionale che può anche essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md).
+Sì, sotto licenza MIT, uso commerciale incluso. Studio ospitato è un servizio a pagamento opzionale che può anche essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md).
 
 - [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md)
 

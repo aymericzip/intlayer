@@ -609,7 +609,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="Studio 是免费的吗？">
 
-Intlayer 的核心库、CLI、编译器和可视化编辑器均在 Apache 2.0 许可证下完全开源免费。云端托管版 Studio 是一项可选的付费服务，您也可以选择完全免费的 [自托管方案](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+Intlayer 的核心库、CLI、编译器和可视化编辑器均在 MIT 许可证下完全开源免费。云端托管版 Studio 是一项可选的付费服务，您也可以选择完全免费的 [自托管方案](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
 - [自托管方案](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 

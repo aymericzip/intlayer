@@ -313,7 +313,7 @@ i18n 库决定了哪些文本会离开你的机器，以及哪些内容会被重
 
 迟早会有市场人员或译者想改一句话。[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)让他们点击运行中应用里的文本直接编辑。[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 远程管理内容，无需重新部署即可发布。
 
-两者都可以以后再加。库、CLI、compiler 和可视化编辑器基于 Apache 2.0 免费提供。托管版 CMS 有付费方案，也可以[自行托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+两者都可以以后再加。库、CLI、compiler 和可视化编辑器基于 MIT 免费提供。托管版 CMS 有付费方案，也可以[自行托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
 ## 现有项目
 

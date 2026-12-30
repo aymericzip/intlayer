@@ -372,7 +372,7 @@ No [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt
 </Question>
 <Question title="O Intlayer é gratuito e de código aberto?">
 
-Sim, sob a licença Apache 2.0, projetos comerciais incluídos. Isso cobre a biblioteca, a CLI, o compilador e o editor visual. A versão hospedada do Intlayer Studio é um serviço pago opcional, e você pode [hospedá-la por conta própria](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
+Sim, sob a licença MIT, projetos comerciais incluídos. Isso cobre a biblioteca, a CLI, o compilador e o editor visual. A versão hospedada do Intlayer Studio é um serviço pago opcional, e você pode [hospedá-la por conta própria](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
 
 - [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 

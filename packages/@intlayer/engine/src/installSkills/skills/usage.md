@@ -4,7 +4,7 @@ description: Provides general guidelines for using Intlayer in any project. Use 
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n]

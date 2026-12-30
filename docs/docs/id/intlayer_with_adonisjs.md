@@ -479,7 +479,7 @@ Ya, dan itulah pengaturan yang umum. `adonis-intlayer` bekerja bersama `react-in
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">
 
-Ya, di bawah lisensi Apache 2.0, termasuk penggunaan komersial. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) yang di-host adalah layanan berbayar opsional yang juga dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya, di bawah lisensi MIT, termasuk penggunaan komersial. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) yang di-host adalah layanan berbayar opsional yang juga dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)

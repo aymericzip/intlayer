@@ -318,7 +318,9 @@ To add new documentation files to the translation system:
 
 ## License of your contribution
 
-A contribution is published under the license of the folder that it changes: Apache 2.0 with the [Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) for `apps/studio` and `apps/backend`, the [Apache License 2.0](https://github.com/aymericzip/intlayer/blob/main/LICENSE) for the rest.
+A contribution is published under the license of the folder that it changes: Apache 2.0 with the [Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) for `apps/studio`, `apps/backend`, `apps/github-app` and `apps/marketplace`, the [MIT License](https://github.com/aymericzip/intlayer/blob/main/LICENSE) for the rest.
+
+By opening a pull request, you confirm that you have the right to submit the code, and you give Aymeric PINEAU, the maintainer of Intlayer, a perpetual, worldwide, free and irrevocable right to use, modify, distribute, sell and relicense it, including under a commercial license. You keep the copyright of your code.
 
 ## Support the project
 

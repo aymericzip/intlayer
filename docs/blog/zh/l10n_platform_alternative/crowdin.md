@@ -94,19 +94,19 @@ Intlayer 最初是一个 i18n 库，后来围绕它发展出了 CMS。可以替�
 
 ## 对比
 
-|                  | Crowdin                                        | Intlayer                          |
-| :--------------- | :--------------------------------------------- | :-------------------------------- |
-| 许可证           | 专有平台，CLI 和 SDK 开源                      | Apache-2.0 (CMS: Commons Clause)  |
-| 托管             | Crowdin 云                                     | 免费自托管，或 Intlayer 云        |
-| 计费             | Hosted words，按计划                           | 自托管免费，只付模型费用          |
-| AI 翻译          | 内置，按 Crowdin 计划                          | 你自己的密钥或本地模型            |
-| 单一事实来源     | 与仓库同步的 Crowdin 项目                      | 仓库，可选 CMS                    |
-| 类型安全         | 取决于你的 i18n 库                             | 由内容生成                        |
-| 上下文内编辑     | 支持                                           | 支持，写回内容文件                |
-| 文件格式         | 数十种：JSON、XLIFF、PO、Android、iOS、Office… | JSON、PO、`.content.ts`、Markdown |
-| 平台             | 全部                                           | 仅 JavaScript 框架                |
-| 人工译者         | 供应商市场和社区                               | 你自己的审核人员                  |
-| i18n 与 SEO 审计 | 无                                             | `intlayer scan`、Chrome 扩展      |
+|                  | Crowdin                                        | Intlayer                                  |
+| :--------------- | :--------------------------------------------- | :---------------------------------------- |
+| 许可证           | 专有平台，CLI 和 SDK 开源                      | MIT (Studio: Apache 2.0 + Commons Clause) |
+| 托管             | Crowdin 云                                     | 免费自托管，或 Intlayer 云                |
+| 计费             | Hosted words，按计划                           | 自托管免费，只付模型费用                  |
+| AI 翻译          | 内置，按 Crowdin 计划                          | 你自己的密钥或本地模型                    |
+| 单一事实来源     | 与仓库同步的 Crowdin 项目                      | 仓库，可选 CMS                            |
+| 类型安全         | 取决于你的 i18n 库                             | 由内容生成                                |
+| 上下文内编辑     | 支持                                           | 支持，写回内容文件                        |
+| 文件格式         | 数十种：JSON、XLIFF、PO、Android、iOS、Office… | JSON、PO、`.content.ts`、Markdown         |
+| 平台             | 全部                                           | 仅 JavaScript 框架                        |
+| 人工译者         | 供应商市场和社区                               | 你自己的审核人员                          |
+| i18n 与 SEO 审计 | 无                                             | `intlayer scan`、Chrome 扩展              |
 
 ## Intlayer 的不足
 

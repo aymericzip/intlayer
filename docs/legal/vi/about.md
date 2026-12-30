@@ -26,7 +26,7 @@ Intlayer là giải pháp quốc tế hóa (i18n) tiên tiến nhất cho các �
 - **Những dòng code đầu tiên:** 2022, trong một dự án nội bộ
 - **Phiên bản công khai đầu tiên:** 2024
 - **Commit:** hơn 8.000 trên [repository GitHub công khai](https://github.com/aymericzip/intlayer)
-- **Giấy phép:** Apache 2.0
+- **Giấy phép:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **Gọi vốn:** chưa từng gọi vốn
 - **Chi phí:** miễn phí; mọi công cụ đều có thể tự host
 - **Framework:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native và backend Node.js
@@ -66,7 +66,7 @@ Aymeric viết những dòng đầu tiên của Intlayer vào năm 2022, trong m
 
 ## Ai phát triển Intlayer và Intlayer được tài trợ thế nào?
 
-Intlayer được phát triển bởi cộng đồng của nó. Nhân viên và những người đóng góp mã nguồn mở đã cùng làm dự án, và [trang người đóng góp](https://intlayer.org/contributors) liệt kê họ. Toàn bộ mã nguồn là mã nguồn mở theo giấy phép Apache 2.0.
+Intlayer được phát triển bởi cộng đồng của nó. Nhân viên và những người đóng góp mã nguồn mở đã cùng làm dự án, và [trang người đóng góp](https://intlayer.org/contributors) liệt kê họ. Toàn bộ mã nguồn là mã nguồn mở theo giấy phép MIT (Studio: Apache 2.0 + Commons Clause).
 
 Intlayer chưa bao giờ gọi vốn. Intlayer muốn tiếp tục là mã nguồn mở và do cộng đồng dẫn dắt, trái ngược với những giải pháp kinh doanh bằng cách bán bản dịch.
 

@@ -313,7 +313,7 @@ Uma app que se torna multilíngue também precisa de:
 
 Cedo ou tarde, alguém de marketing ou tradução quer mudar uma frase. O [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) permite clicar em um texto na app em execução e editá-lo. O [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) gerencia conteúdo remotamente e pode publicá-lo sem novo deploy.
 
-Você pode adicionar os dois depois. A biblioteca, a CLI, o compiler e o editor visual são gratuitos sob Apache 2.0. O CMS hospedado tem planos pagos e pode ser [auto-hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
+Você pode adicionar os dois depois. A biblioteca, a CLI, o compiler e o editor visual são gratuitos sob MIT. O CMS hospedado tem planos pagos e pode ser [auto-hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
 
 ## Projetos existentes
 

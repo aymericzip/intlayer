@@ -609,7 +609,7 @@ Ya. Kamus remote mendukung [varian konten](https://github.com/aymericzip/intlaye
 </Question>
 <Question title="Apakah Studio gratis?">
 
-Library Intlayer, CLI, compiler, dan editor visual gratis dan open source di bawah lisensi Apache 2.0. Studio yang di-host adalah layanan berbayar opsional, dan sebagai gantinya dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Library Intlayer, CLI, compiler, dan editor visual gratis dan open source di bawah lisensi MIT. Studio yang di-host adalah layanan berbayar opsional, dan sebagai gantinya dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 

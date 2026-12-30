@@ -4,7 +4,7 @@ description: Sets up Intlayer and manages its dictionaries and configuration via
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n]

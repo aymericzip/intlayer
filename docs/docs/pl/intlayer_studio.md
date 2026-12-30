@@ -609,7 +609,7 @@ Tak. Zdalne słowniki obsługują [warianty treści](https://github.com/aymericz
 </Question>
 <Question title="Czy Studio jest darmowy?">
 
-Biblioteka Intlayer, CLI, kompilator i edytor wizualny są bezpłatne i open source na licencji Apache 2.0. Hostowany CMS to opcjonalna płatna usługa, którą można zamiast tego [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Biblioteka Intlayer, CLI, kompilator i edytor wizualny są bezpłatne i open source na licencji MIT. Hostowany CMS to opcjonalna płatna usługa, którą można zamiast tego [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 - [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)
 

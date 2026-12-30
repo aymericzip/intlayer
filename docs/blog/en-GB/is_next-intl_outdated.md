@@ -327,7 +327,7 @@ Use [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 
 **Permissive open-source license:**
 
-The entire stack is Apache 2.0 (CMS: Commons Clause).
+The entire stack is MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Where next-intl Still Fits
 

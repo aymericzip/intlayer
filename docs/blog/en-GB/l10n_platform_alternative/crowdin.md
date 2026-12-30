@@ -94,19 +94,19 @@ Intlayer started as an i18n library and grew a CMS around it. The parts that rep
 
 ## Side by side
 
-|                    | Crowdin                                        | Intlayer                                |
-| :----------------- | :--------------------------------------------- | :-------------------------------------- |
-| Licence            | Proprietary platform, open-source CLI and SDKs | Apache-2.0 (CMS: Commons Clause)        |
-| Hosting            | Crowdin cloud                                  | Self-hosted for free, or Intlayer cloud |
-| Billing            | Hosted words, by plan                          | Free when self-hosted, your model bill  |
-| AI translation     | Built in, on Crowdin's plans                   | Your own key or local model             |
-| Source of truth    | Crowdin project, synced with the repo          | The repo, optionally the CMS            |
-| Type safety        | Depends on your i18n library                   | Generated from the content              |
-| In-context editing | Yes                                            | Yes, writes back to content files       |
-| File formats       | Dozens: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown       |
-| Platforms          | Any                                            | JavaScript frameworks only              |
-| Human translators  | Vendor marketplace and community               | Your own reviewers                      |
-| i18n and SEO audit | No                                             | `intlayer scan`, Chrome extension       |
+|                    | Crowdin                                        | Intlayer                                  |
+| :----------------- | :--------------------------------------------- | :---------------------------------------- |
+| Licence            | Proprietary platform, open-source CLI and SDKs | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting            | Crowdin cloud                                  | Self-hosted for free, or Intlayer cloud   |
+| Billing            | Hosted words, by plan                          | Free when self-hosted, your model bill    |
+| AI translation     | Built in, on Crowdin's plans                   | Your own key or local model               |
+| Source of truth    | Crowdin project, synced with the repo          | The repo, optionally the CMS              |
+| Type safety        | Depends on your i18n library                   | Generated from the content                |
+| In-context editing | Yes                                            | Yes, writes back to content files         |
+| File formats       | Dozens: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown         |
+| Platforms          | Any                                            | JavaScript frameworks only                |
+| Human translators  | Vendor marketplace and community               | Your own reviewers                        |
+| i18n and SEO audit | No                                             | `intlayer scan`, Chrome extension         |
 
 ## Where Intlayer falls short
 

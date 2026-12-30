@@ -327,7 +327,7 @@ Ermöglicht Redakteuren im [Intlayer Studio](https://github.com/aymericzip/intla
 
 **Permissive Open-Source-Lizenz:**
 
-Das gesamte Projekt unterliegt der Apache-2.0 (CMS: Commons Clause)-Lizenz.
+Das gesamte Projekt unterliegt der MIT-Lizenz (Studio: Apache 2.0 + Commons Clause).
 
 ## Wann passt next-intl weiterhin?
 

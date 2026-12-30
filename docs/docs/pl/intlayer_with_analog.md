@@ -594,7 +594,7 @@ Za pomocą [edytora wizualnego](https://github.com/aymericzip/intlayer/blob/main
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">
 
-Tak, na licencji Apache 2.0, łącznie z użytkiem komercyjnym. Hostowany CMS to opcjonalna płatna usługa, którą można również [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Tak, na licencji MIT, łącznie z użytkiem komercyjnym. Hostowany CMS to opcjonalna płatna usługa, którą można również [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 - [hostowanie samodzielne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)
 

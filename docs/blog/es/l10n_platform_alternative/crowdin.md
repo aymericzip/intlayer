@@ -94,19 +94,19 @@ Intlayer empezó como biblioteca i18n y fue creciendo con un CMS alrededor. Las 
 
 ## Lado a lado
 
-|                      | Crowdin                                         | Intlayer                                 |
-| :------------------- | :---------------------------------------------- | :--------------------------------------- |
-| Licencia             | Plataforma propietaria, CLI y SDK open source   | Apache-2.0 (CMS: Commons Clause)         |
-| Alojamiento          | Cloud de Crowdin                                | Autoalojado gratis, o cloud de Intlayer  |
-| Facturación          | Hosted words, según el plan                     | Gratis autoalojado, factura de tu modelo |
-| Traducción con IA    | Integrada, según los planes de Crowdin          | Tu propia clave o un modelo local        |
-| Fuente de verdad     | Proyecto de Crowdin, sincronizado con el repo   | El repo y, opcionalmente, el CMS         |
-| Tipado               | Depende de tu biblioteca i18n                   | Generado a partir del contenido          |
-| Edición en contexto  | Sí                                              | Sí, escribe en los archivos de contenido |
-| Formatos de archivo  | Decenas: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown        |
-| Plataformas          | Cualquiera                                      | Solo frameworks JavaScript               |
-| Traductores humanos  | Marketplace de proveedores y comunidad          | Tus propios revisores                    |
-| Auditoría i18n y SEO | No                                              | `intlayer scan`, extensión de Chrome     |
+|                      | Crowdin                                         | Intlayer                                  |
+| :------------------- | :---------------------------------------------- | :---------------------------------------- |
+| Licencia             | Plataforma propietaria, CLI y SDK open source   | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Alojamiento          | Cloud de Crowdin                                | Autoalojado gratis, o cloud de Intlayer   |
+| Facturación          | Hosted words, según el plan                     | Gratis autoalojado, factura de tu modelo  |
+| Traducción con IA    | Integrada, según los planes de Crowdin          | Tu propia clave o un modelo local         |
+| Fuente de verdad     | Proyecto de Crowdin, sincronizado con el repo   | El repo y, opcionalmente, el CMS          |
+| Tipado               | Depende de tu biblioteca i18n                   | Generado a partir del contenido           |
+| Edición en contexto  | Sí                                              | Sí, escribe en los archivos de contenido  |
+| Formatos de archivo  | Decenas: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown         |
+| Plataformas          | Cualquiera                                      | Solo frameworks JavaScript                |
+| Traductores humanos  | Marketplace de proveedores y comunidad          | Tus propios revisores                     |
+| Auditoría i18n y SEO | No                                              | `intlayer scan`, extensión de Chrome      |
 
 ## Dónde se queda corto Intlayer
 

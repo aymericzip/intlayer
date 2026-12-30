@@ -58,15 +58,15 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 价格取自各厂商 2026 年 12 月 10 日的定价页面。
 
-| TMS      | 许可证                             | 自托管         | 计费依据                                        |
-| :------- | :--------------------------------- | :------------- | :---------------------------------------------- |
-| Crowdin  | 专有                               | 否             | Hosted words，Pro 每月 75 美元起（按年付费）    |
-| Lokalise | 专有                               | 否             | Processed words，每月 149 美元起                |
-| Phrase   | 专有                               | 否             | 平台套餐，外加按词计费的翻译                    |
-| Locize   | 专有，由 i18next 团队开发          | 否             | 词数和语言数，免费套餐之后每月 7 美元起         |
-| Tolgee   | Open core：Apache-2.0 加 EE 许可证 | 是             | 云服务每月 59 欧元起（按年付费），EE 许可证密钥 |
-| Weblate  | GPL-3.0                            | 是             | 自托管免费，托管服务收费                        |
-| Intlayer | Apache-2.0 (CMS: Commons Clause)   | 是，无使用限制 | 自托管免费，云端套餐                            |
+| TMS      | 许可证                                    | 自托管         | 计费依据                                        |
+| :------- | :---------------------------------------- | :------------- | :---------------------------------------------- |
+| Crowdin  | 专有                                      | 否             | Hosted words，Pro 每月 75 美元起（按年付费）    |
+| Lokalise | 专有                                      | 否             | Processed words，每月 149 美元起                |
+| Phrase   | 专有                                      | 否             | 平台套餐，外加按词计费的翻译                    |
+| Locize   | 专有，由 i18next 团队开发                 | 否             | 词数和语言数，免费套餐之后每月 7 美元起         |
+| Tolgee   | Open core：Apache-2.0 加 EE 许可证        | 是             | 云服务每月 59 欧元起（按年付费），EE 许可证密钥 |
+| Weblate  | GPL-3.0                                   | 是             | 自托管免费，托管服务收费                        |
+| Intlayer | MIT (Studio: Apache 2.0 + Commons Clause) | 是，无使用限制 | 自托管免费，云端套餐                            |
 
 一些 TMS 厂商也资助 i18n 库。i18next 的 README 把 Locize 介绍为其作者的官方服务。Crowdin 赞助过 `next-intl`、Lingui 和 `vue-i18n`。Paraglide 于 2026 年 11 月加入了 General Translation。一个由按词收费的平台资助的库，没有什么理由让你仓库里的翻译变成免费的。
 
@@ -76,7 +76,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 - Weblate 基于 GPL 完全开源，能读取大多数文件格式。它是最接近传统托管式 TMS 的开源方案，包括翻译记忆库。
 - Tolgee 是 open core。大部分代码是 Apache-2.0，但官方二进制文件包含另行授权的企业模块，需要密钥解锁。
-- Intlayer 从头到尾都是 Apache-2.0 (CMS: Commons Clause)：库、CLI、可视化编辑器、CMS 后端和仪表盘。在自托管模式下，后端没有席位、词数或项目数量的限制，AI 使用你自己的服务商运行。它只面向 JavaScript 框架，也没有翻译记忆库。
+- Intlayer 从头到尾都是 MIT (Studio: Apache 2.0 + Commons Clause)：库、CLI、可视化编辑器、CMS 后端和仪表盘。在自托管模式下，后端没有席位、词数或项目数量的限制，AI 使用你自己的服务商运行。它只面向 JavaScript 框架，也没有翻译记忆库。
 
 - [Intlayer 自托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 

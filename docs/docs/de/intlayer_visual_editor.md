@@ -330,7 +330,7 @@ Selbst wenn er aktiviert ist, ist der Overhead extrem gering (+5 KB, wird nur be
 </Question>
 <Question title="Ist der visuelle Editor kostenlos?">
 
-Ja. Der visuelle Editor ist Teil des Open-Source-Projekts, unter der Apache-2.0-Lizenz, kommerzielle Nutzung eingeschlossen. Nur das gehostete [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) ist ein kostenpflichtiger Dienst, und es kann auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden.
+Ja. Der visuelle Editor ist Teil des Open-Source-Projekts, unter der MIT-Lizenz, kommerzielle Nutzung eingeschlossen. Nur das gehostete [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) ist ein kostenpflichtiger Dienst, und es kann auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)

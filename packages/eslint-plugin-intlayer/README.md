@@ -413,4 +413,4 @@ Adding a compat library to the registry therefore extends the rules for free.
 
 ## License
 
-Apache-2.0
+MIT

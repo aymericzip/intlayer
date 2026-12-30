@@ -778,7 +778,7 @@ Fragment request में कोई locale नहीं था। हर htmx r
 </Question>
 <Question title="क्या Intlayer मुक्त और open source है?">
 
-हां, Apache 2.0 license के तहत, commercial use सहित। hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) एक optional paid service है जिसे [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
+हां, MIT license के तहत, commercial use सहित। hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) एक optional paid service है जिसे [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md)

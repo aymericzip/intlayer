@@ -276,7 +276,7 @@ Intlayer theo đuổi cách tiếp cận mở:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) tự động điền các bản dịch còn thiếu trong terminal hoặc CI bằng API key OpenAI, Anthropic, Mistral hoặc Gemini của chính bạn.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) là mã nguồn mở và có thể tự lưu trữ thông qua Docker Compose.
-- Trình biên dịch, CLI, editor và CMS đều được phát hành theo giấy phép Apache 2.0 (CMS: Commons Clause).
+- Trình biên dịch, CLI, editor và CMS đều được phát hành theo giấy phép MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Khi Nào i18next Vẫn Là Lựa Chọn Hợp Lý?
 

@@ -94,19 +94,19 @@ Intlayer는 i18n 라이브러리로 시작했고, 그 주변에 CMS가 자라났
 
 ## 나란히 비교
 
-|                  | Crowdin                                           | Intlayer                                |
-| :--------------- | :------------------------------------------------ | :-------------------------------------- |
-| 라이선스         | 독점 플랫폼, CLI와 SDK는 오픈소스                 | Apache-2.0 (CMS: Commons Clause)        |
-| 호스팅           | Crowdin 클라우드                                  | 무료 셀프 호스팅 또는 Intlayer 클라우드 |
-| 과금             | Hosted words, 플랜별                              | 셀프 호스팅 시 무료, 모델 비용만        |
-| AI 번역          | 내장, Crowdin 플랜 기준                           | 자신의 키 또는 로컬 모델                |
-| 기준 원본        | 저장소와 동기화되는 Crowdin 프로젝트              | 저장소, 선택적으로 CMS                  |
-| 타입 안전성      | 사용하는 i18n 라이브러리에 따라 다름              | 콘텐츠에서 생성                         |
-| 인컨텍스트 편집  | 예                                                | 예, 콘텐츠 파일에 다시 기록             |
-| 파일 형식        | 수십 가지: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown       |
-| 플랫폼           | 모두                                              | JavaScript 프레임워크만                 |
-| 사람 번역가      | 벤더 마켓플레이스와 커뮤니티                      | 자체 리뷰어                             |
-| i18n 및 SEO 감사 | 없음                                              | `intlayer scan`, Chrome 확장 프로그램   |
+|                  | Crowdin                                           | Intlayer                                  |
+| :--------------- | :------------------------------------------------ | :---------------------------------------- |
+| 라이선스         | 독점 플랫폼, CLI와 SDK는 오픈소스                 | MIT (Studio: Apache 2.0 + Commons Clause) |
+| 호스팅           | Crowdin 클라우드                                  | 무료 셀프 호스팅 또는 Intlayer 클라우드   |
+| 과금             | Hosted words, 플랜별                              | 셀프 호스팅 시 무료, 모델 비용만          |
+| AI 번역          | 내장, Crowdin 플랜 기준                           | 자신의 키 또는 로컬 모델                  |
+| 기준 원본        | 저장소와 동기화되는 Crowdin 프로젝트              | 저장소, 선택적으로 CMS                    |
+| 타입 안전성      | 사용하는 i18n 라이브러리에 따라 다름              | 콘텐츠에서 생성                           |
+| 인컨텍스트 편집  | 예                                                | 예, 콘텐츠 파일에 다시 기록               |
+| 파일 형식        | 수십 가지: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown         |
+| 플랫폼           | 모두                                              | JavaScript 프레임워크만                   |
+| 사람 번역가      | 벤더 마켓플레이스와 커뮤니티                      | 자체 리뷰어                               |
+| i18n 및 SEO 감사 | 없음                                              | `intlayer scan`, Chrome 확장 프로그램     |
 
 ## Intlayer의 한계
 

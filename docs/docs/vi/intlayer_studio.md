@@ -609,7 +609,7 @@ Có. Từ điển từ xa hỗ trợ [biến thể nội dung](https://github.co
 </Question>
 <Question title="Studio có miễn phí không?">
 
-Thư viện Intlayer, CLI, compiler và visual editor miễn phí và mã nguồn mở theo giấy phép Apache 2.0. Studio được host là dịch vụ trả phí tùy chọn, và bạn có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) thay thế.
+Thư viện Intlayer, CLI, compiler và visual editor miễn phí và mã nguồn mở theo giấy phép MIT. Studio được host là dịch vụ trả phí tùy chọn, và bạn có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) thay thế.
 
 - [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

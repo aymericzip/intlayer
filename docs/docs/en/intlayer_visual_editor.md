@@ -339,7 +339,7 @@ Enabled, it is very light (+5 KB, loaded only when activated), because the edito
 </Question>
 <Question title="Is the visual editor free?">
 
-Yes. It is part of the open source project, under the Apache 2.0 license, commercial use included. Only the hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) is paid, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+Yes. It is part of the open source project, under the MIT license, commercial use included. Only the hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) is paid, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)

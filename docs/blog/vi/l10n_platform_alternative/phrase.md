@@ -81,7 +81,7 @@ Không có bước đồng bộ nghĩa là không có xung đột giữa repo v�
 |                      | Phrase Strings                            | Intlayer                                     |
 | :------------------- | :---------------------------------------- | :------------------------------------------- |
 | Dành cho             | Đội bản địa hóa, agency, doanh nghiệp lớn | Lập trình viên phát hành ứng dụng JavaScript |
-| Giấy phép            | Độc quyền                                 | Apache-2.0 (CMS: Commons Clause)             |
+| Giấy phép            | Độc quyền                                 | MIT (Studio: Apache 2.0 + Commons Clause)    |
 | Hosting              | Cloud của Phrase                          | Tự host miễn phí, hoặc cloud của Intlayer    |
 | Dịch bằng AI         | Tích hợp sẵn, theo gói của Phrase         | Khóa của bạn hoặc mô hình cục bộ             |
 | Dịch bởi con người   | Bán trên nền tảng, từ 0,06 USD mỗi từ     | Người review của chính bạn                   |
@@ -102,7 +102,7 @@ Không có bước đồng bộ nghĩa là không có xung đột giữa repo v�
 
 ## "Miễn phí" bao gồm những gì
 
-Intlayer dùng Apache-2.0 (CMS: Commons Clause) từ đầu đến cuối: thư viện, CLI, trình chỉnh sửa trực quan, backend CMS và dashboard. Ở chế độ tự host, backend tắt hoàn toàn việc tính phí: không giới hạn số ghế, dự án hay dung lượng, và AI chạy bằng cấu hình nhà cung cấp của chính bạn. Cloud Intlayer được host có các gói trả phí cho những đội không muốn tự vận hành máy chủ.
+Intlayer dùng MIT (Studio: Apache 2.0 + Commons Clause) từ đầu đến cuối: thư viện, CLI, trình chỉnh sửa trực quan, backend CMS và dashboard. Ở chế độ tự host, backend tắt hoàn toàn việc tính phí: không giới hạn số ghế, dự án hay dung lượng, và AI chạy bằng cấu hình nhà cung cấp của chính bạn. Cloud Intlayer được host có các gói trả phí cho những đội không muốn tự vận hành máy chủ.
 
 Bạn vẫn phải trả cho hai thứ: máy chạy nó, và số token mô hình của bạn tiêu thụ.
 

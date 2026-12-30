@@ -26,7 +26,7 @@ Intlayer 是面向 JavaScript 应用的最先进的国际化（i18n）解决方�
 - **最早的代码：** 2022 年，诞生于一个内部项目
 - **首个公开版本：** 2024 年
 - **提交数：** [公开 GitHub 仓库](https://github.com/aymericzip/intlayer)中超过 8,000 次
-- **许可证：** Apache 2.0
+- **许可证：** MIT (Studio: Apache 2.0 + Commons Clause)
 - **融资：** 从未融资
 - **费用：** 免费；所有工具均可自托管
 - **支持的框架：** React、Next.js、Vue、Nuxt、Svelte、Angular、Solid、Preact、Astro、Lit、React Native 和 Node.js 后端
@@ -66,7 +66,7 @@ Aymeric 于 2022 年在一个连接多个应用的内部系统中写下了 Intla
 
 ## 谁在开发 Intlayer，资金从何而来？
 
-Intlayer 由其社区开发。员工和开源贡献者都参与过这个项目，[贡献者页面](https://intlayer.org/contributors)列出了他们。所有代码均以 Apache 2.0 许可证开源。
+Intlayer 由其社区开发。员工和开源贡献者都参与过这个项目，[贡献者页面](https://intlayer.org/contributors)列出了他们。所有代码均以 MIT (Studio: Apache 2.0 + Commons Clause) 许可证开源。
 
 Intlayer 从未融资。与以销售翻译为业务的方案不同，它希望保持开源，并由社区驱动。
 

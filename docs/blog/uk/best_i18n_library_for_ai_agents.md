@@ -313,7 +313,7 @@ i18n-бібліотека визначає, який текст залишає �
 
 Рано чи пізно маркетолог або перекладач захоче змінити речення. [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) дає змогу клікнути на текст у запущеному застосунку й відредагувати його. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) керує контентом віддалено й може публікувати його без повторного деплою.
 
-Обидва можна додати пізніше. Бібліотека, CLI, компілятор і візуальний редактор безкоштовні під Apache 2.0. Хмарна CMS має платні тарифи, і її можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Обидва можна додати пізніше. Бібліотека, CLI, компілятор і візуальний редактор безкоштовні під MIT. Хмарна CMS має платні тарифи, і її можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
 ## Наявні проєкти
 

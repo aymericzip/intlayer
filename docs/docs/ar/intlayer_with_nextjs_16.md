@@ -1580,7 +1580,7 @@ bun run build # أو bun run dev
 </Question>
 <Question title="هل Intlayer مجاني ومفتوح المصدر؟">
 
-نعم. Intlayer مفتوح المصدر بموجب ترخيص Apache 2.0، والمكتبة بأكملها و CLI والمحرر المرئي والمترجم (compiler) مجانية الاستخدام، بما في ذلك الاستخدام التجاري. الـ Studio المستضاف هو خدمة مدفوعة اختيارية، ويمكن أيضًا [استضافته ذاتيًا (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
+نعم. Intlayer مفتوح المصدر بموجب ترخيص MIT، والمكتبة بأكملها و CLI والمحرر المرئي والمترجم (compiler) مجانية الاستخدام، بما في ذلك الاستخدام التجاري. الـ Studio المستضاف هو خدمة مدفوعة اختيارية، ويمكن أيضًا [استضافته ذاتيًا (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
 
 - [استضافته ذاتيًا (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
 

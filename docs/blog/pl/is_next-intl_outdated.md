@@ -327,7 +327,7 @@ Skorzystaj z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/
 
 **Licencja open source:**
 
-Wszystkie narzędzia są dostępne na warunkach licencji Apache 2.0 (CMS: Commons Clause).
+Wszystkie narzędzia są dostępne na warunkach licencji MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Kiedy next-intl pozostaje odpowiednim wyborem?
 

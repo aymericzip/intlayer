@@ -327,7 +327,7 @@ declare global {
 
 **ترخيص مفتوح:**
 
-المنظومة بالكامل متاحة تحت رخصة Apache 2.0 (CMS: Commons Clause).
+المنظومة بالكامل متاحة تحت رخصة MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## متى تظل next-intl خياراً مناسباً؟
 

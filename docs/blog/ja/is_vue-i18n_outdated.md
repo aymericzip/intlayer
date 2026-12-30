@@ -300,7 +300,7 @@ Intlayerは自前のツールチェーンを提供しています。
 
 **オープンソースライセンス:**
 
-すべてのツールがApache 2.0 (CMS: Commons Clause)ライセンスで利用可能です。
+すべてのツールがMIT (Studio: Apache 2.0 + Commons Clause)ライセンスで利用可能です。
 
 ## 今もvue-i18nが選択肢となるケース
 

@@ -1574,7 +1574,7 @@ Execute `npx intlayer test` no CI. Ele falha o build sempre que um locale declar
 </Question>
 <Question title="O Intlayer é gratuito e de código aberto?">
 
-Sim. O Intlayer é de código aberto sob a licença Apache 2.0, e toda a biblioteca, CLI, editor visual e compilador são gratuitos para uso, inclusive comercial. O Studio hospedado é um serviço pago opcional, que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
+Sim. O Intlayer é de código aberto sob a licença MIT, e toda a biblioteca, CLI, editor visual e compilador são gratuitos para uso, inclusive comercial. O Studio hospedado é um serviço pago opcional, que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
 
 - [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 

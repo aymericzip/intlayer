@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Test helpers asserting that a compat adapter exposes the same API as the library it replaces",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.ts",

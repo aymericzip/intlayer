@@ -609,7 +609,7 @@ Yes. Remote dictionaries support [content variants](https://github.com/aymericzi
 </Question>
 <Question title="Is Studio free?">
 
-The Intlayer library, CLI, compiler and visual editor are free and open source under the Apache 2.0 license. Hosted Intlayer Studio is an optional paid service, and it can be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) instead.
+The Intlayer library, CLI, compiler and visual editor are free and open source under the MIT license. Hosted Intlayer Studio is an optional paid service, and it can be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) instead.
 
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 

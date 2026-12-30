@@ -110,6 +110,4 @@ bun fmt --check
 
 ## 📄 License
 
-This project is private/internal. Refer to the owner for licensing details.
-
-Would you like me to generate a specific "How to Submit" guide for your users to include in this README?
+Apache 2.0 with the Commons Clause, see [LICENSE.md](https://github.com/aymericzip/intlayer/blob/main/apps/marketplace/LICENSE.md).

@@ -312,7 +312,7 @@ A multilingual app also needs:
 
 Sooner or later, a marketer or a translator wants to change a sentence. The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) lets them click a text in the running app and edit it. The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) manages content remotely and can publish it without a redeploy.
 
-You can add both later. The library, CLI, compiler and visual editor are free under Apache 2.0. The hosted CMS has paid plans and can be [self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+You can add both later. The library, CLI, compiler and visual editor are free under MIT. The hosted CMS has paid plans and can be [self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 
 ## Existing projects
 

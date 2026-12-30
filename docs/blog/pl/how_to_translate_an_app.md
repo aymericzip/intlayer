@@ -281,7 +281,7 @@ Dodaj przełącznik języka, daj każdemu językowi własny URL i zadeklaruj lin
 
 <Question title="Jak przetłumaczyć aplikację za darmo?">
 
-Użyj biblioteki i18n open source i napisz tłumaczenia samodzielnie albo zleć je agentowi AI, za którego już płacisz, lub lokalnemu modelowi. Biblioteka i CLI Intlayer są darmowe na licencji Apache 2.0, a `intlayer fill` działa z Ollama, więc możesz tłumaczyć bez płacenia za API.
+Użyj biblioteki i18n open source i napisz tłumaczenia samodzielnie albo zleć je agentowi AI, za którego już płacisz, lub lokalnemu modelowi. Biblioteka i CLI Intlayer są darmowe na licencji MIT, a `intlayer fill` działa z Ollama, więc możesz tłumaczyć bez płacenia za API.
 
 </Question>
 <Question title="Czy mogę przetłumaczyć aplikację bez przepisywania kodu?">

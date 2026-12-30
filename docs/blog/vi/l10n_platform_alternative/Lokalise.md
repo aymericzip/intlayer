@@ -82,7 +82,7 @@ Intlayer giữ vòng lặp bên trong repo và CI của bạn:
 
 |                      | Lokalise                              | Intlayer                                  |
 | :------------------- | :------------------------------------ | :---------------------------------------- |
-| Giấy phép            | Độc quyền                             | Apache-2.0 (CMS: Commons Clause)          |
+| Giấy phép            | Độc quyền                             | MIT (Studio: Apache 2.0 + Commons Clause) |
 | Hosting              | Cloud của Lokalise                    | Tự host miễn phí, hoặc cloud của Intlayer |
 | Tính phí             | Processed words, theo gói             | Miễn phí khi tự host, chỉ trả phí mô hình |
 | Dịch bằng AI         | Tích hợp sẵn, tính là processed words | Khóa của bạn hoặc mô hình cục bộ          |

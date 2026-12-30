@@ -4,7 +4,7 @@ description: Migrates an existing i18n library (i18next, react-i18next, next-int
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n, migration, i18next, next-intl, react-intl, vue-i18n, lingui]

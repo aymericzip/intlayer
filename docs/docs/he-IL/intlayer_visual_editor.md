@@ -339,7 +339,7 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="האם העורך הוויזואלי חינמי?">
 
-כן. העורך הוויזואלי הוא חלק מפרויקט הקוד הפתוח, תחת רישיון Apache 2.0, כולל שימוש מסחרי. רק שירות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המתארח הוא שירות בתשלום, וגם אותו ניתן [לארח באופן עצמאי (self hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. העורך הוויזואלי הוא חלק מפרויקט הקוד הפתוח, תחת רישיון MIT, כולל שימוש מסחרי. רק שירות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המתארח הוא שירות בתשלום, וגם אותו ניתן [לארח באופן עצמאי (self hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)

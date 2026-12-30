@@ -339,7 +339,7 @@ Bahkan jika diaktifkan, bebannya sangat ringan (+5 KB, dimuat secara dinamis han
 </Question>
 <Question title="Apakah editor visual gratis?">
 
-Ya. Editor visual adalah bagian dari proyek open source di bawah lisensi Apache 2.0, termasuk untuk penggunaan komersial. Hany[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) yang di-host yang merupakan layanan berbayar, dan Studio tersebut juga dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya. Editor visual adalah bagian dari proyek open source di bawah lisensi MIT, termasuk untuk penggunaan komersial. Hany[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) yang di-host yang merupakan layanan berbayar, dan Studio tersebut juga dapat di-[self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)

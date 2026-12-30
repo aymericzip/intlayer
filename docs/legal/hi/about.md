@@ -26,7 +26,7 @@ Intlayer, JavaScript एप्लिकेशन के लिए सबसे �
 - **कोड की पहली पंक्तियाँ:** 2022, एक आंतरिक प्रोजेक्ट में
 - **पहला सार्वजनिक रिलीज़:** 2024
 - **कमिट्स:** [सार्वजनिक GitHub रिपॉज़िटरी](https://github.com/aymericzip/intlayer) पर 8,000 से अधिक
-- **लाइसेंस:** Apache 2.0
+- **लाइसेंस:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **फ़ंडिंग:** कोई निवेश नहीं लिया गया
 - **लागत:** मुफ़्त; हर टूल को खुद होस्ट किया जा सकता है
 - **फ़्रेमवर्क:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native और Node.js बैकएंड
@@ -66,7 +66,7 @@ Aymeric ने Intlayer की पहली पंक्तियाँ 2022 म
 
 ## Intlayer कौन बनाता है, और इसकी फ़ंडिंग कैसे होती है?
 
-Intlayer को उसका समुदाय बनाता है। कर्मचारियों और open source योगदानकर्ताओं ने इस प्रोजेक्ट पर काम किया है, और [योगदानकर्ताओं का पेज](https://intlayer.org/contributors) उनकी सूची देता है। पूरा कोड Apache 2.0 लाइसेंस के तहत open source है।
+Intlayer को उसका समुदाय बनाता है। कर्मचारियों और open source योगदानकर्ताओं ने इस प्रोजेक्ट पर काम किया है, और [योगदानकर्ताओं का पेज](https://intlayer.org/contributors) उनकी सूची देता है। पूरा कोड MIT (Studio: Apache 2.0 + Commons Clause) लाइसेंस के तहत open source है।
 
 Intlayer ने कभी फ़ंड नहीं जुटाया। यह open source और समुदाय-आधारित बने रहना चाहता है, उन समाधानों के विपरीत जिनका कारोबार अनुवाद बेचना है।
 

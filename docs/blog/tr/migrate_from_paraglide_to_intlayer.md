@@ -110,7 +110,7 @@ TanStack Start, 10 sayfa, gzip:
 
 | Özellik                                 | Intlayer                                                                    | Paraglide JS                                    | General Translation (`gt-react`, `gt-next`)       |
 | --------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| **Bakım**                               | Intlayer ekibi (Apache-2.0)                                                 | Kasım 2026'dan beri GT ekibi (MIT)              | AI çevirisi satan GT (SDK MIT)                    |
+| **Bakım**                               | Intlayer ekibi (MIT)                                                        | Kasım 2026'dan beri GT ekibi (MIT)              | AI çevirisi satan GT (SDK MIT)                    |
 | **Bileşene yakın çeviriler**            | ✅ Yan yana içerik dosyaları veya compiler ile düz metin                    | ❌ Yerel ayar başına JSON                       | ⚠️ Kaynak inline, çeviriler merkezî katalogda     |
 | **TypeScript entegrasyonu**             | ✅ Otomatik tipler                                                          | ✅ Tipli mesaj fonksiyonları                    | ⚠️ Tiplenecek anahtar yok (kaynak metin hash'i)   |
 | **Eksik çeviri tespiti**                | ✅ Tip hataları, build uyarıları, CI'da `npx intlayer test`                 | ⚠️ Taban yerel ayara fallback                   | ⚠️ Kaynak metne fallback                          |

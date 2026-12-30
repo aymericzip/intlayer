@@ -1101,7 +1101,7 @@ vinext 是由 Cloudflare 维护的开源 Vite 插件，它重新实现了 Next.j
 </Question>
 <Question title="Intlayer 是免费且开源的吗？">
 
-是的。Intlayer 以 Apache 2.0 许可证开源，库、CLI、可视化编辑器和编译器均可免费使用，包括商业用途。托管的 Studio 是可选的付费服务，也可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+是的。Intlayer 以 MIT 许可证开源，库、CLI、可视化编辑器和编译器均可免费使用，包括商业用途。托管的 Studio 是可选的付费服务，也可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
 - [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 

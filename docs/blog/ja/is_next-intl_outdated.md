@@ -327,7 +327,7 @@ Intlayerはオープンなアプローチを基本に据えています。
 
 **オープンなライセンス:**
 
-すべてのツール群がApache 2.0 (CMS: Commons Clause)ライセンスのもとで公開されています。
+すべてのツール群がMIT (Studio: Apache 2.0 + Commons Clause)ライセンスのもとで公開されています。
 
 ## 今もnext-intlが適しているケース
 

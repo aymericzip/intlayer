@@ -313,7 +313,7 @@ npx intlayer fill --git-diff --mode complete
 
 عاجلاً أم آجلاً سيرغب مسوّق أو مترجم في تغيير جملة. يتيح له [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) النقر على نص في التطبيق العامل وتحريره. ويدير [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) المحتوى عن بُعد ويمكنه نشره دون إعادة نشر التطبيق.
 
-يمكنك إضافة الاثنين لاحقاً. المكتبة والـ CLI والمترجم والمحرر المرئي مجانية بترخيص Apache 2.0. لدى CMS المستضاف خطط مدفوعة ويمكن [استضافته ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
+يمكنك إضافة الاثنين لاحقاً. المكتبة والـ CLI والمترجم والمحرر المرئي مجانية بترخيص MIT. لدى CMS المستضاف خطط مدفوعة ويمكن [استضافته ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
 
 ## المشاريع القائمة
 

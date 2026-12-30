@@ -4,7 +4,7 @@ description: Keeps Intlayer dictionaries small in production bundles (purge, min
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [i18n, performance, bundle]
   documentation: https://intlayer.org/doc/concept/bundle-optimization

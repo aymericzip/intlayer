@@ -4,7 +4,7 @@ description: Integrates Intlayer internationalization with SolidJS components. U
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n, solid, vite]

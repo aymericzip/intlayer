@@ -26,7 +26,7 @@ Intlayer, JavaScript uygulamaları için en gelişmiş uluslararasılaştırma (
 - **İlk kod satırları:** 2022, şirket içi bir projede
 - **İlk herkese açık sürüm:** 2024
 - **Commit'ler:** [herkese açık GitHub deposunda](https://github.com/aymericzip/intlayer) 8.000'den fazla
-- **Lisans:** Apache 2.0
+- **Lisans:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **Finansman:** yatırım alınmadı
 - **Maliyet:** ücretsiz; her araç kendi sunucunuzda barındırılabilir
 - **Framework'ler:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native ve Node.js backend'leri
@@ -66,7 +66,7 @@ Aymeric, Intlayer'ın ilk satırlarını 2022'de, birkaç uygulamayı birbirine 
 
 ## Intlayer'ı kim geliştiriyor ve nasıl finanse ediliyor?
 
-Intlayer'ı topluluğu geliştiriyor. Projede çalışanlar ve açık kaynak katkıcılar yer aldı; [katkıcılar sayfası](https://intlayer.org/contributors) hepsini listeler. Kodun tamamı Apache 2.0 lisansıyla açık kaynaklıdır.
+Intlayer'ı topluluğu geliştiriyor. Projede çalışanlar ve açık kaynak katkıcılar yer aldı; [katkıcılar sayfası](https://intlayer.org/contributors) hepsini listeler. Kodun tamamı MIT (Studio: Apache 2.0 + Commons Clause) lisansıyla açık kaynaklıdır.
 
 Intlayer hiç yatırım almadı. İşi çeviri satmak olan çözümlerin aksine, açık kaynaklı ve topluluk odaklı kalmayı hedefliyor.
 

@@ -330,7 +330,7 @@ Intlayer 비주얼 에디터는 설정되지 않은 경우 애플리케이션에
 </Question>
 <Question title="비주얼 에디터는 무료인가요?">
 
-네. 비주얼 에디터는 상업적 사용을 포함하여 Apache 2.0 라이선스에 따라 오픈 소스 프로젝트의 일부로 제공됩니다. 호스팅형 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)만 유료 서비스이며, Studio 또한 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)이 가능합니다.
+네. 비주얼 에디터는 상업적 사용을 포함하여 MIT 라이선스에 따라 오픈 소스 프로젝트의 일부로 제공됩니다. 호스팅형 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)만 유료 서비스이며, Studio 또한 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)이 가능합니다.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)

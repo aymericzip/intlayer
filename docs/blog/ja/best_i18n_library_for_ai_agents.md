@@ -313,7 +313,7 @@ IntlayerのAI翻訳もプロバイダーにコンテンツを送ります。comp
 
 いずれマーケターや翻訳者が文を変えたくなります。[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)では、実行中のアプリのテキストをクリックして編集できます。[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はコンテンツをリモート管理し、再デプロイなしで公開できます。
 
-どちらも後から追加できます。ライブラリ、CLI、compiler、visual editorはApache 2.0で無料です。ホスト型CMSには有料プランがあり、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)もできます。
+どちらも後から追加できます。ライブラリ、CLI、compiler、visual editorはMITで無料です。ホスト型CMSには有料プランがあり、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)もできます。
 
 ## 既存プロジェクト
 

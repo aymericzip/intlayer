@@ -1101,7 +1101,7 @@ vinext это open source плагин Vite, который поддержива
 </Question>
 <Question title="Intlayer бесплатный и с открытым исходным кодом?">
 
-Да. Intlayer распространяется с открытым исходным кодом под лицензией Apache 2.0, а библиотека, CLI, визуальный редактор и компилятор бесплатны, в том числе для коммерческого использования. Размещённая Studio это необязательный платный сервис, и её также можно [развернуть самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
+Да. Intlayer распространяется с открытым исходным кодом под лицензией MIT, а библиотека, CLI, визуальный редактор и компилятор бесплатны, в том числе для коммерческого использования. Размещённая Studio это необязательный платный сервис, и её также можно [развернуть самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 
 - [Самостоятельный хостинг](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)
 

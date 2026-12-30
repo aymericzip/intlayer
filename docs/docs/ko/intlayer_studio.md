@@ -609,7 +609,7 @@ Studio에서 문제가 발생하면 다음을 확인하세요:
 </Question>
 <Question title="Studio는 무료인가요?">
 
-Intlayer 라이브러리, CLI, 컴파일러 및 비주얼 에디터는 Apache 2.0 라이선스에 따라 무료 오픈 소스로 제공됩니다. 호스팅형 Studio는 선택적 유료 서비스이며 대안으로 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)할 수도 있습니다.
+Intlayer 라이브러리, CLI, 컴파일러 및 비주얼 에디터는 MIT 라이선스에 따라 무료 오픈 소스로 제공됩니다. 호스팅형 Studio는 선택적 유료 서비스이며 대안으로 [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)할 수도 있습니다.
 
 - [자체 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)
 

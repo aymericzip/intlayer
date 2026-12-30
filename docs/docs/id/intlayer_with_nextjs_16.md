@@ -1584,7 +1584,7 @@ Jalankan `npx intlayer test` di CI. Perintah ini menggagalkan build ketika sebua
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">
 
-Ya. Intlayer adalah open source di bawah lisensi Apache 2.0, dan seluruh library, CLI, visual editor, dan compiler gratis digunakan, termasuk untuk keperluan komersial. Studio yang di-hosting adalah layanan berbayar opsional, dan juga dapat [di-self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya. Intlayer adalah open source di bawah lisensi MIT, dan seluruh library, CLI, visual editor, dan compiler gratis digunakan, termasuk untuk keperluan komersial. Studio yang di-hosting adalah layanan berbayar opsional, dan juga dapat [di-self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [di-self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 

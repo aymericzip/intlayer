@@ -300,7 +300,7 @@ Impiega il [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/do
 
 **Licenza open source permissiva:**
 
-L'intero set di strumenti è coperto da licenza Apache 2.0 (CMS: Commons Clause).
+L'intero set di strumenti è coperto da licenza MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Quando vue-i18n rappresenta ancora una scelta adeguata?
 

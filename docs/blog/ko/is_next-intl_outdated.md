@@ -327,7 +327,7 @@ Intlayer는 이러한 기능들을 기본적으로 제공합니다.
 
 **자유로운 오픈소스 라이선스:**
 
-전체 툴체인이 Apache 2.0 (CMS: Commons Clause) 라이선스로 제공됩니다.
+전체 툴체인이 MIT (Studio: Apache 2.0 + Commons Clause) 라이선스로 제공됩니다.
 
 ## next-intl이 여전히 적합한 환경
 

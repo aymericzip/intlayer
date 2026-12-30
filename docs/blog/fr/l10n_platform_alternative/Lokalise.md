@@ -82,7 +82,7 @@ Intlayer garde la boucle dans votre repo et votre CI :
 
 |                   | Lokalise                                  | Intlayer                                     |
 | :---------------- | :---------------------------------------- | :------------------------------------------- |
-| Licence           | Propriétaire                              | Apache-2.0 (CMS: Commons Clause)             |
+| Licence           | Propriétaire                              | MIT (Studio: Apache 2.0 + Commons Clause)    |
 | Hébergement       | Cloud Lokalise                            | Auto-hébergé gratuitement, ou cloud Intlayer |
 | Facturation       | Mots traités, selon l'offre               | Gratuit en auto-hébergé, facture du modèle   |
 | Traduction IA     | Intégrée, comptée en mots traités         | Votre propre clé ou un modèle local          |

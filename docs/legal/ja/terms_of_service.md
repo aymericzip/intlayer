@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Intlayer サービス利用規約
 description: Intlayer が当社のウェブサイトおよび CMS を通じて収集した情報をどのように扱うかをご確認ください。さまざまなフォーマットと使用例を理解するためにドキュメントに従ってください。
@@ -30,11 +30,17 @@ Intlayer を使用することにより、これらの利用規約に拘束さ�
 
 ## 2. ライセンス
 
-Intlayer は **Apache 2.0 ライセンス** の下で配布されており、オープンソースおよび商用プロジェクトの両方でコードの使用、改変、配布が許可されています。ユーザーはソースコードを改変し、当社の[貢献ガイド](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)で定められたガイドラインに従ってプルリクエストを通じて貢献を提出することができます。商用利用のためのコードの盗用は厳しく禁止されています。
+Intlayer のパッケージは [MIT ライセンス](https://github.com/aymericzip/intlayer/blob/main/LICENSE)で配布されています。オープンソースでも商用プロジェクトでも、無料で使用、変更、配布できます。
+
+Intlayer Studio、そのバックエンド、GitHub App、マーケットプレイスは [Commons Clause 付きの Apache 2.0 ライセンス](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md)で配布されています。社内利用も含め、無料で閲覧、変更、共有、セルフホストできます。
+
+コントリビューションを歓迎します。[コントリビューションガイド](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)に従ってください。
 
 ## 3. 商用利用
 
-Intlayerは商用プロジェクトでの使用が許可されています。ただし、Intlayerのコードを大幅な変換や実質的な価値の追加なしに再利用して、直接の競合ツールを作成することは禁止されています。
+Intlayer を商用プロジェクトで使用し、それを使って作成したアプリケーションを販売できます。
+
+当社の書面による同意なしに、Studio、そのバックエンド、GitHub App、マーケットプレイス、またはその価値の全部もしくは大部分がこれらに由来するサービスを販売することはできません。商用ライセンスのご相談は [contact@intlayer.org](mailto:contact@intlayer.org) までご連絡ください。
 
 ## 4. 責任
 
@@ -50,7 +56,7 @@ Intlayerへの貢献は、当社の貢献ガイドに記載されたガイドラ
 
 ## 7. 帰属表示
 
-Intlayerのコードを拡張または利用するために開発されたツールは、コードの基盤としてIntlayerを明確にクレジットしなければなりません。この帰属表示は、ソースコードおよびユーザー向けやプロモーション用のドキュメントのいずれにも表示される必要があります。
+Intlayer のコードを再配布する場合は、著作権表示とライセンス表示を残してください。これらのライセンスは、Intlayer の名称とロゴに関する権利を与えるものではありません。
 
 ## 8. 利用規約の変更
 

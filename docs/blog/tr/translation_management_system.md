@@ -66,7 +66,7 @@ Fiyatlar her sağlayıcının 10 Aralık 2026 tarihli fiyat sayfasından alınm�
 | Locize   | Tescilli, i18next ekibinin ürünü          | Hayır                     | Kelimeler ve diller, ücretsiz plan, sonra aylık 7 $'dan |
 | Tolgee   | Open core: Apache-2.0 artı bir EE lisansı | Evet                      | Bulut aylık 59 €'dan (yıllık), EE lisans anahtarı       |
 | Weblate  | GPL-3.0                                   | Evet                      | Self-host ücretsiz, barındırma ücretli                  |
-| Intlayer | Apache-2.0 (CMS: Commons Clause)          | Evet, kullanım sınırı yok | Self-host ücretsiz, bulut planları                      |
+| Intlayer | MIT (Studio: Apache 2.0 + Commons Clause) | Evet, kullanım sınırı yok | Self-host ücretsiz, bulut planları                      |
 
 Birçok TMS sağlayıcısı i18n kütüphanelerini de finanse ediyor. i18next'in README'si Locize'ı yaratıcılarının resmî servisi olarak sunuyor. Crowdin, `next-intl`, Lingui ve `vue-i18n`'e sponsor oldu. Paraglide, Kasım 2026'da General Translation'a katıldı. Kelime başına ücret alan bir platformun finanse ettiği bir kütüphanenin, repo'nuzun içindeki çeviriyi ücretsiz yapmak için pek bir nedeni yoktur.
 
@@ -76,7 +76,7 @@ Platformun size ait olması gerekiyorsa şu üçüne bakın:
 
 - Weblate, GPL altında tamamen açık kaynaktır ve çoğu dosya formatını okur. Çeviri belleği dahil, klasik bir barındırılan TMS'e en yakın açık kaynak karşılıktır.
 - Tolgee open core'dur. Kodun çoğu Apache-2.0'dır, ancak resmî binary'ler ayrı bir lisans altındaki enterprise modüllerini içerir ve bunlar bir anahtarla açılır.
-- Intlayer baştan sona Apache-2.0 (CMS: Commons Clause)'dır: kütüphane, CLI, görsel düzenleyici, CMS backend'i ve dashboard. Self-host modunda backend'in koltuk, kelime veya proje sınırı yoktur ve AI kendi sağlayıcınız üzerinden çalışır. Yalnızca JavaScript framework'lerini hedefler ve çeviri belleği yoktur.
+- Intlayer baştan sona MIT (Studio: Apache 2.0 + Commons Clause)'dır: kütüphane, CLI, görsel düzenleyici, CMS backend'i ve dashboard. Self-host modunda backend'in koltuk, kelime veya proje sınırı yoktur ve AI kendi sağlayıcınız üzerinden çalışır. Yalnızca JavaScript framework'lerini hedefler ve çeviri belleği yoktur.
 
 - [Intlayer self-hosting kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 

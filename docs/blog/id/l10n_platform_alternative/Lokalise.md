@@ -80,18 +80,18 @@ Intlayer menjaga siklusnya tetap di dalam repo dan CI Anda:
 
 ## Perbandingan
 
-|                    | Lokalise                                  | Intlayer                                 |
-| :----------------- | :---------------------------------------- | :--------------------------------------- |
-| Lisensi            | Proprietary                               | Apache-2.0 (CMS: Commons Clause)         |
-| Hosting            | Cloud Lokalise                            | Self-host gratis, atau cloud Intlayer    |
-| Penagihan          | Processed words, per paket                | Gratis jika self-host, hanya biaya model |
-| Terjemahan AI      | Bawaan, dihitung sebagai processed words  | Key Anda sendiri atau model lokal        |
-| Sumber kebenaran   | Proyek Lokalise, disinkronkan dengan repo | Repo, opsional CMS                       |
-| Keamanan tipe      | Bergantung pada library i18n Anda         | Dihasilkan dari konten                   |
-| Tool desain        | Plugin Figma                              | Tidak ada                                |
-| Mobile             | SDK iOS dan Android, over-the-air         | Hanya React Native dan Expo              |
-| Platform           | Semua                                     | Hanya framework JavaScript               |
-| Audit i18n dan SEO | Tidak                                     | `intlayer scan`, ekstensi Chrome         |
+|                    | Lokalise                                  | Intlayer                                  |
+| :----------------- | :---------------------------------------- | :---------------------------------------- |
+| Lisensi            | Proprietary                               | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting            | Cloud Lokalise                            | Self-host gratis, atau cloud Intlayer     |
+| Penagihan          | Processed words, per paket                | Gratis jika self-host, hanya biaya model  |
+| Terjemahan AI      | Bawaan, dihitung sebagai processed words  | Key Anda sendiri atau model lokal         |
+| Sumber kebenaran   | Proyek Lokalise, disinkronkan dengan repo | Repo, opsional CMS                        |
+| Keamanan tipe      | Bergantung pada library i18n Anda         | Dihasilkan dari konten                    |
+| Tool desain        | Plugin Figma                              | Tidak ada                                 |
+| Mobile             | SDK iOS dan Android, over-the-air         | Hanya React Native dan Expo               |
+| Platform           | Semua                                     | Hanya framework JavaScript                |
+| Audit i18n dan SEO | Tidak                                     | `intlayer scan`, ekstensi Chrome          |
 
 ## Kekurangan Intlayer
 

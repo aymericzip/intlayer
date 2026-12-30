@@ -609,7 +609,7 @@ Sim. Dicionários remotos suportam [variantes de conteúdo](https://github.com/a
 </Question>
 <Question title="O Studio é gratuito?">
 
-A biblioteca Intlayer, a CLI, o compilador e o editor visual são gratuitos e de código aberto sob a licença Apache 2.0. O Studio em nuvem hospedado é um serviço pago opcional que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md) sem custo de licença.
+A biblioteca Intlayer, a CLI, o compilador e o editor visual são gratuitos e de código aberto sob a licença MIT. O Studio em nuvem hospedado é um serviço pago opcional que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md) sem custo de licença.
 
 - [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 

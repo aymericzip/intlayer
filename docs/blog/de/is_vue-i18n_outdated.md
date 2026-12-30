@@ -300,7 +300,7 @@ Nutzen Sie das [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/mai
 
 **Freie Open-Source-Lizenz:**
 
-Die gesamte Toolchain steht unter Apache 2.0 (CMS: Commons Clause).
+Die gesamte Toolchain steht unter MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Wann bleibt vue-i18n sinnvoll?
 

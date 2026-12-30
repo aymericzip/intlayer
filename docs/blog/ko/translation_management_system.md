@@ -58,15 +58,15 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 가격은 2026년 12월 10일 기준 각 업체의 요금 페이지에서 가져왔습니다.
 
-| TMS      | 라이선스                            | 셀프 호스팅            | 요금 기준                                         |
-| :------- | :---------------------------------- | :--------------------- | :------------------------------------------------ |
-| Crowdin  | 독점                                | 불가                   | Hosted words, Pro 월 75달러부터(연간 결제)        |
-| Lokalise | 독점                                | 불가                   | Processed words, 월 149달러부터                   |
-| Phrase   | 독점                                | 불가                   | 플랫폼 요금제 + 단어 단위 번역                    |
-| Locize   | 독점, i18next 팀이 개발             | 불가                   | 단어 수와 언어 수, 무료 요금제 이후 월 7달러부터  |
-| Tolgee   | 오픈 코어: Apache-2.0 + EE 라이선스 | 가능                   | 클라우드 월 59유로부터(연간 결제), EE 라이선스 키 |
-| Weblate  | GPL-3.0                             | 가능                   | 셀프 호스팅 무료, 호스팅은 유료                   |
-| Intlayer | Apache-2.0 (CMS: Commons Clause)    | 가능, 사용량 제한 없음 | 셀프 호스팅 무료, 클라우드 요금제                 |
+| TMS      | 라이선스                                  | 셀프 호스팅            | 요금 기준                                         |
+| :------- | :---------------------------------------- | :--------------------- | :------------------------------------------------ |
+| Crowdin  | 독점                                      | 불가                   | Hosted words, Pro 월 75달러부터(연간 결제)        |
+| Lokalise | 독점                                      | 불가                   | Processed words, 월 149달러부터                   |
+| Phrase   | 독점                                      | 불가                   | 플랫폼 요금제 + 단어 단위 번역                    |
+| Locize   | 독점, i18next 팀이 개발                   | 불가                   | 단어 수와 언어 수, 무료 요금제 이후 월 7달러부터  |
+| Tolgee   | 오픈 코어: Apache-2.0 + EE 라이선스       | 가능                   | 클라우드 월 59유로부터(연간 결제), EE 라이선스 키 |
+| Weblate  | GPL-3.0                                   | 가능                   | 셀프 호스팅 무료, 호스팅은 유료                   |
+| Intlayer | MIT (Studio: Apache 2.0 + Commons Clause) | 가능, 사용량 제한 없음 | 셀프 호스팅 무료, 클라우드 요금제                 |
 
 일부 TMS 업체는 i18n 라이브러리에도 자금을 댑니다. i18next의 README는 Locize를 제작자들의 공식 서비스로 소개합니다. Crowdin은 `next-intl`, Lingui, `vue-i18n`을 후원해 왔습니다. Paraglide는 2026년 11월 General Translation에 합류했습니다. 단어 단위로 과금하는 플랫폼의 지원을 받는 라이브러리는 저장소 안의 번역을 무료로 만들 이유가 거의 없습니다.
 
@@ -76,7 +76,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 - Weblate는 GPL 기반의 완전한 오픈 소스이며 대부분의 파일 형식을 읽습니다. 번역 메모리를 포함해 전통적인 호스팅형 TMS에 가장 가까운 오픈 소스 대안입니다.
 - Tolgee는 오픈 코어입니다. 코드 대부분은 Apache-2.0이지만, 공식 바이너리에는 별도 라이선스의 엔터프라이즈 모듈이 들어 있고 키로 활성화됩니다.
-- Intlayer는 라이브러리, CLI, 비주얼 에디터, CMS 백엔드, 대시보드까지 전부 Apache-2.0 (CMS: Commons Clause)입니다. 셀프 호스팅 모드에서는 백엔드에 좌석, 단어, 프로젝트 제한이 없고, AI는 자신의 프로바이더로 실행됩니다. JavaScript 프레임워크만 대상으로 하며 번역 메모리는 없습니다.
+- Intlayer는 라이브러리, CLI, 비주얼 에디터, CMS 백엔드, 대시보드까지 전부 MIT (Studio: Apache 2.0 + Commons Clause)입니다. 셀프 호스팅 모드에서는 백엔드에 좌석, 단어, 프로젝트 제한이 없고, AI는 자신의 프로바이더로 실행됩니다. JavaScript 프레임워크만 대상으로 하며 번역 메모리는 없습니다.
 
 - [Intlayer 셀프 호스팅 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)
 

@@ -80,18 +80,18 @@ Intlayer 把这个流程留在你的仓库和 CI 中：
 
 ## 对比
 
-|                  | Lokalise                         | Intlayer                         |
-| :--------------- | :------------------------------- | :------------------------------- |
-| 许可证           | 专有                             | Apache-2.0 (CMS: Commons Clause) |
-| 托管             | Lokalise 云                      | 免费自托管，或 Intlayer 云       |
-| 计费             | Processed words，按计划          | 自托管免费，只付模型费用         |
-| AI 翻译          | 内置，计为 processed words       | 你自己的密钥或本地模型           |
-| 单一事实来源     | 与仓库同步的 Lokalise 项目       | 仓库，可选 CMS                   |
-| 类型安全         | 取决于你的 i18n 库               | 由内容生成                       |
-| 设计工具         | Figma 插件                       | 无                               |
-| 移动端           | iOS 和 Android SDK，over-the-air | 仅 React Native 和 Expo          |
-| 平台             | 全部                             | 仅 JavaScript 框架               |
-| i18n 与 SEO 审计 | 无                               | `intlayer scan`、Chrome 扩展     |
+|                  | Lokalise                         | Intlayer                                  |
+| :--------------- | :------------------------------- | :---------------------------------------- |
+| 许可证           | 专有                             | MIT (Studio: Apache 2.0 + Commons Clause) |
+| 托管             | Lokalise 云                      | 免费自托管，或 Intlayer 云                |
+| 计费             | Processed words，按计划          | 自托管免费，只付模型费用                  |
+| AI 翻译          | 内置，计为 processed words       | 你自己的密钥或本地模型                    |
+| 单一事实来源     | 与仓库同步的 Lokalise 项目       | 仓库，可选 CMS                            |
+| 类型安全         | 取决于你的 i18n 库               | 由内容生成                                |
+| 设计工具         | Figma 插件                       | 无                                        |
+| 移动端           | iOS 和 Android SDK，over-the-air | 仅 React Native 和 Expo                   |
+| 平台             | 全部                             | 仅 JavaScript 框架                        |
+| i18n 与 SEO 审计 | 无                               | `intlayer scan`、Chrome 扩展              |
 
 ## Intlayer 的不足
 

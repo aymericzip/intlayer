@@ -1101,7 +1101,7 @@ Jalankan `npx intlayer test` di CI. Build akan gagal jika sebuah bahasa yang did
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">
 
-Ya. Intlayer open source di bawah lisensi Apache 2.0, dan library, CLI, visual editor, serta compiler gratis digunakan, termasuk untuk keperluan komersial. Studio terkelola adalah layanan berbayar opsional, dan juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya. Intlayer open source di bawah lisensi MIT, dan library, CLI, visual editor, serta compiler gratis digunakan, termasuk untuk keperluan komersial. Studio terkelola adalah layanan berbayar opsional, dan juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [Di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 

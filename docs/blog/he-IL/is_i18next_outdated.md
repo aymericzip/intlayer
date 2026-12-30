@@ -276,7 +276,7 @@ Intlayer נוקטת בגישה פתוחה:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) ממלאת תרגומים חסרים בטרמינל או ב-CI שלכם באמצעות מפתחות ה-API האישיים שלכם מ-OpenAI, Anthropic, Mistral או Gemini.
 - ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) הוא בקוד פתוח וניתן לאירוח עצמי (self-hostable) באמצעות Docker Compose.
-- הקומפיילר, ה-CLI, העורך וה-CMS מופצים כולם תחת רישיון Apache 2.0 (CMS: Commons Clause).
+- הקומפיילר, ה-CLI, העורך וה-CMS מופצים כולם תחת רישיון MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## היכן i18next עדיין מתאימה
 

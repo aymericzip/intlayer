@@ -110,7 +110,7 @@ TanStack Start, 10 halaman, setelah gzip:
 
 | Fitur                            | Intlayer                                                                  | Paraglide JS                                   | General Translation (`gt-react`, `gt-next`)           |
 | -------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
-| **Pemelihara**                   | Tim Intlayer (Apache-2.0)                                                 | Tim GT sejak November 2026 (MIT)               | GT, perusahaan penerjemahan AI (SDK MIT)              |
+| **Pemelihara**                   | Tim Intlayer (MIT)                                                        | Tim GT sejak November 2026 (MIT)               | GT, perusahaan penerjemahan AI (SDK MIT)              |
 | **Terjemahan dekat komponen**    | ✅ File konten berdampingan atau teks dengan compiler                     | ❌ Satu JSON per locale                        | ⚠️ Teks sumber inline, terjemahan dalam katalog pusat |
 | **Integrasi TypeScript**         | ✅ Tipe otomatis                                                          | ✅ Fungsi pesan bertipe                        | ⚠️ Tidak ada key untuk diketik (hash teks sumber)     |
 | **Deteksi terjemahan hilang**    | ✅ Error tipe, peringatan build, `npx intlayer test` di CI                | ⚠️ Fallback ke locale dasar                    | ⚠️ Fallback ke teks sumber                            |

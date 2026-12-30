@@ -4,7 +4,7 @@ description: Declares several content files under one dictionary key with Intlay
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [i18n, collections, variants, ab-testing, dynamic-content]
   documentation: https://intlayer.org/doc/concept/dynamic-dictionaries

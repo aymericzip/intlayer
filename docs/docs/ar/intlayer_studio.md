@@ -608,7 +608,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="هل Studio مجاني؟">
 
-مكتبة Intlayer، و CLI، والمترجم، والمحرر المرئي مجانية ومفتوحة المصدر بموجب ترخيص Apache 2.0. أما Studio المستضاف فهو خدمة مدفوعة اختيارية، ويمكن [استضافته ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) بدلاً من ذلك.
+مكتبة Intlayer، و CLI، والمترجم، والمحرر المرئي مجانية ومفتوحة المصدر بموجب ترخيص MIT. أما Studio المستضاف فهو خدمة مدفوعة اختيارية، ويمكن [استضافته ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) بدلاً من ذلك.
 
 - [استضافته ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
 

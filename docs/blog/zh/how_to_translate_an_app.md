@@ -281,7 +281,7 @@ npx intlayer test
 
 <Question title="如何免费翻译我的应用？">
 
-使用开源 i18n 库，自己编写翻译，或者交给你已经付费的编程智能体或本地模型。Intlayer 的库和 CLI 采用 Apache 2.0 许可证，免费使用；`intlayer fill` 支持 Ollama，因此无需支付 API 费用也能翻译。
+使用开源 i18n 库，自己编写翻译，或者交给你已经付费的编程智能体或本地模型。Intlayer 的库和 CLI 采用 MIT 许可证，免费使用；`intlayer fill` 支持 Ollama，因此无需支付 API 费用也能翻译。
 
 </Question>
 <Question title="不重写代码也能翻译应用吗？">

@@ -80,18 +80,18 @@ Intlayer döngüyü repo'nuzun ve CI'ınızın içinde tutar:
 
 ## Yan yana
 
-|                      | Lokalise                                 | Intlayer                                |
-| :------------------- | :--------------------------------------- | :-------------------------------------- |
-| Lisans               | Tescilli                                 | Apache-2.0 (CMS: Commons Clause)        |
-| Barındırma           | Lokalise bulutu                          | Ücretsiz self-host veya Intlayer bulutu |
-| Faturalandırma       | Processed words, plana göre              | Self-host'ta ücretsiz, model faturanız  |
-| AI çevirisi          | Yerleşik, processed words olarak sayılır | Kendi anahtarınız veya yerel model      |
-| Doğruluk kaynağı     | Repo ile senkronize Lokalise projesi     | Repo, isteğe bağlı olarak CMS           |
-| Tip güvenliği        | i18n kütüphanenize bağlı                 | İçerikten üretilir                      |
-| Tasarım araçları     | Figma eklentisi                          | Yok                                     |
-| Mobil                | iOS ve Android SDK'ları, over-the-air    | Yalnızca React Native ve Expo           |
-| Platformlar          | Hepsi                                    | Yalnızca JavaScript framework'leri      |
-| i18n ve SEO denetimi | Hayır                                    | `intlayer scan`, Chrome eklentisi       |
+|                      | Lokalise                                 | Intlayer                                  |
+| :------------------- | :--------------------------------------- | :---------------------------------------- |
+| Lisans               | Tescilli                                 | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Barındırma           | Lokalise bulutu                          | Ücretsiz self-host veya Intlayer bulutu   |
+| Faturalandırma       | Processed words, plana göre              | Self-host'ta ücretsiz, model faturanız    |
+| AI çevirisi          | Yerleşik, processed words olarak sayılır | Kendi anahtarınız veya yerel model        |
+| Doğruluk kaynağı     | Repo ile senkronize Lokalise projesi     | Repo, isteğe bağlı olarak CMS             |
+| Tip güvenliği        | i18n kütüphanenize bağlı                 | İçerikten üretilir                        |
+| Tasarım araçları     | Figma eklentisi                          | Yok                                       |
+| Mobil                | iOS ve Android SDK'ları, over-the-air    | Yalnızca React Native ve Expo             |
+| Platformlar          | Hepsi                                    | Yalnızca JavaScript framework'leri        |
+| i18n ve SEO denetimi | Hayır                                    | `intlayer scan`, Chrome eklentisi         |
 
 ## Intlayer'ın eksik kaldığı yerler
 

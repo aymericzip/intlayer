@@ -1576,7 +1576,7 @@ Intlayer підтримує Next.js 12, 13, 14, 15 та 16. Цей посібн�
 </Question>
 <Question title="Чи є Intlayer безкоштовним та відкритим кодом?">
 
-Так. Intlayer має відкритий код під ліцензією Apache 2.0, а вся бібліотека, CLI, візуальний редактор і компілятор безкоштовні для використання, зокрема комерційного. Хостинговий Studio - це необов'язковий платний сервіс, який також можна [розгорнути самостійно (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Так. Intlayer має відкритий код під ліцензією MIT, а вся бібліотека, CLI, візуальний редактор і компілятор безкоштовні для використання, зокрема комерційного. Хостинговий Studio - це необов'язковий платний сервіс, який також можна [розгорнути самостійно (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
 - [розгорнути самостійно (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 

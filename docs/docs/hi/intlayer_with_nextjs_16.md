@@ -1573,7 +1573,7 @@ CI में `npx intlayer test` चलाएँ। जब किसी घो�
 </Question>
 <Question title="क्या Intlayer मुफ्त और ओपन सोर्स है?">
 
-हाँ। Intlayer, Apache 2.0 लाइसेंस के तहत ओपन सोर्स है, और पूरी library, CLI, visual editor और compiler उपयोग के लिए मुफ्त हैं, जिसमें व्यावसायिक उपयोग भी शामिल है। Hosted Studio एक वैकल्पिक सशुल्क सेवा है, और इसे [self host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
+हाँ। Intlayer, MIT लाइसेंस के तहत ओपन सोर्स है, और पूरी library, CLI, visual editor और compiler उपयोग के लिए मुफ्त हैं, जिसमें व्यावसायिक उपयोग भी शामिल है। Hosted Studio एक वैकल्पिक सशुल्क सेवा है, और इसे [self host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
 
 - [self host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md)
 

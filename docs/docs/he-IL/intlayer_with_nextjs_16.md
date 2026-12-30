@@ -1587,7 +1587,7 @@ Intlayer תומך ב-Next.js 12, 13, 14, 15 ו-16. מדריך זה עוסק ב-N
 </Question>
 <Question title="האם Intlayer חינמי ובקוד פתוח?">
 
-כן. Intlayer הוא קוד פתוח תחת רישיון Apache 2.0, וכל הספרייה, ה-CLI, העורך הויזואלי והמהדר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות אופציונלי בתשלום, וניתן גם [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. Intlayer הוא קוד פתוח תחת רישיון MIT, וכל הספרייה, ה-CLI, העורך הויזואלי והמהדר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות אופציונלי בתשלום, וניתן גם [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

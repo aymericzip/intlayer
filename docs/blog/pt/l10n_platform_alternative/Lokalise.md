@@ -82,7 +82,7 @@ O Intlayer mantém o ciclo dentro do seu repo e da sua CI:
 
 |                         | Lokalise                                     | Intlayer                                      |
 | :---------------------- | :------------------------------------------- | :-------------------------------------------- |
-| Licença                 | Proprietária                                 | Apache-2.0 (CMS: Commons Clause)              |
+| Licença                 | Proprietária                                 | MIT (Studio: Apache 2.0 + Commons Clause)     |
 | Hospedagem              | Cloud do Lokalise                            | Auto-hospedado de graça, ou cloud do Intlayer |
 | Cobrança                | Palavras processadas, por plano              | Grátis auto-hospedado, custo do seu modelo    |
 | Tradução com IA         | Integrada, conta como palavras processadas   | Sua própria chave ou um modelo local          |

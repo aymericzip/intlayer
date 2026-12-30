@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Intlayer Servicebedingungen
 description: Entdecken Sie, wie Intlayer Informationen verarbeitet, die über unsere Website und das CMS gesammelt werden. Folgen Sie der Dokumentation, um die verschiedenen Formate und Anwendungsfälle zu verstehen.
@@ -30,11 +30,17 @@ Durch die Nutzung von Intlayer erklären Sie sich mit diesen Nutzungsbedingungen
 
 ## 2. Lizenz
 
-Intlayer wird unter der **Apache 2.0 Lizenz** vertrieben, die die Nutzung, Modifikation und Verbreitung des Codes sowohl für Open-Source- als auch für kommerzielle Projekte erlaubt. Benutzer dürfen den Quellcode ändern und Beiträge über Pull Requests gemäß den Richtlinien in unserem [Beitragsleitfaden](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) einreichen. Code-Diebstahl für kommerzielle Zwecke ist streng verboten.
+Die Intlayer-Pakete stehen unter der [MIT-Lizenz](https://github.com/aymericzip/intlayer/blob/main/LICENSE). Sie können sie kostenlos nutzen, ändern und weitergeben, in Open-Source- und in kommerziellen Projekten.
+
+Intlayer Studio, sein Backend, die GitHub App und der Marketplace stehen unter der [Apache-2.0-Lizenz mit der Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md). Sie können sie kostenlos lesen, ändern, teilen und selbst hosten, auch in Ihrem Unternehmen.
+
+Beiträge sind willkommen und folgen unserem [Leitfaden für Beiträge](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md).
 
 ## 3. Kommerzielle Nutzung
 
-Sie dürfen Intlayer für kommerzielle Projekte verwenden. Die Wiederverwendung des Codes zur Erstellung direkter Konkurrenztools auf Basis von Intlayer ohne wesentliche Transformation oder erheblichen Mehrwert ist jedoch untersagt.
+Sie können Intlayer in kommerziellen Projekten nutzen und die damit erstellten Anwendungen verkaufen.
+
+Ohne unsere schriftliche Zustimmung dürfen Sie weder Studio, sein Backend, die GitHub App oder den Marketplace verkaufen noch einen Dienst, dessen Wert ganz oder im Wesentlichen darauf beruht. Eine kommerzielle Lizenz können Sie unter [contact@intlayer.org](mailto:contact@intlayer.org) anfragen.
 
 ## 4. Haftung
 
@@ -50,7 +56,7 @@ Nutzer werden ermutigt, zu Intlayer beizutragen, indem sie den Richtlinien in un
 
 ## 7. Urhebernennung
 
-Jedes Tool, das entwickelt wird, um den Intlayer-Code zu erweitern oder zu nutzen, muss Intlayer als Grundlage des Codes klar anerkennen. Diese Urhebernennung muss sowohl im Quellcode als auch in jeglicher Benutzer- oder Werbedokumentation sichtbar sein.
+Wenn Sie den Code von Intlayer weitergeben, behalten Sie die Copyright- und Lizenzhinweise bei. Die Lizenzen gewähren keine Rechte am Namen und Logo von Intlayer.
 
 ## 8. Änderung der Bedingungen
 

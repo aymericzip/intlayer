@@ -604,7 +604,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="האם ה-Studio הוא חינמי?">
 
-הספרייה, ה-CLI, המהדר והעורך הוויזואלי של Intlayer הם חינמיים ובקוד פתוח תחת רישיון Apache 2.0. ה-Studio המנוהל (hosted) הוא שירות אופציונלי בתשלום, וניתן לחלופין [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+הספרייה, ה-CLI, המהדר והעורך הוויזואלי של Intlayer הם חינמיים ובקוד פתוח תחת רישיון MIT. ה-Studio המנוהל (hosted) הוא שירות אופציונלי בתשלום, וניתן לחלופין [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

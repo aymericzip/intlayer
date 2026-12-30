@@ -96,7 +96,7 @@ O Intlayer começou como biblioteca de i18n e ganhou um CMS ao redor. As partes 
 
 |                         | Crowdin                                         | Intlayer                                      |
 | :---------------------- | :---------------------------------------------- | :-------------------------------------------- |
-| Licença                 | Plataforma proprietária, CLI e SDKs open source | Apache-2.0 (CMS: Commons Clause)              |
+| Licença                 | Plataforma proprietária, CLI e SDKs open source | MIT (Studio: Apache 2.0 + Commons Clause)     |
 | Hospedagem              | Cloud do Crowdin                                | Auto-hospedado de graça, ou cloud do Intlayer |
 | Cobrança                | Hosted words, por plano                         | Grátis auto-hospedado, custo do seu modelo    |
 | Tradução com IA         | Integrada, nos planos do Crowdin                | Sua própria chave ou um modelo local          |

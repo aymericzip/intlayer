@@ -26,7 +26,7 @@ Intlayer הוא פתרון הבינאום (i18n) המתקדם ביותר לאפ�
 - **שורות הקוד הראשונות:** 2022, בפרויקט פנימי
 - **גרסה ציבורית ראשונה:** 2024
 - **קומיטים:** יותר מ־8,000 ב[מאגר ה־GitHub הציבורי](https://github.com/aymericzip/intlayer)
-- **רישיון:** Apache 2.0
+- **רישיון:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **מימון:** לא גויס מימון
 - **עלות:** חינם; כל כלי ניתן לאירוח עצמי
 - **פריימוורקים:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native ו־backends של Node.js
@@ -66,7 +66,7 @@ Aymeric כתב את השורות הראשונות של Intlayer ב־2022, בתו
 
 ## מי מפתח את Intlayer ואיך הוא ממומן?
 
-את Intlayer מפתחת הקהילה שלו. עובדים ותורמי קוד פתוח עבדו על הפרויקט, ו[דף התורמים](https://intlayer.org/contributors) מפרט אותם. כל הקוד פתוח תחת רישיון Apache 2.0.
+את Intlayer מפתחת הקהילה שלו. עובדים ותורמי קוד פתוח עבדו על הפרויקט, ו[דף התורמים](https://intlayer.org/contributors) מפרט אותם. כל הקוד פתוח תחת רישיון MIT (Studio: Apache 2.0 + Commons Clause).
 
 Intlayer מעולם לא גייס כסף. הוא מתכוון להישאר בקוד פתוח ומונע על ידי הקהילה, בניגוד לפתרונות שהעסק שלהם הוא מכירת תרגומים.
 

@@ -609,7 +609,7 @@ Evet. Uzak sözlükler [içerik varyantlarını](https://github.com/aymericzip/i
 </Question>
 <Question title="Studio ücretsiz mi?">
 
-Intlayer kütüphanesi, CLI, derleyici ve görsel düzenleyici Apache 2.0 lisansı altında ücretsiz ve açık kaynaklıdır. Barındırılan Studio isteğe bağlı ücretli bir hizmettir ve bunun yerine [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
+Intlayer kütüphanesi, CLI, derleyici ve görsel düzenleyici MIT lisansı altında ücretsiz ve açık kaynaklıdır. Barındırılan Studio isteğe bağlı ücretli bir hizmettir ve bunun yerine [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 
 - [kendi sunucunuzda barındırma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 

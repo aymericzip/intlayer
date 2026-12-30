@@ -609,7 +609,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="Бесплатна ли Studio?">
 
-Библиотека Intlayer, CLI, компилятор и визуальный редактор бесплатны и с открытым исходным кодом по лицензии Apache 2.0. Размещённая Studio - это необязательный платный сервис, и его можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
+Библиотека Intlayer, CLI, компилятор и визуальный редактор бесплатны и с открытым исходным кодом по лицензии MIT. Размещённая Studio - это необязательный платный сервис, и его можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 
 - [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)
 

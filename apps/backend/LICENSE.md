@@ -12,6 +12,8 @@ License: Apache 2.0
 
 Licensor: Aymeric PINEAU
 
+To sell the Software, or a service built on it, ask for a commercial license: contact@intlayer.org
+
 ---
 
 ```text

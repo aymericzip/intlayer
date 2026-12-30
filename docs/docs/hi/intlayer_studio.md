@@ -609,7 +609,7 @@ curl -fsSL https://intlayer.org/install.sh | sh -s -- --mode compose
 </Question>
 <Question title="क्या Studio मुफ़्त है?">
 
-Intlayer लाइब्रेरी, CLI, कंपाइलर और विज़ुअल एडिटर Apache 2.0 लाइसेंस के तहत मुफ़्त और ओपन सोर्स हैं। होस्टेड Studio एक वैकल्पिक सशुल्क सेवा है, और इसके बजाय इसे [सेल्फ-होस्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
+Intlayer लाइब्रेरी, CLI, कंपाइलर और विज़ुअल एडिटर MIT लाइसेंस के तहत मुफ़्त और ओपन सोर्स हैं। होस्टेड Studio एक वैकल्पिक सशुल्क सेवा है, और इसके बजाय इसे [सेल्फ-होस्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
 
 - [सेल्फ-होस्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md)
 

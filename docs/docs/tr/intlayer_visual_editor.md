@@ -330,7 +330,7 @@ Etkinleştirilse bile maliyet son derece düşüktür (yalnızca etkinleştirild
 </Question>
 <Question title="Görsel düzenleyici ücretsiz mi?">
 
-Evet. Görsel düzenleyici ticari kullanım dahil Apache 2.0 lisansı altında açık kaynak projesinin bir parçasıdır. Yalnızca barındırılan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ücretli bir hizmettir ve [kendi sunucunuzda da barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
+Evet. Görsel düzenleyici ticari kullanım dahil MIT lisansı altında açık kaynak projesinin bir parçasıdır. Yalnızca barındırılan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ücretli bir hizmettir ve [kendi sunucunuzda da barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [kendi sunucunuzda barındırma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)

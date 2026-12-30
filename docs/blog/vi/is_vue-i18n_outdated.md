@@ -300,7 +300,7 @@ Triển khai [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/
 
 **Giấy Phép Mã Nguồn Mở:**
 
-Tất cả công cụ đều được phát hành theo giấy phép Apache 2.0 (CMS: Commons Clause).
+Tất cả công cụ đều được phát hành theo giấy phép MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## Khi Nào vue-i18n Vẫn Là Lựa Chọn Hợp Lý?
 

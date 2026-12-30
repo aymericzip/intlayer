@@ -15,7 +15,7 @@
   "bugs": {
     "url": "https://github.com/aymericzip/intlayer/issues"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "author": {
     "name": "Aymeric PINEAU",
     "url": "https://github.com/aymericzip"
@@ -33,6 +33,7 @@
   },
   "files": [
     "./dist",
+    "./LICENSE-use-intl.md",
     "./package.json"
   ],
   "sideEffects": false,

@@ -281,7 +281,7 @@ Bir dil değiştirici ekleyin, her dile kendi URL'sini verin ve `hreflang` bağl
 
 <Question title="Uygulamamı ücretsiz nasıl çevirebilirim?">
 
-Open source bir i18n kütüphanesi kullanın ve çevirileri kendiniz yazın ya da zaten ödediğiniz bir kodlama ajanına veya yerel bir modele bırakın. Intlayer'ın kütüphanesi ve CLI'ı Apache 2.0 ile ücretsizdir ve `intlayer fill` Ollama ile çalışır, yani API ücreti ödemeden çeviri yapabilirsiniz.
+Open source bir i18n kütüphanesi kullanın ve çevirileri kendiniz yazın ya da zaten ödediğiniz bir kodlama ajanına veya yerel bir modele bırakın. Intlayer'ın kütüphanesi ve CLI'ı MIT ile ücretsizdir ve `intlayer fill` Ollama ile çalışır, yani API ücreti ödemeden çeviri yapabilirsiniz.
 
 </Question>
 <Question title="Kodu yeniden yazmadan uygulamamı çevirebilir miyim?">

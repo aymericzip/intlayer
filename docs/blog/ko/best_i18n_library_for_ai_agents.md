@@ -313,7 +313,7 @@ Intlayer의 AI 번역도 제공업체에 콘텐츠를 보내며, compiler가 추
 
 언젠가는 마케터나 번역가가 문장을 바꾸고 싶어 합니다. [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서는 실행 중인 앱의 텍스트를 클릭해 수정할 수 있습니다. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 콘텐츠를 원격으로 관리하고 재배포 없이 게시할 수 있습니다.
 
-둘 다 나중에 추가할 수 있습니다. 라이브러리, CLI, compiler, visual editor는 Apache 2.0으로 무료입니다. 호스팅 CMS에는 유료 플랜이 있으며 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)도 가능합니다.
+둘 다 나중에 추가할 수 있습니다. 라이브러리, CLI, compiler, visual editor는 MIT으로 무료입니다. 호스팅 CMS에는 유료 플랜이 있으며 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)도 가능합니다.
 
 ## 기존 프로젝트
 

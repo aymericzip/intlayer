@@ -300,7 +300,7 @@ Habilita el [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/d
 
 **Licencia de código abierto:**
 
-Todo el instrumental se proporciona bajo licencia Apache 2.0 (CMS: Commons Clause).
+Todo el instrumental se proporciona bajo licencia MIT (Studio: Apache 2.0 + Commons Clause).
 
 ## ¿Cuándo sigue teniendo sentido vue-i18n?
 

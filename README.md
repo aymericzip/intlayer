@@ -351,9 +351,11 @@ Contribute on [GitHub](https://github.com/aymericzip/intlayer), [GitLab](https:/
 
 ### License
 
-Intlayer is under the [Apache License 2.0](https://github.com/aymericzip/intlayer/blob/main/LICENSE).
+The packages are under the [MIT License](https://github.com/aymericzip/intlayer/blob/main/LICENSE): free to use, in commercial projects too.
 
-[Studio](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) and its [backend](https://github.com/aymericzip/intlayer/blob/main/apps/backend/LICENSE.md) add the [Commons Clause](https://commonsclause.com/) to it: you can read, review, edit, share and self-host their code for free, inside your company too, but you cannot sell them, nor a service built on them. What was published before December 30, 2026 stays under the Apache License 2.0 alone.
+[Studio](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md), its [backend](https://github.com/aymericzip/intlayer/blob/main/apps/backend/LICENSE.md), the [GitHub App](https://github.com/aymericzip/intlayer/blob/main/apps/github-app/LICENSE.md) and the [marketplace](https://github.com/aymericzip/intlayer/blob/main/apps/marketplace/LICENSE.md) are under the Apache License 2.0 with the [Commons Clause](https://commonsclause.com/): you can read, review, edit, share and self-host their code for free, inside your company too, but you cannot sell them, nor a service built on them, without a written agreement. For a commercial license, write to [contact@intlayer.org](mailto:contact@intlayer.org).
+
+What was published before December 30, 2026 stays under the Apache License 2.0.
 
 ### Thank You for the Support
 

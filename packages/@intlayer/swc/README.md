@@ -398,4 +398,4 @@ Explore our comprehensive documentation to get started with Intlayer and learn h
 
 ## License
 
-Apache-2.0 © [Aymeric Pineau](https://github.com/aymericzip)
+MIT © [Aymeric Pineau](https://github.com/aymericzip)

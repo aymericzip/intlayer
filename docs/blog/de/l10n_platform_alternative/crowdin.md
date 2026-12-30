@@ -96,7 +96,7 @@ Intlayer begann als i18n-Bibliothek, um die herum ein CMS entstanden ist. Die Te
 
 |                        | Crowdin                                          | Intlayer                                      |
 | :--------------------- | :----------------------------------------------- | :-------------------------------------------- |
-| Lizenz                 | Proprietäre Plattform, Open-Source-CLI und -SDKs | Apache-2.0 (CMS: Commons Clause)              |
+| Lizenz                 | Proprietäre Plattform, Open-Source-CLI und -SDKs | MIT (Studio: Apache 2.0 + Commons Clause)     |
 | Hosting                | Crowdin-Cloud                                    | Kostenlos selbst gehostet oder Intlayer-Cloud |
 | Abrechnung             | Hosted Words, je nach Plan                       | Kostenlos selbst gehostet, Ihre Modellkosten  |
 | KI-Übersetzung         | Integriert, über die Crowdin-Pläne               | Ihr eigener Key oder ein lokales Modell       |

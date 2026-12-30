@@ -281,7 +281,7 @@ npx intlayer test
 
 <Question title="アプリを無料で翻訳するには？">
 
-オープンソースの i18n ライブラリを使い、翻訳は自分で書くか、すでに契約しているコーディングエージェントやローカルモデルに任せます。Intlayer のライブラリと CLI は Apache 2.0 ライセンスで無料です。`intlayer fill` は Ollama でも動くので、API 料金なしで翻訳できます。
+オープンソースの i18n ライブラリを使い、翻訳は自分で書くか、すでに契約しているコーディングエージェントやローカルモデルに任せます。Intlayer のライブラリと CLI は MIT ライセンスで無料です。`intlayer fill` は Ollama でも動くので、API 料金なしで翻訳できます。
 
 </Question>
 <Question title="コードを書き直さずにアプリを翻訳できますか？">

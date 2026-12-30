@@ -80,18 +80,18 @@ Intlayer משאירה את המחזור בתוך ה-repo וה-CI שלכם:
 
 ## זה לצד זה
 
-|                  | Lokalise                           | Intlayer                              |
-| :--------------- | :--------------------------------- | :------------------------------------ |
-| רישיון           | קנייני                             | Apache-2.0 (CMS: Commons Clause)      |
-| אירוח            | הענן של Lokalise                   | אירוח עצמי בחינם, או הענן של Intlayer |
-| חיוב             | Processed words, לפי תוכנית        | חינם באירוח עצמי, רק חשבון המודל      |
-| תרגום AI         | מובנה, נספר כ-processed words      | המפתח שלכם או מודל מקומי              |
-| מקור האמת        | פרויקט Lokalise שמסונכרן עם ה-repo | ה-repo, ואופציונלית ה-CMS             |
-| בטיחות טיפוסים   | תלוי בספריית ה-i18n שלכם           | נוצרת מהתוכן                          |
-| כלי עיצוב        | פלאגין Figma                       | אין                                   |
-| מובייל           | SDK ל-iOS ול-Android, over-the-air | React Native ו-Expo בלבד              |
-| פלטפורמות        | הכול                               | frameworks של JavaScript בלבד         |
-| בדיקת i18n ו-SEO | לא                                 | `intlayer scan`, תוסף Chrome          |
+|                  | Lokalise                           | Intlayer                                  |
+| :--------------- | :--------------------------------- | :---------------------------------------- |
+| רישיון           | קנייני                             | MIT (Studio: Apache 2.0 + Commons Clause) |
+| אירוח            | הענן של Lokalise                   | אירוח עצמי בחינם, או הענן של Intlayer     |
+| חיוב             | Processed words, לפי תוכנית        | חינם באירוח עצמי, רק חשבון המודל          |
+| תרגום AI         | מובנה, נספר כ-processed words      | המפתח שלכם או מודל מקומי                  |
+| מקור האמת        | פרויקט Lokalise שמסונכרן עם ה-repo | ה-repo, ואופציונלית ה-CMS                 |
+| בטיחות טיפוסים   | תלוי בספריית ה-i18n שלכם           | נוצרת מהתוכן                              |
+| כלי עיצוב        | פלאגין Figma                       | אין                                       |
+| מובייל           | SDK ל-iOS ול-Android, over-the-air | React Native ו-Expo בלבד                  |
+| פלטפורמות        | הכול                               | frameworks של JavaScript בלבד             |
+| בדיקת i18n ו-SEO | לא                                 | `intlayer scan`, תוסף Chrome              |
 
 ## איפה Intlayer נופלת
 

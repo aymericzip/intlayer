@@ -94,19 +94,19 @@ Intlayer bir i18n kütüphanesi olarak başladı ve etrafında bir CMS gelişti.
 
 ## Yan yana
 
-|                      | Crowdin                                         | Intlayer                                |
-| :------------------- | :---------------------------------------------- | :-------------------------------------- |
-| Lisans               | Tescilli platform, açık kaynak CLI ve SDK'lar   | Apache-2.0 (CMS: Commons Clause)        |
-| Barındırma           | Crowdin bulutu                                  | Ücretsiz self-host veya Intlayer bulutu |
-| Faturalandırma       | Hosted words, plana göre                        | Self-host'ta ücretsiz, model faturanız  |
-| AI çevirisi          | Yerleşik, Crowdin planlarıyla                   | Kendi anahtarınız veya yerel model      |
-| Doğruluk kaynağı     | Repo ile senkronize Crowdin projesi             | Repo, isteğe bağlı olarak CMS           |
-| Tip güvenliği        | i18n kütüphanenize bağlı                        | İçerikten üretilir                      |
-| Bağlam içi düzenleme | Evet                                            | Evet, içerik dosyalarına geri yazar     |
-| Dosya formatları     | Onlarca: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown       |
-| Platformlar          | Hepsi                                           | Yalnızca JavaScript framework'leri      |
-| İnsan çevirmenler    | Tedarikçi pazaryeri ve topluluk                 | Kendi gözden geçirenleriniz             |
-| i18n ve SEO denetimi | Hayır                                           | `intlayer scan`, Chrome eklentisi       |
+|                      | Crowdin                                         | Intlayer                                  |
+| :------------------- | :---------------------------------------------- | :---------------------------------------- |
+| Lisans               | Tescilli platform, açık kaynak CLI ve SDK'lar   | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Barındırma           | Crowdin bulutu                                  | Ücretsiz self-host veya Intlayer bulutu   |
+| Faturalandırma       | Hosted words, plana göre                        | Self-host'ta ücretsiz, model faturanız    |
+| AI çevirisi          | Yerleşik, Crowdin planlarıyla                   | Kendi anahtarınız veya yerel model        |
+| Doğruluk kaynağı     | Repo ile senkronize Crowdin projesi             | Repo, isteğe bağlı olarak CMS             |
+| Tip güvenliği        | i18n kütüphanenize bağlı                        | İçerikten üretilir                        |
+| Bağlam içi düzenleme | Evet                                            | Evet, içerik dosyalarına geri yazar       |
+| Dosya formatları     | Onlarca: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown         |
+| Platformlar          | Hepsi                                           | Yalnızca JavaScript framework'leri        |
+| İnsan çevirmenler    | Tedarikçi pazaryeri ve topluluk                 | Kendi gözden geçirenleriniz               |
+| i18n ve SEO denetimi | Hayır                                           | `intlayer scan`, Chrome eklentisi         |
 
 ## Intlayer'ın eksik kaldığı yerler
 

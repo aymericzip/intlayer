@@ -313,7 +313,7 @@ Next.js, static loading के आँकड़े, 20 नवंबर 2026 क�
 
 देर-सवेर कोई marketer या translator वाक्य बदलना चाहेगा। [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) उन्हें चल रहे app में text पर click करके edit करने देता है। [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) content को remotely manage करता है और बिना redeploy के publish कर सकता है।
 
-दोनों बाद में जोड़े जा सकते हैं। Library, CLI, compiler और visual editor Apache 2.0 के तहत free हैं। Hosted CMS के paid plans हैं और इसे [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) किया जा सकता है।
+दोनों बाद में जोड़े जा सकते हैं। Library, CLI, compiler और visual editor MIT के तहत free हैं। Hosted CMS के paid plans हैं और इसे [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) किया जा सकता है।
 
 ## मौजूदा projects
 

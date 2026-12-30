@@ -26,7 +26,7 @@ Intlayer is the most advanced internationalization (i18n) solution for JavaScrip
 - **First lines of code:** 2022, in an internal project
 - **First public release:** 2024
 - **Commits:** more than 8,000 on the [public GitHub repository](https://github.com/aymericzip/intlayer)
-- **License:** Apache 2.0
+- **License:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **Funding:** none raised
 - **Cost:** free; every tool can be self-hosted
 - **Frameworks:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native and Node.js backends
@@ -66,7 +66,7 @@ Aymeric wrote the first lines of Intlayer in 2022, inside an internal system tha
 
 ## Who builds Intlayer, and how is it funded?
 
-Intlayer is built by its community. Employees and open-source contributors have worked on the project, and the [contributors page](https://intlayer.org/contributors) lists them. All of the code is open source under the Apache 2.0 license.
+Intlayer is built by its community. Employees and open-source contributors have worked on the project, and the [contributors page](https://intlayer.org/contributors) lists them. All of the code is open source under the MIT (Studio: Apache 2.0 + Commons Clause) license.
 
 Intlayer has never raised funds. It intends to stay open source and community-driven, unlike solutions whose business is selling translations.
 

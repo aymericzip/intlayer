@@ -1101,7 +1101,7 @@ CI'da `npx intlayer test` komutunu çalıştırın. Bildirilen bir dilde içerik
 </Question>
 <Question title="Intlayer ücretsiz ve açık kaynak mı?">
 
-Evet. Intlayer, Apache 2.0 lisansı altında açık kaynaklıdır; kütüphane, CLI, görsel editör ve derleyici ticari kullanım dahil ücretsizdir. Barındırılan Studio isteğe bağlı ücretli bir hizmettir ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
+Evet. Intlayer, MIT lisansı altında açık kaynaklıdır; kütüphane, CLI, görsel editör ve derleyici ticari kullanım dahil ücretsizdir. Barındırılan Studio isteğe bağlı ücretli bir hizmettir ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 
 - [Kendi sunucunuzda barındırma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 

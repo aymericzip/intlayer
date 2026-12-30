@@ -300,7 +300,7 @@ Intlayer는 완전한 네이티브 도구를 기본 제공합니다.
 
 **오픈소스 라이선스:**
 
-모든 컴포넌트가 Apache 2.0 (CMS: Commons Clause) 라이선스로 제공됩니다.
+모든 컴포넌트가 MIT (Studio: Apache 2.0 + Commons Clause) 라이선스로 제공됩니다.
 
 ## 지금도 vue-i18n이 유효한 경우는?
 

@@ -110,7 +110,7 @@ TanStack Start, zehn Seiten, gzip:
 
 | Funktion                            | Intlayer                                                                      | Paraglide JS                              | General Translation (`gt-react`, `gt-next`)       |
 | ----------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
-| **Wartung**                         | Intlayer-Team (Apache-2.0)                                                    | GT-Team seit November 2026 (MIT)          | GT, Anbieter von KI-Übersetzungen (SDK unter MIT) |
+| **Wartung**                         | Intlayer-Team (MIT)                                                           | GT-Team seit November 2026 (MIT)          | GT, Anbieter von KI-Übersetzungen (SDK unter MIT) |
 | **Übersetzungen bei Komponenten**   | ✅ Benachbarte Inhaltsdateien oder Text mit Compiler                          | ❌ Ein JSON je Locale                     | ⚠️ Quelltext inline, Übersetzungen zentral        |
 | **TypeScript**                      | ✅ Automatisch erzeugte Typen                                                 | ✅ Typisierte Nachrichtenfunktionen       | ⚠️ Keine typisierbaren Schlüssel (Quelltext-Hash) |
 | **Fehlende Übersetzungen erkennen** | ✅ Typfehler, Build-Warnungen, `npx intlayer test` in CI                      | ⚠️ Fallback auf Basis-Locale              | ⚠️ Fallback auf Quelltext                         |

@@ -4,7 +4,7 @@ description: Declares and renders Markdown / rich text content with Intlayer (md
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n, markdown, mdx, rich-text]

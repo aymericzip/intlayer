@@ -1101,7 +1101,7 @@ Uruchom `npx intlayer test` w CI. Build kończy się błędem, gdy w zadeklarowa
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">
 
-Tak. Intlayer jest open source na licencji Apache 2.0, a biblioteka, CLI, edytor wizualny i kompilator są darmowe, także do zastosowań komercyjnych. Hostowany CMS to opcjonalna płatna usługa, którą można też [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Tak. Intlayer jest open source na licencji MIT, a biblioteka, CLI, edytor wizualny i kompilator są darmowe, także do zastosowań komercyjnych. Hostowany CMS to opcjonalna płatna usługa, którą można też [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 - [Samodzielne hostowanie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)
 

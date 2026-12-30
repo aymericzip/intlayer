@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-30
 priority: 1
 title: Intlayer Hizmet Koşulları
 description: Intlayer'ın web sitesi ve CMS üzerinden topladığı bilgileri nasıl işlediğini öğrenin. Farklı formatlar ve kullanım durumları için dokümantasyonu takip edin.
@@ -30,11 +30,17 @@ Intlayer'ı kullanarak bu kullanım koşullarına bağlı kalmayı kabul etmiş 
 
 ## 2. Lisans
 
-Intlayer, **Apache 2.0 lisansı** ile dağıtılır. Bu lisans, kodun hem açık kaynak hem de ticari projelerde kullanılmasına, değiştirilmesine ve dağıtılmasına izin verir. Kullanıcılar kaynak kodunu değiştirebilir ve [katkı rehberimizde](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) belirtilen kurallara uygun olarak pull request ile katkı sunabilir. Ticari amaçla kodun izinsiz kopyalanması kesinlikle yasaktır.
+Intlayer paketleri [MIT lisansı](https://github.com/aymericzip/intlayer/blob/main/LICENSE) ile dağıtılır. Bunları açık kaynak ve ticari projelerde ücretsiz olarak kullanabilir, değiştirebilir ve dağıtabilirsiniz.
+
+Intlayer Studio, backend’i, GitHub App ve marketplace, [Commons Clause içeren Apache 2.0 lisansı](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md) ile dağıtılır. Bunları şirketiniz içinde de ücretsiz olarak okuyabilir, değiştirebilir, paylaşabilir ve kendi sunucularınızda barındırabilirsiniz.
+
+Katkılarınızı bekliyoruz; katkılar [katkı rehberimize](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) uyar.
 
 ## 3. Ticari Kullanım
 
-Intlayer'ı ticari projelerde kullanabilirsiniz. Ancak, kodu doğrudan rakip araçlar üretmek için önemli bir dönüşüm veya değer katmadan yeniden kullanmak yasaktır.
+Intlayer’ı ticari projelerde kullanabilir ve onunla geliştirdiğiniz uygulamaları satabilirsiniz.
+
+Yazılı onayımız olmadan Studio’yu, backend’ini, GitHub App’i veya marketplace’i ya da değerinin tamamı veya önemli bir kısmı bunlardan gelen bir hizmeti satamazsınız. Ticari lisans istemek için [contact@intlayer.org](mailto:contact@intlayer.org) adresine yazın.
 
 ## 4. Sorumluluk
 
@@ -50,7 +56,7 @@ Kullanıcılar, katkı rehberimizde belirtilen kurallara uyarak Intlayer'a katk�
 
 ## 7. Atıf
 
-Intlayer kodunu genişleten veya kullanan herhangi bir araç, Intlayer'ı açıkça kaynak olarak belirtmelidir. Bu atıf hem kaynak kodda hem de kullanıcıya veya tanıtım dokümantasyonunda görünür olmalıdır.
+Intlayer kodunu yeniden dağıtırsanız telif hakkı ve lisans bildirimlerini koruyun. Lisanslar, Intlayer adı ve logosu üzerinde hiçbir hak vermez.
 
 ## 8. Koşulların Değiştirilmesi
 

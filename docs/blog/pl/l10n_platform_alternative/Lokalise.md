@@ -80,18 +80,18 @@ Intlayer trzyma pętlę w Twoim repo i CI:
 
 ## Porównanie
 
-|                      | Lokalise                                | Intlayer                                 |
-| :------------------- | :-------------------------------------- | :--------------------------------------- |
-| Licencja             | Własnościowa                            | Apache-2.0 (CMS: Commons Clause)         |
-| Hosting              | Chmura Lokalise                         | Darmowy self-hosting lub chmura Intlayer |
-| Rozliczenie          | Processed words, według planu           | Darmowy self-hosting, rachunek za model  |
-| Tłumaczenie AI       | Wbudowane, liczone jako processed words | Twój klucz lub lokalny model             |
-| Źródło prawdy        | Projekt Lokalise synchronizowany z repo | Repo, opcjonalnie CMS                    |
-| Bezpieczeństwo typów | Zależy od Twojej biblioteki i18n        | Generowane z treści                      |
-| Narzędzia projektowe | Plugin do Figmy                         | Brak                                     |
-| Mobile               | SDK dla iOS i Androida, over-the-air    | Tylko React Native i Expo                |
-| Platformy            | Dowolne                                 | Tylko frameworki JavaScript              |
-| Audyt i18n i SEO     | Nie                                     | `intlayer scan`, rozszerzenie Chrome     |
+|                      | Lokalise                                | Intlayer                                  |
+| :------------------- | :-------------------------------------- | :---------------------------------------- |
+| Licencja             | Własnościowa                            | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting              | Chmura Lokalise                         | Darmowy self-hosting lub chmura Intlayer  |
+| Rozliczenie          | Processed words, według planu           | Darmowy self-hosting, rachunek za model   |
+| Tłumaczenie AI       | Wbudowane, liczone jako processed words | Twój klucz lub lokalny model              |
+| Źródło prawdy        | Projekt Lokalise synchronizowany z repo | Repo, opcjonalnie CMS                     |
+| Bezpieczeństwo typów | Zależy od Twojej biblioteki i18n        | Generowane z treści                       |
+| Narzędzia projektowe | Plugin do Figmy                         | Brak                                      |
+| Mobile               | SDK dla iOS i Androida, over-the-air    | Tylko React Native i Expo                 |
+| Platformy            | Dowolne                                 | Tylko frameworki JavaScript               |
+| Audyt i18n i SEO     | Nie                                     | `intlayer scan`, rozszerzenie Chrome      |
 
 ## Gdzie Intlayer ma braki
 

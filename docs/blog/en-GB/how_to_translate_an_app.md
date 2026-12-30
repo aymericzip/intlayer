@@ -281,7 +281,7 @@ Add a language switcher, give each language its own URL and declare `hreflang` l
 
 <Question title="How can I translate my app for free?">
 
-Use an open-source i18n library and write the translations yourself, or have them written by a coding agent you already pay for or a local model. Intlayer's library and CLI are free under Apache 2.0, and `intlayer fill` works with Ollama, so you can translate without paying for an API.
+Use an open-source i18n library and write the translations yourself, or have them written by a coding agent you already pay for or a local model. Intlayer's library and CLI are free under MIT, and `intlayer fill` works with Ollama, so you can translate without paying for an API.
 
 </Question>
 <Question title="Can I translate my app without rewriting the code?">

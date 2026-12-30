@@ -81,7 +81,7 @@ Brak kroku synchronizacji oznacza brak konfliktów między repo a platformą i b
 |                         | Phrase Strings                                  | Intlayer                                  |
 | :---------------------- | :---------------------------------------------- | :---------------------------------------- |
 | Dla kogo                | Zespoły lokalizacyjne, agencje, duże firmy      | Deweloperzy wydający aplikacje JavaScript |
-| Licencja                | Własnościowa                                    | Apache-2.0 (CMS: Commons Clause)          |
+| Licencja                | Własnościowa                                    | MIT (Studio: Apache 2.0 + Commons Clause) |
 | Hosting                 | Chmura Phrase                                   | Darmowy self-hosting lub chmura Intlayer  |
 | Tłumaczenie AI          | Wbudowane, w ramach planów Phrase               | Twój klucz lub lokalny model              |
 | Tłumaczenie przez ludzi | Sprzedawane na platformie, od 0,06 US$ za słowo | Twoi własni recenzenci                    |
@@ -102,7 +102,7 @@ Brak kroku synchronizacji oznacza brak konfliktów między repo a platformą i b
 
 ## Co obejmuje „za darmo"
 
-Intlayer jest w całości na Apache-2.0 (CMS: Commons Clause): biblioteka, CLI, edytor wizualny, backend CMS i dashboard. W trybie self-hosted backend całkowicie wyłącza rozliczenia: brak limitu stanowisk, projektów i miejsca, a AI działa na konfiguracji Twojego własnego dostawcy. Hostowana chmura Intlayer ma płatne plany dla zespołów, które wolą nie utrzymywać serwerów.
+Intlayer jest w całości na MIT (Studio: Apache 2.0 + Commons Clause): biblioteka, CLI, edytor wizualny, backend CMS i dashboard. W trybie self-hosted backend całkowicie wyłącza rozliczenia: brak limitu stanowisk, projektów i miejsca, a AI działa na konfiguracji Twojego własnego dostawcy. Hostowana chmura Intlayer ma płatne plany dla zespołów, które wolą nie utrzymywać serwerów.
 
 Nadal płacisz za dwie rzeczy: maszynę, na której działa, i tokeny zużywane przez Twój model.
 

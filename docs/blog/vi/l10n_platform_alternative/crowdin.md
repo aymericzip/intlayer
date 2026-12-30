@@ -96,7 +96,7 @@ Intlayer khởi đầu là một thư viện i18n, rồi một CMS phát triển
 
 |                          | Crowdin                                           | Intlayer                                  |
 | :----------------------- | :------------------------------------------------ | :---------------------------------------- |
-| Giấy phép                | Nền tảng độc quyền, CLI và SDK mã nguồn mở        | Apache-2.0 (CMS: Commons Clause)          |
+| Giấy phép                | Nền tảng độc quyền, CLI và SDK mã nguồn mở        | MIT (Studio: Apache 2.0 + Commons Clause) |
 | Hosting                  | Cloud của Crowdin                                 | Tự host miễn phí, hoặc cloud của Intlayer |
 | Tính phí                 | Hosted words, theo gói                            | Miễn phí khi tự host, chỉ trả phí mô hình |
 | Dịch bằng AI             | Tích hợp sẵn, theo gói của Crowdin                | Khóa của bạn hoặc mô hình cục bộ          |

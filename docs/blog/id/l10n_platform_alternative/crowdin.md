@@ -94,19 +94,19 @@ Intlayer berawal sebagai library i18n, lalu tumbuh CMS di sekitarnya. Bagian yan
 
 ## Perbandingan
 
-|                    | Crowdin                                         | Intlayer                                 |
-| :----------------- | :---------------------------------------------- | :--------------------------------------- |
-| Lisensi            | Platform proprietary, CLI dan SDK open source   | Apache-2.0 (CMS: Commons Clause)         |
-| Hosting            | Cloud Crowdin                                   | Self-host gratis, atau cloud Intlayer    |
-| Penagihan          | Hosted words, per paket                         | Gratis jika self-host, hanya biaya model |
-| Terjemahan AI      | Bawaan, dalam paket Crowdin                     | Key Anda sendiri atau model lokal        |
-| Sumber kebenaran   | Proyek Crowdin, disinkronkan dengan repo        | Repo, opsional CMS                       |
-| Keamanan tipe      | Bergantung pada library i18n Anda               | Dihasilkan dari konten                   |
-| Edit dalam konteks | Ya                                              | Ya, menulis kembali ke file konten       |
-| Format file        | Puluhan: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown        |
-| Platform           | Semua                                           | Hanya framework JavaScript               |
-| Penerjemah manusia | Marketplace vendor dan komunitas                | Reviewer Anda sendiri                    |
-| Audit i18n dan SEO | Tidak                                           | `intlayer scan`, ekstensi Chrome         |
+|                    | Crowdin                                         | Intlayer                                  |
+| :----------------- | :---------------------------------------------- | :---------------------------------------- |
+| Lisensi            | Platform proprietary, CLI dan SDK open source   | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting            | Cloud Crowdin                                   | Self-host gratis, atau cloud Intlayer     |
+| Penagihan          | Hosted words, per paket                         | Gratis jika self-host, hanya biaya model  |
+| Terjemahan AI      | Bawaan, dalam paket Crowdin                     | Key Anda sendiri atau model lokal         |
+| Sumber kebenaran   | Proyek Crowdin, disinkronkan dengan repo        | Repo, opsional CMS                        |
+| Keamanan tipe      | Bergantung pada library i18n Anda               | Dihasilkan dari konten                    |
+| Edit dalam konteks | Ya                                              | Ya, menulis kembali ke file konten        |
+| Format file        | Puluhan: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown         |
+| Platform           | Semua                                           | Hanya framework JavaScript                |
+| Penerjemah manusia | Marketplace vendor dan komunitas                | Reviewer Anda sendiri                     |
+| Audit i18n dan SEO | Tidak                                           | `intlayer scan`, ekstensi Chrome          |
 
 ## Kekurangan Intlayer
 

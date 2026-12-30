@@ -281,7 +281,7 @@ Tambahkan pengalih bahasa, beri setiap bahasa URL sendiri, dan deklarasikan taut
 
 <Question title="Bagaimana cara menerjemahkan aplikasi saya secara gratis?">
 
-Gunakan library i18n open source dan tulis terjemahannya sendiri, atau serahkan ke coding agent yang sudah Anda bayar atau model lokal. Library dan CLI Intlayer gratis di bawah Apache 2.0, dan `intlayer fill` bekerja dengan Ollama, jadi Anda bisa menerjemahkan tanpa membayar API.
+Gunakan library i18n open source dan tulis terjemahannya sendiri, atau serahkan ke coding agent yang sudah Anda bayar atau model lokal. Library dan CLI Intlayer gratis di bawah MIT, dan `intlayer fill` bekerja dengan Ollama, jadi Anda bisa menerjemahkan tanpa membayar API.
 
 </Question>
 <Question title="Bisakah saya menerjemahkan aplikasi tanpa menulis ulang kode?">

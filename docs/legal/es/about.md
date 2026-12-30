@@ -26,7 +26,7 @@ Intlayer es la solución de internacionalización (i18n) más avanzada para apli
 - **Primeras líneas de código:** 2022, en un proyecto interno
 - **Primera versión pública:** 2024
 - **Commits:** más de 8.000 en el [repositorio público de GitHub](https://github.com/aymericzip/intlayer)
-- **Licencia:** Apache 2.0
+- **Licencia:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **Financiación:** ninguna ronda de inversión
 - **Coste:** gratuito; cada herramienta se puede alojar por tu cuenta
 - **Frameworks:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native y backends Node.js
@@ -66,7 +66,7 @@ Aymeric escribió las primeras líneas de Intlayer en 2022, dentro de un sistema
 
 ## ¿Quién desarrolla Intlayer y cómo se financia?
 
-Intlayer lo desarrolla su comunidad. Empleados y colaboradores open source han trabajado en el proyecto, y la [página de colaboradores](https://intlayer.org/contributors) los recoge. Todo el código es open source bajo licencia Apache 2.0.
+Intlayer lo desarrolla su comunidad. Empleados y colaboradores open source han trabajado en el proyecto, y la [página de colaboradores](https://intlayer.org/contributors) los recoge. Todo el código es open source bajo licencia MIT (Studio: Apache 2.0 + Commons Clause).
 
 Intlayer nunca ha levantado fondos. Quiere seguir siendo open source e impulsado por su comunidad, al contrario que las soluciones cuyo negocio es vender traducciones.
 

@@ -88,7 +88,7 @@ RUN find . -path "*/src/*" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.
 # Runner stage — inherits system deps (chromium etc.) from base
 FROM base AS runner
 
-LABEL org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
+LABEL org.opencontainers.image.licenses="MIT AND Apache-2.0 AND LicenseRef-Commons-Clause-1.0"
 
 ENV NODE_ENV=production
 

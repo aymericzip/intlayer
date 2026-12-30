@@ -1101,7 +1101,7 @@ vinext إضافة Vite مفتوحة المصدر تديرها Cloudflare، وت�
 </Question>
 <Question title="هل Intlayer مجاني ومفتوح المصدر؟">
 
-نعم. Intlayer مفتوح المصدر بترخيص Apache 2.0، والمكتبة وCLI والمحرر المرئي والمترجم البرمجي مجانية للاستخدام، بما في ذلك الاستخدام التجاري. نظام إدارة المحتوى المستضاف خدمة مدفوعة اختيارية، ويمكن أيضاً [استضافته ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
+نعم. Intlayer مفتوح المصدر بترخيص MIT، والمكتبة وCLI والمحرر المرئي والمترجم البرمجي مجانية للاستخدام، بما في ذلك الاستخدام التجاري. نظام إدارة المحتوى المستضاف خدمة مدفوعة اختيارية، ويمكن أيضاً [استضافته ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
 
 - [الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
 

@@ -78,20 +78,20 @@ No sync step means no conflict between the repo and the platform, and no release
 
 ## Side by side
 
-|                        | Phrase Strings                              | Intlayer                                 |
-| :--------------------- | :------------------------------------------ | :--------------------------------------- |
-| Built for              | Localisation teams, agencies, enterprises   | Developers shipping JavaScript apps      |
-| Licence                | Proprietary                                 | Apache-2.0 (CMS: Commons Clause)         |
-| Hosting                | Phrase cloud                                | Self-hosted for free, or Intlayer cloud  |
-| AI translation         | Built in, on Phrase's plans                 | Your own key or a local model            |
-| Human translation      | Sold on the platform, from US$0.06 per word | Your own reviewers                       |
-| Translation memory, QA | Yes                                         | No                                       |
-| Source of truth        | Phrase project, synced with the repo        | The repo, optionally the CMS             |
-| Type safety            | Depends on your i18n library                | Generated from the content               |
-| AI agents              | MCP server                                  | MCP server, Agent Skills, LSP            |
-| Documents              | Yes, through Phrase TMS                     | Markdown only (`intlayer doc translate`) |
-| Platforms              | Any                                         | JavaScript frameworks only               |
-| i18n and SEO audit     | No                                          | `intlayer scan`, Chrome extension        |
+|                        | Phrase Strings                              | Intlayer                                  |
+| :--------------------- | :------------------------------------------ | :---------------------------------------- |
+| Built for              | Localisation teams, agencies, enterprises   | Developers shipping JavaScript apps       |
+| Licence                | Proprietary                                 | MIT (Studio: Apache 2.0 + Commons Clause) |
+| Hosting                | Phrase cloud                                | Self-hosted for free, or Intlayer cloud   |
+| AI translation         | Built in, on Phrase's plans                 | Your own key or a local model             |
+| Human translation      | Sold on the platform, from US$0.06 per word | Your own reviewers                        |
+| Translation memory, QA | Yes                                         | No                                        |
+| Source of truth        | Phrase project, synced with the repo        | The repo, optionally the CMS              |
+| Type safety            | Depends on your i18n library                | Generated from the content                |
+| AI agents              | MCP server                                  | MCP server, Agent Skills, LSP             |
+| Documents              | Yes, through Phrase TMS                     | Markdown only (`intlayer doc translate`)  |
+| Platforms              | Any                                         | JavaScript frameworks only                |
+| i18n and SEO audit     | No                                          | `intlayer scan`, Chrome extension         |
 
 ## Where Intlayer falls short
 
@@ -102,7 +102,7 @@ No sync step means no conflict between the repo and the platform, and no release
 
 ## What "free" covers
 
-Intlayer is Apache-2.0 (CMS: Commons Clause) end to end: the library, the CLI, the visual editor, the CMS backend and the dashboard. In self-hosted mode, the backend turns off billing entirely: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
+Intlayer is MIT (Studio: Apache 2.0 + Commons Clause) end to end: the library, the CLI, the visual editor, the CMS backend and the dashboard. In self-hosted mode, the backend turns off billing entirely: no seat, project or storage limit, and AI runs on your own provider configuration. The hosted Intlayer cloud has paid plans for teams that would rather not run servers.
 
 You still pay for two things: the machine it runs on, and the tokens your model consumes.
 

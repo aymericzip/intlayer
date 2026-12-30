@@ -81,7 +81,7 @@ Ohne Sync-Schritt gibt es keinen Konflikt zwischen Repo und Plattform und kein R
 |                         | Phrase Strings                                   | Intlayer                                      |
 | :---------------------- | :----------------------------------------------- | :-------------------------------------------- |
 | Gebaut für              | Lokalisierungsteams, Agenturen, Konzerne         | Entwickler, die JavaScript-Apps ausliefern    |
-| Lizenz                  | Proprietär                                       | Apache-2.0 (CMS: Commons Clause)              |
+| Lizenz                  | Proprietär                                       | MIT (Studio: Apache 2.0 + Commons Clause)     |
 | Hosting                 | Phrase-Cloud                                     | Kostenlos selbst gehostet oder Intlayer-Cloud |
 | KI-Übersetzung          | Integriert, über die Phrase-Pläne                | Ihr eigener Key oder ein lokales Modell       |
 | Menschliche Übersetzung | Auf der Plattform verkauft, ab 0,06 US$ pro Wort | Ihre eigenen Reviewer                         |
@@ -102,7 +102,7 @@ Ohne Sync-Schritt gibt es keinen Konflikt zwischen Repo und Plattform und kein R
 
 ## Was „kostenlos" abdeckt
 
-Intlayer steht durchgehend unter Apache-2.0 (CMS: Commons Clause): die Bibliothek, die CLI, der Visual Editor, das CMS-Backend und das Dashboard. Im selbst gehosteten Modus schaltet das Backend die Abrechnung komplett ab: keine Begrenzung bei Seats, Projekten oder Speicher, und die KI läuft mit der Konfiguration Ihres eigenen Anbieters. Die gehostete Intlayer-Cloud hat kostenpflichtige Pläne für Teams, die keine Server betreiben möchten.
+Intlayer steht durchgehend unter MIT (Studio: Apache 2.0 + Commons Clause): die Bibliothek, die CLI, der Visual Editor, das CMS-Backend und das Dashboard. Im selbst gehosteten Modus schaltet das Backend die Abrechnung komplett ab: keine Begrenzung bei Seats, Projekten oder Speicher, und die KI läuft mit der Konfiguration Ihres eigenen Anbieters. Die gehostete Intlayer-Cloud hat kostenpflichtige Pläne für Teams, die keine Server betreiben möchten.
 
 Zwei Dinge bezahlen Sie trotzdem: den Rechner, auf dem es läuft, und die Tokens, die Ihr Modell verbraucht.
 

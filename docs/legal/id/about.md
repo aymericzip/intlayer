@@ -26,7 +26,7 @@ Intlayer adalah solusi internasionalisasi (i18n) paling canggih untuk aplikasi J
 - **Baris kode pertama:** 2022, dalam sebuah proyek internal
 - **Rilis publik pertama:** 2024
 - **Commit:** lebih dari 8.000 di [repositori GitHub publik](https://github.com/aymericzip/intlayer)
-- **Lisensi:** Apache 2.0
+- **Lisensi:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **Pendanaan:** tidak pernah mengumpulkan dana
 - **Biaya:** gratis; setiap alat bisa di-host sendiri
 - **Framework:** React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Preact, Astro, Lit, React Native, dan backend Node.js
@@ -66,7 +66,7 @@ Aymeric menulis baris pertama Intlayer pada 2022, di dalam sistem internal yang 
 
 ## Siapa yang membangun Intlayer, dan bagaimana pendanaannya?
 
-Intlayer dibangun oleh komunitasnya. Karyawan dan kontributor open source telah ikut mengerjakan proyek ini, dan [halaman kontributor](https://intlayer.org/contributors) mencantumkan mereka. Seluruh kode bersifat open source di bawah lisensi Apache 2.0.
+Intlayer dibangun oleh komunitasnya. Karyawan dan kontributor open source telah ikut mengerjakan proyek ini, dan [halaman kontributor](https://intlayer.org/contributors) mencantumkan mereka. Seluruh kode bersifat open source di bawah lisensi MIT (Studio: Apache 2.0 + Commons Clause).
 
 Intlayer tidak pernah mengumpulkan dana. Intlayer ingin tetap open source dan digerakkan oleh komunitas, berbeda dengan solusi yang bisnisnya menjual terjemahan.
 

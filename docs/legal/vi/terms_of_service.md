@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Điều Khoản Dịch Vụ Intlayer
 description: Tìm hiểu cách Intlayer xử lý thông tin thu thập qua trang web và CMS của chúng tôi. Theo dõi tài liệu để hiểu các định dạng và trường hợp sử dụng khác nhau.
@@ -30,11 +30,17 @@ Bằng việc sử dụng Intlayer, bạn đồng ý bị ràng buộc bởi cá
 
 ## 2. Giấy phép
 
-Intlayer được phân phối theo **giấy phép Apache 2.0** cho phép sử dụng, chỉnh sửa và phân phối mã nguồn cho cả các dự án mã nguồn mở và thương mại. Người dùng được phép chỉnh sửa mã nguồn và gửi đóng góp thông qua pull request theo các hướng dẫn được thiết lập trong [hướng dẫn đóng góp](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) của chúng tôi. Việc đánh cắp mã nguồn để sử dụng thương mại bị nghiêm cấm tuyệt đối.
+Các gói của Intlayer được phân phối theo [giấy phép MIT](https://github.com/aymericzip/intlayer/blob/main/LICENSE). Bạn có thể sử dụng, chỉnh sửa và phân phối miễn phí, trong cả dự án mã nguồn mở lẫn thương mại.
+
+Intlayer Studio, backend của Studio, GitHub App và marketplace được phân phối theo [giấy phép Apache 2.0 kèm Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md). Bạn có thể đọc, chỉnh sửa, chia sẻ và tự lưu trữ miễn phí, kể cả trong công ty của bạn.
+
+Chúng tôi hoan nghênh mọi đóng góp theo [hướng dẫn đóng góp](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md).
 
 ## 3. Sử Dụng Thương Mại
 
-Bạn được phép sử dụng Intlayer cho các dự án thương mại. Tuy nhiên, việc tái sử dụng mã nguồn để tạo ra các công cụ cạnh tranh trực tiếp dựa trên Intlayer mà không có sự biến đổi đáng kể hoặc bổ sung giá trị đáng kể là bị cấm.
+Bạn có thể dùng Intlayer trong dự án thương mại và bán các ứng dụng bạn xây dựng bằng Intlayer.
+
+Bạn không được bán Studio, backend của Studio, GitHub App hoặc marketplace, hay một dịch vụ có giá trị hoàn toàn hoặc phần lớn đến từ chúng, nếu không có thỏa thuận bằng văn bản của chúng tôi. Để yêu cầu giấy phép thương mại, hãy viết thư đến [contact@intlayer.org](mailto:contact@intlayer.org).
 
 ## 4. Trách Nhiệm
 
@@ -50,7 +56,7 @@ Người dùng được khuyến khích đóng góp cho Intlayer bằng cách tu
 
 ## 7. Ghi nhận
 
-Bất kỳ công cụ nào được phát triển để mở rộng hoặc sử dụng mã nguồn của Intlayer phải rõ ràng ghi nhận Intlayer là cơ sở của mã nguồn. Việc ghi nhận này phải hiển thị trong mã nguồn cũng như trong bất kỳ tài liệu người dùng hoặc tài liệu quảng bá nào.
+Nếu bạn phân phối lại mã của Intlayer, hãy giữ nguyên thông báo bản quyền và giấy phép. Các giấy phép không trao bất kỳ quyền nào đối với tên và logo Intlayer.
 
 ## 8. Sửa đổi Điều khoản
 

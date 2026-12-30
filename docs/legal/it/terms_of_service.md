@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Termini di Servizio di Intlayer
 description: Scopri come Intlayer gestisce le informazioni raccolte tramite il nostro sito web e CMS. Segui la documentazione per comprendere i diversi formati e casi d'uso.
@@ -30,11 +30,17 @@ Utilizzando Intlayer, accetti di essere vincolato da questi termini di utilizzo.
 
 ## 2. Licenza
 
-Intlayer è distribuito sotto la **licenza Apache 2.0** che consente l'uso, la modifica e la distribuzione del codice sia per progetti open-source che commerciali. Gli utenti sono autorizzati a modificare il codice sorgente e a inviare contributi tramite pull request in conformità con le linee guida stabilite nella nostra [guida ai contributi](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md). Il furto di codice per uso commerciale è severamente vietato.
+I pacchetti di Intlayer sono distribuiti con [licenza MIT](https://github.com/aymericzip/intlayer/blob/main/LICENSE). Puoi usarli, modificarli e distribuirli gratuitamente, in progetti open source e commerciali.
+
+Intlayer Studio, il suo backend, la GitHub App e il marketplace sono distribuiti con [licenza Apache 2.0 con la Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md). Puoi leggerli, modificarli, condividerli e ospitarli da te gratuitamente, anche nella tua azienda.
+
+I contributi sono benvenuti e seguono la nostra [guida alla contribuzione](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md).
 
 ## 3. Uso Commerciale
 
-È consentito utilizzare Intlayer per progetti commerciali. Tuttavia, è vietato riutilizzare il codice per creare strumenti concorrenti diretti basati su Intlayer senza una trasformazione significativa o un'aggiunta sostanziale di valore.
+Puoi usare Intlayer in progetti commerciali e vendere le applicazioni che crei con esso.
+
+Non puoi vendere Studio, il suo backend, la GitHub App o il marketplace, né un servizio il cui valore derivi interamente o sostanzialmente da essi, senza il nostro accordo scritto. Per richiedere una licenza commerciale, scrivi a [contact@intlayer.org](mailto:contact@intlayer.org).
 
 ## 4. Responsabilità
 
@@ -50,7 +56,7 @@ Gli utenti sono incoraggiati a contribuire a Intlayer seguendo le linee guida fo
 
 ## 7. Attribuzione
 
-Qualsiasi strumento sviluppato per estendere o utilizzare il codice di Intlayer deve chiaramente attribuire a Intlayer la base del codice. Questa attribuzione deve essere visibile nel codice sorgente così come in qualsiasi documentazione utente o promozionale.
+Se ridistribuisci il codice di Intlayer, conserva le note di copyright e di licenza. Le licenze non concedono alcun diritto sul nome e sul logo Intlayer.
 
 ## 8. Modifica dei Termini
 

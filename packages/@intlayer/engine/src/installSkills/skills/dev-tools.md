@@ -4,7 +4,7 @@ description: Sets up Intlayer developer tooling - ESLint / oxlint rules, the Lan
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   mcp-server: "@intlayer/mcp"
   category: productivity
   tags: [i18n, eslint, lsp, mcp, ci, devtools]

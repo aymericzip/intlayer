@@ -313,7 +313,7 @@ Aplikacja stająca się wielojęzyczną potrzebuje także:
 
 Prędzej czy później marketingowiec lub tłumacz zechce zmienić zdanie. [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) pozwala kliknąć tekst w działającej aplikacji i go edytować. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) zarządza treścią zdalnie i może ją publikować bez ponownego wdrożenia.
 
-Oba możesz dodać później. Biblioteka, CLI, compiler i edytor wizualny są darmowe na licencji Apache 2.0. Hostowany CMS ma płatne plany i można go [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Oba możesz dodać później. Biblioteka, CLI, compiler i edytor wizualny są darmowe na licencji MIT. Hostowany CMS ma płatne plany i można go [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 ## Istniejące projekty
 

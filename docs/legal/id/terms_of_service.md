@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Ketentuan Layanan Intlayer
 description: Temukan bagaimana Intlayer menangani informasi yang dikumpulkan melalui situs web dan CMS kami. Ikuti dokumentasi untuk memahami berbagai format dan kasus penggunaan.
@@ -30,11 +30,17 @@ Dengan menggunakan Intlayer, Anda setuju untuk terikat oleh ketentuan penggunaan
 
 ## 2. Lisensi
 
-Intlayer didistribusikan di bawah **lisensi Apache 2.0** yang memungkinkan penggunaan, modifikasi, dan distribusi kode untuk proyek open-source maupun komersial. Pengguna diperbolehkan untuk memodifikasi kode sumber dan mengirimkan kontribusi melalui pull request sesuai dengan pedoman yang ditetapkan dalam [panduan kontribusi](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) kami. Pencurian kode untuk penggunaan komersial sangat dilarang.
+Paket Intlayer didistribusikan dengan [lisensi MIT](https://github.com/aymericzip/intlayer/blob/main/LICENSE). Anda dapat menggunakan, mengubah, dan mendistribusikannya secara gratis, di proyek open source maupun komersial.
+
+Intlayer Studio, backend-nya, GitHub App, dan marketplace didistribusikan dengan [lisensi Apache 2.0 dengan Commons Clause](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md). Anda dapat membaca, mengubah, membagikan, dan meng-host sendiri secara gratis, termasuk di dalam perusahaan Anda.
+
+Kontribusi sangat diterima dan mengikuti [panduan kontribusi](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md) kami.
 
 ## 3. Penggunaan Komersial
 
-Anda diperbolehkan menggunakan Intlayer untuk proyek komersial. Namun, penggunaan ulang kode untuk membuat alat pesaing langsung berdasarkan Intlayer tanpa transformasi signifikan atau penambahan nilai substansial dilarang.
+Anda dapat menggunakan Intlayer di proyek komersial dan menjual aplikasi yang Anda buat dengannya.
+
+Anda tidak boleh menjual Studio, backend-nya, GitHub App, atau marketplace, maupun layanan yang nilainya seluruhnya atau sebagian besar berasal darinya, tanpa persetujuan tertulis kami. Untuk meminta lisensi komersial, hubungi [contact@intlayer.org](mailto:contact@intlayer.org).
 
 ## 4. Tanggung Jawab
 
@@ -50,7 +56,7 @@ Pengguna didorong untuk berkontribusi pada Intlayer dengan mengikuti pedoman yan
 
 ## 7. Atribusi
 
-Alat apa pun yang dikembangkan untuk memperluas atau memanfaatkan kode Intlayer harus secara jelas memberikan kredit kepada Intlayer sebagai dasar kode tersebut. Atribusi ini harus terlihat dalam kode sumber serta dalam dokumentasi pengguna atau promosi apa pun.
+Jika Anda mendistribusikan ulang kode Intlayer, pertahankan pemberitahuan hak cipta dan lisensinya. Lisensi tersebut tidak memberikan hak apa pun atas nama dan logo Intlayer.
 
 ## 8. Modifikasi Ketentuan
 

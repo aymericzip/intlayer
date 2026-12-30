@@ -26,7 +26,7 @@ Intlayer は、JavaScript アプリケーションのための最も高度な国
 - **最初のコード:** 2022 年、社内プロジェクトの中で
 - **最初の公開リリース:** 2024 年
 - **コミット数:** [公開 GitHub リポジトリ](https://github.com/aymericzip/intlayer)で 8,000 以上
-- **ライセンス:** Apache 2.0
+- **ライセンス:** MIT (Studio: Apache 2.0 + Commons Clause)
 - **資金調達:** なし
 - **費用:** 無料。すべてのツールをセルフホスト可能
 - **対応フレームワーク:** React、Next.js、Vue、Nuxt、Svelte、Angular、Solid、Preact、Astro、Lit、React Native、Node.js バックエンド
@@ -66,7 +66,7 @@ Aymeric は 2022 年、複数のアプリケーションをつなぐ社内シス
 
 ## Intlayer を開発しているのは誰で、資金はどうしているのですか？
 
-Intlayer はコミュニティによって開発されています。従業員とオープンソースのコントリビューターがプロジェクトに携わっており、[コントリビューターページ](https://intlayer.org/contributors)で一覧を見られます。コードはすべて Apache 2.0 ライセンスのオープンソースです。
+Intlayer はコミュニティによって開発されています。従業員とオープンソースのコントリビューターがプロジェクトに携わっており、[コントリビューターページ](https://intlayer.org/contributors)で一覧を見られます。コードはすべて MIT (Studio: Apache 2.0 + Commons Clause) ライセンスのオープンソースです。
 
 Intlayer は一度も資金調達をしていません。翻訳の販売を事業とするソリューションとは異なり、オープンソースでコミュニティ主導のプロジェクトであり続けることを目指しています。
 

@@ -609,7 +609,7 @@ Sì. I dizionari remoti supportano le [varianti di contenuto](https://github.com
 </Question>
 <Question title="Studio è gratuito?">
 
-La libreria Intlayer, la CLI, il compilatore e l'editor visivo sono gratuiti e open source sotto licenza Apache 2.0. Studio ospitato è un servizio a pagamento opzionale, e può essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) invece.
+La libreria Intlayer, la CLI, il compilatore e l'editor visivo sono gratuiti e open source sotto licenza MIT. Studio ospitato è un servizio a pagamento opzionale, e può essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md) invece.
 
 - [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md)
 

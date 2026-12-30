@@ -330,7 +330,7 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="Бесплатен ли визуальный редактор?">
 
-Да. Визуальный редактор является частью проекта с открытым исходным кодом, по лицензии Apache 2.0, включая коммерческое использование. Только размещённая [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) является платным сервисом, и её также можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
+Да. Визуальный редактор является частью проекта с открытым исходным кодом, по лицензии MIT, включая коммерческое использование. Только размещённая [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) является платным сервисом, и её также можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 - [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)

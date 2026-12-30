@@ -78,20 +78,20 @@ Phrase 按三条产品线销售计划：企业、开发者与设计师、自由�
 
 ## 对比
 
-|                  | Phrase Strings                 | Intlayer                                |
-| :--------------- | :----------------------------- | :-------------------------------------- |
-| 面向             | 本地化团队、翻译公司、大企业   | 发布 JavaScript 应用的开发者            |
-| 许可证           | 专有                           | Apache-2.0 (CMS: Commons Clause)        |
-| 托管             | Phrase 云                      | 免费自托管，或 Intlayer 云              |
-| AI 翻译          | 内置，按 Phrase 计划           | 你自己的密钥或本地模型                  |
-| 人工翻译         | 在平台上销售，每词 0.06 美元起 | 你自己的审核人员                        |
-| 翻译记忆库、QA   | 有                             | 无                                      |
-| 单一事实来源     | 与仓库同步的 Phrase 项目       | 仓库，可选 CMS                          |
-| 类型安全         | 取决于你的 i18n 库             | 由内容生成                              |
-| AI 智能体        | MCP 服务器                     | MCP 服务器、Agent Skills、LSP           |
-| 文档             | 有，通过 Phrase TMS            | 仅 Markdown（`intlayer doc translate`） |
-| 平台             | 全部                           | 仅 JavaScript 框架                      |
-| i18n 与 SEO 审计 | 无                             | `intlayer scan`、Chrome 扩展            |
+|                  | Phrase Strings                 | Intlayer                                  |
+| :--------------- | :----------------------------- | :---------------------------------------- |
+| 面向             | 本地化团队、翻译公司、大企业   | 发布 JavaScript 应用的开发者              |
+| 许可证           | 专有                           | MIT (Studio: Apache 2.0 + Commons Clause) |
+| 托管             | Phrase 云                      | 免费自托管，或 Intlayer 云                |
+| AI 翻译          | 内置，按 Phrase 计划           | 你自己的密钥或本地模型                    |
+| 人工翻译         | 在平台上销售，每词 0.06 美元起 | 你自己的审核人员                          |
+| 翻译记忆库、QA   | 有                             | 无                                        |
+| 单一事实来源     | 与仓库同步的 Phrase 项目       | 仓库，可选 CMS                            |
+| 类型安全         | 取决于你的 i18n 库             | 由内容生成                                |
+| AI 智能体        | MCP 服务器                     | MCP 服务器、Agent Skills、LSP             |
+| 文档             | 有，通过 Phrase TMS            | 仅 Markdown（`intlayer doc translate`）   |
+| 平台             | 全部                           | 仅 JavaScript 框架                        |
+| i18n 与 SEO 审计 | 无                             | `intlayer scan`、Chrome 扩展              |
 
 ## Intlayer 的不足
 
@@ -102,7 +102,7 @@ Phrase 按三条产品线销售计划：企业、开发者与设计师、自由�
 
 ## "免费"包括什么
 
-Intlayer 从头到尾都是 Apache-2.0 (CMS: Commons Clause)：库、CLI、可视化编辑器、CMS 后端和控制台。在自托管模式下，后端会完全关闭计费：没有席位、项目或存储限制，AI 使用你自己的提供商配置运行。托管的 Intlayer 云为不想维护服务器的团队提供付费计划。
+Intlayer 从头到尾都是 MIT (Studio: Apache 2.0 + Commons Clause)：库、CLI、可视化编辑器、CMS 后端和控制台。在自托管模式下，后端会完全关闭计费：没有席位、项目或存储限制，AI 使用你自己的提供商配置运行。托管的 Intlayer 云为不想维护服务器的团队提供付费计划。
 
 你仍然要为两样东西付费：运行它的机器，以及模型消耗的 token。
 

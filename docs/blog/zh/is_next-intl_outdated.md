@@ -327,7 +327,7 @@ Intlayer 将这些能力原生地内置于开源工具链中：
 
 **纯粹的开源协议：**
 
-所有配套工具均在 Apache 2.0 (CMS: Commons Clause) 协议下完全开放。
+所有配套工具均在 MIT (Studio: Apache 2.0 + Commons Clause) 协议下完全开放。
 
 ## 什么时候选用 next-intl 依然合适？
 

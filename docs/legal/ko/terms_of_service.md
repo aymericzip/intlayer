@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2025-06-29
+updatedAt: 2026-12-30
 priority: 1
 title: Intlayer 서비스 약관
 description: Intlayer가 웹사이트와 CMS를 통해 수집한 정보를 어떻게 처리하는지 알아보세요. 다양한 형식과 사용 사례를 이해하려면 문서를 참조하세요.
@@ -30,11 +30,17 @@ Intlayer를 사용함으로써 귀하는 이 이용 약관에 동의하는 것�
 
 ## 2. 라이선스
 
-Intlayer는 **Apache 2.0 라이선스** 하에 배포되며, 이는 오픈 소스 및 상업 프로젝트 모두에서 코드의 사용, 수정 및 배포를 허용합니다. 사용자는 소스 코드를 수정하고 당사의 [기여 가이드](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)에 명시된 지침에 따라 풀 리퀘스트를 통해 기여할 수 있습니다. 상업적 사용을 위한 코드 도용은 엄격히 금지됩니다.
+Intlayer 패키지는 [MIT 라이선스](https://github.com/aymericzip/intlayer/blob/main/LICENSE)로 배포됩니다. 오픈 소스 프로젝트와 상업용 프로젝트에서 무료로 사용, 수정, 배포할 수 있습니다.
+
+Intlayer Studio와 그 백엔드, GitHub App, 마켓플레이스는 [Commons Clause가 포함된 Apache 2.0 라이선스](https://github.com/aymericzip/intlayer/blob/main/apps/studio/LICENSE.md)로 배포됩니다. 회사 내부에서도 무료로 읽고, 수정하고, 공유하고, 셀프 호스팅할 수 있습니다.
+
+기여를 환영하며, 기여는 [기여 가이드](https://github.com/aymericzip/intlayer/blob/main/CONTRIBUTING.md)를 따릅니다.
 
 ## 3. 상업적 사용
 
-Intlayer는 상업적 프로젝트에 사용할 수 있습니다. 그러나 Intlayer를 기반으로 하여 상당한 변형이나 실질적인 가치 추가 없이 직접적인 경쟁 도구를 만드는 목적으로 코드를 재사용하는 것은 금지됩니다.
+Intlayer를 상업용 프로젝트에 사용하고, 이를 사용해 만든 애플리케이션을 판매할 수 있습니다.
+
+당사의 서면 동의 없이 Studio, 그 백엔드, GitHub App, 마켓플레이스 또는 그 가치의 전부나 상당 부분이 이들에서 나오는 서비스를 판매할 수 없습니다. 상업용 라이선스는 [contact@intlayer.org](mailto:contact@intlayer.org)로 문의하세요.
 
 ## 4. 책임
 
@@ -50,7 +56,7 @@ Intlayer는 사용자의 개인 데이터를 수집하거나 저장하지 않습
 
 ## 7. 저작권 표시
 
-Intlayer의 코드를 확장하거나 활용하기 위해 개발된 모든 도구는 코드의 기반으로서 Intlayer를 명확히 표기해야 합니다. 이 저작권 표시는 소스 코드뿐만 아니라 사용자 문서나 홍보 문서에도 명확히 표시되어야 합니다.
+Intlayer 코드를 재배포하는 경우 저작권 및 라이선스 고지를 유지해야 합니다. 라이선스는 Intlayer 이름과 로고에 대한 권리를 부여하지 않습니다.
 
 ## 8. 이용 약관 변경
 

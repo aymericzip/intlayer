@@ -82,7 +82,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 
 |                          | Lokalise                          | Intlayer                                   |
 | :----------------------- | :-------------------------------- | :----------------------------------------- |
-| الترخيص                  | مملوك                             | Apache-2.0 (CMS: Commons Clause)           |
+| الترخيص                  | مملوك                             | MIT (Studio: Apache 2.0 + Commons Clause)  |
 | الاستضافة                 | سحابة Lokalise                    | استضافة ذاتية مجانية، أو سحابة Intlayer    |
 | الفوترة                  | Processed words حسب الخطة         | مجاني عند الاستضافة الذاتية، فاتورة النموذج |
 | الترجمة بالذكاء الاصطناعي | مدمجة، تُحسب كـ processed words    | مفتاحك الخاص أو نموذج محلي                 |

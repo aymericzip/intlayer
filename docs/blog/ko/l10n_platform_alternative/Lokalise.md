@@ -80,18 +80,18 @@ Intlayer는 이 흐름을 저장소와 CI 안에 둡니다.
 
 ## 나란히 비교
 
-|                  | Lokalise                              | Intlayer                                |
-| :--------------- | :------------------------------------ | :-------------------------------------- |
-| 라이선스         | 독점                                  | Apache-2.0 (CMS: Commons Clause)        |
-| 호스팅           | Lokalise 클라우드                     | 무료 셀프 호스팅 또는 Intlayer 클라우드 |
-| 과금             | Processed words, 플랜별               | 셀프 호스팅 시 무료, 모델 비용만        |
-| AI 번역          | 내장, processed words로 집계          | 자신의 키 또는 로컬 모델                |
-| 기준 원본        | 저장소와 동기화되는 Lokalise 프로젝트 | 저장소, 선택적으로 CMS                  |
-| 타입 안전성      | 사용하는 i18n 라이브러리에 따라 다름  | 콘텐츠에서 생성                         |
-| 디자인 도구      | Figma 플러그인                        | 없음                                    |
-| 모바일           | iOS·Android SDK, over-the-air         | React Native와 Expo만                   |
-| 플랫폼           | 모두                                  | JavaScript 프레임워크만                 |
-| i18n 및 SEO 감사 | 없음                                  | `intlayer scan`, Chrome 확장 프로그램   |
+|                  | Lokalise                              | Intlayer                                  |
+| :--------------- | :------------------------------------ | :---------------------------------------- |
+| 라이선스         | 독점                                  | MIT (Studio: Apache 2.0 + Commons Clause) |
+| 호스팅           | Lokalise 클라우드                     | 무료 셀프 호스팅 또는 Intlayer 클라우드   |
+| 과금             | Processed words, 플랜별               | 셀프 호스팅 시 무료, 모델 비용만          |
+| AI 번역          | 내장, processed words로 집계          | 자신의 키 또는 로컬 모델                  |
+| 기준 원본        | 저장소와 동기화되는 Lokalise 프로젝트 | 저장소, 선택적으로 CMS                    |
+| 타입 안전성      | 사용하는 i18n 라이브러리에 따라 다름  | 콘텐츠에서 생성                           |
+| 디자인 도구      | Figma 플러그인                        | 없음                                      |
+| 모바일           | iOS·Android SDK, over-the-air         | React Native와 Expo만                     |
+| 플랫폼           | 모두                                  | JavaScript 프레임워크만                   |
+| i18n 및 SEO 감사 | 없음                                  | `intlayer scan`, Chrome 확장 프로그램     |
 
 ## Intlayer의 한계
 

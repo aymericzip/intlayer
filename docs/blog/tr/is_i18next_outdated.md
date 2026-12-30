@@ -276,7 +276,7 @@ Intlayer açık yaklaşımı benimser:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md), eksik çevirileri terminalinizde veya CI süreçlerinizde kendi OpenAI, Anthropic, Mistral ya da Gemini API anahtarlarınızla tamamlar.
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) açık kaynaklıdır ve Docker Compose ile yerel olarak barındırılabilir.
-- Derleyici, CLI, editör ve CMS tamamen Apache 2.0 (CMS: Commons Clause) lisanslıdır.
+- Derleyici, CLI, editör ve CMS tamamen MIT (Studio: Apache 2.0 + Commons Clause) lisanslıdır.
 
 ## i18next Hangi Durumlarda Halen Uygundur?
 

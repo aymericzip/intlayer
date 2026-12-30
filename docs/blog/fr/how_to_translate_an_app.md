@@ -280,7 +280,7 @@ Ajoutez un sélecteur de langue, donnez une URL à chaque langue et déclarez le
 
 <Question title="Comment traduire mon app gratuitement ?">
 
-Utilisez une bibliothèque i18n open source et écrivez les traductions vous-même, ou confiez-les à un agent de code que vous payez déjà ou à un modèle local. La bibliothèque et la CLI d'Intlayer sont gratuites sous licence Apache 2.0, et `intlayer fill` fonctionne avec Ollama : vous pouvez donc traduire sans payer d'API.
+Utilisez une bibliothèque i18n open source et écrivez les traductions vous-même, ou confiez-les à un agent de code que vous payez déjà ou à un modèle local. La bibliothèque et la CLI d'Intlayer sont gratuites sous licence MIT, et `intlayer fill` fonctionne avec Ollama : vous pouvez donc traduire sans payer d'API.
 
 </Question>
 <Question title="Puis-je traduire mon app sans réécrire le code ?">

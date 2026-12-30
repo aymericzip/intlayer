@@ -1101,7 +1101,7 @@ CIで`npx intlayer test`を実行します。宣言されたロケールにコ�
 </Question>
 <Question title="Intlayerは無料でオープンソースですか？">
 
-はい。IntlayerはApache 2.0ライセンスのオープンソースで、ライブラリ、CLI、ビジュアルエディター、コンパイラーは商用利用を含めて無料で使えます。ホスト型Studioはオプションの有料サービスで、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)も可能です。
+はい。IntlayerはMITライセンスのオープンソースで、ライブラリ、CLI、ビジュアルエディター、コンパイラーは商用利用を含めて無料で使えます。ホスト型Studioはオプションの有料サービスで、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)も可能です。
 
 - [セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 

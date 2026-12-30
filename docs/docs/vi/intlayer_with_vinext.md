@@ -1101,7 +1101,7 @@ Chạy `npx intlayer test` trong CI. Build sẽ thất bại khi một ngôn ng�
 </Question>
 <Question title="Intlayer có miễn phí và mã nguồn mở không?">
 
-Có. Intlayer là mã nguồn mở theo giấy phép Apache 2.0, và thư viện, CLI, trình soạn thảo trực quan cùng compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. Studio được lưu trữ là dịch vụ trả phí tùy chọn, và cũng có thể [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có. Intlayer là mã nguồn mở theo giấy phép MIT, và thư viện, CLI, trình soạn thảo trực quan cùng compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. Studio được lưu trữ là dịch vụ trả phí tùy chọn, và cũng có thể [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
 - [Tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

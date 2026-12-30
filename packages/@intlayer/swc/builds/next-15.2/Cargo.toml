@@ -6,7 +6,7 @@ name = "intlayer-swc-plugin-next-15-2"
 version = "0.0.0"
 edition = "2021"
 description = "Build of the Intlayer SWC plugin for Next.js 15.2 to 15.5."
-license = "Apache-2.0"
+license = "MIT"
 publish = false
 
 [lib]

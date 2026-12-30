@@ -4,7 +4,7 @@ description: Intlayer Compiler setup and usage. Configures automatic content ext
 metadata:
   author: Intlayer
   url: https://intlayer.org
-  license: Apache-2.0
+  license: MIT
   category: productivity
   tags: [i18n, compiler]
   documentation: https://intlayer.org/doc/compiler
