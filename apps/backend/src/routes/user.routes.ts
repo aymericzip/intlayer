@@ -1,8 +1,10 @@
 import {
+  answerStarPrompt,
   createUser,
   deleteUser,
   deleteUserAccount,
   getSetupStatus,
+  getStarPrompt,
   getUserActivity,
   getUserByEmail,
   getUserById,
@@ -29,6 +31,8 @@ export const userRouter = async (fastify: FastifyInstance) => {
 
   registerContractRoutes(fastify, userContract, {
     getSetupStatus,
+    getStarPrompt,
+    answerStarPrompt,
     getUsers,
     updateUser,
     createUser,

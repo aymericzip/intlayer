@@ -52,6 +52,7 @@ import {
   getSettingsSections,
   type SettingsScope,
 } from '#components/Dashboard/SettingsSectionLayout';
+import { StarPromptBanner } from '#components/Dashboard/StarPromptBanner';
 import { TranslationStatusBar } from '#components/TranslationStatusBar';
 import {
   DashboardRightPanelId,
@@ -535,6 +536,7 @@ function DashboardLayout() {
         <NavigationProgressBar />
         <DemoBanner />
         <InstanceStatusBanner />
+        <StarPromptBanner />
         <DashboardNavbar
           items={navigationItems}
           settingsPages={settingsPages}

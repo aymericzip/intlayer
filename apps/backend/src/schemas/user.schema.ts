@@ -76,6 +76,17 @@ export const userSchema = new Schema<UserSchema>(
       type: String,
       required: false,
     },
+    starPrompt: {
+      type: {
+        answer: {
+          type: String,
+          enum: ['starred', 'clicked', 'dismissed'],
+          required: true,
+        },
+        answeredAt: { type: Date, required: true },
+      },
+      required: false,
+    },
   },
   {
     timestamps: true,

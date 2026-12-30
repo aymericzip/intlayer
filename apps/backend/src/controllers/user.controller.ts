@@ -1,5 +1,6 @@
 import type {
   DeleteUserAccountResult,
+  GetStarPromptResult,
   GetUserActivityResult,
   RevokeUserSessionsResult,
   UserRoutes,
@@ -12,6 +13,7 @@ import {
   uploadUserAvatar,
   validateAvatarUpload,
 } from '@services/user/avatarUpload.service';
+import * as starPromptService from '@services/user/starPrompt.service';
 import * as userAccountService from '@services/user/userAccount.service';
 import { getUserActivity as findUserActivity } from '@services/user/userActivity.service';
 import { mapActivityToAPI } from '@utils/activity';
@@ -58,6 +60,57 @@ export const getSetupStatus = async (
 
     const responseData = formatResponse<{ isSetupRequired: boolean }>({
       data: { isSetupRequired },
+    });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Whether to ask the signed-in user to star Intlayer on GitHub.
+ */
+export const getStarPrompt = async (
+  request: ContractRequest<UserRoutes['getStarPrompt']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const session = requireSession(request, 'user');
+    const isVisible = await starPromptService.shouldShowStarPrompt(session);
+    const responseData: GetStarPromptResult = formatResponse({
+      data: { isVisible },
+    });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Remembers the answer of the signed-in user to the star prompt. After a click
+ * the star is not given yet: the next `getStarPrompt` checks it.
+ */
+export const answerStarPrompt = async (
+  request: ContractRequest<UserRoutes['answerStarPrompt']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { user, isDemo } = requireSession(request, 'user');
+
+    // The demo account is shared and read-only
+    if (isDemo) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'PERMISSION_DENIED'
+      );
+    }
+
+    await starPromptService.saveStarPromptAnswer(user.id, request.body.answer);
+
+    const responseData: GetStarPromptResult = formatResponse({
+      data: { isVisible: false },
     });
 
     return reply.send(responseData);

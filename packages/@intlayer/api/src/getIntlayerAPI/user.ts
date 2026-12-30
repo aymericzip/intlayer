@@ -2,10 +2,12 @@ import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
 import type { ResponseData } from '@intlayer/backend-contract/responseData';
 import type {
+  AnswerStarPromptBody,
   CreateUserBody,
   CreateUserResult,
   DeleteUserAccountBody,
   DeleteUserAccountResult,
+  GetStarPromptResult,
   GetUserActivityResult,
   GetUserByEmailParams,
   GetUserByEmailResult,
@@ -46,6 +48,8 @@ const userGroup = {
  */
 const userEndpoints = {
   getSetupStatus: { method: 'GET', path: '/setup' },
+  getStarPrompt: { method: 'GET', path: '/star-prompt' },
+  answerStarPrompt: { method: 'PUT', path: '/star-prompt' },
   getUsers: { method: 'GET', path: '/' },
   updateUser: { method: 'PUT', path: '/' },
   createUser: { method: 'POST', path: '/' },
@@ -65,6 +69,32 @@ export const getUserAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL = getBackendURL(intlayerConfig);
+
+  /**
+   * Whether to ask the signed-in user to star Intlayer on GitHub.
+   */
+  const getStarPrompt = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetStarPromptResult>(
+      buildRouteURL(backendURL, userGroup, userEndpoints.getStarPrompt),
+      authAPIOptions,
+      otherOptions,
+      { cache: 'no-store' }
+    );
+
+  /**
+   * Remembers the answer of the signed-in user to the star prompt.
+   * @param body - `clicked` when the repository was opened, or `dismissed`.
+   */
+  const answerStarPrompt = async (
+    body: AnswerStarPromptBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<GetStarPromptResult>(
+      buildRouteURL(backendURL, userGroup, userEndpoints.answerStarPrompt),
+      authAPIOptions,
+      otherOptions,
+      { method: userEndpoints.answerStarPrompt.method, body }
+    );
 
   /**
    * Retrieves a list of users based on filters and pagination.
@@ -321,6 +351,8 @@ export const getUserAPI = (
     });
 
   return {
+    getStarPrompt,
+    answerStarPrompt,
     createUser,
     getUsers,
     getUserById,

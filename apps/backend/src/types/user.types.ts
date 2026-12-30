@@ -1,3 +1,4 @@
+import type { StarPromptAnswer } from '@intlayer/backend-contract/user';
 import type { OmitId, RenameId } from '@utils/mongoDB/types';
 import type { User as BetterAuthUser } from 'better-auth';
 import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
@@ -14,6 +15,13 @@ export enum EmailsList {
   NEWS_LETTER = 'newsLetter',
 }
 
+/** Last answer of a user to the request to star Intlayer on GitHub. */
+export type StarPromptState = {
+  /** `starred` once GitHub confirmed the star. */
+  answer: StarPromptAnswer | 'starred';
+  answeredAt: Date;
+};
+
 export type User = OmitId<UserData & BetterAuthUser> & {
   id: Types.ObjectId;
   emailsList?: {
@@ -25,6 +33,7 @@ export type User = OmitId<UserData & BetterAuthUser> & {
   lang?: string;
   lastActiveOrganizationId?: string | null;
   lastActiveProjectId?: string | null;
+  starPrompt?: StarPromptState;
   createdAt: Date;
   updatedAt: Date;
 };

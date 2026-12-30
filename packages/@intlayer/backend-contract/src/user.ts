@@ -50,6 +50,19 @@ export const userSchema = z.looseObject({
 
 export type UserAPI = z.output<typeof userSchema>;
 
+/**
+ * `clicked` opened the repository: the star is then checked on GitHub.
+ * `dismissed` hides the prompt for three months.
+ */
+export const starPromptAnswerSchema = z.enum(['clicked', 'dismissed']);
+
+export type StarPromptAnswer = z.output<typeof starPromptAnswerSchema>;
+
+/** Request to star Intlayer on GitHub. */
+export const starPromptSchema = z.object({ isVisible: z.boolean() });
+
+export type StarPromptAPI = z.output<typeof starPromptSchema>;
+
 /** Recent use of the platform by a user, for the admins. */
 export const userActivitySchema = z.object({
   /** Latest known trace, within a day for the sessions. */
@@ -112,6 +125,23 @@ export const userContract = defineRouteGroup({
         response: {
           200: responseDataSchema(z.object({ isSetupRequired: z.boolean() })),
         },
+      },
+    }),
+    getStarPrompt: defineRoute({
+      method: 'GET',
+      path: '/star-prompt',
+      summary: 'Whether to ask the user to star Intlayer on GitHub',
+      schemas: {
+        response: { 200: responseDataSchema(starPromptSchema) },
+      },
+    }),
+    answerStarPrompt: defineRoute({
+      method: 'PUT',
+      path: '/star-prompt',
+      summary: 'Remember the answer of the user to the star prompt',
+      schemas: {
+        body: z.object({ answer: starPromptAnswerSchema }),
+        response: { 200: responseDataSchema(starPromptSchema) },
       },
     }),
     getUsers: defineRoute({
@@ -272,6 +302,10 @@ export const userContract = defineRouteGroup({
 export type UserRoutes = (typeof userContract)['routes'];
 
 export type GetSetupStatusResult = ResponseData<{ isSetupRequired: boolean }>;
+export type GetStarPromptResult = ResponseData<StarPromptAPI>;
+export type AnswerStarPromptBody = RouteBodyInput<
+  UserRoutes['answerStarPrompt']
+>;
 export type GetUsersParams = RouteQuerystring<UserRoutes['getUsers']>;
 export type GetUsersResult = PaginatedResponse<UserAPI>;
 export type UpdateUserBody = RouteBodyInput<UserRoutes['updateUser']>;

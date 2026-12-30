@@ -247,6 +247,42 @@ export const hasPushAccess = async (
   }
 };
 
+/** Time left to GitHub to answer, in ms: an instance may be offline. */
+const STAR_CHECK_TIMEOUT_MS = 3000;
+
+/**
+ * Whether the owner of the token starred the repository.
+ *
+ * @returns `null` when GitHub cannot tell (offline, revoked token…).
+ */
+export const isRepositoryStarred = async (
+  accessToken: string,
+  owner: string,
+  repo: string
+): Promise<boolean | null> => {
+  try {
+    const octokit = new Octokit({
+      auth: accessToken,
+      headers: { 'X-GitHub-Api-Version': '2026-03-10' },
+    });
+
+    // Answers 404 without a star
+    await octokit.rest.activity.checkRepoIsStarredByAuthenticatedUser({
+      owner,
+      repo,
+      request: { signal: AbortSignal.timeout(STAR_CHECK_TIMEOUT_MS) },
+    });
+
+    return true;
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return false;
+
+    logger.warn(`GitHub star check failed: ${(error as Error).message}`);
+
+    return null;
+  }
+};
+
 /**
  * Check if a GitHub workflow file exists
  */

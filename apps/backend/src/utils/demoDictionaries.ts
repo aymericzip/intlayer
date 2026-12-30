@@ -1,6 +1,9 @@
 import { gender, html, insert, md, t } from 'intlayer';
 import type { DictionaryData } from '@/types/dictionary.types';
 
+/** Keys of the sample dictionaries generated with every new project. */
+export const DEMO_DICTIONARY_KEYS = ['demo-page', 'demo-common'];
+
 export const getDemoDictionaries = (
   projectIds: string[],
   creatorId: any
