@@ -20,5 +20,6 @@ export const useWriteDictionary = () => {
     mutationKey: ['editor', 'dictionaries'],
     mutationFn: (args: WriteContentDeclarationBody) =>
       editorAPI.writeDictionary(args),
+    meta: { signal: 'dictionary_file_written' },
   });
 };

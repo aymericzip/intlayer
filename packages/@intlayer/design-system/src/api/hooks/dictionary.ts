@@ -155,6 +155,7 @@ export const useUpdateDictionary = () => {
     mutationFn: (args: UpdateDictionaryBody) =>
       dictionaryAPI.updateDictionary(args),
     meta: {
+      signal: 'dictionary_updated',
       invalidateQueries: [
         ['dictionaries'],
         ['dictionary'],

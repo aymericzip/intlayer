@@ -10,6 +10,7 @@ import { Modal } from '@intlayer/design-system/modal';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useTracker } from 'react-intlayer/analytics';
 import { AccessKeyCreationForm } from '#components/Dashboard/ProjectForm/AccessKey/AccessKeyCreationForm';
 import type { ProjectFeature } from '#components/Dashboard/ProjectForm/AccessKey/accessKeyPermissions';
 import { Separator } from '../Separator';
@@ -152,6 +153,7 @@ const SessionAuthSelector: FC<{
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scope, setScope] = useState<CliSessionScope>('organization');
+  const { track } = useTracker();
 
   const { sessionAuthSelector } = useIntlayer('cli-login-flow');
 
@@ -183,6 +185,7 @@ const SessionAuthSelector: FC<{
         shouldPushConfiguration
       );
 
+      track('cli_login_completed');
       window.location.href = `http://localhost:${port}/callback?${callbackSearchParams.toString()}`;
     } catch {
       setError(sessionAuthSelector.error.value);
@@ -255,6 +258,7 @@ export const CliCredentialSelector: FC<CliCredentialSelectorProps> = ({
   features,
 }) => {
   const { session } = useSession();
+  const { track } = useTracker();
   const projectConfiguration = session?.project?.configuration;
   const shouldPushConfiguration =
     !projectConfiguration || Object.keys(projectConfiguration).length === 0;
@@ -265,6 +269,7 @@ export const CliCredentialSelector: FC<CliCredentialSelectorProps> = ({
       shouldPushConfiguration
     );
 
+    track('cli_login_completed');
     window.location.href = `http://localhost:${port}/callback?${callbackSearchParams.toString()}`;
   };
 
