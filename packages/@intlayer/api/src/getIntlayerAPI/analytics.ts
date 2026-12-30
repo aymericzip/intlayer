@@ -1,4 +1,6 @@
 import type {
+  GetVisitorAttributesResult,
+  VisitorFilter,
   AddFunnelBody,
   AddFunnelResult,
   AnalyticsAnnotationType,
@@ -22,6 +24,7 @@ import type {
   GetPageMetadataResult,
   IngestAnalyticsBody,
   IngestAnalyticsResult,
+  RegisterTeamDeviceResult,
   RunAnalyticsRealtimeReportBody,
   RunAnalyticsReportBody,
   RunAnalyticsReportResult,
@@ -55,6 +58,8 @@ const analyticsEndpoints = {
     method: 'GET',
     path: '/audience/live/visitors/:visitorId',
   },
+  getVisitorAttributes: { method: 'GET', path: '/visitor-attributes' },
+  registerTeamDevice: { method: 'POST', path: '/team-device' },
   getContentStats: { method: 'GET', path: '/content-stats' },
   getPageMetadata: { method: 'GET', path: '/page-metadata' },
   getAnalyticsSetupProjects: { method: 'GET', path: '/setup-check/projects' },
@@ -122,11 +127,13 @@ export const getAnalyticsAPI = (
    * evolution series, and locale + country breakdowns.
    * @param range - Rolling window, either a named range (`1h`, `24h`, `7d`,
    *   `30d`, `90d`, `6mo`, `1y`, `3y`) or a number of days (default 30).
+   * @param visitors - Visitors to keep, everyone but the team by default.
    * @returns The audience statistics.
    */
   const getAudience = async (
     range: AudienceRange | number = 30,
-    otherOptions: FetcherOptions = {}
+    otherOptions: FetcherOptions = {},
+    visitors?: VisitorFilter
   ) =>
     await fetcher<GetAudienceResult>(
       buildRouteURL(
@@ -138,7 +145,49 @@ export const getAnalyticsAPI = (
       otherOptions,
       {
         method: analyticsEndpoints.getAnalyticsAudience.method,
-        params: typeof range === 'number' ? { days: String(range) } : { range },
+        params: {
+          ...(typeof range === 'number' ? { days: String(range) } : { range }),
+          ...(visitors && { visitors: JSON.stringify(visitors) }),
+        },
+      }
+    );
+
+  /**
+   * Attributes the signed-in users had over the last 90 days, with their
+   * values, to filter the reports by.
+   */
+  const getVisitorAttributes = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<GetVisitorAttributesResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.getVisitorAttributes
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: analyticsEndpoints.getVisitorAttributes.method }
+    );
+
+  /**
+   * Leaves the visits of the current device out of the statistics of the
+   * projects of the user.
+   * @param deviceSignature - Traits of the device, read as the SDK does.
+   */
+  const registerTeamDevice = async (
+    deviceSignature?: string,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<RegisterTeamDeviceResult>(
+      buildRouteURL(
+        backendURL,
+        analyticsGroup,
+        analyticsEndpoints.registerTeamDevice
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: analyticsEndpoints.registerTeamDevice.method,
+        body: { deviceSignature },
       }
     );
 
@@ -162,12 +211,14 @@ export const getAnalyticsAPI = (
    * Averaged page-to-page navigation flow from a starting page.
    * @param range - Rolling window of the report.
    * @param startUrl - Starting page pathname (default `/`).
+   * @param visitors - Visitors to keep, everyone but the team by default.
    * @returns The flow steps and the links between them.
    */
   const getPageFlow = async (
     range: AudienceRange,
     startUrl: string,
-    otherOptions: FetcherOptions = {}
+    otherOptions: FetcherOptions = {},
+    visitors?: VisitorFilter
   ) =>
     await fetcher<GetPageFlowResult>(
       buildRouteURL(backendURL, analyticsGroup, analyticsEndpoints.getPageFlow),
@@ -175,7 +226,11 @@ export const getAnalyticsAPI = (
       otherOptions,
       {
         method: analyticsEndpoints.getPageFlow.method,
-        params: { range, startUrl },
+        params: {
+          range,
+          startUrl,
+          ...(visitors && { visitors: JSON.stringify(visitors) }),
+        },
       }
     );
 
@@ -474,6 +529,8 @@ export const getAnalyticsAPI = (
     getAudience,
     getLiveVisitorFlow,
     getPageFlow,
+    getVisitorAttributes,
+    registerTeamDevice,
     getContentStats,
     getPageMetadata,
     getSetupProjects,

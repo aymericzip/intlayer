@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
+import {
+  type AnalyticsProfile,
+  type VisitorAttributes,
+  type VisitorFilter,
+  PAGE_FLOW_ENTRANCE,
+  TEAM_PROFILE,
+} from '@intlayer/backend-contract/analytics';
 import {
   AnalyticsLiveActivityModel,
   AnalyticsPageTransitionModel,
@@ -9,12 +15,23 @@ import {
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { recordJourney } from '@services/analyticsFunnel/journey.service';
+import {
+  countVisitNavigations,
+  countVisitViews,
+  readVisits,
+  type ViewRow,
+  type WindowViews,
+} from '@services/analyticsVisits';
 import { recordExperimentActivity } from '@services/experiment/experimentParticipation.service';
 import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
 import {
   APPLICATION_URL_FIELDS,
   getProjectApplicationURLs,
 } from '@utils/projectApplicationURLs';
+import {
+  getVisitorCondition,
+  type VisitorCondition,
+} from '@utils/visitorFilter';
 import { load } from 'cheerio';
 import type { AnyBulkWriteOperation, Types } from 'mongoose';
 import type {
@@ -39,7 +56,9 @@ import type {
   PageFlowLink,
   PageFlowNode,
   PageMetadata,
+  VisitorFields,
 } from '@/types/analytics.types';
+import type { ProjectAnalyticsAuth } from '@/types/project.types';
 
 /**
  * Context for one ingestion request, used to attribute anonymous visitors.
@@ -62,6 +81,12 @@ export type IngestContext = {
   latitude?: number;
   /** City-level longitude derived from the request's CDN geo headers. */
   longitude?: number;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
+  /** Keyed hash of the signed-in user of the app. */
+  userHash?: string;
+  /** Attributes of the user, by name. */
+  session?: Record<string, string>;
 };
 
 /** One-way hash of a session id so no reversible identifier is stored. */
@@ -166,6 +191,8 @@ export type AnalyticsIngestProject = {
   applicationURLs: string[];
   /** Declared locales. */
   locales: string[];
+  /** `analytics.auth` of the project, then of each environment. */
+  analyticsAuth: ProjectAnalyticsAuth[];
 };
 
 /**
@@ -183,7 +210,7 @@ export const resolveIngestProject = async (
       : { 'oAuth2Access.clientId': credential.clientId }
   )
     .select(
-      `_id configuration.internationalization.locales ${APPLICATION_URL_FIELDS}`
+      `_id configuration.internationalization.locales configuration.analytics.auth environments.configuration.analytics.auth ${APPLICATION_URL_FIELDS}`
     )
     .lean();
 
@@ -195,6 +222,10 @@ export const resolveIngestProject = async (
     locales: (project.configuration?.internationalization?.locales ?? []).map(
       String
     ),
+    analyticsAuth: [
+      project.configuration,
+      ...(project.environments ?? []).map(({ configuration }) => configuration),
+    ].flatMap((configuration) => configuration?.analytics?.auth ?? []),
   };
 };
 
@@ -309,6 +340,13 @@ export const collectLiveActivity = (
   return [...counters.values()];
 };
 
+/**
+ * Profile of an upsert filter: `null` matches the counters without the field,
+ * so the visitors without a profile keep adding to theirs.
+ */
+const toProfileField = (profile: AnalyticsProfile | undefined) =>
+  profile ? { profile } : { profile: null as unknown as undefined };
+
 /** `fromUrl` of a navigation that opened a session (no previous page). */
 export { PAGE_FLOW_ENTRANCE };
 
@@ -380,7 +418,8 @@ export const collectPageTransitions = (
 const recordPageTransitions = async (
   projectId: Types.ObjectId,
   sessionHash: string,
-  events: IncomingAnalyticsEvent[]
+  events: IncomingAnalyticsEvent[],
+  profile: AnalyticsProfile | undefined
 ): Promise<void> => {
   const pageViews = events
     .filter((event) => event.type === 'page_view' && event.url)
@@ -407,12 +446,14 @@ const recordPageTransitions = async (
 
   if (transitions.length === 0) return;
 
+  const profileField = toProfileField(profile);
+
   const operations: AnyBulkWriteOperation<AnalyticsPageTransitionSchema>[] =
     transitions.map(({ day, fromUrl, toUrl, count }) => ({
       updateOne: {
-        filter: { projectId, day, fromUrl, toUrl },
+        filter: { projectId, day, fromUrl, toUrl, ...profileField },
         update: {
-          $setOnInsert: { projectId, day, fromUrl, toUrl },
+          $setOnInsert: { projectId, day, fromUrl, toUrl, ...profileField },
           $inc: { count },
         },
         upsert: true,
@@ -439,6 +480,14 @@ export const ingestEvents = async (
   events: IncomingAnalyticsEvent[],
   context: IngestContext = {}
 ): Promise<void> => {
+  const { profile, session, userHash } = context;
+  const visitor: VisitorFields = {
+    ...(profile && { profile }),
+    ...(userHash && { isSignedIn: true }),
+    ...(session && { session }),
+  };
+  const hasVisitorFields = Object.keys(visitor).length > 0;
+  const isTeam = profile === TEAM_PROFILE;
   const operations: AnyBulkWriteOperation<AnalyticsRollupSchema>[] = [];
   // Distinct (day → locale) markers for this session, to record visitors once.
   const visitorDays = new Map<string, string | undefined>();
@@ -449,18 +498,20 @@ export const ingestEvents = async (
 
   for (const rawEvent of events) {
     const event = sanitizeEvent(rawEvent);
-    if (event) sanitizedEvents.push(event);
+    // The tests of the team must not weigh on the results of an experiment
+    if (event && !(isTeam && event.experimentKey)) sanitizedEvents.push(event);
   }
 
   // Goals of the batch attributed to the experiments of the visitor, counted
   // like the goals an older SDK attributed itself
-  const attributedGoals = context.visitorId
-    ? await recordExperimentActivity(
-        projectId,
-        context.visitorId,
-        sanitizedEvents
-      )
-    : [];
+  const attributedGoals =
+    context.visitorId && !isTeam
+      ? await recordExperimentActivity(
+          projectId,
+          context.visitorId,
+          sanitizedEvents
+        )
+      : [];
 
   for (const event of [...sanitizedEvents, ...attributedGoals]) {
     const day = toDay(event.t);
@@ -527,13 +578,21 @@ export const ingestEvents = async (
       dimensions.variant,
       dimensions.experimentKey,
       dimensions.goal,
+      // Only when set, to keep the keys of the existing counters
+      ...(profile ? [profile] : []),
     ]);
 
     operations.push({
       updateOne: {
         filter: { projectId, dedupKey },
         update: {
-          $setOnInsert: { projectId, day, type: event.type, ...dimensions },
+          $setOnInsert: {
+            projectId,
+            day,
+            type: event.type,
+            ...dimensions,
+            ...(profile && { profile }),
+          },
           $inc: {
             count: increment,
             valueSum: event.type === 'conversion' ? (event.value ?? 0) : 0,
@@ -546,16 +605,25 @@ export const ingestEvents = async (
 
   // Record one anonymous visitor marker per active day for this session.
   if (context.sessionId && visitorDays.size > 0) {
-    const sessionHash = hashSession(context.sessionId);
+    // A signed-in user counts once a day, whatever the tab or the device
+    const visitorHash = userHash ?? hashSession(context.sessionId);
     const country = context.country ?? 'ZZ';
 
     const visitorOperations: AnyBulkWriteOperation<AnalyticsVisitorSchema>[] = [
       ...visitorDays,
     ].map(([day, locale]) => ({
       updateOne: {
-        filter: { projectId, day, sessionHash },
+        filter: { projectId, day, sessionHash: visitorHash },
         update: {
-          $setOnInsert: { projectId, day, sessionHash, country, locale },
+          $setOnInsert: {
+            projectId,
+            day,
+            sessionHash: visitorHash,
+            country,
+            locale,
+          },
+          // The user can be known after the first events of the day
+          ...(hasVisitorFields && { $set: visitor }),
         },
         upsert: true,
       },
@@ -564,6 +632,15 @@ export const ingestEvents = async (
     await AnalyticsVisitorModel.bulkWrite(visitorOperations, {
       ordered: false,
     });
+
+    // The marker of the tab, left before the user signed in
+    if (userHash) {
+      await AnalyticsVisitorModel.deleteMany({
+        projectId,
+        day: { $in: [...visitorDays.keys()] },
+        sessionHash: hashSession(context.sessionId),
+      });
+    }
   }
 
   // Mirror page views into the short-lived sub-day counters. These expire on
@@ -572,9 +649,15 @@ export const ingestEvents = async (
     const slotOperations: AnyBulkWriteOperation<AnalyticsShortTermRollupSchema>[] =
       [...slotViews.values()].map(({ slot, locale, url, views }) => ({
         updateOne: {
-          filter: { projectId, slot, locale, url },
+          filter: { projectId, slot, locale, url, ...toProfileField(profile) },
           update: {
-            $setOnInsert: { projectId, slot, locale, url },
+            $setOnInsert: {
+              projectId,
+              slot,
+              locale,
+              url,
+              ...toProfileField(profile),
+            },
             $inc: { count: views },
           },
           upsert: true,
@@ -592,7 +675,8 @@ export const ingestEvents = async (
     await recordPageTransitions(
       projectId,
       hashSession(context.sessionId),
-      sanitizedEvents
+      sanitizedEvents,
+      profile
     );
   }
 
@@ -602,7 +686,7 @@ export const ingestEvents = async (
       projectId,
       hashSession(context.sessionId),
       sanitizedEvents,
-      { country: context.country, locales: context.locales }
+      { country: context.country, locales: context.locales, visitor }
     );
   }
 
@@ -631,6 +715,7 @@ export const ingestEvents = async (
                   latitude,
                   longitude,
                 },
+                ...(hasVisitorFields && { $set: visitor }),
                 $inc: { views },
                 $min: { firstSeenAt: new Date(firstSeenAt) },
                 $max: { lastSeenAt: new Date(lastSeenAt) },
@@ -664,7 +749,7 @@ export const getOverview = async (
     _id: { url: string; locale: string };
     views: number;
   }>([
-    { $match: { projectId, type: 'page_view' } },
+    { $match: { projectId, ...getVisitorCondition(), type: 'page_view' } },
     {
       $group: {
         _id: { url: '$url', locale: '$locale' },
@@ -695,7 +780,9 @@ export const getContentStats = async (
     _id: { dictionaryKey: string; keyPath: string; locale: string };
     exposures: number;
   }>([
-    { $match: { projectId, type: 'content_exposure' } },
+    {
+      $match: { projectId, ...getVisitorCondition(), type: 'content_exposure' },
+    },
     {
       $group: {
         _id: {
@@ -725,13 +812,94 @@ const dayOffset = (days: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
+/** What a report reads: a project, and some of its visitors. */
+type AnalyticsScope = { projectId: Types.ObjectId } & VisitorCondition;
+
+/** Values read before they are grouped by attribute. */
+const MAX_ATTRIBUTE_ROWS = 5_000;
+
+/** Values listed for each attribute, most users first. */
+const MAX_VALUES_PER_ATTRIBUTE = 50;
+
+/** Attributes listed: a project can rename its own over time. */
+const MAX_LISTED_ATTRIBUTES = 40;
+
+/**
+ * Signed-in users by attribute given to `identify()`, most used first.
+ *
+ * @param scope - The project, and the visitors.
+ * @param window - Condition on the date of the visits.
+ */
+const getUsersByAttribute = async (
+  scope: AnalyticsScope,
+  window: { day: { $gte: string } } | { createdAt: { $gte: Date } }
+): Promise<VisitorAttributes> =>
+  AnalyticsVisitorModel.aggregate<VisitorAttributes[number]>([
+    { $match: { ...scope, ...window, session: { $type: 'object' } } },
+    { $set: { attributes: { $objectToArray: '$session' } } },
+    { $unwind: '$attributes' },
+    // One marker per day: a user counts once over the window
+    {
+      $group: {
+        _id: {
+          name: '$attributes.k',
+          value: '$attributes.v',
+          visitor: '$sessionHash',
+        },
+      },
+    },
+    {
+      $group: {
+        _id: { name: '$_id.name', value: '$_id.value' },
+        users: { $sum: 1 },
+      },
+    },
+    { $sort: { users: -1, _id: 1 } },
+    { $limit: MAX_ATTRIBUTE_ROWS },
+    {
+      $group: {
+        _id: '$_id.name',
+        total: { $sum: '$users' },
+        rows: {
+          $push: { key: '$_id.value', users: '$users', views: { $literal: 0 } },
+        },
+      },
+    },
+    { $sort: { total: -1, _id: 1 } },
+    { $limit: MAX_LISTED_ATTRIBUTES },
+    {
+      $project: {
+        _id: 0,
+        name: '$_id',
+        rows: { $slice: ['$rows', MAX_VALUES_PER_ATTRIBUTE] },
+      },
+    },
+  ]);
+
+/**
+ * Attributes the signed-in users had over the last 90 days, to filter by.
+ *
+ * @param projectId - The project.
+ */
+export const getVisitorAttributes = async (
+  projectId: Types.ObjectId
+): Promise<VisitorAttributes> =>
+  getUsersByAttribute(
+    { projectId, ...getVisitorCondition() },
+    { day: { $gte: dayOffset(89) } }
+  );
+
+/** Whether the counters, which only tell the team apart, can answer. */
+const isAnsweredByCounters = (scope: AnalyticsScope): boolean =>
+  scope.isSignedIn === undefined;
+
 /** Counts distinct visitor sessions for a project since a given day (inclusive). */
 const countDistinctVisitors = async (
-  projectId: Types.ObjectId,
+  scope: AnalyticsScope,
   sinceDay: string
 ): Promise<number> => {
   const [result] = await AnalyticsVisitorModel.aggregate<{ total: number }>([
-    { $match: { projectId, day: { $gte: sinceDay } } },
+    { $match: { ...scope, day: { $gte: sinceDay } } },
     { $group: { _id: '$sessionHash' } },
     { $count: 'total' },
   ]);
@@ -890,6 +1058,87 @@ export const selectCompleteDays = (
     : daily.slice(1);
 };
 
+/** Page views since a 5-minute slot, from the short-term counters. */
+const getSlotViews = async (
+  scope: AnalyticsScope,
+  startSlot: string
+): Promise<WindowViews> => {
+  const match = { ...scope, slot: { $gte: startSlot } };
+  const [byBucket, byLocale, byPage] = await Promise.all([
+    AnalyticsShortTermRollupModel.aggregate<ViewRow>([
+      { $match: match },
+      { $group: { _id: '$slot', views: { $sum: '$count' } } },
+    ]),
+    AnalyticsShortTermRollupModel.aggregate<ViewRow>([
+      { $match: match },
+      { $group: { _id: '$locale', views: { $sum: '$count' } } },
+    ]),
+    AnalyticsShortTermRollupModel.aggregate<ViewRow>([
+      { $match: match },
+      { $group: { _id: '$url', views: { $sum: '$count' } } },
+      { $sort: { views: -1 } },
+      { $limit: MAX_BREAKDOWN_ROWS },
+    ]),
+  ]);
+
+  return { byBucket, byLocale, byPage };
+};
+
+/**
+ * Page views since a day, from the daily counters.
+ *
+ * @param scope - The project, and the visitors.
+ * @param sinceDay - First day of the breakdowns.
+ * @param seriesSinceDay - First day of the series.
+ */
+const getDayViews = async (
+  scope: AnalyticsScope,
+  sinceDay: string,
+  seriesSinceDay: string
+): Promise<WindowViews> => {
+  const seriesMatch = {
+    ...scope,
+    type: 'page_view',
+    day: { $gte: seriesSinceDay },
+  };
+  const match = { ...seriesMatch, day: { $gte: sinceDay } };
+  const [byBucket, byLocale, byPage] = await Promise.all([
+    AnalyticsRollupModel.aggregate<ViewRow>([
+      { $match: seriesMatch },
+      { $group: { _id: '$day', views: { $sum: '$count' } } },
+    ]),
+    AnalyticsRollupModel.aggregate<ViewRow>([
+      { $match: match },
+      { $group: { _id: '$locale', views: { $sum: '$count' } } },
+    ]),
+    AnalyticsRollupModel.aggregate<ViewRow>([
+      { $match: match },
+      { $group: { _id: '$url', views: { $sum: '$count' } } },
+      { $sort: { views: -1 } },
+      { $limit: MAX_BREAKDOWN_ROWS },
+    ]),
+  ]);
+
+  return { byBucket, byLocale, byPage };
+};
+
+/** Same as {@link getDayViews}, from the visits. */
+const getVisitDayViews = async (
+  scope: AnalyticsScope,
+  sinceDay: string,
+  seriesSinceDay: string
+): Promise<WindowViews> => {
+  const seriesSince = new Date(`${seriesSinceDay}T00:00:00.000Z`);
+
+  return countVisitViews(
+    readVisits(scope, seriesSince),
+    new Date(`${sinceDay}T00:00:00.000Z`),
+    (date) => date.toISOString().slice(0, 10),
+    MAX_BREAKDOWN_ROWS,
+    seriesSince
+  );
+};
+
 /**
  * Audience report for a sub-day window (`1h`, `24h`), read from the short-term
  * page-view counters (which carry the page dimension) and the anonymous
@@ -900,7 +1149,7 @@ export const selectCompleteDays = (
  * markers carry no heartbeat to derive the latter from.
  */
 const getSubDayAudience = async (
-  projectId: Types.ObjectId,
+  scope: AnalyticsScope,
   range: AudienceRange,
   granularity: AudienceGranularity,
   hours: number
@@ -924,21 +1173,20 @@ const getSubDayAudience = async (
    */
   const groupVisitorsBy = <TKey>(expression: unknown) =>
     AnalyticsVisitorModel.aggregate<{ _id: TKey; users: number }>([
-      { $match: { projectId, createdAt: { $gte: startDate } } },
+      { $match: { ...scope, createdAt: { $gte: startDate } } },
       { $group: { _id: expression, users: { $sum: 1 } } },
     ]);
 
   const [
     distinctVisitors,
     visitorsByBucket,
-    viewsBySlot,
-    viewsByLocale,
-    viewsByPage,
+    { byBucket: viewsBySlot, byLocale: viewsByLocale, byPage: viewsByPage },
     visitorsByLocale,
     visitorsByCountry,
+    byAttribute,
   ] = await Promise.all([
     AnalyticsVisitorModel.aggregate<{ total: number }>([
-      { $match: { projectId, createdAt: { $gte: startDate } } },
+      { $match: { ...scope, createdAt: { $gte: startDate } } },
       { $group: { _id: '$sessionHash' } },
       { $count: 'total' },
     ]),
@@ -948,22 +1196,17 @@ const getSubDayAudience = async (
         { $mod: [{ $toLong: '$createdAt' }, bucketMs] },
       ],
     }),
-    AnalyticsShortTermRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, slot: { $gte: startSlot } } },
-      { $group: { _id: '$slot', views: { $sum: '$count' } } },
-    ]),
-    AnalyticsShortTermRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, slot: { $gte: startSlot } } },
-      { $group: { _id: '$locale', views: { $sum: '$count' } } },
-    ]),
-    AnalyticsShortTermRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, slot: { $gte: startSlot } } },
-      { $group: { _id: '$url', views: { $sum: '$count' } } },
-      { $sort: { views: -1 } },
-      { $limit: MAX_BREAKDOWN_ROWS },
-    ]),
+    isAnsweredByCounters(scope)
+      ? getSlotViews(scope, startSlot)
+      : countVisitViews(
+          readVisits(scope, startDate),
+          startDate,
+          (date) => toSlot(date.getTime()),
+          MAX_BREAKDOWN_ROWS
+        ),
     groupVisitorsBy<string>('$locale'),
     groupVisitorsBy<string>('$country'),
+    getUsersByAttribute(scope, { createdAt: { $gte: startDate } }),
   ]);
 
   const usersByBucketStart = new Map(
@@ -1021,6 +1264,7 @@ const getSubDayAudience = async (
     byLocale,
     byCountry,
     byPage,
+    byAttribute,
   };
 };
 
@@ -1031,7 +1275,7 @@ const getSubDayAudience = async (
  * complete day, while the totals include the running one.
  */
 const getDailyAudience = async (
-  projectId: Types.ObjectId,
+  scope: AnalyticsScope,
   range: AudienceRange,
   granularity: AudienceGranularity,
   hours: number
@@ -1046,41 +1290,28 @@ const getDailyAudience = async (
   const [
     usersInRange,
     visitorsByDay,
-    viewsByDay,
     visitorsByLocale,
-    viewsByLocale,
-    viewsByPage,
+    { byBucket: viewsByDay, byLocale: viewsByLocale, byPage: viewsByPage },
     visitorsByCountry,
+    byAttribute,
   ] = await Promise.all([
-    countDistinctVisitors(projectId, sinceDay),
+    countDistinctVisitors(scope, sinceDay),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
-      { $match: { projectId, day: { $gte: seriesSinceDay } } },
+      { $match: { ...scope, day: { $gte: seriesSinceDay } } },
       { $group: { _id: '$day', users: { $sum: 1 } } },
     ]),
-    AnalyticsRollupModel.aggregate<{ _id: string; views: number }>([
-      {
-        $match: { projectId, type: 'page_view', day: { $gte: seriesSinceDay } },
-      },
-      { $group: { _id: '$day', views: { $sum: '$count' } } },
-    ]),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
-      { $match: { projectId, day: { $gte: sinceDay } } },
+      { $match: { ...scope, day: { $gte: sinceDay } } },
       { $group: { _id: '$locale', users: { $sum: 1 } } },
     ]),
-    AnalyticsRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, type: 'page_view', day: { $gte: sinceDay } } },
-      { $group: { _id: '$locale', views: { $sum: '$count' } } },
-    ]),
-    AnalyticsRollupModel.aggregate<{ _id: string; views: number }>([
-      { $match: { projectId, type: 'page_view', day: { $gte: sinceDay } } },
-      { $group: { _id: '$url', views: { $sum: '$count' } } },
-      { $sort: { views: -1 } },
-      { $limit: MAX_BREAKDOWN_ROWS },
-    ]),
+    isAnsweredByCounters(scope)
+      ? getDayViews(scope, sinceDay, seriesSinceDay)
+      : getVisitDayViews(scope, sinceDay, seriesSinceDay),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
-      { $match: { projectId, day: { $gte: sinceDay } } },
+      { $match: { ...scope, day: { $gte: sinceDay } } },
       { $group: { _id: '$country', users: { $sum: 1 } } },
     ]),
+    getUsersByAttribute(scope, { day: { $gte: sinceDay } }),
   ]);
 
   // Build the continuous daily series (fill gaps with zeros).
@@ -1129,6 +1360,7 @@ const getDailyAudience = async (
     byLocale,
     byCountry,
     byPage,
+    byAttribute,
   };
 };
 
@@ -1320,7 +1552,7 @@ export const getLiveVisitorFlow = async (
  * it sent an event, not only the one it arrived in.
  */
 const getLiveAudience = async (
-  projectId: Types.ObjectId
+  scope: AnalyticsScope
 ): Promise<
   Omit<AudienceStats, 'usersToday' | 'usersLast7Days' | 'dataSince'>
 > => {
@@ -1352,7 +1584,7 @@ const getLiveAudience = async (
     byCountry: LiveGroupRow[];
     visitors: LiveVisitorRow[];
   }>([
-    { $match: { projectId, minute: { $gte: startMinute } } },
+    { $match: { ...scope, minute: { $gte: startMinute } } },
     {
       $facet: {
         total: [
@@ -1622,14 +1854,42 @@ export const buildPageFlow = async (
  * @param projectId - The project to report on.
  * @param range - The rolling window.
  * @param startUrl - The starting page, or {@link PAGE_FLOW_ENTRANCE}.
+ * @param visitors - Visitors to keep, everyone but the team by default.
  */
 export const getPageFlow = async (
   projectId: Types.ObjectId,
   range: AudienceRange,
-  startUrl: string
+  startUrl: string,
+  visitors?: VisitorFilter
 ): Promise<PageFlow> => {
+  const scope: AnalyticsScope = { projectId, ...getVisitorCondition(visitors) };
   const dayCount = Math.ceil(RANGE_DEFINITIONS[range].hours / 24);
   const startDay = dayOffset(Math.max(0, dayCount - 1));
+
+  if (!isAnsweredByCounters(scope)) {
+    const since = new Date(`${startDay}T00:00:00.000Z`);
+    const { views, transitions } = await countVisitNavigations(
+      readVisits(scope, since),
+      since
+    );
+
+    return {
+      startUrl,
+      range,
+      ...(await buildPageFlow(startUrl, {
+        loadViews: async (urls) =>
+          new Map(urls.map((url) => [url, views.get(url) ?? 0])),
+        loadTransitions: async (urls) =>
+          urls.flatMap((fromUrl) =>
+            [...(transitions.get(fromUrl) ?? [])].map(([toUrl, count]) => ({
+              fromUrl,
+              toUrl,
+              count,
+            }))
+          ),
+      })),
+    };
+  }
 
   const { steps, links } = await buildPageFlow(startUrl, {
     loadViews: async (urls) => {
@@ -1639,7 +1899,7 @@ export const getPageFlow = async (
       }>([
         {
           $match: {
-            projectId,
+            ...scope,
             type: 'page_view',
             day: { $gte: startDay },
             url: { $in: urls },
@@ -1657,7 +1917,7 @@ export const getPageFlow = async (
       }>([
         {
           $match: {
-            projectId,
+            ...scope,
             fromUrl: { $in: urls },
             day: { $gte: startDay },
           },
@@ -1740,25 +2000,28 @@ export const getLastEventDate = async (
  *
  * @param projectId - The project to report on.
  * @param range - The rolling window to report over.
+ * @param visitors - Visitors to keep, everyone but the team by default.
  * @returns The audience statistics.
  */
 export const getAudience = async (
   projectId: Types.ObjectId,
-  range: AudienceRange = DEFAULT_AUDIENCE_RANGE
+  range: AudienceRange = DEFAULT_AUDIENCE_RANGE,
+  visitors?: VisitorFilter
 ): Promise<AudienceStats> => {
   const { hours, granularity } = RANGE_DEFINITIONS[range];
+  const scope: AnalyticsScope = { projectId, ...getVisitorCondition(visitors) };
   const isSubDay = granularity === 'minute' || granularity === 'hour';
 
   const [usersToday, usersLast7Days, dataSince, windowStats] =
     await Promise.all([
-      AnalyticsVisitorModel.countDocuments({ projectId, day: dayOffset(0) }),
-      countDistinctVisitors(projectId, dayOffset(6)),
+      AnalyticsVisitorModel.countDocuments({ ...scope, day: dayOffset(0) }),
+      countDistinctVisitors(scope, dayOffset(6)),
       getFirstDataDay(projectId),
       range === 'live'
-        ? getLiveAudience(projectId)
+        ? getLiveAudience(scope)
         : isSubDay
-          ? getSubDayAudience(projectId, range, granularity, hours)
-          : getDailyAudience(projectId, range, granularity, hours),
+          ? getSubDayAudience(scope, range, granularity, hours)
+          : getDailyAudience(scope, range, granularity, hours),
     ]);
 
   return { usersToday, usersLast7Days, dataSince, ...windowStats };

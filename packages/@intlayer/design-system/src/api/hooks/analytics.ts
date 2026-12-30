@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  VisitorFilter,
   AddFunnelBody,
   AudienceRange,
   FunnelRange,
@@ -20,16 +21,19 @@ import { type AppQueryOptions, useAppQuery } from './utils';
  * @param range - Rolling window, either a named range (`live`, `1h`, `24h`,
  *   `7d`, `30d`, `90d`, `6mo`, `1y`, `3y`) or a number of days (default 30).
  * @param options - Extra react-query options.
+ * @param visitors - Visitors to keep, everyone but the team by default.
  */
 export const useGetAnalyticsAudience = (
   range: AudienceRange | number = 30,
-  options?: AppQueryOptions
+  options?: AppQueryOptions,
+  visitors?: VisitorFilter
 ) => {
   const analyticsAPI = useAnalyticsAPI();
 
   return useAppQuery({
-    queryKey: ['analytics', 'audience', range],
-    queryFn: ({ signal }) => analyticsAPI.getAudience(range, { signal }),
+    queryKey: ['analytics', 'audience', range, visitors],
+    queryFn: ({ signal }) =>
+      analyticsAPI.getAudience(range, { signal }, visitors),
     // Switching range keeps the previous report on screen while loading
     placeholderData: keepPreviousData,
     requireUser: true,
@@ -45,18 +49,20 @@ export const useGetAnalyticsAudience = (
  * @param range - Rolling window of the report.
  * @param startUrl - Starting page pathname.
  * @param options - Extra react-query options.
+ * @param visitors - Visitors to keep, everyone but the team by default.
  */
 export const useGetPageFlow = (
   range: AudienceRange,
   startUrl: string,
-  options?: AppQueryOptions
+  options?: AppQueryOptions,
+  visitors?: VisitorFilter
 ) => {
   const analyticsAPI = useAnalyticsAPI();
 
   return useAppQuery({
-    queryKey: ['analytics', 'page-flow', range, startUrl],
+    queryKey: ['analytics', 'page-flow', range, startUrl, visitors],
     queryFn: ({ signal }) =>
-      analyticsAPI.getPageFlow(range, startUrl, { signal }),
+      analyticsAPI.getPageFlow(range, startUrl, { signal }, visitors),
     // Switching range or start page keeps the previous flow while loading
     placeholderData: keepPreviousData,
     requireUser: true,
@@ -166,6 +172,52 @@ export const useCheckAnalyticsSetup = () => {
   return useMutation({
     mutationKey: ['analytics', 'setup-check'],
     mutationFn: () => analyticsAPI.checkSetup(),
+  });
+};
+
+/**
+ * Fetches the attributes the signed-in users had over the last 90 days, to
+ * filter the reports by.
+ *
+ * @param options - Extra react-query options.
+ */
+export const useGetVisitorAttributes = (options?: AppQueryOptions) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'visitor-attributes'],
+    queryFn: ({ signal }) => analyticsAPI.getVisitorAttributes({ signal }),
+    requireUser: true,
+    requireOrganization: true,
+    requireProject: true,
+    ...options,
+  });
+};
+
+/**
+ * Leaves the visits of the current device out of the statistics of the
+ * projects of the user. Asked once per page load, silently: a query, as a
+ * failed mutation shows an error.
+ *
+ * @param getDeviceSignature - Reads the traits of the device, as the SDK does.
+ * @param options - Extra react-query options.
+ */
+export const useRegisterTeamDevice = (
+  getDeviceSignature: () => Promise<string | undefined>,
+  options?: AppQueryOptions
+) => {
+  const analyticsAPI = useAnalyticsAPI();
+
+  return useAppQuery({
+    queryKey: ['analytics', 'team-device'],
+    queryFn: async () =>
+      analyticsAPI.registerTeamDevice(await getDeviceSignature()),
+    requireUser: true,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    ...options,
   });
 };
 

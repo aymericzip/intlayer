@@ -1,5 +1,6 @@
 import { isLocalURL } from '@intlayer/config/utils';
 import * as analyticsService from '@services/analytics.service';
+import { resolveVisitorIdentity } from '@services/analyticsIdentity/visitorIdentity.service';
 import {
   type PublicBrowserScope,
   signPublicBrowserToken,
@@ -13,6 +14,12 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 export type CreatePublicBrowserTokenBody = {
   /** The project's public key (`auth.clientId`). */
   clientId?: string;
+  /** JWT of the signed-in user, from `identify()`. */
+  userToken?: string;
+  /** Attributes of the user, from `identify()`. */
+  session?: Record<string, unknown>;
+  /** Traits of the device, with `analytics.deviceSignature`. */
+  deviceSignature?: string;
 };
 
 export type CreatePublicBrowserTokenResult = ResponseData<{
@@ -62,7 +69,7 @@ export const createPublicBrowserToken = async (
   request: FastifyRequest<{ Body: CreatePublicBrowserTokenBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { clientId } = request.body ?? {};
+  const { clientId, userToken, session, deviceSignature } = request.body ?? {};
 
   const refuse = () =>
     reply.status(200).send(
@@ -89,7 +96,15 @@ export const createPublicBrowserToken = async (
 
     const { token, scopes, expiresIn } = signPublicBrowserToken(
       String(project.id),
-      isApplication ? undefined : READ_SCOPES
+      isApplication ? undefined : READ_SCOPES,
+      // Only the pages of the application send events
+      isApplication
+        ? await resolveVisitorIdentity(request, project, {
+            userToken,
+            session,
+            deviceSignature,
+          })
+        : undefined
     );
 
     return reply

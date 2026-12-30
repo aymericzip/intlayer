@@ -15,7 +15,10 @@ import { normalizePagePath } from './journey.service';
 export const MAX_EXITS_PER_STEP = 5;
 
 /** Visit read by a funnel. */
-export type FunnelVisit = Pick<AnalyticsJourney, 'country' | 'steps'>;
+export type FunnelVisit = Pick<
+  AnalyticsJourney,
+  'country' | 'session' | 'steps'
+>;
 
 /**
  * Whether a value matches a pattern where `*` stands for any characters.
@@ -121,7 +124,7 @@ const toBreakdownRows = (
  * whole window never sits in memory.
  *
  * @param steps - Steps of the funnel.
- * @param options - Locales of the project, and the language or country the
+ * @param options - Locales of the project, and the language, country or attribute the
  *   steps are limited to. The breakdowns always cover every visit.
  */
 export const createFunnelAccumulator = (
@@ -147,6 +150,7 @@ export const createFunnelAccumulator = (
   );
   const byLocale = new Map<string, number[]>();
   const byCountry = new Map<string, number[]>();
+  const byAttribute = new Map<string, Map<string, number[]>>();
 
   const countInBreakdown = (
     breakdown: Map<string, number[]>,
@@ -161,7 +165,11 @@ export const createFunnelAccumulator = (
     breakdown.set(key, visits);
   };
 
-  const addVisit = ({ country, steps: journeySteps }: FunnelVisit): void => {
+  const addVisit = ({
+    country,
+    session = {},
+    steps: journeySteps,
+  }: FunnelVisit): void => {
     const positions = findReachedPositions(journeySteps, normalizedSteps);
     const entry = journeySteps[positions[0] ?? -1];
 
@@ -172,10 +180,22 @@ export const createFunnelAccumulator = (
     countInBreakdown(byLocale, locale, positions.length);
     countInBreakdown(byCountry, country, positions.length);
 
-    if (segment) {
-      const visitKey = segment.dimension === 'locale' ? locale : country;
+    for (const [name, value] of Object.entries(session)) {
+      const breakdown = byAttribute.get(name) ?? new Map<string, number[]>();
 
-      if (visitKey !== segment.key) return;
+      countInBreakdown(breakdown, value, positions.length);
+      byAttribute.set(name, breakdown);
+    }
+
+    if (segment) {
+      const visitKeys: Record<FunnelSegment['dimension'], string | undefined> =
+        {
+          locale,
+          country,
+          attribute: session[segment.name ?? ''],
+        };
+
+      if (visitKeys[segment.dimension] !== segment.key) return;
     }
 
     positions.forEach((position, index) => {
@@ -224,6 +244,10 @@ export const createFunnelAccumulator = (
       steps: getSteps(),
       byLocale: toBreakdownRows(byLocale),
       byCountry: toBreakdownRows(byCountry),
+      byAttribute: [...byAttribute].map(([name, breakdown]) => ({
+        name,
+        rows: toBreakdownRows(breakdown),
+      })),
     }),
   };
 };

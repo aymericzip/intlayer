@@ -1,0 +1,225 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import { Types } from 'mongoose';
+
+type UpdateOperation = {
+  updateOne: {
+    filter: Record<string, unknown>;
+    update: Record<string, Record<string, unknown>>;
+  };
+};
+
+type ModelName = 'rollup' | 'visitor' | 'shortTerm' | 'transition' | 'live';
+
+const { writes, matches, deletions, createModelStub } = vi.hoisted(() => {
+  const recordedWrites: Record<string, UpdateOperation[]> = {};
+  const recordedMatches: Record<string, unknown>[] = [];
+  const recordedDeletions: Record<string, unknown>[] = [];
+
+  return {
+    writes: recordedWrites,
+    matches: recordedMatches,
+    deletions: recordedDeletions,
+    createModelStub: (name: ModelName) => ({
+      bulkWrite: async (operations: UpdateOperation[]) => {
+        recordedWrites[name] = operations;
+      },
+      deleteMany: async (filter: Record<string, unknown>) => {
+        recordedDeletions.push(filter);
+      },
+      countDocuments: async (filter: Record<string, unknown>) => {
+        recordedMatches.push(filter);
+        return 0;
+      },
+      aggregate: async (pipeline: { $match: Record<string, unknown> }[]) => {
+        recordedMatches.push(pipeline[0]!.$match);
+        return [];
+      },
+      findOne: () => ({
+        sort: () => ({ lean: async () => null }),
+      }),
+      find: () => ({ lean: async () => [] }),
+    }),
+  };
+});
+
+const recordExperimentActivity = vi.fn(async () => []);
+const recordJourney = vi.fn(async () => {});
+
+vi.mock('@schemas/analyticsEvent.schema', () => ({
+  AnalyticsRollupModel: createModelStub('rollup'),
+  AnalyticsVisitorModel: createModelStub('visitor'),
+  AnalyticsShortTermRollupModel: createModelStub('shortTerm'),
+  AnalyticsPageTransitionModel: createModelStub('transition'),
+  AnalyticsLiveActivityModel: createModelStub('live'),
+}));
+const visits: { steps: Record<string, unknown>[] }[] = [];
+
+vi.mock('@schemas/analyticsFunnel.schema', () => ({
+  AnalyticsJourneyModel: {
+    find: (filter: Record<string, unknown>) => {
+      matches.push(filter);
+      const query = {
+        sort: () => query,
+        limit: () => query,
+        lean: () => query,
+        cursor: () => visits,
+      };
+
+      return query;
+    },
+  },
+}));
+vi.mock('@schemas/project.schema', () => ({ ProjectModel: {} }));
+vi.mock('@services/experiment/experimentParticipation.service', () => ({
+  recordExperimentActivity,
+}));
+vi.mock('@services/analyticsFunnel/journey.service', () => ({ recordJourney }));
+
+const { getAudience, getPageFlow, ingestEvents } =
+  await import('./analytics.service');
+
+const projectId = new Types.ObjectId();
+
+const ingest = async (context: Parameters<typeof ingestEvents>[2] = {}) =>
+  ingestEvents(
+    projectId,
+    [
+      { type: 'page_view', url: '/', locale: 'en', t: Date.now() },
+      {
+        type: 'content_exposure',
+        dictionaryKey: 'hero',
+        keyPath: 'title',
+        locale: 'en',
+        experimentKey: 'hero-test',
+        variant: 'a',
+        t: Date.now(),
+      },
+    ] as Parameters<typeof ingestEvents>[1],
+    { sessionId: 'session', visitorId: 'visitor', ...context }
+  );
+
+const getFilter = (name: ModelName) => writes[name]?.[0]?.updateOne.filter;
+
+beforeEach(() => {
+  for (const name of Object.keys(writes)) writes[name] = [];
+  matches.length = 0;
+  deletions.length = 0;
+  recordExperimentActivity.mockClear();
+  recordJourney.mockClear();
+});
+
+describe('ingestEvents', () => {
+  it('keeps the counters of the visitors without a profile', async () => {
+    await ingest();
+
+    const rollup = writes.rollup?.[0]?.updateOne;
+    expect(rollup?.update.$setOnInsert).not.toHaveProperty('profile');
+    // `null` matches the counters older than the profiles
+    expect(getFilter('shortTerm')).toMatchObject({ profile: null });
+    expect(deletions).toHaveLength(0);
+  });
+
+  it('counts the team apart', async () => {
+    await ingest();
+    const anonymousKey = String(getFilter('rollup')?.dedupKey);
+    await ingest({ profile: 'team' });
+
+    const rollup = writes.rollup?.[0]?.updateOne;
+    const profileKey = String(rollup?.filter.dedupKey);
+    // The key of the visitors without a profile did not change
+    expect(profileKey.startsWith(anonymousKey)).toBe(true);
+    expect(profileKey.slice(anonymousKey.length)).toContain('team');
+    expect(rollup?.update.$setOnInsert).toMatchObject({ profile: 'team' });
+    expect(getFilter('shortTerm')).toMatchObject({ profile: 'team' });
+    expect(writes.visitor?.[0]?.updateOne.update.$set).toEqual({
+      profile: 'team',
+    });
+    expect(recordJourney.mock.calls.at(-1)?.at(-1)).toMatchObject({
+      visitor: { profile: 'team' },
+    });
+  });
+
+  it('counts a signed-in user once, without the tab they signed in from', async () => {
+    await ingest({ userHash: 'user-hash' });
+
+    expect(getFilter('visitor')).toMatchObject({ sessionHash: 'user-hash' });
+    expect(deletions).toHaveLength(1);
+    expect(deletions[0]?.sessionHash).not.toBe('user-hash');
+  });
+
+  it('stores the attributes of the user on their visits, not on the counters', async () => {
+    const session = { age: '25-34' };
+    await ingest({ userHash: 'user-hash', session });
+
+    expect(writes.visitor?.[0]?.updateOne.update.$set).toEqual({
+      isSignedIn: true,
+      session,
+    });
+    expect(recordJourney.mock.calls.at(-1)?.at(-1)).toMatchObject({
+      visitor: { isSignedIn: true, session },
+    });
+    expect(writes.live?.[0]?.updateOne.update.$set).toMatchObject({ session });
+    expect(JSON.stringify(writes.rollup)).not.toContain('25-34');
+  });
+
+  it('keeps the team out of the experiments', async () => {
+    await ingest({ profile: 'team' });
+
+    expect(recordExperimentActivity).not.toHaveBeenCalled();
+    expect(writes.rollup).toHaveLength(1);
+
+    await ingest();
+    expect(recordExperimentActivity).toHaveBeenCalledTimes(1);
+    expect(writes.rollup).toHaveLength(2);
+  });
+});
+
+describe('getAudience', () => {
+  const ranges = ['live', '24h', '30d'] as const;
+
+  it('leaves the team out of every counter by default', async () => {
+    for (const range of ranges) await getAudience(projectId, range);
+
+    expect(matches.length).toBeGreaterThan(0);
+    for (const match of matches) {
+      expect(match).toMatchObject({ projectId, profile: { $ne: 'team' } });
+    }
+  });
+
+  it('limits every counter to the selected profile', async () => {
+    for (const range of ranges) {
+      await getAudience(projectId, range, { identity: 'team' });
+    }
+    expect(matches.length).toBeGreaterThan(0);
+    for (const match of matches) expect(match.profile).toBe('team');
+  });
+
+  it('reads the visits, not the counters, to filter by attribute', async () => {
+    const now = new Date();
+    visits.push({
+      steps: [
+        { type: 'page', value: '/', locale: 'fr', at: now },
+        { type: 'goal', value: 'signup', locale: 'fr', at: now },
+        { type: 'page', value: '/pricing', locale: 'fr', at: now },
+      ],
+    });
+    const condition = { isSignedIn: true, 'session.plan': { $in: ['pro'] } };
+    const filter = { attributes: [{ name: 'plan', values: ['pro'] }] };
+
+    for (const range of ['24h', '30d'] as const) {
+      matches.length = 0;
+      const audience = await getAudience(projectId, range, filter);
+
+      expect(audience.viewsInRange).toBe(2);
+      for (const match of matches) expect(match).toMatchObject(condition);
+      // Page view counters hold a type or a slot
+      for (const match of matches) {
+        expect(match).not.toHaveProperty('type');
+        expect(match).not.toHaveProperty('slot');
+      }
+    }
+
+    const flow = await getPageFlow(projectId, '30d', '/', filter);
+    expect(flow.links).toHaveLength(1);
+  });
+});

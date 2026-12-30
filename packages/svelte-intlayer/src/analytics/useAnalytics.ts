@@ -1,5 +1,6 @@
 import { isEnabled } from '@intlayer/analytics/isEnabled';
 import { onDestroy, onMount } from 'svelte';
+import { getIntlayerContext } from '../client/intlayerContext';
 import { intlayerStore } from '../client/intlayerStore';
 import { setExposureSink } from './exposureSink';
 
@@ -17,6 +18,7 @@ import { setExposureSink } from './exposureSink';
 export const useAnalytics = () => {
   if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) return;
 
+  const intlayerContext = getIntlayerContext();
   let unsubscribeLocale: (() => void) | null = null;
   let cancelled = false;
   // Tracks whether initAnalyticsClient actually ran, so cleanup never calls
@@ -25,11 +27,13 @@ export const useAnalytics = () => {
   let initialized = false;
 
   onMount(() => {
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ initAnalyticsClient, buildContentExposure }) => {
         if (cancelled) return;
 
-        const client = initAnalyticsClient();
+        const client = initAnalyticsClient({
+          isCookieEnabled: intlayerContext?.isCookieEnabled ?? true,
+        });
         initialized = true;
 
         // Svelte stores call the subscriber with the current value on
@@ -65,7 +69,7 @@ export const useAnalytics = () => {
     cancelled = true;
     unsubscribeLocale?.();
     setExposureSink(null);
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ stopAnalyticsClient }) => {
         if (initialized) stopAnalyticsClient();
       })

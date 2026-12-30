@@ -17,11 +17,14 @@ import { setExposureSink } from './exposureSink';
  * `INTLAYER_ANALYTICS_ENABLED` and dead-code-eliminated at build time.
  */
 export const useAnalytics = () => {
-  const { locale } = useContext(IntlayerClientContext) ?? {};
+  const { locale, isCookieEnabled = true } =
+    useContext(IntlayerClientContext) ?? {};
   const clientRef = useRef<AnalyticsClient | null>(null);
   // Read through a ref: the locale can change while the module loads
   const localeRef = useRef(locale);
   localeRef.current = locale;
+  const isCookieEnabledRef = useRef(isCookieEnabled);
+  isCookieEnabledRef.current = isCookieEnabled;
 
   useEffect(() => {
     if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) {
@@ -35,11 +38,13 @@ export const useAnalytics = () => {
     // provider still uses.
     let initialized = false;
 
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ initAnalyticsClient, buildContentExposure }) => {
         if (cancelled) return;
 
-        const client = initAnalyticsClient();
+        const client = initAnalyticsClient({
+          isCookieEnabled: isCookieEnabledRef.current,
+        });
         initialized = true;
         clientRef.current = client;
 
@@ -60,7 +65,7 @@ export const useAnalytics = () => {
       cancelled = true;
       clientRef.current = null;
       setExposureSink(null);
-      import('@intlayer/analytics')
+      import('@intlayer/analytics/browser')
         .then(({ stopAnalyticsClient }) => {
           if (initialized) stopAnalyticsClient();
         })
@@ -76,4 +81,9 @@ export const useAnalytics = () => {
     clientRef.current.setLocale(locale);
     clientRef.current.trackPageView({ reason: 'locale_change' });
   }, [locale]);
+
+  // The visitor gave or withdrew their consent
+  useEffect(() => {
+    clientRef.current?.setCookieEnabled(isCookieEnabled);
+  }, [isCookieEnabled]);
 };

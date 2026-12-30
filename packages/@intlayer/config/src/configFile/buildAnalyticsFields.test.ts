@@ -25,4 +25,23 @@ describe('buildAnalyticsFields', () => {
     expect(analytics.flushInterval).toBe(20_000);
     expect(analytics.sampleRate).toBe(1);
   });
+
+  it('should keep the device signature off by default', () => {
+    expect(buildAnalyticsFields().deviceSignature).toBe(false);
+    expect(
+      buildAnalyticsFields({ deviceSignature: true }).deviceSignature
+    ).toBe(true);
+  });
+
+  it('should keep the issuers out of the browser', () => {
+    const auth = {
+      jwt: {
+        jwksURL: 'https://auth.example.com/jwks',
+        issuer: 'https://auth.example.com',
+        audience: 'app',
+      },
+    };
+
+    expect(buildAnalyticsFields({ auth })).not.toHaveProperty('auth');
+  });
 });

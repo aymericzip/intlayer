@@ -65,13 +65,18 @@ export type ProjectConfigCI = {
   webhooks?: Webhook[];
 };
 
+/** `analytics.auth` of the configuration, with a list of issuers. */
+export type ProjectAnalyticsAuth = {
+  jwt?: { jwksURL: string; issuer: string; audience: string }[];
+};
+
 export type ProjectConfiguration = {
   internationalization?: ProjectConfigInternationalization;
   editor?: ProjectConfigEditor;
   ai?: ProjectConfigAI;
   studio?: { backendURL?: string };
   liveContent?: { enabled?: boolean; url?: string };
-  analytics?: { enabled?: boolean };
+  analytics?: { enabled?: boolean; auth?: ProjectAnalyticsAuth };
 };
 
 export type RepositoryProvider =

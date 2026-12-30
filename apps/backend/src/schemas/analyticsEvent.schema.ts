@@ -57,6 +57,7 @@ export const analyticsRollupSchema = new Schema<AnalyticsRollupSchema>(
     variant: { type: String },
     experimentKey: { type: String, index: true },
     goal: { type: String },
+    profile: { type: String },
     count: { type: Number, default: 0 },
     valueSum: { type: Number, default: 0 },
   },
@@ -106,6 +107,9 @@ export const analyticsVisitorSchema = new Schema<AnalyticsVisitorSchema>(
     sessionHash: { type: String, required: true },
     country: { type: String, default: 'ZZ' },
     locale: { type: String },
+    profile: { type: String },
+    isSignedIn: { type: Boolean },
+    session: { type: Schema.Types.Mixed },
   },
   {
     timestamps: true,
@@ -144,7 +148,7 @@ export const AnalyticsVisitorModel = model<RenameId<AnalyticsVisitor>>(
 ) as unknown as Model<AnalyticsVisitor>;
 
 /**
- * Sub-day page-view counters, one per project + slot + locale + url. Written
+ * Sub-day page-view counters, one per project + slot + locale + url + profile. Written
  * alongside the permanent daily rollups purely to serve the `1h` and `24h`
  * audience windows, and dropped by the TTL index shortly after.
  */
@@ -160,6 +164,7 @@ export const analyticsShortTermRollupSchema =
       slot: { type: String, required: true, index: true },
       locale: { type: String },
       url: { type: String },
+      profile: { type: String },
       count: { type: Number, default: 0 },
     },
     {
@@ -184,7 +189,7 @@ export const analyticsShortTermRollupSchema =
 
 // One counter document per project + slot + locale + url, so upserts coalesce.
 analyticsShortTermRollupSchema.index(
-  { projectId: 1, slot: 1, locale: 1, url: 1 },
+  { projectId: 1, slot: 1, locale: 1, url: 1, profile: 1 },
   { unique: true }
 );
 // TTL cleanup — these counters are only useful for the last day or so.
@@ -217,6 +222,9 @@ export const analyticsLiveActivitySchema =
       sessionHash: { type: String, required: true },
       url: { type: String, required: true },
       locale: { type: String },
+      profile: { type: String },
+      isSignedIn: { type: Boolean },
+      session: { type: Schema.Types.Mixed },
       country: { type: String, default: 'ZZ' },
       city: { type: String },
       latitude: { type: Number },
@@ -268,6 +276,7 @@ export const analyticsPageTransitionSchema =
       day: { type: String, required: true },
       fromUrl: { type: String, required: true },
       toUrl: { type: String, required: true },
+      profile: { type: String },
       count: { type: Number, default: 0 },
     },
     { timestamps: true }
@@ -275,7 +284,7 @@ export const analyticsPageTransitionSchema =
 
 // One counter per project + day + transition, so upserts coalesce.
 analyticsPageTransitionSchema.index(
-  { projectId: 1, day: 1, fromUrl: 1, toUrl: 1 },
+  { projectId: 1, day: 1, fromUrl: 1, toUrl: 1, profile: 1 },
   { unique: true }
 );
 // Flow reads: outgoing navigations of a set of pages over a day range.
@@ -287,3 +296,34 @@ export const AnalyticsPageTransitionModel = model<
   'analyticsPageTransition',
   analyticsPageTransitionSchema
 ) as unknown as Model<AnalyticsPageTransition>;
+
+/**
+ * Unique indexes replaced by those ending with the profile. They refuse a
+ * second profile on the same page, and Mongoose never drops an index.
+ */
+const REPLACED_INDEXES = [
+  {
+    model: AnalyticsShortTermRollupModel,
+    name: 'projectId_1_slot_1_locale_1_url_1',
+  },
+  {
+    model: AnalyticsPageTransitionModel,
+    name: 'projectId_1_day_1_fromUrl_1_toUrl_1',
+  },
+];
+
+/** Drops the indexes older than the profiles, once the new ones are built. */
+export const dropReplacedAnalyticsIndexes = async (): Promise<void> => {
+  for (const { model: replacedModel, name } of REPLACED_INDEXES) {
+    const indexes = await replacedModel.collection.indexes();
+
+    if (indexes.some((index) => index.name === name)) {
+      await replacedModel.collection
+        .dropIndex(name)
+        .catch((error: { codeName?: string }) => {
+          // Another instance starting at the same time dropped it first
+          if (error.codeName !== 'IndexNotFound') throw error;
+        });
+    }
+  }
+};

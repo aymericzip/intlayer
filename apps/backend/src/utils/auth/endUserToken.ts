@@ -6,6 +6,7 @@ import {
   decodeJwt,
   errors,
   type JSONWebKeySet,
+  type JWTPayload,
   jwtVerify,
 } from 'jose';
 
@@ -25,6 +26,8 @@ type VerifiedEndUser = {
   subject: string;
   /** Issuer that signed the token. */
   issuer: string;
+  /** Every claim, verified with the signature. */
+  claims: JWTPayload;
 };
 
 /** Why a token was refused; every case answers 401. */
@@ -273,7 +276,11 @@ export const createEndUserTokenVerifier = ({
 
       return {
         status: 'verified',
-        endUser: { subject, issuer: tokenIssuer.issuer },
+        endUser: {
+          subject,
+          issuer: tokenIssuer.issuer,
+          claims: result.payload,
+        },
       };
     } catch {
       return { status: 'rejected', reason: 'invalid' };
@@ -283,7 +290,7 @@ export const createEndUserTokenVerifier = ({
   return { verify };
 };
 
-/** Verifier shared by the database routes. */
+/** Verifier shared by the database routes and the analytics. */
 export const endUserTokenVerifier = createEndUserTokenVerifier();
 
 /**

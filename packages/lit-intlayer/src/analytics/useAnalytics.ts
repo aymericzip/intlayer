@@ -15,12 +15,14 @@ const startAnalytics = (): (() => void) => {
   let isInitialized = false;
   let unsubscribeLocale: (() => void) | undefined;
 
-  import('@intlayer/analytics')
+  import('@intlayer/analytics/browser')
     .then(({ initAnalyticsClient, buildContentExposure }) => {
       if (isStopped) return;
 
       const intlayerClient = getIntlayerClient();
-      const client = initAnalyticsClient();
+      const client = initAnalyticsClient({
+        isCookieEnabled: intlayerClient.isCookieEnabled,
+      });
       isInitialized = true;
 
       let viewedLocale = intlayerClient.locale;
@@ -49,7 +51,7 @@ const startAnalytics = (): (() => void) => {
     unsubscribeLocale?.();
     setExposureSink(null);
 
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ stopAnalyticsClient }) => {
         if (isInitialized) stopAnalyticsClient();
       })

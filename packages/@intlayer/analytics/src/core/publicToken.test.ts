@@ -171,4 +171,126 @@ describe('createPublicTokenManager', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  describe('identify', () => {
+    /** Unsigned JWT of a user: the SDK never verifies it. */
+    const createUserToken = (subject: string) =>
+      `header.${btoa(JSON.stringify({ sub: subject }))}.signature`;
+
+    /** Answers each exchange with a new ingest token. */
+    const mockNumberedExchange = () => {
+      let exchangeCount = 0;
+
+      return vi.fn(async (_url: string, _init: RequestInit) => {
+        exchangeCount += 1;
+        const token = `token-${exchangeCount}`;
+
+        return {
+          ok: true,
+          json: async () => ({ data: { token, expiresIn: 3600 } }),
+        };
+      });
+    };
+
+    const createManager = (getDeviceSignature?: () => string | undefined) =>
+      createPublicTokenManager({
+        backendURL: BACKEND_URL,
+        clientId: CLIENT_ID,
+        getDeviceSignature,
+      });
+
+    const readBody = (fetchMock: ReturnType<typeof mockNumberedExchange>) =>
+      JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1].body));
+
+    it('replaces the anonymous token by one of the user', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+      const manager = createManager();
+      manager.prime();
+      await flushMicrotasks();
+
+      manager.identify({ token: createUserToken('alice') });
+      expect(manager.getToken()).toBeUndefined();
+      expect(manager.getPendingIdentification()).not.toBeNull();
+      await flushMicrotasks();
+
+      expect(manager.getToken()).toBe('token-2');
+      expect(manager.getPendingIdentification()).toBeNull();
+      expect(readBody(fetchMock).userToken).toBe(createUserToken('alice'));
+    });
+
+    it('keeps the token of the same user on the next page', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+
+      for (let page = 0; page < 2; page += 1) {
+        const manager = createManager();
+        manager.identify({ token: createUserToken('alice') });
+        await flushMicrotasks();
+        expect(manager.getToken()).toBe('token-1');
+      }
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('drops the token of the user on sign-out', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+      const manager = createManager();
+      manager.identify({ token: createUserToken('alice') });
+      await flushMicrotasks();
+
+      manager.identify(null);
+      expect(manager.getToken()).toBeUndefined();
+      await flushMicrotasks();
+
+      expect(manager.getToken()).toBe('token-2');
+      expect(readBody(fetchMock)).toEqual({ clientId: CLIENT_ID });
+    });
+
+    it('ignores the answer for a user replaced meanwhile', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+      const manager = createManager();
+      manager.identify({ token: createUserToken('alice') });
+      manager.identify({ token: createUserToken('bob') });
+      await flushMicrotasks();
+
+      expect(readBody(fetchMock).userToken).toBe(createUserToken('bob'));
+      expect(manager.getToken()).toBe('token-2');
+    });
+
+    it('renews the token only when the attributes change', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+      const manager = createManager();
+      const token = createUserToken('alice');
+
+      for (const age of [34, 34, 35]) {
+        manager.identify({ token, session: { age } });
+        await flushMicrotasks();
+      }
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(readBody(fetchMock).session).toEqual({ age: 35 });
+    });
+
+    it('renews the token when the signature becomes readable or not', async () => {
+      const fetchMock = mockNumberedExchange();
+      vi.stubGlobal('fetch', fetchMock);
+      let deviceSignature: string | undefined;
+      const manager = createManager(() => deviceSignature);
+      manager.prime();
+      await flushMicrotasks();
+      expect(readBody(fetchMock)).toEqual({ clientId: CLIENT_ID });
+
+      deviceSignature = 'traits';
+      manager.prime();
+      await flushMicrotasks();
+      expect(readBody(fetchMock).deviceSignature).toBe('traits');
+
+      deviceSignature = undefined;
+      expect(manager.getToken()).toBeUndefined();
+    });
+  });
 });

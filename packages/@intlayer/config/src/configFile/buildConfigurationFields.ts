@@ -598,10 +598,15 @@ export const buildConfigurationFields = (
     editor: browserConfig.editor,
     studio: browserConfig.studio,
     liveContent: browserConfig.liveContent,
-    analytics: buildAnalyticsFields(
-      customConfiguration?.analytics,
-      isPackageInstalled(ANALYTICS_PACKAGE_NAME, systemConfig.baseDir)
-    ),
+    analytics: {
+      ...buildAnalyticsFields(
+        customConfiguration?.analytics,
+        isPackageInstalled(ANALYTICS_PACKAGE_NAME, systemConfig.baseDir)
+      ),
+      ...(customConfiguration?.analytics?.auth && {
+        auth: customConfiguration.analytics.auth,
+      }),
+    },
     log: logConfig,
     // Server-only fields
     system: systemConfig,

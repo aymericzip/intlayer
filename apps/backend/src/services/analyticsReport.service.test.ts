@@ -28,6 +28,9 @@ vi.mock('@schemas/analyticsEvent.schema', () => ({
   AnalyticsLiveActivityModel: createModelStub('live'),
 }));
 
+vi.mock('@schemas/analyticsFunnel.schema', () => ({
+  AnalyticsJourneyModel: createModelStub('journey'),
+}));
 vi.mock('@schemas/dictionary.schema', () => ({ DictionaryModel: {} }));
 
 vi.mock('@services/analytics.service', () => ({
@@ -468,5 +471,74 @@ describe('buildDictionaryAnnotations', () => {
       title: '"home" committed (abcdef1)',
       url: 'https://example.com/commit/abcdef1234',
     });
+  });
+});
+
+describe('visitor filter', () => {
+  const dateRanges = [{ startDate: '7daysAgo', endDate: 'today' }];
+  const visitors = { attributes: [{ name: 'plan', values: ['pro'] }] };
+
+  it('reads the goals from the visits', async () => {
+    let pipeline: Record<string, any>[] = [];
+    aggregateStubs.journey = (stages) => {
+      pipeline = stages;
+      return [{ _id: { d0: 'signup' }, conversions: 3 }];
+    };
+
+    const report = await runReport(
+      projectId,
+      { dateRanges, dimensions: ['goal'], metrics: ['conversions'], visitors },
+      now
+    );
+
+    expect(report.rows).toEqual([{ goal: 'signup', conversions: 3 }]);
+    expect(pipeline[0]?.$match).toEqual({
+      projectId,
+      profile: { $ne: 'team' },
+      isSignedIn: true,
+      'session.plan': { $in: ['pro'] },
+    });
+  });
+
+  it('refuses the metrics the visits do not hold', async () => {
+    await expect(
+      runReport(
+        projectId,
+        { dateRanges, metrics: ['contentExposures'], visitors },
+        now
+      )
+    ).rejects.toThrow(AnalyticsReportError);
+  });
+});
+
+describe('team profile', () => {
+  /** Conditions on the profile of the page view report. */
+  const getProfileMatch = async (
+    request: Partial<Parameters<typeof runReport>[1]>
+  ) => {
+    let match: Record<string, any> = {};
+    aggregateStubs.rollup = (pipeline) => {
+      match = getMatch(pipeline);
+      return [];
+    };
+    await runReport(projectId, {
+      metrics: ['pageViews'],
+      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      ...request,
+    } as Parameters<typeof runReport>[1]);
+
+    return match.profile;
+  };
+
+  it('is left out, unless the report filters or groups by profile', async () => {
+    expect(await getProfileMatch({})).toEqual({ $ne: 'team' });
+    expect(await getProfileMatch({ dimensions: ['profile'] })).toBeUndefined();
+    expect(
+      await getProfileMatch({
+        dimensionFilters: [
+          { dimension: 'profile', operator: 'exact', value: 'team' },
+        ],
+      })
+    ).not.toEqual({ $ne: 'team' });
   });
 });

@@ -12,7 +12,10 @@ import { setExposureSink } from './exposureSink';
  * Starts the analytics client and syncs the given locale ref into it.
  * Returns a cleanup function that stops the locale watcher and the client.
  */
-const startAnalytics = (locale: Ref<Locale> | undefined): (() => void) => {
+const startAnalytics = (
+  locale: Ref<Locale> | undefined,
+  isCookieEnabled = true
+): (() => void) => {
   let stopLocaleWatch: (() => void) | null = null;
   let stopped = false;
   // Tracks whether initAnalyticsClient actually ran, so cleanup never calls
@@ -20,11 +23,11 @@ const startAnalytics = (locale: Ref<Locale> | undefined): (() => void) => {
   // the shared reference count once too many.
   let initialized = false;
 
-  import('@intlayer/analytics')
+  import('@intlayer/analytics/browser')
     .then(({ initAnalyticsClient, buildContentExposure }) => {
       if (stopped) return;
 
-      const client = initAnalyticsClient();
+      const client = initAnalyticsClient({ isCookieEnabled });
       initialized = true;
 
       if (locale?.value) client.setLocale(locale.value);
@@ -52,7 +55,7 @@ const startAnalytics = (locale: Ref<Locale> | undefined): (() => void) => {
     stopped = true;
     stopLocaleWatch?.();
     setExposureSink(null);
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ stopAnalyticsClient }) => {
         if (initialized) stopAnalyticsClient();
       })
@@ -73,7 +76,9 @@ export const useAnalytics = (app?: App): void => {
   if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) return;
 
   if (app) {
-    runWhenAppMounted(app, (client) => startAnalytics(client?.locale));
+    runWhenAppMounted(app, (client) =>
+      startAnalytics(client?.locale, client?.isCookieEnabled)
+    );
 
     return;
   }
@@ -82,7 +87,7 @@ export const useAnalytics = (app?: App): void => {
   let stopAnalytics: (() => void) | null = null;
 
   onMounted(() => {
-    stopAnalytics = startAnalytics(intlayer?.locale);
+    stopAnalytics = startAnalytics(intlayer?.locale, intlayer?.isCookieEnabled);
   });
 
   onUnmounted(() => {

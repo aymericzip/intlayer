@@ -68,7 +68,25 @@ export const projectConfigurationSchema = z.looseObject({
       url: z.optional(typedStringSchema<URLType>()),
     })
   ),
-  analytics: z.optional(z.looseObject({ enabled: z.optional(z.boolean()) })),
+  analytics: z.optional(
+    z.looseObject({
+      enabled: z.optional(z.boolean()),
+      /** Signed-in users of the app (`analytics.auth`). */
+      auth: z.optional(
+        z.looseObject({
+          jwt: z.optional(
+            z.array(
+              z.object({
+                jwksURL: z.string(),
+                issuer: z.string(),
+                audience: z.string(),
+              })
+            )
+          ),
+        })
+      ),
+    })
+  ),
 });
 
 /** Generic build webhook (Vercel, Netlify, custom). */

@@ -47,6 +47,12 @@ export const publicContract = defineRouteGroup({
           z.object({
             /** The project's public key (`auth.clientId`). */
             clientId: z.optional(z.string()),
+            /** JWT of the signed-in user of the app. */
+            userToken: z.optional(z.string().check(z.maxLength(8 * 1024))),
+            /** Attributes of the user, kept with a valid `userToken`. */
+            session: z.optional(z.record(z.string(), z.unknown())),
+            /** Traits of the device, to recognize the project members. */
+            deviceSignature: z.optional(z.string().check(z.maxLength(512))),
           })
         ),
         response: { 200: responseDataSchema(publicBrowserTokenSchema) },

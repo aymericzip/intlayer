@@ -1,3 +1,4 @@
+import { AnalyticsTeamDeviceModel } from '@schemas/analyticsTeamDevice.schema';
 import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { UserModel } from '@schemas/user.schema';
@@ -168,6 +169,7 @@ export const deleteUser = async (
 
   await Promise.all([
     deleteUserCredentials(user._id),
+    AnalyticsTeamDeviceModel.deleteMany({ userId: user._id }),
     OrganizationModel.updateMany(
       { $or: [{ membersIds: user._id }, { adminsIds: user._id }] },
       { $pull: { membersIds: user._id, adminsIds: user._id } }

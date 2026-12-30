@@ -1,4 +1,5 @@
 import { logger } from '@logger';
+import { dropReplacedAnalyticsIndexes } from '@schemas/analyticsEvent.schema';
 import { ensureRecordStoreIndexes } from '@services/database/recordStore';
 import type { mongo } from 'mongoose';
 import { connectMongoDB } from './connectMongoDB';
@@ -14,6 +15,7 @@ export const connectDB = async (): Promise<mongo.MongoClient> => {
     await Promise.all(
       client.modelNames().map((modelName) => client.model(modelName).init())
     );
+    await dropReplacedAnalyticsIndexes();
     // Intlayer Database record collections are not Mongoose models
     await ensureRecordStoreIndexes();
 

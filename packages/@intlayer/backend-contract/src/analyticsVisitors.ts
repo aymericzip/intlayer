@@ -1,0 +1,68 @@
+import { z } from 'zod/mini';
+
+/** Profile of the members of the project: left out unless selected. */
+export const TEAM_PROFILE = 'team';
+
+/** Most attributes of a user kept from `identify()`. */
+export const SESSION_MAX_ATTRIBUTES = 20;
+
+/** Longest name or value of an attribute. */
+export const SESSION_ATTRIBUTE_MAX_LENGTH = 64;
+
+/**
+ * Most bytes of attributes kept for a user: the browser sends them back in the
+ * header of each batch.
+ */
+export const SESSION_MAX_BYTES = 2 * 1024;
+
+/** Letters first: the name is a MongoDB key, where dots and `$` are special. */
+export const SESSION_ATTRIBUTE_NAME = /^\p{L}[\p{L}\p{N}_-]*$/u;
+
+/** Most values of one attribute a filter can select. */
+export const VISITOR_FILTER_MAX_VALUES = 50;
+
+/** Longest serialized filter, sent in a query string. */
+export const VISITOR_FILTER_MAX_LENGTH = 8 * 1024;
+
+/** Values an attribute can take, any of them. */
+export const attributeFilterSchema = z.object({
+  name: z
+    .string()
+    .check(
+      z.maxLength(SESSION_ATTRIBUTE_MAX_LENGTH),
+      z.regex(SESSION_ATTRIBUTE_NAME)
+    ),
+  /** `null` selects the users without the attribute. */
+  values: z
+    .array(
+      z.nullable(z.string().check(z.maxLength(SESSION_ATTRIBUTE_MAX_LENGTH)))
+    )
+    .check(z.minLength(1), z.maxLength(VISITOR_FILTER_MAX_VALUES)),
+});
+
+/** Visitors a report covers: everyone but the team, by default. */
+export const visitorFilterSchema = z.object({
+  /** Signed-in users are those given to `identify()`. */
+  identity: z.optional(z.enum(['signedIn', 'anonymous', TEAM_PROFILE])),
+  /** Attributes of the signed-in users, who match all of them. */
+  attributes: z.optional(
+    z.array(attributeFilterSchema).check(z.maxLength(SESSION_MAX_ATTRIBUTES))
+  ),
+});
+
+export type AnalyticsProfile = typeof TEAM_PROFILE;
+export type AttributeFilter = z.output<typeof attributeFilterSchema>;
+export type VisitorFilter = z.output<typeof visitorFilterSchema>;
+export type VisitorIdentityFilter = NonNullable<VisitorFilter['identity']>;
+
+/**
+ * Whether a filter needs the visits themselves, kept 91 days, rather than the
+ * daily counters, which only tell the team apart.
+ *
+ * @param filter - Filter of the visitors.
+ */
+export const isVisitFilter = ({
+  identity,
+  attributes = [],
+}: VisitorFilter = {}): boolean =>
+  attributes.length > 0 || identity === 'signedIn' || identity === 'anonymous';

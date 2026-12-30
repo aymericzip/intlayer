@@ -1,6 +1,7 @@
 import { onIdle } from '../utils/idle';
 import { isBotEnvironment } from '../utils/isBot';
 import { createEventBuffer, type EventBuffer } from './eventBuffer';
+import { type AnalyticsIdentity, getAnalyticsIdentity } from './identity';
 import { createPublicTokenManager } from './publicToken';
 import { isSampledIn } from './sampling';
 import {
@@ -72,6 +73,13 @@ const SDK_VERSION = 'intlayer-analytics/1';
 export type AnalyticsClient = {
   /** Sets the ambient locale stamped onto subsequent events. */
   setLocale: (locale: string) => void;
+  /**
+   * Follows the cookie option of the provider: the device signature is only
+   * read while cookies are enabled.
+   */
+  setCookieEnabled: (isCookieEnabled: boolean) => void;
+  /** Attributes the next events to a user, or to no one with `null`. */
+  identify: (identity: AnalyticsIdentity | null) => void;
   /** Records a page/locale view (provider level). */
   trackPageView: (event?: PageViewInput) => void;
   /** Records a content exposure (node level). Sampled + deduped per page view. */
@@ -142,10 +150,13 @@ export const createAnalyticsClient = (
   // Not under `/api/analytics`: content blockers refuse `/analytics/event`
   // on every site, and the browser logs an error for each refused request
   const endpoint = `${config.backendURL.replace(/\/$/, '')}/api/public/events`;
+  let isCookieEnabled = config.isCookieEnabled ?? true;
   const publicToken = createPublicTokenManager({
     backendURL: config.backendURL,
     clientId: config.clientId,
     log: config.log,
+    getDeviceSignature: () =>
+      isCookieEnabled ? config.getDeviceSignature?.() : undefined,
   });
 
   let ambientLocale = '';
@@ -195,6 +206,14 @@ export const createAnalyticsClient = (
   };
 
   const flush = (isPageHiding = false): void => {
+    const pendingIdentification = publicToken.getPendingIdentification();
+
+    // Events sent before the user is known would be counted without them
+    if (pendingIdentification && !isPageHiding) {
+      void pendingIdentification.then(() => flush());
+      return;
+    }
+
     const events = buffer.drain();
 
     if (isRefused) return;
@@ -205,6 +224,9 @@ export const createAnalyticsClient = (
     // cannot await the exchange. Until it resolves, the public `clientId` is
     // sent instead so the first batch of a visit is still attributed.
     const token = publicToken.getToken();
+
+    // Expired: the next batches use the new one
+    if (!token && events.length > 0) publicToken.prime();
 
     // Split into bounded chunks so no single request exceeds transport limits.
     for (let start = 0; start < events.length; start += MAX_EVENTS_PER_SEND) {
@@ -235,6 +257,20 @@ export const createAnalyticsClient = (
 
   const setLocale = (locale: string): void => {
     ambientLocale = locale;
+  };
+
+  const setCookieEnabled: AnalyticsClient['setCookieEnabled'] = (
+    nextIsCookieEnabled
+  ) => {
+    if (nextIsCookieEnabled === isCookieEnabled) return;
+
+    isCookieEnabled = nextIsCookieEnabled;
+    // Only exchanges a token when the signature changed
+    if (started) publicToken.prime();
+  };
+
+  const identify: AnalyticsClient['identify'] = (identity) => {
+    if (!isBotSession) publicToken.identify(identity);
   };
 
   /**
@@ -392,7 +428,10 @@ export const createAnalyticsClient = (
 
     // Exchanged ahead of the first flush so a token is already cached by the
     // time a batch — including one sent during `pagehide` — goes out.
-    publicToken.prime();
+    const identity = getAnalyticsIdentity();
+
+    if (identity === undefined) publicToken.prime();
+    else publicToken.identify(identity);
 
     flushTimer = setInterval(() => flush(), config.flushInterval);
     // Some runtimes (Node during SSR) keep the process alive on timers.
@@ -416,6 +455,8 @@ export const createAnalyticsClient = (
 
   return {
     setLocale,
+    setCookieEnabled,
+    identify,
     trackPageView,
     trackContentExposure,
     track,

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'bun:test';
 const trackMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@intlayer/analytics/isEnabled', () => ({ isEnabled: true }));
-vi.mock('@intlayer/analytics', () => ({
+vi.mock('@intlayer/analytics/browser', () => ({
   getGlobalAnalyticsClient: () => ({ track: trackMock }),
 }));
 

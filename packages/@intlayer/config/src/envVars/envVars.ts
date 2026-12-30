@@ -191,5 +191,10 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_ANALYTICS_ENABLED')] = wrapValue('false');
   }
 
+  // Drops the reader of the device traits from the analytics chunk
+  if (!analytics?.deviceSignature) {
+    envVars[wrapKey('INTLAYER_DEVICE_SIGNATURE')] = wrapValue('false');
+  }
+
   return envVars;
 };

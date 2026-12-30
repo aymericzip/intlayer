@@ -15,7 +15,8 @@ type PushProjectConfigurationBody = Parameters<
  * `editor.cmsURL`, and the backend URL as `studio.backendURL`, the shape every
  * CLI version pushes, so the v10 `auth` and `studio` values are sent under
  * those keys. `auth` itself is left out: the
- * backend has no use for the access key it authenticates with.
+ * backend has no use for the access key it authenticates with. The issuers of
+ * `database.auth` stand for `analytics.auth.jwt` when it is not set.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @returns The project configuration body, without the sidebar sections
@@ -25,6 +26,8 @@ export const toProjectConfiguration = (
   configuration: IntlayerConfig
 ): Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'> => {
   const { auth, studio, editor, ...sections } = configuration;
+  const { analytics, database } = configuration;
+  const jwt = analytics?.auth?.jwt ?? database?.auth?.jwt;
 
   return {
     ...sections,
@@ -34,6 +37,14 @@ export const toProjectConfiguration = (
       cmsURL: studio?.url,
     },
     studio: { backendURL: auth?.backendURL },
+    ...(analytics && {
+      analytics: {
+        ...analytics,
+        ...((analytics.auth || jwt) && {
+          auth: { ...analytics.auth, jwt: jwt ? [jwt].flat() : [] },
+        }),
+      },
+    }),
   } as Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'>;
 };
 

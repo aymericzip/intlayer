@@ -106,7 +106,29 @@ const projectConfigSchema = new Schema<Project['configuration']>(
     },
     studio: { backendURL: { type: String } },
     liveContent: { enabled: { type: Boolean }, url: { type: String } },
-    analytics: { enabled: { type: Boolean } },
+    analytics: {
+      enabled: { type: Boolean },
+      auth: {
+        type: new Schema(
+          {
+            jwt: {
+              type: [
+                new Schema(
+                  {
+                    jwksURL: { type: String, required: true },
+                    issuer: { type: String, required: true },
+                    audience: { type: String, required: true },
+                  },
+                  { _id: false }
+                ),
+              ],
+              default: undefined,
+            },
+          },
+          { _id: false }
+        ),
+      },
+    },
   },
   {
     _id: false, // Prevents the generation of an _id field for this subdocument

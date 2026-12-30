@@ -157,6 +157,14 @@ export type AnalyticsClientConfig = {
    * backend counts each visitor once and attributes its goals to its arms.
    */
   getVisitorId?: () => string | undefined;
+  /**
+   * Reads the traits of the device to recognize the members of the project
+   * (`analytics.deviceSignature`), only called while `isCookieEnabled`. Passed
+   * rather than imported, so the sites without the option do not load it.
+   */
+  getDeviceSignature?: () => string | undefined;
+  /** Cookie option of the provider (`isCookieEnabled`). Defaults to `true`. */
+  isCookieEnabled?: boolean;
   /** Log settings of the project (`log`): mode, prefix, custom functions. */
   log?: LogConfig;
 };

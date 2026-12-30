@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { AnalyticsProfile } from '@intlayer/backend-contract/analytics';
 
 /**
  * Stateless, short-lived bearer tokens that browser code can obtain without any
@@ -57,12 +58,25 @@ type PublicBrowserTokenPayload = {
   scopes: PublicBrowserScope[];
   /** Expiry, as epoch milliseconds. */
   expiresAt: number;
+  /** Who the analytics events of the token belong to. */
+  visitor?: PublicBrowserTokenVisitor;
+};
+
+/** Visitor of a token, resolved once at the exchange. */
+export type PublicBrowserTokenVisitor = {
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
+  /** Keyed hash of the signed-in user of the app. */
+  userHash?: string;
+  /** Attributes of the user, by name. */
+  session?: Record<string, string>;
 };
 
 /** What a verified token authorises. */
 export type PublicBrowserTokenContext = {
   projectId: string;
   scopes: PublicBrowserScope[];
+  visitor?: PublicBrowserTokenVisitor;
 };
 
 /**
@@ -96,16 +110,19 @@ const signBody = (body: string): string =>
  *
  * @param projectId - The project the token acts on.
  * @param scopes - Capabilities to grant. Defaults to the full public set.
+ * @param visitor - Who the analytics events belong to.
  * @returns The token, its granted scopes, and its lifetime in seconds.
  */
 export const signPublicBrowserToken = (
   projectId: string,
-  scopes: PublicBrowserScope[] = [...PUBLIC_BROWSER_SCOPES]
+  scopes: PublicBrowserScope[] = [...PUBLIC_BROWSER_SCOPES],
+  visitor?: PublicBrowserTokenVisitor
 ): { token: string; scopes: PublicBrowserScope[]; expiresIn: number } => {
   const payload: PublicBrowserTokenPayload = {
     projectId,
     scopes,
     expiresAt: Date.now() + PUBLIC_BROWSER_TOKEN_TTL_MS,
+    ...((visitor?.profile || visitor?.userHash) && { visitor }),
   };
 
   const body = `${TOKEN_VERSION}.${encodeSegment(JSON.stringify(payload))}`;
@@ -167,7 +184,11 @@ export const verifyPublicBrowserToken = (
 
     if (scopes.length === 0) return null;
 
-    return { projectId: payload.projectId, scopes };
+    return {
+      projectId: payload.projectId,
+      scopes,
+      ...(payload.visitor && { visitor: payload.visitor }),
+    };
   } catch {
     return null;
   }

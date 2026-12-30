@@ -112,7 +112,11 @@ describe('createEndUserTokenVerifier', () => {
     for (const key of [rsaKey, ecKey, edKey]) {
       expect(await verify(await signToken(key))).toEqual({
         status: 'verified',
-        endUser: { subject: 'user_alice', issuer: ISSUER.issuer },
+        endUser: {
+          subject: 'user_alice',
+          issuer: ISSUER.issuer,
+          claims: expect.objectContaining({ sub: 'user_alice' }),
+        },
       });
     }
   });

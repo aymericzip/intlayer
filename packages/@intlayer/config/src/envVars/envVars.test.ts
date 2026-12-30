@@ -78,6 +78,21 @@ describe('getConfigEnvVars: base path', () => {
   });
 });
 
+describe('getConfigEnvVars: device signature', () => {
+  it('drops the device traits reader unless the option is on', () => {
+    const getEnvVar = (deviceSignature: boolean | undefined) =>
+      getConfigEnvVars({
+        routing: { mode: 'prefix-no-default', storage: {} },
+        editor: {},
+        analytics: { deviceSignature },
+      } as unknown as Parameters<typeof getConfigEnvVars>[0])
+        .INTLAYER_DEVICE_SIGNATURE;
+
+    expect(getEnvVar(undefined)).toBe('false');
+    expect(getEnvVar(true)).toBeUndefined();
+  });
+});
+
 describe('getConfigEnvVars: flags', () => {
   const getFlagEnvVars = (experiments: Record<string, unknown> | undefined) => {
     const envVars = getConfigEnvVars({

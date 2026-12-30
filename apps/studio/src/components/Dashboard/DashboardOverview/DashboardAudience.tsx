@@ -1,4 +1,6 @@
+import { isVisitFilter } from '@intlayer/backend-contract/analytics';
 import type {
+  VisitorFilter,
   AudienceGranularity,
   AudienceRange,
   AudienceSeriesPoint,
@@ -57,6 +59,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
+import { AttributeName } from '../VisitorFilter/AttributeName';
 import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
@@ -107,6 +110,9 @@ const RANGE_OPTIONS = [
   '1y',
   '3y',
 ] as const satisfies readonly AudienceRange[];
+
+/** Ranges longer than the visits are kept. */
+const LONG_RANGES: AudienceRange[] = ['6mo', '1y', '3y'];
 
 /** How often the `live` view polls for fresh activity. */
 const LIVE_REFRESH_INTERVAL_MS = 15_000;
@@ -597,6 +603,8 @@ type DashboardAudienceProps = {
    * collected analytics, e.g. on the dashboard home.
    */
   hideWhenEmpty?: boolean;
+  /** Visitors to keep, everyone but the team by default. */
+  visitors?: VisitorFilter;
 };
 
 /**
@@ -609,12 +617,21 @@ type DashboardAudienceProps = {
  */
 export const DashboardAudience: FC<DashboardAudienceProps> = ({
   hideWhenEmpty = false,
+  visitors,
 }) => {
   const content = useIntlayer('dashboard-audience');
+  const filterContent = useIntlayer('visitor-filter');
   const { locale } = useLocale();
   const { session } = useSession();
   const applicationURL = getSessionApplicationURL(session) ?? null;
-  const [range, setRange] = useState<AudienceRange>('30d');
+  const [selectedRange, setRange] = useState<AudienceRange>('30d');
+  // Visits are kept 91 days: the longer ranges cannot be filtered
+  const rangeOptions = isVisitFilter(visitors)
+    ? RANGE_OPTIONS.filter((option) => !LONG_RANGES.includes(option))
+    : RANGE_OPTIONS;
+  const range = rangeOptions.some((option) => option === selectedRange)
+    ? selectedRange
+    : '90d';
   const [tab, setTab] = useState<BreakdownTab>('locales');
   const [liveSelection, setLiveSelection] = useState<LiveVisitorSelection>(
     EMPTY_LIVE_VISITOR_SELECTION
@@ -623,9 +640,11 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
   const isLive = range === 'live';
   const { data, isLoading, isPlaceholderData, dataUpdatedAt } =
-    useGetAnalyticsAudience(range, {
-      refetchInterval: isLive ? LIVE_REFRESH_INTERVAL_MS : false,
-    });
+    useGetAnalyticsAudience(
+      range,
+      { refetchInterval: isLive ? LIVE_REFRESH_INTERVAL_MS : false },
+      visitors
+    );
   const audience = data?.data as AudienceStats | undefined;
   const liveVisitors = audience?.liveVisitors ?? [];
 
@@ -658,7 +677,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   };
 
   const rangeChoices: SwitchSelectorChoices<AudienceRange> =
-    getAvailableAudienceRanges(RANGE_OPTIONS, audience?.dataSince).map(
+    getAvailableAudienceRanges(rangeOptions, audience?.dataSince).map(
       (option) => ({
         content: (
           <span className="flex items-center gap-1.5 whitespace-nowrap">
@@ -912,6 +931,36 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
             </div>
           </div>
 
+          {/* Attributes given to `identify()` */}
+          {audience.byAttribute && audience.byAttribute.length > 0 && (
+            <div className="flex flex-col gap-6 border-t border-neutral/20 pt-10">
+              <h3 className="text-base font-medium text-text">
+                {filterContent.signedInUsers}
+              </h3>
+              <div className="grid grid-cols-1 gap-x-16 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                {audience.byAttribute.map(({ name, rows }) => (
+                  <div key={name} className="flex min-w-0 flex-col gap-4">
+                    <h4 className="text-sm text-neutral">
+                      <AttributeName name={name} />
+                    </h4>
+                    <BreakdownList
+                      locale={locale}
+                      rows={rows.map(({ key, users, views }) => ({
+                        label: <bdi className="truncate">{key}</bdi>,
+                        users,
+                        views,
+                      }))}
+                      usersLabel={content.usersLabel.value}
+                      viewsLabel={content.viewsLabel.value}
+                      emptyLabel={content.breakdownEmpty}
+                      metric="users"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Visitor location map */}
           <div
             ref={mapContainerRef}
@@ -959,7 +1008,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               fallback={<Skeleton className="h-40 w-full rounded-xl" />}
             >
               <PageFlow
+                // Visits have no locale prefix in their pages
+                key={String(isVisitFilter(visitors))}
                 range={range}
+                visitors={visitors}
                 pageOptions={audience.byPage
                   .slice(0, MAX_FLOW_START_OPTIONS)
                   .map((row) => row.key)}

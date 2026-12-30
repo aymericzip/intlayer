@@ -1,6 +1,7 @@
 import type {
   AnalyticsReport,
   AnalyticsReportRequest,
+  VisitorFilter,
 } from '@intlayer/backend-contract/analytics';
 
 /** Value the report gives a missing dimension. */
@@ -42,9 +43,11 @@ const getDateRange = (days: TrackedGoalRange) => ({
  * attributed to an experiment repeat a goal, so they are left out.
  *
  * @param days - Window, in days.
+ * @param visitors - Visitors to keep.
  */
 export const getTrackedGoalsRequest = (
-  days: TrackedGoalRange
+  days: TrackedGoalRange,
+  visitors?: VisitorFilter
 ): AnalyticsReportRequest => ({
   dateRanges: [getDateRange(days)],
   dimensions: ['goal', 'date'],
@@ -52,6 +55,7 @@ export const getTrackedGoalsRequest = (
   dimensionFilters: [
     { dimension: 'experimentKey', operator: 'exact', value: NOT_SET },
   ],
+  ...(visitors && { visitors }),
   limit: 10_000,
 });
 
@@ -59,9 +63,11 @@ export const getTrackedGoalsRequest = (
  * Report of the experiments every goal was attributed to, by arm.
  *
  * @param days - Window, in days.
+ * @param visitors - Visitors to keep.
  */
 export const getGoalExperimentsRequest = (
-  days: TrackedGoalRange
+  days: TrackedGoalRange,
+  visitors?: VisitorFilter
 ): AnalyticsReportRequest => ({
   dateRanges: [getDateRange(days)],
   dimensions: ['goal', 'experimentKey', 'variant'],
@@ -74,6 +80,7 @@ export const getGoalExperimentsRequest = (
       not: true,
     },
   ],
+  ...(visitors && { visitors }),
   limit: 10_000,
 });
 

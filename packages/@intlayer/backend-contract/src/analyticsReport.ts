@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import { visitorFilterSchema } from './analyticsVisitors';
 
 /**
  * Report dimensions. Time dimensions are labelled `YYYY-MM-DD` (`date`),
@@ -17,6 +18,7 @@ export const ANALYTICS_REPORT_DIMENSIONS = [
   'variant',
   'experimentKey',
   'goal',
+  'profile',
 ] as const;
 
 export const ANALYTICS_REPORT_METRICS = [
@@ -47,9 +49,9 @@ const TIME_DIMENSIONS = ANALYTICS_TIME_DIMENSIONS;
  * cannot be applied to it (ex: visitors are not attributed per page).
  */
 export const ANALYTICS_METRIC_DIMENSIONS = {
-  pageViews: [...TIME_DIMENSIONS, 'locale', 'pagePath'],
-  activeUsers: [...TIME_DIMENSIONS, 'locale', 'country'],
-  entrances: [...TIME_DIMENSIONS, 'pagePath'],
+  pageViews: [...TIME_DIMENSIONS, 'locale', 'pagePath', 'profile'],
+  activeUsers: [...TIME_DIMENSIONS, 'locale', 'country', 'profile'],
+  entrances: [...TIME_DIMENSIONS, 'pagePath', 'profile'],
   contentExposures: [
     ...TIME_DIMENSIONS,
     'locale',
@@ -58,6 +60,7 @@ export const ANALYTICS_METRIC_DIMENSIONS = {
     'contentType',
     'variant',
     'experimentKey',
+    'profile',
   ],
   conversions: [
     ...TIME_DIMENSIONS,
@@ -65,6 +68,7 @@ export const ANALYTICS_METRIC_DIMENSIONS = {
     'variant',
     'experimentKey',
     'goal',
+    'profile',
   ],
   conversionValue: [
     ...TIME_DIMENSIONS,
@@ -72,6 +76,7 @@ export const ANALYTICS_METRIC_DIMENSIONS = {
     'variant',
     'experimentKey',
     'goal',
+    'profile',
   ],
 } as const satisfies Record<
   AnalyticsReportMetric,
@@ -96,6 +101,8 @@ export const ANALYTICS_DIMENSION_DESCRIPTIONS: Record<
   variant: 'A/B variant shown.',
   experimentKey: 'A/B experiment key.',
   goal: 'Conversion goal name.',
+  profile:
+    '`team` for the members of the project, left out of the reports that neither filter nor group by profile.',
 };
 
 export const ANALYTICS_METRIC_DESCRIPTIONS: Record<
@@ -116,6 +123,7 @@ export const ANALYTICS_REALTIME_DIMENSIONS = [
   'pagePath',
   'locale',
   'country',
+  'profile',
 ] as const;
 
 export const ANALYTICS_REALTIME_METRICS = ['activeUsers', 'pageViews'] as const;
@@ -216,6 +224,11 @@ export const analyticsReportRequestSchema = z.object({
   dimensionFilters: z.optional(
     z.array(analyticsDimensionFilterSchema).check(z.maxLength(10))
   ),
+  /**
+   * Visitors of the report, everyone but the team by default. By identity or
+   * attribute, only the last 91 days are kept, without the experiments.
+   */
+  visitors: z.optional(visitorFilterSchema),
   metricFilters: z.optional(
     z.array(analyticsMetricFilterSchema).check(z.maxLength(10))
   ),

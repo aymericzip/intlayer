@@ -1,4 +1,5 @@
 import type {
+  VisitorFilter,
   FunnelAPI,
   FunnelInput,
   FunnelRange,
@@ -67,6 +68,8 @@ type FunnelItemProps = {
   /** Undefined for a funnel that is not saved yet. */
   savedFunnel?: FunnelAPI;
   range: FunnelRange;
+  /** Visitors to keep, everyone but the team by default. */
+  visitors?: VisitorFilter;
   /** Pages and signals a step can use. */
   options: FunnelTargetOption[];
   isLoadingOptions: boolean;
@@ -91,6 +94,7 @@ type FunnelItemProps = {
 export const FunnelItem: FC<FunnelItemProps> = ({
   savedFunnel,
   range,
+  visitors,
   options,
   isLoadingOptions,
   isBreakdownOpen,
@@ -132,7 +136,12 @@ export const FunnelItem: FC<FunnelItemProps> = ({
   const isReportNeeded = !isEditing && hasBecomeVisible;
 
   const { data: reportData, isPlaceholderData } = useGetFunnelReport(
-    { steps, range, ...(segment && { segment }) },
+    {
+      steps,
+      range,
+      ...(segment && { segment }),
+      ...(visitors && { visitors }),
+    },
     // Every funnel is on the page: each report waits for its funnel to show
     isReportNeeded ? undefined : { enabled: false }
   );

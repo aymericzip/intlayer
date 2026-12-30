@@ -48,11 +48,13 @@ export const useAnalytics = (client?: IntlayerProvider | null): void => {
   // the shared reference count once too many.
   let initialized = false;
 
-  import('@intlayer/analytics')
+  import('@intlayer/analytics/browser')
     .then(({ initAnalyticsClient, buildContentExposure }) => {
       if (stopped) return;
 
-      const clientInstance = initAnalyticsClient();
+      const clientInstance = initAnalyticsClient({
+        isCookieEnabled: resolvedClient?.isCookieEnabled() ?? true,
+      });
       initialized = true;
 
       const currentLocale = resolvedClient?.locale();
@@ -93,13 +95,23 @@ export const useAnalytics = (client?: IntlayerProvider | null): void => {
     })
   );
 
+  // The visitor gave or withdrew their consent
+  const consentEffectRef = runInInjectionContext(injector, () =>
+    effect(() => {
+      analyticsClient()?.setCookieEnabled(
+        resolvedClient?.isCookieEnabled() ?? true
+      );
+    })
+  );
+
   // Tear down on destroy
   destroyRef?.onDestroy(() => {
     stopped = true;
     effectRef.destroy();
+    consentEffectRef.destroy();
     analyticsClient.set(null);
     setExposureSink(null);
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ stopAnalyticsClient }) => {
         if (initialized) stopAnalyticsClient();
       })

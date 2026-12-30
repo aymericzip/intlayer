@@ -363,10 +363,23 @@ export const liveContentSchema = z.object({
   port: optionalPortSchema,
 });
 
+/** Trusted issuer of end-user tokens. */
+const jwtIssuerSchema = z.object({
+  jwksURL: z.url(),
+  issuer: z.string().check(z.minLength(1)),
+  audience: z.string().check(z.minLength(1)),
+});
+
+const analyticsAuthSchema = z.object({
+  jwt: z.optional(z.union([jwtIssuerSchema, z.array(jwtIssuerSchema)])),
+});
+
 export const analyticsSchema = z.object({
   enabled: z.optional(z.boolean()),
   flushInterval: z.optional(z.int().check(z.positive())),
   sampleRate: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
+  deviceSignature: z.optional(z.boolean()),
+  auth: z.optional(analyticsAuthSchema),
 });
 
 export const logSchema = z.object({
@@ -689,13 +702,6 @@ const databaseTableIndexSchema = z.union([
   }),
 ]);
 
-/** Trusted issuer of end-user tokens (`database.auth.jwt`). */
-const databaseJwtSchema = z.object({
-  jwksURL: z.url(),
-  issuer: z.string().check(z.minLength(1)),
-  audience: z.string().check(z.minLength(1)),
-});
-
 export const databaseSchema = z.object({
   tables: z.optional(
     z.record(
@@ -754,7 +760,7 @@ export const databaseSchema = z.object({
   ),
   auth: z.optional(
     z.object({
-      jwt: z.union([databaseJwtSchema, z.array(databaseJwtSchema)]),
+      jwt: z.union([jwtIssuerSchema, z.array(jwtIssuerSchema)]),
     })
   ),
   migrationsDir: z.optional(z.string()),

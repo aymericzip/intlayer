@@ -23,7 +23,9 @@ import {
   type AnalyticsReportMetric,
   type AnalyticsReportRow,
   type AnalyticsSchemaInfo,
+  isVisitFilter,
   PAGE_FLOW_ENTRANCE,
+  type VisitorFilter,
 } from '@intlayer/backend-contract/analytics';
 import {
   AnalyticsLiveActivityModel,
@@ -31,9 +33,14 @@ import {
   AnalyticsRollupModel,
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
+import { AnalyticsJourneyModel } from '@schemas/analyticsFunnel.schema';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { getFirstDataDay } from '@services/analytics.service';
 import { escapeRegularExpression } from '@utils/escapeRegularExpression';
+import {
+  getVisitorCondition,
+  type VisitorCondition,
+} from '@utils/visitorFilter';
 import type { Model, PipelineStage, Types } from 'mongoose';
 
 /** Thrown for a well-formed request the data cannot answer. */
@@ -332,6 +339,8 @@ type ReportSource = {
   baseMatch: Record<string, unknown>;
   /** Stored field of each non-time dimension. */
   fields: Partial<Record<AnalyticsReportDimension, string>>;
+  /** Stages turning each document into counters, from the visits. */
+  toCounters?: (dateRange: ResolvedDateRange) => PipelineStage[];
   /** Counts distinct `sessionHash` instead of summing counters. */
   isDistinctVisitors?: boolean;
 };
@@ -345,6 +354,7 @@ const ROLLUP_FIELDS: ReportSource['fields'] = {
   variant: 'variant',
   experimentKey: 'experimentKey',
   goal: 'goal',
+  profile: 'profile',
 };
 
 const REPORT_SOURCES: Record<ReportSourceName, ReportSource> = {
@@ -366,14 +376,63 @@ const REPORT_SOURCES: Record<ReportSourceName, ReportSource> = {
   visitors: {
     model: AnalyticsVisitorModel,
     baseMatch: {},
-    fields: { locale: 'locale', country: 'country' },
+    fields: { locale: 'locale', country: 'country', profile: 'profile' },
     isDistinctVisitors: true,
   },
   entrances: {
     model: AnalyticsPageTransitionModel,
     baseMatch: { fromUrl: PAGE_FLOW_ENTRANCE },
-    fields: { pagePath: 'toUrl' },
+    fields: { pagePath: 'toUrl', profile: 'profile' },
   },
+};
+
+/**
+ * Turns visits into the counters of their pages or goals, for the reports
+ * filtered by identity or attribute.
+ */
+const createVisitSource = (stepType: 'page' | 'goal'): ReportSource => ({
+  model: AnalyticsJourneyModel,
+  baseMatch: {},
+  fields: ROLLUP_FIELDS,
+  toCounters: ({ startDate, endDate }) => {
+    const start = new Date(`${startDate}T00:00:00.000Z`);
+    const end = new Date(
+      new Date(`${endDate}T00:00:00.000Z`).getTime() + DAY_MS
+    );
+
+    return [
+      // A tab opened the day before can still be in use
+      {
+        $match: {
+          startedAt: { $gte: new Date(start.getTime() - DAY_MS), $lt: end },
+        },
+      },
+      { $unwind: '$steps' },
+      {
+        $match: {
+          'steps.type': stepType,
+          'steps.at': { $gte: start, $lt: end },
+        },
+      },
+      {
+        $project: {
+          day: { $dateToString: { format: '%Y-%m-%d', date: '$steps.at' } },
+          locale: '$steps.locale',
+          [stepType === 'page' ? 'url' : 'goal']: '$steps.value',
+          profile: 1,
+          count: { $literal: 1 },
+          valueSum: { $ifNull: ['$steps.amount', 0] },
+        },
+      },
+    ];
+  },
+});
+
+/** Sources of the reports filtered by identity or attribute. */
+const VISIT_REPORT_SOURCES: Partial<Record<ReportSourceName, ReportSource>> = {
+  pageViews: createVisitSource('page'),
+  conversions: createVisitSource('goal'),
+  visitors: REPORT_SOURCES.visitors,
 };
 
 /** Source and accumulated stored field of each metric. */
@@ -411,6 +470,21 @@ const buildDimensionExpression = (
   return { $ifNull: [`$${source.fields[dimension]}`, NOT_SET] };
 };
 
+/**
+ * Leaves the team out of a report, unless it filters or groups by profile.
+ *
+ * @param dimensions - Requested dimensions.
+ * @param dimensionFilters - Requested filters.
+ */
+const getDefaultProfileFilter = (
+  dimensions: readonly string[],
+  dimensionFilters: readonly { dimension: string }[]
+): Partial<VisitorCondition> =>
+  dimensions.includes('profile') ||
+  dimensionFilters.some(({ dimension }) => dimension === 'profile')
+    ? {}
+    : getVisitorCondition();
+
 type GroupedRow = {
   _id: Record<string, string>;
   [metricKey: string]: unknown;
@@ -419,6 +493,7 @@ type GroupedRow = {
 /**
  * Builds the aggregation of one source over one date range.
  *
+ * @param visitors - Visitors to keep, everyone but the team by default.
  * @returns The pipeline; each output document holds the dimension values in
  *   `_id.dN` and the metric values under their names.
  */
@@ -428,10 +503,18 @@ export const buildSourcePipeline = (
   metrics: AnalyticsReportMetric[],
   dimensions: AnalyticsReportDimension[],
   dimensionFilters: AnalyticsDimensionFilter[],
-  dateRange: ResolvedDateRange
+  dateRange: ResolvedDateRange,
+  visitors?: VisitorFilter
 ): PipelineStage[] => {
-  const match: Record<string, unknown> = {
+  const visitorMatch = {
     projectId,
+    ...(visitors
+      ? getVisitorCondition(visitors)
+      : getDefaultProfileFilter(dimensions, dimensionFilters)),
+  };
+  const match: Record<string, unknown> = {
+    // The visits are matched before they are turned into counters
+    ...(!source.toCounters && visitorMatch),
     day: { $gte: dateRange.startDate, $lte: dateRange.endDate },
     ...source.baseMatch,
   };
@@ -485,6 +568,9 @@ export const buildSourcePipeline = (
   );
 
   return [
+    ...(source.toCounters
+      ? [{ $match: visitorMatch }, ...source.toCounters(dateRange)]
+      : []),
     { $match: match },
     { $group: { _id: dimensionKeys, ...accumulators } },
     { $limit: MAX_GROUPED_ROWS + 1 },
@@ -653,6 +739,7 @@ export type RunReportInput = {
   dimensions?: AnalyticsReportDimension[];
   metrics: AnalyticsReportMetric[];
   dimensionFilters?: AnalyticsDimensionFilter[];
+  visitors?: VisitorFilter;
   metricFilters?: AnalyticsMetricFilter[];
   orderBys?: AnalyticsOrderBy[];
   limit?: number;
@@ -682,10 +769,22 @@ export const runReport = async (
   const includeDateRange = dateRanges.length > 1;
   const metricsBySource = groupMetricsBySource(request.metrics);
   const warnings: string[] = [];
+  const reportSources = isVisitFilter(input.visitors)
+    ? VISIT_REPORT_SOURCES
+    : REPORT_SOURCES;
+  const missingSources = [...metricsBySource].filter(
+    ([sourceName]) => !reportSources[sourceName]
+  );
+
+  if (missingSources.length > 0) {
+    throw new AnalyticsReportError([
+      `Metrics "${missingSources.flatMap(([, metrics]) => metrics).join('", "')}" cannot be filtered by identity or attribute.`,
+    ]);
+  }
 
   const sourceQueries = dateRanges.flatMap((dateRange) =>
     [...metricsBySource].map(async ([sourceName, metrics]) => {
-      const source = REPORT_SOURCES[sourceName];
+      const source = reportSources[sourceName] ?? REPORT_SOURCES[sourceName];
       const { groupedRows, isCapped } = await runPipeline(
         source.model,
         buildSourcePipeline(
@@ -694,7 +793,8 @@ export const runReport = async (
           metrics,
           request.dimensions,
           request.dimensionFilters,
-          dateRange
+          dateRange,
+          input.visitors
         )
       );
 
@@ -713,7 +813,8 @@ export const runReport = async (
             ['activeUsers'],
             [],
             request.dimensionFilters,
-            dateRange
+            dateRange,
+            input.visitors
           )
         );
 
@@ -822,6 +923,7 @@ const REALTIME_FIELDS: Record<AnalyticsRealtimeDimension, string> = {
   pagePath: 'url',
   locale: 'locale',
   country: 'country',
+  profile: 'profile',
 };
 
 export type RunRealtimeReportInput = {
@@ -872,6 +974,7 @@ export const runRealtimeReport = async (
   const match: Record<string, unknown> = {
     projectId,
     minute: { $gte: startMinute },
+    ...getDefaultProfileFilter(dimensions, dimensionFilters),
   };
 
   for (const filter of dimensionFilters) {

@@ -27,6 +27,9 @@ export const analyticsJourneySchema = new Schema<AnalyticsJourneySchema>(
     },
     sessionHash: { type: String, required: true },
     country: { type: String, default: 'ZZ' },
+    profile: { type: String },
+    isSignedIn: { type: Boolean },
+    session: { type: Schema.Types.Mixed },
     startedAt: { type: Date, required: true },
     steps: {
       type: [
@@ -36,6 +39,7 @@ export const analyticsJourneySchema = new Schema<AnalyticsJourneySchema>(
             value: { type: String, required: true },
             locale: { type: String },
             at: { type: Date, required: true },
+            amount: { type: Number },
           },
           { _id: false }
         ),

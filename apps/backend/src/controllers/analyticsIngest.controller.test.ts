@@ -11,6 +11,8 @@ const resolveIngestProject = vi.fn(async () => ({
   applicationURLs,
 }));
 
+const resolveVisitorIdentity = vi.fn(async () => ({ profile: 'team' }));
+
 vi.mock('@logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
@@ -21,6 +23,10 @@ vi.mock('@services/analytics.service', () => ({
 vi.mock('@services/analyticsReport.service', () => ({}));
 vi.mock('@services/analyticsSetupCheck.service', () => ({}));
 vi.mock('@services/analyticsProjectAccess.service', () => ({}));
+vi.mock('@services/analyticsIdentity/teamDevice.service', () => ({}));
+vi.mock('@services/analyticsIdentity/visitorIdentity.service', () => ({
+  resolveVisitorIdentity,
+}));
 vi.mock('@utils/isBotRequest', () => ({ isBotRequest: () => false }));
 
 const { ingestAnalyticsEvents } = await import('./analytics.controller');
@@ -74,6 +80,7 @@ const getScopes = async (origin?: string): Promise<string[] | undefined> => {
 
 beforeEach(() => {
   ingestEvents.mockClear();
+  resolveVisitorIdentity.mockClear();
   applicationURLs = ['https://example.com', 'https://my-app.vercel.app'];
 });
 
@@ -133,5 +140,22 @@ describe('ingestAnalyticsEvents', () => {
     expect(
       await ingest({ clientId: 'public_client_id' }, 'https://example.com')
     ).toBe(0);
+  });
+
+  it('attributes the events to the visitor signed in the token', async () => {
+    const visitor = { userHash: 'user-hash', session: { age: '25-34' } };
+    const { token } = signPublicBrowserToken(PROJECT_ID, undefined, visitor);
+    await ingest({ token }, 'https://example.com');
+
+    expect(ingestEvents.mock.calls[0]?.at(-1)).toMatchObject(visitor);
+    expect(resolveVisitorIdentity).not.toHaveBeenCalled();
+  });
+
+  it('looks for the team in a batch sent before the token', async () => {
+    await ingest({ clientId: 'public_client_id' }, 'https://example.com');
+
+    expect(ingestEvents.mock.calls[0]?.at(-1)).toMatchObject({
+      profile: 'team',
+    });
   });
 });

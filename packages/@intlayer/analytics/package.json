@@ -60,6 +60,11 @@
       "require": "./dist/cjs/utils/isBot.cjs",
       "import": "./dist/esm/utils/isBot.mjs"
     },
+    "./browser": {
+      "types": "./dist/types/browser.d.ts",
+      "require": "./dist/cjs/browser.cjs",
+      "import": "./dist/esm/browser.mjs"
+    },
     "./client": {
       "types": "./dist/types/core/index.d.ts",
       "require": "./dist/cjs/core/index.cjs",

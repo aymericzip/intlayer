@@ -8,6 +8,23 @@ export type TrackOptions = {
   value?: number;
 };
 
+/** Attributes of a user the reports are broken down by. */
+export type AnalyticsSession = Record<
+  string,
+  string | number | boolean | undefined
+>;
+
+/** Signed-in user of your app. */
+export type AnalyticsIdentity = {
+  /** JWT of the user, verified by the backend with `analytics.auth.jwt`. */
+  token: string;
+  /**
+   * Up to 5 attributes, such as `{ age: 34, gender: 'female', region: 'Bretagne' }`.
+   * The age is only kept as a bracket (`25-34`).
+   */
+  session?: AnalyticsSession;
+};
+
 /** What {@link useTracker} returns. */
 export type Tracker = {
   /**
@@ -15,6 +32,12 @@ export type Tracker = {
    * experiments the visitor takes part in. A no-op when analytics is off.
    */
   track: (goal: string, options?: TrackOptions) => void;
+  /**
+   * Attributes the next events to the signed-in user of your app, verified by
+   * the backend with `analytics.auth`. Call it on load and on sign-in, and with
+   * `null` on sign-out.
+   */
+  identify: (identity: AnalyticsIdentity | null) => void;
 };
 
 const tracker: Tracker = {
@@ -23,10 +46,19 @@ const tracker: Tracker = {
       return;
     }
 
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ getGlobalAnalyticsClient }) => {
         getGlobalAnalyticsClient()?.track(goal, options);
       })
+      .catch(() => {});
+  },
+  identify: (identity) => {
+    if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) {
+      return;
+    }
+
+    import('@intlayer/analytics/browser')
+      .then(({ identifyUser }) => identifyUser(identity))
       .catch(() => {});
   },
 };

@@ -1,4 +1,5 @@
 import type {
+  VisitorAttributes,
   AnalyticsAnnotation,
   AnalyticsAnnotationType,
   AnalyticsReport,
@@ -9,6 +10,11 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { ANALYTICS_ANNOTATION_TYPES } from '@intlayer/backend-contract/analytics';
 import * as analyticsService from '@services/analytics.service';
+import {
+  getDeviceHashes,
+  registerTeamDevice as registerDevice,
+} from '@services/analyticsIdentity/teamDevice.service';
+import { resolveVisitorIdentity } from '@services/analyticsIdentity/visitorIdentity.service';
 import * as analyticsProjectAccessService from '@services/analyticsProjectAccess.service';
 import * as analyticsReportService from '@services/analyticsReport.service';
 import * as analyticsSetupCheckService from '@services/analyticsSetupCheck.service';
@@ -26,6 +32,7 @@ import {
 import { resolveRequestGeo } from '@utils/requestGeo';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import { requireSession } from '@utils/sessionGuards';
+import { parseVisitorFilter } from '@utils/visitorFilter';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
 import type {
@@ -131,10 +138,11 @@ export const ingestAnalyticsEvents = async (
     ?.match(/^Bearer\s+(.+)$/i)?.[1]
     ?.trim();
 
-  const tokenProjectId = verifyPublicBrowserTokenScope(
+  const tokenContext = verifyPublicBrowserTokenScope(
     bearerToken ?? token,
     'analytics:ingest'
-  )?.projectId;
+  );
+  const tokenProjectId = tokenContext?.projectId;
 
   if (
     (!tokenProjectId && !clientId) ||
@@ -167,6 +175,10 @@ export const ingestAnalyticsEvents = async (
       visitorId,
       locales: project.locales,
       ...resolveRequestGeo(request),
+      // Resolved by the token exchange, unless the page closed before it
+      ...(tokenContext
+        ? tokenContext.visitor
+        : await resolveVisitorIdentity(request, project)),
     });
 
     return reply.status(200).send(
@@ -212,6 +224,50 @@ export const getContentStats = async (
       new Types.ObjectId(String(project.id))
     );
     return reply.status(200).send(formatResponse<ContentStatRow[]>({ data }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/** Authenticated — attributes of the signed-in users, to filter the reports. */
+export const getVisitorAttributes = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const project = requireReadableProject(request);
+    const data = await analyticsService.getVisitorAttributes(
+      new Types.ObjectId(String(project.id))
+    );
+
+    return reply.status(200).send(formatResponse<VisitorAttributes>({ data }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Authenticated — remembers the device of the member using Studio, so that
+ * their visits of the sites of their projects leave the statistics.
+ */
+export const registerTeamDevice = async (
+  request: ContractRequest<AnalyticsRoutes['registerTeamDevice']>,
+  reply: FastifyReply
+): Promise<void> => {
+  try {
+    const { user } = requireSession(request, 'user');
+    // The account of the demo is shared by every visitor
+    const deviceHashes = request.session?.isDemo
+      ? null
+      : getDeviceHashes(request, request.body.deviceSignature);
+
+    if (deviceHashes) await registerDevice(user.id, deviceHashes);
+
+    return reply.status(200).send(
+      formatResponse<{ isRegistered: boolean }>({
+        data: { isRegistered: deviceHashes !== null },
+      })
+    );
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
@@ -268,14 +324,17 @@ export const getLiveVisitorFlow = async (
  * `?days=`.
  */
 export const getAnalyticsAudience = async (
-  request: FastifyRequest<{ Querystring: { range?: string; days?: string } }>,
+  request: FastifyRequest<{
+    Querystring: { range?: string; days?: string; visitors?: string };
+  }>,
   reply: FastifyReply
 ): Promise<void> => {
   try {
     const project = requireReadableProject(request);
     const data = await analyticsService.getAudience(
       new Types.ObjectId(String(project.id)),
-      resolveAudienceRange(request.query ?? {})
+      resolveAudienceRange(request.query ?? {}),
+      parseVisitorFilter(request.query?.visitors)
     );
     return reply.status(200).send(formatResponse<AudienceStats>({ data }));
   } catch (error) {
@@ -310,7 +369,11 @@ const MAX_START_URL_LENGTH = 512;
  */
 export const getPageFlow = async (
   request: FastifyRequest<{
-    Querystring: { range?: string; startUrl?: string };
+    Querystring: {
+      range?: string;
+      startUrl?: string;
+      visitors?: string;
+    };
   }>,
   reply: FastifyReply
 ): Promise<void> => {
@@ -322,7 +385,8 @@ export const getPageFlow = async (
     const data = await analyticsService.getPageFlow(
       new Types.ObjectId(String(project.id)),
       resolveAudienceRange(request.query ?? {}),
-      startUrl
+      startUrl,
+      parseVisitorFilter(request.query?.visitors)
     );
     return reply.status(200).send(formatResponse<PageFlow>({ data }));
   } catch (error) {

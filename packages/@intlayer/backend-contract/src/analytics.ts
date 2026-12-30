@@ -22,6 +22,7 @@ import {
   analyticsReportSchema,
   analyticsSchemaInfoSchema,
 } from './analyticsReport';
+import { VISITOR_FILTER_MAX_LENGTH } from './analyticsVisitors';
 import { dateTimeSchema } from './common';
 import {
   defineRoute,
@@ -32,7 +33,9 @@ import {
 import { type ResponseData, responseDataSchema } from './responseData';
 
 export * from './analyticsFunnel';
+
 export * from './analyticsReport';
+export * from './analyticsVisitors';
 export { PAGE_FLOW_ENTRANCE } from './pageFlow';
 
 /** Kind of analytics event sent by the SDK. */
@@ -172,6 +175,11 @@ export const pageFlowSchema = z.object({
   links: z.array(pageFlowLinkSchema),
 });
 
+/** Signed-in users by attribute, most users first. */
+export const visitorAttributesSchema = z.array(
+  z.object({ name: z.string(), rows: z.array(audienceBreakdownRowSchema) })
+);
+
 export const audienceStatsSchema = z.object({
   usersToday: z.number(),
   usersLast7Days: z.number(),
@@ -184,6 +192,8 @@ export const audienceStatsSchema = z.object({
   byLocale: z.array(audienceBreakdownRowSchema),
   byCountry: z.array(audienceBreakdownRowSchema),
   byPage: z.array(audienceBreakdownRowSchema),
+  /** Signed-in users by attribute of `identify()`, not on the `live` range. */
+  byAttribute: z.optional(visitorAttributesSchema),
   /** Active sessions with their location — `live` range only. */
   liveVisitors: z.optional(z.array(liveVisitorSchema)),
   /** First UTC day with collected data (`YYYY-MM-DD`), `null` before any. */
@@ -281,6 +291,10 @@ export const analyticsContract = defineRouteGroup({
           range: z.optional(z.string()),
           /** Legacy: converted to the closest range. */
           days: z.optional(z.string()),
+          /** Visitors to keep: a `visitorFilterSchema` in JSON. */
+          visitors: z.optional(
+            z.string().check(z.maxLength(VISITOR_FILTER_MAX_LENGTH))
+          ),
         }),
         response: { 200: responseDataSchema(audienceStatsSchema) },
       },
@@ -305,8 +319,34 @@ export const analyticsContract = defineRouteGroup({
           range: z.optional(z.string()),
           /** Starting page pathname; defaults to `/`. */
           startUrl: z.optional(z.string()),
+          /** Visitors to keep: a `visitorFilterSchema` in JSON. */
+          visitors: z.optional(
+            z.string().check(z.maxLength(VISITOR_FILTER_MAX_LENGTH))
+          ),
         }),
         response: { 200: responseDataSchema(pageFlowSchema) },
+      },
+    }),
+    getVisitorAttributes: defineRoute({
+      method: 'GET',
+      path: '/visitor-attributes',
+      summary: 'Attributes of the signed-in users over the last 90 days',
+      schemas: {
+        response: { 200: responseDataSchema(visitorAttributesSchema) },
+      },
+    }),
+    registerTeamDevice: defineRoute({
+      method: 'POST',
+      path: '/team-device',
+      summary: 'Leave the visits of the current device out of the statistics',
+      schemas: {
+        body: z.object({
+          /** Traits of the device, read as the SDK does. */
+          deviceSignature: z.optional(z.string().check(z.maxLength(512))),
+        }),
+        response: {
+          200: responseDataSchema(z.object({ isRegistered: z.boolean() })),
+        },
       },
     }),
     getContentStats: defineRoute({
@@ -491,6 +531,9 @@ export type GetContentStatsResult = ResponseData<ContentStatRow[]>;
 export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetLiveVisitorFlowResult = ResponseData<LiveVisitorFlow>;
 export type GetPageFlowResult = ResponseData<PageFlow>;
+export type VisitorAttributes = z.output<typeof visitorAttributesSchema>;
+export type GetVisitorAttributesResult = ResponseData<VisitorAttributes>;
+export type RegisterTeamDeviceResult = ResponseData<{ isRegistered: boolean }>;
 export type GetPageMetadataResult = ResponseData<PageMetadata>;
 export type CheckAnalyticsSetupParams = RouteQuerystring<
   AnalyticsRoutes['checkAnalyticsSetup']

@@ -10,6 +10,12 @@ vi.mock('node:dns/promises', () => {
   ];
   return { lookup, default: { lookup } };
 });
+
+// `fetch` is stubbed: the local proxy would open a port for nothing.
+vi.mock('@utils/publicNetworkProxy', () => ({
+  PROXY_FAILURE_HEADER: 'x-proxy-failure',
+  getPublicNetworkProxyUrl: async () => 'http://127.0.0.1:1',
+}));
 import type {
   AudienceSeriesPoint,
   IncomingAnalyticsEvent,

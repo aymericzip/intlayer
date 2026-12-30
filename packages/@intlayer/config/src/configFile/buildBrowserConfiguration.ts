@@ -13,6 +13,7 @@ import type {
   RoutingConfig,
 } from '@intlayer/types/config';
 import {
+  ANALYTICS_DEVICE_SIGNATURE,
   ANALYTICS_ENABLED,
   ANALYTICS_FLUSH_INTERVAL,
   ANALYTICS_SAMPLE_RATE,
@@ -370,6 +371,8 @@ export const buildLiveContentFields = (
  * An explicit `enabled` value always wins, so a project whose package manager
  * hides the package from the project root can still opt back in.
  *
+ * `analytics.auth` is left out: only the backend reads it, never the browser.
+ *
  * @param customConfiguration - Partial user-supplied analytics config.
  * @param isPackageInstalled - Whether `@intlayer/analytics` is installed in the
  *   project. Browser callers cannot resolve packages and pass `true`, letting
@@ -401,6 +404,14 @@ export const buildAnalyticsFields = (
    * Default: 1
    */
   sampleRate: customConfiguration?.sampleRate ?? ANALYTICS_SAMPLE_RATE,
+
+  /**
+   * Reads the traits of the device to recognize the members of the project.
+   *
+   * Default: false
+   */
+  deviceSignature:
+    customConfiguration?.deviceSignature ?? ANALYTICS_DEVICE_SIGNATURE,
 });
 
 /**

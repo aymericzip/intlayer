@@ -116,6 +116,16 @@ describe('isBotEnvironment', () => {
     expect(isBotEnvironment()).toBe(true);
   });
 
+  it('leaves out the phones named after a bot', () => {
+    for (const model of ['CUBOT_X19', 'CUBOT X30']) {
+      stubNavigator({
+        userAgent: `Mozilla/5.0 (Linux; Android 10; ${model}) Chrome/120.0`,
+        webdriver: false,
+      });
+      expect(isBotEnvironment()).toBe(false);
+    }
+  });
+
   it('detects automation spoofing a browser user agent via navigator.webdriver', () => {
     stubNavigator({ userAgent: CHROME_USER_AGENT, webdriver: true });
     expect(isBotEnvironment()).toBe(true);

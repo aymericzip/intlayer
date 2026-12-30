@@ -1,4 +1,5 @@
 import type {
+  VisitorFilter,
   FunnelAPI,
   FunnelRange,
   FunnelTargetOption,
@@ -37,11 +38,16 @@ import { useGridReorder } from './useGridReorder';
 
 const FUNNEL_RANGES: FunnelRange[] = ['7d', '30d', '90d'];
 
+type FunnelsProps = {
+  /** Visitors to keep, everyone but the team by default. */
+  visitors?: VisitorFilter;
+};
+
 /**
  * Funnels section of the Analytics page: every saved funnel, searched and
  * filtered, one by one or as a grid of cards the user arranges.
  */
-export const Funnels: FC = () => {
+export const Funnels: FC<FunnelsProps> = ({ visitors }) => {
   const content = useIntlayer('analytics-funnels');
   const goalsContent = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
@@ -143,6 +149,7 @@ export const Funnels: FC = () => {
       {(isCreating || !hasFunnels) && (
         <FunnelItem
           range={range}
+          visitors={visitors}
           options={options}
           isLoadingOptions={isLoadingTargets}
           isBreakdownOpen
@@ -176,6 +183,7 @@ export const Funnels: FC = () => {
               key={funnel.id}
               savedFunnel={funnel}
               range={range}
+              visitors={visitors}
               options={options}
               isLoadingOptions={isLoadingTargets}
               isBreakdownOpen={funnels.length === 1}

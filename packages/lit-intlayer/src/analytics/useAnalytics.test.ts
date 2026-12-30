@@ -20,7 +20,7 @@ vi.mock('@intlayer/config/built', () => {
   return { ...config, default: config };
 });
 vi.mock('@intlayer/analytics/isEnabled', () => ({ isEnabled: true }));
-vi.mock('@intlayer/analytics', () => ({
+vi.mock('@intlayer/analytics/browser', () => ({
   initAnalyticsClient: () => analyticsClient,
   buildContentExposure: (input: unknown) => input,
   stopAnalyticsClient,

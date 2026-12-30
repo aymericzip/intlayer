@@ -49,11 +49,13 @@ export type BuiltConfigKey = (typeof BUILT_CONFIG_KEYS)[number];
  */
 export type BuiltConfiguration = Omit<
   Pick<IntlayerConfig, BuiltConfigKey>,
-  'auth' | 'ai'
+  'auth' | 'ai' | 'analytics'
 > & {
   auth: Omit<IntlayerConfig['auth'], 'clientSecret'>;
   /** Without `glossary`, which only the translations read. */
   ai?: Omit<Partial<AiConfig>, 'apiKey' | 'glossary'>;
+  /** Without `auth`, which only the backend reads. */
+  analytics: Omit<IntlayerConfig['analytics'], 'auth'>;
 };
 
 /**
@@ -83,6 +85,7 @@ export const toBuiltConfiguration = (
     glossary: _glossary,
     ...ai
   } = configuration.ai ?? {};
+  const { auth: _analyticsAuth, ...analytics } = configuration.analytics ?? {};
 
   const sections = Object.fromEntries(
     BUILT_CONFIG_KEYS.map((key) => [key, configuration[key]])
@@ -92,6 +95,7 @@ export const toBuiltConfiguration = (
     JSON.stringify({
       ...sections,
       auth,
+      analytics: configuration.analytics ? analytics : undefined,
       ai: configuration.ai ? ai : undefined,
     })
   ) as BuiltConfiguration;

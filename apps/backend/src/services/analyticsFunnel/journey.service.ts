@@ -3,6 +3,7 @@ import type { Types } from 'mongoose';
 import type {
   AnalyticsJourneyStep,
   IncomingAnalyticsEvent,
+  VisitorFields,
 } from '@/types/analytics.types';
 
 /** Pages and goals kept per visit; the next ones are dropped. */
@@ -48,7 +49,13 @@ export const collectJourneySteps = (
     const at = new Date(event.t);
 
     if (event.type === 'conversion' && event.goal) {
-      steps.push({ type: 'goal', value: event.goal, locale, at });
+      steps.push({
+        type: 'goal',
+        value: event.goal,
+        locale,
+        at,
+        ...(event.value && { amount: event.value }),
+      });
       continue;
     }
     if (event.type !== 'page_view' || !event.url) continue;
@@ -73,13 +80,21 @@ export const collectJourneySteps = (
  * @param sessionHash - Hashed session of the visit.
  * @param events - Sanitized events, without the goals attributed to
  *   experiments, which repeat a goal.
- * @param context - Country of the visit, locales of the project.
+ * @param context - Country of the visit, what is known of its user, locales of the project.
  */
 export const recordJourney = async (
   projectId: Types.ObjectId,
   sessionHash: string,
   events: IncomingAnalyticsEvent[],
-  { country = 'ZZ', locales = [] }: { country?: string; locales?: string[] }
+  {
+    country = 'ZZ',
+    locales = [],
+    visitor = {},
+  }: {
+    country?: string;
+    locales?: string[];
+    visitor?: VisitorFields;
+  }
 ): Promise<void> => {
   const steps = collectJourneySteps(
     // An older SDK attributes the goals itself, after sending them alone
@@ -94,6 +109,8 @@ export const recordJourney = async (
     { projectId, sessionHash },
     {
       $setOnInsert: { projectId, sessionHash, country },
+      // The user can sign in after their first pages
+      ...(Object.keys(visitor).length > 0 && { $set: visitor }),
       $min: { startedAt: firstStep.at },
       // Sorted: the flush of a closing page can arrive after the next one
       $push: {

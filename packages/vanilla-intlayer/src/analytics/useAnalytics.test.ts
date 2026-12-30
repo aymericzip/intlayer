@@ -17,7 +17,7 @@ const analyticsCalls = vi.hoisted(() => ({
 }));
 
 vi.mock('@intlayer/analytics/isEnabled', () => ({ isEnabled: true }));
-vi.mock('@intlayer/analytics', () => ({
+vi.mock('@intlayer/analytics/browser', () => ({
   initAnalyticsClient: () => ({
     setLocale: (locale: string) =>
       analyticsCalls.events.push(`locale:${locale}`),

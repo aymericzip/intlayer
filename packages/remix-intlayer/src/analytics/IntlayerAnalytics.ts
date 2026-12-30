@@ -47,6 +47,7 @@ export const IntlayerAnalytics: EntryComponent<IntlayerAnalyticsProps> =
           .then(
             ({
               createAnalyticsClient,
+              getDeviceSignature,
               decrementAnalyticsClientRefCount,
               getGlobalAnalyticsClient,
               incrementAnalyticsClientRefCount,
@@ -59,9 +60,15 @@ export const IntlayerAnalytics: EntryComponent<IntlayerAnalyticsProps> =
               let client = getGlobalAnalyticsClient();
 
               if (!client) {
+                const { deviceSignature, ...clientSettings } = settings;
+
                 client = createAnalyticsClient({
-                  ...settings,
+                  ...clientSettings,
+                  getDeviceSignature: deviceSignature
+                    ? getDeviceSignature
+                    : undefined,
                   maxBufferSize: 500,
+                  isCookieEnabled: handle.props.isCookieEnabled ?? true,
                   // Read on each event: a client navigation brings new props
                   getExperiments: () => handle.props.experiments ?? [],
                   getVisitorId: () => handle.props.visitorId,
@@ -91,6 +98,9 @@ export const IntlayerAnalytics: EntryComponent<IntlayerAnalyticsProps> =
       });
 
       return () => {
+        // The visitor gave or withdrew their consent
+        analyticsClient?.setCookieEnabled(handle.props.isCookieEnabled ?? true);
+
         if (analyticsClient && handle.props.locale !== viewedLocale) {
           handle.queueTask(recordLocaleChange);
         }

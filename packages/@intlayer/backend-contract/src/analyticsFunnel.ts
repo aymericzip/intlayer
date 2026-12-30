@@ -1,4 +1,8 @@
 import { z } from 'zod/mini';
+import {
+  SESSION_ATTRIBUTE_MAX_LENGTH,
+  visitorFilterSchema,
+} from './analyticsVisitors';
 import { dateTimeSchema, objectIdSchema } from './common';
 
 /** Most steps a funnel can have. */
@@ -62,15 +66,19 @@ export const funnelRangeSchema = z.enum(['7d', '30d', '90d']);
 
 /** Visits a report is limited to. */
 export const funnelSegmentSchema = z.object({
-  dimension: z.enum(['locale', 'country']),
-  key: z.string().check(z.maxLength(35)),
+  dimension: z.enum(['locale', 'country', 'attribute']),
+  /** Name of the attribute of the user, for the `attribute` dimension. */
+  name: z.optional(z.string().check(z.maxLength(SESSION_ATTRIBUTE_MAX_LENGTH))),
+  key: z.string().check(z.maxLength(SESSION_ATTRIBUTE_MAX_LENGTH)),
 });
 
 export const funnelReportRequestSchema = z.object({
   steps: funnelStepsSchema,
   range: funnelRangeSchema,
-  /** Limits `steps` to a language or a country; the breakdowns stay whole. */
+  /** Limits `steps` to a language, a country or an attribute; the breakdowns stay whole. */
   segment: z.optional(funnelSegmentSchema),
+  /** Visitors of the report, everyone but the team by default. */
+  visitors: z.optional(visitorFilterSchema),
 });
 
 /** What the visitors lost after a step did next. */
@@ -106,6 +114,10 @@ export const funnelReportSchema = z.object({
   /** By language of the visit at the first step. */
   byLocale: z.array(funnelBreakdownRowSchema),
   byCountry: z.array(funnelBreakdownRowSchema),
+  /** By attribute of the signed-in users, from `identify()`. */
+  byAttribute: z.array(
+    z.object({ name: z.string(), rows: z.array(funnelBreakdownRowSchema) })
+  ),
   /** Start of the oldest visit kept for the project, `null` before any. */
   dataSince: z.nullable(dateTimeSchema),
   /** Whether only the latest visits were read, on a busy site. */

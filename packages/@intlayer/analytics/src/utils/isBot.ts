@@ -51,6 +51,14 @@ export const isBotUserAgent = (userAgent?: string | null): boolean => {
 };
 
 /**
+ * Bots most often seen running JavaScript. The browser only carries this short
+ * list, as it loads with the page: the server drops the events of every other
+ * bot of {@link BOT_USER_AGENT_PATTERN}. `[^u]` leaves out the `CUBOT` phones.
+ */
+const BROWSER_BOT_PATTERN =
+  /(^|[^u])bot\b|crawl|spider|headless|lighthouse|pagespeed|prerender/i;
+
+/**
  * Globals injected by automation runtimes. Their mere presence means the page
  * is driven by a script, whatever the user agent claims.
  */
@@ -90,7 +98,5 @@ export const isBotEnvironment = (): boolean => {
 
   // Unlike a server reading the `User-Agent` header, an absent user agent here
   // means a non-browser runtime (React Native, Lynx) — a real app, not a bot.
-  if (!navigator.userAgent) return false;
-
-  return isBotUserAgent(navigator.userAgent);
+  return BROWSER_BOT_PATTERN.test(navigator.userAgent ?? '');
 };

@@ -628,6 +628,34 @@ export type AnalyticsConfig = {
    * Default: 1
    */
   sampleRate: number;
+
+  /**
+   * Reads the screen, processor cores, platform and time zone of the device, to
+   * tell the members of your project from the visitors sharing their network.
+   *
+   * This recognizes a device, which requires the consent of the visitor in the
+   * European Union. Pass `isCookieEnabled={false}` to the provider until it is
+   * given: the traits are not read meanwhile.
+   *
+   * Default: false
+   */
+  deviceSignature?: boolean;
+
+  /**
+   * Signed-in users, given to `useTracker().identify()`. Read by the backend,
+   * after `intlayer config push`: never in the application bundle.
+   */
+  auth?: AnalyticsAuthConfig;
+};
+
+/** Verification of the JWT given to `useTracker().identify()`. */
+export type AnalyticsAuthConfig = {
+  /**
+   * Trusted issuers of the JWT.
+   *
+   * Default: `database.auth.jwt`
+   */
+  jwt?: DatabaseJwtConfig | DatabaseJwtConfig[];
 };
 
 export enum AiProviders {

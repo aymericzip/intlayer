@@ -144,6 +144,31 @@ describe('createFunnelAccumulator', () => {
     expect(report.byCountry).toHaveLength(3);
   });
 
+  it('compares the attributes of the users, and limits the steps to one', () => {
+    const visits = [
+      { ...visit(['/', '/pricing', '!signup']), session: { age: '25-34' } },
+      { ...visit(['/']), session: { age: '65+', gender: 'female' } },
+      visit(['/', '/pricing']),
+    ];
+    const { steps, byAttribute } = run(visits, SALES_STEPS, {
+      dimension: 'attribute',
+      name: 'age',
+      key: '25-34',
+    });
+
+    expect(steps.map(({ visits: count }) => count)).toEqual([1, 1, 1]);
+    expect(byAttribute).toEqual([
+      {
+        name: 'age',
+        rows: [
+          { key: '25-34', visits: [1, 1, 1] },
+          { key: '65+', visits: [1, 0, 0] },
+        ],
+      },
+      { name: 'gender', rows: [{ key: 'female', visits: [1, 0, 0] }] },
+    ]);
+  });
+
   it('reads a step typed with a locale prefix as the page in any language', () => {
     const { steps } = run([visit(['/pricing'])], [step('a', '/fr/pricing/')]);
 

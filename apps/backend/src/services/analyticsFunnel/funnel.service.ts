@@ -12,6 +12,7 @@ import {
   AnalyticsJourneyModel,
 } from '@schemas/analyticsFunnel.schema';
 import { GenericError } from '@utils/errors';
+import { getVisitorCondition } from '@utils/visitorFilter';
 import type { Types } from 'mongoose';
 import type { AnalyticsFunnelDocument } from '@/types/analytics.types';
 import { createFunnelAccumulator, type FunnelVisit } from './funnelReport';
@@ -199,6 +200,7 @@ export const getFunnelTargets = async (
       {
         $match: {
           projectId,
+          ...getVisitorCondition(),
           type,
           day: { $gte: startDay },
           [field]: { $nin: [null, ''] },
@@ -238,12 +240,12 @@ export const getFunnelTargets = async (
  * Conversion of the visits started in a window through the steps of a funnel.
  *
  * @param projectId - The project.
- * @param request - Steps, window, and language or country to limit it to.
+ * @param request - Steps, window, visitors, and language, country or attribute to limit it to.
  * @param locales - Locales of the project.
  */
 export const runFunnelReport = async (
   projectId: Types.ObjectId,
-  { steps, range, segment }: FunnelReportRequest,
+  { steps, range, segment, visitors }: FunnelReportRequest,
   locales: string[]
 ): Promise<FunnelReport> => {
   const accumulator = createFunnelAccumulator(steps, { locales, segment });
@@ -255,8 +257,12 @@ export const runFunnelReport = async (
     .lean<{ startedAt: Date } | null>();
 
   const visits = AnalyticsJourneyModel.find(
-    { projectId, startedAt: { $gte: getRangeStart(range, new Date()) } },
-    { _id: 0, country: 1, steps: 1 }
+    {
+      projectId,
+      ...getVisitorCondition(visitors),
+      startedAt: { $gte: getRangeStart(range, new Date()) },
+    },
+    { _id: 0, country: 1, session: 1, steps: 1 }
   )
     .sort({ startedAt: -1 })
     .limit(MAX_VISITS_PER_REPORT + 1)

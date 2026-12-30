@@ -7,8 +7,8 @@ import type { FastifyRequest } from 'fastify';
  * automation runtimes (`@intlayer/analytics/bot`), but the ingest endpoint is
  * public and long-lived: already-deployed SDK versions, replayed batches and
  * scripted POSTs would still reach it. This is the last gate before events are
- * rolled up, so the pattern below intentionally mirrors the SDK one — keep the
- * two in sync when adding a crawler family.
+ * rolled up, and the only one with the full list: the browser carries a short
+ * one to stay small. Add new crawler families here.
  */
 
 /**

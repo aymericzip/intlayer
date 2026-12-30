@@ -3,6 +3,7 @@ import { AnalyticsRollupModel } from '@schemas/analyticsEvent.schema';
 import { FlagModel } from '@schemas/flag.schema';
 import { type FlagScope, findTargetVariantNames } from '@services/flag.service';
 import { GenericError } from '@utils/errors';
+import { getVisitorCondition } from '@utils/visitorFilter';
 import type { ExperimentDocument } from '@/types/experiment.types';
 import type { FlagDocument } from '@/types/flag.types';
 import {
@@ -51,6 +52,7 @@ const readTraffic = async (
     {
       $match: {
         projectId: scope.projectId,
+        ...getVisitorCondition(),
         day: { $gte: sinceDay },
         $or: [
           { type: 'page_view' },

@@ -1,4 +1,8 @@
-import type { FunnelStep } from '@intlayer/backend-contract/analytics';
+import type {
+  AnalyticsProfile,
+  FunnelStep,
+  VisitorAttributes,
+} from '@intlayer/backend-contract/analytics';
 import type { RenameId } from '@utils/mongoDB/types';
 import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
 
@@ -65,6 +69,8 @@ export interface AnalyticsRollup extends Document {
   variant?: string;
   experimentKey?: string;
   goal?: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
   /** Accumulated occurrences. */
   count: number;
   /** Accumulated numeric value (conversions). */
@@ -85,12 +91,21 @@ export interface AnalyticsVisitor extends Document {
   projectId: Types.ObjectId;
   /** UTC day bucket, `YYYY-MM-DD`. */
   day: string;
-  /** SHA-256 of the client session id — not reversible to a user. */
+  /**
+   * SHA-256 of the client session id, or keyed hash of the signed-in user:
+   * they count once whatever the device.
+   */
   sessionHash: string;
   /** ISO country code derived from the ingestion request, `ZZ` when unknown. */
   country: string;
   /** Locale the visitor was first seen using that day. */
   locale?: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
+  /** Whether the user was given to `identify()`. */
+  isSignedIn?: boolean;
+  /** Attributes of the signed-in user, by name. */
+  session?: Record<string, string>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -114,6 +129,8 @@ export interface AnalyticsShortTermRollup extends Document {
   locale?: string;
   /** Pathname of the page the views were recorded on. */
   url?: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
   /** Page views accumulated in this slot. */
   count: number;
   createdAt: Date;
@@ -138,6 +155,12 @@ export interface AnalyticsLiveActivity extends Document {
   url: string;
   /** Locale the session was using. */
   locale?: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
+  /** Whether the user was given to `identify()`. */
+  isSignedIn?: boolean;
+  /** Attributes of the signed-in user, by name. */
+  session?: Record<string, string>;
   /** ISO country code derived from the ingestion request, `ZZ` when unknown. */
   country: string;
   /** Page views recorded in this minute (other events only mark activity). */
@@ -172,6 +195,8 @@ export interface AnalyticsPageTransition extends Document {
   fromUrl: string;
   /** Page navigated to. */
   toUrl: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
   /** Navigations counted that day. */
   count: number;
   createdAt: Date;
@@ -252,6 +277,8 @@ export type AudienceStats = {
    * Visitors are not attributed per page — only `views` is populated.
    */
   byPage: AudienceBreakdownRow[];
+  /** Signed-in users by attribute, not on the `live` range. */
+  byAttribute?: VisitorAttributes;
   /** Active sessions with their location — `live` range only. */
   liveVisitors?: LiveVisitor[];
   /** First UTC day with collected data (`YYYY-MM-DD`), `null` before any. */
@@ -408,7 +435,15 @@ export type AnalyticsJourneyStep = {
   value: string;
   locale?: string;
   at: Date;
+  /** Value sent with the goal. */
+  amount?: number;
 };
+
+/** What is known of the user of a visit. */
+export type VisitorFields = Pick<
+  AnalyticsJourney,
+  'profile' | 'isSignedIn' | 'session'
+>;
 
 /**
  * Ordered pages and goals of one anonymous visit (a browser tab), kept about
@@ -421,6 +456,12 @@ export interface AnalyticsJourney extends Document {
   sessionHash: string;
   /** ISO country code, `ZZ` when unknown. */
   country: string;
+  /** `team` for the members of the project. */
+  profile?: AnalyticsProfile;
+  /** Whether the user was given to `identify()`. */
+  isSignedIn?: boolean;
+  /** Attributes of the signed-in user, by name. */
+  session?: Record<string, string>;
   startedAt: Date;
   /** Oldest first, the first ones of the visit only. */
   steps: AnalyticsJourneyStep[];
@@ -446,3 +487,18 @@ export type AnalyticsFunnelSchema = RenameId<AnalyticsFunnel>;
 export type AnalyticsFunnelModelType = Model<AnalyticsFunnel>;
 export type AnalyticsFunnelDocument = Document<unknown, {}, AnalyticsFunnel> &
   AnalyticsFunnel;
+
+/** Device a member opens Studio with, to recognize their own visits. */
+export interface AnalyticsTeamDevice extends Document {
+  id: Types.ObjectId;
+  userId: Types.ObjectId;
+  /** Keyed hash of the network address and the browser. */
+  networkHash: string;
+  /** Keyed hash of the same, with the traits of the device. */
+  deviceHash: string;
+  lastSeenAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AnalyticsTeamDeviceSchema = RenameId<AnalyticsTeamDevice>;

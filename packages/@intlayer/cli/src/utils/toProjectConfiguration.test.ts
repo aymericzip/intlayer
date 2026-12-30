@@ -41,4 +41,31 @@ describe('toProjectConfiguration', () => {
     expect(body).not.toContain('client-secret');
     expect(body).not.toContain('client-id');
   });
+
+  describe('analytics.auth', () => {
+    const issuer = {
+      jwksURL: 'https://auth.example.com/jwks',
+      issuer: 'https://auth.example.com',
+      audience: 'app',
+    };
+
+    it('sends the issuers as a list', () => {
+      const { analytics } = toProjectConfiguration({
+        ...configuration,
+        analytics: { auth: { jwt: issuer } },
+      } as unknown as IntlayerConfig);
+
+      expect(analytics?.auth).toEqual({ jwt: [issuer] });
+    });
+
+    it('falls back to the issuers of the database', () => {
+      const { analytics } = toProjectConfiguration({
+        ...configuration,
+        analytics: { enabled: true },
+        database: { auth: { jwt: [issuer] } },
+      } as unknown as IntlayerConfig);
+
+      expect(analytics?.auth).toEqual({ jwt: [issuer] });
+    });
+  });
 });

@@ -20,9 +20,12 @@ export const useAnalytics = () => {
 
   // `useIntlayerContext` widens to `{}` because of its `?? {}` fallback —
   // narrow to the locale accessor shape actually provided by the context.
-  const { locale } = useIntlayerContext() as Partial<{
+  const intlayerContext = useIntlayerContext() as Partial<{
     locale: () => string | undefined;
+    /** Getter: read it again to follow the provider. */
+    isCookieEnabled?: boolean;
   }>;
+  const { locale } = intlayerContext;
   const [client, setClient] = createSignal<AnalyticsClient | null>(null);
 
   let cancelled = false;
@@ -32,11 +35,13 @@ export const useAnalytics = () => {
   let initialized = false;
 
   onMounted(() => {
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ initAnalyticsClient, buildContentExposure }) => {
         if (cancelled) return;
 
-        const clientInstance = initAnalyticsClient();
+        const clientInstance = initAnalyticsClient({
+          isCookieEnabled: intlayerContext.isCookieEnabled ?? true,
+        });
         initialized = true;
 
         const currentLocale = locale?.();
@@ -76,10 +81,20 @@ export const useAnalytics = () => {
     }
   );
 
+  // The visitor gave or withdrew their consent
+  createWatchEffect(
+    () => ({
+      clientInstance: client(),
+      isCookieEnabled: intlayerContext.isCookieEnabled ?? true,
+    }),
+    ({ clientInstance, isCookieEnabled }) =>
+      clientInstance?.setCookieEnabled(isCookieEnabled)
+  );
+
   onCleanup(() => {
     cancelled = true;
     setExposureSink(null);
-    import('@intlayer/analytics')
+    import('@intlayer/analytics/browser')
       .then(({ stopAnalyticsClient }) => {
         if (initialized) stopAnalyticsClient();
       })

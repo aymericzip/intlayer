@@ -1,4 +1,7 @@
-import type { AnalyticsReport } from '@intlayer/backend-contract/analytics';
+import type {
+  VisitorFilter,
+  AnalyticsReport,
+} from '@intlayer/backend-contract/analytics';
 import {
   useGetAnalyticsReport,
   useGetExperiments,
@@ -161,16 +164,22 @@ const GoalPanel: FC<GoalPanelProps> = ({
   );
 };
 
+type TrackedGoalsProps = {
+  /** Visitors to keep, everyone but the team by default. */
+  visitors?: VisitorFilter;
+};
+
 /**
  * Signals section of the Analytics page: a graph for each goal the app sends
  * with `track()`, most frequent first.
  */
-export const TrackedGoals: FC = () => {
+export const TrackedGoals: FC<TrackedGoalsProps> = ({ visitors }) => {
   const content = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
+  const filterContent = useIntlayer('visitor-filter');
   const [range, setRange] = useState<TrackedGoalRange>(30);
   const { data, isLoading } = useGetAnalyticsReport(
-    getTrackedGoalsRequest(range)
+    getTrackedGoalsRequest(range, visitors)
   );
   const report = data?.data as AnalyticsReport | undefined;
   const goals = useMemo(
@@ -178,7 +187,7 @@ export const TrackedGoals: FC = () => {
     [report]
   );
   const { data: experimentsReportData } = useGetAnalyticsReport(
-    getGoalExperimentsRequest(range)
+    getGoalExperimentsRequest(range, visitors)
   );
   const experimentsReport = experimentsReportData?.data as
     | AnalyticsReport
@@ -222,7 +231,13 @@ export const TrackedGoals: FC = () => {
     >
       {isLoading && <Skeleton className="h-40 w-full" />}
 
-      {!isLoading && goals.length === 0 && (
+      {!isLoading && goals.length === 0 && visitors && (
+        <p className="py-10 text-center text-sm text-neutral">
+          {filterContent.noVisitor}
+        </p>
+      )}
+
+      {!isLoading && goals.length === 0 && !visitors && (
         <AnalyticsEmptyState
           glyph="pulse"
           title={content.emptyTitle}

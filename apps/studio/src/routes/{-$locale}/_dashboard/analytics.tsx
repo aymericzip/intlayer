@@ -1,3 +1,4 @@
+import type { VisitorFilter } from '@intlayer/backend-contract/analytics';
 import { Filter, Target, Users } from '@intlayer/design-system/icons';
 import {
   App_Dashboard,
@@ -18,6 +19,7 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
+import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
@@ -28,6 +30,7 @@ import {
 import { Funnels } from '#components/Dashboard/Funnels/Funnels.tsx';
 import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
 import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
+import { VisitorFilterMenu } from '#components/Dashboard/VisitorFilter/VisitorFilterMenu.tsx';
 import { ErrorComponent } from '#components/ErrorComponent';
 
 const AnalyticsError = (props: ErrorComponentProps) => {
@@ -109,6 +112,7 @@ function AnalyticsPage() {
   const { title: signalsTab } = useIntlayer('tracked-goals');
   const { title: funnelsTab } = useIntlayer('analytics-funnels');
   const [section = 'audience', setSection] = useHashSection(ANALYTICS_SECTIONS);
+  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
 
   const tabs: DashboardTab<AnalyticsSection>[] = [
     { value: 'audience', label: audienceTab, icon: Users },
@@ -125,9 +129,12 @@ function AnalyticsPage() {
           'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
         )}
       >
-        {section === 'audience' && <DashboardAudience />}
-        {section === 'signals' && <TrackedGoals />}
-        {section === 'funnels' && <Funnels />}
+        <div className="flex justify-end">
+          <VisitorFilterMenu filter={visitors} onFilterChange={setVisitors} />
+        </div>
+        {section === 'audience' && <DashboardAudience visitors={visitors} />}
+        {section === 'signals' && <TrackedGoals visitors={visitors} />}
+        {section === 'funnels' && <Funnels visitors={visitors} />}
       </div>
     </DashboardContentLayout>
   );

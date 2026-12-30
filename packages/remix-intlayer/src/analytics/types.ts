@@ -11,6 +11,8 @@ export type AnalyticsSettings = {
   flushInterval: number;
   /** Fraction of the sessions kept, 0 to 1 (`analytics.sampleRate`). */
   sampleRate: number;
+  /** Reads the traits of the device (`analytics.deviceSignature`). */
+  deviceSignature?: boolean;
   /** Log settings (`log`), without its functions: they are not serializable. */
   log?: Pick<LogConfig, 'mode' | 'prefix'>;
 };
@@ -24,6 +26,8 @@ export type IntlayerAnalyticsProps = {
   settings?: AnalyticsSettings;
   /** Locale of the page. A new one, after a locale switch, is a page view. */
   locale: string;
+  /** Whether the visitor accepted cookies. Defaults to `true`. */
+  isCookieEnabled?: boolean;
   /** Flag visitor id (`INTLAYER_VISITOR`), sent with experiment activity. */
   visitorId?: string;
   /** Experiments the visitor of the request takes part in. */

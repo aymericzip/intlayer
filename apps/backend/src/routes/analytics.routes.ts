@@ -10,6 +10,8 @@ import {
   getPageFlow,
   getPageMetadata,
   ingestAnalyticsEvents,
+  getVisitorAttributes,
+  registerTeamDevice,
   runAnalyticsRealtimeReport,
   runAnalyticsReport,
 } from '@controllers/analytics.controller';
@@ -46,6 +48,8 @@ export const analyticsRouter = async (fastify: FastifyInstance) => {
     getAnalyticsAudience,
     getLiveVisitorFlow,
     getPageFlow,
+    getVisitorAttributes,
+    registerTeamDevice,
     getContentStats,
     getPageMetadata,
     getAnalyticsSchema,

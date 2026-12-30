@@ -3,6 +3,7 @@ import {
   getBrowserVisitorId,
   getExperimentParticipations,
 } from '@intlayer/core/flags';
+import { getDeviceSignature } from '../utils/deviceSignature';
 import {
   type AnalyticsClient,
   createAnalyticsClient,
@@ -17,6 +18,11 @@ import {
   setGlobalAnalyticsClient,
 } from './globalManager';
 
+/** Options of {@link initAnalyticsClient}. */
+export type InitAnalyticsClientOptions = {
+  isCookieEnabled?: boolean;
+};
+
 /**
  * Initializes the Intlayer analytics client singleton.
  *
@@ -28,13 +34,20 @@ import {
  * `window`-shared reference count so nested providers (or duplicated module
  * instances) don't stop the client prematurely.
  *
+ * @param options.isCookieEnabled - Cookie option of the provider: `false`
+ *   keeps `analytics.deviceSignature` off.
  * @returns The started analytics client singleton.
  */
-export const initAnalyticsClient = (): AnalyticsClient => {
+export const initAnalyticsClient = ({
+  isCookieEnabled = true,
+}: InitAnalyticsClientOptions = {}): AnalyticsClient => {
   incrementAnalyticsClientRefCount();
 
   const existing = getGlobalAnalyticsClient();
-  if (existing) return existing;
+  if (existing) {
+    existing.setCookieEnabled(isCookieEnabled);
+    return existing;
+  }
 
   const client = createAnalyticsClient({
     backendURL: auth?.backendURL ?? '',
@@ -43,6 +56,13 @@ export const initAnalyticsClient = (): AnalyticsClient => {
     flushInterval: analytics?.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     maxBufferSize: DEFAULT_MAX_BUFFER_SIZE,
     sampleRate: analytics?.sampleRate ?? DEFAULT_SAMPLE_RATE,
+    // An expression too: dropped from the build unless the option is on
+    getDeviceSignature:
+      process.env.INTLAYER_DEVICE_SIGNATURE !== 'false' &&
+      analytics?.deviceSignature
+        ? getDeviceSignature
+        : undefined,
+    isCookieEnabled,
     // An expression, so a build without experiments drops the flag reader
     getExperiments:
       process.env.INTLAYER_FLAG_RULES === 'false'

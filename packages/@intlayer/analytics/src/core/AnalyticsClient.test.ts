@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { getDeviceSignature } from '../utils/deviceSignature';
 import {
   createAnalyticsClient,
   DEFAULT_FLUSH_INTERVAL,
@@ -328,5 +329,91 @@ describe('createAnalyticsClient', () => {
 
     setIntervalSpy.mockRestore();
     vi.unstubAllGlobals();
+  });
+
+  describe('visitor identity', () => {
+    const requestBodies: Record<string, unknown>[] = [];
+
+    beforeEach(() => {
+      sessionStorage.clear();
+      localStorage.clear();
+      requestBodies.length = 0;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init: RequestInit) => {
+          requestBodies.push(JSON.parse(String(init.body)));
+
+          return {
+            ok: true,
+            json: async () => ({ data: { token: 'token', expiresIn: 3600 } }),
+          };
+        })
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      sessionStorage.clear();
+      localStorage.clear();
+    });
+
+    const waitForExchange = () =>
+      new Promise<void>((resolve) => setTimeout(resolve));
+
+    it('holds the events until the user is known', async () => {
+      const client = createAnalyticsClient(config);
+      client.identify({ token: 'jwt' });
+      client.track('signup');
+      expect(sendEventsMock).not.toHaveBeenCalled();
+
+      await waitForExchange();
+      expect(sendEventsMock).toHaveBeenCalledTimes(1);
+      expect(sendEventsMock.mock.calls[0]?.[1].token).toBe('token');
+    });
+
+    it('sends the events of a page being closed without waiting', () => {
+      const client = createAnalyticsClient(config);
+      client.identify({ token: 'jwt' });
+      client.trackPageView({ url: '/' });
+      client.flush(true);
+
+      expect(sendEventsMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the device signature with the option and the cookies only', async () => {
+      const cases = [
+        { isCookieEnabled: true },
+        { getDeviceSignature, isCookieEnabled: false },
+        { getDeviceSignature, isCookieEnabled: true },
+      ];
+
+      for (const options of cases) {
+        sessionStorage.clear();
+        const client = createAnalyticsClient({ ...config, ...options });
+        client.start();
+        await waitForExchange();
+        client.stop();
+      }
+
+      expect(
+        requestBodies.map(({ deviceSignature }) => typeof deviceSignature)
+      ).toEqual(['undefined', 'undefined', 'string']);
+    });
+
+    it('reads the device signature once the visitor accepts cookies', async () => {
+      const client = createAnalyticsClient({
+        ...config,
+        getDeviceSignature,
+        isCookieEnabled: false,
+      });
+      client.start();
+      await waitForExchange();
+      client.setCookieEnabled(true);
+      await waitForExchange();
+      client.stop();
+
+      expect(requestBodies).toHaveLength(2);
+      expect(requestBodies[1]?.deviceSignature).toBeString();
+    });
   });
 });

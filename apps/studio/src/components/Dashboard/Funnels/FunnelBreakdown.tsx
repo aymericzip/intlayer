@@ -1,4 +1,5 @@
 import type {
+  FunnelBreakdownRow,
   FunnelReport,
   FunnelSegment,
 } from '@intlayer/backend-contract/analytics';
@@ -20,9 +21,10 @@ import {
   UNKNOWN_COUNTRY_CODE,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { type FC, useState } from 'react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
+import { AttributeName } from '../VisitorFilter/AttributeName';
 import { findWeakSteps, getRate } from './funnelUtils';
 
 const PERCENT_FORMAT = {
@@ -40,13 +42,23 @@ type FunnelBreakdownProps = {
   defaultIsOpen?: boolean;
 };
 
-/** Name of a language or a country, in the display language. */
+/** Name of a language or a country in the display language, or attribute. */
 export const FunnelSegmentLabel: FC<{ segment: FunnelSegment }> = ({
-  segment: { dimension, key },
+  segment: { dimension, name = '', key },
 }) => {
   const content = useIntlayer('analytics-funnels');
   const { locale } = useLocale();
 
+  if (dimension === 'attribute') {
+    return (
+      <>
+        <span className="text-neutral">
+          <AttributeName name={name} />
+        </span>{' '}
+        <bdi>{key}</bdi>
+      </>
+    );
+  }
   if (!key || key === UNKNOWN_COUNTRY_CODE) return <>{content.unknown}</>;
   if (dimension === 'locale') return <>{getLocaleName(key, locale)}</>;
 
@@ -58,7 +70,10 @@ export const FunnelSegmentLabel: FC<{ segment: FunnelSegment }> = ({
   );
 };
 
-/** Conversion between the steps, for each language or country, folded. */
+/** What a breakdown compares: languages, countries or an attribute. */
+type ComparedDimension = Pick<FunnelSegment, 'dimension' | 'name'>;
+
+/** Conversion by language, country or attribute of the users, folded. */
 export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
   report,
   segment,
@@ -67,9 +82,35 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
 }) => {
   const content = useIntlayer('analytics-funnels');
   const formatNumber = useNumber();
-  const [dimension, setDimension] =
-    useState<FunnelSegment['dimension']>('locale');
-  const rows = dimension === 'locale' ? report.byLocale : report.byCountry;
+  const [selected, setSelected] = useState('locale');
+  const breakdowns = [
+    {
+      value: 'locale',
+      label: content.languages,
+      compared: { dimension: 'locale' },
+      rows: report.byLocale,
+    },
+    {
+      value: 'country',
+      label: content.countries,
+      compared: { dimension: 'country' },
+      rows: report.byCountry,
+    },
+    ...report.byAttribute.map(({ name, rows: attributeRows }) => ({
+      value: `attribute:${name}`,
+      label: <AttributeName name={name} />,
+      compared: { dimension: 'attribute', name } as const,
+      rows: attributeRows,
+    })),
+  ] satisfies {
+    value: string;
+    label: ReactNode;
+    compared: ComparedDimension;
+    rows: FunnelBreakdownRow[];
+  }[];
+  // An attribute can be missing from the report of another window
+  const { label, compared, rows } =
+    breakdowns.find(({ value }) => value === selected) ?? breakdowns[0]!;
   const listedRows = rows.slice(0, MAX_LISTED_ROWS);
   const hasWeakStep = listedRows.some(
     (row) => findWeakSteps(row, rows).length > 0
@@ -90,20 +131,22 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
         <p className="text-sm text-neutral">{content.compareDescription}</p>
         <ChoiceTabs
           label={content.compareTitle.value}
-          choices={[
-            { value: 'locale', label: content.languages },
-            { value: 'country', label: content.countries },
-          ]}
-          selected={dimension}
-          onSelect={setDimension}
+          choices={breakdowns.map(({ value, label: tabLabel }) => ({
+            value,
+            label: tabLabel,
+          }))}
+          selected={
+            breakdowns.some(({ value }) => value === selected)
+              ? selected
+              : 'locale'
+          }
+          onSelect={setSelected}
         />
       </div>
       <DataTableContainer>
         <thead>
           <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
-            <DataTableHeaderCell scope="col">
-              {dimension === 'locale' ? content.languages : content.countries}
-            </DataTableHeaderCell>
+            <DataTableHeaderCell scope="col">{label}</DataTableHeaderCell>
             <DataTableHeaderCell scope="col">
               {content.enteredLabel}
             </DataTableHeaderCell>
@@ -121,9 +164,11 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
         </thead>
         <tbody className="tabular-nums">
           {listedRows.map((row) => {
-            const rowSegment: FunnelSegment = { dimension, key: row.key };
+            const rowSegment: FunnelSegment = { ...compared, key: row.key };
             const isSelected =
-              segment?.dimension === dimension && segment.key === row.key;
+              segment?.dimension === rowSegment.dimension &&
+              segment.name === rowSegment.name &&
+              segment.key === row.key;
             const weakSteps = findWeakSteps(row, rows);
 
             return (

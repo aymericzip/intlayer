@@ -19,5 +19,7 @@ export {
   incrementAnalyticsClientRefCount,
   setGlobalAnalyticsClient,
 } from './core/globalManager';
+export { type AnalyticsIdentity, identifyUser } from './core/identity';
 export { getSessionId } from './core/session';
 export type { AnalyticsClientConfig } from './core/types';
+export { getDeviceSignature } from './utils/deviceSignature';

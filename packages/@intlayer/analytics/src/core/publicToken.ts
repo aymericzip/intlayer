@@ -14,6 +14,7 @@
 
 import { getAppLogger } from '@intlayer/config/logger';
 import type { LogConfig } from '@intlayer/types/config';
+import { type AnalyticsIdentity, getIdentityKey } from './identity';
 
 /** `sessionStorage` key holding the cached token for this tab. */
 const TOKEN_STORAGE_KEY = '__intlayer_public_token__';
@@ -34,6 +35,10 @@ type CachedToken = {
   token: string;
   /** Epoch milliseconds. */
   expiresAt: number;
+  /** User the token was issued for; absent without one. */
+  identityKey?: string;
+  /** Whether the device signature was sent for the token. */
+  hasDeviceSignature?: boolean;
 };
 
 /** Reads the cached token for this tab, ignoring an unusable cache. */
@@ -71,6 +76,11 @@ export type PublicTokenManagerOptions = {
   clientId?: string;
   /** Log settings of the project (`log`), applied to the refusal message. */
   log?: LogConfig;
+  /**
+   * Signature of the device, `undefined` when it must not be read: read on
+   * each exchange, as the visitor can change their consent.
+   */
+  getDeviceSignature?: () => string | undefined;
 };
 
 /** Synchronous accessor + background refresher for the ingest token. */
@@ -85,6 +95,13 @@ export type PublicTokenManager = {
    * concurrent calls share a single in-flight exchange.
    */
   prime: () => void;
+  /**
+   * Renews the token for a user, or for no one with `null`. A token of the
+   * same user is kept.
+   */
+  identify: (identity: AnalyticsIdentity | null) => void;
+  /** Exchange that attributes the next events, `null` when none is running. */
+  getPendingIdentification: () => Promise<void> | null;
 };
 
 /**
@@ -102,11 +119,18 @@ export const createPublicTokenManager = ({
   backendURL,
   clientId,
   log,
+  getDeviceSignature,
 }: PublicTokenManagerOptions): PublicTokenManager => {
   const endpoint = `${backendURL.replace(/\/$/, '')}/api/public/token`;
 
   let cached: CachedToken | null = null;
   let pendingExchange: Promise<void> | null = null;
+  /** `undefined` until the app says who the user is. */
+  let identity: AnalyticsIdentity | null | undefined;
+  /** `null` once signed out, `undefined` until known: any cached token fits. */
+  let identityKey: string | null | undefined;
+  /** The key was refused: asking again would get the same answer. */
+  let isRefused = false;
 
   const logger = getAppLogger(log && { log });
 
@@ -122,7 +146,12 @@ export const createPublicTokenManager = ({
   };
 
   const isUsable = (candidate: CachedToken | null): candidate is CachedToken =>
-    candidate !== null && candidate.expiresAt - EXPIRY_MARGIN_MS > Date.now();
+    candidate !== null &&
+    candidate.expiresAt - EXPIRY_MARGIN_MS > Date.now() &&
+    (identityKey === undefined ||
+      (candidate.identityKey ?? null) === identityKey) &&
+    Boolean(candidate.hasDeviceSignature) ===
+      (getDeviceSignature?.() !== undefined);
 
   const getToken = (): string | undefined => {
     if (isUsable(cached)) return cached.token;
@@ -139,11 +168,19 @@ export const createPublicTokenManager = ({
   };
 
   const exchange = async (): Promise<void> => {
+    const exchangedIdentity = identity;
+
     try {
+      const deviceSignature = getDeviceSignature?.();
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clientId }),
+        body: JSON.stringify({
+          clientId,
+          userToken: identity?.token,
+          session: identity?.session,
+          deviceSignature,
+        }),
         // The exchange is authorised by `Origin`, never by cookies.
         credentials: 'omit',
         mode: 'cors',
@@ -161,27 +198,52 @@ export const createPublicTokenManager = ({
       // A `null` token means the key is unknown or the origin is not allowed.
       if (!token || expiresIn <= 0) {
         // An unexpected payload is not a refusal
-        if (token === null) logRefusal();
+        if (token === null) {
+          isRefused = true;
+          logRefusal();
+        }
         return;
       }
 
-      cached = { token, expiresAt: Date.now() + expiresIn * 1000 };
+      // Issued for a previous user
+      if (exchangedIdentity !== identity) return;
+
+      cached = {
+        token,
+        expiresAt: Date.now() + expiresIn * 1000,
+        ...(identityKey && { identityKey }),
+        ...(deviceSignature !== undefined && { hasDeviceSignature: true }),
+      };
 
       if (typeof window !== 'undefined') writeStoredToken(cached);
     } catch {
       /* swallow — best-effort, the `clientId` fallback still reports */
-    } finally {
-      pendingExchange = null;
     }
   };
 
   const prime = (): void => {
-    if (!clientId || typeof fetch !== 'function') return;
+    if (!clientId || isRefused || typeof fetch !== 'function') return;
     if (getToken()) return;
     if (pendingExchange) return;
 
-    pendingExchange = exchange();
+    const currentExchange = exchange().finally(() => {
+      if (pendingExchange === currentExchange) pendingExchange = null;
+    });
+
+    pendingExchange = currentExchange;
   };
 
-  return { getToken, prime };
+  const identify: PublicTokenManager['identify'] = (nextIdentity) => {
+    identity = nextIdentity;
+    pendingExchange = null;
+    identityKey = nextIdentity ? getIdentityKey(nextIdentity) : null;
+    prime();
+  };
+
+  return {
+    getToken,
+    prime,
+    identify,
+    getPendingIdentification: () => (identity ? pendingExchange : null),
+  };
 };

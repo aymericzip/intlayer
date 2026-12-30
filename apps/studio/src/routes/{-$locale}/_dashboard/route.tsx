@@ -67,6 +67,7 @@ import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
 import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
 import { useSidebarSections } from '#hooks/useSidebarSections';
 import { useTagSidebar } from '#hooks/useTagSidebar';
+import { useTeamDevice } from '#hooks/useTeamDevice';
 import { notifyUrlHashChange } from '#hooks/useUrlHash';
 import { validateAuth } from '#utils/auth';
 import { getOgImageUrl } from '#utils/ogImage';
@@ -143,6 +144,7 @@ function DashboardLayout() {
   const matches = useMatches();
   const { session, revalidateSession } = useSession();
   useRefreshVisitedProject();
+  useTeamDevice();
   const databaseSidebar = useDatabaseSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();
