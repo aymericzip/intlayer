@@ -23,6 +23,7 @@ export * from './useScrollDetection';
 export * from './useScrollY';
 export * from './useSearch';
 export * from './useSearchShortcut';
+export * from './useColumnSort';
 export * from './useSortable';
 export * from './useStickToBottom';
 export * from './useSyncedState';

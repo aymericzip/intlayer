@@ -41,31 +41,6 @@ export const applyColumnPreferences = (
 };
 
 /**
- * Moves a column one step before or after its neighbour.
- *
- * @param order - Column paths in display order.
- * @param column - Column to move.
- * @param direction - `-1` to move it earlier, `1` later.
- */
-export const moveColumn = (
-  order: string[],
-  column: string,
-  direction: -1 | 1
-): string[] => {
-  const index = order.indexOf(column);
-  const targetIndex = index + direction;
-
-  if (index < 0 || targetIndex < 0 || targetIndex >= order.length) return order;
-
-  const nextOrder = [...order];
-
-  nextOrder[index] = nextOrder[targetIndex] as string;
-  nextOrder[targetIndex] = column;
-
-  return nextOrder;
-};
-
-/**
  * Reads saved preferences, ignoring malformed or unavailable storage.
  *
  * @param key - Key from {@link getColumnPreferencesKey}.

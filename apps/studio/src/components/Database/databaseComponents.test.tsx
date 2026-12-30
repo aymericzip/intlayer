@@ -398,6 +398,7 @@ describe('Database navigation and multilingual columns', () => {
       },
       records: [{ ...blogPostRecord, variantCount: 2 }],
       columns: ['slug'],
+      onColumnsReorder: vi.fn(),
       locales: ['en' as const],
       defaultLocale: 'en' as const,
       sort: null,
@@ -427,6 +428,7 @@ describe('Database navigation and multilingual columns', () => {
         }}
         records={[blogPostRecord]}
         columns={['title', 'slug', 'publishedAt']}
+        onColumnsReorder={vi.fn()}
         locales={['fr', 'en']}
         defaultLocale="en"
         sort={{ field: 'title', locale: 'fr', direction: 'asc' }}

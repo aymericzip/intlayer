@@ -11,7 +11,7 @@ import {
   Table2,
   Workflow,
 } from '@intlayer/design-system/icons';
-import { Checkbox, SearchInput } from '@intlayer/design-system/input';
+import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { ViewSwitch } from '@intlayer/design-system/switch-selector';
 import { Tag } from '@intlayer/design-system/tag';
@@ -26,6 +26,7 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
+import { ColumnsPopover } from '#components/ColumnsPopover/ColumnsPopover';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { NoResults } from '#components/EmptyState/NoResults';
@@ -36,10 +37,10 @@ import {
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
+import { useColumnOrder } from '#hooks/useColumnOrder';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
-import { ColumnsPopover } from '../ColumnsPopover';
 import { TableDiagram } from '../TableDiagram/TableDiagram';
 import { formatBytes } from '../utils/storage';
 import {
@@ -142,8 +143,12 @@ const TranslationRatios: FC<{ table: DatabaseTableAPI }> = ({ table }) => {
   );
 };
 
-/** Columns the user can hide, in display order. */
-export const HIDEABLE_TABLE_COLUMNS = [
+/** Identifies the list, whose columns can be reordered. */
+const TABLE_ID = 'database-tables';
+
+/** Columns the user can move, in the default order. All but the name can be hidden. */
+const TABLE_COLUMNS = [
+  'name',
   'records',
   'size',
   'version',
@@ -153,15 +158,14 @@ export const HIDEABLE_TABLE_COLUMNS = [
   'status',
 ] as const;
 
-/** A column the user can hide. */
-export type HideableTableColumn = (typeof HIDEABLE_TABLE_COLUMNS)[number];
+type TableColumn = (typeof TABLE_COLUMNS)[number];
 
 type TableRowsProps = {
   tables: DatabaseTableAPI[];
   sort: TableSort;
   onSort: (column: string) => void;
   /** Hidden columns are `false`. */
-  columnVisibility: Partial<Record<HideableTableColumn, boolean>>;
+  columnVisibility: Partial<Record<TableColumn, boolean>>;
   /** Display name of each tag key. */
   tagNames: Map<string, string>;
   /** Checked tables, by name, shared by current and archived tables. */
@@ -340,6 +344,7 @@ const TableRows: FC<TableRowsProps> = ({
 
   return (
     <DictionaryTable
+      tableId={TABLE_ID}
       table={table}
       isPending={false}
       noDataFound={navigation.noTablesFound.value}
@@ -484,8 +489,12 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<TableFilters>(EMPTY_TABLE_FILTERS);
   const [columnVisibility, setColumnVisibility] = useState<
-    Partial<Record<HideableTableColumn, boolean>>
+    Partial<Record<TableColumn, boolean>>
   >({});
+  const { orderedColumnIds, onReorder } = useColumnOrder(
+    TABLE_ID,
+    TABLE_COLUMNS
+  );
   const [sort, setSort] = useState<TableSort>({
     sortBy: 'name',
     sortOrder: 'asc',
@@ -571,26 +580,20 @@ export const TableList: FC<TableListProps> = ({ tables }) => {
               <ColumnsPopover
                 identifier="database-table-columns"
                 title={tableList.columnsTitle.value}
-              >
-                {HIDEABLE_TABLE_COLUMNS.map((column) => (
-                  <div key={column} className="flex items-center gap-2 p-2">
-                    <Checkbox
-                      id={`table-column-${column}`}
-                      name={`table-column-${column}`}
-                      color="text"
-                      size="sm"
-                      checked={columnVisibility[column] !== false}
-                      onChange={(event) =>
-                        setColumnVisibility((previous) => ({
-                          ...previous,
-                          [column]: event.target.checked,
-                        }))
-                      }
-                      label={tableList.columns[column]}
-                    />
-                  </div>
-                ))}
-              </ColumnsPopover>
+                columns={orderedColumnIds.map((column) => ({
+                  id: column,
+                  label: tableList.columns[column],
+                  isVisible: columnVisibility[column] !== false,
+                  isRequired: column === 'name',
+                }))}
+                onVisibilityChange={(column, isVisible) =>
+                  setColumnVisibility((previous) => ({
+                    ...previous,
+                    [column]: isVisible,
+                  }))
+                }
+                onReorder={onReorder}
+              />
             )}
             <ViewSwitch<TableListView>
               label={views.label.value}

@@ -1,4 +1,15 @@
 import { flushSync } from 'react-dom';
+import {
+  createStyleOverrides,
+  DRAG_THRESHOLD,
+  EASING,
+  EDITABLE_SELECTOR,
+  getIsMotionReduced,
+  ignoreNextClick,
+  MOVE_DURATION,
+  TOUCH_HOLD_DURATION,
+  TOUCH_TOLERANCE,
+} from './dragHelpers';
 import { SORTABLE_ATTRIBUTES } from './sortableAttributes';
 import {
   findClosestSlot,
@@ -110,25 +121,12 @@ type Drag = {
   isSettling: boolean;
 };
 
-const MOVE_DURATION = 220;
 const SETTLE_DURATION = 200;
-const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
-
-/** Pixels to cross before a press becomes a drag. */
-const DRAG_THRESHOLD = 4;
-
-/** Press on a touch screen before the drag, as a swipe scrolls the page. */
-const TOUCH_HOLD_DURATION = 250;
-const TOUCH_TOLERANCE = 8;
-
 /** Tallest item shown under the pointer: a longer one is cut. */
 const MAX_OVERLAY_HEIGHT = 160;
 
 /** Indentation of an item dropped in a closed list. */
 const INTO_INDENT = 24;
-
-const EDITABLE_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
 
 const OVERLAY_CLASS_NAME =
   'overflow-hidden rounded-xl bg-card text-text shadow-xl ring-1 ring-text/10 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl';
@@ -148,9 +146,6 @@ const queryWithRoot = (root: HTMLElement, selector: string): HTMLElement[] => [
 ];
 
 const toPixels = (value: string): number => Number.parseFloat(value) || 0;
-
-const getIsMotionReduced = (): boolean =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const getRowGap = (element: Element | null): number =>
   element ? toPixels(getComputedStyle(element).rowGap) : 0;
@@ -278,62 +273,6 @@ const createPreview = (element: HTMLElement): HTMLElement => {
   });
 
   return copy;
-};
-
-/**
- * Inline styles set during a drag. The markup belongs to React: every change
- * is undone before it renders the new order.
- */
-const createStyleOverrides = () => {
-  const originalStyles = new Map<HTMLElement, Map<string, string>>();
-
-  const set = (element: HTMLElement, styles: Record<string, string>) => {
-    const originals = originalStyles.get(element) ?? new Map<string, string>();
-    originalStyles.set(element, originals);
-
-    for (const [property, value] of Object.entries(styles)) {
-      if (!originals.has(property)) {
-        originals.set(property, element.style.getPropertyValue(property));
-      }
-      element.style.setProperty(property, value);
-    }
-  };
-
-  const restore = () => {
-    for (const element of originalStyles.keys()) {
-      element.style.setProperty('transition', 'none');
-    }
-    for (const [element, originals] of originalStyles) {
-      for (const [property, value] of originals) {
-        if (property !== 'transition') {
-          element.style.setProperty(property, value);
-        }
-      }
-      // Applied before the transitions are back, so that nothing slides twice
-      void element.offsetHeight;
-    }
-    for (const [element, originals] of originalStyles) {
-      element.style.setProperty(
-        'transition',
-        originals.get('transition') ?? ''
-      );
-    }
-    originalStyles.clear();
-  };
-
-  return { set, restore };
-};
-
-/** Prevents the click the browser fires on the handle after a drag. */
-const ignoreNextClick = () => {
-  const ignoreClick = (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  window.addEventListener('click', ignoreClick, { capture: true, once: true });
-  setTimeout(() =>
-    window.removeEventListener('click', ignoreClick, { capture: true })
-  );
 };
 
 /**

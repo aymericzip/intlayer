@@ -1,12 +1,20 @@
-import { useTableAnimation } from '@intlayer/design-system/hooks';
+import {
+  getSortableColumnProps,
+  useColumnSort,
+  useTableAnimation,
+} from '@intlayer/design-system/hooks';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { DATA_TABLE_CLASS_NAMES } from '@intlayer/design-system/studio';
+import {
+  DATA_TABLE_CLASS_NAMES,
+  SORTABLE_HEADER_CLASS_NAME,
+} from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type RowData } from '@tanstack/react-table';
 import { memo, type ReactNode, useEffect } from 'react';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
+import { isPinnedColumn, useColumnOrder } from '#hooks/useColumnOrder';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
 import { useDashboardScroll } from '../DashboardScrollContext';
@@ -16,6 +24,8 @@ import {
 } from './DataTableSkeleton';
 
 type DataTableProps<TData extends RowData> = {
+  /** Identifies the table, to keep the order the user gave to its columns. */
+  tableId: string;
   table: DataTableInstance<TData>;
   /** Shows placeholder rows under the real header. */
   isPending: boolean;
@@ -40,6 +50,7 @@ type DataTableProps<TData extends RowData> = {
 };
 
 const DataTableComponent = <TData extends RowData>({
+  tableId,
   table,
   isPending,
   noDataFound,
@@ -53,6 +64,23 @@ const DataTableComponent = <TData extends RowData>({
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
   const animatedRef = useTableAnimation();
+  const { orderedColumnIds, onReorder } = useColumnOrder(
+    tableId,
+    table.getAllLeafColumns().map((column) => column.id)
+  );
+
+  useColumnSort(animatedRef, { onReorder });
+
+  /** Sorts headers, cells or columns in the order chosen by the user. */
+  const sortByColumn = <Item,>(
+    items: Item[],
+    getColumnId: (item: Item) => string
+  ): Item[] =>
+    [...items].sort(
+      (firstItem, secondItem) =>
+        orderedColumnIds.indexOf(getColumnId(firstItem)) -
+        orderedColumnIds.indexOf(getColumnId(secondItem))
+    );
 
   useEffect(() => {
     notifyScroll(0);
@@ -127,13 +155,25 @@ const DataTableComponent = <TData extends RowData>({
                     key={headerGroup.id}
                     className={DATA_TABLE_CLASS_NAMES.headerRow}
                   >
-                    {headerGroup.headers.map((header) => (
+                    {sortByColumn(
+                      headerGroup.headers,
+                      (header) => header.column.id
+                    ).map((header) => (
                       <th
                         key={header.id}
+                        {...(!isPinnedColumn(header.column.id) && {
+                          ...getSortableColumnProps(header.column.id),
+                          // A sort button already takes the focus
+                          tabIndex:
+                            typeof header.column.columnDef.header === 'string'
+                              ? 0
+                              : undefined,
+                        })}
                         className={cn(
                           DATA_TABLE_CLASS_NAMES.headerCell,
-                          ['selection', 'actions'].includes(header.id) &&
-                            'w-px text-center'
+                          isPinnedColumn(header.column.id)
+                            ? 'w-px text-center'
+                            : SORTABLE_HEADER_CLASS_NAME
                         )}
                       >
                         {header.isPlaceholder
@@ -150,13 +190,17 @@ const DataTableComponent = <TData extends RowData>({
               <tbody>
                 {isPending && (
                   <DataTableSkeletonRows
-                    columnIds={table
-                      .getVisibleLeafColumns()
-                      .map((column) => column.id)}
+                    columnIds={sortByColumn(
+                      table.getVisibleLeafColumns(),
+                      (column) => column.id
+                    ).map((column) => column.id)}
                   />
                 )}
                 {(isPending ? [] : table.getRowModel().rows).map((row) => {
-                  const visibleCells = row.getVisibleCells();
+                  const visibleCells = sortByColumn(
+                    row.getVisibleCells(),
+                    (cell) => cell.column.id
+                  );
                   return (
                     <tr
                       key={row.id}
@@ -200,7 +244,7 @@ const DataTableComponent = <TData extends RowData>({
                           <div
                             className={cn(
                               'flex items-center',
-                              ['selection', 'actions'].includes(cell.column.id)
+                              isPinnedColumn(cell.column.id)
                                 ? 'justify-center'
                                 : 'justify-start'
                             )}

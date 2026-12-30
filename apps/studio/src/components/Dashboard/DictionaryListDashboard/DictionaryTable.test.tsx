@@ -28,6 +28,7 @@ const TestTable = ({ rows, isPending, viewMode }: TestTableProps) => {
 
   return (
     <DictionaryTable
+      tableId="test"
       table={table}
       isPending={isPending}
       noDataFound="Nothing found"

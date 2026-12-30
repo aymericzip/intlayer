@@ -17,6 +17,8 @@ export const ADMIN_LIST_PARAMS = {
 } as const;
 
 type AdminDataTableProps<TData extends RowData> = {
+  /** Identifies the table, to keep the order of its columns. */
+  tableId: string;
   table: DataTableInstance<TData>;
   isPending: boolean;
   isError: boolean;
@@ -31,6 +33,7 @@ type AdminDataTableProps<TData extends RowData> = {
 
 /** Table of an admin list, with its loading, error and empty states. */
 export const AdminDataTable = <TData extends RowData>({
+  tableId,
   table,
   isPending,
   isError,
@@ -44,6 +47,7 @@ export const AdminDataTable = <TData extends RowData>({
 
   return (
     <DictionaryTable
+      tableId={tableId}
       table={table}
       isPending={isPending}
       onRowClick={onRowClick}

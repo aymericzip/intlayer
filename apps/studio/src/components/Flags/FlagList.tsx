@@ -321,6 +321,7 @@ const FlagRows: FC<FlagRowsProps> = ({
 
   return (
     <DictionaryTable
+      tableId="flags"
       table={table}
       isPending={false}
       noDataFound={list.noFlagsFound.value}

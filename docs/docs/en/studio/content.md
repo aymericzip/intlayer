@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 priority: 6
 title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
 description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organize it with tags, collections and variants."
@@ -46,6 +46,10 @@ All four use the environment selected in the top bar. Check it before editing.
 - **From Studio**: open [/dictionary](https://studio.intlayer.org/dictionary), click **Create** and enter a key. Your application reads the dictionary by this key.
 
 <StudioView page="dictionary" highlight="create" />
+
+## Reorder the columns of a list
+
+Drag a column header left or right, or drag a line in the **Columns** menu when the list has one. With the keyboard, focus the header and press `Alt + Shift + ←` or `→`. Your browser remembers the order of each list.
 
 ## Edit a dictionary
 

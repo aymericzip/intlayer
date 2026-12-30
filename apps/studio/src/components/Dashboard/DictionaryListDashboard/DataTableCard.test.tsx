@@ -26,6 +26,7 @@ const TestTable = ({ row, viewMode }: TestTableProps) => {
 
   return (
     <DictionaryTable
+      tableId="test"
       table={table}
       isPending={false}
       viewMode={viewMode}

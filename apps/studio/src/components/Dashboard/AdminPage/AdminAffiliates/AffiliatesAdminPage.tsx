@@ -236,6 +236,7 @@ export const AffiliatesAdminPage: FC = () => {
         <PendingInvitationsSection />
 
         <AdminDataTable
+          tableId="admin-affiliates"
           table={table}
           isPending={isPending}
           isError={isError}

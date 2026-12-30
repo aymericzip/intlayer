@@ -246,6 +246,7 @@ export const ScansAdminPageContent: FC = () => {
         </div>
 
         <AdminDataTable
+          tableId="admin-scans"
           table={table}
           isPending={scannedHostsQuery.isPending}
           isError={scannedHostsQuery.isError}

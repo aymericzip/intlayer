@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { blogPostRecord, blogPostTable } from './blogPostTable.fixture';
-import { applyColumnPreferences, moveColumn } from './columnPreferences';
+import { applyColumnPreferences } from './columnPreferences';
 import {
   getActionLockReason,
   getFieldLockReason,
@@ -550,11 +550,6 @@ describe('column preferences (UI-24)', () => {
         hidden: ['a'],
       })
     ).toEqual({ ordered: ['c', 'a', 'b', 'd'], visible: ['c', 'b', 'd'] });
-  });
-
-  it('moves a column', () => {
-    expect(moveColumn(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
-    expect(moveColumn(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c']);
   });
 });
 

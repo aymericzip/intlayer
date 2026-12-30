@@ -1,25 +1,20 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
-import {
-  Blend,
-  Columns2 as Columns,
-  Plus,
-  Trash2,
-} from '@intlayer/design-system/icons';
-import { Checkbox, SearchInput } from '@intlayer/design-system/input';
+import { Blend, Plus, Trash2 } from '@intlayer/design-system/icons';
+import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { TOOLBAR_BUTTON_CLASS_NAME } from '@intlayer/design-system/studio';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ColumnsPopover } from '#components/ColumnsPopover/ColumnsPopover';
 import { FilterButton } from '#components/Filters/FilterButton';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
+import { isPinnedColumn, useColumnOrder } from '#hooks/useColumnOrder';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
-import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance } from '#utils/reactTable';
 import {
@@ -30,6 +25,8 @@ import { PushUnmergedDictionariesButton } from './PushUnmergedDictionariesButton
 import type { useDictionaryDashboard } from './useDictionaryDashboard';
 
 interface DictionaryToolbarProps {
+  /** Identifies the table, which shares the order of its columns. */
+  tableId: string;
   dashboard: ReturnType<typeof useDictionaryDashboard>;
   table: DataTableInstance<Dictionary>;
   viewMode: ViewMode;
@@ -37,6 +34,7 @@ interface DictionaryToolbarProps {
 }
 
 export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
+  tableId,
   dashboard,
   table,
   viewMode,
@@ -45,8 +43,15 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
   const content = useIntlayer('dictionary-list');
   const { params, setParams, state } = dashboard;
   const access = useDictionaryAccess();
-  const { settings: sectionSettings, setSetting } =
-    useDynamicDictionarySections();
+  const { orderedColumnIds, onReorder } = useColumnOrder(
+    tableId,
+    table.getAllLeafColumns().map((column) => column.id)
+  );
+  // Same names as the headers of the table
+  const columnLabels: Record<string, ReactNode> = {
+    ...content.tableHeaders,
+    variant: content.qualifierTypes.variant,
+  };
   const hasDictionaryWritePermission = access.write === 'full';
 
   const { isOpen: checkIsOpen } = useDashboardRightPanel();
@@ -77,65 +82,29 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             appliedCount={appliedFilterCount}
             onClick={() => state.setIsFiltersModalOpen(true)}
           />
-          <PopoverStatic identifier="dictionary-columns">
-            <Button
-              variant="hoverable"
-              color="text"
-              className={TOOLBAR_BUTTON_CLASS_NAME}
-              isExpanding
-              Icon={Columns}
-              label={content.selectColumns.value}
-            >
-              {content.columnsButton}
-            </Button>
-            <PopoverStatic.Detail identifier="dictionary-columns" isFocusable>
-              <Container
-                className="flex w-max min-w-56 flex-col gap-1 p-3"
-                roundedSize="xl"
-              >
-                <p className="mb-1 font-bold">{content.visibleColumns}</p>
-                {table
-                  .getAllLeafColumns()
-                  .filter((column: any) => column.getCanHide())
-                  .map((column: any) => (
-                    <Checkbox
-                      key={column.id}
-                      id={`col-${column.id}`}
-                      name={`col-${column.id}`}
-                      color="text"
-                      size="sm"
-                      checked={column.getIsVisible()}
-                      onChange={() => column.toggleVisibility()}
-                      label={
-                        column.id.charAt(0).toUpperCase() + column.id.slice(1)
-                      }
-                      labelClassName="gap-x-3 whitespace-nowrap p-2"
-                    />
-                  ))}
-                <hr className="my-1 border-neutral/20" />
-                <p className="mb-1 font-bold">
-                  {content.dynamicSections.button}
-                </p>
-                {(['collections', 'variants', 'tags'] as const).map(
-                  (section) => (
-                    <Checkbox
-                      key={section}
-                      id={`section-${section}`}
-                      name={`section-${section}`}
-                      color="text"
-                      size="sm"
-                      checked={sectionSettings[section]}
-                      onChange={(event) =>
-                        setSetting(section, event.target.checked)
-                      }
-                      label={content.dynamicSections[section]}
-                      labelClassName="gap-x-3 whitespace-nowrap p-2"
-                    />
-                  )
-                )}
-              </Container>
-            </PopoverStatic.Detail>
-          </PopoverStatic>
+          <ColumnsPopover
+            identifier="dictionary-columns"
+            title={content.columnsButton.value}
+            heading={content.visibleColumns}
+            columns={orderedColumnIds.flatMap((columnId) => {
+              const column = table.getColumn(columnId);
+
+              return column?.getCanHide()
+                ? [
+                    {
+                      id: columnId,
+                      label: columnLabels[columnId] ?? columnId,
+                      isVisible: column.getIsVisible(),
+                      isPinned: isPinnedColumn(columnId),
+                    },
+                  ]
+                : [];
+            })}
+            onVisibilityChange={(columnId, isVisible) =>
+              table.getColumn(columnId)?.toggleVisibility(isVisible)
+            }
+            onReorder={onReorder}
+          />
         </div>
       </div>
 

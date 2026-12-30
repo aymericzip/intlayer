@@ -40,6 +40,8 @@ import { SortHeader } from './SortHeader';
 import { SourceSyncStatus } from './SourceSyncStatus';
 import { useDictionaryDashboard } from './useDictionaryDashboard';
 
+const DICTIONARY_TABLE_ID = 'dictionaries';
+
 type DictionaryListDashboardContentProps = {
   tagKey?: string;
   kind?: DictionaryListKind;
@@ -380,6 +382,7 @@ export const DictionaryListDashboardContent: FC<
   return (
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
       <DictionaryToolbar
+        tableId={DICTIONARY_TABLE_ID}
         dashboard={dashboard}
         table={table}
         viewMode={viewMode}
@@ -387,6 +390,7 @@ export const DictionaryListDashboardContent: FC<
       />
 
       <DictionaryTable
+        tableId={DICTIONARY_TABLE_ID}
         table={table}
         isPending={dashboard.data.isPending}
         noDataFound={content.noDictionaryFound.value}

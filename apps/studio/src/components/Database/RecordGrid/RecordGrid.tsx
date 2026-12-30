@@ -5,7 +5,11 @@ import type {
 import type { TableField } from '@intlayer/db/core';
 import { useTranslateDatabaseRecords } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
-import { useTableAnimation } from '@intlayer/design-system/hooks';
+import {
+  getSortableColumnProps,
+  useColumnSort,
+  useTableAnimation,
+} from '@intlayer/design-system/hooks';
 import {
   ArrowRight,
   Check,
@@ -20,6 +24,7 @@ import {
   DataTableCell as Td,
   DataTableHeaderCell as Th,
   DATA_TABLE_CLASS_NAMES,
+  SORTABLE_HEADER_CLASS_NAME,
 } from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
 import { Tag } from '@intlayer/design-system/tag';
@@ -60,6 +65,8 @@ type RecordGridProps = {
   records: DatabaseRecordAPI[];
   /** Visible columns in order: field paths and system columns. */
   columns: string[];
+  /** Receives the visible columns in the order the user dragged them to. */
+  onColumnsReorder: (columns: string[]) => void;
   locales: Locale[];
   defaultLocale: Locale;
   sort: GridSort | null;
@@ -121,7 +128,11 @@ const HeaderCell: FC<HeaderCellProps> = ({
 
   if (!sortableState.sortable) {
     return (
-      <Th scope="col">
+      <Th
+        scope="col"
+        className={SORTABLE_HEADER_CLASS_NAME}
+        {...getSortableColumnProps(column)}
+      >
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -143,6 +154,8 @@ const HeaderCell: FC<HeaderCellProps> = ({
   return (
     <Th
       scope="col"
+      className={SORTABLE_HEADER_CLASS_NAME}
+      {...getSortableColumnProps(column)}
       aria-sort={
         direction === 'asc'
           ? 'ascending'
@@ -287,6 +300,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
   definition,
   records,
   columns,
+  onColumnsReorder,
   locales,
   defaultLocale,
   sort,
@@ -303,6 +317,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
   const translateRecords = useTranslateDatabaseRecords();
   const { track } = useTracker();
   const animatedRef = useTableAnimation();
+  useColumnSort(animatedRef, { onReorder: onColumnsReorder });
   const { table, fields } = definition;
   const displayPath = getDisplayFieldPath(definition.analysis);
   const fieldsByPath = new Map(fields.map((field) => [field.path, field]));
@@ -454,7 +469,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
             <Th
               scope="col"
               data-scroll-fade-inset="end"
-              className="sticky inset-e-0 w-10 bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]"
+              className="sticky inset-e-0 z-1 w-10 bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]"
             >
               <span className="sr-only">{grid.openRecord}</span>
             </Th>

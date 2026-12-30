@@ -181,6 +181,7 @@ export const PromoCodesAdminPage: FC = () => {
         </div>
 
         <AdminDataTable
+          tableId="admin-promo-codes"
           table={table}
           isPending={isPending}
           isError={isError}

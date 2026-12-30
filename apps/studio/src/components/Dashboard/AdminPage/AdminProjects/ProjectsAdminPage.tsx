@@ -169,6 +169,7 @@ export const ProjectsAdminPageContent: FC = () => {
         </div>
 
         <AdminDataTable
+          tableId="admin-projects"
           table={table}
           isPending={isPending}
           isError={isError}

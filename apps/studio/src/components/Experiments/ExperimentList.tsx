@@ -6,17 +6,17 @@ import type { FlagAPI } from '@intlayer/backend-contract/flag';
 import { useGetFlags } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { ArrowRight, FlaskConical, Plus } from '@intlayer/design-system/icons';
-import { Checkbox, SearchInput } from '@intlayer/design-system/input';
+import { SearchInput } from '@intlayer/design-system/input';
 import { PopoverHint } from '@intlayer/design-system/popover';
 import { App_Dashboard_Experiment_Path } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { type FC, type MouseEvent, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { ColumnsPopover } from '#components/ColumnsPopover/ColumnsPopover';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
-import { ColumnsPopover } from '#components/Database/ColumnsPopover';
 import { NoResults } from '#components/EmptyState/NoResults';
 import {
   FilterChoiceList,
@@ -25,6 +25,7 @@ import {
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
+import { useColumnOrder } from '#hooks/useColumnOrder';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useViewMode, type ViewMode } from '#hooks/useViewMode';
 import { getNextSort } from '#utils/getNextSort';
@@ -40,8 +41,12 @@ import {
   sortExperiments,
 } from './utils/experimentUtils';
 
-/** Columns the user can hide, in display order. */
-const HIDEABLE_COLUMNS = [
+/** Identifies the list, whose columns can be reordered. */
+const TABLE_ID = 'experiments';
+
+/** Columns the user can move, in the default order. All but the name can be hidden. */
+const EXPERIMENT_COLUMNS = [
+  'name',
   'flag',
   'targets',
   'arms',
@@ -52,10 +57,10 @@ const HIDEABLE_COLUMNS = [
   'updated',
 ] as const;
 
-type HideableColumn = (typeof HIDEABLE_COLUMNS)[number];
+type ExperimentColumn = (typeof EXPERIMENT_COLUMNS)[number];
 
 /** Secondary columns start hidden: the tabs of the experiment show them. */
-const DEFAULT_COLUMN_VISIBILITY: Partial<Record<HideableColumn, boolean>> = {
+const DEFAULT_COLUMN_VISIBILITY: Partial<Record<ExperimentColumn, boolean>> = {
   targets: false,
   arms: false,
 };
@@ -66,7 +71,7 @@ type ExperimentRowsProps = {
   sort: ExperimentSort;
   onSort: (column: string) => void;
   /** Hidden columns are `false`. */
-  columnVisibility: Partial<Record<HideableColumn, boolean>>;
+  columnVisibility: Partial<Record<ExperimentColumn, boolean>>;
   viewMode: ViewMode;
 };
 
@@ -248,6 +253,7 @@ const ExperimentRows: FC<ExperimentRowsProps> = ({
 
   return (
     <DictionaryTable
+      tableId={TABLE_ID}
       table={table}
       isPending={false}
       noDataFound={list.noneFound.value}
@@ -287,6 +293,10 @@ export const ExperimentList: FC<ExperimentListProps> = ({
     sortBy: 'updated',
     sortOrder: 'desc',
   });
+  const { orderedColumnIds, onReorder } = useColumnOrder(
+    TABLE_ID,
+    EXPERIMENT_COLUMNS
+  );
   const [columnVisibility, setColumnVisibility] = useState(
     DEFAULT_COLUMN_VISIBILITY
   );
@@ -343,26 +353,20 @@ export const ExperimentList: FC<ExperimentListProps> = ({
             <ColumnsPopover
               identifier="experiment-columns"
               title={list.columnsTitle.value}
-            >
-              {HIDEABLE_COLUMNS.map((column) => (
-                <div key={column} className="flex items-center gap-2 p-2">
-                  <Checkbox
-                    id={`experiment-column-${column}`}
-                    name={`experiment-column-${column}`}
-                    color="text"
-                    size="sm"
-                    checked={columnVisibility[column] !== false}
-                    onChange={(event) =>
-                      setColumnVisibility((previous) => ({
-                        ...previous,
-                        [column]: event.target.checked,
-                      }))
-                    }
-                    label={list.columns[column]}
-                  />
-                </div>
-              ))}
-            </ColumnsPopover>
+              columns={orderedColumnIds.map((column) => ({
+                id: column,
+                label: list.columns[column],
+                isVisible: columnVisibility[column] !== false,
+                isRequired: column === 'name',
+              }))}
+              onVisibilityChange={(column, isVisible) =>
+                setColumnVisibility((previous) => ({
+                  ...previous,
+                  [column]: isVisible,
+                }))
+              }
+              onReorder={onReorder}
+            />
             <ViewModeToggle value={viewMode} onChange={setViewMode} />
           </div>
         </div>

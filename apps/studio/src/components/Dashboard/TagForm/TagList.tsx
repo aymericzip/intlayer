@@ -236,6 +236,7 @@ export const TagList: FC = () => {
 
       <div className="flex min-h-0 w-full flex-1">
         <DictionaryTable
+          tableId="tags"
           table={table}
           isPending={isPending}
           noDataFound={noTagView.title.value}

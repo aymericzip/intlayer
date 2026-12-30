@@ -143,6 +143,7 @@ export const AssetList: FC<AssetListProps> = ({
 
   return (
     <DictionaryTable
+      tableId="assets"
       table={table}
       isPending={isPending}
       emptyState={emptyState}

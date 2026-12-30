@@ -11,6 +11,7 @@ import {
   useQueryDatabaseRecords,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
+import { reorderColumns } from '@intlayer/design-system/hooks';
 import {
   ChevronLeft,
   ChevronRight,
@@ -354,6 +355,13 @@ const RecordsView: FC<
         definition={definition}
         records={records}
         columns={visible}
+        onColumnsReorder={(columns) =>
+          savePreferences({
+            ...columnPreferences,
+            // The hidden columns keep their place
+            order: reorderColumns(ordered, columns),
+          })
+        }
         locales={visibleLocales.length ? visibleLocales : [defaultLocale]}
         defaultLocale={defaultLocale}
         sort={sort}
