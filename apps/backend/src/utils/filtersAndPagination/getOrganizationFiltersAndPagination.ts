@@ -89,5 +89,12 @@ export const getOrganizationFiltersAndPagination = (
     sortOptions = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
   }
 
+  // A limited CLI token only lists its own organization
+  if ((req.session?.session?.cliSessionScope ?? 'user') !== 'user') {
+    filters = {
+      $and: [filters, { _id: String(req.session?.organization?.id) }],
+    };
+  }
+
   return { filters, sortOptions, ...pagination };
 };

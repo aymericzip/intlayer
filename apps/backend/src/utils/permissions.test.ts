@@ -343,3 +343,40 @@ describe('dictionary:write', () => {
     );
   });
 });
+
+describe('scope of a CLI session token', () => {
+  const organization = { id: 'organization', membersIds: ['user'] };
+  const project = { id: 'project', organizationId: 'organization' };
+  const getChecks = (cliSessionScope: 'user' | 'organization' | 'project') => {
+    const session = {
+      session: { cliSessionScope },
+      user: { id: 'user' },
+      organization,
+      project,
+    };
+    const canReadProject = (targetProject: object): unknown =>
+      hasPermission(
+        ['org_admin'],
+        'project:read'
+      )({ ...session, targetProjects: [targetProject] } as never);
+
+    return {
+      selected: canReadProject(project),
+      sibling: canReadProject({ ...project, id: 'sibling' }),
+      foreign: canReadProject({ id: 'foreign', organizationId: 'other' }),
+    };
+  };
+
+  it('limits the targets of a check', () => {
+    expect(getChecks('project')).toEqual({
+      selected: true,
+      sibling: false,
+      foreign: false,
+    });
+    expect(getChecks('organization')).toEqual({
+      selected: true,
+      sibling: true,
+      foreign: false,
+    });
+  });
+});

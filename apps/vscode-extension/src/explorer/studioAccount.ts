@@ -1,4 +1,4 @@
-import { clearCliSessionToken, readCliSessionToken } from '@intlayer/cli';
+import { logoutCliSession, readCliSessionToken } from '@intlayer/cli';
 import { env, Uri, window } from 'vscode';
 import { loginCommand } from '../commands/terminalCommands';
 import { getCachedConfig } from '../utils/intlayerCache';
@@ -62,7 +62,7 @@ export const manageStudioAccount = async (
             {
               label: '$(sign-out) Log Out',
               run: async () => {
-                await clearCliSessionToken(configuration);
+                await logoutCliSession(configuration);
                 void window.showInformationMessage(
                   `${prefix}Logged out of Intlayer Studio.`
                 );

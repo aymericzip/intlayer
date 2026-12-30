@@ -6,6 +6,7 @@ export { login } from './auth/login';
 export {
   type CliSessionData,
   clearCliSessionToken,
+  logoutCliSession,
   readCliSessionToken,
   writeCliSessionToken,
 } from './auth/sessionToken';

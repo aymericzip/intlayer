@@ -211,7 +211,6 @@ describe('Intlayer Database tools', () => {
     ['insert-records', { table: target.table, records: [] }],
     ['update-record', { ...target, patch: {} }],
     ['delete-record', { table: target.table, recordId: '..' }],
-    ['delete-record', { ...target, environmentId: 'other' }],
     ['delete-records', { table: target.table, ids: [] }],
   ] as const)(
     'rejects invalid arguments for %s before making requests',
@@ -220,6 +219,21 @@ describe('Intlayer Database tools', () => {
       expect(request).not.toHaveBeenCalled();
     }
   );
+
+  it('never deletes in another environment than the one asked', async () => {
+    respond({
+      project: { id: 'project', environments: [] },
+      environment: { id: 'production', isDefault: true },
+    });
+    const result = await callTool('delete-record', {
+      ...target,
+      environmentId: 'other',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(String(request.mock.calls[0]?.[0])).toEndWith('/cli-session/me');
+  });
 
   it('refuses an unauthenticated hosted call', async () => {
     const result = await callTool('delete-record', target, {});

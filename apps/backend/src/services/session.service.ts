@@ -1,6 +1,7 @@
 import { CliSessionTokenModel } from '@schemas/cliSessionToken.schema';
 import { SessionModel } from '@schemas/session.schema';
 import { UserModel } from '@schemas/user.schema';
+import { GenericError } from '@utils/errors';
 import { Types } from 'mongoose';
 import type { SessionDataApi } from '@/types/session.types';
 
@@ -205,10 +206,20 @@ export const setActiveSessionContext = async ({
   environmentId = null,
 }: SetActiveSessionContextInput): Promise<void> => {
   if (isCliSession) {
-    await CliSessionTokenModel.updateOne(
-      { _id: sessionId },
+    // In the filter, so a limited token never leaves its scope
+    const { matchedCount } = await CliSessionTokenModel.updateOne(
+      {
+        _id: sessionId,
+        $or: [
+          { scope: { $in: ['user', null] } },
+          { scope: 'organization', organizationId },
+          ...(projectId ? [{ scope: 'project' as const, projectId }] : []),
+        ],
+      },
       { $set: { organizationId, projectId, environmentId } }
     );
+
+    if (matchedCount === 0) throw new GenericError('PERMISSION_DENIED');
     return;
   }
 

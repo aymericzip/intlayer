@@ -68,6 +68,7 @@ describe('setActiveSessionContext', () => {
     sessionUpdateOne.mockReset();
     userUpdateOne.mockReset();
     cliSessionUpdateOne.mockReset();
+    cliSessionUpdateOne.mockResolvedValue({ matchedCount: 1 });
   });
 
   it('activates an organization and clears the project context', async () => {
@@ -141,11 +142,32 @@ describe('setActiveSessionContext', () => {
     });
 
     expect(cliSessionUpdateOne).toHaveBeenCalledWith(
-      { _id: sessionId },
+      {
+        _id: sessionId,
+        $or: [
+          { scope: { $in: ['user', null] } },
+          { scope: 'organization', organizationId },
+          { scope: 'project', projectId },
+        ],
+      },
       { $set: { organizationId, projectId, environmentId: null } }
     );
     expect(sessionUpdateOne).not.toHaveBeenCalled();
     expect(userUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it('refuses a CLI session leaving its scope', async () => {
+    cliSessionUpdateOne.mockResolvedValue({ matchedCount: 0 });
+
+    await expect(
+      setActiveSessionContext({
+        sessionId,
+        isCliSession: true,
+        userId,
+        organizationId,
+        projectId: null,
+      })
+    ).rejects.toMatchObject({ errorKey: 'PERMISSION_DENIED' });
   });
 });
 

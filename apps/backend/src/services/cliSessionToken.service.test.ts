@@ -2,16 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const findOne = vi.fn();
 const getProjectById = vi.fn();
+let userRole = 'user';
 
 vi.mock('@schemas/cliSessionToken.schema', () => ({
   CliSessionTokenModel: { findOne, deleteOne: vi.fn() },
 }));
 vi.mock('@services/project.service', () => ({ getProjectById }));
 vi.mock('@services/organization.service', () => ({
-  getOrganizationById: async (id: string) => ({ id }),
+  getOrganizationById: async (id: string) => ({ id, membersIds: ['user'] }),
 }));
 vi.mock('@services/user.service', () => ({
-  getUserById: async (id: string) => ({ id }),
+  getUserById: async (id: string) => ({ id, role: userRole }),
 }));
 
 const { getCliSessionTokenContext } = await import('./cliSessionToken.service');
@@ -80,5 +81,89 @@ describe('getCliSessionTokenContext', () => {
 
     expect(context.project).toBeNull();
     expect(getProjectById).not.toHaveBeenCalled();
+  });
+});
+
+describe('getCliSessionTokenContext with a target', () => {
+  const organizationId = 'organization';
+  const targetId = '64b0000000000000000000aa';
+  const target = { projectId: targetId };
+  const targetProject = {
+    id: targetId,
+    organizationId,
+    membersIds: ['user'],
+    environments: [
+      { id: 'production', name: 'production', isDefault: true },
+      { id: 'staging', name: 'staging', isDefault: false },
+    ],
+  };
+
+  beforeEach(() => {
+    userRole = 'user';
+    getProjectById.mockReset();
+    getProjectById.mockResolvedValue(targetProject);
+    findOne.mockResolvedValue({ ...storedToken, scope: 'organization' });
+  });
+
+  it('opens another project and environment without selecting them', async () => {
+    const context = await getCliSessionTokenContext('clisession_1', {
+      ...target,
+      environmentId: 'staging',
+    });
+
+    expect(context.project?.id).toBe(targetId);
+    expect(context.session).toMatchObject({
+      activeProjectId: targetId,
+      activeEnvironmentId: 'staging',
+      cliSessionScope: 'organization',
+    });
+  });
+
+  it('refuses an unknown environment instead of opening production', async () => {
+    await expect(
+      getCliSessionTokenContext('clisession_1', {
+        ...target,
+        environmentId: 'deleted',
+      })
+    ).rejects.toMatchObject({ errorKey: 'ENVIRONMENT_NOT_FOUND' });
+  });
+
+  it('refuses a project out of the scope of the token', async () => {
+    findOne.mockResolvedValue({ ...storedToken, scope: 'project' });
+    await expect(
+      getCliSessionTokenContext('clisession_1', target)
+    ).rejects.toMatchObject({ errorKey: 'PERMISSION_DENIED' });
+
+    findOne.mockResolvedValue({ ...storedToken, scope: 'organization' });
+    getProjectById.mockResolvedValue({
+      ...targetProject,
+      organizationId: 'other',
+    });
+    await expect(
+      getCliSessionTokenContext('clisession_1', target)
+    ).rejects.toMatchObject({ errorKey: 'PERMISSION_DENIED' });
+  });
+
+  it('refuses a project the user is not a member of', async () => {
+    getProjectById.mockResolvedValue({ ...targetProject, membersIds: [] });
+
+    await expect(
+      getCliSessionTokenContext('clisession_1', target)
+    ).rejects.toMatchObject({ errorKey: 'PERMISSION_DENIED' });
+
+    // Neither does a platform admin with a limited token
+    userRole = 'admin';
+    await expect(
+      getCliSessionTokenContext('clisession_1', target)
+    ).rejects.toMatchObject({ errorKey: 'PERMISSION_DENIED' });
+  });
+
+  it('gives a project token no right on the organization', async () => {
+    findOne.mockResolvedValue({ ...storedToken, scope: 'project' });
+    const { permissions } = await getCliSessionTokenContext('clisession_1');
+
+    expect(permissions).toContain('dictionary:write');
+    expect(permissions).not.toContain('organization:admin');
+    expect(permissions).not.toContain('user:admin');
   });
 });

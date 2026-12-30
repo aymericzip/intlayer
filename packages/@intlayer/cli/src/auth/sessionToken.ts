@@ -1,8 +1,11 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { getIntlayerAPI } from '@intlayer/api';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 const SESSION_FILE_NAME = 'cli-session.json';
+/** Signing out must not wait for an unreachable backend. */
+const REVOCATION_TIMEOUT_MS = 5000;
 
 export type CliSessionData = {
   token: string;
@@ -57,4 +60,31 @@ export const clearCliSessionToken = async (
   } catch {
     // Ignore errors (file may not exist)
   }
+};
+
+/**
+ * Signs out: revokes the stored session token, then removes it. A backend
+ * that cannot be reached, or too old to revoke it, does not prevent it.
+ *
+ * @param config - Configuration of the project.
+ */
+export const logoutCliSession = async (
+  config: IntlayerConfig
+): Promise<void> => {
+  const session = await readCliSessionToken(config);
+
+  if (session) {
+    try {
+      await getIntlayerAPI(
+        { headers: { Authorization: `Bearer ${session.token}` } },
+        { auth: { backendURL: config.auth.backendURL } }
+      ).oAuth.revokeCliSession({
+        signal: AbortSignal.timeout(REVOCATION_TIMEOUT_MS),
+      });
+    } catch {
+      // Expires on its own
+    }
+  }
+
+  await clearCliSessionToken(config);
 };

@@ -119,7 +119,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         ...authSchema,
         projectId: z.string().register(z.globalRegistry, {
           description:
-            'ID of the Intlayer Studio project owning the dictionary. Must be the currently selected project.',
+            'ID of the Intlayer Studio project owning the dictionary.',
         }),
         key: z.string().register(z.globalRegistry, {
           description:

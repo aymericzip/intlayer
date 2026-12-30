@@ -1,21 +1,21 @@
 import { getIntlayerAPI } from '@intlayer/api';
 import {
-  clearCliSessionToken,
   login,
+  logoutCliSession,
   resolveProjectRoot,
   writeCliSessionToken,
 } from '@intlayer/cli';
 import { setupStudioCredentials } from '@intlayer/engine/cli';
 import { z } from 'zod/mini';
 import { fail, ok } from './api';
-import type { APIToolsOptions } from './apiAuth';
+import { type APIToolsOptions, getAccessKeyProjects } from './apiAuth';
 import type { McpServer } from './docs';
 import { getLocalConfiguration, setActiveProjectRoot } from './localSession';
 import { additive, createAPIToolRegistrar, readOnly } from './registerAPITool';
 
 /** Time after which an unanswered browser login is given up. */
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
-/** Longest lifetime the backend gives to a session token. */
+/** Lifetime of the tokens of backends which do not return their expiry. */
 const SESSION_LIFETIME_MS = 2 * 60 * 60 * 1000;
 const SESSION_TOKEN_PREFIX = 'clisession_';
 
@@ -86,18 +86,19 @@ const storeSessionToken = async (
 
   const configuration = getLocalConfiguration(projectRoot);
 
-  await getIntlayerAPI(
+  const { data } = await getIntlayerAPI(
     { headers: { Authorization: `Bearer ${sessionToken}` } },
     { auth: { backendURL: configuration.auth.backendURL } }
   ).oAuth.getCliSessionMe();
 
   pendingLoginController?.abort();
 
-  // The backend refuses the token once expired, possibly before this date
   await writeCliSessionToken(
     configuration,
     sessionToken,
-    new Date(Date.now() + SESSION_LIFETIME_MS)
+    data?.expiresAt
+      ? new Date(data.expiresAt)
+      : new Date(Date.now() + SESSION_LIFETIME_MS)
   );
 };
 
@@ -118,7 +119,7 @@ export const loadLoginTools = (
     {
       title: 'Sign in to Intlayer Studio',
       description:
-        'Sign in to Intlayer Studio with a 2h session token carrying the rights of the user. Opens the browser and returns immediately with the login URL: show it to the user, wait for them to confirm, then check with intlayer-session-get. The other Studio tools are listed once signed in: if they are missing, the user has to reconnect the MCP server. The session is shared with the CLI. Next steps to set up an application: select or create the project (intlayer-cms-project-*), create an access key (intlayer-access-key-create), then publish with intlayer-config-push and intlayer-push.',
+        'Sign in to Intlayer Studio with a two-week session token. The user picks in the browser what it reaches: their whole account, one organization or one project. Opens the browser and returns immediately with the login URL: show it to the user, wait for them to confirm, then check with intlayer-session-get. The other Studio tools are listed once signed in: if they are missing, the user has to reconnect the MCP server. The session is shared with the CLI. Next steps to set up an application: select or create the project (intlayer-cms-project-*), create an access key (intlayer-access-key-create), then publish with intlayer-config-push and intlayer-push. To work on several projects, sign in once and pass `projectId` to each Studio tool.',
       inputSchema: {
         projectRoot: projectRootSchema,
         sessionToken: z.optional(z.string()).register(z.globalRegistry, {
@@ -160,14 +161,14 @@ export const loadLoginTools = (
       access: 'studio',
       title: 'Sign out of Intlayer Studio',
       description:
-        'Remove the session token stored on this machine, for the CLI too. Access keys in the environment file stay in use.',
+        'Revoke the session token stored on this machine, for the CLI too. Access keys in the environment file stay in use.',
       inputSchema: { projectRoot: projectRootSchema },
       annotations: additive,
     },
     async ({ projectRoot }) => {
       try {
         pendingLoginController?.abort();
-        await clearCliSessionToken(
+        await logoutCliSession(
           getLocalConfiguration(
             projectRoot ? resolveProjectRoot(projectRoot) : undefined
           )
@@ -193,7 +194,7 @@ export const loadSessionTool = (
 ): void => {
   createAPIToolRegistrar(server, options)(
     'intlayer-session-get',
-    'Get the signed-in user with the selected organization, project and environment, and the environments of the project. Fails when no project is selected: select or create one.',
+    'Get the signed-in user, what the session reaches (`scope`: user, organization or project) and when it expires, with the selected organization, project and environment, and the environments of the project. With several access keys, also lists the project of each one, to pass as `projectId`. Fails when no project is selected: select or create one.',
     {},
     readOnly,
     async (api) => {
@@ -201,10 +202,15 @@ export const loadSessionTool = (
 
       if (!data) throw new Error('The session is not valid anymore.');
 
-      const { user, organization, project, environment } = data;
+      const { user, organization, project, environment, scope, expiresAt } =
+        data;
+      const accessKeyProjects = await getAccessKeyProjects(options);
 
       return {
         data: {
+          scope,
+          expiresAt,
+          ...(accessKeyProjects.length > 1 && { accessKeyProjects }),
           user: user && { name: user.name, email: user.email },
           organization: organization && {
             id: organization.id,

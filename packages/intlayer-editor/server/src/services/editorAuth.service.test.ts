@@ -4,7 +4,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 
 const mocks = vi.hoisted(() => ({
   readCliSessionToken: vi.fn(),
-  clearCliSessionToken: vi.fn(),
+  logoutCliSession: vi.fn(),
   login: vi.fn(),
   getCliSessionMe: vi.fn(),
   getOAuth2AccessToken: vi.fn(),
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@intlayer/cli', () => ({
   readCliSessionToken: mocks.readCliSessionToken,
-  clearCliSessionToken: mocks.clearCliSessionToken,
+  logoutCliSession: mocks.logoutCliSession,
   login: mocks.login,
 }));
 
@@ -171,7 +171,7 @@ describe('logoutEditor', () => {
 
     await logoutEditor(configuration);
 
-    expect(mocks.clearCliSessionToken).toHaveBeenCalledWith(configuration);
+    expect(mocks.logoutCliSession).toHaveBeenCalledWith(configuration);
   });
 
   it('drops the access key picked during the login', async () => {

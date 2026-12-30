@@ -103,7 +103,7 @@ export const checkCMSAuth = async (
 ): Promise<boolean> => {
   const appLogger = getAppLogger(configuration);
 
-  // Try CLI session token first (short-lived 2h token stored in tempDir)
+  // Try CLI session token first (stored in tempDir)
   const sessionData = await readCliSessionToken(configuration);
   if (sessionData) {
     const intlayerAPI = getIntlayerAPIProxy(

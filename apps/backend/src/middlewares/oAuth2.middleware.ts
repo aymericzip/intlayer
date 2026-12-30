@@ -1,3 +1,7 @@
+import {
+  ENVIRONMENT_ID_HEADER,
+  PROJECT_ID_HEADER,
+} from '@intlayer/backend-contract/cliSessionToken';
 import { logger } from '@logger';
 import OAuth2Server, {
   Request as OAuthRequest,
@@ -16,7 +20,7 @@ import {
   type PublicBrowserTokenContext,
   verifyPublicBrowserToken,
 } from '@utils/crypto/publicBrowserToken';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import { getTrustedClientIp } from '@utils/ipAccess';
 import {
   ACCESS_TOKEN_EXPIRES_IN,
@@ -57,6 +61,16 @@ export const attachOAuthInstance = async (
   (request as RequestWithOAuth2Information).oauth = oauth;
 };
 
+/** Value of a header sent once. */
+const getSingleHeader = (
+  { headers }: FastifyRequest,
+  name: string
+): string | undefined => {
+  const value = headers[name];
+
+  return (typeof value === 'string' && value.trim()) || undefined;
+};
+
 // Middleware to authenticate requests
 export const oAuth2Middleware = async (
   request: FastifyRequest,
@@ -92,9 +106,14 @@ export const oAuth2Middleware = async (
       return;
     }
 
+    const targetProjectId = getSingleHeader(request, PROJECT_ID_HEADER);
+
     // Handle CLI session tokens (prefixed with "clisession_")
     if (bearerToken && isCliSessionToken(bearerToken)) {
-      const sessionContext = await getCliSessionTokenContext(bearerToken);
+      const sessionContext = await getCliSessionTokenContext(bearerToken, {
+        projectId: targetProjectId,
+        environmentId: getSingleHeader(request, ENVIRONMENT_ID_HEADER),
+      });
       const formattedSession = formatSession(sessionContext);
       request.session = { ...formattedSession, authType: 'oauth2' };
       logger.info(
@@ -125,6 +144,11 @@ export const oAuth2Middleware = async (
       validatedToken,
       getTrustedClientIp(request)
     );
+
+    // An access key belongs to one project: never write to it by mistake
+    if (targetProjectId && targetProjectId !== String(result.project?.id)) {
+      throw new GenericError('PERMISSION_DENIED');
+    }
 
     const formattedSession = formatSession(result);
     request.session = {

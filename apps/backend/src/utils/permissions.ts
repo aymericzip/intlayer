@@ -1,3 +1,4 @@
+import type { CliSessionScope } from '@intlayer/backend-contract/cliSessionToken';
 import type { Locale } from '@intlayer/types/allLocales';
 import { getProjectLocales } from '@utils/projectLocales';
 import type { AnalyticsRollup } from '@/types/analytics.types';
@@ -582,6 +583,60 @@ export const isDatabasePermission = (permission: Permission): boolean =>
   permission.startsWith('databaseRecord:');
 
 /**
+ * Permissions a CLI session token keeps, whatever the roles of its user.
+ * A limited token cannot manage accounts, and one limited to a project cannot
+ * manage the organization either.
+ *
+ * @param scope - Scope of the token.
+ */
+export const getCliSessionPermissions = (
+  scope: CliSessionScope
+): Permission[] =>
+  ALL_PERMISSIONS.filter((permission) => {
+    const [resource, action] = permission.split(':');
+
+    if (scope === 'user' || action === 'read') return true;
+    if (resource === 'user') return false;
+
+    return scope === 'organization' || resource !== 'organization';
+  });
+
+type CliSessionScopeTargets = SessionContext & {
+  targetOrganizations?: (Organization | OrganizationAPI)[];
+  targetProjects?: (Project | ProjectAPI)[];
+  targetProjectIds?: (Project | ProjectAPI)['id'][];
+};
+
+/** Whether the targets of a check are those a CLI session token is limited to. */
+const isWithinCliSessionScope = ({
+  session,
+  organization,
+  project,
+  targetOrganizations = [],
+  targetProjects = [],
+  targetProjectIds = [],
+}: CliSessionScopeTargets): boolean => {
+  const scope = session?.cliSessionScope ?? 'user';
+
+  if (scope === 'user') return true;
+
+  const isInOrganization =
+    targetOrganizations.every(
+      ({ id }) => String(id) === String(organization?.id)
+    ) &&
+    targetProjects.every(
+      ({ organizationId }) =>
+        String(organizationId) === String(organization?.id)
+    );
+
+  if (scope === 'organization' || !isInOrganization) return isInOrganization;
+
+  return [...targetProjects.map(({ id }) => id), ...targetProjectIds].every(
+    (projectId) => String(projectId) === String(project?.id)
+  );
+};
+
+/**
  * Permissions of an access key created before grants were enforced: its
  * creator's permissions, without database or experiment access (spec
  * §10.2.1, finding 3) nor the accounts of the users. Those go to keys whose
@@ -661,6 +716,8 @@ export const hasPermission = <P extends Permission>(
     ) {
       return false;
     }
+
+    if (!isWithinCliSessionScope(args ?? {})) return false;
 
     return rolesCheck.some((check: any) => check(args));
   }) as any;

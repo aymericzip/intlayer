@@ -110,11 +110,12 @@ export const getIntlayerAPIProxy = (
   // factory signatures (which would not be callable).
   const buildSection = <Key extends SectionKey>(key: Key): IntlayerAPI[Key] => {
     if (key === 'oAuth') {
-      // Issuing a token needs no bearer, but the project lookup does, even
-      // when it is the first request made with an access key.
+      // Issuing a token needs no bearer, but the project lookup and the
+      // sign-out do, even when it is the first request made with an access key.
       const oAuth = cms.bindSection(getOAuthAPI, { skipAuth: true });
       return {
         ...oAuth,
+        revokeCliSession: cms.withAuth(oAuth.revokeCliSession),
         getCliSessionMe: cms.withAuth(oAuth.getCliSessionMe),
       } as IntlayerAPI[Key];
     }

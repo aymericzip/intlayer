@@ -1,8 +1,10 @@
 import type {
   CliSessionTokenRoutes,
+  CreateCliSessionTokenBody,
   CreateCliSessionTokenResult,
   cliSessionTokenContract,
   GetCliSessionMeResult,
+  RevokeCliSessionResult,
 } from '@intlayer/backend-contract/cliSessionToken';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
@@ -31,6 +33,7 @@ const cliSessionGroup = {
 } as const satisfies Pick<typeof cliSessionTokenContract, 'prefix'>;
 const cliSessionEndpoints = {
   createCliSessionToken: { method: 'POST', path: '/' },
+  revokeCliSession: { method: 'DELETE', path: '/' },
   getCliSessionMe: { method: 'GET', path: '/me' },
 } as const satisfies RouteEndpoints<CliSessionTokenRoutes>;
 
@@ -67,10 +70,15 @@ export const getOAuthAPI = (
     );
 
   /**
-   * Creates a short-lived (2h) CLI session token for the authenticated user.
+   * Creates a two-week CLI session token for the authenticated user.
    * Requires a valid browser session cookie.
+   *
+   * @param body - What the token reaches, everything by default.
    */
-  const createCliSessionToken = async (otherOptions: FetcherOptions = {}) =>
+  const createCliSessionToken = async (
+    body: CreateCliSessionTokenBody = {},
+    otherOptions: FetcherOptions = {}
+  ) =>
     await fetcher<CreateCliSessionTokenResult>(
       buildRouteURL(
         backendURL,
@@ -79,7 +87,22 @@ export const getOAuthAPI = (
       ),
       authAPIOptions,
       otherOptions,
-      { method: cliSessionEndpoints.createCliSessionToken.method }
+      { method: cliSessionEndpoints.createCliSessionToken.method, body }
+    );
+
+  /**
+   * Revokes the CLI session token the client is authenticated with.
+   */
+  const revokeCliSession = async (otherOptions: FetcherOptions = {}) =>
+    await fetcher<RevokeCliSessionResult>(
+      buildRouteURL(
+        backendURL,
+        cliSessionGroup,
+        cliSessionEndpoints.revokeCliSession
+      ),
+      authAPIOptions,
+      otherOptions,
+      { method: cliSessionEndpoints.revokeCliSession.method }
     );
 
   /**
@@ -101,6 +124,7 @@ export const getOAuthAPI = (
   return {
     getOAuth2AccessToken,
     createCliSessionToken,
+    revokeCliSession,
     getCliSessionMe,
   };
 };

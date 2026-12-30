@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-25
+updatedAt: 2026-12-30
 priority: 5
 title: "intlayer login: Authenticate with Studio"
 description: Learn how to use the Intlayer CLI login command to authenticate with Intlayer Studio and obtain access credentials.
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Description
 
-The `login` command authenticates the CLI with Intlayer Studio. It opens your default browser, where you either generate a 2h session token or pick an access key (Client ID and Client Secret).
+The `login` command authenticates the CLI with Intlayer Studio. It opens your default browser, where you either generate a session token valid for two weeks or pick an access key (Client ID and Client Secret).
 
 ## Usage
 
@@ -89,7 +89,7 @@ You can also use common configuration options:
 
 1. **Local Server Start**: The command starts a local HTTP server on a random port to receive credentials from Studio
 2. **Browser Opening**: The command automatically opens your default browser to the Studio login URL
-3. **Authentication**: Sign in with your Intlayer account, pick your organization and project, then choose a 2h session token or an access key
+3. **Authentication**: Sign in with your Intlayer account, pick your organization and project, then choose an access key or a session token. The token can be limited to the project or to the organization
 4. **Credentials Reception**: The local server receives your choice from Studio. A session token is saved in `.intlayer/tmp/cli-session.json` until it expires
 5. **Instructions**: With an access key, the terminal and the browser page show what to add to your project
 

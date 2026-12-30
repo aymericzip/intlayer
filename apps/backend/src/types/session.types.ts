@@ -1,3 +1,4 @@
+import type { CliSessionScope } from '@intlayer/backend-contract/cliSessionToken';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { OmitId, RenameId } from '@utils/mongoDB/types';
 import type { Permission, Roles } from '@utils/permissions';
@@ -23,6 +24,8 @@ export type SessionData = OmitId<BetterAuthSession> & {
    * rather than on a browser session.
    */
   isCliSession?: boolean;
+  /** What a CLI session token reaches. */
+  cliSessionScope?: CliSessionScope;
 };
 
 export type SessionDataApi = ObjectIdToString<SessionData>;

@@ -186,9 +186,7 @@ export const login = async (options: LoginOptions = {}) => {
 
         if (sessionToken && sessionExpiresAt) {
           logger('');
-          logger(
-            `Log in successful. ${colorize('2h', ANSIColors.BLUE)} session token received.`
-          );
+          logger('Log in successful. Session token received.');
           logger('');
 
           logger(
@@ -220,8 +218,7 @@ export const login = async (options: LoginOptions = {}) => {
           }
 
           completeLogin(res, {
-            message:
-              'The CLI is connected for 2 hours. You can close this tab and return to your terminal.',
+            message: `The CLI is connected until ${new Date(sessionExpiresAt).toLocaleDateString('en', { dateStyle: 'long' })}. You can close this tab and return to your terminal.`,
           });
           return;
         }

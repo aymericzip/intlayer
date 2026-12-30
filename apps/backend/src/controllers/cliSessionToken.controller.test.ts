@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyReply } from 'fastify';
 
 const { createCliSessionTokenMock } = vi.hoisted(() => ({
   createCliSessionTokenMock: vi.fn(),
@@ -7,6 +7,7 @@ const { createCliSessionTokenMock } = vi.hoisted(() => ({
 
 vi.mock('@services/cliSessionToken.service', () => ({
   createCliSessionToken: createCliSessionTokenMock,
+  revokeCliSessionToken: vi.fn(),
 }));
 vi.mock('@services/project.service', () => ({ getProjectById: vi.fn() }));
 vi.mock('@logger', () => ({
@@ -17,15 +18,18 @@ const { createCliSessionTokenHandler } =
   await import('./cliSessionToken.controller');
 
 /** Builds a request carrying a session of the given authentication type. */
-const createRequest = (authType: 'session' | 'oauth2'): FastifyRequest =>
+const createRequest = (
+  authType: 'session' | 'oauth2'
+): Parameters<typeof createCliSessionTokenHandler>[0] =>
   ({
+    body: { scope: 'project' },
     session: {
       user: { id: '0123456789abcdef01234569', email: 'member@example.org' },
       organization: { id: '0123456789abcdef01234568' },
       project: { id: '0123456789abcdef01234567' },
       authType,
     },
-  }) as unknown as FastifyRequest;
+  }) as unknown as Parameters<typeof createCliSessionTokenHandler>[0];
 
 /** Records the status and payload the controller answers with. */
 const createReply = () => {
@@ -67,7 +71,12 @@ describe('createCliSessionTokenHandler', () => {
       reply as unknown as FastifyReply
     );
 
-    expect(createCliSessionTokenMock).toHaveBeenCalledOnce();
+    expect(createCliSessionTokenMock).toHaveBeenCalledExactlyOnceWith(
+      '0123456789abcdef01234569',
+      '0123456789abcdef01234568',
+      '0123456789abcdef01234567',
+      'project'
+    );
     expect(reply.statusCode).toBe(200);
   });
 

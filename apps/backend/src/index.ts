@@ -2,6 +2,7 @@
 import {
   createCliSessionTokenHandler,
   getCliSessionMeHandler,
+  revokeCliSessionHandler,
 } from '@controllers/cliSessionToken.controller';
 import { resetDemoResources } from '@controllers/demo.controller';
 import {
@@ -384,11 +385,12 @@ const startServer = async () => {
   );
   app.addHook('preHandler', oAuth2Middleware);
 
-  // CLI session tokens (short-lived 2h tokens for authenticated users)
+  // CLI session tokens (two-week tokens for authenticated users)
   await app.register(
     async (scope) =>
       registerContractRoutes(scope, cliSessionTokenContract, {
         createCliSessionToken: createCliSessionTokenHandler,
+        revokeCliSession: revokeCliSessionHandler,
         getCliSessionMe: getCliSessionMeHandler,
       }),
     { prefix: cliSessionTokenContract.prefix }

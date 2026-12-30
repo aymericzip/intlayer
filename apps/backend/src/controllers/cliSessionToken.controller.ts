@@ -1,5 +1,13 @@
-import { createCliSessionToken } from '@services/cliSessionToken.service';
+import type {
+  CliSessionScope,
+  CliSessionTokenRoutes,
+} from '@intlayer/backend-contract/cliSessionToken';
+import {
+  createCliSessionToken,
+  revokeCliSessionToken,
+} from '@services/cliSessionToken.service';
 import { getProjectById } from '@services/project.service';
+import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
@@ -22,19 +30,22 @@ type CliSessionMe = {
   organization: OrganizationAPI | null;
   environment: EnvironmentAPI | null;
   permissions?: Permission[];
+  scope?: CliSessionScope;
+  expiresAt?: Date;
 };
 
 export type GetCliSessionMeResult = ResponseData<CliSessionMe>;
 
 /**
- * Creates a short-lived (2h) CLI session token tied to the authenticated user's
- * current organization and project. Requires a valid browser session.
+ * Creates a two-week CLI session token tied to the authenticated user, on their
+ * current organization and project. The user picks what it reaches. Requires a
+ * valid browser session.
  *
  * Bearer sessions are refused: the token carries the user's full permissions,
  * so an access key limited by its grants (or a CLI token) must never mint one.
  */
 export const createCliSessionTokenHandler = async (
-  request: FastifyRequest,
+  request: ContractRequest<CliSessionTokenRoutes['createCliSessionToken']>,
   reply: FastifyReply
 ): Promise<void> => {
   const { user, organization, project, authType } = request.session || {};
@@ -65,7 +76,8 @@ export const createCliSessionTokenHandler = async (
     const result = await createCliSessionToken(
       user.id,
       String(organization.id),
-      String(project.id)
+      String(project.id),
+      request.body?.scope
     );
 
     return reply.send(
@@ -73,6 +85,29 @@ export const createCliSessionTokenHandler = async (
         data: result,
       })
     );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/** Revokes the CLI session token of the request, on `logout`. */
+export const revokeCliSessionHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  const { session } = request.session ?? {};
+
+  if (!session?.isCliSession) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'SESSION_NOT_DEFINED'
+    );
+  }
+
+  try {
+    await revokeCliSessionToken(session.id);
+
+    return reply.send(formatResponse<null>({ data: null }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
@@ -87,7 +122,7 @@ export const getCliSessionMeHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, organization, environment, permissions } =
+  const { project, user, organization, environment, permissions, session } =
     request.session || {};
 
   if (!project) {
@@ -115,6 +150,10 @@ export const getCliSessionMeHandler = async (
           organization: mapOrganizationToAPI(organization ?? null),
           environment: environment ?? null,
           permissions,
+          ...(session?.isCliSession && {
+            scope: session.cliSessionScope,
+            expiresAt: session.expiresAt,
+          }),
         },
       })
     );

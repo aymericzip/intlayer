@@ -25,4 +25,17 @@ describe('getRequestContextFromHeaders', () => {
       })
     ).toEqual({});
   });
+
+  it('reads several access keys, without the incomplete ones', () => {
+    expect(
+      getRequestContextFromHeaders({
+        'x-intlayer-access-keys': 'id-1:secret-1, id-2:secret-2,id-3,',
+      })
+    ).toEqual({
+      accessKeys: [
+        { clientId: 'id-1', clientSecret: 'secret-1' },
+        { clientId: 'id-2', clientSecret: 'secret-2' },
+      ],
+    });
+  });
 });

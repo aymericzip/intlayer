@@ -1,4 +1,5 @@
 import { getIntlayerAPI } from '@intlayer/api';
+import type { CliSessionScope } from '@intlayer/backend-contract/cliSessionToken';
 import type { OAuth2AccessAPI } from '@intlayer/backend-contract/project';
 import { auth } from '@intlayer/config/built';
 import { useSession } from '@intlayer/design-system/api';
@@ -6,6 +7,7 @@ import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { ChevronRight, KeyRound, Plus } from '@intlayer/design-system/icons';
 import { Modal } from '@intlayer/design-system/modal';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AccessKeyCreationForm } from '#components/Dashboard/ProjectForm/AccessKey/AccessKeyCreationForm';
@@ -30,7 +32,7 @@ const withConfigurationPushFlag = (
  * Whether the backend masked the secret of an access key: only its creator,
  * while allowed to manage the project's keys, sees it. A masked key can't be
  * sent to the CLI.
- * The two-hour session login stays available to everyone.
+ * The session login stays available to everyone.
  */
 const isAccessKeySecretMasked = (accessKey: OAuth2AccessAPI): boolean =>
   accessKey.clientSecret.endsWith('*');
@@ -135,6 +137,9 @@ const AccessKeySelector: FC<{
   );
 };
 
+/** From the narrowest to the widest. */
+const SESSION_SCOPES: CliSessionScope[] = ['project', 'organization', 'user'];
+
 const SessionAuthSelector: FC<{
   port: string;
   state?: string;
@@ -143,6 +148,7 @@ const SessionAuthSelector: FC<{
 }> = ({ port, state, backendUrl, shouldPushConfiguration }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scope, setScope] = useState<CliSessionScope>('organization');
 
   const { sessionAuthSelector } = useIntlayer('cli-login-flow');
 
@@ -157,7 +163,7 @@ const SessionAuthSelector: FC<{
       const result = await getIntlayerAPI(
         {},
         resolvedConfig
-      ).oAuth.createCliSessionToken();
+      ).oAuth.createCliSessionToken({ scope });
       const { token, expiresAt } = result.data ?? {};
 
       if (!token || !expiresAt) {
@@ -190,6 +196,25 @@ const SessionAuthSelector: FC<{
           {sessionAuthSelector.description}
         </p>
       </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-text">
+          {sessionAuthSelector.scopeLabel}
+        </legend>
+        <SwitchSelector
+          choices={SESSION_SCOPES.map((choice) => ({
+            content: sessionAuthSelector.scopes[choice],
+            value: choice,
+          }))}
+          value={scope}
+          onChange={setScope}
+          shape="squircle"
+          size="sm"
+          className="self-start"
+        />
+        <p className="text-sm text-neutral" aria-live="polite">
+          {sessionAuthSelector.scopeDescriptions[scope]}
+        </p>
+      </fieldset>
       {error && (
         <p role="alert" className="text-sm text-error">
           {error}
@@ -215,7 +240,7 @@ type CliCredentialSelectorProps = {
 };
 
 /**
- * Last step of the CLI login: a two-hour session or an access key. Both send
+ * Last step of the CLI login: a two-week session or an access key. Both send
  * the browser to the local CLI server, which avoids CORS issues.
  */
 export const CliCredentialSelector: FC<CliCredentialSelectorProps> = ({

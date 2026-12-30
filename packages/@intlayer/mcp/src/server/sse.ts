@@ -6,6 +6,7 @@ import fastifyHelmet from '@fastify/helmet';
 import dotenv from 'dotenv';
 import Fastify from 'fastify';
 import {
+  ACCESS_KEYS_HEADER,
   CLIENT_ID_HEADER,
   CLIENT_SECRET_HEADER,
   getRequestContextFromHeaders,
@@ -41,6 +42,7 @@ const startServer = async () => {
       'Authorization',
       CLIENT_ID_HEADER,
       CLIENT_SECRET_HEADER,
+      ACCESS_KEYS_HEADER,
     ],
   });
 

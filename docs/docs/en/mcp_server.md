@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -17,8 +17,8 @@ slugs:
   - mcp-server
 history:
   - version: 10.0.0
-    date: 2026-12-29
-    changes: "List the Studio tools only once connected to Intlayer Studio. Add platform admin tools"
+    date: 2026-12-30
+    changes: "List the Studio tools only once connected to Intlayer Studio. Add platform admin tools, two-week sessions with a chosen access, and work on several projects at once"
   - version: 9.13.0
     date: 2026-12-22
     changes: "Add session login, access key and configuration push tools"
@@ -302,23 +302,59 @@ On the local server, your assistant can sign in as you and connect your applicat
 
 > Sign me in to Intlayer Studio, create a project for this application, connect it, then push its configuration and content.
 
-| Tool                                             | Use it for                                                                        |
-| ------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `intlayer-login`                                 | Sign in through the browser. The session lasts 2 hours and is shared with the CLI |
-| `intlayer-session-get`                           | Show the signed-in user and the selected organization, project and environment    |
-| `intlayer-organization-select`                   | Work in another organization                                                      |
-| `intlayer-cms-project-create`, `-select`         | Create or select the project                                                      |
-| `intlayer-cms-environment-create`, `-select`     | Create or select an environment                                                   |
-| `intlayer-access-key-create`, `-list`, `-delete` | Manage the access keys of the project                                             |
-| `intlayer-config-push`                           | Publish the local configuration: locales, editor, feature flags                   |
-| `intlayer-push`                                  | Publish the local content                                                         |
-| `intlayer-logout`                                | Remove the session from your machine                                              |
+| Tool                                             | Use it for                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `intlayer-login`                                 | Sign in through the browser. The session lasts two weeks and is shared with the CLI |
+| `intlayer-session-get`                           | Show the signed-in user and the selected organization, project and environment      |
+| `intlayer-organization-select`                   | Work in another organization                                                        |
+| `intlayer-cms-project-create`, `-select`         | Create or select the project                                                        |
+| `intlayer-cms-environment-create`, `-select`     | Create or select an environment                                                     |
+| `intlayer-access-key-create`, `-list`, `-delete` | Manage the access keys of the project                                               |
+| `intlayer-config-push`                           | Publish the local configuration: locales, editor, feature flags                     |
+| `intlayer-push`                                  | Publish the local content                                                           |
+| `intlayer-logout`                                | Revoke the session and remove it from your machine                                  |
 
 `intlayer-access-key-create` writes `INTLAYER_CLIENT_ID` and `INTLAYER_CLIENT_SECRET` to the environment file of your application, adds that file to `.gitignore` and enables the credentials in `intlayer.config`. The secret is not shown in the conversation. By default the key can read and write content, configuration and feature flags, but not delete them.
 
 The organization, project and environment selected this way only apply to the session: your dashboard does not change. The CLI shares the session, so `intlayer push` uses the environment selected last. Pass `--env production` to go back to production.
 
-> The session has the same rights as your account, except deleting projects and organizations.
+### Choose what the session reaches
+
+When you sign in, Studio asks what the session can access:
+
+- **This project**: only the selected project.
+- **Organization**: every project you can open in the selected organization.
+- **Whole account**: every organization and project you can open. The platform admin tools need it.
+
+Within that access, the session has the same rights as your account, except deleting projects and organizations. A session limited to an organization or a project cannot manage your account either.
+
+### Work on several projects
+
+Sign in with access to the organization or the whole account. Your assistant can then pass a `projectId`, and an `environmentId` if needed, to each Studio tool. The selected project does not change, so several assistants can work on different projects with the same session. Ask for example:
+
+> Compare the missing translations of my website and my mobile app projects.
+
+`intlayer-push`, `intlayer-pull` and `intlayer-config-push` use the session or the access key of the local application instead.
+
+An access key opens a single project. To use several keys, list them as `clientId:clientSecret`, separated by commas, in the `INTLAYER_ACCESS_KEYS` environment variable of the local server:
+
+```json fileName=".mcp.json"
+{
+  "mcpServers": {
+    "intlayer": {
+      "command": "npx",
+      "args": ["-y", "@intlayer/mcp@latest"],
+      "env": {
+        "INTLAYER_ACCESS_KEYS": "<client-id-1>:<client-secret-1>,<client-id-2>:<client-secret-2>"
+      }
+    }
+  }
+}
+```
+
+The server picks the key matching the `projectId`, and `intlayer-session-get` lists the project of each key. A session comes before the access keys: sign out to use them. On the remote server, send the same list in the `x-intlayer-access-keys` header.
+
+> Do not commit a file holding access keys.
 
 ### Which tools are listed
 

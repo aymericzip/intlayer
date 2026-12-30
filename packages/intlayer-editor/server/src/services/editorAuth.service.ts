@@ -2,11 +2,7 @@ import { getIntlayerAPIProxy, getOAuthAPI } from '@intlayer/api';
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import type { UserAPI } from '@intlayer/backend-contract/user';
-import {
-  clearCliSessionToken,
-  login,
-  readCliSessionToken,
-} from '@intlayer/cli';
+import { logoutCliSession, login, readCliSessionToken } from '@intlayer/cli';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import type { GetConfigurationOptions } from '@intlayer/config/node';
@@ -179,7 +175,7 @@ export const logoutEditor = async (
   accessKeyAuthCache = null;
   sessionIdentityCache.clear();
 
-  await clearCliSessionToken(configuration);
+  await logoutCliSession(configuration);
 };
 
 /** Whether an editor-triggered login is waiting for the browser callback. */

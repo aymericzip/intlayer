@@ -107,5 +107,10 @@ export const getProjectFiltersAndPagination = (
     filters = { ...filters, organizationId: organization?.id };
   }
 
+  // `null` matches nothing: the project of the token was deleted
+  if (req.session?.session?.cliSessionScope === 'project') {
+    filters = { $and: [filters, { _id: req.session.project?.id ?? null }] };
+  }
+
   return { filters, sortOptions, ...pagination };
 };

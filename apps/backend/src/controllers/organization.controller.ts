@@ -144,6 +144,10 @@ export const addOrganization = async (
   try {
     const { user, session } = requireSession(request, 'user');
 
+    if ((session?.cliSessionScope ?? 'user') !== 'user') {
+      throw new GenericError('PERMISSION_DENIED');
+    }
+
     const newOrganization = await organizationService.createOrganization(
       organization,
       user.id

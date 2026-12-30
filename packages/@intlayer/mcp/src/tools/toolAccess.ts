@@ -1,4 +1,5 @@
 import { setTimeout } from 'node:timers/promises';
+import { z } from 'zod/mini';
 import { mcpRequestContext } from '../server/requestContext';
 import {
   type APIToolsOptions,
@@ -21,6 +22,62 @@ const ROLE_CHECK_TIMEOUT_MS = 3000;
 /** Whether credentials open the admin tools, by session token or client id. */
 const adminCredentials = new Map<string, boolean>();
 
+/** Tools about the account, or changing what the session selects. */
+const UNTARGETED_TOOLS = new Set([
+  'intlayer-session-get',
+  'intlayer-organizations-list',
+  'intlayer-organization-select',
+  'intlayer-organization-update',
+  'intlayer-cms-projects-list',
+  'intlayer-cms-project-select',
+  'intlayer-cms-project-create',
+  'intlayer-cms-environment-select',
+  'intlayer-cms-environment-reset',
+]);
+
+const targetFields = {
+  projectId: z.optional(z.string()).register(z.globalRegistry, {
+    description: 'Project to work on. Default: the selected one.',
+  }),
+  environmentId: z.optional(z.string()).register(z.globalRegistry, {
+    description: 'Environment to work on. Default: the selected one.',
+  }),
+};
+
+type RegisterTool = McpServer['registerTool'];
+
+/**
+ * Lets each call of a Studio tool pick its project and environment, so an
+ * assistant works on several projects without moving the shared selection.
+ */
+const registerTargetedTool =
+  (server: McpServer): RegisterTool =>
+  (name, config, handler) => {
+    if (UNTARGETED_TOOLS.has(name)) {
+      return server.registerTool(name, config, handler);
+    }
+
+    const inputSchema = config.inputSchema ?? {};
+
+    server.registerTool(
+      name,
+      { ...config, inputSchema: { ...targetFields, ...inputSchema } },
+      ({ projectId, environmentId, ...input }) =>
+        mcpRequestContext.run(
+          {
+            ...mcpRequestContext.getStore(),
+            target: { projectId, environmentId },
+          },
+          () =>
+            handler({
+              ...input,
+              // A tool declaring the field reads it as well
+              ...('projectId' in inputSchema && { projectId }),
+            })
+        )
+    );
+  };
+
 /**
  * Server registering its tools with a required access, for a tool loader.
  *
@@ -30,10 +87,17 @@ const adminCredentials = new Map<string, boolean>();
 export const requireToolAccess = (
   server: McpServer,
   access: ToolAccess
-): McpServer => ({
-  registerTool: (name, config, handler) =>
-    server.registerTool(name, { ...config, access }, handler),
-});
+): McpServer => {
+  const registerTool: RegisterTool = (name, config, handler) =>
+    server.registerTool(name, { ...config, access }, handler);
+
+  return {
+    registerTool:
+      access === 'studio'
+        ? registerTargetedTool({ registerTool })
+        : registerTool,
+  };
+};
 
 const readLocalSession = async ({
   getLocalSession,
@@ -106,9 +170,10 @@ const hasAdminAccess = async (
 export const getToolAccess = async (
   options: APIToolsOptions
 ): Promise<ToolAccess[]> => {
-  const { accessToken, credentials } = mcpRequestContext.getStore() ?? {};
+  const { accessToken, credentials, accessKeys } =
+    mcpRequestContext.getStore() ?? {};
 
-  if (accessToken || credentials) return ['studio'];
+  if (accessToken || credentials || accessKeys) return ['studio'];
 
   const localSession = await readLocalSession(options);
 
