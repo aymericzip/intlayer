@@ -358,6 +358,21 @@ Máy chủ trả lời các câu hỏi như "locale nào tăng trưởng trong t
 
 Báo cáo chỉ chứa dữ liệu tổng hợp, ẩn danh. Mọi ngày tháng theo UTC.
 
+### Phễu
+
+Một phễu theo dõi các lượt truy cập qua những bước có thứ tự, mỗi bước đạt được bằng một trang hoặc một mục tiêu `track()`.
+
+| Công cụ                   | Dùng để                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `intlayer-funnel-list`    | Liệt kê các phễu đã lưu và các bước của chúng                                              |
+| `intlayer-funnel-targets` | Liệt kê các trang và mục tiêu `track()` mà một bước có thể dùng                            |
+| `intlayer-funnel-report`  | Tỷ lệ chuyển đổi, thời gian trung vị và lượt thoát của mỗi bước, theo ngôn ngữ và quốc gia |
+| `intlayer-funnel-create`  | Lưu một phễu, hiển thị trên trang **Analytics** của dashboard                              |
+| `intlayer-funnel-update`  | Đổi tên phễu hoặc thay các bước của phễu                                                   |
+| `intlayer-funnel-delete`  | Xóa một phễu đã lưu                                                                        |
+
+Tạo, sửa và xóa phễu cần quyền **ANALYTICS : WRITE**.
+
 ### Xác thực
 
 Trên máy chủ cục bộ, đăng nhập bằng `intlayer-login`. Để truy cập lâu dài, tạo access key trong dashboard dự án (**Project settings > Access keys**) và bật quyền **ANALYTICS : READ**. Chỉ giữ những quyền trợ lý cần.

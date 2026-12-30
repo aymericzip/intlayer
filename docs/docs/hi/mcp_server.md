@@ -358,6 +358,21 @@ Sessions बंद करने और account हटाने के लिए 
 
 Reports में केवल aggregated, anonymous डेटा होता है। सभी तारीखें UTC में हैं।
 
+### Funnels
+
+Funnel क्रमबद्ध चरणों में visits को ट्रैक करता है। हर चरण किसी page या `track()` लक्ष्य से पूरा होता है।
+
+| टूल                        | उपयोग                                                          |
+| ------------------------- | -------------------------------------------------------------- |
+| `intlayer-funnel-list`    | सहेजे गए funnels और उनके चरणों की सूची                              |
+| `intlayer-funnel-targets` | वे pages और `track()` लक्ष्य जिन्हें कोई चरण इस्तेमाल कर सकता है        |
+| `intlayer-funnel-report`  | हर चरण का conversion, माध्यिका समय और exits, भाषा और देश के अनुसार |
+| `intlayer-funnel-create`  | Funnel सहेजें, जो dashboard के **Analytics** page में दिखता है        |
+| `intlayer-funnel-update`  | Funnel का नाम बदलें या उसके चरण बदलें                               |
+| `intlayer-funnel-delete`  | सहेजा गया funnel हटाएँ                                           |
+
+Funnel बनाने, बदलने और हटाने के लिए **ANALYTICS : WRITE** अधिकार चाहिए।
+
 ### Authentication
 
 लोकल सर्वर पर `intlayer-login` से साइन इन करें। स्थायी access के लिए अपने project के dashboard (**Project settings > Access keys**) में access key बनाएँ और **ANALYTICS : READ** अधिकार सक्षम करें। केवल वही अधिकार रखें जिनकी आपके assistant को ज़रूरत है।

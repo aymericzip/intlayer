@@ -358,6 +358,21 @@ Serwer odpowiada na pytania takie jak „które locale urosły w tym miesiącu?�
 
 Raporty zawierają wyłącznie zagregowane, anonimowe dane. Wszystkie daty są w UTC.
 
+### Lejki
+
+Lejek śledzi wizyty przez kolejne kroki, z których każdy osiąga się przez stronę lub cel `track()`.
+
+| Narzędzie                 | Do czego służy                                                              |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `intlayer-funnel-list`    | Lista zapisanych lejków i ich kroków                                        |
+| `intlayer-funnel-targets` | Lista stron i celów `track()`, których można użyć w kroku                   |
+| `intlayer-funnel-report`  | Konwersja, mediana czasu i wyjścia dla każdego kroku, według języka i kraju |
+| `intlayer-funnel-create`  | Zapisanie lejka, widocznego na stronie **Analytics** w dashboardzie         |
+| `intlayer-funnel-update`  | Zmiana nazwy lejka lub zastąpienie jego kroków                              |
+| `intlayer-funnel-delete`  | Usunięcie zapisanego lejka                                                  |
+
+Tworzenie, zmiana i usuwanie lejka wymaga uprawnienia **ANALYTICS : WRITE**.
+
 ### Uwierzytelnianie
 
 Na serwerze lokalnym zaloguj się przez `intlayer-login`. Aby uzyskać trwały dostęp, utwórz klucz dostępu w dashboardzie projektu (**Project settings > Access keys**) i włącz uprawnienie **ANALYTICS : READ**. Zostaw tylko te uprawnienia, których potrzebuje asystent.

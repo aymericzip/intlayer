@@ -358,6 +358,21 @@ The server answers questions such as "which locales grew this month?", "which pa
 
 Reports only contain aggregated, anonymous data. All dates are in UTC.
 
+### Funnels
+
+A funnel follows the visits through ordered steps, each reached by a page or a `track()` goal.
+
+| Tool                      | Use it for                                                              |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `intlayer-funnel-list`    | List the saved funnels and their steps                                  |
+| `intlayer-funnel-targets` | List the pages and `track()` goals a step can use                       |
+| `intlayer-funnel-report`  | Conversion, median time and exits of each step, by language and country |
+| `intlayer-funnel-create`  | Save a funnel, shown in the **Analytics** page of the dashboard         |
+| `intlayer-funnel-update`  | Rename a funnel or replace its steps                                    |
+| `intlayer-funnel-delete`  | Delete a saved funnel                                                   |
+
+Creating, updating and deleting a funnel needs the **ANALYTICS : WRITE** right.
+
 ### Authentication
 
 On the local server, sign in with `intlayer-login`. For lasting access, create an access key in the dashboard of your project (**Project settings > Access keys**) and enable the **ANALYTICS : READ** right. Keep only the rights your assistant needs.

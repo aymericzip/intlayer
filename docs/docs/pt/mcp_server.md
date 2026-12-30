@@ -358,6 +358,21 @@ O servidor responde a perguntas como "quais locales cresceram este mês?", "em q
 
 Os relatórios contêm apenas dados agregados e anônimos. Todas as datas estão em UTC.
 
+### Funis
+
+Um funil acompanha as visitas por etapas ordenadas, cada uma alcançada por uma página ou um objetivo `track()`.
+
+| Ferramenta                | Para que serve                                                     |
+| ------------------------- | ------------------------------------------------------------------ |
+| `intlayer-funnel-list`    | Listar os funis salvos e suas etapas                               |
+| `intlayer-funnel-targets` | Listar as páginas e os objetivos `track()` que uma etapa pode usar |
+| `intlayer-funnel-report`  | Conversão, tempo mediano e saídas de cada etapa, por idioma e país |
+| `intlayer-funnel-create`  | Salvar um funil, exibido na página **Analytics** do dashboard      |
+| `intlayer-funnel-update`  | Renomear um funil ou substituir suas etapas                        |
+| `intlayer-funnel-delete`  | Excluir um funil salvo                                             |
+
+Criar, alterar e excluir um funil exige o direito **ANALYTICS : WRITE**.
+
 ### Autenticação
 
 No servidor local, faça login com `intlayer-login`. Para um acesso duradouro, crie uma chave de acesso no dashboard do seu projeto (**Project settings > Access keys**) e ative o direito **ANALYTICS : READ**. Mantenha apenas os direitos de que seu assistente precisa.

@@ -358,6 +358,21 @@ Sunucu, "bu ay hangi locale'ler büyüdü?", "Fransız ziyaretçiler hangi sayfa
 
 Raporlar yalnızca toplu ve anonim veriler içerir. Tüm tarihler UTC'dir.
 
+### Huniler
+
+Bir huni, ziyaretleri sıralı adımlar boyunca izler; her adıma bir sayfa veya bir `track()` hedefi ile ulaşılır.
+
+| Araç                      | Ne için kullanılır                                                      |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `intlayer-funnel-list`    | Kayıtlı hunileri ve adımlarını listeler                                 |
+| `intlayer-funnel-targets` | Bir adımda kullanılabilecek sayfaları ve `track()` hedeflerini listeler |
+| `intlayer-funnel-report`  | Her adımın dönüşümü, medyan süresi ve çıkışları, dile ve ülkeye göre    |
+| `intlayer-funnel-create`  | Dashboard'un **Analytics** sayfasında gösterilen bir huni kaydeder      |
+| `intlayer-funnel-update`  | Bir huniyi yeniden adlandırır veya adımlarını değiştirir                |
+| `intlayer-funnel-delete`  | Kayıtlı bir huniyi siler                                                |
+
+Huni oluşturmak, değiştirmek ve silmek için **ANALYTICS : WRITE** hakkı gerekir.
+
 ### Kimlik doğrulama
 
 Yerel sunucuda `intlayer-login` ile oturum açın. Kalıcı erişim için projenizin dashboard'unda bir erişim anahtarı oluşturun (**Project settings > Access keys**) ve **ANALYTICS : READ** hakkını etkinleştirin. Yalnızca asistanınızın ihtiyaç duyduğu hakları bırakın.

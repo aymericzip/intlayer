@@ -358,6 +358,21 @@ npx @intlayer/mcp
 
 报告仅包含聚合后的匿名数据。所有日期均为 UTC。
 
+### 漏斗
+
+漏斗按顺序步骤跟踪访问，每个步骤通过访问某个页面或达成某个 `track()` 目标来完成。
+
+| 工具                      | 用途                                                     |
+| ------------------------- | -------------------------------------------------------- |
+| `intlayer-funnel-list`    | 列出已保存的漏斗及其步骤                                 |
+| `intlayer-funnel-targets` | 列出步骤可以使用的页面和 `track()` 目标                  |
+| `intlayer-funnel-report`  | 每个步骤的转化率、耗时中位数和流失去向，按语言和国家划分 |
+| `intlayer-funnel-create`  | 保存漏斗，并显示在控制面板的 **Analytics** 页面          |
+| `intlayer-funnel-update`  | 重命名漏斗或替换其步骤                                   |
+| `intlayer-funnel-delete`  | 删除已保存的漏斗                                         |
+
+创建、更新和删除漏斗需要 **ANALYTICS : WRITE** 权限。
+
 ### 身份验证
 
 在本地服务器上，使用 `intlayer-login` 登录。如需长期访问，请在项目控制面板（**Project settings > Access keys**）中创建访问密钥，并启用 **ANALYTICS : READ** 权限。只保留助手所需的权限。

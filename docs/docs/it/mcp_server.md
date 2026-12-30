@@ -358,6 +358,21 @@ Il server risponde a domande come «quali locale sono cresciute questo mese?», 
 
 I report contengono solo dati aggregati e anonimi. Tutte le date sono in UTC.
 
+### Funnel
+
+Un funnel segue le visite attraverso passaggi ordinati, ognuno raggiunto con una pagina o un obiettivo `track()`.
+
+| Strumento                 | A cosa serve                                                              |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `intlayer-funnel-list`    | Elencare i funnel salvati e i loro passaggi                               |
+| `intlayer-funnel-targets` | Elencare le pagine e gli obiettivi `track()` utilizzabili in un passaggio |
+| `intlayer-funnel-report`  | Conversione, tempo mediano e uscite di ogni passaggio, per lingua e paese |
+| `intlayer-funnel-create`  | Salvare un funnel, visibile nella pagina **Analytics** della dashboard    |
+| `intlayer-funnel-update`  | Rinominare un funnel o sostituirne i passaggi                             |
+| `intlayer-funnel-delete`  | Eliminare un funnel salvato                                               |
+
+Per creare, modificare ed eliminare un funnel serve il diritto **ANALYTICS : WRITE**.
+
 ### Autenticazione
 
 Sul server locale, accedi con `intlayer-login`. Per un accesso duraturo, crea una chiave di accesso nella dashboard del tuo progetto (**Project settings > Access keys**) e abilita il diritto **ANALYTICS : READ**. Mantieni solo i diritti di cui il tuo assistente ha bisogno.

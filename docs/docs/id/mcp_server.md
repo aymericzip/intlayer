@@ -358,6 +358,21 @@ Server menjawab pertanyaan seperti "locale mana yang tumbuh bulan ini?", "halama
 
 Laporan hanya berisi data agregat dan anonim. Semua tanggal dalam UTC.
 
+### Funnel
+
+Funnel mengikuti kunjungan melalui langkah-langkah berurutan, masing-masing dicapai lewat sebuah halaman atau tujuan `track()`.
+
+| Tool                      | Kegunaan                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `intlayer-funnel-list`    | Menampilkan funnel tersimpan beserta langkahnya                                  |
+| `intlayer-funnel-targets` | Menampilkan halaman dan tujuan `track()` yang bisa dipakai sebuah langkah        |
+| `intlayer-funnel-report`  | Konversi, waktu median, dan titik keluar tiap langkah, menurut bahasa dan negara |
+| `intlayer-funnel-create`  | Menyimpan funnel, yang tampil di halaman **Analytics** dashboard                 |
+| `intlayer-funnel-update`  | Mengganti nama funnel atau mengganti langkah-langkahnya                          |
+| `intlayer-funnel-delete`  | Menghapus funnel tersimpan                                                       |
+
+Membuat, mengubah, dan menghapus funnel memerlukan hak **ANALYTICS : WRITE**.
+
 ### Autentikasi
 
 Pada server lokal, masuk dengan `intlayer-login`. Untuk akses jangka panjang, buat access key di dashboard proyek Anda (**Project settings > Access keys**) dan aktifkan hak **ANALYTICS : READ**. Sisakan hanya hak yang dibutuhkan asisten Anda.

@@ -358,6 +358,21 @@ npx @intlayer/mcp
 
 보고서에는 집계된 익명 데이터만 포함됩니다. 모든 날짜는 UTC입니다.
 
+### 퍼널
+
+퍼널은 순서가 있는 단계를 따라 방문을 추적하며, 각 단계는 페이지 또는 `track()` 목표로 도달합니다.
+
+| 도구                      | 용도                                                            |
+| ------------------------- | --------------------------------------------------------------- |
+| `intlayer-funnel-list`    | 저장된 퍼널과 단계 목록 보기                                    |
+| `intlayer-funnel-targets` | 단계에 사용할 수 있는 페이지와 `track()` 목표 목록 보기         |
+| `intlayer-funnel-report`  | 각 단계의 전환율, 소요 시간 중앙값, 이탈을 언어별·국가별로 집계 |
+| `intlayer-funnel-create`  | 퍼널을 저장하여 대시보드의 **Analytics** 페이지에 표시          |
+| `intlayer-funnel-update`  | 퍼널의 이름을 바꾸거나 단계를 교체                              |
+| `intlayer-funnel-delete`  | 저장된 퍼널 삭제                                                |
+
+퍼널을 생성, 수정, 삭제하려면 **ANALYTICS : WRITE** 권한이 필요합니다.
+
 ### 인증
 
 로컬 서버에서는 `intlayer-login`으로 로그인합니다. 지속적으로 접근하려면 프로젝트 대시보드(**Project settings > Access keys**)에서 액세스 키를 만들고 **ANALYTICS : READ** 권한을 활성화하세요. 어시스턴트에 필요한 권한만 남기세요.
