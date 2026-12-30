@@ -3,6 +3,7 @@ import type { RepositoryConnection } from '@intlayer/backend-contract/project';
 import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
 import { SlideTransition } from '@intlayer/design-system/slide-transition';
+import { useHydrated } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
@@ -59,6 +60,7 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
   state,
   detectedRepository,
 }) => {
+  const isHydrated = useHydrated();
   const { session } = useSession();
   const { mutate: selectOrganization } = useSelectOrganization();
   const { signInTitle, title, description } = useIntlayer(
@@ -95,8 +97,12 @@ export const CliRepositoryFlow: FC<CliRepositoryFlowProps> = ({
       ? undefined
       : `${window.location.pathname}${window.location.search}`;
 
+  // The server already knows the session: without the loader, the buttons show
+  // before they react to a click
+  const isLoading = !isHydrated || session === undefined;
+
   return (
-    <Loader isLoading={session === undefined}>
+    <Loader isLoading={isLoading}>
       <AuthLayout>
         <SlideTransition
           stepKey={currentStep}

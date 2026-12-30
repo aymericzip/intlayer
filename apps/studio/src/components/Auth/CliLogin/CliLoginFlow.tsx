@@ -3,6 +3,7 @@ import { useSelectOrganization, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { SlideTransition } from '@intlayer/design-system/slide-transition';
+import { useHydrated } from '@tanstack/react-router';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { OrganizationList } from '#components/Dashboard/OrganizationForm/OrganizationList';
@@ -57,6 +58,7 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
   backendUrl,
   projectName,
 }) => {
+  const isHydrated = useHydrated();
   const { session } = useSession();
   const { mutate: selectOrganization } = useSelectOrganization();
   const {
@@ -108,7 +110,10 @@ export const CliLoginFlow: FC<CliLoginFlowProps> = ({
     projectName,
   });
 
-  const isLoading = session === undefined || hasLandedWithSession === null;
+  // The server already knows the session: without the loader, the buttons show
+  // before they react to a click
+  const isLoading =
+    !isHydrated || session === undefined || hasLandedWithSession === null;
 
   const isSigningInAnotherAccount =
     signInFromSessionId !== null && sessionId === signInFromSessionId;

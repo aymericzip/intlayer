@@ -4,6 +4,7 @@ import { fireEvent, within } from '@testing-library/dom';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { IntlayerProvider } from 'react-intlayer';
 
 const ada = { id: 'user-1', name: 'Ada', email: 'ada@example.org' };
@@ -12,7 +13,8 @@ const switchDeviceSession = vi.fn();
 const onConfirm = vi.fn();
 
 vi.mock('@intlayer/design-system/api', () => ({
-  useSession: () => ({ session: { user: ada } }),
+  useSession: () => ({ session: { user: ada, session: { id: 'session-1' } } }),
+  useSelectOrganization: () => ({ mutate: vi.fn() }),
 }));
 
 vi.mock('#hooks/useDeviceSessions', () => ({
@@ -30,6 +32,24 @@ vi.mock('#hooks/useDeviceSessions', () => ({
 
 const { CliAccountSelector } = await import('./CliAccountSelector');
 const { CliCommandPanel } = await import('./CliCommandPanel');
+
+// Steps after the account, not displayed here
+vi.mock('#components/Dashboard/OrganizationForm/OrganizationList', () => ({
+  OrganizationList: () => null,
+}));
+vi.mock('#components/Dashboard/ProjectForm/ProjectList', () => ({
+  ProjectList: () => null,
+}));
+vi.mock('../SignIn', () => ({ SignInForm: () => null }));
+vi.mock('./CliContext', () => ({ CliContext: () => null }));
+vi.mock('./CliCredentialSelector', () => ({
+  CliCredentialSelector: () => null,
+}));
+vi.mock('./CliProjectQuickCreate', () => ({
+  CliProjectQuickCreate: () => null,
+}));
+
+const { CliLoginFlow } = await import('./CliLoginFlow');
 
 const renderPanel = (panel: ReactNode) => {
   const container = document.body.appendChild(document.createElement('div'));
@@ -80,6 +100,27 @@ describe('CLI account selector', () => {
 
     fireEvent.click(screen.getByLabelText('Switch to Alan'));
     expect(switchDeviceSession).toHaveBeenCalledWith('token-2');
+  });
+});
+
+describe('CLI login flow', () => {
+  it('shows a loader until its buttons work', () => {
+    const page = (
+      <IntlayerProvider locale="en">
+        <CliLoginFlow port="1234" />
+      </IntlayerProvider>
+    );
+    const serverMarkup = renderToString(page);
+
+    expect(serverMarkup).toContain('role="status"');
+    expect(serverMarkup).not.toContain('Continue as');
+
+    const screen = renderPanel(<CliLoginFlow port="1234" />);
+    flushSync(() => {
+      fireEvent.click(screen.getByLabelText('Continue as Ada'));
+    });
+    expect(screen.queryByLabelText('Continue as Ada')).toBeNull();
+    expect(screen.getByText('Select Organization')).toBeTruthy();
   });
 });
 
