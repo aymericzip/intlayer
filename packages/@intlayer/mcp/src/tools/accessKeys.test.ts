@@ -61,6 +61,24 @@ afterEach(async () => {
 });
 
 describe('intlayer-access-key-create', () => {
+  it('publishes its input schema', async () => {
+    const server = new McpServer({ name: 'test', version: '0.0.0' });
+    loadAccessKeyTools(server, { isLocal: true });
+
+    const { result } = await server.handleMessage({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/list',
+    });
+    const { inputSchema } = result.tools.find(
+      ({ name }: { name: string }) => name === 'intlayer-access-key-create'
+    );
+
+    expect(inputSchema.required).toEqual(['name']);
+    expect(inputSchema.properties.grants.type).toBe('array');
+    expect(inputSchema.properties.expiresAt.type).toBe('string');
+  });
+
   it('stores the credentials in the project without returning the secret', async () => {
     respond(accessKey);
 

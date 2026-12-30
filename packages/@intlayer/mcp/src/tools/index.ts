@@ -7,6 +7,7 @@ export { loadDatabaseTools } from './database';
 export { loadDocsTools } from './docs';
 export { EXPERIMENT_FIELDS_GUIDE, loadExperimentTools } from './experiments';
 export { loadFlagTools } from './flags';
+export { FUNNEL_STEPS_GUIDE, loadFunnelTools } from './funnels';
 export { loadInstallLSPTool } from './installLSP';
 export { loadInstallSkillsTool } from './installSkills';
 export { loadLoginTools, loadSessionTool } from './session';

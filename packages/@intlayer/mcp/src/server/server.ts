@@ -10,6 +10,7 @@ import { loadDatabaseTools } from '../tools/database';
 import { loadDocsTools } from '../tools/docs';
 import { loadExperimentTools } from '../tools/experiments';
 import { loadFlagTools } from '../tools/flags';
+import { loadFunnelTools } from '../tools/funnels';
 import { loadInstallLSPTool } from '../tools/installLSP';
 import { loadInstallSkillsTool } from '../tools/installSkills';
 import { getLocalSession } from '../tools/localSession';
@@ -122,7 +123,12 @@ export class McpServer {
     const shape = config.inputSchema ?? {};
     let inputSchema: Record<string, any>;
     try {
-      inputSchema = z.toJSONSchema(z.object(shape)) as Record<string, any>;
+      // What the caller sends: a field parsed to another type (ex: a date) has
+      // no output schema, and would empty the one of the whole tool
+      inputSchema = z.toJSONSchema(z.object(shape), {
+        io: 'input',
+        unrepresentable: 'any',
+      }) as Record<string, any>;
     } catch {
       inputSchema = { type: 'object', properties: {} };
     }
@@ -304,6 +310,7 @@ export const loadServer: LoadServer = ({ isLocal }) => {
 
   try {
     loadAnalyticsTools(studioServer, apiToolsOptions);
+    loadFunnelTools(studioServer, apiToolsOptions);
   } catch (error) {
     console.error('Error loading analytics tools:', error);
   }
