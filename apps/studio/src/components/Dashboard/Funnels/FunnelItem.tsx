@@ -1,0 +1,370 @@
+import type {
+  FunnelAPI,
+  FunnelInput,
+  FunnelRange,
+  FunnelReport,
+  FunnelSegment,
+  FunnelStep,
+  FunnelTarget,
+  FunnelTargetOption,
+} from '@intlayer/backend-contract/analytics';
+import { FUNNEL_NAME_MAX_LENGTH } from '@intlayer/backend-contract/analytics';
+import {
+  useAddFunnel,
+  useDeleteFunnel,
+  useGetFunnelReport,
+  useSession,
+  useUpdateFunnel,
+} from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
+import { ConfirmModal } from '@intlayer/design-system/confirm-modal';
+import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
+import { Save, Trash2, Undo2, X } from '@intlayer/design-system/icons';
+import { Input } from '@intlayer/design-system/input';
+import {
+  INSIGHTS_SECTION_CLASS_NAME,
+  Stat,
+} from '@intlayer/design-system/studio';
+import {
+  SwitchSelector,
+  type SwitchSelectorChoices,
+} from '@intlayer/design-system/switch-selector';
+import { cn } from '@intlayer/design-system/utils';
+import { type FC, useState } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import { useNumber } from 'react-intlayer/format';
+import { Skeleton } from '#components/Skeleton';
+import { FunnelBreakdown, FunnelSegmentLabel } from './FunnelBreakdown';
+import { FunnelCanvas } from './FunnelCanvas';
+import { FunnelChart } from './FunnelChart';
+import { FunnelPalette } from './FunnelPalette';
+import { applyDrop, getDefaultFunnelName, getRate } from './funnelUtils';
+import { useFunnelDrag } from './useFunnelDrag';
+
+/** Reading the graph, or changing the steps. */
+type FunnelMode = 'results' | 'edit';
+
+const EMPTY_FUNNEL: FunnelInput = { name: '', steps: [] };
+
+const hasSameContent = (first: FunnelInput, second: FunnelInput): boolean =>
+  first.name === second.name &&
+  JSON.stringify(first.steps) === JSON.stringify(second.steps);
+
+type FunnelItemProps = {
+  /** Undefined for a funnel that is not saved yet. */
+  savedFunnel?: FunnelAPI;
+  range: FunnelRange;
+  /** Pages and signals a step can use. */
+  options: FunnelTargetOption[];
+  isLoadingOptions: boolean;
+  /** Whether the comparison of the languages starts unfolded. */
+  isBreakdownOpen: boolean;
+  /** Closes a new funnel, once saved or given up. */
+  onClose?: () => void;
+};
+
+/**
+ * One funnel of the Analytics page. Results: graph of the visits lost at each
+ * step, by language and country. Edit: steps built by drag and drop.
+ */
+export const FunnelItem: FC<FunnelItemProps> = ({
+  savedFunnel,
+  range,
+  options,
+  isLoadingOptions,
+  isBreakdownOpen,
+  onClose,
+}) => {
+  const content = useIntlayer('analytics-funnels');
+  const { locale } = useLocale();
+  const formatNumber = useNumber();
+  const { session } = useSession();
+  const canWrite = session?.permissions?.includes('analytics:write') ?? false;
+
+  const [mode, setMode] = useState<FunnelMode>(
+    savedFunnel ? 'results' : 'edit'
+  );
+  const [segment, setSegment] = useState<FunnelSegment | undefined>();
+  /** Unsaved changes. */
+  const [changedFunnel, setChangedFunnel] = useState<FunnelInput | undefined>();
+  const [choiceStepId, setChoiceStepId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { elementRef, hasBecomeVisible } = useHasBecomeVisible<HTMLElement>();
+
+  const { mutateAsync: addFunnel, isPending: isAdding } = useAddFunnel();
+  const { mutateAsync: updateFunnel, isPending: isUpdating } =
+    useUpdateFunnel();
+  const { mutate: deleteFunnel, isPending: isRemoving } = useDeleteFunnel();
+
+  const draft = changedFunnel ?? savedFunnel ?? EMPTY_FUNNEL;
+  const { steps } = draft;
+  const defaultName = getDefaultFunnelName(steps) || content.newFunnel.value;
+  const isEditing = mode === 'edit';
+  const hasChanges = !hasSameContent(draft, savedFunnel ?? EMPTY_FUNNEL);
+  const isReportNeeded = !isEditing && hasBecomeVisible;
+
+  const { data: reportData, isPlaceholderData } = useGetFunnelReport(
+    { steps, range, ...(segment && { segment }) },
+    // Every funnel is on the page: each report waits for its funnel to show
+    isReportNeeded ? undefined : { enabled: false }
+  );
+  // Without a step the query is off, and keeps the previous report
+  const report =
+    steps.length > 0 && !isEditing
+      ? (reportData?.data as FunnelReport | undefined)
+      : undefined;
+
+  const editDraft = (change: Partial<FunnelInput>) =>
+    setChangedFunnel({ name: draft.name, steps, ...change });
+  const setSteps = (nextSteps: FunnelStep[]) => {
+    editDraft({ steps: nextSteps });
+    setChoiceStepId(null);
+  };
+  const selectMode = (nextMode: FunnelMode) => {
+    setMode(nextMode);
+    setChoiceStepId(null);
+  };
+  const discardChanges = () => {
+    setChangedFunnel(undefined);
+    setChoiceStepId(null);
+    onClose?.();
+  };
+
+  const { sortableRef, getTargetProps } = useFunnelDrag(steps, setSteps);
+
+  const addTarget = (target: FunnelTarget) =>
+    setSteps(
+      applyDrop(
+        steps,
+        { kind: 'target', target },
+        choiceStepId
+          ? { kind: 'merge', stepId: choiceStepId }
+          : { kind: 'insert', index: steps.length }
+      )
+    );
+
+  const saveFunnel = async () => {
+    const body = { name: draft.name.trim() || defaultName, steps };
+
+    // The mutations show their own error; the draft stays
+    try {
+      if (savedFunnel) {
+        await updateFunnel({ funnelId: savedFunnel.id, body });
+        selectMode('results');
+      } else {
+        await addFunnel(body);
+        onClose?.();
+      }
+      setChangedFunnel(undefined);
+    } catch {}
+  };
+
+  const removeFunnel = () => {
+    if (!savedFunnel) return;
+
+    deleteFunnel(savedFunnel.id, { onSettled: () => setIsDeleting(false) });
+  };
+
+  const modeChoices: SwitchSelectorChoices<FunnelMode> = [
+    { content: content.resultsMode, value: 'results' },
+    { content: content.editMode, value: 'edit' },
+  ];
+
+  const enteredVisits = report?.steps[0]?.visits ?? 0;
+  const convertedVisits = report?.steps.at(-1)?.visits ?? 0;
+  const conversionRate = getRate(convertedVisits, enteredVisits);
+  const startDate =
+    report?.dataSince &&
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+      new Date(report.dataSince)
+    );
+
+  return (
+    <section
+      ref={elementRef}
+      className={cn(INSIGHTS_SECTION_CLASS_NAME, 'gap-8')}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h3
+          className={cn(
+            'min-w-0 truncate text-lg font-medium text-text',
+            canWrite && 'sr-only'
+          )}
+        >
+          {draft.name || defaultName}
+        </h3>
+        {/* The title is the name field: renaming needs no other view */}
+        {canWrite && (
+          <div className="w-80 max-w-full">
+            <Input
+              value={draft.name}
+              onChange={(event) => editDraft({ name: event.target.value })}
+              placeholder={defaultName}
+              aria-label={content.nameLabel.value}
+              title={content.nameLabel.value}
+              maxLength={FUNNEL_NAME_MAX_LENGTH}
+            />
+          </div>
+        )}
+        <SwitchSelector
+          choices={modeChoices}
+          value={mode}
+          onChange={selectMode}
+          shape="squircle"
+          size="sm"
+        />
+      </div>
+
+      {((canWrite && isEditing) || hasChanges || onClose) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {hasChanges && (
+            <p className="text-sm text-neutral">{content.unsavedChanges}</p>
+          )}
+          <div className="ms-auto flex items-center gap-2">
+            {(hasChanges || onClose) && (
+              <Button
+                label={content.discard.value}
+                title={content.discard.value}
+                Icon={Undo2}
+                variant="hoverable"
+                size="icon-md"
+                onClick={discardChanges}
+              />
+            )}
+            {canWrite && isEditing && savedFunnel && (
+              <Button
+                label={content.delete.value}
+                title={content.delete.value}
+                Icon={Trash2}
+                variant="hoverable"
+                size="icon-md"
+                onClick={() => setIsDeleting(true)}
+              />
+            )}
+            {canWrite && (
+              <Button
+                label={content.save.value}
+                Icon={Save}
+                color="text"
+                size="sm"
+                disabled={!hasChanges || steps.length === 0}
+                isLoading={isAdding || isUpdating}
+                onClick={saveFunnel}
+              >
+                {content.save}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isEditing ? (
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <FunnelPalette
+            options={options}
+            isLoading={isLoadingOptions}
+            hint={choiceStepId ? content.choiceHint : content.paletteHint}
+            onAdd={addTarget}
+            getDragProps={getTargetProps}
+          />
+          <FunnelCanvas
+            steps={steps}
+            sortableRef={sortableRef}
+            choiceStepId={choiceStepId}
+            onChoiceStepChange={setChoiceStepId}
+            onChange={setSteps}
+          />
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-8">
+          {steps.length === 0 && (
+            <p className="py-16 text-center text-sm text-neutral">
+              {content.noStep}
+            </p>
+          )}
+          {steps.length > 0 && !report && <Skeleton className="h-96 w-full" />}
+          {report && enteredVisits > 0 && (
+            <dl className="flex flex-wrap gap-y-6">
+              <Stat
+                label={content.enteredLabel}
+                value={formatNumber(enteredVisits)}
+              />
+              <Stat
+                label={content.convertedLabel}
+                value={formatNumber(convertedVisits)}
+              />
+              <Stat
+                label={content.conversionLabel}
+                value={
+                  conversionRate === null
+                    ? '—'
+                    : formatNumber(conversionRate, {
+                        style: 'percent',
+                        maximumFractionDigits: 1,
+                      })
+                }
+              />
+            </dl>
+          )}
+          {segment && (
+            <Button
+              label={content.clearSegment.value}
+              title={content.clearSegment.value}
+              IconRight={X}
+              variant="outline"
+              color="text"
+              size="sm"
+              className="self-start"
+              onClick={() => setSegment(undefined)}
+            >
+              <FunnelSegmentLabel segment={segment} />
+            </Button>
+          )}
+          {report && (
+            <FunnelChart
+              steps={steps}
+              results={report.steps}
+              isStale={isPlaceholderData}
+              emptyMessage={
+                <>
+                  <p className="font-medium text-text">{content.noVisit}</p>
+                  <p>
+                    {startDate
+                      ? content.earlierNotCounted({ date: startDate })
+                      : content.notRecorded}
+                  </p>
+                </>
+              }
+            />
+          )}
+          {report && enteredVisits > 0 && (
+            <div className="flex flex-col gap-1 text-xs text-neutral">
+              {startDate && <p>{content.dataSince({ date: startDate })}</p>}
+              {report.isTruncated && <p>{content.truncated}</p>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {report && report.steps.length > 1 && report.byLocale.length > 0 && (
+        <FunnelBreakdown
+          report={report}
+          segment={segment}
+          onSegmentChange={setSegment}
+          defaultIsOpen={isBreakdownOpen}
+        />
+      )}
+
+      <ConfirmModal
+        isOpen={isDeleting}
+        onClose={() => setIsDeleting(false)}
+        onConfirm={removeFunnel}
+        title={content.deleteTitle}
+        description={savedFunnel?.name}
+        confirmLabel={content.delete.value}
+        isDestructive
+        isLoading={isRemoving}
+      />
+    </section>
+  );
+};

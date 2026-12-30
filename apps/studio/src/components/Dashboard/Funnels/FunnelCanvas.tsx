@@ -67,7 +67,13 @@ const StepCard: FC<StepCardProps> = ({
                 {index > 0 && (
                   <span className="text-xs text-neutral">{content.or}</span>
                 )}
-                <span className="flex max-w-full min-w-0 items-center gap-0.5 rounded-lg bg-neutral/10 py-0.5 ps-2 pe-0.5">
+                <span
+                  className={cn(
+                    'flex max-w-full min-w-0 items-center gap-0.5 rounded-lg bg-neutral/10 py-0.5 ps-2',
+                    // The remove button brings its own space
+                    step.targets.length > 1 ? 'pe-0.5' : 'pe-2'
+                  )}
+                >
                   <FunnelTargetLabel target={target} />
                   {step.targets.length > 1 && (
                     <Button

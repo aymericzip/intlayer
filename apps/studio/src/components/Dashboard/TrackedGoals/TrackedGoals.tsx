@@ -1,12 +1,10 @@
 import type { AnalyticsReport } from '@intlayer/backend-contract/analytics';
-import { AnimatedNumber } from '@intlayer/design-system/animated-number';
 import {
   useGetAnalyticsReport,
   useGetExperiments,
 } from '@intlayer/design-system/api';
 import { FlaskConical } from '@intlayer/design-system/icons';
 import { getAppExperimentRoute } from '@intlayer/design-system/routes';
-import { Select } from '@intlayer/design-system/select';
 import { InsightsSection, Stat } from '@intlayer/design-system/studio';
 import {
   SwitchSelector,
@@ -23,6 +21,7 @@ import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import {
   buildGoalExperiments,
   buildTrackedGoals,
+  type GoalExperiment,
   getGoalExperimentsRequest,
   getTrackedGoalsRequest,
   TRACKED_GOAL_RANGES,
@@ -47,7 +46,7 @@ const GoalBars: FC<{ goal: TrackedGoal; label: string; locale: string }> = ({
   });
 
   return (
-    <figure className="flex h-48 items-end gap-px" dir="ltr">
+    <figure className="flex h-32 items-end gap-px" dir="ltr">
       <figcaption className="sr-only">{label}</figcaption>
       {goal.series.map(({ day, conversions }) => (
         <div
@@ -64,37 +63,26 @@ const GoalBars: FC<{ goal: TrackedGoal; label: string; locale: string }> = ({
   );
 };
 
-/** Experiments that counted the selected goal, with their arms. */
-const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
-  goal,
-  range,
+type GoalExperimentsProps = {
+  experiments: GoalExperiment[];
+  /** Name of the experiments that have a page, by key. */
+  experimentNames: Map<string, string>;
+};
+
+/** Experiments that counted a goal, with their arms. */
+const GoalExperiments: FC<GoalExperimentsProps> = ({
+  experiments,
+  experimentNames,
 }) => {
   const content = useIntlayer('tracked-goals');
   const formatNumber = useNumber();
-  const { data, isLoading } = useGetAnalyticsReport(
-    getGoalExperimentsRequest(goal, range)
-  );
-  const report = data?.data as AnalyticsReport | undefined;
-  const experiments = useMemo(
-    () => (report ? buildGoalExperiments(report) : []),
-    [report]
-  );
-  // Experiments declared only in the configuration have no page in the CMS
-  const { data: experimentsData } = useGetExperiments();
-  const experimentNames = new Map(
-    (experimentsData?.data ?? []).map(({ key, name }) => [key, name])
-  );
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="flex items-center gap-1.5 text-base font-medium text-text">
+      <h4 className="flex items-center gap-1.5 text-sm font-medium text-text">
         <FlaskConical className="size-3.5" />
         {content.experimentsTitle}
-      </h3>
-      {isLoading && <Skeleton className="h-10 w-full" />}
-      {!isLoading && experiments.length === 0 && (
-        <span className="text-sm text-neutral">{content.noExperiment}</span>
-      )}
+      </h4>
       <ul className="flex flex-col gap-2">
         {experiments.map(({ experimentKey, conversions, variants }) => (
           <li
@@ -132,16 +120,55 @@ const GoalExperiments: FC<{ goal: string; range: TrackedGoalRange }> = ({
   );
 };
 
+type GoalPanelProps = GoalExperimentsProps & { goal: TrackedGoal };
+
+/** One signal: its totals, its graph, and the experiments that counted it. */
+const GoalPanel: FC<GoalPanelProps> = ({
+  goal,
+  experiments,
+  experimentNames,
+}) => {
+  const content = useIntlayer('tracked-goals');
+  const { locale } = useLocale();
+  const formatNumber = useNumber();
+
+  return (
+    <li className="flex min-w-0 flex-col gap-6">
+      <h3 className="truncate font-mono text-base font-medium text-text">
+        <bdi dir="ltr">{goal.goal}</bdi>
+      </h3>
+      <dl className="flex flex-wrap gap-y-6">
+        <Stat
+          label={content.conversionsLabel}
+          value={formatNumber(goal.conversions)}
+        />
+        {goal.value > 0 && (
+          <Stat label={content.valueLabel} value={formatNumber(goal.value)} />
+        )}
+      </dl>
+      <GoalBars
+        goal={goal}
+        label={`${content.chartLabel.value}: ${goal.goal}`}
+        locale={locale}
+      />
+      {experiments.length > 0 && (
+        <GoalExperiments
+          experiments={experiments}
+          experimentNames={experimentNames}
+        />
+      )}
+    </li>
+  );
+};
+
 /**
- * Signals section of the Analytics page: the goals the app sends with
- * `track()`, per day, and the experiments that counted the selected one.
+ * Signals section of the Analytics page: a graph for each goal the app sends
+ * with `track()`, most frequent first.
  */
 export const TrackedGoals: FC = () => {
   const content = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
-  const { locale } = useLocale();
   const [range, setRange] = useState<TrackedGoalRange>(30);
-  const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
   const { data, isLoading } = useGetAnalyticsReport(
     getTrackedGoalsRequest(range)
   );
@@ -150,7 +177,22 @@ export const TrackedGoals: FC = () => {
     () => (report ? buildTrackedGoals(report) : []),
     [report]
   );
-  const goal = goals.find((item) => item.goal === selectedGoal) ?? goals[0];
+  const { data: experimentsReportData } = useGetAnalyticsReport(
+    getGoalExperimentsRequest(range)
+  );
+  const experimentsReport = experimentsReportData?.data as
+    | AnalyticsReport
+    | undefined;
+  const experimentsByGoal = useMemo(
+    () =>
+      experimentsReport ? buildGoalExperiments(experimentsReport) : undefined,
+    [experimentsReport]
+  );
+  // Experiments declared only in the configuration have no page in the CMS
+  const { data: experimentsData } = useGetExperiments();
+  const experimentNames = new Map(
+    (experimentsData?.data ?? []).map(({ key, name }) => [key, name])
+  );
 
   const rangeLabels: Record<TrackedGoalRange, string> = {
     7: audienceContent.rangeLast7Days.value,
@@ -168,38 +210,19 @@ export const TrackedGoals: FC = () => {
       title={content.title}
       description={content.description}
       actions={
-        <div className="flex flex-wrap items-center gap-2">
-          {goals.length > 0 && goal && (
-            <Select value={goal.goal} onValueChange={setSelectedGoal}>
-              <Select.Trigger
-                aria-label={content.goalLabel.value}
-                className="w-48 font-mono"
-              >
-                <Select.Value />
-              </Select.Trigger>
-              <Select.Content>
-                {goals.map((item) => (
-                  <Select.Item key={item.goal} value={item.goal}>
-                    {item.goal}
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select>
-          )}
-          <SwitchSelector
-            choices={rangeChoices}
-            value={range}
-            onChange={setRange}
-            shape="squircle"
-            size="sm"
-          />
-        </div>
+        <SwitchSelector
+          choices={rangeChoices}
+          value={range}
+          onChange={setRange}
+          shape="squircle"
+          size="sm"
+        />
       }
       className="flex-1 gap-8"
     >
       {isLoading && <Skeleton className="h-40 w-full" />}
 
-      {!isLoading && !goal && (
+      {!isLoading && goals.length === 0 && (
         <AnalyticsEmptyState
           glyph="pulse"
           title={content.emptyTitle}
@@ -209,29 +232,17 @@ export const TrackedGoals: FC = () => {
         />
       )}
 
-      {!isLoading && goal && (
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[2fr_1fr]">
-          <div className="flex flex-col gap-8">
-            <dl className="flex flex-wrap gap-y-6">
-              <Stat
-                label={content.conversionsLabel}
-                value={<AnimatedNumber value={goal.conversions} />}
-              />
-              {goal.value > 0 && (
-                <Stat
-                  label={content.valueLabel}
-                  value={<AnimatedNumber value={goal.value} />}
-                />
-              )}
-            </dl>
-            <GoalBars
+      {!isLoading && goals.length > 0 && (
+        <ul className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+          {goals.map((goal) => (
+            <GoalPanel
+              key={goal.goal}
               goal={goal}
-              label={content.chartLabel.value}
-              locale={locale}
+              experiments={experimentsByGoal?.get(goal.goal) ?? []}
+              experimentNames={experimentNames}
             />
-          </div>
-          <GoalExperiments goal={goal.goal} range={range} />
-        </div>
+          ))}
+        </ul>
       )}
     </InsightsSection>
   );

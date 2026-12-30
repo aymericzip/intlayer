@@ -9,6 +9,7 @@ import {
   findBiggestLoss,
   findWeakSteps,
   formatDuration,
+  getDefaultFunnelName,
   parseTypedPage,
   removeTarget,
 } from './funnelUtils';
@@ -129,5 +130,13 @@ describe('buildFlowPath', () => {
   it('keeps a line for the steps without visits', () => {
     expect(buildFlowPath([0])).toBe('M0 49.5 H100 V50.5 H0 Z');
     expect(buildFlowPath([])).toBe('');
+  });
+});
+
+describe('getDefaultFunnelName', () => {
+  it('joins the first and last steps', () => {
+    expect(getDefaultFunnelName(STEPS)).toBe('/a → /c');
+    expect(getDefaultFunnelName([step('a')])).toBe('/a');
+    expect(getDefaultFunnelName([])).toBe('');
   });
 });

@@ -34,11 +34,11 @@ export const DashboardTabs = <Value extends string>({
           key={value}
           label={label.value}
           Icon={icon}
-          variant="link"
+          variant="invisible-link"
           color="text"
           onClick={() => onSelect(value)}
           type="button"
-          className="text-text"
+          className="px-1 text-text"
         >
           {label}
         </Button>

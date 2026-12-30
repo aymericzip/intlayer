@@ -1,6 +1,7 @@
 import {
   FUNNEL_MAX_STEPS,
   FUNNEL_MAX_TARGETS_PER_STEP,
+  FUNNEL_NAME_MAX_LENGTH,
   type FunnelBreakdownRow,
   type FunnelStep,
   type FunnelTarget,
@@ -278,3 +279,16 @@ export const findBiggestLoss = (visits: number[]): number | null => {
     ? losses.indexOf(biggestLoss)
     : null;
 };
+
+/**
+ * Name of a funnel left unnamed: its first and last steps, such as
+ * `/pricing → signup`.
+ *
+ * @param steps - Steps of the funnel.
+ * @returns The name, empty without a step.
+ */
+export const getDefaultFunnelName = (steps: FunnelStep[]): string =>
+  [steps[0], ...steps.slice(1).slice(-1)]
+    .flatMap((step) => step?.targets[0]?.value ?? [])
+    .join(' → ')
+    .slice(0, FUNNEL_NAME_MAX_LENGTH);

@@ -79,16 +79,37 @@ describe('trackedGoals', () => {
     ]);
   });
 
-  it('groups the arms of each experiment', () => {
+  it('groups the arms of each experiment, by goal', () => {
     const experiments = buildGoalExperiments(
       createReport([
-        { experimentKey: 'cta-copy', variant: 'urgent', conversions: 4 },
-        { experimentKey: 'cta-copy', variant: 'default', conversions: 2 },
-        { experimentKey: 'hero', variant: 'b', conversions: 1 },
+        {
+          goal: 'signup',
+          experimentKey: 'cta-copy',
+          variant: 'urgent',
+          conversions: 4,
+        },
+        {
+          goal: 'signup',
+          experimentKey: 'cta-copy',
+          variant: 'default',
+          conversions: 2,
+        },
+        {
+          goal: 'signup',
+          experimentKey: 'hero',
+          variant: 'b',
+          conversions: 1,
+        },
+        {
+          goal: 'purchase',
+          experimentKey: 'hero',
+          variant: 'b',
+          conversions: 3,
+        },
       ])
     );
 
-    expect(experiments).toEqual([
+    expect(experiments.get('signup')).toEqual([
       {
         experimentKey: 'cta-copy',
         conversions: 6,
@@ -101,6 +122,13 @@ describe('trackedGoals', () => {
         experimentKey: 'hero',
         conversions: 1,
         variants: [{ variant: 'b', conversions: 1 }],
+      },
+    ]);
+    expect(experiments.get('purchase')).toEqual([
+      {
+        experimentKey: 'hero',
+        conversions: 3,
+        variants: [{ variant: 'b', conversions: 3 }],
       },
     ]);
   });

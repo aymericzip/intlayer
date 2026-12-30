@@ -2,6 +2,7 @@ import type {
   FunnelReport,
   FunnelSegment,
 } from '@intlayer/backend-contract/analytics';
+import { Accordion } from '@intlayer/design-system/accordion';
 import { Button } from '@intlayer/design-system/button';
 import { TriangleAlert } from '@intlayer/design-system/icons';
 import {
@@ -10,7 +11,6 @@ import {
   DataTableContainer,
   DataTableHeaderCell,
   DataTableStaticRow,
-  InsightsSection,
 } from '@intlayer/design-system/studio';
 import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
@@ -37,6 +37,7 @@ type FunnelBreakdownProps = {
   report: FunnelReport;
   segment: FunnelSegment | undefined;
   onSegmentChange: (segment: FunnelSegment | undefined) => void;
+  defaultIsOpen?: boolean;
 };
 
 /** Name of a language or a country, in the display language. */
@@ -57,11 +58,12 @@ export const FunnelSegmentLabel: FC<{ segment: FunnelSegment }> = ({
   );
 };
 
-/** Conversion between the steps, for each language or country. */
+/** Conversion between the steps, for each language or country, folded. */
 export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
   report,
   segment,
   onSegmentChange,
+  defaultIsOpen,
 }) => {
   const content = useIntlayer('analytics-funnels');
   const formatNumber = useNumber();
@@ -78,10 +80,14 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
   };
 
   return (
-    <InsightsSection
-      title={content.compareTitle}
-      description={content.compareDescription}
-      actions={
+    <Accordion
+      label={content.compareTitle.value}
+      header={content.compareTitle}
+      defaultIsOpen={defaultIsOpen}
+      contentClassName="flex min-w-0 flex-col gap-6"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-4">
+        <p className="text-sm text-neutral">{content.compareDescription}</p>
         <ChoiceTabs
           label={content.compareTitle.value}
           choices={[
@@ -91,8 +97,7 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
           selected={dimension}
           onSelect={setDimension}
         />
-      }
-    >
+      </div>
       <DataTableContainer>
         <thead>
           <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
@@ -180,6 +185,6 @@ export const FunnelBreakdown: FC<FunnelBreakdownProps> = ({
           {content.weakLegend}
         </p>
       )}
-    </InsightsSection>
+    </Accordion>
   );
 };

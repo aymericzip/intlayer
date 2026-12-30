@@ -470,14 +470,14 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - **Page views** over the selected window.
 - An **evolution graph** of daily distinct visitors.
 - **Locales**, **Location** and **Pages** breakdown tabs, ranking your audience by locale, by country and by page.
-- **Signals**: each goal sent with `track()`, per day, and the experiments that counted it.
+- **Signals**: one graph per goal sent with `track()`, by day, with the experiments that counted it.
 - **Funnels**: the share of visits that go from one step to the next, by locale and country.
 
 <StudioView page="analytics" />
 
 ### Funnels
 
-A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), then switch between **Results** and **Edit**.
+A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels one below the other. Click **New funnel** to add one, or its title to rename it. An unnamed funnel takes the name of its first and last steps, such as `/pricing → signup`. Each funnel switches between **Results** and **Edit**.
 
 In **Edit**, build the steps:
 
@@ -486,7 +486,7 @@ In **Edit**, build the steps:
 - Drag a step to reorder it, or focus its handle and press the up and down arrow keys.
 - Type a path with `*` in the search field to match several pages, such as `/blog/*`.
 
-**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. **Compare** ranks each locale or country, and flags a step where one falls clearly below the others.
+**Results** draws the funnel: it narrows as visits are lost. Below each step, read how many were lost, where they went next and the median time to the following step. Unfold **Compare** to rank each locale or country, and see the steps where one falls clearly below the others.
 
 How visits are counted:
 

@@ -56,20 +56,17 @@ export const getTrackedGoalsRequest = (
 });
 
 /**
- * Report of the experiments a goal was attributed to, by arm.
+ * Report of the experiments every goal was attributed to, by arm.
  *
- * @param goal - The goal.
  * @param days - Window, in days.
  */
 export const getGoalExperimentsRequest = (
-  goal: string,
   days: TrackedGoalRange
 ): AnalyticsReportRequest => ({
   dateRanges: [getDateRange(days)],
-  dimensions: ['experimentKey', 'variant'],
+  dimensions: ['goal', 'experimentKey', 'variant'],
   metrics: ['conversions'],
   dimensionFilters: [
-    { dimension: 'goal', operator: 'exact', value: goal, caseSensitive: true },
     {
       dimension: 'experimentKey',
       operator: 'exact',
@@ -77,7 +74,7 @@ export const getGoalExperimentsRequest = (
       not: true,
     },
   ],
-  limit: 1_000,
+  limit: 10_000,
 });
 
 /**
@@ -150,21 +147,24 @@ export const buildTrackedGoals = (report: AnalyticsReport): TrackedGoal[] => {
 };
 
 /**
- * Experiments of a {@link getGoalExperimentsRequest} report, most conversions
- * first, arms sorted by name.
+ * Experiments of a {@link getGoalExperimentsRequest} report by goal, most
+ * conversions first, arms sorted by name.
  *
  * @param report - The report.
  */
 export const buildGoalExperiments = (
   report: AnalyticsReport
-): GoalExperiment[] => {
-  const experiments = new Map<string, GoalExperiment>();
+): Map<string, GoalExperiment[]> => {
+  const experimentsByGoal = new Map<string, Map<string, GoalExperiment>>();
 
   for (const row of report.rows) {
     const experimentKey = String(row.experimentKey ?? '');
 
     if (!experimentKey || experimentKey === NOT_SET) continue;
 
+    const goal = String(row.goal ?? '');
+    const experiments =
+      experimentsByGoal.get(goal) ?? new Map<string, GoalExperiment>();
     const experiment = experiments.get(experimentKey) ?? {
       experimentKey,
       conversions: 0,
@@ -175,14 +175,20 @@ export const buildGoalExperiments = (
     experiment.conversions += conversions;
     experiment.variants.push({ variant: String(row.variant), conversions });
     experiments.set(experimentKey, experiment);
+    experimentsByGoal.set(goal, experiments);
   }
 
-  return [...experiments.values()]
-    .map((experiment) => ({
-      ...experiment,
-      variants: [...experiment.variants].sort((first, second) =>
-        first.variant.localeCompare(second.variant)
-      ),
-    }))
-    .sort((first, second) => second.conversions - first.conversions);
+  return new Map(
+    [...experimentsByGoal].map(([goal, experiments]) => [
+      goal,
+      [...experiments.values()]
+        .map((experiment) => ({
+          ...experiment,
+          variants: [...experiment.variants].sort((first, second) =>
+            first.variant.localeCompare(second.variant)
+          ),
+        }))
+        .sort((first, second) => second.conversions - first.conversions),
+    ])
+  );
 };
