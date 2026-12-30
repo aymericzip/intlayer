@@ -21,6 +21,12 @@ const CARD_TRANSFORM = [
   'scale(var(--card-scale))',
 ].join(' ');
 
+/**
+ * The three cards spread over about 2.8 times the width of one: from `lg`, 33vw
+ * keeps them all on screen. Below, the cards on the sides only peek out.
+ */
+const CARD_WIDTH = 'w-[min(34rem,88vw)] lg:w-[min(34rem,33vw)]';
+
 type CarouselPlan = {
   key: string;
   title: string;
@@ -116,7 +122,10 @@ export const PlanCarousel = <Plan extends CarouselPlan>({
               key={plan.key}
               aria-label={plan.title}
               style={style}
-              className="relative w-[min(34rem,88vw)] transition-transform duration-500 ease-out [grid-area:1/1] group-data-dragging/track:transition-none motion-reduce:transition-none"
+              className={cn(
+                'relative transition-transform duration-500 ease-out [grid-area:1/1] group-data-dragging/track:transition-none motion-reduce:transition-none',
+                CARD_WIDTH
+              )}
               onFocus={({ target }) => {
                 // A mouse press also focuses: moving the card then would make
                 // the click miss its link.
