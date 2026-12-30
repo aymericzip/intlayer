@@ -6,7 +6,12 @@ const { isPublicHttpUrlMock, isSelfHostedMock } = vi.hoisted(() => ({
   isSelfHostedMock: vi.fn<() => boolean>(),
 }));
 
-vi.mock('@utils/isPublicUrl', () => ({ isPublicHttpUrl: isPublicHttpUrlMock }));
+const fetchPublicHttpUrl = vi.fn();
+
+vi.mock('@utils/isPublicUrl', () => ({
+  isPublicHttpUrl: isPublicHttpUrlMock,
+  fetchPublicHttpUrl,
+}));
 vi.mock('@utils/isSelfHosted', () => ({ isSelfHosted: isSelfHostedMock }));
 
 const { sanitizeClientAIOptions } = await import('./sanitizeClientAIOptions');
@@ -47,7 +52,10 @@ describe('sanitizeClientAIOptions', () => {
       baseURL: 'https://gateway.example/v1',
     };
 
-    await expect(sanitizeClientAIOptions(aiOptions)).resolves.toBe(aiOptions);
+    await expect(sanitizeClientAIOptions(aiOptions)).resolves.toEqual({
+      ...aiOptions,
+      fetch: fetchPublicHttpUrl,
+    } as never);
   });
 
   it('refuses a private baseURL outside self-hosted', async () => {

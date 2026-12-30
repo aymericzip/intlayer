@@ -5,7 +5,7 @@ import {
   type ScanEvent,
 } from '@intlayer/engine/scan';
 import { logger } from '@logger';
-import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { fetchThroughPublicProxy, isPublicHttpUrl } from '@utils/isPublicUrl';
 import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
 import {
@@ -223,6 +223,7 @@ export const runSingleAudit = async (
         userAgent: USER_AGENT,
         timeoutMs: FETCH_TIMEOUT_MS,
         shouldFetchUrl: isPublicHttpUrl,
+        fetchUrl: fetchThroughPublicProxy,
         signal,
         onProgress: (progress, message) => handleEvent({ progress, message }),
         onPageInfo: ({ metadata, locales, routing, technologies }) =>

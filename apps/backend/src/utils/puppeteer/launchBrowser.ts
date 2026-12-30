@@ -1,3 +1,4 @@
+import { getPublicNetworkProxyUrl } from '@utils/publicNetworkProxy';
 import puppeteer, { type Browser, type LaunchOptions } from 'puppeteer';
 
 const defaultArgs = [
@@ -11,6 +12,9 @@ const defaultArgs = [
   '--disable-crash-reporter',
   '--no-first-run',
   '--disable-features=Translate,BackForwardCache',
+  // Chrome skips the proxy for localhost and WebRTC unless told otherwise
+  '--proxy-bypass-list=<-loopback>',
+  '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
 ];
 
 /** Browsers open at once in this process, whatever asked for them. */
@@ -51,7 +55,8 @@ const releaseBrowserSlot = (): void => {
 
 /**
  * Opens a headless browser, waiting while too many are already open. The slot
- * is freed once the browser closes or crashes.
+ * is freed once the browser closes or crashes. Its traffic goes through the
+ * proxy that refuses non-public addresses.
  */
 export const launchBrowser = async (
   overrides?: LaunchOptions
@@ -62,7 +67,10 @@ export const launchBrowser = async (
     const browser = await puppeteer.launch({
       headless: true,
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
-      args: defaultArgs,
+      args: [
+        ...defaultArgs,
+        `--proxy-server=${await getPublicNetworkProxyUrl()}`,
+      ],
       pipe: false,
       dumpio: false,
       ...overrides,

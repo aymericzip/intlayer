@@ -29,6 +29,7 @@ describe('resolveProjectAIOptions', () => {
         isOwnAPIKeyEnabled: true,
       } as never)
     ).toEqual({
+      fetch: expect.any(Function),
       provider: 'openai',
       model: 'gpt-5-mini',
       apiKey: 'sk-own-key',
@@ -75,7 +76,11 @@ describe('resolveProjectAIOptions', () => {
   it('keeps a local provider, which needs no key', () => {
     expect(
       resolveProjectAIOptions({ provider: 'ollama', model: 'llama' } as never)
-    ).toEqual({ provider: 'ollama', model: 'llama' } as never);
+    ).toEqual({
+      provider: 'ollama',
+      model: 'llama',
+      fetch: expect.any(Function),
+    } as never);
   });
 
   it('drops the project configuration when the own key is disabled', () => {

@@ -142,5 +142,13 @@ describe('assertAdminSignedIn', () => {
     expect(getCode({ roles: ['admin'], authType: 'oauth2' })).toBe(
       'PERMISSION_DENIED'
     );
+    // `intlayer login`, used by the CLI and the MCP server
+    expect(
+      getCode({
+        roles: ['admin'],
+        authType: 'oauth2',
+        session: { isCliSession: true },
+      })
+    ).toBeUndefined();
   });
 });

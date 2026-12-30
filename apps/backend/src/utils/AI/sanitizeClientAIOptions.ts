@@ -1,6 +1,6 @@
 import type { AIOptions } from '@intlayer/ai';
 import { AiProviders, isLocalAgentProvider } from '@intlayer/types/config';
-import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { fetchPublicHttpUrl, isPublicHttpUrl } from '@utils/isPublicUrl';
 import { isSelfHosted } from '@utils/isSelfHosted';
 
 /** Client options kept when the call runs on the platform or project key. */
@@ -29,6 +29,13 @@ export const keepPlatformKeyOptions = (aiOptions: AIOptions): AIOptions =>
   ) as AIOptions;
 
 /**
+ * Makes the provider call of these options refuse non-public addresses: the
+ * endpoint is user-chosen, and can change between a check and the call.
+ */
+export const withPublicEndpoint = (aiOptions: AIOptions): AIOptions =>
+  ({ ...aiOptions, fetch: fetchPublicHttpUrl }) as AIOptions;
+
+/**
  * Restricts the AI options a client sends before they are merged with the
  * project and platform options:
  * - without its own key, only non-routing options are kept, so the platform
@@ -54,9 +61,9 @@ export const sanitizeClientAIOptions = async (
 
   if (isSelfHosted()) return aiOptions;
 
-  if (aiOptions.baseURL) {
-    return (await isPublicHttpUrl(aiOptions.baseURL)) ? aiOptions : null;
-  }
+  const isEndpointAllowed = aiOptions.baseURL
+    ? await isPublicHttpUrl(aiOptions.baseURL)
+    : !LOCAL_PROVIDERS.includes(aiOptions.provider ?? '');
 
-  return LOCAL_PROVIDERS.includes(aiOptions.provider ?? '') ? null : aiOptions;
+  return isEndpointAllowed ? withPublicEndpoint(aiOptions) : null;
 };

@@ -267,7 +267,12 @@ export const getUserByEmail = async (
     const user = await userService.getUserByEmail(email);
 
     if (!user) {
-      return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
+      // Same answer as for the account of someone else: only the admins may
+      // know which emails are registered
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        roles?.includes('admin') ? 'USER_NOT_DEFINED' : 'PERMISSION_DENIED'
+      );
     }
 
     if (

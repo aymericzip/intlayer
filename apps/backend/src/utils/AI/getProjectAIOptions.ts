@@ -8,7 +8,10 @@ import type {
   ProjectAPI,
   ProjectConfiguration,
 } from '@/types/project.types';
-import { keepPlatformKeyOptions } from './sanitizeClientAIOptions';
+import {
+  keepPlatformKeyOptions,
+  withPublicEndpoint,
+} from './sanitizeClientAIOptions';
 
 /**
  * Returns the project AI configuration as AI options, or `undefined` when the
@@ -44,9 +47,9 @@ export const resolveProjectAIOptions = (
     isUsingPlatformAIKey([sentAIOptions]);
 
   // The endpoint and provider of the project never receive Intlayer's key
-  return isOnPlatformKey
-    ? keepPlatformKeyOptions(sentAIOptions)
-    : sentAIOptions;
+  if (isOnPlatformKey) return keepPlatformKeyOptions(sentAIOptions);
+
+  return isSelfHosted() ? sentAIOptions : withPublicEndpoint(sentAIOptions);
 };
 
 /**

@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
 
-// No DNS in tests: hosts containing "internal" resolve to a private address.
+let rebindLookupCount = 0;
+
+// No DNS in tests: hosts containing "internal" resolve to a private address,
+// "rebind" ones to a public address first, then to a private one.
 vi.mock('node:dns/promises', () => {
-  const lookup = async (hostname: string) => [
-    {
-      address: hostname.includes('internal') ? '10.0.0.1' : '93.184.216.34',
-      family: 4,
-    },
-  ];
+  const lookup = async (hostname: string) => {
+    const isPrivate =
+      hostname.includes('internal') ||
+      (hostname.includes('rebind') && rebindLookupCount++ > 0);
+    return [{ address: isPrivate ? '127.0.0.1' : '93.184.216.34', family: 4 }];
+  };
   return { lookup, default: { lookup } };
 });
 
@@ -95,6 +98,23 @@ describe('fetchPublicHttpUrl', () => {
       fetchPublicHttpUrl('http://169.254.169.254/latest/meta-data/')
     ).rejects.toBeInstanceOf(UnsafeUrlError);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('blocks a host that turns private after the check', async () => {
+    const internalServer = Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      fetch: () => new Response('internal data'),
+    });
+
+    try {
+      await expect(
+        fetchPublicHttpUrl(`http://rebind.test:${internalServer.port}/`)
+      ).rejects.toBeInstanceOf(UnsafeUrlError);
+      expect(rebindLookupCount).toBe(2);
+    } finally {
+      await internalServer.stop(true);
+    }
   });
 
   it('blocks a redirect to a private address', async () => {

@@ -38,6 +38,7 @@ vi.mock('@services/user/userAccount.service', () => userAccountServiceMock);
 
 const {
   deleteUserAccount,
+  getUserByEmail,
   getUserDeletionImpact,
   revokeUserSessions,
   updateUser,
@@ -203,6 +204,28 @@ describe('updateUser email changes', () => {
   });
 });
 
+describe('getUserByEmail', () => {
+  const lookUp = async (foundUser: object | null): Promise<number> => {
+    userServiceMock.getUserByEmail.mockResolvedValue(foundUser);
+    const reply = createReply();
+
+    await getUserByEmail(
+      {
+        params: { email: 'someone@example.org' },
+        session: { user: { id: adminUserId }, roles: ['user'] },
+      } as never,
+      reply as unknown as FastifyReply
+    );
+
+    return reply.statusCode;
+  };
+
+  it('does not tell a user whether an email is registered', async () => {
+    expect(await lookUp(null)).toBe(403);
+    expect(await lookUp(targetUser)).toBe(403);
+  });
+});
+
 describe('admin actions on an account', () => {
   const createAccountRequest = (session: object) => ({
     params: { userId: targetUserId },
@@ -245,7 +268,7 @@ describe('admin actions on an account', () => {
     const reply = createReply();
 
     await deleteUserAccount(
-      createAccountRequest({ roles: ['admin'] }) as never,
+      createAccountRequest({ roles: ['admin'], authType: 'session' }) as never,
       reply as unknown as FastifyReply
     );
 

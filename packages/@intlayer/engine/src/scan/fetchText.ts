@@ -8,6 +8,11 @@ export type ScanFetchOptions = {
    * block private / reserved addresses (SSRF). Defaults to allowing all.
    */
   shouldFetchUrl?: (url: string) => boolean | Promise<boolean>;
+  /**
+   * Sends each request instead of the global `fetch`. The hosted audit uses it
+   * to connect to the address it checked (DNS rebinding).
+   */
+  fetchUrl?: (url: string, init: RequestInit) => Promise<Response>;
   /** Stops the scan and its pending requests once aborted. */
   signal?: AbortSignal;
 };
@@ -47,7 +52,13 @@ const readBodyAsText = async (response: Response): Promise<string> => {
  */
 export const fetchText = async (
   url: string,
-  { userAgent, timeoutMs, shouldFetchUrl, signal }: ScanFetchOptions
+  {
+    userAgent,
+    timeoutMs,
+    shouldFetchUrl,
+    fetchUrl = fetch,
+    signal,
+  }: ScanFetchOptions
 ): Promise<FetchTextResult | undefined> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -61,7 +72,7 @@ export const fetchText = async (
       if (shouldFetchUrl && !(await shouldFetchUrl(currentUrl))) {
         return undefined;
       }
-      const response = await fetch(currentUrl, {
+      const response = await fetchUrl(currentUrl, {
         headers: {
           'User-Agent': userAgent,
           'Accept-Language': 'en-US,en;q=0.9',

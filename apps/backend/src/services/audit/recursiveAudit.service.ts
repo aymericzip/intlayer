@@ -2,7 +2,7 @@ import { discoverSiteUrls } from '@intlayer/engine/scan';
 import { logger } from '@logger';
 import { AuditJobModel, AuditJobStatus } from '@schemas/auditJob.schema';
 import { AuditPageModel, AuditPageStatus } from '@schemas/auditPage.schema';
-import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { fetchThroughPublicProxy, isPublicHttpUrl } from '@utils/isPublicUrl';
 import { getCachedAudit, setCachedAudit } from './auditCache.service';
 import { getAuditScorePercent } from './auditScore';
 import { saveAuditHostScan } from './scannedHost.service';
@@ -50,6 +50,7 @@ export const discoverPublicSiteUrls = async (
       userAgent: 'Mozilla/5.0 (compatible; SEO-Audit-Bot/1.0)',
       timeoutMs: 10_000,
       shouldFetchUrl: isPublicHttpUrl,
+      fetchUrl: fetchThroughPublicProxy,
       signal,
     });
     const publicUrls = await filterPublicUrls(urls);
