@@ -61,7 +61,11 @@ import {
 } from '../SiblingSwitcher/siblingSelection';
 import { LinkedDictionariesTable } from './LinkedDictionariesTable';
 import { type LinkedTag, LinkedTagsTable } from './LinkedTagsTable';
-import { OptionField, type OptionFieldOption } from './OptionField';
+import {
+  FieldHeader,
+  OptionField,
+  type OptionFieldOption,
+} from './OptionField';
 import { StructuredVariantFieldsEditor } from './StructuredVariantFieldsEditor';
 import { useDictionaryDetailsSchema } from './useDictionaryDetailsSchema';
 
@@ -172,7 +176,6 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
     typeSwitch,
     advancedOptions,
     metadataSection,
-    editOption,
   } = useIntlayer('dictionary-details');
   const { mutate: auditContentDeclaration, isPending: isAuditing } =
     useAuditContentDeclarationMetadata();
@@ -562,7 +565,6 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
       note={typeSwitch.moveNote}
       value={toDictionaryType(selectedTypes)}
       onValueChange={handleTypeChange}
-      editLabel={editOption.value}
     />
   );
 
@@ -864,7 +866,6 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
                 options={importModeOptions}
                 value={importMode ?? PROJECT_IMPORT_MODE}
                 onValueChange={handleImportModeChange}
-                editLabel={editOption.value}
               />
               {!isQualified && (
                 <div className="col-span-full flex flex-col gap-4 empty:hidden">
@@ -881,10 +882,9 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
                     : 'remote'
                 }
                 onValueChange={handleLocationChange}
-                editLabel={editOption.value}
               />
 
-              <PresenceCollapse isOpen={isLocalChecked}>
+              <PresenceCollapse isOpen={isLocalChecked} className="max-w-sm">
                 <FormInput
                   name="filePath"
                   label={filePathInput.label.value}
@@ -903,7 +903,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
               </PresenceCollapse>
 
               {dictionary.componentFilePath && (
-                <div className="flex flex-col gap-2">
+                <div className="flex max-w-sm flex-col gap-2">
                   <label
                     htmlFor="component-file-path"
                     className="text-sm font-medium"
@@ -922,49 +922,55 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
                   </p>
                 </div>
               )}
-            </div>
-            {isProjectsVisible && (
-              <FormMultiSelect
-                name="projectIds"
-                label={projectInput.label.value}
-                description={projectInput.description}
-                onValueChange={(value) => {
-                  const valueArray = [value].flat();
-                  form.setValue('projectIds', valueArray);
-                  setEditedDictionary({
-                    ...dictionary,
-                    ...(updatedDictionary ?? {}),
-                    projectIds: valueArray,
-                  });
-                }}
-              >
-                <MultiSelect.Trigger
-                  getBadgeValue={(value) =>
-                    projects?.find(
-                      (project: any) => String(project.id) === value
-                    )?.name ?? value
-                  }
-                >
-                  <MultiSelect.Input
-                    placeholder={projectInput.placeholder.value}
+              {isProjectsVisible && (
+                // The padding of the form item completes the gap
+                <div className="flex w-full max-w-sm flex-col gap-1">
+                  <FieldHeader
+                    label={projectInput.label.value}
+                    hint={<p>{projectInput.description}</p>}
                   />
-                </MultiSelect.Trigger>
-                <MultiSelect.Content>
-                  <Loader isLoading={isLoadingProjects}>
-                    <MultiSelect.List>
-                      {projects?.map((project: any) => (
-                        <MultiSelect.Item
-                          key={String(project.id)}
-                          value={String(project.id)}
-                        >
-                          {project.name}
-                        </MultiSelect.Item>
-                      ))}
-                    </MultiSelect.List>
-                  </Loader>
-                </MultiSelect.Content>
-              </FormMultiSelect>
-            )}
+                  <FormMultiSelect
+                    name="projectIds"
+                    onValueChange={(value) => {
+                      const valueArray = [value].flat();
+                      form.setValue('projectIds', valueArray);
+                      setEditedDictionary({
+                        ...dictionary,
+                        ...(updatedDictionary ?? {}),
+                        projectIds: valueArray,
+                      });
+                    }}
+                  >
+                    <MultiSelect.Trigger
+                      getBadgeValue={(value) =>
+                        projects?.find(
+                          (project: any) => String(project.id) === value
+                        )?.name ?? value
+                      }
+                    >
+                      <MultiSelect.Input
+                        aria-label={projectInput.label.value}
+                        placeholder={projectInput.placeholder.value}
+                      />
+                    </MultiSelect.Trigger>
+                    <MultiSelect.Content>
+                      <Loader isLoading={isLoadingProjects}>
+                        <MultiSelect.List>
+                          {projects?.map((project: any) => (
+                            <MultiSelect.Item
+                              key={String(project.id)}
+                              value={String(project.id)}
+                            >
+                              {project.name}
+                            </MultiSelect.Item>
+                          ))}
+                        </MultiSelect.List>
+                      </Loader>
+                    </MultiSelect.Content>
+                  </FormMultiSelect>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

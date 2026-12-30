@@ -64,10 +64,10 @@ const renderForm = (dictionary: Dictionary) =>
 const getAdvancedButton = (): HTMLElement =>
   screen.getByRole('button', { name: 'advancedOptions' });
 
-/** Opens the menu of the edit button of a field. */
+/** Opens the options of a select field, named by its label and value. */
 const openOptions = (label: string) =>
   fireEvent.click(
-    screen.getByRole('combobox', { name: `editOption - ${label}` })
+    screen.getByRole('combobox', { name: (name) => name.startsWith(label) })
   );
 
 afterEach(cleanup);
@@ -139,7 +139,7 @@ describe('DictionaryDetailsForm', () => {
     );
   });
 
-  it('changes the import mode from the menu of the edit button', async () => {
+  it('changes the import mode from its select field', async () => {
     renderForm(createDictionary());
     fireEvent.click(getAdvancedButton());
 
