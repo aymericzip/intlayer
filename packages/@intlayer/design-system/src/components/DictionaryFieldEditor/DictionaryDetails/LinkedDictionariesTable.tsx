@@ -7,6 +7,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
 import type { FC, ReactNode } from 'react';
 import { getDictionaryVariantTagLabels } from '../dictionaryVariant';
+import { DictionaryVariantTags } from '../DictionaryVariantTags';
 import { isSameDictionary } from '../SiblingSwitcher/siblingSelection';
 
 type LinkedDictionaryColumn =
@@ -102,22 +103,12 @@ export const LinkedDictionariesTable: FC<LinkedDictionariesTableProps> = ({
         <EmptyCell />
       );
 
-    if (column === 'variant') {
-      const variantTagLabels = getDictionaryVariantTagLabels(
-        dictionary.variant
+    if (column === 'variant')
+      return getDictionaryVariantTagLabels(dictionary.variant).length === 0 ? (
+        <EmptyCell />
+      ) : (
+        <DictionaryVariantTags variant={dictionary.variant} />
       );
-      if (variantTagLabels.length === 0) return <EmptyCell />;
-
-      return (
-        <div className="flex flex-wrap gap-1" dir="ltr">
-          {variantTagLabels.map((variantTagLabel) => (
-            <Tag key={variantTagLabel} color="warning" size="xs">
-              {variantTagLabel}
-            </Tag>
-          ))}
-        </div>
-      );
-    }
 
     if (column === 'item')
       return dictionary.item === undefined ? (

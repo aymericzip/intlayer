@@ -2,7 +2,10 @@ import type { DictionaryAPI } from '@intlayer/backend-contract/dictionary';
 import { Button } from '@intlayer/design-system/button';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { useDictionaryAccess } from '@intlayer/design-system/dictionary-field-editor';
-import { getDictionaryVariantTagLabels } from '@intlayer/design-system/dictionary-field-editor';
+import {
+  DictionaryVariantTags,
+  getDictionaryVariantTagLabels,
+} from '@intlayer/design-system/dictionary-field-editor';
 import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
 import {
   ArrowRight,
@@ -118,23 +121,13 @@ export const DictionaryListDashboardContent: FC<
           {
             id: 'variant',
             header: String(content.qualifierTypes.variant),
-            cell: ({ row }) => {
-              const variantTagLabels = getDictionaryVariantTagLabels(
-                row.original.variant
-              );
-
-              if (variantTagLabels.length === 0) return <EmptyCell />;
-
-              return (
-                <div className="flex flex-wrap gap-1" dir="ltr">
-                  {variantTagLabels.map((variantTagLabel) => (
-                    <Tag key={variantTagLabel} color="warning" size="xs">
-                      {variantTagLabel}
-                    </Tag>
-                  ))}
-                </div>
-              );
-            },
+            cell: ({ row }) =>
+              getDictionaryVariantTagLabels(row.original.variant).length ===
+              0 ? (
+                <EmptyCell />
+              ) : (
+                <DictionaryVariantTags variant={row.original.variant} />
+              ),
           } satisfies DataTableColumnDef<Dictionary>,
         ]
       : []),
@@ -210,12 +203,12 @@ export const DictionaryListDashboardContent: FC<
         const dictionary = row.original;
         const qualifiers: Array<{
           key: 'collection' | 'variant' | 'perLocale';
-          color: 'neutral' | 'warning' | 'success';
+          color: 'neutral' | 'text' | 'success';
         }> = [];
         if (dictionary.item !== undefined)
           qualifiers.push({ key: 'collection', color: 'neutral' });
         if (dictionary.variant !== undefined)
-          qualifiers.push({ key: 'variant', color: 'warning' });
+          qualifiers.push({ key: 'variant', color: 'text' });
         // Monolingual dictionary: holds a single locale
         if (dictionary.locale !== undefined)
           qualifiers.push({ key: 'perLocale', color: 'success' });

@@ -84,6 +84,7 @@ export type TagRoundedSize =
  * @property WARNING - 'warning' - Yellow/orange theme for caution, pending states, or important notices
  * @property NEUTRAL - 'neutral' - Gray theme for neutral information or secondary content
  * @property TEXT - 'text' - Default text color theme for general purpose tags
+ * @property BLUE, TEAL, PURPLE, PINK - Category colors, without any status meaning
  *
  * @example
  * ```tsx
@@ -109,6 +110,7 @@ export type TagColor =
   | 'red'
   | 'orange'
   | 'purple'
+  | 'teal'
   | 'pink'
   | 'brown'
   | 'gray'
@@ -192,6 +194,11 @@ const containerVariants = cva('w-fit backdrop-blur', {
       warning: 'border-warning bg-warning/10 text-warning',
       neutral: '/10 border-neutral bg-neutral/10 text-neutral',
       text: 'border-text bg-text/10 text-foreground',
+      blue: 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400',
+      teal: 'border-teal-500 bg-teal-500/10 text-teal-700 dark:text-teal-400',
+      purple:
+        'border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-400',
+      pink: 'border-pink-500 bg-pink-500/10 text-pink-700 dark:text-pink-400',
       black: 'border-black bg-black/10 text-black',
       white: 'border-white bg-white/10 text-white',
     },

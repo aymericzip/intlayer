@@ -4,6 +4,7 @@ export * from './DictionaryCreationForm/DictionaryCreationForm';
 export * from './DictionaryFieldEditor';
 export * from './dictionaryAccess';
 export * from './dictionaryVariant';
+export * from './DictionaryVariantTags';
 export * from './KeyPathBreadcrumb';
 export * from './NodeEditor';
 export * from './PushDictionariesProgress/PushDictionariesProgress';
