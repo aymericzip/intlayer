@@ -1,0 +1,66 @@
+name: Intlayer Fill
+# Auto-fill missing translations on every pull request.
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: intlayer-fill-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fill:
+    # Forks have no access to the secrets, nor to this repository.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    env:
+      # AI access is required to generate translations.
+      # Add the secret in: Settings → Secrets and variables → Actions.
+      #
+      # Option 1 — Use your own AI provider key:
+      AI_PROVIDER: openai
+      AI_MODEL: gpt-5.6-terra
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      #
+      # Option 2 — Use Intlayer Studio access keys instead of your own AI key.
+      # Wire them in your intlayer.config and uncomment the lines below:
+      # INTLAYER_CLIENT_ID: ${{ secrets.INTLAYER_CLIENT_ID }}
+      # INTLAYER_CLIENT_SECRET: ${{ secrets.INTLAYER_CLIENT_SECRET }}
+      #
+      # Monorepo — per-project CMS credentials, as a JSON map of project path
+      # (relative to the repository root) to access keys, e.g.
+      # {"apps/web":{"clientId":"...","clientSecret":"..."}}:
+      # INTLAYER_PROJECT_CREDENTIALS: ${{ secrets.INTLAYER_PROJECT_CREDENTIALS }}
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }} # PR branch, not the merge commit
+          persist-credentials: true # Keep credentials to push back to the PR
+          fetch-depth: 0 # Full history so --git-diff can compare refs
+      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: 📦 Install dependencies
+        run: bun install --frozen-lockfile
+      - name: ⚙️ Build dictionaries
+        run: bunx intlayer build --ci
+      - name: 🤖 Fill missing translations
+        # Skip when no AI credentials are configured, so the workflow stays green
+        # until an `AI_API_KEY` (or Intlayer Studio access keys) secret is added.
+        if: ${{ env.AI_API_KEY != '' || env.INTLAYER_CLIENT_ID != '' }}
+        run: |
+          bunx intlayer fill --ci --git-diff --git-diff-base "origin/$GITHUB_BASE_REF" --mode complete ${AI_API_KEY:+--provider "$AI_PROVIDER" --model "$AI_MODEL" --api-key "$AI_API_KEY"}
+      - name: 📤 Commit and push changes
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config --local user.email "github-actions[bot]@users.noreply.github.com"
+            git config --local user.name "github-actions[bot]"
+            git add .
+            git commit -m "chore(intlayer): fill missing translations [skip ci]"
+            git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"
+          else
+            echo "No missing translations to fill."
+          fi
