@@ -72,6 +72,8 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
 
   return (
     <EditorProviderComponent
+      // Its messenger keeps the origin it was created with
+      key={applicationURL}
       postMessage={(data) => {
         iframeRef.current?.contentWindow?.postMessage(
           data,
