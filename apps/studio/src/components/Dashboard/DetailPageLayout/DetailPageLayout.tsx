@@ -1,14 +1,12 @@
 import { Button } from '@intlayer/design-system/button';
 import { ArrowLeft } from '@intlayer/design-system/icons';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { TabSelector } from '@intlayer/design-system/tab-selector';
 import type { PropsWithChildren, ReactNode } from 'react';
+import {
+  type SectionTab,
+  SectionTabs,
+} from '#components/SectionTabs/SectionTabs';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-
-export type DetailPageTab<TabKey extends string> = {
-  key: TabKey;
-  label: ReactNode;
-};
 
 export type DetailPageLayoutProps<TabKey extends string> = PropsWithChildren<{
   /** List opened by the back button. */
@@ -18,7 +16,7 @@ export type DetailPageLayoutProps<TabKey extends string> = PropsWithChildren<{
   media?: ReactNode;
   title?: ReactNode;
   /** Sections of the page, shown one at a time by the caller. */
-  tabs?: DetailPageTab<TabKey>[];
+  tabs?: SectionTab<TabKey>[];
   activeTab?: TabKey;
   onTabChange?: (tab: TabKey) => void;
   /** End side of the top bar. */
@@ -70,29 +68,11 @@ export const DetailPageLayout = <TabKey extends string>({
           </div>
         )}
         {tabs && activeTab && (
-          <ScrollFade
-            orientation="horizontal"
-            className="max-w-full min-w-0 [scrollbar-width:none]"
-          >
-            <TabSelector
-              selectedChoice={activeTab}
-              tabs={tabs.map(({ key, label }) => (
-                <button
-                  key={key}
-                  type="button"
-                  data-active={activeTab === key}
-                  onClick={() => onTabChange?.(key)}
-                  className="cursor-pointer rounded-md px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-text/40"
-                >
-                  {label}
-                </button>
-              ))}
-              hoverable
-              indicator="underline"
-              color="text"
-              className="h-auto w-max"
-            />
-          </ScrollFade>
+          <SectionTabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+          />
         )}
         {rightContent && (
           <div className="ms-auto flex items-center gap-3 py-1">

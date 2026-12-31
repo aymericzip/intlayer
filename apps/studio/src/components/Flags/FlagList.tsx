@@ -7,6 +7,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { CopyButton } from '@intlayer/design-system/copy-button';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import {
   Flag,
   RotateCcw,
@@ -35,6 +36,7 @@ import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { Link } from '#components/Link/Link';
 import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
+import { SectionTabs } from '#components/SectionTabs/SectionTabs';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
 import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useViewMode, type ViewMode } from '#hooks/useViewMode';
@@ -59,6 +61,7 @@ import {
   isModifiedFlag,
   sortFlags,
 } from './utils/flagFilters';
+import { FLAG_TABS, type FlagTab, getFlagTabs } from './utils/flagTabs';
 
 /** Identifies the list, whose columns can be hidden and reordered. */
 const TABLE_ID = 'flags';
@@ -455,8 +458,9 @@ type FlagListProps = {
 
 /**
  * Flags of the environment: search, filters, sortable columns and a control
- * per value. A change in production asks for a confirmation. Content flags and
- * flags gone from the configuration (read only) have their own group.
+ * per value. A change in production asks for a confirmation. Tabs separate
+ * the flags by what they drive; those gone from the configuration (read only)
+ * have their own group.
  */
 export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const content = useIntlayer('flags-dashboard');
@@ -464,6 +468,10 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
   const updateFlagValueMutation = useUpdateFlagValue();
   const authorNames = useFlagAuthorNames(flags);
   const [viewMode, setViewMode] = useViewMode('intlayer:view-mode:flags');
+  const [storedTab, setStoredTab] = usePersistedStore<FlagTab>(
+    'intlayer:flags:tab',
+    FLAG_TABS[0]
+  );
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FlagFilters>(EMPTY_FLAG_FILTERS);
   const [sort, setSort] = useState<FlagSort>({
@@ -497,11 +505,20 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
     () => sortFlags(filterFlags(flags, search, filters), sort),
     [flags, search, filters, sort]
   );
-  const contentFlags = matches.filter((flag) => flag.kind === 'content');
-  const declaredFlags = matches.filter(
-    (flag) => flag.isDeclared && flag.kind !== 'content'
+  // A single kind of flags needs no tabs
+  const hasTabs = new Set(flags.flatMap(getFlagTabs)).size > 1;
+  const tabs = FLAG_TABS.map((key) => ({
+    key,
+    flags: matches.filter((flag) => getFlagTabs(flag).includes(key)),
+  })).filter((tab) => tab.flags.length > 0);
+  // The chosen tab can be empty, or emptied by the search
+  const activeTab = tabs.find(({ key }) => key === storedTab) ?? tabs[0];
+  const activeFlags = activeTab?.flags ?? [];
+  // Content flags are created in Studio, never in the configuration
+  const listedFlags = activeFlags.filter(
+    (flag) => flag.isDeclared || flag.kind === 'content'
   );
-  const undeclaredFlags = matches.filter(
+  const undeclaredFlags = activeFlags.filter(
     (flag) => !flag.isDeclared && flag.kind !== 'content'
   );
 
@@ -553,6 +570,18 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-text/80">
+      {hasTabs && activeTab && (
+        <div className="-mt-4 border-b border-neutral/20 px-1 md:px-7">
+          <SectionTabs
+            tabs={tabs.map(({ key, flags: { length: count } }) => ({
+              key,
+              label: content.tabs[key]({ count }),
+            }))}
+            activeTab={activeTab.key}
+            onTabChange={setStoredTab}
+          />
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
         <div className="flex flex-1 items-center gap-4 max-lg:contents">
           <div className="w-full max-w-md max-lg:max-w-none">
@@ -591,7 +620,7 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
         </div>
       </div>
 
-      {matches.length === 0 && (
+      {!activeTab && (
         <NoResults
           title={content.list.noFlagsFound}
           onReset={() => {
@@ -600,16 +629,13 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
           }}
         />
       )}
-      {declaredFlags.length > 0 && (
-        <FlagRows flags={declaredFlags} {...rowsProps} />
+      {activeTab && activeTab.key !== 'other' && (
+        <p className="px-4 text-neutral md:px-10">
+          {flagRules.contentFlagsDescription}
+        </p>
       )}
-      {contentFlags.length > 0 && (
-        <FlagGroup
-          title={flagRules.contentFlagsTitle({ count: contentFlags.length })}
-          description={flagRules.contentFlagsDescription}
-        >
-          <FlagRows flags={contentFlags} {...rowsProps} />
-        </FlagGroup>
+      {listedFlags.length > 0 && (
+        <FlagRows flags={listedFlags} {...rowsProps} />
       )}
       {undeclaredFlags.length > 0 && (
         <FlagGroup

@@ -21,7 +21,9 @@ vi.mock('@intlayer/design-system/api', () => ({
 
 const { FlagList } = await import('./FlagList');
 
-const createFlag = (fields: Pick<FlagAPI, 'key' | 'kind'>): FlagAPI => ({
+const createFlag = (
+  fields: Pick<FlagAPI, 'key' | 'kind'> & Partial<FlagAPI>
+): FlagAPI => ({
   id: fields.key,
   organizationId: 'organization',
   projectId: 'project',
@@ -77,17 +79,51 @@ it('greys the deletion of a declared flag, and explains why', () => {
   ).toHaveProperty('disabled', false);
 });
 
-it('hides a column in every group, but never the key', () => {
+it('separates the flags by what they drive, without empty tabs', () => {
+  const { page } = renderList([
+    createFlag({ key: 'checkout', kind: 'code' }),
+    createFlag({
+      key: 'content.hero',
+      kind: 'content',
+      content: { dictionaries: ['hero'], tables: [] },
+    }),
+  ]);
+  const getTabs = () =>
+    page
+      // The switches of the values and views are tabs too, without a count
+      .getAllByRole('tab', { name: /\(\d+\)$/ })
+      .map(({ textContent }) => textContent);
+
+  expect(getTabs()).toEqual(['Dictionaries (1)', 'Other (1)']);
+  expect(page.getByText('content.hero')).toBeTruthy();
+  expect(page.queryByText('checkout')).toBeNull();
+
+  flushSync(() =>
+    fireEvent.click(page.getByRole('tab', { name: 'Other (1)' }))
+  );
+
+  expect(page.getByText('checkout')).toBeTruthy();
+  expect(page.queryByText('content.hero')).toBeNull();
+
+  // The search opens the tab that has results
+  flushSync(() =>
+    fireEvent.change(page.getByRole('searchbox'), { target: { value: 'hero' } })
+  );
+
+  expect(getTabs()).toEqual(['Dictionaries (1)']);
+  expect(page.getByText('content.hero')).toBeTruthy();
+});
+
+it('hides a column, but never the key', () => {
   const { container, page } = renderList([
     createFlag({ key: 'checkout', kind: 'code' }),
-    createFlag({ key: 'content.hero', kind: 'content' }),
   ]);
   const getHeaders = () =>
     Array.from(container.querySelectorAll('th'), (header) =>
       header.textContent?.trim()
     );
 
-  expect(getHeaders().filter((header) => header === 'Type')).toHaveLength(2);
+  expect(getHeaders().filter((header) => header === 'Type')).toHaveLength(1);
 
   flushSync(() =>
     fireEvent.click(page.getByRole('checkbox', { name: 'Type', hidden: true }))
