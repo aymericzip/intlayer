@@ -1,7 +1,4 @@
-import {
-  useSession,
-  getSessionApplicationURL,
-} from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import {
   Button,
   buttonVariants,
@@ -31,6 +28,7 @@ import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { GlobalSearch, type GlobalSearchPage } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
+import { useApplicationURL } from '#hooks/useApplicationURL';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
   filterItems,
@@ -41,6 +39,7 @@ import {
 } from '../DashboardSidebar/DashboardSidebar';
 import { SidebarBackButton } from '../DashboardSidebar/SidebarBackButton';
 import { SidebarSettings } from '../DashboardSidebar/SidebarSettings';
+import { ApplicationDropdown } from './ApplicationDropdown';
 import { DashboardNavbarProfile } from './DashboardNavbarProfile';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { NavbarBrandSegment } from './NavbarBrandSegment';
@@ -83,7 +82,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
   const { session } = useSession();
   const { organization, project, roles } = session ?? {};
   const hasSeveralEnvironments = (project?.environments?.length ?? 0) > 1;
-  const applicationURL = getSessionApplicationURL(session);
+  const { applicationURL, applicationURLs } = useApplicationURL();
   const { isCollapsed } = useDashboardSidebar();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -209,6 +208,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
                     {organization && <OrganizationDropdown />}
                     {project && <ProjectDropdown />}
                     {project && <EnvironmentDropdown />}
+                    {project && <ApplicationDropdown />}
                   </Container>
                 </div>
               )}
@@ -226,6 +226,12 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
                   <>
                     <span className="mx-1 h-4 w-px shrink-0 bg-neutral/20" />
                     <EnvironmentDropdown />
+                  </>
+                )}
+                {applicationURLs.length > 1 && (
+                  <>
+                    <span className="mx-1 h-4 w-px shrink-0 bg-neutral/20" />
+                    <ApplicationDropdown />
                   </>
                 )}
               </>

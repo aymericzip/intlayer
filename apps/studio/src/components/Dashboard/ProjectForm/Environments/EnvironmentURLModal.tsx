@@ -3,10 +3,7 @@ import { Input } from '@intlayer/design-system/input';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { type FC, type FormEvent, useId, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-
-/** Whether a value is an absolute http(s) URL. */
-const isWebURL = (value: string): boolean =>
-  URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
+import { isWebURL } from '../projectUrl';
 
 type EnvironmentURLModalProps = {
   environmentName: string;

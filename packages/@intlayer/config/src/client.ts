@@ -1,4 +1,5 @@
 export * from './configFile/buildBrowserConfiguration';
+export { getApplicationURLs } from './utils/applicationDomain';
 export { chunkArray } from './utils/chunkArray';
 export { extractErrorMessage } from './utils/extractErrorMessage';
 export { getPushableDictionaries } from './utils/getPushableDictionaries';

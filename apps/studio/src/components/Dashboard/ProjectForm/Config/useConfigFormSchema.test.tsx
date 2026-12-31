@@ -13,15 +13,22 @@ vi.mock('react-intlayer', () => ({
   }),
 }));
 
-it('accepts the application URL and discards a submitted CMS URL', () => {
+it('accepts the application URLs and discards a submitted CMS URL', () => {
   const editableSettings = {
     locales: ['ar'],
     defaultLocale: 'ar',
-    applicationURL: 'https://app.example.org',
+    applicationURLs: 'https://app.example.org\nhttps://app.example.cn',
   };
 
   const FormProbe = () => {
-    const settings = useConfigFormSchema().parse({
+    const schema = useConfigFormSchema();
+    expect(
+      schema.safeParse({
+        ...editableSettings,
+        applicationURLs: 'https://app.example.org\nexample',
+      }).success
+    ).toBe(false);
+    const settings = schema.parse({
       ...editableSettings,
       cmsURL: 'https://other.example.org',
     });

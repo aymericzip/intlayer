@@ -1,4 +1,5 @@
 import type { ProjectConfiguration } from '@intlayer/backend-contract/project';
+import { getApplicationURLs } from '@intlayer/config/client';
 import {
   usePushProjectConfiguration,
   useSession,
@@ -31,6 +32,7 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { isSettingsAdmin } from '#components/Dashboard/SettingsSectionLayout/settingsSections';
 import { formatMaskedAPIKey } from '#utils/formatMaskedAPIKey';
+import { parseURLLines } from '../projectUrl';
 import {
   type ConfigFormData,
   useConfigFormSchema,
@@ -85,7 +87,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       locales: (projectConfig?.internationalization?.locales as Locale[]) ?? [],
       defaultLocale: projectConfig?.internationalization
         ?.defaultLocale as Locale,
-      applicationURL: projectConfig?.editor?.applicationURL,
+      applicationURLs: getApplicationURLs(projectConfig?.editor).join('\n'),
       // AI Configuration
       aiProvider:
         (projectConfig?.ai?.provider as string | undefined) ?? undefined,
@@ -129,13 +131,18 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       aiConfig.apiKey = data.aiApiKey;
     }
 
+    const [applicationURL, ...otherApplicationURLs] = getApplicationURLs({
+      applicationURL: parseURLLines(data.applicationURLs),
+    });
+
     const configuration: ProjectConfiguration = {
       internationalization: {
         locales: data.locales as Locale[],
         defaultLocale: data.defaultLocale as Locale,
       },
       editor: {
-        applicationURL: data.applicationURL!,
+        applicationURL,
+        ...(otherApplicationURLs.length > 0 && { otherApplicationURLs }),
         cmsURL: projectConfig.editor?.cmsURL,
       },
       ai: Object.keys(aiConfig).length > 0 ? aiConfig : undefined,
@@ -233,9 +240,10 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
         </ConfigFieldset>
 
         <ConfigFieldset title={authSection.title}>
-          <FormInput
-            name="applicationURL"
-            toolParamDescription="URL of the application, used by the visual editor."
+          <FormAutoSizedTextArea
+            name="applicationURLs"
+            toolParamDescription="URLs of the application, one per line, the main one first."
+            dir="ltr"
             label={authSection.applicationURLInput.label.value}
             placeholder={authSection.applicationURLInput.placeholder.value}
             description={authSection.applicationURLInput.description.value}

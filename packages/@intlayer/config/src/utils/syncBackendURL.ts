@@ -1,8 +1,12 @@
-import type { AuthConfig, StudioConfig } from '@intlayer/types/config';
+import type {
+  AuthConfig,
+  CustomAuthConfig,
+  StudioConfig,
+} from '@intlayer/types/config';
 
 /** Sections of a configuration that can hold the backend URL. */
 type BackendURLSections = {
-  auth?: Partial<AuthConfig>;
+  auth?: CustomAuthConfig;
   studio?: Partial<StudioConfig>;
 };
 

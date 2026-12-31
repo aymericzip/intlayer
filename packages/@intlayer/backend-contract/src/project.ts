@@ -54,7 +54,10 @@ export const projectConfigurationSchema = z.looseObject({
   ),
   editor: z.optional(
     z.looseObject({
+      /** Main URL, opened by default. */
       applicationURL: z.optional(typedStringSchema<URLType>()),
+      /** Other URLs, when it is served on several domains. */
+      otherApplicationURLs: z.optional(z.array(typedStringSchema<URLType>())),
       cmsURL: z.optional(typedStringSchema<URLType>()),
     })
   ),
@@ -71,7 +74,7 @@ export const projectConfigurationSchema = z.looseObject({
   analytics: z.optional(
     z.looseObject({
       enabled: z.optional(z.boolean()),
-      /** Other domains the app is served on, with those of its locales. */
+      /** Domains of the locales, from `routing.domains`. */
       domains: z.optional(z.array(z.string())),
       /** Signed-in users of the app (`analytics.auth`). */
       auth: z.optional(

@@ -3,6 +3,7 @@ import {
   findSiteApplication,
   getEnvironmentApplicationURL,
   getProjectApplicationURLs,
+  getOriginDomain,
   isFromProjectDomain,
 } from './projectApplicationURLs';
 
@@ -26,7 +27,7 @@ describe('getProjectApplicationURLs', () => {
     ]);
   });
 
-  it('adds the other domains of the project', () => {
+  it('adds the domains of the locales', () => {
     const applicationURLs = getProjectApplicationURLs({
       configuration: {
         editor: { applicationURL: 'https://example.com' },
@@ -99,6 +100,23 @@ describe('isFromProjectDomain', () => {
   });
 });
 
+describe('getOriginDomain', () => {
+  it('names the domain of public pages only', () => {
+    expect(getOriginDomain('https://www.example.cn')).toBe('example.cn');
+    expect(getOriginDomain('https://fr.example.com')).toBe('fr.example.com');
+
+    for (const origin of [
+      undefined,
+      'null',
+      'http://localhost:3000',
+      'http://192.168.1.10:3000',
+      'http://[::1]:3000',
+    ]) {
+      expect(getOriginDomain(origin)).toBeUndefined();
+    }
+  });
+});
+
 describe('findSiteApplication', () => {
   it('finds the environment with the most precise domain', () => {
     expect(
@@ -112,6 +130,28 @@ describe('findSiteApplication', () => {
       environment: null,
     });
     expect(findSiteApplication(project, 'https://other.com')).toBeNull();
+  });
+
+  it('finds an application by any of its URLs', () => {
+    const severalURLs = {
+      configuration: {
+        editor: {
+          applicationURL: 'https://example.com',
+          otherApplicationURLs: ['https://example.cn'],
+        },
+      },
+    };
+
+    expect(findSiteApplication(severalURLs, 'https://www.example.cn')).toEqual({
+      applicationURL: 'https://example.cn',
+      environment: null,
+    });
+    expect(
+      isFromProjectDomain(
+        'https://example.app',
+        getProjectApplicationURLs(severalURLs)
+      )
+    ).toBe(false);
   });
 
   it('prefers production on the same domain', () => {

@@ -70,4 +70,18 @@ describe('auth credentials', () => {
       expect(JSON.stringify(configuration)).not.toContain('private_secret');
     }
   });
+
+  it('keeps the first application URL as the main one', () => {
+    const auth = buildAuthFields({
+      applicationURL: ['https://example.com', 'https://example.cn'],
+    });
+
+    expect(auth.applicationURL).toBe('https://example.com');
+    expect(auth.otherApplicationURLs).toEqual(['https://example.cn']);
+    // A resolved configuration can be resolved again
+    expect(buildAuthFields(auth)).toEqual(auth);
+    expect(
+      buildAuthFields({ applicationURL: 'https://example.com' })
+    ).not.toHaveProperty('otherApplicationURLs');
+  });
 });

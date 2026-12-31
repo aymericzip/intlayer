@@ -435,6 +435,19 @@ describe('Configuration Validation', () => {
         },
       })
     ).toEqual([]);
+    expect(
+      await validateConfiguration({
+        auth: {
+          clientId: 'public_id',
+          applicationURL: ['https://example.com', 'https://example.cn'],
+        },
+      })
+    ).toEqual([]);
+    expect(
+      await validateConfiguration({
+        auth: { clientId: 'public_id', applicationURL: [] },
+      })
+    ).toHaveLength(1);
     expect(await validateConfiguration({ auth: {} })).toEqual([]);
   });
 });

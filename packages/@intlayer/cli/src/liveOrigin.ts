@@ -1,5 +1,10 @@
 import type { IncomingMessage } from 'node:http';
-import { isFromApplicationDomain, isLocalURL } from '@intlayer/config/utils';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+  isLocalURL,
+} from '@intlayer/config/utils';
+import type { AuthConfig } from '@intlayer/types/config';
 
 /** First value of a header a chain of proxies may repeat. */
 const getFirstValue = (
@@ -11,15 +16,15 @@ const getFirstValue = (
 
 /**
  * Whether a page may read the live routes: the origin serving them, the
- * domain of `auth.applicationURL`, or a local page. A request without `Origin` is a
+ * domains of `auth.applicationURL`, or a local page. A request without `Origin` is a
  * same-origin read or the application server, so it is accepted.
  *
  * @param request - Request of a live route.
- * @param applicationURL - `auth.applicationURL` of the configuration.
+ * @param auth - `auth` section of the configuration.
  */
 export const isAllowedLiveOrigin = (
   { headers }: Pick<IncomingMessage, 'headers'>,
-  applicationURL: string | undefined
+  auth: Pick<AuthConfig, 'applicationURL' | 'otherApplicationURLs'>
 ): boolean => {
   const { origin } = headers;
 
@@ -31,6 +36,8 @@ export const isAllowedLiveOrigin = (
     origin === `https://${host}` ||
     origin === `http://${host}` ||
     isLocalURL(origin) ||
-    isFromApplicationDomain(origin, applicationURL)
+    getApplicationURLs(auth).some((applicationURL) =>
+      isFromApplicationDomain(origin, applicationURL)
+    )
   );
 };

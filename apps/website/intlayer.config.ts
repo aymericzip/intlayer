@@ -86,7 +86,11 @@ const config: CustomIntlayerConfig = {
     // },
   },
   auth: {
-    applicationURL: import.meta.env.VITE_WEBSITE_URL,
+    applicationURL: [
+      import.meta.env.VITE_WEBSITE_URL ?? '',
+      // The Chinese website is a build of this app: same project, same reports
+      'https://intlayer.cn',
+    ],
     clientId: import.meta.env.INTLAYER_CLIENT_ID,
     clientSecret: import.meta.env.INTLAYER_CLIENT_SECRET,
     backendURL: import.meta.env.VITE_BACKEND_URL,
@@ -112,8 +116,6 @@ const config: CustomIntlayerConfig = {
     enabled: true,
     // Same visit from intlayer.org to studio.intlayer.org
     crossDomain: true,
-    // The Chinese website is a build of this app: same project, same reports
-    domains: ['intlayer.cn'],
   },
 };
 

@@ -147,7 +147,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   };
 
   const handleLiveRequest = (req: IncomingMessage, res: ServerResponse) => {
-    if (!isAllowedLiveOrigin(req, configuration.auth.applicationURL)) {
+    if (!isAllowedLiveOrigin(req, configuration.auth)) {
       // Never cached: a CDN would serve it to the application too
       res.writeHead(403, {
         'Content-Type': 'text/plain; charset=utf-8',

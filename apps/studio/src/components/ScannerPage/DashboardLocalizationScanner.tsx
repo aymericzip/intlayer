@@ -1,7 +1,4 @@
-import {
-  useSession,
-  getSessionApplicationURL,
-} from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import {
@@ -16,6 +13,7 @@ import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { MagneticLink } from '#components/Link/MagneticLink';
+import { useApplicationURL } from '#hooks/useApplicationURL';
 import { isLocalUrl } from './isLocalUrl';
 import { PageList } from './PageList';
 
@@ -122,17 +120,18 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
 export const DashboardLocalizationScanner: FC = () => {
   const { session } = useSession();
   const project = session?.project;
-  const applicationURL = getSessionApplicationURL(session);
+  const { applicationURL, applicationURLs } = useApplicationURL();
 
   if (!project || !applicationURL || isLocalUrl(applicationURL)) {
     return <PublicUrlRequired url={applicationURL} />;
   }
 
-  const hasOwnURL =
-    applicationURL !== project.configuration?.editor?.applicationURL;
+  const [mainURL] = applicationURLs;
+  const hasOwnURL = mainURL !== project.configuration?.editor?.applicationURL;
   const scopeId = [
     project.id,
     ...(hasOwnURL && session.environment ? [session.environment.id] : []),
+    ...(applicationURL === mainURL ? [] : [applicationURL]),
   ].join('-');
 
   return (

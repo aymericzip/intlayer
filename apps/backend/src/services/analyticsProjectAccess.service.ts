@@ -110,7 +110,9 @@ export const findAnalyticsProjectsByURL = async (
     {
       $or: [
         { 'configuration.editor.applicationURL': pattern },
+        { 'configuration.editor.otherApplicationURLs': pattern },
         { 'environments.configuration.editor.applicationURL': pattern },
+        { 'environments.configuration.editor.otherApplicationURLs': pattern },
       ],
     },
     0,

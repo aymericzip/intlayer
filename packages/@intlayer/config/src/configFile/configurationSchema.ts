@@ -3,6 +3,7 @@ import type { ContentFormat } from '@intlayer/types/contentRule';
 import { FLAG_KEY_MAX_LENGTH, FLAG_KEY_PATTERN } from '@intlayer/types/flag';
 import { z } from 'zod/mini';
 import englishLocale from 'zod/v4/locales/en.js';
+import { getApplicationURLs } from '../utils/applicationDomain';
 import {
   getMovedEditorKeyMessage,
   getReplacedKeyMessage,
@@ -294,18 +295,20 @@ export const authSchema = z
   .object({
     clientId: z.optional(z.string()),
     clientSecret: z.optional(z.string()),
-    applicationURL: optionalURLSchema,
+    applicationURL: z.union([optionalURLSchema, z.array(optionalURLSchema)]),
     backendURL: optionalURLSchema,
   })
   .check(
     z.superRefine(({ clientId, applicationURL }, context) => {
-      if (!clientId || applicationURL) return;
+      if (!clientId || getApplicationURLs({ applicationURL }).length > 0) {
+        return;
+      }
 
       context.addIssue({
         code: 'custom',
         input: applicationURL,
         message:
-          'Required with `auth.clientId`: analytics, Live Content and Intlayer Database only answer the pages of its domain',
+          'Required with `auth.clientId`: analytics, Live Content and Intlayer Database only answer the pages of its domains',
         path: ['applicationURL'],
       });
     })
@@ -380,7 +383,6 @@ export const analyticsSchema = z.object({
   sampleRate: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
   deviceSignature: z.optional(z.boolean()),
   crossDomain: z.optional(z.boolean()),
-  domains: z.optional(z.array(z.string().check(z.minLength(1)))),
   auth: z.optional(analyticsAuthSchema),
 });
 

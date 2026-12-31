@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { isFromApplicationDomain, isLocalURL } from './applicationDomain';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+  isLocalURL,
+} from './applicationDomain';
 
 const APPLICATION_URL = 'https://www.example.com/app';
 
@@ -45,5 +49,23 @@ describe('isLocalURL', () => {
     expect(isLocalURL('http://[::1]:3000')).toBe(true);
     expect(isLocalURL('https://localhost.evil.com')).toBe(false);
     expect(isLocalURL(undefined)).toBe(false);
+  });
+});
+
+describe('getApplicationURLs', () => {
+  it('reads one URL, a list, and the resolved form', () => {
+    const urls = ['https://example.com', 'https://example.cn'];
+
+    expect(getApplicationURLs({ applicationURL: urls[0] })).toEqual([urls[0]!]);
+    expect(
+      getApplicationURLs({ applicationURL: [...urls, undefined, '', urls[0]] })
+    ).toEqual(urls);
+    expect(
+      getApplicationURLs({
+        applicationURL: urls[0],
+        otherApplicationURLs: urls.slice(1),
+      })
+    ).toEqual(urls);
+    expect(getApplicationURLs(undefined)).toEqual([]);
   });
 });

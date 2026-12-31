@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import { getSessionApplicationURL } from './getSessionApplicationURL';
+import {
+  getSessionApplicationURL,
+  getSessionApplicationURLs,
+} from './getSessionApplicationURL';
 
 type Session = NonNullable<Parameters<typeof getSessionApplicationURL>[0]>;
 
@@ -33,5 +36,23 @@ describe('getSessionApplicationURL', () => {
       )
     ).toBe('https://example.com');
     expect(getSessionApplicationURL(null)).toBeUndefined();
+  });
+});
+
+describe('getSessionApplicationURLs', () => {
+  it('lists the URLs of the environment, without those of the project', () => {
+    const editor = {
+      applicationURL: 'https://staging.dev',
+      otherApplicationURLs: ['https://staging.cn'],
+    };
+
+    expect(
+      getSessionApplicationURLs(
+        createSession({ isDefault: false, configuration: { editor } })
+      )
+    ).toEqual(['https://staging.dev', 'https://staging.cn']);
+    expect(getSessionApplicationURLs(createSession(null))).toEqual([
+      'https://example.com',
+    ]);
   });
 });

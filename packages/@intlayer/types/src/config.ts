@@ -462,6 +462,9 @@ export type AuthConfig = {
    */
   applicationURL?: URLType;
 
+  /** Other URLs of the application, when `applicationURL` is a list. */
+  otherApplicationURLs?: URLType[];
+
   /**
    * URL of the Intlayer backend API, which issued `clientId` and
    * `clientSecret`. Change it when you self-host Studio.
@@ -469,6 +472,25 @@ export type AuthConfig = {
    * Default: `'https://back.intlayer.org'`
    */
   backendURL?: URLType;
+};
+
+/** {@link AuthConfig} as written in the configuration file. */
+export type CustomAuthConfig = Partial<
+  Omit<AuthConfig, 'applicationURL' | 'otherApplicationURLs'>
+> & {
+  /**
+   * URL of the application, or the list of its URLs when it is served on
+   * several domains. The visual editor and Studio open the first one by default.
+   *
+   * Required with `clientId`: only the pages of these domains and their
+   * subdomains may use the public key. The analytics events of any other domain
+   * are refused.
+   *
+   * Example: `['https://example.com', 'https://example.cn']`
+   *
+   * Default: `undefined`
+   */
+  applicationURL?: URLType | URLType[];
 };
 
 /**
@@ -653,16 +675,6 @@ export type AnalyticsConfig = {
    * Default: false
    */
   crossDomain?: boolean;
-
-  /**
-   * Other domains the application is served on, whose visits join the same
-   * reports. The domain of `auth.applicationURL`, its subdomains and
-   * `routing.domains` are always accepted. Read by the backend, after
-   * `intlayer config push`: never in the application bundle.
-   *
-   * Example: `['example.cn']`
-   */
-  domains?: string[];
 
   /**
    * Signed-in users, given to `useTracker().identify()`. Read by the backend,
@@ -1428,7 +1440,7 @@ export type CustomIntlayerConfig = {
    * }
    * ```
    */
-  auth?: Partial<AuthConfig>;
+  auth?: CustomAuthConfig;
 
   /**
    * Visual editor configuration

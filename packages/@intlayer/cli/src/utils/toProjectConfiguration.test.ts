@@ -42,16 +42,18 @@ describe('toProjectConfiguration', () => {
     expect(body).not.toContain('client-id');
   });
 
-  it('sends the domains of the locales with those of the analytics', () => {
+  it('sends the domains of the locales', () => {
     const { analytics } = toProjectConfiguration({
       ...configuration,
-      routing: { domains: { en: 'example.com', zh: 'example.cn' } },
-      analytics: { enabled: true, domains: ['example.cn', 'example.jp'] },
+      routing: {
+        domains: { en: 'example.com', fr: 'example.com', zh: 'example.cn' },
+      },
+      analytics: { enabled: true },
     } as unknown as IntlayerConfig);
 
     expect(analytics).toEqual({
       enabled: true,
-      domains: ['example.com', 'example.cn', 'example.jp'],
+      domains: ['example.com', 'example.cn'],
     });
   });
 

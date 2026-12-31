@@ -1,6 +1,7 @@
 import type {
   AnalyticsConfig,
   AuthConfig,
+  CustomAuthConfig,
   StudioConfig,
   CustomIntlayerConfig,
   CustomRoutingConfig,
@@ -40,6 +41,7 @@ import {
   STUDIO_URL,
   DICTIONARY_PRIORITY_STRATEGY,
 } from '../defaultValues/studio';
+import { getApplicationURLs } from '../utils/applicationDomain';
 import { getStorageAttributes } from '../utils/getStorageAttributes';
 import { syncBackendURL } from '../utils/syncBackendURL';
 
@@ -305,13 +307,20 @@ const getExplicitPort = (url: string | undefined): number | undefined => {
  * @returns A fully-defaulted {@link AuthConfig}.
  */
 export const buildAuthFields = (
-  customConfiguration?: Partial<AuthConfig>
-): AuthConfig => ({
-  clientId: customConfiguration?.clientId,
-  clientSecret: customConfiguration?.clientSecret,
-  applicationURL: customConfiguration?.applicationURL || APPLICATION_URL,
-  backendURL: customConfiguration?.backendURL || BACKEND_URL,
-});
+  customConfiguration?: CustomAuthConfig &
+    Pick<AuthConfig, 'otherApplicationURLs'>
+): AuthConfig => {
+  const [applicationURL, ...otherApplicationURLs] =
+    getApplicationURLs(customConfiguration);
+
+  return {
+    clientId: customConfiguration?.clientId,
+    clientSecret: customConfiguration?.clientSecret,
+    applicationURL: applicationURL ?? APPLICATION_URL,
+    ...(otherApplicationURLs.length > 0 && { otherApplicationURLs }),
+    backendURL: customConfiguration?.backendURL || BACKEND_URL,
+  };
+};
 
 /**
  * Build the visual editor section of the Intlayer configuration.
@@ -372,8 +381,7 @@ export const buildLiveContentFields = (
  * An explicit `enabled` value always wins, so a project whose package manager
  * hides the package from the project root can still opt back in.
  *
- * `analytics.auth` and `analytics.domains` are left out: only the backend reads
- * them, never the browser.
+ * `analytics.auth` is left out: only the backend reads it, never the browser.
  *
  * @param customConfiguration - Partial user-supplied analytics config.
  * @param isPackageInstalled - Whether `@intlayer/analytics` is installed in the

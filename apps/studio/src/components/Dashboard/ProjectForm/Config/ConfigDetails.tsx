@@ -1,5 +1,8 @@
 import type { ProjectConfiguration } from '@intlayer/backend-contract/project';
-import { mergeDefaultsReplacingArrays } from '@intlayer/config/client';
+import {
+  getApplicationURLs,
+  mergeDefaultsReplacingArrays,
+} from '@intlayer/config/client';
 import {
   usePushProjectConfiguration,
   useSession,
@@ -152,6 +155,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
   }
 
   const { internationalization, editor, ai } = projectConfig;
+  const applicationURLs = getApplicationURLs(editor);
   const notSet = (
     <span className="text-neutral">{aiSection.apiKey.notConfigured}</span>
   );
@@ -273,15 +277,20 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
 
       <ConfigSection title={authSection.title}>
         <SettingsDetail label={authSection.applicationURL.title}>
-          {editor?.applicationURL ? (
-            <Link
-              to={editor.applicationURL}
-              label={authSection.applicationURL.label.value}
-              isExternalLink
-              color="text"
-            >
-              <bdi dir="ltr">{editor.applicationURL}</bdi>
-            </Link>
+          {applicationURLs.length > 0 ? (
+            <span className="flex flex-col gap-1">
+              {applicationURLs.map((applicationURL) => (
+                <Link
+                  key={applicationURL}
+                  to={applicationURL}
+                  label={authSection.applicationURL.label.value}
+                  isExternalLink
+                  color="text"
+                >
+                  <bdi dir="ltr">{applicationURL}</bdi>
+                </Link>
+              ))}
+            </span>
           ) : (
             notSet
           )}

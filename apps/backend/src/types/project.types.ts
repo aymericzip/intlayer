@@ -35,6 +35,7 @@ type ProjectConfigInternationalization = Partial<
  */
 type ProjectConfigEditor = {
   applicationURL?: IntlayerConfig['auth']['applicationURL'];
+  otherApplicationURLs?: IntlayerConfig['auth']['otherApplicationURLs'];
   cmsURL?: IntlayerConfig['studio']['url'];
 };
 
@@ -78,7 +79,7 @@ export type ProjectConfiguration = {
   liveContent?: { enabled?: boolean; url?: string };
   analytics?: {
     enabled?: boolean;
-    /** Other domains the app is served on. */
+    /** Domains of the locales, from `routing.domains`. */
     domains?: string[];
     auth?: ProjectAnalyticsAuth;
   };

@@ -1,9 +1,14 @@
-import { isFromApplicationDomain } from '@intlayer/config/utils';
+import { isIP } from 'node:net';
+import {
+  getApplicationURLs,
+  isFromApplicationDomain,
+  isLocalURL,
+} from '@intlayer/config/utils';
 import { getDomainOrigin } from '@intlayer/core/localization';
 
 type ApplicationURLConfiguration = {
-  editor?: { applicationURL?: string };
-  /** Other domains, such as the ones of the locales. */
+  editor?: { applicationURL?: string; otherApplicationURLs?: string[] };
+  /** Domains of the locales. */
   analytics?: { domains?: string[] };
 };
 
@@ -19,8 +24,16 @@ type ProjectApplication<Environment extends EnvironmentApplication> = {
 };
 
 /** Mongoose projection of the fields read by {@link getProjectApplicationURLs}. */
-export const APPLICATION_URL_FIELDS =
-  'configuration.editor.applicationURL configuration.analytics.domains environments.configuration.editor.applicationURL environments.configuration.analytics.domains';
+export const APPLICATION_URL_FIELDS = [
+  'editor.applicationURL',
+  'editor.otherApplicationURLs',
+  'analytics.domains',
+]
+  .flatMap((field) => [
+    `configuration.${field}`,
+    `environments.configuration.${field}`,
+  ])
+  .join(' ');
 
 /**
  * URLs a project is served on: its own, then those of each environment, with
@@ -38,7 +51,7 @@ export const getProjectApplicationURLs = <
     configuration,
     ...environments.map((environment) => environment.configuration),
   ].flatMap((source) => [
-    ...(source?.editor?.applicationURL ? [source.editor.applicationURL] : []),
+    ...getApplicationURLs(source?.editor),
     ...(source?.analytics?.domains ?? []).map(getDomainOrigin),
   ]);
 
@@ -82,6 +95,24 @@ export const isFromProjectDomain = (
     isFromApplicationDomain(origin, applicationURL)
   );
 
+/**
+ * Domain of an `Origin` header, without `www.`.
+ *
+ * @param origin - `Origin` header of the request.
+ * @returns `undefined` for a local page, an IP address or an invalid origin.
+ */
+export const getOriginDomain = (
+  origin: string | undefined
+): string | undefined => {
+  if (!origin || !URL.canParse(origin) || isLocalURL(origin)) return undefined;
+
+  const { hostname } = new URL(origin);
+  const isDomainName =
+    hostname.includes('.') && !hostname.startsWith('[') && !isIP(hostname);
+
+  return isDomainName ? hostname.replace(/^www\./, '') : undefined;
+};
+
 /** What serves a page: an environment, or production when `null`. */
 export type SiteApplication<Environment> = {
   applicationURL: string;
@@ -104,15 +135,14 @@ export const findSiteApplication = <Environment extends EnvironmentApplication>(
     null,
     ...(project.environments ?? []),
   ].flatMap((environment) => {
-    const applicationURL = (environment ?? project).configuration?.editor
-      ?.applicationURL;
+    const { editor } = (environment ?? project).configuration ?? {};
 
-    return applicationURL && isFromApplicationDomain(url, applicationURL)
-      ? {
-          applicationURL,
-          environment: environment?.isDefault ? null : environment,
-        }
-      : [];
+    return getApplicationURLs(editor)
+      .filter((applicationURL) => isFromApplicationDomain(url, applicationURL))
+      .map((applicationURL) => ({
+        applicationURL,
+        environment: environment?.isDefault ? null : environment,
+      }));
   });
 
   const getDomainLength = ({

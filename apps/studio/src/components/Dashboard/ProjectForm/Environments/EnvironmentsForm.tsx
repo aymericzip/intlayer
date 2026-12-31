@@ -168,7 +168,12 @@ export const EnvironmentsForm: FC = () => {
         // The configuration is replaced as a whole
         configuration: {
           ...configuration,
-          editor: { ...configuration?.editor, applicationURL },
+          editor: {
+            ...configuration?.editor,
+            applicationURL,
+            // Without its own URL, the environment uses those of the project
+            ...(!applicationURL && { otherApplicationURLs: undefined }),
+          },
         },
       },
       { onSuccess: () => setEnvironmentToEdit(null) }

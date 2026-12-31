@@ -466,7 +466,7 @@ export const resetToProductionEnvironment = async (
 
 /**
  * Configuration copied from an environment to another, which stays served on
- * its own URL.
+ * its own URLs.
  */
 const copyConfiguration = (
   source: ProjectConfiguration,
@@ -478,7 +478,11 @@ const copyConfiguration = (
 
   return {
     ...configuration,
-    editor: { ...editor, applicationURL: target?.editor?.applicationURL },
+    editor: {
+      ...editor,
+      applicationURL: target?.editor?.applicationURL,
+      otherApplicationURLs: target?.editor?.otherApplicationURLs,
+    },
   };
 };
 

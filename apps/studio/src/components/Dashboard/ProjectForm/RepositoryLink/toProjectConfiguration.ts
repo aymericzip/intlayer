@@ -1,4 +1,5 @@
 import type { ProjectConfiguration } from '@intlayer/backend-contract/project';
+import { getApplicationURLs } from '@intlayer/config/client';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /**
@@ -11,12 +12,16 @@ export const toProjectConfiguration = ({
   studio,
   editor,
   ...sections
-}: Partial<IntlayerConfig>): ProjectConfiguration =>
-  ({
+}: Partial<IntlayerConfig>): ProjectConfiguration => {
+  const [applicationURL, ...otherApplicationURLs] = getApplicationURLs(auth);
+
+  return {
     ...sections,
     editor: {
       ...editor,
-      applicationURL: auth?.applicationURL,
+      applicationURL,
+      ...(otherApplicationURLs.length > 0 && { otherApplicationURLs }),
       cmsURL: studio?.url,
     },
-  }) as ProjectConfiguration;
+  } as ProjectConfiguration;
+};

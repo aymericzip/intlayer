@@ -17,7 +17,7 @@ type PushProjectConfigurationBody = Parameters<
  * those keys. `auth` itself is left out: the
  * backend has no use for the access key it authenticates with. The issuers of
  * `database.auth` stand for `analytics.auth.jwt` when it is not set, and the
- * domains of the locales join `analytics.domains`.
+ * domains of the locales are sent as `analytics.domains`.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @returns The project configuration body, without the sidebar sections
@@ -30,18 +30,16 @@ export const toProjectConfiguration = (
   const { analytics, database, routing } = configuration;
   const jwt = analytics?.auth?.jwt ?? database?.auth?.jwt;
 
-  const domains = [
-    ...new Set([
-      ...Object.values(routing?.domains ?? {}),
-      ...(analytics?.domains ?? []),
-    ]),
-  ];
+  const domains = [...new Set(Object.values(routing?.domains ?? {}))];
 
   return {
     ...sections,
     editor: {
       ...editor,
       applicationURL: auth?.applicationURL,
+      ...(auth?.otherApplicationURLs && {
+        otherApplicationURLs: auth.otherApplicationURLs,
+      }),
       cmsURL: studio?.url,
     },
     studio: { backendURL: auth?.backendURL },

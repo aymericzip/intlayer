@@ -2,6 +2,7 @@ import { AiProviders } from '@intlayer/types/config';
 import { Locales } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { isWebURL, parseURLLines } from '../projectUrl';
 
 const localeValues = Object.values(Locales) as [string, ...string[]];
 const aiProviderValues = Object.values(AiProviders) as [string, ...string[]];
@@ -25,10 +26,14 @@ export const useConfigFormSchema = () => {
       defaultLocale: z.enum(localeValues, {
         error: () => defaultLocaleRequired.value,
       }),
-      applicationURL: z.union([
-        z.optional(z.url({ error: invalidUrl.value })),
-        z.literal(''),
-      ]),
+      /** One URL per line, the main one first. */
+      applicationURLs: z.optional(
+        z.string().check(
+          z.refine((value) => parseURLLines(value).every(isWebURL), {
+            message: invalidUrl.value,
+          })
+        )
+      ),
       // AI Configuration
       aiProvider: z.optional(z.enum(aiProviderValues)),
       aiModel: z.union([z.optional(z.string()), z.literal('')]),

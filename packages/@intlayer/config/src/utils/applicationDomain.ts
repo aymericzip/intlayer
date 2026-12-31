@@ -49,3 +49,26 @@ export const isFromApplicationDomain = (
 
   return hostname === domain || hostname.endsWith(`.${domain}`);
 };
+
+/** Where the URLs of an application are written, in a file or once resolved. */
+type ApplicationURLSource = {
+  applicationURL?: string | readonly (string | undefined)[];
+  otherApplicationURLs?: readonly string[];
+};
+
+/**
+ * URLs an application is served on, the main one first.
+ *
+ * @param source - `auth` section of the configuration, or the settings stored
+ * on the project.
+ */
+export const getApplicationURLs = ({
+  applicationURL,
+  otherApplicationURLs = [],
+}: ApplicationURLSource = {}): string[] => [
+  ...new Set(
+    [applicationURL, otherApplicationURLs]
+      .flat()
+      .filter((url): url is string => Boolean(url))
+  ),
+];

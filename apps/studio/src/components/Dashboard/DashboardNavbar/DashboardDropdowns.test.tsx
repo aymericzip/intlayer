@@ -5,6 +5,7 @@ import { type ReactNode, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
+import { ApplicationDropdown } from './ApplicationDropdown';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { OrganizationDropdown } from './OrganizationDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
@@ -25,8 +26,20 @@ const pendingSelection = { isPending: true, variables: 'second' };
 vi.mock('@intlayer/design-system/icons', () => ({
   Check: () => null,
   ChevronsUpDown: () => null,
+  Globe: () => null,
   Plus: () => null,
   Search: () => null,
+}));
+
+let applicationURLs: string[] = [];
+const selectApplicationURL = vi.fn();
+
+vi.mock('#hooks/useApplicationURL', () => ({
+  useApplicationURL: () => ({
+    applicationURL: applicationURLs[0],
+    applicationURLs,
+    selectApplicationURL,
+  }),
 }));
 
 vi.mock('@intlayer/design-system/hooks', () => ({ useIsMounted: () => true }));
@@ -38,6 +51,8 @@ vi.mock('#hooks/useLocalizedNavigate', () => ({
 vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
     projectTrigger: { label: { value: 'Projects' } },
+    applicationTrigger: { label: { value: 'Applications' } },
+    searchApplication: { value: 'Search' },
     environmentTrigger: { label: { value: 'Environments' } },
 
     createNewProject: { label: { value: 'New project' }, text: 'New project' },
@@ -352,4 +367,18 @@ it('opens projects after creation without changing the session again', () => {
   expect(unselectProject).not.toHaveBeenCalled();
   expect(selectOrganization).not.toHaveBeenCalled();
   expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: '/projects' });
+});
+
+it('switches between the URLs of an application served on several', () => {
+  applicationURLs = ['https://example.com'];
+  renderComponent(<ApplicationDropdown />);
+  expect(screen.queryByRole('button', { name: 'Applications' })).toBeNull();
+
+  applicationURLs = ['https://example.com', 'https://example.cn'];
+  renderComponent(<ApplicationDropdown />);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'example.cn', hidden: true })
+  );
+
+  expect(selectApplicationURL).toHaveBeenCalledWith('https://example.cn');
 });

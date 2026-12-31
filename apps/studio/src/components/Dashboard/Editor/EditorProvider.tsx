@@ -1,7 +1,4 @@
-import {
-  useSession,
-  getSessionApplicationURL,
-} from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import {
   EditorProvider as EditorProviderComponent,
   getProjectEditorConfiguration,
@@ -9,6 +6,7 @@ import {
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import type { FC, PropsWithChildren, RefObject } from 'react';
+import { useApplicationURL } from '#hooks/useApplicationURL';
 import { ApplicationNotRunningView } from './ApplicationNotRunningView/ApplicationNotRunningView';
 import { checkApplicationConnection } from './checkApplicationConnection';
 import { CheckingApplicationStatusView } from './CheckingApplicationStatusView/CheckingApplicationStatusView';
@@ -29,6 +27,7 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
   configuration,
 }) => {
   const { session } = useSession();
+  const { applicationURL: selectedURL } = useApplicationURL();
   const projectConfiguration = session?.project?.configuration;
   const intlayerConfig =
     configuration ??
@@ -37,7 +36,7 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
         ...projectConfiguration,
         editor: {
           ...projectConfiguration.editor,
-          applicationURL: getSessionApplicationURL(session),
+          applicationURL: selectedURL,
         },
       }
     );
