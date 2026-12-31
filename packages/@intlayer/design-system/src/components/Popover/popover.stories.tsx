@@ -403,7 +403,12 @@ export const ClickPanel: Story = {
           Toggle panel
         </Popover.Trigger>
 
-        <Popover.Panel identifier="click-panel" className="w-64 p-3">
+        <Popover.Panel
+          identifier="click-panel"
+          className="w-64 p-3"
+          xAlign="center"
+          displayArrow
+        >
           <p className="text-sm">Not clipped by the scrolling container.</p>
         </Popover.Panel>
       </Popover>

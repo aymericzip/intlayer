@@ -192,10 +192,9 @@ export type DetailProps = ComponentProps<typeof Container> & {
  * Arrow of the panel: a soft bump whose sides flare into the border, drawn over
  * it so that the outline runs from the panel to the tip without a corner.
  */
-const PopoverArrow: FC<Required<Pick<DetailProps, 'xAlign' | 'yAlign'>>> = ({
-  xAlign,
-  yAlign,
-}) => (
+export const PopoverArrow: FC<
+  Pick<DetailProps, 'xAlign' | 'yAlign' | 'className'>
+> = ({ xAlign, yAlign, className }) => (
   <svg
     aria-hidden="true"
     viewBox="0 0 20 10"
@@ -205,7 +204,8 @@ const PopoverArrow: FC<Required<Pick<DetailProps, 'xAlign' | 'yAlign'>>> = ({
       xAlign === 'center' && 'left-1/2 -translate-x-1/2',
       xAlign === 'end' && 'inset-e-3',
       yAlign === 'below' && 'bottom-full',
-      yAlign === 'above' && 'top-full rotate-180'
+      yAlign === 'above' && 'top-full rotate-180',
+      className
     )}
   >
     <path

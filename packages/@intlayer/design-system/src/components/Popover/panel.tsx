@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Container } from '../Container';
 import {
+  PopoverArrow,
   type PopoverXAlign,
   type PopoverYAlign,
   usePopoverIds,
@@ -20,8 +21,11 @@ import {
 /** Gap kept between the trigger and the panel, and from the viewport edges. */
 const PANEL_GAP = 8;
 
+/** Closest the arrow center gets to a side, clear of the rounded corners. */
+const ARROW_INSET = 22;
+
 /** Horizontal alignment of a `Popover.Panel` against its trigger */
-export type PopoverPanelXAlign = Exclude<PopoverXAlign, 'center'>;
+export type PopoverPanelXAlign = PopoverXAlign;
 
 /** Props of the click-toggled `Popover.Panel` */
 export type PopoverPanelProps = Omit<
@@ -34,6 +38,8 @@ export type PopoverPanelProps = Omit<
   xAlign?: PopoverPanelXAlign | `${PopoverPanelXAlign}`;
   /** Preferred vertical side, flipped when the viewport is too short */
   yAlign?: PopoverYAlign | `${PopoverYAlign}`;
+  /** Whether to display the arrow pointing at the trigger */
+  displayArrow?: boolean;
   /** Called when the panel opens or closes, before the change is painted */
   onOpenChange?: (isOpen: boolean) => void;
   /** Panel element, e.g. to close it with `hidePopover()` */
@@ -43,6 +49,7 @@ export type PopoverPanelProps = Omit<
 /**
  * Places the panel next to its trigger, on the preferred side when it fits,
  * otherwise on the side with the most room, and always inside the viewport.
+ * Exposes the side and the trigger center for the arrow to follow.
  */
 export const positionPanel = (
   trigger: HTMLElement,
@@ -62,13 +69,16 @@ export const positionPanel = (
   const fitsLeftAligned =
     leftAlignedLeft + panelWidth <= viewportWidth - PANEL_GAP;
   const fitsRightAligned = rightAlignedLeft >= PANEL_GAP;
-  const left = isLeftAligned
+  const triggerCenter = triggerRect.left + triggerRect.width / 2;
+  const sideAlignedLeft = isLeftAligned
     ? fitsLeftAligned || !fitsRightAligned
       ? leftAlignedLeft
       : rightAlignedLeft
     : fitsRightAligned || !fitsLeftAligned
       ? rightAlignedLeft
       : leftAlignedLeft;
+  const preferredLeft =
+    xAlign === 'center' ? triggerCenter - panelWidth / 2 : sideAlignedLeft;
 
   const spaceBelow = viewportHeight - triggerRect.bottom - PANEL_GAP * 2;
   const spaceAbove = triggerRect.top - PANEL_GAP * 2;
@@ -85,7 +95,15 @@ export const positionPanel = (
   const maximumLeft = viewportWidth - panelWidth - PANEL_GAP;
   const maximumTop = viewportHeight - panelHeight - PANEL_GAP;
 
-  panel.style.left = `${Math.max(PANEL_GAP, Math.min(left, maximumLeft))}px`;
+  const left = Math.max(PANEL_GAP, Math.min(preferredLeft, maximumLeft));
+  const arrowLeft = Math.max(
+    ARROW_INSET,
+    Math.min(triggerCenter - left, panelWidth - ARROW_INSET)
+  );
+
+  panel.dataset.side = isAbove ? 'above' : 'below';
+  panel.style.setProperty('--popover-arrow-left', `${arrowLeft}px`);
+  panel.style.left = `${left}px`;
   panel.style.top = `${Math.max(PANEL_GAP, Math.min(top, maximumTop))}px`;
 };
 
@@ -100,6 +118,7 @@ export const positionPanel = (
  * Features:
  * - Native toggle, light dismiss and focus return
  * - Placed next to the trigger, flipped when the viewport lacks room
+ * - Optional arrow pointing at the trigger
  * - Follows the trigger on scroll and resize while open
  *
  * @example
@@ -116,6 +135,8 @@ export const PopoverPanel: FC<PopoverPanelProps> = ({
   identifier,
   xAlign = 'start',
   yAlign = 'below',
+  displayArrow = false,
+  header,
   onOpenChange,
   onBeforeToggle,
   className,
@@ -213,8 +234,18 @@ export const PopoverPanel: FC<PopoverPanelProps> = ({
         // positioned against the trigger instead. Container is `flex`, which
         // would override the closed popover's `display: none`.
         'fixed inset-auto m-0 hidden shadow-lg ring-1 shadow-black/10 ring-text/15 [&:popover-open]:flex',
+        // The UA scrolls a popover, which would clip the arrow
+        displayArrow && 'group/panel overflow-visible',
         className
       )}
+      header={
+        <>
+          {displayArrow && (
+            <PopoverArrow className="bottom-full left-(--popover-arrow-left) -translate-x-1/2 group-data-[side=above]/panel:top-full group-data-[side=above]/panel:bottom-auto group-data-[side=above]/panel:rotate-180" />
+          )}
+          {header}
+        </>
+      }
     />
   );
 };
