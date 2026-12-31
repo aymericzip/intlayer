@@ -4,6 +4,7 @@ import {
   isLiveContentEnabled,
   isServerEnvironment,
   LIVE_TRANSFER_ELEMENT_ID,
+  readPendingLiveTransfer,
   serializeLiveTransfer,
 } from '@intlayer/core/live';
 import { type FC, type PropsWithChildren, useContext, useState } from 'react';
@@ -38,6 +39,12 @@ const LiveTransferData: FC = () => {
     isHydrated,
     isNotHydrated
   );
+
+  // Read before it is removed: a Suspense boundary (the route of TanStack Start)
+  // hydrates after this component
+  if (process.env.INTLAYER_LIVE_SYNC !== 'false' && !isServerEnvironment()) {
+    readPendingLiveTransfer();
+  }
 
   // React Native has no `<script>` element, and no server render to read
   const hasNoElements =

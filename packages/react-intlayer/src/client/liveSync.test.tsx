@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { act, render } from '@testing-library/react';
+import { Suspense } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 
@@ -170,24 +171,24 @@ describe('LiveContentTransfer', () => {
     </LiveContentTransfer>
   );
 
-  const renderOnServer = () => {
+  const renderOnServer = (tree = page) => {
     vi.stubGlobal('window', undefined);
 
     try {
-      return renderToString(page);
+      return renderToString(tree);
     } finally {
       vi.unstubAllGlobals();
     }
   };
 
-  const hydrate = async (html: string) => {
+  const hydrate = async (html: string, tree = page) => {
     const container = document.createElement('div');
     document.body.append(container);
     container.innerHTML = html;
     const onRecoverableError = vi.fn();
 
     await act(async () => {
-      hydrateRoot(container, page, { onRecoverableError });
+      hydrateRoot(container, tree, { onRecoverableError });
     });
 
     expect(onRecoverableError).not.toHaveBeenCalled();
@@ -207,6 +208,24 @@ describe('LiveContentTransfer', () => {
     const container = await hydrate(html);
 
     expect(container.innerHTML).toBe('<h1>Modifié dans le CMS</h1>');
+  });
+
+  it('hydrates the live content of a boundary, hydrated after the provider', async () => {
+    const pageWithBoundary = (
+      <LiveContentTransfer>
+        <Suspense fallback={null}>
+          <HomeTitle />
+        </Suspense>
+      </LiveContentTransfer>
+    );
+
+    await loadLiveHome();
+    const html = renderOnServer(pageWithBoundary);
+
+    resetLiveStore();
+    const container = await hydrate(html, pageWithBoundary);
+
+    expect(container.textContent).toBe('Modifié dans le CMS');
   });
 
   it('hydrates the build when nothing changed', async () => {
