@@ -889,7 +889,8 @@ const getUsersByAttribute = async (
   ]);
 
 /**
- * Attributes the signed-in users had over the last 90 days, to filter by.
+ * Attributes the signed-in users had over the last 90 days, to filter by. Those
+ * of the team are listed too: it can be the only one signed in so far.
  *
  * @param projectId - The project.
  */
@@ -897,7 +898,7 @@ export const getVisitorAttributes = async (
   projectId: Types.ObjectId
 ): Promise<VisitorAttributes> =>
   getUsersByAttribute(
-    { projectId, ...getVisitorCondition() },
+    { projectId, ...getVisitorCondition({ team: 'included' }) },
     { day: { $gte: dayOffset(89) } }
   );
 

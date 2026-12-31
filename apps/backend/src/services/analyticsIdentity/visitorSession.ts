@@ -1,39 +1,56 @@
 import {
+  getAttributeBrackets,
+  getUsualAttribute,
   SESSION_ATTRIBUTE_MAX_LENGTH,
   SESSION_ATTRIBUTE_NAME,
   SESSION_MAX_ATTRIBUTES,
   SESSION_MAX_BYTES,
 } from '@intlayer/backend-contract/analytics';
 
-/** First age of each bracket after the first one. */
-const AGE_BRACKET_STARTS = [18, 25, 35, 45, 55, 65];
+/** Oldest age accepted, excluded. */
+const MAX_AGE = 130;
+
+/** Two letters: the ISO 3166-1 code of a country. */
+const COUNTRY_CODE = /^[a-z]{2}$/i;
 
 /**
- * Bracket of an age, such as `25-34`: the exact age is not kept.
+ * Bracket of a number, such as `25-34` for an age of 34.
  *
- * @param age - Age in years.
- * @returns The bracket, `undefined` for an impossible age.
+ * @param name - Attribute, one with brackets.
+ * @param value - Exact number.
+ * @returns The bracket, `undefined` for a number out of them.
  */
-export const toAgeBracket = (age: number): string | undefined => {
-  if (!(age >= 0 && age < 130)) return undefined;
-
-  const nextIndex = AGE_BRACKET_STARTS.findIndex((start) => age < start);
-
-  if (nextIndex === 0) return `<${AGE_BRACKET_STARTS[0]}`;
-  if (nextIndex === -1) return `${AGE_BRACKET_STARTS.at(-1)}+`;
-
-  return `${AGE_BRACKET_STARTS[nextIndex - 1]}-${AGE_BRACKET_STARTS[nextIndex]! - 1}`;
-};
+export const toAttributeBracket = (
+  name: string,
+  value: number
+): string | undefined =>
+  getAttributeBrackets(name)?.findLast(({ from }) => value >= from)?.value;
 
 const toAttributeValue = (name: string, value: unknown): string | undefined => {
-  if (name === 'age') {
-    return typeof value === 'number' || typeof value === 'string'
-      ? toAgeBracket(Number.parseFloat(String(value)))
-      : undefined;
-  }
   if (!['string', 'number', 'boolean'].includes(typeof value)) return undefined;
 
-  return String(value).trim() || undefined;
+  const text = String(value).trim();
+
+  if (!text) return undefined;
+
+  switch (getUsualAttribute(name)) {
+    case 'age': {
+      // The exact age is never kept, even written in an unexpected way
+      const age = Number.parseFloat(text);
+
+      return age < MAX_AGE ? toAttributeBracket(name, age) : undefined;
+    }
+    case 'company_size': {
+      const size = Number(text);
+
+      // The app can have its own groups, such as `startup`
+      return Number.isNaN(size) ? text : toAttributeBracket(name, size);
+    }
+    case 'country':
+      return COUNTRY_CODE.test(text) ? text.toUpperCase() : text;
+    default:
+      return text;
+  }
 };
 
 /**

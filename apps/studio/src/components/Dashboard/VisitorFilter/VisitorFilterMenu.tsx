@@ -1,8 +1,7 @@
-import {
-  type VisitorAttributes,
-  type VisitorFilter,
-  type VisitorIdentityFilter,
-  type VisitorTeamFilter,
+import type {
+  VisitorFilter,
+  VisitorIdentityFilter,
+  VisitorTeamFilter,
 } from '@intlayer/backend-contract/analytics';
 import {
   useGetVisitorAttributes,
@@ -16,10 +15,15 @@ import { FilterChoiceList } from '#components/Filters/FilterChoiceList';
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { AttributeName } from './AttributeName';
+import { AttributeRangeSelect } from './AttributeRangeSelect';
+import { AttributeValue } from './AttributeValue';
 import { DomainFilterSection } from './DomainFilterSection';
 import {
   countVisitorFilters,
+  getAttributeRange,
   getAttributeValues,
+  listAttributeChoices,
+  selectAttributeRange,
   selectIdentity,
   selectTeam,
   toggleAttributeValue,
@@ -53,7 +57,6 @@ export const VisitorFilterSections: FC<VisitorFilterProps> = ({
   const { locale: displayLocale } = useLocale();
   const locales =
     session?.project?.configuration?.internationalization?.locales ?? [];
-  const attributes: VisitorAttributes = data?.data ?? [];
 
   return (
     <>
@@ -126,26 +129,49 @@ export const VisitorFilterSections: FC<VisitorFilterProps> = ({
           </Select.Content>
         </Select>
       </FilterSection>
-      {attributes.map(({ name, rows }) => (
-        <FilterSection key={name} title={<AttributeName name={name} />}>
-          <FilterChoiceList
-            name={`visitor-${name}`}
-            choices={[
-              ...rows.map(({ key }) => ({
-                value: key,
-                label: <bdi>{key}</bdi>,
-              })),
-              { value: NOT_SET_CHOICE, label: content.notSet },
-            ]}
-            selected={getAttributeValues(filter, name).map(
-              (value) => value ?? NOT_SET_CHOICE
-            )}
-            onToggle={(value) =>
-              onFilterChange(toggleAttributeValue(filter, name, value || null))
-            }
-          />
-        </FilterSection>
-      ))}
+      {listAttributeChoices(data?.data ?? [], filter).map(
+        ({ name, values, brackets }) => {
+          const selected = getAttributeValues(filter, name);
+
+          return (
+            <FilterSection key={name} title={<AttributeName name={name} />}>
+              {brackets ? (
+                <AttributeRangeSelect
+                  name={`visitor-${name}`}
+                  brackets={brackets}
+                  range={getAttributeRange(filter, name, brackets)}
+                  onRangeChange={(range) =>
+                    onFilterChange(
+                      selectAttributeRange(filter, name, brackets, range)
+                    )
+                  }
+                  isNotSetSelected={selected.includes(null)}
+                  onNotSetToggle={() =>
+                    onFilterChange(toggleAttributeValue(filter, name, null))
+                  }
+                />
+              ) : (
+                <FilterChoiceList
+                  name={`visitor-${name}`}
+                  choices={[
+                    ...values.map((value) => ({
+                      value,
+                      label: <AttributeValue name={name} value={value} />,
+                    })),
+                    { value: NOT_SET_CHOICE, label: content.notSet },
+                  ]}
+                  selected={selected.map((value) => value ?? NOT_SET_CHOICE)}
+                  onToggle={(value) =>
+                    onFilterChange(
+                      toggleAttributeValue(filter, name, value || null)
+                    )
+                  }
+                />
+              )}
+            </FilterSection>
+          );
+        }
+      )}
     </>
   );
 };

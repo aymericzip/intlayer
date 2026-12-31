@@ -26,6 +26,7 @@ import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
 import { AttributeName } from '../VisitorFilter/AttributeName';
+import { AttributeValue } from '../VisitorFilter/AttributeValue';
 import { findWeakSteps, getRate } from './funnelUtils';
 
 const PERCENT_FORMAT = {
@@ -58,7 +59,7 @@ export const FunnelSegmentLabel: FC<{ segment: FunnelSegment }> = ({
         <span className="text-neutral">
           <AttributeName name={name} />
         </span>{' '}
-        <bdi>{key}</bdi>
+        <AttributeValue name={name} value={key} />
       </>
     );
   }

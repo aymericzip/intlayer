@@ -35,6 +35,7 @@ import { type ResponseData, responseDataSchema } from './responseData';
 export * from './analyticsFunnel';
 
 export * from './analyticsReport';
+export * from './analyticsAttributes';
 export * from './analyticsVisitors';
 export { PAGE_FLOW_ENTRANCE } from './pageFlow';
 

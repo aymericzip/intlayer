@@ -83,7 +83,7 @@ vi.mock(
   })
 );
 
-const { getAudience, getPageFlow, ingestEvents } =
+const { getAudience, getPageFlow, getVisitorAttributes, ingestEvents } =
   await import('./analytics.service');
 
 const projectId = new Types.ObjectId();
@@ -195,6 +195,16 @@ describe('ingestEvents', () => {
     await ingest();
     expect(recordExperimentActivity).toHaveBeenCalledTimes(1);
     expect(writes.rollup).toHaveLength(2);
+  });
+});
+
+describe('getVisitorAttributes', () => {
+  it('lists the attributes of the team too', async () => {
+    await getVisitorAttributes(projectId);
+
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({ projectId });
+    expect(matches[0]).not.toHaveProperty('profile');
   });
 });
 

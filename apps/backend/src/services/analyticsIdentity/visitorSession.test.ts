@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'bun:test';
-import { sanitizeSession, toAgeBracket } from './visitorSession';
+import { sanitizeSession, toAttributeBracket } from './visitorSession';
 
-describe('toAgeBracket', () => {
+describe('toAttributeBracket', () => {
   it('gives the bracket of an age', () => {
-    expect([12, 18, 24, 25, 34, 64, 65, 99].map(toAgeBracket)).toEqual([
+    expect(
+      [12, 18, 24, 25, 34, 64, 65, 99].map((age) =>
+        toAttributeBracket('age', age)
+      )
+    ).toEqual([
       '<18',
       '18-24',
       '18-24',
@@ -13,8 +17,14 @@ describe('toAgeBracket', () => {
       '65+',
       '65+',
     ]);
-    expect(toAgeBracket(-1)).toBeUndefined();
-    expect(toAgeBracket(Number.NaN)).toBeUndefined();
+    expect(toAttributeBracket('age', -1)).toBeUndefined();
+    expect(toAttributeBracket('age', Number.NaN)).toBeUndefined();
+  });
+
+  it('only knows the attributes with brackets', () => {
+    expect(toAttributeBracket('companySize', 1000)).toBe('501-1000');
+    expect(toAttributeBracket('plan', 3)).toBeUndefined();
+    expect(toAttributeBracket('constructor', 3)).toBeUndefined();
   });
 });
 
@@ -33,6 +43,21 @@ describe('sanitizeSession', () => {
       région: 'Bretagne',
       isPro: 'true',
     });
+  });
+
+  it('groups the size of a company and writes a country code the same way', () => {
+    expect(
+      sanitizeSession({ company_size: '42', country: ' fr ', plan: 'pro' })
+    ).toEqual({ company_size: '11-50', country: 'FR', plan: 'pro' });
+    expect(
+      sanitizeSession({ company_size: 'startup', country: 'France' })
+    ).toEqual({ company_size: 'startup', country: 'France' });
+  });
+
+  it('never keeps an exact age', () => {
+    expect(sanitizeSession({ Age: '34 years' })).toEqual({ Age: '25-34' });
+    expect(sanitizeSession({ age: 'unknown' })).toBeUndefined();
+    expect(sanitizeSession({ age: 200 })).toBeUndefined();
   });
 
   it('drops the invalid attributes', () => {

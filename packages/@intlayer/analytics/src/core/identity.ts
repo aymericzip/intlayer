@@ -1,10 +1,27 @@
 import { getGlobalAnalyticsClient } from './globalManager';
 
-/** Attributes of a user the reports are broken down by. */
-export type AnalyticsSession = Record<
-  string,
-  string | number | boolean | undefined
->;
+/**
+ * Attributes of a user, each a filter of the reports. The usual ones below have
+ * a translated name in Studio, and any other is accepted.
+ */
+export type AnalyticsSession = {
+  /** Such as `free` or `pro`. */
+  plan?: string;
+  /** Such as `admin` or `member`. */
+  role?: string;
+  /** ISO 3166-1 code, such as `FR`: Studio shows the name of the country. */
+  country?: string;
+  region?: string;
+  /** In years. Only its bracket is kept, such as `25-34`. */
+  age?: number;
+  gender?: string;
+  /** Number of employees, kept as a bracket such as `11-50`, or your own groups. */
+  company_size?: number | string;
+  industry?: string;
+  /** Such as `google` or `email`. */
+  login_method?: string;
+  [attribute: string]: string | number | boolean | undefined;
+};
 
 /** Signed-in user of your app. */
 export type AnalyticsIdentity = {
@@ -13,7 +30,6 @@ export type AnalyticsIdentity = {
   /**
    * Any attributes, 20 at most, such as `{ age: 34, plan: 'pro' }`. Leave out
    * those you do not know.
-   * The age is only kept as a bracket (`25-34`).
    */
   session?: AnalyticsSession;
 };

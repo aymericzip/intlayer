@@ -1,8 +1,13 @@
-import type {
-  AttributeFilter,
-  VisitorFilter,
-  VisitorIdentityFilter,
-  VisitorTeamFilter,
+import {
+  type AttributeBracket,
+  type AttributeFilter,
+  getAttributeBrackets,
+  getUsualAttribute,
+  USUAL_ATTRIBUTES,
+  type VisitorAttributes,
+  type VisitorFilter,
+  type VisitorIdentityFilter,
+  type VisitorTeamFilter,
 } from '@intlayer/backend-contract/analytics';
 import { toggleFilterValue } from '#components/Filters/FilterChoiceList';
 
@@ -67,10 +72,22 @@ export const toggleAttributeValue = (
   filter: VisitorFilter = {},
   name: string,
   value: string | null
+): VisitorFilter | undefined =>
+  setAttributeValues(
+    filter,
+    name,
+    toggleFilterValue(getAttributeValues(filter, name), value)
+  );
+
+/** Selects the values of an attribute, none to stop filtering by it. */
+const setAttributeValues = (
+  filter: VisitorFilter,
+  name: string,
+  values: AttributeFilter['values']
 ): VisitorFilter | undefined => {
-  const attributes = filter.attributes ?? [];
-  const values = toggleFilterValue(getAttributeValues(filter, name), value);
-  const others = attributes.filter((attribute) => attribute.name !== name);
+  const others = (filter.attributes ?? []).filter(
+    (attribute) => attribute.name !== name
+  );
 
   return toVisitorFilter({
     ...filter,
@@ -117,7 +134,119 @@ export const getAttributeValues = (
   filter?.attributes?.find((attribute) => attribute.name === name)?.values ??
   [];
 
-/** Number of values selected, shown on the filter button. */
+/** Lowest and highest brackets selected, `undefined` without a limit. */
+export type AttributeRange = {
+  from?: number;
+  to?: number;
+};
+
+/**
+ * Range selected for an attribute with brackets. A range open on both sides
+ * is no filter: it also covers the users without the attribute.
+ *
+ * @param filter - Current filter.
+ * @param name - Attribute.
+ * @param brackets - Brackets of the attribute.
+ */
+export const getAttributeRange = (
+  filter: VisitorFilter | undefined,
+  name: string,
+  brackets: AttributeBracket[]
+): AttributeRange => {
+  const values = getAttributeValues(filter, name);
+  const selected = brackets.filter(({ value }) => values.includes(value));
+  const first = selected[0];
+  const last = selected.at(-1);
+
+  return {
+    from: first === brackets[0] ? undefined : first?.from,
+    to: last?.to,
+  };
+};
+
+/**
+ * Selects a range of an attribute with brackets.
+ *
+ * @param filter - Current filter.
+ * @param name - Attribute.
+ * @param brackets - Brackets of the attribute.
+ * @param range - Lowest and highest numbers, both included.
+ */
+export const selectAttributeRange = (
+  filter: VisitorFilter = {},
+  name: string,
+  brackets: AttributeBracket[],
+  { from, to }: AttributeRange
+): VisitorFilter | undefined => {
+  const isOpen = from === undefined && to === undefined;
+  const selected = brackets.filter(
+    (bracket) =>
+      !isOpen &&
+      bracket.from >= (from ?? 0) &&
+      (bracket.to ?? Number.POSITIVE_INFINITY) <=
+        (to ?? Number.POSITIVE_INFINITY)
+  );
+  const hasNotSet = getAttributeValues(filter, name).includes(null);
+
+  return setAttributeValues(filter, name, [
+    ...selected.map(({ value }) => value),
+    ...(hasNotSet ? [null] : []),
+  ]);
+};
+
+/** Attribute a filter can be made of. */
+export type AttributeChoice = {
+  name: string;
+  values: string[];
+  /** Set when every value is a number range, selected as one. */
+  brackets?: AttributeBracket[];
+};
+
+/**
+ * Attributes to filter by: the usual ones first, then those of the app. One
+ * selected stays listed without recent visits, so it can be removed.
+ *
+ * @param attributes - Attributes of the users, with their values.
+ * @param filter - Current filter.
+ */
+export const listAttributeChoices = (
+  attributes: VisitorAttributes,
+  filter: VisitorFilter | undefined
+): AttributeChoice[] => {
+  const names = new Set(
+    [...attributes, ...(filter?.attributes ?? [])].map(({ name }) => name)
+  );
+  const getPosition = (name: string): number => {
+    const usualAttribute = getUsualAttribute(name);
+
+    return usualAttribute
+      ? USUAL_ATTRIBUTES.indexOf(usualAttribute)
+      : USUAL_ATTRIBUTES.length;
+  };
+
+  return [...names]
+    .map((name): AttributeChoice => {
+      const rows =
+        attributes.find((attribute) => attribute.name === name)?.rows ?? [];
+      const values = [
+        ...new Set([
+          ...rows.map(({ key }) => key),
+          ...getAttributeValues(filter, name).filter((value) => value !== null),
+        ]),
+      ];
+      const brackets = getAttributeBrackets(name);
+      const isRange = values.every((value) =>
+        brackets?.some((bracket) => bracket.value === value)
+      );
+
+      return { name, values, ...(brackets && isRange && { brackets }) };
+    })
+    .sort(
+      (first, second) => getPosition(first.name) - getPosition(second.name)
+    );
+};
+
+/** Number of values selected, shown on the filter button. A range is one. */
 export const countVisitorFilters = ({
   identity,
   team,
@@ -126,6 +255,14 @@ export const countVisitorFilters = ({
   domains = [],
 }: VisitorFilter = {}): number =>
   attributes.reduce(
-    (count, { values }) => count + values.length,
+    (count, { name, values }) => {
+      const isBracket = (value: string | null): boolean =>
+        Boolean(
+          getAttributeBrackets(name)?.some((bracket) => bracket.value === value)
+        );
+      const others = values.filter((value) => !isBracket(value));
+
+      return count + others.length + (others.length < values.length ? 1 : 0);
+    },
     locales.length + domains.length + (identity ? 1 : 0) + (team ? 1 : 0)
   );
