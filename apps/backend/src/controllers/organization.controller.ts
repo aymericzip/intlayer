@@ -52,11 +52,24 @@ export const getOrganizations = async (
   request: FastifyRequest<{ Querystring: GetOrganizationsParams }>,
   reply: FastifyReply
 ) => {
-  const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
-    getOrganizationFiltersAndPagination(request);
-
   try {
-    requireSession(request, 'user');
+    const { user } = requireSession(request, 'user');
+    const { search, fetchAll } = request.query;
+    const isFetchingAll =
+      request.session?.roles?.includes('admin') && fetchAll === 'true';
+
+    const searchedProjectOrganizationIds = search
+      ? await projectService.findOrganizationIdsByProjectSearch(
+          search,
+          isFetchingAll ? undefined : String(user.id)
+        )
+      : [];
+
+    const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
+      getOrganizationFiltersAndPagination(
+        request,
+        searchedProjectOrganizationIds
+      );
 
     const organizations = await organizationService.findOrganizations(
       filters,

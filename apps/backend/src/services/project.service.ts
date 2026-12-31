@@ -2,6 +2,10 @@ import { ProjectModel } from '@schemas/project.schema';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { GenericError } from '@utils/errors';
 import type { ProjectFilters } from '@utils/filtersAndPagination/getProjectFiltersAndPagination';
+import {
+  createProjectMemberFilter,
+  createProjectSearchConditions,
+} from '@utils/filtersAndPagination/projectSearch';
 import { formatSlugName } from '@utils/formatSlugName';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import {
@@ -36,6 +40,29 @@ export const findProjects = async (
   }
 
   return await query;
+};
+
+/**
+ * Finds the organizations that own a project matching a search.
+ * @param search - Text searched in the projects.
+ * @param memberId - Only reads the projects of this user. Every project when
+ * omitted: for admins only.
+ * @returns The IDs of the organizations.
+ */
+export const findOrganizationIdsByProjectSearch = async (
+  search: string,
+  memberId?: string
+): Promise<Types.ObjectId[]> => {
+  const searchConditions = createProjectSearchConditions(search);
+
+  if (searchConditions.length === 0) return [];
+
+  return await ProjectModel.distinct('organizationId', {
+    $and: [
+      ...searchConditions,
+      ...(memberId ? [createProjectMemberFilter([memberId])] : []),
+    ],
+  });
 };
 
 /**

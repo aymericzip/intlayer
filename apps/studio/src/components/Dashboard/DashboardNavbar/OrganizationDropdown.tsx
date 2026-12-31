@@ -81,9 +81,10 @@ export const OrganizationDropdown: FC = () => {
         <DropDown.Panel identifier="organization-dropdown" isFocusable>
           <SelectorMenu
             title={selectOrganizationInstruction}
-            items={listedOrganizations.map(({ id, name }) => ({
+            items={listedOrganizations.map(({ id, name, domain }) => ({
               id: String(id),
               name,
+              keywords: [domain],
               icon: <EntityLogo name={name} />,
             }))}
             selectedId={String(organization.id)}

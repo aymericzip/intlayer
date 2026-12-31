@@ -1,8 +1,9 @@
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import type { FastifyRequest } from 'fastify';
-import type { QueryFilter } from 'mongoose';
+import type { QueryFilter, Types } from 'mongoose';
 import type { Organization } from '@/types/organization.types';
 import { createSearchPattern } from './createSearchPattern';
+import { createWordSearchConditions } from './createWordSearchConditions';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -30,9 +31,14 @@ export type OrganizationFiltersParams = {
 };
 export type OrganizationFilters = QueryFilter<Organization>;
 
+/** Searched fields of an organization. Never add a credential. */
+const ORGANIZATION_SEARCH_FIELDS = ['name', 'domain'] as const;
+
 /**
  * Extracts filters and pagination information from the request body.
  * @param req - Fastify request object.
+ * @param searchedProjectOrganizationIds - Organizations that own a project
+ *   matching the search: they match it too.
  * @returns Object containing filters, page, pageSize, and getNumberOfPages functions.
  */
 export type OrganizationFiltersAndPaginationResult = {
@@ -47,7 +53,8 @@ export type OrganizationFiltersAndPaginationResult = {
 export const getOrganizationFiltersAndPagination = (
   req: FastifyRequest<{
     Querystring: FiltersAndPagination<OrganizationFiltersParams>;
-  }>
+  }>,
+  searchedProjectOrganizationIds: Types.ObjectId[] = []
 ): OrganizationFiltersAndPaginationResult => {
   const { filters: filtersRequest, ...pagination } =
     getFiltersAndPaginationFromBody<OrganizationFiltersParams>(req);
@@ -74,8 +81,21 @@ export const getOrganizationFiltersAndPagination = (
   }
 
   if (search) {
-    const searchRegex = createSearchPattern(search);
-    filters = { ...filters, $or: [{ name: searchRegex }] };
+    const searchConditions = createWordSearchConditions(
+      search,
+      ORGANIZATION_SEARCH_FIELDS
+    );
+
+    // MongoDB rejects an empty `$and`
+    if (searchConditions.length > 0) {
+      filters = {
+        ...filters,
+        $or: [
+          { $and: searchConditions },
+          { _id: { $in: searchedProjectOrganizationIds } },
+        ],
+      };
+    }
   }
 
   if (membersIds) {

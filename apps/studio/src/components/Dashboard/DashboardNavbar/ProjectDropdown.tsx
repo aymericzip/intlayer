@@ -8,6 +8,7 @@ import { useIsMounted } from '@intlayer/design-system/hooks';
 import { ChevronsUpDown } from '@intlayer/design-system/icons';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { getProjectSearchKeywords } from '../ProjectForm/getProjectSearchKeywords';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
 import { ProjectLogo } from '../ProjectForm/ProjectLogo';
 import { focusSelectorMenu } from './focusSelectorMenu';
@@ -74,6 +75,7 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
             items={listedProjects.map((listedProject) => ({
               id: String(listedProject.id),
               name: listedProject.name,
+              keywords: getProjectSearchKeywords(listedProject),
               icon: <ProjectLogo project={listedProject} />,
             }))}
             selectedId={String(project.id)}

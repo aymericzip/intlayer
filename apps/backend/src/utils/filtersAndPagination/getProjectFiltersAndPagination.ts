@@ -7,6 +7,10 @@ import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
 } from './getFiltersAndPaginationFromBody';
+import {
+  createProjectMemberFilter,
+  createProjectSearchConditions,
+} from './projectSearch';
 
 export type ProjectFiltersParams = {
   ids?: string | string[];
@@ -70,11 +74,12 @@ export const getProjectFiltersAndPagination = (
   }
 
   if (search) {
-    const searchRegex = createSearchPattern(search);
-    filters = {
-      ...filters,
-      $or: [{ name: searchRegex }],
-    };
+    const searchConditions = createProjectSearchConditions(search);
+
+    // MongoDB rejects an empty `$and`
+    if (searchConditions.length > 0) {
+      filters = { ...filters, $and: searchConditions };
+    }
   }
 
   if (organizationId) {
@@ -82,19 +87,11 @@ export const getProjectFiltersAndPagination = (
   }
 
   if (membersIds) {
-    const isMember = { $in: ensureArrayQueryFilter(membersIds) };
-
-    // Viewers are only listed in `viewersIds`. In `$and`: the search uses `$or`
     filters = {
       ...filters,
       $and: [
-        {
-          $or: [
-            { membersIds: isMember },
-            { adminsIds: isMember },
-            { viewersIds: isMember },
-          ],
-        },
+        ...(filters.$and ?? []),
+        createProjectMemberFilter(ensureArrayQueryFilter(membersIds) ?? []),
       ],
     };
   }

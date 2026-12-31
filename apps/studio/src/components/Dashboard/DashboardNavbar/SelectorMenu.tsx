@@ -2,6 +2,7 @@ import { Container } from '@intlayer/design-system/container';
 import { Check, Plus } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
+import { searchItems } from '@intlayer/design-system/utils';
 import {
   type FC,
   type FocusEvent,
@@ -19,6 +20,8 @@ const ROW_CLASS_NAME =
 export type SelectorMenuItem = {
   id: string;
   name: string;
+  /** Other texts the search looks in, the most relevant first. */
+  keywords?: (string | undefined)[];
   icon: ReactNode;
   badge?: ReactNode;
 };
@@ -84,17 +87,17 @@ export const SelectorMenu: FC<SelectorMenuProps> = ({
 }) => {
   const [query, setQuery] = useState('');
 
-  const normalizedQuery = query.trim().toLocaleLowerCase();
   const hasSearch = search && items.length >= MIN_ITEMS_WITH_SEARCH;
   const displayedItems = hasSearch
-    ? items.filter(({ name }) =>
-        name.toLocaleLowerCase().includes(normalizedQuery)
-      )
+    ? searchItems(items, query, ({ name, keywords = [] }) => [
+        name,
+        ...keywords,
+      ])
     : items;
   const hasItems = displayedItems.length > 0;
   // Row selected by Enter from the search field
   const firstMatchId =
-    hasSearch && normalizedQuery ? displayedItems[0]?.id : undefined;
+    hasSearch && query.trim() ? displayedItems[0]?.id : undefined;
 
   const handleSelect = (id: string) => {
     if (pendingId || id === selectedId) return;
