@@ -27,6 +27,8 @@ const noSections = {
   editor: false,
   analytics: false,
 };
+const getFlags = vi.fn(async () => ({ data: [] as object[] }));
+const pushFlagDeclarations = vi.fn(async () => ({ data: [] }));
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
 const updateEnvironment = vi.fn(async () => ({ data: [] }));
 const selectEnvironment = vi.fn(async () => ({}));
@@ -58,7 +60,7 @@ vi.mock('./utils/checkAccess', () => ({
     oAuth: { getCliSessionMe },
     project: { pushProjectConfiguration },
     environment: { updateEnvironment, selectEnvironment },
-    flag: { pushFlagDeclarations: async () => ({ data: [] }) },
+    flag: { getFlags, pushFlagDeclarations },
   }),
 }));
 vi.mock('./utils/getProjectFramework', () => ({
@@ -75,6 +77,7 @@ describe('config push sidebar defaults', () => {
       system: { baseDir: '/project' } as IntlayerConfig['system'],
     };
     pushProjectConfiguration.mockClear();
+    pushFlagDeclarations.mockClear();
   });
 
   it('sends explicit false values when declarations are removed', async () => {
@@ -95,6 +98,27 @@ describe('config push sidebar defaults', () => {
         sidebarSections: { ...noSections, flags: true },
       })
     );
+  });
+
+  it('releases the flags of Studio once the last one is removed', async () => {
+    getFlags.mockResolvedValueOnce({
+      data: [{ key: 'checkout', kind: 'code', isDeclared: true }],
+    });
+    await pushConfig();
+    expect(pushFlagDeclarations).toHaveBeenCalledWith({
+      flags: {},
+      content: {},
+    });
+  });
+
+  it('pushes no flag when Studio has none of the configuration', async () => {
+    getFlags.mockResolvedValueOnce({
+      data: [{ key: 'content.hero', kind: 'content', isDeclared: true }],
+    });
+    await pushConfig();
+    getFlags.mockRejectedValueOnce(new Error('FORBIDDEN'));
+    await pushConfig();
+    expect(pushFlagDeclarations).not.toHaveBeenCalled();
   });
 
   it.each<DatabaseVariantsConfig>([

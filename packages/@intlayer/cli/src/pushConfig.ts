@@ -102,6 +102,25 @@ const pushEnvironmentConfiguration = async (
   });
 };
 
+/**
+ * Whether Studio still holds flags of a previous configuration. Without any
+ * declared flag, a push must release them; an access key that cannot read the
+ * flags has none to release.
+ */
+const hasPushedFlags = async (
+  intlayerAPI: IntlayerAPIProxy
+): Promise<boolean> => {
+  try {
+    const { data: flags } = await intlayerAPI.flag.getFlags();
+
+    return (flags ?? []).some(
+      (flag) => flag.isDeclared && flag.kind !== 'content'
+    );
+  } catch {
+    return false;
+  }
+};
+
 export const pushConfig = async (options?: PushOptions) => {
   const config = getConfiguration(options?.configOptions);
   logConfigDetails(options?.configOptions);
@@ -144,7 +163,12 @@ export const pushConfig = async (options?: PushOptions) => {
   // The flags of `flags`, on the same environment
   const flagDeclarations = config.flags ?? {};
 
-  if (!options?.dryRun && Object.keys(flagDeclarations).length > 0) {
+  const hasDeclaredFlags = Object.keys(flagDeclarations).length > 0;
+
+  if (
+    !options?.dryRun &&
+    (hasDeclaredFlags || (await hasPushedFlags(intlayerAPI)))
+  ) {
     const pushFlagsResult = await intlayerAPI.flag.pushFlagDeclarations({
       flags: flagDeclarations,
       content: getFlagContentBindings(config.experiments),
@@ -155,7 +179,9 @@ export const pushConfig = async (options?: PushOptions) => {
       process.exitCode = 1;
     } else {
       appLogger(
-        `Feature flags pushed: ${pushFlagsResult.data.map((flag) => colorize(flag.key, CYAN)).join(', ')}`
+        hasDeclaredFlags
+          ? `Feature flags pushed: ${pushFlagsResult.data.map((flag) => colorize(flag.key, CYAN)).join(', ')}`
+          : 'No feature flag declared anymore: delete the previous ones in Studio'
       );
 
       for (const conflict of findFlagContentConflicts(pushFlagsResult.data)) {
