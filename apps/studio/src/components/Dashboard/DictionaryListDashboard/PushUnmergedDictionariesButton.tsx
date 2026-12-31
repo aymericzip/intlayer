@@ -148,6 +148,7 @@ export const PushUnmergedDictionariesButton: FC<
     <PopoverStatic identifier={POPOVER_IDENTIFIER}>
       <Button
         Icon={Upload}
+        isExpanding
         color="text"
         variant="outline"
         label={pushUnmergedDictionariesButton.label.value}
