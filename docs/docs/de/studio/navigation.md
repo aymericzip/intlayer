@@ -126,6 +126,7 @@ Siehe [Inhalte verwalten](https://github.com/aymericzip/intlayer/blob/main/docs/
 ### Obere Leiste
 
 - **Menüs für Organisation, Projekt und Umgebung**: Wechseln Sie zwischen ihnen oder erstellen Sie eine Organisation oder ein Projekt. Das Umgebungsmenü öffnet sich nur, wenn das Projekt mehrere Umgebungen hat.
+- **Anwendungsmenü**: erscheint, wenn `auth.applicationURL` mehrere URLs enthält. Es wählt die URL, die der visuelle Editor, der Scanner und der Link zur Website öffnen. Analytics behält einen eigenen Domainfilter.
 - **Suche** (`Ctrl + K` oder `⌘ K`): öffnet jede Seite, jedes Wörterbuch, jede Datenbanktabelle oder jeden Tag und wechselt das Theme.
 - **Nutzungsring**: verbleibende KI-Credits und Speicher.
 - **KI-Assistent**: beantwortet Fragen zu Ihrem Projekt und kann Änderungen vornehmen, die Sie zuerst genehmigen.

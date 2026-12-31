@@ -126,6 +126,7 @@ Consulta [Gestionar contenido](https://github.com/aymericzip/intlayer/blob/main/
 ### Barra superior
 
 - **Menús de organización, proyecto y entorno**: cambia entre ellos, o crea una organización o un proyecto. El menú de entornos solo se abre si el proyecto tiene varios.
+- **Menú de aplicaciones**: aparece cuando `auth.applicationURL` contiene varias URL. Selecciona la que abren el editor visual, el escáner y el enlace de visita. Analytics mantiene su propio filtro por dominio.
 - **Búsqueda** (`Ctrl + K` o `⌘ K`): abre cualquier página, diccionario, tabla o etiqueta, y cambia el tema.
 - **Anillo de uso**: créditos de IA y almacenamiento restantes.
 - **Asistente de IA**: responde preguntas sobre tu proyecto y puede hacer cambios, que primero apruebas.

@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Користувачі, що увійшли, та їхні атрибути через `identify()`, фільтри за мовою, типом відвідувача й атрибутом у Studio, `analytics.domains`, візити команди виключено зі звітів, `analytics.deviceSignature`"
+    changes: "Користувачі, що увійшли, та їхні атрибути через `identify()`, фільтри за мовою, типом відвідувача й атрибутом у Studio, візити команди виключено зі звітів, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` замінює `useConversion()` і `useExperiment()`: експерименти задаються у флагах, цілі атрибутуються автоматично. Експорти Analytics перенесено до точки входу `/analytics` (наприклад, `react-intlayer/analytics`) і видалено з кореня пакета"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Видалення `@intlayer/analytics` має той самий ефект, що й `enabled: false`. Повний перелік полів дивіться в [довіднику з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#analytics-configuration).
+Видалення `@intlayer/analytics` має той самий ефект, що й `enabled: false`. Повний перелік полів дивіться в [довіднику з конфігурації](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#конфігурація-аналітики-(analytics)>).
 
-- [Довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#analytics-configuration)
+- [Довідник з конфігурації](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#конфігурація-аналітики-(analytics)>)
 
 ## Використання
 
@@ -532,14 +532,14 @@ export default config;
 
 - **Піддомени** `auth.applicationURL` приймаються завжди.
 - **Домени локалей**, задані в [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#конфігурація-маршрутизаціі-(routing)>), також приймаються.
-- **Будь-який інший домен**, наприклад дзеркало сайту, вказується в `analytics.domains`.
+- **Будь-який інший домен**, наприклад дзеркало сайту, вказується в `auth.applicationURL`, який приймає список. Studio та візуальний редактор типово відкривають перший URL. Інший можна вибрати на верхній панелі.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Після зміни цих доменів виконайте `npx intlayer config push`: бекенд читає їх із проєкту. Кожен домен також приймає свої піддомени.
+Після зміни цих доменів виконайте `npx intlayer config push`: бекенд читає їх із проєкту. Кожен домен також приймає свої піддомени. Візити з будь-якого іншого домену відхиляються, навіть із вашим ключем доступу.
 
-Звіти не розділяють візити за доменами. Щоб порівняти версії сайту, [фільтруйте за мовою](#фільтрування-відвідувачів).
+Щоб переглянути візити одного домену, [відфільтруйте звіти](#фільтрування-відвідувачів) за доменом. Домен записується лише для нових візитів.
 
 ## Візити між піддоменами
 
@@ -637,6 +634,7 @@ SDK зберігає ідентифікатор візиту в cookie `INTLAYER
 Кожна вкладка має власну кнопку фільтра, яка діє лише на цю вкладку. В аудиторії, сигналах і воронках виберіть, яких відвідувачів враховувати:
 
 - **Мова**: мови вашого проєкту. Воронка залишає візити, перший крок яких зроблено однією з них.
+- **Домен**: з'являється, коли застосунок відвідують на кількох доменах. Як і тип відвідувача, цей фільтр охоплює щонайбільше останні 90 днів.
 - **Тип відвідувача**: усі відвідувачі, [користувачі, що увійшли](#користувачі,-що-увіишли), або анонімні відвідувачі.
 - **Моя команда**: [вашу команду](#ваша-команда) типово виключено. Включіть її разом з іншими відвідувачами або покажіть лише свою команду.
 - **Атрибути**: окремий розділ для кожного атрибута, який застосунок надіслав в `identify()` за останні 90 днів, із 50 найчастішими значеннями. **Не вказано** вибирає користувачів, що увійшли, без цього атрибута.

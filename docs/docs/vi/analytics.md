@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Người dùng đã đăng nhập và thuộc tính của họ với `identify()`, bộ lọc theo ngôn ngữ, danh tính và thuộc tính trong Studio, `analytics.domains`, lượt truy cập của nhóm bị loại khỏi báo cáo, `analytics.deviceSignature`"
+    changes: "Người dùng đã đăng nhập và thuộc tính của họ với `identify()`, bộ lọc theo ngôn ngữ, danh tính và thuộc tính trong Studio, lượt truy cập của nhóm bị loại khỏi báo cáo, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` thay thế `useConversion()` và `useExperiment()`: thử nghiệm đến từ flag, mục tiêu được gán tự động. Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
@@ -86,7 +86,7 @@ Intlayer ghi lại **locale mà ứng dụng của bạn thực sự phục vụ
 </Accordion>
 <Accordion header="Quyền riêng tư">
 
-**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó và không bao giờ lưu địa chỉ IP. Thống kê hàng ngày chỉ giữ quốc gia, còn chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh. Tùy chọn [`crossDomain`](#lượt-truy-cập-giữa-cac-ten-miền-phụ), mặc định tắt, thêm cookie `INTLAYER_SESSION`.
+**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó và không bao giờ lưu địa chỉ IP. Thống kê hàng ngày chỉ giữ quốc gia, còn chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh. Tùy chọn [`crossDomain`](#luot-truy-cap-giua-cac-ten-mien-phu), mặc định tắt, thêm cookie `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Gỡ cài đặt `@intlayer/analytics` có tác dụng tương tự `enabled: false`. Xem [tài liệu tham chiếu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#analytics-configuration) để biết danh sách đầy đủ các trường.
+Gỡ cài đặt `@intlayer/analytics` có tác dụng tương tự `enabled: false`. Xem [tài liệu tham chiếu cấu hình](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#cau-hinh-phan-tich-(analytics)>) để biết danh sách đầy đủ các trường.
 
-- [tài liệu tham chiếu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#analytics-configuration)
+- [tài liệu tham chiếu cấu hình](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#cau-hinh-phan-tich-(analytics)>)
 
 ## Cách sử dụng
 
@@ -532,14 +532,14 @@ Một ứng dụng có thể phục vụ các ngôn ngữ từ tên miền phụ
 
 - **Tên miền phụ** của `auth.applicationURL` luôn được chấp nhận.
 - **Tên miền của các locale**, đặt trong [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#cau-hinh-routing-(routing)>), cũng được chấp nhận.
-- **Mọi tên miền khác**, như một mirror của trang web, được khai báo trong `analytics.domains`.
+- **Mọi tên miền khác**, như một mirror của trang web, được khai báo trong `auth.applicationURL`, vốn chấp nhận một danh sách. Studio và trình chỉnh sửa trực quan mở URL đầu tiên theo mặc định. Chuyển sang URL khác từ thanh trên cùng.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Chạy `npx intlayer config push` sau khi thay đổi các tên miền này: backend đọc chúng từ dự án. Mỗi tên miền cũng chấp nhận các tên miền phụ của nó.
+Chạy `npx intlayer config push` sau khi thay đổi các tên miền này: backend đọc chúng từ dự án. Mỗi tên miền cũng chấp nhận các tên miền phụ của nó. Lượt truy cập từ mọi tên miền khác đều bị từ chối, kể cả khi dùng khóa truy cập của bạn.
 
-Báo cáo không tách lượt truy cập theo tên miền. Để so sánh các phiên bản của trang web, hãy [lọc theo ngôn ngữ](#loc-khach-truy-cap).
+Để xem lượt truy cập của một tên miền, hãy [lọc báo cáo](#loc-khach-truy-cap) theo tên miền. Tên miền chỉ được ghi lại cho các lượt truy cập mới.
 
 ## Lượt truy cập giữa các tên miền phụ
 
@@ -637,6 +634,7 @@ Mặc định, mọi khách truy cập đều được tính, trừ [nhóm của
 Mỗi tab có nút bộ lọc riêng, chỉ áp dụng cho tab đó. Trong phần đối tượng, tín hiệu và phễu, hãy chọn những khách truy cập cần tính:
 
 - **Ngôn ngữ**: các ngôn ngữ của dự án. Phễu giữ lại những lượt truy cập có bước đầu tiên ở một trong các ngôn ngữ đó.
+- **Tên miền**: xuất hiện khi ứng dụng được truy cập trên nhiều tên miền. Giống như danh tính, bộ lọc này chỉ bao gồm tối đa 90 ngày gần nhất.
 - **Danh tính**: tất cả khách truy cập, [người dùng đã đăng nhập](#nguoi-dung-đa-đang-nhap) hoặc khách ẩn danh.
 - **Nhóm của tôi**: [nhóm của bạn](#nhom-cua-ban) bị loại trừ theo mặc định. Hãy tính cùng các khách truy cập khác, hoặc chỉ hiển thị nhóm của bạn.
 - **Thuộc tính**: một phần cho mỗi thuộc tính mà ứng dụng đã gửi đến `identify()` trong 90 ngày qua, với 50 giá trị thường gặp nhất. **Chưa cung cấp** chọn những người dùng đã đăng nhập không có thuộc tính này.

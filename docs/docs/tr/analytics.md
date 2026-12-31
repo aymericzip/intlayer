@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "`identify()` ile oturum açmış kullanıcılar ve öznitelikleri, Studio'da dile, kimliğe ve özniteliğe göre filtreler, `analytics.domains`, raporların dışında tutulan ekip ziyaretleri, `analytics.deviceSignature`"
+    changes: "`identify()` ile oturum açmış kullanıcılar ve öznitelikleri, Studio'da dile, kimliğe ve özniteliğe göre filtreler, raporların dışında tutulan ekip ziyaretleri, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()`, `useConversion()` ve `useExperiment()` yerine gelir: deneyler flag'lerden gelir, hedefler otomatik olarak atfedilir. Analytics dışa aktarımları `/analytics` giriş noktasına taşındı (ör. `react-intlayer/analytics`) ve paket kökünden kaldırıldı"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-`@intlayer/analytics` paketini kaldırmak `enabled: false` ile aynı etkiye sahiptir. Alanların tam listesi için [yapılandırma referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#analytics-configuration) bakın.
+`@intlayer/analytics` paketini kaldırmak `enabled: false` ile aynı etkiye sahiptir. Alanların tam listesi için [yapılandırma referansına](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#analitik-yapılandırması-(analytics)>) bakın.
 
-- [Yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#analytics-configuration)
+- [Yapılandırma referansı](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#analitik-yapılandırması-(analytics)>)
 
 ## Kullanım
 
@@ -532,14 +532,14 @@ Bir uygulama dillerini alt alan adlarından (`fr.example.com`) veya başka alan 
 
 - `auth.applicationURL` değerinin **alt alan adları** her zaman kabul edilir.
 - [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#yonlendirme-yapılandırması) içinde ayarlanan **locale alan adları** da kabul edilir.
-- Sitenizin bir mirror'ı gibi **diğer tüm alan adları** `analytics.domains` içine yazılır.
+- Sitenizin bir mirror'ı gibi **diğer tüm alan adları**, liste kabul eden `auth.applicationURL` içine yazılır. Studio ve görsel editör varsayılan olarak ilk URL'yi açar. Üst çubuktan başka birine geçebilirsiniz.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Bu alan adlarını değiştirdikten sonra `npx intlayer config push` çalıştırın: backend bunları projeden okur. Her alan adı kendi alt alan adlarını da kabul eder.
+Bu alan adlarını değiştirdikten sonra `npx intlayer config push` çalıştırın: backend bunları projeden okur. Her alan adı kendi alt alan adlarını da kabul eder. Diğer alan adlarından gelen ziyaretler, erişim anahtarınızla bile reddedilir.
 
-Raporlar ziyaretleri alan adına göre ayırmaz. Sitenizin sürümlerini karşılaştırmak için [dile göre filtreleyin](#ziyaretcileri-filtreleme).
+Tek bir alan adının ziyaretlerini görmek için [raporları filtreleyin](#ziyaretcileri-filtreleme) ve alan adını seçin. Alan adı yalnızca yeni ziyaretler için kaydedilir.
 
 ## Alt alan adları arasında ziyaretler
 
@@ -637,6 +634,7 @@ Varsayılan olarak [ekibiniz](#ekibiniz) dışındaki tüm ziyaretçiler sayıl�
 Her sekmenin, yalnızca o sekmeye uygulanan kendi filtre düğmesi vardır. Kitle, sinyaller ve hunilerde hangi ziyaretçilerin sayılacağını seçin:
 
 - **Dil**: projenizin dilleri. Bir huni, ilk adımı bu dillerden birinde olan ziyaretleri bırakır.
+- **Alan adı**: uygulamanız birden fazla alan adında ziyaret edildiğinde görünür. Kimlik gibi bu filtre de en fazla son 90 günü kapsar.
 - **Kimlik**: tüm ziyaretçiler, [oturum açmış kullanıcılar](#oturum-acmıs-kullanıcılar) veya anonim ziyaretçiler.
 - **Ekibim**: [ekibiniz](#ekibiniz) varsayılan olarak hariçtir. Diğer ziyaretçilerle birlikte dahil edin veya yalnızca ekibinizi gösterin.
 - **Öznitelikler**: uygulamanızın son 90 günde `identify()` ile gönderdiği her öznitelik için, en sık görülen 50 değeriyle bir bölüm. **Belirtilmemiş**, bu özniteliği olmayan oturum açmış kullanıcıları seçer.

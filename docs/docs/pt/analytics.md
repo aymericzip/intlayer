@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Usuários com sessão iniciada e seus atributos com `identify()`, filtros por idioma, identidade e atributo no Studio, `analytics.domains`, visitas da equipe excluídas dos relatórios, `analytics.deviceSignature`"
+    changes: "Usuários com sessão iniciada e seus atributos com `identify()`, filtros por idioma, identidade e atributo no Studio, visitas da equipe excluídas dos relatórios, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` substitui `useConversion()` e `useExperiment()`: os experimentos vêm das flags, os objetivos são atribuídos automaticamente. Exportações de Analytics movidas para o ponto de entrada `/analytics` (ex.: `react-intlayer/analytics`) e removidas da raiz do pacote"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Desinstalar `@intlayer/analytics` tem o mesmo efeito que `enabled: false`. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#analytics-configuration) para a lista completa de campos.
+Desinstalar `@intlayer/analytics` tem o mesmo efeito que `enabled: false`. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#configuracao-de-analytics) para a lista completa de campos.
 
-- [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#analytics-configuration)
+- [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#configuracao-de-analytics)
 
 ## Uso
 
@@ -532,14 +532,14 @@ Um app pode servir seus idiomas a partir de subdomínios (`fr.example.com`) ou d
 
 - Os **subdomínios** de `auth.applicationURL` são sempre aceitos.
 - Os **domínios dos locales**, definidos em [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#configuracao-de-roteamento), também são aceitos.
-- **Qualquer outro domínio**, como um mirror do seu site, vai em `analytics.domains`.
+- **Qualquer outro domínio**, como um mirror do seu site, vai em `auth.applicationURL`, que aceita uma lista. O Studio e o editor visual abrem a primeira URL por padrão. Mude para outra na barra superior.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Execute `npx intlayer config push` depois de alterar esses domínios: o backend os lê do projeto. Cada domínio também aceita seus subdomínios.
+Execute `npx intlayer config push` depois de alterar esses domínios: o backend os lê do projeto. Cada domínio também aceita seus subdomínios. As visitas de qualquer outro domínio são recusadas, mesmo com a sua chave de acesso.
 
-Os relatórios não separam as visitas por domínio. Para comparar as versões do seu site, [filtre por idioma](#filtrar-os-visitantes).
+Para ler as visitas de um único domínio, [filtre os relatórios](#filtrar-os-visitantes) por domínio. O domínio é registrado somente nas novas visitas.
 
 ## Visitas entre subdomínios
 
@@ -637,6 +634,7 @@ Por padrão, todos os visitantes são contados, exceto [sua equipe](#sua-equipe)
 Cada aba tem seu próprio botão de filtro, que se aplica apenas a ela. Na audiência, nos sinais e nos funis, escolha quais visitantes contar:
 
 - **Idioma**: os idiomas do seu projeto. Um funil mantém as visitas cuja primeira etapa está em um deles.
+- **Domínio**: aparece quando seu app recebe visitas em vários domínios. Como a identidade, este filtro cobre no máximo os últimos 90 dias.
 - **Identidade**: todos os visitantes, os [usuários com sessão iniciada](#usuarios-com-sessao-iniciada) ou os visitantes anônimos.
 - **A minha equipa**: [sua equipe](#sua-equipe) é excluída por padrão. Inclua-a com os outros visitantes, ou mostre apenas sua equipe.
 - **Atributos**: uma seção para cada atributo que seu app enviou a `identify()` nos últimos 90 dias, com seus 50 valores mais frequentes. **Não indicado** seleciona os usuários com sessão iniciada sem esse atributo.

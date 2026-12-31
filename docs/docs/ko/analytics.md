@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "`identify()`로 식별하는 로그인한 사용자와 속성, Studio의 언어·사용자 구분·속성 필터, `analytics.domains`, 보고서에서 제외되는 팀 방문, `analytics.deviceSignature`"
+    changes: "`identify()`로 식별하는 로그인한 사용자와 속성, Studio의 언어·사용자 구분·속성 필터, 보고서에서 제외되는 팀 방문, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()`가 `useConversion()`과 `useExperiment()`를 대체합니다. 실험은 플래그에서 정해지고 목표는 자동으로 귀속됩니다. Analytics 내보내기를 `/analytics` 엔트리 포인트로 이동 (예: `react-intlayer/analytics`)하고 패키지 루트에서 제거"
@@ -86,7 +86,7 @@ Intlayer는 **앱이 실제로 제공한 로케일**을 기록합니다. 반면 
 </Accordion>
 <Accordion header="프라이버시">
 
-**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않습니다. 일별 통계에는 국가만 남고, 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다. 기본적으로 꺼져 있는 [`crossDomain`](#서브도메인-간-방문) 옵션은 `INTLAYER_SESSION` 쿠키를 추가합니다.
+**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않습니다. 일별 통계에는 국가만 남고, 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다. 기본적으로 꺼져 있는 [`crossDomain`](#서브도메인-간-방문) 옵션은 `INTLAYER_SESSION` 쿠키를 추가합니다.
 
 </Accordion>
 <Accordion header="플러그 앤 플레이">
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-`@intlayer/analytics`를 제거하는 것은 `enabled: false`와 동일한 효과를 냅니다. 전체 필드 목록은 [구성 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#analytics-configuration)를 참고하세요.
+`@intlayer/analytics`를 제거하는 것은 `enabled: false`와 동일한 효과를 냅니다. 전체 필드 목록은 [구성 레퍼런스](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#애널리틱스-구성-(analytics)>)를 참고하세요.
 
-- [구성 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#analytics-configuration)
+- [구성 레퍼런스](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#애널리틱스-구성-(analytics)>)
 
 ## 사용법
 
@@ -532,14 +532,14 @@ export default config;
 
 - `auth.applicationURL`의 **서브도메인**은 항상 허용됩니다.
 - [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#라우팅-구성-(routing)>)에 설정한 **로케일의 도메인**도 허용됩니다.
-- 사이트의 미러와 같은 **그 밖의 도메인**은 `analytics.domains`에 추가합니다.
+- 사이트의 미러와 같은 **그 밖의 도메인**은 목록을 받을 수 있는 `auth.applicationURL`에 추가합니다. Studio와 비주얼 에디터는 기본적으로 첫 번째 URL을 엽니다. 상단 바에서 다른 URL로 전환할 수 있습니다.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-이 도메인을 변경한 후 `npx intlayer config push`를 실행하세요. 백엔드가 프로젝트에서 도메인을 읽습니다. 각 도메인의 서브도메인도 허용됩니다.
+이 도메인을 변경한 후 `npx intlayer config push`를 실행하세요. 백엔드가 프로젝트에서 도메인을 읽습니다. 각 도메인의 서브도메인도 허용됩니다. 그 외 도메인의 방문은 액세스 키를 사용하더라도 거부됩니다.
 
-보고서는 방문을 도메인별로 나누지 않습니다. 사이트의 버전을 비교하려면 [언어로 필터링](#방문자-필터링)하세요.
+한 도메인의 방문만 보려면 도메인으로 [보고서를 필터링](#방문자-필터링)하세요. 도메인은 새 방문에만 기록됩니다.
 
 ## 서브도메인 간 방문
 
@@ -606,6 +603,7 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 새 이벤트가 Studio에 표시되기까지는 잠시 걸립니다. 기다리지 않고 설정을 테스트하려면 다음 방법 중 하나를 사용하세요.
 
 - **Studio에서**: **Analytics** 페이지에 아직 데이터가 없으면, 설정을 테스트하는 버튼이 표시됩니다.
+- **도메인**: 앱이 여러 도메인에서 방문되면 표시됩니다. 사용자 구분과 마찬가지로 이 필터는 최대 최근 90일까지 적용됩니다.
 - **내 사이트에서**: [Intlayer 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/chrome_extension.md#내-사이트의-intlayer-기능-테스트)을 열고 **Intlayer 기능 테스트**를 클릭한 뒤 로그인하고 **애널리틱스 확인**을 클릭합니다.
 
 두 방법 모두 앱에 라우트를 추가할 필요가 없습니다. Intlayer 서버가 방문자처럼 `auth.applicationURL`을 방문해 SDK가 보내는 내용을 살펴봅니다. 다음을 확인합니다.

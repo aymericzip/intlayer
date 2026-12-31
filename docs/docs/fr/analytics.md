@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Utilisateurs connectés et leurs attributs avec `identify()`, filtres par langue, identité et attribut dans Studio, `analytics.domains`, visites de l'équipe exclues des rapports, `analytics.deviceSignature`"
+    changes: "Utilisateurs connectés et leurs attributs avec `identify()`, filtres par langue, identité et attribut dans Studio, visites de l'équipe exclues des rapports, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` remplace `useConversion()` et `useExperiment()` : les expériences viennent des flags, les objectifs sont attribués automatiquement. Les exports Analytics passent par le point d'entrée `/analytics` (ex. `react-intlayer/analytics`) et sont retirés de la racine du package"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Désinstaller `@intlayer/analytics` produit le même effet que `enabled: false`. Consultez la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#analytics-configuration) pour la liste complète des champs.
+Désinstaller `@intlayer/analytics` produit le même effet que `enabled: false`. Consultez la [référence de configuration](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#configuration-des-analytics-(analytics-configuration)>) pour la liste complète des champs.
 
-- [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#analytics-configuration)
+- [référence de configuration](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#configuration-des-analytics-(analytics-configuration)>)
 
 ## Utilisation
 
@@ -532,14 +532,14 @@ Une app peut servir ses langues depuis des sous-domaines (`fr.example.com`) ou d
 
 - Les **sous-domaines** de `auth.applicationURL` sont toujours acceptés.
 - Les **domaines des locales**, définis dans [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md#configuration-du-routage-(routing-configuration)>), sont acceptés aussi.
-- **Tout autre domaine**, comme un miroir de votre site, va dans `analytics.domains`.
+- **Tout autre domaine**, comme un miroir de votre site, va dans `auth.applicationURL`, qui accepte une liste. Studio et l'éditeur visuel ouvrent la première URL par défaut. Passez à une autre depuis la barre supérieure.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Lancez `npx intlayer config push` après avoir changé ces domaines : le backend les lit depuis le projet. Chaque domaine accepte aussi ses sous-domaines.
+Lancez `npx intlayer config push` après avoir changé ces domaines : le backend les lit depuis le projet. Chaque domaine accepte aussi ses sous-domaines. Les visites de tout autre domaine sont refusées, même avec votre clé d'accès.
 
-Les rapports ne séparent pas les visites par domaine. Pour comparer les versions de votre site, [filtrez par langue](#filtrer-les-visiteurs).
+Pour lire les visites d'un seul domaine, [filtrez les rapports](#filtrer-les-visiteurs) par domaine. Le domaine n'est enregistré que pour les nouvelles visites.
 
 ## Visites entre sous-domaines
 
@@ -637,6 +634,7 @@ Par défaut, tous les visiteurs sont comptés sauf [votre équipe](#votre-equipe
 Chaque onglet a son propre bouton de filtre, qui ne s'applique qu'à cet onglet. Dans l'audience, les signaux et les funnels, choisissez les visiteurs à compter :
 
 - **Langue** : les langues de votre projet. Un funnel garde les visites dont la première étape est dans l'une d'elles.
+- **Domaine** : affiché dès que votre application est visitée sur plusieurs domaines. Comme l'identité, ce filtre couvre les 90 derniers jours au maximum.
 - **Identité** : tous les visiteurs, les [utilisateurs connectés](#utilisateurs-connectes) ou les visiteurs anonymes.
 - **Mon équipe** : [votre équipe](#votre-equipe) est exclue par défaut. Incluez-la avec les autres visiteurs, ou affichez uniquement votre équipe.
 - **Attributs** : une section pour chaque attribut envoyé à `identify()` par votre app au cours des 90 derniers jours, avec ses 50 valeurs les plus fréquentes. **Non renseigné** sélectionne les utilisateurs connectés sans cet attribut.

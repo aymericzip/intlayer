@@ -126,6 +126,7 @@ Zobacz [Zarządzanie treścią](https://github.com/aymericzip/intlayer/blob/main
 ### Górny pasek
 
 - **Menu organizacji, projektu i środowiska**: przełączaj się między nimi albo utwórz organizację lub projekt. Menu środowiska otwiera się tylko, gdy projekt ma ich kilka.
+- **Menu aplikacji**: pojawia się, gdy `auth.applicationURL` zawiera kilka adresów URL. Wybiera ten, który otwierają edytor wizualny, skaner i link do witryny. Analytics ma własny filtr domeny.
 - **Wyszukiwarka** (`Ctrl + K` lub `⌘ K`): otwiera dowolną stronę, słownik, tabelę bazy danych lub tag i zmienia motyw.
 - **Pierścień użycia**: pozostałe kredyty AI i pamięć.
 - **Asystent AI**: odpowiada na pytania o projekt i może wprowadzać zmiany, które najpierw zatwierdzasz.

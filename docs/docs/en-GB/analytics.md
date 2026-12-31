@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Signed-in users and their attributes with `identify()`, filters by language, identity and attribute in Studio, `analytics.domains`, team visits left out of the reports, `analytics.deviceSignature`"
+    changes: "Signed-in users and their attributes with `identify()`, filters by language, identity and attribute in Studio, team visits left out of the reports, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` replaces `useConversion()` and `useExperiment()`: experiments come from flags, goals are attributed automatically. Analytics exports moved to the `/analytics` entry point (e.g. `react-intlayer/analytics`) and removed from the package root"
@@ -532,14 +532,14 @@ An app can serve its languages from subdomains (`fr.example.com`) or from other 
 
 - **Subdomains** of `auth.applicationURL` are always accepted.
 - **Domains of the locales**, set in [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md#routing-configuration), are accepted too.
-- **Any other domain**, such as a mirror of your site, goes in `analytics.domains`.
+- **Any other domain**, such as a mirror of your site, goes in `auth.applicationURL`, which accepts a list. Studio and the visual editor open the first URL by default. Switch to another one from the top bar.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Run `npx intlayer config push` after changing these domains: the backend reads them from the project. Each domain also accepts its subdomains.
+Run `npx intlayer config push` after changing these domains: the backend reads them from the project. Each domain also accepts its subdomains. The visits of any other domain are refused, even with your access key.
 
-The reports do not split the visits by domain. To compare the versions of your site, [filter by language](#filter-the-visitors).
+To read the visits of one domain, [filter the reports](#filter-the-visitors) by domain. The domain is recorded for new visits only.
 
 ## Visits across subdomains
 
@@ -637,6 +634,7 @@ By default, every visitor is counted except [your team](#your-team).
 Each tab has its own filter button, which applies to that tab only. In the audience, the signals and the funnels, choose which visitors to count:
 
 - **Language**: the languages of your project. A funnel keeps the visits whose first step is in one of them.
+- **Domain**: shown once your app is visited on several domains. Like the identity, this filter covers the last 90 days at most.
 - **Identity**: all visitors, the [signed-in users](#signed-in-users), or the anonymous visitors.
 - **My team**: [your team](#your-team) is excluded by default. Include it with the other visitors, or show only your team.
 - **Attributes**: one section for each attribute your app sent to `identify()` in the last 90 days, with its 50 most frequent values. **Not provided** selects the signed-in users without this attribute.

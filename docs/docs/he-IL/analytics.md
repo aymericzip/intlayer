@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "משתמשים מחוברים והמאפיינים שלהם עם `identify()`, סינון לפי שפה, זהות ומאפיין ב-Studio, `analytics.domains`, ביקורי הצוות אינם נכללים בדוחות, `analytics.deviceSignature`"
+    changes: "משתמשים מחוברים והמאפיינים שלהם עם `identify()`, סינון לפי שפה, זהות ומאפיין ב-Studio, ביקורי הצוות אינם נכללים בדוחות, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` מחליף את `useConversion()` ואת `useExperiment()`: הניסויים מגיעים מה-flags, והיעדים משויכים אוטומטית. ייצואי Analytics הועברו לנקודת הכניסה `/analytics` (למשל `react-intlayer/analytics`) והוסרו משורש החבילה"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-הסרת ההתקנה של `@intlayer/analytics` משיגה את אותה תוצאה כמו `enabled: false`. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#analytics-configuration) עבור רשימת השדות המלאה.
+הסרת ההתקנה של `@intlayer/analytics` משיגה את אותה תוצאה כמו `enabled: false`. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#הגדרות-analytics) עבור רשימת השדות המלאה.
 
-- [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#analytics-configuration)
+- [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#הגדרות-analytics)
 
 ## שימוש
 
@@ -532,14 +532,14 @@ export default config;
 
 - **תת-דומיינים** של `auth.applicationURL` מתקבלים תמיד.
 - **הדומיינים של השפות**, שמוגדרים ב-[`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#הגדרות-ניתוב-(routing)>), מתקבלים גם הם.
-- **כל דומיין אחר**, כמו mirror של האתר, נכנס ל-`analytics.domains`.
+- **כל דומיין אחר**, כמו mirror של האתר, נכנס ל-`auth.applicationURL`, שמקבל רשימה. Studio והעורך החזותי פותחים את הכתובת הראשונה כברירת מחדל. אפשר לעבור לכתובת אחרת מהסרגל העליון.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-הריצו `npx intlayer config push` אחרי שינוי הדומיינים האלה: ה-backend קורא אותם מהפרויקט. כל דומיין מקבל גם את תת-הדומיינים שלו.
+הריצו `npx intlayer config push` אחרי שינוי הדומיינים האלה: ה-backend קורא אותם מהפרויקט. כל דומיין מקבל גם את תת-הדומיינים שלו. ביקורים מכל דומיין אחר נדחים, גם עם מפתח הגישה שלכם.
 
-הדוחות אינם מפרידים את הביקורים לפי דומיין. כדי להשוות בין גרסאות האתר, [סננו לפי שפה](#סינון-המבקרים).
+כדי לקרוא את הביקורים בדומיין אחד, [סננו את הדוחות](#סינון-המבקרים) לפי דומיין. הדומיין נשמר רק בביקורים חדשים.
 
 ## ביקורים בין תת-דומיינים
 
@@ -637,6 +634,7 @@ export default config;
 לכל לשונית יש כפתור סינון משלה, שחל רק עליה. בקהל, באותות ובמשפכים, בחרו אילו מבקרים לספור:
 
 - **שפה**: השפות של הפרויקט. משפך משאיר את הביקורים שהשלב הראשון שלהם באחת מהן.
+- **דומיין**: מופיע כאשר מבקרים באפליקציה בכמה דומיינים. כמו הזהות, הסינון הזה מכסה לכל היותר את 90 הימים האחרונים.
 - **זהות**: כל המבקרים, [המשתמשים המחוברים](#משתמשים-מחוברים) או המבקרים האנונימיים.
 - **הצוות שלי**: [הצוות שלכם](#הצוות-שלכם) אינו נכלל כברירת מחדל. כללו אותו עם שאר המבקרים, או הציגו רק את הצוות.
 - **מאפיינים**: אזור לכל מאפיין שהאפליקציה שלחה ל-`identify()` ב-90 הימים האחרונים, עם 50 הערכים הנפוצים ביותר שלו. **לא צוין** בוחר את המשתמשים המחוברים שאין להם המאפיין הזה.

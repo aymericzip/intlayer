@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Zalogowani użytkownicy i ich atrybuty z `identify()`, filtry według języka, tożsamości i atrybutu w Studio, `analytics.domains`, wizyty zespołu pominięte w raportach, `analytics.deviceSignature`"
+    changes: "Zalogowani użytkownicy i ich atrybuty z `identify()`, filtry według języka, tożsamości i atrybutu w Studio, wizyty zespołu pominięte w raportach, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` zastępuje `useConversion()` i `useExperiment()`: eksperymenty pochodzą z flag, cele są przypisywane automatycznie. Eksporty Analytics przeniesione do punktu wejścia `/analytics` (np. `react-intlayer/analytics`) i usunięte z głównego modułu pakietu"
@@ -86,7 +86,7 @@ Intlayer zapisuje **locale, które twoja aplikacja faktycznie wyświetliła**, a
 </Accordion>
 <Accordion header="Prywatność">
 
-**Bez cookies**, podczas gdy Google Analytics ustawia cookies `_ga` ważne dwa lata. ID sesji jest osobne dla każdej karty i rotowane; backend przechowuje tylko jego hash SHA-256 i nigdy adresu IP. Statystyki dzienne zachowują tylko kraj, a widok na żywo przez godzinę zachowuje też miasto i współrzędne zaokrąglone do około 1 km. Nic nie trafia do Google, a backend możesz [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md), aby trzymać dane na własnej infrastrukturze. Rollouty flag i eksperymenty dodają jeden anonimowy cookie, `INTLAYER_VISITOR`, który utrzymuje odwiedzającego w tym samym ramieniu. Opcja [`crossDomain`](#wizyty-między-subdomenami), domyślnie wyłączona, dodaje cookie `INTLAYER_SESSION`.
+**Bez cookies**, podczas gdy Google Analytics ustawia cookies `_ga` ważne dwa lata. ID sesji jest osobne dla każdej karty i rotowane; backend przechowuje tylko jego hash SHA-256 i nigdy adresu IP. Statystyki dzienne zachowują tylko kraj, a widok na żywo przez godzinę zachowuje też miasto i współrzędne zaokrąglone do około 1 km. Nic nie trafia do Google, a backend możesz [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md), aby trzymać dane na własnej infrastrukturze. Rollouty flag i eksperymenty dodają jeden anonimowy cookie, `INTLAYER_VISITOR`, który utrzymuje odwiedzającego w tym samym ramieniu. Opcja [`crossDomain`](#wizyty-miedzy-subdomenami), domyślnie wyłączona, dodaje cookie `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Odinstalowanie `@intlayer/analytics` daje ten sam efekt co `enabled: false`. Pełną listę pól znajdziesz w [dokumentacji konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#analytics-configuration).
+Odinstalowanie `@intlayer/analytics` daje ten sam efekt co `enabled: false`. Pełną listę pól znajdziesz w [dokumentacji konfiguracji](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#konfiguracja-analityki-(analytics)>).
 
-- [Dokumentacja konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#analytics-configuration)
+- [Dokumentacja konfiguracji](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#konfiguracja-analityki-(analytics)>)
 
 ## Użycie
 
@@ -532,14 +532,14 @@ Aplikacja może udostępniać języki w subdomenach (`fr.example.com`) lub w inn
 
 - **Subdomeny** `auth.applicationURL` są zawsze akceptowane.
 - **Domeny locale**, ustawione w [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#konfiguracja-routingu-(routing)>), również są akceptowane.
-- **Każdą inną domenę**, na przykład mirror witryny, dodaj do `analytics.domains`.
+- **Każda inna domena**, na przykład mirror witryny, trafia do `auth.applicationURL`, które przyjmuje listę. Studio i edytor wizualny domyślnie otwierają pierwszy URL. Inny wybierzesz na górnym pasku.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Po zmianie tych domen uruchom `npx intlayer config push`: backend odczytuje je z projektu. Każda domena akceptuje też swoje subdomeny.
+Po zmianie tych domen uruchom `npx intlayer config push`: backend odczytuje je z projektu. Każda domena akceptuje też swoje subdomeny. Wizyty z każdej innej domeny są odrzucane, nawet z Twoim kluczem dostępu.
 
-Raporty nie rozdzielają wizyt według domeny. Aby porównać wersje witryny, [filtruj według języka](#filtrowanie-odwiedzajacych).
+Aby zobaczyć wizyty jednej domeny, [filtruj raporty](#filtrowanie-odwiedzajacych) według domeny. Domena jest zapisywana tylko dla nowych wizyt.
 
 ## Wizyty między subdomenami
 
@@ -637,6 +634,7 @@ Domyślnie liczeni są wszyscy odwiedzający oprócz [twojego zespołu](#twoj-ze
 Każda karta ma własny przycisk filtra, który działa tylko na tej karcie. W odbiorcach, sygnałach i lejkach wybierz, których odwiedzających liczyć:
 
 - **Język**: języki twojego projektu. Lejek zostawia wizyty, których pierwszy krok jest w jednym z nich.
+- **Domena**: pojawia się, gdy aplikacja jest odwiedzana w kilku domenach. Podobnie jak tożsamość, ten filtr obejmuje najwyżej ostatnie 90 dni.
 - **Tożsamość**: wszyscy odwiedzający, [zalogowani użytkownicy](#zalogowani-uzytkownicy) lub anonimowi odwiedzający.
 - **Mój zespół**: [twój zespół](#twoj-zespoł) jest domyślnie wykluczony. Uwzględnij go razem z innymi odwiedzającymi albo pokaż tylko swój zespół.
 - **Atrybuty**: jedna sekcja na każdy atrybut wysłany przez aplikację do `identify()` w ciągu ostatnich 90 dni, z 50 najczęstszymi wartościami. **Nie podano** wybiera zalogowanych użytkowników bez tego atrybutu.

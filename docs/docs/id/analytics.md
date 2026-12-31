@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "Pengguna yang masuk dan atributnya dengan `identify()`, filter berdasarkan bahasa, identitas, dan atribut di Studio, `analytics.domains`, kunjungan tim dikecualikan dari laporan, `analytics.deviceSignature`"
+    changes: "Pengguna yang masuk dan atributnya dengan `identify()`, filter berdasarkan bahasa, identitas, dan atribut di Studio, kunjungan tim dikecualikan dari laporan, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` menggantikan `useConversion()` dan `useExperiment()`: eksperimen berasal dari flag, tujuan diatribusikan secara otomatis. Ekspor Analytics dipindahkan ke entry point `/analytics` (mis. `react-intlayer/analytics`) dan dihapus dari root package"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Menghapus `@intlayer/analytics` memberi efek yang sama dengan `enabled: false`. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#analytics-configuration) untuk daftar bidang lengkapnya.
+Menghapus `@intlayer/analytics` memberi efek yang sama dengan `enabled: false`. Lihat [referensi konfigurasi](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#konfigurasi-analitik-(analytics)>) untuk daftar bidang lengkapnya.
 
-- [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#analytics-configuration)
+- [referensi konfigurasi](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#konfigurasi-analitik-(analytics)>)
 
 ## Penggunaan (Usage)
 
@@ -532,14 +532,14 @@ Sebuah aplikasi dapat menyajikan bahasanya dari subdomain (`fr.example.com`) ata
 
 - **Subdomain** dari `auth.applicationURL` selalu diterima.
 - **Domain locale**, yang diatur di [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#konfigurasi-routing-(routing)>), juga diterima.
-- **Domain lainnya**, seperti mirror situs Anda, ditulis di `analytics.domains`.
+- **Domain lainnya**, seperti mirror situs Anda, ditulis di `auth.applicationURL`, yang menerima daftar. Studio dan editor visual membuka URL pertama secara default. Beralih ke URL lain dari bilah atas.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-Jalankan `npx intlayer config push` setelah mengubah domain ini: backend membacanya dari proyek. Setiap domain juga menerima subdomainnya.
+Jalankan `npx intlayer config push` setelah mengubah domain ini: backend membacanya dari proyek. Setiap domain juga menerima subdomainnya. Kunjungan dari domain lain ditolak, bahkan dengan kunci akses Anda.
 
-Laporan tidak memisahkan kunjungan per domain. Untuk membandingkan versi situs Anda, [filter berdasarkan bahasa](#memfilter-pengunjung).
+Untuk membaca kunjungan satu domain, [filter laporan](#memfilter-pengunjung) berdasarkan domain. Domain hanya dicatat untuk kunjungan baru.
 
 ## Kunjungan lintas subdomain
 
@@ -637,6 +634,7 @@ Secara default, semua pengunjung dihitung kecuali [tim Anda](#tim-anda).
 Setiap tab memiliki tombol filter sendiri, yang hanya berlaku untuk tab tersebut. Di audiens, sinyal, dan funnel, pilih pengunjung mana yang dihitung:
 
 - **Bahasa**: bahasa-bahasa proyek Anda. Funnel menyisakan kunjungan yang langkah pertamanya dalam salah satu bahasa tersebut.
+- **Domain**: muncul saat aplikasi Anda dikunjungi di beberapa domain. Seperti identitas, filter ini mencakup paling lama 90 hari terakhir.
 - **Identitas**: semua pengunjung, [pengguna yang masuk](#pengguna-yang-masuk), atau pengunjung anonim.
 - **Tim saya**: [tim Anda](#tim-anda) dikecualikan secara default. Sertakan bersama pengunjung lain, atau tampilkan hanya tim Anda.
 - **Atribut**: satu bagian untuk setiap atribut yang dikirim aplikasi Anda ke `identify()` dalam 90 hari terakhir, dengan 50 nilai yang paling sering muncul. **Tidak diisi** memilih pengguna yang masuk tanpa atribut ini.

@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "`identify()` によるログイン中のユーザーとその属性、Studio での言語・ユーザーの種類・属性によるフィルター、`analytics.domains`、レポートからのチームの訪問の除外、`analytics.deviceSignature`"
+    changes: "`identify()` によるログイン中のユーザーとその属性、Studio での言語・ユーザーの種類・属性によるフィルター、レポートからのチームの訪問の除外、`analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` が `useConversion()` と `useExperiment()` を置き換えます。実験はフラグから決まり、ゴールは自動で紐づけられます。Analytics のエクスポートを `/analytics` エントリーポイントに移動（例: `react-intlayer/analytics`）し、パッケージのルートから削除"
@@ -86,7 +86,7 @@ Intlayer は**アプリが実際に配信したロケール**を記録します�
 </Accordion>
 <Accordion header="プライバシー">
 
-**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存しません。日次統計に残るのは国だけで、ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。デフォルトで無効の [`crossDomain`](#サブドメインをまたぐ訪問) オプションは、`INTLAYER_SESSION` Cookie を追加します。
+**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存しません。日次統計に残るのは国だけで、ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。デフォルトで無効の [`crossDomain`](#サブドメインをまたぐ訪問) オプションは、`INTLAYER_SESSION` Cookie を追加します。
 
 </Accordion>
 <Accordion header="プラグアンドプレイ">
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-`@intlayer/analytics` をアンインストールすることは `enabled: false` と同じ効果があります。全フィールドの一覧は[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#analytics-configuration)を参照してください。
+`@intlayer/analytics` をアンインストールすることは `enabled: false` と同じ効果があります。全フィールドの一覧は[設定リファレンス](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#アナリティクス設定-(analytics)>)を参照してください。
 
-- [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#analytics-configuration)
+- [設定リファレンス](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#アナリティクス設定-(analytics)>)
 
 ## 使用方法
 
@@ -532,14 +532,14 @@ export default config;
 
 - `auth.applicationURL` の**サブドメイン**は常に受け付けられます。
 - [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#ルーティング設定-(routing)>) で設定した**ロケールのドメイン**も受け付けられます。
-- サイトのミラーなど、**その他のドメイン**は `analytics.domains` に指定します。
+- サイトのミラーなど、**その他のドメイン**は `auth.applicationURL` に指定します。リストも指定できます。Studio とビジュアルエディタは既定で最初の URL を開きます。別の URL には上部バーから切り替えます。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-これらのドメインを変更したら `npx intlayer config push` を実行してください。バックエンドはプロジェクトから読み込みます。各ドメインのサブドメインも受け付けられます。
+これらのドメインを変更したら `npx intlayer config push` を実行してください。バックエンドはプロジェクトから読み込みます。各ドメインのサブドメインも受け付けられます。それ以外のドメインの訪問は、アクセスキーを使っていても拒否されます。
 
-レポートは訪問をドメイン別に分けません。サイトのバージョンを比較するには、[言語でフィルター](#訪問者を絞り込む)してください。
+1 つのドメインの訪問だけを見るには、[レポートをフィルター](#訪問者を絞り込む)でドメインを選択します。ドメインは新しい訪問にのみ記録されます。
 
 ## サブドメインをまたぐ訪問
 
@@ -606,6 +603,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 新しいイベントが Studio に表示されるまでには少し時間がかかります。待たずにセットアップをテストするには、次のいずれかを使います。
 
 - **Studio から**：**Analytics** ページにまだデータがない間は、セットアップをテストするボタンが表示されます。
+- **ドメイン**: アプリが複数のドメインで訪問されると表示されます。ユーザーの種類と同じく、このフィルターの対象は最長で直近 90 日間です。
 - **サイトから**：[Intlayer 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/chrome_extension.md#サイトの-intlayer-機能をテストする)を開き、**Intlayer の機能をテスト** をクリックしてログインし、**アナリティクスを確認** をクリックします。
 
 どちらもアプリ側のルートは不要です。Intlayer サーバーが訪問者と同じように `auth.applicationURL` にアクセスし、SDK が送信する内容を確認します。次の点をチェックします。

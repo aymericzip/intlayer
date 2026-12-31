@@ -128,6 +128,7 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 ### Top bar
 
 - **Organization, project and environment menus**: switch between them, or create an organization or a project. The environment menu opens only if the project has several environments.
+- **Application menu**: shown when `auth.applicationURL` lists several URLs. It selects the one that the visual editor, the scanner and the visit link open. Analytics keeps its own domain filter.
 - **Search** (`Ctrl + K` or `⌘ K`): opens any page, dictionary, database table or tag, and changes the theme.
 - **Usage ring**: AI credits and storage left.
 - **AI assistant**: answers questions about your project and can make changes, which you approve first.

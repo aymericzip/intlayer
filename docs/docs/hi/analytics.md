@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "`identify()` के साथ साइन इन किए हुए उपयोगकर्ता और उनके attributes, Studio में भाषा, पहचान और attribute के फ़िल्टर, `analytics.domains`, टीम की विज़िट रिपोर्ट से बाहर, `analytics.deviceSignature`"
+    changes: "`identify()` के साथ साइन इन किए हुए उपयोगकर्ता और उनके attributes, Studio में भाषा, पहचान और attribute के फ़िल्टर, टीम की विज़िट रिपोर्ट से बाहर, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` अब `useConversion()` और `useExperiment()` की जगह लेता है: प्रयोग flags से आते हैं, लक्ष्य अपने-आप attribute होते हैं। Analytics एक्सपोर्ट `/analytics` एंट्री पॉइंट पर ले जाए गए (जैसे `react-intlayer/analytics`) और पैकेज रूट से हटा दिए गए"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-`@intlayer/analytics` को अनइंस्टॉल करने का प्रभाव `enabled: false` के समान ही है। पूरी फ़ील्ड सूची के लिए [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#analytics-configuration) देखें।
+`@intlayer/analytics` को अनइंस्टॉल करने का प्रभाव `enabled: false` के समान ही है। पूरी फ़ील्ड सूची के लिए [कॉन्फ़िगरेशन संदर्भ](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#एनालिटिक्स-कॉन्फ़िगरेशन-(analytics)>) देखें।
 
-- [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#analytics-configuration)
+- [कॉन्फ़िगरेशन संदर्भ](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#एनालिटिक्स-कॉन्फ़िगरेशन-(analytics)>)
 
 ## उपयोग (Usage)
 
@@ -532,14 +532,14 @@ export default config;
 
 - `auth.applicationURL` के **सबडोमेन** हमेशा स्वीकार किए जाते हैं।
 - [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#राउटींग-कॉन्फ़िगरेशन-(routing)>) में सेट किए गए **locales के डोमेन** भी स्वीकार किए जाते हैं।
-- **कोई भी दूसरा डोमेन**, जैसे आपकी साइट का mirror, `analytics.domains` में जाता है।
+- **कोई भी दूसरा डोमेन**, जैसे आपकी साइट का mirror, `auth.applicationURL` में जाता है, जो सूची स्वीकार करता है। Studio और विज़ुअल एडिटर डिफ़ॉल्ट रूप से पहला URL खोलते हैं। ऊपरी बार से दूसरे URL पर जाएँ।
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-इन डोमेन को बदलने के बाद `npx intlayer config push` चलाएँ: backend इन्हें प्रोजेक्ट से पढ़ता है। हर डोमेन अपने सबडोमेन भी स्वीकार करता है।
+इन डोमेन को बदलने के बाद `npx intlayer config push` चलाएँ: backend इन्हें प्रोजेक्ट से पढ़ता है। हर डोमेन अपने सबडोमेन भी स्वीकार करता है। किसी भी अन्य डोमेन की विज़िट अस्वीकार की जाती हैं, भले ही आपकी एक्सेस कुंजी का उपयोग हो।
 
-रिपोर्ट विज़िट को डोमेन के अनुसार अलग नहीं करतीं। अपनी साइट के versions की तुलना के लिए, [भाषा से फ़िल्टर करें](#आगंतुकों-को-फ़िल्टर-करें)।
+किसी एक डोमेन की विज़िट देखने के लिए, डोमेन के अनुसार [रिपोर्ट फ़िल्टर करें](#आगंतुकों-को-फ़िल्टर-करें)। डोमेन केवल नई विज़िट के लिए दर्ज होता है।
 
 ## Subdomains के बीच visits
 
@@ -637,6 +634,7 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 हर टैब का अपना फ़िल्टर बटन है, जो केवल उसी टैब पर लागू होता है। ऑडियंस, सिग्नल और फ़नल में चुनें कि किन आगंतुकों को गिनना है:
 
 - **भाषा**: आपके प्रोजेक्ट की भाषाएँ। फ़नल वे विज़िट रखता है जिनका पहला चरण इनमें से किसी भाषा में है।
+- **डोमेन**: तब दिखता है जब आपका ऐप कई डोमेन पर देखा जाता है। पहचान की तरह, यह फ़िल्टर अधिकतम पिछले 90 दिनों को कवर करता है।
 - **पहचान**: सभी आगंतुक, [साइन इन किए हुए उपयोगकर्ता](#साइन-इन-किए-हुए-उपयोगकर्ता) या अनाम आगंतुक।
 - **मेरी टीम**: [आपकी टीम](#आपकी-टीम) डिफ़ॉल्ट रूप से शामिल नहीं होती। उसे दूसरे आगंतुकों के साथ शामिल करें, या केवल अपनी टीम दिखाएँ।
 - **Attributes**: पिछले 90 दिनों में आपके app ने `identify()` को जो भी attribute भेजा, उसके लिए एक सेक्शन, उसके 50 सबसे आम मानों के साथ। **उपलब्ध नहीं** इस attribute के बिना साइन इन किए हुए उपयोगकर्ताओं को चुनता है।

@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "通过 `identify()` 识别已登录用户及其属性，在 Studio 中按语言、身份和属性筛选，`analytics.domains`，报告不再统计团队的访问，`analytics.deviceSignature`"
+    changes: "通过 `identify()` 识别已登录用户及其属性，在 Studio 中按语言、身份和属性筛选，报告不再统计团队的访问，`analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` 取代 `useConversion()` 和 `useExperiment()`：实验来自 flag，目标自动归因。Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-卸载 `@intlayer/analytics` 与设置 `enabled: false` 效果相同。完整字段列表请参阅[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#analytics-configuration)。
+卸载 `@intlayer/analytics` 与设置 `enabled: false` 效果相同。完整字段列表请参阅[配置参考](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#分析配置-(analytics)>)。
 
-- [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#analytics-configuration)
+- [配置参考](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#分析配置-(analytics)>)
 
 ## 使用方法
 
@@ -532,14 +532,14 @@ export default config;
 
 - `auth.applicationURL` 的**子域名**始终被接受。
 - 在 [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#路由配置-(routing)>) 中设置的**各语言环境的域名**同样被接受。
-- **任何其他域名**，例如网站的镜像，请填入 `analytics.domains`。
+- **任何其他域名**，例如网站的镜像，请填入 `auth.applicationURL`，该选项接受列表。Studio 和可视化编辑器默认打开第一个 URL。可在顶部栏切换到其他 URL。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-修改这些域名后，请运行 `npx intlayer config push`：后端会从项目中读取它们。每个域名也接受其子域名。
+修改这些域名后，请运行 `npx intlayer config push`：后端会从项目中读取它们。每个域名也接受其子域名。来自其他任何域名的访问都会被拒绝，即使使用了您的访问密钥。
 
-报告不会按域名拆分访问。要比较网站的不同版本，请[按语言筛选](#筛选访客)。
+要查看单个域名的访问，请按域名[筛选报告](#筛选访客)。只有新的访问才会记录域名。
 
 ## 跨子域名的访问
 
@@ -606,6 +603,7 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 新事件需要一点时间才会出现在 Studio 中。如需无需等待即可测试配置，请使用以下任一方式：
 
 - **在 Studio 中**：当 **Analytics** 页面还没有数据时，页面会显示一个用于测试配置的按钮。
+- **域名**：当应用在多个域名上被访问时显示。与身份一样，此筛选最多涵盖最近 90 天。
 - **在您的网站上**：打开 [Intlayer 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/chrome_extension.md#测试网站的-intlayer-功能)，点击 **测试 Intlayer 功能**，登录，然后点击 **检查分析**。
 
 这两种方式都不需要在您的应用中添加路由。Intlayer 服务器会像访问者一样访问您的 `auth.applicationURL`，并查看 SDK 发送的内容。它会检查：

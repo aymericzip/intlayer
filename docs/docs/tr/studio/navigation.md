@@ -126,6 +126,7 @@ Bkz. [İçeriği yönetme](https://github.com/aymericzip/intlayer/blob/main/docs
 ### Üst çubuk
 
 - **Organizasyon, proje ve ortam menüleri**: aralarında geçiş yapın veya organizasyon ya da proje oluşturun. Ortam menüsü yalnızca projede birden fazla ortam varsa açılır.
+- **Uygulama menüsü**: `auth.applicationURL` birden fazla URL içerdiğinde görünür. Görsel editörün, tarayıcının ve ziyaret bağlantısının açtığı URL'yi seçer. Analytics kendi alan adı filtresini korur.
 - **Arama** (`Ctrl + K` veya `⌘ K`): herhangi bir sayfayı, sözlüğü, veritabanı tablosunu veya etiketi açar ve temayı değiştirir.
 - **Kullanım halkası**: kalan yapay zeka kredileri ve depolama.
 - **Yapay zeka asistanı**: projenizle ilgili soruları yanıtlar ve önce onayladığınız değişiklikleri yapabilir.

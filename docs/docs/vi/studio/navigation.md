@@ -126,6 +126,7 @@ Xem [Quản lý nội dung](https://github.com/aymericzip/intlayer/blob/main/doc
 ### Thanh trên cùng
 
 - **Menu tổ chức, dự án và môi trường**: chuyển đổi giữa chúng, hoặc tạo tổ chức hay dự án. Menu môi trường chỉ mở khi dự án có nhiều môi trường.
+- **Menu ứng dụng**: xuất hiện khi `auth.applicationURL` có nhiều URL. Menu này chọn URL mà trình chỉnh sửa trực quan, trình quét và liên kết truy cập sẽ mở. Analytics giữ bộ lọc tên miền riêng.
 - **Tìm kiếm** (`Ctrl + K` hoặc `⌘ K`): mở bất kỳ trang, từ điển, bảng cơ sở dữ liệu hoặc thẻ nào, và đổi giao diện màu.
 - **Vòng mức dùng**: tín dụng AI và dung lượng còn lại.
 - **Trợ lý AI**: trả lời câu hỏi về dự án của bạn và có thể thực hiện thay đổi sau khi bạn phê duyệt.

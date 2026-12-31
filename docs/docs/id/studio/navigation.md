@@ -126,6 +126,7 @@ Lihat [Kelola konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 ### Bilah atas
 
 - **Menu organisasi, proyek, dan lingkungan**: berpindah di antaranya, atau membuat organisasi atau proyek. Menu lingkungan hanya terbuka jika proyek memiliki beberapa lingkungan.
+- **Menu aplikasi**: muncul saat `auth.applicationURL` berisi beberapa URL. Menu ini memilih URL yang dibuka oleh editor visual, pemindai, dan tautan kunjungan. Analytics memiliki filter domainnya sendiri.
 - **Pencarian** (`Ctrl + K` atau `⌘ K`): membuka halaman, kamus, tabel database, atau tag apa pun, serta mengubah tema.
 - **Cincin penggunaan**: sisa kredit AI dan penyimpanan.
 - **Asisten AI**: menjawab pertanyaan tentang proyek Anda dan dapat membuat perubahan, yang Anda setujui terlebih dahulu.

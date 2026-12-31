@@ -21,7 +21,7 @@ slugs:
 history:
   - version: 10.1.0
     date: 2026-12-30
-    changes: "المستخدمون المسجلون وسماتهم عبر `identify()`، والتصفية حسب اللغة والهوية والسمة في Studio، و`analytics.domains`، واستبعاد زيارات الفريق من التقارير، و`analytics.deviceSignature`"
+    changes: "المستخدمون المسجلون وسماتهم عبر `identify()`، والتصفية حسب اللغة والهوية والسمة في Studio، واستبعاد زيارات الفريق من التقارير، و`analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` يحلّ محل `useConversion()` و`useExperiment()`: تأتي التجارب من الـ flags، وتُنسب الأهداف تلقائيًا. نُقلت صادرات Analytics إلى نقطة الدخول `/analytics` (مثل `react-intlayer/analytics`) وأُزيلت من جذر الحزمة"
@@ -179,9 +179,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-إلغاء تثبيت `@intlayer/analytics` له نفس أثر `enabled: false`. راجع [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#analytics-configuration) للاطلاع على قائمة الحقول الكاملة.
+إلغاء تثبيت `@intlayer/analytics` له نفس أثر `enabled: false`. راجع [مرجع الإعدادات](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#إعدادات-التحليلات-(analytics)>) للاطلاع على قائمة الحقول الكاملة.
 
-- [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#analytics-configuration)
+- [مرجع الإعدادات](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#إعدادات-التحليلات-(analytics)>)
 
 ## الاستخدام
 
@@ -532,14 +532,14 @@ export default config;
 
 - **النطاقات الفرعية** لـ `auth.applicationURL` مقبولة دائمًا.
 - **نطاقات اللغات**، المضبوطة في [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#إعدادات-التوجيه-(routing)>)، مقبولة أيضًا.
-- **أي نطاق آخر**، مثل نسخة مرآة من موقعك، يُضاف إلى `analytics.domains`.
+- **أي نطاق آخر**، مثل نسخة مرآة من موقعك، يُضاف إلى `auth.applicationURL` الذي يقبل قائمة. يفتح Studio والمحرر المرئي عنوان URL الأول افتراضيًا. يمكنك التبديل إلى عنوان آخر من الشريط العلوي.
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com",
+    applicationURL: ["https://example.com", "https://example.app"],
   },
   routing: {
     domains: {
@@ -548,17 +548,14 @@ const config: IntlayerConfig = {
       zh: "example.cn",
     },
   },
-  analytics: {
-    domains: ["example.app"],
-  },
 };
 
 export default config;
 ```
 
-شغّل `npx intlayer config push` بعد تغيير هذه النطاقات: تقرؤها الواجهة الخلفية من المشروع. يقبل كل نطاق نطاقاته الفرعية أيضًا.
+شغّل `npx intlayer config push` بعد تغيير هذه النطاقات: تقرؤها الواجهة الخلفية من المشروع. يقبل كل نطاق نطاقاته الفرعية أيضًا. تُرفض زيارات أي نطاق آخر، حتى مع مفتاح الوصول الخاص بك.
 
-لا تفصل التقارير الزيارات حسب النطاق. لمقارنة نسخ موقعك، [استخدم التصفية حسب اللغة](#تصفية-الزوار).
+لقراءة زيارات نطاق واحد، [قم بتصفية التقارير](#تصفية-الزوار) حسب النطاق. لا يُسجَّل النطاق إلا للزيارات الجديدة.
 
 ## الزيارات عبر النطاقات الفرعية
 
@@ -637,6 +634,7 @@ export default config;
 لكل علامة تبويب زر تصفية خاص بها، ينطبق عليها وحدها. في الجمهور والإشارات والأقماع، اختر الزوار الذين تريد احتسابهم:
 
 - **اللغة**: لغات مشروعك. يُبقي القمع الزيارات التي تكون خطوتها الأولى بإحدى هذه اللغات.
+- **النطاق**: يظهر عندما تتم زيارة تطبيقك على عدة نطاقات. وكما في الهوية، يغطي هذا الفلتر آخر 90 يومًا كحد أقصى.
 - **الهوية**: جميع الزوار، أو [المستخدمون المسجلون](#المستخدمون-المسجلون)، أو الزوار المجهولون.
 - **فريقي**: [فريقك](#فريقك) مستبعد افتراضيًا. أدرجه مع بقية الزوار، أو اعرض فريقك فقط.
 - **السمات**: قسم لكل سمة أرسلها تطبيقك إلى `identify()` خلال آخر 90 يومًا، مع أكثر 50 قيمة تكرارًا. يحدّد **غير محدد** المستخدمين المسجلين الذين ليست لديهم هذه السمة.
