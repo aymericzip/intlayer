@@ -93,6 +93,13 @@ describe('public browser token', () => {
     expect(verifyPublicBrowserTokenScope(token, 'dictionary:read')).toBeNull();
   });
 
+  it('carries the device of an anonymous visitor', () => {
+    const visitor = { device: { screenSize: '1440x900' } };
+    const { token } = signPublicBrowserToken(PROJECT_ID, undefined, visitor);
+
+    expect(verifyPublicBrowserToken(token)?.visitor).toEqual(visitor);
+  });
+
   it('grants the full public set by default', () => {
     const { token, scopes } = signPublicBrowserToken(PROJECT_ID);
 

@@ -8,8 +8,8 @@ const MAX_SIGNATURE_LENGTH = 512;
  *
  * Reading them recognizes a device without storing anything on it, so they are
  * only read with `analytics.deviceSignature` and the cookies of the provider
- * enabled. The backend hashes the signature, and only keeps those of the
- * members of the project.
+ * enabled. The backend counts the screen sizes and the iPads, and only keeps the
+ * hash of the signature for the members of the project.
  *
  * @returns The signature, `undefined` outside a browser.
  */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: mức hiển thị nội dung và A/B test"
 description: Khám phá cách @intlayer/analytics theo dõi lượt xem trang/ngôn ngữ và lượt hiển thị nội dung, cũng như cách sử dụng nó để chạy thử nghiệm A/B trên nội dung Intlayer của bạn.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Khi đó SDK còn so sánh kích thước màn hình, số nhân bộ xử lý, nền tảng, số điểm chạm, múi giờ và ngôn ngữ của thiết bị.
+Khi đó SDK còn so sánh kích thước màn hình, số nhân bộ xử lý, nền tảng, số điểm chạm, múi giờ và ngôn ngữ của thiết bị. Khi đó báo cáo cũng đếm kích thước màn hình của khách truy cập và phân biệt iPad với Mac.
 
 > Đọc các đặc điểm này là một dạng fingerprinting, cần có sự đồng ý của khách truy cập tại Liên minh châu Âu. SDK không đọc chúng khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`. Tùy chọn này mặc định là `true`: nếu trang web có banner xin đồng ý, hãy truyền `false` cho đến khi khách truy cập chấp nhận.
 
@@ -589,6 +589,7 @@ SDK lưu id lượt truy cập trong cookie `INTLAYER_SESSION`, trên tên miề
 - **Thử nghiệm**: id `INTLAYER_VISITOR` chỉ được gửi cùng các lượt hiển thị và mục tiêu của thử nghiệm, nên mỗi khách truy cập chỉ được tính một lần.
 - **Lượt truy cập**: để tính [phễu](#pheu), các trang và mục tiêu của mỗi phiên được lưu theo thứ tự trong 91 ngày, cùng với id phiên đã hash, locale và mã quốc gia.
 - **Vị trí**: thống kê hàng ngày và lượt truy cập chỉ giữ mã quốc gia. Chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Cả hai lấy từ các header định vị địa lý của CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Nếu các header đó không có tọa độ, backend tra IP trong cơ sở dữ liệu cục bộ rồi bỏ đi (`GEOIP_DISABLED=true` tắt việc này khi self-host).
+- **Thiết bị**: thống kê hàng ngày giữ loại thiết bị, hệ điều hành và trình duyệt, không kèm phiên bản. Backend đọc chúng từ header `User-Agent` và không lưu header này. Kích thước màn hình chỉ được thêm khi bật `deviceSignature`.
 - **URL loại trừ tham số tìm kiếm (search params)** theo mặc định, do đó các chuỗi truy vấn (query strings) không bao giờ bị thu thập.
 - **Lấy mẫu (sampling)**: `sampleRate` chỉ ghi lại một phần các phiên trên ứng dụng lưu lượng cao. Mục tiêu và lượt hiển thị thử nghiệm luôn được ghi. Với giá trị dưới `1`, phễu kết hợp trang và mục tiêu sẽ thiếu các lượt truy cập bị bỏ qua.
 - **Gửi theo batch**: khoảng 20 giây một yêu cầu (`flushInterval`), hoặc sớm hơn khi bộ đệm có 500 sự kiện. Chỉ mục tiêu `track()` được gửi ngay.
@@ -623,6 +624,7 @@ Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics
 - **Lượt xem trang (Page views)** trong khoảng thời gian đã chọn.
 - Một **biểu đồ diễn biến (evolution graph)** của số khách truy cập duy nhất hàng ngày.
 - Các tab phân tích theo **Ngôn ngữ (Locales)**, **Vị trí (Location)** và **Trang**, xếp hạng khán giả theo locale, quốc gia và trang.
+- **Thiết bị**: khách truy cập theo loại thiết bị (máy tính, điện thoại, máy tính bảng, TV), hệ điều hành, trình duyệt và kích thước màn hình. Kích thước màn hình cần `deviceSignature`. Chỉ các lượt truy cập mới được tính.
 - **Tín hiệu**: một biểu đồ cho mỗi mục tiêu gửi bằng `track()`, theo ngày, kèm các thử nghiệm đã tính nó.
 - **Phễu**: tỷ lệ lượt truy cập đi từ bước này sang bước tiếp theo, theo locale và quốc gia.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: कंटेंट एक्सपोज़र और A/B टेस्ट"
 description: जानें कि @intlayer/analytics कैसे पेज/लोकेल व्यू और सामग्री के प्रदर्शन को ट्रैक करता है, और अपने Intlayer सामग्री पर A/B परीक्षण चलाने के लिए इसका उपयोग कैसे करें।
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-तब SDK डिवाइस की स्क्रीन का आकार, processor cores की संख्या, platform, touch points, time zone और भाषाओं की भी तुलना करता है।
+तब SDK डिवाइस की स्क्रीन का आकार, processor cores की संख्या, platform, touch points, time zone और भाषाओं की भी तुलना करता है। तब रिपोर्ट विज़िटर की स्क्रीन के आकार भी गिनती है, और iPad को Mac से अलग पहचानती है।
 
 > इन विशेषताओं को पढ़ना fingerprinting का एक रूप है, जिसके लिए यूरोपीय संघ में आगंतुक की सहमति चाहिए। जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, SDK इन्हें नहीं पढ़ता। यह विकल्प डिफ़ॉल्ट रूप से `true` है: अगर आपकी साइट पर consent banner है, तो आगंतुक के स्वीकार करने तक `false` पास करें।
 
@@ -589,6 +589,7 @@ SDK visit id को `INTLAYER_SESSION` cookie में, browser द्वार
 - **Experiments**: `INTLAYER_VISITOR` id केवल experiment के exposures और goals के साथ भेजा जाता है, ताकि हर विज़िटर एक ही बार गिना जाए।
 - **विज़िट**: [फ़नल](#फ़नल) की गणना के लिए हर session के पेज और goals क्रम में 91 दिन तक रखे जाते हैं, साथ में hash किया हुआ session id, locale और country code।
 - **लोकेशन**: दैनिक आँकड़ों और विज़िट में सिर्फ़ country code रहता है। Live view शहर और लगभग 1 km तक round किए गए coordinates भी एक घंटे तक रखता है। दोनों CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …) से आते हैं। अगर headers में coordinates न हों, तो backend IP को एक local database में खोजता है और फिर उसे हटा देता है (self-hosting में `GEOIP_DISABLED=true` इसे बंद करता है)।
+- **डिवाइस**: दैनिक आँकड़ों में डिवाइस का प्रकार, ऑपरेटिंग सिस्टम और ब्राउज़र रहते हैं, उनके version के बिना। Backend इन्हें `User-Agent` header से पढ़ता है और उस header को store नहीं करता। स्क्रीन का आकार सिर्फ़ `deviceSignature` के साथ जुड़ता है।
 - **URL खोज मापदंडों (search params) को बाहर करते हैं** डिफ़ॉल्ट रूप से, इसलिए क्वेरी स्ट्रिंग कभी भी कैप्चर नहीं की जाती हैं।
 - **सैंपलिंग (Sampling)**: `sampleRate` अधिक ट्रैफ़िक वाले apps पर sessions का सिर्फ़ एक हिस्सा रिकॉर्ड करता है। Goals और experiment exposures हमेशा रिकॉर्ड होते हैं। `1` से कम मान पर, पेज और goals दोनों वाले फ़नल में छोड़ी गई विज़िट शामिल नहीं होतीं।
 - **बैचिंग (Batched)**: लगभग हर 20 सेकंड में एक अनुरोध (`flushInterval`), या buffer में 500 events जमा होने पर पहले। केवल `track()` goal तुरंत भेजा जाता है।
@@ -623,6 +624,7 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 - चयनित विंडो के दौरान **पेज व्यू (Page views)**।
 - दैनिक विशिष्ट आगंतुकों का **विकास ग्राफ (Evolution graph)**।
 - **लोकेल्स (Locales)**, **स्थान (Location)** और **पेज** ब्रेकडाउन टैब, जो आपके दर्शकों को locale, देश और page के अनुसार रैंक करते हैं।
+- **डिवाइस**: डिवाइस के प्रकार (डेस्कटॉप, मोबाइल, टैबलेट, टीवी), ऑपरेटिंग सिस्टम, ब्राउज़र और स्क्रीन के आकार के अनुसार विज़िटर। स्क्रीन के आकार के लिए `deviceSignature` ज़रूरी है। सिर्फ़ नई विज़िट गिनी जाती हैं।
 - **सिग्नल**: `track()` से भेजे गए हर लक्ष्य का एक ग्राफ़, प्रति दिन, और वे प्रयोग जिन्होंने उसे गिना।
 - **फ़नल**: एक चरण से अगले चरण तक जाने वाली विज़िट का हिस्सा, locale और देश के अनुसार।
 

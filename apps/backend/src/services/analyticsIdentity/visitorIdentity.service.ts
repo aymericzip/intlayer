@@ -1,6 +1,7 @@
 import {
   type AnalyticsProfile,
   TEAM_PROFILE,
+  type VisitorDevice,
 } from '@intlayer/backend-contract/analytics';
 import { logger } from '@logger';
 import { OrganizationModel } from '@schemas/organization.schema';
@@ -8,6 +9,7 @@ import { ProjectModel } from '@schemas/project.schema';
 import { UserModel } from '@schemas/user.schema';
 import { endUserTokenVerifier } from '@utils/auth/endUserToken';
 import { hashAnalyticsIdentifier } from '@utils/crypto/analyticsIdentifier';
+import { getVisitorDevice } from '@utils/visitorDevice';
 import type { FastifyRequest } from 'fastify';
 import type { JWTPayload } from 'jose';
 import type { Types } from 'mongoose';
@@ -23,6 +25,8 @@ export type VisitorIdentity = {
   userHash?: string;
   /** Attributes of the user, by name. */
   session?: Record<string, string>;
+  /** Device, only when the SDK read its traits. */
+  device?: VisitorDevice;
 };
 
 /** Project fields the identity is resolved with. */
@@ -160,6 +164,12 @@ export const resolveVisitorIdentity = async (
       ...(attributes && { session: attributes }),
       ...((await hasProjectMember(project.id, members)) && {
         profile: TEAM_PROFILE,
+      }),
+      ...(deviceSignature && {
+        device: getVisitorDevice(
+          request.headers['user-agent'],
+          deviceSignature
+        ),
       }),
     };
   } catch (error) {

@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import {
   type AnalyticsProfile,
+  DEVICE_TRAITS,
   type VisitorAttributes,
+  type VisitorDevice,
+  type VisitorDevices,
   type VisitorFilter,
   PAGE_FLOW_ENTRANCE,
   TEAM_PROFILE,
@@ -92,6 +95,8 @@ export type IngestContext = {
   userHash?: string;
   /** Attributes of the user, by name. */
   session?: Record<string, string>;
+  /** Device of the visitor. */
+  device?: VisitorDevice;
 };
 
 /** One-way hash of a session id so no reversible identifier is stored. */
@@ -491,7 +496,15 @@ export const ingestEvents = async (
     ...(userHash && { isSignedIn: true }),
     ...(session && { session }),
   };
-  const hasVisitorFields = Object.keys(visitor).length > 0;
+  // Trait by trait: a batch sent without a token does not know the screen
+  const deviceFields = Object.fromEntries(
+    Object.entries(context.device ?? {}).map(([trait, value]) => [
+      `device.${trait}`,
+      value,
+    ])
+  );
+  const visitorFields = { ...visitor, ...deviceFields };
+  const hasVisitorFields = Object.keys(visitorFields).length > 0;
   const isTeam = profile === TEAM_PROFILE;
   const operations: AnyBulkWriteOperation<AnalyticsRollupSchema>[] = [];
   // Distinct (day → locale) markers for this session, to record visitors once.
@@ -629,7 +642,7 @@ export const ingestEvents = async (
           },
           ...(domain && { $addToSet: { domain } }),
           // The user can be known after the first events of the day
-          ...(hasVisitorFields && { $set: visitor }),
+          ...(hasVisitorFields && { $set: visitorFields }),
         },
         upsert: true,
       },
@@ -727,7 +740,7 @@ export const ingestEvents = async (
                   latitude,
                   longitude,
                 },
-                ...(hasVisitorFields && { $set: visitor }),
+                ...(hasVisitorFields && { $set: visitorFields }),
                 $inc: { views },
                 $min: { firstSeenAt: new Date(firstSeenAt) },
                 $max: { lastSeenAt: new Date(lastSeenAt) },
@@ -836,19 +849,29 @@ const MAX_VALUES_PER_ATTRIBUTE = 50;
 /** Attributes listed: a project can rename its own over time. */
 const MAX_LISTED_ATTRIBUTES = 40;
 
+/** Condition on the date of a visit. */
+type VisitWindow =
+  | { day: { $gte: string } }
+  | { createdAt: { $gte: Date } }
+  | { minute: { $gte: string } };
+
 /**
- * Signed-in users by attribute given to `identify()`, most used first.
+ * Visitors by property of one of their fields, most used property first.
  *
+ * @param model - Documents of the visitors.
+ * @param field - Field holding the properties.
  * @param scope - The project, and the visitors.
  * @param window - Condition on the date of the visits.
  */
-const getUsersByAttribute = async (
+const getUsersByProperty = async (
+  model: typeof AnalyticsVisitorModel | typeof AnalyticsLiveActivityModel,
+  field: 'session' | 'device',
   scope: AnalyticsScope,
-  window: { day: { $gte: string } } | { createdAt: { $gte: Date } }
+  window: VisitWindow
 ): Promise<VisitorAttributes> =>
-  AnalyticsVisitorModel.aggregate<VisitorAttributes[number]>([
-    { $match: { ...scope, ...window, session: { $type: 'object' } } },
-    { $set: { attributes: { $objectToArray: '$session' } } },
+  model.aggregate<VisitorAttributes[number]>([
+    { $match: { ...scope, ...window, [field]: { $type: 'object' } } },
+    { $set: { attributes: { $objectToArray: `$${field}` } } },
     { $unwind: '$attributes' },
     // One marker per day: a user counts once over the window
     {
@@ -887,6 +910,30 @@ const getUsersByAttribute = async (
       },
     },
   ]);
+
+/** Signed-in users by attribute given to `identify()`, most used first. */
+const getUsersByAttribute = (
+  scope: AnalyticsScope,
+  window: VisitWindow
+): Promise<VisitorAttributes> =>
+  getUsersByProperty(AnalyticsVisitorModel, 'session', scope, window);
+
+/** Visitors by trait of their device, in the order of {@link DEVICE_TRAITS}. */
+const getUsersByDevice = async (
+  scope: AnalyticsScope,
+  window: VisitWindow,
+  model:
+    | typeof AnalyticsVisitorModel
+    | typeof AnalyticsLiveActivityModel = AnalyticsVisitorModel
+): Promise<VisitorDevices> => {
+  const traits = await getUsersByProperty(model, 'device', scope, window);
+
+  return DEVICE_TRAITS.flatMap((name) => {
+    const rows = traits.find((trait) => trait.name === name)?.rows;
+
+    return rows ? [{ name, rows }] : [];
+  });
+};
 
 /**
  * Attributes the signed-in users had over the last 90 days, to filter by. Those
@@ -1260,6 +1307,7 @@ const getSubDayAudience = async (
     visitorsByLocale,
     visitorsByCountry,
     byAttribute,
+    byDevice,
   ] = await Promise.all([
     AnalyticsVisitorModel.aggregate<{ total: number }>([
       { $match: { ...scope, createdAt: { $gte: startDate } } },
@@ -1283,6 +1331,7 @@ const getSubDayAudience = async (
     groupVisitorsBy<string>('$locale'),
     groupVisitorsBy<string>('$country'),
     getUsersByAttribute(scope, { createdAt: { $gte: startDate } }),
+    getUsersByDevice(scope, { createdAt: { $gte: startDate } }),
   ]);
 
   const usersByBucketStart = new Map(
@@ -1341,6 +1390,7 @@ const getSubDayAudience = async (
     byCountry,
     byPage,
     byAttribute,
+    byDevice,
   };
 };
 
@@ -1370,6 +1420,7 @@ const getDailyAudience = async (
     { byBucket: viewsByDay, byLocale: viewsByLocale, byPage: viewsByPage },
     visitorsByCountry,
     byAttribute,
+    byDevice,
   ] = await Promise.all([
     countDistinctVisitors(scope, sinceDay),
     AnalyticsVisitorModel.aggregate<{ _id: string; users: number }>([
@@ -1388,6 +1439,7 @@ const getDailyAudience = async (
       { $group: { _id: '$country', users: { $sum: 1 } } },
     ]),
     getUsersByAttribute(scope, { day: { $gte: sinceDay } }),
+    getUsersByDevice(scope, { day: { $gte: sinceDay } }),
   ]);
 
   // Build the continuous daily series (fill gaps with zeros).
@@ -1437,6 +1489,7 @@ const getDailyAudience = async (
     byCountry,
     byPage,
     byAttribute,
+    byDevice,
   };
 };
 
@@ -1652,57 +1705,64 @@ const getLiveAudience = async (
     },
   ];
 
-  const [facets] = await AnalyticsLiveActivityModel.aggregate<{
-    total: { users: number; views: number }[];
-    byMinute: LiveGroupRow[];
-    byPage: LiveGroupRow[];
-    byLocale: LiveGroupRow[];
-    byCountry: LiveGroupRow[];
-    visitors: LiveVisitorRow[];
-  }>([
-    { $match: { ...scope, minute: { $gte: startMinute } } },
-    {
-      $facet: {
-        total: [
-          { $group: { _id: '$sessionHash', views: { $sum: '$views' } } },
-          {
-            $group: {
-              _id: null,
-              users: { $sum: 1 },
-              views: { $sum: '$views' },
+  const [[facets], byDevice] = await Promise.all([
+    AnalyticsLiveActivityModel.aggregate<{
+      total: { users: number; views: number }[];
+      byMinute: LiveGroupRow[];
+      byPage: LiveGroupRow[];
+      byLocale: LiveGroupRow[];
+      byCountry: LiveGroupRow[];
+      visitors: LiveVisitorRow[];
+    }>([
+      { $match: { ...scope, minute: { $gte: startMinute } } },
+      {
+        $facet: {
+          total: [
+            { $group: { _id: '$sessionHash', views: { $sum: '$views' } } },
+            {
+              $group: {
+                _id: null,
+                users: { $sum: 1 },
+                views: { $sum: '$views' },
+              },
             },
-          },
-        ],
-        byMinute: groupBy('$minute'),
-        byPage: groupBy('$url'),
-        byLocale: groupBy('$locale'),
-        byCountry: groupBy('$country'),
-        visitors: [
-          // Oldest first, so `$last` picks each session's latest page / place.
-          { $sort: { lastSeenAt: 1 } },
-          {
-            $group: {
-              _id: '$sessionHash',
-              country: { $last: '$country' },
-              city: { $last: '$city' },
-              latitude: { $last: '$latitude' },
-              longitude: { $last: '$longitude' },
-              locale: { $last: '$locale' },
-              currentUrl: { $last: '$url' },
-              pages: { $addToSet: '$url' },
-              activeMinutes: { $addToSet: '$minute' },
-              views: { $sum: '$views' },
-              firstSeenAt: { $min: '$firstSeenAt' },
-              lastSeenAt: { $max: '$lastSeenAt' },
+          ],
+          byMinute: groupBy('$minute'),
+          byPage: groupBy('$url'),
+          byLocale: groupBy('$locale'),
+          byCountry: groupBy('$country'),
+          visitors: [
+            // Oldest first, so `$last` picks each session's latest page / place.
+            { $sort: { lastSeenAt: 1 } },
+            {
+              $group: {
+                _id: '$sessionHash',
+                country: { $last: '$country' },
+                city: { $last: '$city' },
+                latitude: { $last: '$latitude' },
+                longitude: { $last: '$longitude' },
+                locale: { $last: '$locale' },
+                currentUrl: { $last: '$url' },
+                pages: { $addToSet: '$url' },
+                activeMinutes: { $addToSet: '$minute' },
+                views: { $sum: '$views' },
+                firstSeenAt: { $min: '$firstSeenAt' },
+                lastSeenAt: { $max: '$lastSeenAt' },
+              },
             },
-          },
-          { $sort: { lastSeenAt: -1 } },
-          { $limit: MAX_LIVE_VISITORS },
-          { $set: { pageCount: { $size: '$pages' } } },
-          { $unset: 'pages' },
-        ],
+            { $sort: { lastSeenAt: -1 } },
+            { $limit: MAX_LIVE_VISITORS },
+            { $set: { pageCount: { $size: '$pages' } } },
+            { $unset: 'pages' },
+          ],
+        },
       },
-    },
+    ]),
+    getUsersByDevice(
+      scope,
+      { minute: { $gte: startMinute } },
+      AnalyticsLiveActivityModel
+    ),
   ]);
 
   const toUsers = (rows: LiveGroupRow[] = []) =>
@@ -1742,6 +1802,7 @@ const getLiveAudience = async (
       toViews(facets?.byPage),
       'users'
     ),
+    byDevice,
     liveVisitors: (facets?.visitors ?? []).map(
       ({
         _id: sessionHash,

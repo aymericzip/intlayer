@@ -10,37 +10,42 @@ type UpdateOperation = {
 
 type ModelName = 'rollup' | 'visitor' | 'shortTerm' | 'transition' | 'live';
 
-const { writes, matches, deletions, createModelStub } = vi.hoisted(() => {
-  const recordedWrites: Record<string, UpdateOperation[]> = {};
-  const recordedMatches: Record<string, unknown>[] = [];
-  const recordedDeletions: Record<string, unknown>[] = [];
+const { writes, matches, deletions, deviceRows, createModelStub } = vi.hoisted(
+  () => {
+    const recordedWrites: Record<string, UpdateOperation[]> = {};
+    const recordedMatches: Record<string, unknown>[] = [];
+    const recordedDeletions: Record<string, unknown>[] = [];
+    const storedDeviceRows: Record<string, unknown>[] = [];
 
-  return {
-    writes: recordedWrites,
-    matches: recordedMatches,
-    deletions: recordedDeletions,
-    createModelStub: (name: ModelName) => ({
-      bulkWrite: async (operations: UpdateOperation[]) => {
-        recordedWrites[name] = operations;
-      },
-      deleteMany: async (filter: Record<string, unknown>) => {
-        recordedDeletions.push(filter);
-      },
-      countDocuments: async (filter: Record<string, unknown>) => {
-        recordedMatches.push(filter);
-        return 0;
-      },
-      aggregate: async (pipeline: { $match: Record<string, unknown> }[]) => {
-        recordedMatches.push(pipeline[0]!.$match);
-        return [];
-      },
-      findOne: () => ({
-        sort: () => ({ lean: async () => null }),
+    return {
+      writes: recordedWrites,
+      matches: recordedMatches,
+      deletions: recordedDeletions,
+      deviceRows: storedDeviceRows,
+      createModelStub: (name: ModelName) => ({
+        bulkWrite: async (operations: UpdateOperation[]) => {
+          recordedWrites[name] = operations;
+        },
+        deleteMany: async (filter: Record<string, unknown>) => {
+          recordedDeletions.push(filter);
+        },
+        countDocuments: async (filter: Record<string, unknown>) => {
+          recordedMatches.push(filter);
+          return 0;
+        },
+        aggregate: async (pipeline: { $match: Record<string, unknown> }[]) => {
+          const { $match } = pipeline[0]!;
+          recordedMatches.push($match);
+          return 'device' in $match ? storedDeviceRows : [];
+        },
+        findOne: () => ({
+          sort: () => ({ lean: async () => null }),
+        }),
+        find: () => ({ lean: async () => [] }),
       }),
-      find: () => ({ lean: async () => [] }),
-    }),
-  };
-});
+    };
+  }
+);
 
 const recordExperimentActivity = vi.fn(async () => []);
 const recordJourney = vi.fn(async () => {});
@@ -113,6 +118,7 @@ beforeEach(() => {
   for (const name of Object.keys(writes)) writes[name] = [];
   matches.length = 0;
   deletions.length = 0;
+  deviceRows.length = 0;
   recordExperimentActivity.mockClear();
   recordJourney.mockClear();
 });
@@ -186,6 +192,22 @@ describe('ingestEvents', () => {
     expect(JSON.stringify(writes.rollup)).not.toContain('example.cn');
   });
 
+  it('stores the device on the visitors, trait by trait', async () => {
+    await ingest({ device: { deviceType: 'mobile', browser: 'Safari' } });
+
+    // The screen of an earlier batch must not be erased
+    const deviceFields = {
+      'device.deviceType': 'mobile',
+      'device.browser': 'Safari',
+    };
+    expect(writes.visitor?.[0]?.updateOne.update.$set).toEqual(deviceFields);
+    expect(writes.live?.[0]?.updateOne.update.$set).toEqual(deviceFields);
+    expect(JSON.stringify(writes.rollup)).not.toContain('Safari');
+    expect(recordJourney.mock.calls.at(-1)?.at(-1)).toMatchObject({
+      visitor: {},
+    });
+  });
+
   it('keeps the team out of the experiments', async () => {
     await ingest({ profile: 'team' });
 
@@ -217,6 +239,21 @@ describe('getAudience', () => {
     expect(matches.length).toBeGreaterThan(0);
     for (const match of matches) {
       expect(match).toMatchObject({ projectId, profile: { $ne: 'team' } });
+    }
+  });
+
+  it('reports the devices of every range, in a fixed order', async () => {
+    deviceRows.push(
+      { name: 'browser', rows: [{ key: 'Chrome', users: 3, views: 0 }] },
+      { name: 'deviceType', rows: [{ key: 'mobile', users: 2, views: 0 }] }
+    );
+
+    for (const range of ranges) {
+      const { byDevice } = await getAudience(projectId, range);
+      expect(byDevice?.map(({ name }) => name)).toEqual([
+        'deviceType',
+        'browser',
+      ]);
     }
   });
 

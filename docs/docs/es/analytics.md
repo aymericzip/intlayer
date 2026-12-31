@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: exposición de contenido y tests A/B"
 description: Descubre cómo @intlayer/analytics rastrea las vistas de páginas/configuraciones regionales y la exposición del contenido, y cómo usarlo para ejecutar pruebas A/B en tu contenido de Intlayer.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-El SDK compara entonces también el tamaño de la pantalla, el número de núcleos del procesador, la plataforma, los puntos táctiles, la zona horaria y los idiomas del dispositivo.
+El SDK compara entonces también el tamaño de la pantalla, el número de núcleos del procesador, la plataforma, los puntos táctiles, la zona horaria y los idiomas del dispositivo. El informe cuenta entonces también los tamaños de pantalla de los visitantes y distingue los iPad de los Mac.
 
 > Leer estos rasgos es una forma de fingerprinting, que requiere el consentimiento del visitante en la Unión Europea. El SDK no los lee mientras la opción `isCookieEnabled` del provider de Intlayer sea `false`. Esta opción es `true` por defecto: si tu sitio tiene un banner de consentimiento, pasa `false` hasta que el visitante acepte.
 
@@ -589,6 +589,7 @@ El SDK guarda el identificador de visita en la cookie `INTLAYER_SESSION`, en el 
 - **Experimentos**: el id `INTLAYER_VISITOR` solo se envía con las exposiciones y los objetivos de los experimentos, para que cada visitante cuente una sola vez.
 - **Visitas**: para calcular los [embudos](#embudos), las páginas y los objetivos de cada sesión se conservan en orden durante 91 días, con el id de sesión hasheado, el locale y el código de país.
 - **Ubicación**: las estadísticas diarias y las visitas conservan solo un código de país. La vista en vivo conserva además la ciudad y coordenadas redondeadas a cerca de 1 km, durante una hora. Ambos vienen de las cabeceras de geolocalización del CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Si esas cabeceras no traen coordenadas, el backend busca la IP en una base de datos local y luego la descarta (`GEOIP_DISABLED=true` lo desactiva al autoalojar).
+- **Dispositivos**: las estadísticas diarias conservan el tipo de dispositivo, el sistema operativo y el navegador, sin sus versiones. El backend los lee de la cabecera `User-Agent`, que no almacena. El tamaño de pantalla solo se añade con `deviceSignature`.
 - **Las URLs excluyen los parámetros de búsqueda** por defecto, por lo que las cadenas de consulta nunca se capturan.
 - **Muestreo**: `sampleRate` registra solo una fracción de las sesiones en aplicaciones con mucho tráfico. Los objetivos y las exposiciones de experimentos se registran siempre. Con un valor inferior a `1`, un embudo que mezcla páginas y objetivos no cuenta las visitas descartadas.
 - **Por lotes**: una solicitud aproximadamente cada 20 segundos (`flushInterval`), o antes cuando hay 500 eventos en el búfer. Solo un objetivo `track()` se envía de inmediato.
@@ -623,6 +624,7 @@ Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en 
 - **Vistas de página** durante el período seleccionado.
 - Un **gráfico de evolución** de visitantes únicos diarios.
 - Pestañas de desglose por **Locales**, **Ubicación** y **Páginas**, clasificando tu audiencia por locale, por país y por página.
+- **Dispositivos**: visitantes por tipo de dispositivo (ordenador, móvil, tableta, televisión), sistema operativo, navegador y tamaño de pantalla. El tamaño de pantalla requiere `deviceSignature`. Solo se cuentan las visitas nuevas.
 - **Señales**: un gráfico por cada objetivo enviado con `track()`, por día, con los experimentos que lo contaron.
 - **Embudos**: la proporción de visitas que pasan de un paso al siguiente, por locale y por país.
 

@@ -653,7 +653,8 @@ export type AnalyticsConfig = {
 
   /**
    * Reads the screen, processor cores, platform and time zone of the device, to
-   * tell the members of your project from the visitors sharing their network.
+   * tell the members of your project from the visitors sharing their network. The
+   * audience report then also shows the screen sizes of the visitors.
    *
    * This recognizes a device, which requires the consent of the visitor in the
    * European Union. Pass `isCookieEnabled={false}` to the provider until it is

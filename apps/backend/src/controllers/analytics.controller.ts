@@ -35,6 +35,7 @@ import {
 import { resolveRequestGeo } from '@utils/requestGeo';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import { requireSession } from '@utils/sessionGuards';
+import { getVisitorDevice } from '@utils/visitorDevice';
 import { parseVisitorFilter } from '@utils/visitorFilter';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
@@ -180,6 +181,8 @@ export const ingestAnalyticsEvents = async (
       locales: project.locales,
       domain: getOriginDomain(request.headers.origin),
       ...resolveRequestGeo(request),
+      // Replaced by the one of the token, which also knows the screen
+      device: getVisitorDevice(request.headers['user-agent']),
       // Resolved by the token exchange, unless the page closed before it
       ...(tokenContext
         ? tokenContext.visitor

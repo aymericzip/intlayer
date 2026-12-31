@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: ekspozycja treści i testy A/B"
 description: Dowiedz się, w jaki sposób @intlayer/analytics śledzi wyświetlenia stron/języków i ekspozycję treści oraz jak z niego korzystać do przeprowadzania testów A/B zawartości Intlayer.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-SDK porównuje wtedy także rozmiar ekranu, liczbę rdzeni procesora, platformę, punkty dotyku, strefę czasową i języki urządzenia.
+SDK porównuje wtedy także rozmiar ekranu, liczbę rdzeni procesora, platformę, punkty dotyku, strefę czasową i języki urządzenia. Raport liczy wtedy także rozmiary ekranów odwiedzających i odróżnia iPady od komputerów Mac.
 
 > Odczyt tych cech to forma fingerprintingu, która w Unii Europejskiej wymaga zgody odwiedzającego. SDK nie odczytuje ich, dopóki opcja `isCookieEnabled` providera Intlayer ma wartość `false`. Ta opcja domyślnie ma wartość `true`: jeśli witryna ma baner zgody, przekazuj `false`, dopóki odwiedzający jej nie wyrazi.
 
@@ -589,6 +589,7 @@ SDK zapisuje identyfikator wizyty w cookie `INTLAYER_SESSION`, na najszerszej do
 - **Eksperymenty**: id `INTLAYER_VISITOR` jest wysyłany tylko z wyświetleniami i celami eksperymentów, więc każdy odwiedzający liczy się raz.
 - **Wizyty**: aby obliczyć [lejki](#lejki), strony i cele każdej sesji są przechowywane w kolejności przez 91 dni, razem z hashem id sesji, locale i kodem kraju.
 - **Lokalizacja**: statystyki dzienne i wizyty zachowują tylko kod kraju. Widok na żywo przez godzinę zachowuje też miasto i współrzędne zaokrąglone do około 1 km. Dane pochodzą z nagłówków geolokalizacji CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jeśli nie ma w nich współrzędnych, backend wyszukuje IP w lokalnej bazie, a potem je odrzuca (`GEOIP_DISABLED=true` wyłącza to przy self-hostingu).
+- **Urządzenia**: statystyki dzienne zachowują typ urządzenia, system operacyjny i przeglądarkę, bez ich wersji. Backend odczytuje je z nagłówka `User-Agent`, którego nie zapisuje. Rozmiar ekranu jest dodawany tylko z `deviceSignature`.
 - **URL-e nie zawierają search params** domyślnie, więc query stringi nigdy nie są przechwytywane.
 - **Sampling**: `sampleRate` rejestruje tylko część sesji w aplikacjach o dużym ruchu. Cele i ekspozycje eksperymentów są rejestrowane zawsze. Przy wartości poniżej `1` lejek łączący strony i cele nie uwzględnia pominiętych wizyt.
 - **Wysyłka wsadowa (batched)**: jedno żądanie mniej więcej co 20 sekund (`flushInterval`) lub wcześniej, gdy w buforze jest 500 zdarzeń. Tylko cel `track()` jest wysyłany od razu.
@@ -623,6 +624,7 @@ Gdy projekt zbierze zdarzenia, strona **Analytics** w [Intlayer Studio](https://
 - **Odsłony** w wybranym oknie.
 - **Wykres zmian** dziennej liczby unikalnych odwiedzających.
 - Zakładki z podziałem na **Locale**, **Lokalizację** i **Strony**, które porządkują odbiorców według locale, kraju i strony.
+- **Urządzenia**: odwiedzający według typu urządzenia (komputer, telefon, tablet, telewizor), systemu operacyjnego, przeglądarki i rozmiaru ekranu. Rozmiar ekranu wymaga `deviceSignature`. Liczone są tylko nowe wizyty.
 - **Sygnały**: jeden wykres na każdy cel wysłany przez `track()`, według dni, z eksperymentami, które go policzyły.
 - **Lejki**: odsetek wizyt, które przechodzą z jednego kroku do następnego, według locale i kraju.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: paparan konten dan uji A/B"
 description: Temukan bagaimana @intlayer/analytics melacak tampilan halaman/lokal dan paparan konten, dan bagaimana menggunakannya untuk menjalankan pengujian A/B (A/B testing) pada konten Intlayer Anda.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-SDK kemudian juga membandingkan ukuran layar, jumlah core prosesor, platform, titik sentuh, zona waktu, dan bahasa perangkat.
+SDK kemudian juga membandingkan ukuran layar, jumlah core prosesor, platform, titik sentuh, zona waktu, dan bahasa perangkat. Laporan kemudian juga menghitung ukuran layar pengunjung dan membedakan iPad dari Mac.
 
 > Membaca ciri-ciri ini adalah bentuk fingerprinting, yang memerlukan persetujuan pengunjung di Uni Eropa. SDK tidak membacanya selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`. Opsi ini bernilai `true` secara default: jika situs Anda memiliki banner persetujuan, berikan `false` sampai pengunjung menyetujui.
 
@@ -589,6 +589,7 @@ SDK menyimpan id kunjungan di cookie `INTLAYER_SESSION`, pada domain terluas yan
 - **Eksperimen**: id `INTLAYER_VISITOR` hanya dikirim bersama exposure dan goal eksperimen, sehingga setiap pengunjung dihitung sekali.
 - **Kunjungan**: untuk menghitung [funnel](#funnel), halaman dan tujuan setiap sesi disimpan secara berurutan selama 91 hari, bersama id sesi yang di-hash, locale, dan kode negara.
 - **Lokasi**: statistik harian dan kunjungan hanya menyimpan kode negara. Tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Keduanya berasal dari header geolokasi CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Jika header tersebut tidak berisi koordinat, backend mencari IP di database lokal lalu membuangnya (`GEOIP_DISABLED=true` mematikannya saat self-hosting).
+- **Perangkat**: statistik harian menyimpan jenis perangkat, sistem operasi, dan browser, tanpa versinya. Backend membacanya dari header `User-Agent`, yang tidak disimpan. Ukuran layar hanya ditambahkan dengan `deviceSignature`.
 - **URL tidak menyertakan search params** secara default, sehingga query string tidak pernah direkam.
 - **Sampling**: `sampleRate` hanya merekam sebagian sesi pada aplikasi dengan trafik tinggi. Goal dan exposure eksperimen selalu direkam. Dengan nilai di bawah `1`, funnel yang menggabungkan halaman dan tujuan tidak menghitung kunjungan yang dilewatkan.
 - **Batched**: satu request kira-kira setiap 20 detik (`flushInterval`), atau lebih cepat begitu 500 event tertampung. Hanya goal `track()` yang langsung dikirim.
@@ -623,6 +624,7 @@ Setelah proyek Anda mengumpulkan event, halaman **Analytics** di [Intlayer Studi
 - **Page view** pada rentang yang dipilih.
 - **Grafik perkembangan** pengunjung unik harian.
 - Tab rincian **Locales**, **Lokasi (Location)**, dan **Halaman**, yang memeringkat audiens menurut locale, negara, dan halaman.
+- **Perangkat**: pengunjung menurut jenis perangkat (desktop, ponsel, tablet, TV), sistem operasi, browser, dan ukuran layar. Ukuran layar memerlukan `deviceSignature`. Hanya kunjungan baru yang dihitung.
 - **Sinyal**: satu grafik untuk setiap tujuan yang dikirim dengan `track()`, per hari, dengan eksperimen yang menghitungnya.
 - **Funnel**: porsi kunjungan yang berlanjut dari satu langkah ke langkah berikutnya, per locale dan negara.
 

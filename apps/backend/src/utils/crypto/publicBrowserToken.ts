@@ -1,5 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { AnalyticsProfile } from '@intlayer/backend-contract/analytics';
+import type {
+  AnalyticsProfile,
+  VisitorDevice,
+} from '@intlayer/backend-contract/analytics';
 
 /**
  * Stateless, short-lived bearer tokens that browser code can obtain without any
@@ -70,6 +73,8 @@ export type PublicBrowserTokenVisitor = {
   userHash?: string;
   /** Attributes of the user, by name. */
   session?: Record<string, string>;
+  /** Device, when the SDK read its traits. */
+  device?: VisitorDevice;
 };
 
 /** What a verified token authorises. */
@@ -122,7 +127,9 @@ export const signPublicBrowserToken = (
     projectId,
     scopes,
     expiresAt: Date.now() + PUBLIC_BROWSER_TOKEN_TTL_MS,
-    ...((visitor?.profile || visitor?.userHash) && { visitor }),
+    ...((visitor?.profile || visitor?.userHash || visitor?.device) && {
+      visitor,
+    }),
   };
 
   const body = `${TOKEN_VERSION}.${encodeSegment(JSON.stringify(payload))}`;

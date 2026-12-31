@@ -2,6 +2,8 @@ import type {
   AnalyticsProfile,
   FunnelStep,
   VisitorAttributes,
+  VisitorDevice,
+  VisitorDevices,
 } from '@intlayer/backend-contract/analytics';
 import type { RenameId } from '@utils/mongoDB/types';
 import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
@@ -108,6 +110,8 @@ export interface AnalyticsVisitor extends Document {
   isSignedIn?: boolean;
   /** Attributes of the signed-in user, by name. */
   session?: Record<string, string>;
+  /** Last device they were seen on that day. */
+  device?: VisitorDevice;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -165,6 +169,8 @@ export interface AnalyticsLiveActivity extends Document {
   isSignedIn?: boolean;
   /** Attributes of the signed-in user, by name. */
   session?: Record<string, string>;
+  /** Device of the session. */
+  device?: VisitorDevice;
   /** ISO country code derived from the ingestion request, `ZZ` when unknown. */
   country: string;
   /** Page views recorded in this minute (other events only mark activity). */
@@ -285,6 +291,8 @@ export type AudienceStats = {
   byPage: AudienceBreakdownRow[];
   /** Signed-in users by attribute, not on the `live` range. */
   byAttribute?: VisitorAttributes;
+  /** Visitors by device. Those counted before it was recorded are left out. */
+  byDevice?: VisitorDevices;
   /** Active sessions with their location — `live` range only. */
   liveVisitors?: LiveVisitor[];
   /** First UTC day with collected data (`YYYY-MM-DD`), `null` before any. */

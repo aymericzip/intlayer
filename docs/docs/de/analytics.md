@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: Content-Exposition und A/B-Tests"
 description: Erfahren Sie, wie @intlayer/analytics Seiten-/Gebietsschema-Aufrufe und die Anzeige von Inhalten nachverfolgt und wie Sie damit A/B-Tests für Ihre Intlayer-Inhalte durchführen können.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Das SDK vergleicht dann zusätzlich die Bildschirmgröße, die Anzahl der Prozessorkerne, die Plattform, die Touchpunkte, die Zeitzone und die Sprachen des Geräts.
+Das SDK vergleicht dann zusätzlich die Bildschirmgröße, die Anzahl der Prozessorkerne, die Plattform, die Touchpunkte, die Zeitzone und die Sprachen des Geräts. Der Bericht zählt dann auch die Bildschirmgrößen der Besucher und unterscheidet iPads von Macs.
 
 > Das Auslesen dieser Merkmale ist eine Form von Fingerprinting, die in der Europäischen Union die Einwilligung des Besuchers erfordert. Das SDK liest sie nicht, solange die Option `isCookieEnabled` des Intlayer-Providers `false` ist. Diese Option ist standardmäßig `true`: Hat Ihre Website ein Consent-Banner, übergeben Sie `false`, bis der Besucher zustimmt.
 
@@ -589,6 +589,7 @@ Das SDK speichert die Besuchs-ID im Cookie `INTLAYER_SESSION`, auf der umfassend
 - **Experimente**: Die ID `INTLAYER_VISITOR` wird nur mit Expositionen und Zielen von Experimenten gesendet, sodass jeder Besucher nur einmal zählt.
 - **Besuche**: Um [Funnels](#funnels) zu berechnen, werden die Seiten und Ziele jeder Session in ihrer Reihenfolge 91 Tage lang gespeichert, zusammen mit der gehashten Session-ID, der Locale und dem Ländercode.
 - **Standort**: Die Tagesstatistiken und Besuche behalten nur einen Ländercode. Die Live-Ansicht behält außerdem eine Stunde lang die Stadt und auf etwa 1 km gerundete Koordinaten. Beides stammt aus den Geolokalisierungs-Headern des CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Enthalten diese keine Koordinaten, schlägt das Backend die IP in einer lokalen Datenbank nach und verwirft sie danach (`GEOIP_DISABLED=true` schaltet das beim Selbsthosting ab).
+- **Geräte**: Die Tagesstatistiken behalten den Gerätetyp, das Betriebssystem und den Browser, ohne deren Versionen. Das Backend liest sie aus dem Header `User-Agent`, den es nicht speichert. Die Bildschirmgröße kommt nur mit `deviceSignature` hinzu.
 - **URLs schließen Suchparameter aus**: standardmäßig werden Query-Strings nie erfasst.
 - **Sampling**: `sampleRate` erfasst bei Traffic-starken Apps nur einen Bruchteil der Sessions. Ziele und Experiment-Expositionen werden immer erfasst. Bei einem Wert unter `1` fehlen einem Funnel, der Seiten und Ziele mischt, die ausgelassenen Besuche.
 - **Gebündelt**: eine Anfrage etwa alle 20 Sekunden (`flushInterval`), oder früher, sobald 500 Ereignisse im Puffer liegen. Nur ein `track()`-Ziel wird sofort gesendet.
@@ -623,6 +624,7 @@ Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [I
 - **Seitenaufrufe** über das ausgewählte Zeitfenster.
 - Ein **Verlaufsdiagramm** der täglichen eindeutigen Besucher.
 - Registerkarten für die Aufschlüsselung nach **Locales**, **Standort** und **Seiten**, die Ihre Zielgruppe nach Locale, Land und Seite einordnen.
+- **Geräte**: Besucher nach Gerätetyp (Desktop, Smartphone, Tablet, Fernseher), Betriebssystem, Browser und Bildschirmgröße. Die Bildschirmgröße erfordert `deviceSignature`. Nur neue Besuche werden gezählt.
 - **Signale**: ein Diagramm pro mit `track()` gesendetem Ziel, nach Tag, mit den Experimenten, die es gezählt haben.
 - **Funnels**: der Anteil der Besuche, die von einem Schritt zum nächsten gelangen, nach Locale und Land.
 

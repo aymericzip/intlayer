@@ -177,18 +177,19 @@ describe('resolveVisitorIdentity', () => {
   });
 
   it('tells apart the devices of a shared network by their signature', async () => {
-    await openStudio(visitor, 'laptop');
+    const laptop = '1440x900x30|8|MacIntel|0';
+    await openStudio(visitor, laptop);
 
     expect(
       await resolveVisitorIdentity(visitor, project, {
-        deviceSignature: 'laptop',
+        deviceSignature: laptop,
       })
-    ).toEqual({ profile: 'team' });
+    ).toEqual({ profile: 'team', device: { screenSize: '1440x900' } });
     expect(
       await resolveVisitorIdentity(visitor, project, {
-        deviceSignature: 'phone',
+        deviceSignature: '412x915x24|8|Linux|5',
       })
-    ).toEqual({});
+    ).toEqual({ device: { screenSize: '412x915' } });
   });
 
   it('stores neither the address nor the browser', async () => {

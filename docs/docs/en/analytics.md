@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-The SDK then also compares the screen size, the number of processor cores, the platform, the touch points, the time zone and the languages of the device.
+The SDK then also compares the screen size, the number of processor cores, the platform, the touch points, the time zone and the languages of the device. The report also counts the screen sizes of the visitors, and tells iPads from Macs.
 
 > Reading these traits is a form of fingerprinting, which requires the consent of the visitor in the European Union. The SDK does not read them while the `isCookieEnabled` option of the Intlayer provider is `false`. This option is `true` by default: if your site has a consent banner, pass `false` until the visitor accepts.
 
@@ -589,6 +589,7 @@ The SDK stores the visit id in the `INTLAYER_SESSION` cookie, on the broadest do
 - **Experiments**: the `INTLAYER_VISITOR` id is sent only with experiment exposures and goals, so each visitor counts once.
 - **Visits**: to compute [funnels](#funnels), the ordered pages and goals of each session are kept for 91 days, with the hashed session id, the locale and the country code.
 - **Location**: daily statistics and visits keep a country code only. The live view also keeps the city and coordinates rounded to about 1 km, for one hour. Both come from CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …). Without coordinates in those headers, the backend looks the IP up in a local database, then discards it (`GEOIP_DISABLED=true` turns this off when self-hosting).
+- **Devices**: daily statistics keep the type of device, the operating system and the browser, without their versions. The backend reads them from the `User-Agent` header, which it does not store. The screen size is added only with `deviceSignature`.
 - **URLs exclude search params** by default, so query strings are never captured.
 - **Sampling**: `sampleRate` records only a fraction of sessions on high-traffic apps. Goals and experiment exposures are always recorded. With a value below `1`, a funnel that mixes pages and goals misses the visits left out.
 - **Batched**: one request roughly every 20 seconds (`flushInterval`), or earlier once 500 events are buffered. Only a `track()` goal is sent at once.
@@ -623,6 +624,7 @@ Once your project has collected events, the **Analytics** page in [Intlayer Stud
 - **Page views** over the selected window.
 - An **evolution graph** of daily distinct visitors.
 - **Locales**, **Location** and **Pages** breakdown tabs, ranking your audience by locale, by country and by page.
+- **Devices**: visitors by type of device (desktop, mobile, tablet, TV), operating system, browser and screen size. The screen size requires `deviceSignature`. Only new visits are counted.
 - **Signals**: one graph per goal sent with `track()`, by day, with the experiments that counted it.
 - **Funnels**: the share of visits that go from one step to the next, by locale and country.
 

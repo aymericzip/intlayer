@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -523,7 +523,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-SDK bu durumda cihazın ekran boyutunu, işlemci çekirdeği sayısını, platformunu, dokunma noktalarını, saat dilimini ve dillerini de karşılaştırır.
+SDK bu durumda cihazın ekran boyutunu, işlemci çekirdeği sayısını, platformunu, dokunma noktalarını, saat dilimini ve dillerini de karşılaştırır. Rapor bu durumda ziyaretçilerin ekran boyutlarını da sayar ve iPad'leri Mac'lerden ayırır.
 
 > Bu özellikleri okumak bir fingerprinting biçimidir ve Avrupa Birliği'nde ziyaretçinin onayını gerektirir. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece SDK bunları okumaz. Bu seçenek varsayılan olarak `true` değerindedir: sitenizde onay banner'ı varsa, ziyaretçi kabul edene kadar `false` geçirin.
 
@@ -589,6 +589,7 @@ SDK, ziyaret kimliğini `INTLAYER_SESSION` cookie'sinde, tarayıcının kabul et
 - **Deneyler**: `INTLAYER_VISITOR` kimliği yalnızca deney gösterimleri ve hedefleriyle gönderilir, böylece her ziyaretçi bir kez sayılır.
 - **Ziyaretler**: [hunileri](#huniler) hesaplamak için her oturumun sayfaları ve hedefleri, hash'lenmiş oturum kimliği, locale ve ülke koduyla birlikte 91 gün boyunca sırayla saklanır.
 - **Konum**: günlük istatistikler ve ziyaretler yalnızca ülke kodunu tutar. Canlı görünüm şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. İkisi de CDN coğrafi konum header'larından (`cf-ipcountry`, `x-vercel-ip-country`, …) gelir. Bu header'larda koordinat yoksa backend IP'yi yerel bir veritabanında arar ve sonra atar (self-hosting yaparken `GEOIP_DISABLED=true` bunu kapatır).
+- **Cihazlar**: günlük istatistikler cihaz türünü, işletim sistemini ve tarayıcıyı sürümleri olmadan tutar. Backend bunları `User-Agent` header'ından okur ve bu header'ı saklamaz. Ekran boyutu yalnızca `deviceSignature` ile eklenir.
 - **URL'ler arama parametrelerini varsayılan olarak hariç tutar**, bu nedenle sorgu dizeleri (query strings) asla yakalanmaz.
 - **Sampling**: `sampleRate`, trafiği yüksek uygulamalarda oturumların yalnızca bir kısmını kaydeder. Hedefler ve deney gösterimleri her zaman kaydedilir. `1`'in altındaki bir değerde, sayfaları ve hedefleri birlikte kullanan bir huni dışarıda bırakılan ziyaretleri saymaz.
 - **Toplu gönderim (batched)**: yaklaşık her 20 saniyede bir istek (`flushInterval`) veya buffer'da 500 event biriktiğinde daha erken. Yalnızca bir `track()` hedefi hemen gönderilir.
@@ -623,6 +624,7 @@ Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer
 - Seçili pencere boyunca **Sayfa görüntülemeleri (Page views)**.
 - Günlük tekil ziyaretçilerin bir **gelişim grafiği (evolution graph)**.
 - Hedef kitlenizi locale, ülke ve sayfaya göre sıralayan **Locales**, **Konum (Location)** ve **Sayfalar** döküm sekmeleri.
+- **Cihazlar**: cihaz türüne (masaüstü, mobil, tablet, TV), işletim sistemine, tarayıcıya ve ekran boyutuna göre ziyaretçiler. Ekran boyutu `deviceSignature` gerektirir. Yalnızca yeni ziyaretler sayılır.
 - **Sinyaller**: `track()` ile gönderilen her hedef için gün bazında bir grafik ve onu sayan deneyler.
 - **Huniler**: bir adımdan sonrakine geçen ziyaretlerin oranı, locale ve ülke bazında.
 

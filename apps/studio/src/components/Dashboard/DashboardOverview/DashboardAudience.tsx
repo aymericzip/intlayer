@@ -66,6 +66,7 @@ import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';
+import { DeviceBreakdowns } from './DeviceBreakdowns';
 import { buildSmoothLinePath } from './smoothLinePath';
 import { useAnimatedRatios } from './useAnimatedRatios';
 import {
@@ -970,6 +971,10 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
             </div>
           </div>
+
+          {audience.byDevice && audience.byDevice.length > 0 && (
+            <DeviceBreakdowns devices={audience.byDevice} />
+          )}
 
           {/* Attributes given to `identify()` */}
           {audience.byAttribute && audience.byAttribute.length > 0 && (

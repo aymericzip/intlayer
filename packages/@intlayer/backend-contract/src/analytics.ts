@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import { deviceTraitSchema } from './analyticsDevices';
 import {
   type FunnelAPI,
   type FunnelReport,
@@ -36,6 +37,7 @@ export * from './analyticsFunnel';
 
 export * from './analyticsReport';
 export * from './analyticsAttributes';
+export * from './analyticsDevices';
 export * from './analyticsVisitors';
 export { PAGE_FLOW_ENTRANCE } from './pageFlow';
 
@@ -182,6 +184,14 @@ export const visitorAttributesSchema = z.array(
   z.object({ name: z.string(), rows: z.array(audienceBreakdownRowSchema) })
 );
 
+/** Visitors by trait of their device, most visitors first. */
+export const visitorDevicesSchema = z.array(
+  z.object({
+    name: deviceTraitSchema,
+    rows: z.array(audienceBreakdownRowSchema),
+  })
+);
+
 export const audienceStatsSchema = z.object({
   usersToday: z.number(),
   usersLast7Days: z.number(),
@@ -196,6 +206,8 @@ export const audienceStatsSchema = z.object({
   byPage: z.array(audienceBreakdownRowSchema),
   /** Signed-in users by attribute of `identify()`, not on the `live` range. */
   byAttribute: z.optional(visitorAttributesSchema),
+  /** Visitors by device. Those counted before it was recorded are left out. */
+  byDevice: z.optional(visitorDevicesSchema),
   /** Active sessions with their location — `live` range only. */
   liveVisitors: z.optional(z.array(liveVisitorSchema)),
   /** First UTC day with collected data (`YYYY-MM-DD`), `null` before any. */
@@ -571,6 +583,7 @@ export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetLiveVisitorFlowResult = ResponseData<LiveVisitorFlow>;
 export type GetPageFlowResult = ResponseData<PageFlow>;
 export type VisitorAttributes = z.output<typeof visitorAttributesSchema>;
+export type VisitorDevices = z.output<typeof visitorDevicesSchema>;
 export type GetVisitorAttributesResult = ResponseData<VisitorAttributes>;
 export type GetAnalyticsDomainsResult = ResponseData<string[]>;
 export type RegisterTeamDeviceResult = ResponseData<{ isRegistered: boolean }>;

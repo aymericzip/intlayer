@@ -29,6 +29,14 @@ const SHORT_TERM_TTL_SECONDS = 50 * 60 * 60;
  */
 const LIVE_ACTIVITY_TTL_SECONDS = 60 * 60;
 
+/** Device of a visitor, on their marker and their live activity. */
+const visitorDeviceDefinition = {
+  deviceType: { type: String },
+  operatingSystem: { type: String },
+  browser: { type: String },
+  screenSize: { type: String },
+};
+
 /**
  * Pre-aggregated daily analytics counters. Ingestion increments these in bulk;
  * the dashboard reads straight from them. No per-user rows are stored.
@@ -111,6 +119,7 @@ export const analyticsVisitorSchema = new Schema<AnalyticsVisitorSchema>(
     profile: { type: String },
     isSignedIn: { type: Boolean },
     session: { type: Schema.Types.Mixed },
+    device: visitorDeviceDefinition,
   },
   {
     timestamps: true,
@@ -227,6 +236,7 @@ export const analyticsLiveActivitySchema =
       profile: { type: String },
       isSignedIn: { type: Boolean },
       session: { type: Schema.Types.Mixed },
+      device: visitorDeviceDefinition,
       country: { type: String, default: 'ZZ' },
       city: { type: String },
       latitude: { type: Number },
