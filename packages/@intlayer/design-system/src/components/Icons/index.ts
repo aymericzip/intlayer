@@ -169,6 +169,7 @@ export { Split } from './glyphs/Split';
 export { Square } from './glyphs/Square';
 export { SquareCheck } from './glyphs/SquareCheck';
 export { SquareCode } from './glyphs/SquareCode';
+export { SquareMousePointer } from './glyphs/SquareMousePointer';
 export { SquarePlay } from './glyphs/SquarePlay';
 export { Star } from './glyphs/Star';
 export { StepForward } from './glyphs/StepForward';

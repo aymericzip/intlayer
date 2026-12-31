@@ -1,5 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
-import { PenTool } from '@intlayer/design-system/icons';
+import { SquareMousePointer } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { type FC, memo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
@@ -33,7 +33,7 @@ export const VisualEditorDrawer: FC = memo(() => {
           type="button"
           variant="hoverable"
           label={buttonLabel.value}
-          Icon={PenTool}
+          Icon={SquareMousePointer}
           size="icon-lg"
           isActive={isOpen}
         />

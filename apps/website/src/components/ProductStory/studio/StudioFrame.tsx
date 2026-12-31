@@ -10,8 +10,8 @@ import {
   Image,
   LayoutDashboard,
   MessageSquare,
-  PenTool,
   Search,
+  SquareMousePointer,
   Tag,
 } from '@intlayer/design-system/icons';
 import { Logo } from '@intlayer/design-system/logo';
@@ -29,7 +29,7 @@ export type StudioPage =
 
 const NAVIGATION = [
   { key: 'overview', Icon: LayoutDashboard },
-  { key: 'editor', Icon: PenTool },
+  { key: 'editor', Icon: SquareMousePointer },
   { key: 'content', Icon: BookOpen },
   { key: 'tags', Icon: Tag },
   { key: 'translate', Icon: Globe },

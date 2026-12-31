@@ -38,7 +38,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
-  PenTool,
   Pin,
   PinOff,
   ScanLine,
@@ -49,6 +48,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   SquareCode,
+  SquareMousePointer,
   Table2,
   Tags,
   Target,
@@ -126,7 +126,7 @@ import { SidebarSettings } from './SidebarSettings';
 // Map icon names to components - must be done in client component
 export const iconMap: Record<string, IconComponent> = {
   LayoutDashboard,
-  PenTool,
+  SquareMousePointer,
   Book,
   BookText,
   Settings,

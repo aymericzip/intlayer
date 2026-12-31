@@ -305,7 +305,7 @@ function DashboardLayout() {
           {
             key: 'editor',
             href: App_Dashboard_Editor_Path,
-            icon: 'PenTool',
+            icon: 'SquareMousePointer',
             label: navigation.editor.label.value,
             title: navigation.editor.title.value,
             description: navigation.editor.description.value,

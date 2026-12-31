@@ -12,11 +12,11 @@ import {
   Layers,
   LayoutDashboard,
   type IconComponent,
-  PenTool,
   ScanLine,
   Shapes,
   Shield,
   SquareCode,
+  SquareMousePointer,
   Tags,
 } from '@intlayer/design-system/icons';
 import {
@@ -119,7 +119,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         id: 'editor',
         labelKey: 'editor',
-        icon: PenTool,
+        icon: SquareMousePointer,
         href: App_Dashboard_Editor_Path,
         requires: ['project'],
       },

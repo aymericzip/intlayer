@@ -24,7 +24,6 @@ import {
   Mail,
   PanelLeftClose,
   PanelLeftOpen,
-  PenTool,
   ScanLine,
   Search,
   Settings,
@@ -32,6 +31,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   SquareCode,
+  SquareMousePointer,
   Tags,
   TriangleAlert,
   Users,
@@ -153,7 +153,11 @@ const NAVIGATION: readonly {
   {
     group: 'content',
     items: [
-      { label: 'editor', Icon: PenTool, path: App_Dashboard_Editor_Path },
+      {
+        label: 'editor',
+        Icon: SquareMousePointer,
+        path: App_Dashboard_Editor_Path,
+      },
       { label: 'dictionaries', Icon: Book, page: 'dictionary' },
       { label: 'tags', Icon: Tags, path: App_Dashboard_Tags_Path },
       { label: 'translate', Icon: Globe, path: App_Dashboard_Translate_Path },
