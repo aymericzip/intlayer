@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio 내비게이션: 모든 페이지와 설정 위치"
 description: "작업별로 알맞은 Intlayer Studio URL을 찾으세요. 액세스 키 생성, 멤버 추가, 사전 관리, 환경 전환, 플랜 변경, 계정 삭제."
@@ -101,6 +101,7 @@ Studio URL에는 프로젝트 이름이 포함되지 않습니다. **각 페이�
 | 컬렉션 관리                   | [/collection](https://studio.intlayer.org/collection) |
 | 변형 관리                     | [/variants](https://studio.intlayer.org/variants)     |
 | 태그로 AI에 지침 제공         | [/tags](https://studio.intlayer.org/tags)             |
+| AI가 따르는 용어집 설정       | [/glossary](https://studio.intlayer.org/glossary)     |
 | 이미지 업로드                 | [/assets](https://studio.intlayer.org/assets)         |
 | 테이블과 레코드 둘러보기      | [/database](https://studio.intlayer.org/database)     |
 | 레코드 가져오기 또는 내보내기 | `/database/<table>`                                   |
@@ -111,15 +112,18 @@ Studio URL에는 프로젝트 이름이 포함되지 않습니다. **각 페이�
 
 ### 릴리스 및 측정
 
-| 하고 싶은 일                 | 이동할 곳                                                           | 가이드                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 기능 플래그 전환             | [/flags](https://studio.intlayer.org/flags)                         | [기능 플래그](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md) |
-| A/B 테스트 확인 또는 시작    | [/experiments](https://studio.intlayer.org/experiments)             | [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)     |
-| A/B 테스트 만들기            | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)     |
-| 방문자, 페이지, 언어 확인    | [/analytics](https://studio.intlayer.org/analytics)                 | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)            |
-| `track()`으로 보낸 목표 확인 | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)            |
-| 사이트의 i18n SEO 문제 스캔  | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                               |
-| GitHub 저장소 온라인 편집    | [/ide](https://studio.intlayer.org/ide)                             |                                                                                               |
+| 하고 싶은 일                 | 이동할 곳                                                                   | 가이드                                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 기능 플래그 전환             | [/flags](https://studio.intlayer.org/flags)                                 | [기능 플래그](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)                     |
+| A/B 테스트 확인 또는 시작    | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)                         |
+| A/B 테스트 만들기            | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)                         |
+| 방문자, 페이지, 언어 확인    | [/analytics](https://studio.intlayer.org/analytics)                         | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)                                |
+| `track()`으로 보낸 목표 확인 | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)                                |
+| 전환 퍼널 만들기             | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#퍼널)                           |
+| 분석 데이터 삭제             | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#데이터-삭제)                    |
+| A/B 테스트 결과 초기화       | `/experiments/<experiment-key>/setup`                                       | [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md#실행-중인-실험-변경하기) |
+| 사이트의 i18n SEO 문제 스캔  | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                   |
+| GitHub 저장소 온라인 편집    | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                   |
 
 ## 인터페이스 둘러보기
 
@@ -142,6 +146,7 @@ Studio의 언어와 테마는 페이지 하단에 있습니다.
 - **모든 프로젝트로 돌아가기**를 클릭하면 현재 프로젝트에서 나와 목록을 봅니다. 거기에서 **모든 조직으로 돌아가기**를 누르면 조직 목록이 표시됩니다.
 - 하단의 이메일을 클릭해 프로필을 열거나, 다른 계정을 추가하거나, 로그아웃합니다.
 - 사전, 태그, 테이블 또는 에디터 페이지에 마우스를 올리고 **더 많은 작업**을 열어 고정하거나 이름을 바꿉니다. 항목을 드래그해 순서를 바꿀 수 있습니다.
+- 사전, 태그, 테이블 또는 데이터베이스 레코드를 열고 핀 아이콘(**사이드바에 고정**)을 클릭하면 사이드바에 유지됩니다.
 - `Alt + ←`를 누르면 사이드바가 접힙니다.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Studio의 언어와 테마는 페이지 하단에 있습니다.
 
 기본적으로 숨겨진 섹션:
 
-| 섹션                                  | 표시 방법                                                                                                                                                         |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 데이터베이스, 변형, 기능 플래그, 실험 | 사이드바 상단의 설정 아이콘(**표시할 섹션**)을 클릭합니다. **기능 플래그**를 켜면 실험도 표시됩니다.                                                              |
-| 컬렉션, 태그                          | 사전에서 사용하면 표시됩니다. 더 일찍 표시하려면 [/dictionary](https://studio.intlayer.org/dictionary)를 연 다음 **열** > **사전 섹션**을 선택합니다.             |
-| 편집기                                | 프로젝트에 애플리케이션 URL이 있으면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요.                                                                 |
-| IDE                                   | [/projects#repository](https://studio.intlayer.org/projects#repository)에서 GitHub 저장소를 연결하면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요. |
-| 자산                                  | 프로젝트에 asset이 있으면 표시됩니다. 첫 asset을 업로드하려면 **표시할 섹션**을 사용하세요.                                                                       |
-| 스캐너                                | 프로젝트의 애플리케이션 URL이 공개되어 있으면 표시됩니다. `localhost` URL은 스캔할 수 없습니다.                                                                   |
-| 분석                                  | `@intlayer/analytics`로 방문이 수집되면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요.                                                              |
+| 섹션                                        | 표시 방법                                                                                                                                                         |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 데이터베이스, 변형, 기능 플래그, A/B 테스트 | push한 설정에 선언되어 있으면 표시됩니다. 더 일찍 표시하려면 설정 아이콘(**표시할 섹션**)을 클릭하세요.                                                           |
+| 컬렉션, 태그                                | 사전에서 사용하면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요.                                                                                    |
+| 용어집                                      | 처음에는 항상 숨겨져 있습니다. 표시하려면 **표시할 섹션**을 사용하세요.                                                                                           |
+| 편집기                                      | push한 설정에서 `editor.enabled`가 `true`이면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요.                                                        |
+| IDE                                         | [/projects#repository](https://studio.intlayer.org/projects#repository)에서 GitHub 저장소를 연결하면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요. |
+| 자산                                        | 프로젝트에 asset이 있으면 표시됩니다. 첫 asset을 업로드하려면 **표시할 섹션**을 사용하세요.                                                                       |
+| 스캐너                                      | 프로젝트의 애플리케이션 URL이 공개되어 있으면 표시됩니다. `localhost` URL은 스캔할 수 없습니다.                                                                   |
+| 분석                                        | push한 설정에서 `@intlayer/analytics`가 활성화되어 있거나 방문이 수집되면 표시됩니다. 더 일찍 표시하려면 **표시할 섹션**을 사용하세요.                            |
 
-`intlayer.config.ts`에 테이블이나 flag가 선언되어 있으면 `npx intlayer config push`를 실행할 때도 데이터베이스와 기능 플래그가 표시됩니다.
+**사전**과 **번역**은 기본으로 표시됩니다. 숨기려면 **표시할 섹션**에서 선택을 해제하세요.
 
-역할에 따라 섹션이 숨겨질 수도 있습니다. 데이터베이스와 기능 플래그는 해당 읽기 권한이 필요합니다.
+`npx intlayer config push`를 실행하면 `intlayer.config.ts`를 기준으로 이 기본값이 업데이트됩니다. 그 후에도 **표시할 섹션**에서 원하는 섹션을 선택하거나 해제할 수 있습니다. push로 기본값이 바뀔 때까지 브라우저가 선택을 기억합니다.
+
+역할에 따라 섹션이 숨겨질 수도 있습니다. 데이터베이스, 기능 플래그, A/B 테스트는 해당 읽기 권한이 필요합니다.
 
 ## 자주 묻는 질문
 

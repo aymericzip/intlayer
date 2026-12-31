@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Navegação no Intlayer Studio: onde achar cada página e opção"
 description: "Encontre a URL do Intlayer Studio para cada tarefa: criar chave de acesso, adicionar membros, gerenciar dicionários, trocar de ambiente ou de plano."
@@ -101,6 +101,7 @@ Veja [Membros e funções](https://github.com/aymericzip/intlayer/blob/main/docs
 | Gerenciar coleções                      | [/collection](https://studio.intlayer.org/collection)      |
 | Gerenciar variantes                     | [/variants](https://studio.intlayer.org/variants)          |
 | Dar instruções à IA com tags            | [/tags](https://studio.intlayer.org/tags)                  |
+| Definir o glossário seguido pela IA     | [/glossary](https://studio.intlayer.org/glossary)          |
 | Enviar imagens                          | [/assets](https://studio.intlayer.org/assets)              |
 | Navegar por tabelas e registros         | [/database](https://studio.intlayer.org/database)          |
 | Importar ou exportar registros          | `/database/<table>`                                        |
@@ -111,15 +112,18 @@ Veja [Gerencie conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/
 
 ### Publicar e medir
 
-| Quero…                                 | Ir para                                                             | Guia                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Alternar uma feature flag              | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/feature_flags.md) |
-| Ver ou iniciar um teste A/B            | [/experiments](https://studio.intlayer.org/experiments)             | [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)       |
-| Criar um teste A/B                     | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)       |
-| Ver visitantes, páginas e idiomas      | [/analytics](https://studio.intlayer.org/analytics)                 | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md)           |
-| Ver os goals enviados com `track()`    | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md)           |
-| Analisar problemas de SEO i18n do site | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                 |
-| Editar meu repositório GitHub online   | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                 |
+| Quero…                                 | Ir para                                                                     | Guia                                                                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Alternar uma feature flag              | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/feature_flags.md)                               |
+| Ver ou iniciar um teste A/B            | [/experiments](https://studio.intlayer.org/experiments)                     | [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)                                     |
+| Criar um teste A/B                     | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)                                     |
+| Ver visitantes, páginas e idiomas      | [/analytics](https://studio.intlayer.org/analytics)                         | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md)                                         |
+| Ver os goals enviados com `track()`    | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md)                                         |
+| Criar um funil de conversão            | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#funis)                                   |
+| Excluir os dados de analytics          | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Análise](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#excluir-os-dados)                        |
+| Zerar os resultados de um teste A/B    | `/experiments/<experiment-key>/setup`                                       | [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md#alterar-um-experimento-em-andamento) |
+| Analisar problemas de SEO i18n do site | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                               |
+| Editar meu repositório GitHub online   | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                               |
 
 ## Navegar pela interface
 
@@ -142,6 +146,7 @@ A barra lateral agrupa as páginas em **Conteúdo**, **Desenvolvimento**, **Insi
 - Clique em **Voltar para todos os projetos** para sair do projeto atual e ver a lista. Dali, **Voltar para todas as organizações** mostra suas organizações.
 - Clique no seu e-mail na parte inferior para abrir seu perfil, adicionar outra conta ou sair.
 - Passe o mouse sobre uma página de dicionário, tag, tabela ou editor e abra **Mais ações** para fixá-la ou renomeá-la. Arraste os itens para reordená-los.
+- Abra um dicionário, uma tag, uma tabela ou um registro e clique no ícone de alfinete (**Fixar na barra lateral**) para mantê-lo na barra lateral.
 - Pressione `Alt + ←` para recolher a barra lateral.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ A barra lateral agrupa as páginas em **Conteúdo**, **Desenvolvimento**, **Insi
 
 Ocultas por padrão:
 
-| Seção                                                  | Como mostrar                                                                                                                                                                |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Banco de dados, Variantes, Feature flags, Experimentos | Clique no ícone de configurações no topo da barra lateral (**Seções visíveis**). **Feature flags** também mostra Experimentos.                                              |
-| Coleções, Tags                                         | Aparecem quando um dicionário as usa. Para mostrá-las antes, abra [/dictionary](https://studio.intlayer.org/dictionary), depois **Colunas** > **Seções de dicionários**.    |
-| Editor                                                 | Aparece quando o projeto tem uma URL de aplicação. Para mostrá-lo antes, use **Seções visíveis**.                                                                           |
-| IDE                                                    | Aparece quando um repositório GitHub é conectado em [/projects#repository](https://studio.intlayer.org/projects#repository). Para mostrá-lo antes, use **Seções visíveis**. |
-| Recursos                                               | Aparece quando o projeto tem um asset. Para enviar o primeiro, use **Seções visíveis**.                                                                                     |
-| Scanner                                                | Aparece quando a URL da aplicação do projeto é pública. Uma URL `localhost` não pode ser analisada.                                                                         |
-| Análise                                                | Aparece quando há visitas coletadas com `@intlayer/analytics`. Para mostrá-la antes, use **Seções visíveis**.                                                               |
+| Seção                                                | Como mostrar                                                                                                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banco de dados, Variantes, Feature flags, Testes A/B | Aparecem quando a configuração enviada por push as declara. Para mostrá-las antes, clique no ícone de configurações (**Seções visíveis**).                                  |
+| Coleções, Tags                                       | Aparecem quando um dicionário as usa. Para mostrá-las antes, use **Seções visíveis**.                                                                                       |
+| Glossário                                            | Sempre oculto no início. Para mostrá-lo, use **Seções visíveis**.                                                                                                           |
+| Editor                                               | Aparece quando `editor.enabled` é `true` na configuração enviada por push. Para mostrá-lo antes, use **Seções visíveis**.                                                   |
+| IDE                                                  | Aparece quando um repositório GitHub é conectado em [/projects#repository](https://studio.intlayer.org/projects#repository). Para mostrá-lo antes, use **Seções visíveis**. |
+| Recursos                                             | Aparece quando o projeto tem um asset. Para enviar o primeiro, use **Seções visíveis**.                                                                                     |
+| Scanner                                              | Aparece quando a URL da aplicação do projeto é pública. Uma URL `localhost` não pode ser analisada.                                                                         |
+| Análise                                              | Aparece quando `@intlayer/analytics` está ativado na configuração enviada por push, ou quando há visitas coletadas. Para mostrá-la antes, use **Seções visíveis**.          |
 
-`npx intlayer config push` também mostra Banco de dados e Feature flags quando seu `intlayer.config.ts` declara tabelas ou flags.
+**Dicionários** e **Traduzir** aparecem por padrão. Para ocultar uma dessas seções, desmarque-a em **Seções visíveis**.
 
-Sua função também pode ocultar uma seção: Banco de dados e Feature flags exigem a permissão de leitura correspondente.
+Execute `npx intlayer config push` para atualizar esses padrões a partir do seu `intlayer.config.ts`. Você ainda pode marcar ou desmarcar qualquer seção em **Seções visíveis**: seu navegador lembra suas escolhas, até que um push mude os padrões.
+
+Sua função também pode ocultar uma seção: Banco de dados, Feature flags e Testes A/B exigem a permissão de leitura correspondente.
 
 ## Perguntas frequentes
 

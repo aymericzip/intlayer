@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B Testing: feature flags से कंटेंट पर प्रयोग"
 description: "Intlayer से अपने कंटेंट पर A/B टेस्ट चलाएँ: intlayer.config.ts में एक प्रयोग घोषित करें और React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में हर arm के लिए dictionary का एक variant दें, बिना flicker या hydration mismatch के।"
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 एक से ज़्यादा flags को कॉमा से अलग करें: `?intlayer_force=cta-copy:urgent,new-checkout:true`।
 
+[Intlayer ब्राउज़र एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/chrome_extension.md#a/b-टेस्ट) आपके प्रयोगों के arms दिखाता है और एक क्लिक में किसी एक को लागू करता है।
+
 ## नतीजे मापना
 
 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md) के साथ हर page view विज़िटर को परोसा गया arm दर्ज करता है। जहाँ विज़िटर लक्ष्य तक पहुँचता है, वहाँ `track()` कॉल करें:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 नतीजे विज़िटर गिनते हैं, पेज व्यू नहीं: पाँच पेज देखने या दो बार क्लिक करने वाला विज़िटर एक बार गिना जाता है। लक्ष्य हर उस प्रयोग के लिए गिना जाता है जिसमें विज़िटर उस तक पहुँचने से पहले शामिल हुआ, किसी भी पेज पर। Force किए गए arms और प्रयोग से बाहर के विज़िटर नहीं गिने जाते। नतीजे डैशबोर्ड के प्रयोग पेज पर दिखते हैं।
+
+<StudioView page="experiments" />
 
 कोई दूसरा analytics टूल इस्तेमाल करने के लिए `getFlagDecision` से arm पढ़ें और उसे अपने events के साथ भेजें:
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **एक ही `experiment` नाम वाले दो flags**, जिनके arms भी वही हों, विज़िटर को दोनों में एक ही arm में रखते हैं। कई flags में फैले बदलाव को टेस्ट करने के लिए इसका उपयोग करें।
 
 `intlayer.config.ts` में घोषित प्रयोग rebuild से बदलते हैं। डैशबोर्ड से चलाए गए प्रयोग [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए बिना rebuild के आपके ऐप तक पहुँचते हैं, और access key वाला अगला `intlayer build` उन्हें शामिल करता है।
+
+शून्य से दोबारा गिनती शुरू करने के लिए, प्रोजेक्ट admin **सेटअप** टैब के नीचे **डेटा हटाएं** पर क्लिक कर सकता है। यह उन सभी एनवायरनमेंट में प्रतिभागी और कन्वर्ज़न हटा देता है जहाँ प्रयोग की key इस्तेमाल होती है, और इसे वापस नहीं लिया जा सकता।
 
 ## प्रयोग समाप्त करना
 

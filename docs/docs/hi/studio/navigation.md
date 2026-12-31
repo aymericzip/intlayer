@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio नेविगेशन: हर पेज और सेटिंग कहाँ मिलेगी"
 description: "हर काम के लिए सही Intlayer Studio URL पाएँ: एक्सेस कुंजी बनाएँ, सदस्य जोड़ें, शब्दकोश प्रबंधित करें, environment बदलें, प्लान बदलें या खाता हटाएँ।"
@@ -91,35 +91,39 @@ Studio URL में प्रोजेक्ट का नाम नहीं �
 
 ### सामग्री
 
-| मैं चाहता हूँ…                          | यहाँ जाएँ                                               |
-| ----------------------------------- | ----------------------------------------------------- |
-| अनुवाद की प्रगति देखना                 | [/](https://studio.intlayer.org), **अवलोकन** पेज       |
-| शब्दकोश बनाना, संपादित करना या हटाना  | [/dictionary](https://studio.intlayer.org/dictionary) |
-| एक शब्दकोश खोलना                     | `/dictionary/<dictionary-key>`                        |
-| कई शब्दकोशों का साथ-साथ अनुवाद करना    | [/translate](https://studio.intlayer.org/translate)   |
-| सीधे अपनी साइट पर सामग्री संपादित करना | [/editor](https://studio.intlayer.org/editor)         |
-| संग्रह प्रबंधित करना                    | [/collection](https://studio.intlayer.org/collection) |
-| वेरिएंट प्रबंधित करना                   | [/variants](https://studio.intlayer.org/variants)     |
-| टैग से AI को निर्देश देना                | [/tags](https://studio.intlayer.org/tags)             |
-| छवियाँ अपलोड करना                    | [/assets](https://studio.intlayer.org/assets)         |
-| टेबल और रिकॉर्ड देखना                  | [/database](https://studio.intlayer.org/database)     |
-| रिकॉर्ड import या export करना        | `/database/<table>`                                   |
-| टेबल का schema पढ़ना                  | `/database/<table>/schema`                            |
-| टेबल खाली करना या हटाना              | `/database/<table>/settings`                          |
+| मैं चाहता हूँ…                           | यहाँ जाएँ                                               |
+| ------------------------------------ | ----------------------------------------------------- |
+| अनुवाद की प्रगति देखना                  | [/](https://studio.intlayer.org), **अवलोकन** पेज       |
+| शब्दकोश बनाना, संपादित करना या हटाना   | [/dictionary](https://studio.intlayer.org/dictionary) |
+| एक शब्दकोश खोलना                      | `/dictionary/<dictionary-key>`                        |
+| कई शब्दकोशों का साथ-साथ अनुवाद करना     | [/translate](https://studio.intlayer.org/translate)   |
+| सीधे अपनी साइट पर सामग्री संपादित करना  | [/editor](https://studio.intlayer.org/editor)         |
+| संग्रह प्रबंधित करना                     | [/collection](https://studio.intlayer.org/collection) |
+| वेरिएंट प्रबंधित करना                    | [/variants](https://studio.intlayer.org/variants)     |
+| टैग से AI को निर्देश देना                 | [/tags](https://studio.intlayer.org/tags)             |
+| AI जिस शब्दावली का पालन करे उसे सेट करना | [/glossary](https://studio.intlayer.org/glossary)     |
+| छवियाँ अपलोड करना                     | [/assets](https://studio.intlayer.org/assets)         |
+| टेबल और रिकॉर्ड देखना                   | [/database](https://studio.intlayer.org/database)     |
+| रिकॉर्ड import या export करना         | `/database/<table>`                                   |
+| टेबल का schema पढ़ना                   | `/database/<table>/schema`                            |
+| टेबल खाली करना या हटाना               | `/database/<table>/settings`                          |
 
 देखें [सामग्री प्रबंधित करें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/content.md) और [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md)।
 
 ### रिलीज़ और माप
 
-| मैं चाहता हूँ…                               | यहाँ जाएँ                                                             | गाइड                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| feature flag बदलना                       | [/flags](https://studio.intlayer.org/flags)                         | [फ़ीचर फ़्लैग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) |
-| A/B test देखना या शुरू करना                 | [/experiments](https://studio.intlayer.org/experiments)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) |
-| A/B test बनाना                           | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) |
-| विज़िटर, पेज और भाषाएँ देखना                 | [/analytics](https://studio.intlayer.org/analytics)                 | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)    |
-| `track()` से भेजे गए goals देखना             | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)    |
-| अपनी साइट की i18n SEO समस्याएँ स्कैन करना    | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                            |
-| अपनी GitHub रिपॉजिटरी ऑनलाइन संपादित करना | [/ide](https://studio.intlayer.org/ide)                             |                                                                                            |
+| मैं चाहता हूँ…                               | यहाँ जाएँ                                                                     | गाइड                                                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| feature flag बदलना                       | [/flags](https://studio.intlayer.org/flags)                                 | [फ़ीचर फ़्लैग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md)                      |
+| A/B test देखना या शुरू करना                 | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)                      |
+| A/B test बनाना                           | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)                      |
+| विज़िटर, पेज और भाषाएँ देखना                 | [/analytics](https://studio.intlayer.org/analytics)                         | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)                         |
+| `track()` से भेजे गए goals देखना             | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)                         |
+| कन्वर्ज़न फ़नल बनाना                         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#फ़नल)                     |
+| एनालिटिक्स डेटा हटाना                      | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [एनालिटिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#डेटा-हटाएं)                |
+| किसी A/B टेस्ट के नतीजे रीसेट करना            | `/experiments/<experiment-key>/setup`                                       | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md#चल-रहे-प्रयोग-को-बदलना) |
+| अपनी साइट की i18n SEO समस्याएँ स्कैन करना    | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                 |
+| अपनी GitHub रिपॉजिटरी ऑनलाइन संपादित करना | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                 |
 
 ## इंटरफ़ेस में घूमना
 
@@ -142,6 +146,7 @@ Studio की भाषा और theme पेज के नीचे हैं�
 - मौजूदा प्रोजेक्ट छोड़कर सूची देखने के लिए **सभी प्रोजेक्ट पर वापस जाएं** पर क्लिक करें। वहाँ से **सभी संगठनों पर वापस जाएं** आपके संगठन दिखाता है।
 - अपनी प्रोफ़ाइल खोलने, दूसरा खाता जोड़ने या लॉग आउट करने के लिए नीचे अपने ईमेल पर क्लिक करें।
 - किसी शब्दकोश, टैग, टेबल या editor पेज पर कर्सर ले जाएँ और उसे pin करने या नाम बदलने के लिए **और कार्रवाइयाँ** खोलें। क्रम बदलने के लिए आइटम को drag करें।
+- कोई शब्दकोश, टैग, टेबल या डेटाबेस रिकॉर्ड खोलें और उसे साइडबार में रखने के लिए pin आइकन (**साइडबार में पिन करें**) पर क्लिक करें।
 - साइडबार छोटा करने के लिए `Alt + ←` दबाएँ।
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Studio की भाषा और theme पेज के नीचे हैं�
 
 डिफ़ॉल्ट रूप से छिपे हुए:
 
-| अनुभाग                         | कैसे दिखाएँ                                                                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| डेटाबेस, वेरिएंट, फ़ीचर फ़्लैग, प्रयोग | साइडबार के ऊपर सेटिंग्स आइकन पर क्लिक करें (**दिखने वाले अनुभाग**)। **फ़ीचर फ़्लैग** प्रयोग भी दिखाता है।                                                                     |
-| संग्रह, टैग                      | जब कोई शब्दकोश इन्हें इस्तेमाल करता है तब दिखते हैं। पहले दिखाने के लिए [/dictionary](https://studio.intlayer.org/dictionary) खोलें, फिर **कॉलम** > **शब्दकोश अनुभाग**।        |
-| संपादक                         | प्रोजेक्ट का एप्लिकेशन URL होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                                           |
-| IDE                           | [/projects#repository](https://studio.intlayer.org/projects#repository) में GitHub रिपॉजिटरी कनेक्ट होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें। |
-| एसेट्स                          | प्रोजेक्ट में कोई asset होने पर दिखता है। पहला asset अपलोड करने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                                   |
-| स्कैनर                          | प्रोजेक्ट का एप्लिकेशन URL public होने पर दिखता है। `localhost` URL स्कैन नहीं किया जा सकता।                                                                            |
-| एनालिटिक्स                     | `@intlayer/analytics` से visits इकट्ठा होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                            |
+| अनुभाग                           | कैसे दिखाएँ                                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| डेटाबेस, वेरिएंट, फ़ीचर फ़्लैग, A/B टेस्ट | आपके push किए गए configuration में घोषित होने पर दिखते हैं। पहले दिखाने के लिए सेटिंग्स आइकन (**दिखने वाले अनुभाग**) पर क्लिक करें।                                              |
+| संग्रह, टैग                        | जब कोई शब्दकोश इन्हें इस्तेमाल करता है तब दिखते हैं। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                                      |
+| शब्दावली                         | शुरू में हमेशा छिपा रहता है। दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                                                              |
+| संपादक                           | आपके push किए गए configuration में `editor.enabled` के `true` होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                       |
+| IDE                             | [/projects#repository](https://studio.intlayer.org/projects#repository) में GitHub रिपॉजिटरी कनेक्ट होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें। |
+| एसेट्स                            | प्रोजेक्ट में कोई asset होने पर दिखता है। पहला asset अपलोड करने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।                                                                   |
+| स्कैनर                            | प्रोजेक्ट का एप्लिकेशन URL public होने पर दिखता है। `localhost` URL स्कैन नहीं किया जा सकता।                                                                            |
+| एनालिटिक्स                       | आपके push किए गए configuration में `@intlayer/analytics` चालू होने पर, या visits इकट्ठा होने पर दिखता है। पहले दिखाने के लिए **दिखने वाले अनुभाग** इस्तेमाल करें।               |
 
-जब आपकी `intlayer.config.ts` में tables या flags घोषित हों, तो `npx intlayer config push` डेटाबेस और फ़ीचर फ़्लैग भी दिखाता है।
+**शब्दकोश** और **अनुवाद** डिफ़ॉल्ट रूप से दिखते हैं। किसी एक को छिपाने के लिए **दिखने वाले अनुभाग** में उसका चेक हटाएँ।
 
-आपकी भूमिका भी कोई अनुभाग छिपा सकती है: डेटाबेस और फ़ीचर फ़्लैग के लिए संबंधित read अनुमति चाहिए।
+अपनी `intlayer.config.ts` से ये डिफ़ॉल्ट अपडेट करने के लिए `npx intlayer config push` चलाएँ। आप फिर भी **दिखने वाले अनुभाग** में किसी भी अनुभाग को चेक या अनचेक कर सकते हैं: आपका ब्राउज़र आपकी पसंद याद रखता है, जब तक कोई push डिफ़ॉल्ट न बदल दे।
+
+आपकी भूमिका भी कोई अनुभाग छिपा सकती है: डेटाबेस, फ़ीचर फ़्लैग और A/B टेस्ट के लिए संबंधित read अनुमति चाहिए।
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

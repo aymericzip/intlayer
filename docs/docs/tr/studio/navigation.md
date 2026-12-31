@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio'da gezinme: her sayfa ve ayar nerede"
 description: "Her görev için doğru Intlayer Studio URL'sini bulun: erişim anahtarı oluşturma, üye ekleme, sözlük yönetimi, ortam değiştirme, plan değiştirme veya hesap silme."
@@ -91,35 +91,39 @@ Bkz. [Üyeler ve roller](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 ### İçerik
 
-| Şunu yapmak istiyorum…                    | Gidilecek yer                                             |
-| ----------------------------------------- | --------------------------------------------------------- |
-| Çeviri ilerlemesini görmek                | [/](https://studio.intlayer.org), **Genel bakış** sayfası |
-| Sözlük oluşturmak, düzenlemek veya silmek | [/dictionary](https://studio.intlayer.org/dictionary)     |
-| Tek bir sözlük açmak                      | `/dictionary/<dictionary-key>`                            |
-| Birkaç sözlüğü yan yana çevirmek          | [/translate](https://studio.intlayer.org/translate)       |
-| İçeriği doğrudan sitemde düzenlemek       | [/editor](https://studio.intlayer.org/editor)             |
-| Koleksiyonları yönetmek                   | [/collection](https://studio.intlayer.org/collection)     |
-| Varyantları yönetmek                      | [/variants](https://studio.intlayer.org/variants)         |
-| Etiketlerle yapay zekaya talimat vermek   | [/tags](https://studio.intlayer.org/tags)                 |
-| Görsel yüklemek                           | [/assets](https://studio.intlayer.org/assets)             |
-| Tabloları ve kayıtları incelemek          | [/database](https://studio.intlayer.org/database)         |
-| Kayıtları içe veya dışa aktarmak          | `/database/<table>`                                       |
-| Bir tablonun şemasını okumak              | `/database/<table>/schema`                                |
-| Bir tabloyu boşaltmak veya silmek         | `/database/<table>/settings`                              |
+| Şunu yapmak istiyorum…                     | Gidilecek yer                                             |
+| ------------------------------------------ | --------------------------------------------------------- |
+| Çeviri ilerlemesini görmek                 | [/](https://studio.intlayer.org), **Genel bakış** sayfası |
+| Sözlük oluşturmak, düzenlemek veya silmek  | [/dictionary](https://studio.intlayer.org/dictionary)     |
+| Tek bir sözlük açmak                       | `/dictionary/<dictionary-key>`                            |
+| Birkaç sözlüğü yan yana çevirmek           | [/translate](https://studio.intlayer.org/translate)       |
+| İçeriği doğrudan sitemde düzenlemek        | [/editor](https://studio.intlayer.org/editor)             |
+| Koleksiyonları yönetmek                    | [/collection](https://studio.intlayer.org/collection)     |
+| Varyantları yönetmek                       | [/variants](https://studio.intlayer.org/variants)         |
+| Etiketlerle yapay zekaya talimat vermek    | [/tags](https://studio.intlayer.org/tags)                 |
+| Yapay zekânın uyduğu sözlükçeyi belirlemek | [/glossary](https://studio.intlayer.org/glossary)         |
+| Görsel yüklemek                            | [/assets](https://studio.intlayer.org/assets)             |
+| Tabloları ve kayıtları incelemek           | [/database](https://studio.intlayer.org/database)         |
+| Kayıtları içe veya dışa aktarmak           | `/database/<table>`                                       |
+| Bir tablonun şemasını okumak               | `/database/<table>/schema`                                |
+| Bir tabloyu boşaltmak veya silmek          | `/database/<table>/settings`                              |
 
 Bkz. [İçeriği yönetme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/content.md) ve [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md).
 
 ### Yayınlama ve ölçüm
 
-| Şunu yapmak istiyorum…                     | Gidilecek yer                                                       | Kılavuz                                                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Feature flag açıp kapatmak                 | [/flags](https://studio.intlayer.org/flags)                         | [Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) |
-| A/B testini görmek veya başlatmak          | [/experiments](https://studio.intlayer.org/experiments)             | [A/B testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)           |
-| A/B testi oluşturmak                       | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)           |
-| Ziyaretçileri, sayfaları ve dilleri görmek | [/analytics](https://studio.intlayer.org/analytics)                 | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)             |
-| `track()` ile gönderilen hedefleri görmek  | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)             |
-| Sitemi i18n SEO sorunları için taramak     | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                    |
-| GitHub repository'mi çevrimiçi düzenlemek  | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                    |
+| Şunu yapmak istiyorum…                     | Gidilecek yer                                                               | Kılavuz                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Feature flag açıp kapatmak                 | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md)                     |
+| A/B testini görmek veya başlatmak          | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)                               |
+| A/B testi oluşturmak                       | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)                               |
+| Ziyaretçileri, sayfaları ve dilleri görmek | [/analytics](https://studio.intlayer.org/analytics)                         | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)                                 |
+| `track()` ile gönderilen hedefleri görmek  | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)                                 |
+| Dönüşüm hunisi oluşturmak                  | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#huniler)                         |
+| Analytics verilerini silmek                | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Analitik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#verileri-silme)                  |
+| Bir A/B testinin sonuçlarını sıfırlamak    | `/experiments/<experiment-key>/setup`                                       | [A/B testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md#calısan-bir-deneyi-degistirme) |
+| Sitemi i18n SEO sorunları için taramak     | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                        |
+| GitHub repository'mi çevrimiçi düzenlemek  | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                        |
 
 ## Arayüzde gezinme
 
@@ -142,6 +146,7 @@ Kenar çubuğu sayfaları **İçerik**, **Geliştirme**, **Öngörüler** ve **A
 - Mevcut projeden çıkıp listeyi görmek için **Tüm projelere geri dön** seçeneğine tıklayın. Oradan **Tüm organizasyonlara geri dön** organizasyonlarınızı gösterir.
 - Profilinizi açmak, başka hesap eklemek veya çıkış yapmak için alttaki e-postanıza tıklayın.
 - Bir sözlüğün, etiketin, tablonun veya editör sayfasının üzerine gelin ve sabitlemek ya da yeniden adlandırmak için **Daha fazla işlem** menüsünü açın. Sıralamak için öğeleri sürükleyin.
+- Bir sözlüğü, etiketi, tabloyu veya veritabanı kaydını açın ve kenar çubuğunda tutmak için raptiye simgesine (**Kenar çubuğuna sabitle**) tıklayın.
 - Kenar çubuğunu daraltmak için `Alt + ←` tuşlarına basın.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Kenar çubuğu sayfaları **İçerik**, **Geliştirme**, **Öngörüler** ve **A
 
 Varsayılan olarak gizli olanlar:
 
-| Bölüm                                                | Nasıl gösterilir                                                                                                                                                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Veritabanı, Varyantlar, Özellik bayrakları, Deneyler | Kenar çubuğunun üstündeki ayarlar simgesine tıklayın (**Görünür bölümler**). **Özellik bayrakları** Deneyler'i de gösterir.                                                                           |
-| Koleksiyonlar, Etiketler                             | Bir sözlük kullandığında görünür. Daha önce göstermek için [/dictionary](https://studio.intlayer.org/dictionary) sayfasında **Sütunlar** > **Sözlük bölümleri** yolunu izleyin.                       |
-| Editör                                               | Projenin uygulama URL'si olduğunda görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın.                                                                                        |
-| IDE                                                  | [/projects#repository](https://studio.intlayer.org/projects#repository) sayfasında bir GitHub repository'si bağlandığında görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın. |
-| Varlıklar                                            | Projede bir varlık olduğunda görünür. İlkini yüklemek için **Görünür bölümler** seçeneğini kullanın.                                                                                                  |
-| Tarayıcı                                             | Projenin uygulama URL'si herkese açık olduğunda görünür. `localhost` URL'si taranamaz.                                                                                                                |
-| Analiz                                               | `@intlayer/analytics` ile ziyaret toplandığında görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın.                                                                           |
+| Bölüm                                                    | Nasıl gösterilir                                                                                                                                                                                      |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Veritabanı, Varyantlar, Özellik bayrakları, A/B testleri | Push edilen yapılandırmanızda tanımlandığında görünür. Daha önce göstermek için ayarlar simgesine (**Görünür bölümler**) tıklayın.                                                                    |
+| Koleksiyonlar, Etiketler                                 | Bir sözlük kullandığında görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın.                                                                                                  |
+| Sözlükçe                                                 | Başlangıçta her zaman gizlidir. Göstermek için **Görünür bölümler** seçeneğini kullanın.                                                                                                              |
+| Editör                                                   | Push edilen yapılandırmanızda `editor.enabled` değeri `true` olduğunda görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın.                                                    |
+| IDE                                                      | [/projects#repository](https://studio.intlayer.org/projects#repository) sayfasında bir GitHub repository'si bağlandığında görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın. |
+| Varlıklar                                                | Projede bir varlık olduğunda görünür. İlkini yüklemek için **Görünür bölümler** seçeneğini kullanın.                                                                                                  |
+| Tarayıcı                                                 | Projenin uygulama URL'si herkese açık olduğunda görünür. `localhost` URL'si taranamaz.                                                                                                                |
+| Analiz                                                   | Push edilen yapılandırmanızda `@intlayer/analytics` etkin olduğunda veya ziyaret toplandığında görünür. Daha önce göstermek için **Görünür bölümler** seçeneğini kullanın.                            |
 
-`intlayer.config.ts` dosyanız tablo veya flag tanımlıyorsa `npx intlayer config push` Veritabanı ve Özellik bayrakları bölümlerini de gösterir.
+**Sözlükler** ve **Çevir** varsayılan olarak görünür. Birini gizlemek için **Görünür bölümler** içinde işaretini kaldırın.
 
-Rolünüz de bir bölümü gizleyebilir: Veritabanı ve Özellik bayrakları ilgili okuma iznini gerektirir.
+Bu varsayılanları `intlayer.config.ts` dosyanızdan güncellemek için `npx intlayer config push` komutunu çalıştırın. **Görünür bölümler** içinde istediğiniz bölümü yine işaretleyebilir veya işaretini kaldırabilirsiniz: tarayıcınız, bir push varsayılanları değiştirene kadar seçimlerinizi hatırlar.
+
+Rolünüz de bir bölümü gizleyebilir: Veritabanı, Özellik bayrakları ve A/B testleri ilgili okuma iznini gerektirir.
 
 ## Sıkça sorulan sorular
 

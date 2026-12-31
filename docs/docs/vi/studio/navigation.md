@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Điều hướng Intlayer Studio: tìm mọi trang và cài đặt"
 description: "Tìm đúng URL Intlayer Studio cho từng việc: tạo khóa truy cập, thêm thành viên, quản lý từ điển, đổi môi trường, đổi gói hoặc xóa tài khoản."
@@ -101,6 +101,7 @@ Xem [Thành viên và vai trò](https://github.com/aymericzip/intlayer/blob/main
 | Quản lý bộ sưu tập                      | [/collection](https://studio.intlayer.org/collection) |
 | Quản lý biến thể                        | [/variants](https://studio.intlayer.org/variants)     |
 | Đưa hướng dẫn cho AI bằng thẻ           | [/tags](https://studio.intlayer.org/tags)             |
+| Đặt bảng thuật ngữ mà AI tuân theo      | [/glossary](https://studio.intlayer.org/glossary)     |
 | Tải lên hình ảnh                        | [/assets](https://studio.intlayer.org/assets)         |
 | Duyệt bảng và bản ghi                   | [/database](https://studio.intlayer.org/database)     |
 | Nhập hoặc xuất bản ghi                  | `/database/<table>`                                   |
@@ -111,15 +112,18 @@ Xem [Quản lý nội dung](https://github.com/aymericzip/intlayer/blob/main/doc
 
 ### Phát hành và đo lường
 
-| Tôi muốn…                            | Đến                                                                 | Hướng dẫn                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Bật tắt feature flag                 | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) |
-| Xem hoặc bắt đầu A/B test            | [/experiments](https://studio.intlayer.org/experiments)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)      |
-| Tạo A/B test                         | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)      |
-| Xem khách truy cập, trang, ngôn ngữ  | [/analytics](https://studio.intlayer.org/analytics)                 | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)         |
-| Xem các goal gửi bằng `track()`      | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)         |
-| Quét lỗi i18n SEO trên trang của tôi | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                 |
-| Chỉnh sửa repository GitHub online   | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                 |
+| Tôi muốn…                              | Đến                                                                         | Hướng dẫn                                                                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Bật tắt feature flag                   | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md)                              |
+| Xem hoặc bắt đầu A/B test              | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)                                   |
+| Tạo A/B test                           | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)                                   |
+| Xem khách truy cập, trang, ngôn ngữ    | [/analytics](https://studio.intlayer.org/analytics)                         | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)                                      |
+| Xem các goal gửi bằng `track()`        | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)                                      |
+| Tạo phễu chuyển đổi                    | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#pheu)                                 |
+| Xóa dữ liệu analytics                  | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Phân tích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#xoa-du-lieu)                          |
+| Đặt lại kết quả của một thử nghiệm A/B | `/experiments/<experiment-key>/setup`                                       | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md#thay-đoi-mot-thu-nghiem-đang-chay) |
+| Quét lỗi i18n SEO trên trang của tôi   | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                              |
+| Chỉnh sửa repository GitHub online     | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                              |
 
 ## Di chuyển trong giao diện
 
@@ -142,6 +146,7 @@ Thanh bên nhóm các trang thành **Nội dung**, **Phát triển**, **Thông t
 - Nhấp **Quay lại tất cả dự án** để rời dự án hiện tại và xem danh sách. Từ đó, **Quay lại tất cả tổ chức** hiển thị các tổ chức của bạn.
 - Nhấp vào email ở cuối thanh để mở hồ sơ, thêm tài khoản khác hoặc đăng xuất.
 - Di chuột lên một từ điển, thẻ, bảng hoặc trang trình chỉnh sửa và mở **Thêm hành động** để ghim hoặc đổi tên. Kéo các mục để sắp xếp lại.
+- Mở một từ điển, thẻ, bảng hoặc bản ghi rồi nhấp biểu tượng ghim (**Ghim vào thanh bên**) để giữ nó trên thanh bên.
 - Nhấn `Alt + ←` để thu gọn thanh bên.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Thanh bên nhóm các trang thành **Nội dung**, **Phát triển**, **Thông t
 
 Bị ẩn theo mặc định:
 
-| Mục                                               | Cách hiện                                                                                                                                                              |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cơ sở dữ liệu, Biến thể, Cờ tính năng, Thử nghiệm | Nhấp biểu tượng cài đặt ở đầu thanh bên (**Các mục hiển thị**). **Cờ tính năng** cũng hiện Thử nghiệm.                                                                 |
-| Bộ sưu tập, Thẻ                                   | Hiện khi có từ điển dùng chúng. Để hiện sớm hơn, mở [/dictionary](https://studio.intlayer.org/dictionary), rồi **Cột** > **Các mục từ điển**.                          |
-| Trình chỉnh sửa                                   | Hiện khi dự án có URL ứng dụng. Để hiện sớm hơn, dùng **Các mục hiển thị**.                                                                                            |
-| IDE                                               | Hiện khi một repository GitHub được kết nối trong [/projects#repository](https://studio.intlayer.org/projects#repository). Để hiện sớm hơn, dùng **Các mục hiển thị**. |
-| Tài nguyên                                        | Hiện khi dự án có asset. Để tải lên asset đầu tiên, dùng **Các mục hiển thị**.                                                                                         |
-| Trình quét                                        | Hiện khi URL ứng dụng của dự án là công khai. Không thể quét URL `localhost`.                                                                                          |
-| Phân tích                                         | Hiện khi lượt truy cập được thu thập bằng `@intlayer/analytics`. Để hiện sớm hơn, dùng **Các mục hiển thị**.                                                           |
+| Mục                                                   | Cách hiện                                                                                                                                                              |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cơ sở dữ liệu, Biến thể, Cờ tính năng, Thử nghiệm A/B | Hiện khi được khai báo trong cấu hình bạn đã push. Để hiện sớm hơn, nhấp biểu tượng cài đặt (**Các mục hiển thị**).                                                    |
+| Bộ sưu tập, Thẻ                                       | Hiện khi có từ điển dùng chúng. Để hiện sớm hơn, dùng **Các mục hiển thị**.                                                                                            |
+| Bảng thuật ngữ                                        | Lúc đầu luôn ẩn. Để hiện, dùng **Các mục hiển thị**.                                                                                                                   |
+| Trình chỉnh sửa                                       | Hiện khi `editor.enabled` là `true` trong cấu hình bạn đã push. Để hiện sớm hơn, dùng **Các mục hiển thị**.                                                            |
+| IDE                                                   | Hiện khi một repository GitHub được kết nối trong [/projects#repository](https://studio.intlayer.org/projects#repository). Để hiện sớm hơn, dùng **Các mục hiển thị**. |
+| Tài nguyên                                            | Hiện khi dự án có asset. Để tải lên asset đầu tiên, dùng **Các mục hiển thị**.                                                                                         |
+| Trình quét                                            | Hiện khi URL ứng dụng của dự án là công khai. Không thể quét URL `localhost`.                                                                                          |
+| Phân tích                                             | Hiện khi `@intlayer/analytics` được bật trong cấu hình bạn đã push, hoặc khi có lượt truy cập được thu thập. Để hiện sớm hơn, dùng **Các mục hiển thị**.               |
 
-`npx intlayer config push` cũng hiện Cơ sở dữ liệu và Cờ tính năng khi `intlayer.config.ts` của bạn khai báo bảng hoặc flag.
+**Từ điển** và **Dịch** hiện theo mặc định. Để ẩn một mục, bỏ chọn mục đó trong **Các mục hiển thị**.
 
-Vai trò của bạn cũng có thể ẩn một mục: Cơ sở dữ liệu và Cờ tính năng cần quyền đọc tương ứng.
+Chạy `npx intlayer config push` để cập nhật các mặc định này từ `intlayer.config.ts` của bạn. Bạn vẫn có thể chọn hoặc bỏ chọn bất kỳ mục nào trong **Các mục hiển thị**: trình duyệt nhớ lựa chọn của bạn, cho đến khi một lần push thay đổi các mặc định.
+
+Vai trò của bạn cũng có thể ẩn một mục: Cơ sở dữ liệu, Cờ tính năng và Thử nghiệm A/B cần quyền đọc tương ứng.
 
 ## Các câu hỏi thường gặp
 

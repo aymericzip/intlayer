@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Testy A/B: eksperymenty na treści z feature flagami"
 description: "Uruchamiaj testy A/B treści z Intlayer: zadeklaruj eksperyment w intlayer.config.ts i serwuj osobny wariant słownika dla każdego ramienia w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS, bez migotania i niezgodności hydratacji."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Kilka flag oddziel przecinkiem: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[Rozszerzenie przeglądarki Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/chrome_extension.md#testy-a/b) wyświetla ramiona Twoich eksperymentów i wymusza wybrane jednym kliknięciem.
+
 ## Mierzenie wyników
 
 Z [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md) każde wyświetlenie strony zapisuje ramię pokazane odwiedzającemu. Wywołaj `track()` tam, gdzie odwiedzający osiąga cel:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Wyniki liczą odwiedzających, a nie odsłony: odwiedzający, który ogląda pięć stron lub klika dwa razy, liczy się raz. Cel liczy się dla każdego eksperymentu, do którego odwiedzający wszedł przed jego osiągnięciem, na dowolnej stronie. Wymuszone ramiona i odwiedzający spoza eksperymentu są pomijani. Wyniki pojawiają się na stronie eksperymentu w dashboardzie.
+
+<StudioView page="experiments" />
 
 Aby użyć innego narzędzia analitycznego, odczytaj ramię przez `getFlagDecision` i wyślij je ze swoimi zdarzeniami:
 
@@ -279,6 +283,8 @@ Odwiedzający zachowuje swoje ramię, dopóki eksperyment zachowuje nazwę, rami
 - **Dwie flagi z tą samą nazwą `experiment`** i tymi samymi ramionami umieszczają odwiedzającego w tym samym ramieniu obu. Użyj tego, aby przetestować zmianę obejmującą kilka flag.
 
 Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. Eksperymenty uruchomione z dashboardu trafiają do aplikacji przez [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) bez rebuilda, a następny `intlayer build` z kluczem dostępu je uwzględnia.
+
+Aby zacząć liczyć od zera, administrator projektu może kliknąć **Usuń dane** na dole karty **Konfiguracja**. Usuwa to uczestników i konwersje w każdym środowisku, w którym używany jest klucz eksperymentu. Tej operacji nie można cofnąć.
 
 ## Kończenie eksperymentu
 

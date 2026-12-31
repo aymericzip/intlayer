@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B-Testing: Content-Experimente mit Feature Flags"
 description: "Führen Sie A/B-Tests für Ihren Content mit Intlayer durch: Deklarieren Sie ein Experiment in intlayer.config.ts und liefern Sie pro Arm eine Dictionary-Variante in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS aus, ohne Flackern oder Hydration-Mismatch."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Mehrere Flags werden durch ein Komma getrennt: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+Die [Intlayer-Browser-Erweiterung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/chrome_extension.md#a/b-tests) listet die Arme Ihrer Experimente auf und erzwingt einen davon mit einem Klick.
+
 ## Ergebnisse messen
 
 Mit [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md) erfasst jeder Seitenaufruf den Arm, der dem Besucher ausgeliefert wurde. Rufen Sie `track()` dort auf, wo der Besucher das Ziel erreicht:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Die Ergebnisse zählen Besucher, keine Seitenaufrufe: Ein Besucher, der fünf Seiten sieht oder zweimal klickt, zählt einmal. Ein Ziel zählt für jedes Experiment, in das der Besucher vor dem Erreichen eingetreten ist, auf jeder Seite. Erzwungene Arme und Besucher außerhalb des Experiments werden ausgelassen. Die Ergebnisse erscheinen auf der Experimentseite im Dashboard.
+
+<StudioView page="experiments" />
 
 Um ein anderes Analytics-Tool zu nutzen, lesen Sie den Arm mit `getFlagDecision` und senden ihn mit Ihren Events:
 
@@ -279,6 +283,8 @@ Ein Besucher behält seinen Arm, solange das Experiment seinen Namen, seine Arme
 - **Zwei Flags mit demselben `experiment`-Namen** und denselben Armen ordnen einen Besucher bei beiden demselben Arm zu. Nutzen Sie das, um eine Änderung zu testen, die mehrere Flags umfasst.
 
 In `intlayer.config.ts` deklarierte Experimente ändern sich mit einem Rebuild. Aus dem Dashboard gestartete Experimente erreichen Ihre App über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) ohne Rebuild, und der nächste `intlayer build` mit Zugriffsschlüssel übernimmt sie.
+
+Um wieder bei null zu beginnen, kann ein Projekt-Admin unten im Tab **Einrichtung** auf **Daten löschen** klicken. Das löscht die Teilnehmer und Conversions in jeder Umgebung, in der der Schlüssel des Experiments verwendet wird, und kann nicht rückgängig gemacht werden.
 
 ## Ein Experiment beenden
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B Testi: feature flag'lerle içerik deneyleri"
 description: "Intlayer ile içeriğinizde A/B testleri çalıştırın: intlayer.config.ts içinde bir deney tanımlayın ve React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te her kol için bir sözlük varyantı sunun, titreme veya hydration uyuşmazlığı olmadan."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Birden fazla flag virgülle ayrılır: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[Intlayer tarayıcı uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/chrome_extension.md#a/b-testleri) deneylerinizin kollarını listeler ve tek tıklamayla birini zorlar.
+
 ## Sonuçları ölçme
 
 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md) ile her sayfa görüntülemesi ziyaretçiye sunulan kolu kaydeder. Ziyaretçinin hedefe ulaştığı yerde `track()` çağırın:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Sonuçlar sayfa görüntülemelerini değil ziyaretçileri sayar: beş sayfa gören ya da iki kez tıklayan bir ziyaretçi bir kez sayılır. Bir hedef, ziyaretçinin ona ulaşmadan önce girdiği her deney için, hangi sayfada olursa olsun sayılır. Zorlanan kollar ve deney dışındaki ziyaretçiler hariç tutulur. Sonuçlar dashboard'daki deney sayfasında görünür.
+
+<StudioView page="experiments" />
 
 Başka bir analitik aracı kullanmak için kolu `getFlagDecision` ile okuyun ve event'lerinizle birlikte gönderin:
 
@@ -279,6 +283,8 @@ Deney adını, kollarını ve ağırlıklarını koruduğu sürece ziyaretçi ko
 - **Aynı `experiment` adına** ve aynı kollara sahip iki flag, ziyaretçiyi ikisinde de aynı kola yerleştirir. Bunu birden fazla flag'i kapsayan bir değişikliği test etmek için kullanın.
 
 `intlayer.config.ts` içinde tanımlanan deneyler rebuild ile değişir. Dashboard'dan başlatılan deneyler uygulamanıza [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) ile rebuild olmadan ulaşır ve erişim anahtarı olan bir sonraki `intlayer build` onları içerir.
+
+Saymaya sıfırdan başlamak için bir proje yöneticisi **Kurulum** sekmesinin altındaki **Verileri sil** düğmesine tıklayabilir. Bu işlem, deney anahtarının kullanıldığı tüm ortamlardaki katılımcıları ve dönüşümleri siler ve geri alınamaz.
 
 ## Bir deneyi sonlandırma
 

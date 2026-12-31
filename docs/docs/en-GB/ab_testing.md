@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Several flags are separated by a comma: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+The [Intlayer browser extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/chrome_extension.md#a/b-tests) lists the arms of your experiments and forces one in a click.
+
 ## Measuring results
 
 With [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md), each page view records the arm the visitor was served. Call `track()` where the visitor reaches the goal:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Results count visitors, not page views: a visitor who sees five pages or clicks twice counts once. A goal counts for every experiment the visitor entered before reaching it, on any page. Forced arms and visitors outside the experiment are left out. Results appear on the experiment page of the dashboard.
+
+<StudioView page="experiments" />
 
 To use another analytics tool, read the arm with `getFlagDecision` and send it with your events:
 
@@ -279,6 +283,8 @@ A visitor keeps their arm as long as the experiment keeps its name, its arms and
 - **Two flags with the same `experiment` name** and the same arms put a visitor in the same arm for both. Use it to test a change that spans several flags.
 
 Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments run from the dashboard reach your app through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md) without a rebuild, and the next `intlayer build` with an access key includes them.
+
+To start counting again from zero, a project admin can click **Delete the data** at the bottom of the **Setup** tab. It deletes the participants and conversions in every environment where the experiment key is used, and cannot be undone.
 
 ## Ending an experiment
 

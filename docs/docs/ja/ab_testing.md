@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/Bテスト：feature flagsで行うコンテンツ実験"
 description: "IntlayerでコンテンツのA/Bテストを実行できます。intlayer.config.tsで実験を宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでアームごとに辞書のバリアントを配信します。ちらつきやhydrationの不一致はありません。"
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 複数のフラグはカンマで区切ります：`?intlayer_force=cta-copy:urgent,new-checkout:true`。
 
+[Intlayer ブラウザ拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/chrome_extension.md#a/b-テスト)では、実験のアームが一覧表示され、ワンクリックで強制できます。
+
 ## 結果を測定する
 
 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)を使えば、ページビューごとに、訪問者に配信されたアームが記録されます。訪問者がゴールに到達する場所で`track()`を呼び出します。
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 結果はページビューではなく訪問者を数えます。5ページを見た訪問者も、2回クリックした訪問者も1回と数えます。ゴールは、訪問者がそれに到達する前に参加したすべての実験に、どのページでも計上されます。強制されたアームと実験外の訪問者は除外されます。結果はダッシュボードの実験ページに表示されます。
+
+<StudioView page="experiments" />
 
 別のアナリティクスツールを使うには、`getFlagDecision`でアームを読み取り、イベントと一緒に送信します。
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **同じ`experiment`名**と同じアームを持つ2つのフラグでは、訪問者は両方で同じアームに入ります。複数のフラグにまたがる変更のテストに使えます。
 
 `intlayer.config.ts`で宣言した実験は、rebuildで変更されます。ダッシュボードから実行した実験は、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じてrebuildなしでアプリに届き、アクセスキーを持つ次の`intlayer build`にも含まれます。
+
+ゼロから集計し直すには、プロジェクト管理者が **設定** タブの下部にある **データを削除** をクリックします。実験のキーを使うすべての環境で参加者とコンバージョンが削除され、元に戻せません。
 
 ## 実験を終了する
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio 导航：每个页面和设置在哪里"
 description: "按任务找到正确的 Intlayer Studio URL：创建访问密钥、添加成员、管理字典、切换环境、更改计划或删除账户。"
@@ -101,6 +101,7 @@ Studio 的 URL 不包含项目名称。**每个页面显示的是顶部栏中选
 | 管理集合               | [/collection](https://studio.intlayer.org/collection) |
 | 管理变体               | [/variants](https://studio.intlayer.org/variants)     |
 | 通过标签向 AI 下达指令 | [/tags](https://studio.intlayer.org/tags)             |
+| 设置 AI 遵循的术语表   | [/glossary](https://studio.intlayer.org/glossary)     |
 | 上传图片               | [/assets](https://studio.intlayer.org/assets)         |
 | 浏览表和记录           | [/database](https://studio.intlayer.org/database)     |
 | 导入或导出记录         | `/database/<table>`                                   |
@@ -111,15 +112,18 @@ Studio 的 URL 不包含项目名称。**每个页面显示的是顶部栏中选
 
 ### 发布与度量
 
-| 我想要…                     | 前往                                                                | 指南                                                                                       |
-| --------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 切换功能开关                | [/flags](https://studio.intlayer.org/flags)                         | [功能标志](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md) |
-| 查看或启动 A/B 测试         | [/experiments](https://studio.intlayer.org/experiments)             | [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)    |
-| 创建 A/B 测试               | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)    |
-| 查看访问者、页面和语言      | [/analytics](https://studio.intlayer.org/analytics)                 | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)         |
-| 查看用 `track()` 发送的目标 | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)         |
-| 扫描网站的 i18n SEO 问题    | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                            |
-| 在线编辑 GitHub 仓库        | [/ide](https://studio.intlayer.org/ide)                             |                                                                                            |
+| 我想要…                     | 前往                                                                        | 指南                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 切换功能开关                | [/flags](https://studio.intlayer.org/flags)                                 | [功能标志](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/feature_flags.md)                 |
+| 查看或启动 A/B 测试         | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)                    |
+| 创建 A/B 测试               | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)                    |
+| 查看访问者、页面和语言      | [/analytics](https://studio.intlayer.org/analytics)                         | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)                         |
+| 查看用 `track()` 发送的目标 | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)                         |
+| 创建转化漏斗                | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#漏斗)                    |
+| 删除分析数据                | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [分析](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#删除数据)                |
+| 重置 A/B 测试的结果         | `/experiments/<experiment-key>/setup`                                       | [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md#修改正在运行的实验) |
+| 扫描网站的 i18n SEO 问题    | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                            |
+| 在线编辑 GitHub 仓库        | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                            |
 
 ## 界面操作
 
@@ -142,6 +146,7 @@ Studio 的语言和主题位于页面底部。
 - 点击 **返回所有项目** 离开当前项目并查看列表。在列表中点击 **返回所有组织** 可查看您的组织。
 - 点击底部的邮箱可打开个人资料、添加另一个账户或登出。
 - 将鼠标悬停在字典、标签、表或编辑器页面上，打开 **更多操作** 可固定或重命名。拖动项目可重新排序。
+- 打开字典、标签、表或数据库记录，点击图钉图标（**固定到侧边栏**）即可将其保留在侧边栏中。
 - 按 `Alt + ←` 收起侧边栏。
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Studio 的语言和主题位于页面底部。
 
 默认隐藏的内容：
 
-| 分区                         | 显示方式                                                                                                                               |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 数据库、变体、功能开关、实验 | 点击侧边栏顶部的设置图标（**可见分区**）。**功能开关** 也会显示实验。                                                                  |
-| 集合、标签                   | 当有字典使用它们时显示。要提前显示，请打开 [/dictionary](https://studio.intlayer.org/dictionary)，然后点击 **列** > **字典分区**。     |
-| 编辑器                       | 项目设置了应用 URL 后显示。要提前显示，请使用 **可见分区**。                                                                           |
-| IDE                          | 在 [/projects#repository](https://studio.intlayer.org/projects#repository) 中连接 GitHub 仓库后显示。要提前显示，请使用 **可见分区**。 |
-| 资源                         | 项目有资源后显示。要上传第一个资源，请使用 **可见分区**。                                                                              |
-| 扫描器                       | 项目的应用 URL 为公开地址后显示。`localhost` URL 无法扫描。                                                                            |
-| 分析                         | 通过 `@intlayer/analytics` 收集到访问数据后显示。要提前显示，请使用 **可见分区**。                                                     |
+| 分区                             | 显示方式                                                                                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 数据库、变体、功能开关、A/B 测试 | 在您推送的配置中声明后显示。要提前显示，请点击设置图标（**可见分区**）。                                                               |
+| 集合、标签                       | 当有字典使用它们时显示。要提前显示，请使用 **可见分区**。                                                                              |
+| 术语表                           | 初始时始终隐藏。要显示，请使用 **可见分区**。                                                                                          |
+| 编辑器                           | 推送的配置中 `editor.enabled` 为 `true` 时显示。要提前显示，请使用 **可见分区**。                                                      |
+| IDE                              | 在 [/projects#repository](https://studio.intlayer.org/projects#repository) 中连接 GitHub 仓库后显示。要提前显示，请使用 **可见分区**。 |
+| 资源                             | 项目有资源后显示。要上传第一个资源，请使用 **可见分区**。                                                                              |
+| 扫描器                           | 项目的应用 URL 为公开地址后显示。`localhost` URL 无法扫描。                                                                            |
+| 分析                             | 推送的配置中启用了 `@intlayer/analytics`，或收集到访问数据后显示。要提前显示，请使用 **可见分区**。                                    |
 
-当您的 `intlayer.config.ts` 声明了表或开关时，`npx intlayer config push` 也会显示数据库和功能开关。
+**字典** 和 **翻译** 默认显示。要隐藏其中一个，请在 **可见分区** 中取消勾选。
 
-您的角色也可能隐藏某个分区：数据库和功能开关需要相应的读取权限。
+运行 `npx intlayer config push`，根据您的 `intlayer.config.ts` 更新这些默认值。您仍可在 **可见分区** 中勾选或取消勾选任意分区：浏览器会记住您的选择，直到某次 push 更改默认值。
+
+您的角色也可能隐藏某个分区：数据库、功能开关和 A/B 测试 需要相应的读取权限。
 
 ## 常见问题
 

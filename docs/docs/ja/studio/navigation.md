@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio ナビゲーション：各ページと設定の場所"
 description: "作業ごとの Intlayer Studio の URL を確認できます。アクセスキーの作成、メンバーの追加、辞書の管理、環境の切り替え、プランの変更、アカウントの削除など。"
@@ -101,6 +101,7 @@ Studio の URL にはプロジェクト名が含まれません。**各ページ
 | コレクションを管理する             | [/collection](https://studio.intlayer.org/collection) |
 | バリアントを管理する               | [/variants](https://studio.intlayer.org/variants)     |
 | タグで AI に指示する               | [/tags](https://studio.intlayer.org/tags)             |
+| AI が従う用語集の設定              | [/glossary](https://studio.intlayer.org/glossary)     |
 | 画像をアップロードする             | [/assets](https://studio.intlayer.org/assets)         |
 | テーブルとレコードを閲覧する       | [/database](https://studio.intlayer.org/database)     |
 | レコードのインポートやエクスポート | `/database/<table>`                                   |
@@ -111,15 +112,18 @@ Studio の URL にはプロジェクト名が含まれません。**各ページ
 
 ### リリースと計測
 
-| やりたいこと                      | 移動先                                                              | ガイド                                                                                               |
-| --------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| フィーチャーフラグを切り替える    | [/flags](https://studio.intlayer.org/flags)                         | [フィーチャーフラグ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md) |
-| A/B テストを確認、開始する        | [/experiments](https://studio.intlayer.org/experiments)             | [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)            |
-| A/B テストを作成する              | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)            |
-| 訪問者、ページ、言語を確認        | [/analytics](https://studio.intlayer.org/analytics)                 | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)         |
-| `track()` で送ったゴールを確認    | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)         |
-| サイトの i18n SEO 問題を検査      | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                      |
-| GitHub リポジトリをオンライン編集 | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                      |
+| やりたいこと                      | 移動先                                                                      | ガイド                                                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| フィーチャーフラグを切り替える    | [/flags](https://studio.intlayer.org/flags)                                 | [フィーチャーフラグ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)             |
+| A/B テストを確認、開始する        | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)                        |
+| A/B テストを作成する              | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)                        |
+| 訪問者、ページ、言語を確認        | [/analytics](https://studio.intlayer.org/analytics)                         | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)                     |
+| `track()` で送ったゴールを確認    | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)                     |
+| コンバージョンファネルの作成      | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#ファネル)            |
+| 分析データの削除                  | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [アナリティクス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#データを削除する)    |
+| A/B テスト結果のリセット          | `/experiments/<experiment-key>/setup`                                       | [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md#実行中の実験を変更する) |
+| サイトの i18n SEO 問題を検査      | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                  |
+| GitHub リポジトリをオンライン編集 | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                  |
 
 ## インターフェースの操作
 
@@ -142,6 +146,7 @@ Studio の言語とテーマはページの下部にあります。
 - **すべてのプロジェクトに戻る** をクリックすると、現在のプロジェクトを離れて一覧を表示します。そこから **すべての組織に戻る** で組織の一覧を表示します。
 - 下部のメールアドレスをクリックすると、プロフィールを開く、別のアカウントを追加する、ログアウトするといった操作ができます。
 - 辞書、タグ、テーブル、エディターのページにカーソルを合わせて **その他の操作** を開くと、ピン留めや名前変更ができます。項目はドラッグして並べ替えられます。
+- 辞書、タグ、テーブル、データベースのレコードを開いてピンアイコン（**サイドバーにピン留め**）をクリックすると、サイドバーに残せます。
 - `Alt + ←` でサイドバーを折りたたみます。
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ Studio の言語とテーマはページの下部にあります。
 
 デフォルトで非表示のもの：
 
-| セクション                                         | 表示方法                                                                                                                                                                   |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| データベース、バリアント、フィーチャーフラグ、実験 | サイドバー上部の設定アイコン（**表示するセクション**）をクリックします。**フィーチャーフラグ** を有効にすると実験も表示されます。                                          |
-| コレクション、タグ                                 | 辞書が使用すると表示されます。先に表示するには、[/dictionary](https://studio.intlayer.org/dictionary) を開き、**列** > **辞書セクション** を選びます。                     |
-| エディタ                                           | プロジェクトにアプリケーション URL があると表示されます。先に表示するには **表示するセクション** を使います。                                                              |
-| IDE                                                | [/projects#repository](https://studio.intlayer.org/projects#repository) で GitHub リポジトリを接続すると表示されます。先に表示するには **表示するセクション** を使います。 |
-| アセット                                           | プロジェクトにアセットがあると表示されます。最初のアセットをアップロードするには **表示するセクション** を使います。                                                       |
-| スキャナー                                         | プロジェクトのアプリケーション URL が公開されていると表示されます。`localhost` の URL はスキャンできません。                                                               |
-| 分析                                               | `@intlayer/analytics` で訪問データが収集されると表示されます。先に表示するには **表示するセクション** を使います。                                                         |
+| セクション                                               | 表示方法                                                                                                                                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| データベース、バリアント、フィーチャーフラグ、A/B テスト | push した設定で宣言されると表示されます。先に表示するには、設定アイコン（**表示するセクション**）をクリックします。                                                        |
+| コレクション、タグ                                       | 辞書が使用すると表示されます。先に表示するには **表示するセクション** を使います。                                                                                         |
+| 用語集                                                   | 最初は常に非表示です。表示するには **表示するセクション** を使います。                                                                                                     |
+| エディタ                                                 | push した設定で `editor.enabled` が `true` になると表示されます。先に表示するには **表示するセクション** を使います。                                                      |
+| IDE                                                      | [/projects#repository](https://studio.intlayer.org/projects#repository) で GitHub リポジトリを接続すると表示されます。先に表示するには **表示するセクション** を使います。 |
+| アセット                                                 | プロジェクトにアセットがあると表示されます。最初のアセットをアップロードするには **表示するセクション** を使います。                                                       |
+| スキャナー                                               | プロジェクトのアプリケーション URL が公開されていると表示されます。`localhost` の URL はスキャンできません。                                                               |
+| 分析                                                     | push した設定で `@intlayer/analytics` が有効になるか、訪問データが収集されると表示されます。先に表示するには **表示するセクション** を使います。                           |
 
-`intlayer.config.ts` でテーブルやフラグを宣言している場合、`npx intlayer config push` でもデータベースとフィーチャーフラグが表示されます。
+**辞書** と **翻訳** はデフォルトで表示されます。非表示にするには、**表示するセクション** でチェックを外します。
 
-ロールによってセクションが非表示になることもあります。データベースとフィーチャーフラグには、対応する読み取り権限が必要です。
+`npx intlayer config push` を実行すると、`intlayer.config.ts` をもとにこれらのデフォルトが更新されます。その後も **表示するセクション** でどのセクションも表示・非表示を切り替えられます。選択内容は、push でデフォルトが変わるまでブラウザに保存されます。
+
+ロールによってセクションが非表示になることもあります。データベース、フィーチャーフラグ、A/B テストには、対応する読み取り権限が必要です。
 
 ## よくある質問
 

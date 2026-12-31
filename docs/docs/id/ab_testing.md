@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B Testing: eksperimen konten dengan feature flag"
 description: "Jalankan uji A/B pada konten Anda dengan Intlayer: deklarasikan eksperimen di intlayer.config.ts dan sajikan satu varian kamus per lengan di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, tanpa flicker atau hydration mismatch."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Pisahkan beberapa flag dengan koma: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[Ekstensi browser Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/chrome_extension.md#uji-a/b) menampilkan lengan eksperimen Anda dan memaksakan salah satunya dengan satu klik.
+
 ## Mengukur hasil
 
 Dengan [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md), setiap tampilan halaman mencatat lengan yang disajikan kepada pengunjung. Panggil `track()` di tempat pengunjung mencapai tujuan:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Hasil menghitung pengunjung, bukan tampilan halaman: pengunjung yang melihat lima halaman atau mengklik dua kali dihitung sekali. Sebuah tujuan dihitung untuk setiap eksperimen yang dimasuki pengunjung sebelum mencapainya, di halaman mana pun. Lengan yang dipaksa dan pengunjung di luar eksperimen tidak dihitung. Hasilnya muncul di halaman eksperimen pada dashboard.
+
+<StudioView page="experiments" />
 
 Untuk memakai alat analytics lain, baca lengan dengan `getFlagDecision` dan kirimkan bersama event Anda:
 
@@ -279,6 +283,8 @@ Pengunjung tetap di lengannya selama eksperimen mempertahankan nama, lengan, dan
 - **Dua flag dengan nama `experiment` yang sama** dan lengan yang sama menempatkan pengunjung di lengan yang sama untuk keduanya. Gunakan ini untuk menguji perubahan yang mencakup beberapa flag.
 
 Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
+
+Untuk mulai menghitung lagi dari nol, admin proyek dapat mengklik **Hapus data** di bagian bawah tab **Pengaturan**. Tindakan ini menghapus peserta dan konversi di setiap lingkungan yang memakai kunci eksperimen, dan tidak dapat dibatalkan.
 
 ## Mengakhiri eksperimen
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B testing : testez votre contenu avec les feature flags"
 description: "Lancez des tests A/B sur votre contenu avec Intlayer : déclarez une expérience dans intlayer.config.ts et servez une variante de dictionnaire par bras dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sans flash ni erreur d'hydratation."
@@ -238,6 +238,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Séparez plusieurs flags par une virgule : `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+L'[extension de navigateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/chrome_extension.md#tests-a/b) liste les bras de vos expériences et en force un en un clic.
+
 ## Mesurer les résultats
 
 Avec [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md), chaque page vue enregistre le bras servi au visiteur. Appelez `track()` là où le visiteur atteint l'objectif :
@@ -255,6 +257,8 @@ export const Cta = () => {
 ```
 
 Les résultats comptent des visiteurs, pas des pages vues : un visiteur qui voit cinq pages ou clique deux fois compte une seule fois. Un objectif compte pour chaque expérience dans laquelle le visiteur est entré avant de l'atteindre, sur n'importe quelle page. Les bras forcés et les visiteurs hors de l'expérience sont exclus. Les résultats apparaissent sur la page de l'expérience dans le dashboard.
+
+<StudioView page="experiments" />
 
 Pour utiliser un autre outil d'analytics, lisez le bras avec `getFlagDecision` et envoyez-le avec vos événements :
 
@@ -277,6 +281,8 @@ Un visiteur garde son bras tant que l'expérience garde son nom, ses bras et leu
 - **Deux flags avec le même nom d'`experiment`** et les mêmes bras placent un visiteur dans le même bras pour les deux. Utilisez-le pour tester un changement qui touche plusieurs flags.
 
 Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
+
+Pour repartir de zéro, un admin du projet peut cliquer sur **Supprimer les données** en bas de l'onglet **Configuration**. Les participants et les conversions sont supprimés dans tous les environnements où la clé de l'expérience est utilisée. Cette action est irréversible.
 
 ## Terminer une expérience
 

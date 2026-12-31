@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "اختبارات A/B: تجارب على المحتوى باستخدام feature flags"
 description: "شغّل اختبارات A/B على محتواك مع Intlayer: عرّف تجربة في intlayer.config.ts وقدّم متغيّر قاموس لكل فرع في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، دون وميض أو عدم تطابق في hydration."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 افصل بين عدة flags بفاصلة: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+تعرض [إضافة Intlayer للمتصفح](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/chrome_extension.md#اختبارات-a/b) فروع تجاربك وتفرض أحدها بنقرة واحدة.
+
 ## قياس النتائج
 
 مع [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md) تسجّل كل مشاهدة صفحة الفرع الذي قُدِّم للزائر. استدعِ `track()` حيث يحقّق الزائر الهدف:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 تحسب النتائج الزوار، لا مشاهدات الصفحات: الزائر الذي يرى خمس صفحات أو ينقر مرتين يُحتسب مرة واحدة. يُحتسب الهدف لكل تجربة دخلها الزائر قبل بلوغه، في أي صفحة. وتُستبعد الفروع المفروضة والزوار خارج التجربة. تظهر النتائج في صفحة التجربة في لوحة التحكم.
+
+<StudioView page="experiments" />
 
 لاستخدام أداة تحليلات أخرى، اقرأ الفرع باستخدام `getFlagDecision` وأرسله مع أحداثك:
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **استخدام اسم `experiment` نفسه في اثنين من الـ flags** مع الفروع نفسها يضع الزائر في الفرع نفسه لكليهما. استخدم ذلك لاختبار تغيير يشمل عدة flags.
 
 تتغيّر التجارب المعرّفة في `intlayer.config.ts` مع rebuild. أما التجارب التي تُشغَّل من لوحة التحكم فتصل إلى تطبيقك عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) دون rebuild، ويتضمنها `intlayer build` التالي الذي يملك مفتاح وصول.
+
+لبدء العد من الصفر، يمكن لمدير المشروع النقر على **حذف البيانات** أسفل تبويب **الإعداد**. يحذف ذلك المشاركين والتحويلات في كل بيئة يُستخدم فيها مفتاح التجربة، ولا يمكن التراجع عنه.
 
 ## إنهاء تجربة
 

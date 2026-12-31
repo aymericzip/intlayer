@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "ניווט ב-Intlayer Studio: איפה נמצאים כל דף והגדרה"
 description: "מצאו את ה-URL המתאים ב-Intlayer Studio לכל משימה: יצירת מפתח גישה, הוספת חברים, ניהול מילונים, החלפת סביבה, שינוי תוכנית או מחיקת החשבון."
@@ -91,35 +91,39 @@ author: aymericzip
 
 ### תוכן
 
-| אני רוצה…                     | עברו אל                                               |
-| ----------------------------- | ----------------------------------------------------- |
-| לראות את התקדמות התרגום       | [/](https://studio.intlayer.org), הדף **סקירה כללית** |
-| ליצור, לערוך או למחוק מילון   | [/dictionary](https://studio.intlayer.org/dictionary) |
-| לפתוח מילון אחד               | `/dictionary/<dictionary-key>`                        |
-| לתרגם כמה מילונים זה לצד זה   | [/translate](https://studio.intlayer.org/translate)   |
-| לערוך תוכן ישירות באתר        | [/editor](https://studio.intlayer.org/editor)         |
-| לנהל אוספים                   | [/collection](https://studio.intlayer.org/collection) |
-| לנהל וריאנטים                 | [/variants](https://studio.intlayer.org/variants)     |
-| לתת ל-AI הנחיות באמצעות תגיות | [/tags](https://studio.intlayer.org/tags)             |
-| להעלות תמונות                 | [/assets](https://studio.intlayer.org/assets)         |
-| לעיין בטבלאות וברשומות        | [/database](https://studio.intlayer.org/database)     |
-| לייבא או לייצא רשומות         | `/database/<table>`                                   |
-| לקרוא את הסכמה של טבלה        | `/database/<table>/schema`                            |
-| לרוקן או למחוק טבלה           | `/database/<table>/settings`                          |
+| אני רוצה…                               | עברו אל                                               |
+| --------------------------------------- | ----------------------------------------------------- |
+| לראות את התקדמות התרגום                 | [/](https://studio.intlayer.org), הדף **סקירה כללית** |
+| ליצור, לערוך או למחוק מילון             | [/dictionary](https://studio.intlayer.org/dictionary) |
+| לפתוח מילון אחד                         | `/dictionary/<dictionary-key>`                        |
+| לתרגם כמה מילונים זה לצד זה             | [/translate](https://studio.intlayer.org/translate)   |
+| לערוך תוכן ישירות באתר                  | [/editor](https://studio.intlayer.org/editor)         |
+| לנהל אוספים                             | [/collection](https://studio.intlayer.org/collection) |
+| לנהל וריאנטים                           | [/variants](https://studio.intlayer.org/variants)     |
+| לתת ל-AI הנחיות באמצעות תגיות           | [/tags](https://studio.intlayer.org/tags)             |
+| להגדיר את מילון המונחים שה-AI פועל לפיו | [/glossary](https://studio.intlayer.org/glossary)     |
+| להעלות תמונות                           | [/assets](https://studio.intlayer.org/assets)         |
+| לעיין בטבלאות וברשומות                  | [/database](https://studio.intlayer.org/database)     |
+| לייבא או לייצא רשומות                   | `/database/<table>`                                   |
+| לקרוא את הסכמה של טבלה                  | `/database/<table>/schema`                            |
+| לרוקן או למחוק טבלה                     | `/database/<table>/settings`                          |
 
 ראו [ניהול תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/studio/content.md) ו-[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_database.md).
 
 ### שחרור ומדידה
 
-| אני רוצה…                       | עברו אל                                                             | מדריך                                                                                              |
-| ------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| להפעיל או לכבות feature flag    | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) |
-| לראות או להתחיל בדיקת A/B       | [/experiments](https://studio.intlayer.org/experiments)             | [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)       |
-| ליצור בדיקת A/B                 | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)       |
-| לראות מבקרים, דפים ושפות        | [/analytics](https://studio.intlayer.org/analytics)                 | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)          |
-| לראות יעדים שנשלחו עם `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)          |
-| לסרוק את האתר לבעיות i18n SEO   | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                    |
-| לערוך את מאגר GitHub אונליין    | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                    |
+| אני רוצה…                       | עברו אל                                                                     | מדריך                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| להפעיל או לכבות feature flag    | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md)            |
+| לראות או להתחיל בדיקת A/B       | [/experiments](https://studio.intlayer.org/experiments)                     | [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)                  |
+| ליצור בדיקת A/B                 | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)                  |
+| לראות מבקרים, דפים ושפות        | [/analytics](https://studio.intlayer.org/analytics)                         | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)                     |
+| לראות יעדים שנשלחו עם `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)                     |
+| לבנות משפך המרה                 | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#משפכים)              |
+| למחוק את נתוני האנליטיקה        | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#מחיקת-הנתונים)       |
+| לאפס את התוצאות של מבחן A/B     | `/experiments/<experiment-key>/setup`                                       | [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md#שינוי-ניסוי-פעיל) |
+| לסרוק את האתר לבעיות i18n SEO   | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                               |
+| לערוך את מאגר GitHub אונליין    | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                               |
 
 ## התמצאות בממשק
 
@@ -142,6 +146,7 @@ author: aymericzip
 - לחצו על **חזרה לכל הפרויקטים** כדי לצאת מהפרויקט הנוכחי ולראות את הרשימה. משם, **חזרה לכל הארגונים** מציג את הארגונים שלכם.
 - לחצו על כתובת האימייל בתחתית כדי לפתוח את הפרופיל, להוסיף חשבון נוסף או להתנתק.
 - העבירו את העכבר מעל דף של מילון, תגית, טבלה או עורך ופתחו **פעולות נוספות** כדי להצמיד אותו או לשנות את שמו. גררו פריטים כדי לשנות את הסדר.
+- פתחו מילון, תגית, טבלה או רשומה במסד הנתונים ולחצו על סמל הנעץ (**הצמדה לסרגל הצד**) כדי להשאיר אותם בסרגל הצד.
 - לחצו `Alt + ←` כדי לכווץ את סרגל הצד.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ author: aymericzip
 
 מוסתרים כברירת מחדל:
 
-| אזור                                       | איך להציג אותו                                                                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| מסד נתונים, וריאנטים, דגלי תכונות, ניסויים | לחצו על סמל ההגדרות בראש סרגל הצד (**מקטעים גלויים**). **דגלי תכונות** מציג גם את הניסויים.                                                             |
-| אוספים, תגיות                              | מוצגים מרגע שמילון משתמש בהם. כדי להציג אותם קודם, פתחו את [/dictionary](https://studio.intlayer.org/dictionary), ואז **עמודות** > **אזורי מילונים**.   |
-| עורך                                       | מוצג מרגע שלפרויקט יש URL של אפליקציה. כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**.                                                                  |
-| IDE                                        | מוצג מרגע שמאגר GitHub מחובר ב-[/projects#repository](https://studio.intlayer.org/projects#repository). כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**. |
-| נכסים                                      | מוצג מרגע שלפרויקט יש נכס. כדי להעלות את הראשון, השתמשו ב**מקטעים גלויים**.                                                                             |
-| סורק                                       | מוצג מרגע שכתובת האפליקציה של הפרויקט ציבורית. אי אפשר לסרוק כתובת `localhost`.                                                                         |
-| אנליטיקה                                   | מוצג מרגע שנאספים ביקורים עם `@intlayer/analytics`. כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**.                                                     |
+| אזור                                         | איך להציג אותו                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| מסד נתונים, וריאנטים, דגלי תכונות, מבחני A/B | מוצגים מרגע שהם מוצהרים בתצורה ששלחתם ב-push. כדי להציג אותם קודם, לחצו על סמל ההגדרות (**מקטעים גלויים**).                                             |
+| אוספים, תגיות                                | מוצגים מרגע שמילון משתמש בהם. כדי להציג אותם קודם, השתמשו ב**מקטעים גלויים**.                                                                           |
+| מילון מונחים                                 | תמיד מוסתר בהתחלה. כדי להציג אותו, השתמשו ב**מקטעים גלויים**.                                                                                           |
+| עורך                                         | מוצג מרגע ש-`editor.enabled` הוא `true` בתצורה ששלחתם ב-push. כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**.                                           |
+| IDE                                          | מוצג מרגע שמאגר GitHub מחובר ב-[/projects#repository](https://studio.intlayer.org/projects#repository). כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**. |
+| נכסים                                        | מוצג מרגע שלפרויקט יש נכס. כדי להעלות את הראשון, השתמשו ב**מקטעים גלויים**.                                                                             |
+| סורק                                         | מוצג מרגע שכתובת האפליקציה של הפרויקט ציבורית. אי אפשר לסרוק כתובת `localhost`.                                                                         |
+| אנליטיקה                                     | מוצג מרגע ש-`@intlayer/analytics` מופעל בתצורה ששלחתם ב-push, או שנאספים ביקורים. כדי להציג אותו קודם, השתמשו ב**מקטעים גלויים**.                       |
 
-`npx intlayer config push` מציג גם את מסד הנתונים ואת דגלי התכונות כשב-`intlayer.config.ts` מוצהרים טבלאות או flags.
+**מילונים** ו**תרגום** מוצגים כברירת מחדל. כדי להסתיר אחד מהם, בטלו את הסימון שלו ב**מקטעים גלויים**.
 
-גם התפקיד שלכם יכול להסתיר אזור: מסד נתונים ודגלי תכונות דורשים את הרשאת הקריאה המתאימה.
+הריצו `npx intlayer config push` כדי לעדכן את ברירות המחדל האלה מתוך `intlayer.config.ts`. עדיין אפשר לסמן כל אזור או לבטל את הסימון שלו ב**מקטעים גלויים**: הדפדפן זוכר את הבחירות שלכם, עד ש-push משנה את ברירות המחדל.
+
+גם התפקיד שלכם יכול להסתיר אזור: מסד נתונים, דגלי תכונות ומבחני A/B דורשים את הרשאת הקריאה המתאימה.
 
 ## שאלות נפוצות
 

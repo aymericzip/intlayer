@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio Navigation: Where to Find Every Page and Setting"
 description: "Find the right Intlayer Studio URL for each task: create an access key, add members, manage dictionaries, switch environment, change plan or delete your account."
@@ -101,6 +101,7 @@ See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/do
 | Manage collections                          | [/collection](https://studio.intlayer.org/collection)   |
 | Manage variants                             | [/variants](https://studio.intlayer.org/variants)       |
 | Give the AI instructions with tags          | [/tags](https://studio.intlayer.org/tags)               |
+| Set the glossary followed by the AI         | [/glossary](https://studio.intlayer.org/glossary)       |
 | Upload images                               | [/assets](https://studio.intlayer.org/assets)           |
 | Browse tables and records                   | [/database](https://studio.intlayer.org/database)       |
 | Import or export records                    | `/database/<table>`                                     |
@@ -111,15 +112,18 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 ### Release and measure
 
-| I want to…                        | Go to                                                               | Guide                                                                                              |
-| --------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Switch a feature flag             | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md) |
-| See or start an A/B test          | [/experiments](https://studio.intlayer.org/experiments)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)      |
-| Create an A/B test                | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)      |
-| See visitors, pages and locales   | [/analytics](https://studio.intlayer.org/analytics)                 | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)         |
-| See the goals sent with `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)         |
-| Scan my site for i18n SEO issues  | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                    |
-| Edit my GitHub repository online  | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                    |
+| I want to…                        | Go to                                                                       | Guide                                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Switch a feature flag             | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/feature_flags.md)                          |
+| See or start an A/B test          | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)                               |
+| Create an A/B test                | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)                               |
+| See visitors, pages and locales   | [/analytics](https://studio.intlayer.org/analytics)                         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)                                  |
+| See the goals sent with `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)                                  |
+| Build a conversion funnel         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md#funnels)                          |
+| Delete the analytics data         | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md#delete-the-data)                  |
+| Reset the results of an A/B test  | `/experiments/<experiment-key>/setup`                                       | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md#changing-a-running-experiment) |
+| Scan my site for i18n SEO issues  | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                             |
+| Edit my GitHub repository online  | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                             |
 
 ## Move around the interface
 
@@ -142,6 +146,7 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 - Click **Go back to all projects** to leave the current project and see the list. From there, **Go back to all organizations** shows your organizations.
 - Click your email at the bottom to open your profile, add another account, or log out.
 - Hover a dictionary, tag, table or editor page and open **More actions** to pin or rename it. Drag items to reorder them.
+- Open a dictionary, tag, table or database record and click the pin icon (**Pin to sidebar**) to keep it in the sidebar.
 - Press `Alt + ←` to collapse the sidebar.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 
 Hidden by default:
 
-| Section                                        | How to show it                                                                                                                                                        |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database, Variants, Feature flags, Experiments | Click the settings icon at the top of the sidebar (**Visible sections**). **Feature flags** also shows Experiments.                                                   |
-| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, open [/dictionary](https://studio.intlayer.org/dictionary), then **Columns** > **Dictionary sections**.      |
-| Editor                                         | Shown once the project has an application URL. To show it earlier, use **Visible sections**.                                                                          |
-| IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
-| Assets                                         | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
-| Scanner                                        | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
-| Analytics                                      | Shown once visits are collected with `@intlayer/analytics`. To show it earlier, use **Visible sections**.                                                             |
+| Section                                      | How to show it                                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database, Variants, Feature flags, A/B tests | Shown once declared in your pushed configuration. To show them earlier, click the settings icon (**Visible sections**).                                               |
+| Collections, Tags                            | Shown once a dictionary uses them. To show them earlier, use **Visible sections**.                                                                                    |
+| Glossary                                     | Always hidden at first. To show it, use **Visible sections**.                                                                                                         |
+| Editor                                       | Shown once `editor.enabled` is `true` in your pushed configuration. To show it earlier, use **Visible sections**.                                                     |
+| IDE                                          | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
+| Assets                                       | Shown once the project has an asset. To upload the first one, use **Visible sections**.                                                                               |
+| Scanner                                      | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
+| Analytics                                    | Shown once `@intlayer/analytics` is enabled in your pushed configuration, or visits are collected. To show it earlier, use **Visible sections**.                      |
 
-`npx intlayer config push` also shows Database and Feature flags when your `intlayer.config.ts` declares tables or flags.
+**Dictionaries** and **Translate** are shown by default. To hide one, uncheck it in **Visible sections**.
 
-Your role can also hide a section: Database and Feature flags need the matching read permission.
+Run `npx intlayer config push` to update these defaults from your `intlayer.config.ts`. You can still check or uncheck any section in **Visible sections**: your browser remembers your choices, until a push changes the defaults.
+
+Your role can also hide a section: Database, Feature flags and A/B tests need the matching read permission.
 
 ## Frequently Asked Questions
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B 테스트: feature flags로 하는 콘텐츠 실험"
 description: "Intlayer로 콘텐츠 A/B 테스트를 실행하세요. intlayer.config.ts에 실험을 선언하고 React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 그룹마다 사전 변형을 제공합니다. 깜빡임이나 hydration 불일치가 없습니다."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 여러 flag는 쉼표로 구분합니다: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[Intlayer 브라우저 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/chrome_extension.md#a/b-테스트)은 실험의 그룹을 나열하고 클릭 한 번으로 하나를 강제합니다.
+
 ## 결과 측정하기
 
 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)를 사용하면 페이지 뷰마다 방문자에게 제공된 그룹이 기록됩니다. 방문자가 목표에 도달하는 곳에서 `track()`을 호출하세요.
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 결과는 페이지 조회가 아니라 방문자를 셉니다. 다섯 페이지를 보거나 두 번 클릭한 방문자도 한 번으로 집계됩니다. 목표는 방문자가 목표에 도달하기 전에 참여한 모든 실험에, 어느 페이지에서든 집계됩니다. 강제된 그룹과 실험 밖의 방문자는 제외됩니다. 결과는 대시보드의 실험 페이지에 표시됩니다.
+
+<StudioView page="experiments" />
 
 다른 분석 도구를 사용하려면 `getFlagDecision`으로 그룹을 읽어 이벤트와 함께 보내세요.
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **`experiment` 이름이 같고** 그룹도 같은 두 flag는 방문자를 양쪽에서 같은 그룹에 넣습니다. 여러 flag에 걸친 변경을 테스트할 때 사용하세요.
 
 `intlayer.config.ts`에 선언한 실험은 rebuild로 변경됩니다. 대시보드에서 실행한 실험은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 rebuild 없이 앱에 전달되고, 액세스 키가 있는 다음 `intlayer build`에도 포함됩니다.
+
+처음부터 다시 집계하려면 프로젝트 관리자가 **설정** 탭 하단의 **데이터 삭제**를 클릭하면 됩니다. 실험 키를 사용하는 모든 환경의 참가자와 전환이 삭제되며 되돌릴 수 없습니다.
 
 ## 실험 종료하기
 

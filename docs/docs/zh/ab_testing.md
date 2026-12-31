@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B 测试：用 feature flags 进行内容实验"
 description: "使用 Intlayer 对内容运行 A/B 测试：在 intlayer.config.ts 中声明实验，并在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中为每个分组提供一个字典变体，没有闪烁，也没有 hydration 不匹配。"
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 多个 flag 用逗号分隔：`?intlayer_force=cta-copy:urgent,new-checkout:true`。
 
+[Intlayer 浏览器扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/chrome_extension.md#a/b-测试)会列出实验的各个分组，一键即可强制进入其中一个。
+
 ## 衡量结果
 
 使用 [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md) 时，每次页面浏览都会记录向访客提供的分组。在访客达成目标的位置调用 `track()`：
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 结果统计的是访客，而不是页面浏览：看了五个页面或点击两次的访客只计一次。目标会计入访客在达成它之前加入的每个实验，无论在哪个页面。强制指定的分组和实验之外的访客不计入。结果显示在仪表盘的实验页面上。
+
+<StudioView page="experiments" />
 
 如需使用其他分析工具，请用 `getFlagDecision` 读取分组，并随事件一起发送：
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **两个 flag 使用相同的 `experiment` 名称**和相同的分组时，访客在两者中会进入同一分组。可用它来测试涉及多个 flag 的改动。
 
 在 `intlayer.config.ts` 中声明的实验通过 rebuild 修改。从仪表盘运行的实验通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需 rebuild 即可到达你的应用，下一次带访问密钥的 `intlayer build` 也会包含它们。
+
+要从零开始重新统计，项目管理员可以点击 **设置** 标签页底部的 **删除数据**。这会删除所有使用该实验键的环境中的参与者和转化，且无法撤销。
 
 ## 结束实验
 

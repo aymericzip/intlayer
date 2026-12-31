@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "בדיקות A/B: ניסויי תוכן עם feature flags"
 description: "הריצו בדיקות A/B על התוכן שלכם עם Intlayer: הגדירו ניסוי ב-intlayer.config.ts והגישו וריאנט מילון לכל זרוע ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, בלי הבהובים ובלי אי-התאמת hydration."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 מפרידים בין כמה flags בפסיק: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[תוסף הדפדפן של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/chrome_extension.md#מבחני-a/b) מציג את הזרועות של הניסויים שלכם וכופה אחת מהן בלחיצה.
+
 ## מדידת התוצאות
 
 עם [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md) כל צפייה בעמוד מתעדת את הזרוע שהוגשה למבקר. קראו ל-`track()` במקום שבו המבקר מגיע ליעד:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 התוצאות סופרות מבקרים, לא צפיות בעמודים: מבקר שרואה חמישה עמודים או לוחץ פעמיים נספר פעם אחת. יעד נספר לכל ניסוי שהמבקר נכנס אליו לפני שהגיע ליעד, בכל עמוד. זרועות כפויות ומבקרים מחוץ לניסוי לא נכללים. התוצאות מופיעות בעמוד הניסוי בדשבורד.
+
+<StudioView page="experiments" />
 
 כדי להשתמש בכלי analytics אחר, קראו את הזרוע עם `getFlagDecision` ושלחו אותה עם האירועים שלכם:
 
@@ -279,6 +283,8 @@ getFlagDecision("cta-copy");
 - **שני flags עם אותו שם `experiment`** ואותן זרועות מציבים את המבקר באותה זרוע בשניהם. השתמשו בזה כדי לבדוק שינוי שמשתרע על כמה flags.
 
 ניסויים שמוגדרים ב-`intlayer.config.ts` משתנים עם rebuild. ניסויים שמריצים מהדשבורד מגיעים לאפליקציה דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) בלי rebuild, וה-`intlayer build` הבא עם מפתח גישה כולל אותם.
+
+כדי להתחיל לספור מאפס, מנהל הפרויקט יכול ללחוץ על **מחיקת הנתונים** בתחתית הלשונית **הגדרות**. הפעולה מוחקת את המשתתפים וההמרות בכל סביבה שבה נעשה שימוש במפתח הניסוי, ואי אפשר לבטל אותה.
 
 ## סיום ניסוי
 

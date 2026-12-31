@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "A/B Testing: thử nghiệm nội dung bằng feature flag"
 description: "Chạy A/B test trên nội dung của bạn với Intlayer: khai báo một thử nghiệm trong intlayer.config.ts và phục vụ một biến thể dictionary cho mỗi nhánh trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, không nhấp nháy hay hydration mismatch."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Phân tách nhiều flag bằng dấu phẩy: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+[Tiện ích trình duyệt Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/chrome_extension.md#thu-nghiem-a/b) liệt kê các nhánh trong thử nghiệm của bạn và ép một nhánh chỉ với một cú nhấp.
+
 ## Đo lường kết quả
 
 Với [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md), mỗi lượt xem trang ghi lại nhánh đã phục vụ khách truy cập. Gọi `track()` ở nơi khách truy cập đạt mục tiêu:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 Kết quả đếm khách truy cập, không đếm lượt xem trang: một khách xem năm trang hoặc nhấp hai lần chỉ được tính một lần. Một mục tiêu được tính cho mọi thử nghiệm mà khách đã tham gia trước khi đạt nó, trên bất kỳ trang nào. Các nhánh bị ép và khách truy cập ngoài thử nghiệm không được tính. Kết quả xuất hiện trên trang thử nghiệm của dashboard.
+
+<StudioView page="experiments" />
 
 Để dùng công cụ analytics khác, đọc nhánh bằng `getFlagDecision` và gửi kèm các event của bạn:
 
@@ -279,6 +283,8 @@ Khách truy cập giữ nguyên nhánh chừng nào thử nghiệm còn giữ t�
 - **Hai flag có cùng tên `experiment`** và cùng các nhánh sẽ đặt khách truy cập vào cùng một nhánh ở cả hai. Dùng cách này để thử nghiệm một thay đổi trải trên nhiều flag.
 
 Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Thử nghiệm chạy từ dashboard đến ứng dụng của bạn qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) không cần rebuild, và lần `intlayer build` tiếp theo có access key sẽ bao gồm chúng.
+
+Để đếm lại từ đầu, admin của dự án có thể nhấp **Xóa dữ liệu** ở cuối tab **Thiết lập**. Thao tác này xóa người tham gia và chuyển đổi trong mọi môi trường dùng khóa của thử nghiệm, và không thể hoàn tác.
 
 ## Kết thúc một thử nghiệm
 

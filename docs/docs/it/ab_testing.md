@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Test A/B: sperimenta sui contenuti con i feature flag"
 description: "Esegui test A/B sui tuoi contenuti con Intlayer: dichiara un esperimento in intlayer.config.ts e servi una variante di dizionario per braccio in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS, senza sfarfallio né mismatch di hydration."
@@ -240,6 +240,8 @@ https://example.com/?intlayer_force=cta-copy:urgent
 
 Separa più flag con una virgola: `?intlayer_force=cta-copy:urgent,new-checkout:true`.
 
+L'[estensione del browser Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/chrome_extension.md#test-a/b) elenca i bracci dei tuoi esperimenti e ne forza uno con un clic.
+
 ## Misurare i risultati
 
 Con [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md) ogni visualizzazione di pagina registra il braccio servito al visitatore. Chiama `track()` nel punto in cui il visitatore raggiunge l'obiettivo:
@@ -257,6 +259,8 @@ export const Cta = () => {
 ```
 
 I risultati contano visitatori, non pagine viste: un visitatore che vede cinque pagine o clicca due volte conta una sola volta. Un obiettivo conta per ogni esperimento in cui il visitatore è entrato prima di raggiungerlo, su qualsiasi pagina. I bracci forzati e i visitatori esterni all'esperimento sono esclusi. I risultati compaiono nella pagina dell'esperimento della dashboard.
+
+<StudioView page="experiments" />
 
 Per usare un altro strumento di analytics, leggi il braccio con `getFlagDecision` e invialo con i tuoi eventi:
 
@@ -279,6 +283,8 @@ Un visitatore mantiene il proprio braccio finché l'esperimento mantiene il nome
 - **Due flag con lo stesso nome di `experiment`** e gli stessi bracci mettono il visitatore nello stesso braccio per entrambi. Usalo per testare una modifica che coinvolge più flag.
 
 Gli esperimenti dichiarati in `intlayer.config.ts` cambiano con un rebuild. Quelli avviati dalla dashboard arrivano alla tua app tramite [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md) senza rebuild, e il prossimo `intlayer build` con una chiave di accesso li include.
+
+Per ripartire da zero, un admin del progetto può fare clic su **Elimina i dati** in fondo alla scheda **Impostazioni**. I partecipanti e le conversioni vengono eliminati in ogni ambiente in cui è usata la chiave dell'esperimento. L'operazione non può essere annullata.
 
 ## Concludere un esperimento
 

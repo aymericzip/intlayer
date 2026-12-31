@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
+updatedAt: 2026-12-31
 priority: 8
 title: "Навігація Intlayer Studio: де знайти будь-яку сторінку й налаштування"
 description: "Знайдіть потрібний URL Intlayer Studio для будь-якої задачі: створити ключ доступу, додати учасників, керувати словниками, змінити середовище чи тариф."
@@ -91,35 +91,39 @@ URL Studio не містять назви проєкту. **Кожна стор�
 
 ### Вміст
 
-| Я хочу…                               | Куди перейти                                          |
-| ------------------------------------- | ----------------------------------------------------- |
-| Переглянути прогрес перекладу         | [/](https://studio.intlayer.org), сторінка **Огляд**  |
-| Створити, змінити чи видалити словник | [/dictionary](https://studio.intlayer.org/dictionary) |
-| Відкрити один словник                 | `/dictionary/<dictionary-key>`                        |
-| Перекладати кілька словників поруч    | [/translate](https://studio.intlayer.org/translate)   |
-| Редагувати вміст прямо на сайті       | [/editor](https://studio.intlayer.org/editor)         |
-| Керувати колекціями                   | [/collection](https://studio.intlayer.org/collection) |
-| Керувати варіантами                   | [/variants](https://studio.intlayer.org/variants)     |
-| Давати ШІ інструкції через теги       | [/tags](https://studio.intlayer.org/tags)             |
-| Завантажити зображення                | [/assets](https://studio.intlayer.org/assets)         |
-| Переглядати таблиці та записи         | [/database](https://studio.intlayer.org/database)     |
-| Імпортувати або експортувати записи   | `/database/<table>`                                   |
-| Переглянути схему таблиці             | `/database/<table>/schema`                            |
-| Очистити чи видалити таблицю          | `/database/<table>/settings`                          |
+| Я хочу…                                | Куди перейти                                          |
+| -------------------------------------- | ----------------------------------------------------- |
+| Переглянути прогрес перекладу          | [/](https://studio.intlayer.org), сторінка **Огляд**  |
+| Створити, змінити чи видалити словник  | [/dictionary](https://studio.intlayer.org/dictionary) |
+| Відкрити один словник                  | `/dictionary/<dictionary-key>`                        |
+| Перекладати кілька словників поруч     | [/translate](https://studio.intlayer.org/translate)   |
+| Редагувати вміст прямо на сайті        | [/editor](https://studio.intlayer.org/editor)         |
+| Керувати колекціями                    | [/collection](https://studio.intlayer.org/collection) |
+| Керувати варіантами                    | [/variants](https://studio.intlayer.org/variants)     |
+| Давати ШІ інструкції через теги        | [/tags](https://studio.intlayer.org/tags)             |
+| Задати глосарій, якого дотримується ШІ | [/glossary](https://studio.intlayer.org/glossary)     |
+| Завантажити зображення                 | [/assets](https://studio.intlayer.org/assets)         |
+| Переглядати таблиці та записи          | [/database](https://studio.intlayer.org/database)     |
+| Імпортувати або експортувати записи    | `/database/<table>`                                   |
+| Переглянути схему таблиці              | `/database/<table>/schema`                            |
+| Очистити чи видалити таблицю           | `/database/<table>/settings`                          |
 
 Див. [Керування вмістом](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/studio/content.md) та [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_database.md).
 
 ### Релізи та вимірювання
 
-| Я хочу…                              | Куди перейти                                                        | Інструкція                                                                                      |
-| ------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Перемкнути feature flag              | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) |
-| Переглянути або запустити A/B-тест   | [/experiments](https://studio.intlayer.org/experiments)             | [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)   |
-| Створити A/B-тест                    | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)   |
-| Переглянути відвідувачів і мови      | [/analytics](https://studio.intlayer.org/analytics)                 | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md)         |
-| Переглянути цілі з `track()`         | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md)         |
-| Перевірити сайт на проблеми i18n SEO | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                 |
-| Редагувати GitHub-репозиторій        | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                 |
+| Я хочу…                              | Куди перейти                                                                | Інструкція                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Перемкнути feature flag              | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md)                             |
+| Переглянути або запустити A/B-тест   | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)                               |
+| Створити A/B-тест                    | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)                               |
+| Переглянути відвідувачів і мови      | [/analytics](https://studio.intlayer.org/analytics)                         | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md)                                     |
+| Переглянути цілі з `track()`         | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md)                                     |
+| Побудувати воронку конверсії         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md#воронки)                             |
+| Видалити дані аналітики              | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Аналітика](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md#видалення-даних)                     |
+| Скинути результати A/B-тесту         | `/experiments/<experiment-key>/setup`                                       | [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md#зміна-запущеного-експерименту) |
+| Перевірити сайт на проблеми i18n SEO | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                             |
+| Редагувати GitHub-репозиторій        | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                             |
 
 ## Переміщення по інтерфейсу
 
@@ -142,6 +146,7 @@ URL Studio не містять назви проєкту. **Кожна стор�
 - Натисніть **Повернутися до всіх проєктів**, щоб вийти з поточного проєкту й побачити список. Звідти **Повернутися до всіх організацій** показує ваші організації.
 - Натисніть на свій email унизу, щоб відкрити профіль, додати інший обліковий запис або вийти.
 - Наведіть курсор на сторінку словника, тегу, таблиці чи редактора та відкрийте **Більше дій**, щоб закріпити або перейменувати її. Перетягуйте елементи, щоб змінювати порядок.
+- Відкрийте словник, тег, таблицю або запис бази даних і натисніть значок шпильки (**Закріпити на бічній панелі**), щоб залишити сторінку на бічній панелі.
 - Натисніть `Alt + ←`, щоб згорнути бічну панель.
 
 <StudioView page="dictionary" />
@@ -150,19 +155,22 @@ URL Studio не містять назви проєкту. **Кожна стор�
 
 Приховані за замовчуванням:
 
-| Розділ                                         | Як показати                                                                                                                                                                       |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| База даних, Варіанти, Фіча-флаги, Експерименти | Натисніть значок налаштувань угорі бічної панелі (**Видимі розділи**). **Фіча-флаги** також показують Експерименти.                                                               |
-| Колекції, Теги                                 | З'являються, коли словник їх використовує. Щоб показати раніше, відкрийте [/dictionary](https://studio.intlayer.org/dictionary), потім **Стовпці** > **Розділи словників**.       |
-| Редактор                                       | З'являється, коли проєкт має URL застосунку. Щоб показати раніше, скористайтеся **Видимі розділи**.                                                                               |
-| IDE                                            | З'являється, коли в [/projects#repository](https://studio.intlayer.org/projects#repository) підключено GitHub-репозиторій. Щоб показати раніше, скористайтеся **Видимі розділи**. |
-| Ресурси                                        | З'являється, коли проєкт має ресурс. Щоб завантажити перший, скористайтеся **Видимі розділи**.                                                                                    |
-| Сканер                                         | З'являється, коли URL застосунку проєкту публічний. URL `localhost` сканувати не можна.                                                                                           |
-| Аналітика                                      | З'являється, коли відвідування збираються через `@intlayer/analytics`. Щоб показати раніше, скористайтеся **Видимі розділи**.                                                     |
+| Розділ                                      | Як показати                                                                                                                                                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| База даних, Варіанти, Фіча-флаги, A/B-тести | З'являються, коли їх оголошено в надісланій конфігурації. Щоб показати раніше, натисніть значок налаштувань (**Видимі розділи**).                                                 |
+| Колекції, Теги                              | З'являються, коли словник їх використовує. Щоб показати раніше, скористайтеся **Видимі розділи**.                                                                                 |
+| Глосарій                                    | Спочатку завжди прихований. Щоб показати, скористайтеся **Видимі розділи**.                                                                                                       |
+| Редактор                                    | З'являється, коли `editor.enabled` має значення `true` у надісланій конфігурації. Щоб показати раніше, скористайтеся **Видимі розділи**.                                          |
+| IDE                                         | З'являється, коли в [/projects#repository](https://studio.intlayer.org/projects#repository) підключено GitHub-репозиторій. Щоб показати раніше, скористайтеся **Видимі розділи**. |
+| Ресурси                                     | З'являється, коли проєкт має ресурс. Щоб завантажити перший, скористайтеся **Видимі розділи**.                                                                                    |
+| Сканер                                      | З'являється, коли URL застосунку проєкту публічний. URL `localhost` сканувати не можна.                                                                                           |
+| Аналітика                                   | З'являється, коли `@intlayer/analytics` увімкнено в надісланій конфігурації або збираються відвідування. Щоб показати раніше, скористайтеся **Видимі розділи**.                   |
 
-`npx intlayer config push` також показує розділи «База даних» і «Фіча-флаги», коли ваш `intlayer.config.ts` оголошує таблиці або флаги.
+Розділи **Словники** і **Переклад** показано за замовчуванням. Щоб приховати один із них, зніміть із нього прапорець у меню **Видимі розділи**.
 
-Ваша роль також може приховати розділ: для розділів «База даних» і «Фіча-флаги» потрібне відповідне право на читання.
+Виконайте `npx intlayer config push`, щоб оновити ці значення за замовчуванням із вашого `intlayer.config.ts`. Будь-який розділ і далі можна ввімкнути або вимкнути в меню **Видимі розділи**: браузер пам'ятає ваш вибір, доки push не змінить значення за замовчуванням.
+
+Ваша роль також може приховати розділ: для розділів «База даних», «Фіча-флаги» та «A/B-тести» потрібне відповідне право на читання.
 
 ## Поширені запитання
 
