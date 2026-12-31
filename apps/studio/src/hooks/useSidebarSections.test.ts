@@ -118,6 +118,26 @@ describe('useSidebarSections', () => {
     expect(result.current.sections).toEqual(defaultSections);
   });
 
+  it('resets the choices of the user to the project defaults', () => {
+    session.project = {
+      id: 'reset',
+      sidebarSections: { ...hidden, variants: true, pushId: 'push-1' },
+    };
+    const result = renderSections();
+    expect(result.current.isCustomized).toBe(false);
+
+    flushSync(() => result.current.setSection('variants', false));
+    flushSync(() => result.current.setSection('tags', true));
+    expect(result.current.isCustomized).toBe(true);
+
+    flushSync(() => result.current.resetSections());
+    expect(result.current.isCustomized).toBe(false);
+    expect(result.current.sections).toEqual({
+      ...defaultSections,
+      variants: true,
+    });
+  });
+
   it('keeps unauthorized sections unavailable even when enabled', () => {
     session.project.id = 'restricted';
     session.project.sidebarSections = {

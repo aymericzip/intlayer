@@ -1,5 +1,5 @@
-import { buttonVariants } from '@intlayer/design-system/button';
-import { Settings } from '@intlayer/design-system/icons';
+import { Button, buttonVariants } from '@intlayer/design-system/button';
+import { RotateCcw, Settings } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
 import { Popover } from '@intlayer/design-system/popover';
 import { type ReactNode, useId } from 'react';
@@ -15,10 +15,16 @@ export const SidebarSettings = () => {
   const identifier = useId();
   const {
     visibleSections,
+    resetSections,
     navigation,
     sections: headings,
   } = useIntlayer('dashboard-sidebar');
-  const { sections, setSection } = useSidebarSections();
+  const {
+    sections,
+    setSection,
+    resetSections: handleReset,
+    isCustomized,
+  } = useSidebarSections();
   const labels: Record<SidebarSection, ReactNode> = {
     editor: navigation.editor.title,
     dictionaries: navigation.dictionaries.title,
@@ -69,9 +75,23 @@ export const SidebarSettings = () => {
         roundedSize="2xl"
         xAlign="end"
       >
-        <p className="px-2 py-1 text-sm font-medium text-text">
-          {visibleSections}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="px-2 py-1 text-sm font-medium text-text">
+            {visibleSections}
+          </p>
+          <Button
+            variant="hoverable"
+            color="text"
+            size="sm"
+            Icon={RotateCcw}
+            label={resetSections.value}
+            onClick={handleReset}
+            disabled={!isCustomized}
+            className="shrink-0 px-2"
+          >
+            {resetSections}
+          </Button>
+        </div>
         {groups.map(({ headingKey, sectionIds }) => (
           <fieldset
             key={headingKey}

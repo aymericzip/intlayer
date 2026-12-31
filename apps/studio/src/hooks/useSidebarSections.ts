@@ -50,6 +50,11 @@ export const useSidebarSections = () => {
     }));
   };
 
+  /** Drops the choices of the user, back to the defaults of the project. */
+  const resetSections = () => setPreferences({});
+
+  const isCustomized = Object.keys(overrides).some((key) => key !== 'pushId');
+
   const flags = session?.permissions?.includes('flag:read')
     ? (overrides.flags ?? defaults?.flags ?? false)
     : undefined;
@@ -86,5 +91,5 @@ export const useSidebarSections = () => {
         : (overrides.experiments ?? defaults?.experiments ?? flags),
   };
 
-  return { sections, setSection };
+  return { sections, setSection, resetSections, isCustomized };
 };
