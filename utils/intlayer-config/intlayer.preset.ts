@@ -25,6 +25,8 @@ const locales: Locale[] = [
   Locales.HEBREW_ISRAEL,
 ];
 
+const backendURL = process.env.VITE_BACKEND_URL;
+
 /**
  * Configuration shared by the apps built on the design system, inherited with
  * `preset: '@utils/intlayer-config'`.
@@ -43,7 +45,7 @@ const preset: IntlayerConfig = {
     mode: 'prefix-no-default',
   },
   auth: {
-    backendURL: process.env.VITE_BACKEND_URL,
+    backendURL,
   },
   editor: {
     enabled: process.env.NODE_ENV === 'development',
@@ -55,6 +57,18 @@ const preset: IntlayerConfig = {
   liveContent: {
     enabled: false,
   },
+  // Tokens of `/api/auth/token`, given to `identify()` by `AnalyticsIdentity`
+  ...(backendURL && {
+    analytics: {
+      auth: {
+        jwt: {
+          jwksURL: `${backendURL}/api/auth/jwks`,
+          issuer: backendURL,
+          audience: 'intlayer-analytics',
+        },
+      },
+    },
+  }),
   dictionary: {
     // 'dynamic' so a page ships only the locale it renders — 18 locales are far
     // too many to inline. The two costs this used to carry are handled in

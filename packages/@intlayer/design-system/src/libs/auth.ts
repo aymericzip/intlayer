@@ -116,6 +116,8 @@ export interface AuthAPI {
   signInPasskey: AuthClient['signIn']['passkey'];
   deletePasskey: AuthClient['passkey']['deletePasskey'];
   listPasskeys: () => Promise<any>;
+  /** JWT proving the user to Intlayer Analytics. Throws when signed out. */
+  getAnalyticsToken: () => Promise<string>;
   signInMagicLink: (
     // Redeclare it because of type inference issues
     input: { email: string; callbackURL: string }
@@ -299,6 +301,16 @@ export const getAuthAPI = (
     });
   };
 
+  const getAnalyticsToken = async (): Promise<string> => {
+    const { data } = await client.$fetch<{ token?: string }>('/token', {
+      method: 'GET',
+    });
+
+    if (!data?.token) throw new Error('No analytics token');
+
+    return data.token;
+  };
+
   const signInMagicLink: any = async (...args: any[]) => {
     return (client.signIn as any).magicLink(...args);
   };
@@ -371,6 +383,7 @@ export const getAuthAPI = (
     signInPasskey,
     deletePasskey,
     listPasskeys,
+    getAnalyticsToken,
     signInMagicLink,
     signInSSO,
     registerSSO,

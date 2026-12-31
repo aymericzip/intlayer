@@ -1,5 +1,8 @@
 import { Loader } from '@intlayer/design-system/loader';
-import { ReactQueryProvider } from '@intlayer/design-system/providers';
+import {
+  AnalyticsIdentity,
+  ReactQueryProvider,
+} from '@intlayer/design-system/providers';
 import { WellKnown_AiCatalog_Path } from '@intlayer/design-system/routes';
 import { Toaster } from '@intlayer/design-system/toaster';
 import { getGoogleAnalyticsHeadScripts } from '@intlayer/design-system/utils';
@@ -169,6 +172,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <IntlayerMarkdownProvider>
                 <ReactQueryProvider client={queryClient}>
                   <Toaster />
+                  <AnalyticsIdentity />
                   <ServiceWorkerSubscriber />
                   <WebMCPTools />
                   <Suspense fallback={<Loader />}>{children}</Suspense>

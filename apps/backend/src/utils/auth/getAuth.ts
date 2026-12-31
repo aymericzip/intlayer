@@ -36,6 +36,7 @@ import {
   twoFactor,
 } from 'better-auth/plugins';
 import { genericOAuth } from 'better-auth/plugins/generic-oauth';
+import { jwt } from 'better-auth/plugins/jwt';
 import { magicLink } from 'better-auth/plugins/magic-link';
 import type { MongoClient } from 'mongodb';
 import { Types } from 'mongoose';
@@ -47,6 +48,7 @@ import type {
   SessionDataApi,
 } from '@/types/session.types';
 import type { UserAPI } from '@/types/user.types';
+import { getAnalyticsTokenOptions } from './analyticsToken';
 import { grantDemoProjectAdmin } from './demoProjectAccess';
 import { isDemoSessionUsable } from './demoSession';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
@@ -438,6 +440,8 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         rpName: 'Intlayer',
       }),
       twoFactor(),
+      // `GET /api/auth/token` and `/jwks`: our apps identify their users
+      jwt(getAnalyticsTokenOptions(process.env.BACKEND_URL)),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
           // Never the URL: it signs the user in

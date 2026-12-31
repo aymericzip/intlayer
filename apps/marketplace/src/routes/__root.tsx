@@ -1,5 +1,8 @@
 import { Loader } from '@intlayer/design-system/loader';
-import { ReactQueryProvider } from '@intlayer/design-system/providers';
+import {
+  AnalyticsIdentity,
+  ReactQueryProvider,
+} from '@intlayer/design-system/providers';
 import { Toaster } from '@intlayer/design-system/toaster';
 import { getGoogleAnalyticsHeadScripts } from '@intlayer/design-system/utils';
 import type { QueryClient } from '@tanstack/react-query';
@@ -161,6 +164,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <IntlayerMarkdownProvider>
                 <ReactQueryProvider client={queryClient}>
                   <Toaster />
+                  <AnalyticsIdentity />
                   <ServiceWorkerSubscriber />
                   <Suspense fallback={<Loader />}>{children}</Suspense>
                 </ReactQueryProvider>

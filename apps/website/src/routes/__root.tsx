@@ -1,4 +1,5 @@
 import {
+  AnalyticsIdentity,
   DeferredAuthProvider,
   ReactQueryProvider,
 } from '@intlayer/design-system/providers';
@@ -226,6 +227,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             {/* Session/OAuth are not needed to render this site, so they
                   wait for the load event instead of competing with hydration. */}
             <DeferredAuthProvider>
+              <AnalyticsIdentity />
               <WebMCPTools />
               <FirstConsultationProvider>
                 {/* The page's single main landmark: layouts, pages and
