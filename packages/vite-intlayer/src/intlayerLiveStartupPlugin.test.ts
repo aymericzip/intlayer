@@ -11,12 +11,18 @@ import {
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from '@intlayer/config/defaultValues';
-import { LIVE_STARTUP_GLOBAL, type LiveStartup } from '@intlayer/core/live';
+import {
+  getLiveServerTiming,
+  LIVE_STARTUP_GLOBAL,
+  type LiveStartup,
+} from '@intlayer/core/live';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { HtmlTagDescriptor } from 'vite';
 import type { LocaleResolverOptions } from './intlayerHtmlPreloadPlugin';
 import {
+  type BuildRevisions,
   buildLiveStartupScript,
+  intlayerLiveEntry,
   intlayerLiveStartup,
 } from './intlayerLiveStartupPlugin';
 
@@ -27,11 +33,20 @@ const options: LocaleResolverOptions = {
   storage: {} as LocaleResolverOptions['storage'],
 };
 
+/** The metric as a browser exposes it. */
+const parseServerTiming = (metric = '') => {
+  const [, name, duration, description] =
+    /^(.+);dur=(\d+);desc="(.*)"$/.exec(metric) ?? [];
+
+  return name ? [{ name, duration: Number(duration), description }] : [];
+};
+
 /** Runs the script on a page, answering `/state` with these revisions. */
 const runScript = async (
   dictionaries: Record<string, string> | undefined,
   liveOrigin?: string,
-  bodyChildren: { tagName: string; textContent: string }[] = []
+  bodyChildren: { tagName: string; textContent: string }[] = [],
+  liveServerTiming?: string
 ) => {
   const requests: string[] = [];
   const pageWindow: { [LIVE_STARTUP_GLOBAL]?: LiveStartup } = {};
@@ -46,6 +61,7 @@ const runScript = async (
     'location',
     'document',
     'fetch',
+    'performance',
     buildLiveStartupScript(options, liveOrigin, { home: 'a', nav: 'b' })
   )(
     pageWindow,
@@ -55,7 +71,12 @@ const runScript = async (
       body: { children: bodyChildren },
       addEventListener: (_event: string, listener: () => void) => listener(),
     },
-    fetchPage
+    fetchPage,
+    {
+      getEntriesByType: () => [
+        { serverTiming: parseServerTiming(liveServerTiming) },
+      ],
+    }
   );
 
   const startup = pageWindow[LIVE_STARTUP_GLOBAL]!;
@@ -65,6 +86,7 @@ const runScript = async (
     requests,
     state,
     startedURLs: Object.keys(startup.responses),
+    changed: startup.changed,
     isPrerendered: startup.isPrerendered,
   };
 };
@@ -95,6 +117,34 @@ describe('buildLiveStartupScript', () => {
     });
   });
 
+  it('reads what changed from the headers of the page, without `/state`', async () => {
+    const page = await runScript(
+      { home: 'a' },
+      undefined,
+      [],
+      getLiveServerTiming({ nav: 'changed', settings: 'changed' }, Date.now())
+    );
+    const navURL = '/_intlayer/dictionaries/nav/fr?revision=changed';
+
+    expect(page.requests).toEqual([navURL]);
+    expect(page.changed).toEqual({ nav: 'changed' });
+    expect(page.state).toEqual({
+      dictionaries: { nav: 'changed', settings: 'changed' },
+    });
+  });
+
+  it('ignores the headers of a page served from a cache', async () => {
+    const { requests, changed } = await runScript(
+      { home: 'a' },
+      undefined,
+      [],
+      getLiveServerTiming({}, Date.now() - 3_600_000)
+    );
+
+    expect(requests).toEqual(['/_intlayer/state']);
+    expect(changed).toBeUndefined();
+  });
+
   it('tells a prerendered page from an empty one', async () => {
     const root = { tagName: 'DIV', textContent: ' ' };
     const noscript = { tagName: 'NOSCRIPT', textContent: 'Enable JavaScript' };
@@ -109,33 +159,38 @@ describe('buildLiveStartupScript', () => {
   });
 });
 
-describe('intlayerLiveStartup', () => {
+describe('intlayerLiveEntry and intlayerLiveStartup', () => {
   const dynamicDirectory = '/app/.intlayer/dynamic_dictionary';
   const entry = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = {};\n`;
 
   const createPlugin = (eagerDynamicImports?: Map<string, Set<string>>) => {
-    const plugin = intlayerLiveStartup(
-      {
-        internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-        routing: { mode: 'no-prefix', storage: {} },
-        liveContent: { enabled: true },
-        system: { dynamicDictionariesDir: dynamicDirectory, baseDir: '/app' },
-      } as unknown as IntlayerConfig,
+    const configuration = {
+      internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+      routing: { mode: 'no-prefix', storage: {} },
+      liveContent: { enabled: true },
+      system: { dynamicDictionariesDir: dynamicDirectory, baseDir: '/app' },
+    } as unknown as IntlayerConfig;
+    const wrappedRevisions: BuildRevisions = {};
+    const entryPlugin = intlayerLiveEntry(configuration, wrappedRevisions);
+    const startupPlugin = intlayerLiveStartup(
+      configuration,
+      wrappedRevisions,
       eagerDynamicImports
     );
-    const { handler: transform } = plugin.transform as unknown as {
+    const { handler: transform } = entryPlugin.transform as unknown as {
       handler: (
         code: string,
         moduleId: string,
         options?: { ssr?: boolean }
       ) => { code: string } | null;
     };
-    const { handler: transformHtml } = plugin.transformIndexHtml as unknown as {
-      handler: (
-        html: string,
-        context: { chunk: unknown; bundle: unknown }
-      ) => HtmlTagDescriptor[] | undefined;
-    };
+    const { handler: transformHtml } =
+      startupPlugin.transformIndexHtml as unknown as {
+        handler: (
+          html: string,
+          context: { chunk: unknown; bundle: unknown }
+        ) => HtmlTagDescriptor[] | undefined;
+      };
 
     return { transform, transformHtml };
   };

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import {
   collectQualifiedLeaves,
@@ -7,6 +8,7 @@ import {
   type QualifiedLeafMap,
   resolveDictionaryRead,
 } from '@intlayer/core/dictionaryManipulator';
+import { LIVE_STARTUP_GLOBAL } from '@intlayer/core/live';
 import { normalizeBasePath } from '@intlayer/core/localization';
 import { detectFileRouter } from '@intlayer/engine/localeRoutes';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -393,21 +395,30 @@ export const buildLocaleResolverStatements = (
  * @param options - Routing settings to specialise the resolver for.
  * @param chunksByLocale - Chunks to preload per locale.
  * @param assetBase - Prefix joined to every chunk file name.
+ * @param liveKeysByFile - With Live Content, dictionary keys of each chunk. A
+ *   chunk whose dictionaries all changed since the build is not preloaded, when
+ *   the script of `intlayerLiveStartup` already knows it.
  * @returns The script source, or `null` when no locale has chunks to preload.
  */
 export const buildStartupPreloadScript = (
   options: LocaleResolverOptions,
   chunksByLocale: StartupChunksByLocale,
-  assetBase: string
+  assetBase: string,
+  liveKeysByFile?: Record<string, string[]>
 ): string | null => {
   const preloadMap = Object.fromEntries(
     Object.entries(chunksByLocale).filter(([, files]) => files.length > 0)
   );
   if (Object.keys(preloadMap).length === 0) return null;
 
+  const skipOutdatedChunk = liveKeysByFile
+    ? `var g=window.${LIVE_STARTUP_GLOBAL},k=${serialize(liveKeysByFile)}[h];if(g&&g.changed&&k&&k.every(function(i){return g.changed[i]}))return;`
+    : '';
+
   return [
     `(function(){${buildLocaleResolverStatements(options)}`,
     `(${serialize(preloadMap)}[l||${serialize(options.defaultLocale)}]||[]).forEach(function(h){`,
+    skipOutdatedChunk,
     `var e=document.createElement("link");e.rel="modulepreload";e.crossOrigin="";`,
     `e.href=${serialize(assetBase)}+h;document.head.appendChild(e)})})();`,
   ].join('');
@@ -430,6 +441,36 @@ export const resolveAssetBase = (base: string, htmlPath: string): string => {
 
   const depth = htmlPath.split('/').filter(Boolean).length - 1;
   return depth > 0 ? '../'.repeat(depth) : './';
+};
+
+/**
+ * Dictionary keys each chunk holds, for the chunks listed.
+ *
+ * @param fileNames - Chunks to describe.
+ * @param bundle - The whole output bundle.
+ * @param dynamicDictionariesDir - Absolute dictionaries root (any separator).
+ */
+export const collectKeysByFile = (
+  fileNames: Iterable<string>,
+  bundle: StartupBundle,
+  dynamicDictionariesDir: string
+): Record<string, string[]> => {
+  const jsonRoot = `${toPosixModuleId(dynamicDictionariesDir)}/${DYNAMIC_DICTIONARIES_JSON_SUBDIR}/`;
+  const keysByFile: Record<string, string[]> = {};
+
+  for (const fileName of fileNames) {
+    const output = bundle[fileName];
+    if (!isBundleChunk(output)) continue;
+
+    const keys = output.moduleIds
+      .map(toPosixModuleId)
+      .filter((moduleId) => moduleId.startsWith(jsonRoot))
+      .map((moduleId) => moduleId.slice(jsonRoot.length).split('/')[0] ?? '');
+
+    if (keys.length > 0) keysByFile[fileName] = [...new Set(keys)];
+  }
+
+  return keysByFile;
 };
 
 /** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
@@ -585,7 +626,14 @@ export const intlayerHtmlPreload = (
         const script = buildStartupPreloadScript(
           { locales, defaultLocale, mode, domains, storage, basePath },
           chunksByLocale,
-          resolveAssetBase(base, context.path)
+          resolveAssetBase(base, context.path),
+          intlayerConfig.liveContent?.enabled
+            ? collectKeysByFile(
+                Object.values(chunksByLocale).flat(),
+                startupBundle,
+                dynamicDictionariesDir
+              )
+            : undefined
         );
         if (!script) return undefined;
 

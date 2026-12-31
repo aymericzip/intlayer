@@ -119,7 +119,13 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   const liveDatabaseFunctions = createLiveDatabaseFunctions(configuration);
   const liveDatabaseReads = createLiveDatabaseReads(configuration);
   const liveProxy = proxyPorts
-    ? createLiveProxy(proxyPorts.applicationPort)
+    ? createLiveProxy(
+        proxyPorts.applicationPort,
+        undefined,
+        configuration.liveContent.enabled
+          ? liveServerState.getChangedRevisions
+          : undefined
+      )
     : undefined;
 
   const liveHealthMonitor = createLiveHealthMonitor(

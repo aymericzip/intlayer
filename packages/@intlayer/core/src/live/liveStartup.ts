@@ -1,6 +1,10 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { fetchLive } from './liveFetch';
-import { getLiveRevision, isDictionaryPayload } from './liveStore';
+import {
+  getLiveRevision,
+  isDictionaryPayload,
+  prepareLiveDictionary,
+} from './liveStore';
 import {
   getLiveDictionaryURL,
   getLiveSyncBaseURL,
@@ -79,12 +83,35 @@ const requestLiveDictionary = async (
 };
 
 /**
- * Makes the loaders of a dynamic entry point load the live dictionary instead
- * of the chunk of the build when its key changed since: one request, and the
- * outdated content is never rendered. The chunk stays the fallback.
- *
- * The loaded dictionary carries its live revision, so later changes go through
- * the overlay (`readLiveDictionary`) as for a bundled one.
+ * Loads the chunk of a page rendered on a server, along with the live
+ * dictionary when its key changed. Hydration reads the chunk (or what the
+ * server sent), a component mounted by a navigation reads the live one.
+ */
+const loadHydratableDictionary = async (
+  loadChunk: DictionaryLoader,
+  key: string,
+  locale: string,
+  buildRevision: string
+): Promise<Dictionary> => {
+  const revision = getLiveRevision(key);
+
+  if (revision === undefined || revision === buildRevision) return loadChunk();
+
+  const [dictionary] = await Promise.all([
+    loadChunk(),
+    withTimeout(prepareLiveDictionary(key, locale, revision)),
+  ]);
+
+  return dictionary;
+};
+
+/**
+ * Makes the loaders of a dynamic entry point load the live dictionary when its
+ * key changed since the build, so the outdated content is never rendered:
+ * - page rendered in the browser: instead of the chunk, which stays the
+ *   fallback. The dictionary carries its live revision, so later changes go
+ *   through the overlay (`readLiveDictionary`) as for a bundled one;
+ * - page rendered on a server: with the chunk, which hydration needs.
  *
  * @param loaderMap - Loader map of the entry point, changed in place.
  * @param key - The dictionary key.
@@ -99,11 +126,11 @@ export const preferLiveDictionary = (
 
   const startup = (globalThis as StartupScope)[LIVE_STARTUP_GLOBAL];
 
-  if (!startup) return;
-
   for (const [locale, loadChunk] of Object.entries(loaderMap)) {
     loaderMap[locale] = async () => {
-      if (startup.isPrerendered) return loadChunk();
+      if (!startup || startup.isPrerendered) {
+        return loadHydratableDictionary(loadChunk, key, locale, buildRevision);
+      }
 
       const revision =
         getLiveRevision(key) ?? (await startup.state)?.dictionaries?.[key];

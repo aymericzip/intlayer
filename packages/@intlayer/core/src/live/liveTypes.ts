@@ -44,10 +44,18 @@ export type LiveTransferRecord = {
 
 /** Requests the inline script of `index.html` starts before the entry JS. */
 export type LiveStartup = {
-  /** `/state`, or `undefined` when it failed or came too late. */
+  /**
+   * Revisions known when the page starts: those of the page headers (changed
+   * dictionaries only), else `/state`, `undefined` when it failed or came late.
+   */
   state: Promise<LiveState | undefined>;
   /** Changed dictionaries the page starts with, by URL. */
   responses: Record<string, Promise<Response | undefined> | undefined>;
+  /**
+   * Startup dictionaries changed since the build, when the page headers tell:
+   * their chunks are not preloaded.
+   */
+  changed?: Record<string, string>;
   /**
    * Whether the HTML already holds content (prerendered, or a template filled
    * by a server): it must hydrate with the content of the build.

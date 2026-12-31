@@ -6,7 +6,7 @@ import {
 } from 'node:http';
 import { connect, type Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
-import { LIVE_ROUTE_PREFIX } from '@intlayer/core/live';
+import { getLiveServerTiming, LIVE_ROUTE_PREFIX } from '@intlayer/core/live';
 
 export type LiveProxyPorts = {
   /** Port the browser reaches (`3000` in `intlayer live 3000:4143`). */
@@ -171,6 +171,15 @@ const getResponseHeaders = (
     )
   );
 
+/** Whether the answer is a page: a `304` has no type, the request tells. */
+const isPageResponse = (
+  request: IncomingMessage,
+  { statusCode, headers }: IncomingMessage
+): boolean =>
+  statusCode === 304
+    ? Boolean(request.headers.accept?.includes('text/html'))
+    : Boolean(headers['content-type']?.startsWith('text/html'));
+
 const sendUnavailable = (response: ServerResponse, isStarting: boolean) => {
   if (!response.headersSent) {
     response.writeHead(isStarting ? 503 : 502, {
@@ -200,10 +209,13 @@ export type LiveProxy = {
  * @param applicationPort - Port of the `--with` application.
  * @param applicationHost - Its host. Node 20+ and Bun try every address of
  * `localhost`: `vite preview` listens on `::1` only, others on IPv4 only.
+ * @param getChangedRevisions - Dictionaries changed since the build, sent with
+ * the pages (`Server-Timing`).
  */
 export const createLiveProxy = (
   applicationPort: number,
-  applicationHost = 'localhost'
+  applicationHost = 'localhost',
+  getChangedRevisions?: () => Record<string, string>
 ): LiveProxy => ({
   handleRequest: (request, response) => {
     const proxyRequest = httpRequest(
@@ -215,10 +227,25 @@ export const createLiveProxy = (
         headers: getForwardedHeaders(request),
       },
       (proxyResponse) => {
+        const headers = getResponseHeaders(proxyResponse.headers);
+        const liveServerTiming =
+          getChangedRevisions && isPageResponse(request, proxyResponse)
+            ? getLiveServerTiming(getChangedRevisions(), Date.now())
+            : undefined;
+
+        if (liveServerTiming) {
+          headers['server-timing'] = [
+            headers['server-timing'],
+            liveServerTiming,
+          ]
+            .filter(Boolean)
+            .join(', ');
+        }
+
         response.writeHead(
           proxyResponse.statusCode ?? 502,
           proxyResponse.statusMessage,
-          getResponseHeaders(proxyResponse.headers)
+          headers
         );
         proxyResponse.pipe(response);
         // The application died before the end: the browser must not wait for it

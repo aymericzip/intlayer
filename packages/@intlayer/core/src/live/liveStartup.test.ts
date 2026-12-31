@@ -10,7 +10,13 @@ import {
   LIVE_STARTUP_GLOBAL,
   preferLiveDictionary,
 } from './liveStartup';
-import { applyLiveState, isLiveDictionary, resetLiveStore } from './liveStore';
+import {
+  applyLiveState,
+  getLiveDictionaryVersion,
+  isLiveDictionary,
+  readLiveDictionary,
+  resetLiveStore,
+} from './liveStore';
 import type { LiveStartup } from './liveTypes';
 
 const chunk: Dictionary = {
@@ -67,12 +73,31 @@ describe('preferLiveDictionary', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('leaves the loaders of a page rendered on a server', () => {
-    const { loaderMap, loadChunk } = createLoaderMap();
-
+  it('loads the chunk alone in a server-rendered page, until a change', async () => {
+    const { loaderMap } = createLoaderMap();
     preferLiveDictionary(loaderMap, 'home', 'build');
 
-    expect(loaderMap.fr).toBe(loadChunk);
+    expect(await loaderMap.fr!()).toBe(chunk);
+
+    applyLiveState({ dictionaries: { home: 'build' } });
+
+    expect(await loaderMap.fr!()).toBe(chunk);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('has the live content ready once a navigation loaded the chunk', async () => {
+    applyLiveState({ dictionaries: { home: 'next' } });
+    const { loaderMap } = createLoaderMap();
+    preferLiveDictionary(loaderMap, 'home', 'build');
+
+    // The chunk, for hydration
+    expect(await loaderMap.fr!()).toBe(chunk);
+    // A component mounted now renders the live content at once
+    expect(getLiveDictionaryVersion('home')).toBeGreaterThan(0);
+    expect(readLiveDictionary(chunk, 'fr').content).toEqual(live.content);
+
+    await loaderMap.fr!();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('loads the chunk when unchanged, or when the state is unknown', async () => {

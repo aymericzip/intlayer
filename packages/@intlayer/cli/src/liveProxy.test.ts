@@ -167,6 +167,31 @@ describe('createLiveProxy', () => {
     expect(headers['x-middleware-cache']).toBe('no-cache');
   });
 
+  it('tells the pages, and only them, what changed since the build', async () => {
+    const applicationPort = await listen(
+      createServer((applicationRequest, applicationResponse) => {
+        const isPage = applicationRequest.url === '/';
+
+        applicationResponse.writeHead(200, {
+          'Content-Type': isPage ? 'text/html; charset=utf-8' : 'text/css',
+          'Server-Timing': 'app;dur=5',
+        });
+        applicationResponse.end();
+      })
+    );
+    const liveProxy = createLiveProxy(applicationPort, undefined, () => ({
+      home: 'next',
+    }));
+    const proxyPort = await listen(createServer(liveProxy.handleRequest));
+
+    expect((await get(proxyPort, '/')).headers['server-timing']).toMatch(
+      /^app;dur=5, intlayer-live;dur=\d+;desc="home=next"$/
+    );
+    expect((await get(proxyPort, '/a.css')).headers['server-timing']).toBe(
+      'app;dur=5'
+    );
+  });
+
   it('reaches an application listening on IPv6 only (`vite preview`)', async () => {
     const applicationPort = await listen(
       createServer((_applicationRequest, applicationResponse) =>

@@ -11,6 +11,8 @@ import { normalizePath } from '@intlayer/config/utils';
 import {
   LIVE_DICTIONARIES_PATH,
   LIVE_ROUTE_PREFIX,
+  LIVE_SERVER_TIMING_MAX_AGE_MS,
+  LIVE_SERVER_TIMING_NAME,
   LIVE_STARTUP_GLOBAL,
   LIVE_STARTUP_STATE_TIMEOUT_MS,
   LIVE_STATE_PATH,
@@ -34,8 +36,9 @@ import { createDirectoryPattern } from './moduleFilters';
 export type BuildRevisions = Record<string, string>;
 
 /**
- * Builds the inline script reading the live state while the entry JS
- * downloads, then requesting the startup dictionaries changed since the build.
+ * Builds the inline script reading the live state (sent with the page by the
+ * proxy of `intlayer live`, else requested while the entry JS downloads), then
+ * requesting the startup dictionaries changed since the build.
  * `preferLiveDictionary` picks both up. Before the entry JS runs, it also notes
  * whether the page already holds content, which must hydrate as it is.
  *
@@ -55,13 +58,21 @@ export const buildLiveStartupScript = (
   return [
     `(function(){${buildLocaleResolverStatements(options)}`,
     `l=l||${serialize(options.defaultLocale)};`,
-    `var b=${serialize(baseURL)},r=${serialize(startupRevisions)},d={},n=function(){};`,
-    `var g=window.${LIVE_STARTUP_GLOBAL}={responses:d,state:Promise.race([`,
+    `var b=${serialize(baseURL)},r=${serialize(startupRevisions)},d={},n=function(){},c,`,
+    // Requests the startup dictionaries changed since the build
+    `q=function(a){var o={};Object.keys(r).forEach(function(k){`,
+    `if(a[k]&&a[k]!==r[k]){o[k]=a[k];var u=b+${serialize(LIVE_DICTIONARIES_PATH)}+"/"+encodeURIComponent(k)+"/"+encodeURIComponent(l)+"?revision="+encodeURIComponent(a[k]);`,
+    `d[u]=fetch(u).catch(n)}});return o};`,
+    // Changed dictionaries sent with the page, unless it comes from a cache
+    `try{performance.getEntriesByType("navigation")[0].serverTiming.forEach(function(t){`,
+    `if(t.name===${serialize(LIVE_SERVER_TIMING_NAME)}&&Math.abs(Date.now()-t.duration)<${LIVE_SERVER_TIMING_MAX_AGE_MS}){`,
+    `var a={};t.description.split("&").forEach(function(p){p=p.split("=");if(p[1])a[decodeURIComponent(p[0])]=decodeURIComponent(p[1])});c=a}})}catch(e){}`,
+    `var g=window.${LIVE_STARTUP_GLOBAL}={responses:d};`,
+    `if(c){g.changed=q(c);g.state=Promise.resolve({dictionaries:c})}`,
+    `else g.state=Promise.race([`,
     `fetch(b+${serialize(LIVE_STATE_PATH)}).then(function(a){return a.ok?a.json():void 0}).catch(n),`,
     `new Promise(function(f){setTimeout(f,${LIVE_STARTUP_STATE_TIMEOUT_MS})})`,
-    `]).then(function(a){var c=a&&a.dictionaries||{};Object.keys(r).forEach(function(k){`,
-    `if(c[k]&&c[k]!==r[k]){var u=b+${serialize(LIVE_DICTIONARIES_PATH)}+"/"+encodeURIComponent(k)+"/"+encodeURIComponent(l)+"?revision="+encodeURIComponent(c[k]);`,
-    `d[u]=fetch(u).catch(n)}});return a})};`,
+    `]).then(function(a){q(a&&a.dictionaries||{});return a});`,
     // `interactive`: the document is parsed, deferred modules have not run yet
     `document.addEventListener("readystatechange",function(){`,
     `g.isPrerendered=[].some.call(document.body.children,function(e){`,
@@ -71,37 +82,33 @@ export const buildLiveStartupScript = (
 };
 
 /**
- * First load of a page rendered in the browser with Live Content: loads the
- * dictionaries changed since the build from `intlayer live` only, rather than
- * rendering their outdated chunk until the overlay replaces it.
+ * Makes the dynamic entry points load the live dictionary when it changed since
+ * the build (`preferLiveDictionary`), rather than rendering their outdated
+ * chunk until the overlay replaces it: on the first load of a page rendered in
+ * the browser, and on every client navigation.
  *
- * Only pages built from an `index.html` get the script. Without it, or when the
- * page already holds content, the chunks load as generated: a page rendered on
- * a server must hydrate with what that server read.
+ * Runs before `intlayerPreload`, which calls the loaders it wraps.
  *
  * @param intlayerConfig - Resolved Intlayer configuration.
- * @param eagerDynamicImports - Unconditional `import()` targets per module,
- *   filled by `intlayerHtmlPreload`.
+ * @param wrappedRevisions - Registry receiving the wrapped entry points. Never
+ *   cleared, so it survives watch rebuilds that skip cached transforms.
  */
-export const intlayerLiveStartup = (
+export const intlayerLiveEntry = (
   intlayerConfig: IntlayerConfig,
-  eagerDynamicImports: EagerDynamicImports = new Map()
+  wrappedRevisions: BuildRevisions = {}
 ): Plugin => {
-  const { dynamicDictionariesDir, baseDir } = intlayerConfig.system;
-  const entryPattern = createDirectoryPattern([dynamicDictionariesDir], '.mjs');
-
-  /** Entry points wrapped so far, kept across watch rebuilds. */
-  const wrappedRevisions: BuildRevisions = {};
+  const entryPattern = createDirectoryPattern(
+    [intlayerConfig.system.dynamicDictionariesDir],
+    '.mjs'
+  );
 
   return {
-    name: 'vite-intlayer-live-startup-plugin',
+    name: 'vite-intlayer-live-entry-plugin',
 
     enforce: 'pre',
 
     apply: (_viteConfig, env) =>
-      env.command === 'build' &&
-      intlayerConfig.liveContent.enabled &&
-      !isSvelteKitProject(baseDir),
+      env.command === 'build' && intlayerConfig.liveContent.enabled,
 
     transform: {
       filter: { id: entryPattern },
@@ -145,6 +152,38 @@ export const intlayerLiveStartup = (
         };
       },
     },
+  };
+};
+
+/**
+ * Adds the script of {@link buildLiveStartupScript} to the pages built from an
+ * `index.html`: they load the dictionaries changed since the build from
+ * `intlayer live` only. Pages rendered by a server never get it: they hydrate
+ * with what that server read.
+ *
+ * Runs after `intlayerHtmlPreload`: its script then comes first in the page,
+ * and tells which chunks are outdated.
+ *
+ * @param intlayerConfig - Resolved Intlayer configuration.
+ * @param wrappedRevisions - Entry points `intlayerLiveEntry` wrapped.
+ * @param eagerDynamicImports - Unconditional `import()` targets per module,
+ *   filled by `intlayerHtmlPreload`.
+ */
+export const intlayerLiveStartup = (
+  intlayerConfig: IntlayerConfig,
+  wrappedRevisions: BuildRevisions,
+  eagerDynamicImports: EagerDynamicImports = new Map()
+): Plugin => {
+  const { dynamicDictionariesDir, baseDir } = intlayerConfig.system;
+  const entryPattern = createDirectoryPattern([dynamicDictionariesDir], '.mjs');
+
+  return {
+    name: 'vite-intlayer-live-startup-plugin',
+
+    apply: (_viteConfig, env) =>
+      env.command === 'build' &&
+      intlayerConfig.liveContent.enabled &&
+      !isSvelteKitProject(baseDir),
 
     transformIndexHtml: {
       // `post`: the bundle (and its entry chunk) only exists at this stage

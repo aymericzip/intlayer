@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { LIVE_STARTUP_GLOBAL } from '@intlayer/core/live';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
   type HtmlTagDescriptor,
@@ -145,6 +146,8 @@ const runScript = (
     hostname?: string;
     cookie?: string;
     localStorage?: Record<string, string>;
+    /** Changed dictionaries, as the script of `intlayerLiveStartup` tells. */
+    changed?: Record<string, string>;
   }
 ): string[] => {
   const appended: string[] = [];
@@ -153,6 +156,7 @@ const runScript = (
   });
 
   runInNewContext(script, {
+    window: { [LIVE_STARTUP_GLOBAL]: { changed: browser.changed } },
     location: {
       pathname: browser.pathname ?? '/',
       search: browser.search ?? '',
@@ -275,6 +279,22 @@ describe('buildStartupPreloadScript', () => {
     expect(
       buildStartupPreloadScript(routing('no-prefix'), { en: [] }, '/')
     ).toBeNull();
+  });
+
+  it('skips the chunks whose dictionaries all changed since the build', () => {
+    const script = buildStartupPreloadScript(
+      routing('no-prefix'),
+      { en: ['a.js', 'b.js', 'c.js'] },
+      '/',
+      { 'a.js': ['home'], 'b.js': ['home', 'nav'] }
+    ) as string;
+
+    expect(runScript(script, { changed: { home: 'next' } })).toEqual([
+      '/b.js',
+      '/c.js',
+    ]);
+    // Not known when the page starts
+    expect(runScript(script, {})).toEqual(['/a.js', '/b.js', '/c.js']);
   });
 
   it('no-prefix: cookie, then localStorage, then default', () => {

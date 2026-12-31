@@ -29,7 +29,7 @@ const liveEntryObjects = new WeakSet<object>();
 const transferredEntries = new Map<string, Dictionary>();
 /** Locales read for each key: the ones reloaded when the key changes. */
 const dictionaryReads = new Map<string, Map<string, DictionaryRead>>();
-const pendingRequests = new Set<string>();
+const pendingRequests = new Map<string, Promise<void>>();
 /** Failed requests waiting for their next attempt. */
 const retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
 /** Failures in a row of each request still waited for. */
@@ -237,24 +237,29 @@ const scheduleRetry = (
  * Concurrent calls share one request; a failure is retried after a delay. So
  * is an answer at another revision: behind a load balancer, the replica
  * answering may not have received the change yet.
+ *
+ * @returns Resolves once the attempt ended, whatever its result.
  */
 export const requestLiveDictionary = (
   key: string,
   locale: string,
   revision: string
-): void => {
+): Promise<void> => {
   const baseURL = getLiveSyncBaseURL();
 
-  if (!baseURL) return;
+  if (!baseURL) return Promise.resolve();
 
   const entryId = getEntryId(key, locale);
   const requestId = `${entryId}\u0000${revision}`;
 
-  if (pendingRequests.has(requestId) || retryTimers.has(requestId)) return;
+  const pendingRequest = pendingRequests.get(requestId);
 
-  pendingRequests.add(requestId);
+  if (pendingRequest) return pendingRequest;
+  if (retryTimers.has(requestId)) return Promise.resolve();
 
-  fetchLive(getLiveDictionaryURL(baseURL, key, locale, revision))
+  const request = fetchLive(
+    getLiveDictionaryURL(baseURL, key, locale, revision)
+  )
     .then((response) => (response?.ok ? response.json() : undefined))
     .then((payload: unknown) => {
       if (
@@ -283,7 +288,25 @@ export const requestLiveDictionary = (
     .finally(() => {
       pendingRequests.delete(requestId);
     });
+
+  pendingRequests.set(requestId, request);
+
+  return request;
 };
+
+/**
+ * Loads a live dictionary ahead of its first read, unless it is already there.
+ *
+ * @returns Resolves once the attempt ended, whatever its result.
+ */
+export const prepareLiveDictionary = (
+  key: string,
+  locale: string,
+  revision: string
+): Promise<void> =>
+  liveEntries.get(getEntryId(key, locale))?.revision === revision
+    ? Promise.resolve()
+    : requestLiveDictionary(key, locale, revision);
 
 /**
  * The dictionary to interpret for this read: the live one when the key

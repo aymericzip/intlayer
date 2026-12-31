@@ -36,6 +36,11 @@ export type LiveServerState = {
   getDictionary: (key: string) => MergedDictionary | undefined;
   /** Dictionaries whose content changed since the build. */
   getChangedDictionaries: () => Dictionary[];
+  /**
+   * Revisions differing from those `intlayer live` started with, by key: the
+   * build the pages run, as `.intlayer` may be rebuilt since.
+   */
+  getChangedRevisions: () => Record<string, string>;
   /** Dictionaries of the CMS, as received. */
   getRemoteDictionaries: () => Dictionary[];
   /** Applies dictionaries received from the CMS (changed or added). */
@@ -198,6 +203,8 @@ export const createLiveServerState = (
 
   refreshState();
 
+  const startRevisions = currentState.dictionaries ?? {};
+
   return {
     getState: () => currentState,
     getTag: () => currentTag,
@@ -214,6 +221,13 @@ export const createLiveServerState = (
           ? []
           : [dictionary as Dictionary];
       }),
+
+    getChangedRevisions: () =>
+      Object.fromEntries(
+        Object.entries(currentState.dictionaries ?? {}).filter(
+          ([key, revision]) => startRevisions[key] !== revision
+        )
+      ),
 
     getRemoteDictionaries: () =>
       [...remoteDictionaries.values()].flatMap((remoteByLocalId) =>

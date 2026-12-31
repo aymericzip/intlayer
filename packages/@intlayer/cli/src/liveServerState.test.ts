@@ -115,6 +115,9 @@ describe('createLiveServerState', () => {
     expect(liveServerState.getState().dictionaries?.home).toBe(
       homeDictionary.revision
     );
+    expect(liveServerState.getChangedRevisions()).toEqual({
+      home: homeDictionary.revision,
+    });
     expect(liveServerState.getTag()).not.toBe(previousTag);
     expect(listener).toHaveBeenCalledOnce();
     // Nothing written next to the build

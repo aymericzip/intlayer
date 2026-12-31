@@ -34,7 +34,11 @@ import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
 import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
-import { intlayerLiveStartup } from './intlayerLiveStartupPlugin';
+import {
+  type BuildRevisions,
+  intlayerLiveEntry,
+  intlayerLiveStartup,
+} from './intlayerLiveStartupPlugin';
 import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerNavigation } from './intlayerNavigationPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
@@ -338,11 +342,11 @@ export const intlayer = (
   // emits, so each code-split boundary loads its content in one request.
   plugins.push(intlayerChunk(intlayerConfig));
 
-  // Live startup: a page rendered in the browser loads the dictionaries changed
-  // since the build from `intlayer live`, instead of their outdated chunk.
+  // Live entry: loads the dictionaries changed since the build from
+  // `intlayer live`, instead of rendering their outdated chunk first.
   // Before the preload, which calls the loaders this plugin wraps.
-  const eagerDynamicImports = new Map<string, Set<string>>();
-  plugins.push(intlayerLiveStartup(intlayerConfig, eagerDynamicImports));
+  const liveBuildRevisions: BuildRevisions = {};
+  plugins.push(intlayerLiveEntry(intlayerConfig, liveBuildRevisions));
 
   // Preload: makes each dynamic entry point start its locale's dictionary load
   // while it evaluates, so the content travels with the chunk that needs it
@@ -352,6 +356,7 @@ export const intlayer = (
 
   // Preload reads: same for the collections and variants Svelte, Lit,
   // vanilla and Solid modules read with a selector known at build time.
+  const eagerDynamicImports = new Map<string, Set<string>>();
   const preloadedReads = new Map<string, readonly PreloadedRead[]>();
   plugins.push(intlayerPreloadReads(intlayerConfig, preloadedReads));
 
@@ -379,6 +384,12 @@ export const intlayer = (
       preloadedReads,
       eagerDynamicImports
     )
+  );
+
+  // Live startup: reads from index.html what changed since the build. After the
+  // HTML preload, so its script comes first in the page.
+  plugins.push(
+    intlayerLiveStartup(intlayerConfig, liveBuildRevisions, eagerDynamicImports)
   );
 
   // SSR chunk preload: lets the server render announce the browser chunks of
