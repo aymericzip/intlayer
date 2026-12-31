@@ -11,7 +11,7 @@ export const TranslateSkeleton: FC<TranslateSkeletonProps> = ({
   <div className="relative flex size-full flex-1 flex-col gap-2 overflow-hidden">
     {/* SaveAllButton replacement */}
     {showToolBar && (
-      <div className="flex w-full items-center justify-between gap-4 px-4 pt-6 md:px-10">
+      <div className="flex w-full items-center justify-between gap-4 px-4 pt-4 md:px-10">
         <Skeleton className="h-10 w-full max-w-md rounded-lg" />
         <Skeleton className="h-10 w-32 rounded-lg" />
       </div>

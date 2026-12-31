@@ -126,7 +126,7 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       className="relative max-w-full min-w-0"
     >
       <Container
-        className={cn('flex w-full p-4', className)}
+        className={cn('flex w-full px-4 py-4 md:px-10', className)}
         roundedSize="none"
         transparency="full"
       >

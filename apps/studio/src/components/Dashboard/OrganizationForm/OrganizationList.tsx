@@ -91,7 +91,7 @@ export const OrganizationList: FC<OrganizationListProps> = ({
   const isOpening = isPending || isSelectingOrganization;
 
   return (
-    <div className="mx-auto flex size-full max-w-3xl flex-1 flex-col gap-6">
+    <div className="flex size-full flex-1 flex-col gap-6">
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="w-full max-w-md">
           <SearchInput

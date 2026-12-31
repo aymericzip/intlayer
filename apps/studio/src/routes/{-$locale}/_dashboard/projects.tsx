@@ -85,7 +85,7 @@ function ProjectsPage() {
   return (
     <DashboardContentLayout title={title}>
       <BackgroundLayout />
-      <div className="flex w-full flex-1 flex-col items-center px-4 pt-6 pb-20 md:px-10 md:pt-10">
+      <div className="flex w-full flex-1 flex-col items-center px-4 pt-4 pb-20 md:px-10">
         <ProjectForm />
       </div>
     </DashboardContentLayout>

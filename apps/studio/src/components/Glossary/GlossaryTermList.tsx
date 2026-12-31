@@ -211,9 +211,6 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
         </EmptyState>
       ) : (
         <>
-          <div className="max-w-3xl px-4 text-neutral md:px-10">
-            {content.description}
-          </div>
           <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
             <div className="w-full max-w-md max-lg:max-w-none">
               <div className="flex w-full items-center gap-2">
@@ -236,6 +233,9 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
               </div>
             </div>
             {renderAddButton(true)}
+          </div>
+          <div className="max-w-3xl px-4 text-neutral md:px-10">
+            {content.description}
           </div>
           <DictionaryTable
             tableId={TABLE_ID}

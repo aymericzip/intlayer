@@ -29,10 +29,7 @@ const PROJECT_SKELETON_ITEMS = ['first', 'second', 'third'].map(
 
 /** Project list still loading: its search, its button and its cards. */
 export const ProjectListSkeleton: FC = () => (
-  <div
-    aria-hidden
-    className="mx-auto flex size-full max-w-7xl flex-1 flex-col gap-6"
-  >
+  <div aria-hidden className="flex size-full flex-1 flex-col gap-6">
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       <Skeleton className="h-9 w-full max-w-md rounded-xl" />
       <Skeleton className="h-8 w-36 rounded-xl" />
@@ -78,7 +75,7 @@ export const ProjectList: FC = () => {
   }
 
   return (
-    <div className="mx-auto flex size-full max-w-7xl flex-1 flex-col gap-6">
+    <div className="flex size-full flex-1 flex-col gap-6">
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="w-full max-w-md">
           <SearchInput

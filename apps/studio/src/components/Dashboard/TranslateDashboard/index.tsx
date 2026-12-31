@@ -646,9 +646,9 @@ const TranslateDashboardList: FC = () => {
   return (
     <div className="relative flex size-full flex-1 flex-col gap-2 overflow-hidden">
       <SaveAllButton dictionaries={allLoadedDictionaries} />
-      <div className="flex w-full shrink-0 items-center justify-between gap-4 px-4 pt-6 max-md:flex-wrap max-md:gap-y-3 md:px-10">
-        <div className="flex flex-1 items-center gap-4 max-md:contents">
-          <div className="w-full max-w-md max-md:max-w-none">
+      <div className="flex w-full shrink-0 items-center justify-between gap-4 px-4 pt-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
+        <div className="flex flex-1 items-center gap-4 max-lg:contents">
+          <div className="w-full max-w-md max-lg:max-w-none">
             <SearchInput
               placeholder={searchPlaceholder.value}
               value={searchInput}

@@ -13,7 +13,7 @@ export const ExperimentLayout: FC<ExperimentLayoutProps> = ({ children }) => {
 
   return (
     <DashboardContentLayout title={content.title}>
-      <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-6 md:py-8">
+      <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
         {children}
       </div>
     </DashboardContentLayout>

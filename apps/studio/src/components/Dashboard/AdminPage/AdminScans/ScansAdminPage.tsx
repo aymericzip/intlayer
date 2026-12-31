@@ -190,7 +190,7 @@ export const ScansAdminPageContent: FC = () => {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-8 p-4">
+    <div className="flex flex-1 flex-col gap-8 px-4 py-4 md:px-10">
       <FilterPills
         options={CATEGORY_FILTERS.map((value) => ({
           value,

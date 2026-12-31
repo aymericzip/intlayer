@@ -113,7 +113,9 @@ function AnalyticsPage() {
       <div
         className={cn(
           INSIGHTS_PAGE_CLASS_NAME,
-          'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
+          'shrink-0 grow px-4 pt-4 pb-10 md:px-10',
+          // Its search bar starts where the one of the other lists does
+          sectionId === 'funnels' && 'max-w-none'
         )}
       >
         {sectionId === 'audience' && <DashboardAudience />}
