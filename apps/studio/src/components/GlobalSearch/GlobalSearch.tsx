@@ -154,7 +154,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
     { enabled: isOpen }
   );
   const { data: tagsResponse } = useGetTags(
-    { pageSize: 1000 },
+    { pageSize: 1000, includeDictionaryTags: 'true' },
     { enabled: isOpen }
   );
 

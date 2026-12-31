@@ -1,10 +1,10 @@
-import type { TagAPI } from '@intlayer/backend-contract/tag';
+import type { ListedTagAPI } from '@intlayer/backend-contract/tag';
 import {
   useDeleteTag,
   useGetTags,
   useSession,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
+import { Button, MagneticButton } from '@intlayer/design-system/button';
 import { ArrowRight, Plus, Trash2 } from '@intlayer/design-system/icons';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
@@ -70,6 +70,7 @@ export const TagList: FC = () => {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search || undefined,
+      includeDictionaryTags: 'true',
     },
     { placeholderData: keepPreviousData }
   );
@@ -93,7 +94,7 @@ export const TagList: FC = () => {
     refetch();
   };
 
-  const columns: DataTableColumnDef<TagAPI>[] = [
+  const columns: DataTableColumnDef<ListedTagAPI>[] = [
     getSelectionColumn(),
     {
       accessorKey: 'key',
@@ -149,11 +150,14 @@ export const TagList: FC = () => {
           label={tableHeaders.createdAt.value}
         />
       ),
-      cell: ({ row }) => (
-        <div className="text-neutral">
-          {formatDate((row.original as any).createdAt)}
-        </div>
-      ),
+      cell: ({ row }) =>
+        row.original.createdAt ? (
+          <div className="text-neutral">
+            {formatDate(row.original.createdAt)}
+          </div>
+        ) : (
+          <EmptyCell />
+        ),
     },
     {
       id: 'actions',
@@ -183,6 +187,8 @@ export const TagList: FC = () => {
     state: { rowSelection },
     onRowSelectionChange: setRowSelection,
     getRowId: (row) => row.key,
+    // A tag only written in dictionaries has nothing to delete
+    enableRowSelection: (row) => Boolean(row.original.id),
   });
 
   if (isError) return <PageError onRetry={() => refetch()} />;
@@ -211,7 +217,7 @@ export const TagList: FC = () => {
               onClick={() => {
                 const ids = table
                   .getSelectedRowModel()
-                  .rows.map((r) => r.original.id!);
+                  .rows.flatMap(({ original }) => original.id ?? []);
                 setTagsToDelete(ids);
               }}
             >
@@ -249,7 +255,17 @@ export const TagList: FC = () => {
                 glyph="tag"
                 title={noTagView.title}
                 description={noTagView.description}
-              />
+              >
+                <MagneticButton
+                  Icon={Plus}
+                  color="text"
+                  label={createTagButton.ariaLabel.value}
+                  disabled={!canWriteTags}
+                  onClick={() => setIsCreationModalOpen(true)}
+                >
+                  {createTagButton.text}
+                </MagneticButton>
+              </EmptyState>
             )
           }
           onRowClick={(row) =>
@@ -274,6 +290,7 @@ export const TagList: FC = () => {
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
         padding="md"
+        isScrollable
         title={createTagButton.text}
       >
         <TagCreationForm onTagCreated={() => setIsCreationModalOpen(false)} />

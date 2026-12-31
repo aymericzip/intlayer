@@ -1,6 +1,7 @@
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
 
+/** Fields of a tag. Only the key is required: the others can be emptied. */
 export const useTagSchema = () => {
   const {
     requiredErrorKey,
@@ -23,7 +24,7 @@ export const useTagSchema = () => {
       })
       .check(
         z.minLength(1, { error: invalidTypeErrorKey.value }),
-        z.maxLength(20, { error: invalidTypeErrorKey.value })
+        z.maxLength(100, { error: invalidTypeErrorKey.value })
       ),
 
     name: z.optional(
@@ -34,32 +35,25 @@ export const useTagSchema = () => {
               ? requiredErrorName.value
               : invalidTypeErrorName.value,
         })
-        .check(
-          z.minLength(1, { error: invalidTypeErrorName.value }),
-          z.maxLength(50, { error: invalidTypeErrorName.value })
-        )
+        .check(z.maxLength(50, { error: invalidTypeErrorName.value }))
     ),
 
     description: z.optional(
-      z
-        .string({
-          error: (issue) =>
-            issue.input === undefined
-              ? requiredErrorDescription.value
-              : invalidTypeErrorDescription.value,
-        })
-        .check(z.minLength(1, { error: invalidTypeErrorDescription.value }))
+      z.string({
+        error: (issue) =>
+          issue.input === undefined
+            ? requiredErrorDescription.value
+            : invalidTypeErrorDescription.value,
+      })
     ),
 
     instructions: z.optional(
-      z
-        .string({
-          error: (issue) =>
-            issue.input === undefined
-              ? requiredErrorInstructions.value
-              : invalidTypeErrorInstructions.value,
-        })
-        .check(z.minLength(1, { error: invalidTypeErrorInstructions.value }))
+      z.string({
+        error: (issue) =>
+          issue.input === undefined
+            ? requiredErrorInstructions.value
+            : invalidTypeErrorInstructions.value,
+      })
     ),
   });
 };

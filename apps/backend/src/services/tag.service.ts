@@ -1,9 +1,15 @@
+import { DictionaryModel } from '@schemas/dictionary.schema';
 import { TagModel } from '@schemas/tag.schema';
+import type { DictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
-import type { TagFilters } from '@utils/filtersAndPagination/getTagFiltersAndPagination';
+import type {
+  DictionaryTagFilters,
+  TagFilters,
+} from '@utils/filtersAndPagination/getTagFiltersAndPagination';
 import { type TagFields, validateTag } from '@utils/validation/validateTag';
 import type { Types } from 'mongoose';
 import type { Organization } from '@/types/organization.types';
+import type { Project } from '@/types/project.types';
 import type { Tag, TagData, TagDocument } from '@/types/tag.types';
 
 /**
@@ -52,6 +58,48 @@ export const getTagsByKeys = async (
   const tags = await TagModel.find({ key: { $in: keys }, organizationId });
 
   return tags;
+};
+
+type DictionaryTagScope = {
+  organizationId: string | Organization['id'];
+  projectId: string | Project['id'];
+  /** Environment the dictionaries are read from. */
+  environmentFilter: DictionaryEnvironmentFilter;
+};
+
+/**
+ * Lists the tags written in dictionaries that were never created as a tag.
+ * @param scope - Where the dictionaries and the tags are looked for.
+ * @param filters - Keys to keep.
+ * @returns Sorted keys of the tags.
+ */
+export const findDictionaryTagKeys = async (
+  { organizationId, projectId, environmentFilter }: DictionaryTagScope,
+  { keys, search }: DictionaryTagFilters = {}
+): Promise<string[]> => {
+  const writtenKeys = await DictionaryModel.distinct('tags', {
+    projectIds: projectId,
+    ...environmentFilter,
+  });
+  const matchingKeys = writtenKeys.filter(
+    (key) =>
+      Boolean(key) &&
+      (!keys || keys.includes(key)) &&
+      (!search || search.test(key))
+  );
+
+  if (matchingKeys.length === 0) return [];
+
+  const createdKeys = new Set(
+    await TagModel.distinct('key', {
+      organizationId,
+      key: { $in: matchingKeys },
+    })
+  );
+
+  return matchingKeys
+    .filter((key) => !createdKeys.has(key))
+    .sort((first, second) => first.localeCompare(second));
 };
 
 /**

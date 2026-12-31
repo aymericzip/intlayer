@@ -144,7 +144,9 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   const { project } = session ?? {};
   const { data: projectsData, isLoading: isLoadingProjects } =
     useGetProjects() as any;
-  const { data: tagsData } = useGetTags() as any;
+  const { data: tagsData } = useGetTags({
+    includeDictionaryTags: 'true',
+  }) as any;
 
   const projects = (projectsData?.data ?? []) as any[];
   const allTags = (tagsData?.data ?? []) as any[];

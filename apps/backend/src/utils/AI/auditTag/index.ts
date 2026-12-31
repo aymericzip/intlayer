@@ -10,14 +10,14 @@ import {
   toAITokenUsage,
 } from '@intlayer/ai';
 import type { AuditTagResultData } from '@intlayer/backend-contract/ai';
-import type { TagAPI } from '@intlayer/backend-contract/tag';
+import type { ListedTagAPI } from '@intlayer/backend-contract/tag';
 import { fillPromptTemplate } from '@intlayer/config/utils';
 import { logger } from '@logger';
 import type { Dictionary } from '@/types/dictionary.types';
 
 export type AuditOptions = {
   dictionaries: Dictionary[];
-  tag: TagAPI;
+  tag: ListedTagAPI;
   aiConfig: AIConfig;
   applicationContext?: string;
 };

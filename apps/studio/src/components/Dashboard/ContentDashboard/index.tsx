@@ -4,11 +4,8 @@ import {
 } from '@intlayer/design-system/api';
 import '@intlayer/design-system/markdown-editor.css';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { DictionaryFieldEditor } from '@intlayer/design-system/dictionary-field-editor';
 import { useDictionariesRecord } from '@intlayer/design-system/editor';
-import { Pin, PinOff } from '@intlayer/design-system/icons';
-import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
@@ -20,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type FC, Suspense, useEffect, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
+import { SidebarPinButton } from '#components/Dashboard/SidebarPinButton/SidebarPinButton';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { getDictionaryVariantName } from '#components/Experiments/utils/experimentUtils';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
@@ -60,10 +58,6 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
   );
   const { localeDictionaries } = useDictionariesRecord();
   const queryClient = useQueryClient();
-  const {
-    pinDictionary: pinDictionaryLabel,
-    unpinDictionary: unpinDictionaryLabel,
-  } = useIntlayer('dashboard-sidebar');
   const { notAccessible } = useIntlayer('content-dashboard');
   const { pin, unpin, isPinned, trackVisit } = useDictionarySidebar();
   // Only plain dictionaries feed the dictionary sidebar entries
@@ -133,8 +127,6 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
     }
   };
 
-  const pinned = isPinned(dictionaryKey);
-
   return (
     <Suspense fallback={<ContentDashboardSkeleton />}>
       {!dictionary && isPending && !isError ? (
@@ -187,43 +179,12 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
               onSave={handleSave}
               rightContent={
                 isPlainDictionary ? (
-                  <PopoverStatic identifier={`pin-${dictionaryKey}`}>
-                    <Button
-                      type="button"
-                      variant="hoverable"
-                      color="text"
-                      size="icon-md"
-                      Icon={pinned ? PinOff : Pin}
-                      onClick={() => {
-                        if (pinned) {
-                          unpin(dictionaryKey);
-                        } else {
-                          pin(dictionaryKey);
-                        }
-                      }}
-                      label={String(
-                        pinned ? unpinDictionaryLabel : pinDictionaryLabel
-                      )}
-                      aria-label={String(
-                        pinned ? unpinDictionaryLabel : pinDictionaryLabel
-                      )}
-                      title={String(
-                        pinned ? unpinDictionaryLabel : pinDictionaryLabel
-                      )}
-                    />
-                    <PopoverStatic.Detail
-                      identifier={`pin-${dictionaryKey}`}
-                      xAlign="end"
-                    >
-                      <Container padding="sm" roundedSize="xl">
-                        <span className="text-nowrap">
-                          {String(
-                            pinned ? unpinDictionaryLabel : pinDictionaryLabel
-                          )}
-                        </span>
-                      </Container>
-                    </PopoverStatic.Detail>
-                  </PopoverStatic>
+                  <SidebarPinButton
+                    identifier={dictionaryKey}
+                    isPinned={isPinned(dictionaryKey)}
+                    onPin={() => pin(dictionaryKey)}
+                    onUnpin={() => unpin(dictionaryKey)}
+                  />
                 ) : undefined
               }
             />

@@ -184,11 +184,11 @@ const tagFormContent = {
     },
     descriptionInput: {
       description: t({
-        en: 'Description of your tag to help you udnerstand its purpose. This will also be used to search for your tag',
+        en: 'Description of your tag to help you understand its purpose. This will also be used to search for your tag',
         ar: 'وصف الوسم الخاص بك لمساعدتك في فهم الغرض منه. سيتم استخدام هذا أيضًا للبحث عن وسمك',
         de: 'Beschreibung Ihres Tags, um Ihnen zu helfen, seine Bedeutung zu verstehen. Dies wird auch verwendet, um Ihren Tag zu suchen',
         'en-GB':
-          'Description of your tag to help you udnerstand its purpose. This will also be used to search for your tag',
+          'Description of your tag to help you understand its purpose. This will also be used to search for your tag',
         es: 'Descripción de su tag para ayudarlo a entender su propósito. También se utilizará para buscar su tag',
         fr: 'Description de votre tag pour vous aider à comprendre son objectif. Cela sera également utilisé pour rechercher votre tag',
         'he-IL':

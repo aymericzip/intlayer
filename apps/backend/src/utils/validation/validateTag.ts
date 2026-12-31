@@ -11,10 +11,10 @@ type ValidationErrors = Partial<
   Record<(typeof defaultFieldsToCheck)[number], string[]>
 >;
 
-export const KEY_MIN_LENGTH = 4;
-export const KEY_MAX_LENGTH = 20;
+export const KEY_MIN_LENGTH = 1;
+export const KEY_MAX_LENGTH = 100;
 
-export const NAME_MIN_LENGTH = 4;
+export const NAME_MIN_LENGTH = 1;
 export const NAME_MAX_LENGTH = 50;
 
 const tagZodSchema = z.object({

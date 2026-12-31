@@ -1,4 +1,3 @@
-import type { TagAPI } from '@intlayer/backend-contract/tag';
 import { useDeleteTag } from '@intlayer/design-system/api';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
@@ -6,7 +5,7 @@ import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { DeleteTagsModal } from './DeleteTagsModal';
 
 type DeleteTagModalProps = {
-  tag: TagAPI;
+  tagId: string;
   isOpen: boolean;
   onClose: () => void;
   onDelete?: () => void;
@@ -14,7 +13,7 @@ type DeleteTagModalProps = {
 
 /** Deletes the opened tag, then goes back to the tag list. */
 export const DeleteTagModal: FC<DeleteTagModalProps> = ({
-  tag,
+  tagId,
   onClose,
   onDelete,
   isOpen,
@@ -23,7 +22,7 @@ export const DeleteTagModal: FC<DeleteTagModalProps> = ({
   const navigate = useLocalizedNavigate();
 
   const handleDelete = () =>
-    deleteTag(tag.id, {
+    deleteTag(tagId, {
       onSuccess: (response) => {
         if (!response.data) return;
 

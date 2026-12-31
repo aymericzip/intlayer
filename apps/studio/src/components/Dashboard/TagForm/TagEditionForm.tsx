@@ -1,10 +1,10 @@
-import type { TagAPI } from '@intlayer/backend-contract/tag';
+import type { ListedTagAPI } from '@intlayer/backend-contract/tag';
 import {
+  useAddTag,
   useAuditTag,
   useSession,
   useUpdateTag,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
   Form,
@@ -15,37 +15,38 @@ import {
   useFormState,
   useWatch,
 } from '@intlayer/design-system/form';
-import {
-  ArrowLeft,
-  Save,
-  WandSparkles,
-  CircleX as XCircle,
-} from '@intlayer/design-system/icons';
+import { Save, Trash2, WandSparkles } from '@intlayer/design-system/icons';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
-import { type FC, useState } from 'react';
+import { type FC, type PropsWithChildren, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SidebarPinButton } from '#components/Dashboard/SidebarPinButton/SidebarPinButton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { useTagSidebar } from '#hooks/useTagSidebar';
 import { DeleteTagModal } from './DeleteTagModal';
+import { TagPageLayout } from './TagPageLayout';
 import { type TagFormData, useTagSchema } from './useTagFormSchema';
 
-type TagEditionFormProps = {
-  tag: TagAPI;
-  showReturnButton?: boolean;
-};
+const TAG_FORM_ID = 'tag-edition-form';
 
-export const TagEditionForm: FC<TagEditionFormProps> = ({
-  tag,
-  showReturnButton = true,
-}) => {
+const TAG_FIELDS = ['key', 'name', 'description', 'instructions'] as const;
+
+type TagEditionFormProps = PropsWithChildren<{
+  /** Without `id`, the tag is only written in dictionaries: saving creates it. */
+  tag: ListedTagAPI;
+}>;
+
+/** Page of a tag: its fields, then the given content. */
+export const TagEditionForm: FC<TagEditionFormProps> = ({ tag, children }) => {
   const navigate = useLocalizedNavigate();
   const TagSchema = useTagSchema();
   const { session } = useSession();
   const canWriteTags = session?.permissions?.includes('tag:write') ?? false;
   const canDeleteTags = session?.permissions?.includes('tag:admin') ?? false;
+  const { pin, unpin, isPinned } = useTagSidebar();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { mutate: auditTag, isPending: isAuditing } = useAuditTag();
   const { mutate: updateTag, isPending: isUpdating } = useUpdateTag();
+  const { mutate: addTag, isPending: isCreating } = useAddTag();
   const form = useForm(TagSchema, {
     defaultValues: tag,
   });
@@ -59,22 +60,48 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
     auditButton,
     deleteButton,
   } = useIntlayer('tag-form');
-  const { returnToTagList } = useIntlayer('tag-details');
+  const isSaving = isUpdating || isCreating;
 
-  const onSubmitSuccess = (data: TagFormData) => {
+  const handleSubmit = (data: TagFormData) => {
+    if (!tag.id) {
+      addTag(
+        {
+          // The dictionaries hold this key
+          key: tag.key,
+          name: data.name || undefined,
+          description: data.description || undefined,
+          instructions: data.instructions || undefined,
+        },
+        {
+          onSuccess: (response) => {
+            if (response.data) form.reset(response.data);
+          },
+        }
+      );
+      return;
+    }
+
     updateTag(
       { tagId: tag.id, tag: data },
       {
         onSuccess: (response) => {
-          if (response.data) {
-            form.reset(response.data);
+          if (!response.data) return;
+
+          form.reset(response.data);
+
+          // The key is part of the URL
+          if (response.data.key !== tag.key) {
+            navigate({
+              to: '/tags/$tagKey',
+              params: { tagKey: response.data.key },
+            });
           }
         },
       }
     );
   };
 
-  const handleOnAuditFile = () => {
+  const handleAudit = () => {
     const tagToAudit = form.getValues();
     auditTag(
       { tag: { ...tag, ...tagToAudit } },
@@ -82,64 +109,119 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         onSuccess: (response) => {
           if (!response.data?.fileContent) return;
 
-          form.reset({ ...tagToAudit, ...response.data.fileContent });
+          form.reset({
+            ...tagToAudit,
+            ...response.data.fileContent,
+            ...(!tag.id && { key: tag.key }),
+          });
         },
       }
     );
   };
 
   const formValues = useWatch({ form });
-  const isEdited = Boolean(
-    tag &&
-    (formValues.key !== tag.key ||
-      formValues.name !== tag.name ||
-      formValues.description !== tag.description ||
-      formValues.instructions !== tag.instructions)
+  const isEdited = TAG_FIELDS.some(
+    (field) => (formValues[field] ?? '') !== (tag[field] ?? '')
+  );
+
+  const deleteButtonElement = tag.id && (
+    <FormButton
+      type="button"
+      variant="hoverable"
+      color="error"
+      label={deleteButton.ariaLabel.value}
+      disabled={!canDeleteTags || isSubmitting || isSaving}
+      Icon={Trash2}
+      onClick={() => setIsDeleteModalOpen(true)}
+    >
+      {deleteButton.text}
+    </FormButton>
+  );
+  const saveButtonElement = isEdited && (
+    <FormButton
+      type="submit"
+      form={TAG_FORM_ID}
+      color="text"
+      className="ms-auto"
+      label={editButton.ariaLabel.value}
+      disabled={!canWriteTags || isSaving}
+      isLoading={isSaving}
+      Icon={Save}
+    >
+      {editButton.text}
+    </FormButton>
   );
 
   return (
     <>
-      <DeleteTagModal
-        tag={tag}
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-      />
-      <Form
-        toolName="updateTag"
-        toolDescription="Fill the details of the tag being viewed. The user reviews and saves them."
-        onSubmitSuccess={onSubmitSuccess}
-        className="flex w-full flex-col gap-8"
-        form={form}
+      {tag.id && (
+        <DeleteTagModal
+          tagId={tag.id}
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onDelete={() => unpin(tag.key)}
+        />
+      )}
+      <TagPageLayout
+        title={tag.name || tag.key}
+        rightContent={
+          <SidebarPinButton
+            identifier={tag.key}
+            isPinned={isPinned(tag.key)}
+            onPin={() => pin(tag.key)}
+            onUnpin={() => unpin(tag.key)}
+          />
+        }
+        footer={
+          (deleteButtonElement || saveButtonElement) && (
+            <>
+              {deleteButtonElement}
+              {saveButtonElement}
+            </>
+          )
+        }
       >
-        <div className="flex items-center gap-2 px-4 md:px-10">
-          {showReturnButton && (
-            <Button
-              type="button"
-              onClick={() => navigate({ to: App_Dashboard_Tags_Path })}
-              variant="hoverable"
-              className="z-10 me-auto"
-              color="text"
-              Icon={ArrowLeft}
-              label={returnToTagList.label.value}
-            >
-              {returnToTagList.text}
-            </Button>
-          )}
-
-          <div className="flex items-center gap-2 max-md:flex-col">
+        <Form
+          id={TAG_FORM_ID}
+          toolName="updateTag"
+          toolDescription="Fill the details of the tag being viewed. The user reviews and saves them."
+          onSubmitSuccess={handleSubmit}
+          className="flex w-full flex-col gap-8 px-4 md:px-10"
+          form={form}
+        >
+          <div className="flex items-start gap-8 max-md:flex-col-reverse max-md:items-end max-md:gap-4">
+            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-8 max-md:grid-cols-1">
+              <FormEditableFieldInput
+                name="key"
+                toolParamDescription="Unique key of the tag."
+                label={keyInput.label}
+                placeholder={keyInput.placeholder.value}
+                description={keyInput.description}
+                disabled={!tag.id}
+                isRequired
+              />
+              <FormEditableFieldInput
+                name="name"
+                toolParamDescription="Display name of the tag."
+                label={nameInput.label}
+                placeholder={nameInput.placeholder.value}
+                description={nameInput.description}
+              />
+            </div>
+            {/* Slot of the folded width: the label unfolds over the fields
+                instead of pushing them, as in the details of a dictionary */}
             <PopoverStatic
               identifier="audit-tag"
-              className="ms-auto max-md:w-full"
+              className="shrink-0 justify-end [@media(hover:hover)]:w-9"
             >
               <FormButton
                 type="button"
+                variant="outline-subtle"
+                roundedSize="sm"
+                isExpanding
                 label={auditButton.label.value}
                 Icon={WandSparkles}
-                isExpanding
-                variant="outline"
-                color="neutral"
-                className="max-md:w-full"
-                onClick={handleOnAuditFile}
+                onClick={handleAudit}
                 disabled={!canWriteTags || isSubmitting || isAuditing}
                 isLoading={isAuditing}
               >
@@ -151,73 +233,28 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 </Container>
               </PopoverStatic.Detail>
             </PopoverStatic>
-
-            <FormButton
-              type="button"
-              variant="outline"
-              color="error"
-              isLoading={isUpdating}
-              label={deleteButton.ariaLabel.value}
-              disabled={!canDeleteTags || isSubmitting || isUpdating}
-              Icon={XCircle}
-              onClick={() => setIsDeleteModalOpen(true)}
-            >
-              {deleteButton.text}
-            </FormButton>
-            {isEdited && (
-              <FormButton
-                type="submit"
-                color="text"
-                label={editButton.ariaLabel.value}
-                disabled={!canWriteTags || isUpdating}
-                isLoading={isUpdating}
-                Icon={Save}
-              >
-                {editButton.text}
-              </FormButton>
-            )}
           </div>
-        </div>
 
-        <div className="flex size-full gap-8 px-4 max-md:flex-col md:px-10">
-          <FormEditableFieldInput
-            name="key"
-            toolParamDescription="Unique key of the tag."
-            id="tag-key-input"
-            label={keyInput.label.value}
-            placeholder={keyInput.placeholder.value}
-            description={keyInput.description}
-            isRequired
-          />
+          <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
+            <FormEditableFieldTextArea
+              name="description"
+              toolParamDescription="What the tag groups."
+              label={descriptionInput.label}
+              placeholder={descriptionInput.placeholder.value}
+              description={descriptionInput.description}
+            />
+            <FormEditableFieldTextArea
+              name="instructions"
+              toolParamDescription="Instructions given to the AI when it translates dictionaries with this tag."
+              label={instructionsInput.label}
+              placeholder={instructionsInput.placeholder.value}
+              description={instructionsInput.description}
+            />
+          </div>
+        </Form>
 
-          <FormEditableFieldInput
-            name="name"
-            toolParamDescription="Display name of the tag."
-            id="tag-name-input"
-            label={nameInput.label}
-            placeholder={nameInput.placeholder.value}
-            description={nameInput.description}
-          />
-        </div>
-
-        <div className="flex size-full flex-1 gap-8 px-4 max-md:flex-col md:px-10">
-          <FormEditableFieldTextArea
-            name="description"
-            toolParamDescription="What the tag groups."
-            label={descriptionInput.label}
-            placeholder={descriptionInput.placeholder.value}
-            description={descriptionInput.description}
-          />
-
-          <FormEditableFieldTextArea
-            name="instructions"
-            toolParamDescription="Instructions given to the AI when it translates dictionaries with this tag."
-            label={instructionsInput.label}
-            placeholder={instructionsInput.placeholder.value}
-            description={instructionsInput.description}
-          />
-        </div>
-      </Form>
+        {children}
+      </TagPageLayout>
     </>
   );
 };

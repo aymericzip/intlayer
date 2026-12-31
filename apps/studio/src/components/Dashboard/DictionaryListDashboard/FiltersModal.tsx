@@ -45,6 +45,7 @@ export const FiltersModal: FC<FiltersModalProps> = ({
   const [tagSearch, setTagSearch] = useState('');
   const { data: tagsData, isLoading: isLoadingTags } = useGetTags({
     pageSize: 100,
+    includeDictionaryTags: 'true',
   });
 
   const selection = parseDictionaryFilters(params, { fixedTag, kind });

@@ -1,8 +1,10 @@
+import type { ListedTagAPI } from '@intlayer/backend-contract/tag';
 import { logger } from '@logger';
 import { TagModel } from '@schemas/tag.schema';
 import { saveDeletedItem } from '@services/deletedItem.service';
 import { readStoredDocuments } from '@services/deletedItemRestore.service';
 import * as tagService from '@services/tag.service';
+import { getDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
 import {
@@ -28,7 +30,7 @@ import type {
 } from '@/types/tag.types';
 
 export type GetTagsParams = FiltersAndPagination<TagFiltersParams>;
-export type GetTagsResult = PaginatedResponse<TagAPI>;
+export type GetTagsResult = PaginatedResponse<ListedTagAPI>;
 
 /**
  * Retrieves a list of tags based on filters and pagination.
@@ -37,11 +39,19 @@ export const getTags = async (
   request: FastifyRequest<{ Querystring: GetTagsParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
-    getTagFiltersAndPagination(request);
+  const {
+    filters,
+    dictionaryTagFilters,
+    sortOptions,
+    pageSize,
+    skip,
+    page,
+    getNumberOfPages,
+  } = getTagFiltersAndPagination(request);
 
   try {
-    requireSession(request, 'user', 'organization');
+    const { organization } = requireSession(request, 'user', 'organization');
+    const project = request.session?.project;
 
     const tags = await tagService.findTags(
       filters,
@@ -52,12 +62,39 @@ export const getTags = async (
 
     assertPermission(request.session, 'tag:read', { targetTags: tags });
 
-    const totalItems = await tagService.countTags(filters);
+    const createdTagCount = await tagService.countTags(filters);
+    const environmentFilter = getDictionaryEnvironmentFilter(request.session);
 
-    const formattedTags = mapTagsToAPI(tags);
+    const dictionaryTagKeys =
+      dictionaryTagFilters && project && environmentFilter
+        ? await tagService.findDictionaryTagKeys(
+            {
+              organizationId: organization.id,
+              projectId: project.id,
+              environmentFilter,
+            },
+            dictionaryTagFilters
+          )
+        : [];
 
-    const responseData = formatPaginatedResponse<TagAPI>({
-      data: formattedTags,
+    // They follow the created tags, over the pages
+    const dictionaryTags = dictionaryTagKeys
+      .slice(
+        Math.max(0, skip - createdTagCount),
+        Math.max(0, skip + pageSize - createdTagCount)
+      )
+      .map((key): ListedTagAPI => ({
+        key,
+        projectId: String(project?.id),
+        organizationId: String(organization.id),
+      }));
+    const totalItems = createdTagCount + dictionaryTagKeys.length;
+
+    const responseData = formatPaginatedResponse<ListedTagAPI>({
+      data: [
+        ...(mapTagsToAPI(tags) as unknown as ListedTagAPI[]),
+        ...dictionaryTags,
+      ],
       page,
       pageSize,
       totalPages: getNumberOfPages(totalItems),

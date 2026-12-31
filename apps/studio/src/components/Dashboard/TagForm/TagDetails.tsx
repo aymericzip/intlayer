@@ -1,24 +1,23 @@
 import { useGetTags } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
 import { H2 } from '@intlayer/design-system/headers';
-import { ArrowLeft } from '@intlayer/design-system/icons';
-import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { TagDetailsSkeleton } from './TagDetailsSkeleton';
 import { TagEditionForm } from './TagEditionForm';
+import { TagPageLayout } from './TagPageLayout';
 import { TagsDictionariesList } from './TagsDictionariesList';
 
 type TagDetailsProps = {
   tagKey: string;
 };
 
-export const TagDetailsContent: FC<TagDetailsProps> = ({ tagKey }) => {
-  const navigate = useLocalizedNavigate();
-  const { dictionariesListTitle, returnToTagList } = useIntlayer('tag-details');
+export const TagDetails: FC<TagDetailsProps> = ({ tagKey }) => {
+  const { dictionariesListTitle } = useIntlayer('tag-details');
+  const { noTagView } = useIntlayer('tag-list');
   const { data: tagResponse, isLoading } = useGetTags({
-    search: tagKey,
+    keys: tagKey,
+    includeDictionaryTags: 'true',
   });
   const tag = tagResponse?.data?.[0];
 
@@ -26,36 +25,18 @@ export const TagDetailsContent: FC<TagDetailsProps> = ({ tagKey }) => {
 
   if (!tag) {
     return (
-      <div className="flex size-full flex-1 flex-col gap-10">
-        <div className="flex items-center gap-2 px-4 md:px-10">
-          <Button
-            type="button"
-            onClick={() => navigate({ to: App_Dashboard_Tags_Path })}
-            variant="hoverable"
-            className="z-10 me-auto"
-            color="text"
-            Icon={ArrowLeft}
-            label={returnToTagList.label.value}
-          >
-            {returnToTagList.text}
-          </Button>
-        </div>
-      </div>
+      <TagPageLayout title={tagKey}>
+        <EmptyState glyph="tag" title={noTagView.title} />
+      </TagPageLayout>
     );
   }
 
   return (
-    <div className="relative flex flex-1 flex-col gap-4">
-      <TagEditionForm tag={tag} />
-
-      <H2 className="px-4 md:px-10">{dictionariesListTitle}</H2>
-      <TagsDictionariesList tagKey={tag.key} />
-    </div>
+    <TagEditionForm key={tag.key} tag={tag}>
+      <div className="flex flex-col gap-4">
+        <H2 className="px-4 md:px-10">{dictionariesListTitle}</H2>
+        <TagsDictionariesList tagKey={tag.key} />
+      </div>
+    </TagEditionForm>
   );
 };
-
-export const TagDetails: FC<TagDetailsProps> = ({ tagKey }) => (
-  <div className="flex size-full flex-1 flex-col gap-10">
-    <TagDetailsContent tagKey={tagKey} />
-  </div>
-);

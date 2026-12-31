@@ -23,7 +23,7 @@ import {
   type ResponseData,
   responseDataSchema,
 } from './responseData';
-import { tagSchema } from './tag';
+import { listedTagSchema } from './tag';
 
 /**
  * AI settings sent by a client. Provider-specific options (from the AI SDKs)
@@ -401,7 +401,7 @@ export const aiContract = defineRouteGroup({
       path: '/audit/tag',
       summary: 'Improve the instructions of a tag',
       schemas: {
-        body: z.object({ ...aiOptionsShape, tag: tagSchema }),
+        body: z.object({ ...aiOptionsShape, tag: listedTagSchema }),
         response: { 200: responseDataSchema(tagAuditResultSchema) },
       },
     }),

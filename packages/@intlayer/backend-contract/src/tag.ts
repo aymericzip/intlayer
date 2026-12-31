@@ -38,6 +38,18 @@ export const tagSchema = z.looseObject({
   updatedAt: dateTimeSchema,
 });
 
+/**
+ * Tag of a list. A tag only written in dictionaries has no document yet: no
+ * `id`, creator nor dates.
+ */
+export const listedTagSchema = z.looseObject({
+  ...tagSchema.shape,
+  id: z.optional(tagSchema.shape.id),
+  creatorId: z.optional(tagSchema.shape.creatorId),
+  createdAt: z.optional(tagSchema.shape.createdAt),
+  updatedAt: z.optional(tagSchema.shape.updatedAt),
+});
+
 const tagIdParamsSchema = z.object({ tagId: objectIdSchema });
 
 /** REST contract of the `/api/tag` routes. */
@@ -59,8 +71,13 @@ export const tagContract = defineRouteGroup({
           organizationId: z.optional(z.string()),
           /** Admin only: list tags of every organization. */
           fetchAll: z.optional(z.enum(['true', 'false'])),
+          /**
+           * Also list the tags only written in the dictionaries of the
+           * selected project, after the created ones.
+           */
+          includeDictionaryTags: z.optional(z.enum(['true', 'false'])),
         }),
-        response: { 200: paginatedResponseSchema(tagSchema) },
+        response: { 200: paginatedResponseSchema(listedTagSchema) },
       },
     }),
     addTag: defineRoute({
@@ -98,8 +115,9 @@ export const tagContract = defineRouteGroup({
 export type TagRoutes = (typeof tagContract)['routes'];
 
 export type TagAPI = z.output<typeof tagSchema>;
+export type ListedTagAPI = z.output<typeof listedTagSchema>;
 export type GetTagsParams = RouteQuerystring<TagRoutes['getTags']>;
-export type GetTagsResult = PaginatedResponse<TagAPI>;
+export type GetTagsResult = PaginatedResponse<ListedTagAPI>;
 export type AddTagBody = RouteBodyInput<TagRoutes['addTag']>;
 export type AddTagResult = ResponseData<TagAPI>;
 export type UpdateTagParams = RouteParams<TagRoutes['updateTag']>;
