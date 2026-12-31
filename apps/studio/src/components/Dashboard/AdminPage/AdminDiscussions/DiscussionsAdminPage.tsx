@@ -15,8 +15,10 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -32,6 +34,9 @@ const DISCUSSION_LIST_PARAMS = {
 } as const;
 
 type NavigationDirection = 'previous' | 'next';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'admin-discussions';
 
 export const DiscussionsAdminPageContent: FC = () => {
   const { params, setParam, setParams } = useSearchParamState(
@@ -297,9 +302,11 @@ export const DiscussionsAdminPageContent: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: discussions,
     columns,
+    state: { columnVisibility },
     getRowId: (row) => String(row.id),
   });
 
@@ -307,18 +314,31 @@ export const DiscussionsAdminPageContent: FC = () => {
     <div className="flex flex-1 flex-col items-center p-4">
       <div className="flex size-full flex-1 flex-col gap-4">
         <div className="mb-4 space-y-4">
-          <SearchInput
-            placeholder={searchPlaceholder.value}
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-            className="max-w-md"
-          />
+          <div className="flex w-full items-center gap-2">
+            <SearchInput
+              placeholder={searchPlaceholder.value}
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+              className="max-w-md"
+            />
+            <TableColumnsMenu
+              tableId={TABLE_ID}
+              labels={{
+                id: tableHeaders.id,
+                numberOfMessages: tableHeaders.numberOfMessages,
+                userName: tableHeaders.userName,
+                createdAt: tableHeaders.createdAt,
+                updatedAt: tableHeaders.updatedAt,
+              }}
+              requiredColumnId="id"
+            />
+          </div>
         </div>
 
         <AdminDataTable
-          tableId="admin-discussions"
+          tableId={TABLE_ID}
           table={table}
           isPending={isPending}
           isError={isError}

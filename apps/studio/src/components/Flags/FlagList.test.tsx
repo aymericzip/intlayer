@@ -76,3 +76,25 @@ it('greys the deletion of a declared flag, and explains why', () => {
     page.getByRole('button', { name: /npx intlayer config push/ })
   ).toHaveProperty('disabled', false);
 });
+
+it('hides a column in every group, but never the key', () => {
+  const { container, page } = renderList([
+    createFlag({ key: 'checkout', kind: 'code' }),
+    createFlag({ key: 'content.hero', kind: 'content' }),
+  ]);
+  const getHeaders = () =>
+    Array.from(container.querySelectorAll('th'), (header) =>
+      header.textContent?.trim()
+    );
+
+  expect(getHeaders().filter((header) => header === 'Type')).toHaveLength(2);
+
+  flushSync(() =>
+    fireEvent.click(page.getByRole('checkbox', { name: 'Type', hidden: true }))
+  );
+
+  expect(getHeaders()).not.toContain('Type');
+  expect(
+    page.getByRole('checkbox', { name: 'Key', hidden: true })
+  ).toHaveProperty('disabled', true);
+});

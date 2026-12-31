@@ -13,15 +13,20 @@ import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { DeleteSelectionButton } from '#components/RowSelection/DeleteSelectionButton';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { AdminListPagination } from '../AdminListPagination';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'admin-projects';
 
 export const ProjectsAdminPageContent: FC = () => {
   const formatDate = useDate();
@@ -136,10 +141,11 @@ export const ProjectsAdminPageContent: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: projects,
     columns,
-    state: { rowSelection },
+    state: { rowSelection, columnVisibility },
     onRowSelectionChange: setRowSelection,
     getRowId: (row) => String(row.id),
   });
@@ -148,15 +154,27 @@ export const ProjectsAdminPageContent: FC = () => {
     <div className="flex flex-1 flex-col items-center p-4">
       <div className="flex size-full flex-1 flex-col gap-4">
         <div className="space-y-4">
-          <SearchInput
-            type="search"
-            placeholder={searchPlaceholder.value}
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-            className="max-w-md"
-          />
+          <div className="flex w-full items-center gap-2">
+            <SearchInput
+              type="search"
+              placeholder={searchPlaceholder.value}
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+              className="max-w-md"
+            />
+            <TableColumnsMenu
+              tableId={TABLE_ID}
+              labels={{
+                name: tableHeaders.name,
+                id: tableHeaders.id,
+                createdAt: tableHeaders.createdAt,
+                updatedAt: tableHeaders.updatedAt,
+              }}
+              requiredColumnId="name"
+            />
+          </div>
         </div>
 
         <div className="flex justify-end empty:hidden">
@@ -169,7 +187,7 @@ export const ProjectsAdminPageContent: FC = () => {
         </div>
 
         <AdminDataTable
-          tableId="admin-projects"
+          tableId={TABLE_ID}
           table={table}
           isPending={isPending}
           isError={isError}

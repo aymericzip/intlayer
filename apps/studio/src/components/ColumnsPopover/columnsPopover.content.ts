@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const columnsPopoverContent = {
   key: 'columns-popover',
   content: {
+    columnsTitle: t({
+      en: 'Columns',
+      ar: 'الأعمدة',
+      de: 'Spalten',
+      'en-GB': 'Columns',
+      es: 'Columnas',
+      fr: 'Colonnes',
+      'he-IL': 'עמודות',
+      hi: 'कॉलम',
+      id: 'Kolom',
+      it: 'Colonne',
+      ja: '列',
+      ko: '열',
+      pl: 'Kolumny',
+      pt: 'Colunas',
+      ru: 'Столбцы',
+      tr: 'Sütunlar',
+      uk: 'Стовпці',
+      vi: 'Cột',
+      zh: '列',
+    }),
     reorderColumn: t({
       en: 'Drag to reorder (Alt + ↑/↓)',
       ar: 'اسحب لإعادة الترتيب (Alt + ↑/↓)',

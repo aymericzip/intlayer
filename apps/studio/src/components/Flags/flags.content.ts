@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, insert, md, t } from 'intlayer';
 
 const flagsDashboardContent = {
   key: 'flags-dashboard',
@@ -618,29 +618,31 @@ const flagsDashboardContent = {
         vi: 'Giá trị và quy tắc của nó trong môi trường này sẽ mất, và nội dung trở về biến thể mặc định.',
         zh: '它在此环境中的值和规则将丢失，其内容会恢复为默认变体。',
       }),
-      declaredHint: t({
-        en: 'This flag is declared in your configuration. Remove it from intlayer.config.ts, run npx intlayer config push, then delete it here.',
-        'en-GB':
-          'This flag is declared in your configuration. Remove it from intlayer.config.ts, run npx intlayer config push, then delete it here.',
-        ar: 'هذا العلم مصرّح به في إعداداتك. أزله من intlayer.config.ts، وشغّل npx intlayer config push، ثم احذفه هنا.',
-        de: 'Dieses Flag ist in deiner Konfiguration deklariert. Entferne es aus intlayer.config.ts, führe npx intlayer config push aus und lösche es dann hier.',
-        es: 'Este flag está declarado en tu configuración. Quítalo de intlayer.config.ts, ejecuta npx intlayer config push y luego elimínalo aquí.',
-        fr: 'Ce flag est déclaré dans votre configuration. Retirez-le de intlayer.config.ts, lancez npx intlayer config push, puis supprimez-le ici.',
-        'he-IL':
-          'הדגל הזה מוצהר בתצורה שלכם. הסירו אותו מ-intlayer.config.ts, הריצו npx intlayer config push, ואז מחקו אותו כאן.',
-        hi: 'यह फ़्लैग आपके कॉन्फ़िगरेशन में घोषित है। इसे intlayer.config.ts से हटाएं, npx intlayer config push चलाएं, फिर इसे यहां हटाएं।',
-        id: 'Flag ini dideklarasikan di konfigurasi Anda. Hapus dari intlayer.config.ts, jalankan npx intlayer config push, lalu hapus di sini.',
-        it: 'Questo flag è dichiarato nella tua configurazione. Rimuovilo da intlayer.config.ts, esegui npx intlayer config push, poi eliminalo qui.',
-        ja: 'このフラグは設定で宣言されています。intlayer.config.ts から削除し、npx intlayer config push を実行してから、ここで削除してください。',
-        ko: '이 플래그는 구성에 선언되어 있습니다. intlayer.config.ts에서 제거하고 npx intlayer config push를 실행한 다음 여기에서 삭제하세요.',
-        pl: 'Ta flaga jest zadeklarowana w Twojej konfiguracji. Usuń ją z intlayer.config.ts, uruchom npx intlayer config push, a potem usuń ją tutaj.',
-        pt: 'Este flag está declarado na sua configuração. Remova-o de intlayer.config.ts, execute npx intlayer config push e depois exclua-o aqui.',
-        ru: 'Этот флаг объявлен в вашей конфигурации. Уберите его из intlayer.config.ts, выполните npx intlayer config push, затем удалите его здесь.',
-        tr: 'Bu bayrak yapılandırmanızda tanımlı. intlayer.config.ts dosyasından kaldırın, npx intlayer config push komutunu çalıştırın, ardından burada silin.',
-        uk: 'Цей флаг оголошено у вашій конфігурації. Приберіть його з intlayer.config.ts, виконайте npx intlayer config push, а потім видаліть його тут.',
-        vi: 'Cờ này được khai báo trong cấu hình của bạn. Xóa nó khỏi intlayer.config.ts, chạy npx intlayer config push, rồi xóa nó tại đây.',
-        zh: '此开关在您的配置中声明。请将其从 intlayer.config.ts 中移除，运行 npx intlayer config push，然后在此处删除。',
-      }),
+      declaredHint: md(
+        t({
+          en: 'This flag is declared in your configuration. Remove it from `intlayer.config.ts`, run `npx intlayer config push`, then delete it here.',
+          'en-GB':
+            'This flag is declared in your configuration. Remove it from `intlayer.config.ts`, run `npx intlayer config push`, then delete it here.',
+          ar: 'هذا العلم مصرّح به في إعداداتك. أزله من `intlayer.config.ts`، وشغّل `npx intlayer config push`، ثم احذفه هنا.',
+          de: 'Dieses Flag ist in deiner Konfiguration deklariert. Entferne es aus `intlayer.config.ts`, führe `npx intlayer config push` aus und lösche es dann hier.',
+          es: 'Este flag está declarado en tu configuración. Quítalo de `intlayer.config.ts`, ejecuta `npx intlayer config push` y luego elimínalo aquí.',
+          fr: 'Ce flag est déclaré dans votre configuration. Retirez-le de `intlayer.config.ts`, lancez `npx intlayer config push`, puis supprimez-le ici.',
+          'he-IL':
+            'הדגל הזה מוצהר בתצורה שלכם. הסירו אותו מ-`intlayer.config.ts`, הריצו `npx intlayer config push`, ואז מחקו אותו כאן.',
+          hi: 'यह फ़्लैग आपके कॉन्फ़िगरेशन में घोषित है। इसे `intlayer.config.ts` से हटाएं, `npx intlayer config push` चलाएं, फिर इसे यहां हटाएं।',
+          id: 'Flag ini dideklarasikan di konfigurasi Anda. Hapus dari `intlayer.config.ts`, jalankan `npx intlayer config push`, lalu hapus di sini.',
+          it: 'Questo flag è dichiarato nella tua configurazione. Rimuovilo da `intlayer.config.ts`, esegui `npx intlayer config push`, poi eliminalo qui.',
+          ja: 'このフラグは設定で宣言されています。`intlayer.config.ts` から削除し、`npx intlayer config push` を実行してから、ここで削除してください。',
+          ko: '이 플래그는 구성에 선언되어 있습니다. `intlayer.config.ts`에서 제거하고 `npx intlayer config push`를 실행한 다음 여기에서 삭제하세요.',
+          pl: 'Ta flaga jest zadeklarowana w Twojej konfiguracji. Usuń ją z `intlayer.config.ts`, uruchom `npx intlayer config push`, a potem usuń ją tutaj.',
+          pt: 'Este flag está declarado na sua configuração. Remova-o de `intlayer.config.ts`, execute `npx intlayer config push` e depois exclua-o aqui.',
+          ru: 'Этот флаг объявлен в вашей конфигурации. Уберите его из `intlayer.config.ts`, выполните `npx intlayer config push`, затем удалите его здесь.',
+          tr: 'Bu bayrak yapılandırmanızda tanımlı. `intlayer.config.ts` dosyasından kaldırın, `npx intlayer config push` komutunu çalıştırın, ardından burada silin.',
+          uk: 'Цей флаг оголошено у вашій конфігурації. Приберіть його з `intlayer.config.ts`, виконайте `npx intlayer config push`, а потім видаліть його тут.',
+          vi: 'Cờ này được khai báo trong cấu hình của bạn. Xóa nó khỏi `intlayer.config.ts`, chạy `npx intlayer config push`, rồi xóa nó tại đây.',
+          zh: '此开关在您的配置中声明。请将其从 `intlayer.config.ts` 中移除，运行 `npx intlayer config push`，然后在此处删除。',
+        })
+      ),
       experimentHint: t({
         en: 'An A/B test is running on this flag. Pause or complete it first.',
         'en-GB':

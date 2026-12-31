@@ -14,12 +14,14 @@ import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, type MouseEvent, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useViewMode } from '#hooks/useViewMode';
@@ -31,6 +33,9 @@ import { DictionaryTable } from '../DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '../DictionaryListDashboard/SortHeader';
 import { DeleteTagsModal } from './DeleteTagsModal';
 import { TagCreationForm } from './TagCreationForm';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'tags';
 
 export const TagList: FC = () => {
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
@@ -181,10 +186,11 @@ export const TagList: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: tags,
     columns,
-    state: { rowSelection },
+    state: { rowSelection, columnVisibility },
     onRowSelectionChange: setRowSelection,
     getRowId: (row) => row.key,
     // A tag only written in dictionaries has nothing to delete
@@ -197,14 +203,26 @@ export const TagList: FC = () => {
     <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
       <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
         <div className="w-full max-w-md max-lg:max-w-none">
-          <SearchInput
-            placeholder={searchPlaceholder.value}
-            name="search"
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-          />
+          <div className="flex w-full items-center gap-2">
+            <SearchInput
+              placeholder={searchPlaceholder.value}
+              name="search"
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+            />
+            <TableColumnsMenu
+              tableId={TABLE_ID}
+              labels={{
+                key: tableHeaders.key,
+                name: tableHeaders.name,
+                description: tableHeaders.description,
+                createdAt: tableHeaders.createdAt,
+              }}
+              requiredColumnId="key"
+            />
+          </div>
         </div>
         <div className="flex items-center gap-2 max-lg:ms-auto max-lg:flex-wrap max-lg:justify-end">
           {selectedCount > 0 && (
@@ -240,7 +258,7 @@ export const TagList: FC = () => {
 
       <div className="flex min-h-0 w-full flex-1">
         <DictionaryTable
-          tableId="tags"
+          tableId={TABLE_ID}
           table={table}
           isPending={isPending}
           noDataFound={noTagView.title.value}

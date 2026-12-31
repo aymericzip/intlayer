@@ -17,8 +17,10 @@ import { keepPreviousData } from '@tanstack/react-query';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { FilterPills } from '#components/Filters/FilterPills';
 import { PageError } from '#components/PageStates/PageStates';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { AdminDataTable } from '../AdminDataTable';
@@ -44,6 +46,9 @@ type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 /** Narrow a search-param value to a {@link CategoryFilter}. */
 const toCategoryFilter = (value: string | undefined): CategoryFilter =>
   CATEGORY_FILTERS.find((category) => category === value) ?? 'i18n-library';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'admin-scans';
 
 /**
  * Admin report of the scanned websites, stored per host: which i18n library,
@@ -176,9 +181,11 @@ export const ScansAdminPageContent: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: scannedHosts,
     columns,
+    state: { columnVisibility },
     getRowId: (row) => row.id,
   });
 
@@ -234,19 +241,34 @@ export const ScansAdminPageContent: FC = () => {
                   technologyId}
               </Button>
             )}
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              value={params.search ?? ''}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-              className="max-w-xs"
-            />
+            <div className="flex w-full items-center gap-2">
+              <SearchInput
+                placeholder={searchPlaceholder.value}
+                value={params.search ?? ''}
+                onChange={(event) =>
+                  setParams({ search: event.target.value, page: 1 })
+                }
+                className="max-w-xs"
+              />
+              <TableColumnsMenu
+                tableId={TABLE_ID}
+                labels={{
+                  host: tableHeaders.host,
+                  technologies: tableHeaders.technologies,
+                  routingStrategy: tableHeaders.routing,
+                  locales: tableHeaders.locales,
+                  lastScore: tableHeaders.score,
+                  scanCount: tableHeaders.scanCount,
+                  lastScannedAt: tableHeaders.scannedAt,
+                }}
+                requiredColumnId="host"
+              />
+            </div>
           </div>
         </div>
 
         <AdminDataTable
-          tableId="admin-scans"
+          tableId={TABLE_ID}
           table={table}
           isPending={scannedHostsQuery.isPending}
           isError={scannedHostsQuery.isError}

@@ -1,31 +1,33 @@
-import { type Dictionary, t } from 'intlayer';
+import { type Dictionary, md, t } from 'intlayer';
 
 const glossaryDashboardContent = {
   key: 'glossary-dashboard',
   content: {
-    description: t({
-      en: 'Terms the AI follows when Intlayer translates your content. With @intlayer/ai on your computer, the CLI only follows those of intlayer.config.ts.',
-      ar: 'المصطلحات التي يتبعها الذكاء الاصطناعي عندما يترجم Intlayer المحتوى. مع @intlayer/ai على جهازك، لا يتبع CLI سوى مصطلحات intlayer.config.ts.',
-      de: 'Begriffe, an die sich die KI hält, wenn Intlayer deine Inhalte übersetzt. Mit @intlayer/ai auf deinem Rechner beachtet die CLI nur die aus intlayer.config.ts.',
-      'en-GB':
-        'Terms the AI follows when Intlayer translates your content. With @intlayer/ai on your computer, the CLI only follows those of intlayer.config.ts.',
-      es: 'Términos que sigue la IA cuando Intlayer traduce tu contenido. Con @intlayer/ai en tu ordenador, la CLI solo sigue los de intlayer.config.ts.',
-      fr: 'Termes suivis par l’IA quand Intlayer traduit votre contenu. Avec @intlayer/ai sur votre ordinateur, la CLI ne suit que ceux d’intlayer.config.ts.',
-      'he-IL':
-        'מונחים שה-AI פועל לפיהם כש-Intlayer מתרגם את התוכן. עם @intlayer/ai במחשב שלכם, ה-CLI פועל רק לפי המונחים של intlayer.config.ts.',
-      hi: 'वे शब्द जिनका AI पालन करता है जब Intlayer आपकी सामग्री का अनुवाद करता है। आपके कंप्यूटर पर @intlayer/ai होने पर CLI केवल intlayer.config.ts के शब्दों का पालन करता है।',
-      id: 'Istilah yang diikuti AI saat Intlayer menerjemahkan konten Anda. Dengan @intlayer/ai di komputer Anda, CLI hanya mengikuti istilah dari intlayer.config.ts.',
-      it: 'Termini seguiti dall’IA quando Intlayer traduce i tuoi contenuti. Con @intlayer/ai sul tuo computer, la CLI segue solo quelli di intlayer.config.ts.',
-      ja: 'Intlayer がコンテンツを翻訳するときに AI が従う用語です。お使いのコンピューターで @intlayer/ai を使う場合、CLI は intlayer.config.ts の用語だけに従います。',
-      ko: 'Intlayer가 콘텐츠를 번역할 때 AI가 따르는 용어입니다. 컴퓨터에서 @intlayer/ai를 사용하면 CLI는 intlayer.config.ts의 용어만 따릅니다.',
-      pl: 'Terminy, których AI przestrzega, gdy Intlayer tłumaczy treści. Z @intlayer/ai na Twoim komputerze CLI uwzględnia tylko te z intlayer.config.ts.',
-      pt: 'Termos que a IA segue quando o Intlayer traduz o seu conteúdo. Com @intlayer/ai no seu computador, a CLI só segue os de intlayer.config.ts.',
-      ru: 'Термины, которым следует ИИ, когда Intlayer переводит ваш контент. С @intlayer/ai на вашем компьютере CLI учитывает только термины из intlayer.config.ts.',
-      tr: 'Intlayer içeriğinizi çevirirken yapay zekânın uyduğu terimler. Bilgisayarınızda @intlayer/ai varsa CLI yalnızca intlayer.config.ts dosyasındakilere uyar.',
-      uk: 'Терміни, яких дотримується ШІ, коли Intlayer перекладає ваш вміст. З @intlayer/ai на вашому комп’ютері CLI враховує лише терміни з intlayer.config.ts.',
-      vi: 'Các thuật ngữ mà AI tuân theo khi Intlayer dịch nội dung của bạn. Với @intlayer/ai trên máy của bạn, CLI chỉ tuân theo thuật ngữ trong intlayer.config.ts.',
-      zh: 'Intlayer 翻译内容时 AI 遵循的术语。在您的电脑上使用 @intlayer/ai 时，CLI 只遵循 intlayer.config.ts 中的术语。',
-    }),
+    description: md(
+      t({
+        en: 'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
+        ar: 'المصطلحات التي يتبعها الذكاء الاصطناعي عندما يترجم Intlayer المحتوى. مع `@intlayer/ai` على جهازك، لا يتبع CLI سوى مصطلحات `intlayer.config.ts`.',
+        de: 'Begriffe, an die sich die KI hält, wenn Intlayer deine Inhalte übersetzt. Mit `@intlayer/ai` auf deinem Rechner beachtet die CLI nur die aus `intlayer.config.ts`.',
+        'en-GB':
+          'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
+        es: 'Términos que sigue la IA cuando Intlayer traduce tu contenido. Con `@intlayer/ai` en tu ordenador, la CLI solo sigue los de `intlayer.config.ts`.',
+        fr: 'Termes suivis par l’IA quand Intlayer traduit votre contenu. Avec `@intlayer/ai` sur votre ordinateur, la CLI ne suit que ceux d’`intlayer.config.ts`.',
+        'he-IL':
+          'מונחים שה-AI פועל לפיהם כש-Intlayer מתרגם את התוכן. עם `@intlayer/ai` במחשב שלכם, ה-CLI פועל רק לפי המונחים של `intlayer.config.ts`.',
+        hi: 'वे शब्द जिनका AI पालन करता है जब Intlayer आपकी सामग्री का अनुवाद करता है। आपके कंप्यूटर पर `@intlayer/ai` होने पर CLI केवल `intlayer.config.ts` के शब्दों का पालन करता है।',
+        id: 'Istilah yang diikuti AI saat Intlayer menerjemahkan konten Anda. Dengan `@intlayer/ai` di komputer Anda, CLI hanya mengikuti istilah dari `intlayer.config.ts`.',
+        it: 'Termini seguiti dall’IA quando Intlayer traduce i tuoi contenuti. Con `@intlayer/ai` sul tuo computer, la CLI segue solo quelli di `intlayer.config.ts`.',
+        ja: 'Intlayer がコンテンツを翻訳するときに AI が従う用語です。お使いのコンピューターで `@intlayer/ai` を使う場合、CLI は `intlayer.config.ts` の用語だけに従います。',
+        ko: 'Intlayer가 콘텐츠를 번역할 때 AI가 따르는 용어입니다. 컴퓨터에서 `@intlayer/ai`를 사용하면 CLI는 `intlayer.config.ts`의 용어만 따릅니다.',
+        pl: 'Terminy, których AI przestrzega, gdy Intlayer tłumaczy treści. Z `@intlayer/ai` na Twoim komputerze CLI uwzględnia tylko te z `intlayer.config.ts`.',
+        pt: 'Termos que a IA segue quando o Intlayer traduz o seu conteúdo. Com `@intlayer/ai` no seu computador, a CLI só segue os de `intlayer.config.ts`.',
+        ru: 'Термины, которым следует ИИ, когда Intlayer переводит ваш контент. С `@intlayer/ai` на вашем компьютере CLI учитывает только термины из `intlayer.config.ts`.',
+        tr: 'Intlayer içeriğinizi çevirirken yapay zekânın uyduğu terimler. Bilgisayarınızda `@intlayer/ai` varsa CLI yalnızca `intlayer.config.ts` dosyasındakilere uyar.',
+        uk: 'Терміни, яких дотримується ШІ, коли Intlayer перекладає ваш вміст. З `@intlayer/ai` на вашому комп’ютері CLI враховує лише терміни з `intlayer.config.ts`.',
+        vi: 'Các thuật ngữ mà AI tuân theo khi Intlayer dịch nội dung của bạn. Với `@intlayer/ai` trên máy của bạn, CLI chỉ tuân theo thuật ngữ trong `intlayer.config.ts`.',
+        zh: 'Intlayer 翻译内容时 AI 遵循的术语。在您的电脑上使用 `@intlayer/ai` 时，CLI 只遵循 `intlayer.config.ts` 中的术语。',
+      })
+    ),
     searchPlaceholder: t({
       en: 'Search a term',
       ar: 'ابحث عن مصطلح',
@@ -242,29 +244,31 @@ const glossaryDashboardContent = {
         vi: 'Cấu hình',
         zh: '配置',
       }),
-      configurationHint: t({
-        en: 'Declared in intlayer.config.ts. Edit it there, then run `intlayer config push`.',
-        ar: 'معرّف في intlayer.config.ts. عدّله هناك ثم شغّل `intlayer config push`.',
-        de: 'In intlayer.config.ts deklariert. Ändere ihn dort und führe dann `intlayer config push` aus.',
-        'en-GB':
-          'Declared in intlayer.config.ts. Edit it there, then run `intlayer config push`.',
-        es: 'Declarado en intlayer.config.ts. Edítalo allí y ejecuta `intlayer config push`.',
-        fr: 'Déclaré dans intlayer.config.ts. Modifiez-le dans ce fichier, puis lancez `intlayer config push`.',
-        'he-IL':
-          'מוגדר ב-intlayer.config.ts. ערכו אותו שם ואז הריצו `intlayer config push`.',
-        hi: 'intlayer.config.ts में घोषित। इसे वहीं संपादित करें, फिर `intlayer config push` चलाएँ।',
-        id: 'Dideklarasikan di intlayer.config.ts. Edit di sana, lalu jalankan `intlayer config push`.',
-        it: 'Dichiarato in intlayer.config.ts. Modificalo lì, poi esegui `intlayer config push`.',
-        ja: 'intlayer.config.ts で宣言されています。そこで編集してから `intlayer config push` を実行してください。',
-        ko: 'intlayer.config.ts에 선언되어 있습니다. 해당 파일에서 수정한 뒤 `intlayer config push`를 실행하세요.',
-        pl: 'Zadeklarowany w intlayer.config.ts. Zmień go tam, a potem uruchom `intlayer config push`.',
-        pt: 'Declarado em intlayer.config.ts. Edite-o lá e execute `intlayer config push`.',
-        ru: 'Объявлен в intlayer.config.ts. Измените его там, затем выполните `intlayer config push`.',
-        tr: 'intlayer.config.ts içinde tanımlı. Orada düzenleyin, ardından `intlayer config push` çalıştırın.',
-        uk: 'Оголошено в intlayer.config.ts. Змініть його там, потім виконайте `intlayer config push`.',
-        vi: 'Được khai báo trong intlayer.config.ts. Hãy sửa ở đó rồi chạy `intlayer config push`.',
-        zh: '在 intlayer.config.ts 中声明。请在该文件中编辑，然后运行 `intlayer config push`。',
-      }),
+      configurationHint: md(
+        t({
+          en: 'Declared in `intlayer.config.ts`. Edit or remove it there, then run `npx intlayer config push`.',
+          ar: 'معرّف في `intlayer.config.ts`. عدّله أو أزله هناك، ثم شغّل `npx intlayer config push`.',
+          de: 'In `intlayer.config.ts` deklariert. Ändere oder entferne ihn dort und führe dann `npx intlayer config push` aus.',
+          'en-GB':
+            'Declared in `intlayer.config.ts`. Edit or remove it there, then run `npx intlayer config push`.',
+          es: 'Declarado en `intlayer.config.ts`. Edítalo o quítalo allí y luego ejecuta `npx intlayer config push`.',
+          fr: 'Déclaré dans `intlayer.config.ts`. Modifiez-le ou retirez-le de ce fichier, puis lancez `npx intlayer config push`.',
+          'he-IL':
+            'מוגדר ב-`intlayer.config.ts`. ערכו או הסירו אותו שם, ואז הריצו `npx intlayer config push`.',
+          hi: '`intlayer.config.ts` में घोषित। इसे वहीं संपादित करें या हटाएँ, फिर `npx intlayer config push` चलाएँ।',
+          id: 'Dideklarasikan di `intlayer.config.ts`. Edit atau hapus di sana, lalu jalankan `npx intlayer config push`.',
+          it: 'Dichiarato in `intlayer.config.ts`. Modificalo o rimuovilo lì, poi esegui `npx intlayer config push`.',
+          ja: '`intlayer.config.ts` で宣言されています。そこで編集または削除してから、`npx intlayer config push` を実行してください。',
+          ko: '`intlayer.config.ts`에 선언되어 있습니다. 해당 파일에서 수정하거나 제거한 뒤 `npx intlayer config push`를 실행하세요.',
+          pl: 'Zadeklarowany w `intlayer.config.ts`. Zmień go lub usuń tam, a potem uruchom `npx intlayer config push`.',
+          pt: 'Declarado em `intlayer.config.ts`. Edite-o ou remova-o lá e depois execute `npx intlayer config push`.',
+          ru: 'Объявлен в `intlayer.config.ts`. Измените или удалите его там, затем выполните `npx intlayer config push`.',
+          tr: '`intlayer.config.ts` içinde tanımlı. Orada düzenleyin veya kaldırın, ardından `npx intlayer config push` komutunu çalıştırın.',
+          uk: 'Оголошено в `intlayer.config.ts`. Змініть або видаліть його там, потім виконайте `npx intlayer config push`.',
+          vi: 'Được khai báo trong `intlayer.config.ts`. Hãy sửa hoặc xóa ở đó, rồi chạy `npx intlayer config push`.',
+          zh: '在 `intlayer.config.ts` 中声明。请在该文件中编辑或移除，然后运行 `npx intlayer config push`。',
+        })
+      ),
       overridden: t({
         en: 'Replaced by the same term of the configuration',
         ar: 'تم استبداله بالمصطلح نفسه في الإعدادات',

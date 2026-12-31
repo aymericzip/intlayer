@@ -2,7 +2,9 @@ import type { AssetAPI } from '@intlayer/backend-contract/asset';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import type { ViewMode } from '#hooks/useViewMode';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import {
@@ -15,6 +17,9 @@ import { formatAssetFormat, formatAssetSize } from './assetFile';
 import { AssetName } from './AssetName';
 import { AssetThumbnail } from './AssetThumbnail';
 import { getAssetPreviewUrl } from './assetUrl';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'assets';
 
 /** Images need less room than the text cards of the other lists. */
 const ASSET_GRID_CLASS_NAME =
@@ -33,6 +38,27 @@ type AssetListProps = Pick<
   renamingAssetId?: string;
   /** Shown instead of an empty list. */
   emptyState: ReactNode;
+};
+
+/** Column picker of the asset table. */
+export const AssetColumnsMenu: FC = () => {
+  const { tableHeaders } = useIntlayer('assets-dashboard-page');
+  const { title: languages } = useIntlayer('asset-locales-modal');
+
+  return (
+    <TableColumnsMenu
+      tableId={TABLE_ID}
+      labels={{
+        preview: tableHeaders.preview,
+        name: tableHeaders.name,
+        format: tableHeaders.format,
+        size: tableHeaders.size,
+        languages,
+        createdAt: tableHeaders.createdAt,
+      }}
+      requiredColumnId="name"
+    />
+  );
 };
 
 /** Assets of the project, as a table or as cards. */
@@ -135,15 +161,17 @@ export const AssetList: FC<AssetListProps> = ({
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: assets,
     columns,
+    state: { columnVisibility },
     getRowId: (asset) => asset.id,
   });
 
   return (
     <DictionaryTable
-      tableId="assets"
+      tableId={TABLE_ID}
       table={table}
       isPending={isPending}
       emptyState={emptyState}

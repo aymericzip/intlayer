@@ -116,7 +116,15 @@ describe('GlossaryTermList', () => {
     expect(page.getAllByRole('button', { name: 'Edit the term' })).toHaveLength(
       1
     );
-    expect(page.getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
+    expect(
+      page
+        .getAllByRole<HTMLButtonElement>('button', { name: 'Delete' })
+        .map(({ disabled }) => disabled)
+    ).toEqual([true, false]);
+    // Explains how to delete the locked one
+    expect(
+      page.getByRole('button', { name: /run npx intlayer config push/ })
+    ).toHaveProperty('disabled', false);
   });
 
   it('limits a reviewer to the translations of their languages', async () => {

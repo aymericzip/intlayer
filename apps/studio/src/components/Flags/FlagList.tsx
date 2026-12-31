@@ -8,7 +8,6 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import {
-  CircleHelp,
   Flag,
   RotateCcw,
   SlidersHorizontal,
@@ -20,6 +19,7 @@ import { getAppExperimentRoute } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { type FC, type ReactNode, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { DataTableCard } from '#components/Dashboard/DictionaryListDashboard/DataTableCard';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
@@ -34,7 +34,9 @@ import {
 import { FilterMenu } from '#components/Filters/FilterMenu';
 import { FilterSection } from '#components/Filters/FilterSection';
 import { Link } from '#components/Link/Link';
+import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
 import { ViewModeToggle } from '#components/ViewMode/ViewModeToggle';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useViewMode, type ViewMode } from '#hooks/useViewMode';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -57,6 +59,9 @@ import {
   isModifiedFlag,
   sortFlags,
 } from './utils/flagFilters';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'flags';
 
 /**
  * Display names of the members who last changed the flags. Only members of
@@ -97,42 +102,30 @@ const FlagDeleteButton: FC<FlagDeleteButtonProps> = ({ flag, onDelete }) => {
   const { delete: content } = useIntlayer('flags-dashboard');
   const lock = getFlagDeletionLock(flag);
 
-  const button = (
-    <Button
-      variant="hoverable"
-      color="error"
-      size="icon-sm"
-      Icon={Trash2}
-      label={content.label.value}
-      disabled={lock !== null}
-      onClick={() => onDelete(flag)}
-    />
-  );
-
-  if (lock === null) return button;
+  if (lock === null) {
+    return (
+      <Button
+        variant="hoverable"
+        color="error"
+        size="icon-sm"
+        Icon={Trash2}
+        label={content.label.value}
+        onClick={() => onDelete(flag)}
+      />
+    );
+  }
 
   const hint = {
     declared: content.declaredHint,
     experiment: content.experimentHint,
-  }[lock].value;
+  }[lock];
 
   return (
-    <PopoverHint
+    <LockedDeleteButton
+      label={content.label.value}
       hint={hint}
-      xAlign="end"
-      className="items-center"
-      panelClassName="max-w-xs whitespace-normal"
-    >
-      {button}
-      {/* A disabled button gets no focus: this one opens the hint */}
-      <Button
-        variant="hoverable"
-        color="text"
-        size="icon-sm"
-        Icon={CircleHelp}
-        label={hint}
-      />
-    </PopoverHint>
+      hintText={String(hint.value)}
+    />
   );
 };
 
@@ -185,6 +178,7 @@ const FlagRows: FC<FlagRowsProps> = ({
   runningExperiments,
   viewMode,
 }) => {
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const { locale } = useLocale();
   const { list } = useIntlayer('flags-dashboard');
   const { flagRules } = useIntlayer('experiments-dashboard');
@@ -377,12 +371,13 @@ const FlagRows: FC<FlagRowsProps> = ({
   const table = useDataTable({
     data: flags,
     columns,
+    state: { columnVisibility },
     getRowId: (flag) => flag.key,
   });
 
   return (
     <DictionaryTable
-      tableId="flags"
+      tableId={TABLE_ID}
       table={table}
       isPending={false}
       noDataFound={list.noFlagsFound.value}
@@ -576,6 +571,19 @@ export const FlagList: FC<FlagListProps> = ({ flags }) => {
             >
               <FlagFiltersPanel filters={filters} onChange={setFilters} />
             </FilterMenu>
+            <TableColumnsMenu
+              tableId={TABLE_ID}
+              labels={{
+                key: content.list.columns.key,
+                type: content.list.columns.type,
+                value: content.list.columns.value,
+                default: content.list.columns.default,
+                rules: flagRules.columnRules,
+                drivenContent: flagRules.columnContent,
+                lastUpdate: content.list.columns.lastUpdate,
+              }}
+              requiredColumnId="key"
+            />
           </div>
         </div>
         <div className="flex items-center gap-2 max-lg:ms-auto">

@@ -12,9 +12,12 @@ import type { Locale } from '@intlayer/types/allLocales';
 import { getLocaleName } from 'intlayer';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { DictionaryTable } from '#components/Dashboard/DictionaryListDashboard/DictionaryTable';
 import { EmptyCell } from '#components/Dashboard/DictionaryListDashboard/EmptyCell';
 import { NoResults } from '#components/EmptyState/NoResults';
+import { LockedDeleteButton } from '#components/LockedDeleteButton/LockedDeleteButton';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { DeleteGlossaryTermModal } from './DeleteGlossaryTermModal';
 import { GlossaryTermForm } from './GlossaryTermForm';
@@ -26,6 +29,9 @@ import {
 type GlossaryTermListProps = {
   terms: GlossaryTermAPI[];
 };
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'glossary';
 
 /**
  * Glossary of the project: the terms of the pushed configuration, read only,
@@ -107,7 +113,10 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
 
         if (source === 'configuration') {
           return (
-            <PopoverHint hint={content.sources.configurationHint.value}>
+            <PopoverHint
+              hint={content.sources.configurationHint}
+              panelClassName="max-w-xs whitespace-normal"
+            >
               <Tag color="neutral" size="xs">
                 {content.sources.configuration}
               </Tag>
@@ -131,7 +140,17 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
       id: 'actions',
       header: '',
       cell: ({ row }) =>
-        row.original.source === 'studio' && (
+        row.original.source === 'configuration' ? (
+          canDelete && (
+            <div className="flex justify-end">
+              <LockedDeleteButton
+                label={content.delete.label.value}
+                hint={content.sources.configurationHint}
+                hintText={String(content.sources.configurationHint.value)}
+              />
+            </div>
+          )
+        ) : (
           <div className="flex justify-end gap-1">
             {canWrite && (
               <Button
@@ -158,9 +177,11 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: filterGlossaryTerms(terms, search),
     columns,
+    state: { columnVisibility },
     getRowId: ({ id, term }) => id ?? `configuration-${term}`,
   });
 
@@ -190,23 +211,34 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
         </EmptyState>
       ) : (
         <>
-          <p className="max-w-3xl px-4 text-neutral md:px-10">
+          <div className="max-w-3xl px-4 text-neutral md:px-10">
             {content.description}
-          </p>
+          </div>
           <div className="flex items-center justify-between gap-4 px-4 max-lg:flex-wrap max-lg:gap-y-3 md:px-10">
             <div className="w-full max-w-md max-lg:max-w-none">
-              <SearchInput
-                name="glossary"
-                aria-label={content.searchPlaceholder.value}
-                placeholder={content.searchPlaceholder.value}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+              <div className="flex w-full items-center gap-2">
+                <SearchInput
+                  name="glossary"
+                  aria-label={content.searchPlaceholder.value}
+                  placeholder={content.searchPlaceholder.value}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <TableColumnsMenu
+                  tableId={TABLE_ID}
+                  labels={{
+                    term: content.columns.term,
+                    translations: content.columns.translations,
+                    source: content.columns.source,
+                  }}
+                  requiredColumnId="term"
+                />
+              </div>
             </div>
             {renderAddButton(true)}
           </div>
           <DictionaryTable
-            tableId="glossary"
+            tableId={TABLE_ID}
             table={table}
             isPending={false}
             emptyState={

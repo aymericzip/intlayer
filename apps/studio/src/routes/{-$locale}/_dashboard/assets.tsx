@@ -22,7 +22,7 @@ import {
 import { useCallback, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ACCEPTED_ASSET_TYPES } from '#components/Assets/assetFile';
-import { AssetList } from '#components/Assets/AssetList';
+import { AssetColumnsMenu, AssetList } from '#components/Assets/AssetList';
 import { AssetLocalesModal } from '#components/Assets/AssetLocalesModal';
 import { AssetPreviewModal } from '#components/Assets/AssetPreviewModal';
 import { useAssetLocales } from '#components/Assets/useAssetLocales';
@@ -171,7 +171,7 @@ function AssetsPage() {
     <DashboardContentLayout title={title}>
       <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-10">
-          <div className="w-full max-w-md">
+          <div className="flex w-full max-w-md items-center gap-2">
             <SearchInput
               name="search"
               placeholder={searchPlaceholder.value}
@@ -180,6 +180,8 @@ function AssetsPage() {
                 setParams({ search: event.target.value, page: 1 })
               }
             />
+            {/* The cards always show the same details */}
+            {viewMode === 'list' && <AssetColumnsMenu />}
           </div>
           <div className="flex items-center gap-2">
             <ViewModeToggle value={viewMode} onChange={setViewMode} />

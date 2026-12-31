@@ -18,16 +18,21 @@ import type { RowSelectionState } from '@tanstack/react-table';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { SortHeader } from '#components/Dashboard/DictionaryListDashboard/SortHeader';
 import { Link } from '#components/Link/Link';
 import { DeleteSelectionButton } from '#components/RowSelection/DeleteSelectionButton';
 import { getSelectionColumn } from '#components/RowSelection/selectionColumn';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { AdminListPagination } from '../AdminListPagination';
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'admin-users';
 
 export const UsersAdminPageContent: FC = () => {
   const formatDate = useDate();
@@ -233,10 +238,11 @@ export const UsersAdminPageContent: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: users,
     columns,
-    state: { rowSelection },
+    state: { rowSelection, columnVisibility },
     onRowSelectionChange: setRowSelection,
     getRowId: (row) => String(row.id),
   });
@@ -254,14 +260,29 @@ export const UsersAdminPageContent: FC = () => {
       <div className="flex size-full flex-1 flex-col gap-4">
         <div className="space-y-4">
           <div className="flex flex-col gap-4 sm:flex-row">
-            <SearchInput
-              placeholder={searchPlaceholder.value}
-              value={params.search}
-              onChange={(event) =>
-                setParams({ search: event.target.value, page: 1 })
-              }
-              className="max-w-md"
-            />
+            <div className="flex w-full items-center gap-2">
+              <SearchInput
+                placeholder={searchPlaceholder.value}
+                value={params.search}
+                onChange={(event) =>
+                  setParams({ search: event.target.value, page: 1 })
+                }
+                className="max-w-md"
+              />
+              <TableColumnsMenu
+                tableId={TABLE_ID}
+                labels={{
+                  name: tableHeaders.name,
+                  id: tableHeaders.id,
+                  email: tableHeaders.email,
+                  emailVerified: tableHeaders.status,
+                  createdAt: tableHeaders.createdAt,
+                  updatedAt: tableHeaders.updatedAt,
+                  active: tableHeaders.active,
+                }}
+                requiredColumnId="name"
+              />
+            </div>
 
             <div className="flex gap-2">
               <Select
@@ -294,7 +315,7 @@ export const UsersAdminPageContent: FC = () => {
         </div>
 
         <AdminDataTable
-          tableId="admin-users"
+          tableId={TABLE_ID}
           table={table}
           isPending={isPending}
           isError={isError}

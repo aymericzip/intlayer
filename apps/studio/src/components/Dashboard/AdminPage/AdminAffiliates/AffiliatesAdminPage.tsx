@@ -22,7 +22,9 @@ import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { SendInvitationModal } from '#components/AffiliatePage/SendInvitationModal';
+import { TableColumnsMenu } from '#components/ColumnsPopover/TableColumnsMenu';
 import { Link } from '#components/Link/Link';
+import { useColumnVisibility } from '#hooks/useColumnVisibility';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
@@ -107,6 +109,9 @@ const PendingInvitationsSection: FC = () => {
     </div>
   );
 };
+
+/** Identifies the list, whose columns can be hidden and reordered. */
+const TABLE_ID = 'admin-affiliates';
 
 export const AffiliatesAdminPage: FC = () => {
   const formatDate = useDate();
@@ -207,9 +212,11 @@ export const AffiliatesAdminPage: FC = () => {
     },
   ];
 
+  const [columnVisibility] = useColumnVisibility(TABLE_ID);
   const table = useDataTable({
     data: affiliates,
     columns,
+    state: { columnVisibility },
     getRowId: (row) => String(row.id),
   });
 
@@ -217,14 +224,27 @@ export const AffiliatesAdminPage: FC = () => {
     <div className="flex size-full flex-1 flex-col items-center p-4">
       <div className="flex size-full flex-1 flex-col gap-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <SearchInput
-            placeholder={content.searchByReferralCode.value}
-            value={params.search}
-            onChange={(event) =>
-              setParams({ search: event.target.value, page: 1 })
-            }
-            className="max-w-md"
-          />
+          <div className="flex w-full items-center gap-2">
+            <SearchInput
+              placeholder={content.searchByReferralCode.value}
+              value={params.search}
+              onChange={(event) =>
+                setParams({ search: event.target.value, page: 1 })
+              }
+              className="max-w-md"
+            />
+            <TableColumnsMenu
+              tableId={TABLE_ID}
+              labels={{
+                id: content.id,
+                referralCode: content.code,
+                status: content.status,
+                commissionRate: content.commission,
+                createdAt: content.created,
+              }}
+              requiredColumnId="referralCode"
+            />
+          </div>
           <Button
             label={content.clickToSendAnInvitation.value}
             onClick={() => setIsModalOpen(true)}
@@ -236,7 +256,7 @@ export const AffiliatesAdminPage: FC = () => {
         <PendingInvitationsSection />
 
         <AdminDataTable
-          tableId="admin-affiliates"
+          tableId={TABLE_ID}
           table={table}
           isPending={isPending}
           isError={isError}
