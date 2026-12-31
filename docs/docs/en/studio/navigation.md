@@ -112,16 +112,18 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 ### Release and measure
 
-| I want to…                        | Go to                                                               | Guide                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Switch a feature flag             | [/flags](https://studio.intlayer.org/flags)                         | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) |
-| See or start an A/B test          | [/experiments](https://studio.intlayer.org/experiments)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)      |
-| Create an A/B test                | [/experiments/new](https://studio.intlayer.org/experiments/new)     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)      |
-| See visitors, pages and locales   | [/analytics](https://studio.intlayer.org/analytics)                 | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)         |
-| See the goals sent with `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)         |
-| Build a conversion funnel         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#funnels) |
-| Scan my site for i18n SEO issues  | [/scanner](https://studio.intlayer.org/scanner)                     |                                                                                                 |
-| Edit my GitHub repository online  | [/ide](https://studio.intlayer.org/ide)                             |                                                                                                 |
+| I want to…                        | Go to                                                                       | Guide                                                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Switch a feature flag             | [/flags](https://studio.intlayer.org/flags)                                 | [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                          |
+| See or start an A/B test          | [/experiments](https://studio.intlayer.org/experiments)                     | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)                               |
+| Create an A/B test                | [/experiments/new](https://studio.intlayer.org/experiments/new)             | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)                               |
+| See visitors, pages and locales   | [/analytics](https://studio.intlayer.org/analytics)                         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)                                  |
+| See the goals sent with `track()` | [/analytics#signals](https://studio.intlayer.org/analytics#signals)         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)                                  |
+| Build a conversion funnel         | [/analytics#funnels](https://studio.intlayer.org/analytics#funnels)         | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#funnels)                          |
+| Delete the analytics data         | [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) | [Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#delete-the-data)                  |
+| Reset the results of an A/B test  | `/experiments/<experiment-key>/setup`                                       | [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md#changing-a-running-experiment) |
+| Scan my site for i18n SEO issues  | [/scanner](https://studio.intlayer.org/scanner)                             |                                                                                                                          |
+| Edit my GitHub repository online  | [/ide](https://studio.intlayer.org/ide)                                     |                                                                                                                          |
 
 ## Move around the interface
 

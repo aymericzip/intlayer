@@ -674,6 +674,18 @@ How visits are counted:
 
 Project members can save funnels. Reviewers can build and explore one, but not save it.
 
+### Delete the data
+
+Project admins can delete the collected data in [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), for example to remove the visits of a test period:
+
+- **Delete the audience**: page views, visitors, locations and navigation. The funnels start again from zero.
+- **Delete the signals**: the goals sent with `track()`.
+- **Delete the content exposures**: how many times each content was shown.
+- **Delete the results of every experiment**: participants and conversions of the A/B tests.
+- **Delete all the analytics data**: all of the above.
+
+The deletion covers every environment of the project and cannot be undone. Your saved funnels, experiments and content are kept, and new visits are still recorded.
+
 ## Frequently Asked Questions
 
 <FAQ>
