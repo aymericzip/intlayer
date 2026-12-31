@@ -14,10 +14,9 @@ import {
   useWatch,
 } from '@intlayer/design-system/form';
 import { ModalActions } from '@intlayer/design-system/modal';
-import type { Locale } from '@intlayer/types/allLocales';
-import { getLocaleName } from 'intlayer';
 import type { FC } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
+import { GlossaryTranslationColumns } from './GlossaryTranslationColumns';
 import { useGlossaryTermSchema } from './useGlossaryTermSchema';
 import {
   getAddedTerm,
@@ -47,7 +46,6 @@ export const GlossaryTermForm: FC<GlossaryTermFormProps> = ({
     doNotTranslate,
     addTerm,
   } = useIntlayer('glossary-dashboard');
-  const { locale: interfaceLocale } = useLocale();
   const { session } = useSession();
   const access = useDictionaryAccess();
   const addGlossaryTerm = useAddGlossaryTerm();
@@ -112,17 +110,12 @@ export const GlossaryTermForm: FC<GlossaryTermFormProps> = ({
         inputLabel={doNotTranslate}
         disabled={isTranslator}
       />
-      {!isKept &&
-        locales.map((locale) => (
-          <FormInput
-            key={locale}
-            name={`translations.${locale}`}
-            label={getLocaleName(locale as Locale, interfaceLocale)}
-            disabled={access.lockedLocales.includes(locale)}
-            lang={locale}
-            dir="auto"
-          />
-        ))}
+      {!isKept && (
+        <GlossaryTranslationColumns
+          locales={locales}
+          lockedLocales={access.lockedLocales}
+        />
+      )}
       <ModalActions>
         <FormButton
           type="submit"
