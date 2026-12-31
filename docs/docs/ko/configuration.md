@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`analytics.deviceSignature`, `analytics.auth` 추가"
   - version: 10.0.0
     date: 2026-12-30
     changes: "AI provider `claude-code`, `codex`, `opencode` 추가. `studio.backendURL`을 `auth.backendURL`로 이동, 이전 키도 계속 동작"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * 프로젝트 멤버를 인식하기 위해 기기의 특성(화면, 프로세서 코어, 플랫폼 등)을 읽을지 여부.
+     * Intlayer provider의 `isCookieEnabled`가 `false`인 동안에는 읽지 않습니다.
+     * 기본값: false
+     */
+    deviceSignature: false,
+
+    /**
      * `INTLAYER_SESSION` 쿠키로 서브도메인 간에 같은 방문을 유지합니다.
      * Intlayer provider의 `isCookieEnabled`가 `false`인 동안에는 쓰지 않습니다.
      * 기본값: false
      */
     crossDomain: false,
+
+    /**
+     * `identify()`에 전달되는 앱의 로그인한 사용자.
+     */
+    auth: {
+      /**
+       * 사용자 JWT의 신뢰할 수 있는 발급자.
+       * 기본값: `database.auth.jwt`의 발급자
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -708,12 +733,15 @@ Intlayer 애널리틱스와 관련된 설정을 정의합니다: 사용자에게
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)
 
-| 필드            | 설명                                                                                                                                                                              | 타입      | 기본값  | 예시    | 참고                                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | 애널리틱스 수집을 활성화합니다(페이지 뷰, 콘텐츠 노출, A/B 이벤트).                                                                                                               | `boolean` | `true`  | `false` | `@intlayer/analytics`가 설치되어 있고 귀속을 위해 `auth.clientId`가 설정되어 있어야 합니다. 그렇지 않으면 `enabled`가 `true`여도 애널리틱스는 비활성 상태로 유지됩니다. |
-| `flushInterval` | 백엔드로 자동 일괄 전송하는 간격(밀리초).                                                                                                                                         | `number`  | `20000` | `10000` |                                                                                                                                                                         |
-| `sampleRate`    | 기록할 세션의 비율, `0`(없음)에서 `1`(전체) 사이.                                                                                                                                 | `number`  | `1`     | `0.5`   | 샘플링은 세션별로 결정적이므로, 기록된 세션은 자신의 모든 이벤트를 보고합니다(부분 퍼널 없음).                                                                          |
-| `crossDomain`   | `INTLAYER_SESSION` 쿠키(30분)로 사이트의 [서브도메인 간에 같은 방문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#서브도메인-간-방문)을 유지합니다. | `boolean` | `false` | `true`  | 각 애플리케이션에서 켜세요. Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안에는 쓰지 않습니다.                                                              |
+| 필드              | 설명                                                                                                                                                                                                                                            | 타입                                                                 | 기본값                       | 예시             | 참고                                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | 애널리틱스 수집을 활성화합니다(페이지 뷰, 콘텐츠 노출, A/B 이벤트).                                                                                                                                                                             | `boolean`                                                            | `true`                       | `false`          | `@intlayer/analytics`가 설치되어 있고 귀속을 위해 `auth.clientId`가 설정되어 있어야 합니다. 그렇지 않으면 `enabled`가 `true`여도 애널리틱스는 비활성 상태로 유지됩니다. |
+| `flushInterval`   | 백엔드로 자동 일괄 전송하는 간격(밀리초).                                                                                                                                                                                                       | `number`                                                             | `20000`                      | `10000`          |                                                                                                                                                                         |
+| `sampleRate`      | 기록할 세션의 비율, `0`(없음)에서 `1`(전체) 사이.                                                                                                                                                                                               | `number`                                                             | `1`                          | `0.5`            | 샘플링은 세션별로 결정적이므로, 기록된 세션은 자신의 모든 이벤트를 보고합니다(부분 퍼널 없음).                                                                          |
+| `deviceSignature` | [프로젝트 멤버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#내-팀)를 인식하기 위해 기기의 특성(화면, 프로세서 코어, 플랫폼, 터치 포인트, 시간대, 언어)을 읽습니다.                                               | `boolean`                                                            | `false`                      | `true`           | Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안에는 읽지 않습니다.                                                                                          |
+| `crossDomain`     | `INTLAYER_SESSION` 쿠키(30분)로 사이트의 [서브도메인 간에 같은 방문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#서브도메인-간-방문)을 유지합니다.                                                               | `boolean`                                                            | `false`                      | `true`           | 각 애플리케이션에서 켜세요. Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안에는 쓰지 않습니다.                                                              |
+| `domains`         | 앱이 제공되며 방문이 같은 보고서에 합산되는 [다른 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#여러-도메인의-사이트). `auth.applicationURL`의 도메인, 그 서브도메인, `routing.domains`는 항상 허용됩니다. | `string[]`                                                           | `undefined`                  | `['example.cn']` | 변경 후 `npx intlayer config push`를 실행하세요. 브라우저 번들에는 포함되지 않습니다.                                                                                   |
+| `auth.jwt`        | `identify()`에 전달되는 JWT의 신뢰할 수 있는 발급자.                                                                                                                                                                                            | `{ jwksURL: string; issuer: string; audience: string }` 또는 그 배열 | `database.auth.jwt`의 발급자 |                  | 변경 후 `npx intlayer config push`를 실행하세요. 브라우저 번들에는 포함되지 않습니다.                                                                                   |
 
 ### 라우팅 구성 (Routing)
 

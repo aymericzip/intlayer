@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "通过 `identify()` 识别已登录用户及其属性，在 Studio 中按语言、身份和属性筛选，`analytics.domains`，报告不再统计团队的访问，`analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` 取代 `useConversion()` 和 `useExperiment()`：实验来自 flag，目标自动归因。Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
@@ -68,7 +71,7 @@ Google Analytics 统计的是流量。Intlayer Analytics 还会告诉你每位�
 <AccordionGroup>
 <Accordion header="轻量">
 
-客户端 **gzip 后约 3.5 KB**，从你自己的 bundle 中懒加载（lazy），并且**大约每 20 秒只发送一次批量请求**。Google Analytics 则从第三方域名加载 `gtag.js`：压缩后约 150 KB，需要解析的 JavaScript 达 450 KB（2026 年 12 月实测）。
+客户端 **gzip 后约 4 KB**，从你自己的 bundle 中懒加载（lazy），并且**大约每 20 秒只发送一次批量请求**。Google Analytics 则从第三方域名加载 `gtag.js`：压缩后约 150 KB，需要解析的 JavaScript 达 450 KB（2026 年 12 月实测）。
 
 </Accordion>
 <Accordion header="一体化平台">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // 只有该域名可以发送事件
+    applicationURL: "https://example.com", // 只有项目的域名可以发送事件
     clientId: "your-client-id", // 也用作分析项目密钥
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // 也用作分析数据摄取端点
@@ -150,11 +153,11 @@ export default config;
 
 发送事件不需要访问密钥具备任何特定权限。`analytics:read` 权限只用于读取报告，例如通过 MCP 服务器读取。
 
-`auth.applicationURL` 为必填项，通过 `npx intlayer config push` 推送到项目。只记录来自该域名及其子域名的事件。对于 `https://example.com`，`www.example.com` 和 `fr.example.com` 会被接受。来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` 请求头的请求（例如原生应用的请求）都会被忽略。如果预发布环境使用其他域名，请创建一个[环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md#use-environments)，并通过 `npx intlayer config push --env staging` 推送其 URL。之后其事件会被接受，并计入相同的报告。
+`auth.applicationURL` 为必填项，通过 `npx intlayer config push` 推送到项目。只记录来自该域名及其子域名，或来自[项目的其他域名](#多个域名上的网站)的事件。对于 `https://example.com`，`www.example.com` 和 `fr.example.com` 会被接受。来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` 请求头的请求（例如原生应用的请求）都会被忽略。如果预发布环境使用其他域名，请创建一个[环境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/studio/projects.md#use-environments)，并通过 `npx intlayer config push --env staging` 推送其 URL。之后其事件会被接受，并计入相同的报告。
 
 每个应用使用一个项目：这样项目的报告只描述一个受众，其功能标志和访问密钥也只影响该应用。项目之间可以[共享字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#projectids-string)，因此多个应用可以使用相同的内容。
 
-如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面不在 `auth.applicationURL` 的域名上。
+如果访问密钥被拒绝，SDK 会在浏览器控制台记录一条错误。要么该密钥不存在（请检查 `auth.clientId`），要么页面不在[项目的域名](#多个域名上的网站)上。
 
 如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `auth.backendURL`。
 
@@ -430,6 +433,133 @@ export default config;
 
 - [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
 
+### 已登录用户
+
+`identify()` 使用你的应用已经发给用户的 JWT，告诉 Intlayer 当前是哪位用户在访问。这样，即使使用多台设备，一位用户每天也只计一次。你还可以描述用户，以便在报告中比较不同群体。
+
+声明由谁签发 token，然后运行 `npx intlayer config push`。如果你已经为 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_database.md) 设置了 `database.auth.jwt`，请跳过此步骤：analytics 默认使用相同的签发方。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+用户登录时调用 `identify()`，退出登录时调用 `identify(null)`：
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // 你的身份验证库
+
+  const token: string = getToken(); // 用户的 JWT
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // 可选：你所了解的用户信息
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` 在每个框架的包中都会返回 `identify`。当身份验证库续期 token 时，请再次调用它，就像上面的 effect 那样。如果 token 已过期，后续事件将不计入任何用户。
+
+- Intlayer 服务器会验证 token 的签名。token 被拒绝不会阻塞任何功能：该访问按匿名统计。
+- `session` 接受你的应用所知道的任何属性，例如 `plan` 或 `company_size`。没有必填属性：没有的属性可以省略，即使只是部分用户没有。
+- 最多保留 20 个属性，总计 2 KB。名称以字母开头，可包含字母、数字、`_` 或 `-`。值可以是文本、数字或布尔值。名称和值最多 64 个字符。其余的会被忽略。
+- 服务器会将 `age` 转换为年龄段，例如 `25-34`，不保留确切年龄。
+- 属性会显示在受众的**已登录用户**下、[漏斗](#漏斗)的**对比**部分以及[筛选器](#筛选访客)中。
+- 属性仅适用于新的访问。过去的统计数据不会改变。
+
+> 切勿发送能识别个人身份的属性，例如邮箱或姓名。年龄和性别属于个人数据：请告知访客你会收集这些信息。
+
+### 你的团队
+
+项目成员的访问带有 `team` 身份，除非你选择它，否则报告不会统计。实验结果也不会统计这些访问。符合以下任一情况的访问属于团队：
+
+- **与 Studio 相同的设备**：某位成员在过去 30 天内使用相同的网络和相同的浏览器打开过 Studio。
+- **相同的邮箱**：传给 `identify()` 的 JWT 包含某位成员的邮箱，且 `email_verified` claim 为 `true`。
+
+如果成员从未打开过 Studio 的网络访问你的网站，则会被计为访客。反之，如果访客与某位成员使用相同的网络和完全相同的浏览器版本，例如在同一间办公室，则会被视为团队成员。启用 `deviceSignature` 即可区分他们：
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // 默认值: false
+  },
+};
+
+export default config;
+```
+
+此时 SDK 还会比较设备的屏幕尺寸、处理器核心数、平台、触控点、时区和语言。
+
+> 读取这些特征属于指纹识别（fingerprinting），在欧盟需要征得访客同意。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时，SDK 不会读取这些特征。该选项默认为 `true`：如果你的网站有同意横幅，请在访客同意之前传入 `false`。
+
+## 多个域名上的网站
+
+应用可以通过子域名（`fr.example.com`）或其他域名（`example.cn`）提供各种语言。请在所有地方使用同一个访问密钥：这样访问会计入相同的报告。
+
+- `auth.applicationURL` 的**子域名**始终被接受。
+- 在 [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#路由配置-(routing)>) 中设置的**各语言环境的域名**同样被接受。
+- **任何其他域名**，例如网站的镜像，请填入 `analytics.domains`。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+修改这些域名后，请运行 `npx intlayer config push`：后端会从项目中读取它们。每个域名也接受其子域名。
+
+报告不会按域名拆分访问。要比较网站的不同版本，请[按语言筛选](#筛选访客)。
+
 ## 跨子域名的访问
 
 默认情况下，访客从 `example.com` 进入 `app.example.com` 时会开始一次新的访问。在每个应用的配置中启用 `crossDomain`，即可保留相同的访问 ID：
@@ -448,7 +578,7 @@ export default config;
 
 SDK 将访问 ID 存储在 `INTLAYER_SESSION` cookie 中，并使用浏览器接受的最宽域名，因此无需填写域名。如果 30 分钟内没有页面浏览或目标，该 cookie 会被删除。此时，在网站上打开的多个标签页计为一次访问。
 
-- 不同域名上的应用（`example.com` 和 `example.app`）仍保留各自的访问。
+- 不同的域名（`example.com` 和 `example.app`）仍保留各自的访问。
 - 报告和漏斗仍然一次只读取一个项目。
 
 > 该 cookie 可能需要访客同意，尤其是在欧盟。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时，SDK 不会写入该 cookie，并会将其删除。
@@ -456,6 +586,8 @@ SDK 将访问 ID 存储在 `INTLAYER_SESSION` cookie 中，并使用浏览器接
 ## 隐私与性能
 
 - **设计上匿名**：会话由轮换 ID 标识；后端永远只存储该 ID 的 **SHA-256 哈希值**，从不存储原始 ID，从不存储 IP 地址。
+- **已登录用户**：使用 [`identify()`](#已登录用户) 后，数据变为假名化数据。后端存储用户 ID 的带密钥哈希值（每个项目各不相同）以及 `session` 的属性，从不存储 token 或邮箱。请在隐私政策中说明这一点。
+- **团队设备**：仅存储打开 Studio 的成员的设备，以带密钥哈希值的形式保存 30 天。访客的哈希值与其比对后即被丢弃。
 - **实验**：`INTLAYER_VISITOR` id 只会随实验的曝光和目标一起发送，因此每位访客只计数一次。
 - **访问**：为了计算[漏斗](#漏斗)，每个会话的页面和目标会按顺序保留 91 天，同时保存哈希后的会话 ID、语言环境和国家/地区代码。
 - **位置**：每日统计和访问只保留国家/地区代码。实时视图还会保留城市和精确到约 1 公里的坐标，为期一小时。两者都来自 CDN 地理位置标头 (`cf-ipcountry`, `x-vercel-ip-country`, …)。如果标头中没有坐标，后端会在本地数据库中查询该 IP，然后将其丢弃（自托管时可用 `GEOIP_DISABLED=true` 关闭）。
@@ -480,7 +612,7 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 
 1. 页面中包含 SDK：已安装 `@intlayer/analytics`，且构建时已设置 `auth.clientId`。
 2. 访问密钥存在且属于您的项目。
-3. 页面位于 `auth.applicationURL` 的域名上。
+3. 页面位于[项目的域名](#多个域名上的网站)上。
 
 此次访问不计入您的统计数据。网站必须可公开访问：无法测试 `localhost`。
 
@@ -496,13 +628,32 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 - **信号**：通过 `track()` 发送的每个目标各有一张按天统计的图表，并列出计入它的实验。
 - **漏斗**：从一个步骤进入下一个步骤的访问占比，按语言环境和国家/地区统计。
 
+默认情况下，除[你的团队](#你的团队)外，所有访客都会被统计。
+
 <StudioView page="analytics" />
+
+### 筛选访客
+
+每个标签页都有自己的筛选按钮，仅对该标签页生效。在受众、信号和漏斗中，选择要统计的访客：
+
+- **语言**：项目的各种语言。漏斗会保留第一步使用其中某种语言的访问。
+- **身份**：所有访客、[已登录用户](#已登录用户)或匿名访客。
+- **我的团队**：[你的团队](#你的团队)默认被排除。可以将其与其他访客一起统计，或仅显示你的团队。
+- **属性**：过去 90 天内你的应用发送给 `identify()` 的每个属性各有一个部分，显示其最常见的 50 个值。**未提供**会选择没有该属性的已登录用户。
+
+同一属性的多个值会累加。多个属性会缩小范围：`plan: pro` 和 `region: Brittany` 只保留同时符合两者的用户。
+
+仅按语言筛选时，所有时间范围仍可用，但用户流最多涵盖最近 90 天。按身份或属性筛选的报告根据访问计算，访问保留 91 天：
+
+- 超过 90 天的时间范围不可用。
+- `/fr/pricing` 计为 `/pricing`，连续重新加载的页面只计一次，因此页面浏览量可能低于未筛选时。
+- 信号不会显示统计了它们的实验。
 
 ### 漏斗
 
 漏斗是一组有顺序的步骤，例如首页、定价、注册、购买。打开[“漏斗”标签页](https://studio.intlayer.org/analytics#funnels)，所有漏斗会以网格显示。点击**创建**可添加漏斗。
 
-- 可以按名称搜索漏斗，也可以按其步骤中的页面或目标搜索。筛选器只保留使用所选信号或页面的漏斗。
+- 可以按名称搜索漏斗，也可以按其步骤中的页面或目标搜索。在筛选器中，**信号**和**页面**只保留使用所选项的漏斗。
 - 拖动卡片的手柄可排列网格，也可以聚焦手柄后按方向键。顺序保存在您的浏览器中。
 - 点击卡片上的**展开**可查看详情，切换到列表可以全宽显示每个漏斗。
 
@@ -515,7 +666,7 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 - 拖动步骤可调整顺序，也可以聚焦其手柄后按上下方向键。
 - 在搜索框中输入带 `*` 的路径可匹配多个页面，例如 `/blog/*`。
 
-**结果**会绘制漏斗：随着访问流失，漏斗逐渐变窄。在每个步骤下方，可以查看流失了多少访问、它们接下来去了哪里，以及到下一步骤的时间中位数。展开**对比**可对各语言环境或国家/地区进行排名，并查看哪些步骤中某一项明显低于其他项。
+**结果**会绘制漏斗：随着访问流失，漏斗逐渐变窄。在每个步骤下方，可以查看流失了多少访问、它们接下来去了哪里，以及到下一步骤的时间中位数。展开**对比**可对各语言环境、国家/地区或[已登录用户](#已登录用户)的属性进行排名，并查看哪些步骤中某一项明显低于其他项。
 
 访问的计算方式：
 
@@ -531,7 +682,7 @@ Intlayer 可视化编辑器中的会话永远不会被计入。
 
 <Question title="为什么 Intlayer Analytics 在 localhost 上没有任何数据？">
 
-只有来自 `auth.applicationURL` 域名或其子域名的事件才会被记录。Intlayer 会忽略来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` header 的请求。对于 staging 域名，请创建一个环境，并通过 `npx intlayer config push --env staging` 推送其 URL。要检查公开网站，请使用 Studio 或 Intlayer 浏览器扩展中的设置测试。
+只有来自 `auth.applicationURL` 域名、其子域名或[项目的其他域名](#多个域名上的网站)的事件才会被记录。Intlayer 会忽略来自 `localhost`、其他域名上的预览部署的事件，以及没有 `Origin` header 的请求。对于 staging 域名，请创建一个环境，并通过 `npx intlayer config push --env staging` 推送其 URL。要检查公开网站，请使用 Studio 或 Intlayer 浏览器扩展中的设置测试。
 
 </Question>
 

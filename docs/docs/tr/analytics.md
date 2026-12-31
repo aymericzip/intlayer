@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`identify()` ile oturum açmış kullanıcılar ve öznitelikleri, Studio'da dile, kimliğe ve özniteliğe göre filtreler, `analytics.domains`, raporların dışında tutulan ekip ziyaretleri, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()`, `useConversion()` ve `useExperiment()` yerine gelir: deneyler flag'lerden gelir, hedefler otomatik olarak atfedilir. Analytics dışa aktarımları `/analytics` giriş noktasına taşındı (ör. `react-intlayer/analytics`) ve paket kökünden kaldırıldı"
@@ -68,7 +71,7 @@ Google Analytics trafiği sayar. Intlayer Analytics ise her ziyaretçinin hangi 
 <AccordionGroup>
 <Accordion header="Hafiflik">
 
-İstemci **gzip ile yaklaşık 3,5 KB** ağırlığındadır, kendi bundle'ınızdan lazy olarak yüklenir ve **yaklaşık 20 saniyede bir tek bir toplu istek** gönderir. Google Analytics `gtag.js` dosyasını üçüncü taraf bir alan adından yükler: sıkıştırılmış hâlde yaklaşık 150 KB, parse edilecek 450 KB JavaScript (Aralık 2026 ölçümü).
+İstemci **gzip ile yaklaşık 4 KB** ağırlığındadır, kendi bundle'ınızdan lazy olarak yüklenir ve **yaklaşık 20 saniyede bir tek bir toplu istek** gönderir. Google Analytics `gtag.js` dosyasını üçüncü taraf bir alan adından yükler: sıkıştırılmış hâlde yaklaşık 150 KB, parse edilecek 450 KB JavaScript (Aralık 2026 ölçümü).
 
 </Accordion>
 <Accordion header="Hepsi bir arada platform">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // Yalnızca bu alan adı olay gönderebilir
+    applicationURL: "https://example.com", // Yalnızca projenin alan adları olay gönderebilir
     clientId: "your-client-id", // Analytics proje anahtarı olarak da kullanılır
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
@@ -150,11 +153,11 @@ export default config;
 
 Access key'in event göndermek için özel bir yetkiye ihtiyacı yoktur. `analytics:read` yetkisi yalnızca raporların okunmasını kapsar, örneğin MCP sunucusundan.
 
-`auth.applicationURL` zorunludur ve projeye `npx intlayer config push` ile gönderilir. Yalnızca bu alan adından ve alt alan adlarından gelen olaylar kaydedilir. `https://example.com` için `www.example.com` ve `fr.example.com` kabul edilir. `localhost`'tan, başka bir alan adındaki preview dağıtımlarından gelen olaylar ve native uygulamalarınki gibi `Origin` başlığı olmayan istekler yok sayılır. Uygulama staging'de başka bir alan adındaysa bir [ortam](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/projects.md#use-environments) oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Olayları kabul edilir ve aynı raporlarda sayılır.
+`auth.applicationURL` zorunludur ve projeye `npx intlayer config push` ile gönderilir. Yalnızca bu alan adından ve alt alan adlarından ya da [projenin diğer alan adlarından](#birden-fazla-alan-adındaki-siteler) gelen olaylar kaydedilir. `https://example.com` için `www.example.com` ve `fr.example.com` kabul edilir. `localhost`'tan, başka bir alan adındaki preview dağıtımlarından gelen olaylar ve native uygulamalarınki gibi `Origin` başlığı olmayan istekler yok sayılır. Uygulama staging'de başka bir alan adındaysa bir [ortam](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/studio/projects.md#use-environments) oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Olayları kabul edilir ve aynı raporlarda sayılır.
 
 Her uygulama için ayrı bir proje kullanın: böylece bir projenin raporları tek bir kitleyi anlatır, flag'leri ve access key'leri de yalnızca bu uygulamayı etkiler. Projeler [sözlükleri paylaşabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#projectids-string), yani birden fazla uygulama aynı içeriği kullanabilir.
 
-Access key reddedilirse SDK tarayıcı konsoluna bir hata yazar. Ya anahtar yoktur (`auth.clientId` değerini kontrol edin) ya da sayfa, `auth.applicationURL` içindeki bir alan adında değildir.
+Access key reddedilirse SDK tarayıcı konsoluna bir hata yazar. Ya anahtar yoktur (`auth.clientId` değerini kontrol edin) ya da sayfa, [projenin bir alan adında](#birden-fazla-alan-adındaki-siteler) değildir.
 
 Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `auth.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
@@ -430,6 +433,133 @@ Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaret
 
 - [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)
 
+### Oturum açmış kullanıcılar
+
+`identify()`, uygulamanızın kullanıcıya zaten verdiği JWT ile Intlayer'a hangi kullanıcının ziyaret ettiğini bildirir. Böylece bir kullanıcı, birden fazla cihazda bile günde bir kez sayılır. Raporlarda grupları karşılaştırmak için kullanıcıyı tanımlayabilirsiniz de.
+
+Token'ları kimin imzaladığını belirtin, ardından `npx intlayer config push` çalıştırın. [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_database.md) için `database.auth.jwt` değerini zaten ayarladıysanız bu adımı atlayın: analytics varsayılan olarak aynı issuer'ları kullanır.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+Kullanıcı oturum açtığında `identify()`, oturumu kapattığında `identify(null)` çağırın:
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // Kimlik doğrulama kütüphaneniz
+
+  const token: string = getToken(); // Kullanıcının JWT'si
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // İsteğe bağlı: kullanıcı hakkında bildikleriniz
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()`, her framework paketinde `identify` döndürür. Yukarıdaki effect'in yaptığı gibi, kimlik doğrulama kütüphaneniz token'ı yenilediğinde tekrar çağırın. Süresi dolmuş bir token ile sonraki olaylar kullanıcısız sayılır.
+
+- Intlayer sunucusu token'ın imzasını doğrular. Reddedilen bir token hiçbir şeyi engellemez: ziyaret anonim olarak sayılır.
+- `session`, uygulamanızın bildiği `plan` veya `company_size` gibi her özniteliği kabul eder. Hiçbiri zorunlu değildir: yalnızca bazı kullanıcılar için bile olsa, elinizde olmayanları atlayın.
+- En fazla 20 öznitelik, toplam 2 KB tutulur. Bir ad harfle başlar ve harf, rakam, `_` veya `-` içerir. Değerler metin, sayı veya boolean'dır. Adlar ve değerler en fazla 64 karakterdir. Diğerleri yok sayılır.
+- Sunucu `age` değerini `25-34` gibi bir aralığa çevirir ve tam yaşı saklamaz.
+- Öznitelikler, kitlede **Oturum açmış kullanıcılar** altında, [hunilerin](#huniler) **Karşılaştır** bölümünde ve [filtrelerde](#ziyaretcileri-filtreleme) görünür.
+- Yalnızca yeni ziyaretlere uygulanır. Geçmiş istatistikler değişmez.
+
+> E-posta veya ad gibi bir kişiyi tanımlayan öznitelikleri asla göndermeyin. Yaş ve cinsiyet kişisel verilerdir: ziyaretçilerinize bunları topladığınızı bildirin.
+
+### Ekibiniz
+
+Proje üyelerinizin ziyaretleri `team` profiline sahiptir ve siz seçmedikçe raporların dışında tutulur. Deney sonuçlarının da dışında tutulurlar. Bir ziyaret şu durumlardan birinde ekibe aittir:
+
+- **Studio ile aynı cihaz**: bir üye son 30 gün içinde aynı ağ ve aynı tarayıcı ile Studio'yu açtı.
+- **Aynı e-posta**: `identify()` fonksiyonuna verilen JWT, `email_verified` claim'i `true` olacak şekilde bir üyenin e-postasını içerir.
+
+Sitenizi, Studio'yu hiç açmadığı bir ağdan ziyaret eden bir üye ziyaretçi olarak sayılır. Tersine, örneğin aynı ofiste, bir üyeyle aynı ağı ve tam olarak aynı tarayıcı sürümünü paylaşan bir ziyaretçi ekipten sanılır. Onları ayırt etmek için `deviceSignature` seçeneğini açın:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // Varsayılan: false
+  },
+};
+
+export default config;
+```
+
+SDK bu durumda cihazın ekran boyutunu, işlemci çekirdeği sayısını, platformunu, dokunma noktalarını, saat dilimini ve dillerini de karşılaştırır.
+
+> Bu özellikleri okumak bir fingerprinting biçimidir ve Avrupa Birliği'nde ziyaretçinin onayını gerektirir. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece SDK bunları okumaz. Bu seçenek varsayılan olarak `true` değerindedir: sitenizde onay banner'ı varsa, ziyaretçi kabul edene kadar `false` geçirin.
+
+## Birden fazla alan adındaki siteler
+
+Bir uygulama dillerini alt alan adlarından (`fr.example.com`) veya başka alan adlarından (`example.cn`) sunabilir. Her yerde aynı access key'i kullanın: ziyaretler böylece aynı raporlarda sayılır.
+
+- `auth.applicationURL` değerinin **alt alan adları** her zaman kabul edilir.
+- [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#yonlendirme-yapılandırması) içinde ayarlanan **locale alan adları** da kabul edilir.
+- Sitenizin bir mirror'ı gibi **diğer tüm alan adları** `analytics.domains` içine yazılır.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+Bu alan adlarını değiştirdikten sonra `npx intlayer config push` çalıştırın: backend bunları projeden okur. Her alan adı kendi alt alan adlarını da kabul eder.
+
+Raporlar ziyaretleri alan adına göre ayırmaz. Sitenizin sürümlerini karşılaştırmak için [dile göre filtreleyin](#ziyaretcileri-filtreleme).
+
 ## Alt alan adları arasında ziyaretler
 
 Varsayılan olarak, `example.com` adresinden `app.example.com` adresine geçen bir ziyaretçi yeni bir ziyaret başlatır. Aynı ziyaret kimliğini korumak için her uygulamanın yapılandırmasında `crossDomain` seçeneğini açın:
@@ -448,7 +578,7 @@ export default config;
 
 SDK, ziyaret kimliğini `INTLAYER_SESSION` cookie'sinde, tarayıcının kabul ettiği en geniş alan adında saklar; bu nedenle girilecek bir alan adı yoktur. Cookie, sayfa görüntüleme veya hedef olmadan geçen 30 dakikanın ardından silinir. Sitede açılan sekmeler böylece tek bir ziyaret sayılır.
 
-- Farklı alan adlarındaki uygulamalar (`example.com` ve `example.app`) ayrı ziyaretler tutar.
+- Farklı alan adları (`example.com` ve `example.app`) ayrı ziyaretler tutar.
 - Raporlar ve huniler yine her seferinde tek bir projeyi okur.
 
 > Bu cookie, özellikle Avrupa Birliği'nde ziyaretçinin onayını gerektirebilir. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece SDK bu cookie'yi yazmaz ve siler.
@@ -456,6 +586,8 @@ SDK, ziyaret kimliğini `INTLAYER_SESSION` cookie'sinde, tarayıcının kabul et
 ## Gizlilik ve Performans
 
 - **Tasarım gereği anonim**: Oturumlar dönen (rotating) bir id ile tanımlanır; arka uç (backend) yalnızca o kimliğin bir **SHA-256 karmasını (hash)** saklar, asla ham id'yi ve asla bir IP adresini saklamaz.
+- **Oturum açmış kullanıcılar**: [`identify()`](#oturum-acmıs-kullanıcılar) ile veriler takma adlı (pseudonymous) hale gelir. Backend, kullanıcı id'sinin her projede farklı olan anahtarlı hash'ini ve `session` özniteliklerini saklar. Token'ı veya e-postayı asla saklamaz. Bunu gizlilik politikanızda belirtin.
+- **Ekip cihazları**: yalnızca Studio'yu açan üyelerin cihazları, anahtarlı hash olarak 30 gün saklanır. Bir ziyaretçinin hash'i bunlarla karşılaştırılır, ardından silinir.
 - **Deneyler**: `INTLAYER_VISITOR` kimliği yalnızca deney gösterimleri ve hedefleriyle gönderilir, böylece her ziyaretçi bir kez sayılır.
 - **Ziyaretler**: [hunileri](#huniler) hesaplamak için her oturumun sayfaları ve hedefleri, hash'lenmiş oturum kimliği, locale ve ülke koduyla birlikte 91 gün boyunca sırayla saklanır.
 - **Konum**: günlük istatistikler ve ziyaretler yalnızca ülke kodunu tutar. Canlı görünüm şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. İkisi de CDN coğrafi konum header'larından (`cf-ipcountry`, `x-vercel-ip-country`, …) gelir. Bu header'larda koordinat yoksa backend IP'yi yerel bir veritabanında arar ve sonra atar (self-hosting yaparken `GEOIP_DISABLED=true` bunu kapatır).
@@ -480,7 +612,7 @@ Yeni olayların Studio'da görünmesi biraz zaman alır. Kurulumu beklemeden tes
 
 1. SDK sayfada: `@intlayer/analytics` yüklü ve `auth.clientId` build sırasında ayarlanmış.
 2. Erişim anahtarı mevcut ve projenize ait.
-3. Sayfa, `auth.applicationURL` alan adlarından birinde.
+3. Sayfa, [projenin alan adlarından](#birden-fazla-alan-adındaki-siteler) birinde.
 
 Bu ziyaret istatistiklerinize sayılmaz. Site herkese açık olmalıdır: `localhost` test edilemez.
 
@@ -496,13 +628,32 @@ Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer
 - **Sinyaller**: `track()` ile gönderilen her hedef için gün bazında bir grafik ve onu sayan deneyler.
 - **Huniler**: bir adımdan sonrakine geçen ziyaretlerin oranı, locale ve ülke bazında.
 
+Varsayılan olarak [ekibiniz](#ekibiniz) dışındaki tüm ziyaretçiler sayılır.
+
 <StudioView page="analytics" />
+
+### Ziyaretçileri filtreleme
+
+Her sekmenin, yalnızca o sekmeye uygulanan kendi filtre düğmesi vardır. Kitle, sinyaller ve hunilerde hangi ziyaretçilerin sayılacağını seçin:
+
+- **Dil**: projenizin dilleri. Bir huni, ilk adımı bu dillerden birinde olan ziyaretleri bırakır.
+- **Kimlik**: tüm ziyaretçiler, [oturum açmış kullanıcılar](#oturum-acmıs-kullanıcılar) veya anonim ziyaretçiler.
+- **Ekibim**: [ekibiniz](#ekibiniz) varsayılan olarak hariçtir. Diğer ziyaretçilerle birlikte dahil edin veya yalnızca ekibinizi gösterin.
+- **Öznitelikler**: uygulamanızın son 90 günde `identify()` ile gönderdiği her öznitelik için, en sık görülen 50 değeriyle bir bölüm. **Belirtilmemiş**, bu özniteliği olmayan oturum açmış kullanıcıları seçer.
+
+Bir özniteliğin birden fazla değeri toplanır. Birden fazla öznitelik seçimi daraltır: `plan: pro` ve `region: Brittany`, her ikisine de uyan kullanıcıları bırakır.
+
+Yalnızca dil seçildiğinde tüm dönemler kullanılabilir, ancak kullanıcı akışı en fazla son 90 günü kapsar. Kimliğe veya özniteliğe göre filtrelenen bir rapor, 91 gün saklanan ziyaretlerden hesaplanır:
+
+- 90 günden uzun dönemler kullanılamaz.
+- `/fr/pricing`, `/pricing` olarak sayılır ve art arda yeniden yüklenen bir sayfa bir kez sayılır, bu nedenle sayfa görüntülemeleri filtresiz duruma göre daha az olabilir.
+- Sinyaller, onları sayan deneyleri göstermez.
 
 ### Huniler
 
 Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi bir ızgarada gösteren [Huniler sekmesini](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Oluştur** düğmesine tıklayın.
 
-- Bir huniyi adına ya da adımlarındaki bir sayfaya veya hedefe göre arayın. Filtreler, seçilen sinyalleri veya sayfaları kullanan hunileri bırakır.
+- Bir huniyi adına ya da adımlarındaki bir sayfaya veya hedefe göre arayın. Filtrelerde **Sinyaller** ve **Sayfalar**, seçilen öğeleri kullanan hunileri bırakır.
 - Izgarayı düzenlemek için bir kartı tutamacından sürükleyin veya tutamaca odaklanıp ok tuşlarına basın. Sıralama tarayıcınızda saklanır.
 - Ayrıntıları görmek için bir kartta **Genişlet** düğmesine tıklayın veya her huniyi tam genişlikte göstermek için listeye geçin.
 
@@ -515,7 +666,7 @@ Açık bir huni **Sonuçlar** ve **Düzenle** arasında geçiş yapar. Adını *
 - Sırasını değiştirmek için bir adımı sürükleyin ya da tutamacına odaklanıp yukarı ve aşağı ok tuşlarına basın.
 - `/blog/*` gibi birden fazla sayfayı eşleştirmek için arama alanına `*` içeren bir yol yazın.
 
-**Sonuçlar** huniyi çizer: ziyaretler kayboldukça huni daralır. Her adımın altında kaç ziyaretin kaybedildiğini, sonra nereye gittiklerini ve sonraki adıma kadar geçen medyan süreyi görürsünüz. Her locale'i veya ülkeyi sıralamak ve birinin diğerlerinin belirgin şekilde altında kaldığı adımları görmek için **Karşılaştır** bölümünü açın.
+**Sonuçlar** huniyi çizer: ziyaretler kayboldukça huni daralır. Her adımın altında kaç ziyaretin kaybedildiğini, sonra nereye gittiklerini ve sonraki adıma kadar geçen medyan süreyi görürsünüz. Her locale'i, ülkeyi veya [oturum açmış kullanıcılarınızın](#oturum-acmıs-kullanıcılar) özniteliklerini sıralamak ve birinin diğerlerinin belirgin şekilde altında kaldığı adımları görmek için **Karşılaştır** bölümünü açın.
 
 Ziyaretler nasıl sayılır:
 
@@ -531,7 +682,7 @@ Proje üyeleri hunileri kaydedebilir. Reviewer'lar bir huni oluşturup inceleyeb
 
 <Question title="Intlayer Analytics localhost'ta neden veri göstermiyor?">
 
-Event'ler yalnızca `auth.applicationURL` domain'inden veya onun bir subdomain'inden geldiğinde kaydedilir. Intlayer; `localhost`'tan, başka bir domain'deki preview deployment'lardan gelen event'leri ve `Origin` header'ı olmayan istekleri yok sayar. Staging domain'i için bir environment oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Herkese açık bir siteyi kontrol etmek için Studio'daki veya Intlayer tarayıcı eklentisindeki kurulum testini kullanın.
+Event'ler yalnızca `auth.applicationURL` domain'inden, onun bir subdomain'inden veya [projenin başka bir domain'inden](#birden-fazla-alan-adındaki-siteler) geldiğinde kaydedilir. Intlayer; `localhost`'tan, başka bir domain'deki preview deployment'lardan gelen event'leri ve `Origin` header'ı olmayan istekleri yok sayar. Staging domain'i için bir environment oluşturun ve URL'sini `npx intlayer config push --env staging` ile gönderin. Herkese açık bir siteyi kontrol etmek için Studio'daki veya Intlayer tarayıcı eklentisindeki kurulum testini kullanın.
 
 </Question>
 

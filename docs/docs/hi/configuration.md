@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`analytics.deviceSignature` और `analytics.auth` जोड़े गए"
   - version: 10.0.0
     date: 2026-12-30
     changes: "`claude-code`, `codex` और `opencode` AI providers जोड़े गए. `studio.backendURL` को `auth.backendURL` में ले जाया गया, पुरानी key अब भी काम करती है"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * प्रोजेक्ट के सदस्यों को पहचानने के लिए डिवाइस की विशेषताएँ (स्क्रीन, processor cores, platform…) पढ़ता है।
+     * जब तक Intlayer provider पर `isCookieEnabled` `false` है, इन्हें कभी नहीं पढ़ा जाता।
+     * डिफ़ॉल्ट: false
+     */
+    deviceSignature: false,
+
+    /**
      * `INTLAYER_SESSION` cookie से एक subdomain से दूसरे तक वही visit बनाए रखता है।
      * जब तक Intlayer provider पर `isCookieEnabled` `false` है, इसे कभी नहीं लिखा जाता।
      * डिफ़ॉल्ट: false
      */
     crossDomain: false,
+
+    /**
+     * App के साइन इन किए हुए उपयोगकर्ता, जो `identify()` को दिए जाते हैं।
+     */
+    auth: {
+      /**
+       * उपयोगकर्ता के JWT के विश्वसनीय issuers।
+       * डिफ़ॉल्ट: `database.auth.jwt` के issuers
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -705,12 +730,15 @@ Intlayer एनालिटिक्स से संबंधित सेट�
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)
 
-| फ़ील्ड            | विवरण                                                                                                                                                                                      | प्रकार     | डिफ़ॉल्ट  | उदाहरण  | नोट                                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | एनालिटिक्स संग्रहण सक्षम करता है (पेज व्यू, कंटेंट एक्सपोज़र, A/B इवेंट्स)।                                                                                                                                | `boolean` | `true`  | `false` | `@intlayer/analytics` इंस्टॉल होना और एट्रिब्यूशन के लिए `auth.clientId` सेट होना आवश्यक है; अन्यथा `enabled` के `true` होने पर भी एनालिटिक्स अक्षम रहता है। |
-| `flushInterval` | बैकएंड को स्वचालित बैच फ़्लश के बीच मिलीसेकंड।                                                                                                                                                      | `number`  | `20000` | `10000` |                                                                                                                                               |
-| `sampleRate`    | रिकॉर्ड करने के लिए सत्रों का अंश, `0` (कोई नहीं) से `1` (सभी) तक।                                                                                                                                 | `number`  | `1`     | `0.5`   | सैंपलिंग प्रति सत्र निर्धारक (deterministic) है, इसलिए एक रिकॉर्ड किया गया सत्र अपने सभी इवेंट्स की रिपोर्ट करता है।                                         |
-| `crossDomain`   | `INTLAYER_SESSION` cookie (30 मिनट) से site के [subdomains के बीच वही visit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#subdomains-के-बीच-visits) बनाए रखता है। | `boolean` | `false` | `true`  | हर application में चालू करें। जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, इसे कभी नहीं लिखा जाता।                                  |
+| फ़ील्ड              | विवरण                                                                                                                                                                                                                                                           | प्रकार                                                                 | डिफ़ॉल्ट                        | उदाहरण           | नोट                                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | एनालिटिक्स संग्रहण सक्षम करता है (पेज व्यू, कंटेंट एक्सपोज़र, A/B इवेंट्स)।                                                                                                                                                                                                     | `boolean`                                                             | `true`                        | `false`          | `@intlayer/analytics` इंस्टॉल होना और एट्रिब्यूशन के लिए `auth.clientId` सेट होना आवश्यक है; अन्यथा `enabled` के `true` होने पर भी एनालिटिक्स अक्षम रहता है। |
+| `flushInterval`   | बैकएंड को स्वचालित बैच फ़्लश के बीच मिलीसेकंड।                                                                                                                                                                                                                           | `number`                                                              | `20000`                       | `10000`          |                                                                                                                                               |
+| `sampleRate`      | रिकॉर्ड करने के लिए सत्रों का अंश, `0` (कोई नहीं) से `1` (सभी) तक।                                                                                                                                                                                                      | `number`                                                              | `1`                           | `0.5`            | सैंपलिंग प्रति सत्र निर्धारक (deterministic) है, इसलिए एक रिकॉर्ड किया गया सत्र अपने सभी इवेंट्स की रिपोर्ट करता है।                                         |
+| `deviceSignature` | [प्रोजेक्ट के सदस्यों](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#आपकी-टीम) को पहचानने के लिए डिवाइस की विशेषताएँ (स्क्रीन, processor cores, platform, touch points, time zone, भाषाएँ) पढ़ता है।                                              | `boolean`                                                             | `false`                       | `true`           | जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, इन्हें कभी नहीं पढ़ा जाता।                                                           |
+| `crossDomain`     | `INTLAYER_SESSION` cookie (30 मिनट) से site के [subdomains के बीच वही visit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#subdomains-के-बीच-visits) बनाए रखता है।                                                                      | `boolean`                                                             | `false`                       | `true`           | हर application में चालू करें। जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, इसे कभी नहीं लिखा जाता।                                  |
+| `domains`         | [दूसरे डोमेन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#कई-domains-पर-चलने-वाली-साइटें) जिन पर app चलता है और जिनकी विज़िट उन्हीं रिपोर्ट में जुड़ती हैं। `auth.applicationURL` का डोमेन, उसके सबडोमेन और `routing.domains` हमेशा स्वीकार किए जाते हैं। | `string[]`                                                            | `undefined`                   | `['example.cn']` | बदलने के बाद `npx intlayer config push` चलाएँ। Browser bundle में कभी शामिल नहीं होता।                                                              |
+| `auth.jwt`        | `identify()` को दिए गए JWT के विश्वसनीय issuers।                                                                                                                                                                                                                  | `{ jwksURL: string; issuer: string; audience: string }` या इनका array | `database.auth.jwt` के issuers |                  | बदलने के बाद `npx intlayer config push` चलाएँ। Browser bundle में कभी शामिल नहीं होता।                                                              |
 
 ### राउटींग कॉन्फ़िगरेशन (Routing)
 

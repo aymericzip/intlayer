@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "إضافة `analytics.deviceSignature` و`analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "إضافة مزودي الذكاء الاصطناعي `claude-code` و`codex` و`opencode`. نقل `studio.backendURL` إلى `auth.backendURL`، والمفتاح القديم ما زال يعمل"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * يقرأ خصائص الجهاز (الشاشة وأنوية المعالج والمنصة…) للتعرف على أعضاء المشروع.
+     * لا تُقرأ أبدًا ما دام `isCookieEnabled` مضبوطًا على `false` في provider الخاص بـ Intlayer.
+     * الافتراضي: false
+     */
+    deviceSignature: false,
+
+    /**
      * يحتفظ بالزيارة نفسها بين النطاقات الفرعية بواسطة cookie باسم `INTLAYER_SESSION`.
      * لا تُكتب أبدًا ما دام `isCookieEnabled` يساوي `false` في provider الخاص بـ Intlayer.
      * الافتراضي: false
      */
     crossDomain: false,
+
+    /**
+     * مستخدمو التطبيق المسجلون، المُمرَّرون إلى `identify()`.
+     */
+    auth: {
+      /**
+       * جهات الإصدار الموثوقة لـ JWT الخاص بالمستخدم.
+       * الافتراضي: جهات الإصدار في `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -702,12 +727,15 @@ export default config;
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md)
 
-| الحقل           | الوصف                                                                                                                                                                                                          | النوع     | الافتراضي | المثال  | ملاحظة                                                                                                                             |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | يُفعّل جمع بيانات التحليلات (مشاهدات الصفحات، حالات ظهور المحتوى، أحداث A/B).                                                                                                                                      | `boolean` | `true`   | `false` | يتطلب تثبيت `@intlayer/analytics` وضبط `auth.clientId` من أجل الإسناد؛ وإلا تبقى التحليلات معطّلة حتى لو كانت `enabled` تساوي `true`. |
-| `flushInterval` | المللي ثانية بين عمليات الإرسال المجمّعة التلقائية إلى الخادم الخلفي.                                                                                                                                            | `number`  | `20000`  | `10000` |                                                                                                                                   |
-| `sampleRate`    | نسبة الجلسات المراد تسجيلها، من `0` (لا شيء) إلى `1` (الكل).                                                                                                                                                    | `number`  | `1`      | `0.5`   | أخذ العينات حتمي لكل جلسة، لذا فإن الجلسة المسجَّلة تُبلّغ عن جميع أحداثها (دون قوائم تحويل جزئية).                                   |
-| `crossDomain`   | يحتفظ [بالزيارة نفسها عبر النطاقات الفرعية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#الزيارات-عبر-النطاقات-الفرعية) للموقع بواسطة cookie باسم `INTLAYER_SESSION` (30 دقيقة). | `boolean` | `false`  | `true`  | فعّله في كل تطبيق. لا تُكتب أبدًا ما دام خيار `isCookieEnabled` في provider الخاص بـ Intlayer يساوي `false`.                          |
+| الحقل             | الوصف                                                                                                                                                                                                                                              | النوع                                                                  | الافتراضي                           | المثال           | ملاحظة                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | يُفعّل جمع بيانات التحليلات (مشاهدات الصفحات، حالات ظهور المحتوى، أحداث A/B).                                                                                                                                                                          | `boolean`                                                              | `true`                             | `false`          | يتطلب تثبيت `@intlayer/analytics` وضبط `auth.clientId` من أجل الإسناد؛ وإلا تبقى التحليلات معطّلة حتى لو كانت `enabled` تساوي `true`. |
+| `flushInterval`   | المللي ثانية بين عمليات الإرسال المجمّعة التلقائية إلى الخادم الخلفي.                                                                                                                                                                                | `number`                                                               | `20000`                            | `10000`          |                                                                                                                                   |
+| `sampleRate`      | نسبة الجلسات المراد تسجيلها، من `0` (لا شيء) إلى `1` (الكل).                                                                                                                                                                                        | `number`                                                               | `1`                                | `0.5`            | أخذ العينات حتمي لكل جلسة، لذا فإن الجلسة المسجَّلة تُبلّغ عن جميع أحداثها (دون قوائم تحويل جزئية).                                   |
+| `deviceSignature` | يقرأ خصائص الجهاز (الشاشة وأنوية المعالج والمنصة ونقاط اللمس والمنطقة الزمنية واللغات) للتعرف على [أعضاء المشروع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#فريقك).                                               | `boolean`                                                              | `false`                            | `true`           | لا تُقرأ أبدًا ما دام الخيار `isCookieEnabled` في provider الخاص بـ Intlayer مضبوطًا على `false`.                                     |
+| `crossDomain`     | يحتفظ [بالزيارة نفسها عبر النطاقات الفرعية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#الزيارات-عبر-النطاقات-الفرعية) للموقع بواسطة cookie باسم `INTLAYER_SESSION` (30 دقيقة).                                     | `boolean`                                                              | `false`                            | `true`           | فعّله في كل تطبيق. لا تُكتب أبدًا ما دام خيار `isCookieEnabled` في provider الخاص بـ Intlayer يساوي `false`.                          |
+| `domains`         | [نطاقات أخرى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#مواقع-على-عدة-نطاقات) يُقدَّم عليها التطبيق، وتنضم زياراتها إلى التقارير نفسها. نطاق `auth.applicationURL` ونطاقاته الفرعية و`routing.domains` مقبولة دائمًا. | `string[]`                                                             | `undefined`                        | `['example.cn']` | شغّل `npx intlayer config push` بعد التغيير. لا يُضمَّن أبدًا في bundle المتصفح.                                                        |
+| `auth.jwt`        | جهات الإصدار الموثوقة لـ JWT المُمرَّر إلى `identify()`.                                                                                                                                                                                               | `{ jwksURL: string; issuer: string; audience: string }` أو مصفوفة منها | جهات الإصدار في `database.auth.jwt` |                  | شغّل `npx intlayer config push` بعد التغيير. لا يُضمَّن أبدًا في bundle المتصفح.                                                        |
 
 ### إعدادات التوجيه (Routing)
 

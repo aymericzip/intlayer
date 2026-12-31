@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`identify()` によるログイン中のユーザーとその属性、Studio での言語・ユーザーの種類・属性によるフィルター、`analytics.domains`、レポートからのチームの訪問の除外、`analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` が `useConversion()` と `useExperiment()` を置き換えます。実験はフラグから決まり、ゴールは自動で紐づけられます。Analytics のエクスポートを `/analytics` エントリーポイントに移動（例: `react-intlayer/analytics`）し、パッケージのルートから削除"
@@ -68,7 +71,7 @@ Google Analytics が数えるのはトラフィックです。Intlayer Analytics
 <AccordionGroup>
 <Accordion header="軽量">
 
-クライアントは **gzip 後で約 3.5 KB**。自分のバンドルから lazy ロードされ、**約 20 秒ごとに 1 回のバッチリクエスト**だけを送信します。Google Analytics はサードパーティのドメインから `gtag.js` を読み込みます。圧縮後で約 150 KB、パースが必要な JavaScript は 450 KB です（2026 年 12 月時点の計測）。
+クライアントは **gzip 後で約 4 KB**。自分のバンドルから lazy ロードされ、**約 20 秒ごとに 1 回のバッチリクエスト**だけを送信します。Google Analytics はサードパーティのドメインから `gtag.js` を読み込みます。圧縮後で約 150 KB、パースが必要な JavaScript は 450 KB です（2026 年 12 月時点の計測）。
 
 </Accordion>
 <Accordion header="オールインワンのプラットフォーム">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // このドメインだけがイベントを送信できます
+    applicationURL: "https://example.com", // プロジェクトのドメインだけがイベントを送信できます
     clientId: "your-client-id", // アナリティクスプロジェクトキーとしても使用されます
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // アナリティクスデータ収集エンドポイントとしても使用されます
@@ -150,11 +153,11 @@ export default config;
 
 イベントの送信にアクセスキーの特別な権限は必要ありません。`analytics:read` 権限は、MCP サーバーなどからレポートを読み取る場合にのみ必要です。
 
-`auth.applicationURL` は必須で、`npx intlayer config push` でプロジェクトに送信されます。記録されるのは、そのドメインとサブドメインから送信されたイベントだけです。`https://example.com` の場合、`www.example.com` と `fr.example.com` も受け付けます。`localhost`、別ドメインのプレビューデプロイからのイベント、ネイティブアプリのように `Origin` ヘッダーのないリクエストは無視されます。ステージングが別ドメインの場合は、[環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md#use-environments)を作成し、`npx intlayer config push --env staging` でその URL を送信してください。そのイベントは受け付けられ、同じレポートに集計されます。
+`auth.applicationURL` は必須で、`npx intlayer config push` でプロジェクトに送信されます。記録されるのは、そのドメインとサブドメイン、または[プロジェクトの他のドメイン](#複数のドメインにまたがるサイト)から送信されたイベントだけです。`https://example.com` の場合、`www.example.com` と `fr.example.com` も受け付けます。`localhost`、別ドメインのプレビューデプロイからのイベント、ネイティブアプリのように `Origin` ヘッダーのないリクエストは無視されます。ステージングが別ドメインの場合は、[環境](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/studio/projects.md#use-environments)を作成し、`npx intlayer config push --env staging` でその URL を送信してください。そのイベントは受け付けられ、同じレポートに集計されます。
 
 アプリごとに 1 つのプロジェクトを使用してください。プロジェクトのレポートが単一のオーディエンスを表し、フラグとアクセスキーもそのアプリだけに影響します。プロジェクト間で[辞書を共有](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#projectids-string)できるため、複数のアプリで同じコンテンツを使えます。
 
-アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページが `auth.applicationURL` のドメイン上にないかのいずれかです。
+アクセスキーが拒否されると、SDK はブラウザコンソールにエラーを出力します。キーが存在しない（`auth.clientId` を確認してください）か、ページが[プロジェクトのドメイン](#複数のドメインにまたがるサイト)上にないかのいずれかです。
 
 Intlayerをセルフホスト（self-host）している場合、`auth.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 
@@ -430,6 +433,133 @@ export default config;
 
 - [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)
 
+### ログイン中のユーザー
+
+`identify()` は、アプリがすでにユーザーに発行している JWT を使って、どのユーザーが訪問しているかを Intlayer に伝えます。これにより、複数のデバイスを使っていても、ユーザーは 1 日に 1 回だけ集計されます。ユーザーの情報を付け加えて、レポートでグループを比較することもできます。
+
+トークンに署名する発行者を宣言し、`npx intlayer config push` を実行します。[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md) 用に `database.auth.jwt` を設定済みの場合、この手順は不要です。analytics はデフォルトで同じ発行者を使います。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+ユーザーがログインしたら `identify()` を、ログアウトしたら `identify(null)` を呼び出します。
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // お使いの認証ライブラリ
+
+  const token: string = getToken(); // ユーザーの JWT
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // 任意: ユーザーについてわかっていること
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` は、どのフレームワークのパッケージでも `identify` を返します。上の effect のように、認証ライブラリがトークンを更新したら再度呼び出してください。トークンの期限が切れていると、以降のイベントはユーザーなしで集計されます。
+
+- Intlayer サーバーがトークンの署名を検証します。トークンが拒否されても何もブロックされず、訪問は匿名として集計されます。
+- `session` には、`plan` や `company_size` など、アプリが把握している任意の属性を渡せます。必須の属性はありません。一部のユーザーだけでも、わからない属性は省略してください。
+- 保持される属性は最大 20 個、合計 2 KB です。名前は英字で始まり、英字、数字、`_`、`-` を使えます。値はテキスト、数値、真偽値です。名前と値はそれぞれ最大 64 文字です。それ以外は無視されます。
+- サーバーは `age` を `25-34` のような年齢層に変換し、正確な年齢は保持しません。
+- 属性は、オーディエンスの**ログイン中のユーザー**、[ファネル](#ファネル)の**比較**セクション、[フィルター](#訪問者を絞り込む)に表示されます。
+- 属性は新しい訪問にのみ適用されます。過去の統計は変わりません。
+
+> メールアドレスや名前など、個人を特定する属性は決して送信しないでください。年齢と性別は個人データです。収集していることを訪問者に知らせてください。
+
+### 自分のチーム
+
+プロジェクトのメンバーの訪問には `team` プロファイルが付き、選択しない限りレポートから除外されます。実験の結果からも除外されます。次のいずれかの場合、訪問はチームのものとみなされます。
+
+- **Studio と同じデバイス**: メンバーが過去 30 日以内に、同じネットワークと同じブラウザで Studio を開いた場合。
+- **同じメールアドレス**: `identify()` に渡された JWT にメンバーのメールアドレスが含まれ、`email_verified` クレームが `true` の場合。
+
+Studio を開いたことのないネットワークからサイトを訪れたメンバーは、訪問者として集計されます。逆に、同じオフィスにいる場合など、ネットワークとブラウザの正確なバージョンがメンバーと同じ訪問者は、チームとみなされます。区別するには `deviceSignature` を有効にします。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // デフォルト: false
+  },
+};
+
+export default config;
+```
+
+すると SDK は、デバイスの画面サイズ、プロセッサのコア数、プラットフォーム、タッチポイント、タイムゾーン、言語も比較します。
+
+> これらの特徴を読み取ることはフィンガープリントの一種で、欧州連合では訪問者の同意が必要です。Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間、SDK は読み取りません。このオプションのデフォルトは `true` です。サイトに同意バナーがある場合は、訪問者が同意するまで `false` を渡してください。
+
+## 複数のドメインにまたがるサイト
+
+アプリは、サブドメイン（`fr.example.com`）や別のドメイン（`example.cn`）から各言語を配信できます。すべてで同じアクセスキーを使えば、訪問は同じレポートに集計されます。
+
+- `auth.applicationURL` の**サブドメイン**は常に受け付けられます。
+- [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md#ルーティング設定-(routing)>) で設定した**ロケールのドメイン**も受け付けられます。
+- サイトのミラーなど、**その他のドメイン**は `analytics.domains` に指定します。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+これらのドメインを変更したら `npx intlayer config push` を実行してください。バックエンドはプロジェクトから読み込みます。各ドメインのサブドメインも受け付けられます。
+
+レポートは訪問をドメイン別に分けません。サイトのバージョンを比較するには、[言語でフィルター](#訪問者を絞り込む)してください。
+
 ## サブドメインをまたぐ訪問
 
 デフォルトでは、`example.com` から `app.example.com` に移動した訪問者は新しい訪問を開始します。同じ訪問 ID を維持するには、各アプリケーションの設定で `crossDomain` を有効にします。
@@ -448,7 +578,7 @@ export default config;
 
 SDK は訪問 ID を `INTLAYER_SESSION` Cookie に保存します。ブラウザが受け入れる最も広いドメインに保存されるため、ドメインを指定する必要はありません。Cookie は、ページビューもゴールもないまま 30 分経過すると削除されます。サイトで開いた複数のタブは 1 回の訪問として数えられます。
 
-- 異なるドメインのアプリケーション（`example.com` と `example.app`）の訪問は別々のままです。
+- 異なるドメイン（`example.com` と `example.app`）の訪問は別々のままです。
 - レポートとファネルが読み取るのは、これまでどおり一度に 1 つのプロジェクトです。
 
 > この Cookie には、特に欧州連合において、訪問者の同意が必要な場合があります。Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間、SDK はこの Cookie を書き込まず、削除します。
@@ -456,6 +586,8 @@ SDK は訪問 ID を `INTLAYER_SESSION` Cookie に保存します。ブラウザ
 ## プライバシーとパフォーマンス
 
 - **設計上の匿名性**: セッションは回転するIDによって識別されます。バックエンドはそのIDの**SHA-256ハッシュ**のみを保存し、生のIDやIPアドレスは決して保存しません。
+- **ログイン中のユーザー**: [`identify()`](#ログイン中のユーザー) を使うと、データは仮名化されたデータになります。バックエンドは、プロジェクトごとに異なるユーザー ID の鍵付きハッシュと、`session` の属性を保存します。トークンやメールアドレスは決して保存しません。プライバシーポリシーに記載してください。
+- **チームのデバイス**: Studio を開いたメンバーのデバイスだけが、鍵付きハッシュとして 30 日間保存されます。訪問者のハッシュは、それらと比較された後に破棄されます。
 - **実験**: `INTLAYER_VISITOR` の id は実験の露出とゴールとともにのみ送信されるため、各訪問者は一度だけカウントされます。
 - **訪問**: [ファネル](#ファネル)を計算するため、各セッションのページとゴールを順番どおりに 91 日間保持します。あわせて、ハッシュ化したセッション ID、ロケール、国コードも保存します。
 - **位置情報**: 日次統計と訪問に残るのは国コードだけです。ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。どちらも CDN のジオロケーションヘッダー (`cf-ipcountry`, `x-vercel-ip-country`, …) から取得します。ヘッダーに座標がない場合、バックエンドはローカルデータベースで IP を検索し、その後破棄します（セルフホスト時は `GEOIP_DISABLED=true` で無効化できます）。
@@ -480,7 +612,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 
 1. SDK がページにあること：`@intlayer/analytics` がインストールされ、ビルド時に `auth.clientId` が設定されている。
 2. アクセスキーが存在し、あなたのプロジェクトに属していること。
-3. ページが `auth.applicationURL` のドメイン上にあること。
+3. ページが[プロジェクトのドメイン](#複数のドメインにまたがるサイト)上にあること。
 
 このアクセスは統計に含まれません。サイトは公開されている必要があり、`localhost` はテストできません。
 
@@ -496,13 +628,32 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 - **シグナル**: `track()` で送られたゴールごとの日別グラフと、それを計上した実験。
 - **ファネル**: あるステップから次のステップへ進んだ訪問の割合。ロケール別、国別に表示します。
 
+デフォルトでは、[自分のチーム](#自分のチーム)を除くすべての訪問者が集計されます。
+
 <StudioView page="analytics" />
+
+### 訪問者を絞り込む
+
+各タブには専用のフィルターボタンがあり、そのタブにのみ適用されます。オーディエンス、シグナル、ファネルで、集計する訪問者を選びます。
+
+- **言語**: プロジェクトの言語。ファネルには、最初のステップがそのいずれかの言語だった訪問が残ります。
+- **ユーザーの種類**: すべての訪問者、[ログイン中のユーザー](#ログイン中のユーザー)、または匿名の訪問者。
+- **自分のチーム**: [自分のチーム](#自分のチーム)はデフォルトで除外されます。他の訪問者と合わせて含めるか、自分のチームだけを表示できます。
+- **属性**: 過去 90 日間にアプリが `identify()` に送信した属性ごとに 1 つのセクションがあり、出現頻度の高い 50 個の値が表示されます。**未設定**は、その属性がないログイン中のユーザーを選択します。
+
+1 つの属性で複数の値を選ぶと、対象が加算されます。複数の属性を選ぶと、対象が絞り込まれます。`plan: pro` と `region: Brittany` では、両方に一致するユーザーが残ります。
+
+言語だけで絞り込む場合はすべての期間を使えますが、ユーザーフローの対象は最長で過去 90 日間になります。ユーザーの種類や属性で絞り込んだレポートは、91 日間保存される訪問から計算されます。
+
+- 90 日を超える期間は利用できません。
+- `/fr/pricing` は `/pricing` として集計され、連続して再読み込みされたページは 1 回と数えられるため、ページビューはフィルターなしの場合より少なくなることがあります。
+- シグナルには、それを集計した実験は表示されません。
 
 ### ファネル
 
 ファネルは、ホームページ、料金、登録、購入のように順番に並んだステップのリストです。[「ファネル」タブ](https://studio.intlayer.org/analytics#funnels)を開くと、すべてのファネルがグリッドで表示されます。追加するには**作成**をクリックします。
 
-- ファネルは、名前のほか、ステップに含まれるページやゴールでも検索できます。フィルターを使うと、選択したシグナルやページを使っているファネルだけが残ります。
+- ファネルは、名前のほか、ステップに含まれるページやゴールでも検索できます。フィルターの**シグナル**と**ページ**では、選択した項目を使っているファネルだけが残ります。
 - カードのハンドルをドラッグしてグリッドを並べ替えます。ハンドルにフォーカスして矢印キーを押しても移動できます。順序はブラウザに保存されます。
 - カードの**拡大**をクリックすると詳細が表示されます。リストに切り替えると、各ファネルが全幅で表示されます。
 
@@ -515,7 +666,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 - ステップをドラッグして並べ替えます。ハンドルにフォーカスして上下の矢印キーを押しても移動できます。
 - 検索欄に `/blog/*` のように `*` を含むパスを入力すると、複数のページに一致します。
 
-**結果**はファネルを図で表示し、訪問が失われるほど細くなります。各ステップの下で、失われた訪問の数、その後の移動先、次のステップまでの時間の中央値を確認できます。**比較**を開くと、ロケールや国を順位付けし、他より明らかに低いステップを確認できます。
+**結果**はファネルを図で表示し、訪問が失われるほど細くなります。各ステップの下で、失われた訪問の数、その後の移動先、次のステップまでの時間の中央値を確認できます。**比較**を開くと、ロケール、国、または[ログイン中のユーザー](#ログイン中のユーザー)の属性を順位付けし、他より明らかに低いステップを確認できます。
 
 訪問の数え方:
 
@@ -531,7 +682,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 
 <Question title="localhost で Intlayer Analytics にデータが表示されないのはなぜですか？">
 
-イベントは、`auth.applicationURL` のドメインまたはそのサブドメインから送信された場合にのみ記録されます。Intlayer は、`localhost` からのイベント、別ドメインのプレビューデプロイからのイベント、`Origin` ヘッダーのないリクエストを無視します。ステージングドメインの場合は environment を作成し、`npx intlayer config push --env staging` でその URL を push してください。公開サイトを確認するには、Studio または Intlayer ブラウザ拡張機能のセットアップテストを使用します。
+イベントは、`auth.applicationURL` のドメイン、そのサブドメイン、または[プロジェクトの他のドメイン](#複数のドメインにまたがるサイト)から送信された場合にのみ記録されます。Intlayer は、`localhost` からのイベント、別ドメインのプレビューデプロイからのイベント、`Origin` ヘッダーのないリクエストを無視します。ステージングドメインの場合は environment を作成し、`npx intlayer config push --env staging` でその URL を push してください。公開サイトを確認するには、Studio または Intlayer ブラウザ拡張機能のセットアップテストを使用します。
 
 </Question>
 

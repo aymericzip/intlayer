@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "נוספו `analytics.deviceSignature` ו-`analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "נוספו ספקי ה-AI `claude-code`, `codex` ו-`opencode`. העברת `studio.backendURL` אל `auth.backendURL`, המפתח הישן עדיין עובד"
@@ -410,11 +413,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * קורא מאפיינים של המכשיר (מסך, ליבות מעבד, פלטפורמה…) כדי לזהות את חברי הפרויקט.
+     * לעולם לא נקראים כל עוד `isCookieEnabled` הוא `false` ב-provider של Intlayer.
+     * ברירת מחדל: false
+     */
+    deviceSignature: false,
+
+    /**
      * שומר על אותו ביקור במעבר בין תת-דומיינים, באמצעות ה-cookie `INTLAYER_SESSION`.
      * לעולם לא נכתב כל עוד `isCookieEnabled` הוא `false` ב-provider של Intlayer.
      * ברירת מחדל: false
      */
     crossDomain: false,
+
+    /**
+     * המשתמשים המחוברים של האפליקציה, שמועברים ל-`identify()`.
+     */
+    auth: {
+      /**
+       * ה-issuers המהימנים של ה-JWT של המשתמש.
+       * ברירת מחדל: ה-issuers של `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -714,12 +739,15 @@ Live Content מעדכן את התוכן של אפליקציה שרצה, גם ב�
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)
 
-| שדה             | תיאור                                                                                                                                                                                                | טיפוס     | ברירת מחדל | דוגמה   | הערה                                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | מפעיל איסוף אנליטיקה (צפיות בדפים, חשיפות תוכן, אירועי A/B).                                                                                                                                         | `boolean` | `true`     | `false` | דורש התקנה של `@intlayer/analytics` והגדרת `auth.clientId` לשיוך; אחרת האנליטיקה תישאר מושבתת גם אם `enabled` מוגדר כ-`true`. |
-| `flushInterval` | אלפיות שנייה בין שליחות אוטומטיות במקבצים ל-backend.                                                                                                                                                 | `number`  | `20000`    | `10000` |                                                                                                                               |
-| `sampleRate`    | חלק יחסי של הפעלות (sessions) להקלטה, מ-`0` (ללא) עד `1` (כולן).                                                                                                                                     | `number`  | `1`        | `0.5`   | הדגימה היא דטרמיניסטית לכל session, כך ש-session מוקלט מדווח על כל האירועים שלו (ללא משפכים חלקיים).                          |
-| `crossDomain`   | שומר על [אותו ביקור בין תת-הדומיינים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#ביקורים-בין-תת-דומיינים) של האתר, באמצעות ה-cookie `INTLAYER_SESSION` (30 דקות). | `boolean` | `false`    | `true`  | יש להפעיל בכל אפליקציה. לעולם לא נכתב כל עוד האפשרות `isCookieEnabled` של ה-provider של Intlayer היא `false`.                 |
+| שדה               | תיאור                                                                                                                                                                                                                                                              | טיפוס                                                                | ברירת מחדל                       | דוגמה            | הערה                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | מפעיל איסוף אנליטיקה (צפיות בדפים, חשיפות תוכן, אירועי A/B).                                                                                                                                                                                                       | `boolean`                                                            | `true`                           | `false`          | דורש התקנה של `@intlayer/analytics` והגדרת `auth.clientId` לשיוך; אחרת האנליטיקה תישאר מושבתת גם אם `enabled` מוגדר כ-`true`. |
+| `flushInterval`   | אלפיות שנייה בין שליחות אוטומטיות במקבצים ל-backend.                                                                                                                                                                                                               | `number`                                                             | `20000`                          | `10000`          |                                                                                                                               |
+| `sampleRate`      | חלק יחסי של הפעלות (sessions) להקלטה, מ-`0` (ללא) עד `1` (כולן).                                                                                                                                                                                                   | `number`                                                             | `1`                              | `0.5`            | הדגימה היא דטרמיניסטית לכל session, כך ש-session מוקלט מדווח על כל האירועים שלו (ללא משפכים חלקיים).                          |
+| `deviceSignature` | קורא מאפיינים של המכשיר (מסך, ליבות מעבד, פלטפורמה, נקודות מגע, אזור זמן, שפות) כדי לזהות את [חברי הפרויקט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#הצוות-שלכם).                                                             | `boolean`                                                            | `false`                          | `true`           | לעולם לא נקראים כל עוד האפשרות `isCookieEnabled` של ה-provider של Intlayer היא `false`.                                       |
+| `crossDomain`     | שומר על [אותו ביקור בין תת-הדומיינים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#ביקורים-בין-תת-דומיינים) של האתר, באמצעות ה-cookie `INTLAYER_SESSION` (30 דקות).                                                               | `boolean`                                                            | `false`                          | `true`           | יש להפעיל בכל אפליקציה. לעולם לא נכתב כל עוד האפשרות `isCookieEnabled` של ה-provider של Intlayer היא `false`.                 |
+| `domains`         | [דומיינים נוספים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#אתרים-בכמה-דומיינים) שבהם האפליקציה מוגשת, ושהביקורים בהם נכללים באותם דוחות. הדומיין של `auth.applicationURL`, תת-הדומיינים שלו ו-`routing.domains` מתקבלים תמיד. | `string[]`                                                           | `undefined`                      | `['example.cn']` | הריצו `npx intlayer config push` אחרי שינוי. לעולם לא נכלל ב-bundle של הדפדפן.                                                |
+| `auth.jwt`        | ה-issuers המהימנים של ה-JWT שמועבר ל-`identify()`.                                                                                                                                                                                                                 | `{ jwksURL: string; issuer: string; audience: string }` או מערך שלהם | ה-issuers של `database.auth.jwt` |                  | הריצו `npx intlayer config push` אחרי שינוי. לעולם לא נכלל ב-bundle של הדפדפן.                                                |
 
 ### הגדרות ניתוב (Routing)
 

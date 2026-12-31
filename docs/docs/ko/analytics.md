@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`identify()`로 식별하는 로그인한 사용자와 속성, Studio의 언어·사용자 구분·속성 필터, `analytics.domains`, 보고서에서 제외되는 팀 방문, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()`가 `useConversion()`과 `useExperiment()`를 대체합니다. 실험은 플래그에서 정해지고 목표는 자동으로 귀속됩니다. Analytics 내보내기를 `/analytics` 엔트리 포인트로 이동 (예: `react-intlayer/analytics`)하고 패키지 루트에서 제거"
@@ -68,7 +71,7 @@ Google Analytics는 트래픽을 셉니다. Intlayer Analytics는 각 방문자�
 <AccordionGroup>
 <Accordion header="가벼움">
 
-클라이언트는 **gzip 기준 약 3.5 KB**이며, 여러분의 번들에서 lazy 로드되고 **약 20초마다 한 번의 배치 요청**만 보냅니다. Google Analytics는 서드파티 도메인에서 `gtag.js`를 불러옵니다. 압축 기준 약 150 KB, 파싱해야 할 JavaScript는 450 KB입니다(2026년 12월 측정).
+클라이언트는 **gzip 기준 약 4 KB**이며, 여러분의 번들에서 lazy 로드되고 **약 20초마다 한 번의 배치 요청**만 보냅니다. Google Analytics는 서드파티 도메인에서 `gtag.js`를 불러옵니다. 압축 기준 약 150 KB, 파싱해야 할 JavaScript는 450 KB입니다(2026년 12월 측정).
 
 </Accordion>
 <Accordion header="올인원 플랫폼">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // 이 도메인만 이벤트를 보낼 수 있습니다
+    applicationURL: "https://example.com", // 프로젝트의 도메인만 이벤트를 보낼 수 있습니다
     clientId: "your-client-id", // Analytics 프로젝트 키로도 사용됨
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // Analytics 이벤트 수집 엔드포인트로도 사용됨
@@ -150,11 +153,11 @@ export default config;
 
 이벤트를 보내는 데 액세스 키의 특별한 권한은 필요 없습니다. `analytics:read` 권한은 MCP 서버 등에서 리포트를 읽을 때만 적용됩니다.
 
-`auth.applicationURL`은 필수이며 `npx intlayer config push`로 프로젝트에 전송됩니다. 해당 도메인과 하위 도메인에서 보낸 이벤트만 기록됩니다. `https://example.com`이면 `www.example.com`과 `fr.example.com`이 허용됩니다. `localhost`, 다른 도메인의 프리뷰 배포에서 온 이벤트와 네이티브 앱처럼 `Origin` 헤더가 없는 요청은 무시됩니다. 스테이징이 다른 도메인에 있으면 [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md#use-environments)을 만들고 `npx intlayer config push --env staging`으로 해당 URL을 전송하세요. 그러면 이벤트가 허용되고 같은 보고서에 집계됩니다.
+`auth.applicationURL`은 필수이며 `npx intlayer config push`로 프로젝트에 전송됩니다. 해당 도메인과 하위 도메인, 또는 [프로젝트의 다른 도메인](#여러-도메인의-사이트)에서 보낸 이벤트만 기록됩니다. `https://example.com`이면 `www.example.com`과 `fr.example.com`이 허용됩니다. `localhost`, 다른 도메인의 프리뷰 배포에서 온 이벤트와 네이티브 앱처럼 `Origin` 헤더가 없는 요청은 무시됩니다. 스테이징이 다른 도메인에 있으면 [환경](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/studio/projects.md#use-environments)을 만들고 `npx intlayer config push --env staging`으로 해당 URL을 전송하세요. 그러면 이벤트가 허용되고 같은 보고서에 집계됩니다.
 
 앱마다 프로젝트를 하나씩 사용하세요. 그러면 프로젝트의 보고서가 하나의 사용자층만 나타내고, 플래그와 액세스 키도 그 앱에만 영향을 줍니다. 프로젝트끼리 [사전을 공유](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#projectids-string)할 수 있으므로 여러 앱이 같은 콘텐츠를 사용할 수 있습니다.
 
-액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 `auth.applicationURL`의 도메인에 있지 않은 경우입니다.
+액세스 키가 거부되면 SDK가 브라우저 콘솔에 오류를 기록합니다. 키가 존재하지 않거나(`auth.clientId` 확인), 페이지가 [프로젝트의 도메인](#여러-도메인의-사이트)에 있지 않은 경우입니다.
 
 직접 Intlayer를 호스팅(self-host)하는 경우, `auth.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 
@@ -430,6 +433,133 @@ export default config;
 
 - [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)
 
+### 로그인한 사용자
+
+`identify()`는 앱이 이미 사용자에게 발급하는 JWT로 어떤 사용자가 방문 중인지 Intlayer에 알려 줍니다. 그러면 여러 기기를 사용하더라도 사용자는 하루에 한 번만 집계됩니다. 보고서에서 그룹을 비교할 수 있도록 사용자를 설명하는 정보도 전달할 수 있습니다.
+
+토큰에 서명하는 발급자를 선언한 다음 `npx intlayer config push`를 실행하세요. [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md)용으로 `database.auth.jwt`를 이미 설정했다면 이 단계를 건너뛰세요. analytics는 기본적으로 같은 발급자를 사용합니다.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+사용자가 로그인하면 `identify()`를, 로그아웃하면 `identify(null)`을 호출하세요.
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // 사용 중인 인증 라이브러리
+
+  const token: string = getToken(); // 사용자의 JWT
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // 선택 사항: 사용자에 대해 알고 있는 정보
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()`는 모든 프레임워크 패키지에서 `identify`를 반환합니다. 위의 effect처럼 인증 라이브러리가 토큰을 갱신하면 다시 호출하세요. 토큰이 만료되면 이후 이벤트는 사용자 없이 집계됩니다.
+
+- Intlayer 서버가 토큰의 서명을 검증합니다. 토큰이 거부되어도 아무것도 차단되지 않으며, 방문은 익명으로 집계됩니다.
+- `session`에는 `plan`이나 `company_size`처럼 앱이 알고 있는 모든 속성을 넣을 수 있습니다. 필수 속성은 없습니다. 일부 사용자에게만 없더라도 모르는 속성은 생략하세요.
+- 속성은 최대 20개, 총 2 KB까지 보관됩니다. 이름은 영문자로 시작하며 영문자, 숫자, `_`, `-`를 포함할 수 있습니다. 값은 텍스트, 숫자 또는 불리언입니다. 이름과 값은 최대 64자입니다. 그 외는 무시됩니다.
+- 서버는 `age`를 `25-34` 같은 연령대로 변환하며 정확한 나이는 보관하지 않습니다.
+- 속성은 오디언스의 **로그인한 사용자**, [퍼널](#퍼널)의 **비교** 섹션, [필터](#방문자-필터링)에 표시됩니다.
+- 속성은 새 방문에만 적용됩니다. 과거 통계는 바뀌지 않습니다.
+
+> 이메일이나 이름처럼 개인을 식별하는 속성은 절대 보내지 마세요. 나이와 성별은 개인정보입니다. 이를 수집한다는 사실을 방문자에게 알리세요.
+
+### 내 팀
+
+프로젝트 멤버의 방문에는 `team` 프로필이 지정되며, 직접 선택하지 않는 한 보고서에서 제외됩니다. 실험 결과에서도 제외됩니다. 다음 중 하나에 해당하면 팀의 방문입니다.
+
+- **Studio와 같은 기기**: 멤버가 최근 30일 이내에 같은 네트워크와 같은 브라우저로 Studio를 열었습니다.
+- **같은 이메일**: `identify()`에 전달된 JWT에 멤버의 이메일이 있고 `email_verified` 클레임이 `true`입니다.
+
+Studio를 연 적이 없는 네트워크에서 사이트를 방문한 멤버는 방문자로 집계됩니다. 반대로 같은 사무실에 있는 경우처럼 네트워크와 정확한 브라우저 버전이 멤버와 같은 방문자는 팀으로 간주됩니다. 둘을 구분하려면 `deviceSignature`를 켜세요.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // 기본값: false
+  },
+};
+
+export default config;
+```
+
+그러면 SDK가 기기의 화면 크기, 프로세서 코어 수, 플랫폼, 터치 포인트, 시간대, 언어도 비교합니다.
+
+> 이러한 특성을 읽는 것은 핑거프린팅의 한 형태이며, 유럽 연합에서는 방문자의 동의가 필요합니다. Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안에는 SDK가 이를 읽지 않습니다. 이 옵션의 기본값은 `true`입니다. 사이트에 동의 배너가 있다면 방문자가 동의할 때까지 `false`를 전달하세요.
+
+## 여러 도메인의 사이트
+
+앱은 서브도메인(`fr.example.com`)이나 다른 도메인(`example.cn`)에서 언어를 제공할 수 있습니다. 모든 곳에서 같은 액세스 키를 사용하세요. 그러면 방문이 같은 보고서에 집계됩니다.
+
+- `auth.applicationURL`의 **서브도메인**은 항상 허용됩니다.
+- [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#라우팅-구성-(routing)>)에 설정한 **로케일의 도메인**도 허용됩니다.
+- 사이트의 미러와 같은 **그 밖의 도메인**은 `analytics.domains`에 추가합니다.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+이 도메인을 변경한 후 `npx intlayer config push`를 실행하세요. 백엔드가 프로젝트에서 도메인을 읽습니다. 각 도메인의 서브도메인도 허용됩니다.
+
+보고서는 방문을 도메인별로 나누지 않습니다. 사이트의 버전을 비교하려면 [언어로 필터링](#방문자-필터링)하세요.
+
 ## 서브도메인 간 방문
 
 기본적으로 `example.com`에서 `app.example.com`으로 이동한 방문자는 새 방문을 시작합니다. 같은 방문 ID를 유지하려면 각 애플리케이션의 설정에서 `crossDomain`을 켜세요.
@@ -448,7 +578,7 @@ export default config;
 
 SDK는 방문 ID를 브라우저가 허용하는 가장 넓은 도메인의 `INTLAYER_SESSION` 쿠키에 저장하므로 도메인을 입력할 필요가 없습니다. 이 쿠키는 페이지 조회나 목표 없이 30분이 지나면 삭제됩니다. 사이트에서 연 여러 탭은 하나의 방문으로 집계됩니다.
 
-- 서로 다른 도메인의 애플리케이션(`example.com`과 `example.app`)은 방문이 따로 유지됩니다.
+- 서로 다른 도메인(`example.com`과 `example.app`)은 방문이 따로 유지됩니다.
 - 보고서와 퍼널은 여전히 한 번에 하나의 프로젝트만 읽습니다.
 
 > 이 쿠키는 특히 유럽 연합에서 방문자의 동의가 필요할 수 있습니다. Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안 SDK는 이 쿠키를 쓰지 않고 삭제합니다.
@@ -456,6 +586,8 @@ SDK는 방문 ID를 브라우저가 허용하는 가장 넓은 도메인의 `INT
 ## 프라이버시 & 성능
 
 - **설계상 익명(Anonymous by design)**: 세션은 회전하는(rotating) ID로 식별되며, 백엔드는 해당 ID의 **SHA-256 해시**만 저장합니다. 원시 ID나 IP 주소는 절대 저장하지 않습니다.
+- **로그인한 사용자**: [`identify()`](#로그인한-사용자)를 사용하면 데이터가 가명 데이터가 됩니다. 백엔드는 프로젝트마다 다른 사용자 ID의 키 기반 해시와 `session`의 속성을 저장합니다. 토큰이나 이메일은 절대 저장하지 않습니다. 개인정보 처리방침에 이를 명시하세요.
+- **팀 기기**: Studio를 여는 멤버의 기기만 키 기반 해시로 30일 동안 저장됩니다. 방문자의 해시는 이와 비교한 뒤 폐기됩니다.
 - **실험**: `INTLAYER_VISITOR` id는 실험 노출 및 목표와 함께만 전송되므로 각 방문자는 한 번만 집계됩니다.
 - **방문**: [퍼널](#퍼널)을 계산하기 위해 각 세션의 페이지와 목표를 순서대로 91일 동안 보관하며, 해시된 세션 ID, 로케일, 국가 코드도 함께 저장합니다.
 - **위치 정보**: 일별 통계와 방문에는 국가 코드만 남습니다. 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. 둘 다 CDN 지리적 위치 헤더 (`cf-ipcountry`, `x-vercel-ip-country`, …)에서 가져옵니다. 헤더에 좌표가 없으면 백엔드가 로컬 데이터베이스에서 IP를 조회한 뒤 버립니다(셀프 호스팅 시 `GEOIP_DISABLED=true`로 끌 수 있습니다).
@@ -480,7 +612,7 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 
 1. SDK가 페이지에 있는지: `@intlayer/analytics`가 설치되어 있고 빌드 시점에 `auth.clientId`가 설정되어 있어야 합니다.
 2. 액세스 키가 존재하며 해당 프로젝트에 속해 있는지.
-3. 페이지가 `auth.applicationURL`의 도메인에 있는지.
+3. 페이지가 [프로젝트의 도메인](#여러-도메인의-사이트)에 있는지.
 
 이 방문은 통계에 포함되지 않습니다. 사이트는 공개되어 있어야 하며, `localhost`는 테스트할 수 없습니다.
 
@@ -496,13 +628,32 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 - **신호**: `track()`으로 보낸 목표마다 하나씩 표시되는 일별 그래프와 이를 집계한 실험.
 - **퍼널**: 한 단계에서 다음 단계로 넘어간 방문의 비율, 로케일별 및 국가별.
 
+기본적으로 [내 팀](#내-팀)을 제외한 모든 방문자가 집계됩니다.
+
 <StudioView page="analytics" />
+
+### 방문자 필터링
+
+각 탭에는 해당 탭에만 적용되는 자체 필터 버튼이 있습니다. 오디언스, 신호, 퍼널에서 집계할 방문자를 선택하세요.
+
+- **언어**: 프로젝트의 언어입니다. 퍼널에는 첫 단계가 그중 하나의 언어인 방문이 남습니다.
+- **사용자 구분**: 모든 방문자, [로그인한 사용자](#로그인한-사용자) 또는 익명 방문자.
+- **내 팀**: [내 팀](#내-팀)은 기본적으로 제외됩니다. 다른 방문자와 함께 포함하거나 내 팀만 표시하세요.
+- **속성**: 최근 90일 동안 앱이 `identify()`로 보낸 속성마다 섹션이 하나씩 있으며, 가장 자주 나온 값 50개가 표시됩니다. **미입력**은 이 속성이 없는 로그인한 사용자를 선택합니다.
+
+한 속성에서 여러 값을 선택하면 대상이 더해집니다. 여러 속성을 선택하면 범위가 좁아집니다. `plan: pro`와 `region: Brittany`는 둘 다 일치하는 사용자만 남깁니다.
+
+언어만 선택하면 모든 기간을 사용할 수 있지만, 사용자 흐름은 최대 최근 90일까지 표시됩니다. 사용자 구분이나 속성으로 필터링한 보고서는 91일 동안 보관되는 방문을 기준으로 계산됩니다.
+
+- 90일보다 긴 기간은 사용할 수 없습니다.
+- `/fr/pricing`은 `/pricing`으로 집계되고 연속으로 새로고침한 페이지는 한 번만 집계되므로, 페이지 조회수가 필터가 없을 때보다 적을 수 있습니다.
+- 신호에는 이를 집계한 실험이 표시되지 않습니다.
 
 ### 퍼널
 
 퍼널은 홈페이지, 가격, 가입, 구매처럼 순서가 있는 단계 목록입니다. [퍼널 탭](https://studio.intlayer.org/analytics#funnels)을 열면 모든 퍼널이 그리드로 표시됩니다. 퍼널을 추가하려면 **생성**을 클릭하세요.
 
-- 퍼널을 이름으로 검색하거나, 단계에 포함된 페이지나 목표로 검색하세요. 필터를 사용하면 선택한 신호나 페이지를 사용하는 퍼널만 남습니다.
+- 퍼널을 이름으로 검색하거나, 단계에 포함된 페이지나 목표로 검색하세요. 필터의 **신호**와 **페이지**에서는 선택한 항목을 사용하는 퍼널만 남습니다.
 - 카드의 핸들을 드래그해 그리드를 정렬하거나, 핸들에 포커스를 두고 화살표 키를 누르세요. 순서는 브라우저에 저장됩니다.
 - 카드에서 **확대**를 클릭하면 세부 정보가 표시됩니다. 목록으로 전환하면 각 퍼널이 전체 너비로 표시됩니다.
 
@@ -515,7 +666,7 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 - 단계를 드래그해 순서를 바꾸거나, 핸들에 포커스를 두고 위아래 화살표 키를 누르세요.
 - 검색란에 `/blog/*`처럼 `*`가 포함된 경로를 입력하면 여러 페이지와 일치합니다.
 
-**결과**는 퍼널을 그림으로 보여 주며, 방문이 이탈할수록 좁아집니다. 각 단계 아래에서 이탈한 방문 수, 그다음 이동한 곳, 다음 단계까지 걸린 시간의 중앙값을 확인할 수 있습니다. **비교**를 펼치면 로케일이나 국가의 순위를 매기고, 다른 곳보다 뚜렷이 낮은 단계를 볼 수 있습니다.
+**결과**는 퍼널을 그림으로 보여 주며, 방문이 이탈할수록 좁아집니다. 각 단계 아래에서 이탈한 방문 수, 그다음 이동한 곳, 다음 단계까지 걸린 시간의 중앙값을 확인할 수 있습니다. **비교**를 펼치면 로케일, 국가 또는 [로그인한 사용자](#로그인한-사용자)의 속성별로 순위를 매기고, 다른 항목보다 뚜렷이 낮은 단계를 볼 수 있습니다.
 
 방문 집계 방식:
 
@@ -531,7 +682,7 @@ Intlayer 비주얼 에디터 안의 세션은 집계되지 않습니다.
 
 <Question title="localhost에서 Intlayer Analytics에 데이터가 표시되지 않는 이유는 무엇인가요?">
 
-이벤트는 `auth.applicationURL`의 도메인 또는 그 서브도메인에서 발생한 경우에만 기록됩니다. Intlayer는 `localhost`의 이벤트, 다른 도메인의 preview 배포에서 온 이벤트, `Origin` 헤더가 없는 요청을 무시합니다. staging 도메인을 사용하려면 environment를 만들고 `npx intlayer config push --env staging`으로 해당 URL을 push하세요. 공개 사이트를 확인하려면 Studio나 Intlayer 브라우저 확장 프로그램의 설정 테스트를 사용하세요.
+이벤트는 `auth.applicationURL`의 도메인, 그 서브도메인 또는 [프로젝트의 다른 도메인](#여러-도메인의-사이트)에서 발생한 경우에만 기록됩니다. Intlayer는 `localhost`의 이벤트, 다른 도메인의 preview 배포에서 온 이벤트, `Origin` 헤더가 없는 요청을 무시합니다. staging 도메인을 사용하려면 environment를 만들고 `npx intlayer config push --env staging`으로 해당 URL을 push하세요. 공개 사이트를 확인하려면 Studio나 Intlayer 브라우저 확장 프로그램의 설정 테스트를 사용하세요.
 
 </Question>
 

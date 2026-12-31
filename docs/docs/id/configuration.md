@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Menambahkan `analytics.deviceSignature` dan `analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "Menambahkan AI provider `claude-code`, `codex`, dan `opencode`. `studio.backendURL` pindah ke `auth.backendURL`, key lama tetap berfungsi"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * Membaca ciri perangkat (layar, core prosesor, platform…) untuk mengenali anggota proyek.
+     * Tidak pernah dibaca selama `isCookieEnabled` bernilai `false` pada provider Intlayer.
+     * Default: false
+     */
+    deviceSignature: false,
+
+    /**
      * Mempertahankan kunjungan yang sama dari satu subdomain ke subdomain lain, dengan cookie `INTLAYER_SESSION`.
      * Tidak pernah ditulis selama `isCookieEnabled` bernilai `false` pada provider Intlayer.
      * Default: false
      */
     crossDomain: false,
+
+    /**
+     * Pengguna aplikasi yang masuk, diberikan ke `identify()`.
+     */
+    auth: {
+      /**
+       * Issuer tepercaya dari JWT pengguna.
+       * Default: Issuer dari `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -712,12 +737,15 @@ Analitik bersifat opt-out: aktif secara default dan mulai mengumpulkan data begi
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md)
 
-| Field           | Deskripsi                                                                                                                                                                                                          | Tipe      | Default | Contoh  | Catatan                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B).                                                                                                                              | `boolean` | `true`  | `false` | Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
-| `flushInterval` | Milidetik antara pengiriman batch otomatis ke backend.                                                                                                                                                             | `number`  | `20000` | `10000` |                                                                                                                                                                         |
-| `sampleRate`    | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                                                                                                                                                 | `number`  | `1`     | `0.5`   | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                          |
-| `crossDomain`   | Mempertahankan [kunjungan yang sama di semua subdomain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#kunjungan-lintas-subdomain) situs, dengan cookie `INTLAYER_SESSION` (30 menit). | `boolean` | `false` | `true`  | Aktifkan di setiap aplikasi. Tidak pernah ditulis selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`.                                                |
+| Field             | Deskripsi                                                                                                                                                                                                                                                                      | Tipe                                                                   | Default                         | Contoh           | Catatan                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B).                                                                                                                                                                                          | `boolean`                                                              | `true`                          | `false`          | Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
+| `flushInterval`   | Milidetik antara pengiriman batch otomatis ke backend.                                                                                                                                                                                                                         | `number`                                                               | `20000`                         | `10000`          |                                                                                                                                                                         |
+| `sampleRate`      | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                                                                                                                                                                                                             | `number`                                                               | `1`                             | `0.5`            | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                          |
+| `deviceSignature` | Membaca ciri perangkat (layar, core prosesor, platform, titik sentuh, zona waktu, bahasa) untuk mengenali [anggota proyek](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#tim-anda).                                                               | `boolean`                                                              | `false`                         | `true`           | Tidak pernah dibaca selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`.                                                                              |
+| `crossDomain`     | Mempertahankan [kunjungan yang sama di semua subdomain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#kunjungan-lintas-subdomain) situs, dengan cookie `INTLAYER_SESSION` (30 menit).                                                             | `boolean`                                                              | `false`                         | `true`           | Aktifkan di setiap aplikasi. Tidak pernah ditulis selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`.                                                |
+| `domains`         | [Domain lain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#situs-di-beberapa-domain) tempat aplikasi disajikan, yang kunjungannya masuk ke laporan yang sama. Domain `auth.applicationURL`, subdomainnya, dan `routing.domains` selalu diterima. | `string[]`                                                             | `undefined`                     | `['example.cn']` | Jalankan `npx intlayer config push` setelah mengubahnya. Tidak pernah disertakan dalam bundle browser.                                                                  |
+| `auth.jwt`        | Issuer tepercaya dari JWT yang diberikan ke `identify()`.                                                                                                                                                                                                                      | `{ jwksURL: string; issuer: string; audience: string }` atau array-nya | Issuer dari `database.auth.jwt` |                  | Jalankan `npx intlayer config push` setelah mengubahnya. Tidak pernah disertakan dalam bundle browser.                                                                  |
 
 ### Konfigurasi Routing (Routing)
 

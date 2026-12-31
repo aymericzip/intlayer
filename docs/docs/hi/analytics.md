@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`identify()` के साथ साइन इन किए हुए उपयोगकर्ता और उनके attributes, Studio में भाषा, पहचान और attribute के फ़िल्टर, `analytics.domains`, टीम की विज़िट रिपोर्ट से बाहर, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` अब `useConversion()` और `useExperiment()` की जगह लेता है: प्रयोग flags से आते हैं, लक्ष्य अपने-आप attribute होते हैं। Analytics एक्सपोर्ट `/analytics` एंट्री पॉइंट पर ले जाए गए (जैसे `react-intlayer/analytics`) और पैकेज रूट से हटा दिए गए"
@@ -68,7 +71,7 @@ Google Analytics ट्रैफ़िक गिनता है। Intlayer Ana
 <AccordionGroup>
 <Accordion header="हल्का (Lightweight)">
 
-क्लाइंट का साइज़ **gzip के बाद लगभग 3.5 KB** है, यह आपके अपने bundle से lazy लोड होता है और **लगभग हर 20 सेकंड में सिर्फ़ एक batched request** भेजता है। Google Analytics `gtag.js` को एक थर्ड-पार्टी डोमेन से लोड करता है: लगभग 150 KB कंप्रेस्ड, और parse करने के लिए 450 KB JavaScript (दिसंबर 2026 में मापा गया)।
+क्लाइंट का साइज़ **gzip के बाद लगभग 4 KB** है, यह आपके अपने bundle से lazy लोड होता है और **लगभग हर 20 सेकंड में सिर्फ़ एक batched request** भेजता है। Google Analytics `gtag.js` को एक थर्ड-पार्टी डोमेन से लोड करता है: लगभग 150 KB कंप्रेस्ड, और parse करने के लिए 450 KB JavaScript (दिसंबर 2026 में मापा गया)।
 
 </Accordion>
 <Accordion header="ऑल-इन-वन प्लेटफ़ॉर्म">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // केवल यह डोमेन events भेज सकता है
+    applicationURL: "https://example.com", // केवल प्रोजेक्ट के डोमेन events भेज सकते हैं
     clientId: "your-client-id", // एनालिटिक्स प्रोजेक्ट कुंजी के रूप में भी उपयोग किया जाता है
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // एनालिटिक्स घटनाओं के लिए अंतर्ग्रहण (ingestion) एंडपॉइंट के रूप में भी उपयोग किया जाता है
@@ -150,11 +153,11 @@ export default config;
 
 Events भेजने के लिए access key को किसी विशेष अधिकार की ज़रूरत नहीं है। `analytics:read` अधिकार सिर्फ़ reports पढ़ने पर लागू होता है, जैसे MCP server से।
 
-`auth.applicationURL` आवश्यक है, और `npx intlayer config push` से प्रोजेक्ट में भेजा जाता है। केवल इसके डोमेन और सबडोमेन से भेजे गए events रिकॉर्ड होते हैं। `https://example.com` के साथ `www.example.com` और `fr.example.com` स्वीकार किए जाते हैं। `localhost` और दूसरे डोमेन के preview deployments के events, और बिना `Origin` header वाली requests, जैसे native apps की, अनदेखी की जाती हैं। अगर staging में app दूसरे डोमेन पर चलता है, तो एक [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/projects.md#use-environments) बनाएँ और `npx intlayer config push --env staging` से उसका URL भेजें। तब उसके events स्वीकार किए जाते हैं और उन्हीं रिपोर्ट में गिने जाते हैं।
+`auth.applicationURL` आवश्यक है, और `npx intlayer config push` से प्रोजेक्ट में भेजा जाता है। केवल इसके डोमेन और सबडोमेन से, या [प्रोजेक्ट के दूसरे डोमेन](#कई-domains-पर-चलने-वाली-साइटें) से भेजे गए events रिकॉर्ड होते हैं। `https://example.com` के साथ `www.example.com` और `fr.example.com` स्वीकार किए जाते हैं। `localhost` और दूसरे डोमेन के preview deployments के events, और बिना `Origin` header वाली requests, जैसे native apps की, अनदेखी की जाती हैं। अगर staging में app दूसरे डोमेन पर चलता है, तो एक [environment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/studio/projects.md#use-environments) बनाएँ और `npx intlayer config push --env staging` से उसका URL भेजें। तब उसके events स्वीकार किए जाते हैं और उन्हीं रिपोर्ट में गिने जाते हैं।
 
 हर ऐप के लिए एक प्रोजेक्ट का उपयोग करें: तब प्रोजेक्ट की रिपोर्ट एक ही audience को दर्शाती है, और उसके flags और access keys केवल इसी ऐप को प्रभावित करते हैं। प्रोजेक्ट [डिक्शनरी साझा](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#projectids-string) कर सकते हैं, इसलिए कई ऐप एक ही कंटेंट का उपयोग कर सकते हैं।
 
-अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page `auth.applicationURL` के किसी डोमेन पर नहीं है।
+अगर access key अस्वीकार हो जाए, तो SDK browser console में एक error लॉग करता है। या तो key मौजूद नहीं है (`auth.clientId` जाँचें), या page [प्रोजेक्ट के किसी डोमेन](#कई-domains-पर-चलने-वाली-साइटें) पर नहीं है।
 
 यदि आप Intlayer को सेल्फ-होस्ट करते हैं, तो एनालिटिक्स स्वचालित रूप से आपके स्वयं के इंस्टेंस को इंगित करता है क्योंकि यह `auth.backendURL` साझा करता है।
 
@@ -430,6 +433,133 @@ export default config;
 
 - [A/B टेस्टिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)
 
+### साइन इन किए हुए उपयोगकर्ता
+
+`identify()` Intlayer को बताता है कि कौन सा उपयोगकर्ता विज़िट कर रहा है, उस JWT से जो आपका app उसे पहले से देता है। तब एक उपयोगकर्ता दिन में एक बार गिना जाता है, चाहे वह कई डिवाइस पर हो। रिपोर्ट में समूहों की तुलना के लिए आप उपयोगकर्ता का विवरण भी दे सकते हैं।
+
+बताएँ कि tokens पर हस्ताक्षर कौन करता है, फिर `npx intlayer config push` चलाएँ। अगर आपने [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md) के लिए `database.auth.jwt` पहले से सेट किया है, तो यह चरण छोड़ दें: analytics डिफ़ॉल्ट रूप से वही issuers इस्तेमाल करता है।
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+उपयोगकर्ता के साइन इन करने पर `identify()` और साइन आउट करने पर `identify(null)` कॉल करें:
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // आपकी authentication library
+
+  const token: string = getToken(); // उपयोगकर्ता का JWT
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // वैकल्पिक: उपयोगकर्ता के बारे में आप जो जानते हैं
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` हर framework के package में `identify` लौटाता है। जब आपकी authentication library token को रिन्यू करे, तो इसे फिर से कॉल करें, जैसा ऊपर वाला effect करता है। समाप्त हो चुके token के साथ, अगले events बिना उपयोगकर्ता के गिने जाते हैं।
+
+- Intlayer server token के हस्ताक्षर की जाँच करता है। अस्वीकार किया गया token कुछ भी नहीं रोकता: विज़िट अनाम के रूप में गिनी जाती है।
+- `session` आपके app को पता कोई भी attribute लेता है, जैसे `plan` या `company_size`। कोई भी आवश्यक नहीं है: जो आपके पास नहीं हैं उन्हें छोड़ दें, चाहे केवल कुछ उपयोगकर्ताओं के लिए ही।
+- अधिकतम 20 attributes रखे जाते हैं, कुल 2 KB। नाम एक अक्षर से शुरू होता है और उसमें अक्षर, अंक, `_` या `-` होते हैं। मान text, number या boolean होते हैं। नाम और मान अधिकतम 64 वर्णों के होते हैं। बाकी को अनदेखा किया जाता है।
+- Server `age` को `25-34` जैसे आयु वर्ग में बदल देता है और सटीक आयु नहीं रखता।
+- Attributes ऑडियंस में **साइन इन किए हुए उपयोगकर्ता** के नीचे, [फ़नल](#फ़नल) के **तुलना** सेक्शन में और [फ़िल्टर](#आगंतुकों-को-फ़िल्टर-करें) में दिखते हैं।
+- ये केवल नई विज़िट पर लागू होते हैं। पिछले आँकड़े नहीं बदलते।
+
+> ऐसा attribute कभी न भेजें जो किसी व्यक्ति की पहचान बताए, जैसे email या नाम। आयु और लिंग व्यक्तिगत डेटा हैं: अपने आगंतुकों को बताएँ कि आप इन्हें एकत्र करते हैं।
+
+### आपकी टीम
+
+आपके प्रोजेक्ट के सदस्यों की विज़िट का प्रोफ़ाइल `team` होता है, जिसे रिपोर्ट तब तक बाहर रखती हैं जब तक आप उसे न चुनें। इन्हें experiments के नतीजों से भी बाहर रखा जाता है। इनमें से किसी भी स्थिति में विज़िट टीम की मानी जाती है:
+
+- **Studio वाला ही डिवाइस**: किसी सदस्य ने पिछले 30 दिनों में उसी network और उसी browser से Studio खोला।
+- **वही email**: `identify()` को दिए गए JWT में किसी सदस्य का email है, और `email_verified` claim `true` है।
+
+जो सदस्य आपकी साइट ऐसे network से देखता है जिस पर उसने कभी Studio नहीं खोला, वह आगंतुक गिना जाता है। इसके उलट, जो आगंतुक किसी सदस्य का network और browser का ठीक वही version साझा करता है, जैसे एक ही दफ़्तर में, उसे टीम मान लिया जाता है। उनमें फ़र्क करने के लिए `deviceSignature` चालू करें:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // डिफ़ॉल्ट: false
+  },
+};
+
+export default config;
+```
+
+तब SDK डिवाइस की स्क्रीन का आकार, processor cores की संख्या, platform, touch points, time zone और भाषाओं की भी तुलना करता है।
+
+> इन विशेषताओं को पढ़ना fingerprinting का एक रूप है, जिसके लिए यूरोपीय संघ में आगंतुक की सहमति चाहिए। जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, SDK इन्हें नहीं पढ़ता। यह विकल्प डिफ़ॉल्ट रूप से `true` है: अगर आपकी साइट पर consent banner है, तो आगंतुक के स्वीकार करने तक `false` पास करें।
+
+## कई domains पर चलने वाली साइटें
+
+एक app अपनी भाषाएँ सबडोमेन (`fr.example.com`) या दूसरे डोमेन (`example.cn`) से दे सकता है। हर जगह वही access key इस्तेमाल करें: तब विज़िट उन्हीं रिपोर्ट में गिनी जाती हैं।
+
+- `auth.applicationURL` के **सबडोमेन** हमेशा स्वीकार किए जाते हैं।
+- [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#राउटींग-कॉन्फ़िगरेशन-(routing)>) में सेट किए गए **locales के डोमेन** भी स्वीकार किए जाते हैं।
+- **कोई भी दूसरा डोमेन**, जैसे आपकी साइट का mirror, `analytics.domains` में जाता है।
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+इन डोमेन को बदलने के बाद `npx intlayer config push` चलाएँ: backend इन्हें प्रोजेक्ट से पढ़ता है। हर डोमेन अपने सबडोमेन भी स्वीकार करता है।
+
+रिपोर्ट विज़िट को डोमेन के अनुसार अलग नहीं करतीं। अपनी साइट के versions की तुलना के लिए, [भाषा से फ़िल्टर करें](#आगंतुकों-को-फ़िल्टर-करें)।
+
 ## Subdomains के बीच visits
 
 डिफ़ॉल्ट रूप से, `example.com` से `app.example.com` पर जाने वाला visitor एक नई visit शुरू करता है। वही visit id बनाए रखने के लिए हर application के configuration में `crossDomain` चालू करें:
@@ -448,7 +578,7 @@ export default config;
 
 SDK visit id को `INTLAYER_SESSION` cookie में, browser द्वारा स्वीकार किए गए सबसे व्यापक domain पर रखता है, इसलिए कोई domain भरने की ज़रूरत नहीं है। बिना किसी page view या लक्ष्य के 30 मिनट बीतने पर cookie हटा दी जाती है। तब site पर खुले tabs एक ही visit गिने जाते हैं।
 
-- अलग-अलग domains (`example.com` और `example.app`) पर चलने वाले applications की visits अलग रहती हैं।
+- अलग-अलग domains (`example.com` और `example.app`) की visits अलग रहती हैं।
 - Reports और funnels अब भी एक बार में एक ही project पढ़ते हैं।
 
 > इस cookie के लिए visitor की सहमति ज़रूरी हो सकती है, ख़ासकर यूरोपीय संघ में। जब तक Intlayer provider का `isCookieEnabled` विकल्प `false` है, SDK इसे नहीं लिखता और हटा देता है।
@@ -456,6 +586,8 @@ SDK visit id को `INTLAYER_SESSION` cookie में, browser द्वार
 ## गोपनीयता और प्रदर्शन (Privacy & performance)
 
 - **डिज़ाइन द्वारा अनाम (Anonymous by design)**: सत्र (sessions) एक घूर्णन आईडी (rotating id) द्वारा पहचाने जाते हैं; बैकएंड कभी भी केवल उस आईडी का **SHA-256 हैश** संग्रहीत करता है, कच्चा आईडी (raw id) कभी नहीं, और आईपी (IP) पता कभी नहीं।
+- **साइन इन किए हुए उपयोगकर्ता**: [`identify()`](#साइन-इन-किए-हुए-उपयोगकर्ता) के साथ डेटा छद्मनाम (pseudonymous) हो जाता है। Backend उपयोगकर्ता id का keyed hash, जो हर प्रोजेक्ट में अलग होता है, और `session` के attributes रखता है। वह token या email कभी नहीं रखता। अपनी privacy policy में इसका उल्लेख करें।
+- **टीम के डिवाइस**: केवल Studio खोलने वाले सदस्यों के डिवाइस, keyed hash के रूप में, 30 दिनों तक रखे जाते हैं। आगंतुक के hash की इनसे तुलना की जाती है, फिर उसे हटा दिया जाता है।
 - **Experiments**: `INTLAYER_VISITOR` id केवल experiment के exposures और goals के साथ भेजा जाता है, ताकि हर विज़िटर एक ही बार गिना जाए।
 - **विज़िट**: [फ़नल](#फ़नल) की गणना के लिए हर session के पेज और goals क्रम में 91 दिन तक रखे जाते हैं, साथ में hash किया हुआ session id, locale और country code।
 - **लोकेशन**: दैनिक आँकड़ों और विज़िट में सिर्फ़ country code रहता है। Live view शहर और लगभग 1 km तक round किए गए coordinates भी एक घंटे तक रखता है। दोनों CDN geolocation headers (`cf-ipcountry`, `x-vercel-ip-country`, …) से आते हैं। अगर headers में coordinates न हों, तो backend IP को एक local database में खोजता है और फिर उसे हटा देता है (self-hosting में `GEOIP_DISABLED=true` इसे बंद करता है)।
@@ -480,7 +612,7 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 
 1. SDK पेज में मौजूद है: `@intlayer/analytics` इंस्टॉल है और build के समय `auth.clientId` सेट था।
 2. एक्सेस कुंजी मौजूद है और आपके प्रोजेक्ट की है।
-3. पेज `auth.applicationURL` के किसी डोमेन पर है।
+3. पेज [प्रोजेक्ट के किसी डोमेन](#कई-domains-पर-चलने-वाली-साइटें) पर है।
 
 यह विज़िट आपके आँकड़ों में नहीं गिनी जाती। साइट सार्वजनिक होनी चाहिए: `localhost` की जाँच नहीं की जा सकती।
 
@@ -496,13 +628,32 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 - **सिग्नल**: `track()` से भेजे गए हर लक्ष्य का एक ग्राफ़, प्रति दिन, और वे प्रयोग जिन्होंने उसे गिना।
 - **फ़नल**: एक चरण से अगले चरण तक जाने वाली विज़िट का हिस्सा, locale और देश के अनुसार।
 
+डिफ़ॉल्ट रूप से, [आपकी टीम](#आपकी-टीम) को छोड़कर हर आगंतुक गिना जाता है।
+
 <StudioView page="analytics" />
+
+### आगंतुकों को फ़िल्टर करें
+
+हर टैब का अपना फ़िल्टर बटन है, जो केवल उसी टैब पर लागू होता है। ऑडियंस, सिग्नल और फ़नल में चुनें कि किन आगंतुकों को गिनना है:
+
+- **भाषा**: आपके प्रोजेक्ट की भाषाएँ। फ़नल वे विज़िट रखता है जिनका पहला चरण इनमें से किसी भाषा में है।
+- **पहचान**: सभी आगंतुक, [साइन इन किए हुए उपयोगकर्ता](#साइन-इन-किए-हुए-उपयोगकर्ता) या अनाम आगंतुक।
+- **मेरी टीम**: [आपकी टीम](#आपकी-टीम) डिफ़ॉल्ट रूप से शामिल नहीं होती। उसे दूसरे आगंतुकों के साथ शामिल करें, या केवल अपनी टीम दिखाएँ।
+- **Attributes**: पिछले 90 दिनों में आपके app ने `identify()` को जो भी attribute भेजा, उसके लिए एक सेक्शन, उसके 50 सबसे आम मानों के साथ। **उपलब्ध नहीं** इस attribute के बिना साइन इन किए हुए उपयोगकर्ताओं को चुनता है।
+
+एक ही attribute के कई मान जुड़ जाते हैं। कई attributes चयन को सीमित करते हैं: `plan: pro` और `region: Brittany` उन उपयोगकर्ताओं को रखते हैं जो दोनों से मेल खाते हैं।
+
+केवल भाषा चुनने पर सभी अवधियाँ उपलब्ध रहती हैं, लेकिन उपयोगकर्ता प्रवाह तब अधिकतम पिछले 90 दिन दिखाता है। पहचान या attribute से फ़िल्टर की गई रिपोर्ट विज़िट से निकाली जाती है, जो 91 दिनों तक रखी जाती हैं:
+
+- 90 दिनों से लंबी अवधियाँ उपलब्ध नहीं हैं।
+- `/fr/pricing` को `/pricing` गिना जाता है, और लगातार रीलोड किया गया पेज एक बार गिना जाता है, इसलिए पेज व्यू बिना फ़िल्टर के मुकाबले कम हो सकते हैं।
+- सिग्नल उन experiments को नहीं दिखाते जिन्होंने उन्हें गिना।
 
 ### फ़नल
 
 फ़नल चरणों की एक क्रमबद्ध सूची है, जैसे होम पेज, pricing, साइन-अप, खरीदारी। [फ़नल टैब](https://studio.intlayer.org/analytics#funnels) खोलें, जहाँ आपके सभी फ़नल एक ग्रिड में दिखते हैं। नया जोड़ने के लिए **बनाएं** पर क्लिक करें।
 
-- फ़नल को उसके नाम से, या उसके चरणों के किसी पेज या लक्ष्य से खोजें। फ़िल्टर केवल वे फ़नल रखते हैं जो चुने गए सिग्नल या पेज का उपयोग करते हैं।
+- फ़नल को उसके नाम से, या उसके चरणों के किसी पेज या लक्ष्य से खोजें। फ़िल्टर में **सिग्नल** और **पेज** केवल वे फ़नल रखते हैं जो चुने गए आइटम का उपयोग करते हैं।
 - ग्रिड को व्यवस्थित करने के लिए कार्ड को उसके हैंडल से खींचें, या हैंडल पर फ़ोकस करके तीर कुंजियाँ दबाएँ। क्रम आपके ब्राउज़र में सहेजा जाता है।
 - विवरण देखने के लिए कार्ड पर **बड़ा करें** पर क्लिक करें, या हर फ़नल को पूरी चौड़ाई में दिखाने के लिए सूची पर जाएँ।
 
@@ -515,7 +666,7 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 - क्रम बदलने के लिए चरण को drag करें, या उसके handle पर focus करके ऊपर और नीचे की arrow keys दबाएँ।
 - कई पेज match करने के लिए search फ़ील्ड में `*` वाला path लिखें, जैसे `/blog/*`।
 
-**परिणाम** फ़नल का चित्र बनाता है: विज़िट कम होने के साथ वह संकरा होता जाता है। हर चरण के नीचे देखें कि कितनी विज़िट छूटीं, वे आगे कहाँ गईं और अगले चरण तक का median समय कितना रहा। हर locale या देश की रैंकिंग के लिए **तुलना** खोलें, और वे चरण देखें जहाँ कोई एक बाकी से स्पष्ट रूप से कम है।
+**परिणाम** फ़नल का चित्र बनाता है: विज़िट कम होने के साथ वह संकरा होता जाता है। हर चरण के नीचे देखें कि कितनी विज़िट छूटीं, वे आगे कहाँ गईं और अगले चरण तक का median समय कितना रहा। हर locale, देश या अपने [साइन इन किए हुए उपयोगकर्ताओं](#साइन-इन-किए-हुए-उपयोगकर्ता) के attribute की रैंकिंग के लिए **तुलना** खोलें, और वे चरण देखें जहाँ कोई एक बाकी से स्पष्ट रूप से कम है।
 
 विज़िट कैसे गिनी जाती हैं:
 
@@ -531,7 +682,7 @@ Intlayer visual editor के अंदर के sessions कभी नही�
 
 <Question title="localhost पर Intlayer Analytics कोई data क्यों नहीं दिखाता?">
 
-Events तभी record होते हैं जब वे `auth.applicationURL` के domain या उसके किसी subdomain से आते हैं। Intlayer `localhost` से, किसी दूसरे domain पर मौजूद preview deployments से, और बिना `Origin` header वाली requests के events को ignore करता है। staging domain के लिए, एक environment बनाएँ और `npx intlayer config push --env staging` से उसका URL push करें। किसी public site को check करने के लिए, Studio या Intlayer browser extension में setup test का इस्तेमाल करें।
+Events तभी record होते हैं जब वे `auth.applicationURL` के domain, उसके किसी subdomain या [प्रोजेक्ट के किसी दूसरे domain](#कई-domains-पर-चलने-वाली-साइटें) से आते हैं। Intlayer `localhost` से, किसी दूसरे domain पर मौजूद preview deployments से, और बिना `Origin` header वाली requests के events को ignore करता है। staging domain के लिए, एक environment बनाएँ और `npx intlayer config push --env staging` से उसका URL push करें। किसी public site को check करने के लिए, Studio या Intlayer browser extension में setup test का इस्तेमाल करें।
 
 </Question>
 

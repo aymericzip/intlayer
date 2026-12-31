@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Adicionados `analytics.deviceSignature` e `analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "Adiciona os providers de IA `claude-code`, `codex` e `opencode`. `studio.backendURL` passa a ser `auth.backendURL`, a chave antiga continua funcionando"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * Lê características do dispositivo (tela, núcleos do processador, plataforma…) para reconhecer os membros do projeto.
+     * Nunca são lidas enquanto `isCookieEnabled` for `false` no provider do Intlayer.
+     * Padrão: false
+     */
+    deviceSignature: false,
+
+    /**
      * Mantém a mesma visita de um subdomínio para outro, com o cookie `INTLAYER_SESSION`.
      * Nunca é escrito enquanto `isCookieEnabled` for `false` no provider do Intlayer.
      * Padrão: false
      */
     crossDomain: false,
+
+    /**
+     * Usuários do app com sessão iniciada, passados a `identify()`.
+     */
+    auth: {
+      /**
+       * Emissores confiáveis do JWT do usuário.
+       * Padrão: Os emissores de `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -714,12 +739,15 @@ Os analytics são de exclusão (opt-out): estão ativados por predefinição e c
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md)
 
-| Campo           | Descrição                                                                                                                                                                                                 | Tipo      | Padrão  | Exemplo | Nota                                                                                                                                                                                            |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Ativa a recolha de analytics (visualizações de página, exposições de conteúdo, eventos A/B).                                                                                                              | `boolean` | `true`  | `false` | Requer que `@intlayer/analytics` esteja instalado e que `auth.clientId` esteja definido para a atribuição; caso contrário, os analytics permanecem desativados mesmo que `enabled` seja `true`. |
-| `flushInterval` | Milissegundos entre os envios automáticos em lote para o backend.                                                                                                                                         | `number`  | `20000` | `10000` |                                                                                                                                                                                                 |
-| `sampleRate`    | Fração de sessões a registar, de `0` (nenhuma) a `1` (todas).                                                                                                                                             | `number`  | `1`     | `0.5`   | A amostragem é determinística por sessão, pelo que uma sessão registada reporta todos os seus eventos (sem funis parciais).                                                                     |
-| `crossDomain`   | Mantém [a mesma visita entre os subdomínios](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#visitas-entre-subdominios) do site, com o cookie `INTLAYER_SESSION` (30 minutos). | `boolean` | `false` | `true`  | Ative em cada aplicação. Nunca é escrito enquanto a opção `isCookieEnabled` do provider do Intlayer for `false`.                                                                                |
+| Campo             | Descrição                                                                                                                                                                                                                                                                               | Tipo                                                                      | Padrão                              | Exemplo          | Nota                                                                                                                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | Ativa a recolha de analytics (visualizações de página, exposições de conteúdo, eventos A/B).                                                                                                                                                                                            | `boolean`                                                                 | `true`                              | `false`          | Requer que `@intlayer/analytics` esteja instalado e que `auth.clientId` esteja definido para a atribuição; caso contrário, os analytics permanecem desativados mesmo que `enabled` seja `true`. |
+| `flushInterval`   | Milissegundos entre os envios automáticos em lote para o backend.                                                                                                                                                                                                                       | `number`                                                                  | `20000`                             | `10000`          |                                                                                                                                                                                                 |
+| `sampleRate`      | Fração de sessões a registar, de `0` (nenhuma) a `1` (todas).                                                                                                                                                                                                                           | `number`                                                                  | `1`                                 | `0.5`            | A amostragem é determinística por sessão, pelo que uma sessão registada reporta todos os seus eventos (sem funis parciais).                                                                     |
+| `deviceSignature` | Lê características do dispositivo (tela, núcleos do processador, plataforma, pontos de toque, fuso horário, idiomas) para reconhecer [os membros do projeto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#sua-equipe).                                    | `boolean`                                                                 | `false`                             | `true`           | Nunca são lidas enquanto a opção `isCookieEnabled` do provider do Intlayer for `false`.                                                                                                         |
+| `crossDomain`     | Mantém [a mesma visita entre os subdomínios](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#visitas-entre-subdominios) do site, com o cookie `INTLAYER_SESSION` (30 minutos).                                                                               | `boolean`                                                                 | `false`                             | `true`           | Ative em cada aplicação. Nunca é escrito enquanto a opção `isCookieEnabled` do provider do Intlayer for `false`.                                                                                |
+| `domains`         | [Outros domínios](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/analytics.md#sites-em-varios-dominios) em que o app é servido, cujas visitas entram nos mesmos relatórios. O domínio de `auth.applicationURL`, seus subdomínios e `routing.domains` são sempre aceitos. | `string[]`                                                                | `undefined`                         | `['example.cn']` | Execute `npx intlayer config push` após alterar. Nunca é incluído no bundle do navegador.                                                                                                       |
+| `auth.jwt`        | Emissores confiáveis do JWT passado a `identify()`.                                                                                                                                                                                                                                     | `{ jwksURL: string; issuer: string; audience: string }` ou um array deles | Os emissores de `database.auth.jwt` |                  | Execute `npx intlayer config push` após alterar. Nunca é incluído no bundle do navegador.                                                                                                       |
 
 ### Configuração de Roteamento
 

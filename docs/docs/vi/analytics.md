@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Người dùng đã đăng nhập và thuộc tính của họ với `identify()`, bộ lọc theo ngôn ngữ, danh tính và thuộc tính trong Studio, `analytics.domains`, lượt truy cập của nhóm bị loại khỏi báo cáo, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` thay thế `useConversion()` và `useExperiment()`: thử nghiệm đến từ flag, mục tiêu được gán tự động. Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
@@ -68,7 +71,7 @@ Google Analytics đếm lưu lượng truy cập. Intlayer Analytics còn cho b�
 <AccordionGroup>
 <Accordion header="Nhẹ">
 
-Client chỉ nặng **khoảng 3,5 KB sau gzip**, được tải lazy từ chính bundle của bạn và gửi **một request gộp duy nhất khoảng mỗi 20 giây**. Google Analytics tải `gtag.js` từ một domain bên thứ ba: khoảng 150 KB đã nén, tức 450 KB JavaScript cần parse (đo vào tháng 12/2026).
+Client chỉ nặng **khoảng 4 KB sau gzip**, được tải lazy từ chính bundle của bạn và gửi **một request gộp duy nhất khoảng mỗi 20 giây**. Google Analytics tải `gtag.js` từ một domain bên thứ ba: khoảng 150 KB đã nén, tức 450 KB JavaScript cần parse (đo vào tháng 12/2026).
 
 </Accordion>
 <Accordion header="Nền tảng all-in-one">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // Chỉ tên miền này có thể gửi sự kiện
+    applicationURL: "https://example.com", // Chỉ các tên miền của dự án có thể gửi sự kiện
     clientId: "your-client-id", // Cũng được sử dụng làm khóa dự án analytics
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // Cũng được sử dụng làm điểm cuối nhận dữ liệu (ingestion endpoint) cho analytics
@@ -150,11 +153,11 @@ export default config;
 
 Access key không cần quyền đặc biệt nào để gửi sự kiện. Quyền `analytics:read` chỉ áp dụng cho việc đọc báo cáo, ví dụ từ MCP server.
 
-`auth.applicationURL` là bắt buộc và được đẩy lên dự án bằng `npx intlayer config push`. Chỉ các sự kiện gửi từ tên miền này và các tên miền phụ được ghi lại. Với `https://example.com`, `www.example.com` và `fr.example.com` được chấp nhận. Sự kiện từ `localhost`, từ bản triển khai preview trên tên miền khác và các request không có header `Origin`, như của ứng dụng native, sẽ bị bỏ qua. Nếu ứng dụng chạy trên tên miền khác ở staging, hãy tạo một [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/projects.md#use-environments) và đẩy URL của nó bằng `npx intlayer config push --env staging`. Các sự kiện của nó khi đó được chấp nhận và tính vào cùng báo cáo.
+`auth.applicationURL` là bắt buộc và được đẩy lên dự án bằng `npx intlayer config push`. Chỉ các sự kiện gửi từ tên miền này và các tên miền phụ, hoặc từ [các tên miền khác của dự án](#trang-web-tren-nhieu-ten-mien), được ghi lại. Với `https://example.com`, `www.example.com` và `fr.example.com` được chấp nhận. Sự kiện từ `localhost`, từ bản triển khai preview trên tên miền khác và các request không có header `Origin`, như của ứng dụng native, sẽ bị bỏ qua. Nếu ứng dụng chạy trên tên miền khác ở staging, hãy tạo một [môi trường](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/studio/projects.md#use-environments) và đẩy URL của nó bằng `npx intlayer config push --env staging`. Các sự kiện của nó khi đó được chấp nhận và tính vào cùng báo cáo.
 
 Dùng một dự án cho mỗi ứng dụng: khi đó báo cáo của dự án mô tả một nhóm người dùng duy nhất, còn flag và access key của nó chỉ ảnh hưởng đến ứng dụng này. Các dự án có thể [dùng chung từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#projectids-string), nên nhiều ứng dụng có thể dùng cùng nội dung.
 
-Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang không nằm trên tên miền của `auth.applicationURL`.
+Nếu access key bị từ chối, SDK ghi một lỗi vào console của trình duyệt. Hoặc khóa không tồn tại (kiểm tra `auth.clientId`), hoặc trang không nằm trên một [tên miền của dự án](#trang-web-tren-nhieu-ten-mien).
 
 Nếu bạn tự lưu trữ (self-host) Intlayer, analytics sẽ tự động trỏ đến phiên bản của riêng bạn vì nó dùng chung `auth.backendURL`.
 
@@ -430,6 +433,133 @@ Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytic
 
 - [Kiểm thử A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)
 
+### Người dùng đã đăng nhập
+
+`identify()` cho Intlayer biết người dùng nào đang truy cập, bằng JWT mà ứng dụng của bạn đã cấp cho họ. Khi đó mỗi người dùng chỉ được tính một lần mỗi ngày, kể cả trên nhiều thiết bị. Bạn cũng có thể mô tả người dùng để so sánh các nhóm trong báo cáo.
+
+Khai báo bên ký token, rồi chạy `npx intlayer config push`. Bỏ qua bước này nếu bạn đã đặt `database.auth.jwt` cho [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md): analytics mặc định dùng cùng các issuer.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+Gọi `identify()` khi người dùng đăng nhập, và `identify(null)` khi họ đăng xuất:
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // Thư viện xác thực của bạn
+
+  const token: string = getToken(); // JWT của người dùng
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // Tùy chọn: những gì bạn biết về người dùng
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` trả về `identify` trong package của mọi framework. Hãy gọi lại khi thư viện xác thực gia hạn token, như effect ở trên. Với token đã hết hạn, các sự kiện tiếp theo được tính mà không gắn với người dùng.
+
+- Máy chủ Intlayer xác minh chữ ký của token. Token bị từ chối không chặn gì cả: lượt truy cập được tính là ẩn danh.
+- `session` nhận mọi thuộc tính mà ứng dụng của bạn biết, như `plan` hoặc `company_size`. Không có thuộc tính nào bắt buộc: hãy bỏ qua những thuộc tính bạn không có, kể cả chỉ với một số người dùng.
+- Tối đa 20 thuộc tính được giữ lại, tổng cộng 2 KB. Tên bắt đầu bằng một chữ cái và gồm chữ cái, chữ số, `_` hoặc `-`. Giá trị là văn bản, số hoặc boolean. Tên và giá trị dài tối đa 64 ký tự. Những thuộc tính khác bị bỏ qua.
+- Máy chủ chuyển `age` thành một nhóm tuổi, như `25-34`, và không lưu tuổi chính xác.
+- Các thuộc tính xuất hiện trong phần đối tượng, dưới **Người dùng đã đăng nhập**, trong phần **So sánh** của [phễu](#pheu) và trong [bộ lọc](#loc-khach-truy-cap).
+- Chúng chỉ áp dụng cho lượt truy cập mới. Thống kê trước đó không thay đổi.
+
+> Không bao giờ gửi thuộc tính giúp nhận dạng một người, như email hoặc tên. Tuổi và giới tính là dữ liệu cá nhân: hãy cho khách truy cập biết rằng bạn thu thập chúng.
+
+### Nhóm của bạn
+
+Lượt truy cập của các thành viên dự án có hồ sơ `team`, bị loại khỏi báo cáo trừ khi bạn chọn hồ sơ này. Chúng cũng bị loại khỏi kết quả thử nghiệm. Một lượt truy cập thuộc về nhóm trong một trong các trường hợp sau:
+
+- **Cùng thiết bị với Studio**: một thành viên đã mở Studio bằng cùng mạng và cùng trình duyệt trong 30 ngày qua.
+- **Cùng email**: JWT truyền cho `identify()` chứa email của một thành viên, với claim `email_verified` là `true`.
+
+Thành viên truy cập trang web từ một mạng mà họ chưa từng mở Studio được tính là khách truy cập. Ngược lại, khách truy cập dùng chung mạng và đúng phiên bản trình duyệt với một thành viên, chẳng hạn trong cùng văn phòng, bị coi là thuộc nhóm. Bật `deviceSignature` để phân biệt họ:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // Mặc định: false
+  },
+};
+
+export default config;
+```
+
+Khi đó SDK còn so sánh kích thước màn hình, số nhân bộ xử lý, nền tảng, số điểm chạm, múi giờ và ngôn ngữ của thiết bị.
+
+> Đọc các đặc điểm này là một dạng fingerprinting, cần có sự đồng ý của khách truy cập tại Liên minh châu Âu. SDK không đọc chúng khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`. Tùy chọn này mặc định là `true`: nếu trang web có banner xin đồng ý, hãy truyền `false` cho đến khi khách truy cập chấp nhận.
+
+## Trang web trên nhiều tên miền
+
+Một ứng dụng có thể phục vụ các ngôn ngữ từ tên miền phụ (`fr.example.com`) hoặc từ tên miền khác (`example.cn`). Hãy dùng cùng một access key ở mọi nơi: các lượt truy cập khi đó được tính vào cùng báo cáo.
+
+- **Tên miền phụ** của `auth.applicationURL` luôn được chấp nhận.
+- **Tên miền của các locale**, đặt trong [`routing.domains`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#cau-hinh-routing-(routing)>), cũng được chấp nhận.
+- **Mọi tên miền khác**, như một mirror của trang web, được khai báo trong `analytics.domains`.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+Chạy `npx intlayer config push` sau khi thay đổi các tên miền này: backend đọc chúng từ dự án. Mỗi tên miền cũng chấp nhận các tên miền phụ của nó.
+
+Báo cáo không tách lượt truy cập theo tên miền. Để so sánh các phiên bản của trang web, hãy [lọc theo ngôn ngữ](#loc-khach-truy-cap).
+
 ## Lượt truy cập giữa các tên miền phụ
 
 Theo mặc định, khách truy cập chuyển từ `example.com` sang `app.example.com` sẽ bắt đầu một lượt truy cập mới. Bật `crossDomain` trong cấu hình của từng ứng dụng để giữ cùng một id lượt truy cập:
@@ -448,7 +578,7 @@ export default config;
 
 SDK lưu id lượt truy cập trong cookie `INTLAYER_SESSION`, trên tên miền rộng nhất mà trình duyệt chấp nhận, nên bạn không cần điền tên miền nào. Cookie bị xóa sau 30 phút không có lượt xem trang hoặc mục tiêu. Khi đó, các tab mở trên trang web được tính là một lượt truy cập.
 
-- Các ứng dụng trên tên miền khác nhau (`example.com` và `example.app`) vẫn có lượt truy cập riêng.
+- Các tên miền khác nhau (`example.com` và `example.app`) vẫn có lượt truy cập riêng.
 - Báo cáo và phễu vẫn chỉ đọc một dự án mỗi lần.
 
 > Cookie này có thể cần sự đồng ý của khách truy cập, đặc biệt là ở Liên minh châu Âu. SDK không ghi và sẽ xóa cookie này khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.
@@ -456,6 +586,8 @@ SDK lưu id lượt truy cập trong cookie `INTLAYER_SESSION`, trên tên miề
 ## Quyền riêng tư & Hiệu suất
 
 - **Ẩn danh theo thiết kế (Anonymous by design)**: các phiên được xác định bằng một id xoay vòng (rotating id); máy chủ (backend) chỉ lưu trữ **mã băm SHA-256** của id đó, không bao giờ lưu trữ id thô và không bao giờ lưu trữ địa chỉ IP.
+- **Người dùng đã đăng nhập**: với [`identify()`](#nguoi-dung-đa-đang-nhap), dữ liệu trở thành dữ liệu giả danh. Backend lưu một hash có khóa của id người dùng, khác nhau ở mỗi dự án, và các thuộc tính của `session`. Backend không bao giờ lưu token hay email. Hãy nêu điều này trong chính sách quyền riêng tư của bạn.
+- **Thiết bị của nhóm**: chỉ thiết bị của các thành viên mở Studio được lưu, dưới dạng hash có khóa, trong 30 ngày. Hash của khách truy cập được so sánh với chúng, rồi bị xóa bỏ.
 - **Thử nghiệm**: id `INTLAYER_VISITOR` chỉ được gửi cùng các lượt hiển thị và mục tiêu của thử nghiệm, nên mỗi khách truy cập chỉ được tính một lần.
 - **Lượt truy cập**: để tính [phễu](#pheu), các trang và mục tiêu của mỗi phiên được lưu theo thứ tự trong 91 ngày, cùng với id phiên đã hash, locale và mã quốc gia.
 - **Vị trí**: thống kê hàng ngày và lượt truy cập chỉ giữ mã quốc gia. Chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Cả hai lấy từ các header định vị địa lý của CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Nếu các header đó không có tọa độ, backend tra IP trong cơ sở dữ liệu cục bộ rồi bỏ đi (`GEOIP_DISABLED=true` tắt việc này khi self-host).
@@ -480,7 +612,7 @@ Cả hai cách đều không cần route trong ứng dụng của bạn. Máy ch
 
 1. SDK có trong trang: `@intlayer/analytics` đã được cài đặt và `auth.clientId` đã được đặt lúc build.
 2. Access key tồn tại và thuộc về dự án của bạn.
-3. Trang nằm trên một tên miền của `auth.applicationURL`.
+3. Trang nằm trên một [tên miền của dự án](#trang-web-tren-nhieu-ten-mien).
 
 Lượt truy cập này không được tính vào thống kê. Trang phải công khai: không thể kiểm tra `localhost`.
 
@@ -496,13 +628,32 @@ Sau khi dự án của bạn đã thu thập các sự kiện, trang **Analytics
 - **Tín hiệu**: một biểu đồ cho mỗi mục tiêu gửi bằng `track()`, theo ngày, kèm các thử nghiệm đã tính nó.
 - **Phễu**: tỷ lệ lượt truy cập đi từ bước này sang bước tiếp theo, theo locale và quốc gia.
 
+Mặc định, mọi khách truy cập đều được tính, trừ [nhóm của bạn](#nhom-cua-ban).
+
 <StudioView page="analytics" />
+
+### Lọc khách truy cập
+
+Mỗi tab có nút bộ lọc riêng, chỉ áp dụng cho tab đó. Trong phần đối tượng, tín hiệu và phễu, hãy chọn những khách truy cập cần tính:
+
+- **Ngôn ngữ**: các ngôn ngữ của dự án. Phễu giữ lại những lượt truy cập có bước đầu tiên ở một trong các ngôn ngữ đó.
+- **Danh tính**: tất cả khách truy cập, [người dùng đã đăng nhập](#nguoi-dung-đa-đang-nhap) hoặc khách ẩn danh.
+- **Nhóm của tôi**: [nhóm của bạn](#nhom-cua-ban) bị loại trừ theo mặc định. Hãy tính cùng các khách truy cập khác, hoặc chỉ hiển thị nhóm của bạn.
+- **Thuộc tính**: một phần cho mỗi thuộc tính mà ứng dụng đã gửi đến `identify()` trong 90 ngày qua, với 50 giá trị thường gặp nhất. **Chưa cung cấp** chọn những người dùng đã đăng nhập không có thuộc tính này.
+
+Nhiều giá trị của cùng một thuộc tính được cộng gộp. Nhiều thuộc tính thu hẹp lựa chọn: `plan: pro` và `region: Brittany` giữ lại những người dùng khớp cả hai.
+
+Chỉ lọc theo ngôn ngữ thì vẫn giữ mọi khoảng thời gian, nhưng luồng người dùng chỉ bao gồm tối đa 90 ngày gần nhất. Báo cáo lọc theo danh tính hoặc thuộc tính được tính từ các lượt truy cập, được lưu trong 91 ngày:
+
+- Không có các khoảng thời gian dài hơn 90 ngày.
+- `/fr/pricing` được tính là `/pricing`, và một trang được tải lại liên tiếp chỉ tính một lần, nên lượt xem trang có thể thấp hơn so với khi không lọc.
+- Phần tín hiệu không hiển thị các thử nghiệm đã tính chúng.
 
 ### Phễu
 
 Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [tab Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn trong một lưới. Nhấp **Tạo** để thêm phễu.
 
-- Tìm phễu theo tên, hoặc theo một trang hay mục tiêu trong các bước của phễu. Bộ lọc giữ lại những phễu dùng tín hiệu hoặc trang đã chọn.
+- Tìm phễu theo tên, hoặc theo một trang hay mục tiêu trong các bước của phễu. Trong bộ lọc, **Tín hiệu** và **Trang** giữ lại những phễu dùng các mục đã chọn.
 - Kéo thẻ bằng tay nắm để sắp xếp lưới, hoặc đặt tiêu điểm vào tay nắm rồi nhấn các phím mũi tên. Thứ tự được lưu trong trình duyệt của bạn.
 - Nhấp **Mở rộng** trên một thẻ để xem chi tiết, hoặc chuyển sang danh sách để hiển thị mỗi phễu ở toàn bộ chiều rộng.
 
@@ -515,7 +666,7 @@ Trong **Chỉnh sửa**, hãy tạo các bước:
 - Kéo một bước để đổi thứ tự, hoặc focus vào tay nắm của nó rồi nhấn phím mũi tên lên và xuống.
 - Nhập đường dẫn có `*` vào ô tìm kiếm để khớp nhiều trang, chẳng hạn `/blog/*`.
 
-**Kết quả** vẽ phễu: phễu hẹp dần khi lượt truy cập bị mất. Dưới mỗi bước, bạn thấy bao nhiêu lượt đã mất, họ đi đâu tiếp theo và thời gian trung vị đến bước sau. Mở **So sánh** để xếp hạng từng locale hoặc quốc gia, và xem các bước mà một trong số đó thấp hơn hẳn phần còn lại.
+**Kết quả** vẽ phễu: phễu hẹp dần khi lượt truy cập bị mất. Dưới mỗi bước, bạn thấy bao nhiêu lượt đã mất, họ đi đâu tiếp theo và thời gian trung vị đến bước sau. Mở **So sánh** để xếp hạng từng locale, quốc gia hoặc thuộc tính của [người dùng đã đăng nhập](#nguoi-dung-đa-đang-nhap), và xem các bước mà một trong số đó thấp hơn hẳn phần còn lại.
 
 Cách tính lượt truy cập:
 
@@ -531,7 +682,7 @@ Thành viên dự án có thể lưu phễu. Reviewer có thể tạo và khám 
 
 <Question title="Tại sao Intlayer Analytics không hiển thị dữ liệu trên localhost?">
 
-Sự kiện chỉ được ghi nhận khi đến từ domain của `auth.applicationURL` hoặc một subdomain của nó. Intlayer bỏ qua sự kiện từ `localhost`, từ các bản preview trên domain khác, và các request không có header `Origin`. Với domain staging, hãy tạo một environment và đẩy URL của nó bằng `npx intlayer config push --env staging`. Để kiểm tra một trang công khai, hãy dùng bài test thiết lập trong Studio hoặc trong tiện ích trình duyệt Intlayer.
+Sự kiện chỉ được ghi nhận khi đến từ domain của `auth.applicationURL`, một subdomain của nó hoặc [một domain khác của dự án](#trang-web-tren-nhieu-ten-mien). Intlayer bỏ qua sự kiện từ `localhost`, từ các bản preview trên domain khác, và các request không có header `Origin`. Với domain staging, hãy tạo một environment và đẩy URL của nó bằng `npx intlayer config push --env staging`. Để kiểm tra một trang công khai, hãy dùng bài test thiết lập trong Studio hoặc trong tiện ích trình duyệt Intlayer.
 
 </Question>
 

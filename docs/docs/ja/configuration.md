@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`analytics.deviceSignature`、`analytics.auth` を追加"
   - version: 10.0.0
     date: 2026-12-30
     changes: "AIプロバイダー`claude-code`、`codex`、`opencode`を追加。`studio.backendURL` を `auth.backendURL` に移動（以前のキーも引き続き使えます）"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * プロジェクトのメンバーを認識するために、デバイスの特徴（画面、プロセッサのコア数、プラットフォームなど）を読み取るかどうか。
+     * Intlayer プロバイダーの `isCookieEnabled` が `false` の間は読み取られません。
+     * デフォルト: false
+     */
+    deviceSignature: false,
+
+    /**
      * `INTLAYER_SESSION` Cookie を使い、サブドメイン間で同じ訪問を維持します。
      * Intlayer プロバイダーの `isCookieEnabled` が `false` の間は書き込まれません。
      * デフォルト: false
      */
     crossDomain: false,
+
+    /**
+     * `identify()` に渡す、アプリにログイン中のユーザー。
+     */
+    auth: {
+      /**
+       * ユーザーの JWT の信頼できる発行者。
+       * デフォルト: `database.auth.jwt` の発行者
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -707,12 +732,15 @@ Intlayerアナリティクスに関する設定を定義します。ユーザー
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md)
 
-| フィールド      | 説明                                                                                                                                                                                            | 型        | デフォルト | 例      | 備考                                                                                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | アナリティクス収集を有効にします（ページビュー、コンテンツの露出、A/Bイベント）。                                                                                                               | `boolean` | `true`     | `false` | `@intlayer/analytics` がインストールされ、帰属のために `auth.clientId` が設定されている必要があります。そうでない場合、`enabled` が `true` でもアナリティクスは無効のままです。 |
-| `flushInterval` | バックエンドへの自動バッチ送信間のミリ秒数。                                                                                                                                                    | `number`  | `20000`    | `10000` |                                                                                                                                                                                 |
-| `sampleRate`    | 記録するセッションの割合。`0`（なし）から`1`（すべて）まで。                                                                                                                                    | `number`  | `1`        | `0.5`   | サンプリングはセッションごとに決定的であるため、記録されたセッションはそのすべてのイベントを報告します（部分的なファネルにはなりません）。                                      |
-| `crossDomain`   | `INTLAYER_SESSION` Cookie（30 分）を使い、サイトの[サブドメイン間で同じ訪問](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#サブドメインをまたぐ訪問)を維持します。 | `boolean` | `false`    | `true`  | 各アプリケーションで有効にします。Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間は書き込まれません。                                                       |
+| フィールド        | 説明                                                                                                                                                                                                                                                                      | 型                                                                     | デフォルト                   | 例               | 備考                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | アナリティクス収集を有効にします（ページビュー、コンテンツの露出、A/Bイベント）。                                                                                                                                                                                         | `boolean`                                                              | `true`                       | `false`          | `@intlayer/analytics` がインストールされ、帰属のために `auth.clientId` が設定されている必要があります。そうでない場合、`enabled` が `true` でもアナリティクスは無効のままです。 |
+| `flushInterval`   | バックエンドへの自動バッチ送信間のミリ秒数。                                                                                                                                                                                                                              | `number`                                                               | `20000`                      | `10000`          |                                                                                                                                                                                 |
+| `sampleRate`      | 記録するセッションの割合。`0`（なし）から`1`（すべて）まで。                                                                                                                                                                                                              | `number`                                                               | `1`                          | `0.5`            | サンプリングはセッションごとに決定的であるため、記録されたセッションはそのすべてのイベントを報告します（部分的なファネルにはなりません）。                                      |
+| `deviceSignature` | [プロジェクトのメンバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#自分のチーム)を認識するために、デバイスの特徴（画面、プロセッサのコア数、プラットフォーム、タッチポイント、タイムゾーン、言語）を読み取ります。                       | `boolean`                                                              | `false`                      | `true`           | Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間は読み取られません。                                                                                         |
+| `crossDomain`     | `INTLAYER_SESSION` Cookie（30 分）を使い、サイトの[サブドメイン間で同じ訪問](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#サブドメインをまたぐ訪問)を維持します。                                                                           | `boolean`                                                              | `false`                      | `true`           | 各アプリケーションで有効にします。Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間は書き込まれません。                                                       |
+| `domains`         | アプリを配信し、訪問を同じレポートに集計する[その他のドメイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#複数のドメインにまたがるサイト)。`auth.applicationURL` のドメイン、そのサブドメイン、`routing.domains` は常に受け付けられます。 | `string[]`                                                             | `undefined`                  | `['example.cn']` | 変更後に `npx intlayer config push` を実行してください。ブラウザバンドルには含まれません。                                                                                      |
+| `auth.jwt`        | `identify()` に渡される JWT の信頼できる発行者。                                                                                                                                                                                                                          | `{ jwksURL: string; issuer: string; audience: string }` またはその配列 | `database.auth.jwt` の発行者 |                  | 変更後に `npx intlayer config push` を実行してください。ブラウザバンドルには含まれません。                                                                                      |
 
 ### ルーティング設定 (Routing)
 

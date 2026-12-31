@@ -19,6 +19,9 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Usuários com sessão iniciada e seus atributos com `identify()`, filtros por idioma, identidade e atributo no Studio, `analytics.domains`, visitas da equipe excluídas dos relatórios, `analytics.deviceSignature`"
   - version: 10.0.0
     date: 2026-12-18
     changes: "`useTracker()` substitui `useConversion()` e `useExperiment()`: os experimentos vêm das flags, os objetivos são atribuídos automaticamente. Exportações de Analytics movidas para o ponto de entrada `/analytics` (ex.: `react-intlayer/analytics`) e removidas da raiz do pacote"
@@ -68,7 +71,7 @@ O Google Analytics conta o tráfego. O Intlayer Analytics também mostra qual co
 <AccordionGroup>
 <Accordion header="Leveza">
 
-O cliente pesa **cerca de 3,5 KB com gzip**, é carregado em lazy a partir do seu próprio bundle e envia **uma única requisição agrupada a cada ~20 segundos**. O Google Analytics carrega o `gtag.js` de um domínio de terceiros: cerca de 150 KB comprimidos, 450 KB de JavaScript para fazer parse (medido em dezembro de 2026).
+O cliente pesa **cerca de 4 KB com gzip**, é carregado em lazy a partir do seu próprio bundle e envia **uma única requisição agrupada a cada ~20 segundos**. O Google Analytics carrega o `gtag.js` de um domínio de terceiros: cerca de 150 KB comprimidos, 450 KB de JavaScript para fazer parse (medido em dezembro de 2026).
 
 </Accordion>
 <Accordion header="Plataforma all-in-one">
@@ -134,7 +137,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    applicationURL: "https://example.com", // Apenas este domínio pode enviar eventos
+    applicationURL: "https://example.com", // Apenas os domínios do projeto podem enviar eventos
     clientId: "your-client-id", // Também usado como chave de projeto de análises
     clientSecret: "your-client-secret",
     backendURL: "https://back.intlayer.org", // Também usado como endpoint de ingestão de análises
@@ -150,11 +153,11 @@ export default config;
 
 A chave de acesso não precisa de nenhuma permissão específica para enviar eventos. A permissão `analytics:read` cobre apenas a leitura dos relatórios, por exemplo a partir do servidor MCP.
 
-`auth.applicationURL` é obrigatório e enviado ao projeto com `npx intlayer config push`. Apenas os eventos enviados do seu domínio e subdomínios são registrados. Com `https://example.com`, `www.example.com` e `fr.example.com` são aceitos. Eventos de `localhost`, de deployments de preview em outro domínio e requisições sem o cabeçalho `Origin`, como as de apps nativos, são ignorados. Se o app estiver em outro domínio em staging, crie um [ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/projects.md#use-environments) e envie a URL dele com `npx intlayer config push --env staging`. Os eventos dele passam a ser aceitos e contam nos mesmos relatórios.
+`auth.applicationURL` é obrigatório e enviado ao projeto com `npx intlayer config push`. Apenas os eventos enviados do seu domínio e subdomínios, ou [dos outros domínios do projeto](#sites-em-varios-dominios), são registrados. Com `https://example.com`, `www.example.com` e `fr.example.com` são aceitos. Eventos de `localhost`, de deployments de preview em outro domínio e requisições sem o cabeçalho `Origin`, como as de apps nativos, são ignorados. Se o app estiver em outro domínio em staging, crie um [ambiente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/studio/projects.md#use-environments) e envie a URL dele com `npx intlayer config push --env staging`. Os eventos dele passam a ser aceitos e contam nos mesmos relatórios.
 
 Use um projeto por app: os relatórios de um projeto descrevem então um único público, e suas flags e chaves de acesso afetam apenas esse app. Os projetos podem [compartilhar dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#projectids-string), então vários apps podem usar o mesmo conteúdo.
 
-Se a chave de acesso for recusada, o SDK registra um erro no console do navegador. Ou a chave não existe (verifique `auth.clientId`), ou a página não está em um domínio de `auth.applicationURL`.
+Se a chave de acesso for recusada, o SDK registra um erro no console do navegador. Ou a chave não existe (verifique `auth.clientId`), ou a página não está em um [domínio do projeto](#sites-em-varios-dominios).
 
 Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `auth.backendURL`.
 
@@ -430,6 +433,133 @@ Cada objetivo aparece na seção **Sinais** da página Analytics. Se o visitante
 
 - [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)
 
+### Usuários com sessão iniciada
+
+`identify()` informa ao Intlayer qual usuário está visitando seu app, com o JWT que seu app já fornece a ele. Um usuário passa então a contar uma vez por dia, mesmo em vários dispositivos. Você também pode descrever o usuário, para comparar grupos nos relatórios.
+
+Declare quem assina os tokens e execute `npx intlayer config push`. Pule esta etapa se você já definiu `database.auth.jwt` para o [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_database.md): o analytics usa os mesmos emissores por padrão.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    auth: {
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
+  },
+};
+
+export default config;
+```
+
+Chame `identify()` quando um usuário entrar, e `identify(null)` quando ele sair:
+
+```tsx fileName="AnalyticsUser.tsx"
+import { useEffect } from "react";
+import { useTracker } from "react-intlayer/analytics";
+
+export const AnalyticsUser = () => {
+  const { identify } = useTracker();
+  const { user, getToken } = useAuth(); // Sua biblioteca de autenticação
+
+  const token: string = getToken(); // O JWT do usuário
+
+  useEffect(() => {
+    if (!user) {
+      identify(null);
+      return;
+    }
+
+    identify({
+      token,
+      // Opcional: o que você sabe sobre o usuário
+      session: {
+        age: user.age, // 34
+        gender: user.gender, // "female"
+        region: user.region, // "Brittany"
+      },
+    });
+  }, [token, user]);
+
+  return null;
+};
+```
+
+`useTracker()` retorna `identify` no pacote de cada framework. Chame-o novamente quando sua biblioteca de autenticação renovar o token, como faz o efeito acima. Com um token expirado, os próximos eventos são contados sem usuário.
+
+- O servidor do Intlayer verifica a assinatura do token. Um token recusado não bloqueia nada: a visita é contada como anônima.
+- `session` aceita qualquer atributo que seu app conheça, como `plan` ou `company_size`. Nenhum é obrigatório: omita os que você não tem, mesmo que só para alguns usuários.
+- São mantidos no máximo 20 atributos, 2 KB no total. Um nome começa com uma letra e contém letras, dígitos, `_` ou `-`. Os valores são textos, números ou booleanos. Nomes e valores têm no máximo 64 caracteres. Os demais são ignorados.
+- O servidor transforma `age` em uma faixa, como `25-34`, e não guarda a idade exata.
+- Os atributos aparecem na audiência, em **Utilizadores com sessão iniciada**, na seção **Comparar** dos [funis](#funis) e nos [filtros](#filtrar-os-visitantes).
+- Eles se aplicam apenas às novas visitas. As estatísticas anteriores não mudam.
+
+> Nunca envie um atributo que identifique uma pessoa, como um email ou um nome. Idade e gênero são dados pessoais: informe seus visitantes de que você os coleta.
+
+### Sua equipe
+
+As visitas dos membros do seu projeto têm o perfil `team`, que os relatórios excluem a menos que você o selecione. Elas também são excluídas dos resultados dos experimentos. Uma visita pertence à equipe em qualquer um destes casos:
+
+- **Mesmo dispositivo do Studio**: um membro abriu o Studio com a mesma rede e o mesmo navegador nos últimos 30 dias.
+- **Mesmo email**: o JWT passado a `identify()` contém o email de um membro, com o claim `email_verified` definido como `true`.
+
+Um membro que visita seu site de uma rede em que nunca abriu o Studio é contado como visitante. Por outro lado, um visitante que compartilha a rede e a versão exata do navegador de um membro, por exemplo no mesmo escritório, é tomado pela equipe. Ative `deviceSignature` para distingui-los:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    deviceSignature: true, // Padrão: false
+  },
+};
+
+export default config;
+```
+
+O SDK passa então a comparar também o tamanho da tela, o número de núcleos do processador, a plataforma, os pontos de toque, o fuso horário e os idiomas do dispositivo.
+
+> Ler essas características é uma forma de fingerprinting, que exige o consentimento do visitante na União Europeia. O SDK não as lê enquanto a opção `isCookieEnabled` do provider do Intlayer for `false`. Essa opção é `true` por padrão: se seu site tem um banner de consentimento, passe `false` até o visitante aceitar.
+
+## Sites em vários domínios
+
+Um app pode servir seus idiomas a partir de subdomínios (`fr.example.com`) ou de outros domínios (`example.cn`). Use a mesma chave de acesso em todos: as visitas contam então nos mesmos relatórios.
+
+- Os **subdomínios** de `auth.applicationURL` são sempre aceitos.
+- Os **domínios dos locales**, definidos em [`routing.domains`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md#configuracao-de-roteamento), também são aceitos.
+- **Qualquer outro domínio**, como um mirror do seu site, vai em `analytics.domains`.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    applicationURL: "https://example.com",
+  },
+  routing: {
+    domains: {
+      en: "example.com",
+      fr: "fr.example.com",
+      zh: "example.cn",
+    },
+  },
+  analytics: {
+    domains: ["example.app"],
+  },
+};
+
+export default config;
+```
+
+Execute `npx intlayer config push` depois de alterar esses domínios: o backend os lê do projeto. Cada domínio também aceita seus subdomínios.
+
+Os relatórios não separam as visitas por domínio. Para comparar as versões do seu site, [filtre por idioma](#filtrar-os-visitantes).
+
 ## Visitas entre subdomínios
 
 Por padrão, um visitante que passa de `example.com` para `app.example.com` inicia uma nova visita. Ative `crossDomain` na configuração de cada aplicação para manter o mesmo identificador de visita:
@@ -448,7 +578,7 @@ export default config;
 
 O SDK guarda o identificador de visita no cookie `INTLAYER_SESSION`, no domínio mais amplo que o navegador aceita, portanto não há domínio a preencher. O cookie é eliminado após 30 minutos sem visualização de página nem objetivo. As abas abertas no site contam então como uma única visita.
 
-- Aplicações em domínios diferentes (`example.com` e `example.app`) mantêm visitas separadas.
+- Domínios diferentes (`example.com` e `example.app`) mantêm visitas separadas.
 - Os relatórios e os funis continuam a ler um projeto de cada vez.
 
 > Este cookie pode exigir o consentimento do visitante, sobretudo na União Europeia. O SDK não o escreve, e elimina-o, enquanto a opção `isCookieEnabled` do provider do Intlayer for `false`.
@@ -456,6 +586,8 @@ O SDK guarda o identificador de visita no cookie `INTLAYER_SESSION`, no domínio
 ## Privacidade e desempenho
 
 - **Anônimo por design (Anonymous by design)**: as sessões são identificadas por um id rotativo; o backend apenas armazena um **hash SHA-256** desse id, nunca o id bruto, nunca um endereço IP.
+- **Usuários com sessão iniciada**: com [`identify()`](#usuarios-com-sessao-iniciada), os dados passam a ser pseudônimos. O backend armazena um hash com chave do id do usuário, diferente em cada projeto, e os atributos de `session`. Ele nunca armazena o token nem o email. Mencione isso na sua política de privacidade.
+- **Dispositivos da equipe**: apenas os dispositivos dos membros que abrem o Studio são armazenados, como hashes com chave, por 30 dias. O hash de um visitante é comparado com eles e depois descartado.
 - **Experimentos**: o id `INTLAYER_VISITOR` só é enviado com as exposições e os objetivos dos experimentos, para que cada visitante conte uma única vez.
 - **Visitas**: para calcular os [funis](#funis), as páginas e os objetivos de cada sessão são guardados em ordem por 91 dias, com o id de sessão em hash, o locale e o código de país.
 - **Localização**: as estatísticas diárias e as visitas guardam apenas um código de país. A visão ao vivo guarda também a cidade e coordenadas arredondadas a cerca de 1 km, por uma hora. Ambos vêm dos cabeçalhos de geolocalização do CDN (`cf-ipcountry`, `x-vercel-ip-country`, …). Se esses cabeçalhos não tiverem coordenadas, o backend procura o IP numa base de dados local e depois o descarta (`GEOIP_DISABLED=true` desativa isso no self-hosting).
@@ -480,7 +612,7 @@ Nenhuma delas precisa de uma rota no seu app. O servidor do Intlayer visita o se
 
 1. O SDK está na página: `@intlayer/analytics` está instalado e `auth.clientId` estava definido no momento do build.
 2. A chave de acesso existe e pertence ao seu projeto.
-3. A página está em um domínio de `auth.applicationURL`.
+3. A página está em um [domínio do projeto](#sites-em-varios-dominios).
 
 A visita não é contada nas suas estatísticas. O site precisa ser público: `localhost` não pode ser testado.
 
@@ -496,13 +628,32 @@ Depois que seu projeto coletar eventos, a página **Analytics** no [Intlayer Stu
 - **Sinais**: um gráfico por objetivo enviado com `track()`, por dia, com os experimentos que o contaram.
 - **Funis**: a parcela das visitas que passam de uma etapa para a seguinte, por locale e por país.
 
+Por padrão, todos os visitantes são contados, exceto [sua equipe](#sua-equipe).
+
 <StudioView page="analytics" />
+
+### Filtrar os visitantes
+
+Cada aba tem seu próprio botão de filtro, que se aplica apenas a ela. Na audiência, nos sinais e nos funis, escolha quais visitantes contar:
+
+- **Idioma**: os idiomas do seu projeto. Um funil mantém as visitas cuja primeira etapa está em um deles.
+- **Identidade**: todos os visitantes, os [usuários com sessão iniciada](#usuarios-com-sessao-iniciada) ou os visitantes anônimos.
+- **A minha equipa**: [sua equipe](#sua-equipe) é excluída por padrão. Inclua-a com os outros visitantes, ou mostre apenas sua equipe.
+- **Atributos**: uma seção para cada atributo que seu app enviou a `identify()` nos últimos 90 dias, com seus 50 valores mais frequentes. **Não indicado** seleciona os usuários com sessão iniciada sem esse atributo.
+
+Vários valores de um mesmo atributo se somam. Vários atributos restringem a seleção: `plan: pro` e `region: Brittany` mantêm os usuários que atendem aos dois.
+
+O idioma sozinho mantém todos os períodos, mas o fluxo de usuários cobre então no máximo os últimos 90 dias. Um relatório filtrado por identidade ou atributo é calculado a partir das visitas, mantidas por 91 dias:
+
+- Os períodos de mais de 90 dias não estão disponíveis.
+- `/fr/pricing` conta como `/pricing`, e uma página recarregada várias vezes seguidas conta uma vez, então as visualizações de página podem ser menores do que sem filtro.
+- Os sinais não mostram os experimentos que os contaram.
 
 ### Funis
 
 Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [aba Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis em uma grade. Clique em **Criar** para adicionar um.
 
-- Pesquise um funil pelo nome, ou por uma página ou um objetivo de suas etapas. Os filtros mantêm os funis que usam os sinais ou as páginas selecionados.
+- Pesquise um funil pelo nome, ou por uma página ou um objetivo de suas etapas. Nos filtros, **Sinais** e **Páginas** mantêm os funis que usam os itens selecionados.
 - Arraste um cartão pela alça para organizar a grade, ou coloque o foco na alça e pressione as setas do teclado. A ordem é salva no seu navegador.
 - Clique em **Expandir** em um cartão para ver os detalhes, ou mude para a lista para mostrar cada funil em largura total.
 
@@ -515,7 +666,7 @@ Em **Editar**, monte as etapas:
 - Arraste uma etapa para reordená-la, ou coloque o foco na alça dela e pressione as setas para cima e para baixo.
 - Digite um caminho com `*` no campo de busca para abranger várias páginas, como `/blog/*`.
 
-**Resultados** desenha o funil: ele se estreita à medida que visitas são perdidas. Abaixo de cada etapa, veja quantas foram perdidas, para onde foram depois e o tempo mediano até a etapa seguinte. Expanda **Comparar** para classificar cada locale ou país, e ver as etapas em que um deles fica claramente abaixo dos outros.
+**Resultados** desenha o funil: ele se estreita à medida que visitas são perdidas. Abaixo de cada etapa, veja quantas foram perdidas, para onde foram depois e o tempo mediano até a etapa seguinte. Expanda **Comparar** para classificar cada locale, país ou atributo dos seus [usuários com sessão iniciada](#usuarios-com-sessao-iniciada), e ver as etapas em que um deles fica claramente abaixo dos outros.
 
 Como as visitas são contadas:
 
@@ -531,7 +682,7 @@ Os membros do projeto podem salvar funis. Os reviewers podem montar e explorar u
 
 <Question title="Por que o Intlayer Analytics não mostra dados no localhost?">
 
-Os eventos só são registrados quando vêm do domínio de `auth.applicationURL` ou de um dos seus subdomínios. O Intlayer ignora eventos de `localhost`, de deploys de preview em outro domínio e requisições sem o cabeçalho `Origin`. Para um domínio de staging, crie um ambiente e envie a URL dele com `npx intlayer config push --env staging`. Para verificar um site público, use o teste de configuração no Studio ou na extensão de navegador do Intlayer.
+Os eventos só são registrados quando vêm do domínio de `auth.applicationURL`, de um dos seus subdomínios ou de [outro domínio do projeto](#sites-em-varios-dominios). O Intlayer ignora eventos de `localhost`, de deploys de preview em outro domínio e requisições sem o cabeçalho `Origin`. Para um domínio de staging, crie um ambiente e envie a URL dele com `npx intlayer config push --env staging`. Para verificar um site público, use o teste de configuração no Studio ou na extensão de navegador do Intlayer.
 
 </Question>
 

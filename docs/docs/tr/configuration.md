@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "`analytics.deviceSignature` ve `analytics.auth` eklendi"
   - version: 10.0.0
     date: 2026-12-30
     changes: "`claude-code`, `codex` ve `opencode` AI provider'ları eklendi. `studio.backendURL`, `auth.backendURL` olarak taşındı, eski anahtar hâlâ çalışır"
@@ -409,11 +412,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * Proje üyelerini tanımak için cihazın özelliklerini (ekran, işlemci çekirdekleri, platform…) okur.
+     * Intlayer provider'ında `isCookieEnabled` `false` olduğu sürece asla okunmaz.
+     * Varsayılan: false
+     */
+    deviceSignature: false,
+
+    /**
      * `INTLAYER_SESSION` cookie'si ile bir alt alan adından diğerine aynı ziyareti korur.
      * Intlayer provider'ında `isCookieEnabled` `false` olduğu sürece asla yazılmaz.
      * Varsayılan: false
      */
     crossDomain: false,
+
+    /**
+     * Uygulamanın `identify()` ile verilen oturum açmış kullanıcıları.
+     */
+    auth: {
+      /**
+       * Kullanıcı JWT'sinin güvenilir issuer'ları.
+       * Varsayılan: `database.auth.jwt` içindeki issuer'lar
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -710,12 +735,15 @@ Analitik opt-out'tur: varsayılan olarak etkindir ve [`@intlayer/analytics`](htt
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)
 
-| Alan            | Açıklama                                                                                                                                                                                                             | Tür       | Varsayılan | Örnek   | Not                                                                                                                                                                               |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları).                                                                                                                         | `boolean` | `true`     | `false` | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `auth.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
-| `flushInterval` | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                                                                                                                                          | `number`  | `20000`    | `10000` |                                                                                                                                                                                   |
-| `sampleRate`    | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                                                                                                                                               | `number`  | `1`        | `0.5`   | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                          |
-| `crossDomain`   | `INTLAYER_SESSION` cookie'si (30 dakika) ile sitenin [alt alan adları arasında aynı ziyareti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#alt-alan-adları-arasında-ziyaretler) korur. | `boolean` | `false`    | `true`  | Her uygulamada açın. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece asla yazılmaz.                                                                       |
+| Alan              | Açıklama                                                                                                                                                                                                                                                                                     | Tür                                                                              | Varsayılan                              | Örnek            | Not                                                                                                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları).                                                                                                                                                                                                 | `boolean`                                                                        | `true`                                  | `false`          | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `auth.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
+| `flushInterval`   | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                                                                                                                                                                                                                  | `number`                                                                         | `20000`                                 | `10000`          |                                                                                                                                                                                   |
+| `sampleRate`      | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                                                                                                                                                                                                                       | `number`                                                                         | `1`                                     | `0.5`            | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                          |
+| `deviceSignature` | [Proje üyelerini](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#ekibiniz) tanımak için cihazın özelliklerini (ekran, işlemci çekirdekleri, platform, dokunma noktaları, saat dilimi, diller) okur.                                                              | `boolean`                                                                        | `false`                                 | `true`           | Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece asla okunmaz.                                                                                             |
+| `crossDomain`     | `INTLAYER_SESSION` cookie'si (30 dakika) ile sitenin [alt alan adları arasında aynı ziyareti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#alt-alan-adları-arasında-ziyaretler) korur.                                                                         | `boolean`                                                                        | `false`                                 | `true`           | Her uygulamada açın. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece asla yazılmaz.                                                                       |
+| `domains`         | Uygulamanın sunulduğu ve ziyaretleri aynı raporlara katılan [diğer alan adları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#birden-fazla-alan-adındaki-siteler). `auth.applicationURL` alan adı, alt alan adları ve `routing.domains` her zaman kabul edilir. | `string[]`                                                                       | `undefined`                             | `['example.cn']` | Değiştirdikten sonra `npx intlayer config push` çalıştırın. Tarayıcı bundle'ına asla dahil edilmez.                                                                               |
+| `auth.jwt`        | `identify()` fonksiyonuna verilen JWT'nin güvenilir issuer'ları.                                                                                                                                                                                                                             | `{ jwksURL: string; issuer: string; audience: string }` veya bunların bir dizisi | `database.auth.jwt` içindeki issuer'lar |                  | Değiştirdikten sonra `npx intlayer config push` çalıştırın. Tarayıcı bundle'ına asla dahil edilmez.                                                                               |
 
 ### Yönlendirme Yapılandırması
 

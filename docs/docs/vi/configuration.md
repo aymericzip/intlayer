@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "Thêm `analytics.deviceSignature` và `analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "Thêm các AI provider `claude-code`, `codex` và `opencode`. Chuyển `studio.backendURL` sang `auth.backendURL`, key cũ vẫn hoạt động"
@@ -408,11 +411,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * Đọc các đặc điểm của thiết bị (màn hình, nhân bộ xử lý, nền tảng…) để nhận ra thành viên của dự án.
+     * Không bao giờ được đọc khi `isCookieEnabled` là `false` trên provider Intlayer.
+     * Mặc định: false
+     */
+    deviceSignature: false,
+
+    /**
      * Giữ cùng một lượt truy cập giữa các tên miền phụ, bằng cookie `INTLAYER_SESSION`.
      * Không bao giờ được ghi khi `isCookieEnabled` là `false` trên provider Intlayer.
      * Mặc định: false
      */
     crossDomain: false,
+
+    /**
+     * Người dùng đã đăng nhập của ứng dụng, truyền cho `identify()`.
+     */
+    auth: {
+      /**
+       * Các issuer tin cậy của JWT người dùng.
+       * Mặc định: Các issuer của `database.auth.jwt`
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -709,12 +734,15 @@ Tính năng phân tích là tùy chọn từ chối (opt-out): nó được bậ
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)
 
-| Trường          | Mô tả                                                                                                                                                                                                                       | Kiểu      | Mặc định | Ví dụ   | Ghi chú                                                                                                                                                                 |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B).                                                                                                                                            | `boolean` | `true`   | `false` | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
-| `flushInterval` | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                                                                                                                                                                | `number`  | `20000`  | `10000` |                                                                                                                                                                         |
-| `sampleRate`    | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                                                                                                                                                               | `number`  | `1`      | `0.5`   | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                  |
-| `crossDomain`   | Giữ [cùng một lượt truy cập giữa các tên miền phụ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#lượt-truy-cập-giữa-cac-ten-miền-phụ) của trang web, bằng cookie `INTLAYER_SESSION` (30 phút). | `boolean` | `false`  | `true`  | Bật trong từng ứng dụng. Không bao giờ được ghi khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.                                                        |
+| Trường            | Mô tả                                                                                                                                                                                                                                                                                             | Kiểu                                                                                    | Mặc định                           | Ví dụ            | Ghi chú                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B).                                                                                                                                                                                                                  | `boolean`                                                                               | `true`                             | `false`          | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
+| `flushInterval`   | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                                                                                                                                                                                                                                      | `number`                                                                                | `20000`                            | `10000`          |                                                                                                                                                                         |
+| `sampleRate`      | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                                                                                                                                                                                                                                     | `number`                                                                                | `1`                                | `0.5`            | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                  |
+| `deviceSignature` | Đọc các đặc điểm của thiết bị (màn hình, nhân bộ xử lý, nền tảng, điểm chạm, múi giờ, ngôn ngữ) để nhận ra [thành viên của dự án](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#nhom-cua-ban).                                                                       | `boolean`                                                                               | `false`                            | `true`           | Không bao giờ được đọc khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.                                                                                 |
+| `crossDomain`     | Giữ [cùng một lượt truy cập giữa các tên miền phụ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#lượt-truy-cập-giữa-cac-ten-miền-phụ) của trang web, bằng cookie `INTLAYER_SESSION` (30 phút).                                                                       | `boolean`                                                                               | `false`                            | `true`           | Bật trong từng ứng dụng. Không bao giờ được ghi khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.                                                        |
+| `domains`         | [Các tên miền khác](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#trang-web-tren-nhieu-ten-mien) phục vụ ứng dụng, có lượt truy cập được gộp vào cùng báo cáo. Tên miền của `auth.applicationURL`, các tên miền phụ của nó và `routing.domains` luôn được chấp nhận. | `string[]`                                                                              | `undefined`                        | `['example.cn']` | Chạy `npx intlayer config push` sau khi thay đổi. Không bao giờ có trong bundle của trình duyệt.                                                                        |
+| `auth.jwt`        | Các issuer tin cậy của JWT truyền cho `identify()`.                                                                                                                                                                                                                                               | `{ jwksURL: string; issuer: string; audience: string }` hoặc một mảng các đối tượng này | Các issuer của `database.auth.jwt` |                  | Chạy `npx intlayer config push` sau khi thay đổi. Không bao giờ có trong bundle của trình duyệt.                                                                        |
 
 ### Cấu hình Routing (Routing)
 

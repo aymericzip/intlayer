@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.1.0
+    date: 2026-12-30
+    changes: "新增 `analytics.deviceSignature` 和 `analytics.auth`"
   - version: 10.0.0
     date: 2026-12-30
     changes: "新增 AI provider `claude-code`、`codex` 和 `opencode`。将 `studio.backendURL` 移至 `auth.backendURL`，旧键仍然可用"
@@ -408,11 +411,33 @@ const config: IntlayerConfig = {
     sampleRate: 1,
 
     /**
+     * 是否读取设备特征（屏幕、处理器核心数、平台等）以识别项目成员。
+     * 当 Intlayer provider 的 `isCookieEnabled` 为 `false` 时不会读取。
+     * 默认值: false
+     */
+    deviceSignature: false,
+
+    /**
      * 通过 `INTLAYER_SESSION` cookie 在子域名之间保留同一次访问。
      * 当 Intlayer provider 的 `isCookieEnabled` 为 `false` 时不会写入。
      * 默认值: false
      */
     crossDomain: false,
+
+    /**
+     * 应用的已登录用户，传给 `identify()`。
+     */
+    auth: {
+      /**
+       * 用户 JWT 的可信签发方。
+       * 默认值: `database.auth.jwt` 的签发方
+       */
+      jwt: {
+        jwksURL: "https://auth.example.com/.well-known/jwks.json",
+        issuer: "https://auth.example.com",
+        audience: "my-app",
+      },
+    },
   },
 
   /**
@@ -708,12 +733,15 @@ Live Content 可以在生产环境中更新正在运行的应用的内容，无�
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)
 
-| 字段            | 描述                                                                                                                                                                     | 类型      | 默认值  | 示例    | 说明                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `enabled`       | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。                                                                                                                     | `boolean` | `true`  | `false` | 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
-| `flushInterval` | 自动批量发送到后端之间的毫秒数。                                                                                                                                         | `number`  | `20000` | `10000` |                                                                                                                          |
-| `sampleRate`    | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。                                                                                                                   | `number`  | `1`     | `0.5`   | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                             |
-| `crossDomain`   | 通过 `INTLAYER_SESSION` cookie（30 分钟）在网站的[子域名之间保留同一次访问](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#跨子域名的访问)。 | `boolean` | `false` | `true`  | 需在每个应用中启用。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时不会写入。                                |
+| 字段              | 描述                                                                                                                                                                                                                 | 类型                                                             | 默认值                       | 示例             | 说明                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `enabled`         | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。                                                                                                                                                                 | `boolean`                                                        | `true`                       | `false`          | 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
+| `flushInterval`   | 自动批量发送到后端之间的毫秒数。                                                                                                                                                                                     | `number`                                                         | `20000`                      | `10000`          |                                                                                                                          |
+| `sampleRate`      | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。                                                                                                                                                               | `number`                                                         | `1`                          | `0.5`            | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                             |
+| `deviceSignature` | 读取设备特征（屏幕、处理器核心数、平台、触控点、时区、语言），以识别[项目成员](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#你的团队)。                                                | `boolean`                                                        | `false`                      | `true`           | 当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时不会读取。                                                    |
+| `crossDomain`     | 通过 `INTLAYER_SESSION` cookie（30 分钟）在网站的[子域名之间保留同一次访问](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#跨子域名的访问)。                                             | `boolean`                                                        | `false`                      | `true`           | 需在每个应用中启用。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时不会写入。                                |
+| `domains`         | 提供该应用的[其他域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#多个域名上的网站)，其访问会计入相同的报告。`auth.applicationURL` 的域名、其子域名和 `routing.domains` 始终被接受。 | `string[]`                                                       | `undefined`                  | `['example.cn']` | 修改后请运行 `npx intlayer config push`。不会包含在浏览器 bundle 中。                                                    |
+| `auth.jwt`        | 传给 `identify()` 的 JWT 的可信签发方。                                                                                                                                                                              | `{ jwksURL: string; issuer: string; audience: string }` 或其数组 | `database.auth.jwt` 的签发方 |                  | 修改后请运行 `npx intlayer config push`。不会包含在浏览器 bundle 中。                                                    |
 
 ### 路由配置 (Routing)
 
