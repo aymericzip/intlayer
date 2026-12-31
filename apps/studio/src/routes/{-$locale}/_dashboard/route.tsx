@@ -311,14 +311,18 @@ function DashboardLayout() {
       title: navigation.content.title.value,
       description: navigation.content.description.value,
       items: [
-        {
-          key: 'translate',
-          href: App_Dashboard_Translate_Path,
-          icon: 'Globe',
-          label: navigation.translate.label.value,
-          title: navigation.translate.title.value,
-          description: navigation.translate.description.value,
-        },
+        ...(sections.translate
+          ? [
+              {
+                key: 'translate',
+                href: App_Dashboard_Translate_Path,
+                icon: 'Globe',
+                label: navigation.translate.label.value,
+                title: navigation.translate.title.value,
+                description: navigation.translate.description.value,
+              },
+            ]
+          : []),
         {
           key: 'dictionaries',
           href: App_Dashboard_Dictionaries_Path,

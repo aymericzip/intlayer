@@ -51,8 +51,10 @@ const renderSections = () => {
 };
 
 const hidden = { database: false, variants: false, flags: false };
-const allHidden = {
+/** Only the translate page is shown at first. */
+const defaultSections = {
   ...hidden,
+  translate: true,
   experiments: false,
   editor: false,
   ide: false,
@@ -74,16 +76,16 @@ describe('useSidebarSections', () => {
   it('persists manual choices per user and project until the next push', () => {
     const result = renderSections();
     const { rerender } = result;
-    expect(result.current.sections).toEqual(allHidden);
+    expect(result.current.sections).toEqual(defaultSections);
     flushSync(() => result.current.setSection('flags', true));
 
     session.project.id = 'second';
     rerender();
-    expect(result.current.sections).toEqual(allHidden);
+    expect(result.current.sections).toEqual(defaultSections);
     session.project.id = 'first';
     session.user.id = 'another';
     rerender();
-    expect(result.current.sections).toEqual(allHidden);
+    expect(result.current.sections).toEqual(defaultSections);
     session.user.id = 'member';
     rerender();
     expect(result.current.sections.flags).toBe(true);
@@ -96,20 +98,23 @@ describe('useSidebarSections', () => {
     };
     rerender();
     expect(result.current.sections).toEqual({
-      ...allHidden,
+      ...defaultSections,
       database: true,
       variants: true,
       flags: false,
     });
     flushSync(() => result.current.setSection('database', false));
-    expect(result.current.sections).toEqual({ ...allHidden, variants: true });
+    expect(result.current.sections).toEqual({
+      ...defaultSections,
+      variants: true,
+    });
 
     session.project.sidebarSections = {
       ...hidden,
       pushId: 'push-2',
     };
     rerender();
-    expect(result.current.sections).toEqual(allHidden);
+    expect(result.current.sections).toEqual(defaultSections);
   });
 
   it('keeps unauthorized sections unavailable even when enabled', () => {
@@ -132,7 +137,7 @@ describe('useSidebarSections', () => {
   it('hides the editor and the IDE until the project is set up for them', () => {
     session.project = { id: 'setup', sidebarSections: undefined };
     const result = renderSections();
-    expect(result.current.sections).toEqual(allHidden);
+    expect(result.current.sections).toEqual(defaultSections);
 
     flushSync(() => result.current.setSection('ide', true));
     expect(result.current.sections.ide).toBe(true);
@@ -147,7 +152,7 @@ describe('useSidebarSections', () => {
     };
     result.rerender();
     expect(result.current.sections).toEqual({
-      ...allHidden,
+      ...defaultSections,
       editor: true,
       ide: true,
       scanner: true,
@@ -225,6 +230,14 @@ describe('useSidebarSections', () => {
     expect(result.current.sections.glossary).toBe(false);
     flushSync(() => result.current.setSection('glossary', true));
     expect(result.current.sections.glossary).toBe(true);
+  });
+
+  it('shows the translate page until the user hides it', () => {
+    session.project = { id: 'translate' };
+    const result = renderSections();
+    expect(result.current.sections.translate).toBe(true);
+    flushSync(() => result.current.setSection('translate', false));
+    expect(result.current.sections.translate).toBe(false);
   });
 
   it('hides the scanner for a local application URL', () => {

@@ -162,6 +162,8 @@ Hidden by default:
 | Scanner                                        | Shown once the application URL of the project is public. A `localhost` URL cannot be scanned.                                                                         |
 | Analytics                                      | Shown once `@intlayer/analytics` is enabled in your pushed configuration, or visits are collected. To show it earlier, use **Visible sections**.                      |
 
+**Translate** is shown by default. To hide it, uncheck it in **Visible sections**.
+
 Run `npx intlayer config push` to update these defaults from your `intlayer.config.ts`. You can still check or uncheck any section in **Visible sections**: your browser remembers your choices, until a push changes the defaults.
 
 Your role can also hide a section: Database, Feature flags and Experiments need the matching read permission.

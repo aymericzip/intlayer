@@ -21,6 +21,7 @@ export const SidebarSettings = () => {
   const { sections, setSection } = useSidebarSections();
   const labels: Record<SidebarSection, ReactNode> = {
     editor: navigation.editor.title,
+    translate: navigation.translate.title,
     ide: navigation.ide.title,
     database: navigation.database.title,
     collections: navigation.collections.title,
