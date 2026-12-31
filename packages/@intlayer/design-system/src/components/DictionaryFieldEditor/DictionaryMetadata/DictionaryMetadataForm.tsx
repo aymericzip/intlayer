@@ -88,7 +88,7 @@ export const DictionaryMetadataForm: FC<DictionaryMetadataFormProps> = ({
               size="icon-sm"
               Icon={Trash2}
               label={removeField.value}
-              className="shrink-0"
+              className="shrink-0 hover:text-error"
               onClick={() =>
                 updateEntries(
                   entries.filter((_, entryIndex) => entryIndex !== index)

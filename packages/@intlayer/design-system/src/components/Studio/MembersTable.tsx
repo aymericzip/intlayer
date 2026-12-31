@@ -217,7 +217,8 @@ export const MembersTable = <Role extends string>({
                 {canManage && (
                   <Button
                     variant="hoverable"
-                    color="error"
+                    color="text"
+                    className="hover:text-error"
                     size="icon-md"
                     label={labels.removeMember}
                     Icon={Trash2}

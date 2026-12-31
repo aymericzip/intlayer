@@ -107,7 +107,7 @@ export const StructuredVariantFieldsEditor: FC<
             size="icon-sm"
             Icon={Trash2}
             label={labels.removeField}
-            className="shrink-0"
+            className="shrink-0 hover:text-error"
             disabled={entries.length <= 1}
             onClick={() =>
               updateEntries(

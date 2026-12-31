@@ -108,7 +108,8 @@ export const AssetLocaleActions: FC<AssetLocaleActionsProps> = ({
         <PopoverHint hint={removeImage}>
           <Button
             variant="hoverable"
-            color="error"
+            color="text"
+            className="hover:text-error"
             size="icon-md"
             Icon={Trash2}
             label={`${removeImage.value} (${localeName})`}

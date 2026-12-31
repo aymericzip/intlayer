@@ -118,7 +118,8 @@ const FlagDeleteButton: FC<FlagDeleteButtonProps> = ({ flag, onDelete }) => {
     return (
       <Button
         variant="hoverable"
-        color="error"
+        color="text"
+        className="hover:text-error"
         size="icon-sm"
         Icon={Trash2}
         label={content.label.value}

@@ -146,7 +146,8 @@ export const AssetPreviewModal: FC<AssetPreviewModalProps> = ({
                 <PopoverHint hint={deleteDetails}>
                   <Button
                     variant="hoverable"
-                    color="error"
+                    color="text"
+                    className="hover:text-error"
                     size="icon-md"
                     Icon={Trash2}
                     label={deleteLabel.value}

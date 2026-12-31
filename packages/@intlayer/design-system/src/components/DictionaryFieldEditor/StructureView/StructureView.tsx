@@ -208,7 +208,7 @@ export const NodeView: FC<NodeWrapperProps> = ({
                 variant="hoverable"
                 size="icon-sm"
                 color="text"
-                className="translate-x-2"
+                className="translate-x-2 hover:text-error"
                 Icon={Trash}
                 onClick={() => {
                   addEditedContent(dictionaryLocalId, undefined, keyPath);

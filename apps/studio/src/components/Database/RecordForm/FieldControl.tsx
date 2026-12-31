@@ -171,7 +171,8 @@ const ArrayControl: FC<
                 <Button
                   label={fieldControl.removeItem.value}
                   variant="hoverable"
-                  color="error"
+                  color="text"
+                  className="hover:text-error"
                   size="icon-sm"
                   Icon={Trash2}
                   onClick={() =>

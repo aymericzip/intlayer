@@ -197,7 +197,8 @@ export const GoalsStep: FC<GoalsStepProps> = ({ draft, onChange }) => {
               />
               <Button
                 variant="hoverable"
-                color="error"
+                color="text"
+                className="hover:text-error"
                 size="icon-sm"
                 Icon={Trash2}
                 label={goals.remove.value}
