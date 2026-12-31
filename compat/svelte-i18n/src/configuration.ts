@@ -1,35 +1,45 @@
 import { internationalization } from '@intlayer/config/built';
 import type { ConfigureOptions, Formats } from './types';
 
+const mediumDate: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+};
+const longDate: Intl.DateTimeFormatOptions = { ...mediumDate, month: 'long' };
+
+const shortTime: Intl.DateTimeFormatOptions = {
+  hour: 'numeric',
+  minute: 'numeric',
+};
+const mediumTime: Intl.DateTimeFormatOptions = {
+  ...shortTime,
+  second: 'numeric',
+};
+const longTime: Intl.DateTimeFormatOptions = {
+  ...mediumTime,
+  timeZoneName: 'short',
+};
+
 /** svelte-i18n's built-in named formats (intl-messageformat defaults). */
 export const defaultFormats: Formats = {
   number: {
     scientific: { notation: 'scientific' },
     engineering: { notation: 'engineering' },
-    compactLong: { notation: 'compact', compactDisplay: 'long' },
     compactShort: { notation: 'compact', compactDisplay: 'short' },
+    compactLong: { notation: 'compact', compactDisplay: 'long' },
   },
   date: {
-    short: { month: 'numeric', day: 'numeric', year: '2-digit' },
-    medium: { month: 'short', day: 'numeric', year: 'numeric' },
-    long: { month: 'long', day: 'numeric', year: 'numeric' },
-    full: { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' },
+    short: { ...mediumDate, month: 'numeric', year: '2-digit' },
+    medium: mediumDate,
+    long: longDate,
+    full: { ...longDate, weekday: 'long' },
   },
   time: {
-    short: { hour: 'numeric', minute: 'numeric' },
-    medium: { hour: 'numeric', minute: 'numeric', second: 'numeric' },
-    long: {
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-      timeZoneName: 'short',
-    },
-    full: {
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-      timeZoneName: 'short',
-    },
+    short: shortTime,
+    medium: mediumTime,
+    long: longTime,
+    full: longTime,
   },
 };
 

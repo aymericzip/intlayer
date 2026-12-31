@@ -530,13 +530,13 @@ describe('I18nClass formatters (lingui ≥ 6.12)', () => {
 
   it('rejects formatters named after built-in ICU types', () => {
     expect(() => new I18nClass({ formatters: { number: () => '' } })).toThrow(
-      '"number" are reserved'
+      'formatter(s) number,'
     );
     expect(() =>
       new I18nClass().setFormatters({ plural: () => '', ok: () => '' })
-    ).toThrow('"plural" are reserved');
+    ).toThrow('formatter(s) plural,');
     expect(() => new I18nClass().setFormatter('date', () => '')).toThrow(
-      '"date" are reserved'
+      'formatter(s) date,'
     );
   });
 

@@ -68,109 +68,104 @@ import { insertValue, isDict, isString } from './util';
 export const TRANSLATE_SERVICE_CONFIG =
   new InjectionToken<TranslateServiceConfig>('TRANSLATE_SERVICE_CONFIG');
 
+/** A plain value, or a function / signal returning it. */
+type Reactive<T> = T | (() => T);
+
 /** A key, a key list, or a reactive source of either. */
 type KeyInput = string | string[] | (() => string | string[]);
+
+/** Arguments shared by the methods reading a translation. */
+type TranslationRequest<Key = string | string[]> = [
+  key: Key,
+  interpolateParams?: InterpolationParameters,
+  lang?: Language,
+];
+
+/** Arguments registering the translations of a language. */
+type TranslationRegistration<Translations> = [
+  lang: Language,
+  translations: Translations,
+  shouldMerge?: boolean,
+];
+
+type LoadedTranslations = Observable<InterpolatableTranslationObject>;
 
 /** Resolves a plain value or a function / signal returning it. */
 const readInput = <T>(input: T | (() => T)): T =>
   typeof input === 'function' ? (input as () => T)() : input;
 
 /**
- * Abstract API of {@link TranslateService}. Declared as an interface (the
- * optional v18 members) merged with an abstract class, exactly as upstream,
- * so both are typed the same.
+ * Abstract API of {@link TranslateService}: the members added in v18 are
+ * optional, so they live in an interface merged with the abstract class.
  */
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- mirrors upstream's public declaration
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- keeps the v18 members optional, as in ngx-translate
 export interface ITranslateService {
-  instantArray?(
-    keys: readonly string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): Translation[];
+  readonly fallbackLangs?: Signal<readonly Language[]>;
+  getFallbackLangs?(): readonly Language[];
   setFallbackLangs?(
     langs: readonly Language[]
   ): Observable<InterpolatableTranslationObject[]>;
-  getFallbackLangs?(): readonly Language[];
-  readonly fallbackLangs?: Signal<readonly Language[]>;
-  deleteLanguage?(lang: Language): void;
-  getAsync?(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): Promise<Translation>;
+  instantArray?(
+    ...request: TranslationRequest<readonly string[]>
+  ): Translation[];
+  getAsync?(...request: TranslationRequest): Promise<Translation>;
   hasTranslationKey?(key: string, lang?: Language): boolean;
+  deleteLanguage?(lang: Language): void;
 }
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- mirrors upstream's public declaration
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- keeps the v18 members optional, as in ngx-translate
 export abstract class ITranslateService {
-  abstract readonly onTranslationChange: Observable<TranslationChangeEvent>;
-  abstract readonly onLangChange: Observable<LangChangeEvent>;
-  abstract readonly onFallbackLangChange: Observable<FallbackLangChangeEvent>;
-  abstract readonly onTranslationRefresh: Observable<void>;
-  abstract use(lang: Language): Observable<InterpolatableTranslationObject>;
-  abstract setFallbackLang(
-    lang: Language
-  ): Observable<InterpolatableTranslationObject>;
+  // Languages
+  abstract readonly currentLang: Signal<Language | null>;
+  abstract readonly fallbackLang: Signal<Language | null>;
+  abstract readonly isLoading: Signal<boolean>;
+  abstract use(lang: Language): LoadedTranslations;
+  abstract getCurrentLang(): Language | null;
+  abstract setFallbackLang(lang: Language): LoadedTranslations;
   abstract getFallbackLang(): Language | null;
   abstract addLangs(languages: Language[]): void;
   abstract getLangs(): readonly Language[];
-  abstract reloadLang(
-    lang: Language
-  ): Observable<InterpolatableTranslationObject>;
-  abstract resetLang(lang: Language): void;
-  abstract instant(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): Translation;
-  abstract translate(
-    key: string | string[] | (() => string | string[]),
-    params?:
-      | InterpolationParameters
-      | (() => InterpolationParameters | undefined),
-    lang?: Language | (() => Language | undefined)
-  ): Signal<Translation | TranslationObject>;
-  abstract stream(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): Observable<Translation>;
+  abstract getBrowserLang(): Language | undefined;
+  abstract getBrowserCultureLang(): Language | undefined;
+
+  // Reading translations
+  abstract instant(...request: TranslationRequest): Translation;
+  abstract get(...request: TranslationRequest): Observable<Translation>;
+  abstract stream(...request: TranslationRequest): Observable<Translation>;
   abstract getStreamOnTranslationChange(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
+    ...request: TranslationRequest
   ): Observable<Translation>;
+  abstract getParsedResult(
+    ...request: TranslationRequest
+  ): StrictTranslation | Observable<StrictTranslation>;
+  abstract translate(
+    key: KeyInput,
+    params?: Reactive<InterpolationParameters | undefined>,
+    lang?: Reactive<Language | undefined>
+  ): Signal<Translation | TranslationObject>;
+
+  // Registering translations
+  abstract getTranslations(language: Language): InterpolatableTranslationObject;
+  abstract setTranslation(
+    ...registration: TranslationRegistration<TranslationObject>
+  ): void;
+  abstract setCompiledTranslation(
+    ...registration: TranslationRegistration<InterpolatableTranslationObject>
+  ): void;
   abstract set(
     key: string,
     translation: string | TranslationObject,
     lang?: Language
   ): void;
-  abstract get(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): Observable<Translation>;
-  abstract setTranslation(
-    lang: Language,
-    translations: TranslationObject,
-    shouldMerge?: boolean
-  ): void;
-  abstract setCompiledTranslation(
-    lang: Language,
-    translations: InterpolatableTranslationObject,
-    shouldMerge?: boolean
-  ): void;
-  abstract getParsedResult(
-    key: string | string[],
-    interpolateParams?: InterpolationParameters,
-    lang?: Language
-  ): StrictTranslation | Observable<StrictTranslation>;
-  abstract getBrowserLang(): Language | undefined;
-  abstract getBrowserCultureLang(): Language | undefined;
-  abstract readonly currentLang: Signal<Language | null>;
-  abstract readonly fallbackLang: Signal<Language | null>;
-  abstract readonly isLoading: Signal<boolean>;
-  abstract getCurrentLang(): Language | null;
-  abstract getTranslations(language: Language): InterpolatableTranslationObject;
+  abstract reloadLang(lang: Language): LoadedTranslations;
+  abstract resetLang(lang: Language): void;
+
+  // Events
+  abstract readonly onLangChange: Observable<LangChangeEvent>;
+  abstract readonly onFallbackLangChange: Observable<FallbackLangChangeEvent>;
+  abstract readonly onTranslationChange: Observable<TranslationChangeEvent>;
+  abstract readonly onTranslationRefresh: Observable<void>;
+
+  // Service hierarchy
   abstract getParent(): ITranslateService | null;
   abstract getRoot(): ITranslateService;
 }

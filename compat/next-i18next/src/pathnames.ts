@@ -1,85 +1,143 @@
 import type { Pathnames } from 'next-i18next';
 
-/** A route pattern compiled to a matcher plus its parameter names. */
-type CompiledPattern = { expression: RegExp; parameterNames: string[] };
+/** A parameter of a route pattern: `[name]`, or `[...name]` for a catch-all. */
+type RouteParameter = { name: string; isCatchAll: boolean };
 
-/** Matches `[param]` and `[...param]` segments of a route pattern. */
-const PARAMETER_SEGMENT = /\[(\.\.\.)?([^\]]+)\]/g;
-
-const compiledPatterns = new Map<string, CompiledPattern>();
-
-/** Compiles a route pattern (`/blog/[slug]`) once and caches it. */
-const compilePattern = (pattern: string): CompiledPattern => {
-  const cached = compiledPatterns.get(pattern);
-  if (cached) return cached;
-
-  const parameterNames: string[] = [];
-  const source = pattern
-    .split(/(\[\.\.\.[^\]]+\]|\[[^\]]+\])/)
-    .map((segment) => {
-      const parameter = segment.match(/^\[(\.\.\.)?([^\]]+)\]$/);
-
-      if (!parameter) return segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-      parameterNames.push(parameter[2]!);
-      return parameter[1] ? '(.+)' : '([^/]+)';
-    })
-    .join('');
-  const compiled = { expression: new RegExp(`^${source}$`), parameterNames };
-
-  compiledPatterns.set(pattern, compiled);
-  return compiled;
+/**
+ * A parsed route pattern. `literals` surround the parameters: `literals[n]`
+ * precedes `parameters[n]`, and the last one ends the route.
+ */
+type RoutePattern = {
+  literals: string[];
+  parameters: RouteParameter[];
+  expression: RegExp;
 };
 
-/** Parameters of `path` under `pattern`, or `undefined` when it does not match. */
-const matchPattern = (
-  pattern: string,
-  path: string
-): Record<string, string> | undefined => {
-  const { expression, parameterNames } = compilePattern(pattern);
+type ParameterValues = Record<string, string>;
 
+/** An internal route and its translation in one language. */
+type RouteTranslation = { internal: string; localized: string };
+
+const routePatterns = new Map<string, RoutePattern>();
+
+const escapeForRegExp = (text: string): string =>
+  text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
+/** Parses a route pattern (`/blog/[slug]`) once and caches it. */
+const parsePattern = (pattern: string): RoutePattern => {
+  const known = routePatterns.get(pattern);
+  if (known) return known;
+
+  const literals: string[] = [];
+  const parameters: RouteParameter[] = [];
+  let source = '';
+  let literalStart = 0;
+
+  for (const { 0: segment, 1: name = '', index } of pattern.matchAll(
+    /\[([^\]]+)\]/g
+  )) {
+    const isCatchAll = name.startsWith('...');
+    const literal = pattern.slice(literalStart, index);
+
+    literals.push(literal);
+    parameters.push({ name: isCatchAll ? name.slice(3) : name, isCatchAll });
+    source += `${escapeForRegExp(literal)}(${isCatchAll ? '.+' : '[^/]+'})`;
+    literalStart = index + segment.length;
+  }
+
+  const ending = pattern.slice(literalStart);
+  const routePattern: RoutePattern = {
+    literals: [...literals, ending],
+    parameters,
+    expression: new RegExp(`^${source}${escapeForRegExp(ending)}$`),
+  };
+
+  routePatterns.set(pattern, routePattern);
+  return routePattern;
+};
+
+/** Decoded `path` without trailing slash; malformed escapes stay literal. */
+const toComparablePath = (path: string): string => {
   let decodedPath = path;
   try {
     decodedPath = decodeURI(path);
   } catch {
-    // Malformed escapes remain literal, as they do upstream.
+    // Compared as written.
   }
-  if (decodedPath.length > 1) decodedPath = decodedPath.replace(/\/$/, '');
-
-  const match = decodedPath.match(expression);
-  if (!match) return undefined;
-
-  return Object.fromEntries(
-    parameterNames.map((name, index) => [name, match[index + 1]!])
-  );
+  return decodedPath.length > 1 && decodedPath.endsWith('/')
+    ? decodedPath.slice(0, -1)
+    : decodedPath;
 };
 
-/** Writes `parameters` into a route pattern. */
-const fillPattern = (
-  pattern: string,
-  parameters: Record<string, string>
-): string =>
-  pattern.replace(
-    /\[(?:\.\.\.)?([^\]]+)\]/g,
-    (_match, name: string) => parameters[name] ?? ''
-  );
+/** Writes parameter values into a route pattern. */
+const buildPath = (pattern: string, values: ParameterValues): string => {
+  const { literals, parameters } = parsePattern(pattern);
 
-/** Match static routes before parameters and catch-all segments. */
-const routePriority = (pattern: string): number =>
-  pattern.includes('[...') ? 2 : pattern.includes('[') ? 1 : 0;
+  return literals
+    .map((literal, index) => {
+      const parameter = parameters[index];
+      return literal + ((parameter && values[parameter.name]) ?? '');
+    })
+    .join('');
+};
 
-const orderedRoutes = new WeakMap<Pathnames, string[]>();
+/** Static routes come first, then parameters, then catch-alls. */
+const getSpecificity = (pattern: string): number => {
+  const { parameters } = parsePattern(pattern);
+  if (parameters.length === 0) return 0;
+  return parameters.some(({ isCatchAll }) => isCatchAll) ? 2 : 1;
+};
 
-/** Internal routes of `pathnames`, static ones first. */
-const getOrderedRoutes = (pathnames: Pathnames): string[] => {
-  const cached = orderedRoutes.get(pathnames);
-  if (cached) return cached;
+const sortedRoutes = new WeakMap<Pathnames, string[]>();
 
-  const routes = Object.keys(pathnames).sort(
-    (first, second) => routePriority(first) - routePriority(second)
-  );
-  orderedRoutes.set(pathnames, routes);
+/** Internal routes of `pathnames`, the most specific ones first. */
+const getSortedRoutes = (pathnames: Pathnames): string[] => {
+  let routes = sortedRoutes.get(pathnames);
+
+  if (!routes) {
+    routes = Object.keys(pathnames).sort(
+      (first, second) => getSpecificity(first) - getSpecificity(second)
+    );
+    sortedRoutes.set(pathnames, routes);
+  }
+
   return routes;
+};
+
+/**
+ * Moves a path from one side of its route translation to the other, or
+ * returns `undefined` when no translated route matches it.
+ */
+const translatePath = (
+  path: string,
+  language: string,
+  pathnames: Pathnames | undefined,
+  from: keyof RouteTranslation,
+  to: keyof RouteTranslation
+): string | undefined => {
+  if (!pathnames) return undefined;
+
+  const comparablePath = toComparablePath(path);
+
+  for (const internal of getSortedRoutes(pathnames)) {
+    const localized = pathnames[internal]?.[language];
+    if (!localized) continue;
+
+    const route: RouteTranslation = { internal, localized };
+    const { expression, parameters } = parsePattern(route[from]);
+    const values = expression.exec(comparablePath)?.slice(1);
+
+    if (values) {
+      return buildPath(
+        route[to],
+        Object.fromEntries(
+          parameters.map(({ name }, index) => [name, values[index] ?? ''])
+        )
+      );
+    }
+  }
+
+  return undefined;
 };
 
 /**
@@ -90,19 +148,8 @@ export const toInternalPath = (
   path: string,
   language: string,
   pathnames: Pathnames | undefined
-): string | undefined => {
-  if (!pathnames) return undefined;
-
-  for (const internal of getOrderedRoutes(pathnames)) {
-    const localized = pathnames[internal]?.[language];
-    if (!localized) continue;
-
-    const parameters = matchPattern(localized, path);
-    if (parameters) return fillPattern(internal, parameters);
-  }
-
-  return undefined;
-};
+): string | undefined =>
+  translatePath(path, language, pathnames, 'localized', 'internal');
 
 /**
  * The public path in `language` of an internal route (`/contact` →
@@ -112,18 +159,28 @@ export const toLocalizedPath = (
   path: string,
   language: string,
   pathnames: Pathnames | undefined
-): string => {
-  if (!pathnames) return path;
+): string =>
+  translatePath(path, language, pathnames, 'internal', 'localized') ?? path;
 
-  for (const internal of getOrderedRoutes(pathnames)) {
-    const localized = pathnames[internal]?.[language];
-    if (!localized) continue;
+/** Parameters of a pattern in a comparable form, whatever their order. */
+const getParameterSignature = (pattern: string): string =>
+  parsePattern(pattern)
+    .parameters.map(({ name, isCatchAll }) => `${isCatchAll}:${name}`)
+    .sort()
+    .join();
 
-    const parameters = matchPattern(internal, path);
-    if (parameters) return fillPattern(localized, parameters);
+/** @throws When a pattern is relative or has an optional catch-all. */
+const assertSupportedPattern = (pattern: string): void => {
+  if (!pattern.startsWith('/')) {
+    throw new Error(
+      `next-i18next: the pathname "${pattern}" is relative, add a leading slash`
+    );
   }
-
-  return path;
+  if (pattern.includes('[[')) {
+    throw new Error(
+      `next-i18next: the pathname "${pattern}" has an optional catch-all segment, which cannot be translated`
+    );
+  }
 };
 
 /**
@@ -131,32 +188,17 @@ export const toLocalizedPath = (
  * catch-all, or whose translation uses other parameters than its route.
  */
 export const validatePathnames = (pathnames: Pathnames): void => {
-  const getParameterSignature = (pattern: string): string =>
-    [...pattern.matchAll(PARAMETER_SEGMENT)]
-      .map((match) => `${match[1] ?? ''}${match[2]}`)
-      .sort()
-      .join(',');
+  for (const [internal, translations] of Object.entries(pathnames)) {
+    assertSupportedPattern(internal);
 
-  for (const internal of Object.keys(pathnames)) {
-    for (const [language, localized] of Object.entries(pathnames[internal]!)) {
-      for (const pattern of [internal, localized]) {
-        if (pattern.includes('[[')) {
-          throw new Error(
-            `next-i18next: optional catch-all segments ([[...param]]) are not supported in pathnames ('${pattern}')`
-          );
-        }
-        if (!pattern.startsWith('/')) {
-          throw new Error(
-            `next-i18next: pathnames must start with '/' ('${pattern}')`
-          );
-        }
-      }
+    for (const [language, localized] of Object.entries(translations)) {
+      assertSupportedPattern(localized);
 
       if (
-        getParameterSignature(internal) !== getParameterSignature(localized)
+        getParameterSignature(localized) !== getParameterSignature(internal)
       ) {
         throw new Error(
-          `next-i18next: pathnames['${internal}'].${language} ('${localized}') must use the same params as '${internal}'`
+          `next-i18next: the "${language}" pathname "${localized}" and its route "${internal}" have different parameters`
         );
       }
     }

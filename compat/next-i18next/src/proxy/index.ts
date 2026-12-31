@@ -4,7 +4,12 @@ import type {
   createProxy as UpstreamCreateProxy,
 } from 'next-i18next/proxy';
 import { type NextRequest, NextResponse } from 'next/server';
-import { normalizeConfig, toBasePathPrefix } from '../config';
+import {
+  isUnderPrefix,
+  normalizeConfig,
+  stripPrefix,
+  toBasePathPrefix,
+} from '../config';
 import {
   findSupportedMatch,
   matchLanguage,
@@ -25,69 +30,204 @@ export type {
 } from 'next-i18next/proxy';
 export { defineConfig, normalizeConfig } from '../config';
 
-/** A BCP 47 tag shaped first segment (`en`, `en-GB`, `zh-Hant-TW`). */
-const LANGUAGE_TAG =
-  /^[a-z]{2,3}(?:-[a-z]{4}-(?:[a-z]{2}|\d{3})|-(?:[a-z]{2}|\d{3}))?$/i;
+/** A first segment shaped like a language tag (`en`, `en-GB`, `zh-Hant-TW`). */
+const LANGUAGE_TAG = /^[a-z]{2,3}((-[a-z]{4})?-([a-z]{2}|\d{3}))?$/i;
 
-/** Static files the proxy never localizes. */
-const STATIC_FILE =
-  /\.(ico|png|jpg|jpeg|svg|gif|webp|avif|webmanifest|css|js|map|woff2?|ttf|eot)$/;
+/** Extensions of the static files the proxy never localizes. */
+const STATIC_EXTENSIONS = new Set([
+  'avif',
+  'css',
+  'eot',
+  'gif',
+  'ico',
+  'jpeg',
+  'jpg',
+  'js',
+  'map',
+  'png',
+  'svg',
+  'ttf',
+  'webmanifest',
+  'webp',
+  'woff',
+  'woff2',
+]);
 
 /** Marks a request the proxy already rewrote, so it is not handled twice. */
 const REWRITTEN_HEADER = 'x-i18next-rewritten';
 
 /** Locale found in the first path segment, and whether it is written exactly. */
-type LocaleInPath = { lng: string; exact: boolean };
+type LocaleInPath = { language: string; isExact: boolean };
+
+/** What the proxy answers to a request; paths exclude `basePath`. */
+type Route = {
+  /** Language forwarded to Server Components. */
+  language: string;
+  /** Language to remember in the cookie. */
+  cookieLanguage?: string;
+} & ({ action: 'next' } | { action: 'redirect' | 'rewrite'; path: string });
+
+/** The parts of a request its route depends on. */
+type RouteInput = {
+  /** Requested path without `basePath`, empty for `basePath` itself. */
+  path: string;
+  /** Language of the visitor, from the cookie or `Accept-Language`. */
+  preferredLanguage: string;
+  /** Language of the page the visitor comes from, if it is localized. */
+  getRefererLanguage: () => string | undefined;
+};
+
+const isStaticFile = (pathname: string): boolean =>
+  pathname === '/robots.txt' ||
+  (pathname.includes('.') &&
+    STATIC_EXTENSIONS.has(pathname.slice(pathname.lastIndexOf('.') + 1)));
+
+/** `path` without its first segment, empty when nothing is left. */
+const dropFirstSegment = (path: string): string => path.replace(/^\/[^/]+/, '');
 
 /**
- * The locale in the first path segment. An exact supported code is served
- * as-is; a language-tag segment resolving to a supported code (`en-gb` →
- * `en`) is returned with `exact: false` so the caller can move it. Anything
- * else (`/it-jobs`) is a route, not a locale.
+ * The locale in the first path segment. A supported code is served as-is; a
+ * language tag resolving to a supported code (`en-gb` → `en`) is not exact,
+ * so the caller can move it. Anything else (`/it-jobs`) is a route.
  */
 const findLocaleInPath = (
-  pathname: string,
-  supportedLanguages: readonly string[],
-  nonExplicitSupportedLngs: boolean
+  path: string,
+  { supportedLngs, nonExplicitSupportedLngs }: NormalizedConfig
 ): LocaleInPath | undefined => {
-  const segment = pathname.match(/^\/([^/]+)/)?.[1];
+  const segment = path.split('/')[1]?.toLowerCase();
   if (!segment) return undefined;
 
-  const exact = supportedLanguages.find(
-    (language) => language.toLowerCase() === segment.toLowerCase()
+  const isSupported = supportedLngs.some(
+    (supported) => supported.toLowerCase() === segment
   );
-  if (exact) return { lng: exact, exact: true };
-  if (!LANGUAGE_TAG.test(segment)) return undefined;
+  if (!isSupported && !LANGUAGE_TAG.test(segment)) return undefined;
 
   const language = findSupportedMatch(
     segment,
-    supportedLanguages,
+    supportedLngs,
     nonExplicitSupportedLngs
   );
-  return language ? { lng: language, exact: false } : undefined;
+  return language ? { language, isExact: isSupported } : undefined;
 };
 
-/** Writes the language cookie unless it already holds `language`. */
-const persistLanguage = (
-  config: NormalizedConfig,
+/** Chooses how to answer a request, from `localeInPath` and `pathnames`. */
+const resolveRoute = (
+  { path, preferredLanguage, getRefererLanguage }: RouteInput,
+  config: NormalizedConfig
+): Route => {
+  if (!config.localeInPath) {
+    return { action: 'next', language: preferredLanguage };
+  }
+
+  const isInternal = config.localeInPath === 'internal';
+  const isDefaultHidden = config.hideDefaultLocale && !isInternal;
+  const pathnames = isInternal ? undefined : config.pathnames;
+  const localeInPath = findLocaleInPath(path, config);
+
+  /** The public path of `route`, whichever side of `pathnames` it is on. */
+  const toPublicPath = (route: string, language: string): string =>
+    toLocalizedPath(
+      toInternalPath(route, language, pathnames) ?? route,
+      language,
+      pathnames
+    );
+
+  if (!localeInPath) {
+    if (!isInternal && !isDefaultHidden) {
+      return {
+        action: 'redirect',
+        path: `/${preferredLanguage}${toPublicPath(path, preferredLanguage)}`,
+        language: preferredLanguage,
+        cookieLanguage: preferredLanguage,
+      };
+    }
+
+    const language = isInternal ? preferredLanguage : config.fallbackLng;
+    const internalPath = toInternalPath(path, language, pathnames);
+    const publicPath = toLocalizedPath(path, language, pathnames);
+
+    // The internal name of a translated route is not a public URL.
+    if (!internalPath && publicPath !== path) {
+      return { action: 'redirect', path: publicPath, language };
+    }
+    return {
+      action: 'rewrite',
+      path: `/${language}${internalPath || path}`,
+      language,
+      cookieLanguage: language,
+    };
+  }
+
+  const { language, isExact } = localeInPath;
+  const route = dropFirstSegment(path) || '/';
+
+  if (isDefaultHidden && language === config.fallbackLng) {
+    return {
+      action: 'redirect',
+      path: toPublicPath(route, language),
+      language,
+      cookieLanguage: language,
+    };
+  }
+  if (!isExact) {
+    return {
+      action: isInternal ? 'rewrite' : 'redirect',
+      path: `/${language}${dropFirstSegment(path)}`,
+      language,
+    };
+  }
+
+  const internalPath = toInternalPath(route, language, pathnames);
+  const publicPath = toLocalizedPath(route, language, pathnames);
+
+  if (internalPath === undefined && publicPath !== route) {
+    return { action: 'redirect', path: `/${language}${publicPath}`, language };
+  }
+
+  // A navigation from a localized page keeps the cookie on that language.
+  const cookieLanguage = getRefererLanguage();
+
+  return internalPath === undefined || internalPath === route
+    ? { action: 'next', language, cookieLanguage }
+    : {
+        action: 'rewrite',
+        path: `/${language}${internalPath}`,
+        language,
+        cookieLanguage,
+      };
+};
+
+/** Path of the `Referer` header, `undefined` when missing or invalid. */
+const getRefererPath = (request: NextRequest): string | undefined => {
+  try {
+    return new URL(request.headers.get('referer') ?? '').pathname;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Builds the response of a route. */
+const createResponse = (
   request: NextRequest,
-  response: NextResponse,
-  language: string
-): void => {
-  if (!config.persistCookie) return;
-  if (request.cookies.get(config.cookieName)?.value === language) return;
+  route: Route,
+  basePath: string,
+  headerName: string
+): NextResponse => {
+  const headers = new Headers(request.headers);
+  headers.set(headerName, route.language);
 
-  response.cookies.set(config.cookieName, language, {
-    path: '/',
-    maxAge: config.cookieMaxAge,
-    sameSite: 'lax',
-    ...config.cookieOptions,
-  });
+  if (route.action === 'next') {
+    return NextResponse.next({ request: { headers } });
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = `${basePath}${route.path}`;
+
+  if (route.action === 'redirect') return NextResponse.redirect(url);
+
+  headers.set(REWRITTEN_HEADER, '1');
+  return NextResponse.rewrite(url, { request: { headers } });
 };
-
-/** `pathname` without its first segment, `/` when nothing is left. */
-const stripFirstSegment = (pathname: string): string =>
-  pathname.replace(/^\/[^/]+/, '') || '/';
 
 /**
  * Next.js proxy (`proxy.ts`, or `middleware.ts` before Next.js 16) that
@@ -107,184 +247,71 @@ const stripFirstSegment = (pathname: string): string =>
  */
 export const createProxy: typeof UpstreamCreateProxy = (userConfig) => {
   const config = normalizeConfig(userConfig);
-  const nonExplicit = config.nonExplicitSupportedLngs;
-  const basePath = toBasePathPrefix(config.basePath) || undefined;
-  const pathnames = config.localeInPath === true ? config.pathnames : undefined;
+  const { cookieName, supportedLngs, nonExplicitSupportedLngs } = config;
+  const basePath = toBasePathPrefix(config.basePath);
 
-  if (pathnames) validatePathnames(pathnames);
+  if (config.localeInPath === true && config.pathnames) {
+    validatePathnames(config.pathnames);
+  }
 
-  /** The public path of `path` in `language`, translated either way. */
-  const localize = (path: string, language: string): string =>
-    toLocalizedPath(
-      toInternalPath(path, language, pathnames) ?? path,
-      language,
-      pathnames
-    );
+  /** Requests outside of `basePath`, for assets, or already rewritten. */
+  const isIgnored = ({ nextUrl: { pathname }, headers }: NextRequest) =>
+    (basePath && !isUnderPrefix(pathname, basePath)) ||
+    config.ignoredPaths.some((ignored) => pathname.startsWith(ignored)) ||
+    isStaticFile(pathname) ||
+    headers.has(REWRITTEN_HEADER);
 
   return (request) => {
-    const { pathname } = request.nextUrl;
+    if (isIgnored(request)) return NextResponse.next();
 
-    if (
-      basePath &&
-      pathname !== basePath &&
-      !pathname.startsWith(`${basePath}/`)
-    ) {
-      return NextResponse.next();
-    }
-    if (config.ignoredPaths.some((ignored) => pathname.startsWith(ignored))) {
-      return NextResponse.next();
-    }
-    if (pathname === '/robots.txt' || STATIC_FILE.test(pathname)) {
-      return NextResponse.next();
-    }
-    if (request.headers.has(REWRITTEN_HEADER)) return NextResponse.next();
-
-    const cookieValue = request.cookies.get(config.cookieName)?.value;
-    const language =
-      (cookieValue &&
-        findSupportedMatch(cookieValue, config.supportedLngs, nonExplicit)) ||
-      matchLanguage(
-        parseAcceptLanguage(request.headers.get('Accept-Language')),
-        config.supportedLngs,
-        config.fallbackLng,
-        nonExplicit
-      ) ||
-      config.fallbackLng;
-
-    if (!config.localeInPath) {
-      const headers = new Headers(request.headers);
-      headers.set(config.headerName, language);
-      return NextResponse.next({ request: { headers } });
-    }
-
-    const prefix = basePath ?? '';
-    const pathAfterBase = basePath ? pathname.slice(basePath.length) : pathname;
-    const localeInPath = findLocaleInPath(
-      pathAfterBase || '/',
-      config.supportedLngs,
-      nonExplicit
+    const storedLanguage = request.cookies.get(cookieName)?.value;
+    const acceptedLanguages = parseAcceptLanguage(
+      request.headers.get('Accept-Language')
     );
-    const languageInPath = localeInPath?.lng;
-    const isInternal = config.localeInPath === 'internal';
+    const route = resolveRoute(
+      {
+        path: request.nextUrl.pathname.slice(basePath.length),
+        preferredLanguage: matchLanguage(
+          storedLanguage
+            ? [storedLanguage, ...acceptedLanguages]
+            : acceptedLanguages,
+          supportedLngs,
+          config.fallbackLng,
+          nonExplicitSupportedLngs
+        ),
+        getRefererLanguage: () => {
+          const refererPath = getRefererPath(request);
+          if (!refererPath) return undefined;
+
+          const path = stripPrefix(refererPath, request.nextUrl.basePath);
+          // Pages outside of `basePath` belong to another app.
+          if (basePath && !isUnderPrefix(path, basePath)) return undefined;
+
+          return findLocaleInPath(path.slice(basePath.length), config)
+            ?.language;
+        },
+      },
+      config
+    );
+    const response = createResponse(
+      request,
+      route,
+      basePath,
+      config.headerName
+    );
+    const { cookieLanguage } = route;
 
     if (
-      !isInternal &&
-      config.hideDefaultLocale &&
-      languageInPath === config.fallbackLng
+      config.persistCookie &&
+      cookieLanguage &&
+      cookieLanguage !== storedLanguage
     ) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = `${prefix}${localize(
-        stripFirstSegment(pathAfterBase),
-        config.fallbackLng
-      )}`;
-      const response = NextResponse.redirect(redirectUrl);
-      persistLanguage(config, request, response, config.fallbackLng);
-      return response;
-    }
-
-    const headers = new Headers(request.headers);
-    headers.set(config.headerName, languageInPath || language);
-
-    if (localeInPath && !localeInPath.exact) {
-      const url = request.nextUrl.clone();
-      url.pathname = `${prefix}/${localeInPath.lng}${pathAfterBase.replace(/^\/[^/]+/, '')}`;
-
-      if (isInternal) {
-        headers.set(REWRITTEN_HEADER, '1');
-        return NextResponse.rewrite(url, { request: { headers } });
-      }
-      return NextResponse.redirect(url);
-    }
-
-    if (!languageInPath) {
-      if (isInternal || config.hideDefaultLocale) {
-        const rewriteLanguage = isInternal ? language : config.fallbackLng;
-        let rewritePath = pathAfterBase;
-
-        if (pathnames) {
-          const internalPath = toInternalPath(
-            pathAfterBase,
-            rewriteLanguage,
-            pathnames
-          );
-          const localizedPath = toLocalizedPath(
-            pathAfterBase,
-            rewriteLanguage,
-            pathnames
-          );
-
-          if (internalPath) {
-            rewritePath = internalPath;
-          } else if (localizedPath !== pathAfterBase) {
-            const redirectUrl = request.nextUrl.clone();
-            redirectUrl.pathname = `${prefix}${localizedPath}`;
-            return NextResponse.redirect(redirectUrl);
-          }
-        }
-
-        const rewriteUrl = request.nextUrl.clone();
-        rewriteUrl.pathname = `${prefix}/${rewriteLanguage}${rewritePath}`;
-        headers.set(config.headerName, rewriteLanguage);
-        headers.set(REWRITTEN_HEADER, '1');
-        const response = NextResponse.rewrite(rewriteUrl, {
-          request: { headers },
-        });
-        persistLanguage(config, request, response, rewriteLanguage);
-        return response;
-      }
-
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = `${prefix}/${language}${localize(pathAfterBase, language)}`;
-      const response = NextResponse.redirect(redirectUrl);
-      persistLanguage(config, request, response, language);
-      return response;
-    }
-
-    let response: NextResponse | undefined;
-
-    if (pathnames) {
-      const rest = stripFirstSegment(pathAfterBase);
-      const internalPath = toInternalPath(rest, languageInPath, pathnames);
-      const url = request.nextUrl.clone();
-
-      if (internalPath !== undefined && internalPath !== rest) {
-        url.pathname = `${prefix}/${languageInPath}${internalPath}`;
-        headers.set(REWRITTEN_HEADER, '1');
-        response = NextResponse.rewrite(url, { request: { headers } });
-      } else if (internalPath === undefined) {
-        const localizedPath = toLocalizedPath(rest, languageInPath, pathnames);
-        if (localizedPath !== rest) {
-          url.pathname = `${prefix}/${languageInPath}${localizedPath}`;
-          return NextResponse.redirect(url);
-        }
-      }
-    }
-
-    response ??= NextResponse.next({ request: { headers } });
-
-    // A navigation from a localized page keeps the cookie on that language.
-    let refererUrl: URL | undefined;
-    try {
-      const referer = request.headers.get('referer');
-      if (referer) refererUrl = new URL(referer);
-    } catch {
-      // An invalid referer is ignored.
-    }
-
-    if (refererUrl) {
-      const nextBasePath = request.nextUrl.basePath;
-      const refererPath =
-        nextBasePath && refererUrl.pathname.startsWith(nextBasePath)
-          ? refererUrl.pathname.slice(nextBasePath.length) || '/'
-          : refererUrl.pathname;
-      const languageInReferer = findLocaleInPath(
-        basePath ? refererPath.slice(basePath.length) || '/' : refererPath,
-        config.supportedLngs,
-        nonExplicit
-      );
-      if (languageInReferer) {
-        persistLanguage(config, request, response, languageInReferer.lng);
-      }
+      response.cookies.set(cookieName, cookieLanguage, {
+        path: '/',
+        maxAge: config.cookieMaxAge,
+        sameSite: 'lax',
+        ...config.cookieOptions,
+      });
     }
 
     return response;

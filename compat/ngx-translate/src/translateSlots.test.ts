@@ -98,12 +98,9 @@ describe('rich translation slots', () => {
   it.each([
     [
       '<ng-template translateSlot="link"></ng-template><ng-template translateSlot="link"></ng-template>',
-      'duplicate translateSlot "link"',
+      'translateSlot "link"',
     ],
-    [
-      '<ng-template translateSlot="name"></ng-template>',
-      'translateSlot "name" is also passed in translateParams',
-    ],
+    ['<ng-template translateSlot="name"></ng-template>', '"name"'],
   ])('matches invalid slot diagnostics %#', (slots, diagnostic) => {
     for (const api of [upstream, compat]) {
       expect(() =>

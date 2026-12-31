@@ -115,28 +115,41 @@ describe('createProxy', () => {
 
   it('rejects invalid pathnames like upstream', () => {
     const invalidPathnames = [
-      { '/contact': { de: 'kontakt' } },
-      { '/blog/[slug]': { de: '/artikel/[id]' } },
-      { '/docs/[[...path]]': { de: '/hilfe/[[...path]]' } },
-    ];
+      [{ '/contact': { de: 'kontakt' } }, 'is relative'],
+      [{ '/blog/[slug]': { de: '/artikel/[id]' } }, 'different parameters'],
+      [
+        { '/docs/[[...path]]': { de: '/hilfe/[[...path]]' } },
+        'optional catch-all',
+      ],
+    ] as const;
 
-    for (const invalid of invalidPathnames) {
+    for (const [pathnames, diagnostic] of invalidPathnames) {
       const config = {
         supportedLngs: ['en', 'de'],
         fallbackLng: 'en',
-        pathnames: invalid,
+        pathnames,
       };
-      expect(() => createProxy(config)).toThrow(
-        (() => {
-          try {
-            upstreamCreateProxy(config);
-          } catch (error) {
-            return (error as Error).message;
-          }
-          return 'upstream did not throw';
-        })()
-      );
+      expect(() => upstreamCreateProxy(config)).toThrow();
+      expect(() => createProxy(config)).toThrow(diagnostic);
     }
+  });
+
+  it('ignores a referer outside of the base path', async () => {
+    const config: I18nConfig = {
+      supportedLngs: ['en', 'de'],
+      fallbackLng: 'en',
+      basePath: '/app',
+    };
+    const getCookie = async (referer: string) => {
+      const request = new NextRequest('https://example.com/app/en', {
+        headers: { referer },
+      });
+      const response = await createProxy(config)(request);
+      return (response as NextResponse).cookies.get('i18next')?.value;
+    };
+
+    expect(await getCookie('https://example.com/app/de')).toBe('de');
+    expect(await getCookie('https://example.com/de')).toBeUndefined();
   });
 
   it('exposes createMiddleware as an alias', () => {
@@ -157,11 +170,7 @@ describe('normalizeConfig', () => {
 
   it('throws like upstream without any language', () => {
     const config = { supportedLngs: [] } as unknown as I18nConfig;
-    expect(() => normalizeConfig(config)).toThrow(
-      'next-i18next: fallbackLng (or i18n.defaultLocale) is required'
-    );
-    expect(() => upstreamNormalizeConfig(config)).toThrow(
-      'next-i18next: fallbackLng (or i18n.defaultLocale) is required'
-    );
+    expect(() => normalizeConfig(config)).toThrow('no language configured');
+    expect(() => upstreamNormalizeConfig(config)).toThrow();
   });
 });

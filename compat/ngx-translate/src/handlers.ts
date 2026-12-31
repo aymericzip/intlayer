@@ -143,9 +143,6 @@ export class TranslateDefaultParser extends TranslateParser {
     params?: InterpolationParameters,
     context?: InterpolationContext
   ): string | undefined {
-    if (isString(expression)) {
-      return this.interpolateString(expression, params, context);
-    }
     if (isFunction(expression)) {
       return this.interpolateFunction(
         expression as InterpolateFunction,
@@ -153,7 +150,9 @@ export class TranslateDefaultParser extends TranslateParser {
         context
       );
     }
-    return undefined;
+    return isString(expression)
+      ? this.interpolateString(expression, params, context)
+      : undefined;
   }
 
   protected interpolateFunction(
@@ -173,14 +172,8 @@ export class TranslateDefaultParser extends TranslateParser {
 
     return expression.replace(
       this.templateMatcher,
-      (substring, key: string) => {
-        const replacement = this.getInterpolationReplacement(
-          params,
-          key,
-          context
-        );
-        return replacement ?? substring;
-      }
+      (placeholder, key: string) =>
+        this.getInterpolationReplacement(params, key, context) ?? placeholder
     );
   }
 
@@ -196,13 +189,10 @@ export class TranslateDefaultParser extends TranslateParser {
     value: unknown,
     _context?: InterpolationContext
   ): string | undefined {
-    if (isString(value)) return value;
-    if (typeof value === 'number' || typeof value === 'boolean') {
-      return value.toString();
-    }
     if (!isDefinedAndNotNull(value)) return undefined;
 
     const text = String(value);
+    // Objects without their own `toString()`.
     return text === '[object Object]' ? JSON.stringify(value) : text;
   }
 

@@ -189,6 +189,23 @@ describe('ngx-translate compat adapter', () => {
     expect(pipe.transform(null)).toBeNull();
   });
 
+  it.each([
+    ["{ name: 'http://x.io/{a}' }", 'Hello http://x.io/{a}'],
+    ['{"name": "Eve"}', 'Hello Eve'],
+    ["{'name' : 'L\\'Oréal \"Paris\"'}", 'Hello L\'Oréal "Paris"'],
+    ['{name: 3, other: true}', 'Hello 3'],
+  ])('reads the pipe parameters %s', (literal, expected) => {
+    const pipe = runInInjectionContext(injector, () => new TranslatePipe());
+
+    expect(pipe.transform('home.title', literal)).toBe(expected);
+  });
+
+  it('rejects pipe parameters that are not an object literal', () => {
+    const pipe = runInInjectionContext(injector, () => new TranslatePipe());
+
+    expect(() => pipe.transform('home.title', '{name')).toThrow(SyntaxError);
+  });
+
   it('keeps `_` as an extraction marker', () => {
     expect(_('home.title')).toBe('home.title');
   });

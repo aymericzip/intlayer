@@ -31,25 +31,21 @@ type OpenTag = {
   declarations: readonly ContentDeclaration[];
 };
 
-const ENTITY_PATTERN = /&(?:#(\d+)|#x([0-9a-fA-F]+)|[A-Za-z][A-Za-z0-9]*);/g;
-
-/** The character of a code point, or the entity itself when out of range. */
+/** The character of a numeric entity, or the entity itself out of range. */
 const decodeCodePoint = (entity: string, codePoint: number): string =>
   codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
 
 /** Decodes numeric (`&#39;`, `&#x2F;`) and named (`&amp;`) HTML entities. */
 const decodeHtmlEntities = (text: string): string =>
-  text.replace(
-    ENTITY_PATTERN,
-    (entity, decimal: string | undefined, hexadecimal: string | undefined) => {
-      if (decimal) return decodeCodePoint(entity, Number.parseInt(decimal, 10));
-      if (hexadecimal) {
-        return decodeCodePoint(entity, Number.parseInt(hexadecimal, 16));
-      }
-      const name = entity.slice(1, -1);
-      return Object.hasOwn(HTML_ENTITIES, name) ? HTML_ENTITIES[name]! : entity;
+  text.replace(/&(#?\w+);/g, (entity, name: string) => {
+    if (/^#\d+$/.test(name)) {
+      return decodeCodePoint(entity, Number(name.slice(1)));
     }
-  );
+    if (/^#x[\da-fA-F]+$/.test(name)) {
+      return decodeCodePoint(entity, Number(`0${name.slice(1)}`));
+    }
+    return Object.hasOwn(HTML_ENTITIES, name) ? HTML_ENTITIES[name]! : entity;
+  });
 
 /** Creates the element of a closed tag from its declaration. */
 const renderDeclaration = (

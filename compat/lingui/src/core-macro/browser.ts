@@ -7,7 +7,6 @@ export const select = () => undefined;
 export const selectOrdinal = () => undefined;
 
 throw new Error(
-  `The macro you imported from "@lingui/core/macro" is being executed outside the context of compilation. \n` +
-    `This indicates that you don't configured correctly one of the "babel-plugin-macros" / "@lingui/swc-plugin" / "babel-plugin-lingui-macro" \n` +
-    "Additionally, dynamic imports — e.g., `await import('@lingui/core/macro')` — are not supported."
+  '@lingui/core/macro only exists at build time and was loaded at runtime. ' +
+    'Check that the lingui macro plugin (Babel or SWC) runs on this file, and import the macro statically.'
 );

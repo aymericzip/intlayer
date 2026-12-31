@@ -58,19 +58,13 @@ describe('runtime macros', () => {
     [undefined, null, 2, 'text', [], {}, { a: 1, b: 2 }, () => 'value'].map(
       (value) => ({ value })
     )
-  )('matches invalid placeholder errors %#', ({ value }) => {
-    for (const call of [
-      (api: typeof upstream) => api.msg`Invalid ${value}`,
-      (api: typeof upstream) => api.plural(value, {}),
-    ]) {
-      let expected: unknown;
-      try {
-        call(upstream);
-      } catch (error) {
-        expected = error;
-      }
-      expect(expected).toBeInstanceOf(Error);
-      expect(() => call(compat)).toThrow((expected as Error).message);
+  )('rejects the invalid placeholders of lingui %#', ({ value }) => {
+    for (const [call, location] of [
+      [(api: typeof upstream) => api.msg`Invalid ${value}`, 'placeholder 0'],
+      [(api: typeof upstream) => api.plural(value, {}), 'the first argument'],
+    ] as const) {
+      expect(() => call(upstream)).toThrow();
+      expect(() => call(compat)).toThrow(location);
     }
   });
 });

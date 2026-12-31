@@ -113,9 +113,7 @@ const assertNoReservedFormatters = (formatters: Formatters): void => {
 
   if (reservedNames.length > 0) {
     throw new Error(
-      `Lingui: Formatter names ${reservedNames
-        .map((name) => `"${name}"`)
-        .join(', ')} are reserved for built-in ICU formatters.`
+      `lingui: cannot register the formatter(s) ${reservedNames.join(', ')}, ICU already defines them.`
     );
   }
 };

@@ -16,7 +16,18 @@ import { TranslateService } from './translateService';
 import type { InterpolationParameters } from './types';
 import { getValue } from './util';
 
-type SlotPart = { id: string; text?: string; template?: TemplateRef<unknown> };
+/** A piece of the translated message: plain text, or a projected template. */
+type MessagePart = {
+  id: string;
+  text?: string;
+  template?: TemplateRef<unknown>;
+};
+
+/** Placeholder value standing for the slot at `index` in the message. */
+const toSlotMarker = (index: number): string => `\uE000${index}\uE001`;
+
+/** Splits a message on its slot markers, keeping their indexes. */
+const SLOT_MARKER = /\uE000(\d+)\uE001/;
 
 /** Names a template for interpolation into a translated message. */
 export class TranslateSlotDirective {
@@ -72,40 +83,61 @@ export class TranslateSlotsComponent {
   readonly translateParams = input<InterpolationParameters>();
   private readonly translate = inject(TranslateService);
   private readonly slots = contentChildren(TranslateSlotDirective);
-  private readonly marker = `\uE000${Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)}\uE000`;
+
+  /** Translation parameters, with a marker in place of each slot. */
+  private readonly markedParams = computed<InterpolationParameters>(() => {
+    const params = this.translateParams();
+    const markers: Record<string, string> = {};
+
+    this.slots().forEach((slot, index) => {
+      const name = slot.name();
+
+      if (Object.hasOwn(markers, name)) {
+        throw new Error(
+          `@intlayer/ngx-translate: several templates use translateSlot "${name}", give each one its own name.`
+        );
+      }
+      if (getValue(params, name) !== undefined) {
+        throw new Error(
+          `@intlayer/ngx-translate: "${name}" is both a translateSlot and a translateParams entry.`
+        );
+      }
+      markers[name] = toSlotMarker(index);
+    });
+
+    return { ...params, ...markers };
+  });
 
   protected readonly parts = computed(() => {
+    const key = this.key();
+    const translation = this.translate.instant(key, this.markedParams());
+    const message = typeof translation === 'string' ? translation : key;
     const slots = this.slots();
-    const parameters = { ...this.translateParams() };
-    const names = new Set<string>();
-    for (const [index, slot] of slots.entries()) {
-      const name = slot.name();
-      if (names.has(name))
-        throw new Error(
-          `@ngx-translate/core: duplicate translateSlot "${name}".`
-        );
-      if (getValue(this.translateParams(), name) !== undefined)
-        throw new Error(
-          `@ngx-translate/core: translateSlot "${name}" is also passed in translateParams.`
-        );
-      names.add(name);
-      parameters[name] = `${this.marker}${index}${this.marker}`;
-    }
+    const useCounts = slots.map(() => 0);
+    const parts: MessagePart[] = [];
 
-    const translation = this.translate.instant(this.key(), parameters);
-    const occurrences = new Map<string, number>();
-    return (typeof translation === 'string' ? translation : this.key())
-      .split(this.marker)
-      .flatMap<SlotPart>((chunk, index) => {
-        if (index % 2 === 0)
-          return chunk ? [{ id: `text:${index}`, text: chunk }] : [];
-        const slot = slots[Number(chunk)]!;
-        const name = slot.name();
-        const occurrence = occurrences.get(name) ?? 0;
-        occurrences.set(name, occurrence + 1);
-        return [{ id: `slot:${name}:${occurrence}`, template: slot.template }];
+    // Texts are at even positions, slot indexes at odd ones.
+    message.split(SLOT_MARKER).forEach((segment, position) => {
+      if (position % 2 === 0) {
+        if (segment) parts.push({ id: `${position}`, text: segment });
+        return;
+      }
+
+      const slotIndex = Number(segment);
+      const slot = slots[slotIndex];
+      if (!slot) return;
+
+      // Stable across reordering, so Angular moves the template's nodes.
+      const useIndex = useCounts[slotIndex]!++;
+      parts.push({
+        id: `${slot.name()}#${useIndex}`,
+        template: slot.template,
       });
+    });
+
+    return parts;
   });
+
   static ɵfac: i0.ɵɵFactoryDeclaration<TranslateSlotsComponent, never> =
     i0.ɵɵngDeclareFactory({
       minVersion: '12.0.0',
@@ -167,7 +199,7 @@ export class TranslateSlotsComponent {
     ],
     ngImport: i0,
     template:
-      '@for (part of parts(); track part.id) {\n    @if (part.template) {\n        <ng-container [ngTemplateOutlet]="part.template" />\n    } @else {\n        <ng-container>{{ part.text }}</ng-container>\n    }\n}\n',
+      '@for (part of parts(); track part.id) {@if (part.template; as template) {<ng-container [ngTemplateOutlet]="template" />} @else {{{ part.text }}}}',
     dependencies: [
       {
         kind: 'directive',

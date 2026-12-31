@@ -9,53 +9,76 @@ import type { InterpolationParameters, Translation } from './types';
 import { equals, isDict, isString } from './util';
 
 /**
+ * Quoted strings and unquoted keys of an object literal. Reading strings as a
+ * whole keeps the colons and braces they contain.
+ */
+const LITERAL_TOKEN = /"(?:[^"\\]|\\.)*"|'((?:[^'\\]|\\.)*)'|([\w$]+)(?=\s*:)/g;
+
+/** Rewrites an object literal (`{ name: 'Ada' }`) as JSON. */
+const toJson = (literal: string): string =>
+  literal.replace(
+    LITERAL_TOKEN,
+    (token, singleQuoted: string | undefined, key: string | undefined) => {
+      if (key !== undefined) return `"${key}"`;
+      if (singleQuoted === undefined) return token;
+
+      const content = singleQuoted.replace(/\\.|"/g, (character) => {
+        if (character === "\\'") return "'";
+        return character === '"' ? '\\"' : character;
+      });
+      return `"${content}"`;
+    }
+  );
+
+/** Parameters given to the pipe: an object, or its literal as a string. */
+const readParams = (argument: unknown): InterpolationParameters | undefined => {
+  if (isDict(argument)) return argument;
+  if (!isString(argument) || !argument) return undefined;
+
+  try {
+    return JSON.parse(toJson(argument)) as InterpolationParameters;
+  } catch {
+    throw new SyntaxError(
+      `@intlayer/ngx-translate: the translate pipe cannot read its parameters, "${argument}" is not an object literal.`
+    );
+  }
+};
+
+/** The last translation requested by a pipe instance. */
+type PipeRequest = {
+  query: string;
+  params: InterpolationParameters | undefined;
+  translation: Signal<Translation>;
+};
+
+/**
  * `{{ 'home.title' | translate: { name } }}` — impure pipe reading a
  * translation signal, so the view refreshes on language change.
  */
 export class TranslatePipe implements PipeTransform {
   private readonly translateService = inject(TranslateService);
-  private cachedTranslation: Signal<Translation> | null = null;
-  private lastKey: string | null = null;
-  private lastParams: InterpolationParameters | undefined;
+  private lastRequest: PipeRequest | undefined;
 
   transform(
     query: string | undefined | null,
     ...args: unknown[]
   ): Translation | undefined | null {
-    if (!query?.length) return query;
+    if (!query) return query;
 
-    const interpolateParams = this.parseArgs(args);
+    const params = readParams(args[0]);
+    let request = this.lastRequest;
 
-    if (query !== this.lastKey || !equals(interpolateParams, this.lastParams)) {
-      this.cachedTranslation = this.translateService.translate(
+    // The pipe is impure: only a new request creates a signal.
+    if (request?.query !== query || !equals(request.params, params)) {
+      request = {
         query,
-        interpolateParams
-      );
-      this.lastKey = query;
-      this.lastParams = interpolateParams;
+        params,
+        translation: this.translateService.translate(query, params),
+      };
+      this.lastRequest = request;
     }
 
-    return this.cachedTranslation?.();
-  }
-
-  /** Accepts an object, or an object literal written as a template string. */
-  private parseArgs(args: unknown[]): InterpolationParameters | undefined {
-    const [firstArgument] = args;
-
-    if (isString(firstArgument) && firstArgument.length) {
-      const json = firstArgument
-        .replace(/(')?([a-zA-Z0-9_]+)(')?(\s)?:/g, '"$2":')
-        .replace(/:(\s)?(')(.*?)(')/g, ':"$3"');
-      try {
-        return JSON.parse(json) as InterpolationParameters;
-      } catch {
-        throw new SyntaxError(
-          `Wrong parameter in TranslatePipe. Expected a valid Object, received: ${firstArgument}`
-        );
-      }
-    }
-
-    return isDict(firstArgument) ? firstArgument : undefined;
+    return request.translation();
   }
 
   static ɵfac: i0.ɵɵFactoryDeclaration<TranslatePipe, never> =

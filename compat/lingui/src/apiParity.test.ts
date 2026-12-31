@@ -57,31 +57,22 @@ describe('@intlayer/lingui API parity', () => {
   });
 
   it.each(['core', 'react'] as const)(
-    'matches %s macro diagnostics in Node and the browser',
+    'reports uncompiled %s macros in Node and the browser',
     async (kind) => {
       const upstreamCall =
         kind === 'core' ? upstreamCoreMacro.msg : upstreamReactMacro.Trans;
       const compatCall =
         kind === 'core' ? compatCoreMacro.msg : compatReactMacro.Trans;
-      const message = (call: () => unknown) => {
-        try {
-          call();
-        } catch (error) {
-          return (error as Error).message;
-        }
-        throw new Error('Expected uncompiled macro to throw');
-      };
-      const expected = message(() =>
-        Reflect.apply(upstreamCall, undefined, [])
-      );
-      expect(message(() => Reflect.apply(compatCall, undefined, []))).toBe(
-        expected
-      );
+      const macroModule = `@lingui/${kind}/macro`;
+
+      for (const call of [upstreamCall, compatCall]) {
+        expect(() => Reflect.apply(call, undefined, [])).toThrow(macroModule);
+      }
       const browserEntry =
         kind === 'core'
           ? () => import('./core-macro/browser')
           : () => import('./react-macro/browser');
-      await expect(browserEntry()).rejects.toThrow(expected);
+      await expect(browserEntry()).rejects.toThrow(macroModule);
     }
   );
 

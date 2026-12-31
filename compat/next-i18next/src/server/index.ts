@@ -71,21 +71,19 @@ const getStateInstance = (state: ServerState): I18nInstance => {
   if (state.instance) return state.instance;
 
   const { config } = state;
+  const { i18nextOptions, defaultNS, fallbackLng } = config;
   warnIgnoredLoadingOptions(config);
 
   const instance = createInstance({
-    ns: config.ns,
-    defaultNS: config.defaultNS,
-    fallbackLng: config.fallbackLng,
-    supportedLngs: config.supportedLngs,
     nonExplicitSupportedLngs: config.nonExplicitSupportedLngs,
-    fallbackNS: config.defaultNS,
-    ...config.i18nextOptions,
-    lng: config.fallbackLng,
-    interpolation: {
-      escapeValue: false,
-      ...config.i18nextOptions.interpolation,
-    },
+    supportedLngs: config.supportedLngs,
+    fallbackLng,
+    ns: config.ns,
+    defaultNS,
+    fallbackNS: defaultNS,
+    ...i18nextOptions,
+    interpolation: { escapeValue: false, ...i18nextOptions.interpolation },
+    lng: fallbackLng,
   });
   // Synchronous with the compat: it only marks the instance initialized.
   void instance.init();

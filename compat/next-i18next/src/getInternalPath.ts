@@ -1,5 +1,5 @@
 import type { getInternalPath as UpstreamGetInternalPath } from 'next-i18next';
-import { normalizeConfig, toBasePathPrefix } from './config';
+import { normalizeConfig, stripPrefix, toBasePathPrefix } from './config';
 import { toInternalPath } from './pathnames';
 
 /**
@@ -13,28 +13,22 @@ export const getInternalPath: typeof UpstreamGetInternalPath = (
   userConfig
 ) => {
   const config = normalizeConfig(userConfig);
-  const basePath = toBasePathPrefix(config.basePath);
-  const path =
-    basePath && (pathname === basePath || pathname.startsWith(`${basePath}/`))
-      ? pathname.slice(basePath.length) || '/'
-      : pathname;
-  const segment = path.match(/^\/([^/]+)/)?.[1];
+  const path = stripPrefix(pathname, toBasePathPrefix(config.basePath));
+  const [, firstSegment = '', ...otherSegments] = path.split('/');
+  const languageInPath = config.supportedLngs.find(
+    (language) => language.toLowerCase() === firstSegment.toLowerCase()
+  );
+  const language =
+    languageInPath ??
+    (config.hideDefaultLocale ? config.fallbackLng : undefined);
 
-  let language =
-    segment &&
-    config.supportedLngs.find(
-      (locale) => locale.toLowerCase() === segment.toLowerCase()
-    );
-  let rest = path;
-
-  if (language) rest = path.slice(segment!.length + 1) || '/';
-  else if (config.hideDefaultLocale) language = config.fallbackLng;
   if (!language) return { path };
 
+  const route = languageInPath ? `/${otherSegments.join('/')}` : path;
   const pathnames = config.localeInPath === true ? config.pathnames : undefined;
 
   return {
     lng: language,
-    path: toInternalPath(rest, language, pathnames) ?? rest,
+    path: toInternalPath(route, language, pathnames) ?? route,
   };
 };

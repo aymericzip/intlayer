@@ -4,9 +4,28 @@ import { useTranslation } from '@intlayer/react-i18next';
 import type { useChangeLanguage as UpstreamUseChangeLanguage } from 'next-i18next/client';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import { ONE_YEAR_IN_SECONDS } from '../config';
 
-/** One year, next-i18next's default cookie `maxAge`. */
-const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
+type CookieOptions = NonNullable<
+  Parameters<typeof UpstreamUseChangeLanguage>[1]
+>;
+
+/** A `document.cookie` assignment with the attributes of the proxy's cookie. */
+const serializeCookie = (
+  name: string,
+  value: string,
+  { path, maxAge, sameSite, domain, secure }: CookieOptions
+): string =>
+  [
+    `${name}=${value}`,
+    `path=${path ?? '/'}`,
+    `max-age=${maxAge ?? ONE_YEAR_IN_SECONDS}`,
+    `SameSite=${sameSite ?? 'lax'}`,
+    domain && `domain=${domain}`,
+    secure && 'Secure',
+  ]
+    .filter(Boolean)
+    .join(';');
 
 /**
  * Changes the language without URL navigation: writes the language cookie,
@@ -27,25 +46,22 @@ export const useChangeLanguage: typeof UpstreamUseChangeLanguage = (
 ) => {
   const { i18n } = useTranslation();
   const router = useRouter();
-  const {
-    domain,
-    secure,
-    sameSite = 'lax',
-    path = '/',
-    maxAge = ONE_YEAR_IN_SECONDS,
-  } = cookieOptions;
+  const { path, maxAge, sameSite, domain, secure } = cookieOptions;
 
   return useCallback(
     async (newLanguage: string) => {
-      let cookie = `${cookieName}=${newLanguage};path=${path};max-age=${maxAge};SameSite=${sameSite[0]!.toUpperCase()}${sameSite.slice(1)}`;
-      if (domain) cookie += `;domain=${domain}`;
-      if (secure) cookie += ';Secure';
       // oxlint-disable-next-line unicorn/no-document-cookie -- mirrors next-i18next, which writes the cookie the proxy reads
-      document.cookie = cookie;
+      document.cookie = serializeCookie(cookieName, newLanguage, {
+        path,
+        maxAge,
+        sameSite,
+        domain,
+        secure,
+      });
 
       await i18n.changeLanguage(newLanguage);
       router.refresh();
     },
-    [i18n, router, cookieName, domain, secure, sameSite, path, maxAge]
+    [i18n, router, cookieName, path, maxAge, sameSite, domain, secure]
   );
 };

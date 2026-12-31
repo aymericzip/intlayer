@@ -9,27 +9,24 @@
  *
  * @param header - Raw header value, e.g. `fr-CA,fr;q=0.9,en;q=0.8`.
  */
-export const parseAcceptLanguage = (header: string | null): string[] => {
-  if (!header) return [];
-
-  return header
+export const parseAcceptLanguage = (header: string | null): string[] =>
+  (header ?? '')
     .split(',')
-    .map((part) => {
-      const [language = '', qualityPart] = part.trim().split(';');
-      const trimmedQuality = qualityPart?.trim();
-      const quality = trimmedQuality?.startsWith('q=')
-        ? Number.parseFloat(trimmedQuality.slice(2))
-        : 1;
+    .map((entry) => {
+      const [language = '', ...attributes] = entry
+        .split(';')
+        .map((part) => part.trim());
+      const quality = attributes[0]?.match(/^q=(.*)$/)?.[1];
 
       return {
-        language: language.trim(),
-        quality: Number.isNaN(quality) ? 0 : quality,
+        language,
+        // An unreadable quality refuses the language.
+        quality: quality === undefined ? 1 : Number.parseFloat(quality) || 0,
       };
     })
     .filter(({ language, quality }) => language && quality > 0)
     .sort((first, second) => second.quality - first.quality)
     .map(({ language }) => language);
-};
 
 /**
  * The supported language serving `code`: an exact match (case-insensitive),
@@ -42,32 +39,26 @@ export const findSupportedMatch = (
   supportedLanguages: readonly string[],
   nonExplicitSupportedLngs: boolean
 ): string | undefined => {
-  const lowerCode = code.toLowerCase();
-  const exact = supportedLanguages.find(
-    (language) => language.toLowerCase() === lowerCode
-  );
-  if (exact) return exact;
+  const subtags = code.toLowerCase().split('-');
+  const [baseLanguage] = subtags;
+  const candidates = [
+    subtags.join('-'),
+    subtags.slice(0, -1).join('-'),
+    baseLanguage,
+  ];
 
-  const parts = lowerCode.split('-');
-  const baseLanguage = parts[0];
-  const scriptPrefix =
-    parts.length > 2 ? parts.slice(0, -1).join('-') : undefined;
-  const partial =
-    supportedLanguages.find(
-      (language) => language.toLowerCase() === scriptPrefix
-    ) ??
-    supportedLanguages.find(
-      (language) => language.toLowerCase() === baseLanguage
+  for (const candidate of candidates) {
+    const match = supportedLanguages.find(
+      (language) => language.toLowerCase() === candidate
     );
-  if (partial) return partial;
-
-  if (nonExplicitSupportedLngs) {
-    return supportedLanguages.find(
-      (language) => language.toLowerCase().split('-')[0] === baseLanguage
-    );
+    if (match) return match;
   }
 
-  return undefined;
+  return nonExplicitSupportedLngs
+    ? supportedLanguages.find(
+        (language) => language.toLowerCase().split('-')[0] === baseLanguage
+      )
+    : undefined;
 };
 
 /** The first preferred language that is supported, else `defaultLanguage`. */
