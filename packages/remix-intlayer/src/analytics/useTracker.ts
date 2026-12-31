@@ -15,7 +15,7 @@ export type AnalyticsIdentity = {
   /** JWT of the user, verified by the backend with `analytics.auth.jwt`. */
   token: string;
   /**
-   * Up to 5 attributes, such as `{ age: 34, gender: 'female', region: 'Bretagne' }`.
+   * Up to 20 attributes, such as `{ age: 34, gender: 'female', region: 'Bretagne' }`.
    * The age is only kept as a bracket (`25-34`).
    */
   session?: AnalyticsSession;
