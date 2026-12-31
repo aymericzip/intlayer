@@ -313,16 +313,6 @@ export const FunnelItem: FC<FunnelItemProps> = ({
                 onClick={discardChanges}
               />
             )}
-            {canWrite && isEditing && savedFunnel && (
-              <Button
-                label={content.delete.value}
-                title={content.delete.value}
-                Icon={Trash2}
-                variant="hoverable"
-                size="icon-md"
-                onClick={() => setIsDeleting(true)}
-              />
-            )}
             {canWrite && (
               <Button
                 label={content.save.value}
@@ -447,6 +437,27 @@ export const FunnelItem: FC<FunnelItemProps> = ({
             defaultIsOpen={isBreakdownOpen || isCard}
           />
         )}
+
+      {/* Away from the save button, and quieter: it is the rare action */}
+      {canWrite && isEditing && savedFunnel && (
+        <div
+          className={cn(
+            'flex border-t border-neutral/20',
+            isCard ? '-mx-5 -mb-5 px-5 py-3' : 'pt-3'
+          )}
+        >
+          <Button
+            label={content.deleteFunnel.value}
+            Icon={Trash2}
+            variant="hoverable"
+            color="error"
+            isLoading={isRemoving}
+            onClick={() => setIsDeleting(true)}
+          >
+            {content.deleteFunnel}
+          </Button>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={isDeleting}
