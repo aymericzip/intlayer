@@ -34,6 +34,7 @@ import {
   filterItems,
   flattenItems,
   getCleanPath,
+  isSidebarItemOpen,
   iconMap,
   type SidebarNavigationItem,
 } from '../DashboardSidebar/DashboardSidebar';
@@ -100,12 +101,12 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({
 
   const flatNavItems = flattenItems(filteredNavItems);
 
-  const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
-  let activeKey = cleanPath;
+  const pathWithoutLocale = getPathWithoutLocale(pathname);
+  let activeKey = getCleanPath(pathWithoutLocale);
   let maxLevel = -1;
 
   for (const item of flatNavItems) {
-    if (item.href && getCleanPath(item.href) === cleanPath) {
+    if (isSidebarItemOpen(item, pathWithoutLocale)) {
       if (item.level > maxLevel) {
         maxLevel = item.level;
         activeKey = item.key;

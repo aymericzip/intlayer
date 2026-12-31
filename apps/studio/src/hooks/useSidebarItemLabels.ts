@@ -20,12 +20,16 @@ export type UseSidebarItemLabelsReturn = {
 /**
  * Persists the custom titles of pinned sidebar entries, scoped to the active
  * user / organization / project.
+ *
+ * @param storageKey - localStorage key, for another set of titles.
  */
-export const useSidebarItemLabels = (): UseSidebarItemLabelsReturn => {
+export const useSidebarItemLabels = (
+  storageKey = LABELS_STORAGE_KEY
+): UseSidebarItemLabelsReturn => {
   const scopeId = useSessionScopeId();
   const [scopedLabels, setScopedLabels] = usePersistedStore<
     Record<string, SidebarItemLabels>
-  >(LABELS_STORAGE_KEY, EMPTY_SCOPED_LABELS);
+  >(storageKey, EMPTY_SCOPED_LABELS);
 
   const labels = useMemo(
     () => (scopeId ? (scopedLabels[scopeId] ?? EMPTY_LABELS) : EMPTY_LABELS),

@@ -26,6 +26,7 @@ import { getOverriddenFields } from '../utils/variantFields';
 import { FieldControl } from './FieldControl';
 import { FieldFocusButton, FieldRow } from './FieldRow';
 import type { DraftVariant } from './NewVariantForm';
+import { RECORD_FOOTER_CLASS_NAME } from './recordFooterClassName';
 import { RecordFormContext, useRecordFormContext } from './RecordFormContext';
 
 type VariantEditorProps = {
@@ -211,47 +212,22 @@ export const VariantEditor: FC<VariantEditorProps> = ({
             </FieldRow>
           );
         })}
-
-        <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 bg-background py-4">
+      </div>
+      <div className={RECORD_FOOTER_CLASS_NAME}>
+        {isSavedVariant(variant) && (
           <PermissionButton
             permission="databaseRecord:write"
-            // A reviewer translates a saved variant, never creates one
-            isTranslationAction={isSavedVariant(variant)}
-            label={variants.save.value}
-            color="text"
-            Icon={Save}
-            disabled={!isDirty || parentContext.isReadOnly}
-            isLoading={upsertVariant.isPending}
-            onClick={save}
+            label={variants.delete.value}
+            variant="hoverable"
+            color="error"
+            Icon={Trash2}
+            disabled={parentContext.isReadOnly}
+            onClick={() => setIsDeleteOpen(true)}
           >
-            {variants.save}
+            {variants.delete}
           </PermissionButton>
-          {isSavedVariant(variant) && (
-            <>
-              <PermissionButton
-                permission="databaseRecord:write"
-                label={variants.applyToBase.value}
-                variant="outline"
-                color="text"
-                Icon={ArrowUpToLine}
-                disabled={isDirty || parentContext.isReadOnly}
-                onClick={() => setIsPromoteOpen(true)}
-              >
-                {variants.applyToBase}
-              </PermissionButton>
-              <PermissionButton
-                permission="databaseRecord:write"
-                label={variants.delete.value}
-                variant="outline"
-                color="error"
-                Icon={Trash2}
-                disabled={parentContext.isReadOnly}
-                onClick={() => setIsDeleteOpen(true)}
-              >
-                {variants.delete}
-              </PermissionButton>
-            </>
-          )}
+        )}
+        <div className="ms-auto flex flex-wrap items-center gap-2">
           {isDirty && (
             <Button
               label={actions.discard.value}
@@ -265,6 +241,32 @@ export const VariantEditor: FC<VariantEditorProps> = ({
               {actions.discard}
             </Button>
           )}
+          {isSavedVariant(variant) && (
+            <PermissionButton
+              permission="databaseRecord:write"
+              label={variants.applyToBase.value}
+              variant="outline"
+              color="text"
+              Icon={ArrowUpToLine}
+              disabled={isDirty || parentContext.isReadOnly}
+              onClick={() => setIsPromoteOpen(true)}
+            >
+              {variants.applyToBase}
+            </PermissionButton>
+          )}
+          <PermissionButton
+            permission="databaseRecord:write"
+            // A reviewer translates a saved variant, never creates one
+            isTranslationAction={isSavedVariant(variant)}
+            label={variants.save.value}
+            color="text"
+            Icon={Save}
+            disabled={!isDirty || parentContext.isReadOnly}
+            isLoading={upsertVariant.isPending}
+            onClick={save}
+          >
+            {variants.save}
+          </PermissionButton>
         </div>
       </div>
 

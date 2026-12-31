@@ -13,7 +13,7 @@ import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { useTableDefinition } from './useTableDefinition';
 import { formatShortId } from './utils/shortId';
-import { formatCellText, getDisplayFieldPath } from './utils/tableFields';
+import { formatRecordTitle, getDisplayFieldPath } from './utils/tableFields';
 
 /** Number of records proposed while searching. */
 const SEARCH_LIMIT = 10;
@@ -39,7 +39,7 @@ const getRecordName = (
   displayField: string
 ): string =>
   record
-    ? formatCellText(
+    ? formatRecordTitle(
         displayField === '_id' ? record._id : record.data[displayField]
       ) || record._id
     : '';

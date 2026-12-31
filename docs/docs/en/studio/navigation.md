@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 priority: 8
 title: "Intlayer Studio Navigation: Where to Find Every Page and Setting"
 description: "Find the right Intlayer Studio URL for each task: create an access key, add members, manage dictionaries, switch environment, change plan or delete your account."
@@ -146,6 +146,7 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 - Click **Go back to all projects** to leave the current project and see the list. From there, **Go back to all organizations** shows your organizations.
 - Click your email at the bottom to open your profile, add another account, or log out.
 - Hover a dictionary, tag, table or editor page and open **More actions** to pin or rename it. Drag items to reorder them.
+- Open a dictionary, tag, table or database record and click the pin icon (**Pin to sidebar**) to keep it in the sidebar.
 - Press `Alt + ←` to collapse the sidebar.
 
 <StudioView page="dictionary" />

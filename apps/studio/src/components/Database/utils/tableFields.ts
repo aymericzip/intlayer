@@ -81,16 +81,105 @@ export const getSortableState = (
   return { sortable: true };
 };
 
+/** Fields that name a record, best first, whatever their order in the schema. */
+const TITLE_FIELD_NAMES = [
+  'title',
+  'name',
+  'label',
+  'heading',
+  'headline',
+  'subject',
+  'question',
+  'fullname',
+  'displayname',
+  'username',
+  'slug',
+  'key',
+];
+
+/** Fields that hold a text to read rather than a title. */
+const LONG_TEXT_FIELD_NAMES: ReadonlySet<string> = new Set([
+  'answer',
+  'bio',
+  'biography',
+  'body',
+  'content',
+  'description',
+  'excerpt',
+  'message',
+  'summary',
+  'text',
+]);
+
+/** Length from which a text field is not a title. */
+const LONG_TEXT_LENGTH = 300;
+
+/** `displayName`, `display_name` and `Display Name` are the same name. */
+const normalizeFieldName = (name: string): string =>
+  name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const isLongTextField = ({ name, schema }: TableField): boolean =>
+  // `markdown` and the like
+  Boolean(
+    schema.intlayer && 'format' in schema.intlayer && schema.intlayer.format
+  ) ||
+  (schema.maxLength ?? 0) >= LONG_TEXT_LENGTH ||
+  LONG_TEXT_FIELD_NAMES.has(normalizeFieldName(name));
+
 /**
- * Field naming a record in lists and reference pickers: its first top-level
- * text field, `_id` when it has none (UI-30).
+ * Field naming a record in lists, reference pickers and page titles (UI-30):
+ * a field named like a title, else the first short text, else any text, and
+ * `_id` without any. The order of the schema is not enough: the content of an
+ * article may come before its title.
  *
  * @param analysis - Fields of the table.
  */
-export const getDisplayFieldPath = (analysis: TableSchemaAnalysis): string =>
-  getTopLevelFields(analysis).find(
+export const getDisplayFieldPath = (analysis: TableSchemaAnalysis): string => {
+  const textFields = getTopLevelFields(analysis).filter(
     (field) => field.kind === 'string' && !field.reference
-  )?.path ?? '_id';
+  );
+  const titleField = TITLE_FIELD_NAMES.map((titleName) =>
+    textFields.find((field) => normalizeFieldName(field.name) === titleName)
+  ).find(Boolean);
+
+  return (
+    (
+      titleField ??
+      textFields.find((field) => !isLongTextField(field)) ??
+      textFields[0]
+    )?.path ?? '_id'
+  );
+};
+
+/** Longest title made from the text of a record. */
+const RECORD_TITLE_MAX_LENGTH = 60;
+
+/**
+ * One-line title of a record from its display value: the first line with
+ * text, without markdown syntax, cut between two words.
+ *
+ * @param value - Resolved value of the display field.
+ */
+export const formatRecordTitle = (value: unknown): string => {
+  const [firstLine = ''] = formatCellText(value)
+    .split('\n')
+    .map((line) =>
+      line
+        // Links and images keep their label
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        // Heading, quote and list markers
+        .replace(/^\s*(?:#{1,6}|>|[-*+]|\d+\.)\s+/, '')
+        .replace(/\*{1,3}|~~|`+/g, '')
+        .trim()
+    )
+    .filter(Boolean);
+
+  if (firstLine.length <= RECORD_TITLE_MAX_LENGTH) return firstLine;
+
+  const cutLine = firstLine.slice(0, RECORD_TITLE_MAX_LENGTH);
+
+  return `${cutLine.slice(0, cutLine.lastIndexOf(' ')).trim() || cutLine}…`;
+};
 
 /** Value of a cell, resolved to one locale for a translatable field. */
 export type ResolvedCellValue = {

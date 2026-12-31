@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import type { DatabaseTableAPI } from '@intlayer/backend-contract/database';
 import { blogPostRecord, blogPostTable } from './blogPostTable.fixture';
 import { applyColumnPreferences } from './columnPreferences';
 import {
@@ -24,6 +25,7 @@ import {
 import { formatBytes, getStorageLevel } from './storage';
 import {
   analyzeTable,
+  formatRecordTitle,
   getDisplayFieldPath,
   getMissingTranslationRecordIds,
   getSortableState,
@@ -80,6 +82,45 @@ describe('grid columns', () => {
 
   it('names a record by its first text field', () => {
     expect(getDisplayFieldPath(analysis)).toBe('title');
+  });
+
+  it('prefers a title or a name over the texts declared before it', () => {
+    const getDisplayPathOf = (
+      properties: DatabaseTableAPI['jsonSchema']['properties']
+    ) =>
+      getDisplayFieldPath(
+        analyzeTable({
+          ...blogPostTable,
+          jsonSchema: { type: 'object', properties },
+        })
+      );
+    const text = { type: 'string' } as const;
+    const markdown = {
+      type: 'string',
+      intlayer: { translatable: true, format: 'markdown' },
+    } as const;
+
+    expect(getDisplayPathOf({ bio: text, name: text })).toBe('name');
+    expect(
+      getDisplayPathOf({ content: markdown, slug: text, title: text })
+    ).toBe('title');
+    expect(getDisplayPathOf({ notes: markdown, city: text })).toBe('city');
+    expect(getDisplayPathOf({ content: markdown })).toBe('content');
+    expect(getDisplayPathOf({ views: { type: 'integer' } })).toBe('_id');
+  });
+
+  it('makes a one-line title from a markdown text', () => {
+    expect(formatRecordTitle('Hello')).toBe('Hello');
+    expect(formatRecordTitle(undefined)).toBe('');
+    expect(formatRecordTitle('snake_case name')).toBe('snake_case name');
+    expect(formatRecordTitle('\n## A **bold** [link](/url)\n\nBody')).toBe(
+      'A bold link'
+    );
+    expect(
+      formatRecordTitle(
+        'Dictionaries hold the texts of the interface. A **table** holds the data you create.'
+      )
+    ).toBe('Dictionaries hold the texts of the interface. A table holds…');
   });
 
   it('shows a fallback value with the locale it comes from (UI-23)', () => {

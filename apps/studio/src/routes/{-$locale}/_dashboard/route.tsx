@@ -23,6 +23,7 @@ import {
   App_Dashboard_Translate_Path,
   App_Dashboard_Variants_Path,
   App_Home_Path,
+  getAppDatabaseRecordRoute,
   getAppDatabaseTableRoute,
 } from '@intlayer/design-system/routes';
 import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
@@ -56,12 +57,14 @@ import {
   type SettingsSectionDefinition,
 } from '#components/Dashboard/SettingsSectionLayout';
 import { StarPromptBanner } from '#components/Dashboard/StarPromptBanner';
+import { formatShortId } from '#components/Database/utils/shortId';
 import { TranslationStatusBar } from '#components/TranslationStatusBar';
 import {
   DashboardRightPanelId,
   setDashboardRightPanelContainer,
   useDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
+import { useDatabaseRecordSidebar } from '#hooks/useDatabaseRecordSidebar';
 import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
@@ -148,6 +151,7 @@ function DashboardLayout() {
   useRefreshVisitedProject();
   useTeamDevice();
   const databaseSidebar = useDatabaseSidebar();
+  const databaseRecordSidebar = useDatabaseRecordSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();
   const { orders, saveMove } = useSidebarRootOrder();
@@ -413,12 +417,27 @@ function DashboardLayout() {
             label: navigation.database.label.value,
             title: navigation.database.title.value,
             description: navigation.database.description.value,
-            items: databaseSidebar.sidebarEntries.map((name) => ({
-              key: getPinnedItemKey('database', name),
-              href: getAppDatabaseTableRoute(name),
-              label: formatFieldLabel(name),
-              title: formatFieldLabel(name),
-            })),
+            items: [
+              ...databaseSidebar.sidebarEntries.map((name) => ({
+                key: getPinnedItemKey('database', name),
+                href: getAppDatabaseTableRoute(name),
+                label: formatFieldLabel(name),
+                title: formatFieldLabel(name),
+              })),
+              ...databaseRecordSidebar.pinnedEntries.map((entry) => {
+                const [table, recordId] = entry.split('/');
+                const title =
+                  databaseRecordSidebar.titles[entry] ??
+                  `${formatFieldLabel(table)} ${formatShortId(recordId)}`;
+
+                return {
+                  key: getPinnedItemKey('database-record', entry),
+                  href: getAppDatabaseRecordRoute(table, recordId),
+                  label: title,
+                  title,
+                };
+              }),
+            ],
           },
         ]
       : []),
@@ -526,6 +545,9 @@ function DashboardLayout() {
         ...databaseSidebar.pinnedEntries.map((key) =>
           getPinnedItemKey('database', key)
         ),
+        ...databaseRecordSidebar.pinnedEntries.map((key) =>
+          getPinnedItemKey('database-record', key)
+        ),
         ...pinnedKeys.map((key) => getPinnedItemKey('dictionary', key)),
         ...pinnedTagKeys.map((key) => getPinnedItemKey('tag', key)),
         ...pinnedEditorPageKeys.map((key) =>
@@ -537,6 +559,7 @@ function DashboardLayout() {
       pinnedTagKeys,
       pinnedEditorPageKeys,
       databaseSidebar.pinnedEntries,
+      databaseRecordSidebar.pinnedEntries,
     ]
   );
 
@@ -550,6 +573,7 @@ function DashboardLayout() {
     if (move.pin) {
       const pinEntry = {
         database: databaseSidebar.pin,
+        'database-record': databaseRecordSidebar.pin,
         dictionary: pin,
         tag: pinTag,
         'editor-page': pinEditorPage,
@@ -584,6 +608,7 @@ function DashboardLayout() {
             items={sidebarItems}
             pinnedItemKeys={pinnedItemKeys}
             databaseSidebar={databaseSidebar}
+            databaseRecordSidebar={databaseRecordSidebar}
             onMoveResult={handleSidebarMoveResult}
             onRenameItem={renameItem}
             onPinDictionary={pin}

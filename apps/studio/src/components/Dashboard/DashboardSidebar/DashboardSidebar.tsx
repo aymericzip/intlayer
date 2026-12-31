@@ -201,11 +201,16 @@ export type SidebarNavigationItem = {
   items?: SidebarNavigationItem[];
 };
 
+type SidebarEntryActions = Pick<
+  UseScopedSidebarEntriesReturn,
+  'pin' | 'unpin' | 'removeRecent' | 'isPinned'
+>;
+
 export type DashboardSidebarProps = {
-  databaseSidebar?: Pick<
-    UseScopedSidebarEntriesReturn,
-    'pin' | 'unpin' | 'removeRecent' | 'isPinned'
-  >;
+  /** Actions of the database tables. */
+  databaseSidebar?: SidebarEntryActions;
+  /** Actions of the database records. */
+  databaseRecordSidebar?: SidebarEntryActions;
   className?: string;
   items: SidebarNavigationItem[];
   /** Called when the user pins a recent dictionary to the sidebar. */
@@ -234,7 +239,7 @@ export type DashboardSidebarProps = {
   pinnedTagKeys?: string[];
   pinnedEditorPageKeys?: string[];
   /**
-   * Item keys (`dictionary-…`, `tag-…`, `editor-page-…`) of every pinned
+   * Item keys (`dictionary-…`, `tag-…`, `record-…`) of every pinned
    * entry. Moving a recent entry pins it in its new position.
    */
   pinnedItemKeys?: ReadonlySet<string>;
@@ -270,6 +275,25 @@ export const getCleanPath = (path: string): string => {
 
   // Return the path as is for other cases
   return cleanPath;
+};
+
+const isRecordItem = ({ key }: SidebarNavigationItem): boolean =>
+  parsePinnedItemKey(key)?.kind === 'database-record';
+
+/**
+ * Whether an item leads to the open page. A record shares the clean path of
+ * its table, so only its whole path counts.
+ */
+export const isSidebarItemOpen = (
+  item: SidebarNavigationItem,
+  pathWithoutLocale: string
+): boolean => {
+  if (!item.href) return false;
+  if (isRecordItem(item)) return item.href === pathWithoutLocale;
+
+  return (
+    getCleanPath(getHrefPath(item.href)) === getCleanPath(pathWithoutLocale)
+  );
 };
 
 /** Stable default so the prop never changes identity between renders. */
@@ -394,8 +418,10 @@ export const groupFlatItemsBySection = (
   return groups;
 };
 
-type SidebarTabItemProps = {
-  databaseSidebar?: DashboardSidebarProps['databaseSidebar'];
+type SidebarTabItemProps = Pick<
+  DashboardSidebarProps,
+  'databaseSidebar' | 'databaseRecordSidebar'
+> & {
   item: FlatSidebarItem;
   activeKey: string;
   isCollapsed: boolean;
@@ -435,6 +461,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       activeKey,
       isCollapsed,
       databaseSidebar,
+      databaseRecordSidebar,
       pinnedDictionaryKeys,
       pinnedTagKeys,
       pinnedEditorPageKeys,
@@ -472,6 +499,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
           tag: Tags,
           'editor-page': FileText,
           database: Table2,
+          'database-record': FileText,
         }[entry.kind]
       : null;
     const IconComponent = item.icon
@@ -519,6 +547,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
           isPinned: (key: string) => pinnedEditorPageKeys.includes(key),
         },
         database: databaseSidebar,
+        'database-record': databaseRecordSidebar,
       }[entry.kind];
     const isItemPinned = entry && actions?.isPinned(entry.entry);
     const pinItem = () => entry && actions?.pin?.(entry.entry);
@@ -581,9 +610,10 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
                 event.button !== 0
               )
                 return;
-              const targetPath = getCleanPath(getPathWithoutLocale(hrefPath));
-              const currentPath = getCleanPath(
-                getPathWithoutLocale(window.location.pathname)
+              // Whole paths: a table and its records share their first segments
+              const targetPath = getPathWithoutLocale(hrefPath);
+              const currentPath = getPathWithoutLocale(
+                window.location.pathname
               );
               if (targetPath !== currentPath) return;
               event.preventDefault();
@@ -778,6 +808,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   onUnpinEditorPage,
   onRemoveEditorPage,
   databaseSidebar,
+  databaseRecordSidebar,
   pinnedDictionaryKeys = [],
   pinnedTagKeys = [],
   pinnedEditorPageKeys = [],
@@ -833,10 +864,12 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   const flatNavItems = flattenItems(sectionedNavItems);
   const sectionGroups = groupFlatItemsBySection(flatNavItems);
 
-  const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
-  const pathMatchedItems = flatNavItems.filter(
-    (item) => item.href && getCleanPath(getHrefPath(item.href)) === cleanPath
+  const pathWithoutLocale = getPathWithoutLocale(pathname);
+  const cleanPath = getCleanPath(pathWithoutLocale);
+  const pathMatchedItems = flatNavItems.filter((item) =>
+    isSidebarItemOpen(item, pathWithoutLocale)
   );
+  const openRecordItem = pathMatchedItems.find(isRecordItem);
   const hashedItems = pathMatchedItems.filter(
     (item) => item.href && getHrefHash(item.href) !== null
   );
@@ -865,6 +898,8 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
       activeKey = item.key;
     }
   }
+
+  if (openRecordItem) activeKey = openRecordItem.key;
 
   const getDropPlacement = (
     event: DragEvent<HTMLElement>,
@@ -1020,6 +1055,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
                         activeKey={activeKey}
                         isCollapsed={isCollapsed}
                         databaseSidebar={databaseSidebar}
+                        databaseRecordSidebar={databaseRecordSidebar}
                         pinnedDictionaryKeys={pinnedDictionaryKeys}
                         pinnedTagKeys={pinnedTagKeys}
                         pinnedEditorPageKeys={pinnedEditorPageKeys}

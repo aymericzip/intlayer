@@ -18,23 +18,24 @@ import {
   Save,
   WandSparkles,
   Trash2,
-  ArrowLeft,
   X,
 } from '@intlayer/design-system/icons';
 import {
   LocaleSwitcherContent,
   LocaleSwitcherContentProvider,
 } from '@intlayer/design-system/locale-switcher-content-drop-down';
-import { PopoverHint } from '@intlayer/design-system/popover';
-import { getAppDatabaseTableRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { useBlocker } from '@tanstack/react-router';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { useTracker } from 'react-intlayer/analytics';
-import { Link } from '#components/Link/Link';
+import { SidebarPinButton } from '#components/Dashboard/SidebarPinButton/SidebarPinButton';
 import { PageError } from '#components/PageStates/PageStates';
+import {
+  getRecordSidebarEntry,
+  useDatabaseRecordSidebar,
+} from '#hooks/useDatabaseRecordSidebar';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { CopyableId } from '../CopyableId';
@@ -57,6 +58,7 @@ import {
 } from '../utils/recordEdits';
 import {
   formatCellText,
+  formatRecordTitle,
   getDisplayFieldPath,
   resolveCellValue,
 } from '../utils/tableFields';
@@ -75,6 +77,7 @@ import { DeleteRecordModal } from './DeleteRecordModal';
 import { FieldControl } from './FieldControl';
 import { FieldFocusButton } from './FieldRow';
 import { type DraftVariant, NewVariantForm } from './NewVariantForm';
+import { RECORD_FOOTER_CLASS_NAME } from './recordFooterClassName';
 import {
   RecordFormContext,
   type RecordFormContextValue,
@@ -239,6 +242,32 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
       locale === (params.fieldLocale || params.locale[0] || defaultLocale)
   );
   const focusedField = formFields.find((field) => field.path === params.field);
+  const displayField = definition.analysis.fieldsByPath.get(
+    getDisplayFieldPath(definition.analysis)
+  );
+  const recordTitle =
+    savedRecord && displayField
+      ? formatRecordTitle(
+          resolveCellValue({
+            record: savedRecord,
+            field: displayField,
+            locale: preferredLocale ?? sourceLocale,
+            defaultLocale,
+          }).value
+        )
+      : '';
+
+  const recordSidebar = useDatabaseRecordSidebar();
+  const sidebarEntry = getRecordSidebarEntry(table.name, recordId);
+  const isRecordPinned = recordSidebar.isPinned(sidebarEntry);
+  const { setTitle: setSidebarTitle } = recordSidebar;
+
+  // The sidebar follows the title of a pinned record
+  useEffect(() => {
+    if (isRecordPinned && recordTitle)
+      setSidebarTitle(sidebarEntry, recordTitle);
+  }, [isRecordPinned, recordTitle, setSidebarTitle, sidebarEntry]);
+
   const contextValue: RecordFormContextValue = {
     table: table.name,
     issues,
@@ -371,20 +400,6 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
       table.options.variants.objects ||
       table.options.variants.names.some((name) => !variantKeys.includes(name)));
 
-  const displayField = definition.analysis.fieldsByPath.get(
-    getDisplayFieldPath(definition.analysis)
-  );
-  const displayName =
-    savedRecord && displayField
-      ? formatCellText(
-          resolveCellValue({
-            record: savedRecord,
-            field: displayField,
-            locale: preferredLocale ?? sourceLocale,
-            defaultLocale,
-          }).value
-        )
-      : '';
   const hasTranslations = formFields.some((field) => field.translatable);
   const visibleFields = focusedField ? [focusedField] : formFields;
 
@@ -399,60 +414,47 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
           setParams({ locale: selected.map(String) })
         }
       >
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           <header className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <PopoverHint hint={navigation.records} className="shrink-0">
-                <Link
-                  to={getAppDatabaseTableRoute(table.name)}
-                  search={(previous) => ({
-                    ...previous,
-                    field: undefined,
-                    fieldLocale: undefined,
-                    tab: undefined,
-                  })}
-                  label={navigation.records.value}
-                  variant="hoverable"
-                  color="text"
-                  className="shrink-0 rtl-mirror-icons p-2"
-                >
-                  <ArrowLeft className="size-5" aria-hidden />
-                </Link>
-              </PopoverHint>
-              <div className="min-w-0">
-                <h2 className="truncate text-xl font-medium" dir="auto">
-                  {isNew ? (
-                    <>
-                      {content.newTitle}{' '}
-                      <bdi dir="ltr">{formatFieldLabel(table.name)}</bdi>
-                    </>
-                  ) : (
-                    displayName || content.title
-                  )}
-                </h2>
-                {!isNew && (
-                  <div className="flex items-center gap-2 text-sm text-text/65">
-                    <CopyableId id={recordId} className="text-text/65" />
-                    <span className="whitespace-nowrap">
-                      · {navigation.schema} v{table.version}
-                    </span>
-                  </div>
+            <div className="min-w-0">
+              <h2 className="truncate text-xl font-medium" dir="auto">
+                {isNew ? (
+                  <>
+                    {content.newTitle}{' '}
+                    <bdi dir="ltr">{formatFieldLabel(table.name)}</bdi>
+                  </>
+                ) : (
+                  recordTitle || content.title
                 )}
-              </div>
+              </h2>
+              {!isNew && (
+                <div className="flex items-center gap-2 text-sm text-text/65">
+                  <CopyableId id={recordId} className="text-text/65" />
+                  <span className="whitespace-nowrap">
+                    · {navigation.schema} v{table.version}
+                  </span>
+                </div>
+              )}
             </div>
-            {hasTranslations && (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <TranslationStatusLegend />
-                {locales.length > 1 && (
-                  <LocaleSwitcherContent
-                    size="sm"
-                    variant="outline"
-                    color="neutral"
-                    roundedSize="2xl"
-                  />
-                )}
-              </div>
-            )}
+            <div className="ms-auto flex flex-wrap items-center gap-3">
+              {hasTranslations && <TranslationStatusLegend />}
+              {hasTranslations && locales.length > 1 && (
+                <LocaleSwitcherContent
+                  size="sm"
+                  variant="outline"
+                  color="neutral"
+                  roundedSize="2xl"
+                />
+              )}
+              {!isNew && (
+                <SidebarPinButton
+                  identifier={recordId}
+                  isPinned={isRecordPinned}
+                  onPin={() => recordSidebar.pin(sidebarEntry)}
+                  onUnpin={() => recordSidebar.unpin(sidebarEntry)}
+                />
+              )}
+            </div>
           </header>
           {jobs.map((job) => (
             <JobProgress key={job.id} job={job} />
@@ -617,7 +619,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
           ) : (
             <form
               ref={formRef}
-              className="flex min-w-0 flex-col"
+              className="flex min-w-0 flex-1 flex-col"
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
@@ -653,12 +655,12 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
                   />
                 ))}
               </div>
-              <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t border-neutral/20 bg-background py-4">
+              <div className={RECORD_FOOTER_CLASS_NAME}>
                 {!isNew && (
                   <PermissionButton
                     permission="databaseRecord:write"
                     label={actions.delete.value}
-                    variant="outline"
+                    variant="hoverable"
                     color="error"
                     Icon={Trash2}
                     disabled={isMigrating}
@@ -752,6 +754,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
             onClose={() => setIsDeleteOpen(false)}
             onDeleted={() => {
               setIsDeleteOpen(false);
+              recordSidebar.unpin(sidebarEntry);
               isDirtyRef.current = false;
               setEdits({});
               void navigate({

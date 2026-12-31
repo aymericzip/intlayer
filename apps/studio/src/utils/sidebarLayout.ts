@@ -4,7 +4,12 @@ import type { SidebarNavigationItem } from '#components/Dashboard/DashboardSideb
 export type DropPlacement = 'before' | 'after';
 
 /** Kinds of sidebar entries the user can pin. */
-export type PinnedEntryKind = 'dictionary' | 'tag' | 'editor-page' | 'database';
+export type PinnedEntryKind =
+  | 'dictionary'
+  | 'tag'
+  | 'editor-page'
+  | 'database'
+  | 'database-record';
 
 export type PinnedEntryReference = {
   kind: PinnedEntryKind;
@@ -55,6 +60,8 @@ export type SidebarMoveResult = {
 
 const PINNED_ENTRY_PREFIXES: [PinnedEntryKind, string][] = [
   ['database', 'database-'],
+  // Not `database-…`, which stands for a table
+  ['database-record', 'record-'],
   ['editor-page', 'editor-page-'],
   ['dictionary', 'dictionary-'],
   ['tag', 'tag-'],

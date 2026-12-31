@@ -56,7 +56,7 @@ function DatabaseRecordRoute() {
   };
 
   return (
-    <DatabaseLayout table={tableName} section="records">
+    <DatabaseLayout table={tableName} section="records" isRecord>
       {renderContent()}
     </DatabaseLayout>
   );

@@ -68,6 +68,7 @@ describe('sidebar layout', () => {
   it.each([
     'dictionary-a',
     'database-products',
+    'record-products/1',
     'tag-a',
     'editor-page-/home',
     'translate',

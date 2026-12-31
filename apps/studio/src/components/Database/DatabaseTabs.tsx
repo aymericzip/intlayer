@@ -6,6 +6,7 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import {
   cloneElement,
+  type ComponentProps,
   type KeyboardEvent,
   type FC,
   type ReactElement,
@@ -22,7 +23,8 @@ export const DatabaseTabs: FC<{
   selected: string;
   tabs: ReactElement<TabSelectorItemProps>[];
   className?: string;
-}> = ({ label, selected, tabs, className }) => {
+  indicator?: ComponentProps<typeof TabSelector>['indicator'];
+}> = ({ label, selected, tabs, className, indicator }) => {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,6 +72,8 @@ export const DatabaseTabs: FC<{
           tabs={tabs.map((tab) => cloneElement(tab, { onKeyDown: focusTab }))}
           className="h-auto w-max gap-1"
           hoverable
+          color="text"
+          indicator={indicator}
         />
       </ScrollFade>
     </section>
