@@ -26,11 +26,6 @@ const getIsBrowserVisible = (): boolean => {
 const AppContent: FunctionComponent = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  /**
-   * Path the application frame opens on. Read once: the frame navigates on its
-   * own afterwards, and the editor URL is only mirrored with `replaceState`.
-   */
-  const [applicationPath] = useState(() => window.location.pathname);
   const [isBrowserVisible] = useState(getIsBrowserVisible);
 
   return (
@@ -40,7 +35,6 @@ const AppContent: FunctionComponent = () => {
         <EditorLayout>
           <IframeController
             iframeRef={iframeRef}
-            applicationPath={applicationPath}
             isBrowserVisible={isBrowserVisible}
           />
         </EditorLayout>

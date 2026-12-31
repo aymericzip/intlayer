@@ -20,6 +20,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { useIntlayerConfig } from '../../hooks/useIntlayerConfig';
 import { useServerLog } from '../../hooks/useServerLog';
 import { ApplicationLocaleSwitcher } from './ApplicationLocaleSwitcher';
+import { ApplicationURLSwitcher } from './ApplicationURLSwitcher';
 import { EditorProfile } from './EditorProfile';
 import { getFrameErrorLogEntry } from './getFrameErrorLogEntry';
 import { NoApplicationURLView } from './NoApplicationURLView/NoApplicationURLView';
@@ -27,10 +28,15 @@ import { PushDictionariesButton } from './PushDictionariesButton';
 
 export const IframeController: FunctionComponent<{
   iframeRef: RefObject<HTMLIFrameElement | null>;
-  applicationPath: string;
   /** Wraps the application frame in a browser bar (URL input, history). */
   isBrowserVisible?: boolean;
-}> = ({ iframeRef, applicationPath, isBrowserVisible = false }) => {
+}> = ({ iframeRef, isBrowserVisible = false }) => {
+  /**
+   * Path the application frame opens on. Read once: the frame navigates on its
+   * own afterwards, and the editor URL is only mirrored with `replaceState`.
+   * Switching the application URL mounts the frame again, on the same path.
+   */
+  const [applicationPath] = useState(() => window.location.pathname);
   const content = useIntlayer('iframe-controller');
   const { auth } = useConfiguration() ?? {};
   const isApplicationEditorEnabled =
@@ -121,6 +127,7 @@ export const IframeController: FunctionComponent<{
 
   const toolbarActions = (
     <div className="flex shrink-0 items-center gap-2">
+      <ApplicationURLSwitcher />
       <ApplicationLocaleSwitcher
         iframeRef={iframeRef}
         applicationURL={auth.applicationURL}

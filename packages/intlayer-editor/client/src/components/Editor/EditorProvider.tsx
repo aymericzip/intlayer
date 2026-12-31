@@ -4,6 +4,7 @@ import type { FunctionComponent, RefObject } from 'preact';
 import { IntlayerProviderContent } from 'preact-intlayer';
 import { useCallback, useMemo } from 'preact/hooks';
 import { useApplicationStatus } from '../../hooks/useApplicationStatus';
+import { useApplicationURL } from '../../hooks/useApplicationURL';
 import { useIntlayerConfig } from '../../hooks/useIntlayerConfig';
 import { useServerLog } from '../../hooks/useServerLog';
 import { ApplicationNotRunningView } from './ApplicationNotRunningView/ApplicationNotRunningView';
@@ -15,7 +16,7 @@ export const EditorProvider: FunctionComponent<{
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }> = ({ children, iframeRef }) => {
   const intlayerConfig = useIntlayerConfig();
-  const applicationURL = intlayerConfig?.auth.applicationURL;
+  const { applicationURL } = useApplicationURL();
   const { isChecking, isRunning, errorMessage, retry } =
     useApplicationStatus(applicationURL);
 
@@ -42,7 +43,17 @@ export const EditorProvider: FunctionComponent<{
 
   const allowedOrigins = useMemo(() => [applicationURL!], [applicationURL]);
 
-  if (!intlayerConfig) return <Loader />;
+  // The frame opens the selected URL, not always the main one
+  const configuration = useMemo(
+    () =>
+      intlayerConfig && {
+        ...intlayerConfig,
+        auth: { ...intlayerConfig.auth, applicationURL },
+      },
+    [intlayerConfig, applicationURL]
+  );
+
+  if (!configuration) return <Loader />;
 
   // Without an application URL, the iframe controller renders its own guidance
   if (applicationURL && isChecking) return <Loader />;
@@ -62,9 +73,11 @@ export const EditorProvider: FunctionComponent<{
 
   return (
     <EditorProviderComponent
+      // Its messenger keeps the origin it was created with
+      key={applicationURL}
       postMessage={postMessage}
       allowedOrigins={allowedOrigins}
-      configuration={intlayerConfig}
+      configuration={configuration}
     >
       {children}
     </EditorProviderComponent>

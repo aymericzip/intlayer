@@ -3,6 +3,7 @@ import { Container } from '@intlayer/design-system/container';
 import { H3 } from '@intlayer/design-system/headers';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
+import { ApplicationURLSwitcher } from '../ApplicationURLSwitcher';
 
 type ApplicationNotRunningViewProps = {
   applicationURL: string;
@@ -39,14 +40,13 @@ export const ApplicationNotRunningView: FunctionComponent<
         )}
         <p className="text-neutral">{configurationTip}</p>
         <p className="text-neutral">{packageTip}</p>
-        <Button
-          label={retry.value}
-          onClick={onRetry}
-          color="text"
-          className="ms-auto"
-        >
-          {retry}
-        </Button>
+        <div className="flex items-center justify-end gap-3">
+          {/* Another URL of the application may be running */}
+          <ApplicationURLSwitcher />
+          <Button label={retry.value} onClick={onRetry} color="text">
+            {retry}
+          </Button>
+        </div>
       </Container>
     </div>
   );
