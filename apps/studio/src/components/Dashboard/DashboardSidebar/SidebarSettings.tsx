@@ -1,7 +1,7 @@
 import { Button, buttonVariants } from '@intlayer/design-system/button';
 import { RotateCcw, Settings } from '@intlayer/design-system/icons';
 import { Checkbox } from '@intlayer/design-system/input';
-import { Popover } from '@intlayer/design-system/popover';
+import { Popover, PopoverHint } from '@intlayer/design-system/popover';
 import { type ReactNode, useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -73,24 +73,24 @@ export const SidebarSettings = () => {
         aria-label={visibleSections.value}
         className="w-60 gap-1 p-2 shadow-lg"
         roundedSize="2xl"
-        xAlign="end"
+        xAlign="center"
+        displayArrow
       >
         <div className="flex items-center justify-between gap-2">
           <p className="px-2 py-1 text-sm font-medium text-text">
             {visibleSections}
           </p>
-          <Button
-            variant="hoverable"
-            color="text"
-            size="sm"
-            Icon={RotateCcw}
-            label={resetSections.value}
-            onClick={handleReset}
-            disabled={!isCustomized}
-            className="shrink-0 px-2"
-          >
-            {resetSections}
-          </Button>
+          <PopoverHint hint={resetSections} xAlign="end" className="shrink-0">
+            <Button
+              variant="hoverable"
+              color="text"
+              size="icon-sm"
+              Icon={RotateCcw}
+              label={resetSections.value}
+              onClick={handleReset}
+              disabled={!isCustomized}
+            />
+          </PopoverHint>
         </div>
         {groups.map(({ headingKey, sectionIds }) => (
           <fieldset
