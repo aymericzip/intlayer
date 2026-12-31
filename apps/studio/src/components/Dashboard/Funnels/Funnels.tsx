@@ -1,5 +1,4 @@
 import type {
-  VisitorFilter,
   FunnelAPI,
   FunnelRange,
   FunnelTargetOption,
@@ -26,6 +25,7 @@ import { getGoalSnippet } from '#components/Experiments/utils/experimentUtils';
 import { Skeleton } from '#components/Skeleton';
 import { useViewMode } from '#hooks/useViewMode';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
+import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import {
   EMPTY_FUNNEL_FILTERS,
   type FunnelFilters,
@@ -46,7 +46,7 @@ export const Funnels: FC = () => {
   const goalsContent = useIntlayer('tracked-goals');
   const audienceContent = useIntlayer('dashboard-audience');
   const [range, setRange] = useState<FunnelRange>('30d');
-  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
+  const [visitors, setVisitors] = useVisitorFilter();
   const [isCreating, setIsCreating] = useState(false);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FunnelFilters>(EMPTY_FUNNEL_FILTERS);

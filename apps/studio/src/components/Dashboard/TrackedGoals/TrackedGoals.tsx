@@ -1,7 +1,4 @@
-import type {
-  VisitorFilter,
-  AnalyticsReport,
-} from '@intlayer/backend-contract/analytics';
+import type { AnalyticsReport } from '@intlayer/backend-contract/analytics';
 import {
   useGetAnalyticsReport,
   useGetExperiments,
@@ -22,6 +19,7 @@ import { Link } from '#components/Link/Link';
 import { Skeleton } from '#components/Skeleton';
 import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { AnalyticsToolbar } from '../AnalyticsToolbar';
+import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import {
   buildGoalExperiments,
@@ -175,7 +173,7 @@ export const TrackedGoals: FC = () => {
   const audienceContent = useIntlayer('dashboard-audience');
   const filterContent = useIntlayer('visitor-filter');
   const [range, setRange] = useState<TrackedGoalRange>(30);
-  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
+  const [visitors, setVisitors] = useVisitorFilter();
   const { data, isLoading } = useGetAnalyticsReport(
     getTrackedGoalsRequest(range, visitors)
   );

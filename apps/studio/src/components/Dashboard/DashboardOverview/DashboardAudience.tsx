@@ -1,6 +1,5 @@
 import { isVisitFilter } from '@intlayer/backend-contract/analytics';
 import type {
-  VisitorFilter,
   AudienceGranularity,
   AudienceRange,
   AudienceSeriesPoint,
@@ -62,6 +61,8 @@ import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { AnalyticsToolbar } from '../AnalyticsToolbar';
 import { StatStripSkeleton } from '../Insights/InsightsSkeleton';
 import { AttributeName } from '../VisitorFilter/AttributeName';
+import { AttributeValue } from '../VisitorFilter/AttributeValue';
+import { useVisitorFilter } from '../VisitorFilter/useVisitorFilter';
 import { VisitorFilterMenu } from '../VisitorFilter/VisitorFilterMenu';
 import { AnalyticsSetupTest } from './AnalyticsSetupTest';
 import { getAvailableAudienceRanges } from './audienceRanges';
@@ -627,7 +628,9 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   const { locale } = useLocale();
   const { session } = useSession();
   const applicationURL = getSessionApplicationURL(session) ?? null;
-  const [visitors, setVisitors] = useState<VisitorFilter | undefined>();
+  const [sharedVisitors, setVisitors] = useVisitorFilter();
+  // The overview has no filter button to tell or change them
+  const visitors = isOverview ? undefined : sharedVisitors;
   const [selectedRange, setRange] = useState<AudienceRange>('30d');
   // Visits are kept 91 days: the longer ranges cannot be filtered
   const rangeOptions = isVisitFilter(visitors)
@@ -977,7 +980,11 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                     <BreakdownList
                       locale={locale}
                       rows={rows.map(({ key, users, views }) => ({
-                        label: <bdi className="truncate">{key}</bdi>,
+                        label: (
+                          <span className="truncate">
+                            <AttributeValue name={name} value={key} />
+                          </span>
+                        ),
                         users,
                         views,
                       }))}
