@@ -67,6 +67,20 @@ it('shows placeholder cards while pending in grid mode', () => {
   expect(container.querySelector('.animate-pulse')).not.toBeNull();
 });
 
+it('keeps the actions column in view', () => {
+  const container = renderTable({ rows: [{ name: 'app' }], isPending: false });
+  const actionsHeader = container.querySelector('th:last-child');
+
+  expect(actionsHeader?.getAttribute('data-scroll-fade-inset')).toBe('end');
+  expect(actionsHeader?.className).toContain('sticky');
+  expect(container.querySelector('td:last-child')?.className).toContain(
+    'sticky'
+  );
+  expect(container.querySelector('td:first-child')?.className).not.toContain(
+    'sticky'
+  );
+});
+
 it('replaces the placeholders once loaded', () => {
   const loaded = renderTable({ rows: [{ name: 'app' }], isPending: false });
   const empty = renderTable({ rows: [], isPending: false });

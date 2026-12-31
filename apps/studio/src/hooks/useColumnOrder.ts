@@ -10,6 +10,10 @@ const PINNED_COLUMN_IDS = ['selection', 'actions'];
 export const isPinnedColumn = (columnId: string): boolean =>
   PINNED_COLUMN_IDS.includes(columnId);
 
+/** Column of the row actions, which stays in view at the end of the table. */
+export const isActionsColumn = (columnId: string): boolean =>
+  columnId === 'actions';
+
 /**
  * Order the user gave to the columns of a table, shared by the table and its
  * column picker, and kept in the browser.

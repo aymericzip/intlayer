@@ -4,6 +4,7 @@ import {
   DataTableHeaderCell,
   DataTableStaticRow,
   DATA_TABLE_CLASS_NAMES,
+  PINNED_ACTIONS_CLASS_NAMES,
 } from '@intlayer/design-system/studio';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
@@ -13,6 +14,7 @@ import {
   SkeletonGroup,
 } from '#components/Skeleton';
 import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
+import { isActionsColumn } from '#hooks/useColumnOrder';
 
 const DEFAULT_ROW_COUNT = 10;
 
@@ -50,7 +52,12 @@ export const DataTableSkeletonRows: FC<DataTableSkeletonRowsProps> = ({
       className={SKELETON_GROUP_CLASS_NAME}
     >
       {columnIds.map((columnId, columnIndex) => (
-        <DataTableCell key={columnId}>
+        <DataTableCell
+          key={columnId}
+          className={cn(
+            isActionsColumn(columnId) && PINNED_ACTIONS_CLASS_NAMES.cell
+          )}
+        >
           <div className="flex h-6 items-center">
             <Skeleton
               className={
@@ -107,11 +114,20 @@ export const DataTableSkeleton: FC<DataTableSkeletonProps> = ({
   className,
 }) => (
   <div aria-hidden className={cn('w-full', className)}>
-    <DataTableContainer>
+    <DataTableContainer className={DATA_TABLE_CLASS_NAMES.framedTable}>
       <thead>
         <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
           {columnIds.map((columnId) => (
-            <DataTableHeaderCell key={columnId}>
+            <DataTableHeaderCell
+              key={columnId}
+              data-scroll-fade-inset={
+                isActionsColumn(columnId) ? 'end' : undefined
+              }
+              className={cn(
+                isActionsColumn(columnId) &&
+                  PINNED_ACTIONS_CLASS_NAMES.headerCell
+              )}
+            >
               <Skeleton
                 className={cn(
                   'my-0.5 h-3 w-16',
@@ -142,7 +158,7 @@ export const DataListSkeleton: FC<DataTableSkeletonRowsProps> = ({
       </div>
       <Skeleton className="h-8 w-32 shrink-0 rounded-xl max-sm:hidden" />
     </div>
-    <div className="mx-4 overflow-hidden rounded-lg border border-neutral/20 md:mx-10">
+    <div className={cn(DATA_TABLE_CLASS_NAMES.frame, 'mx-4 md:mx-10')}>
       <DataTableSkeleton columnIds={columnIds} rowCount={rowCount} />
     </div>
   </div>

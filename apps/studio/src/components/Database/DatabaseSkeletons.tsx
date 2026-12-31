@@ -1,3 +1,4 @@
+import { DATA_TABLE_CLASS_NAMES } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import {
   DataListSkeleton,
@@ -48,6 +49,7 @@ export const TableListSkeleton: FC = () => (
 /** Records of a table still loading, under the toolbar. */
 export const RecordGridSkeleton: FC = () => (
   <DataTableSkeleton
+    className={DATA_TABLE_CLASS_NAMES.frame}
     columnIds={[
       'selection',
       'id',

@@ -24,6 +24,7 @@ import {
   DataTableCell as Td,
   DataTableHeaderCell as Th,
   DATA_TABLE_CLASS_NAMES,
+  PINNED_ACTIONS_CLASS_NAMES,
   SORTABLE_HEADER_CLASS_NAME,
 } from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
@@ -415,182 +416,189 @@ export const RecordGrid: FC<RecordGridProps> = ({
     );
 
   return (
-    <ScrollFade
-      ref={animatedRef}
-      orientation="both"
-      className="relative max-h-[65dvh]"
-    >
-      {/* `overflow-visible`: a clipped table would hold its sticky cells back */}
-      <Table className={cn(DATA_TABLE_CLASS_NAMES.table, 'overflow-visible')}>
-        <thead
-          data-scroll-fade-inset="top"
-          className="sticky top-0 z-10 bg-background"
+    <div className={DATA_TABLE_CLASS_NAMES.frame}>
+      <ScrollFade
+        ref={animatedRef}
+        orientation="both"
+        className="relative max-h-[65dvh]"
+      >
+        <Table
+          className={cn(
+            DATA_TABLE_CLASS_NAMES.table,
+            DATA_TABLE_CLASS_NAMES.framedTable
+          )}
         >
-          <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
-            <Th scope="col" className="w-10">
-              <Checkbox
-                name="select-page"
-                size="sm"
-                color="text"
-                aria-label={grid.selectPage.value}
-                checked={isPageSelected}
-                onChange={(event) =>
-                  onSelectionChange(
-                    event.target.checked
-                      ? [...new Set([...selectedIds, ...pageIds])]
-                      : selectedIds.filter((id) => !pageIds.includes(id))
-                  )
-                }
-              />
-            </Th>
-            {displayColumns.map(({ column, locale }) => {
-              const field = fieldsByPath.get(column);
-              const sortableState: SortableState = field
-                ? getSortableState(field, table)
-                : { sortable: true };
-
-              return (
-                <HeaderCell
-                  key={locale ? `${column}:${locale}` : column}
-                  column={column}
-                  locale={locale}
-                  sortableState={sortableState}
-                  sort={sort}
-                  onSortChange={onSortChange}
-                  aiAction={
-                    field?.translatable && locale
-                      ? renderColumnAIFill(field, locale)
-                      : undefined
+          <thead
+            data-scroll-fade-inset="top"
+            className="sticky top-0 z-10 bg-background"
+          >
+            <tr className={DATA_TABLE_CLASS_NAMES.headerRow}>
+              <Th scope="col" className="w-10">
+                <Checkbox
+                  name="select-page"
+                  size="sm"
+                  color="text"
+                  aria-label={grid.selectPage.value}
+                  checked={isPageSelected}
+                  onChange={(event) =>
+                    onSelectionChange(
+                      event.target.checked
+                        ? [...new Set([...selectedIds, ...pageIds])]
+                        : selectedIds.filter((id) => !pageIds.includes(id))
+                    )
                   }
                 />
-              );
-            })}
-            {showVariantCount && <Th scope="col">{grid.variantCount}</Th>}
-            <Th
-              scope="col"
-              data-scroll-fade-inset="end"
-              className="sticky inset-e-0 z-1 w-10 bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]"
-            >
-              <span className="sr-only">{grid.openRecord}</span>
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {records.map((record) => {
-            const overriddenFields = overriddenFieldsByRecord?.get(record._id);
+              </Th>
+              {displayColumns.map(({ column, locale }) => {
+                const field = fieldsByPath.get(column);
+                const sortableState: SortableState = field
+                  ? getSortableState(field, table)
+                  : { sortable: true };
 
-            return (
-              <DatabaseRow
-                key={record._id}
-                className={cn(
-                  DATA_TABLE_CLASS_NAMES.row,
-                  'group/record',
-                  selectedIds.includes(record._id) && 'bg-card/30'
-                )}
-              >
-                <Td data-selection-cell>
-                  <Checkbox
-                    name={`select-${record._id}`}
-                    size="sm"
-                    color="text"
-                    aria-label={grid.selectRecord.value}
-                    checked={selectedIds.includes(record._id)}
-                    onChange={(event) =>
-                      toggleRecord(record._id, event.target.checked)
+                return (
+                  <HeaderCell
+                    key={locale ? `${column}:${locale}` : column}
+                    column={column}
+                    locale={locale}
+                    sortableState={sortableState}
+                    sort={sort}
+                    onSortChange={onSortChange}
+                    aiAction={
+                      field?.translatable && locale
+                        ? renderColumnAIFill(field, locale)
+                        : undefined
                     }
                   />
-                </Td>
-                {displayColumns.map(({ column, locale }) => {
-                  if (column === '_id') {
-                    return (
-                      <Td key={column}>
-                        {/* Same copyable ID as the dictionary list */}
-                        <CopyableId id={record._id} />
-                      </Td>
-                    );
-                  }
-                  if (isSystemColumn(column)) {
-                    const date =
-                      column === '_createdAt'
-                        ? record.createdAt
-                        : record.updatedAt;
+                );
+              })}
+              {showVariantCount && <Th scope="col">{grid.variantCount}</Th>}
+              <Th
+                scope="col"
+                data-scroll-fade-inset="end"
+                className={cn('w-10', PINNED_ACTIONS_CLASS_NAMES.headerCell)}
+              >
+                <span className="sr-only">{grid.openRecord}</span>
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => {
+              const overriddenFields = overriddenFieldsByRecord?.get(
+                record._id
+              );
 
-                    return (
-                      <Td key={column}>
-                        <time
-                          dateTime={date}
-                          className="text-sm whitespace-nowrap text-text/70"
-                        >
-                          {dateFormat.format(new Date(date))}
-                        </time>
-                      </Td>
-                    );
-                  }
-
-                  const field = fieldsByPath.get(column);
-
-                  return field ? (
-                    <FieldCell
-                      key={locale ? `${column}:${locale}` : column}
-                      record={record}
-                      isDisplayField={displayPath === column}
-                      field={field}
-                      locale={locale ?? defaultLocale}
-                      defaultLocale={defaultLocale}
-                      isOverridden={overriddenFields?.has(column) ?? false}
-                    />
-                  ) : (
-                    <Td key={column} />
-                  );
-                })}
-                {showVariantCount && (
-                  <Td>
-                    {(record.variantCount ?? 0) > 0 && (
-                      <Tag color="neutral" size="xs">
-                        <Layers className="size-3" aria-hidden />
-                        <span className="tabular-nums">
-                          {record.variantCount}
-                        </span>
-                      </Tag>
-                    )}
-                  </Td>
-                )}
-                <Td
+              return (
+                <DatabaseRow
+                  key={record._id}
                   className={cn(
-                    // Opaque version of the row tint (card at 30 %), so the
-                    // sticky cell follows hover and selection without letting
-                    // scrolled cells show through
-                    'sticky inset-e-0 z-1 bg-background group-hover/record:z-5 group-hover/record:bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))] focus-within:z-5',
-                    selectedIds.includes(record._id) &&
-                      'bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]'
+                    DATA_TABLE_CLASS_NAMES.row,
+                    // Same tint as the hover, which the pinned cell follows
+                    'focus-within:bg-card/40',
+                    selectedIds.includes(record._id) && 'bg-card/30'
                   )}
                 >
-                  <div className="flex items-center gap-1">
-                    {renderRecordAIFill(record)}
-                    {/* Same arrow and hover detail as the dictionary list */}
-                    <PopoverHint hint={grid.openRecordDetails} xAlign="end">
-                      <Link
-                        data-row-link
-                        to={getAppDatabaseRecordRoute(table.name, record._id)}
-                        search={(previous) => ({
-                          ...previous,
-                          locale: locales,
-                        })}
-                        label={grid.openRecord.value}
-                        variant="invisible-link"
-                        color="text"
-                        className="flex size-7 rtl-mirror-icons items-center justify-center rounded-lg text-text/60 group-hover/record:text-text hover:bg-neutral/15"
-                      >
-                        <ArrowRight className="size-4" aria-hidden />
-                      </Link>
-                    </PopoverHint>
-                  </div>
-                </Td>
-              </DatabaseRow>
-            );
-          })}
-        </tbody>
-      </Table>
-    </ScrollFade>
+                  <Td data-selection-cell>
+                    <Checkbox
+                      name={`select-${record._id}`}
+                      size="sm"
+                      color="text"
+                      aria-label={grid.selectRecord.value}
+                      checked={selectedIds.includes(record._id)}
+                      onChange={(event) =>
+                        toggleRecord(record._id, event.target.checked)
+                      }
+                    />
+                  </Td>
+                  {displayColumns.map(({ column, locale }) => {
+                    if (column === '_id') {
+                      return (
+                        <Td key={column}>
+                          {/* Same copyable ID as the dictionary list */}
+                          <CopyableId id={record._id} />
+                        </Td>
+                      );
+                    }
+                    if (isSystemColumn(column)) {
+                      const date =
+                        column === '_createdAt'
+                          ? record.createdAt
+                          : record.updatedAt;
+
+                      return (
+                        <Td key={column}>
+                          <time
+                            dateTime={date}
+                            className="text-sm whitespace-nowrap text-text/70"
+                          >
+                            {dateFormat.format(new Date(date))}
+                          </time>
+                        </Td>
+                      );
+                    }
+
+                    const field = fieldsByPath.get(column);
+
+                    return field ? (
+                      <FieldCell
+                        key={locale ? `${column}:${locale}` : column}
+                        record={record}
+                        isDisplayField={displayPath === column}
+                        field={field}
+                        locale={locale ?? defaultLocale}
+                        defaultLocale={defaultLocale}
+                        isOverridden={overriddenFields?.has(column) ?? false}
+                      />
+                    ) : (
+                      <Td key={column} />
+                    );
+                  })}
+                  {showVariantCount && (
+                    <Td>
+                      {(record.variantCount ?? 0) > 0 && (
+                        <Tag color="neutral" size="xs">
+                          <Layers className="size-3" aria-hidden />
+                          <span className="tabular-nums">
+                            {record.variantCount}
+                          </span>
+                        </Tag>
+                      )}
+                    </Td>
+                  )}
+                  <Td
+                    className={cn(
+                      PINNED_ACTIONS_CLASS_NAMES.cell,
+                      'group-focus-within/row:bg-[color-mix(in_srgb,var(--color-card)_52%,var(--color-background))]',
+                      selectedIds.includes(record._id) &&
+                        PINNED_ACTIONS_CLASS_NAMES.selectedCell
+                    )}
+                  >
+                    <div className="flex items-center gap-1">
+                      {renderRecordAIFill(record)}
+                      {/* Same arrow and hover detail as the dictionary list */}
+                      <PopoverHint hint={grid.openRecordDetails} xAlign="end">
+                        <Link
+                          data-row-link
+                          to={getAppDatabaseRecordRoute(table.name, record._id)}
+                          search={(previous) => ({
+                            ...previous,
+                            locale: locales,
+                          })}
+                          label={grid.openRecord.value}
+                          variant="invisible-link"
+                          color="text"
+                          className="flex size-7 rtl-mirror-icons items-center justify-center rounded-lg text-text/60 group-hover/row:text-text hover:bg-neutral/15"
+                        >
+                          <ArrowRight className="size-4" aria-hidden />
+                        </Link>
+                      </PopoverHint>
+                    </div>
+                  </Td>
+                </DatabaseRow>
+              );
+            })}
+          </tbody>
+        </Table>
+      </ScrollFade>
+    </div>
   );
 };

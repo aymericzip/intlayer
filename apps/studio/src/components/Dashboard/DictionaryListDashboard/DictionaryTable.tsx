@@ -6,6 +6,7 @@ import {
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   DATA_TABLE_CLASS_NAMES,
+  PINNED_ACTIONS_CLASS_NAMES,
   SORTABLE_HEADER_CLASS_NAME,
 } from '@intlayer/design-system/studio';
 import { Table } from '@intlayer/design-system/table';
@@ -14,7 +15,11 @@ import { flexRender, type RowData } from '@tanstack/react-table';
 import { memo, type ReactNode, useEffect } from 'react';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
-import { isPinnedColumn, useColumnOrder } from '#hooks/useColumnOrder';
+import {
+  isActionsColumn,
+  isPinnedColumn,
+  useColumnOrder,
+} from '#hooks/useColumnOrder';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
 import { useDashboardScroll } from '../DashboardScrollContext';
@@ -128,7 +133,8 @@ const DataTableComponent = <TData extends RowData>({
         // under its header
         <div
           className={cn(
-            'mx-4 flex min-h-0 flex-col overflow-hidden rounded-lg border border-neutral/20 bg-card/20 md:mx-10',
+            DATA_TABLE_CLASS_NAMES.frame,
+            'mx-4 flex min-h-0 flex-col md:mx-10',
             frameClassName
           )}
         >
@@ -141,8 +147,7 @@ const DataTableComponent = <TData extends RowData>({
             <Table
               className={cn(
                 DATA_TABLE_CLASS_NAMES.table,
-                // A clipped table would hold its sticky header back
-                'overflow-visible rounded-lg! [&_tbody_tr:last-child_td:first-child]:rounded-es-lg! [&_tbody_tr:last-child_td:last-child]:rounded-ee-lg! [&_thead_tr:first-child_th:first-child]:rounded-ss-lg! [&_thead_tr:first-child_th:last-child]:rounded-se-lg!',
+                DATA_TABLE_CLASS_NAMES.framedTable,
                 className
               )}
             >
@@ -169,11 +174,16 @@ const DataTableComponent = <TData extends RowData>({
                               ? 0
                               : undefined,
                         })}
+                        data-scroll-fade-inset={
+                          isActionsColumn(header.column.id) ? 'end' : undefined
+                        }
                         className={cn(
                           DATA_TABLE_CLASS_NAMES.headerCell,
                           isPinnedColumn(header.column.id)
                             ? 'w-px text-center'
-                            : SORTABLE_HEADER_CLASS_NAME
+                            : SORTABLE_HEADER_CLASS_NAME,
+                          isActionsColumn(header.column.id) &&
+                            PINNED_ACTIONS_CLASS_NAMES.headerCell
                         )}
                       >
                         {header.isPlaceholder
@@ -239,7 +249,11 @@ const DataTableComponent = <TData extends RowData>({
                       {visibleCells.map((cell) => (
                         <td
                           key={cell.id}
-                          className={DATA_TABLE_CLASS_NAMES.cell}
+                          className={cn(
+                            DATA_TABLE_CLASS_NAMES.cell,
+                            isActionsColumn(cell.column.id) &&
+                              PINNED_ACTIONS_CLASS_NAMES.cell
+                          )}
                         >
                           <div
                             className={cn(

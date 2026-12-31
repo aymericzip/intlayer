@@ -30,7 +30,7 @@ const FADE_VARIABLES = {
   inlineStart: '--scroll-fade-inline-start',
   inlineEnd: '--scroll-fade-inline-end',
   topInset: '--scroll-fade-top-inset',
-  inlineEndInset: '--scroll-fade-inline-end-inset',
+  pinnedEnd: '--scroll-fade-pinned-end',
   direction: '--scroll-fade-direction',
 } as const;
 
@@ -62,14 +62,12 @@ const VERTICAL_MASK = `linear-gradient(${[
   'transparent',
 ].join()})`;
 
-/** The sticky last column stays opaque: the fade ends before it. */
 const HORIZONTAL_MASK = `linear-gradient(${[
   `var(${FADE_VARIABLES.direction},to right)`,
   'transparent',
   `black ${readLength('inlineStart')}`,
-  `black calc(100% - ${readLength('inlineEndInset')} - ${readLength('inlineEnd')})`,
-  `transparent calc(100% - ${readLength('inlineEndInset')})`,
-  `black calc(100% - ${readLength('inlineEndInset')})`,
+  `black calc(100% - ${readLength('inlineEnd')})`,
+  'transparent',
 ].join()})`;
 
 const MASK_IMAGES: Record<ScrollFadeOrientation, string> = {
@@ -110,8 +108,10 @@ const getFadeLengths = (
  * measurement: a page mounts dozens of them, and writing right away would force
  * a reflow in the next one measured.
  *
- * A sticky header or last column marked with `data-scroll-fade-inset="top"` or
- * `"end"` is left out of the fades, which then apply next to it.
+ * A sticky header marked with `data-scroll-fade-inset="top"` is left out of the
+ * fade, which then starts under it. With a sticky last column marked `"end"`,
+ * the end is not masked, which would cut the row borders and backgrounds: the
+ * column covers the content itself, over `--scroll-fade-pinned-end`.
  *
  * @example
  * <ScrollFade className="max-h-64">{items}</ScrollFade>
@@ -164,13 +164,12 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
         element.clientWidth,
         fadeSize
       );
-      const lastColumn = findInset(element, 'end');
+      const hasPinnedEnd = findInset(element, 'end') !== undefined;
       const isRtl = getComputedStyle(element).direction === 'rtl';
 
       fadeVariables[FADE_VARIABLES.inlineStart] = start;
-      fadeVariables[FADE_VARIABLES.inlineEnd] = end;
-      fadeVariables[FADE_VARIABLES.inlineEndInset] =
-        `${lastColumn?.offsetWidth ?? 0}px`;
+      fadeVariables[FADE_VARIABLES.inlineEnd] = hasPinnedEnd ? '0px' : end;
+      fadeVariables[FADE_VARIABLES.pinnedEnd] = hasPinnedEnd ? end : '0px';
       fadeVariables[FADE_VARIABLES.direction] = isRtl ? 'to left' : 'to right';
     }
 
@@ -199,14 +198,12 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
     element.addEventListener('scroll', updateFade, { passive: true });
     // Also delivers the initial measurement
     const stopObserving = observeScrollExtent(element, updateFade);
-    // Sticky parts can be resized while the scroll extent stays the same
+    // The sticky header can be resized while the scroll extent stays the same
     const insetObserver = new ResizeObserver(updateFade);
 
-    for (const side of ['top', 'end'] as const) {
-      const inset = findInset(element, side);
+    const header = findInset(element, 'top');
 
-      if (inset) insetObserver.observe(inset);
-    }
+    if (header) insetObserver.observe(header);
 
     return () => {
       cancelWriteRef.current?.();
