@@ -32,6 +32,10 @@ const config: CustomIntlayerConfig = {
   editor: {
     enabled: true,
   },
+  analytics: {
+    // Same visit from intlayer.org to studio.intlayer.org
+    crossDomain: true,
+  },
   compiler: {
     saveComponents: true,
   },

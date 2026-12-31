@@ -47,6 +47,7 @@ export const IntlayerAnalytics: EntryComponent<IntlayerAnalyticsProps> =
           .then(
             ({
               createAnalyticsClient,
+              createCrossDomainSession,
               getDeviceSignature,
               decrementAnalyticsClientRefCount,
               getGlobalAnalyticsClient,
@@ -60,12 +61,16 @@ export const IntlayerAnalytics: EntryComponent<IntlayerAnalyticsProps> =
               let client = getGlobalAnalyticsClient();
 
               if (!client) {
-                const { deviceSignature, ...clientSettings } = settings;
+                const { deviceSignature, crossDomain, ...clientSettings } =
+                  settings;
 
                 client = createAnalyticsClient({
                   ...clientSettings,
                   getDeviceSignature: deviceSignature
                     ? getDeviceSignature
+                    : undefined,
+                  crossDomainSession: crossDomain
+                    ? createCrossDomainSession()
                     : undefined,
                   maxBufferSize: 500,
                   isCookieEnabled: handle.props.isCookieEnabled ?? true,

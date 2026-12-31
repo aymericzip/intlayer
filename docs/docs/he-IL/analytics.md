@@ -83,7 +83,7 @@ Intlayer מתעד **את ה-locale שהאפליקציה שלכם הגישה בפ
 </Accordion>
 <Accordion header="פרטיות">
 
-**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, ואף פעם לא כתובת IP. הסטטיסטיקה היומית שומרת את המדינה בלבד, ואילו התצוגה החיה שומרת לשעה גם את העיר ואת הקואורדינטות בעיגול של כ-1 ק"מ. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם. Rollouts של flags וניסויים מוסיפים cookie אנונימי יחיד, `INTLAYER_VISITOR`, שמשאיר כל מבקר באותה זרוע.
+**בלי cookies**, בעוד ש-Google Analytics מציב cookies מסוג `_ga` שתקפים לשנתיים. מזהה הסשן נפרד לכל טאב ומתחלף; ה-backend שומר רק את ה-hash מסוג SHA-256 שלו, ואף פעם לא כתובת IP. הסטטיסטיקה היומית שומרת את המדינה בלבד, ואילו התצוגה החיה שומרת לשעה גם את העיר ואת הקואורדינטות בעיגול של כ-1 ק"מ. שום דבר לא משותף עם Google, ואפשר [לארח את ה-backend בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md) כדי לשמור את הנתונים על התשתית שלכם. Rollouts של flags וניסויים מוסיפים cookie אנונימי יחיד, `INTLAYER_VISITOR`, שמשאיר כל מבקר באותה זרוע. האפשרות [`crossDomain`](#ביקורים-בין-תת-דומיינים), שכבויה כברירת מחדל, מוסיפה את ה-cookie `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -429,6 +429,29 @@ export default config;
 כל יעד מופיע באזור **אותות** בעמוד Analytics. כשהמבקר משתתף ב[ניסוי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md), היעד נספר גם לזרוע שקיבל: אין מה להעביר.
 
 - [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)
+
+## ביקורים בין תת-דומיינים
+
+כברירת מחדל, מבקר שעובר מ-`example.com` ל-`app.example.com` מתחיל ביקור חדש. הפעילו את `crossDomain` בהגדרות של כל אפליקציה כדי לשמור על אותו מזהה ביקור:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // ברירת מחדל: false
+  },
+};
+
+export default config;
+```
+
+ה-SDK שומר את מזהה הביקור ב-cookie בשם `INTLAYER_SESSION`, בדומיין הרחב ביותר שהדפדפן מקבל, ולכן אין צורך למלא דומיין. ה-cookie נמחק אחרי 30 דקות ללא צפייה בדף וללא יעד. הכרטיסיות שנפתחו באתר נספרות אז כביקור אחד.
+
+- אפליקציות בדומיינים שונים (`example.com` ו-`example.app`) שומרות על ביקורים נפרדים.
+- הדוחות והמשפכים עדיין קוראים פרויקט אחד בכל פעם.
+
+> ייתכן ש-cookie זה מחייב את הסכמת המבקר, במיוחד באיחוד האירופי. ה-SDK אינו כותב אותו, ומוחק אותו, כל עוד האפשרות `isCookieEnabled` של ה-provider של Intlayer היא `false`.
 
 ## פרטיות וביצועים
 

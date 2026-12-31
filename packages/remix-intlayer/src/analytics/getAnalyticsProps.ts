@@ -21,6 +21,7 @@ export type AnalyticsConfiguration = {
     flushInterval?: number;
     sampleRate?: number;
     deviceSignature?: boolean;
+    crossDomain?: boolean;
   };
   auth?: { clientId?: string; backendURL?: string };
   log?: LogConfig;
@@ -53,6 +54,7 @@ export const getAnalyticsSettings = (
       configuration.analytics.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     sampleRate: configuration.analytics.sampleRate ?? DEFAULT_SAMPLE_RATE,
     ...(configuration.analytics.deviceSignature && { deviceSignature: true }),
+    ...(configuration.analytics.crossDomain && { crossDomain: true }),
     ...(configuration.log && {
       log: {
         mode: configuration.log.mode,

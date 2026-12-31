@@ -1,7 +1,8 @@
 /**
  * Anonymous, per-tab session identity. Stored in `sessionStorage` so it is
  * cleared when the tab closes and is never shared across sites — no durable
- * cookie, no cross-site tracking, no PII.
+ * cookie, no cross-site tracking, no PII. `analytics.crossDomain` shares it
+ * between the subdomains: see `crossDomainSession.ts`.
  */
 
 const SESSION_STORAGE_KEY = '__intlayer_analytics_sid__';

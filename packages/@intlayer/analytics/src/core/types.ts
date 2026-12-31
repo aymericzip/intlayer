@@ -6,6 +6,7 @@
 
 import type { ExperimentParticipation } from '@intlayer/core/flags';
 import type { LogConfig } from '@intlayer/types/config';
+import type { CrossDomainSession } from './crossDomainSession';
 
 /**
  * The kind of signal an event carries.
@@ -117,7 +118,10 @@ export type AnalyticsIngestBody = {
    * is still attributed.
    */
   clientId?: string;
-  /** Anonymous per-tab session identifier (new tab ⇒ new id; never durable). */
+  /**
+   * Anonymous visit identifier, never durable: one per tab, or shared by the
+   * subdomains with `analytics.crossDomain`.
+   */
   sessionId: string;
   /**
    * Flag visitor id, only on batches carrying experiment exposures or goals.
@@ -163,6 +167,11 @@ export type AnalyticsClientConfig = {
    * rather than imported, so the sites without the option do not load it.
    */
   getDeviceSignature?: () => string | undefined;
+  /**
+   * Shares the visit between the subdomains (`analytics.crossDomain`), only
+   * used while `isCookieEnabled`. Passed like `getDeviceSignature`.
+   */
+  crossDomainSession?: CrossDomainSession;
   /** Cookie option of the provider (`isCookieEnabled`). Defaults to `true`. */
   isCookieEnabled?: boolean;
   /** Log settings of the project (`log`): mode, prefix, custom functions. */

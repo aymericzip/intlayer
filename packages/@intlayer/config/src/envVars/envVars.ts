@@ -196,5 +196,10 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_DEVICE_SIGNATURE')] = wrapValue('false');
   }
 
+  // Drops the cookie of the visits shared between subdomains
+  if (!analytics?.crossDomain) {
+    envVars[wrapKey('INTLAYER_CROSS_DOMAIN')] = wrapValue('false');
+  }
+
   return envVars;
 };

@@ -429,6 +429,13 @@ const config: IntlayerConfig = {
     deviceSignature: false,
 
     /**
+     * Whether to keep the same visit from one subdomain to another, with the `INTLAYER_SESSION` cookie.
+     * Never written while `isCookieEnabled` is `false` on the Intlayer provider.
+     * Default: false
+     */
+    crossDomain: false,
+
+    /**
      * Signed-in users of the app, given to `identify()`.
      */
     auth: {
@@ -762,6 +769,7 @@ Analytics is opt-out: it is enabled by default, and starts collecting as soon as
 | `flushInterval`   | Milliseconds between automatic batched flushes to the backend.                                                                                                                                                                      | `number`                                                                    | `20000`                            | `10000` |                                                                                                                                                               |
 | `sampleRate`      | Fraction of sessions to record, from `0` (none) to `1` (all).                                                                                                                                                                       | `number`                                                                    | `1`                                | `0.5`   | Sampling is deterministic per session, so a recorded session reports all of its events (no partial funnels).                                                  |
 | `deviceSignature` | Reads traits of the device (screen, processor cores, platform, touch points, time zone, languages) to recognize [the members of the project](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#your-team). | `boolean`                                                                   | `false`                            | `true`  | Never read while the `isCookieEnabled` option of the Intlayer provider is `false`.                                                                            |
+| `crossDomain`     | Keeps [the same visit across the subdomains](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#visits-across-subdomains) of the site, with the `INTLAYER_SESSION` cookie (30 minutes).                     | `boolean`                                                                   | `false`                            | `true`  | Turn it on in each application. Never written while the `isCookieEnabled` option of the Intlayer provider is `false`.                                         |
 | `auth.jwt`        | Trusted issuers of the JWT given to `identify()`.                                                                                                                                                                                   | `{ jwksURL: string; issuer: string; audience: string }` or an array of them | The issuers of `database.auth.jwt` |         | Run `npx intlayer config push` after changing it. Never included in the browser bundle.                                                                       |
 
 ### Routing Configuration

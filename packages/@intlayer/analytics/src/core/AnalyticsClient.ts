@@ -75,7 +75,8 @@ export type AnalyticsClient = {
   setLocale: (locale: string) => void;
   /**
    * Follows the cookie option of the provider: the device signature is only
-   * read while cookies are enabled.
+   * read, and the visit only shared between subdomains, while cookies are
+   * enabled.
    */
   setCookieEnabled: (isCookieEnabled: boolean) => void;
   /** Attributes the next events to a user, or to no one with `null`. */
@@ -140,12 +141,13 @@ const isExperimentActivity = (event: AnalyticsEvent): boolean =>
 export const createAnalyticsClient = (
   config: AnalyticsClientConfig
 ): AnalyticsClient => {
-  const sessionId = getSessionId();
+  const tabSessionId = getSessionId();
+  let sessionId = tabSessionId;
   // Crawlers, link-preview fetchers and headless runtimes execute JavaScript,
   // so they reach this point like any visitor. Detected once at creation: the
   // client then buffers nothing, sends nothing and never starts its timers.
   const isBotSession = isBotEnvironment();
-  const sampledIn = !isBotSession && isSampledIn(sessionId, config.sampleRate);
+  let sampledIn = !isBotSession && isSampledIn(sessionId, config.sampleRate);
   const buffer: EventBuffer = createEventBuffer({ max: config.maxBufferSize });
   // Not under `/api/analytics`: content blockers refuse `/analytics/event`
   // on every site, and the browser logs an error for each refused request
@@ -255,6 +257,26 @@ export const createAnalyticsClient = (
     if (size >= config.maxBufferSize) flush();
   };
 
+  /**
+   * Follows the visit shared with the other subdomains
+   * (`analytics.crossDomain`), only while cookies are enabled.
+   */
+  const refreshSession = (): void => {
+    if (isBotSession || !config.crossDomainSession) return;
+
+    if (!isCookieEnabled) config.crossDomainSession.leave();
+
+    const nextSessionId = isCookieEnabled
+      ? config.crossDomainSession.join(sessionId)
+      : tabSessionId;
+
+    if (nextSessionId === sessionId) return;
+
+    sessionId = nextSessionId;
+    // The same visits are kept on every subdomain
+    sampledIn = isSampledIn(sessionId, config.sampleRate);
+  };
+
   const setLocale = (locale: string): void => {
     ambientLocale = locale;
   };
@@ -265,6 +287,7 @@ export const createAnalyticsClient = (
     if (nextIsCookieEnabled === isCookieEnabled) return;
 
     isCookieEnabled = nextIsCookieEnabled;
+    refreshSession();
     // Only exchanges a token when the signature changed
     if (started) publicToken.prime();
   };
@@ -306,6 +329,7 @@ export const createAnalyticsClient = (
     // pathname alone cannot express.
     if (reason === 'route_change' && url === lastPageViewUrl) return;
     lastPageViewUrl = url;
+    refreshSession();
 
     // A new page view starts a fresh exposure window.
     seenExposureKeys = new Set<string>();
@@ -363,6 +387,8 @@ export const createAnalyticsClient = (
     // Goals are never sampled out (they are rare and decide experiments), but
     // bot traffic is still excluded, or it would skew every arm.
     if (isBotSession || !goal) return;
+
+    refreshSession();
 
     const conversion: ConversionEvent = {
       type: 'conversion',

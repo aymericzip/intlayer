@@ -406,6 +406,13 @@ const config: IntlayerConfig = {
      * 默认值：1
      */
     sampleRate: 1,
+
+    /**
+     * 通过 `INTLAYER_SESSION` cookie 在子域名之间保留同一次访问。
+     * 当 Intlayer provider 的 `isCookieEnabled` 为 `false` 时不会写入。
+     * 默认值: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -701,11 +708,12 @@ Live Content 可以在生产环境中更新正在运行的应用的内容，无�
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)
 
-| 字段            | 描述                                                   | 类型      | 默认值  | 示例    | 说明                                                                                                                     |
-| --------------- | ------------------------------------------------------ | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `enabled`       | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。   | `boolean` | `true`  | `false` | 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
-| `flushInterval` | 自动批量发送到后端之间的毫秒数。                       | `number`  | `20000` | `10000` |                                                                                                                          |
-| `sampleRate`    | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。 | `number`  | `1`     | `0.5`   | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                             |
+| 字段            | 描述                                                                                                                                                                     | 类型      | 默认值  | 示例    | 说明                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `enabled`       | 启用分析数据收集（页面浏览量、内容曝光、A/B 事件）。                                                                                                                     | `boolean` | `true`  | `false` | 需要安装 `@intlayer/analytics` 并设置 `auth.clientId` 以进行归因；否则即使 `enabled` 为 `true`，分析功能仍保持禁用状态。 |
+| `flushInterval` | 自动批量发送到后端之间的毫秒数。                                                                                                                                         | `number`  | `20000` | `10000` |                                                                                                                          |
+| `sampleRate`    | 要记录的会话比例，从 `0`（不记录）到 `1`（全部记录）。                                                                                                                   | `number`  | `1`     | `0.5`   | 采样按会话确定性进行，因此被记录的会话会报告其所有事件（不会出现部分漏斗）。                                             |
+| `crossDomain`   | 通过 `INTLAYER_SESSION` cookie（30 分钟）在网站的[子域名之间保留同一次访问](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#跨子域名的访问)。 | `boolean` | `false` | `true`  | 需在每个应用中启用。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时不会写入。                                |
 
 ### 路由配置 (Routing)
 

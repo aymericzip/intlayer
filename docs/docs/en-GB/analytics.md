@@ -83,7 +83,7 @@ Intlayer records **the locale your app actually served**, while the Language dim
 </Accordion>
 <Accordion header="Privacy">
 
-**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash and never an IP address. Daily statistics keep the country only, while the live view also keeps the city and coordinates rounded to about 1 km, for one hour. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md) the backend to keep the data on your own infrastructure. Flag rollouts and experiments add a single anonymous cookie, `INTLAYER_VISITOR`, which keeps each visitor in the same arm.
+**No cookies**, where Google Analytics sets `_ga` cookies that last two years. The session id is per tab and rotating; the backend stores only its SHA-256 hash and never an IP address. Daily statistics keep the country only, while the live view also keeps the city and coordinates rounded to about 1 km, for one hour. Nothing is shared with Google, and you can [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md) the backend to keep the data on your own infrastructure. Flag rollouts and experiments add a single anonymous cookie, `INTLAYER_VISITOR`, which keeps each visitor in the same arm. The [`crossDomain`](#visits-across-subdomains) option, off by default, adds the `INTLAYER_SESSION` cookie.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -429,6 +429,29 @@ Pass a value to sum it per goal, such as revenue: `track("purchase", { value: 49
 Each goal appears in the **Signals** section of the Analytics page. When the visitor takes part in an [experiment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md), the goal is also counted for the arm they were served: there is nothing to pass.
 
 - [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)
+
+## Visits across subdomains
+
+By default, a visitor going from `example.com` to `app.example.com` starts a new visit. Turn on `crossDomain` in the configuration of each application to keep the same visit id:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // Default: false
+  },
+};
+
+export default config;
+```
+
+The SDK stores the visit id in the `INTLAYER_SESSION` cookie, on the broadest domain the browser accepts, so there is no domain to fill in. The cookie is deleted after 30 minutes without a page view or a goal. The tabs opened on the site then count as one visit.
+
+- Applications on different domains (`example.com` and `example.app`) keep separate visits.
+- Reports and funnels still read one project at a time.
+
+> This cookie may require the consent of the visitor, notably in the European Union. The SDK does not write it, and deletes it, while the `isCookieEnabled` option of the Intlayer provider is `false`.
 
 ## Privacy & performance
 

@@ -83,7 +83,7 @@ Intlayer は**アプリが実際に配信したロケール**を記録します�
 </Accordion>
 <Accordion header="プライバシー">
 
-**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存しません。日次統計に残るのは国だけで、ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。
+**Cookie は使いません**。Google Analytics は有効期間 2 年の `_ga` Cookie を設定します。セッション ID はタブごとに発行され、ローテーションされます。バックエンドはその SHA-256 ハッシュのみを保存し、IP アドレスは一切保存しません。日次統計に残るのは国だけで、ライブビューは都市と約 1 km に丸めた座標も 1 時間保持します。Google と共有されるデータはなく、バックエンドを[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)すればデータを自社のインフラに置いておけます。 flag のロールアウトと実験は、各訪問者を同じアームに保つための匿名 Cookie `INTLAYER_VISITOR` を 1 つだけ追加します。デフォルトで無効の [`crossDomain`](#サブドメインをまたぐ訪問) オプションは、`INTLAYER_SESSION` Cookie を追加します。
 
 </Accordion>
 <Accordion header="プラグアンドプレイ">
@@ -429,6 +429,29 @@ export default config;
 各ゴールは Analytics ページの **シグナル** セクションに表示されます。訪問者が[実験](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)に参加している場合、ゴールは受け取ったアームにも計上されます。渡すものはありません。
 
 - [A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)
+
+## サブドメインをまたぐ訪問
+
+デフォルトでは、`example.com` から `app.example.com` に移動した訪問者は新しい訪問を開始します。同じ訪問 ID を維持するには、各アプリケーションの設定で `crossDomain` を有効にします。
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // デフォルト: false
+  },
+};
+
+export default config;
+```
+
+SDK は訪問 ID を `INTLAYER_SESSION` Cookie に保存します。ブラウザが受け入れる最も広いドメインに保存されるため、ドメインを指定する必要はありません。Cookie は、ページビューもゴールもないまま 30 分経過すると削除されます。サイトで開いた複数のタブは 1 回の訪問として数えられます。
+
+- 異なるドメインのアプリケーション（`example.com` と `example.app`）の訪問は別々のままです。
+- レポートとファネルが読み取るのは、これまでどおり一度に 1 つのプロジェクトです。
+
+> この Cookie には、特に欧州連合において、訪問者の同意が必要な場合があります。Intlayer プロバイダーの `isCookieEnabled` オプションが `false` の間、SDK はこの Cookie を書き込まず、削除します。
 
 ## プライバシーとパフォーマンス
 

@@ -407,6 +407,13 @@ const config: IntlayerConfig = {
      * Standard: 1
      */
     sampleRate: 1,
+
+    /**
+     * Behält denselben Besuch von einer Subdomain zur anderen, mit dem Cookie `INTLAYER_SESSION`.
+     * Wird nie geschrieben, solange `isCookieEnabled` am Intlayer-Provider `false` ist.
+     * Standard: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -707,11 +714,12 @@ Analytics ist Opt-out: Es ist standardmäßig aktiviert und beginnt zu erfassen,
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md)
 
-| Feld            | Beschreibung                                                                             | Typ       | Standard | Beispiel | Hinweis                                                                                                                                                                                |
-| --------------- | ---------------------------------------------------------------------------------------- | --------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Aktiviert die Analytics-Erfassung (Seitenaufrufe, Content-Expositionen, A/B-Ereignisse). | `boolean` | `true`   | `false`  | Erfordert, dass `@intlayer/analytics` installiert und `auth.clientId` für die Zuordnung gesetzt ist; andernfalls bleibt Analytics deaktiviert, selbst wenn `enabled` auf `true` steht. |
-| `flushInterval` | Millisekunden zwischen automatischen gebündelten Übertragungen an das Backend.           | `number`  | `20000`  | `10000`  |                                                                                                                                                                                        |
-| `sampleRate`    | Anteil der zu erfassenden Sitzungen, von `0` (keine) bis `1` (alle).                     | `number`  | `1`      | `0.5`    | Das Sampling ist pro Sitzung deterministisch, sodass eine erfasste Sitzung alle ihre Ereignisse meldet (keine unvollständigen Funnels).                                                |
+| Feld            | Beschreibung                                                                                                                                                                                                                 | Typ       | Standard | Beispiel | Hinweis                                                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Aktiviert die Analytics-Erfassung (Seitenaufrufe, Content-Expositionen, A/B-Ereignisse).                                                                                                                                     | `boolean` | `true`   | `false`  | Erfordert, dass `@intlayer/analytics` installiert und `auth.clientId` für die Zuordnung gesetzt ist; andernfalls bleibt Analytics deaktiviert, selbst wenn `enabled` auf `true` steht. |
+| `flushInterval` | Millisekunden zwischen automatischen gebündelten Übertragungen an das Backend.                                                                                                                                               | `number`  | `20000`  | `10000`  |                                                                                                                                                                                        |
+| `sampleRate`    | Anteil der zu erfassenden Sitzungen, von `0` (keine) bis `1` (alle).                                                                                                                                                         | `number`  | `1`      | `0.5`    | Das Sampling ist pro Sitzung deterministisch, sodass eine erfasste Sitzung alle ihre Ereignisse meldet (keine unvollständigen Funnels).                                                |
+| `crossDomain`   | Behält [denselben Besuch über die Subdomains](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md#besuche-uber-subdomains-hinweg) der Website hinweg, mit dem Cookie `INTLAYER_SESSION` (30 Minuten). | `boolean` | `false`  | `true`   | In jeder Anwendung aktivieren. Wird nie geschrieben, solange die Option `isCookieEnabled` des Intlayer-Providers `false` ist.                                                          |
 
 ### Routing-Konfiguration
 

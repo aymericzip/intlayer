@@ -110,6 +110,8 @@ const config: CustomIntlayerConfig = {
   // },
   analytics: {
     enabled: true,
+    // Same visit from intlayer.org to studio.intlayer.org
+    crossDomain: true,
   },
 };
 

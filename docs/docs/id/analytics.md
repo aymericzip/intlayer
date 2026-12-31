@@ -83,7 +83,7 @@ Intlayer mencatat **locale yang benar-benar disajikan aplikasi Anda**, sedangkan
 </Accordion>
 <Accordion header="Privasi">
 
-**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya dan tidak pernah menyimpan alamat IP. Statistik harian hanya menyimpan negara, sedangkan tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri. Rollout flag dan eksperimen menambahkan satu cookie anonim, `INTLAYER_VISITOR`, yang menjaga setiap pengunjung di lengan yang sama.
+**Tanpa cookie**, sementara Google Analytics memasang cookie `_ga` yang berlaku dua tahun. ID sesi bersifat per tab dan berotasi; backend hanya menyimpan hash SHA-256-nya dan tidak pernah menyimpan alamat IP. Statistik harian hanya menyimpan negara, sedangkan tampilan live juga menyimpan kota dan koordinat yang dibulatkan ke sekitar 1 km, selama satu jam. Tidak ada yang dibagikan ke Google, dan Anda dapat [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md) backend untuk menyimpan data di infrastruktur Anda sendiri. Rollout flag dan eksperimen menambahkan satu cookie anonim, `INTLAYER_VISITOR`, yang menjaga setiap pengunjung di lengan yang sama. Opsi [`crossDomain`](#kunjungan-lintas-subdomain), yang nonaktif secara default, menambahkan cookie `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -429,6 +429,29 @@ Berikan nilai untuk menjumlahkannya per tujuan, misalnya pendapatan: `track("pur
 Setiap tujuan muncul di bagian **Sinyal** pada halaman Analytics. Saat pengunjung mengikuti [eksperimen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md), tujuan juga dihitung untuk lengan yang diterimanya: tidak ada yang perlu diteruskan.
 
 - [Pengujian A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md)
+
+## Kunjungan lintas subdomain
+
+Secara default, pengunjung yang berpindah dari `example.com` ke `app.example.com` memulai kunjungan baru. Aktifkan `crossDomain` di konfigurasi setiap aplikasi untuk mempertahankan id kunjungan yang sama:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // Default: false
+  },
+};
+
+export default config;
+```
+
+SDK menyimpan id kunjungan di cookie `INTLAYER_SESSION`, pada domain terluas yang diterima browser, sehingga tidak ada domain yang perlu diisi. Cookie dihapus setelah 30 menit tanpa tampilan halaman atau tujuan. Tab yang dibuka di situs kemudian dihitung sebagai satu kunjungan.
+
+- Aplikasi di domain yang berbeda (`example.com` dan `example.app`) tetap memiliki kunjungan terpisah.
+- Laporan dan funnel tetap membaca satu proyek setiap kali.
+
+> Cookie ini mungkin memerlukan persetujuan pengunjung, terutama di Uni Eropa. SDK tidak menulisnya, dan menghapusnya, selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`.
 
 ## Privasi dan Peforma (Privacy & performance)
 

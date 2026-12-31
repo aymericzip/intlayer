@@ -91,6 +91,19 @@ describe('getConfigEnvVars: device signature', () => {
     expect(getEnvVar(undefined)).toBe('false');
     expect(getEnvVar(true)).toBeUndefined();
   });
+
+  it('drops the shared visits unless the option is on', () => {
+    const getEnvVar = (crossDomain: boolean | undefined) =>
+      getConfigEnvVars({
+        routing: { mode: 'prefix-no-default', storage: {} },
+        editor: {},
+        analytics: { crossDomain },
+      } as unknown as Parameters<typeof getConfigEnvVars>[0])
+        .INTLAYER_CROSS_DOMAIN;
+
+    expect(getEnvVar(undefined)).toBe('false');
+    expect(getEnvVar(true)).toBeUndefined();
+  });
 });
 
 describe('getConfigEnvVars: flags', () => {

@@ -407,6 +407,13 @@ const config: IntlayerConfig = {
      * Varsayılan: 1
      */
     sampleRate: 1,
+
+    /**
+     * `INTLAYER_SESSION` cookie'si ile bir alt alan adından diğerine aynı ziyareti korur.
+     * Intlayer provider'ında `isCookieEnabled` `false` olduğu sürece asla yazılmaz.
+     * Varsayılan: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -703,11 +710,12 @@ Analitik opt-out'tur: varsayılan olarak etkindir ve [`@intlayer/analytics`](htt
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md)
 
-| Alan            | Açıklama                                                                                     | Tür       | Varsayılan | Örnek   | Not                                                                                                                                                                               |
-| --------------- | -------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları). | `boolean` | `true`     | `false` | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `auth.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
-| `flushInterval` | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                  | `number`  | `20000`    | `10000` |                                                                                                                                                                                   |
-| `sampleRate`    | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                       | `number`  | `1`        | `0.5`   | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                          |
+| Alan            | Açıklama                                                                                                                                                                                                             | Tür       | Varsayılan | Örnek   | Not                                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Analitik toplamayı etkinleştirir (sayfa görüntülemeleri, içerik gösterimleri, A/B olayları).                                                                                                                         | `boolean` | `true`     | `false` | `@intlayer/analytics` paketinin kurulu olması ve atıflandırma için `auth.clientId` ayarlanmış olması gerekir; aksi takdirde `enabled` `true` olsa bile analitik devre dışı kalır. |
+| `flushInterval` | Backend'e otomatik toplu gönderimler arasındaki milisaniye.                                                                                                                                                          | `number`  | `20000`    | `10000` |                                                                                                                                                                                   |
+| `sampleRate`    | Kaydedilecek oturumların oranı, `0` (hiçbiri) ile `1` (tümü) arasında.                                                                                                                                               | `number`  | `1`        | `0.5`   | Örnekleme oturum başına belirlenimlidir, bu nedenle kaydedilen bir oturum tüm olaylarını raporlar (kısmi huniler olmaz).                                                          |
+| `crossDomain`   | `INTLAYER_SESSION` cookie'si (30 dakika) ile sitenin [alt alan adları arasında aynı ziyareti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#alt-alan-adları-arasında-ziyaretler) korur. | `boolean` | `false`    | `true`  | Her uygulamada açın. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece asla yazılmaz.                                                                       |
 
 ### Yönlendirme Yapılandırması
 

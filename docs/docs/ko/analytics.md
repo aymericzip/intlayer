@@ -83,7 +83,7 @@ Intlayer는 **앱이 실제로 제공한 로케일**을 기록합니다. 반면 
 </Accordion>
 <Accordion header="프라이버시">
 
-**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않습니다. 일별 통계에는 국가만 남고, 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다.
+**쿠키를 사용하지 않습니다.** 반면 Google Analytics는 2년간 유지되는 `_ga` 쿠키를 설정합니다. 세션 ID는 탭마다 따로 발급되고 교체되며, 백엔드는 그 SHA-256 해시만 저장하고 IP 주소는 절대 저장하지 않습니다. 일별 통계에는 국가만 남고, 실시간 보기에는 도시와 약 1km로 반올림한 좌표도 한 시간 동안 보관됩니다. Google과 공유되는 데이터는 없으며, 백엔드를 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)하면 데이터를 자체 인프라에 보관할 수 있습니다. flag 롤아웃과 실험은 각 방문자를 같은 그룹에 유지하기 위해 익명 쿠키 `INTLAYER_VISITOR` 하나만 추가합니다. 기본적으로 꺼져 있는 [`crossDomain`](#서브도메인-간-방문) 옵션은 `INTLAYER_SESSION` 쿠키를 추가합니다.
 
 </Accordion>
 <Accordion header="플러그 앤 플레이">
@@ -429,6 +429,29 @@ export default config;
 각 목표는 Analytics 페이지의 **신호** 섹션에 표시됩니다. 방문자가 [실험](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)에 참여 중이면 목표는 그가 받은 그룹에도 집계됩니다. 따로 전달할 것은 없습니다.
 
 - [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)
+
+## 서브도메인 간 방문
+
+기본적으로 `example.com`에서 `app.example.com`으로 이동한 방문자는 새 방문을 시작합니다. 같은 방문 ID를 유지하려면 각 애플리케이션의 설정에서 `crossDomain`을 켜세요.
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // 기본값: false
+  },
+};
+
+export default config;
+```
+
+SDK는 방문 ID를 브라우저가 허용하는 가장 넓은 도메인의 `INTLAYER_SESSION` 쿠키에 저장하므로 도메인을 입력할 필요가 없습니다. 이 쿠키는 페이지 조회나 목표 없이 30분이 지나면 삭제됩니다. 사이트에서 연 여러 탭은 하나의 방문으로 집계됩니다.
+
+- 서로 다른 도메인의 애플리케이션(`example.com`과 `example.app`)은 방문이 따로 유지됩니다.
+- 보고서와 퍼널은 여전히 한 번에 하나의 프로젝트만 읽습니다.
+
+> 이 쿠키는 특히 유럽 연합에서 방문자의 동의가 필요할 수 있습니다. Intlayer provider의 `isCookieEnabled` 옵션이 `false`인 동안 SDK는 이 쿠키를 쓰지 않고 삭제합니다.
 
 ## 프라이버시 & 성능
 

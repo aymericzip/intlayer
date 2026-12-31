@@ -642,6 +642,19 @@ export type AnalyticsConfig = {
   deviceSignature?: boolean;
 
   /**
+   * Shares the visit between the subdomains of your site: a visitor going from
+   * `example.com` to `app.example.com` stays the same visit. Turn it on in
+   * each application. The domain is found by the browser.
+   *
+   * This stores the `INTLAYER_SESSION` cookie, deleted after 30 minutes
+   * without activity, which may require the consent of the visitor. Pass
+   * `isCookieEnabled={false}` to the provider until it is given.
+   *
+   * Default: false
+   */
+  crossDomain?: boolean;
+
+  /**
    * Signed-in users, given to `useTracker().identify()`. Read by the backend,
    * after `intlayer config push`: never in the application bundle.
    */

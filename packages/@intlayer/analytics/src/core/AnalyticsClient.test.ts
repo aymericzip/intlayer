@@ -220,6 +220,36 @@ describe('createAnalyticsClient', () => {
     expect(sendEventsMock.mock.calls[0]?.[1].visitorId).toBeUndefined();
   });
 
+  it('shares the visit between subdomains while cookies are enabled', () => {
+    const crossDomainSession = {
+      join: vi.fn(() => 'shared-visit'),
+      leave: vi.fn(),
+    };
+    const client = createAnalyticsClient({
+      ...config,
+      crossDomainSession,
+      isCookieEnabled: false,
+    });
+
+    client.track('cta_click');
+    expect(crossDomainSession.join).not.toHaveBeenCalled();
+
+    client.setCookieEnabled(true);
+    client.track('cta_click');
+
+    client.setCookieEnabled(false);
+    client.track('cta_click');
+
+    const [tabVisit, sharedVisit, lastVisit] = sendEventsMock.mock.calls.map(
+      ([, body]) => body.sessionId
+    );
+
+    expect(tabVisit).not.toBe('shared-visit');
+    expect(sharedVisit).toBe('shared-visit');
+    expect(lastVisit).toBe(tabVisit);
+    expect(crossDomainSession.leave).toHaveBeenCalled();
+  });
+
   it('records the arm of each experiment on every page view', () => {
     const client = createAnalyticsClient({
       ...config,

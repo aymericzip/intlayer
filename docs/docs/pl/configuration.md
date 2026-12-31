@@ -407,6 +407,13 @@ const config: IntlayerConfig = {
      * Domyślnie: 1
      */
     sampleRate: 1,
+
+    /**
+     * Zachowuje tę samą wizytę między subdomenami dzięki cookie `INTLAYER_SESSION`.
+     * Nigdy niezapisywane, dopóki `isCookieEnabled` w providerze Intlayer ma wartość `false`.
+     * Domyślnie: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -704,11 +711,12 @@ Analityka działa na zasadzie opt-out: jest włączona domyślnie i zaczyna zbie
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md)
 
-| Pole            | Opis                                                                                      | Typ       | Domyślnie | Przykład | Uwaga                                                                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------- | --------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Włącza zbieranie danych analitycznych (odsłony strony, ekspozycje treści, zdarzenia A/B). | `boolean` | `true`    | `false`  | Wymaga zainstalowanego pakietu `@intlayer/analytics` oraz ustawienia `auth.clientId` na potrzeby atrybucji; w przeciwnym razie analityka pozostaje wyłączona, nawet jeśli `enabled` wynosi `true`. |
-| `flushInterval` | Milisekundy między automatycznymi zbiorczymi wysyłkami do backendu.                       | `number`  | `20000`   | `10000`  |                                                                                                                                                                                                    |
-| `sampleRate`    | Ułamek sesji do rejestrowania, od `0` (brak) do `1` (wszystkie).                          | `number`  | `1`       | `0.5`    | Próbkowanie jest deterministyczne dla sesji, więc zarejestrowana sesja raportuje wszystkie swoje zdarzenia (bez częściowych lejków).                                                               |
+| Pole            | Opis                                                                                                                                                                                                     | Typ       | Domyślnie | Przykład | Uwaga                                                                                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Włącza zbieranie danych analitycznych (odsłony strony, ekspozycje treści, zdarzenia A/B).                                                                                                                | `boolean` | `true`    | `false`  | Wymaga zainstalowanego pakietu `@intlayer/analytics` oraz ustawienia `auth.clientId` na potrzeby atrybucji; w przeciwnym razie analityka pozostaje wyłączona, nawet jeśli `enabled` wynosi `true`. |
+| `flushInterval` | Milisekundy między automatycznymi zbiorczymi wysyłkami do backendu.                                                                                                                                      | `number`  | `20000`   | `10000`  |                                                                                                                                                                                                    |
+| `sampleRate`    | Ułamek sesji do rejestrowania, od `0` (brak) do `1` (wszystkie).                                                                                                                                         | `number`  | `1`       | `0.5`    | Próbkowanie jest deterministyczne dla sesji, więc zarejestrowana sesja raportuje wszystkie swoje zdarzenia (bez częściowych lejków).                                                               |
+| `crossDomain`   | Zachowuje [tę samą wizytę między subdomenami](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md#wizyty-między-subdomenami) witryny dzięki cookie `INTLAYER_SESSION` (30 minut). | `boolean` | `false`   | `true`   | Włącz w każdej aplikacji. Nigdy niezapisywane, dopóki opcja `isCookieEnabled` providera Intlayer ma wartość `false`.                                                                               |
 
 ### Konfiguracja routingu (Routing)
 

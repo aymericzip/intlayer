@@ -407,6 +407,13 @@ const config: IntlayerConfig = {
      * Par défaut : 1
      */
     sampleRate: 1,
+
+    /**
+     * Garde la même visite d'un sous-domaine à l'autre, avec le cookie `INTLAYER_SESSION`.
+     * Jamais écrit tant que `isCookieEnabled` vaut `false` sur le provider Intlayer.
+     * Par défaut: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -708,11 +715,12 @@ Les analytics sont désactivables (opt-out) : elles sont activées par défaut e
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md)
 
-| Champ           | Description                                                                            | Type      | Par défaut | Exemple | Note                                                                                                                                                                             |
-| --------------- | -------------------------------------------------------------------------------------- | --------- | ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Active la collecte des analytics (pages vues, expositions de contenu, événements A/B). | `boolean` | `true`     | `false` | Nécessite que `@intlayer/analytics` soit installé et que `auth.clientId` soit défini pour l'attribution ; sinon les analytics restent désactivées même si `enabled` vaut `true`. |
-| `flushInterval` | Millisecondes entre les envois groupés automatiques vers le backend.                   | `number`  | `20000`    | `10000` |                                                                                                                                                                                  |
-| `sampleRate`    | Fraction des sessions à enregistrer, de `0` (aucune) à `1` (toutes).                   | `number`  | `1`        | `0.5`   | L'échantillonnage est déterministe par session, donc une session enregistrée rapporte tous ses événements (pas d'entonnoirs partiels).                                           |
+| Champ           | Description                                                                                                                                                                                                     | Type      | Par défaut | Exemple | Note                                                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Active la collecte des analytics (pages vues, expositions de contenu, événements A/B).                                                                                                                          | `boolean` | `true`     | `false` | Nécessite que `@intlayer/analytics` soit installé et que `auth.clientId` soit défini pour l'attribution ; sinon les analytics restent désactivées même si `enabled` vaut `true`. |
+| `flushInterval` | Millisecondes entre les envois groupés automatiques vers le backend.                                                                                                                                            | `number`  | `20000`    | `10000` |                                                                                                                                                                                  |
+| `sampleRate`    | Fraction des sessions à enregistrer, de `0` (aucune) à `1` (toutes).                                                                                                                                            | `number`  | `1`        | `0.5`   | L'échantillonnage est déterministe par session, donc une session enregistrée rapporte tous ses événements (pas d'entonnoirs partiels).                                           |
+| `crossDomain`   | Garde [la même visite entre les sous-domaines](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md#visites-entre-sous-domaines) du site, avec le cookie `INTLAYER_SESSION` (30 minutes). | `boolean` | `false`    | `true`  | À activer dans chaque application. Jamais écrit tant que l'option `isCookieEnabled` du provider Intlayer vaut `false`.                                                           |
 
 ### Configuration du Routage (Routing Configuration)
 

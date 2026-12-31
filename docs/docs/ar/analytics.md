@@ -83,7 +83,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="الخصوصية">
 
-**بدون cookies**، بينما يضع Google Analytics ملفات cookies باسم `_ga` تدوم سنتين. معرّف الجلسة خاص بكل تبويب ويتغيّر دوريًا؛ ولا تخزّن الواجهة الخلفية (backend) سوى تجزئة SHA-256 الخاصة به، ولا تخزّن عنوان IP أبدًا. تحتفظ الإحصاءات اليومية بالبلد فقط، بينما يحتفظ العرض المباشر أيضًا بالمدينة وبإحداثيات مقرّبة إلى نحو 1 كم، لمدة ساعة. لا تتم مشاركة أي شيء مع Google، ويمكنك [استضافة الـ backend ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) للاحتفاظ بالبيانات على بنيتك التحتية الخاصة. تضيف rollouts الـ flags والتجارب cookie مجهولة واحدة، `INTLAYER_VISITOR`، تُبقي كل زائر في الفرع نفسه.
+**بدون cookies**، بينما يضع Google Analytics ملفات cookies باسم `_ga` تدوم سنتين. معرّف الجلسة خاص بكل تبويب ويتغيّر دوريًا؛ ولا تخزّن الواجهة الخلفية (backend) سوى تجزئة SHA-256 الخاصة به، ولا تخزّن عنوان IP أبدًا. تحتفظ الإحصاءات اليومية بالبلد فقط، بينما يحتفظ العرض المباشر أيضًا بالمدينة وبإحداثيات مقرّبة إلى نحو 1 كم، لمدة ساعة. لا تتم مشاركة أي شيء مع Google، ويمكنك [استضافة الـ backend ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md) للاحتفاظ بالبيانات على بنيتك التحتية الخاصة. تضيف rollouts الـ flags والتجارب cookie مجهولة واحدة، `INTLAYER_VISITOR`، تُبقي كل زائر في الفرع نفسه. يضيف خيار [`crossDomain`](#الزيارات-عبر-النطاقات-الفرعية)، المعطّل افتراضيًا، cookie باسم `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="جاهز للاستخدام (Plug and play)">
@@ -429,6 +429,29 @@ export default config;
 يظهر كل هدف في قسم **الإشارات** في صفحة التحليلات. وعندما يشارك الزائر في [تجربة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md)، يُحتسب الهدف أيضًا للفرع الذي حصل عليه: لا شيء تمرّره.
 
 - [اختبار A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md)
+
+## الزيارات عبر النطاقات الفرعية
+
+افتراضيًا، يبدأ الزائر الذي ينتقل من `example.com` إلى `app.example.com` زيارة جديدة. فعّل `crossDomain` في إعدادات كل تطبيق للاحتفاظ بمعرّف الزيارة نفسه:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // الافتراضي: false
+  },
+};
+
+export default config;
+```
+
+تخزّن حزمة SDK معرّف الزيارة في cookie باسم `INTLAYER_SESSION` على أوسع نطاق يقبله المتصفح، فلا حاجة إلى إدخال أي نطاق. تُحذف الـ cookie بعد 30 دقيقة دون مشاهدة صفحة أو بلوغ هدف. وتُحتسب عندئذ علامات التبويب المفتوحة على الموقع زيارة واحدة.
+
+- تحتفظ التطبيقات على نطاقات مختلفة (`example.com` و`example.app`) بزيارات منفصلة.
+- لا تزال التقارير ومسارات التحويل تقرأ مشروعًا واحدًا في كل مرة.
+
+> قد تتطلب هذه الـ cookie موافقة الزائر، خصوصًا في الاتحاد الأوروبي. لا تكتبها حزمة SDK، بل تحذفها، ما دام خيار `isCookieEnabled` في provider الخاص بـ Intlayer يساوي `false`.
 
 ## الخصوصية والأداء
 

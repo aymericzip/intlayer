@@ -83,7 +83,7 @@ Intlayer ghi lại **locale mà ứng dụng của bạn thực sự phục vụ
 </Accordion>
 <Accordion header="Quyền riêng tư">
 
-**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó và không bao giờ lưu địa chỉ IP. Thống kê hàng ngày chỉ giữ quốc gia, còn chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh.
+**Không dùng cookie**, trong khi Google Analytics đặt cookie `_ga` tồn tại hai năm. ID phiên là riêng cho từng tab và được xoay vòng; backend chỉ lưu hash SHA-256 của nó và không bao giờ lưu địa chỉ IP. Thống kê hàng ngày chỉ giữ quốc gia, còn chế độ xem trực tiếp giữ thêm thành phố và tọa độ làm tròn khoảng 1 km, trong một giờ. Không có gì được chia sẻ với Google, và bạn có thể [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md) backend để giữ dữ liệu trên hạ tầng của riêng mình. Rollout của flag và các thử nghiệm thêm một cookie ẩn danh duy nhất, `INTLAYER_VISITOR`, để giữ mỗi khách truy cập ở cùng một nhánh. Tùy chọn [`crossDomain`](#lượt-truy-cập-giữa-cac-ten-miền-phụ), mặc định tắt, thêm cookie `INTLAYER_SESSION`.
 
 </Accordion>
 <Accordion header="Plug and play">
@@ -429,6 +429,29 @@ Truyền một giá trị để cộng dồn theo mục tiêu, chẳng hạn doa
 Mỗi mục tiêu xuất hiện trong mục **Tín hiệu** của trang Analytics. Khi khách truy cập tham gia một [thử nghiệm](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md), mục tiêu cũng được tính cho nhánh họ nhận: không cần truyền gì thêm.
 
 - [Kiểm thử A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)
+
+## Lượt truy cập giữa các tên miền phụ
+
+Theo mặc định, khách truy cập chuyển từ `example.com` sang `app.example.com` sẽ bắt đầu một lượt truy cập mới. Bật `crossDomain` trong cấu hình của từng ứng dụng để giữ cùng một id lượt truy cập:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // Mặc định: false
+  },
+};
+
+export default config;
+```
+
+SDK lưu id lượt truy cập trong cookie `INTLAYER_SESSION`, trên tên miền rộng nhất mà trình duyệt chấp nhận, nên bạn không cần điền tên miền nào. Cookie bị xóa sau 30 phút không có lượt xem trang hoặc mục tiêu. Khi đó, các tab mở trên trang web được tính là một lượt truy cập.
+
+- Các ứng dụng trên tên miền khác nhau (`example.com` và `example.app`) vẫn có lượt truy cập riêng.
+- Báo cáo và phễu vẫn chỉ đọc một dự án mỗi lần.
+
+> Cookie này có thể cần sự đồng ý của khách truy cập, đặc biệt là ở Liên minh châu Âu. SDK không ghi và sẽ xóa cookie này khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.
 
 ## Quyền riêng tư & Hiệu suất
 

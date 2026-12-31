@@ -407,6 +407,13 @@ const config: IntlayerConfig = {
      * Default: 1
      */
     sampleRate: 1,
+
+    /**
+     * Mempertahankan kunjungan yang sama dari satu subdomain ke subdomain lain, dengan cookie `INTLAYER_SESSION`.
+     * Tidak pernah ditulis selama `isCookieEnabled` bernilai `false` pada provider Intlayer.
+     * Default: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -705,11 +712,12 @@ Analitik bersifat opt-out: aktif secara default dan mulai mengumpulkan data begi
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md)
 
-| Field           | Deskripsi                                                                             | Tipe      | Default | Contoh  | Catatan                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------- | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B). | `boolean` | `true`  | `false` | Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
-| `flushInterval` | Milidetik antara pengiriman batch otomatis ke backend.                                | `number`  | `20000` | `10000` |                                                                                                                                                                         |
-| `sampleRate`    | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                    | `number`  | `1`     | `0.5`   | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                          |
+| Field           | Deskripsi                                                                                                                                                                                                          | Tipe      | Default | Contoh  | Catatan                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Mengaktifkan pengumpulan analitik (tampilan halaman, eksposur konten, peristiwa A/B).                                                                                                                              | `boolean` | `true`  | `false` | Membutuhkan `@intlayer/analytics` terpasang dan `auth.clientId` diatur agar atribusi berfungsi; jika tidak, analitik tetap nonaktif meskipun `enabled` bernilai `true`. |
+| `flushInterval` | Milidetik antara pengiriman batch otomatis ke backend.                                                                                                                                                             | `number`  | `20000` | `10000` |                                                                                                                                                                         |
+| `sampleRate`    | Fraksi sesi yang direkam, dari `0` (tidak ada) hingga `1` (semua).                                                                                                                                                 | `number`  | `1`     | `0.5`   | Sampling bersifat deterministik per sesi, sehingga sesi yang direkam melaporkan semua peristiwanya (tidak ada funnel parsial).                                          |
+| `crossDomain`   | Mempertahankan [kunjungan yang sama di semua subdomain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#kunjungan-lintas-subdomain) situs, dengan cookie `INTLAYER_SESSION` (30 menit). | `boolean` | `false` | `true`  | Aktifkan di setiap aplikasi. Tidak pernah ditulis selama opsi `isCookieEnabled` pada provider Intlayer bernilai `false`.                                                |
 
 ### Konfigurasi Routing (Routing)
 

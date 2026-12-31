@@ -379,6 +379,7 @@ export const analyticsSchema = z.object({
   flushInterval: z.optional(z.int().check(z.positive())),
   sampleRate: z.optional(z.number().check(z.minimum(0), z.maximum(1))),
   deviceSignature: z.optional(z.boolean()),
+  crossDomain: z.optional(z.boolean()),
   auth: z.optional(analyticsAuthSchema),
 });
 

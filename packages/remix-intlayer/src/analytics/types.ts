@@ -13,6 +13,8 @@ export type AnalyticsSettings = {
   sampleRate: number;
   /** Reads the traits of the device (`analytics.deviceSignature`). */
   deviceSignature?: boolean;
+  /** Shares the visit between the subdomains (`analytics.crossDomain`). */
+  crossDomain?: boolean;
   /** Log settings (`log`), without its functions: they are not serializable. */
   log?: Pick<LogConfig, 'mode' | 'prefix'>;
 };

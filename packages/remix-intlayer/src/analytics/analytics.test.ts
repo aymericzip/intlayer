@@ -43,6 +43,18 @@ describe('getAnalyticsSettings', () => {
     ).toMatchObject({ flushInterval: 20_000, sampleRate: 1 });
   });
 
+  it('passes the shared visits only when the option is on', () => {
+    expect(getAnalyticsSettings(enabledConfiguration)).not.toHaveProperty(
+      'crossDomain'
+    );
+    expect(
+      getAnalyticsSettings({
+        ...enabledConfiguration,
+        analytics: { enabled: true, crossDomain: true },
+      })
+    ).toMatchObject({ crossDomain: true });
+  });
+
   it('returns nothing when analytics is off', () => {
     expect(
       getAnalyticsSettings({

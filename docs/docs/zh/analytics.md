@@ -83,7 +83,7 @@ Intlayer 记录的是**你的应用实际提供的 locale**，而 Google Analyti
 </Accordion>
 <Accordion header="隐私">
 
-**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址。每日统计只保留国家，实时视图还会保留城市和精确到约 1 公里的坐标，为期一小时。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。 flag 的 rollout 和实验只会添加一个匿名 cookie `INTLAYER_VISITOR`，用于让每位访客保持在同一分组。
+**不使用 cookie**，而 Google Analytics 会设置有效期两年的 `_ga` cookie。会话 ID 按标签页生成并会轮换；后端只存储其 SHA-256 哈希值，从不存储 IP 地址。每日统计只保留国家，实时视图还会保留城市和精确到约 1 公里的坐标，为期一小时。不会与 Google 共享任何数据，你还可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)后端，把数据保留在自己的基础设施上。 flag 的 rollout 和实验只会添加一个匿名 cookie `INTLAYER_VISITOR`，用于让每位访客保持在同一分组。[`crossDomain`](#跨子域名的访问) 选项默认关闭，启用后会添加 `INTLAYER_SESSION` cookie。
 
 </Accordion>
 <Accordion header="即插即用">
@@ -429,6 +429,29 @@ export default config;
 每个目标都会出现在 Analytics 页面的 **信号** 区域。当访客参与某个[实验](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)时，目标也会计入其获得的分组，无需传入任何参数。
 
 - [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
+
+## 跨子域名的访问
+
+默认情况下，访客从 `example.com` 进入 `app.example.com` 时会开始一次新的访问。在每个应用的配置中启用 `crossDomain`，即可保留相同的访问 ID：
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // 默认值: false
+  },
+};
+
+export default config;
+```
+
+SDK 将访问 ID 存储在 `INTLAYER_SESSION` cookie 中，并使用浏览器接受的最宽域名，因此无需填写域名。如果 30 分钟内没有页面浏览或目标，该 cookie 会被删除。此时，在网站上打开的多个标签页计为一次访问。
+
+- 不同域名上的应用（`example.com` 和 `example.app`）仍保留各自的访问。
+- 报告和漏斗仍然一次只读取一个项目。
+
+> 该 cookie 可能需要访客同意，尤其是在欧盟。当 Intlayer provider 的 `isCookieEnabled` 选项为 `false` 时，SDK 不会写入该 cookie，并会将其删除。
 
 ## 隐私与性能
 

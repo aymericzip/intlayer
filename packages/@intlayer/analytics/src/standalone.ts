@@ -14,6 +14,10 @@ export {
   type TrackOptions,
 } from './core/AnalyticsClient';
 export {
+  type CrossDomainSession,
+  createCrossDomainSession,
+} from './core/crossDomainSession';
+export {
   decrementAnalyticsClientRefCount,
   getGlobalAnalyticsClient,
   incrementAnalyticsClientRefCount,

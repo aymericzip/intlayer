@@ -11,6 +11,7 @@ import {
   DEFAULT_MAX_BUFFER_SIZE,
   DEFAULT_SAMPLE_RATE,
 } from './AnalyticsClient';
+import { createCrossDomainSession } from './crossDomainSession';
 import {
   decrementAnalyticsClientRefCount,
   getGlobalAnalyticsClient,
@@ -35,7 +36,7 @@ export type InitAnalyticsClientOptions = {
  * instances) don't stop the client prematurely.
  *
  * @param options.isCookieEnabled - Cookie option of the provider: `false`
- *   keeps `analytics.deviceSignature` off.
+ *   keeps `analytics.deviceSignature` and `analytics.crossDomain` off.
  * @returns The started analytics client singleton.
  */
 export const initAnalyticsClient = ({
@@ -61,6 +62,10 @@ export const initAnalyticsClient = ({
       process.env.INTLAYER_DEVICE_SIGNATURE !== 'false' &&
       analytics?.deviceSignature
         ? getDeviceSignature
+        : undefined,
+    crossDomainSession:
+      process.env.INTLAYER_CROSS_DOMAIN !== 'false' && analytics?.crossDomain
+        ? createCrossDomainSession()
         : undefined,
     isCookieEnabled,
     // An expression, so a build without experiments drops the flag reader

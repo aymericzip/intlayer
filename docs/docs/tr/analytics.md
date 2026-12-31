@@ -83,7 +83,7 @@ Intlayer **uygulamanızın gerçekten sunduğu locale'i** kaydeder; Google Analy
 </Accordion>
 <Accordion header="Gizlilik">
 
-**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum ID'si sekmeye özeldir ve dönüşümlüdür; backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz. Günlük istatistikler yalnızca ülkeyi tutar; canlı görünüm ise şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz. Flag rollout'ları ve deneyler, her ziyaretçiyi aynı kolda tutan tek bir anonim cookie ekler: `INTLAYER_VISITOR`.
+**Cookie yok**; Google Analytics ise iki yıl geçerli `_ga` cookie'leri yerleştirir. Oturum ID'si sekmeye özeldir ve dönüşümlüdür; backend yalnızca SHA-256 hash'ini saklar, IP adresini asla saklamaz. Günlük istatistikler yalnızca ülkeyi tutar; canlı görünüm ise şehri ve yaklaşık 1 km'ye yuvarlanmış koordinatları da bir saat boyunca tutar. Google ile hiçbir şey paylaşılmaz ve verileri kendi altyapınızda tutmak için backend'i [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) edebilirsiniz. Flag rollout'ları ve deneyler, her ziyaretçiyi aynı kolda tutan tek bir anonim cookie ekler: `INTLAYER_VISITOR`. Varsayılan olarak kapalı olan [`crossDomain`](#alt-alan-adları-arasında-ziyaretler) seçeneği `INTLAYER_SESSION` cookie'sini ekler.
 
 </Accordion>
 <Accordion header="Tak ve çalıştır">
@@ -429,6 +429,29 @@ Hedef başına toplamak için bir değer geçin, örneğin gelir: `track("purcha
 Her hedef, Analytics sayfasının **Sinyaller** bölümünde görünür. Ziyaretçi bir [deneye](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) katılıyorsa hedef, aldığı kol için de sayılır: geçmeniz gereken bir şey yoktur.
 
 - [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md)
+
+## Alt alan adları arasında ziyaretler
+
+Varsayılan olarak, `example.com` adresinden `app.example.com` adresine geçen bir ziyaretçi yeni bir ziyaret başlatır. Aynı ziyaret kimliğini korumak için her uygulamanın yapılandırmasında `crossDomain` seçeneğini açın:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // Varsayılan: false
+  },
+};
+
+export default config;
+```
+
+SDK, ziyaret kimliğini `INTLAYER_SESSION` cookie'sinde, tarayıcının kabul ettiği en geniş alan adında saklar; bu nedenle girilecek bir alan adı yoktur. Cookie, sayfa görüntüleme veya hedef olmadan geçen 30 dakikanın ardından silinir. Sitede açılan sekmeler böylece tek bir ziyaret sayılır.
+
+- Farklı alan adlarındaki uygulamalar (`example.com` ve `example.app`) ayrı ziyaretler tutar.
+- Raporlar ve huniler yine her seferinde tek bir projeyi okur.
+
+> Bu cookie, özellikle Avrupa Birliği'nde ziyaretçinin onayını gerektirebilir. Intlayer provider'ının `isCookieEnabled` seçeneği `false` olduğu sürece SDK bu cookie'yi yazmaz ve siler.
 
 ## Gizlilik ve Performans
 

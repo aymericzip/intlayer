@@ -33,6 +33,11 @@ describe('buildAnalyticsFields', () => {
     ).toBe(true);
   });
 
+  it('should keep the visits of each subdomain apart by default', () => {
+    expect(buildAnalyticsFields().crossDomain).toBe(false);
+    expect(buildAnalyticsFields({ crossDomain: true }).crossDomain).toBe(true);
+  });
+
   it('should keep the issuers out of the browser', () => {
     const auth = {
       jwt: {

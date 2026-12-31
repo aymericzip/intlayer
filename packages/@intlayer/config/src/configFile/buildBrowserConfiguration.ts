@@ -13,6 +13,7 @@ import type {
   RoutingConfig,
 } from '@intlayer/types/config';
 import {
+  ANALYTICS_CROSS_DOMAIN,
   ANALYTICS_DEVICE_SIGNATURE,
   ANALYTICS_ENABLED,
   ANALYTICS_FLUSH_INTERVAL,
@@ -412,6 +413,13 @@ export const buildAnalyticsFields = (
    */
   deviceSignature:
     customConfiguration?.deviceSignature ?? ANALYTICS_DEVICE_SIGNATURE,
+
+  /**
+   * Shares the visit between the subdomains of the site.
+   *
+   * Default: false
+   */
+  crossDomain: customConfiguration?.crossDomain ?? ANALYTICS_CROSS_DOMAIN,
 });
 
 /**

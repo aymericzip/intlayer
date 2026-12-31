@@ -83,7 +83,7 @@ Intlayer erfasst **die Locale, die Ihre App tatsächlich ausgeliefert hat**, wä
 </Accordion>
 <Accordion header="Datenschutz">
 
-**Keine Cookies**, während Google Analytics `_ga`-Cookies mit zwei Jahren Laufzeit setzt. Die Session-ID gilt pro Tab und rotiert; das Backend speichert nur ihren SHA-256-Hash und nie die IP-Adresse. Die Tagesstatistiken behalten nur das Land, während die Live-Ansicht auch die Stadt und auf etwa 1 km gerundete Koordinaten eine Stunde lang behält. Nichts wird mit Google geteilt, und Sie können das Backend [selbst hosten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md), um die Daten auf Ihrer eigenen Infrastruktur zu halten. Flag-Rollouts und Experimente setzen ein einziges anonymes Cookie, `INTLAYER_VISITOR`, das jeden Besucher im selben Arm hält.
+**Keine Cookies**, während Google Analytics `_ga`-Cookies mit zwei Jahren Laufzeit setzt. Die Session-ID gilt pro Tab und rotiert; das Backend speichert nur ihren SHA-256-Hash und nie die IP-Adresse. Die Tagesstatistiken behalten nur das Land, während die Live-Ansicht auch die Stadt und auf etwa 1 km gerundete Koordinaten eine Stunde lang behält. Nichts wird mit Google geteilt, und Sie können das Backend [selbst hosten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md), um die Daten auf Ihrer eigenen Infrastruktur zu halten. Flag-Rollouts und Experimente setzen ein einziges anonymes Cookie, `INTLAYER_VISITOR`, das jeden Besucher im selben Arm hält. Die standardmäßig deaktivierte Option [`crossDomain`](#besuche-uber-subdomains-hinweg) fügt das Cookie `INTLAYER_SESSION` hinzu.
 
 </Accordion>
 <Accordion header="Plug-and-play">
@@ -429,6 +429,29 @@ Rufen Sie `track()` dort auf, wo ein Besucher ein Ziel erreicht: eine Registrier
 Jedes Ziel erscheint im Bereich **Signale** der Analytics-Seite. Nimmt der Besucher an einem [Experiment](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md) teil, wird das Ziel auch für den Arm gezählt, den er erhalten hat: Sie müssen nichts übergeben.
 
 - [A/B-Tests](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md)
+
+## Besuche über Subdomains hinweg
+
+Standardmäßig beginnt ein Besucher, der von `example.com` zu `app.example.com` wechselt, einen neuen Besuch. Aktivieren Sie `crossDomain` in der Konfiguration jeder Anwendung, um dieselbe Besuchs-ID zu behalten:
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  analytics: {
+    crossDomain: true, // Standard: false
+  },
+};
+
+export default config;
+```
+
+Das SDK speichert die Besuchs-ID im Cookie `INTLAYER_SESSION`, auf der umfassendsten Domain, die der Browser akzeptiert. Sie müssen also keine Domain angeben. Das Cookie wird nach 30 Minuten ohne Seitenaufruf oder Ziel gelöscht. Die auf der Website geöffneten Tabs zählen dann als ein Besuch.
+
+- Anwendungen auf verschiedenen Domains (`example.com` und `example.app`) behalten getrennte Besuche.
+- Berichte und Funnels lesen weiterhin jeweils nur ein Projekt.
+
+> Dieses Cookie kann die Einwilligung des Besuchers erfordern, insbesondere in der Europäischen Union. Das SDK schreibt es nicht und löscht es, solange die Option `isCookieEnabled` des Intlayer-Providers `false` ist.
 
 ## Datenschutz & Leistung
 

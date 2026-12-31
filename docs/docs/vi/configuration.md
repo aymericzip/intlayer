@@ -406,6 +406,13 @@ const config: IntlayerConfig = {
      * Mặc định: 1
      */
     sampleRate: 1,
+
+    /**
+     * Giữ cùng một lượt truy cập giữa các tên miền phụ, bằng cookie `INTLAYER_SESSION`.
+     * Không bao giờ được ghi khi `isCookieEnabled` là `false` trên provider Intlayer.
+     * Mặc định: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -702,11 +709,12 @@ Tính năng phân tích là tùy chọn từ chối (opt-out): nó được bậ
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)
 
-| Trường          | Mô tả                                                                            | Kiểu      | Mặc định | Ví dụ   | Ghi chú                                                                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------- | --------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B). | `boolean` | `true`   | `false` | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
-| `flushInterval` | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                     | `number`  | `20000`  | `10000` |                                                                                                                                                                         |
-| `sampleRate`    | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                    | `number`  | `1`      | `0.5`   | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                  |
+| Trường          | Mô tả                                                                                                                                                                                                                       | Kiểu      | Mặc định | Ví dụ   | Ghi chú                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Bật thu thập dữ liệu phân tích (lượt xem trang, hiển thị nội dung, sự kiện A/B).                                                                                                                                            | `boolean` | `true`   | `false` | Yêu cầu đã cài đặt `@intlayer/analytics` và thiết lập `auth.clientId` để phục vụ việc quy kết; nếu không, phân tích vẫn bị vô hiệu hóa ngay cả khi `enabled` là `true`. |
+| `flushInterval` | Số mili giây giữa các lần gửi hàng loạt tự động đến backend.                                                                                                                                                                | `number`  | `20000`  | `10000` |                                                                                                                                                                         |
+| `sampleRate`    | Tỷ lệ phiên được ghi lại, từ `0` (không có) đến `1` (tất cả).                                                                                                                                                               | `number`  | `1`      | `0.5`   | Việc lấy mẫu là xác định theo từng phiên, vì vậy một phiên được ghi lại sẽ báo cáo tất cả các sự kiện của nó (không có phễu một phần).                                  |
+| `crossDomain`   | Giữ [cùng một lượt truy cập giữa các tên miền phụ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#lượt-truy-cập-giữa-cac-ten-miền-phụ) của trang web, bằng cookie `INTLAYER_SESSION` (30 phút). | `boolean` | `false`  | `true`  | Bật trong từng ứng dụng. Không bao giờ được ghi khi tùy chọn `isCookieEnabled` của provider Intlayer là `false`.                                                        |
 
 ### Cấu hình Routing (Routing)
 

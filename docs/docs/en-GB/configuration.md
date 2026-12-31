@@ -417,6 +417,13 @@ const config: IntlayerConfig = {
      * Default: 1
      */
     sampleRate: 1,
+
+    /**
+     * Whether to keep the same visit from one subdomain to another, with the `INTLAYER_SESSION` cookie.
+     * Never written while `isCookieEnabled` is `false` on the Intlayer provider.
+     * Default: false
+     */
+    crossDomain: false,
   },
 
   /**
@@ -718,11 +725,12 @@ Analytics is opt-out: it is enabled by default, and starts collecting as soon as
 
 - [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)
 
-| Field           | Description                                                               | Type      | Default | Example | Note                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Enables analytics collection (page views, content exposures, A/B events). | `boolean` | `true`  | `false` | Requires `@intlayer/analytics` to be installed and `auth.clientId` to be set for attribution; otherwise analytics stays disabled even if `enabled` is `true`. |
-| `flushInterval` | Milliseconds between automatic batched flushes to the backend.            | `number`  | `20000` | `10000` |                                                                                                                                                               |
-| `sampleRate`    | Fraction of sessions to record, from `0` (none) to `1` (all).             | `number`  | `1`     | `0.5`   | Sampling is deterministic per session, so a recorded session reports all of its events (no partial funnels).                                                  |
+| Field           | Description                                                                                                                                                                                                        | Type      | Default | Example | Note                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Enables analytics collection (page views, content exposures, A/B events).                                                                                                                                          | `boolean` | `true`  | `false` | Requires `@intlayer/analytics` to be installed and `auth.clientId` to be set for attribution; otherwise analytics stays disabled even if `enabled` is `true`. |
+| `flushInterval` | Milliseconds between automatic batched flushes to the backend.                                                                                                                                                     | `number`  | `20000` | `10000` |                                                                                                                                                               |
+| `sampleRate`    | Fraction of sessions to record, from `0` (none) to `1` (all).                                                                                                                                                      | `number`  | `1`     | `0.5`   | Sampling is deterministic per session, so a recorded session reports all of its events (no partial funnels).                                                  |
+| `crossDomain`   | Keeps [the same visit across the subdomains](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md#visits-across-subdomains) of the site, with the `INTLAYER_SESSION` cookie (30 minutes). | `boolean` | `false` | `true`  | Turn it on in each application. Never written while the `isCookieEnabled` option of the Intlayer provider is `false`.                                         |
 
 ### Routing Configuration
 
