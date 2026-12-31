@@ -11,7 +11,7 @@ import {
   Clock as Clock3,
   RefreshCw,
 } from '@intlayer/design-system/icons';
-import { Popover, PopoverHint } from '@intlayer/design-system/popover';
+import { PopoverHint } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -128,7 +128,34 @@ export const TranslationStatusLegend: FC = () => {
   const { translationStatuses, legendTitle } = useIntlayer('database-common');
 
   return (
-    <Popover identifier="translation-legend">
+    // Mounted on hover, in the top layer: a closed legend never widens the
+    // page, and an open one never slides under the dashboard sidebar
+    <PopoverHint
+      xAlign="end"
+      panelClassName="w-96 max-w-[90vw] flex-col"
+      hint={
+        <>
+          <p className="mb-2 font-bold">{legendTitle}</p>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+            {DISPLAYED_TRANSLATION_STATUSES.map((status) => (
+              <div key={status} className="contents">
+                <dt className="flex items-center gap-2">
+                  <TranslationStatusBadge
+                    status={status}
+                    compact
+                    showDetail={false}
+                  />
+                  <TranslationStatusBadge status={status} />
+                </dt>
+                <dd className="text-neutral">
+                  {translationStatuses[status].description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      }
+    >
       <Button
         variant="hoverable"
         color="text"
@@ -136,33 +163,6 @@ export const TranslationStatusLegend: FC = () => {
         Icon={CircleHelp}
         label={legendTitle.value}
       />
-      {/* Dynamic detail: opens toward the side with room, so it never slides
-          under the dashboard sidebar */}
-      <Popover.Detail
-        identifier="translation-legend"
-        className="max-h-[70vh] w-96 max-w-[90vw] text-sm"
-        isScrollable
-        scrollClassName="p-3"
-      >
-        <p className="mb-2 font-bold">{legendTitle}</p>
-        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
-          {DISPLAYED_TRANSLATION_STATUSES.map((status) => (
-            <div key={status} className="contents">
-              <dt className="flex items-center gap-2">
-                <TranslationStatusBadge
-                  status={status}
-                  compact
-                  showDetail={false}
-                />
-                <TranslationStatusBadge status={status} />
-              </dt>
-              <dd className="text-neutral">
-                {translationStatuses[status].description}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Popover.Detail>
-    </Popover>
+    </PopoverHint>
   );
 };
