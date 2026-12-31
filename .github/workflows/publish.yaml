@@ -599,7 +599,7 @@ jobs:
           VITE_ENABLE_SERVICE_WORKER=true
           VITE_BAIDU_PUSH_TOKEN=${{ secrets.VITE_BAIDU_PUSH_TOKEN || 'igBZ4IS2CwB7KRmZ' }}
           INTLAYER_BACKEND_URL=${{ secrets.INTLAYER_BACKEND_URL || 'https://back.intlayer.org' }}
-          INTLAYER_CLIENT_ID=${{ vars.WEBSITE_INTLAYER_CLIENT_ID }}
+          INTLAYER_CLIENT_ID=${{ secrets.WEBSITE_INTLAYER_CLIENT_ID }}
           EOF
 
       - name: 🚀 Build Website
