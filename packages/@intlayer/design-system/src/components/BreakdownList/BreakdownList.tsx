@@ -5,9 +5,17 @@ import { ExpandCollapse } from '../ExpandCollapse';
 const BREAKDOWN_COLLAPSED_HEIGHT = 400;
 
 type BreakdownListProps = {
-  rows: { label: ReactNode; users: number; views: number }[];
-  usersLabel: string;
-  viewsLabel: string;
+  rows: {
+    label: ReactNode;
+    /** Shown under the label and its counters, over the full width. */
+    details?: ReactNode;
+    users: number;
+    views: number;
+  }[];
+  /** Noun written after a number of users, in its plural form. */
+  getUsersLabel: (count: number) => string;
+  /** Noun written after a number of views, in its plural form. */
+  getViewsLabel: (count: number) => string;
   metric: 'users' | 'views';
   locale?: string;
   /** Shown instead of the list when it has no row. */
@@ -21,19 +29,21 @@ type BreakdownListProps = {
  */
 const formatRowCounters = (
   row: { users: number; views: number },
-  usersLabel: string,
-  viewsLabel: string,
+  getUsersLabel: BreakdownListProps['getUsersLabel'],
+  getViewsLabel: BreakdownListProps['getViewsLabel'],
   metric: 'users' | 'views',
   locale?: string
 ): string[] =>
   (
     [
-      ['users', row.users, usersLabel],
-      ['views', row.views, viewsLabel],
+      ['users', row.users, getUsersLabel],
+      ['views', row.views, getViewsLabel],
     ] as const
   )
     .filter(([dimension, value]) => value > 0 || dimension === metric)
-    .map(([, value, label]) => `${number(value, { locale })} ${label}`);
+    .map(
+      ([, value, getLabel]) => `${number(value, { locale })} ${getLabel(value)}`
+    );
 
 /**
  * Ranked horizontal-bar list for a breakdown tab. Long lists (countries can run
@@ -41,8 +51,8 @@ const formatRowCounters = (
  */
 export const BreakdownList: FC<BreakdownListProps> = ({
   rows,
-  usersLabel,
-  viewsLabel,
+  getUsersLabel,
+  getViewsLabel,
   metric,
   emptyLabel,
   locale,
@@ -59,7 +69,8 @@ export const BreakdownList: FC<BreakdownListProps> = ({
 
   return (
     <ExpandCollapse minHeight={BREAKDOWN_COLLAPSED_HEIGHT}>
-      <ul className="flex flex-col gap-3 pb-6">
+      {/* `min-w-0`: a long label is truncated, it never widens the grid column */}
+      <ul className="flex min-w-0 flex-col gap-3 pb-6">
         {rows.map((row, index) => {
           const value = row[metric];
           const ratio = value / max;
@@ -74,16 +85,17 @@ export const BreakdownList: FC<BreakdownListProps> = ({
                 <div className="flex min-w-0 flex-1 items-start gap-2 text-text">
                   {row.label}
                 </div>
-                <span className="shrink-0 text-xs text-neutral">
+                <span className="shrink-0 text-xs leading-5 whitespace-nowrap text-neutral tabular-nums">
                   {formatRowCounters(
                     row,
-                    usersLabel,
-                    viewsLabel,
+                    getUsersLabel,
+                    getViewsLabel,
                     metric,
                     locale
                   ).join(' · ')}
                 </span>
               </div>
+              {row.details}
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral/10">
                 <div
                   className="h-full min-w-1 rounded-full bg-text/60 transition-all duration-500 ease-out"

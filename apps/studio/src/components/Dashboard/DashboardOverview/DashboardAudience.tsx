@@ -147,7 +147,8 @@ type EvolutionChartProps = {
   variant: 'area' | 'bars';
   granularity: AudienceGranularity;
   locale: string;
-  usersLabel: string;
+  /** Noun written after a number of users, in its plural form. */
+  getUsersLabel: (count: number) => string;
   maxLabel: string;
   chartLabel: string;
   /** Buckets kept opaque, the others are dimmed; `null` dims none. */
@@ -259,7 +260,7 @@ const EvolutionChart: FC<EvolutionChartProps> = ({
   variant,
   granularity,
   locale,
-  usersLabel,
+  getUsersLabel,
   maxLabel,
   chartLabel,
   highlightedBuckets = null,
@@ -327,7 +328,7 @@ const EvolutionChart: FC<EvolutionChartProps> = ({
   const barSlotWidth = width / Math.max(1, series.length);
 
   const getBarLabel = (point: AudienceSeriesPoint): string =>
-    `${formatBucket(point.bucket, granularity, locale)} · ${point.users} ${usersLabel}`;
+    `${formatBucket(point.bucket, granularity, locale)} · ${point.users} ${getUsersLabel(point.users)}`;
 
   const getBarOpacity = (bucket: string): number =>
     !highlightedBuckets
@@ -341,14 +342,10 @@ const EvolutionChart: FC<EvolutionChartProps> = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1">
-      <div className="flex items-start justify-between text-xs text-neutral">
-        <span>
-          {peak} {usersLabel}
-        </span>
-        <span className="text-neutral/70">
-          {maxLabel} {maxUsers}
-        </span>
-      </div>
+      {/* Top of the scale: there is no vertical axis */}
+      <span className="text-xs text-neutral tabular-nums">
+        {maxLabel} {peak} {getUsersLabel(peak)}
+      </span>
       {/* Absolutely-positioned SVG so the chart fills whatever height the row
           gets from its tallest sibling instead of imposing its own. */}
       <div className="relative min-h-40 flex-1">
@@ -438,7 +435,7 @@ const EvolutionChart: FC<EvolutionChartProps> = ({
               <CursorMarker
                 xRatio={hoveredChartPoint[0] / width}
                 yRatio={hoveredChartPoint[1] / height}
-                label={`${formatBucketDetail(hoveredPoint.bucket, granularity, locale)} · ${hoveredPoint.users} ${usersLabel}`}
+                label={`${formatBucketDetail(hoveredPoint.bucket, granularity, locale)} · ${hoveredPoint.users} ${getUsersLabel(hoveredPoint.users)}`}
               />
             )}
           </div>
@@ -526,9 +523,11 @@ const CursorMarker: FC<CursorMarkerProps> = ({ xRatio, yRatio, label }) => {
 const AudienceSkeleton: FC = () => (
   <div className="flex flex-col gap-10" aria-busy>
     <StatStripSkeleton />
-    <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-3">
-      <Skeleton className="h-80 lg:col-span-2 lg:h-96" />
-      <Skeleton className="h-80 lg:h-96" />
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 @4xl:grid-cols-3">
+        <Skeleton className="h-80 @4xl:col-span-2 @4xl:h-96" />
+        <Skeleton className="h-80 @4xl:h-96" />
+      </div>
     </div>
     <Skeleton
       className="w-full"
@@ -543,14 +542,8 @@ type PageBreakdownRowProps = {
   applicationURL?: string | null;
 };
 
-/**
- * Breakdown row component for a page: dynamically loads and displays the title
- * and meta description (cached for 24h), and provides a link to the page.
- */
-const PageBreakdownRow: FC<PageBreakdownRowProps> = ({
-  pageUrl,
-  applicationURL,
-}) => {
+/** Full URL of a tracked page, with its title and description (cached 24h). */
+const usePageDetails = ({ pageUrl, applicationURL }: PageBreakdownRowProps) => {
   const fullUrl = useMemo(() => {
     if (pageUrl.startsWith('http://') || pageUrl.startsWith('https://')) {
       return pageUrl;
@@ -568,36 +561,58 @@ const PageBreakdownRow: FC<PageBreakdownRowProps> = ({
   }, [pageUrl, applicationURL]);
 
   const { data } = useGetPageMetadata(fullUrl || pageUrl);
-  const metadata = data?.data;
-  const title = metadata?.title?.trim();
-  const description = metadata?.description?.trim();
+
+  return {
+    fullUrl,
+    title: data?.data?.title?.trim(),
+    description: data?.data?.description?.trim(),
+  };
+};
+
+/** Label of a page row: its title, or its path, linked to the page. */
+const PageBreakdownLabel: FC<PageBreakdownRowProps> = (props) => {
+  const { fullUrl, title } = usePageDetails(props);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <div className="flex min-w-0 items-center gap-1.5">
-        <FileText className="size-3.5 shrink-0 text-neutral" />
-        <a
-          href={fullUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex min-w-0 items-center gap-1 font-medium text-text hover:underline"
-          title={fullUrl}
+    <div className="flex min-w-0 items-center gap-1.5">
+      <FileText className="size-3.5 shrink-0 text-neutral" />
+      <a
+        href={fullUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group inline-flex min-w-0 items-center gap-1 font-medium text-text hover:underline"
+        title={title ?? fullUrl}
+      >
+        <span className="truncate" dir="auto">
+          {title || props.pageUrl}
+        </span>
+        <ExternalLink className="size-3 shrink-0 text-neutral opacity-60 transition-opacity group-hover:opacity-100" />
+      </a>
+    </div>
+  );
+};
+
+/** Path and description of a page, under its label. */
+const PageBreakdownDetails: FC<PageBreakdownRowProps> = (props) => {
+  const { title, description } = usePageDetails(props);
+
+  if (!title && !description) return null;
+
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-0.5 ps-5 text-xs text-neutral">
+      {title && (
+        <span
+          dir="ltr"
+          className="max-w-full truncate font-mono"
+          title={props.pageUrl}
         >
-          <span className="truncate">{title || pageUrl}</span>
-          <ExternalLink className="size-3 shrink-0 text-neutral opacity-60 transition-opacity group-hover:opacity-100" />
-        </a>
-        {title && (
-          <span
-            className="max-w-40 shrink-0 truncate font-mono text-xs text-neutral"
-            title={pageUrl}
-          >
-            {pageUrl}
-          </span>
-        )}
-      </div>
+          {props.pageUrl}
+        </span>
+      )}
       {description && (
         <p
-          className="line-clamp-2 ps-5 text-xs leading-relaxed text-neutral"
+          dir="auto"
+          className="line-clamp-2 leading-relaxed"
           title={description}
         >
           {description}
@@ -678,6 +693,11 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       block: 'nearest',
     });
   };
+
+  const getUsersLabel = (count: number): string =>
+    content.usersUnit(count).value;
+  const getViewsLabel = (count: number): string =>
+    content.viewsUnit(count).value;
 
   const rangeLabels: Record<AudienceRange, string> = {
     live: content.rangeLive.value,
@@ -775,7 +795,16 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
     () =>
       (audience?.byPage ?? []).map((row) => ({
         label: (
-          <PageBreakdownRow pageUrl={row.key} applicationURL={applicationURL} />
+          <PageBreakdownLabel
+            pageUrl={row.key}
+            applicationURL={applicationURL}
+          />
+        ),
+        details: (
+          <PageBreakdownDetails
+            pageUrl={row.key}
+            applicationURL={applicationURL}
+          />
         ),
         users: row.users,
         views: row.views,
@@ -887,88 +916,92 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
             <Stat
               label={content.statViews}
               value={<AnimatedNumber value={audience.viewsInRange} />}
+              hint={rangeLabels[range]}
             />
           </StatStrip>
 
           {/* Fixed 2/3 + 1/3 columns: switching tabs never resizes them. The
               graph keeps its height and stays in view while a long breakdown
-              list is expanded below it. */}
-          <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-3 lg:items-start">
-            {/* Evolution graph */}
-            <div className="flex min-h-80 flex-col gap-4 lg:sticky lg:top-24 lg:col-span-2 lg:h-96">
-              <h3 className="flex items-center gap-2 text-base font-medium text-text">
-                {isLive && <LiveDot isPulsing />}
-                {isLive ? content.liveEvolutionTitle : content.evolutionTitle}
-              </h3>
-              <EvolutionChart
-                series={audience.series}
-                variant={isLive ? 'bars' : 'area'}
-                granularity={audience.granularity}
-                locale={locale}
-                usersLabel={content.usersLabel.value}
-                maxLabel={content.maxLabel.value}
-                chartLabel={
-                  isLive
-                    ? content.liveEvolutionChartLabel.value
-                    : content.evolutionChartLabel.value
-                }
-                highlightedBuckets={
-                  isLive
-                    ? getHighlightedMinutes(liveSelection, liveVisitors)
-                    : null
-                }
-                onBucketSelect={isLive ? handleMinuteSelect : undefined}
-                emptyLabel={
-                  isLive ? content.liveNoVisitors : content.rangeNoVisitors
-                }
-              />
-              {isLive && (
-                <span className="text-xs text-neutral">
-                  {content.liveEvolutionHint}
-                </span>
-              )}
-            </div>
+              list is expanded below it. The columns follow the width of the
+              section, which the side panels reduce, not the window. */}
+          <div className="@container">
+            <div className="grid grid-cols-1 gap-x-12 gap-y-10 @4xl:grid-cols-3 @4xl:items-start">
+              {/* Evolution graph */}
+              <div className="flex min-h-80 flex-col gap-4 @4xl:sticky @4xl:top-24 @4xl:col-span-2 @4xl:h-96">
+                <h3 className="flex items-center gap-2 text-base font-medium text-text">
+                  {isLive && <LiveDot isPulsing />}
+                  {isLive ? content.liveEvolutionTitle : content.evolutionTitle}
+                </h3>
+                <EvolutionChart
+                  series={audience.series}
+                  variant={isLive ? 'bars' : 'area'}
+                  granularity={audience.granularity}
+                  locale={locale}
+                  getUsersLabel={getUsersLabel}
+                  maxLabel={content.maxLabel.value}
+                  chartLabel={
+                    isLive
+                      ? content.liveEvolutionChartLabel.value
+                      : content.evolutionChartLabel.value
+                  }
+                  highlightedBuckets={
+                    isLive
+                      ? getHighlightedMinutes(liveSelection, liveVisitors)
+                      : null
+                  }
+                  onBucketSelect={isLive ? handleMinuteSelect : undefined}
+                  emptyLabel={
+                    isLive ? content.liveNoVisitors : content.rangeNoVisitors
+                  }
+                />
+                {isLive && (
+                  <span className="text-xs text-neutral">
+                    {content.liveEvolutionHint}
+                  </span>
+                )}
+              </div>
 
-            {/* Locales / Location tabs */}
-            <div className="flex min-w-0 flex-col gap-4 lg:min-h-96">
-              <ChoiceTabs
-                label={content.breakdownTabsLabel.value}
-                choices={breakdownChoices}
-                selected={tab}
-                onSelect={setTab}
-                isFullWidth
-              />
+              {/* Locales / Location tabs */}
+              <div className="flex min-w-0 flex-col gap-4 @4xl:min-h-96">
+                <ChoiceTabs
+                  label={content.breakdownTabsLabel.value}
+                  choices={breakdownChoices}
+                  selected={tab}
+                  onSelect={setTab}
+                  isFullWidth
+                />
 
-              {tab === 'locales' && (
-                <BreakdownList
-                  locale={locale}
-                  rows={localeRows}
-                  usersLabel={content.usersLabel.value}
-                  viewsLabel={content.viewsLabel.value}
-                  emptyLabel={content.breakdownEmpty}
-                  metric="views"
-                />
-              )}
-              {tab === 'location' && (
-                <BreakdownList
-                  locale={locale}
-                  rows={countryRows}
-                  usersLabel={content.usersLabel.value}
-                  viewsLabel={content.viewsLabel.value}
-                  emptyLabel={content.breakdownEmpty}
-                  metric="users"
-                />
-              )}
-              {tab === 'pages' && (
-                <BreakdownList
-                  locale={locale}
-                  rows={pageRows}
-                  usersLabel={content.usersLabel.value}
-                  viewsLabel={content.viewsLabel.value}
-                  emptyLabel={content.breakdownEmpty}
-                  metric="views"
-                />
-              )}
+                {tab === 'locales' && (
+                  <BreakdownList
+                    locale={locale}
+                    rows={localeRows}
+                    getUsersLabel={getUsersLabel}
+                    getViewsLabel={getViewsLabel}
+                    emptyLabel={content.breakdownEmpty}
+                    metric="views"
+                  />
+                )}
+                {tab === 'location' && (
+                  <BreakdownList
+                    locale={locale}
+                    rows={countryRows}
+                    getUsersLabel={getUsersLabel}
+                    getViewsLabel={getViewsLabel}
+                    emptyLabel={content.breakdownEmpty}
+                    metric="users"
+                  />
+                )}
+                {tab === 'pages' && (
+                  <BreakdownList
+                    locale={locale}
+                    rows={pageRows}
+                    getUsersLabel={getUsersLabel}
+                    getViewsLabel={getViewsLabel}
+                    emptyLabel={content.breakdownEmpty}
+                    metric="views"
+                  />
+                )}
+              </div>
             </div>
           </div>
 
@@ -999,8 +1032,8 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
                         users,
                         views,
                       }))}
-                      usersLabel={content.usersLabel.value}
-                      viewsLabel={content.viewsLabel.value}
+                      getUsersLabel={getUsersLabel}
+                      getViewsLabel={getViewsLabel}
                       emptyLabel={content.breakdownEmpty}
                       metric="users"
                     />

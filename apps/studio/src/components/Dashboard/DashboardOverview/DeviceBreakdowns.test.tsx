@@ -26,6 +26,9 @@ it('translates the device types and keeps the names', () => {
   expect(container.textContent).toContain('Ordinateur');
   expect(container.textContent).toContain('Safari');
   expect(container.textContent).toContain('1440 × 900');
+  // The unit follows the count
+  expect(container.textContent).toMatch(/3 utilisateurs/);
+  expect(container.textContent).toMatch(/1 utilisateur(?!s)/);
   // Without `analytics.deviceSignature`, a trait has no column
   expect(container.querySelectorAll('h4')).toHaveLength(3);
 });

@@ -36,7 +36,7 @@ type DeviceBreakdownsProps = {
  * screen size is only known with `analytics.deviceSignature`.
  */
 export const DeviceBreakdowns: FC<DeviceBreakdownsProps> = ({ devices }) => {
-  const { devicesTitle, deviceTraits, usersLabel, viewsLabel, breakdownEmpty } =
+  const { devicesTitle, deviceTraits, usersUnit, viewsUnit, breakdownEmpty } =
     useIntlayer('dashboard-audience');
   const { locale } = useLocale();
 
@@ -63,8 +63,8 @@ export const DeviceBreakdowns: FC<DeviceBreakdownsProps> = ({ devices }) => {
                 users,
                 views,
               }))}
-              usersLabel={usersLabel.value}
-              viewsLabel={viewsLabel.value}
+              getUsersLabel={(count) => usersUnit(count).value}
+              getViewsLabel={(count) => viewsUnit(count).value}
               emptyLabel={breakdownEmpty}
               metric="users"
             />
