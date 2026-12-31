@@ -517,7 +517,7 @@ const markdownLandingContent = {
         zh: 'Markdown 功能随 Intlayer 提供。添加一个 .content.md 文件，像其他内容一样显示即可。',
         es: 'Markdown viene con Intlayer. Añade un archivo .content.md y muéstralo como cualquier otro contenido.',
         de: 'Markdown ist in Intlayer enthalten. Fügen Sie eine .content.md-Datei hinzu und zeigen Sie sie wie jeden anderen Inhalt an.',
-        ar: 'يأتي Markdown مع Intlayer. أضف ملف .content.md واعرضه مثل أي محتوى آخر.',
+        ar: 'يأتي Markdown مع Intlayer. أضف ملف \u2068.content.md\u2069 واعرضه مثل أي محتوى آخر.',
         it: 'Markdown è incluso in Intlayer. Aggiungi un file .content.md e mostralo come qualsiasi altro contenuto.',
         pt: 'O Markdown vem com o Intlayer. Adicione um arquivo .content.md e exiba-o como qualquer outro conteúdo.',
         hi: 'Markdown Intlayer के साथ ही आता है। एक .content.md फ़ाइल जोड़ें, और उसे बाकी कॉन्टेंट की तरह दिखाएँ।',
@@ -527,7 +527,7 @@ const markdownLandingContent = {
         vi: 'Markdown có sẵn trong Intlayer. Thêm một tệp .content.md và hiển thị như mọi nội dung khác.',
         uk: 'Markdown входить до Intlayer. Додайте файл .content.md і показуйте його як будь-який інший контент.',
         'he-IL':
-          'Markdown מגיע עם Intlayer. הוסיפו קובץ .content.md והציגו אותו כמו כל תוכן אחר.',
+          'Markdown מגיע עם Intlayer. הוסיפו קובץ \u2068.content.md\u2069 והציגו אותו כמו כל תוכן אחר.',
         'en-GB':
           'Markdown comes with Intlayer. Add a .content.md file, and display it like any other content.',
       }),

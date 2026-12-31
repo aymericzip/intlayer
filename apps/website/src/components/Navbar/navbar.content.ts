@@ -396,7 +396,7 @@ export const navbarContent = {
         }),
         title: t({
           en: 'Doc',
-          ar: 'وثيقة',
+          ar: 'الوثائق',
           de: 'Dokument',
           'en-GB': 'Doc',
           es: 'Doc',

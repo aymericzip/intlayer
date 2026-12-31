@@ -210,7 +210,7 @@ const analyticsChaptersContent = {
           zh: '打开 {{page}} 的访客中，继续前往 {{target}} 的比例',
           es: 'de los visitantes que abren {{page}} llegan a {{target}}',
           de: 'der Besucher, die {{page}} öffnen, gehen weiter zu {{target}}',
-          ar: 'من الزوار الذين يفتحون {{page}} يصلون إلى {{target}}',
+          ar: 'من الزوار الذين يفتحون \u2068{{page}}\u2069 يصلون إلى \u2068{{target}}\u2069',
           it: 'dei visitatori che aprono {{page}} arriva a {{target}}',
           pt: 'dos visitantes que abrem {{page}} seguem para {{target}}',
           hi: '{{page}} खोलने वाले विज़िटर {{target}} तक जाते हैं',
@@ -219,7 +219,8 @@ const analyticsChaptersContent = {
           id: 'pengunjung yang membuka {{page}} lanjut ke {{target}}',
           vi: 'khách truy cập mở {{page}} đi tiếp đến {{target}}',
           uk: 'відвідувачів, які відкрили {{page}}, переходять на {{target}}',
-          'he-IL': 'מהמבקרים שפותחים את {{page}} ממשיכים אל {{target}}',
+          'he-IL':
+            'מהמבקרים שפותחים את \u2068{{page}}\u2069 ממשיכים אל \u2068{{target}}\u2069',
           'en-GB': 'of visitors who open {{page}} go on to {{target}}',
         })
       ),
@@ -233,7 +234,7 @@ const analyticsChaptersContent = {
           zh: '所有访客中，到达 {{target}} 的比例',
           es: 'de todos los visitantes llegan a {{target}}',
           de: 'aller Besucher erreichen {{target}}',
-          ar: 'من جميع الزوار يصلون إلى {{target}}',
+          ar: 'من جميع الزوار يصلون إلى \u2068{{target}}\u2069',
           it: 'di tutti i visitatori raggiunge {{target}}',
           pt: 'de todos os visitantes chegam a {{target}}',
           hi: 'सभी विज़िटर में से {{target}} तक पहुँचते हैं',
@@ -242,7 +243,7 @@ const analyticsChaptersContent = {
           id: 'dari semua pengunjung mencapai {{target}}',
           vi: 'tổng số khách truy cập đến được {{target}}',
           uk: 'усіх відвідувачів доходять до {{target}}',
-          'he-IL': 'מכלל המבקרים מגיעים אל {{target}}',
+          'he-IL': 'מכלל המבקרים מגיעים אל \u2068{{target}}\u2069',
           'en-GB': 'of all visitors reach {{target}}',
         })
       ),
@@ -256,7 +257,7 @@ const analyticsChaptersContent = {
           zh: '在此示例中，访问在 {{page}} 结束',
           es: '{{page}} es donde termina la visita en este ejemplo',
           de: 'Bei {{page}} endet der Besuch in diesem Beispiel',
-          ar: '{{page}} هي نهاية الزيارة في هذا المثال',
+          ar: '\u2068{{page}}\u2069 هي نهاية الزيارة في هذا المثال',
           it: '{{page}} è dove termina la visita in questo esempio',
           pt: '{{page}} é onde a visita termina neste exemplo',
           hi: 'इस नमूने में विज़िट {{page}} पर ख़त्म होती है',
@@ -434,7 +435,7 @@ const analyticsChaptersContent = {
         zh: '用 track() 发送目标。每个进行中的实验都会将其计入各访客所看到的版本。',
         es: 'Envía un objetivo con track(). Cada experimento en curso lo cuenta para la versión que recibió cada visitante.',
         de: 'Senden Sie ein Ziel mit track(). Jedes laufende Experiment zählt es für die Version, die der jeweilige Besucher erhalten hat.',
-        ar: 'أرسل هدفًا باستخدام track(). وتحسبه كل تجربة قيد التشغيل للنسخة التي حصل عليها كل زائر.',
+        ar: 'أرسل هدفًا باستخدام \u2068track()\u2069. وتحسبه كل تجربة قيد التشغيل للنسخة التي حصل عليها كل زائر.',
         it: 'Invia un obiettivo con track(). Ogni esperimento in corso lo conta per la versione ricevuta da ciascun visitatore.',
         pt: 'Envie uma meta com track(). Cada experimento em andamento a conta para a versão que cada visitante recebeu.',
         hi: 'track() से लक्ष्य भेजें। हर चालू एक्सपेरिमेंट उसे उस वर्शन के लिए गिनता है जो विज़िटर को मिला।',
@@ -444,7 +445,7 @@ const analyticsChaptersContent = {
         vi: 'Gửi mục tiêu bằng track(). Mọi thử nghiệm đang chạy sẽ tính mục tiêu đó cho phiên bản mà mỗi khách truy cập nhận được.',
         uk: 'Надішліть ціль через track(). Кожен активний експеримент зарахує її версії, яку бачив відвідувач.',
         'he-IL':
-          'שלחו יעד עם track(). כל ניסוי פעיל סופר אותו לגרסה שכל מבקר קיבל.',
+          'שלחו יעד עם \u2068track()\u2069. כל ניסוי פעיל סופר אותו לגרסה שכל מבקר קיבל.',
         'en-GB':
           'Send a goal with track(). Every running experiment counts it for the version each visitor got.',
       }),

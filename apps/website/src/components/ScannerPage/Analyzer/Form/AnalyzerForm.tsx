@@ -72,6 +72,7 @@ export const AnalyzerForm: FC<AnalyzerFormProps> = ({
           aria-label={input.label.value}
           toolParamDescription="Public URL of the website to audit, e.g. https://example.com"
           type="url"
+          dir="ltr"
           placeholder={input.placeholder.value}
           className={cn(
             'flex-1 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:outline-none',

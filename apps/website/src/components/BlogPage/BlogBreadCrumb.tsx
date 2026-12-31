@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { getLocalizedUrl, type LocalesValues } from 'intlayer';
 import { type FC, useMemo } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { ArticleBreadcrumb } from '../DocPage/ArticleBreadcrumb';
 import { getBlogSubSection } from './blogData';
 import type { BlogNavMetadata, Section } from './types';
@@ -24,10 +25,12 @@ export const BlogBreadCrumb: FC<BlogBreadCrumbProps> = ({
   locale,
   ...props
 }) => {
+  const { blog } = useIntlayer('article-breadcrumb');
+
   const breadcrumbsLinks: BreadcrumbLink[] = useMemo(
     () => [
       {
-        text: 'Blog',
+        text: blog.value,
         href: getLocalizedUrl(Website_Blog_Path, locale),
       },
       ...activeSections
@@ -58,7 +61,7 @@ export const BlogBreadCrumb: FC<BlogBreadCrumbProps> = ({
           };
         }),
     ],
-    [activeSections, blogData, locale]
+    [activeSections, blog, blogData, locale]
   );
 
   return (

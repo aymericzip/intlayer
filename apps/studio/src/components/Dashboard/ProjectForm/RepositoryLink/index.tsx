@@ -249,6 +249,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               <Input
                 id="gitlabInstanceUrl"
                 type="url"
+                dir="ltr"
                 placeholder="https://gitlab.company.com"
                 value={gitlabInstanceUrl}
                 onChange={(e) => setGitlabInstanceUrl(e.target.value)}

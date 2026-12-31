@@ -8,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { getLocalizedUrl, type LocalesValues } from 'intlayer';
 import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { ArticleBreadcrumb } from './ArticleBreadcrumb';
 import { getDocSubSection } from './docData';
 import type { NavSection } from './types';
@@ -24,9 +25,11 @@ export const DocBreadCrumb: FC<DocBreadCrumbProps> = ({
   locale,
   ...props
 }) => {
+  const { documentation } = useIntlayer('article-breadcrumb');
+
   const breadcrumbsLinks: BreadcrumbLink[] = [
     {
-      text: 'Documentation',
+      text: documentation.value,
       href: getLocalizedUrl(Website_Doc_Path, locale),
     },
     ...activeSections

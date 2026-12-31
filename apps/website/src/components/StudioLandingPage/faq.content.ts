@@ -73,14 +73,14 @@ const studioFaqContent = {
         }),
         answer: t({
           en: 'In both. Your .content files stay in your repository as the source of truth, and Studio edits the same dictionaries. Push and pull keep them in sync, and with live sync your app picks up Studio changes without a rebuild.',
-          ar: 'في الاثنين. تبقى ملفات .content في مستودعك كمصدر للحقيقة، ويعدّل Studio القواميس نفسها. يحافظ الدفع والسحب على تزامنهما، ومع المزامنة الحية يلتقط تطبيقك تغييرات Studio دون إعادة بناء.',
+          ar: 'في الاثنين. تبقى ملفات \u2068.content\u2069 في مستودعك كمصدر للحقيقة، ويعدّل Studio القواميس نفسها. يحافظ الدفع والسحب على تزامنهما، ومع المزامنة الحية يلتقط تطبيقك تغييرات Studio دون إعادة بناء.',
           de: 'In beiden. Ihre .content-Dateien bleiben als Single Source of Truth in Ihrem Repository, und Studio bearbeitet dieselben Dictionaries. Push und Pull halten beide synchron, und mit Live Sync übernimmt Ihre App Studio-Änderungen ohne Rebuild.',
           'en-GB':
             'In both. Your .content files stay in your repository as the source of truth, and Studio edits the same dictionaries. Push and pull keep them in sync, and with live sync your app picks up Studio changes without a rebuild.',
           es: 'En los dos. Tus archivos .content siguen en tu repositorio como fuente de verdad, y Studio edita los mismos diccionarios. Push y pull los mantienen sincronizados, y con live sync tu app recibe los cambios di Studio sin rebuild.',
           fr: 'Dans les deux. Vos fichiers .content restent dans votre dépôt comme source de vérité, et Studio modifie les mêmes dictionnaires. Le push et le pull les gardent synchronisés, et avec le live sync votre application récupère les changements de Studio sans rebuild.',
           'he-IL':
-            'בשניהם. קובצי ה-.content נשארים ב-repository שלכם כמקור האמת, וה-Studio עורך את אותם מילונים. push ו-pull שומרים על סנכרון ביניהם, ועם live sync האפליקציה מקבלת שינויים מה-Studio בלי build מחדש.',
+            'בשניהם. קובצי ה-\u2068.content\u2069 נשארים ב-repository שלכם כמקור האמת, וה-Studio עורך את אותם מילונים. push ו-pull שומרים על סנכרון ביניהם, ועם live sync האפליקציה מקבלת שינויים מה-Studio בלי build מחדש.',
           hi: 'दोनों में। आपकी .content फ़ाइलें source of truth के रूप में आपके repository में रहती हैं, और Studio उन्हीं dictionaries को एडिट करता है। push और pull दोनों को सिंक रखते हैं, और live sync के साथ आपका ऐप बिना rebuild के Studio के बदलाव ले लेता है।',
           id: 'Di keduanya. Berkas .content tetap berada di repositori Anda sebagai sumber kebenaran, dan Studio mengedit dictionary yang sama. Push dan pull menjaga keduanya tetap sinkron, dan dengan live sync aplikasi Anda menerima perubahan Studio tanpa rebuild.',
           it: 'In entrambi. I tuoi file .content restano nel repository come fonte di verità, e Studio modifica gli stessi dizionari. Push e pull li tengono sincronizzati, e con il live sync la tua app riceve le modifiche di Studio senza rebuild.',

@@ -8,14 +8,14 @@ const customizationSectionContent = {
   content: {
     footnote: t({
       en: 'use() wins over the provider, the provider wins over the default renderer.',
-      ar: 'تتقدم use() على المزوّد، ويتقدم المزوّد على محرك العرض الافتراضي.',
+      ar: 'تتقدم \u2068use()\u2069 على المزوّد، ويتقدم المزوّد على محرك العرض الافتراضي.',
       de: 'use() schlägt den Provider, der Provider schlägt den Standard-Renderer.',
       'en-GB':
         'use() wins over the provider, the provider wins over the default renderer.',
       es: 'use() prevalece sobre el provider, que prevalece sobre el renderizador por defecto.',
       fr: 'use() prime sur le provider, qui prime sur le moteur par défaut.',
       'he-IL':
-        'use() גובר על ה-provider, וה-provider גובר על ה-renderer המוגדר כברירת מחדל.',
+        '\u2068use()\u2069 גובר על ה-provider, וה-provider גובר על ה-renderer המוגדר כברירת מחדל.',
       hi: 'use() provider पर भारी पड़ता है, और provider डिफ़ॉल्ट रेंडरर पर।',
       id: 'use() mengalahkan provider, dan provider mengalahkan renderer bawaan.',
       it: 'use() prevale sul provider, che prevale sul renderer predefinito.',

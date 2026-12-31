@@ -2,6 +2,7 @@ import { ScrollFade } from '@components/ScrollFade';
 import type { PageFlow as PageFlowReport } from '@intlayer/backend-contract/analytics';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 import { cn } from '@utils/cn';
+import { getHTMLTextDir } from 'intlayer';
 import { number } from 'intlayer/format';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -117,8 +118,13 @@ export const PageFlow: FC<PageFlowProps> = ({
   const highlightedTarget = layout?.nodes.find(
     (node) => node.key === highlightedLink?.targetKey
   );
+  const textDirection = getHTMLTextDir(locale);
+  // Isolated, so a path keeps its leading slash in right-to-left text
+  const getStepsLabel = (source: string | null, target: string | null) =>
+    `\u2068${getPageLabel(source)}\u2069 ${textDirection === 'rtl' ? '←' : '→'} \u2068${getPageLabel(target)}\u2069`;
+
   const highlightedDescription = highlightedLink
-    ? `${getPageLabel(highlightedSource?.url ?? null)} → ${getPageLabel(highlightedTarget?.url ?? null)} · ${formatFlowValue(highlightedLink.value, locale)} ${content.viewsLabel.value} (${formatShare(highlightedLink.value, highlightedSource?.value ?? 0, locale)})`
+    ? `${getStepsLabel(highlightedSource?.url ?? null, highlightedTarget?.url ?? null)} · ${formatFlowValue(highlightedLink.value, locale)} ${content.viewsLabel.value} (${formatShare(highlightedLink.value, highlightedSource?.value ?? 0, locale)})`
     : content.reRootHint.value;
 
   const stepCount = flow?.steps.length ?? 0;
@@ -227,7 +233,7 @@ export const PageFlow: FC<PageFlowProps> = ({
                         tabIndex={0}
                         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A ribbon is an SVG path, not an HTML image.
                         role="img"
-                        aria-label={`${getPageLabel(sourceNode?.url ?? null)} → ${getPageLabel(layout.nodes.find((node) => node.key === link.targetKey)?.url ?? null)} · ${formatFlowValue(link.value, locale)} ${content.viewsLabel.value}`}
+                        aria-label={`${getStepsLabel(sourceNode?.url ?? null, layout.nodes.find((node) => node.key === link.targetKey)?.url ?? null)} · ${formatFlowValue(link.value, locale)} ${content.viewsLabel.value}`}
                         onFocus={() => setHoveredKey(link.key)}
                         onBlur={() => setHoveredKey(null)}
                         onClick={() => setHoveredKey(link.key)}
@@ -235,11 +241,7 @@ export const PageFlow: FC<PageFlowProps> = ({
                         onPointerEnter={() => setHoveredKey(link.key)}
                       >
                         <title>
-                          {`${getPageLabel(sourceNode?.url ?? null)} → ${getPageLabel(
-                            layout.nodes.find(
-                              (node) => node.key === link.targetKey
-                            )?.url ?? null
-                          )} · ${formatFlowValue(link.value, locale)} ${content.viewsLabel.value} (${formatShare(
+                          {`${getStepsLabel(sourceNode?.url ?? null, layout.nodes.find((node) => node.key === link.targetKey)?.url ?? null)} · ${formatFlowValue(link.value, locale)} ${content.viewsLabel.value} (${formatShare(
                             link.value,
                             sourceNode?.value ?? 0,
                             locale
@@ -280,14 +282,16 @@ export const PageFlow: FC<PageFlowProps> = ({
                         {getPageLabel(node.url)}
                       </span>
                       <span className="truncate text-muted-foreground">
-                        {formatFlowValue(node.value, locale)}{' '}
-                        {content.viewsLabel}
-                        {node.step > 0 &&
-                          startNode &&
-                          ` · ${formatShare(node.value, startNode.value, locale)}`}
-                        {node.exits !== null &&
-                          node.exits > 0 &&
-                          ` · ${formatShare(node.exits, node.value, locale)} ${content.exitLabel.value}`}
+                        <bdi dir={textDirection}>
+                          {formatFlowValue(node.value, locale)}{' '}
+                          {content.viewsLabel}
+                          {node.step > 0 &&
+                            startNode &&
+                            ` · ${formatShare(node.value, startNode.value, locale)}`}
+                          {node.exits !== null &&
+                            node.exits > 0 &&
+                            ` · ${formatShare(node.exits, node.value, locale)} ${content.exitLabel.value}`}
+                        </bdi>
                       </span>
                     </>
                   );

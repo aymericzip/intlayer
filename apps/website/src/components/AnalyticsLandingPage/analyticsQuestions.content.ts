@@ -394,8 +394,9 @@ const analyticsQuestionsContent = {
           ja: '/fr や /es のプレフィックスは多言語 SEO に役立ちますか？',
           ko: '/fr, /es 접두사가 다국어 SEO에 도움이 되나요?',
           zh: '/fr 和 /es 前缀有助于多语言 SEO 吗？',
-          ar: 'هل تفيد البادئات /fr و/es في تحسين البحث متعدد اللغات؟',
-          'he-IL': 'האם התחיליות /fr ו־/es עוזרות לקידום רב־לשוני?',
+          ar: 'هل تفيد البادئات \u2068/fr\u2069 و/es في تحسين البحث متعدد اللغات؟',
+          'he-IL':
+            'האם התחיליות \u2068/fr\u2069 ו־\u2068/es\u2069 עוזרות לקידום רב־לשוני?',
           hi: 'क्या /fr और /es प्रीफ़िक्स बहुभाषी SEO में मदद करते हैं?',
           'en-GB':
             'Do language prefixes such as /fr and /es help multilingual SEO?',
@@ -464,9 +465,9 @@ const analyticsQuestionsContent = {
           ja: 'サブドメインはデプロイを分離し、サブディレクトリは同じホストを共有します。.fr はフランスを対象とするシグナルです。対象ユーザーと保守の都合で選びましょう。国や言語別のトラフィック差だけでは URL 構造の検索上の優位性は証明できません。',
           ko: '하위 도메인은 배포를 분리하고 하위 디렉터리는 호스트를 공유합니다. .fr은 프랑스를 대상으로 한다는 신호입니다. 대상 사용자와 유지 관리에 따라 선택하세요. 국가와 언어별 트래픽 차이만으로 URL 구조의 검색 우위를 입증할 수는 없습니다.',
           zh: '子域名可以分开部署，子目录共用主机，.fr 则表明面向法国。请根据受众和维护需求选择。国家和语言之间的流量差异并不能证明某种网址结构有排名优势。',
-          ar: 'تفصل النطاقات الفرعية عمليات النشر، وتشترك المجلدات الفرعية في المضيف، ويشير .fr إلى استهداف فرنسا. اختر حسب جمهورك ومتطلبات الصيانة. اختلاف الزيارات حسب البلد واللغة لا يثبت تفوق بنية روابط في الترتيب.',
+          ar: 'تفصل النطاقات الفرعية عمليات النشر، وتشترك المجلدات الفرعية في المضيف، ويشير \u2068.fr\u2069 إلى استهداف فرنسا. اختر حسب جمهورك ومتطلبات الصيانة. اختلاف الزيارات حسب البلد واللغة لا يثبت تفوق بنية روابط في الترتيب.',
           'he-IL':
-            'תת־דומיינים מפרידים פריסות, תיקיות משנה חולקות מארח, ו־.fr מסמן התמקדות בצרפת. בחרו לפי הקהל והתחזוקה. הבדלי תנועה בין מדינות ושפות אינם מוכיחים יתרון דירוג למבנה כתובות.',
+            'תת־דומיינים מפרידים פריסות, תיקיות משנה חולקות מארח, ו־\u2068.fr\u2069 מסמן התמקדות בצרפת. בחרו לפי הקהל והתחזוקה. הבדלי תנועה בין מדינות ושפות אינם מוכיחים יתרון דירוג למבנה כתובות.',
           hi: 'सबडोमेन डिप्लॉयमेंट अलग करते हैं, सबडायरेक्टरी एक होस्ट साझा करती हैं और .fr फ़्रांस पर केंद्रित होने का संकेत है। दर्शकों और रखरखाव के अनुसार चुनें। देश और भाषा के ट्रैफ़िक में अंतर किसी URL संरचना की बेहतर रैंकिंग साबित नहीं करता।',
           'en-GB':
             'These illustrate three approaches: a language subdomain, a country domain, and a language subdirectory. A subdirectory keeps languages on one host; a subdomain separates deployments; .fr signals a focus on France, rather than every French speaker. Choose for your audience and maintenance needs. Compare locale, country, and page performance after rollout; different traffic totals alone do not prove that one URL structure ranks better.',
@@ -659,9 +660,9 @@ const analyticsQuestionsContent = {
           ja: 'npm パッケージ @intlayer/analytics をインストールします。プロジェクトキーを設定済みなら既定で有効になり、既存のバックエンド設定を使います。軽量な JavaScript がイベントをまとめて送信し、ページとロケールを自動計測します。コンバージョンや A/B テストには目標とバリアントを定義します。',
           ko: 'npm 패키지 @intlayer/analytics를 설치하세요. 프로젝트 키가 설정되어 있으면 기본으로 활성화되고 기존 백엔드를 사용합니다. 가벼운 JavaScript가 이벤트를 묶어 전송하며 페이지와 로케일은 자동 추적됩니다. 전환과 A/B 테스트에는 목표와 변형을 정의하세요.',
           zh: '安装 npm 包 @intlayer/analytics 即可。配置好项目密钥后，分析默认启用并复用已有后端设置。轻量 JavaScript 会批量发送事件，自动跟踪页面和语言区域。要衡量转化和运行 A/B 测试，请定义目标与变体。',
-          ar: 'ثبّت حزمة npm ‏@intlayer/analytics. مع مفتاح مشروع مُعدّ، تُفعّل التحليلات افتراضيًا وتستخدم إعدادات الخادم الحالية. تجمع JavaScript الخفيفة الأحداث؛ وتُتبع الصفحات واللغات تلقائيًا. حدد أهدافًا ومتغيرات للتحويلات واختبارات A/B.',
+          ar: 'ثبّت حزمة npm ‏\u2068@intlayer/analytics\u2069. مع مفتاح مشروع مُعدّ، تُفعّل التحليلات افتراضيًا وتستخدم إعدادات الخادم الحالية. تجمع JavaScript الخفيفة الأحداث؛ وتُتبع الصفحات واللغات تلقائيًا. حدد أهدافًا ومتغيرات للتحويلات واختبارات A/B.',
           'he-IL':
-            'התקינו את חבילת npm ‏@intlayer/analytics. כאשר מפתח הפרויקט מוגדר, האנליטיקה מופעלת כברירת מחדל ומשתמשת בהגדרות השרת הקיימות. JavaScript קל משקל שולח אירועים בקבוצות; דפים ושפות נמדדים אוטומטית. הגדירו יעדים וגרסאות להמרות ולניסויי A/B.',
+            'התקינו את חבילת npm ‏\u2068@intlayer/analytics\u2069. כאשר מפתח הפרויקט מוגדר, האנליטיקה מופעלת כברירת מחדל ומשתמשת בהגדרות השרת הקיימות. JavaScript קל משקל שולח אירועים בקבוצות; דפים ושפות נמדדים אוטומטית. הגדירו יעדים וגרסאות להמרות ולניסויי A/B.',
           hi: 'npm पैकेज @intlayer/analytics इंस्टॉल करें। प्रोजेक्ट कुंजी कॉन्फ़िगर होने पर एनालिटिक्स डिफ़ॉल्ट रूप से चालू होकर मौजूदा बैकएंड इस्तेमाल करता है। हल्का JavaScript घटनाओं को समूह में भेजता है; पेज और लोकेल अपने आप ट्रैक होते हैं। कन्वर्ज़न और A/B टेस्ट के लिए लक्ष्य और वेरिएंट तय करें।',
           'en-GB':
             'Intlayer Analytics integrates through the @intlayer/analytics npm package, without pasting a separate tracking script into your pages. In an Intlayer app with its project key configured, installing the package enables analytics by default and reuses the existing backend settings. Its lightweight JavaScript batches events to limit requests. Page and locale tracking are automatic; define conversion goals and content variants when you want to measure business outcomes or run A/B tests.',

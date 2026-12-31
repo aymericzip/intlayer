@@ -156,6 +156,7 @@ export const ConfigImportFlow: FC<ConfigImportFlowProps> = ({
               <Input
                 id="importGitlabInstanceUrl"
                 type="url"
+                dir="ltr"
                 placeholder="https://gitlab.company.com"
                 value={gitlabInstanceUrl}
                 onChange={(e) => setGitlabInstanceUrl(e.target.value)}

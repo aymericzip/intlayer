@@ -194,14 +194,14 @@ const applicationNotRunningViewContent = {
       }),
       t({
         en: 'Ensure the `@intlayer/editor` package is installed in your application (`npm install @intlayer/editor`).',
-        ar: 'تأكد من تثبيت الحزمة `@intlayer/editor` في تطبيقك (`npm install @intlayer/editor`).',
+        ar: 'تأكد من تثبيت الحزمة \u2068`@intlayer/editor`\u2069 في تطبيقك (\u2068`npm install @intlayer/editor`\u2069).',
         de: 'Stellen Sie sicher, dass das Paket `@intlayer/editor` in Ihrer Anwendung installiert ist (`npm install @intlayer/editor`).',
         'en-GB':
           'Ensure the `@intlayer/editor` package is installed in your application (`npm install @intlayer/editor`).',
         es: 'Asegúrese de que el paquete `@intlayer/editor` esté instalado en su aplicación (`npm install @intlayer/editor`).',
         fr: 'Assurez-vous que le package `@intlayer/editor` est installé dans votre application (`npm install @intlayer/editor`).',
         'he-IL':
-          'ודאו שהחבילה `@intlayer/editor` מותקנת באפליקציה שלכם (`npm install @intlayer/editor`).',
+          'ודאו שהחבילה \u2068`@intlayer/editor`\u2069 מותקנת באפליקציה שלכם (\u2068`npm install @intlayer/editor`\u2069).',
         hi: 'सुनिश्चित करें कि आपके एप्लिकेशन में `@intlayer/editor` पैकेज इंस्टॉल है (`npm install @intlayer/editor`)।',
         id: 'Pastikan paket `@intlayer/editor` terinstal di aplikasi Anda (`npm install @intlayer/editor`).',
         it: 'Assicurati che il pacchetto `@intlayer/editor` sia installato nella tua applicazione (`npm install @intlayer/editor`).',

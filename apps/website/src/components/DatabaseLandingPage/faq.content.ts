@@ -80,7 +80,7 @@ const databaseFaqContent = {
           zh: '还不行。Intlayer Database 目前为预览版：@intlayer/db 尚无稳定版本，API 仍可能变动。请阅读文档来规划你的表。',
           es: 'Todavía no. Intlayer Database está en versión preliminar: no hay versión estable de @intlayer/db y su API todavía puede cambiar. Lee la documentación para planificar tus tablas.',
           de: 'Noch nicht. Intlayer Database ist in der Preview-Phase: Es gibt keine stabile Version von @intlayer/db, und die API kann sich noch ändern. Lesen Sie die Dokumentation, um Ihre Tabellen zu planen.',
-          ar: 'ليس بعد. Intlayer Database في مرحلة المعاينة: لا يوجد إصدار مستقر من @intlayer/db، وقد تتغير واجهته البرمجية. اقرأ التوثيق لتخطيط جداولك.',
+          ar: 'ليس بعد. Intlayer Database في مرحلة المعاينة: لا يوجد إصدار مستقر من \u2068@intlayer/db\u2069، وقد تتغير واجهته البرمجية. اقرأ التوثيق لتخطيط جداولك.',
           it: 'Non ancora. Intlayer Database è in anteprima: non c’è una versione stabile di @intlayer/db e la sua API può ancora cambiare. Leggi la documentazione per progettare le tue tabelle.',
           pt: 'Ainda não. O Intlayer Database está em preview: não há versão estável de @intlayer/db, e a API ainda pode mudar. Leia a documentação para planejar suas tabelas.',
           hi: 'अभी नहीं। Intlayer Database प्रीव्यू में है: @intlayer/db की कोई स्टेबल रिलीज़ नहीं है, और इसका API बदल सकता है। अपनी टेबल की योजना बनाने के लिए डॉक्यूमेंटेशन पढ़ें।',
@@ -90,7 +90,7 @@ const databaseFaqContent = {
           vi: 'Chưa. Intlayer Database đang ở bản preview: @intlayer/db chưa có phiên bản ổn định, và API vẫn có thể thay đổi. Hãy đọc tài liệu để lên kế hoạch cho các bảng của bạn.',
           uk: 'Ще ні. Intlayer Database у статусі preview: стабільної версії @intlayer/db немає, а API ще може змінитися. Прочитайте документацію, щоб спланувати таблиці.',
           'he-IL':
-            'עדיין לא. Intlayer Database בגרסת preview: אין גרסה יציבה של @intlayer/db, וה־API עוד עשוי להשתנות. קראו את התיעוד כדי לתכנן את הטבלאות.',
+            'עדיין לא. Intlayer Database בגרסת preview: אין גרסה יציבה של \u2068@intlayer/db\u2069, וה־API עוד עשוי להשתנות. קראו את התיעוד כדי לתכנן את הטבלאות.',
           'en-GB':
             'Not yet. Intlayer Database is in preview: there is no stable release of @intlayer/db, and its API can still change. Read the documentation to plan your tables.',
         }),
@@ -165,14 +165,14 @@ const databaseFaqContent = {
         }),
         answer: t({
           en: 'Auto Fill uses the AI credits of your plan, and only the fields wrapped in translatable() are sent to the AI. Limit the target locales with autoFill: { locales } to spend less. A self-hosted instance uses your own AI key.',
-          ar: 'تستخدم Auto Fill أرصدة الذكاء الاصطناعي في خطتك، ولا تُرسل إلى الذكاء الاصطناعي إلا الحقول المغلّفة بـ translatable(). لتقليل الإنفاق، حدّد اللغات المستهدفة عبر autoFill: { locales }. أما النسخة المستضافة ذاتياً فتستخدم مفتاح الذكاء الاصطناعي الخاص بك.',
+          ar: 'تستخدم Auto Fill أرصدة الذكاء الاصطناعي في خطتك، ولا تُرسل إلى الذكاء الاصطناعي إلا الحقول المغلّفة بـ \u2068translatable()\u2069. لتقليل الإنفاق، حدّد اللغات المستهدفة عبر autoFill: { locales }. أما النسخة المستضافة ذاتياً فتستخدم مفتاح الذكاء الاصطناعي الخاص بك.',
           de: 'Auto Fill nutzt die KI-Credits Ihres Plans, und nur Felder in translatable() gehen an die KI. Begrenzen Sie die Zielsprachen mit autoFill: { locales }, um weniger auszugeben. Eine selbst gehostete Instanz nutzt Ihren eigenen KI-Key.',
           'en-GB':
             'Auto Fill uses the AI credits of your plan, and only the fields wrapped in translatable() are sent to the AI. Limit the target locales with autoFill: { locales } to spend less. A self-hosted instance uses your own AI key.',
           es: 'Auto Fill usa los créditos de IA de tu plan, y solo se envían a la IA los campos envueltos en translatable(). Limita los idiomas de destino con autoFill: { locales } para gastar menos. Una instancia autoalojada usa tu propia clave de IA.',
           fr: "Auto Fill utilise les crédits IA de votre offre, et seuls les champs enveloppés dans translatable() sont envoyés à l'IA. Limitez les langues cibles avec autoFill: { locales } pour dépenser moins. Une instance auto-hébergée utilise votre propre clé IA.",
           'he-IL':
-            'Auto Fill משתמש בקרדיטים של ה-AI בתוכנית שלכם, ורק שדות שעטופים ב-translatable() נשלחים ל-AI. כדי להוציא פחות, הגבילו את שפות היעד עם autoFill: { locales }. התקנה באירוח עצמי משתמשת במפתח ה-AI שלכם.',
+            'Auto Fill משתמש בקרדיטים של ה-AI בתוכנית שלכם, ורק שדות שעטופים ב-\u2068translatable()\u2069 נשלחים ל-AI. כדי להוציא פחות, הגבילו את שפות היעד עם autoFill: { locales }. התקנה באירוח עצמי משתמשת במפתח ה-AI שלכם.',
           hi: 'Auto Fill आपके प्लान के AI क्रेडिट इस्तेमाल करता है, और सिर्फ़ translatable() में लिपटे fields AI को भेजे जाते हैं। कम खर्च के लिए autoFill: { locales } से target भाषाएँ सीमित करें। self-hosted इंस्टेंस आपकी अपनी AI key इस्तेमाल करता है।',
           id: 'Auto Fill memakai kredit AI paket Anda, dan hanya field yang dibungkus translatable() yang dikirim ke AI. Batasi bahasa target dengan autoFill: { locales } agar lebih hemat. Instans self-hosted memakai kunci AI Anda sendiri.',
           it: "Auto Fill usa i crediti IA del tuo piano, e all'IA vengono inviati solo i campi avvolti in translatable(). Limita le lingue di destinazione con autoFill: { locales } per spendere meno. Un'istanza self-hosted usa la tua chiave IA.",

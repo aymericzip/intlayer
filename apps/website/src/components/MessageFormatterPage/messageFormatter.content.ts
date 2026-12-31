@@ -1251,14 +1251,14 @@ const messageFormatterContent = {
     intlayer: {
       description: t({
         en: 'Build, test, and validate type-safe Intlayer content declarations with {{var}} interpolations, t(), plural(), enu(), select(), cond(), and markdown.',
-        ar: 'أنشئ واختبر وتحقق من صحة تصريحات محتوى Intlayer الآمنة للأنواع باستخدام استيفاء {{var}} ودوال t() وplural() وenu() وselect() وcond() وماركداون.',
+        ar: 'أنشئ واختبر وتحقق من صحة تصريحات محتوى Intlayer الآمنة للأنواع باستخدام استيفاء {{var}} ودوال \u2068t()\u2069 و\u2068plural()\u2069 و\u2068enu()\u2069 و\u2068select()\u2069 و\u2068cond()\u2069 وماركداون.',
         de: 'Erstellen, testen und validieren Sie typsichere Intlayer-Inhaltsdeklarationen mit {{var}}-Interpolationen, t(), plural(), enu(), select(), cond() und Markdown.',
         'en-GB':
           'Build, test, and validate type-safe Intlayer content declarations with {{var}} interpolations, t(), plural(), enu(), select(), cond(), and markdown.',
         es: 'Construye, prueba y valida declaraciones de contenido de Intlayer con interpolaciones {{var}}, t(), plural(), enu(), select(), cond() y markdown.',
         fr: 'Créez, testez et validez vos déclarations de contenu Intlayer avec interpolations {{var}}, t(), plural(), enu(), select(), cond() et markdown.',
         'he-IL':
-          'בנו, בדקו ואמתו הצהרות תוכן בטוחות בטיפוסים של Intlayer עם החלפות {{var}}, ‏t(), ‏plural(), ‏enu(), ‏select(), ‏cond() ו-markdown.',
+          'בנו, בדקו ואמתו הצהרות תוכן בטוחות בטיפוסים של Intlayer עם החלפות {{var}}, ‏\u2068t()\u2069, ‏\u2068plural()\u2069, ‏\u2068enu()\u2069, ‏\u2068select()\u2069, ‏\u2068cond()\u2069 ו-markdown.',
         hi: '{{var}} इंटरपोलेशन, t(), plural(), enu(), select(), cond(), और मार्कडाउन के साथ टाइप-सुरक्षित Intlayer सामग्री घोषणाओं का निर्माण, परीक्षण और सत्यापन करें।',
         id: 'Bangun, uji, dan validasi deklarasi konten Intlayer yang aman tipe dengan interpolasi {{var}}, t(), plural(), enu(), select(), cond(), dan markdown.',
         it: 'Crea, testa e convalida dichiarazioni di contenuto tipizzate di Intlayer con interpolazioni {{var}}, t(), plural(), enu(), select(), cond() e markdown.',

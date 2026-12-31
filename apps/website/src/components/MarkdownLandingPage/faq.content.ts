@@ -80,7 +80,7 @@ const markdownFaqContent = {
           zh: '可以。框架包的 /markdown 入口导出了一个渲染器，可接受任意字符串，例如运行时获取的文件：在 React、Vue 或 Svelte 中是 MarkdownRenderer，在 Angular 中是 compileMarkdown。',
           es: 'Sí. La entrada /markdown del paquete de tu framework exporta un renderizador que acepta cualquier texto, como un archivo cargado en tiempo de ejecución: MarkdownRenderer en React, Vue o Svelte, compileMarkdown en Angular.',
           de: 'Ja. Der Einstiegspunkt /markdown Ihres Framework-Pakets exportiert einen Renderer, der jeden String annimmt, etwa eine zur Laufzeit geladene Datei: MarkdownRenderer in React, Vue oder Svelte, compileMarkdown in Angular.',
-          ar: 'نعم. يصدّر المدخل /markdown في حزمة إطار عملك محرك عرض يقبل أي نص، مثل ملف يُجلب وقت التشغيل: MarkdownRenderer في React أو Vue أو Svelte، وcompileMarkdown في Angular.',
+          ar: 'نعم. يصدّر المدخل \u2068/markdown\u2069 في حزمة إطار عملك محرك عرض يقبل أي نص، مثل ملف يُجلب وقت التشغيل: MarkdownRenderer في React أو Vue أو Svelte، وcompileMarkdown في Angular.',
           it: 'Sì. L’entry /markdown del pacchetto del tuo framework esporta un renderer che accetta qualsiasi testo, come un file caricato a runtime: MarkdownRenderer in React, Vue o Svelte, compileMarkdown in Angular.',
           pt: 'Sim. A entrada /markdown do pacote do seu framework exporta um renderizador que aceita qualquer texto, como um arquivo carregado em tempo de execução: MarkdownRenderer no React, Vue ou Svelte, compileMarkdown no Angular.',
           hi: 'हाँ। आपके फ़्रेमवर्क पैकेज की /markdown एंट्री एक रेंडरर एक्सपोर्ट करती है जो कोई भी स्ट्रिंग लेता है, जैसे रनटाइम पर लाई गई फ़ाइल: React, Vue या Svelte में MarkdownRenderer, और Angular में compileMarkdown।',
@@ -90,7 +90,7 @@ const markdownFaqContent = {
           vi: 'Có. Entry /markdown trong gói dành cho framework của bạn export một trình render nhận mọi chuỗi, chẳng hạn như tệp được tải khi chạy: MarkdownRenderer trong React, Vue hoặc Svelte, compileMarkdown trong Angular.',
           uk: 'Так. Модуль /markdown у пакеті вашого фреймворку експортує рендерер, який приймає будь-який рядок, наприклад файл, завантажений під час виконання: MarkdownRenderer у React, Vue та Svelte, compileMarkdown в Angular.',
           'he-IL':
-            'כן. נקודת הכניסה /markdown של חבילת הפריימוורק שלכם מייצאת מנוע רינדור שמקבל כל מחרוזת, למשל קובץ שנטען בזמן ריצה: MarkdownRenderer ב־React, ב־Vue או ב־Svelte, ו־compileMarkdown ב־Angular.',
+            'כן. נקודת הכניסה \u2068/markdown\u2069 של חבילת הפריימוורק שלכם מייצאת מנוע רינדור שמקבל כל מחרוזת, למשל קובץ שנטען בזמן ריצה: MarkdownRenderer ב־React, ב־Vue או ב־Svelte, ו־compileMarkdown ב־Angular.',
           'en-GB':
             'Yes. The /markdown entry of your framework package exports a renderer that takes any string, such as a file fetched at runtime: MarkdownRenderer in React, Vue or Svelte, compileMarkdown in Angular.',
         }),
@@ -119,14 +119,14 @@ const markdownFaqContent = {
         }),
         answer: t({
           en: 'Yes. Write a component tag in your Markdown, such as <MyButton />, and declare MyButton in the components map of the provider or of .use(). No MDX compiler or build step is involved.',
-          ar: 'نعم. اكتب وسم مكوّن في Markdown، مثل <MyButton />، وأعلن MyButton في خريطة components الخاصة بالمزوّد أو بـ .use(). لا حاجة إلى مترجم MDX ولا إلى خطوة بناء.',
+          ar: 'نعم. اكتب وسم مكوّن في Markdown، مثل \u2068<MyButton />\u2069، وأعلن MyButton في خريطة components الخاصة بالمزوّد أو بـ \u2068.use()\u2069. لا حاجة إلى مترجم MDX ولا إلى خطوة بناء.',
           de: 'Ja. Schreiben Sie ein Komponenten-Tag in Ihr Markdown, etwa <MyButton />, und deklarieren Sie MyButton in der components-Map des Providers oder von .use(). Kein MDX-Compiler, kein Build-Schritt.',
           'en-GB':
             'Yes. Write a component tag in your Markdown, such as <MyButton />, and declare MyButton in the components map of the provider or of .use(). No MDX compiler or build step is involved.',
           es: 'Sí. Escribe una etiqueta de componente en tu Markdown, como <MyButton />, y declara MyButton en el mapa components del provider o de .use(). No hace falta compilador MDX ni paso de build.',
           fr: 'Oui. Écrivez une balise de composant dans votre Markdown, comme <MyButton />, et déclarez MyButton dans la map components du provider ou de .use(). Aucun compilateur MDX ni étape de build.',
           'he-IL':
-            'כן. כתבו תגית קומפוננטה ב-Markdown, למשל <MyButton />, והצהירו על MyButton במפת components של ה-provider או של .use(). אין צורך בקומפיילר MDX או בשלב build.',
+            'כן. כתבו תגית קומפוננטה ב-Markdown, למשל \u2068<MyButton />\u2069, והצהירו על MyButton במפת components של ה-provider או של \u2068.use()\u2069. אין צורך בקומפיילר MDX או בשלב build.',
           hi: 'हाँ। अपने Markdown में <MyButton /> जैसा component tag लिखें, और MyButton को provider या .use() के components map में घोषित करें। न MDX compiler चाहिए, न build step।',
           id: 'Ya. Tulis tag komponen di Markdown Anda, seperti <MyButton />, lalu deklarasikan MyButton di peta components milik provider atau .use(). Tidak perlu compiler MDX atau langkah build.',
           it: 'Sì. Scrivi un tag di componente nel Markdown, come <MyButton />, e dichiara MyButton nella mappa components del provider o di .use(). Nessun compilatore MDX né step di build.',

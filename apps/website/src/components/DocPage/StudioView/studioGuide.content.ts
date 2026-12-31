@@ -3380,7 +3380,7 @@ const studioGuideContent = {
         zh: '过去 7 天',
         es: 'Últimos 7 días',
         de: 'Letzte 7 Tage',
-        ar: 'آخر ٧ أيام',
+        ar: 'آخر 7 أيام',
         it: 'Ultimi 7 giorni',
         pt: 'Últimos 7 dias',
         hi: 'पिछले 7 दिन',

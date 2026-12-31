@@ -449,10 +449,10 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                           </div>
                           <div className="min-w-0 flex-1">
                             <span className="block truncate text-xs font-semibold text-foreground">
-                              {template.title}
+                              <bdi>{template.title}</bdi>
                             </span>
                             <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-                              {template.description}
+                              <bdi>{template.description}</bdi>
                             </p>
                           </div>
                         </div>
@@ -576,7 +576,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                               </span>
                               {snip.description && (
                                 <span className="block truncate text-[10px] text-muted-foreground">
-                                  {snip.description}
+                                  <bdi>{snip.description}</bdi>
                                 </span>
                               )}
                             </div>
@@ -616,6 +616,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
             {/* Textarea */}
             <div className="relative flex flex-col">
               <AutoSizedTextArea
+                dir="auto"
                 value={messageContent}
                 onChange={(e) => updateMessage(e.target.value)}
                 placeholder={content.editor.editorPlaceholder.value}
@@ -770,7 +771,10 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                 <Sparkles className="size-3 text-foreground" />{' '}
                 {content.editor.renderedOutput} ({testLocale}):
               </span>
-              <div className="text-base leading-snug font-semibold text-foreground sm:text-lg">
+              <div
+                dir="auto"
+                className="text-base leading-snug font-semibold text-foreground sm:text-lg"
+              >
                 {evaluatedPreview || (
                   <span className="text-sm font-normal text-muted-foreground italic">
                     {content.editor.enterMessagePrompt}
@@ -805,7 +809,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  .content.ts
+                  <bdi dir="ltr">.content.ts</bdi>
                 </button>
                 <button
                   type="button"
@@ -817,7 +821,7 @@ export const FormatterEditor: FC<{ dialect: FormatterDialect }> = ({
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  .content.json
+                  <bdi dir="ltr">.content.json</bdi>
                 </button>
               </div>
             </div>

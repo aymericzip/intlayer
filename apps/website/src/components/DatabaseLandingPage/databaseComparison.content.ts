@@ -188,7 +188,7 @@ const databaseComparisonContent = {
           zh: '用 translatable() 包裹字段，它就能为每种语言保存一个值。使用 ORM 时需要自行建模：另建一张按语言关联的表，或使用每种语言一个键的 JSON 列。',
           es: 'Envuelve un campo en translatable() y tendrá un valor por idioma. Con un ORM, lo modelas tú: una segunda tabla unida por el idioma o una columna JSON con una clave por idioma.',
           de: 'Umschließen Sie ein Feld mit translatable(), und es enthält einen Wert pro Sprache. Mit einem ORM modellieren Sie das selbst: eine zweite Tabelle, die über die Sprache verknüpft ist, oder eine JSON-Spalte mit einem Schlüssel pro Sprache.',
-          ar: 'ضع الحقل داخل translatable() ليحمل قيمة لكل لغة. مع ORM، تنمذج ذلك بنفسك: جدول ثانٍ يُربط حسب اللغة، أو عمود JSON بمفتاح لكل لغة.',
+          ar: 'ضع الحقل داخل \u2068translatable()\u2069 ليحمل قيمة لكل لغة. مع ORM، تنمذج ذلك بنفسك: جدول ثانٍ يُربط حسب اللغة، أو عمود JSON بمفتاح لكل لغة.',
           it: 'Racchiudi un campo in translatable() e conterrà un valore per lingua. Con un ORM, lo modelli tu: una seconda tabella collegata tramite la lingua, o una colonna JSON con una chiave per lingua.',
           pt: 'Envolva um campo em translatable() e ele guarda um valor por idioma. Com um ORM, você mesmo faz a modelagem: uma segunda tabela ligada pelo idioma ou uma coluna JSON com uma chave por idioma.',
           hi: 'फ़ील्ड को translatable() में लपेटें और उसमें हर भाषा की एक वैल्यू होगी। ORM में यह मॉडल आपको ख़ुद बनाना पड़ता है: भाषा पर जोड़ी गई दूसरी टेबल, या हर भाषा की एक कुंजी वाला JSON कॉलम।',
@@ -198,7 +198,7 @@ const databaseComparisonContent = {
           vi: 'Bọc một trường trong translatable() và trường đó giữ một giá trị cho mỗi ngôn ngữ. Với ORM, bạn phải tự thiết kế: một bảng thứ hai join theo ngôn ngữ, hoặc một cột JSON với mỗi ngôn ngữ một khóa.',
           uk: 'Загорніть поле в translatable(), і воно зберігатиме окреме значення для кожної мови. З ORM ви моделюєте це самі: друга таблиця, пов’язана за мовою, або стовпець JSON із ключем для кожної мови.',
           'he-IL':
-            'עטפו שדה ב־translatable() והוא יכיל ערך לכל שפה. עם ORM ממדלים את זה לבד: טבלה שנייה שמחוברת לפי שפה, או עמודת JSON עם מפתח לכל שפה.',
+            'עטפו שדה ב־\u2068translatable()\u2069 והוא יכיל ערך לכל שפה. עם ORM ממדלים את זה לבד: טבלה שנייה שמחוברת לפי שפה, או עמודת JSON עם מפתח לכל שפה.',
           'en-GB':
             'Wrap a field in translatable() and it holds one value per language. With an ORM, you model it yourself: a second table joined on the language, or a JSON column with one key per language.',
         }),

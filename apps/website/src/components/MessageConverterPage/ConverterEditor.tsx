@@ -365,6 +365,7 @@ export const ConverterEditor: FC = () => {
           {/* Editor Area */}
           <div className="relative flex flex-1 flex-col">
             <AutoSizedTextArea
+              dir="auto"
               value={inputContent}
               onChange={(event) => {
                 setInputContent(event.target.value);
@@ -580,7 +581,10 @@ export const ConverterEditor: FC = () => {
           <span className="text-xs font-medium text-muted-foreground">
             {content.previewLabel} ({testLocale}):
           </span>
-          <div className="text-lg leading-snug font-semibold text-foreground">
+          <div
+            dir="auto"
+            className="text-lg leading-snug font-semibold text-foreground"
+          >
             {evaluatedPreview || (
               <span className="text-muted-foreground italic">
                 {content.enterMessagePrompt}

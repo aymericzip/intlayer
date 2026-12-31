@@ -27,7 +27,7 @@ const auditPageContent = {
       }),
       text: t({
         en: '→  Scan any page from your browser with the Chrome extension',
-        ar: '→  افحص أي صفحة من متصفحك باستخدام إضافة Chrome',
+        ar: '←  افحص أي صفحة من متصفحك باستخدام إضافة Chrome',
         de: '→  Scannen Sie jede Seite direkt im Browser mit der Chrome-Erweiterung',
         'en-GB': '→  Scan any page from your browser with the Chrome extension',
         es: '→  Analiza cualquier página desde tu navegador con la extensión de Chrome',

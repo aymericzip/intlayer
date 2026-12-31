@@ -110,6 +110,12 @@ body {
   :where(p) {
     text-wrap: pretty;
   }
+
+  /* Code reads left to right, even inside right-to-left text */
+  :where(code, pre, samp) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 }
 
 /*
@@ -120,6 +126,8 @@ body {
  * blocks, IDE) keep their icons. Rotated icons are skipped: mirroring
  * before the rotation would flip a down-chevron up. Set it on a parent, or on
  * the icon.
+ * Production builds lower `:dir(rtl)` to a list of `:lang()`, which ignores
+ * `dir`: the left-to-right islands are therefore excluded by hand too.
  */
 @utility rtl-mirror-icons {
   &,
@@ -127,6 +135,7 @@ body {
     &:is(
         svg.icon-arrow-right,
         svg.icon-arrow-left,
+        svg.icon-arrow-left-to-line,
         svg.icon-chevron-right,
         svg.icon-chevron-left,
         svg.icon-circle-arrow-right,
@@ -135,7 +144,7 @@ body {
         svg.icon-log-out,
         svg.icon-panel-left-close,
         svg.icon-panel-left-open
-      ):dir(rtl):not([class*='rotate-']) {
+      ):dir(rtl):not([class*='rotate-'], [dir='rtl'] [dir='ltr'] *) {
       scale: -1 1;
     }
   }

@@ -73,14 +73,14 @@ const featureFlagsFaqContent = {
         }),
         answer: t({
           en: 'No. Without an access key, edit .intlayer/flag/flags.json and your app reads it. Studio adds remote editing, one value per environment and live updates.',
-          ar: 'لا. من دون مفتاح وصول، عدّل .intlayer/flag/flags.json وسيقرؤه تطبيقك. ويضيف Studio التعديل عن بُعد، وقيمة لكل بيئة، والتحديثات المباشرة.',
+          ar: 'لا. من دون مفتاح وصول، عدّل \u2068.intlayer/flag/flags.json\u2069 وسيقرؤه تطبيقك. ويضيف Studio التعديل عن بُعد، وقيمة لكل بيئة، والتحديثات المباشرة.',
           de: 'Nein. Ohne Access Key bearbeiten Sie .intlayer/flag/flags.json, und Ihre App liest die Datei. Studio bringt Remote-Bearbeitung, einen Wert pro Umgebung und Live-Updates dazu.',
           'en-GB':
             'No. Without an access key, edit .intlayer/flag/flags.json and your app reads it. Studio adds remote editing, one value per environment and live updates.',
           es: 'No. Sin access key, edita .intlayer/flag/flags.json y tu app lo lee. Studio añade edición remota, un valor por entorno y actualizaciones en vivo.',
           fr: "Non. Sans clé d'accès, modifiez .intlayer/flag/flags.json et votre application le lit. Studio ajoute l'édition à distance, une valeur par environnement et les mises à jour en direct.",
           'he-IL':
-            'לא. בלי access key, ערכו את .intlayer/flag/flags.json והאפליקציה תקרא אותו. ה-Studio מוסיף עריכה מרחוק, ערך לכל סביבה ועדכונים בזמן אמת.',
+            'לא. בלי access key, ערכו את \u2068.intlayer/flag/flags.json\u2069 והאפליקציה תקרא אותו. ה-Studio מוסיף עריכה מרחוק, ערך לכל סביבה ועדכונים בזמן אמת.',
           hi: 'नहीं। access key के बिना .intlayer/flag/flags.json एडिट करें, आपका ऐप उसे पढ़ लेता है। Studio रिमोट एडिटिंग, हर environment की अलग value और लाइव अपडेट जोड़ता है।',
           id: 'Tidak. Tanpa access key, edit .intlayer/flag/flags.json dan aplikasi Anda membacanya. Studio menambahkan pengeditan jarak jauh, satu nilai per environment, dan pembaruan langsung.',
           it: "No. Senza chiave d'accesso, modifica .intlayer/flag/flags.json e la tua app lo legge. Studio aggiunge la modifica da remoto, un valore per ambiente e gli aggiornamenti in tempo reale.",
@@ -165,14 +165,14 @@ const featureFlagsFaqContent = {
         }),
         answer: t({
           en: 'Yes. Add an experiment on the flag in intlayer.config.ts: each visitor gets one of its values, and the goals sent with track() are counted per value.',
-          ar: 'نعم. أضف تجربة على الـ flag في intlayer.config.ts: يحصل كل زائر على إحدى قيمه، وتُحتسب الأهداف المرسلة عبر track() لكل قيمة.',
+          ar: 'نعم. أضف تجربة على الـ flag في intlayer.config.ts: يحصل كل زائر على إحدى قيمه، وتُحتسب الأهداف المرسلة عبر \u2068track()\u2069 لكل قيمة.',
           de: 'Ja. Fügen Sie dem Flag in intlayer.config.ts ein Experiment hinzu: Jeder Besucher erhält einen seiner Werte, und die mit track() gesendeten Ziele werden pro Wert gezählt.',
           'en-GB':
             'Yes. Add an experiment on the flag in intlayer.config.ts: each visitor gets one of its values, and the goals sent with track() are counted per value.',
           es: 'Sí. Añade un experimento al flag en intlayer.config.ts: cada visitante recibe uno de sus valores y los objetivos enviados con track() se cuentan por valor.',
           fr: 'Oui. Ajoutez une expérience sur le flag dans intlayer.config.ts : chaque visiteur reçoit une de ses valeurs, et les objectifs envoyés avec track() sont comptés par valeur.',
           'he-IL':
-            'כן. הוסיפו ניסוי על ה-flag ב-intlayer.config.ts: כל מבקר מקבל אחד מהערכים שלו, והיעדים שנשלחים עם track() נספרים לפי ערך.',
+            'כן. הוסיפו ניסוי על ה-flag ב-intlayer.config.ts: כל מבקר מקבל אחד מהערכים שלו, והיעדים שנשלחים עם \u2068track()\u2069 נספרים לפי ערך.',
           hi: 'हाँ। intlayer.config.ts में flag पर एक प्रयोग जोड़ें: हर विज़िटर को उसकी एक value मिलती है, और track() से भेजे गए लक्ष्य हर value के हिसाब से गिने जाते हैं।',
           id: 'Ya. Tambahkan eksperimen pada flag di intlayer.config.ts: setiap pengunjung mendapat salah satu nilainya, dan tujuan yang dikirim dengan track() dihitung per nilai.',
           it: 'Sì. Aggiungi un esperimento sul flag in intlayer.config.ts: ogni visitatore riceve uno dei suoi valori e gli obiettivi inviati con track() vengono conteggiati per valore.',

@@ -10,7 +10,9 @@ import { ArrowLeftToLine } from '@intlayer/design-system/icons';
 import { KeyboardShortcut } from '@intlayer/design-system/keyboard-shortcut';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { cn, playSound } from '@intlayer/design-system/utils';
+import { getHTMLTextDir } from 'intlayer';
 import { type FC, type ReactNode, useEffect } from 'react';
+import { useLocale } from 'react-intlayer';
 import { SearchTrigger } from '~/components/DocPage/Search/SearchTrigger';
 import { FrameworkFilter } from './FrameworkFilter';
 
@@ -37,6 +39,10 @@ export const NavDrawer: FC<NavDrawerProps> = ({
   children,
 }) => {
   const { isMobile } = useDevice();
+  const { locale } = useLocale();
+  // The arrow points toward the edge the panel slides to
+  const toggleShortcut =
+    getHTMLTextDir(locale) === 'rtl' ? 'Alt + ArrowRight' : 'Alt + ArrowLeft';
   const storeKey = storageKey ?? `${identifier}-is-hidden`;
   const [isHidden, setIsHidden] = usePersistedStore<boolean | undefined>(
     storeKey,
@@ -91,7 +97,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
               className="p-1.5"
             >
               <KeyboardShortcut
-                shortcut="Alt + ArrowLeft"
+                shortcut={toggleShortcut}
                 onTriggered={() => togglePanel(false)}
                 disabled={isHidden === undefined}
                 size="sm"
@@ -173,7 +179,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
                         className="p-1.5"
                       >
                         <KeyboardShortcut
-                          shortcut="Alt + ArrowLeft"
+                          shortcut={toggleShortcut}
                           onTriggered={() => togglePanel(true)}
                           disabled={Boolean(isHidden)}
                           size="sm"

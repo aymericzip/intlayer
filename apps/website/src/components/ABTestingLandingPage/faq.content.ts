@@ -119,14 +119,14 @@ const abTestingFaqContent = {
         }),
         answer: t({
           en: 'useTracker is exported by the React, Next.js, Vue, Svelte, Preact, Solid and Angular packages, from their /analytics entry, with the same signature.',
-          ar: 'تُصدّر حزم React وNext.js وVue وSvelte وPreact وSolid وAngular الدالة useTracker من مدخل /analytics، بالتوقيع نفسه.',
+          ar: 'تُصدّر حزم React وNext.js وVue وSvelte وPreact وSolid وAngular الدالة useTracker من مدخل \u2068/analytics\u2069، بالتوقيع نفسه.',
           de: 'useTracker wird von den Paketen für React, Next.js, Vue, Svelte, Preact, Solid und Angular über ihren /analytics-Einstieg exportiert, mit derselben Signatur.',
           'en-GB':
             'useTracker is exported by the React, Next.js, Vue, Svelte, Preact, Solid and Angular packages, from their /analytics entry, with the same signature.',
           es: 'useTracker se exporta en los paquetes de React, Next.js, Vue, Svelte, Preact, Solid y Angular, desde su entrada /analytics, con la misma firma.',
           fr: 'useTracker est exporté par les packages React, Next.js, Vue, Svelte, Preact, Solid et Angular, depuis leur entrée /analytics, avec la même signature.',
           'he-IL':
-            'useTracker מיוצא מהחבילות של React, Next.js, Vue, Svelte, Preact, Solid ו-Angular, מנקודת הכניסה /analytics, עם אותה חתימה.',
+            'useTracker מיוצא מהחבילות של React, Next.js, Vue, Svelte, Preact, Solid ו-Angular, מנקודת הכניסה \u2068/analytics\u2069, עם אותה חתימה.',
           hi: 'useTracker, React, Next.js, Vue, Svelte, Preact, Solid और Angular packages के /analytics entry से, एक ही signature के साथ export होता है।',
           id: 'useTracker diekspor oleh paket React, Next.js, Vue, Svelte, Preact, Solid, dan Angular, dari entri /analytics masing-masing, dengan signature yang sama.',
           it: 'useTracker è esportato dai pacchetti React, Next.js, Vue, Svelte, Preact, Solid e Angular, dal loro entry /analytics, con la stessa firma.',

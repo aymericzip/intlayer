@@ -15,8 +15,9 @@ import {
   useId,
   useState,
 } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { JsonLd } from '~/components/JsonLd';
+import { isolateTechnicalTokens } from '~/utils/isolateTechnicalTokens';
 import { extractPlainText } from './extractPlainText';
 
 /** Number of questions shown before the "show more" toggle is needed. */
@@ -44,22 +45,26 @@ export const Question: FC<QuestionProps> = ({
   title,
   isHidden = false,
   children,
-}) => (
-  <div className={cn('py-2 first:pt-0 last:pb-0', isHidden && 'hidden')}>
-    <Accordion
-      label={title}
-      header={
-        <span id={slugify(title)} className="text-start text-sm">
-          {title}
-        </span>
-      }
-    >
-      <div className="flex flex-col gap-3 px-4 py-6 text-sm text-text/80 [&_p]:mt-0">
-        {children}
-      </div>
-    </Accordion>
-  </div>
-);
+}) => {
+  const { locale } = useLocale();
+
+  return (
+    <div className={cn('py-2 first:pt-0 last:pb-0', isHidden && 'hidden')}>
+      <Accordion
+        label={title}
+        header={
+          <span id={slugify(title)} className="text-start text-sm">
+            {isolateTechnicalTokens(title, locale)}
+          </span>
+        }
+      >
+        <div className="flex flex-col gap-3 px-4 py-6 text-sm text-text/80 [&_p]:mt-0">
+          {children}
+        </div>
+      </Accordion>
+    </div>
+  );
+};
 
 /**
  * Frequently asked questions block for a documentation page.

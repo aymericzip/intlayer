@@ -352,7 +352,7 @@ export const FormatterCheatSheet: FC<{ dialect: FormatterDialect }> = ({
                       'pe-4 align-top font-medium text-foreground'
                     )}
                   >
-                    {row.feature}
+                    <bdi>{row.feature}</bdi>
                   </td>
                   <td
                     className={cn(
@@ -370,7 +370,7 @@ export const FormatterCheatSheet: FC<{ dialect: FormatterDialect }> = ({
                       'pe-4 align-top font-mono text-xs text-foreground'
                     )}
                   >
-                    {row.example}
+                    <code>{row.example}</code>
                   </td>
                   <td
                     className={cn(
@@ -378,7 +378,7 @@ export const FormatterCheatSheet: FC<{ dialect: FormatterDialect }> = ({
                       'pe-4 align-top text-xs text-muted-foreground'
                     )}
                   >
-                    {row.notes}
+                    <bdi>{row.notes}</bdi>
                   </td>
                   <td
                     className={cn(

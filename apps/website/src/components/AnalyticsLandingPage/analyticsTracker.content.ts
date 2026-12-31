@@ -36,7 +36,7 @@ const analyticsTrackerContent = {
       zh: '页面浏览量和语言会自动记录。对你重要的操作，调用 track() 即可。',
       es: 'Las páginas vistas y los idiomas se registran solos. Llama a track() para lo que te importa.',
       de: 'Seitenaufrufe und Sprachen werden von selbst erfasst. Rufen Sie track() für das auf, was Ihnen wichtig ist.',
-      ar: 'تُسجَّل مشاهدات الصفحات واللغات تلقائيًا. استدعِ track() لما يهمك.',
+      ar: 'تُسجَّل مشاهدات الصفحات واللغات تلقائيًا. استدعِ \u2068track()\u2069 لما يهمك.',
       it: 'Visualizzazioni di pagina e lingue vengono registrate da sole. Chiama track() per ciò che conta per te.',
       pt: 'Visualizações de página e idiomas são registrados sozinhos. Chame track() para o que importa para você.',
       hi: 'पेज व्यू और भाषाएँ अपने आप दर्ज होती हैं। जो आपके लिए मायने रखता है, उसके लिए track() कॉल करें।',
@@ -46,7 +46,7 @@ const analyticsTrackerContent = {
       vi: 'Lượt xem trang và ngôn ngữ được ghi nhận tự động. Gọi track() cho những gì quan trọng với bạn.',
       uk: 'Перегляди сторінок і мови записуються самі. Для того, що важливо вам, викличте track().',
       'he-IL':
-        'צפיות בדפים ושפות נרשמות מעצמן. קראו ל־track() בשביל מה שחשוב לכם.',
+        'צפיות בדפים ושפות נרשמות מעצמן. קראו ל־\u2068track()\u2069 בשביל מה שחשוב לכם.',
       'en-GB':
         'Page views and languages are recorded on their own. Call track() for what matters to you.',
     }),
@@ -143,7 +143,7 @@ const analyticsTrackerContent = {
       zh: '安装 @intlayer/analytics 并打开 Studio，页面浏览量会自动出现。',
       es: 'Instala @intlayer/analytics y abre Studio. Las páginas vistas llegan solas.',
       de: 'Installieren Sie @intlayer/analytics und öffnen Sie Studio. Die Seitenaufrufe kommen von selbst.',
-      ar: 'ثبّت @intlayer/analytics وافتح Studio. تصل مشاهدات الصفحات تلقائيًا.',
+      ar: 'ثبّت \u2068@intlayer/analytics\u2069 وافتح Studio. تصل مشاهدات الصفحات تلقائيًا.',
       it: 'Installa @intlayer/analytics e apri Studio. Le visualizzazioni di pagina arrivano da sole.',
       pt: 'Instale @intlayer/analytics e abra o Studio. As visualizações de página chegam sozinhas.',
       hi: '@intlayer/analytics इंस्टॉल करें और Studio खोलें। पेज व्यू अपने आप आने लगते हैं।',
@@ -153,7 +153,7 @@ const analyticsTrackerContent = {
       vi: 'Cài đặt @intlayer/analytics và mở Studio. Lượt xem trang sẽ tự động xuất hiện.',
       uk: 'Установіть @intlayer/analytics і відкрийте Studio. Перегляди сторінок з’являться самі.',
       'he-IL':
-        'התקינו את @intlayer/analytics ופתחו את Studio. הצפיות בדפים מגיעות מעצמן.',
+        'התקינו את \u2068@intlayer/analytics\u2069 ופתחו את Studio. הצפיות בדפים מגיעות מעצמן.',
       'en-GB':
         'Install @intlayer/analytics and open Studio. Page views arrive on their own.',
     }),

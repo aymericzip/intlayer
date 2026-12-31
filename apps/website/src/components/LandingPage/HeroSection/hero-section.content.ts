@@ -5,7 +5,7 @@ const heroSectionContent = {
   content: {
     availableFor: t({
       en: 'Available for',
-      ar: 'متاح ل',
+      ar: 'متاح لـ',
       de: 'Verfügbar für',
       'en-GB': 'Available for',
       es: 'Disponible para',

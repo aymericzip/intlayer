@@ -652,7 +652,7 @@ export const GuideWindow: FC<GuideWindowProps> = ({
                 {navigation.search}
               </span>
               <kbd className="rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs">
-                ⌘ K
+                <bdi dir="ltr">⌘ K</bdi>
               </kbd>
             </span>
           </span>

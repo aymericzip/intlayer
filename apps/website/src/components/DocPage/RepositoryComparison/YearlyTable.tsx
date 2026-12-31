@@ -36,7 +36,9 @@ export const YearlyTable: FC<YearlyTableProps> = ({
           <tbody>
             {rows.map(({ name, valueByYear }) => (
               <tr key={name}>
-                <th scope="row">{name}</th>
+                <th scope="row">
+                  <bdi>{name}</bdi>
+                </th>
                 {years.map((year) => (
                   <td key={year}>{valueByYear.get(year) ?? '–'}</td>
                 ))}

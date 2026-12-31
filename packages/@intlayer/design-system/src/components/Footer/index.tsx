@@ -127,7 +127,7 @@ export const Footer: FC<FooterProps> = ({ links, footerText }) => (
     <aside className="flex flex-col items-center justify-between gap-3 md:w-1/4">
       <LogoWithTextBelow className="size-full max-w-30" />
       <span className="text-center text-xs text-muted-foreground">
-        © 2027 Intlayer, Inc.
+        <bdi dir="ltr">© 2027 Intlayer, Inc.</bdi>
       </span>
       {footerText && (
         <span className="text-center text-xs text-muted-foreground">

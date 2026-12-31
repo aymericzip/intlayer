@@ -39,7 +39,7 @@ const databaseQuestionsContent = {
           zh: '就是部分字段可以为每种语言保存一个值的数据库。在 Intlayer Database 中，用 translatable() 包裹字段即可。标题和描述在每种语言中都有一个版本，而 slug、价格和日期只保留一个值。',
           es: 'Una base de datos en la que algunos campos tienen un valor por idioma. En Intlayer Database, envuelves un campo en translatable(). Los títulos y las descripciones tienen entonces una versión por idioma, mientras que los slugs, los precios y las fechas conservan un solo valor.',
           de: 'Eine Datenbank, in der manche Felder einen Wert pro Sprache enthalten. In Intlayer Database umschließen Sie ein Feld mit translatable(). Titel und Beschreibungen haben dann eine Version pro Sprache, während Slugs, Preise und Daten einen einzigen Wert behalten.',
-          ar: 'قاعدة بيانات تحمل بعض حقولها قيمة لكل لغة. في Intlayer Database، تضع الحقل داخل translatable(). فتصبح للعناوين والأوصاف نسخة لكل لغة، بينما تحتفظ الـ slugs والأسعار والتواريخ بقيمة واحدة.',
+          ar: 'قاعدة بيانات تحمل بعض حقولها قيمة لكل لغة. في Intlayer Database، تضع الحقل داخل \u2068translatable()\u2069. فتصبح للعناوين والأوصاف نسخة لكل لغة، بينما تحتفظ الـ slugs والأسعار والتواريخ بقيمة واحدة.',
           it: 'Un database in cui alcuni campi contengono un valore per lingua. In Intlayer Database, racchiudi un campo in translatable(). Titoli e descrizioni hanno così una versione per lingua, mentre slug, prezzi e date mantengono un solo valore.',
           pt: 'Um banco de dados em que alguns campos guardam um valor por idioma. No Intlayer Database, você envolve um campo em translatable(). Títulos e descrições passam a ter uma versão por idioma, enquanto slugs, preços e datas mantêm um único valor.',
           hi: 'ऐसा डेटाबेस जिसमें कुछ फ़ील्ड हर भाषा की एक वैल्यू रखते हैं। Intlayer Database में आप फ़ील्ड को translatable() में लपेटते हैं। फिर शीर्षक और विवरण का हर भाषा में एक वर्शन होता है, जबकि स्लग, कीमत और तारीख की एक ही वैल्यू रहती है।',
@@ -49,7 +49,7 @@ const databaseQuestionsContent = {
           vi: 'Là cơ sở dữ liệu trong đó một số trường giữ một giá trị cho mỗi ngôn ngữ. Trong Intlayer Database, bạn bọc trường trong translatable(). Khi đó tiêu đề và mô tả có một phiên bản cho mỗi ngôn ngữ, còn slug, giá và ngày tháng chỉ giữ một giá trị.',
           uk: 'База даних, у якій деякі поля зберігають окреме значення для кожної мови. В Intlayer Database ви загортаєте поле в translatable(). Тоді заголовки й описи мають версію для кожної мови, а slug, ціни й дати зберігають одне значення.',
           'he-IL':
-            'מסד נתונים שבו חלק מהשדות מכילים ערך לכל שפה. ב־Intlayer Database עוטפים שדה ב־translatable(). לכותרות ולתיאורים יש אז גרסה לכל שפה, ואילו slugs, מחירים ותאריכים שומרים על ערך אחד.',
+            'מסד נתונים שבו חלק מהשדות מכילים ערך לכל שפה. ב־Intlayer Database עוטפים שדה ב־\u2068translatable()\u2069. לכותרות ולתיאורים יש אז גרסה לכל שפה, ואילו slugs, מחירים ותאריכים שומרים על ערך אחד.',
           'en-GB':
             'A database where some fields hold one value per language. In Intlayer Database, you wrap a field in translatable(). Titles and descriptions then have one version per language, while slugs, prices and dates keep a single value.',
         }),

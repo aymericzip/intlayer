@@ -9,10 +9,11 @@ import {
   type ReactNode,
   useEffect,
 } from 'react';
-import { usePathname } from 'react-intlayer';
+import { useLocale, usePathname } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { useLocalizedNavigate } from '~/hooks/useLocalizedNavigate';
 import { ACTIVE_NAV_ITEM_ATTRIBUTE } from '~/hooks/useRevealActiveNavItem';
+import { isolateTechnicalTokens } from '~/utils/isolateTechnicalTokens';
 import {
   type FrameworkLogoKey,
   FrameworkLogoReference,
@@ -37,6 +38,7 @@ export const OptionalLink: FC<OptionalLinkProps> = ({
   isLevel1 = false,
   ...props
 }) => {
+  const { locale } = useLocale();
   const logoFrameworks = frameworks?.filter((f) => f !== 'all') ?? [];
   const hasLeftIcon = Boolean(logoFrameworks.length > 0 || Icon);
 
@@ -65,7 +67,9 @@ export const OptionalLink: FC<OptionalLinkProps> = ({
         className="min-w-0 flex-1 truncate whitespace-nowrap"
         title={typeof children === 'string' ? children : undefined}
       >
-        {children}
+        {typeof children === 'string'
+          ? isolateTechnicalTokens(children, locale)
+          : children}
       </span>
     </span>
   );

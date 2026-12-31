@@ -44,7 +44,9 @@ export const BenchmarkComparisonTables: FC<BenchmarkComparisonTablesProps> = ({
             <tbody>
               {rows.map(({ id, name, version, values }) => (
                 <tr key={id}>
-                  <th scope="row">{version ? `${name} ${version}` : name}</th>
+                  <th scope="row">
+                    <bdi>{version ? `${name} ${version}` : name}</bdi>
+                  </th>
                   {values.map((value, index) => (
                     <td key={metricLabels[index]}>{value ?? '–'}</td>
                   ))}

@@ -168,7 +168,7 @@ const analyticsComparisonContent = {
           zh: '在使用 Intlayer 的应用中安装 @intlayer/analytics。设置项目密钥后默认启用，否则不会出现在 bundle 中。Google Analytics 使用自己的代码，或 Google Tag Manager。',
           es: 'Instala @intlayer/analytics en una app que use Intlayer. Se activa por defecto en cuanto defines la clave de tu proyecto, y si no, no está en tu bundle. Google Analytics usa su propia etiqueta o Google Tag Manager.',
           de: 'Installieren Sie @intlayer/analytics in einer App, die Intlayer verwendet. Es ist standardmäßig aktiv, sobald Ihr Projektschlüssel gesetzt ist, und fehlt sonst in Ihrem Bundle. Google Analytics verwendet sein eigenes Tag oder Google Tag Manager.',
-          ar: 'ثبّت @intlayer/analytics في تطبيق يستخدم Intlayer. يعمل افتراضيًا بمجرد ضبط مفتاح مشروعك، ويغيب عن الـ bundle ما لم تضبطه. أما Google Analytics فيستخدم وسمه الخاص أو Google Tag Manager.',
+          ar: 'ثبّت \u2068@intlayer/analytics\u2069 في تطبيق يستخدم Intlayer. يعمل افتراضيًا بمجرد ضبط مفتاح مشروعك، ويغيب عن الـ bundle ما لم تضبطه. أما Google Analytics فيستخدم وسمه الخاص أو Google Tag Manager.',
           it: 'Installa @intlayer/analytics in un’app che usa Intlayer. È attivo per impostazione predefinita appena imposti la chiave del progetto, altrimenti è assente dal tuo bundle. Google Analytics usa il proprio tag, o Google Tag Manager.',
           pt: 'Instale @intlayer/analytics em um app que usa o Intlayer. Ele fica ativo por padrão assim que a chave do seu projeto é definida e, sem ela, fica fora do seu bundle. O Google Analytics usa sua própria tag ou o Google Tag Manager.',
           hi: 'Intlayer इस्तेमाल करने वाले ऐप में @intlayer/analytics इंस्टॉल करें। प्रोजेक्ट की कुंजी सेट होते ही यह डिफ़ॉल्ट रूप से चालू रहता है, वरना आपके बंडल में शामिल नहीं होता। Google Analytics अपना टैग या Google Tag Manager इस्तेमाल करता है।',
@@ -178,7 +178,7 @@ const analyticsComparisonContent = {
           vi: 'Cài đặt @intlayer/analytics trong ứng dụng dùng Intlayer. Gói này được bật mặc định ngay khi bạn đặt khóa dự án, và không có trong bundle nếu chưa đặt. Google Analytics dùng thẻ riêng, hoặc Google Tag Manager.',
           uk: 'Установіть @intlayer/analytics у застосунок, який використовує Intlayer. Аналітика вмикається, щойно задано ключ проєкту, а без нього не потрапляє в бандл. Google Analytics використовує власний тег або Google Tag Manager.',
           'he-IL':
-            'התקינו את @intlayer/analytics באפליקציה שמשתמשת ב־Intlayer. היא פעילה כברירת מחדל ברגע שמפתח הפרויקט מוגדר, ואחרת לא נכללת ב־bundle. Google Analytics משתמש בתג משלו, או ב־Google Tag Manager.',
+            'התקינו את \u2068@intlayer/analytics\u2069 באפליקציה שמשתמשת ב־Intlayer. היא פעילה כברירת מחדל ברגע שמפתח הפרויקט מוגדר, ואחרת לא נכללת ב־bundle. Google Analytics משתמש בתג משלו, או ב־Google Tag Manager.',
           'en-GB':
             'Install @intlayer/analytics in an app that uses Intlayer. It is on by default as soon as your project key is set, and absent from your bundle otherwise. Google Analytics uses its own tag, or Google Tag Manager.',
         }),

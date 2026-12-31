@@ -7,7 +7,7 @@ const blogCommentSectionContent = {
   content: {
     addAComment: t({
       en: 'Add a comment →',
-      ar: 'أضف تعليقًا →',
+      ar: 'أضف تعليقًا ←',
       de: 'Einen Kommentar hinzufügen →',
       'en-GB': 'Add a comment →',
       es: 'Añadir un comentario →',

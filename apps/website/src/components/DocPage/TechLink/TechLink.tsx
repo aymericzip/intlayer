@@ -15,6 +15,7 @@ import {
 import { useLocale } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { getNodeText } from '~/utils/getNodeText';
+import { isolateTechnicalTokens } from '~/utils/isolateTechnicalTokens';
 import { LinkPreviewCard } from '../LinkPreviewCard/LinkPreviewCard';
 import { SpriteTechLogo } from './SpriteTechLogo';
 import {
@@ -130,6 +131,10 @@ const TechLinkContent: FC<TechLinkContentProps> = ({
   className,
   target,
 }) => {
+  const { locale } = useLocale();
+  const isolateText = (node: ReactNode): ReactNode =>
+    typeof node === 'string' ? isolateTechnicalTokens(node, locale) : node;
+
   const rawTarget = getRawTarget({ to, href, doc });
   const slugs = target?.relativeUrl?.split('/').filter(Boolean) ?? [];
 
@@ -238,11 +243,11 @@ const TechLinkContent: FC<TechLinkContentProps> = ({
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="line-clamp-2 text-sm leading-snug font-semibold text-foreground transition-colors group-hover/tech-link:text-primary md:text-base">
-          {displayTitle}
+          {isolateText(displayTitle)}
         </span>
         {displayDescription && (
           <span className="line-clamp-2 text-xs leading-relaxed text-text/70 md:text-sm">
-            {displayDescription}
+            {isolateText(displayDescription)}
           </span>
         )}
       </div>

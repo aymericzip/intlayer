@@ -70,7 +70,7 @@ export const LandingList: FC = () => {
             isExternalLink={false}
             color="custom"
             className={cn(
-              'relative block py-2 font-mono text-xs tracking-wider uppercase transition-colors duration-200 hover:no-underline sm:text-sm md:text-base',
+              'relative block py-2 font-mono text-xs tracking-wider uppercase transition-colors duration-200 hover:no-underline sm:text-sm md:text-base rtl:font-sans rtl:tracking-normal',
               // Same line as the design system tabs, but one per link: a single
               // sliding one would cross the whole strip between its two passes
               'after:absolute after:-inset-x-3 after:bottom-0 after:h-0.5 after:bg-text after:transition-transform after:duration-300 after:ease-in-out motion-reduce:after:transition-none',

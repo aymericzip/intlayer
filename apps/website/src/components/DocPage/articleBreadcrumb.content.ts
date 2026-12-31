@@ -1,0 +1,51 @@
+import { type Dictionary, t } from 'intlayer';
+
+const articleBreadcrumbContent = {
+  key: 'article-breadcrumb',
+  content: {
+    documentation: t({
+      en: 'Documentation',
+      ar: 'الوثائق',
+      de: 'Dokumentation',
+      'en-GB': 'Documentation',
+      es: 'Documentación',
+      fr: 'Documentation',
+      'he-IL': 'תיעוד',
+      hi: 'दस्तावेज़',
+      id: 'Dokumentasi',
+      it: 'Documentazione',
+      ja: 'ドキュメント',
+      ko: '문서',
+      pl: 'Dokumentacja',
+      pt: 'Documentação',
+      ru: 'Документация',
+      tr: 'Dokümantasyon',
+      uk: 'Документація',
+      vi: 'Tài liệu',
+      zh: '文档',
+    }),
+    blog: t({
+      en: 'Blog',
+      ar: 'المدونة',
+      de: 'Blog',
+      'en-GB': 'Blog',
+      es: 'Blog',
+      fr: 'Blog',
+      'he-IL': 'בלוג',
+      hi: 'ब्लॉग',
+      id: 'Blog',
+      it: 'Blog',
+      ja: 'ブログ',
+      ko: '블로그',
+      pl: 'Blog',
+      pt: 'Blog',
+      ru: 'Блог',
+      tr: 'Blog',
+      uk: 'Блог',
+      vi: 'Blog',
+      zh: '博客',
+    }),
+  },
+} satisfies Dictionary;
+
+export default articleBreadcrumbContent;

@@ -180,7 +180,7 @@ export const HeroSection: FC = () => {
         <LandingList />
       </section>
       <div className="flex items-center justify-between gap-4 border-y border-neutral px-4 py-2 sm:py-3">
-        <p className="truncate font-mono text-xs tracking-wider text-foreground uppercase sm:text-sm md:text-base">
+        <p className="truncate font-mono text-xs tracking-wider text-foreground uppercase sm:text-sm md:text-base rtl:font-sans rtl:tracking-normal">
           {availableFor}
         </p>
       </div>
