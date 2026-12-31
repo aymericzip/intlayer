@@ -76,7 +76,7 @@ function GlossaryPage() {
   };
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="glossary">
       <div className="flex w-full flex-1 flex-col py-4">{renderGlossary()}</div>
     </DashboardContentLayout>
   );

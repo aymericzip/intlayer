@@ -198,6 +198,7 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
   return (
     <DashboardContentLayout
       title={table ? <bdi dir="ltr">{formatFieldLabel(table)}</bdi> : title}
+      help="database"
     >
       {renderContent()}
     </DashboardContentLayout>

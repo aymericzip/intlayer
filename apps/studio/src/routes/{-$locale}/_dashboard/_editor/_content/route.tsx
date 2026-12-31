@@ -13,13 +13,14 @@ import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data'
 import { cn } from '@intlayer/design-system/utils';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EditorConfigurationProvider } from '#components/Dashboard/ContentDashboard/ConfigurationProvider.tsx';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { Editor } from '#components/Dashboard/Editor';
 import { DictionaryLoaderDashboard } from '#components/Dashboard/Editor/DictionaryLoaderDashboard';
 import { DictionaryLoaderRoute } from '#components/Dashboard/Editor/DictionaryLoaderRoute';
+import type { PageHelpKey } from '#components/Dashboard/PageHelp/PageHelp';
 
 // Fix: Updated the route ID to match the new file location
 export const Route = createFileRoute('/{-$locale}/_dashboard/_editor/_content')(
@@ -88,13 +89,33 @@ function EditorLayout() {
     `${App_Dashboard_Tags_Path}/`
   );
 
-  const sectionLabels = [
-    { path: App_Dashboard_Editor_Path, label: title },
-    { path: App_Dashboard_Translate_Path, label: tabLabels.translate },
-    { path: App_Dashboard_Dictionaries_Path, label: tabLabels.dictionaries },
-    { path: App_Dashboard_Collections_Path, label: tabLabels.collections },
-    { path: App_Dashboard_Variants_Path, label: tabLabels.variants },
-    { path: App_Dashboard_Tags_Path, label: tabLabels.tags },
+  const sectionLabels: {
+    path: string;
+    label: ReactNode;
+    help: PageHelpKey;
+  }[] = [
+    { path: App_Dashboard_Editor_Path, label: title, help: 'editor' },
+    {
+      path: App_Dashboard_Translate_Path,
+      label: tabLabels.translate,
+      help: 'translate',
+    },
+    {
+      path: App_Dashboard_Dictionaries_Path,
+      label: tabLabels.dictionaries,
+      help: 'dictionaries',
+    },
+    {
+      path: App_Dashboard_Collections_Path,
+      label: tabLabels.collections,
+      help: 'collections',
+    },
+    {
+      path: App_Dashboard_Variants_Path,
+      label: tabLabels.variants,
+      help: 'variants',
+    },
+    { path: App_Dashboard_Tags_Path, label: tabLabels.tags, help: 'tags' },
   ];
 
   const activeSection = sectionLabels.find(({ path }) =>
@@ -106,7 +127,7 @@ function EditorLayout() {
     : (activeSection?.label ?? title);
 
   return (
-    <DashboardContentLayout title={dynamicTitle}>
+    <DashboardContentLayout title={dynamicTitle} help={activeSection?.help}>
       <EditorConfigurationProvider>
         <DictionaryLoaderRoute />
         {isEditorInitialized && (

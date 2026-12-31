@@ -83,7 +83,7 @@ function ProjectsPage() {
   const { title } = useIntlayer('projects-dashboard-page');
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="projects">
       <BackgroundLayout />
       <div className="flex w-full flex-1 flex-col items-center px-4 pt-4 pb-20 md:px-10">
         <ProjectForm />

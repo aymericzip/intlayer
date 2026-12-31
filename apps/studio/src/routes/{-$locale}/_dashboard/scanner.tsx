@@ -88,7 +88,7 @@ function ScannerPage() {
   const { title } = useIntlayer('scanner-dashboard-page');
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="scanner">
       <Suspense>
         <DashboardLocalizationScanner />
       </Suspense>

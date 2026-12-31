@@ -128,7 +128,7 @@ function IDEPage() {
   }, [token]);
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="ide">
       <div className="flex w-full flex-1 flex-col items-center p-2">
         {!project ? (
           <EmptyState glyph="folder" title={noProject} />

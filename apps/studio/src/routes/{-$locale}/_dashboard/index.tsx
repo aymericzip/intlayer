@@ -98,7 +98,7 @@ function DashboardIndexPage() {
   const { title } = useIntlayer('dashboard-overview');
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="overview">
       <DashboardOverview />
     </DashboardContentLayout>
   );

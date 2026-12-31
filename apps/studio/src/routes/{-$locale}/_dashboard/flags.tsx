@@ -95,7 +95,7 @@ function FlagsPage() {
   };
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="flags">
       <div className="flex w-full flex-1 flex-col py-4">{renderFlags()}</div>
     </DashboardContentLayout>
   );

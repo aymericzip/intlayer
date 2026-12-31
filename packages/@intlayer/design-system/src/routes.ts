@@ -300,9 +300,18 @@ export const Website_Doc_Chat_Path = '/doc/chat' as const;
 export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
 export const Website_Doc_IntlayerStudio_Path = '/doc/concept/studio' as const;
+export const Website_Doc_StudioContent_Path =
+  '/doc/concept/studio/content' as const;
+export const Website_Doc_StudioProjects_Path =
+  '/doc/concept/studio/projects' as const;
+export const Website_Doc_StudioOrganization_Path =
+  '/doc/concept/studio/organization' as const;
+export const Website_Doc_StudioAccount_Path =
+  '/doc/concept/studio/account' as const;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
 export const Website_Doc_Database_Path = '/doc/concept/database' as const;
 export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
+export const Website_Doc_Collections_Path = '/doc/concept/collections' as const;
 export const Website_Doc_Variants_Path = '/doc/concept/variants' as const;
 export const Website_Doc_ABTesting_Path = '/doc/concept/ab-testing' as const;
 export const Website_Doc_FeatureFlags_Path =
@@ -370,6 +379,7 @@ export const Website_Doc_Environment_Htmx_Path =
 export const Website_Doc_Environment_Remix_3_Path =
   '/doc/environment/remix-3' as const;
 
+export const Website_Doc_CLI_Scan_Path = '/doc/concept/cli/scan' as const;
 export const Website_Doc_CLI_Fill_Path = '/doc/concept/cli/fill' as const;
 export const Website_Doc_CLI_Translate_Path =
   '/doc/concept/cli/doc-translate' as const;
@@ -467,6 +477,28 @@ export const Website_Doc_IntlayerVisualEditor =
   `${Website_Origin}${Website_Doc_IntlayerVisualEditor_Path}` as const;
 export const Website_Doc_IntlayerStudio =
   `${Website_Origin}${Website_Doc_IntlayerStudio_Path}` as const;
+export const Website_Doc_StudioContent =
+  `${Website_Origin}${Website_Doc_StudioContent_Path}` as const;
+export const Website_Doc_StudioProjects =
+  `${Website_Origin}${Website_Doc_StudioProjects_Path}` as const;
+export const Website_Doc_StudioOrganization =
+  `${Website_Origin}${Website_Doc_StudioOrganization_Path}` as const;
+export const Website_Doc_StudioAccount =
+  `${Website_Origin}${Website_Doc_StudioAccount_Path}` as const;
+export const Website_Doc_Database =
+  `${Website_Origin}${Website_Doc_Database_Path}` as const;
+export const Website_Doc_Analytics =
+  `${Website_Origin}${Website_Doc_Analytics_Path}` as const;
+export const Website_Doc_Collections =
+  `${Website_Origin}${Website_Doc_Collections_Path}` as const;
+export const Website_Doc_Variants =
+  `${Website_Origin}${Website_Doc_Variants_Path}` as const;
+export const Website_Doc_ABTesting =
+  `${Website_Origin}${Website_Doc_ABTesting_Path}` as const;
+export const Website_Doc_FeatureFlags =
+  `${Website_Origin}${Website_Doc_FeatureFlags_Path}` as const;
+export const Website_Doc_CLI_Scan =
+  `${Website_Origin}${Website_Doc_CLI_Scan_Path}` as const;
 export const Website_Doc_SelfHosting =
   `${Website_Origin}${Website_Doc_SelfHosting_Path}` as const;
 export const Website_Doc_Markdown =

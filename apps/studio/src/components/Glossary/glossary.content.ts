@@ -3,31 +3,6 @@ import { type Dictionary, md, t } from 'intlayer';
 const glossaryDashboardContent = {
   key: 'glossary-dashboard',
   content: {
-    description: md(
-      t({
-        en: 'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
-        ar: 'المصطلحات التي يتبعها الذكاء الاصطناعي عندما يترجم Intlayer المحتوى. مع `@intlayer/ai` على جهازك، لا يتبع CLI سوى مصطلحات `intlayer.config.ts`.',
-        de: 'Begriffe, an die sich die KI hält, wenn Intlayer deine Inhalte übersetzt. Mit `@intlayer/ai` auf deinem Rechner beachtet die CLI nur die aus `intlayer.config.ts`.',
-        'en-GB':
-          'Terms the AI follows when Intlayer translates your content. With `@intlayer/ai` on your computer, the CLI only follows those of `intlayer.config.ts`.',
-        es: 'Términos que sigue la IA cuando Intlayer traduce tu contenido. Con `@intlayer/ai` en tu ordenador, la CLI solo sigue los de `intlayer.config.ts`.',
-        fr: 'Termes suivis par l’IA quand Intlayer traduit votre contenu. Avec `@intlayer/ai` sur votre ordinateur, la CLI ne suit que ceux d’`intlayer.config.ts`.',
-        'he-IL':
-          'מונחים שה-AI פועל לפיהם כש-Intlayer מתרגם את התוכן. עם `@intlayer/ai` במחשב שלכם, ה-CLI פועל רק לפי המונחים של `intlayer.config.ts`.',
-        hi: 'वे शब्द जिनका AI पालन करता है जब Intlayer आपकी सामग्री का अनुवाद करता है। आपके कंप्यूटर पर `@intlayer/ai` होने पर CLI केवल `intlayer.config.ts` के शब्दों का पालन करता है।',
-        id: 'Istilah yang diikuti AI saat Intlayer menerjemahkan konten Anda. Dengan `@intlayer/ai` di komputer Anda, CLI hanya mengikuti istilah dari `intlayer.config.ts`.',
-        it: 'Termini seguiti dall’IA quando Intlayer traduce i tuoi contenuti. Con `@intlayer/ai` sul tuo computer, la CLI segue solo quelli di `intlayer.config.ts`.',
-        ja: 'Intlayer がコンテンツを翻訳するときに AI が従う用語です。お使いのコンピューターで `@intlayer/ai` を使う場合、CLI は `intlayer.config.ts` の用語だけに従います。',
-        ko: 'Intlayer가 콘텐츠를 번역할 때 AI가 따르는 용어입니다. 컴퓨터에서 `@intlayer/ai`를 사용하면 CLI는 `intlayer.config.ts`의 용어만 따릅니다.',
-        pl: 'Terminy, których AI przestrzega, gdy Intlayer tłumaczy treści. Z `@intlayer/ai` na Twoim komputerze CLI uwzględnia tylko te z `intlayer.config.ts`.',
-        pt: 'Termos que a IA segue quando o Intlayer traduz o seu conteúdo. Com `@intlayer/ai` no seu computador, a CLI só segue os de `intlayer.config.ts`.',
-        ru: 'Термины, которым следует ИИ, когда Intlayer переводит ваш контент. С `@intlayer/ai` на вашем компьютере CLI учитывает только термины из `intlayer.config.ts`.',
-        tr: 'Intlayer içeriğinizi çevirirken yapay zekânın uyduğu terimler. Bilgisayarınızda `@intlayer/ai` varsa CLI yalnızca `intlayer.config.ts` dosyasındakilere uyar.',
-        uk: 'Терміни, яких дотримується ШІ, коли Intlayer перекладає ваш вміст. З `@intlayer/ai` на вашому комп’ютері CLI враховує лише терміни з `intlayer.config.ts`.',
-        vi: 'Các thuật ngữ mà AI tuân theo khi Intlayer dịch nội dung của bạn. Với `@intlayer/ai` trên máy của bạn, CLI chỉ tuân theo thuật ngữ trong `intlayer.config.ts`.',
-        zh: 'Intlayer 翻译内容时 AI 遵循的术语。在您的电脑上使用 `@intlayer/ai` 时，CLI 只遵循 `intlayer.config.ts` 中的术语。',
-      })
-    ),
     searchPlaceholder: t({
       en: 'Search a term',
       ar: 'ابحث عن مصطلح',

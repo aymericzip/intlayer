@@ -135,6 +135,8 @@ See [Manage content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 - **Usage ring**: AI credits and storage left.
 - **AI assistant**: answers questions about your project and can make changes, which you approve first.
 
+Click the info icon next to the title of a page (**About this page**) to see what the page is for and open its guide.
+
 The language and theme of Studio are at the bottom of the page.
 
 <StudioView page="assistant" />

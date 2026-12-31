@@ -108,7 +108,7 @@ function AnalyticsPage() {
   const labelKey = sections.find(({ id }) => id === sectionId)?.labelKey;
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="analytics">
       {labelKey && <h2 className="sr-only">{sectionLabels[labelKey]}</h2>}
       <div
         className={cn(

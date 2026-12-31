@@ -234,9 +234,6 @@ export const GlossaryTermList: FC<GlossaryTermListProps> = ({ terms }) => {
             </div>
             {renderAddButton(true)}
           </div>
-          <div className="max-w-3xl px-4 text-neutral md:px-10">
-            {content.description}
-          </div>
           <DictionaryTable
             tableId={TABLE_ID}
             table={table}

@@ -5,20 +5,30 @@ import {
   type PropsWithChildren,
   type ReactNode,
   useCallback,
+  useId,
   useRef,
 } from 'react';
 import { DashboardScrollContext } from './DashboardScrollContext';
+import {
+  PageHelpPanel,
+  PageHelpTrigger,
+  type PageHelpKey,
+} from './PageHelp/PageHelp';
 
 type DashboardContentLayoutProps = PropsWithChildren<{
   title: ReactNode;
+  /** Page explained by the info icon next to the title. */
+  help?: PageHelpKey;
   className?: string;
 }>;
 
 export const DashboardContentLayout: FC<DashboardContentLayoutProps> = ({
   title,
+  help,
   children,
   className,
 }) => {
+  const titleId = useId();
   const h1Ref = useRef<HTMLHeadingElement>(null);
 
   const notifyScroll = useCallback((scrollTop: number) => {
@@ -35,6 +45,7 @@ export const DashboardContentLayout: FC<DashboardContentLayoutProps> = ({
     <DashboardScrollContext.Provider value={notifyScroll}>
       <PageTitle
         ref={h1Ref}
+        aria-labelledby={titleId}
         style={{
           // Fallback CSS scroll-driven animation for pages whose scroll container
           // is the outer overflow-auto (e.g. projects, profile). Inner-scroll pages
@@ -46,8 +57,11 @@ export const DashboardContentLayout: FC<DashboardContentLayoutProps> = ({
           animationTimingFunction: 'linear',
         }}
       >
-        {title}
+        <span id={titleId}>{title}</span>
+        {help && <PageHelpTrigger />}
       </PageTitle>
+      {/* Outside of the heading, which cannot hold a paragraph */}
+      {help && <PageHelpPanel page={help} />}
       <div
         className={cn(
           'relative flex min-h-0 w-full flex-1 flex-col',

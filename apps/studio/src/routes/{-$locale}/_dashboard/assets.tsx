@@ -168,7 +168,7 @@ function AssetsPage() {
   );
 
   return (
-    <DashboardContentLayout title={title}>
+    <DashboardContentLayout title={title} help="assets">
       <div className="flex size-full flex-1 flex-col gap-6 py-4 text-sm text-text/80">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 md:px-10">
           <div className="flex w-full max-w-md items-center gap-2">

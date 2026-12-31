@@ -12,7 +12,7 @@ export const ExperimentLayout: FC<ExperimentLayoutProps> = ({ children }) => {
   const content = useIntlayer('experiments-dashboard');
 
   return (
-    <DashboardContentLayout title={content.title}>
+    <DashboardContentLayout title={content.title} help="experiments">
       <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
         {children}
       </div>
