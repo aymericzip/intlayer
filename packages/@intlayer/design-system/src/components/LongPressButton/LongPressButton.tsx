@@ -22,7 +22,7 @@ export type LongPressButtonProps = Omit<
   label: string;
   children: ReactNode;
   Icon?: IconComponent;
-  /** Called once the button was held long enough, then released. */
+  /** Called as soon as the button was held long enough. */
   onLongPress: () => void;
   /** Time to hold the button. */
   durationMs?: number;
@@ -31,8 +31,8 @@ export type LongPressButtonProps = Omit<
 };
 
 /**
- * Button of a deletion: held, it fills with red, and releasing it once full
- * confirms. Releasing early, or outside of the button, cancels.
+ * Button of a deletion: held, it fills with red, and confirms once full.
+ * Releasing early, or leaving the button, cancels.
  *
  * In a `<Modal>`, holding Enter anywhere fills it. The instruction is a sibling
  * of the button, on its own line under a wrapping row such as `ModalActions`.
@@ -50,7 +50,7 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
   ref,
   ...props
 }) => {
-  const { hold, release, pressAgain } = useIntlayer('long-press-button');
+  const { hold, pressAgain } = useIntlayer('long-press-button');
   const modal = useModalContext();
   const hintId = useId();
   const isDisabled = Boolean(disabled) || isLoading;
@@ -74,13 +74,6 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
       {isEnterHandled && <EnterShortcutIcon />}
     </span>
   );
-
-  const hints = {
-    idle: hold,
-    pressing: hold,
-    complete: release,
-    awaitingClick: pressAgain,
-  };
 
   return (
     <>
@@ -136,7 +129,7 @@ export const LongPressButton: FC<LongPressButtonProps> = ({
               'order-last basis-full text-end text-xs text-neutral max-sm:basis-auto max-sm:text-center'
         }
       >
-        {hints[phase]}
+        {phase === 'awaitingClick' ? pressAgain : hold}
       </span>
     </>
   );

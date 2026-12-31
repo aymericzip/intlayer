@@ -15,7 +15,7 @@ const SECOND_CLICK_DELAY_MS = 5000;
 /**
  * - `idle`: nothing happens
  * - `pressing`: held, the button fills up
- * - `complete`: held long enough, releasing confirms
+ * - `complete`: held long enough and confirmed, filled until the release
  * - `awaitingClick`: activated by an assistive technology, which cannot hold a
  *   button: the next activation confirms
  */
@@ -27,13 +27,45 @@ type UseLongPressOptions = {
   isDisabled?: boolean;
 };
 
-const isPressKey = ({ key }: KeyboardEvent): boolean =>
+const isPressKey = ({ key }: Pick<KeyboardEvent, 'key'>): boolean =>
   key === 'Enter' || key === ' ';
 
 /**
- * Confirms an action once the button was held for `durationMs`, then released
- * on it. Works with a pointer, with Enter or Space, and with the clicks of a
- * screen reader or a voice control. Releasing early or elsewhere cancels.
+ * Ignores the repeats of the key still held after the confirmation. The focus
+ * may be back on the button that opened the modal, which they would click.
+ */
+const ignoreHeldKey = () => {
+  const controller = new AbortController();
+  const options = { capture: true, signal: controller.signal };
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!isPressKey(event)) return;
+
+      // A new press: the release was missed, out of the window
+      if (!event.repeat) {
+        controller.abort();
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    options
+  );
+  document.addEventListener(
+    'keyup',
+    (event) => {
+      if (isPressKey(event)) controller.abort();
+    },
+    options
+  );
+};
+
+/**
+ * Confirms an action as soon as the button was held for `durationMs`. Works
+ * with a pointer, with Enter or Space, and with the clicks of a screen reader
+ * or a voice control. Releasing early or leaving the button cancels.
  */
 export const useLongPress = ({
   onLongPress,
@@ -44,6 +76,12 @@ export const useLongPress = ({
   // Read by events fired before the next render
   const phaseRef = useRef<LongPressPhase>('idle');
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The timer calls the callback of the last render, not of the press
+  const onLongPressRef = useRef(onLongPress);
+
+  useEffect(() => {
+    onLongPressRef.current = onLongPress;
+  }, [onLongPress]);
 
   const changePhase = (nextPhase: LongPressPhase) => {
     clearTimeout(timerRef.current);
@@ -55,21 +93,19 @@ export const useLongPress = ({
     if (phaseRef.current !== 'idle') changePhase('idle');
   };
 
-  const confirm = () => {
-    changePhase('idle');
-    if (!isDisabled) onLongPress();
-  };
-
-  const press = () => {
+  const press = (isKeyboard: boolean) => {
     if (isDisabled) return;
 
     changePhase('pressing');
-    timerRef.current = setTimeout(() => changePhase('complete'), durationMs);
+    timerRef.current = setTimeout(() => {
+      changePhase('complete');
+      if (isKeyboard) ignoreHeldKey();
+      onLongPressRef.current();
+    }, durationMs);
   };
 
   const release = () => {
-    if (phaseRef.current === 'complete') confirm();
-    else if (phaseRef.current === 'pressing') cancel();
+    if (phaseRef.current !== 'awaitingClick') cancel();
   };
 
   const isHeld = phase === 'pressing' || phase === 'complete';
@@ -102,21 +138,19 @@ export const useLongPress = ({
         if (currentTarget.hasPointerCapture?.(pointerId)) {
           currentTarget.releasePointerCapture(pointerId);
         }
-        press();
+        press(false);
       },
       onPointerUp: release,
-      onPointerLeave: () => {
-        if (phaseRef.current !== 'awaitingClick') cancel();
-      },
+      onPointerLeave: release,
       onPointerCancel: cancel,
       onBlur: cancel,
       onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
         if (!isPressKey(event)) return;
 
-        // No native click: the release of the key confirms
+        // No native click: holding the key confirms
         event.preventDefault();
         // `repeat`: a key held since before the focus does not count
-        if (!event.repeat) press();
+        if (!event.repeat) press(true);
       },
       onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => {
         if (!isPressKey(event)) return;
@@ -129,7 +163,8 @@ export const useLongPress = ({
         if (event.detail !== 0) return;
 
         if (phaseRef.current === 'awaitingClick') {
-          confirm();
+          changePhase('idle');
+          if (!isDisabled) onLongPress();
           return;
         }
         changePhase('awaitingClick');

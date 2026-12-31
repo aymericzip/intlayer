@@ -11,7 +11,6 @@ import { LongPressButton } from './LongPressButton';
 vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
     hold: 'Hold',
-    release: 'Release',
     pressAgain: 'Press again',
   }),
 }));
@@ -51,14 +50,17 @@ afterEach(() => {
 });
 
 describe('LongPressButton', () => {
-  test('confirms on release once full', () => {
+  test('confirms once full, without waiting for the release', () => {
     const { button, onLongPress } = renderButton();
 
     fireEvent.pointerDown(button, { button: 0 });
-    advance(1000);
-    expect(screen.getByText('Release')).toBeTruthy();
+    advance(999);
     expect(onLongPress).not.toHaveBeenCalled();
+    advance(1);
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(button.dataset.phase).toBe('complete');
 
+    advance(5000);
     fireEvent.pointerUp(button);
     // The browser clicks after the release
     fireEvent.click(button, { detail: 1 });
@@ -83,14 +85,16 @@ describe('LongPressButton', () => {
     const { button, onLongPress } = renderButton();
 
     fireEvent.pointerDown(button, { button: 0 });
-    advance(1000);
+    advance(900);
     fireEvent.pointerLeave(button);
+    advance(1000);
     fireEvent.pointerUp(button);
     expect(onLongPress).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(button, { button: 0 });
-    advance(1000);
+    advance(900);
     fireEvent.pointerUp(document.body);
+    advance(1000);
     expect(button.dataset.phase).toBe('idle');
     expect(onLongPress).not.toHaveBeenCalled();
   });
@@ -102,9 +106,27 @@ describe('LongPressButton', () => {
     expect(fireEvent.keyDown(button, { key: ' ' })).toBe(false);
     fireEvent.keyDown(button, { key: ' ', repeat: true });
     advance(1000);
+    expect(onLongPress).toHaveBeenCalledTimes(1);
     expect(fireEvent.keyUp(button, { key: ' ' })).toBe(false);
 
     expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(button.dataset.phase).toBe('idle');
+  });
+
+  test('ignores the key still held once confirmed, wherever the focus is', () => {
+    const { button } = renderButton();
+    const pressOutside = (repeat: boolean) =>
+      fireEvent.keyDown(document.body, { key: 'Enter', repeat });
+
+    fireEvent.keyDown(button, { key: 'Enter' });
+    advance(1000);
+    // The modal closes
+    cleanup();
+    expect(pressOutside(true)).toBe(false);
+
+    fireEvent.keyUp(document.body, { key: 'Enter' });
+    expect(pressOutside(false)).toBe(true);
+    expect(pressOutside(true)).toBe(true);
   });
 
   test('confirms with two clicks of an assistive technology', () => {

@@ -22,7 +22,6 @@ vi.mock('react-intlayer', () => ({
     label: { value: 'Copy content' },
     cancel: Object.assign(['Cancel'], { value: 'Cancel' }),
     hold: 'Hold',
-    release: 'Release',
     pressAgain: 'Press again',
   }),
 }));
@@ -120,7 +119,7 @@ describe('ConfirmModal', () => {
 
     fireEvent.keyDown(getConfirmButton(), { key: 'Enter' });
     advance(1000);
-    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onConfirm).toHaveBeenCalledTimes(1);
     fireEvent.keyUp(getConfirmButton(), { key: 'Enter' });
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
@@ -148,7 +147,6 @@ describe('ConfirmModal', () => {
     advance(1100);
     expect(getConfirmButton().dataset.phase).toBe('pressing');
     advance(100);
-    fireEvent.pointerUp(getConfirmButton());
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
