@@ -33,6 +33,7 @@ const config: CustomIntlayerConfig = {
   analytics: {
     // Same visit from intlayer.org to its subdomains
     crossDomain: true,
+    deviceSignature: true,
   },
   compiler: {
     saveComponents: true,

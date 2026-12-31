@@ -34,6 +34,7 @@ const config: IntlayerConfig = {
   analytics: {
     // Same visit from intlayer.org to its subdomains
     crossDomain: true,
+    deviceSignature: true,
   },
 };
 
