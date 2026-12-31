@@ -650,7 +650,7 @@ Memilih bahasa saja mempertahankan semua rentang, tetapi alur pengguna lalu menc
 
 ### Funnel
 
-Funnel adalah daftar langkah yang berurutan, misalnya halaman utama, harga, pendaftaran, pembelian. Buka [tab Funnel](https://studio.intlayer.org/analytics#funnels), yang menampilkan semua funnel Anda dalam grid. Klik **Buat** untuk menambahkan funnel.
+Funnel adalah daftar langkah yang berurutan, misalnya halaman utama, harga, pendaftaran, pembelian. Buka [bagian Funnel](https://studio.intlayer.org/analytics#funnels), yang menampilkan semua funnel Anda dalam grid. Klik **Buat** untuk menambahkan funnel.
 
 - Cari funnel berdasarkan namanya, atau berdasarkan halaman atau tujuan pada langkah-langkahnya. Di filter, **Sinyal** dan **Halaman** hanya menyisakan funnel yang memakai item yang dipilih.
 - Seret kartu pada gagangnya untuk menata grid, atau fokuskan gagangnya lalu tekan tombol panah. Urutannya disimpan di browser Anda.
@@ -674,6 +674,18 @@ Cara kunjungan dihitung:
 - Rentangnya 7, 30, atau 90 hari. Kunjungan sebelum funnel dirilis tidak disertakan.
 
 Anggota proyek dapat menyimpan funnel. Reviewer dapat menyusun dan menjelajahi funnel, tetapi tidak dapat menyimpannya.
+
+### Menghapus data
+
+Admin proyek dapat menghapus data yang dikumpulkan di [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), misalnya untuk menghilangkan kunjungan dari masa uji coba:
+
+- **Hapus data audiens**: tampilan halaman, pengunjung, lokasi, dan navigasi. Funnel dimulai lagi dari nol.
+- **Hapus data sinyal**: tujuan yang dikirim dengan `track()`.
+- **Hapus data paparan konten**: berapa kali setiap konten ditampilkan.
+- **Hapus hasil semua eksperimen**: peserta dan konversi pengujian A/B.
+- **Hapus semua data analitik**: semua yang disebutkan di atas.
+
+Penghapusan mencakup semua environment proyek dan tidak dapat dibatalkan. Funnel tersimpan, eksperimen, dan konten Anda tetap ada, dan kunjungan baru tetap dicatat.
 
 ## Pertanyaan yang Sering Diajukan
 

@@ -650,7 +650,7 @@ The language alone keeps every range, but the user flow then covers the last 90 
 
 ### Funnels
 
-A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels tab](https://studio.intlayer.org/analytics#funnels), which shows all your funnels in a grid. Click **Create** to add one.
+A funnel is an ordered list of steps, such as home page, pricing, sign-up, purchase. Open the [Funnels section](https://studio.intlayer.org/analytics#funnels), which shows all your funnels in a grid. Click **Create** to add one.
 
 - Search a funnel by its name, or by a page or goal of its steps. In the filters, **Signals** and **Pages** keep the funnels that use the selected ones.
 - Drag a card by its handle to arrange the grid, or focus the handle and press the arrow keys. The order is saved in your browser.
@@ -674,6 +674,18 @@ How visits are counted:
 - Ranges are 7, 30 or 90 days. Visits that took place before funnels were released are not included.
 
 Project members can save funnels. Reviewers can build and explore one, but not save it.
+
+### Delete the data
+
+Project admins can delete the collected data in [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), for example to remove the visits of a test period:
+
+- **Delete the audience data**: page views, visitors, locations and navigation. The funnels start again from zero.
+- **Delete the signal data**: the goals sent with `track()`.
+- **Delete the content exposure data**: how many times each content was shown.
+- **Delete the results of every experiment**: participants and conversions of the A/B tests.
+- **Delete all the analytics data**: all of the above.
+
+The deletion covers every environment of the project and cannot be undone. Your saved funnels, experiments and content are kept, and new visits are still recorded.
 
 ## Frequently Asked Questions
 

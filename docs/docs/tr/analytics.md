@@ -650,7 +650,7 @@ Yalnızca dil seçildiğinde tüm dönemler kullanılabilir, ancak kullanıcı a
 
 ### Huniler
 
-Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi bir ızgarada gösteren [Huniler sekmesini](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Oluştur** düğmesine tıklayın.
+Huni, ana sayfa, fiyatlandırma, kayıt, satın alma gibi sıralı bir adım listesidir. Tüm hunilerinizi bir ızgarada gösteren [Huniler bölümünü](https://studio.intlayer.org/analytics#funnels) açın. Yeni bir tane eklemek için **Oluştur** düğmesine tıklayın.
 
 - Bir huniyi adına ya da adımlarındaki bir sayfaya veya hedefe göre arayın. Filtrelerde **Sinyaller** ve **Sayfalar**, seçilen öğeleri kullanan hunileri bırakır.
 - Izgarayı düzenlemek için bir kartı tutamacından sürükleyin veya tutamaca odaklanıp ok tuşlarına basın. Sıralama tarayıcınızda saklanır.
@@ -674,6 +674,18 @@ Ziyaretler nasıl sayılır:
 - Aralıklar 7, 30 veya 90 gündür. Huniler yayınlanmadan önceki ziyaretler dahil değildir.
 
 Proje üyeleri hunileri kaydedebilir. Reviewer'lar bir huni oluşturup inceleyebilir ama kaydedemez.
+
+### Verileri silme
+
+Proje yöneticileri toplanan verileri [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) bölümünde silebilir, örneğin bir test dönemindeki ziyaretleri kaldırmak için:
+
+- **Kitle verilerini sil**: sayfa görüntülemeleri, ziyaretçiler, konumlar ve gezinme. Huniler yeniden sıfırdan başlar.
+- **Sinyal verilerini sil**: `track()` ile gönderilen hedefler.
+- **İçerik gösterim verilerini sil**: her içeriğin kaç kez gösterildiği.
+- **Tüm deneylerin sonuçlarını sil**: A/B testlerinin katılımcıları ve dönüşümleri.
+- **Tüm analiz verilerini sil**: yukarıdakilerin tümü.
+
+Silme işlemi projenin tüm ortamlarını kapsar ve geri alınamaz. Kayıtlı hunileriniz, deneyleriniz ve içeriğiniz korunur, yeni ziyaretler de kaydedilmeye devam eder.
 
 ## Sıkça Sorulan Sorular
 

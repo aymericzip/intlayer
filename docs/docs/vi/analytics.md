@@ -650,7 +650,7 @@ Chỉ lọc theo ngôn ngữ thì vẫn giữ mọi khoảng thời gian, nhưng
 
 ### Phễu
 
-Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [tab Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn trong một lưới. Nhấp **Tạo** để thêm phễu.
+Phễu là một danh sách các bước có thứ tự, chẳng hạn trang chủ, bảng giá, đăng ký, mua hàng. Mở [phần Phễu](https://studio.intlayer.org/analytics#funnels), nơi hiển thị tất cả phễu của bạn trong một lưới. Nhấp **Tạo** để thêm phễu.
 
 - Tìm phễu theo tên, hoặc theo một trang hay mục tiêu trong các bước của phễu. Trong bộ lọc, **Tín hiệu** và **Trang** giữ lại những phễu dùng các mục đã chọn.
 - Kéo thẻ bằng tay nắm để sắp xếp lưới, hoặc đặt tiêu điểm vào tay nắm rồi nhấn các phím mũi tên. Thứ tự được lưu trong trình duyệt của bạn.
@@ -674,6 +674,18 @@ Cách tính lượt truy cập:
 - Khoảng thời gian là 7, 30 hoặc 90 ngày. Không bao gồm các lượt truy cập trước khi phễu được phát hành.
 
 Thành viên dự án có thể lưu phễu. Reviewer có thể tạo và khám phá phễu, nhưng không thể lưu.
+
+### Xóa dữ liệu
+
+Quản trị viên dự án có thể xóa dữ liệu đã thu thập tại [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), chẳng hạn để loại bỏ các lượt truy cập trong giai đoạn thử nghiệm:
+
+- **Xóa dữ liệu khán giả**: lượt xem trang, khách truy cập, vị trí và điều hướng. Các phễu bắt đầu lại từ số không.
+- **Xóa dữ liệu tín hiệu**: các mục tiêu được gửi bằng `track()`.
+- **Xóa dữ liệu hiển thị nội dung**: số lần mỗi nội dung được hiển thị.
+- **Xóa kết quả của mọi thử nghiệm**: người tham gia và lượt chuyển đổi của các thử nghiệm A/B.
+- **Xóa toàn bộ dữ liệu phân tích**: tất cả các mục trên.
+
+Việc xóa áp dụng cho mọi môi trường của dự án và không thể hoàn tác. Các phễu đã lưu, thử nghiệm và nội dung của bạn được giữ lại, và các lượt truy cập mới vẫn được ghi lại.
 
 ## Các Câu Hỏi Thường Gặp
 

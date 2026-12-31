@@ -650,7 +650,7 @@ La langue seule garde toutes les périodes, mais le parcours des utilisateurs co
 
 ### Funnels
 
-Un funnel est une liste ordonnée d'étapes, comme page d'accueil, tarifs, inscription, achat. Ouvrez l'[onglet Funnels](https://studio.intlayer.org/analytics#funnels), qui affiche tous vos funnels dans une grille. Cliquez sur **Créer** pour en ajouter un.
+Un funnel est une liste ordonnée d'étapes, comme page d'accueil, tarifs, inscription, achat. Ouvrez la [section Funnels](https://studio.intlayer.org/analytics#funnels), qui affiche tous vos funnels dans une grille. Cliquez sur **Créer** pour en ajouter un.
 
 - Recherchez un funnel par son nom, ou par une page ou un objectif de ses étapes. Dans les filtres, **Signaux** et **Pages** gardent les funnels qui utilisent les éléments sélectionnés.
 - Glissez une carte par sa poignée pour arranger la grille, ou placez le focus sur la poignée et appuyez sur les flèches du clavier. L'ordre est enregistré dans votre navigateur.
@@ -674,6 +674,18 @@ Comment les visites sont comptées :
 - Les périodes sont de 7, 30 ou 90 jours. Les visites antérieures à la sortie des funnels ne sont pas incluses.
 
 Les membres du projet peuvent enregistrer des funnels. Les reviewers peuvent en construire un et l'explorer, mais pas l'enregistrer.
+
+### Supprimer les données
+
+Les admins du projet peuvent supprimer les données collectées dans [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), par exemple pour retirer les visites d'une période de test :
+
+- **Supprimer les données d’audience** : pages vues, visiteurs, localisations et navigation. Les funnels repartent de zéro.
+- **Supprimer les données des signaux** : les objectifs envoyés avec `track()`.
+- **Supprimer les données d’exposition du contenu** : le nombre d'affichages de chaque contenu.
+- **Supprimer les résultats de toutes les expériences** : participants et conversions des tests A/B.
+- **Supprimer toutes les données analytiques** : tout ce qui précède.
+
+La suppression couvre tous les environnements du projet et elle est irréversible. Vos funnels enregistrés, vos expériences et votre contenu sont conservés, et les nouvelles visites continuent d'être enregistrées.
 
 ## Questions fréquentes
 

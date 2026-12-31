@@ -650,7 +650,7 @@ La sola lingua mantiene tutti i periodi, ma il flusso degli utenti copre allora 
 
 ### Funnel
 
-Un funnel è un elenco ordinato di passaggi, come home page, prezzi, registrazione, acquisto. Apri la [scheda Funnel](https://studio.intlayer.org/analytics#funnels), che mostra tutti i tuoi funnel in una griglia. Fai clic su **Crea** per aggiungerne uno.
+Un funnel è un elenco ordinato di passaggi, come home page, prezzi, registrazione, acquisto. Apri la [sezione Funnel](https://studio.intlayer.org/analytics#funnels), che mostra tutti i tuoi funnel in una griglia. Fai clic su **Crea** per aggiungerne uno.
 
 - Cerca un funnel per nome, oppure per una pagina o un obiettivo dei suoi passaggi. Nei filtri, **Segnali** e **Pagine** mantengono i funnel che usano gli elementi selezionati.
 - Trascina una scheda dalla maniglia per disporre la griglia, oppure porta il focus sulla maniglia e premi i tasti freccia. L'ordine viene salvato nel tuo browser.
@@ -674,6 +674,18 @@ Come vengono contate le visite:
 - I periodi sono di 7, 30 o 90 giorni. Le visite precedenti al rilascio dei funnel non sono incluse.
 
 I membri del progetto possono salvare i funnel. I reviewer possono costruirne uno ed esplorarlo, ma non salvarlo.
+
+### Eliminare i dati
+
+Gli admin del progetto possono eliminare i dati raccolti in [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), ad esempio per rimuovere le visite di un periodo di test:
+
+- **Elimina i dati del pubblico**: visualizzazioni di pagina, visitatori, località e navigazione. I funnel ripartono da zero.
+- **Elimina i dati dei segnali**: gli obiettivi inviati con `track()`.
+- **Elimina i dati di esposizione dei contenuti**: quante volte è stato mostrato ogni contenuto.
+- **Elimina i risultati di tutti gli esperimenti**: partecipanti e conversioni dei test A/B.
+- **Elimina tutti i dati analitici**: tutto quanto sopra.
+
+L'eliminazione riguarda tutti gli ambienti del progetto ed è irreversibile. I funnel salvati, gli esperimenti e i contenuti vengono conservati, e le nuove visite continuano a essere registrate.
 
 ## Domande frequenti
 

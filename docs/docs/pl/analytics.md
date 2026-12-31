@@ -650,7 +650,7 @@ Sam język zachowuje wszystkie zakresy, ale przepływ użytkowników obejmuje wt
 
 ### Lejki
 
-Lejek to uporządkowana lista kroków, na przykład strona główna, cennik, rejestracja, zakup. Otwórz [kartę Lejki](https://studio.intlayer.org/analytics#funnels), która pokazuje wszystkie Twoje lejki w siatce. Kliknij **Utwórz**, aby dodać kolejny.
+Lejek to uporządkowana lista kroków, na przykład strona główna, cennik, rejestracja, zakup. Otwórz [sekcję Lejki](https://studio.intlayer.org/analytics#funnels), która pokazuje wszystkie Twoje lejki w siatce. Kliknij **Utwórz**, aby dodać kolejny.
 
 - Wyszukaj lejek po nazwie albo po stronie lub celu z jego kroków. W filtrach **Sygnały** i **Strony** zostawiają lejki, które używają wybranych elementów.
 - Przeciągnij kartę za uchwyt, aby ułożyć siatkę, albo ustaw fokus na uchwycie i naciśnij klawisze strzałek. Kolejność jest zapisywana w Twojej przeglądarce.
@@ -674,6 +674,18 @@ Jak liczone są wizyty:
 - Zakresy to 7, 30 lub 90 dni. Wizyty sprzed wprowadzenia lejków nie są uwzględniane.
 
 Członkowie projektu mogą zapisywać lejki. Reviewerzy mogą zbudować lejek i go przeglądać, ale nie mogą go zapisać.
+
+### Usuwanie danych
+
+Administratorzy projektu mogą usunąć zebrane dane w [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), na przykład aby pozbyć się wizyt z okresu testów:
+
+- **Usuń dane odbiorców**: odsłony, odwiedzający, lokalizacje i nawigacja. Lejki zaczynają się od zera.
+- **Usuń dane sygnałów**: cele wysłane za pomocą `track()`.
+- **Usuń dane wyświetleń treści**: ile razy wyświetlono każdą treść.
+- **Usuń wyniki wszystkich eksperymentów**: uczestnicy i konwersje testów A/B.
+- **Usuń wszystkie dane analityczne**: wszystko powyższe.
+
+Usunięcie obejmuje wszystkie środowiska projektu i nie można go cofnąć. Zapisane lejki, eksperymenty i treści pozostają, a nowe wizyty są nadal rejestrowane.
 
 ## Często Zadawane Pytania
 

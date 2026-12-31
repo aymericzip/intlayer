@@ -650,7 +650,7 @@ Die Sprache allein lässt alle Zeiträume zu, der Nutzerfluss umfasst dann aber 
 
 ### Funnels
 
-Ein Funnel ist eine geordnete Liste von Schritten, etwa Startseite, Preise, Registrierung, Kauf. Öffnen Sie den [Tab „Funnels“](https://studio.intlayer.org/analytics#funnels), der alle Ihre Funnels in einem Raster zeigt. Klicken Sie auf **Erstellen**, um einen hinzuzufügen.
+Ein Funnel ist eine geordnete Liste von Schritten, etwa Startseite, Preise, Registrierung, Kauf. Öffnen Sie den [Bereich „Funnels“](https://studio.intlayer.org/analytics#funnels), der alle Ihre Funnels in einem Raster zeigt. Klicken Sie auf **Erstellen**, um einen hinzuzufügen.
 
 - Suchen Sie einen Funnel nach seinem Namen oder nach einer Seite oder einem Ziel seiner Schritte. In den Filtern behalten **Signale** und **Seiten** die Funnels, die die ausgewählten Einträge verwenden.
 - Ziehen Sie eine Karte an ihrem Griff, um das Raster anzuordnen, oder fokussieren Sie den Griff und drücken Sie die Pfeiltasten. Die Reihenfolge wird in Ihrem Browser gespeichert.
@@ -674,6 +674,18 @@ So werden Besuche gezählt:
 - Die Zeiträume sind 7, 30 oder 90 Tage. Besuche vor der Einführung der Funnels sind nicht enthalten.
 
 Projektmitglieder können Funnels speichern. Reviewer können einen Funnel erstellen und erkunden, aber nicht speichern.
+
+### Daten löschen
+
+Projekt-Admins können die gesammelten Daten unter [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone) löschen, etwa um die Besuche einer Testphase zu entfernen:
+
+- **Publikumsdaten löschen**: Seitenaufrufe, Besucher, Standorte und Navigation. Die Funnels beginnen wieder bei null.
+- **Signaldaten löschen**: die mit `track()` gesendeten Ziele.
+- **Daten der Inhaltsanzeigen löschen**: wie oft jeder Inhalt angezeigt wurde.
+- **Ergebnisse aller Experimente löschen**: Teilnehmer und Conversions der A/B-Tests.
+- **Alle Analysedaten löschen**: alles oben Genannte.
+
+Das Löschen gilt für alle Umgebungen des Projekts und kann nicht rückgängig gemacht werden. Ihre gespeicherten Funnels, Experimente und Inhalte bleiben erhalten, und neue Besuche werden weiterhin erfasst.
 
 ## Häufig gestellte Fragen
 

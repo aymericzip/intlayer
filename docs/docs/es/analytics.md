@@ -650,7 +650,7 @@ El idioma por sí solo mantiene todos los periodos, pero el flujo de usuarios ab
 
 ### Embudos
 
-Un embudo es una lista ordenada de pasos, como página de inicio, precios, registro, compra. Abre la [pestaña Embudos](https://studio.intlayer.org/analytics#funnels), que muestra todos tus embudos en una cuadrícula. Haz clic en **Crear** para añadir uno.
+Un embudo es una lista ordenada de pasos, como página de inicio, precios, registro, compra. Abre la [sección Embudos](https://studio.intlayer.org/analytics#funnels), que muestra todos tus embudos en una cuadrícula. Haz clic en **Crear** para añadir uno.
 
 - Busca un embudo por su nombre, o por una página o un objetivo de sus pasos. En los filtros, **Señales** y **Páginas** conservan los embudos que usan los elementos seleccionados.
 - Arrastra una tarjeta por su tirador para organizar la cuadrícula, o enfoca el tirador y pulsa las flechas del teclado. El orden se guarda en tu navegador.
@@ -674,6 +674,18 @@ Cómo se cuentan las visitas:
 - Los periodos son de 7, 30 o 90 días. No se incluyen las visitas anteriores al lanzamiento de los embudos.
 
 Los miembros del proyecto pueden guardar embudos. Los reviewers pueden construir uno y explorarlo, pero no guardarlo.
+
+### Eliminar los datos
+
+Los administradores del proyecto pueden eliminar los datos recopilados en [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), por ejemplo para quitar las visitas de un periodo de prueba:
+
+- **Eliminar los datos de audiencia**: páginas vistas, visitantes, ubicaciones y navegación. Los embudos vuelven a empezar desde cero.
+- **Eliminar los datos de las señales**: los objetivos enviados con `track()`.
+- **Eliminar los datos de exposición del contenido**: cuántas veces se mostró cada contenido.
+- **Eliminar los resultados de todos los experimentos**: participantes y conversiones de las pruebas A/B.
+- **Eliminar todos los datos de analítica**: todo lo anterior.
+
+La eliminación abarca todos los entornos del proyecto y no se puede deshacer. Se conservan tus embudos guardados, tus experimentos y tu contenido, y las nuevas visitas se siguen registrando.
 
 ## Preguntas frecuentes
 

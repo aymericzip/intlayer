@@ -650,7 +650,7 @@ O idioma sozinho mantém todos os períodos, mas o fluxo de usuários cobre ent�
 
 ### Funis
 
-Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [aba Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis em uma grade. Clique em **Criar** para adicionar um.
+Um funil é uma lista ordenada de etapas, como página inicial, preços, cadastro, compra. Abra a [seção Funis](https://studio.intlayer.org/analytics#funnels), que mostra todos os seus funis em uma grade. Clique em **Criar** para adicionar um.
 
 - Pesquise um funil pelo nome, ou por uma página ou um objetivo de suas etapas. Nos filtros, **Sinais** e **Páginas** mantêm os funis que usam os itens selecionados.
 - Arraste um cartão pela alça para organizar a grade, ou coloque o foco na alça e pressione as setas do teclado. A ordem é salva no seu navegador.
@@ -674,6 +674,18 @@ Como as visitas são contadas:
 - Os períodos são de 7, 30 ou 90 dias. As visitas anteriores ao lançamento dos funis não são incluídas.
 
 Os membros do projeto podem salvar funis. Os reviewers podem montar e explorar um, mas não salvá-lo.
+
+### Excluir os dados
+
+Os administradores do projeto podem excluir os dados coletados em [/analytics#danger-zone](https://studio.intlayer.org/analytics#danger-zone), por exemplo para remover as visitas de um período de testes:
+
+- **Excluir os dados de audiência**: visualizações de página, visitantes, localizações e navegação. Os funis recomeçam do zero.
+- **Excluir os dados dos sinais**: os objetivos enviados com `track()`.
+- **Excluir os dados de exposição do conteúdo**: quantas vezes cada conteúdo foi exibido.
+- **Excluir os resultados de todos os experimentos**: participantes e conversões dos testes A/B.
+- **Excluir todos os dados de análise**: tudo o que está acima.
+
+A exclusão abrange todos os ambientes do projeto e não pode ser desfeita. Seus funis salvos, experimentos e conteúdo são mantidos, e as novas visitas continuam sendo registradas.
 
 ## Perguntas Frequentes
 
