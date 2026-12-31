@@ -6,12 +6,14 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { LogIn } from '@intlayer/design-system/icons';
 import {
+  App_Admin_Projects_Path,
   App_Dashboard_Projects_Path,
   getAppAdminOrganizationRoute,
 } from '@intlayer/design-system/routes';
-import { EmptyState, SettingsBanner } from '@intlayer/design-system/studio';
+import { EmptyState } from '@intlayer/design-system/studio';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -20,10 +22,13 @@ import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { ProjectLogo } from '../../ProjectForm/ProjectLogo';
 import { getDisplayedUrl } from '../../ProjectForm/projectUrl';
+import { AdminDetailLayout } from '../AdminDetailLayout';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { AdminMemberList } from '../AdminMemberList';
 import { ProjectActivity } from './ProjectActivity';
+
+type ProjectTab = 'details' | 'activity' | 'members';
 
 type ProjectAdminDetailPageProps = { projectId: string };
 
@@ -60,6 +65,7 @@ export const ProjectAdminDetailPage: FC<ProjectAdminDetailPageProps> = ({
   const {
     openProject,
     details,
+    members,
     id,
     organization,
     website,
@@ -69,6 +75,11 @@ export const ProjectAdminDetailPage: FC<ProjectAdminDetailPageProps> = ({
     createdAt,
     updatedAt,
   } = useIntlayer('admin-entity-page');
+  const { title: activity } = useIntlayer('admin-activity-card');
+  const [tab, setTab] = usePersistedStore<ProjectTab>(
+    'intlayer:admin-project:tab',
+    'details'
+  );
   const formatDate = useDate();
   const navigate = useLocalizedNavigate();
   const { data, isPending, isError, refetch } = useGetProjects(
@@ -77,7 +88,8 @@ export const ProjectAdminDetailPage: FC<ProjectAdminDetailPageProps> = ({
   );
   const { mutate: selectProject, isPending: isOpening } = useSelectProject();
 
-  if (isPending) return <AdminDetailSkeleton />;
+  if (isPending)
+    return <AdminDetailSkeleton returnPath={App_Admin_Projects_Path} />;
 
   if (isError) return <PageError onRetry={() => refetch()} />;
 
@@ -95,89 +107,100 @@ export const ProjectAdminDetailPage: FC<ProjectAdminDetailPageProps> = ({
     });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 pb-10">
-      <SettingsBanner
-        name={project.name}
-        media={<ProjectLogo project={project} size="xl" />}
-        aside={
-          <Button
-            label={openProject.value}
-            Icon={LogIn}
-            color="text"
-            isLoading={isOpening}
-            onClick={handleOpen}
-          >
-            {openProject}
-          </Button>
-        }
-      />
+    <AdminDetailLayout
+      returnPath={App_Admin_Projects_Path}
+      media={<ProjectLogo project={project} size="sm" />}
+      title={project.name}
+      tabs={[
+        { key: 'details', label: details },
+        { key: 'activity', label: activity },
+        { key: 'members', label: members },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      rightContent={
+        <Button
+          label={openProject.value}
+          Icon={LogIn}
+          color="text"
+          isLoading={isOpening}
+          onClick={handleOpen}
+        >
+          {openProject}
+        </Button>
+      }
+    >
+      {tab === 'details' && (
+        <Container
+          roundedSize="3xl"
+          padding="md"
+          border
+          borderColor="neutral"
+          className="gap-4"
+        >
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <AdminField label={id}>
+              <CopyToClipboard text={project.id} size={10}>
+                <span dir="ltr" className="font-mono text-xs break-all">
+                  {project.id}
+                </span>
+              </CopyToClipboard>
+            </AdminField>
+            <AdminField label={organization}>
+              <ProjectOrganizationLink
+                organizationId={project.organizationId}
+              />
+            </AdminField>
+            <AdminField label={website}>
+              {applicationURL ? (
+                <Link
+                  to={applicationURL}
+                  label={getDisplayedUrl(applicationURL)}
+                  isExternalLink
+                  dir="ltr"
+                  color="text"
+                  underlined
+                >
+                  {getDisplayedUrl(applicationURL)}
+                </Link>
+              ) : (
+                '—'
+              )}
+            </AdminField>
+            <AdminField label={repositoryLabel}>
+              <bdi dir="ltr" className="break-all">
+                {repository
+                  ? `${repository.owner}/${repository.repository}`
+                  : '—'}
+              </bdi>
+            </AdminField>
+            <AdminField label={localesLabel}>
+              <bdi dir="ltr">{locales?.join(', ') || '—'}</bdi>
+            </AdminField>
+            <AdminField label={environmentsLabel}>
+              {environments?.map(({ name }) => name).join(', ') || '—'}
+            </AdminField>
+            <AdminField label={createdAt}>
+              {formatDate(project.createdAt, 'short')}
+            </AdminField>
+            <AdminField label={updatedAt}>
+              {formatDate(project.updatedAt, 'short')}
+            </AdminField>
+          </div>
+        </Container>
+      )}
 
-      <Container
-        roundedSize="3xl"
-        padding="md"
-        border
-        borderColor="neutral"
-        className="gap-4"
-      >
-        <h3 className="text-base font-medium text-text">{details}</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <AdminField label={id}>
-            <CopyToClipboard text={project.id} size={10}>
-              <span dir="ltr" className="font-mono text-xs break-all">
-                {project.id}
-              </span>
-            </CopyToClipboard>
-          </AdminField>
-          <AdminField label={organization}>
-            <ProjectOrganizationLink organizationId={project.organizationId} />
-          </AdminField>
-          <AdminField label={website}>
-            {applicationURL ? (
-              <Link
-                to={applicationURL}
-                label={getDisplayedUrl(applicationURL)}
-                isExternalLink
-                dir="ltr"
-                color="text"
-                underlined
-              >
-                {getDisplayedUrl(applicationURL)}
-              </Link>
-            ) : (
-              '—'
-            )}
-          </AdminField>
-          <AdminField label={repositoryLabel}>
-            <bdi dir="ltr" className="break-all">
-              {repository
-                ? `${repository.owner}/${repository.repository}`
-                : '—'}
-            </bdi>
-          </AdminField>
-          <AdminField label={localesLabel}>
-            <bdi dir="ltr">{locales?.join(', ') || '—'}</bdi>
-          </AdminField>
-          <AdminField label={environmentsLabel}>
-            {environments?.map(({ name }) => name).join(', ') || '—'}
-          </AdminField>
-          <AdminField label={createdAt}>
-            {formatDate(project.createdAt, 'short')}
-          </AdminField>
-          <AdminField label={updatedAt}>
-            {formatDate(project.updatedAt, 'short')}
-          </AdminField>
-        </div>
-      </Container>
+      {tab === 'activity' && <ProjectActivity projectId={project.id} />}
 
-      <ProjectActivity projectId={project.id} />
-
-      <AdminMemberList
-        key={project.id}
-        membersIds={project.membersIds}
-        adminsIds={project.adminsIds}
-        viewersIds={project.viewersIds}
-      />
-    </div>
+      {tab === 'members' && (
+        <AdminMemberList
+          key={project.id}
+          membersIds={project.membersIds}
+          adminsIds={project.adminsIds}
+          viewersIds={project.viewersIds}
+        />
+      )}
+    </AdminDetailLayout>
   );
 };
 

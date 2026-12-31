@@ -53,7 +53,7 @@ vi.mock('@intlayer/design-system/copy-to-clipboard', () => ({
 vi.mock('../AdminMemberList', () => ({ AdminMemberList: () => null }));
 vi.mock('./OrganizationActivity', () => ({ OrganizationActivity: () => null }));
 vi.mock('./OrganizationProjectList', () => ({
-  OrganizationProjectList: () => null,
+  OrganizationProjectList: () => 'project-list',
 }));
 
 let container: HTMLDivElement;
@@ -61,6 +61,7 @@ let root: Root;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -95,4 +96,17 @@ it('switches to the organization with the dedicated button', () => {
 
   expect(selectOrganization.mock.calls[0]?.[0]).toBe('organization-id');
   expect(navigate).toHaveBeenCalledWith({ to: '/projects' });
+});
+
+it('shows one section at a time', () => {
+  expect(container.textContent).toContain('acme.org');
+  expect(container.textContent).not.toContain('project-list');
+
+  const projectsTab = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+  ).find((tab) => tab.textContent === 'projects');
+  flushSync(() => projectsTab?.click());
+
+  expect(container.textContent).toContain('project-list');
+  expect(container.textContent).not.toContain('acme.org');
 });

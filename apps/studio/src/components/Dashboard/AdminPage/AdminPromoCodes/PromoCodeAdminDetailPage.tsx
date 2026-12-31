@@ -24,6 +24,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { AdminDetailLayout } from '../AdminDetailLayout';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { useFormatDiscount } from './useFormatDiscount';
@@ -51,7 +52,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   if (isLoading) {
-    return <AdminDetailSkeleton />;
+    return <AdminDetailSkeleton returnPath={App_Admin_PromoCodes_Path} />;
   }
 
   if (!promoCode) {
@@ -74,10 +75,11 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
     );
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:p-8">
-      <div className="flex items-center justify-between">
-        <h2 className="font-mono text-2xl font-semibold">{promoCode.code}</h2>
-        <div className="flex items-center gap-3">
+    <AdminDetailLayout
+      returnPath={App_Admin_PromoCodes_Path}
+      title={<span className="font-mono">{promoCode.code}</span>}
+      rightContent={
+        <>
           <SwitchSelector
             color="text"
             size="sm"
@@ -108,9 +110,9 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
             isDestructive
             isLoading={isDeleting}
           />
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <Container
         roundedSize="3xl"
         padding="xl"
@@ -278,6 +280,6 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
           </AdminField>
         </Container>
       )}
-    </div>
+    </AdminDetailLayout>
   );
 };

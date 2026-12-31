@@ -3,6 +3,27 @@ import { type Dictionary, t } from 'intlayer';
 const adminEntityPageContent = {
   key: 'admin-entity-page',
   content: {
+    returnToList: t({
+      en: 'Back to the list',
+      ar: 'العودة إلى القائمة',
+      de: 'Zurück zur Liste',
+      'en-GB': 'Back to the list',
+      es: 'Volver a la lista',
+      fr: 'Retour à la liste',
+      'he-IL': 'חזרה לרשימה',
+      hi: 'सूची पर वापस जाएं',
+      id: 'Kembali ke daftar',
+      it: "Torna all'elenco",
+      ja: '一覧に戻る',
+      ko: '목록으로 돌아가기',
+      pl: 'Powrót do listy',
+      pt: 'Voltar à lista',
+      ru: 'Вернуться к списку',
+      tr: 'Listeye dön',
+      uk: 'Повернутися до списку',
+      vi: 'Quay lại danh sách',
+      zh: '返回列表',
+    }),
     openOrganization: t({
       en: 'Open this organization',
       ar: 'فتح هذه المؤسسة',

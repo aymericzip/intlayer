@@ -5,13 +5,13 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { LogIn } from '@intlayer/design-system/icons';
-import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import {
-  EmptyState,
-  EntityLogo,
-  SettingsBanner,
-} from '@intlayer/design-system/studio';
+  App_Admin_Organizations_Path,
+  App_Dashboard_Projects_Path,
+} from '@intlayer/design-system/routes';
+import { EmptyState, EntityLogo } from '@intlayer/design-system/studio';
 import { Tag } from '@intlayer/design-system/tag';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -19,11 +19,14 @@ import { useDate } from 'react-intlayer/format';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
+import { AdminDetailLayout } from '../AdminDetailLayout';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { AdminMemberList } from '../AdminMemberList';
 import { OrganizationActivity } from './OrganizationActivity';
 import { OrganizationProjectList } from './OrganizationProjectList';
+
+type OrganizationTab = 'details' | 'activity' | 'members' | 'projects';
 
 type OrganizationAdminDetailPageProps = { organizationId: string };
 
@@ -35,8 +38,22 @@ export const OrganizationAdminDetailPage: FC<
   OrganizationAdminDetailPageProps
 > = ({ organizationId }) => {
   const { noOrganizationFound } = useIntlayer('organization-admin-page');
-  const { openOrganization, details, id, plan, domain, createdAt, updatedAt } =
-    useIntlayer('admin-entity-page');
+  const {
+    openOrganization,
+    details,
+    members,
+    projects,
+    id,
+    plan,
+    domain,
+    createdAt,
+    updatedAt,
+  } = useIntlayer('admin-entity-page');
+  const { title: activity } = useIntlayer('admin-activity-card');
+  const [tab, setTab] = usePersistedStore<OrganizationTab>(
+    'intlayer:admin-organization:tab',
+    'details'
+  );
   const formatDate = useDate();
   const navigate = useLocalizedNavigate();
   const { data, isPending, isError, refetch } = useGetOrganizations({
@@ -46,7 +63,13 @@ export const OrganizationAdminDetailPage: FC<
   const { mutate: selectOrganization, isPending: isOpening } =
     useSelectOrganization();
 
-  if (isPending) return <AdminDetailSkeleton fieldCount={6} />;
+  if (isPending)
+    return (
+      <AdminDetailSkeleton
+        returnPath={App_Admin_Organizations_Path}
+        fieldCount={6}
+      />
+    );
 
   if (isError) return <PageError onRetry={() => refetch()} />;
 
@@ -62,18 +85,25 @@ export const OrganizationAdminDetailPage: FC<
     });
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 pb-10">
-      <SettingsBanner
-        name={organization.name}
-        media={<EntityLogo name={organization.name} size="xl" />}
-        tag={
-          !IS_SELF_HOSTED && (
+    <AdminDetailLayout
+      returnPath={App_Admin_Organizations_Path}
+      media={<EntityLogo name={organization.name} size="sm" />}
+      title={organization.name}
+      tabs={[
+        { key: 'details', label: details },
+        { key: 'activity', label: activity },
+        { key: 'members', label: members },
+        { key: 'projects', label: projects },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      rightContent={
+        <>
+          {!IS_SELF_HOSTED && (
             <Tag color="text" size="xs" border="none">
               {organization.plan?.type ?? 'FREE'}
             </Tag>
-          )
-        }
-        aside={
+          )}
           <Button
             label={openOrganization.value}
             Icon={LogIn}
@@ -83,60 +113,67 @@ export const OrganizationAdminDetailPage: FC<
           >
             {openOrganization}
           </Button>
-        }
-      />
-
-      <Container
-        roundedSize="3xl"
-        padding="md"
-        border
-        borderColor="neutral"
-        className="gap-4"
-      >
-        <h3 className="text-base font-medium text-text">{details}</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <AdminField label={id}>
-            <CopyToClipboard text={organization.id} size={10}>
-              <span dir="ltr" className="font-mono text-xs break-all">
-                {organization.id}
-              </span>
-            </CopyToClipboard>
-          </AdminField>
-          <AdminField label={domain}>
-            <bdi dir="ltr">{organization.domain || '—'}</bdi>
-          </AdminField>
-          {!IS_SELF_HOSTED && (
-            <AdminField label={plan}>
-              {[
-                organization.plan?.type ?? 'FREE',
-                organization.plan?.period,
-                organization.plan?.status,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+        </>
+      }
+    >
+      {tab === 'details' && (
+        <Container
+          roundedSize="3xl"
+          padding="md"
+          border
+          borderColor="neutral"
+          className="gap-4"
+        >
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <AdminField label={id}>
+              <CopyToClipboard text={organization.id} size={10}>
+                <span dir="ltr" className="font-mono text-xs break-all">
+                  {organization.id}
+                </span>
+              </CopyToClipboard>
             </AdminField>
-          )}
-          <AdminField label={createdAt}>
-            {formatDate(organization.createdAt, 'short')}
-          </AdminField>
-          <AdminField label={updatedAt}>
-            {formatDate(organization.updatedAt, 'short')}
-          </AdminField>
-        </div>
-      </Container>
+            <AdminField label={domain}>
+              <bdi dir="ltr">{organization.domain || '—'}</bdi>
+            </AdminField>
+            {!IS_SELF_HOSTED && (
+              <AdminField label={plan}>
+                {[
+                  organization.plan?.type ?? 'FREE',
+                  organization.plan?.period,
+                  organization.plan?.status,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </AdminField>
+            )}
+            <AdminField label={createdAt}>
+              {formatDate(organization.createdAt, 'short')}
+            </AdminField>
+            <AdminField label={updatedAt}>
+              {formatDate(organization.updatedAt, 'short')}
+            </AdminField>
+          </div>
+        </Container>
+      )}
 
-      <OrganizationActivity organizationId={organization.id} />
+      {tab === 'activity' && (
+        <OrganizationActivity organizationId={organization.id} />
+      )}
 
-      <AdminMemberList
-        key={`members-${organization.id}`}
-        membersIds={organization.membersIds}
-        adminsIds={organization.adminsIds}
-      />
-      <OrganizationProjectList
-        key={`projects-${organization.id}`}
-        organizationId={organization.id}
-      />
-    </div>
+      {tab === 'members' && (
+        <AdminMemberList
+          key={`members-${organization.id}`}
+          membersIds={organization.membersIds}
+          adminsIds={organization.adminsIds}
+        />
+      )}
+      {tab === 'projects' && (
+        <OrganizationProjectList
+          key={`projects-${organization.id}`}
+          organizationId={organization.id}
+        />
+      )}
+    </AdminDetailLayout>
   );
 };
 

@@ -13,14 +13,19 @@ import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { Unlink } from '@intlayer/design-system/icons';
-import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
+import {
+  App_Admin_Affiliate_Path,
+  getAppAdminUserRoute,
+} from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { EmptyState } from '@intlayer/design-system/studio';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { Link } from '#components/Link/Link';
+import { AdminDetailLayout } from '../AdminDetailLayout';
 import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 import { AdminField } from '../AdminField';
 import { useFormatDiscount } from '../AdminPromoCodes/useFormatDiscount';
@@ -32,6 +37,8 @@ const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   active: 'success',
   suspended: 'error',
 };
+
+type AffiliateTab = 'details' | 'promoCodes' | 'commissions';
 
 const UserField: FC<{ userId: string }> = ({ userId }) => {
   const { data } = useGetUserById(userId);
@@ -69,6 +76,12 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   const unattachedCodes = allCodes.filter((c) => c.active && !c.affiliateId);
   const { mutate: updatePromoCode, isPending: isAttaching } =
     useUpdatePromoCode();
+  const { details } = useIntlayer('admin-entity-page');
+  const { title: commissions } = useIntlayer('affiliate-payout-list');
+  const [tab, setTab] = usePersistedStore<AffiliateTab>(
+    'intlayer:admin-affiliate:tab',
+    'details'
+  );
   const [selectKey, setSelectKey] = useState(0);
 
   const {
@@ -91,7 +104,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   } = useIntlayer('affiliate-admin-detail-page');
 
   if (isLoading) {
-    return <AdminDetailSkeleton />;
+    return <AdminDetailSkeleton returnPath={App_Admin_Affiliate_Path} />;
   }
 
   if (!affiliate) {
@@ -106,186 +119,198 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
     affiliate.status === 'suspended';
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:p-8">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold">{affiliateDetailTitle}</h2>
-        {canToggleStatus &&
-          (affiliate.status === 'suspended' ? (
-            <Button
-              label={enable.value}
-              color="text"
-              isLoading={isUpdatingStatus}
-              onClick={() =>
-                updateStatus({ id: affiliateId, status: 'active' })
-              }
-            >
-              {enable}
-            </Button>
-          ) : (
-            <Button
-              label={suspend.value}
-              color="text"
-              variant="outline"
-              isLoading={isUpdatingStatus}
-              onClick={() =>
-                updateStatus({ id: affiliateId, status: 'suspended' })
-              }
-            >
-              {suspend}
-            </Button>
-          ))}
-      </div>
-
-      <Container
-        roundedSize="3xl"
-        padding="xl"
-        border
-        borderColor="neutral"
-        className="w-full"
-      >
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-          <AdminField label={id.value}>
-            <CopyToClipboard text={affiliate.id} size={10}>
-              <span className="font-mono">...{affiliate.id.slice(-8)}</span>
-            </CopyToClipboard>
-          </AdminField>
-
-          {affiliate.userId && (
-            <UserField userId={affiliate.userId as string} />
-          )}
-
-          <AdminField label={referralCode.value}>
-            <CopyToClipboard text={affiliate.referralCode} size={10}>
-              <span className="font-mono">{affiliate.referralCode}</span>
-            </CopyToClipboard>
-          </AdminField>
-
-          <AdminField label={status.value}>
-            <Badge variant="outline" color={STATUS_COLOR[affiliate.status]}>
-              {statuses[affiliate.status]}
-            </Badge>
-          </AdminField>
-
-          <AdminField label={commissionRate.value}>
-            {affiliate.commissionRate}%
-          </AdminField>
-
-          <AdminField label={commissionType.value}>
-            {commissionTypes[affiliate.commissionType]}
-          </AdminField>
-
-          {affiliate.stripeAccountId && (
-            <AdminField label={stripeAccount.value}>
-              <CopyToClipboard text={affiliate.stripeAccountId} size={10}>
-                <span className="font-mono text-xs">
-                  {affiliate.stripeAccountId}
-                </span>
-              </CopyToClipboard>
-            </AdminField>
-          )}
-
-          <AdminField label={created.value}>
-            {affiliate.createdAt ? formatDate(affiliate.createdAt) : '—'}
-          </AdminField>
-
-          <AdminField label={updated.value}>
-            {affiliate.updatedAt ? formatDate(affiliate.updatedAt) : '—'}
-          </AdminField>
-        </div>
-      </Container>
-
-      <Container
-        roundedSize="3xl"
-        padding="xl"
-        border
-        borderColor="neutral"
-        className="w-full"
-      >
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">{promoCodesLabel}</h2>
-
-          <Select
-            key={selectKey}
-            disabled={isAttaching}
-            onValueChange={(promoId) =>
-              updatePromoCode(
-                { id: promoId, affiliateId },
-                { onSettled: () => setSelectKey((key) => key + 1) }
-              )
+    <AdminDetailLayout
+      returnPath={App_Admin_Affiliate_Path}
+      title={affiliateDetailTitle}
+      tabs={[
+        { key: 'details', label: details },
+        { key: 'promoCodes', label: promoCodesLabel },
+        { key: 'commissions', label: commissions },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      rightContent={
+        canToggleStatus &&
+        (affiliate.status === 'suspended' ? (
+          <Button
+            label={enable.value}
+            color="text"
+            isLoading={isUpdatingStatus}
+            onClick={() => updateStatus({ id: affiliateId, status: 'active' })}
+          >
+            {enable}
+          </Button>
+        ) : (
+          <Button
+            label={suspend.value}
+            color="text"
+            variant="outline"
+            isLoading={isUpdatingStatus}
+            onClick={() =>
+              updateStatus({ id: affiliateId, status: 'suspended' })
             }
           >
-            <Select.Trigger>
-              <Select.Value placeholder={addPromoCode.value} />
-            </Select.Trigger>
-            <Select.Content>
-              {unattachedCodes.length === 0 ? (
-                <Select.Item value="_none" disabled>
-                  {noPromoCodesYet}
-                </Select.Item>
-              ) : (
-                unattachedCodes.map((promo) => (
-                  <Select.Item key={promo.id} value={promo.id}>
-                    <span className="font-mono font-medium">{promo.code}</span>
-                    <span className="ms-2 text-xs text-neutral">
-                      {formatDiscount(promo)}
-                      {promo.expiresAt &&
-                        ` · ${expires({ date: formatDate(promo.expiresAt) }).value}`}
-                    </span>
-                  </Select.Item>
-                ))
-              )}
-            </Select.Content>
-          </Select>
+            {suspend}
+          </Button>
+        ))
+      }
+    >
+      {tab === 'details' && (
+        <Container
+          roundedSize="3xl"
+          padding="xl"
+          border
+          borderColor="neutral"
+          className="w-full"
+        >
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+            <AdminField label={id.value}>
+              <CopyToClipboard text={affiliate.id} size={10}>
+                <span className="font-mono">...{affiliate.id.slice(-8)}</span>
+              </CopyToClipboard>
+            </AdminField>
 
-          {attachedCodes.length === 0 ? (
-            <p className="text-sm text-neutral">{noPromoCodesYet}</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {attachedCodes.map((promo) => (
-                <div
-                  key={promo.id}
-                  className="flex items-center justify-between rounded-2xl border border-neutral/20 px-4 py-3 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl"
-                >
-                  <div className="flex items-center gap-3">
-                    <CopyToClipboard text={promo.code} size={10}>
-                      <span className="font-mono text-sm font-medium">
+            {affiliate.userId && (
+              <UserField userId={affiliate.userId as string} />
+            )}
+
+            <AdminField label={referralCode.value}>
+              <CopyToClipboard text={affiliate.referralCode} size={10}>
+                <span className="font-mono">{affiliate.referralCode}</span>
+              </CopyToClipboard>
+            </AdminField>
+
+            <AdminField label={status.value}>
+              <Badge variant="outline" color={STATUS_COLOR[affiliate.status]}>
+                {statuses[affiliate.status]}
+              </Badge>
+            </AdminField>
+
+            <AdminField label={commissionRate.value}>
+              {affiliate.commissionRate}%
+            </AdminField>
+
+            <AdminField label={commissionType.value}>
+              {commissionTypes[affiliate.commissionType]}
+            </AdminField>
+
+            {affiliate.stripeAccountId && (
+              <AdminField label={stripeAccount.value}>
+                <CopyToClipboard text={affiliate.stripeAccountId} size={10}>
+                  <span className="font-mono text-xs">
+                    {affiliate.stripeAccountId}
+                  </span>
+                </CopyToClipboard>
+              </AdminField>
+            )}
+
+            <AdminField label={created.value}>
+              {affiliate.createdAt ? formatDate(affiliate.createdAt) : '—'}
+            </AdminField>
+
+            <AdminField label={updated.value}>
+              {affiliate.updatedAt ? formatDate(affiliate.updatedAt) : '—'}
+            </AdminField>
+          </div>
+        </Container>
+      )}
+      {tab === 'promoCodes' && (
+        <Container
+          roundedSize="3xl"
+          padding="xl"
+          border
+          borderColor="neutral"
+          className="w-full"
+        >
+          <div className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">{promoCodesLabel}</h2>
+
+            <Select
+              key={selectKey}
+              disabled={isAttaching}
+              onValueChange={(promoId) =>
+                updatePromoCode(
+                  { id: promoId, affiliateId },
+                  { onSettled: () => setSelectKey((key) => key + 1) }
+                )
+              }
+            >
+              <Select.Trigger>
+                <Select.Value placeholder={addPromoCode.value} />
+              </Select.Trigger>
+              <Select.Content>
+                {unattachedCodes.length === 0 ? (
+                  <Select.Item value="_none" disabled>
+                    {noPromoCodesYet}
+                  </Select.Item>
+                ) : (
+                  unattachedCodes.map((promo) => (
+                    <Select.Item key={promo.id} value={promo.id}>
+                      <span className="font-mono font-medium">
                         {promo.code}
                       </span>
-                    </CopyToClipboard>
-                    <Badge
-                      variant="outline"
-                      color={promo.active ? 'success' : 'neutral'}
-                      className="text-xs"
-                    >
-                      {formatDiscount(promo)}
-                    </Badge>
-                    {promo.expiresAt && (
-                      <span className="text-xs text-neutral">
-                        {expires({ date: formatDate(promo.expiresAt) })}
+                      <span className="ms-2 text-xs text-neutral">
+                        {formatDiscount(promo)}
+                        {promo.expiresAt &&
+                          ` · ${expires({ date: formatDate(promo.expiresAt) }).value}`}
                       </span>
-                    )}
-                  </div>
-                  <Button
-                    label={detachPromoCode.value}
-                    color="text"
-                    variant="outline"
-                    size="icon-md"
-                    Icon={Unlink}
-                    onClick={() =>
-                      updatePromoCode({ id: promo.id, affiliateId: null })
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Container>
+                    </Select.Item>
+                  ))
+                )}
+              </Select.Content>
+            </Select>
 
-      <AffiliatePayoutList
-        affiliateId={affiliateId}
-        canPay={affiliate.status === 'active'}
-      />
-    </div>
+            {attachedCodes.length === 0 ? (
+              <p className="text-sm text-neutral">{noPromoCodesYet}</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {attachedCodes.map((promo) => (
+                  <div
+                    key={promo.id}
+                    className="flex items-center justify-between rounded-2xl border border-neutral/20 px-4 py-3 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-3xl"
+                  >
+                    <div className="flex items-center gap-3">
+                      <CopyToClipboard text={promo.code} size={10}>
+                        <span className="font-mono text-sm font-medium">
+                          {promo.code}
+                        </span>
+                      </CopyToClipboard>
+                      <Badge
+                        variant="outline"
+                        color={promo.active ? 'success' : 'neutral'}
+                        className="text-xs"
+                      >
+                        {formatDiscount(promo)}
+                      </Badge>
+                      {promo.expiresAt && (
+                        <span className="text-xs text-neutral">
+                          {expires({ date: formatDate(promo.expiresAt) })}
+                        </span>
+                      )}
+                    </div>
+                    <Button
+                      label={detachPromoCode.value}
+                      color="text"
+                      variant="outline"
+                      size="icon-md"
+                      Icon={Unlink}
+                      onClick={() =>
+                        updatePromoCode({ id: promo.id, affiliateId: null })
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </Container>
+      )}
+      {tab === 'commissions' && (
+        <AffiliatePayoutList
+          affiliateId={affiliateId}
+          canPay={affiliate.status === 'active'}
+        />
+      )}
+    </AdminDetailLayout>
   );
 };

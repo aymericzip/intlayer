@@ -23,7 +23,7 @@ import { SidebarPinButton } from '#components/Dashboard/SidebarPinButton/Sidebar
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { useTagSidebar } from '#hooks/useTagSidebar';
 import { DeleteTagModal } from './DeleteTagModal';
-import { TagPageLayout } from './TagPageLayout';
+import { TagPageLayout, type TagPageTab } from './TagPageLayout';
 import { type TagFormData, useTagSchema } from './useTagFormSchema';
 
 const TAG_FORM_ID = 'tag-edition-form';
@@ -33,10 +33,17 @@ const TAG_FIELDS = ['key', 'name', 'description', 'instructions'] as const;
 type TagEditionFormProps = PropsWithChildren<{
   /** Without `id`, the tag is only written in dictionaries: saving creates it. */
   tag: ListedTagAPI;
+  tab: TagPageTab;
+  onTabChange: (tab: TagPageTab) => void;
 }>;
 
-/** Page of a tag: its fields, then the given content. */
-export const TagEditionForm: FC<TagEditionFormProps> = ({ tag, children }) => {
+/** Page of a tag: its fields in a tab, the given dictionaries in the other. */
+export const TagEditionForm: FC<TagEditionFormProps> = ({
+  tag,
+  tab,
+  onTabChange,
+  children,
+}) => {
   const navigate = useLocalizedNavigate();
   const TagSchema = useTagSchema();
   const { session } = useSession();
@@ -164,6 +171,8 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({ tag, children }) => {
       )}
       <TagPageLayout
         title={tag.name || tag.key}
+        tab={tab}
+        onTabChange={onTabChange}
         rightContent={
           <SidebarPinButton
             identifier={tag.key}
@@ -173,6 +182,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({ tag, children }) => {
           />
         }
         footer={
+          tab === 'details' &&
           (deleteButtonElement || saveButtonElement) && (
             <>
               {deleteButtonElement}
@@ -181,79 +191,81 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({ tag, children }) => {
           )
         }
       >
-        <Form
-          id={TAG_FORM_ID}
-          toolName="updateTag"
-          toolDescription="Fill the details of the tag being viewed. The user reviews and saves them."
-          onSubmitSuccess={handleSubmit}
-          className="flex w-full flex-col gap-8 px-4 md:px-10"
-          form={form}
-        >
-          <div className="flex items-start gap-8 max-md:flex-col-reverse max-md:items-end max-md:gap-4">
-            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-8 max-md:grid-cols-1">
-              <FormEditableFieldInput
-                name="key"
-                toolParamDescription="Unique key of the tag."
-                label={keyInput.label}
-                placeholder={keyInput.placeholder.value}
-                description={keyInput.description}
-                disabled={!tag.id}
-                isRequired
+        {tab === 'dictionaries' ? (
+          children
+        ) : (
+          <Form
+            id={TAG_FORM_ID}
+            toolName="updateTag"
+            toolDescription="Fill the details of the tag being viewed. The user reviews and saves them."
+            onSubmitSuccess={handleSubmit}
+            className="flex w-full flex-col gap-8 px-4 md:px-10"
+            form={form}
+          >
+            <div className="flex items-start gap-8 max-md:flex-col-reverse max-md:items-end max-md:gap-4">
+              <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-8 max-md:grid-cols-1">
+                <FormEditableFieldInput
+                  name="key"
+                  toolParamDescription="Unique key of the tag."
+                  label={keyInput.label}
+                  placeholder={keyInput.placeholder.value}
+                  description={keyInput.description}
+                  disabled={!tag.id}
+                  isRequired
+                />
+                <FormEditableFieldInput
+                  name="name"
+                  toolParamDescription="Display name of the tag."
+                  label={nameInput.label}
+                  placeholder={nameInput.placeholder.value}
+                  description={nameInput.description}
+                />
+              </div>
+              {/* Slot of the folded width: the label unfolds over the fields
+                instead of pushing them, as in the details of a dictionary */}
+              <PopoverStatic
+                identifier="audit-tag"
+                className="shrink-0 justify-end [@media(hover:hover)]:w-9"
+              >
+                <FormButton
+                  type="button"
+                  variant="outline-subtle"
+                  roundedSize="sm"
+                  isExpanding
+                  label={auditButton.label.value}
+                  Icon={WandSparkles}
+                  onClick={handleAudit}
+                  disabled={!canWriteTags || isSubmitting || isAuditing}
+                  isLoading={isAuditing}
+                >
+                  {auditButton.label}
+                </FormButton>
+                <PopoverStatic.Detail identifier="audit-tag" xAlign="end">
+                  <Container padding="sm" roundedSize="xl">
+                    <span className="text-nowrap">{auditButton.popover}</span>
+                  </Container>
+                </PopoverStatic.Detail>
+              </PopoverStatic>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
+              <FormEditableFieldTextArea
+                name="description"
+                toolParamDescription="What the tag groups."
+                label={descriptionInput.label}
+                placeholder={descriptionInput.placeholder.value}
+                description={descriptionInput.description}
               />
-              <FormEditableFieldInput
-                name="name"
-                toolParamDescription="Display name of the tag."
-                label={nameInput.label}
-                placeholder={nameInput.placeholder.value}
-                description={nameInput.description}
+              <FormEditableFieldTextArea
+                name="instructions"
+                toolParamDescription="Instructions given to the AI when it translates dictionaries with this tag."
+                label={instructionsInput.label}
+                placeholder={instructionsInput.placeholder.value}
+                description={instructionsInput.description}
               />
             </div>
-            {/* Slot of the folded width: the label unfolds over the fields
-                instead of pushing them, as in the details of a dictionary */}
-            <PopoverStatic
-              identifier="audit-tag"
-              className="shrink-0 justify-end [@media(hover:hover)]:w-9"
-            >
-              <FormButton
-                type="button"
-                variant="outline-subtle"
-                roundedSize="sm"
-                isExpanding
-                label={auditButton.label.value}
-                Icon={WandSparkles}
-                onClick={handleAudit}
-                disabled={!canWriteTags || isSubmitting || isAuditing}
-                isLoading={isAuditing}
-              >
-                {auditButton.label}
-              </FormButton>
-              <PopoverStatic.Detail identifier="audit-tag" xAlign="end">
-                <Container padding="sm" roundedSize="xl">
-                  <span className="text-nowrap">{auditButton.popover}</span>
-                </Container>
-              </PopoverStatic.Detail>
-            </PopoverStatic>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
-            <FormEditableFieldTextArea
-              name="description"
-              toolParamDescription="What the tag groups."
-              label={descriptionInput.label}
-              placeholder={descriptionInput.placeholder.value}
-              description={descriptionInput.description}
-            />
-            <FormEditableFieldTextArea
-              name="instructions"
-              toolParamDescription="Instructions given to the AI when it translates dictionaries with this tag."
-              label={instructionsInput.label}
-              placeholder={instructionsInput.placeholder.value}
-              description={instructionsInput.description}
-            />
-          </div>
-        </Form>
-
-        {children}
+          </Form>
+        )}
       </TagPageLayout>
     </>
   );

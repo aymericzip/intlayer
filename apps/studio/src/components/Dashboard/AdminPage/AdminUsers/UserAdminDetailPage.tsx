@@ -11,19 +11,23 @@ import {
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
+import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { Settings } from '@intlayer/design-system/icons';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
 import { Modal, ModalActions } from '@intlayer/design-system/modal';
+import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
 import { EmptyState } from '@intlayer/design-system/studio';
+import { cn } from '@intlayer/design-system/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
-import { SkeletonRows } from '#components/Skeleton';
+import { Skeleton, SkeletonRows } from '#components/Skeleton';
 import { UserDeleteAction } from '../../UserForm/UserDeleteAction';
 import { UserEditForm } from '../../UserForm/UserEditForm';
 import { UserEditSkeleton } from '../../UserForm/UserEditSkeleton';
+import { AdminDetailLayout } from '../AdminDetailLayout';
 
 type ProjectAccessFormProps = {
   projectId: string;
@@ -328,15 +332,27 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
   );
 };
 
+type UserTab = 'details' | 'projectAccess';
+
 export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
   const { data: userResponse, isLoading } = useGetUserById(userId);
   const { userNotFound } = useIntlayer('user-delete-action');
+  const { details } = useIntlayer('admin-entity-page');
+  const { projectAccess } = useIntlayer('user-admin-detail-page');
+  const [tab, setTab] = usePersistedStore<UserTab>(
+    'intlayer:admin-user:tab',
+    'details'
+  );
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 pb-10">
+      <AdminDetailLayout
+        returnPath={App_Admin_Users_Path}
+        title={<Skeleton className="h-4 w-32" />}
+        contentClassName="max-w-6xl"
+      >
         <UserEditSkeleton />
-      </div>
+      </AdminDetailLayout>
     );
   }
 
@@ -348,10 +364,23 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 p-4 pb-10">
-      <UserEditForm userId={userId} />
-      <ProjectAccessSection userId={userId} />
-      <UserDeleteAction userId={userId} />
-    </div>
+    <AdminDetailLayout
+      returnPath={App_Admin_Users_Path}
+      title={userResponse.data.name || userResponse.data.email}
+      tabs={[
+        { key: 'details', label: details },
+        { key: 'projectAccess', label: projectAccess },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      contentClassName="max-w-6xl"
+    >
+      {/* Stays mounted, to keep the changes that are not saved yet */}
+      <div className={cn('flex flex-col gap-8', tab !== 'details' && 'hidden')}>
+        <UserEditForm userId={userId} />
+        <UserDeleteAction userId={userId} />
+      </div>
+      {tab === 'projectAccess' && <ProjectAccessSection userId={userId} />}
+    </AdminDetailLayout>
   );
 };
